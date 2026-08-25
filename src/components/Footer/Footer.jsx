@@ -35,7 +35,8 @@ const Footer = () => {
           <span className="copyright">© 2024 WRHSE. All Rights Reserved.</span>
         </div>
         <div className="right">
-          <img src="/img/vipwclogo.png" alt="" />
+          <span className="poweredBy">Powered by</span>
+          <img src="/img/newivanalogo.png" alt="" />
         </div>
       </div>
     </div>

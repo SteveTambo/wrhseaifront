@@ -4,11 +4,21 @@
   flex-direction: column;
   gap: 10px;
   margin-bottom: 50px;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+
+    .image img.mainImg {
+      transform: scale(1.04);
+    }
+  }
 
   .image {
     width: 100%;
     height: 400px;
     overflow: hidden;
+    border-radius: 10px;
     position: relative;
 
     &:hover {
@@ -22,6 +32,7 @@
       height: 100%;
       object-fit: cover;
       position: absolute;
+      transition: transform 0.3s ease;
     }
 
     .mainImg {
@@ -39,6 +50,23 @@
       font-weight: 500;
       font-size: 12px;
     }
+
+    // react-loading-skeleton's wrapper is inline-block, sized by its own
+    // line-height by default — stretch it to fill this fixed-height box.
+    .cardSkeletonImage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      line-height: 1;
+    }
+  }
+
+  .storeLabel {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: teal;
+    font-weight: 600;
   }
 
   h2 {
@@ -48,11 +76,14 @@
 
   .prices {
     display: flex;
+    align-items: baseline;
     gap: 20px;
 
     h3 {
+      margin: 0;
       font-size: 18px;
       font-weight: 500;
+      line-height: 1;
 
       &:first-child {
         color: gray;

@@ -22,12 +22,15 @@ export const cartSlice = createSlice({
         price,
         isConsignment = false,
         supplierWallet = null,
+        quantity = 1,
       } = action.payload;
 
       const existing = state.products.find((item) => item.id === id);
       if (existing) {
-        // Already in cart — enforce max quantity of 1, ignore the add
-        existing.quantity = 1;
+        // Already in cart — add to the existing quantity rather than
+        // capping at 1. Real stock limits are enforced server-side at
+        // payment time (see wrhseapi's decrementStock), not here.
+        existing.quantity += quantity;
         // Refresh consignment fields too, in case the product record
         // changed since it was first added.
         existing.isConsignment = isConsignment;
@@ -41,9 +44,18 @@ export const cartSlice = createSlice({
           price,
           isConsignment,
           supplierWallet,
-          quantity: 1,
+          quantity,
         });
       }
+    },
+    updateQuantity: (state, action) => {
+      const { id, quantity } = action.payload;
+      if (quantity <= 0) {
+        state.products = state.products.filter((item) => item.id !== id);
+        return;
+      }
+      const existing = state.products.find((item) => item.id === id);
+      if (existing) existing.quantity = quantity;
     },
     removeItem: (state, action) => {
       state.products = state.products.filter(
@@ -56,6 +68,6 @@ export const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeItem, resetCart } = cartSlice.actions;
+export const { addToCart, updateQuantity, removeItem, resetCart } = cartSlice.actions;
 
 export default cartSlice.reducer;

@@ -31,12 +31,12 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const { jwt, user } = await signup(form);
-      dispatch(setCredentials({ jwt, user }));
+      const user = await signup(form);
+      dispatch(setCredentials({ user }));
       navigate("/account/payments");
     } catch (err) {
       const message =
-        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
         "Could not create your account. Please try again.";
       setError(message);
     } finally {

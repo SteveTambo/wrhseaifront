@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Connection, PublicKey } from "@solana/web3.js";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import SearchIcon from "@mui/icons-material/Search";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
 import { Link } from "react-router-dom";
 import Cart from "../Cart/Cart";
 import { useSelector, useDispatch } from "react-redux";
 import { selectIsAuthenticated, selectCurrentUser, logout } from "../../redux/authSlice";
+import { logout as logoutRequest } from "../../api/authApi";
+import { fetchAreas } from "../../api/marketplaceApi";
+import { detectCountry } from "../../lib/detectCountry";
 import {
   listWalletProviders,
   setStoredWalletId,
@@ -22,30 +24,52 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [walletAddress, setWalletAddress] = useState(null);
-  const [hbxBalance, setHbxBalance] = useState(null);
+  const [usdcBalance, setUsdcBalance] = useState(null);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const products = useSelector((state) => state.cart.products);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
+  const [areas, setAreas] = useState([]);
+  const [countryCode, setCountryCode] = useState("ke");
+
+  useEffect(() => {
+    fetchAreas()
+      .then(setAreas)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    detectCountry().then((country) => {
+      if (!cancelled) setCountryCode(country);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleAccountIconClick = () => {
     setAccountMenuOpen((prev) => !prev);
   };
 
+  const closeMobileMenu = () => setMenuOpen(false);
+
   const handleLogout = () => {
+    // Best-effort — clears the httpOnly auth cookie server-side. Even if
+    // this fails (network blip), still clear local state so the UI
+    // reflects "logged out" immediately.
+    logoutRequest().catch(() => {});
     dispatch(logout());
     setAccountMenuOpen(false);
+    closeMobileMenu();
   };
-
-  // TODO: move this to an env var (e.g. import.meta.env.VITE_HBX_MINT_ADDRESS)
-
-  // TODO: move the Helius RPC URL + API key to an env var so it isn't hardcoded client-side
 
   // Opens the wallet-selection modal instead of connecting straight to
   // Phantom. If the user is already connected, clicking disconnects.
   const handleWalletButtonClick = () => {
+    closeMobileMenu();
     if (walletAddress) {
       disconnectWallet();
     } else {
@@ -79,7 +103,7 @@ const Navbar = () => {
       setStoredWalletId(walletId);
       localStorage.setItem("walletAddress", address);
 
-      getHBXBalance(publicKey);
+      getUsdcBalance(publicKey);
       setWalletModalOpen(false);
     } catch (error) {
       console.log(error);
@@ -100,17 +124,20 @@ const Navbar = () => {
 
     clearStoredWallet();
     setWalletAddress(null);
-    setHbxBalance(null);
+    setUsdcBalance(null);
   };
 
-  const getHBXBalance = async (publicKey) => {
+  // USDC is WRHSE's primary currency (see the wallet button below) — HBX
+  // is still a supported payment method at checkout (see Cart.jsx), just
+  // not what's shown at a glance in the navbar.
+  const getUsdcBalance = async (publicKey) => {
     try {
       const connection = new Connection(import.meta.env.VITE_SOLANA_RPC);
 
       const accounts = await connection.getParsedTokenAccountsByOwner(
         publicKey,
         {
-          mint: new PublicKey(import.meta.env.VITE_HBX_MINT_ADDRESS),
+          mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
         },
       );
 
@@ -118,9 +145,9 @@ const Navbar = () => {
         const balance =
           accounts.value[0].account.data.parsed.info.tokenAmount.uiAmount;
 
-        setHbxBalance(balance);
+        setUsdcBalance(balance);
       } else {
-        setHbxBalance(0);
+        setUsdcBalance(0);
       }
     } catch (error) {
       console.log(error);
@@ -144,7 +171,7 @@ const Navbar = () => {
 
           const address = publicKey.toString();
           setWalletAddress(address);
-          getHBXBalance(publicKey);
+          getUsdcBalance(publicKey);
         })
         .catch(() => {
           // Not trusted / not previously approved — ignore silently
@@ -176,48 +203,92 @@ const Navbar = () => {
     <div className="navbar">
       <div className="wrapper">
         <div className={`mobileMenu ${menuOpen ? "active" : ""}`}>
-          <Link className="link" to="/products/9">
-            Women
-          </Link>
-          <Link className="link" to="/products/10">
-            Men
-          </Link>
-          <Link className="link" to="/products/7">
-            Accessories
-          </Link>
+          <div className="mobileMenuSection">
+            {areas.map((area) => (
+              <Link
+                className="link"
+                to={`/area/${area.slug}`}
+                key={area.id}
+                onClick={closeMobileMenu}
+              >
+                {area.name}
+              </Link>
+            ))}
 
-          <Link className="link" to="https://habixgroup.top/giveaway.pdf">
-            Giveaway
-          </Link>
-          <a
-            className="link"
-            href="https://habixgroup.top/contact"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Contact
-          </a>
+            <a
+              className="link"
+              href="https://habixgroup.top/contact"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Contact
+            </a>
+          </div>
+
+          <div className="mobileMenuDivider" />
+
+          <div className="mobileMenuSection">
+            {isAuthenticated ? (
+              <>
+                <span className="mobileMenuLabel">{currentUser?.username}</span>
+                <Link className="link" to="/account/profile" onClick={closeMobileMenu}>
+                  Account settings
+                </Link>
+                <Link className="link" to="/account/payments" onClick={closeMobileMenu}>
+                  Payments setup
+                </Link>
+                <Link className="link" to="/account/store" onClick={closeMobileMenu}>
+                  Store setup
+                </Link>
+                <button className="mobileMenuButton" onClick={handleLogout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="link" to="/login" onClick={closeMobileMenu}>
+                  Log in
+                </Link>
+                <Link className="link" to="/signup" onClick={closeMobileMenu}>
+                  Sign up
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="mobileMenuDivider" />
+
+          <div className="mobileMenuSection mobileMenuActions">
+            <button className="walletBtn" onClick={handleWalletButtonClick}>
+              {walletAddress ? `${formatBalance(usdcBalance)} USDC` : "Connect Wallet"}
+            </button>
+            <button
+              className="mobileMenuButton"
+              onClick={() => {
+                setOpen(true);
+                closeMobileMenu();
+              }}
+            >
+              <ShoppingCartOutlinedIcon fontSize="small" />
+              Cart ({products.length})
+            </button>
+          </div>
         </div>
         <div className="left">
           <div className="item">
-            <img src="/img/ken.png" alt="" />
+            <img
+              src={`https://flagcdn.com/24x18/${countryCode}.png`}
+              alt={countryCode.toUpperCase()}
+            />
           </div>
 
-          <div className="item">
-            <Link className="link" to="/products/9">
-              Women
-            </Link>
-          </div>
-          <div className="item">
-            <Link className="link" to="/products/10">
-              Men
-            </Link>
-          </div>
-          <div className="item">
-            <Link className="link" to="/products/7">
-              Accessories
-            </Link>
-          </div>
+          {areas.map((area) => (
+            <div className="item" key={area.id}>
+              <Link className="link" to={`/area/${area.slug}`}>
+                {area.name}
+              </Link>
+            </div>
+          ))}
         </div>
         <div className="center">
           <Link className="link" to="/">
@@ -225,12 +296,6 @@ const Navbar = () => {
           </Link>
         </div>
         <div className="right">
-          <div className="item">
-            <Link className="link" to="https://habixgroup.top/giveaway.pdf">
-              Giveaway
-            </Link>
-          </div>
-
           <div className="item">
             <a
               className="link"
@@ -245,7 +310,7 @@ const Navbar = () => {
           <div className="icons">
             <button className="walletBtn" onClick={handleWalletButtonClick}>
               {walletAddress
-                ? `${formatBalance(hbxBalance)} $HBX`
+                ? `${formatBalance(usdcBalance)} USDC`
                 : "Connect Wallet"}
             </button>
             <div className="accountIconWrapper">
@@ -314,12 +379,16 @@ const Navbar = () => {
               <span>{products.length}</span>
             </div>
           </div>
-          <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-            ☰
+          <div
+            className="hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </div>
         </div>
       </div>
-      {open && <Cart />}
+      {open && <Cart onClose={() => setOpen(false)} />}
 
       {walletModalOpen && (
         <div

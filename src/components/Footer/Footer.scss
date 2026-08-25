@@ -49,9 +49,26 @@
     }
 
     .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .poweredBy {
+        font-size: 12px;
+        color: gray;
+        white-space: nowrap;
+      }
+
       img {
-        height: 140px;
-        width: 150px;
+        // newivanalogo.png has a lot of built-in side padding around the
+        // mark itself (a wide icon+wordmark lockup vs wrhse's tightly
+        // cropped wordmark), so matching bounding boxes doesn't match
+        // visual size — the actual glyphs would render much smaller.
+        // Matching by height with width left to scale naturally (its
+        // own aspect ratio, no stretch) lands the visible mark at
+        // roughly the same size as the wrhse logo next to it.
+        height: 40px;
+        width: auto;
       }
     }
   }
@@ -87,9 +104,10 @@
     }
 
     .bottom {
-      flex-direction: column;
+      // Both logos stay the same fixed size and side by side even here
+      // — only .left's own logo + copyright stack (below).
+      flex-wrap: wrap;
       gap: 20px;
-      align-items: flex-start;
 
       .left {
         flex-direction: column;
@@ -98,13 +116,6 @@
 
         .copyright {
           margin-left: 0;
-        }
-      }
-
-      .right {
-        img {
-          height: 110px;
-          width: 120px;
         }
       }
     }
@@ -138,13 +149,6 @@
 
         .copyright {
           font-size: 11px;
-        }
-      }
-
-      .right {
-        img {
-          height: 90px;
-          width: 100px;
         }
       }
     }

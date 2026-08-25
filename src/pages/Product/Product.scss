@@ -1,23 +1,40 @@
 .product {
-  padding: 20px 50px;
+  padding: 30px 50px 60px;
   display: flex;
   gap: 50px;
+  animation: pageFadeIn 0.4s ease;
 
   .left {
     flex: 1;
     display: flex;
-    gap: 20px;
+    gap: 16px;
     min-width: 0;
 
     .images {
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
 
       img {
         width: 100%;
         height: 150px;
         object-fit: cover;
         cursor: pointer;
-        margin-bottom: 10px;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        opacity: 0.7;
+        transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+
+        &.active {
+          opacity: 1;
+          border-color: #000;
+        }
       }
     }
 
@@ -28,6 +45,8 @@
         width: 100%;
         max-height: 800px;
         object-fit: cover;
+        border-radius: 16px;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.1);
       }
     }
   }
@@ -36,96 +55,173 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 18px;
     min-width: 0;
 
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: #111;
+    }
+
+    .soldBy {
+      align-self: flex-start;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: color 0.15s ease;
+
+      &::before {
+        content: "Sold by ";
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: normal;
+        color: #999;
+      }
+
+      &:hover {
+        color: #000;
+      }
+    }
+
     .price {
-      font-size: 30px;
-      color: #2879fe;
-      font-weight: 500;
+      font-size: 32px;
+      color: #000;
+      font-weight: 800;
     }
 
     p {
-      font-size: 18px;
-      font-weight: 300;
-      text-align: justify;
-      line-height: 1.6;
+      font-size: 16px;
+      font-weight: 400;
+      color: #444;
+      text-align: left;
+      line-height: 1.7;
+      margin: 0;
     }
 
-    .quantity {
+    .addRow {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
+      align-self: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .qtyStepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1.5px solid #e2e2e2;
+      border-radius: 10px;
+      padding: 4px;
 
       button {
-        width: 50px;
-        height: 50px;
+        width: 34px;
+        height: 34px;
         display: flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer;
         border: none;
+        background: none;
+        border-radius: 8px;
+        color: #1a1a1a;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.15s ease;
+
+        &:hover:not(:disabled) {
+          background-color: #f2f2f2;
+        }
+
+        &:disabled {
+          color: #ccc;
+          cursor: not-allowed;
+        }
+      }
+
+      span {
+        min-width: 28px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 15px;
       }
     }
 
     .add {
-      width: 250px;
-      padding: 10px;
-      background-color: #2879fe;
+      padding: 15px 32px;
+      background-color: #635bff;
       color: white;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 10px;
       cursor: pointer;
       border: none;
-      font-weight: 500;
-    }
-
-    .out-of-stock {
-      color: red;
+      border-radius: 10px;
       font-weight: 600;
       font-size: 14px;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+      &:hover {
+        background-color: #554ee0;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(99, 91, 255, 0.35);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
     }
 
-    .links {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-
-      .item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: #2879fe;
-        font-size: 14px;
-      }
+    .out-of-stock {
+      align-self: flex-start;
+      color: #b91c1c;
+      background: #fee2e2;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border-radius: 999px;
     }
 
     .info {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      color: gray;
-      font-size: 14px;
-      margin-top: 30px;
+      margin-top: 12px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
 
-      hr {
-        width: 200px;
-        border: 1px solid rgb(238, 237, 237);
+      .infoRow {
+        display: flex;
+        gap: 8px;
+        font-size: 14px;
+        color: #333;
+
+        .infoLabel {
+          min-width: 90px;
+          color: #999;
+          text-transform: uppercase;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          padding-top: 2px;
+        }
       }
-    }
-
-    hr {
-      border: 1px solid rgb(238, 237, 237);
     }
   }
 
   // Tablets
   @media (max-width: 992px) {
-    padding: 20px 30px;
+    padding: 24px 30px 40px;
     gap: 30px;
 
     .left {
@@ -150,14 +246,14 @@
   // Mobile
   @media (max-width: 768px) {
     flex-direction: column;
-    padding: 20px;
-    gap: 30px;
+    padding: 20px 20px 40px;
+    gap: 24px;
 
     .left {
       flex-direction: column;
 
       .images {
-        display: flex;
+        flex-direction: row;
         gap: 10px;
         overflow-x: auto;
         order: 2;
@@ -166,7 +262,6 @@
           min-width: 80px;
           width: 80px;
           height: 80px;
-          margin-bottom: 0;
           flex-shrink: 0;
         }
       }
@@ -182,10 +277,10 @@
     }
 
     .right {
-      gap: 20px;
+      gap: 14px;
 
       h1 {
-        font-size: 1.8rem;
+        font-size: 1.6rem;
       }
 
       .price {
@@ -196,21 +291,23 @@
         font-size: 15px;
       }
 
-      .out-of-stock {
-        font-size: 13px;
+      .addRow {
+        width: 100%;
       }
 
-      .info {
-        hr {
-          width: 100%;
-        }
+      .add {
+        flex: 1;
+      }
+
+      .out-of-stock {
+        font-size: 11px;
       }
     }
   }
 
   // Small phones
   @media (max-width: 480px) {
-    padding: 15px;
+    padding: 15px 15px 30px;
 
     .left {
       .images {
@@ -230,7 +327,7 @@
 
     .right {
       h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
       }
 
       .price {
@@ -240,22 +337,7 @@
       p {
         font-size: 14px;
       }
-
-      .quantity {
-        button {
-          width: 40px;
-          height: 40px;
-        }
-      }
-
-      .out-of-stock {
-        font-size: 12px;
-      }
-
-      .links {
-        flex-direction: column;
-        gap: 12px;
-      }
     }
   }
 }
+

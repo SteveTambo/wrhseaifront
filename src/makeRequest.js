@@ -1,19 +1,20 @@
 import axios from "axios";
 
-const tenantSlug = import.meta.env.VITE_TENANT_SLUG || "wrhse";
-
-const withTenantFilter = (url) => {
-  if (!url) return url;
-
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}[filters][tenantSlug][$eq]=${encodeURIComponent(tenantSlug)}`;
-};
-
+// withCredentials: true sends the httpOnly `token` cookie set by
+// /auth/login and /auth/register on every request — that's what
+// authenticates account-scoped calls (/account/me, /webthree/tenant-
+// payment-config/my-key, etc). There's no static storefront-read token
+// anymore: GET /products, /categories, /sub-categories, /areas, /stores
+// are genuinely public routes (see wrhseapi/routes), matching what
+// Strapi's Public role already meant in practice.
+//
+// No forced tenantSlug here — WRHSE is a shared marketplace (one site,
+// many tenant "stores"), not one deployment per tenant, so which
+// tenant/area/store a request is scoped to varies per page: a Store page
+// passes its own tenantSlug, an Area page passes areaSlug, and the
+// marketplace-wide homepage feed passes neither. Callers pass whatever
+// scoping they need directly as params.
 export const makeRequest = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  headers: {
-    Authorization: "bearer " + import.meta.env.VITE_API_TOKEN,
-  },
+  withCredentials: true,
 });
-
-export const tenantAwareGet = (url) => makeRequest.get(withTenantFilter(url));

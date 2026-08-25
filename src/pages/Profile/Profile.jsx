@@ -18,7 +18,6 @@ import "../Signup/Signup.scss";
 // payments API key.
 const Profile = () => {
   const dispatch = useDispatch();
-  const jwt = useSelector((state) => state.auth.jwt);
   const currentUser = useSelector((state) => state.auth.user);
 
   const [profileForm, setProfileForm] = useState({ username: "", email: "" });
@@ -40,7 +39,7 @@ const Profile = () => {
   // updated their profile from another session/device since.
   useEffect(() => {
     let cancelled = false;
-    fetchAccount(jwt)
+    fetchAccount()
       .then((data) => {
         if (!cancelled) {
           setProfileForm({ username: data.username, email: data.email });
@@ -73,13 +72,12 @@ const Profile = () => {
     setProfileSuccess(null);
     setProfileLoading(true);
     try {
-      const updated = await updateAccount({ jwt, ...profileForm });
-      dispatch(setCredentials({ jwt, user: { ...currentUser, ...updated } }));
+      const updated = await updateAccount(profileForm);
+      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
       setProfileSuccess("Profile updated.");
     } catch (err) {
       const message =
-        err?.response?.data?.error?.message ||
-        "Could not update your profile. Please try again.";
+        err?.response?.data?.message || "Could not update your profile. Please try again.";
       setProfileError(message);
     } finally {
       setProfileLoading(false);
@@ -102,14 +100,15 @@ const Profile = () => {
 
     setPasswordLoading(true);
     try {
-      const { jwt: newJwt, user } = await changePassword({ jwt, ...passwordForm });
-      dispatch(setCredentials({ jwt: newJwt, user }));
+      await changePassword({
+        currentPassword: passwordForm.currentPassword,
+        password: passwordForm.password,
+      });
       setPasswordSuccess("Password updated.");
       setPasswordForm({ currentPassword: "", password: "", passwordConfirmation: "" });
     } catch (err) {
       const message =
-        err?.response?.data?.error?.message ||
-        "Could not change your password. Please try again.";
+        err?.response?.data?.message || "Could not change your password. Please try again.";
       setPasswordError(message);
     } finally {
       setPasswordLoading(false);

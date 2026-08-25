@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
 import {
   Box,
   Button,
@@ -46,8 +45,6 @@ function validateTenantApiKey(key) {
 // checkout); this page doesn't call ivanaservertenant just to ask "is this
 // right?" before you've even tried using it.
 const AccountPayments = () => {
-  const jwt = useSelector((state) => state.auth.jwt);
-
   const [tenantApiKey, setTenantApiKeyInput] = useState("");
   const [result, setResult] = useState(null); // { tenantSlug, configured, keyPreview, updatedAt }
   const [saving, setSaving] = useState(false);
@@ -70,12 +67,13 @@ const AccountPayments = () => {
 
     setSaving(true);
     try {
-      const data = await setTenantPaymentConfig({ jwt, tenantApiKey: trimmedKey });
+      const data = await setTenantPaymentConfig({ tenantApiKey: trimmedKey });
       setResult(data);
       setSuccess("Tenant payments API key saved.");
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
-      const message = typeof raw === "string" ? raw : raw ? JSON.stringify(raw) : "Could not save that tenant API key. Check it's correct and try again.";
+      const message =
+        err?.response?.data?.message ||
+        "Could not save that tenant API key. Check it's correct and try again.";
       setError(message);
     } finally {
       setSaving(false);

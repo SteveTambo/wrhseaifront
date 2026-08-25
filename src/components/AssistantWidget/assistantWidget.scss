@@ -1,0 +1,202 @@
+.assistantWidget {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 900; // Below the cart overlay (998/999), above ordinary page content.
+
+  .assistantLauncher {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: #000;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    svg {
+      font-size: 26px;
+    }
+  }
+
+  .assistantPanel {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    width: 340px;
+    max-width: calc(100vw - 40px);
+    height: 440px;
+    max-height: calc(100vh - 140px);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.06),
+      0 20px 48px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: assistantPopIn 0.18s ease;
+  }
+
+  .assistantHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 700;
+    font-size: 14px;
+    color: #1a1a1a;
+
+    .assistantClose {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      color: #666;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background-color: #f2f2f2;
+        color: #000;
+      }
+    }
+  }
+
+  .assistantMessages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .assistantBubble {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    animation: assistantBubbleIn 0.15s ease;
+
+    &.assistant {
+      align-self: flex-start;
+      background: #f2f2f2;
+      color: #1a1a1a;
+      border-bottom-left-radius: 4px;
+    }
+
+    &.buyer {
+      align-self: flex-end;
+      background: #000;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    &.typing {
+      color: #999;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    &.error {
+      align-self: center;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12.5px;
+    }
+  }
+
+  .assistantInputRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #f0f0f0;
+
+    input {
+      flex: 1;
+      border: 1px solid #e2e2e2;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        border-color: #000;
+      }
+
+      &:disabled {
+        background: #f7f7f7;
+      }
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #000;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  @media (max-width: 480px) {
+    right: 12px;
+    bottom: 12px;
+
+    .assistantPanel {
+      width: calc(100vw - 24px);
+    }
+  }
+}
+
+@keyframes assistantPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes assistantBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

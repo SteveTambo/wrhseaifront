@@ -92,10 +92,16 @@
   font-size: 14px;
 }
 
+// Table columns get deliberate widths/alignment rather than leaving it to
+// browser auto-layout — that's what was producing the uneven spacing
+// (a wide gap before Edit/Delete, columns not lining up under their
+// headers). Numeric columns (Price, Quantity) are right-aligned, which
+// reads better for scanning a price list than left-aligned digits.
 .storeSetupTable {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  table-layout: fixed;
 
   th {
     text-align: left;
@@ -109,49 +115,103 @@
   }
 
   td {
-    padding: 10px;
+    padding: 12px 10px;
     border-bottom: 1px solid #f5f5f5;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+
+  .storeSetupThumbCol {
+    width: 64px;
+  }
+
+  .storeSetupTitleCol {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .storeSetupPriceCol,
+  .storeSetupQtyCol {
+    width: 110px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .storeSetupTypeCol {
+    width: 120px;
+  }
+
+  .storeSetupActionsCol {
+    width: 120px;
   }
 }
 
 .storeSetupThumb {
-  width: 48px;
+  img,
+  .storeSetupThumbEmpty {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
 
   img {
-    width: 40px;
-    height: 40px;
     object-fit: cover;
-    border-radius: 6px;
     display: block;
   }
 }
 
 .storeSetupThumbEmpty {
   display: block;
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
   background: #f2f2f2;
+}
+
+.storeSetupTypeBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: #444;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
 }
 
 .storeSetupRowActions {
   display: flex;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 16px;
   white-space: nowrap;
+
+  a,
+  button {
+    font-size: 13px;
+    font-weight: 600;
+  }
 
   a {
     color: #000;
-    font-weight: 600;
-    text-decoration: underline;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   button {
     background: none;
     border: none;
     color: #c0392b;
-    font-weight: 600;
     cursor: pointer;
     padding: 0;
+
+    &:hover:not(:disabled) {
+      text-decoration: underline;
+    }
 
     &:disabled {
       opacity: 0.6;
@@ -160,54 +220,136 @@
   }
 }
 
+// Below ~680px there's no longer room for 6 fixed table columns without
+// the actions column (Edit/Delete) getting pushed off-screen. Rebuild
+// each row as a stacked card instead of relying on horizontal scroll —
+// CSS-only (no markup/JS change beyond the data-label attributes already
+// on each <td>), using data-label to print each field's name inline via
+// ::before, the same "responsive table" idiom used industry-wide.
+@media (max-width: 680px) {
+  .storeSetupTable {
+    table-layout: auto;
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+
+      &:hover {
+        background: none;
+      }
+    }
+
+    td {
+      display: flex;
+      align-items: center;
+      border: none;
+      padding: 0;
+    }
+
+    .storeSetupThumbCol,
+    .storeSetupThumb {
+      width: auto;
+      order: 1;
+    }
+
+    .storeSetupTitleCol {
+      order: 2;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+    }
+
+    .storeSetupActionsCol,
+    .storeSetupRowActions {
+      order: 3;
+      width: auto;
+    }
+
+    .storeSetupPriceCol,
+    .storeSetupQtyCol,
+    .storeSetupTypeCol {
+      order: 4;
+      width: auto;
+      text-align: left;
+    }
+
+    // Price/Quantity carry a data-label (set in ProductsList.jsx) so a
+    // stacked card still shows which number is which, now that the
+    // column header ("Price (USDC)"/"Quantity") is hidden.
+    td[data-label]:not([data-label=""])::before {
+      content: attr(data-label) ": ";
+      color: #888;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+  }
+}
+
 .storeSetupForm {
   max-width: 520px;
 }
 
-.storeSetupImages {
+.storeImageField {
   margin: 20px 0;
-}
 
-.storeSetupImagesLabel {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #444;
-  margin-bottom: 8px;
-}
-
-.storeSetupImagesPreview {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.storeSetupImageThumb {
-  position: relative;
-  width: 72px;
-  height: 72px;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
+  .storeImageFieldLabel {
     display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 8px;
   }
 
-  button {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #000;
-    color: #fff;
-    border: none;
-    font-size: 13px;
-    line-height: 1;
-    cursor: pointer;
+  .storeImageFieldPreview {
+    position: relative;
+    width: 120px;
+    margin-bottom: 10px;
+
+    img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #f5f5f5;
+    }
+
+    button {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #000;
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+  }
+
+  .storeImageFieldRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .fieldHint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #888;
   }
 }
 

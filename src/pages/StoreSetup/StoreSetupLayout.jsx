@@ -1,10 +1,32 @@
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Box, Button, TextField, Typography, Alert, CircularProgress } from "@mui/material";
-import { resolveMyTenantSlug, fetchMySavedTenantApiKey } from "../../api/storeApi";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { resolveMyTenantSlug, fetchMySavedTenantApiKey, fetchMyCategories } from "../../api/storeApi";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
+import StoreProfileForm from "./StoreProfileForm";
+import CategoriesManager from "./CategoriesManager";
+import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import "./StoreSetup.scss";
+import "./StoreOnboarding.scss";
+
+const skipKey = (tenantSlug) => `wrhse_categories_skipped_${tenantSlug}`;
+
+// A step's content card — icon badge, heading, short description, then
+// whatever the step actually needs (a form, a manager, etc), optionally
+// a footer (used by the Categories step for its Continue/Skip actions).
+const StepCard = ({ icon: Icon, title, description, children, footer }) => (
+  <div className="onboardingCard">
+    <div className="onboardingCardIcon">
+      <Icon />
+    </div>
+    <h2>{title}</h2>
+    <p className="onboardingCardDescription">{description}</p>
+    <div className="onboardingCardBody">{children}</div>
+    {footer && <div className="onboardingCardFooter">{footer}</div>}
+  </div>
+);
 
 // Gate: nothing under /account/store renders until a tenant API key is
 // available. Most merchants reach here having already saved one via
@@ -12,11 +34,22 @@ import "./StoreSetup.scss";
 // (fetchMySavedTenantApiKey, keyed off the apiwrhse login — no re-typing
 // needed) before ever falling back to asking for one manually. Once
 // resolved, the key + tenantSlug are provided to every nested page via
-// context (see StoreSessionContext) instead of each page prompting
-// separately.
+// context (see StoreSessionContext).
+//
+// Past that gate, a SECOND gate runs: a guided, ordered setup wizard —
+// Store Details, then Categories, then Products — enforced regardless of
+// which /account/store/* URL is actually visited (a merchant typing
+// /account/store/products/new directly still sees whichever onboarding
+// step they haven't finished, not the product form). Products creation
+// works fine technically without a store profile or categories (the
+// backend doesn't require either), but a product created that way is
+// effectively unreachable in the marketplace — no Area page or Store
+// page would ever surface it — so this wizard exists purely to stop a
+// merchant from unknowingly creating orphaned, undiscoverable listings.
+// Re-evaluated fresh from the backend every time this layout mounts, not
+// a one-time flag — if a merchant later removes their only category,
+// they're correctly shown the Categories step again next visit.
 const StoreSetupLayout = () => {
-  const jwt = useSelector((state) => state.auth.jwt);
-
   const [tenantApiKeyInput, setTenantApiKeyInput] = useState("");
   const [session, setSession] = useState(null); // { tenantApiKey, tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
@@ -24,9 +57,18 @@ const StoreSetupLayout = () => {
   const [unlocking, setUnlocking] = useState(false);
   const [error, setError] = useState(null);
 
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  const [myStore, setMyStore] = useState(null);
+  // categoriesDone gates the wizard (only flips on an explicit Continue/
+  // Skip click); hasCategories just tracks whether the Continue button
+  // should be enabled. Keeping them separate means adding a category
+  // doesn't yank the merchant out of this step before they're ready.
+  const [categoriesDone, setCategoriesDone] = useState(false);
+  const [hasCategories, setHasCategories] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
-    fetchMySavedTenantApiKey(jwt)
+    fetchMySavedTenantApiKey()
       .then(({ tenantApiKey, tenantSlug }) => {
         if (cancelled) return;
         if (tenantApiKey && tenantSlug) {
@@ -46,7 +88,35 @@ const StoreSetupLayout = () => {
     return () => {
       cancelled = true;
     };
-  }, [jwt]);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    setCheckingOnboarding(true);
+    Promise.all([fetchMyStoreProfile(), fetchMyCategories(session.tenantSlug)])
+      .then(([store, categories]) => {
+        if (cancelled) return;
+        setMyStore(store);
+        setHasCategories(categories.length > 0);
+        const skipped = localStorage.getItem(skipKey(session.tenantSlug)) === "1";
+        setCategoriesDone(categories.length > 0 || skipped);
+      })
+      .catch(() => {
+        // Fails open — if this check itself fails, don't trap a merchant
+        // who may already be fully set up behind a broken loading state.
+        if (!cancelled) {
+          setMyStore({});
+          setCategoriesDone(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingOnboarding(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
 
   const handleUnlock = async (e) => {
     e.preventDefault();
@@ -59,16 +129,18 @@ const StoreSetupLayout = () => {
       const tenantSlug = await resolveMyTenantSlug(trimmedKey);
       setSession({ tenantApiKey: trimmedKey, tenantSlug });
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
       const message =
-        typeof raw === "string"
-          ? raw
-          : raw?.message ||
-            "Could not verify that tenant API key. Check it's correct and try again.";
+        err?.response?.data?.message ||
+        "Could not verify that tenant API key. Check it's correct and try again.";
       setError(message);
     } finally {
       setUnlocking(false);
     }
+  };
+
+  const handleSkipCategories = () => {
+    localStorage.setItem(skipKey(session.tenantSlug), "1");
+    setCategoriesDone(true);
   };
 
   if (checkingSaved) {
@@ -130,6 +202,18 @@ const StoreSetupLayout = () => {
     );
   }
 
+  if (checkingOnboarding) {
+    return (
+      <Box className="authPage">
+        <CircularProgress size={28} />
+      </Box>
+    );
+  }
+
+  const storeDone = !!myStore;
+  const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
+  const fullyOnboarded = activeStepIndex === 2;
+
   return (
     <StoreSessionProvider value={session}>
       <div className="storeSetup">
@@ -138,23 +222,64 @@ const StoreSetupLayout = () => {
             <h1>Store setup</h1>
             <span className="storeSetupTenant">Tenant: {session.tenantSlug}</span>
           </div>
-          <button
-            type="button"
-            className="storeSetupLock"
-            onClick={() => setSession(null)}
-          >
+          <button type="button" className="storeSetupLock" onClick={() => setSession(null)}>
             Lock
           </button>
         </div>
-        <nav className="storeSetupTabs">
-          <NavLink to="/account/store/products" end>
-            Products
-          </NavLink>
-          <NavLink to="/account/store/categories">Categories</NavLink>
-        </nav>
-        <div className="storeSetupContent">
-          <Outlet />
-        </div>
+
+        {!fullyOnboarded ? (
+          <div className="onboardingWizard">
+            <OnboardingStepper activeIndex={activeStepIndex} />
+
+            {activeStepIndex === 0 && (
+              <StepCard
+                icon={STEPS[0].icon}
+                title="Set up your store"
+                description="This is how your store appears to buyers browsing the marketplace — pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
+              >
+                <StoreProfileForm hideIntro onSaved={(store) => setMyStore(store)} />
+              </StepCard>
+            )}
+
+            {activeStepIndex === 1 && (
+              <StepCard
+                icon={STEPS[1].icon}
+                title="Organize your catalog"
+                description="Add at least one category so buyers can browse your store by type. You can always add more later, or skip this for now."
+                footer={
+                  <>
+                    <button type="button" className="onboardingSkip" onClick={handleSkipCategories}>
+                      Skip for now
+                    </button>
+                    <Button
+                      variant="contained"
+                      endIcon={<ArrowForwardIcon />}
+                      disabled={!hasCategories}
+                      onClick={() => setCategoriesDone(true)}
+                    >
+                      Continue
+                    </Button>
+                  </>
+                }
+              >
+                <CategoriesManager onCategoriesChange={(cats) => setHasCategories(cats.length > 0)} />
+              </StepCard>
+            )}
+          </div>
+        ) : (
+          <>
+            <nav className="storeSetupTabs">
+              <NavLink to="/account/store/products" end>
+                Products
+              </NavLink>
+              <NavLink to="/account/store/categories">Categories</NavLink>
+              <NavLink to="/account/store/profile">Store Profile</NavLink>
+            </nav>
+            <div className="storeSetupContent">
+              <Outlet />
+            </div>
+          </>
+        )}
       </div>
     </StoreSessionProvider>
   );

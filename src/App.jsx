@@ -2,8 +2,10 @@ import { Children } from "react";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
+import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
 import Home from "./pages/Home/Home";
-import Products from "./pages/Products/Products";
+import Area from "./pages/Area/Area";
+import Store from "./pages/Store/Store";
 import Product from "./pages/Product/Product";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
@@ -15,6 +17,7 @@ import StoreSetupLayout from "./pages/StoreSetup/StoreSetupLayout";
 import ProductsList from "./pages/StoreSetup/ProductsList";
 import ProductForm from "./pages/StoreSetup/ProductForm";
 import CategoriesManager from "./pages/StoreSetup/CategoriesManager";
+import StoreProfileForm from "./pages/StoreSetup/StoreProfileForm";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 
 import "./app.scss";
@@ -25,6 +28,7 @@ const Layout = () => {
       <Navbar />
       <Outlet />
       <Footer />
+      <AssistantWidget />
     </div>
   );
 };
@@ -39,8 +43,12 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: "/products/:id",
-        element: <Products />,
+        path: "/area/:slug",
+        element: <Area />,
+      },
+      {
+        path: "/store/:tenantSlug",
+        element: <Store />,
       },
       {
         path: "/product/:id",
@@ -91,6 +99,7 @@ const router = createBrowserRouter([
           { path: "products/new", element: <ProductForm /> },
           { path: "products/:id/edit", element: <ProductForm /> },
           { path: "categories", element: <CategoriesManager /> },
+          { path: "profile", element: <StoreProfileForm /> },
         ],
       },
     ],

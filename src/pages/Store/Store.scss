@@ -1,0 +1,180 @@
+.storePage {
+  animation: pageFadeIn 0.4s ease;
+
+  &.storeNotFound {
+    padding: 60px;
+    text-align: center;
+    color: gray;
+  }
+
+  .storeBanner {
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    background-color: #1a1a1a;
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 30px;
+
+    .storeBannerContent {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 50px;
+      background: rgba(0, 0, 0, 0.45);
+      width: 100%;
+      color: white;
+
+      .storeLogo {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: white;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        text-transform: uppercase;
+      }
+
+      p {
+        font-size: 0.9rem;
+        opacity: 0.85;
+        margin-top: 4px;
+      }
+    }
+  }
+
+  .storeBody {
+    padding: 0 50px 30px;
+    display: flex;
+    gap: 30px;
+
+    .left {
+      flex: 1;
+      position: sticky;
+      height: fit-content;
+      top: 50px;
+      background-color: #fafafa;
+      border: 1px solid #f0f0f0;
+      border-radius: 16px;
+      padding: 26px 24px;
+
+      .filterItem {
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #e8e8e8;
+
+        &:last-child {
+          padding-bottom: 0;
+          margin-bottom: 0;
+          border-bottom: none;
+        }
+
+        h2 {
+          flex: 0 0 100%; // Own full-width row — otherwise it's just the
+          // first flex item and shares a line with the first chip below.
+          font-weight: 700;
+          font-size: 0.78rem;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: #8a8a8a;
+          margin-bottom: 16px;
+        }
+
+        // Native checkboxes/radios read as dated browser chrome — traded
+        // for pill "chip" toggles instead: the raw input stays in the DOM
+        // (still keyboard/screen-reader operable, still what actually
+        // holds checked state) but is visually hidden, and its sibling
+        // <label> becomes the clickable chip. `input:checked + label`
+        // drives the filled/active look.
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .inputItem {
+          margin: 0;
+          display: contents; // input + label become direct flex children of .filterItem's row above.
+
+          input[type="checkbox"],
+          input[type="radio"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+
+            &:focus-visible + label {
+              outline: 2px solid #000;
+              outline-offset: 2px;
+            }
+          }
+
+          label {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: #333;
+            background: #fff;
+            border: 1.5px solid #e2e2e2;
+            border-radius: 999px;
+            padding: 9px 16px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+
+            &::before {
+              content: "";
+              width: 0;
+              opacity: 0;
+              transition: width 0.16s ease, opacity 0.16s ease;
+            }
+
+            &:hover {
+              border-color: #b5b5b5;
+            }
+          }
+
+          input:checked + label {
+            background: #000;
+            border-color: #000;
+            color: #fff;
+
+            &::before {
+              content: "✓";
+              width: 12px;
+              opacity: 1;
+            }
+          }
+        }
+      }
+    }
+
+    .right {
+      flex: 3;
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .storeBanner .storeBannerContent {
+      padding: 16px 20px;
+    }
+
+    .storeBody {
+      flex-direction: column;
+      padding: 0 20px 20px;
+
+      .left {
+        position: static;
+        width: 100%;
+      }
+    }
+  }
+}

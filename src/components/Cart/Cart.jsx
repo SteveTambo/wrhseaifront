@@ -1,10 +1,13 @@
-//rmdir /s /q node_modules\.strapi
 import React, { useState } from "react";
 import "./Cart.scss";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { useSelector, useDispatch } from "react-redux";
-import { removeItem, resetCart } from "../../redux/cartReducer";
+import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import { createPaymentIntent } from "../../createPaymentIntent";
 
@@ -56,7 +59,7 @@ const SUPPLIER_PAYOUT_RATE = 0.7;
 
 const STEP = { FORM: "FORM", SUCCESS: "SUCCESS" };
 
-const Cart = () => {
+const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
   const dispatch = useDispatch();
 
@@ -173,8 +176,13 @@ const Cart = () => {
       // as a green light to pay.
       console.error("Eligibility check error:", err);
       setEligibilityStatus("rejected");
+      // wrhseapi's own create-payment-intent errors come back as
+      // { message } (e.g. "no tenant payments key configured yet");
+      // ivanaservertenant's upstream errors (proxied through unchanged)
+      // use { error: { message } } — check both.
       setPaymentError(
-        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+          err.response?.data?.error?.message ||
           "Could not verify eligibility. Please try again.",
       );
       return null;
@@ -379,56 +387,108 @@ const Cart = () => {
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
+  const isEmpty = !products || products.length === 0;
+
   return (
-    <div className="cart">
-      <h1>Products in your cart</h1>
+    <>
+      <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
+      <div className="cart">
+        <div className="cartHeader">
+          <h1>Your cart{!isEmpty && ` (${products.length})`}</h1>
+          <button
+            type="button"
+            className="cartClose"
+            onClick={onClose}
+            aria-label="Close cart"
+          >
+            <CloseIcon fontSize="small" />
+          </button>
+        </div>
 
-      {products?.map((item) => (
-        <div className="item" key={item.id}>
-          <img src={item.img || ""} alt="" />
-          <div className="details">
-            <h1>{item.title}</h1>
-            <p>{item.desc?.substring(0, 100)}</p>
-            <div className="price">
-              {item.quantity} x ${item.price} USDC
-            </div>
+        {isEmpty ? (
+          <div className="cartEmpty">
+            <ShoppingCartOutlinedIcon />
+            <p>Your cart is empty</p>
+            <span>Add something you like and it'll show up here.</span>
           </div>
-          <DeleteOutlinedIcon
-            className="delete"
-            onClick={() => dispatch(removeItem(item.id))}
-          />
-        </div>
-      ))}
+        ) : (
+          <>
+            <div className="cartItems">
+              {products.map((item) => (
+                <div className="item" key={item.id}>
+                  <img src={item.img || ""} alt="" />
+                  <div className="details">
+                    <h2>{item.title}</h2>
+                    <div className="qtyStepper">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))
+                        }
+                        aria-label={`Decrease quantity of ${item.title}`}
+                      >
+                        <RemoveIcon fontSize="inherit" />
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))
+                        }
+                        aria-label={`Increase quantity of ${item.title}`}
+                      >
+                        <AddIcon fontSize="inherit" />
+                      </button>
+                    </div>
+                    <div className="price">${item.price} USDC</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="delete"
+                    aria-label={`Remove ${item.title}`}
+                    onClick={() => dispatch(removeItem(item.id))}
+                  >
+                    <DeleteOutlinedIcon fontSize="small" />
+                  </button>
+                </div>
+              ))}
+            </div>
 
-      <div className="total">
-        <span>SUBTOTAL</span>
-        <span>${netAmount().toFixed(2)} USDC</span>
-      </div>
-      <div className="total">
-        <span>VAT (16%)</span>
-        <span>${vatAmount().toFixed(2)} USDC</span>
-      </div>
-      <div className="total">
-        <span>Transaction Fee (1%)</span>
-        <span>${transactionFee().toFixed(2)} USDC</span>
-      </div>
-      {isConsignmentOrder() && (
-        <div className="total">
-          <span>Supplier settlement (est.)</span>
-          <span>${totalSupplierAmount().toFixed(2)} USDC</span>
-        </div>
-      )}
-      <div className="total">
-        <span>TOTAL</span>
-        <span>${totalAmount().toFixed(2)} USDC</span>
-      </div>
-      <button onClick={handleCheckoutClick} disabled={products.length === 0}>
-        PROCEED TO CHECKOUT
-      </button>
+            <div className="totals">
+              <div className="total">
+                <span>Subtotal</span>
+                <span>${netAmount().toFixed(2)} USDC</span>
+              </div>
+              <div className="total">
+                <span>VAT (16%)</span>
+                <span>${vatAmount().toFixed(2)} USDC</span>
+              </div>
+              <div className="total">
+                <span>Transaction fee (1%)</span>
+                <span>${transactionFee().toFixed(2)} USDC</span>
+              </div>
+              {isConsignmentOrder() && (
+                <div className="total">
+                  <span>Supplier settlement (est.)</span>
+                  <span>${totalSupplierAmount().toFixed(2)} USDC</span>
+                </div>
+              )}
+              <div className="total grandTotal">
+                <span>Total</span>
+                <span>${totalAmount().toFixed(2)} USDC</span>
+              </div>
+            </div>
 
-      <span className="reset" onClick={() => dispatch(resetCart())}>
-        Reset Cart
-      </span>
+            <button className="checkoutBtn" onClick={handleCheckoutClick}>
+              Proceed to checkout
+            </button>
+
+            <button className="reset" onClick={() => dispatch(resetCart())}>
+              Reset cart
+            </button>
+          </>
+        )}
+      </div>
 
       {/* ── CHECKOUT DIALOG ── */}
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
@@ -617,7 +677,7 @@ const Cart = () => {
                     <CircularProgress size={16} color="inherit" />
                   ) : (
                     <img
-                      src="/img/ivanalogo.png"
+                      src="/img/newivanalogo.png"
                       alt=""
                       className="hbx-pay-btn__logo"
                     />
@@ -648,9 +708,9 @@ const Cart = () => {
         closeOnClick
         pauseOnHover
         draggable
-        theme="colored"
+        theme="light"
       />
-    </div>
+    </>
   );
 };
 

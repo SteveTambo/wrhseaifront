@@ -1,5 +1,5 @@
 import React from "react";
-import Categories from "../../components/Categories/Categories";
+import AreaTiles from "../../components/AreaTiles/AreaTiles";
 import Contact from "../../components/Contact/Contact";
 import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts";
 import Slider from "../../components/Slider/Slider";
@@ -9,7 +9,7 @@ const Home = () => {
     <div className="home">
       <Slider />
       <FeaturedProducts type="featured" />
-      <Categories />
+      <AreaTiles />
       <FeaturedProducts type="trending" />
       <Contact />
     </div>

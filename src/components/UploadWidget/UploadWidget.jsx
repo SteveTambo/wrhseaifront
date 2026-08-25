@@ -8,17 +8,36 @@ import "./UploadWidget.scss";
 // api::product.product.img's schema comment: "no longer a Strapi media
 // upload"), same as Cradle's listing photos, just written to Cloudinary
 // under its own preset/folder instead — see VITE_CLOUDINARY_UPLOAD_PRESET.
-function UploadWidget({ uwConfig, setState }) {
+// onUpload(url) fires with the raw Cloudinary secure_url once per
+// successful upload — the caller decides what to do with it (append to
+// an array of images, replace a single logo/banner field, etc), rather
+// than this component assuming array-shaped state.
+function UploadWidget({ uwConfig, onUpload }) {
   const [loaded, setLoaded] = useState(false);
   const widgetRef = useRef(null);
 
   useEffect(() => {
     if (loaded) return;
-    const existing = document.getElementById("cloudinary-upload-widget-script");
-    if (existing) {
+
+    // window.cloudinary is the actual thing this component needs — a
+    // script TAG existing in the DOM doesn't mean the (async) script has
+    // finished executing yet. Trusting tag-presence as a loaded-proxy is
+    // exactly what broke under React.StrictMode's double-invoked effects
+    // (see main.jsx): the second invocation found the first invocation's
+    // still-loading tag and immediately called setLoaded(true), so the
+    // widget-creation effect below ran window.cloudinary.createUploadWidget
+    // before window.cloudinary actually existed.
+    if (window.cloudinary) {
       setLoaded(true);
       return;
     }
+
+    const existing = document.getElementById("cloudinary-upload-widget-script");
+    if (existing) {
+      existing.addEventListener("load", () => setLoaded(true));
+      return;
+    }
+
     const script = document.createElement("script");
     script.setAttribute("async", "");
     script.setAttribute("id", "cloudinary-upload-widget-script");
@@ -38,7 +57,7 @@ function UploadWidget({ uwConfig, setState }) {
           return;
         }
         if (result?.event === "success") {
-          setState((prev) => [...prev, result.info.secure_url]);
+          onUpload(result.info.secure_url);
         }
       },
     );

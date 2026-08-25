@@ -2,19 +2,21 @@ import axios from "axios";
 import { makeRequest } from "../makeRequest";
 
 // Store Setup — lets a logged-in merchant manage their own product catalog
-// directly, instead of the "single tenant" assumption that this was always
-// done through the Strapi admin panel. Two trust levels here:
+// directly. Two trust levels here:
 //
-//   - READS (list products/categories/sub-categories) reuse makeRequest's
-//     shared storefront read token, filtered by the merchant's OWN
-//     tenantSlug — resolved once via resolveMyTenantSlug, NOT the static
-//     VITE_TENANT_SLUG env fallback makeRequest's tenantAwareGet uses
-//     (that's this deployment's single default tenant, not "whoever's
-//     logged in").
-//   - WRITES (create/update/delete) go through a separate client carrying
-//     ONLY the tenant API key, same trust level as AccountPayments/
-//     tenantConfigApi.js — never persisted, held in memory for the
-//     duration of a Store Setup session only (see StoreSetupLayout).
+//   - READS (list products/categories/sub-categories) reuse makeRequest,
+//     explicitly filtered by the merchant's OWN tenantSlug (resolved via
+//     resolveMyTenantSlug below) — makeRequest itself has no default
+//     tenant, since WRHSE is a shared marketplace, not one deployment
+//     per tenant.
+//   - WRITES (create/update/delete) go through the logged-in apiwrhse
+//     account's own httpOnly cookie (withCredentials), NOT the tenant API
+//     key — wrhseapi resolves the tenant server-side from that account's
+//     already-registered TenantPaymentConfig row (middleware/
+//     accountTenantScope.js) instead of re-verifying the key against
+//     ivanaservertenant on every write. tenantApiKey params below are
+//     kept only for resolveMyTenantSlug (the manual-entry/unlock path,
+//     which still has to verify a key it's never seen before).
 const writeClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
@@ -23,122 +25,100 @@ function authHeaders(tenantApiKey) {
   return { headers: { "x-tenant-api-key": tenantApiKey } };
 }
 
+// Catalog writes: the apiwrhse login cookie, not the tenant key.
+const withAccount = { withCredentials: true };
+
 // GET /webthree/tenant/me — resolves "who am I" from the tenant API key
-// alone (see api/webthree/controllers/webthree.js's myTenant action).
+// alone (see controllers/webthree.controller.js's myTenant action).
 export async function resolveMyTenantSlug(tenantApiKey) {
-  const { data } = await writeClient.get(
-    "/webthree/tenant/me",
-    authHeaders(tenantApiKey),
-  );
+  const { data } = await writeClient.get("/webthree/tenant/me", authHeaders(tenantApiKey));
   return data.tenantSlug;
 }
 
 // GET /webthree/tenant-payment-config/my-key — the reverse lookup: given
-// the logged-in apiwrhse JWT (not the tenant key), returns whichever tenant
-// API key this account already saved via AccountPayments, if any. Lets
-// StoreSetupLayout skip the manual key-entry step entirely for a merchant
-// who's already configured payments. Returns { tenantApiKey: null,
-// tenantSlug: null } if nothing's saved yet — not an error, just "not set
-// up yet".
-export async function fetchMySavedTenantApiKey(jwt) {
+// the logged-in account (httpOnly cookie, not the tenant key), returns
+// whichever tenant API key this account already saved via
+// AccountPayments, if any. Returns { tenantApiKey: null, tenantSlug: null }
+// if nothing's saved yet — not an error, just "not set up yet".
+export async function fetchMySavedTenantApiKey() {
   const { data } = await writeClient.get("/webthree/tenant-payment-config/my-key", {
-    headers: { Authorization: `Bearer ${jwt}` },
+    withCredentials: true,
   });
   return data; // { tenantApiKey, tenantSlug }
 }
 
-// ─── Products ──────────────────────────────────────────────────────────────
+// ─── Products ──────────────────────────────────────────────────────────
 
 export async function fetchMyProducts(tenantSlug) {
   const { data } = await makeRequest.get("/products", {
-    params: {
-      "filters[tenantSlug][$eq]": tenantSlug,
-      "populate[categories]": true,
-      "populate[sub_categories]": true,
-      sort: "createdAt:desc",
-      "pagination[pageSize]": 100,
-    },
+    params: { tenantSlug, sort: "createdAt:desc", pageSize: 100 },
   });
   return data.data;
 }
 
 export async function fetchProduct(id) {
-  const { data } = await makeRequest.get(`/products/${id}`, {
-    params: { "populate[categories]": true, "populate[sub_categories]": true },
-  });
+  const { data } = await makeRequest.get(`/products/${id}`);
   return data.data;
 }
 
-export async function createProduct(tenantApiKey, fields) {
+export async function createProduct(fields, idempotencyKey) {
   const { data } = await writeClient.post(
     "/products",
-    { data: fields },
-    authHeaders(tenantApiKey),
+    { data: fields, idempotencyKey },
+    withAccount,
   );
   return data.data;
 }
 
-export async function updateProduct(tenantApiKey, id, fields) {
-  const { data } = await writeClient.put(
-    `/products/${id}`,
-    { data: fields },
-    authHeaders(tenantApiKey),
-  );
+export async function updateProduct(id, fields) {
+  const { data } = await writeClient.put(`/products/${id}`, { data: fields }, withAccount);
   return data.data;
 }
 
-export async function deleteProduct(tenantApiKey, id) {
-  await writeClient.delete(`/products/${id}`, authHeaders(tenantApiKey));
+export async function deleteProduct(id) {
+  await writeClient.delete(`/products/${id}`, withAccount);
 }
 
-// ─── Categories ────────────────────────────────────────────────────────────
+// ─── Categories ────────────────────────────────────────────────────────
 
 export async function fetchMyCategories(tenantSlug) {
   const { data } = await makeRequest.get("/categories", {
-    params: {
-      "filters[tenantSlug][$eq]": tenantSlug,
-      sort: "title:asc",
-      "pagination[pageSize]": 100,
-    },
+    params: { tenantSlug, sort: "title:asc", pageSize: 100 },
   });
   return data.data;
 }
 
-export async function createCategory(tenantApiKey, fields) {
+export async function createCategory(fields, idempotencyKey) {
   const { data } = await writeClient.post(
     "/categories",
-    { data: fields },
-    authHeaders(tenantApiKey),
+    { data: fields, idempotencyKey },
+    withAccount,
   );
   return data.data;
 }
 
-export async function deleteCategory(tenantApiKey, id) {
-  await writeClient.delete(`/categories/${id}`, authHeaders(tenantApiKey));
+export async function deleteCategory(id) {
+  await writeClient.delete(`/categories/${id}`, withAccount);
 }
 
-// ─── Sub-categories ────────────────────────────────────────────────────────
+// ─── Sub-categories ──────────────────────────────────────────────────────
 
 export async function fetchMySubCategories(tenantSlug) {
   const { data } = await makeRequest.get("/sub-categories", {
-    params: {
-      "filters[tenantSlug][$eq]": tenantSlug,
-      sort: "title:asc",
-      "pagination[pageSize]": 100,
-    },
+    params: { tenantSlug, sort: "title:asc", pageSize: 100 },
   });
   return data.data;
 }
 
-export async function createSubCategory(tenantApiKey, fields) {
+export async function createSubCategory(fields, idempotencyKey) {
   const { data } = await writeClient.post(
     "/sub-categories",
-    { data: fields },
-    authHeaders(tenantApiKey),
+    { data: fields, idempotencyKey },
+    withAccount,
   );
   return data.data;
 }
 
-export async function deleteSubCategory(tenantApiKey, id) {
-  await writeClient.delete(`/sub-categories/${id}`, authHeaders(tenantApiKey));
+export async function deleteSubCategory(id) {
+  await writeClient.delete(`/sub-categories/${id}`, withAccount);
 }

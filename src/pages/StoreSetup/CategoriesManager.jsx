@@ -18,13 +18,22 @@ import { useStoreSession } from "./StoreSessionContext";
 function EntitySection({ label, items, onCreate, onDelete, creating, deletingId, withImage }) {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
+  // Reused across every retry of the SAME entry (a failed submit leaves
+  // title/img filled in, so a follow-up click is a retry, not a new
+  // entry) — see wrhseapi's lib/idempotentCreate.js. Only re-minted after
+  // a successful create, for the NEXT entry.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await onCreate({ title: title.trim(), ...(withImage && img.trim() ? { img: img.trim() } : {}) });
+    await onCreate(
+      { title: title.trim(), ...(withImage && img.trim() ? { img: img.trim() } : {}) },
+      idempotencyKey,
+    );
     setTitle("");
     setImg("");
+    setIdempotencyKey(crypto.randomUUID());
   };
 
   return (
@@ -75,8 +84,11 @@ function EntitySection({ label, items, onCreate, onDelete, creating, deletingId,
   );
 }
 
-const CategoriesManager = () => {
-  const { tenantApiKey, tenantSlug } = useStoreSession();
+// onCategoriesChange (optional) fires with the current categories array
+// whenever it changes — lets a parent (the onboarding wizard) track "has
+// this tenant added at least one category yet" without a second fetch.
+const CategoriesManager = ({ onCategoriesChange }) => {
+  const { tenantSlug } = useStoreSession();
 
   const [categories, setCategories] = useState(null);
   const [subCategories, setSubCategories] = useState(null);
@@ -96,15 +108,19 @@ const CategoriesManager = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug]);
 
-  const handleCreateCategory = async (fields) => {
+  useEffect(() => {
+    if (categories !== null) onCategoriesChange?.(categories);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories]);
+
+  const handleCreateCategory = async (fields, idempotencyKey) => {
     setCreatingCategory(true);
     setError(null);
     try {
-      await createCategory(tenantApiKey, fields);
+      await createCategory(fields, idempotencyKey);
       await loadCategories();
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
-      setError(typeof raw === "string" ? raw : raw?.message || "Could not add that category.");
+      setError(err?.response?.data?.message || "Could not add that category.");
     } finally {
       setCreatingCategory(false);
     }
@@ -114,25 +130,23 @@ const CategoriesManager = () => {
     if (!window.confirm("Delete this category?")) return;
     setDeletingCategoryId(id);
     try {
-      await deleteCategory(tenantApiKey, id);
+      await deleteCategory(id);
       setCategories((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
-      setError(typeof raw === "string" ? raw : raw?.message || "Could not delete that category.");
+      setError(err?.response?.data?.message || "Could not delete that category.");
     } finally {
       setDeletingCategoryId(null);
     }
   };
 
-  const handleCreateSubCategory = async (fields) => {
+  const handleCreateSubCategory = async (fields, idempotencyKey) => {
     setCreatingSubCategory(true);
     setError(null);
     try {
-      await createSubCategory(tenantApiKey, fields);
+      await createSubCategory(fields, idempotencyKey);
       await loadSubCategories();
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
-      setError(typeof raw === "string" ? raw : raw?.message || "Could not add that sub-category.");
+      setError(err?.response?.data?.message || "Could not add that sub-category.");
     } finally {
       setCreatingSubCategory(false);
     }
@@ -142,11 +156,10 @@ const CategoriesManager = () => {
     if (!window.confirm("Delete this sub-category?")) return;
     setDeletingSubCategoryId(id);
     try {
-      await deleteSubCategory(tenantApiKey, id);
+      await deleteSubCategory(id);
       setSubCategories((prev) => prev.filter((s) => s.id !== id));
     } catch (err) {
-      const raw = err?.response?.data?.error ?? err?.message ?? null;
-      setError(typeof raw === "string" ? raw : raw?.message || "Could not delete that sub-category.");
+      setError(err?.response?.data?.message || "Could not delete that sub-category.");
     } finally {
       setDeletingSubCategoryId(null);
     }

@@ -8,7 +8,11 @@ import {
   Typography,
   Alert,
   CircularProgress,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { login } from "../../api/authApi";
 import { setCredentials } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
@@ -22,6 +26,7 @@ const Login = () => {
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -33,13 +38,13 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const { jwt, user } = await login(form);
-      dispatch(setCredentials({ jwt, user }));
+      const user = await login(form);
+      dispatch(setCredentials({ user }));
       const redirectTo = location.state?.from?.pathname || "/account/payments";
       navigate(redirectTo, { replace: true });
     } catch (err) {
       const message =
-        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
         "Could not log in. Check your username/email and password.";
       setError(message);
     } finally {
@@ -88,10 +93,30 @@ const Login = () => {
               margin="normal"
               label="Password"
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={handleChange}
               required
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        tabIndex={-1}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? (
+                          <VisibilityOffOutlinedIcon fontSize="small" />
+                        ) : (
+                          <VisibilityOutlinedIcon fontSize="small" />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
             <Typography variant="body2" align="right" sx={{ mt: 0.5 }}>
               <Link to="/forgot-password">Forgot your password?</Link>

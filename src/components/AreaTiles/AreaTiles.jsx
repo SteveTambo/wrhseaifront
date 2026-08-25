@@ -1,0 +1,34 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "./AreaTiles.scss";
+import { fetchAreas } from "../../api/marketplaceApi";
+
+// Homepage/nav entry point into the marketplace — one tile per Area
+// (Fashion Merch, Accessories, ...), data-driven so a new area (seeded
+// via wrhseapi's scripts/seed-areas.js) shows up here with no code
+// change. Replaces the old hardcoded Categories.jsx tiles, which linked
+// to specific category ids from the pre-multitenant single-tenant data.
+const AreaTiles = () => {
+  const [areas, setAreas] = useState(null);
+
+  useEffect(() => {
+    fetchAreas()
+      .then(setAreas)
+      .catch(() => setAreas([]));
+  }, []);
+
+  if (!areas || areas.length === 0) return null;
+
+  return (
+    <div className="areaTiles">
+      {areas.map((area) => (
+        <Link className="areaTile" to={`/area/${area.slug}`} key={area.id}>
+          {area.imageUrl && <img src={area.imageUrl} alt="" />}
+          <span className="areaTileLabel">{area.name}</span>
+        </Link>
+      ))}
+    </div>
+  );
+};
+
+export default AreaTiles;

@@ -1,0 +1,230 @@
+// Guided first-time setup wizard (Store Details -> Categories -> unlock
+// Products). WRHSE's own black-primary brand system throughout — see
+// .storeSetupPanel/.authCard in StoreSetup.scss/Signup.scss for the
+// source of these exact tokens (#000 primary, #f0f0f0 borders, the same
+// card shadow), not a different app's colors.
+
+.onboardingWizard {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+// ─── Stepper ──────────────────────────────────────────────────────────
+
+.onboardingStepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.onboardingStepperNode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.onboardingStepperCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #e2e2e2;
+  color: #bbb;
+  background: #fff;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.onboardingStepperLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  text-align: center;
+}
+
+.onboardingStepperNode.current {
+  .onboardingStepperCircle {
+    border-color: #000;
+    color: #000;
+  }
+
+  .onboardingStepperLabel {
+    color: #000;
+  }
+}
+
+.onboardingStepperNode.complete {
+  .onboardingStepperCircle {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+
+  .onboardingStepperLabel {
+    color: #000;
+  }
+}
+
+.onboardingStepperLine {
+  flex: 1;
+  height: 1.5px;
+  background: #e2e2e2;
+  margin-top: 22px;
+  transition: background 0.2s ease;
+
+  &.filled {
+    background: #000;
+  }
+}
+
+// ─── Step card ────────────────────────────────────────────────────────
+
+.onboardingCard {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 16px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 16px 40px rgba(0, 0, 0, 0.06);
+  padding: 40px;
+  text-align: center;
+
+  @media (max-width: 600px) {
+    padding: 28px 20px;
+  }
+}
+
+.onboardingCardIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+
+  svg {
+    font-size: 28px;
+  }
+}
+
+.onboardingCard h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.onboardingCardDescription {
+  color: #666;
+  font-size: 14px;
+  max-width: 440px;
+  margin: 0 auto 28px;
+  line-height: 1.5;
+}
+
+.onboardingCardBody {
+  text-align: left;
+
+  // Step content (StoreProfileForm/CategoriesManager) reuses
+  // .storeSetupPanel/.storeSetupForm styling — flatten its own card
+  // chrome here since the onboarding card already provides it.
+  .storeSetupPanel {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 24px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .storeSetupForm {
+    max-width: none;
+  }
+}
+
+.onboardingCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.onboardingSkip {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: #000;
+  }
+}
+
+// ─── Brand-consistent MUI overrides for the whole Store Setup area —
+// otherwise MUI's stock blue leaks through on every page here that isn't
+// wrapped in .authCard (CategoriesManager, ProductsList, this wizard).
+
+.storeSetup {
+  .MuiOutlinedInput-root {
+    border-radius: 8px;
+
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: #000;
+      border-width: 1.5px;
+    }
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: #000;
+  }
+
+  .MuiButton-contained {
+    background-color: #000;
+    box-shadow: none;
+
+    &:hover {
+      background-color: #1a1a1a;
+      box-shadow: none;
+    }
+
+    &.Mui-disabled {
+      background-color: #d8d8d8;
+      color: #fff;
+    }
+  }
+
+  .MuiButton-outlined {
+    border-color: #000;
+    color: #000;
+
+    &:hover {
+      background-color: #f5f5f5;
+      border-color: #000;
+    }
+  }
+
+  .MuiCheckbox-root.Mui-checked,
+  .MuiRadio-root.Mui-checked {
+    color: #000;
+  }
+}

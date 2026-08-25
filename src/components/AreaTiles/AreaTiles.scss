@@ -1,0 +1,49 @@
+.areaTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 10px;
+
+  .areaTile {
+    position: relative;
+    height: 40vh;
+    min-height: 220px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    background: linear-gradient(135deg, #1a1a1a, #3a3a3a);
+    text-decoration: none;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .areaTileLabel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: background-color 0.2s ease;
+    }
+
+    &:hover {
+      img {
+        transform: scale(1.06);
+      }
+
+      .areaTileLabel {
+        background: rgba(0, 0, 0, 0.75);
+      }
+    }
+  }
+}

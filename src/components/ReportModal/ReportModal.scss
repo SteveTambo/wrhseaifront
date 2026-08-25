@@ -1,0 +1,217 @@
+.reportModalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: reportFadeIn 0.15s ease;
+}
+
+.reportModal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: reportPopIn 0.2s ease;
+
+  p {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+}
+
+.reportModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+
+  button {
+    background: none;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: #999;
+    cursor: pointer;
+    padding: 4px;
+
+    &:hover {
+      color: #000;
+    }
+  }
+}
+
+.reportModalTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111;
+  }
+}
+
+.reportModalIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.reasonChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.reasonChip {
+  border: 1.5px solid #e2e2e2;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: #ef4444;
+  }
+
+  &--active {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.reportTextareaLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #999;
+  margin-bottom: 18px;
+  position: relative;
+
+  textarea {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    color: #111;
+    border: 1.5px solid #e2e2e2;
+    border-radius: 10px;
+    padding: 10px 12px;
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color 0.15s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #ef4444;
+    }
+
+    &:disabled {
+      background: #f7f7f7;
+    }
+  }
+}
+
+.reportCharCount {
+  align-self: flex-end;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  color: #bbb;
+}
+
+.reportModalButtons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+
+  button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+}
+
+.reportCancelBtn {
+  background: #f2f2f2;
+  color: #444;
+
+  &:hover:not(:disabled) {
+    background: #e6e6e6;
+  }
+}
+
+.reportSubmitBtn {
+  background: #ef4444;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #dc2626;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@keyframes reportFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reportPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .reportModal {
+    padding: 22px;
+    max-width: calc(100vw - 32px);
+  }
+}

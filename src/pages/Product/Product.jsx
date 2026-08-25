@@ -3,22 +3,34 @@ import "./Product.scss";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import useFetch from "../../hooks/useFetch";
 import { useParams, Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../redux/cartReducer";
+import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
 import { toast, ToastContainer } from "react-toastify";
 import { fetchStore } from "../../api/marketplaceApi";
+import ReportModal from "../../components/ReportModal/ReportModal";
 import "react-toastify/dist/ReactToastify.css";
+
+const PRODUCT_REPORT_REASONS = [
+  "Fake or misleading listing",
+  "Wrong price or details",
+  "Prohibited item",
+  "Inappropriate content",
+];
 
 const Product = () => {
   const id = useParams().id;
   const [selectedImg, setSelectedImg] = React.useState("img");
   const [store, setStore] = React.useState(null);
   const [qty, setQty] = React.useState(1);
+  const [showReportModal, setShowReportModal] = React.useState(false);
 
   const dispatch = useDispatch();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const { data, loading, error } = useFetch(`/products/${id}`);
 
   // Reset the picker back to 1 whenever a different product loads (also
@@ -91,7 +103,18 @@ const Product = () => {
           </div>
 
           <div className="right">
-            <h1>{data?.title}</h1>
+            <div className="titleRow">
+              <h1>{data?.title}</h1>
+              {isAuthenticated && data?.id && (
+                <button
+                  type="button"
+                  className="reportTrigger"
+                  onClick={() => setShowReportModal(true)}
+                >
+                  <FlagOutlinedIcon fontSize="inherit" /> Report
+                </button>
+              )}
+            </div>
             {store && (
               <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
                 {store.name}
@@ -158,6 +181,17 @@ const Product = () => {
         draggable
         theme="light"
       />
+
+      {data?.id && (
+        <ReportModal
+          open={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          targetType="PRODUCT"
+          targetId={data.id}
+          title="Report Listing"
+          reasons={PRODUCT_REPORT_REASONS}
+        />
+      )}
     </div>
   );
 };

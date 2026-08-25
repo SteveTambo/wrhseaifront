@@ -1,0 +1,151 @@
+import React from "react";
+import LegalLayout from "./LegalLayout";
+
+const Terms = () => (
+  <LegalLayout title="Terms of Service" updated="August 25, 2026">
+    <p className="legalIntro">
+      These Terms of Service ("Terms") govern your access to and use of WRHSE
+      — the website, mobile app, and any related services (together, the
+      "Platform") — operated by Habix Group ("WRHSE", "we", "us"). By
+      creating an account, connecting a wallet, or otherwise using the
+      Platform, you agree to these Terms. If you don't agree, don't use the
+      Platform.
+    </p>
+
+    <section>
+      <h2>1. What WRHSE is</h2>
+      <p>
+        WRHSE is a Web3 marketplace: a shared platform where independent
+        merchants ("Stores") list and sell products directly to buyers.
+        Items are paid for in USDC, USDT, or $HBX via a connected Solana
+        wallet. WRHSE provides the storefront, checkout, and payment
+        infrastructure — each Store is responsible for its own product
+        listings, descriptions, pricing, fulfillment, shipping, and customer
+        service. WRHSE is not the seller of record for products listed by
+        third-party Stores.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Eligibility and accounts</h2>
+      <p>
+        You must be at least 18 years old to create an account or make a
+        purchase on WRHSE. You're responsible for keeping your account
+        credentials confidential and for all activity under your account. Let
+        us know immediately if you suspect unauthorized access.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Wallets and payments</h2>
+      <p>
+        Purchases are paid for using a self-custodied Solana wallet (e.g.
+        Phantom or Solflare) that you connect to the Platform. WRHSE never
+        has access to your wallet's private keys or seed phrase, and never
+        collects card or bank account details. You are solely responsible
+        for the security of your own wallet.
+      </p>
+      <p>
+        Blockchain transactions are irreversible once confirmed. WRHSE
+        cannot reverse, cancel, or refund a transaction that has already
+        settled on-chain. Network congestion, wallet errors, or sending to
+        an incorrect address are risks you accept when using the Platform.
+        Prices shown at checkout — including VAT and any transaction fee —
+        reflect the total amount your wallet will be asked to approve.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Orders, fulfillment, and returns</h2>
+      <p>
+        Once you complete checkout, your order is placed directly with the
+        Store(s) that listed the purchased item(s). Shipping timelines,
+        return policies, and order fulfillment are set and handled by each
+        individual Store — not by WRHSE. If something's gone wrong with an
+        order, contact us via the Contact link and we'll connect you with
+        the relevant Store.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Merchant accounts</h2>
+      <p>
+        If you register as a merchant, you're responsible for the accuracy
+        of your listings, for having the right to sell what you list, for
+        fulfilling orders you accept, and for configuring your own payment
+        settlement details correctly. WRHSE may remove listings or suspend
+        merchant accounts that violate these Terms or applicable law.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Prohibited conduct</h2>
+      <ul>
+        <li>Listing counterfeit, stolen, or illegal goods</li>
+        <li>
+          Attempting to circumvent, disable, or interfere with the
+          Platform's security or payment systems
+        </li>
+        <li>Using the Platform for money laundering or sanctions evasion</li>
+        <li>Impersonating another person or entity</li>
+        <li>Scraping, reverse-engineering, or reselling access to the Platform</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Disclaimers</h2>
+      <p>
+        The Platform is provided "as is" without warranties of any kind,
+        express or implied. WRHSE does not guarantee uninterrupted or
+        error-free operation, and is not responsible for the quality,
+        safety, legality, or delivery of items sold by third-party Stores.
+      </p>
+    </section>
+
+    <section>
+      <h2>8. Limitation of liability</h2>
+      <p>
+        To the fullest extent permitted by law, WRHSE and Habix Group won't
+        be liable for indirect, incidental, or consequential damages arising
+        from your use of the Platform, including losses related to wallet
+        security, blockchain network issues, or third-party Store conduct.
+      </p>
+    </section>
+
+    <section>
+      <h2>9. Changes and termination</h2>
+      <p>
+        We may update these Terms from time to time; the "Last updated" date
+        above will reflect the latest revision. We may suspend or terminate
+        access to the Platform for any account that violates these Terms.
+      </p>
+    </section>
+
+    <section>
+      <h2>10. Governing law</h2>
+      <p>
+        These Terms are governed by the laws of Kenya, without regard to
+        conflict-of-law principles.
+      </p>
+    </section>
+
+    <section>
+      <h2>11. Contact</h2>
+      <p>
+        Questions about these Terms? Reach us via the Contact link in the
+        navigation bar, or at{" "}
+        <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
+      </p>
+    </section>
+
+    <div className="legalDisclaimer">
+      This is a draft template tailored to how WRHSE actually works — it has
+      not been reviewed by a lawyer and shouldn't be treated as final legal
+      advice. Have it reviewed by counsel (and confirm the governing-law
+      jurisdiction) before relying on it in production or app-store
+      submissions.
+    </div>
+  </LegalLayout>
+);
+
+export default Terms;

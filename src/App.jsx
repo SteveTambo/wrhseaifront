@@ -18,6 +18,9 @@ import ProductsList from "./pages/StoreSetup/ProductsList";
 import ProductForm from "./pages/StoreSetup/ProductForm";
 import CategoriesManager from "./pages/StoreSetup/CategoriesManager";
 import StoreProfileForm from "./pages/StoreSetup/StoreProfileForm";
+import Terms from "./pages/Legal/Terms";
+import Privacy from "./pages/Legal/Privacy";
+import Eula from "./pages/Legal/Eula";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 
 import "./app.scss";
@@ -69,6 +72,18 @@ const router = createBrowserRouter([
       {
         path: "/reset-password",
         element: <ResetPassword />,
+      },
+      {
+        path: "/terms",
+        element: <Terms />,
+      },
+      {
+        path: "/privacy",
+        element: <Privacy />,
+      },
+      {
+        path: "/eula",
+        element: <Eula />,
       },
       {
         path: "/account/payments",

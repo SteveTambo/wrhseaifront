@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "./Footer.scss";
 
 const Footer = () => {
@@ -38,6 +39,14 @@ const Footer = () => {
           <span className="poweredBy">Powered by</span>
           <img src="/img/newivanalogo.png" alt="" />
         </div>
+      </div>
+
+      <div className="legalLinks">
+        <Link to="/terms">Terms of Service</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/privacy">Privacy Policy</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/eula">EULA</Link>
       </div>
     </div>
   );

@@ -1,0 +1,106 @@
+// Shared visual styling for the auth-card form used by Login, Signup,
+// AccountPayments, and Profile. Kept as standalone top-level selectors
+// (not nested under .authPage) so Login's split-panel layout (Login.scss)
+// can reuse the exact same card without duplicating these rules.
+.authCard {
+  width: 100%;
+  max-width: 440px;
+  padding: 44px 40px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 20px 48px rgba(0, 0, 0, 0.07);
+
+  h5 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  h6 {
+    font-weight: 700;
+  }
+
+  // MUI TextField — swap the default blue focus ring for the brand's black,
+  // matching the navbar's walletBtn.
+  .MuiTextField-root {
+    .MuiOutlinedInput-root {
+      border-radius: 8px;
+      background: #fafafa;
+
+      .MuiOutlinedInput-notchedOutline {
+        border-color: #e2e2e2;
+      }
+
+      &:hover .MuiOutlinedInput-notchedOutline {
+        border-color: #bbb;
+      }
+
+      &.Mui-focused {
+        background: #fff;
+
+        .MuiOutlinedInput-notchedOutline {
+          border-color: #000;
+          border-width: 1.5px;
+        }
+      }
+    }
+
+    label.Mui-focused {
+      color: #000;
+    }
+  }
+
+  // Primary action — solid black, no MUI blue, no elevation shadow (the
+  // card itself already carries the shadow).
+  .MuiButton-contained {
+    background-color: #000;
+    border-radius: 8px;
+    padding: 13px;
+    font-weight: 700;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    box-shadow: none;
+
+    &:hover {
+      background-color: #1a1a1a;
+      box-shadow: none;
+    }
+
+    &.Mui-disabled {
+      background-color: #d8d8d8;
+      color: #fff;
+    }
+  }
+
+  // Secondary action (e.g. AccountPayments' "Check status") — outlined black.
+  .MuiButton-outlined {
+    border-color: #000;
+    color: #000;
+    border-radius: 8px;
+    padding: 13px;
+    font-weight: 700;
+    text-transform: none;
+
+    &:hover {
+      background-color: #f5f5f5;
+      border-color: #000;
+    }
+  }
+
+  a {
+    color: #000;
+    font-weight: 700;
+  }
+}
+
+.authPage {
+  display: flex;
+  justify-content: center;
+  padding: 72px 20px;
+  min-height: 70vh;
+  background: #fafafa;
+}

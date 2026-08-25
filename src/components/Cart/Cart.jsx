@@ -1,0 +1,657 @@
+//rmdir /s /q node_modules\.strapi
+import React, { useState } from "react";
+import "./Cart.scss";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { useSelector, useDispatch } from "react-redux";
+import { removeItem, resetCart } from "../../redux/cartReducer";
+import { makePaymentsRequest } from "../../makePaymentsRequest";
+import { createPaymentIntent } from "../../createPaymentIntent";
+
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
+  CircularProgress,
+  Alert,
+  Box,
+  Typography,
+  Link,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from "@mui/material";
+import { Transaction } from "@solana/web3.js";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+import { getActiveProvider, clearStoredWallet } from "../../walletProviders";
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+// VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
+// GLOBAL on ivanaservertenant (GOVERNMENT_WALLET_ADDRESS/
+// PLATFORM_TRANSACTION_FEE_RATE env vars there, not tenant-configurable), so
+// mirroring them here for the pre-checkout summary is safe. Everything else
+// this component used to hardcode — treasury/gov wallet addresses, mint
+// addresses, HBX/USDT conversion rates, the supplier payout rate — is
+// per-tenant on ivanaservertenant (each merchant sets their own in the
+// dashboard's "Wallets & mints" tab) and is now resolved SERVER-SIDE by
+// build-payment-transaction below, using the tenant the payment intent
+// belongs to. Hardcoding any of that here would silently send every
+// merchant's payment to whichever one address happened to be in this app's
+// .env — see the git history for why this file no longer builds the Solana
+// transaction itself.
+const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
+const TRANSACTION_FEE_RATE = 0.01; // 1% of the pre-VAT subtotal
+// Client-side ESTIMATE only, for display before checkout — the actual split
+// used on-chain is computed by build-payment-transaction from the tenant's
+// own configured rate, and may differ from this if a merchant has set a
+// non-default rate.
+const SUPPLIER_PAYOUT_RATE = 0.7;
+// ─────────────────────────────────────────────────────────────────────────────
+
+const STEP = { FORM: "FORM", SUCCESS: "SUCCESS" };
+
+const Cart = () => {
+  const products = useSelector((state) => state.cart.products);
+  const dispatch = useDispatch();
+
+  const walletAddress = localStorage.getItem("walletAddress");
+
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(STEP.FORM);
+  const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC" | "USDT"
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [eligibilityStatus, setEligibilityStatus] = useState(null);
+  const [txSignature, setTxSignature] = useState(null);
+  // Returned by createPaymentIntent — every downstream call (AML check,
+  // build-payment-transaction) is scoped by this instead of raw
+  // customer/product data, per the multitenant backend's payment-intent
+  // model.
+  const [intentId, setIntentId] = useState(null);
+
+  const [customer, setCustomer] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    location: "",
+  });
+
+  // ─── Helper to set error in both Alert and toast ──────────────────────────
+  const setPaymentError = (message) => {
+    setError(message);
+    toast.error(message, { containerId: "cart-toast" });
+  };
+
+  // ─── Guard: confirm the wallet extension's currently active account
+  // still matches the cached walletAddress before building/signing a
+  // transaction. Protects against the user switching accounts inside
+  // Solflare/Phantom without disconnecting through our UI first — without
+  // this, userPubKey (built from the stale localStorage address) could
+  // silently diverge from what the extension actually signs with.
+  const ensureWalletMatchesProvider = (provider) => {
+    const activePublicKey = provider?.publicKey;
+
+    if (!activePublicKey) {
+      setPaymentError(
+        "Wallet is not connected. Please reconnect and try again.",
+      );
+      return false;
+    }
+
+    if (activePublicKey.toString() !== walletAddress) {
+      clearStoredWallet();
+      setPaymentError(
+        "Your wallet's active account has changed. Please reconnect and try again.",
+      );
+      return false;
+    }
+
+    return true;
+  };
+
+  // ─── Create the payment intent, then check AML eligibility ────────────────
+  // The multitenant backend can no longer check eligibility on a bare
+  // wallet address — check-aml-eligibility now takes ?intentId=...&wallet=...
+  // and resolves the tenant from the intent. And creating an intent needs
+  // the full customer object (name/email/phone/location are all required by
+  // createPaymentIntent), which isn't available the instant the dialog
+  // opens the way a bare wallet address was. So this used to run
+  // automatically on dialog-open; now it runs as a preflight step right
+  // before payment, once the form is filled in — see handlePayment below.
+  // Returns the intentId on success, or null (having already surfaced an
+  // error) on failure.
+  const ensureIntentAndEligibility = async () => {
+    setEligibilityStatus("checking");
+    try {
+      let currentIntentId = intentId; // reuse an existing intent on retry
+
+      if (!currentIntentId) {
+        const lineItems = products.map((p) => ({
+          // apiwrhse resolves which tenant this order belongs to from
+          // productId server-side (never trusts a tenantSlug the client
+          // sends directly) — see webthree.createPaymentIntent and
+          // src/utils/resolve-order-tenant.js on the API. Stripped
+          // before the request is forwarded to ivanatenant.
+          productId: p.id,
+          title: p.title,
+          unitPriceUsdc: p.price,
+          quantity: p.quantity,
+          isConsignment: !!p.isConsignment,
+          supplierWallet: p.supplierWallet || undefined,
+        }));
+
+        const intent = await createPaymentIntent({ customer, lineItems });
+        currentIntentId = intent.intentId;
+        setIntentId(currentIntentId);
+      }
+
+      // Always re-run the eligibility check itself, even when reusing an
+      // existing intent — the wallet may have changed since the last
+      // attempt (e.g. rejected, then the buyer connected a different one).
+      const res = await makePaymentsRequest.get(
+        `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
+      );
+      const eligible = !!res.data?.eligible;
+      setEligibilityStatus(eligible ? "approved" : "rejected");
+
+      if (!eligible) {
+        setPaymentError(
+          "This wallet is not eligible to complete this transaction.",
+        );
+        return null;
+      }
+
+      return currentIntentId;
+    } catch (err) {
+      // Fail closed on the frontend too — an errored check should not read
+      // as a green light to pay.
+      console.error("Eligibility check error:", err);
+      setEligibilityStatus("rejected");
+      setPaymentError(
+        err.response?.data?.error?.message ||
+          "Could not verify eligibility. Please try again.",
+      );
+      return null;
+    }
+  };
+
+  // ─── Helpers (all USDC-denominated — the base currency) ───────────────────
+  // Net subtotal — amount owed to the company (treasury), pre-VAT.
+  const netAmount = () => {
+    let total = 0;
+    products.forEach((item) => (total += item.quantity * item.price));
+    return total;
+  };
+
+  // VAT — 16% of the net subtotal, remitted to the government wallet.
+  const vatAmount = () => netAmount() * VAT_RATE;
+
+  // Transaction fee — 1% of the net subtotal, part of what the customer
+  // pays. Settles to the treasury wallet alongside the company commission.
+  const transactionFee = () => netAmount() * TRANSACTION_FEE_RATE;
+
+  // Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
+  const totalAmount = () => netAmount() + vatAmount() + transactionFee();
+
+  // Kept for display compatibility with the rest of the component (subtotal only).
+  const totalPrice = () => netAmount().toFixed(2);
+
+  // ─── Consignment / supplier settlement helpers ────────────────────────────
+  // Expects each product in the cart to carry `isConsignment` (bool) and
+  // `supplierWallet` (string) fields — populate these from the product API
+  // response when the item is added to the cart.
+  const consignmentItems = () =>
+    products.filter((p) => p.isConsignment && p.supplierWallet);
+
+  const isConsignmentOrder = () => consignmentItems().length > 0;
+
+  // Groups consignment items by supplier wallet, summing each supplier's own
+  // net amount (qty × price, in USDC). Display-only estimate — see
+  // SUPPLIER_PAYOUT_RATE above.
+  const supplierBreakdown = () => {
+    const map = new Map(); // supplierWallet -> netAmount
+    consignmentItems().forEach((p) => {
+      const itemNet = p.quantity * p.price;
+      map.set(p.supplierWallet, (map.get(p.supplierWallet) || 0) + itemNet);
+    });
+    return map;
+  };
+
+  // Estimated total settlement across all suppliers in the cart, in USDC —
+  // display only; build-payment-transaction computes the authoritative
+  // split server-side from the tenant's own configured rate.
+  const totalSupplierAmount = () => {
+    let total = 0;
+    supplierBreakdown().forEach((net) => {
+      total += net * SUPPLIER_PAYOUT_RATE;
+    });
+    return total;
+  };
+
+  const validateForm = () => {
+    if (!customer.name.trim()) return "Full name is required.";
+    if (!customer.email.trim()) return "Email is required.";
+    if (!customer.phone.trim()) return "Phone number is required.";
+    if (!customer.location.trim()) return "Delivery location is required.";
+    return null;
+  };
+
+  const handleClose = () => {
+    if (loading) return;
+    setOpen(false);
+    setTimeout(() => {
+      setStep(STEP.FORM);
+      setError(null);
+      setTxSignature(null);
+      setEligibilityStatus(null);
+      setIntentId(null);
+    }, 300);
+  };
+
+  // ─── Sponsored payment (fee abstraction) ───────────────────────────────────
+  // Two-step flow against ivanaservertenant, replacing what used to be a
+  // client-built raw Transaction with hardcoded treasury/gov wallet
+  // addresses (see the CONFIG comment above for why that was broken for
+  // every tenant but whichever one matched this app's .env):
+  //
+  //   1. build-payment-transaction — the backend computes order totals from
+  //      the stored intent, builds every transfer leg (treasury/gov/
+  //      platform-fee/suppliers) using THIS order's tenant's own configured
+  //      wallets, sets their fee payer as the transaction's feePayer, and
+  //      partially signs with it. The buyer pays no SOL gas.
+  //   2. The buyer's wallet adds its own signature (signTransaction, not
+  //      signAndSendTransaction — the fee payer already covers broadcast/
+  //      fees), and the result is posted to submit-payment-transaction,
+  //      which verifies nothing changed since step 1, broadcasts it, and
+  //      runs settlement (VAT/supplier records, loyalty reward).
+  //
+  // Requires the tenant to have a fee payer wallet configured in their
+  // ivanaservertenant dashboard — see AccountPayments for the tenant API
+  // key setup step this depends on.
+  const handlePayment = async () => {
+    setError(null);
+
+    if (!walletAddress) {
+      setPaymentError("Please connect your wallet first.");
+      return;
+    }
+    const formError = validateForm();
+    if (formError) {
+      setPaymentError(formError);
+      return;
+    }
+
+    const provider = getActiveProvider();
+    if (!provider) {
+      setPaymentError("Please connect your wallet first.");
+      return;
+    }
+    if (!ensureWalletMatchesProvider(provider)) return;
+
+    setLoading(true);
+    try {
+      const currentIntentId = await ensureIntentAndEligibility();
+      if (!currentIntentId) {
+        return;
+      }
+
+      const buildRes = await makePaymentsRequest.post(
+        "/webthree/build-payment-transaction",
+        { intentId: currentIntentId, walletAddress, paymentMethod },
+      );
+      const { orderId, transaction: serializedTransaction } = buildRes.data;
+
+      const transaction = Transaction.from(
+        Buffer.from(serializedTransaction, "base64"),
+      );
+
+      let signedTransaction;
+      try {
+        signedTransaction = await provider.signTransaction(transaction);
+      } catch (signErr) {
+        if (signErr.code === 4001) {
+          setPaymentError("Transaction cancelled.");
+        } else {
+          setPaymentError("Could not sign the transaction. Please try again.");
+        }
+        return;
+      }
+
+      const signedBase64 = signedTransaction
+        .serialize({ requireAllSignatures: false, verifySignatures: false })
+        .toString("base64");
+
+      const submitRes = await makePaymentsRequest.post(
+        "/webthree/submit-payment-transaction",
+        { orderId, signedTransaction: signedBase64 },
+      );
+
+      if (submitRes.data?.success) {
+        setTxSignature(submitRes.data.signature);
+        setStep(STEP.SUCCESS);
+        dispatch(resetCart());
+      } else {
+        setPaymentError(
+          submitRes.data?.message ||
+            `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
+        );
+      }
+    } catch (err) {
+      console.error("Payment error:", err);
+
+      if (err.response) {
+        console.log("STATUS:", err.response.status);
+        console.log("DATA:", err.response.data);
+      }
+
+      const code = err.response?.data?.error?.details?.code;
+      const serverMessage =
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+        null;
+
+      if (code === "BLOCKHASH_EXPIRED") {
+        setPaymentError("That approval took too long. Please try again.");
+      } else if (serverMessage) {
+        setPaymentError(serverMessage);
+      } else {
+        setPaymentError("Payment failed: " + (err.message || "Unknown error"));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckoutClick = () => {
+    if (!getActiveProvider() || !walletAddress) {
+      toast.error("Please connect your wallet first.", {
+        containerId: "cart-toast",
+      });
+      return;
+    }
+    setOpen(true);
+  };
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  return (
+    <div className="cart">
+      <h1>Products in your cart</h1>
+
+      {products?.map((item) => (
+        <div className="item" key={item.id}>
+          <img src={item.img || ""} alt="" />
+          <div className="details">
+            <h1>{item.title}</h1>
+            <p>{item.desc?.substring(0, 100)}</p>
+            <div className="price">
+              {item.quantity} x ${item.price} USDC
+            </div>
+          </div>
+          <DeleteOutlinedIcon
+            className="delete"
+            onClick={() => dispatch(removeItem(item.id))}
+          />
+        </div>
+      ))}
+
+      <div className="total">
+        <span>SUBTOTAL</span>
+        <span>${netAmount().toFixed(2)} USDC</span>
+      </div>
+      <div className="total">
+        <span>VAT (16%)</span>
+        <span>${vatAmount().toFixed(2)} USDC</span>
+      </div>
+      <div className="total">
+        <span>Transaction Fee (1%)</span>
+        <span>${transactionFee().toFixed(2)} USDC</span>
+      </div>
+      {isConsignmentOrder() && (
+        <div className="total">
+          <span>Supplier settlement (est.)</span>
+          <span>${totalSupplierAmount().toFixed(2)} USDC</span>
+        </div>
+      )}
+      <div className="total">
+        <span>TOTAL</span>
+        <span>${totalAmount().toFixed(2)} USDC</span>
+      </div>
+      <button onClick={handleCheckoutClick} disabled={products.length === 0}>
+        PROCEED TO CHECKOUT
+      </button>
+
+      <span className="reset" onClick={() => dispatch(resetCart())}>
+        Reset Cart
+      </span>
+
+      {/* ── CHECKOUT DIALOG ── */}
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        {/* SUCCESS SCREEN */}
+        {step === STEP.SUCCESS && (
+          <>
+            <DialogContent>
+              <Box
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                textAlign="center"
+                py={4}
+                gap={2}
+              >
+                <CheckCircleOutlineIcon
+                  sx={{ fontSize: 72, color: "success.main" }}
+                />
+                <Typography variant="h5" fontWeight={700}>
+                  Payment Successful!
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                  Your order has been confirmed. A confirmation email has been
+                  sent to <strong>{customer.email}</strong> with your order
+                  details.
+                </Typography>
+                {txSignature && (
+                  <Typography variant="caption" color="text.disabled">
+                    Tx:{" "}
+                    <Link
+                      href={`https://solscan.io/tx/${txSignature}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={txSignature}
+                      underline="hover"
+                      sx={{
+                        fontWeight: 600,
+                        color: "primary.main",
+                        "&:hover": { color: "primary.dark" },
+                      }}
+                    >
+                      {txSignature.slice(0, 16)}…
+                    </Link>
+                  </Typography>
+                )}
+              </Box>
+            </DialogContent>
+            <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
+              <Button variant="contained" onClick={handleClose}>
+                Done
+              </Button>
+            </DialogActions>
+          </>
+        )}
+
+        {/* FORM SCREEN */}
+        {step === STEP.FORM && (
+          <>
+            <DialogTitle>WRHSE Payment Checkout</DialogTitle>
+            <DialogContent>
+              <Box mb={2}>
+                <Typography variant="body2" color="text.secondary">
+                  Wallet:{" "}
+                  <strong>
+                    {walletAddress
+                      ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
+                      : "Not connected"}
+                  </strong>
+                </Typography>
+
+                {eligibilityStatus === "checking" && (
+                  <Alert
+                    severity="info"
+                    icon={<CircularProgress size={16} />}
+                    sx={{ mt: 1 }}
+                  >
+                    Verifying wallet eligibility…
+                  </Alert>
+                )}
+                {eligibilityStatus === "approved" && (
+                  <Alert severity="success" sx={{ mt: 1 }}>
+                    ✅ Wallet verified — you're eligible to pay.
+                  </Alert>
+                )}
+                {eligibilityStatus === "rejected" && (
+                  <Alert severity="error" sx={{ mt: 1 }}>
+                    ❌ This wallet is not eligible to complete a transaction.
+                    Connect a different wallet or contact{" "}
+                    <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
+                    .
+                  </Alert>
+                )}
+              </Box>
+
+              {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
+
+              <Typography variant="body2">
+                Subtotal: <strong>{netAmount().toFixed(2)} USDC</strong>
+              </Typography>
+              <Typography variant="body2">
+                VAT (16%): <strong>{vatAmount().toFixed(2)} USDC</strong>
+              </Typography>
+              <Typography variant="body2">
+                Transaction Fee (1%):{" "}
+                <strong>{transactionFee().toFixed(2)} USDC</strong>
+              </Typography>
+              {isConsignmentOrder() && (
+                <Typography variant="body2">
+                  Supplier settlement (est.):{" "}
+                  <strong>{totalSupplierAmount().toFixed(2)} USDC</strong>
+                </Typography>
+              )}
+              <Typography variant="body2" mb={2}>
+                Total to pay: <strong>{totalAmount().toFixed(2)} USDC</strong>
+                {paymentMethod !== "USDC" && (
+                  <>
+                    {" "}
+                    (or the {paymentMethod} equivalent — the exact amount is
+                    calculated by the payment gateway when you pay)
+                  </>
+                )}
+              </Typography>
+
+              <FormControl
+                fullWidth
+                margin="dense"
+                size="small"
+                sx={{ mb: 1 }}
+                disabled={loading}
+              >
+                <InputLabel id="payment-method-label">Pay with</InputLabel>
+                <Select
+                  labelId="payment-method-label"
+                  label="Pay with"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                >
+                  <MenuItem value="USDC">USDC</MenuItem>
+                  <MenuItem value="HBX">$HBX</MenuItem>
+                  <MenuItem value="USDT">USDT</MenuItem>
+                </Select>
+              </FormControl>
+
+              {[
+                { key: "name", label: "Full Name" },
+                { key: "email", label: "Email Address" },
+                { key: "phone", label: "Phone Number" },
+                {
+                  key: "location",
+                  label: "Delivery Location",
+                  multiline: true,
+                  rows: 3,
+                },
+              ].map(({ key, label, multiline, rows }) => (
+                <TextField
+                  key={key}
+                  margin="dense"
+                  label={label}
+                  fullWidth
+                  multiline={!!multiline}
+                  rows={rows}
+                  value={customer[key]}
+                  onChange={(e) =>
+                    setCustomer({ ...customer, [key]: e.target.value })
+                  }
+                  disabled={loading}
+                />
+              ))}
+            </DialogContent>
+
+            <DialogActions>
+              <Button onClick={handleClose} disabled={loading}>
+                Cancel
+              </Button>
+              <Button
+                variant="contained"
+                className="hbx-pay-btn"
+                disabled={!walletAddress || loading}
+                onClick={handlePayment}
+                startIcon={
+                  loading ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : (
+                    <img
+                      src="/img/ivanalogo.png"
+                      alt=""
+                      className="hbx-pay-btn__logo"
+                    />
+                  )
+                }
+              >
+                {loading
+                  ? "Processing…"
+                  : `Pay with ${
+                      paymentMethod === "USDC"
+                        ? "USDC"
+                        : paymentMethod === "USDT"
+                          ? "USDT"
+                          : "$HBX"
+                    }`}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
+
+      <ToastContainer
+        containerId="cart-toast"
+        position="top-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="colored"
+      />
+    </div>
+  );
+};
+
+export default Cart;

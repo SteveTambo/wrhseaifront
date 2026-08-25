@@ -6,6 +6,7 @@ import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { Buffer } from "buffer";
 import process from "process";
+import "react-loading-skeleton/dist/skeleton.css";
 
 globalThis.Buffer = Buffer;
 globalThis.process = process;

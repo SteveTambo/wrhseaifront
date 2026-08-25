@@ -1,38 +1,32 @@
-import LinearProgress from "@mui/material/LinearProgress";
-import Box from "@mui/material/Box";
 import React from "react";
 import "./List.scss";
 import Card from "../Card/Card";
+import CardSkeleton from "../Card/CardSkeleton";
 import useFetch from "../../hooks/useFetch";
 
-const List = ({ subCats, maxPrice, sort, catId }) => {
-  const { data, loading, error } = useFetch(
-    `/products?populate=*&[filters][categories][id][$eq]=${catId}${subCats.map(
-      (item) => `&[filters][sub_categories][id][$eq]=${item}`,
-    )}&[filters][price][$lte]=${maxPrice}&sort=price:${sort}`,
-  );
-
-  console.log(data);
+// tenantSlug scopes the product feed to one store's page. categories/
+// subCats are arrays of selected filter-chip ids (any-match, "OR" within
+// each) — omit either to mean "no filter on that dimension." areaSlug is
+// the alternative scope (a cross-store Area feed) — pass at most one of
+// tenantSlug/areaSlug.
+const List = ({ tenantSlug, areaSlug, categories = [], subCats = [], maxPrice, sort }) => {
+  const { data, loading, error } = useFetch("/products", {
+    ...(tenantSlug && { tenantSlug }),
+    ...(areaSlug && { areaSlug }),
+    ...(categories.length > 0 && { categoryIds: categories.join(",") }),
+    ...(subCats.length > 0 && { subCategoryIds: subCats.join(",") }),
+    ...(maxPrice && { maxPrice }),
+    ...(sort && { sort: `price:${sort}` }),
+  });
 
   return (
     <div className="list">
-      {loading ? (
-        <Box
-          sx={{
-            width: "100%",
-            minHeight: "200px",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <LinearProgress
-            sx={{
-              width: "100%",
-              height: 6,
-              borderRadius: 3,
-            }}
-          />
-        </Box>
+      {error ? (
+        "Something went wrong!"
+      ) : loading ? (
+        Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
+      ) : data?.length === 0 ? (
+        <p>No products match those filters.</p>
       ) : (
         data?.map((item) => <Card item={item} key={item.id} />)
       )}

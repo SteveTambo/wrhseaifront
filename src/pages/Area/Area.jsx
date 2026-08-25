@@ -1,0 +1,149 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import "./Area.scss";
+import Card from "../../components/Card/Card";
+import CardSkeleton from "../../components/Card/CardSkeleton";
+import useFetch from "../../hooks/useFetch";
+import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
+
+// Scrolled by roughly "a few tiles" per click — matches the tile+gap
+// width in Area.scss (.areaStoreCard width + gap), not tied to it exactly
+// since a smooth native scroll doesn't need pixel-perfect alignment.
+const STORE_SCROLL_STEP = 400;
+
+// The "mall wing" page — mixed browsing per the mall analogy: a directory
+// of stores in this area, AND a live cross-store product feed (each card
+// labeled with which store it's from), rather than forcing a buyer to
+// pick a store before seeing anything.
+const Area = () => {
+  const { slug } = useParams();
+
+  const [area, setArea] = useState(null);
+  const [stores, setStores] = useState(null);
+  const storeScrollerRef = useRef(null);
+
+  const scrollStores = (direction) => {
+    storeScrollerRef.current?.scrollBy({
+      left: direction * STORE_SCROLL_STEP,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAreas()
+      .then((areas) => {
+        if (!cancelled) setArea(areas.find((a) => a.slug === slug) || null);
+      })
+      .catch(() => {});
+    fetchStores({ areaSlug: slug })
+      .then((data) => {
+        if (!cancelled) setStores(data);
+      })
+      .catch(() => {
+        if (!cancelled) setStores([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  const storeNameByTenant = useMemo(() => {
+    const map = {};
+    (stores || []).forEach((s) => {
+      map[s.tenantSlug] = s.name;
+    });
+    return map;
+  }, [stores]);
+
+  const {
+    data: products,
+    loading: productsLoading,
+    error: productsError,
+  } = useFetch("/products", { areaSlug: slug, sort: "createdAt:desc" });
+
+  return (
+    <div className="areaPage">
+      <h1 className="areaPageTitle">{area?.name || slug}</h1>
+
+      <div className="areaHero">
+        <section className="areaStores">
+          <div className="areaSectionHead">
+            <h2>Stores</h2>
+            {stores?.length > 4 && (
+              <div className="areaStoreNav">
+                <button
+                  type="button"
+                  aria-label="Scroll stores left"
+                  onClick={() => scrollStores(-1)}
+                >
+                  <WestOutlinedIcon fontSize="inherit" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Scroll stores right"
+                  onClick={() => scrollStores(1)}
+                >
+                  <EastOutlinedIcon fontSize="inherit" />
+                </button>
+              </div>
+            )}
+          </div>
+          {stores === null ? (
+            // Darker base/highlight — the default light skeleton shimmer
+            // reads as a glow against .areaHero's own dark red-black bg.
+            <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">
+              <div className="areaStoreScroller">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div className="areaStoreCard" key={i}>
+                    <Skeleton circle width={88} height={88} />
+                    <Skeleton width={70} height={14} />
+                  </div>
+                ))}
+              </div>
+            </SkeletonTheme>
+          ) : stores.length === 0 ? (
+            <p className="areaEmpty">No stores here yet — check back soon.</p>
+          ) : (
+            <div className="areaStoreScroller" ref={storeScrollerRef}>
+              {stores.map((store) => (
+                <Link className="areaStoreCard" to={`/store/${store.tenantSlug}`} key={store.id}>
+                  {store.logoUrl ? (
+                    <img src={store.logoUrl} alt="" />
+                  ) : (
+                    <div className="areaStoreCardPlaceholder">{store.name[0]}</div>
+                  )}
+                  <span>{store.name}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="areaProducts">
+        <h2>Products</h2>
+        {productsError ? (
+          "Something went wrong!"
+        ) : productsLoading ? (
+          <div className="areaProductGrid">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <CardSkeleton key={i} />
+            ))}
+          </div>
+        ) : products?.length === 0 ? (
+          <p className="areaEmpty">No products here yet — check back soon.</p>
+        ) : (
+          <div className="areaProductGrid">
+            {products?.map((item) => (
+              <Card item={item} storeName={storeNameByTenant[item.tenantSlug]} key={item.id} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default Area;

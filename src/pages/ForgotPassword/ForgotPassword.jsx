@@ -30,9 +30,7 @@ const ForgotPassword = () => {
     } catch (err) {
       // A genuine network/server failure — distinct from "no account with
       // that email", which never reaches this branch.
-      const message =
-        err?.response?.data?.error?.message ||
-        "Something went wrong. Please try again.";
+      const message = err?.response?.data?.message || "Something went wrong. Please try again.";
       setError(message);
     } finally {
       setLoading(false);

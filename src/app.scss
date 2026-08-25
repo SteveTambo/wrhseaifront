@@ -4,3 +4,98 @@
     text-decoration: none;
   }
 }
+
+// ─── Toast notifications ────────────────────────────────────────────────
+// react-toastify's default theme="colored" (solid red/green blocks) reads
+// as loud and generic. Paired with theme="light" on every <ToastContainer>
+// (Cart.jsx, Product.jsx), this gives a white card with a slim colored
+// accent instead — global since Toastify portals toasts to document.body,
+// outside any single component's scope.
+.Toastify__toast {
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  min-height: unset !important;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 16px 32px rgba(0, 0, 0, 0.12) !important;
+  font-family: inherit;
+  border-left: 4px solid #ccc;
+  animation: toastSlideIn 0.25s ease;
+
+  &.Toastify__toast--success {
+    border-left-color: #16a34a;
+  }
+
+  &.Toastify__toast--error {
+    border-left-color: #dc2626;
+  }
+
+  &.Toastify__toast--info {
+    border-left-color: #2563eb;
+  }
+
+  &.Toastify__toast--warning {
+    border-left-color: #d97706;
+  }
+}
+
+.Toastify__toast-body {
+  font-weight: 500;
+  font-size: 14px;
+  color: #1a1a1a;
+}
+
+.Toastify__close-button {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.Toastify__progress-bar {
+  height: 3px;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// ─── Shared page-entrance animation ─────────────────────────────────────
+// One keyframe, reused by every top-level page's root class (.home,
+// .product, .storePage, .areaPage, ...) via `animation: pageFadeIn 0.4s
+// ease;` — gives each route a consistent, subtle entrance instead of
+// content just snapping into place.
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Blanket accessibility safety net for every animation/transition added
+// across the app (page fades, card hovers, chip toggles, toasts, ...) —
+// one rule here instead of a `prefers-reduced-motion` block repeated in
+// each component's own stylesheet.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

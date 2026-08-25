@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import {
   Box,
@@ -10,17 +9,15 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { resetPassword } from "../../api/authApi";
-import { setCredentials } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 
 // Reached via the link in the reset-password email, which always carries
-// ?code=<token> — see api/src/index.js's ensurePasswordResetUrl for how
-// that link is built server-side.
+// ?token=<token> — see wrhseapi/lib/clientUrl.js + controllers/
+// auth.controller.js for how that link is built server-side.
 const ResetPassword = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const code = searchParams.get("code");
+  const token = searchParams.get("token");
 
   const [form, setForm] = useState({ password: "", passwordConfirmation: "" });
   const [error, setError] = useState(null);
@@ -41,12 +38,14 @@ const ResetPassword = () => {
 
     setLoading(true);
     try {
-      const { jwt, user } = await resetPassword({ code, ...form });
-      dispatch(setCredentials({ jwt, user }));
-      navigate("/account/payments", { replace: true });
+      await resetPassword({ token, password: form.password });
+      navigate("/login", {
+        replace: true,
+        state: { message: "Password reset successfully. You can now sign in." },
+      });
     } catch (err) {
       const message =
-        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
         "This reset link is invalid or has expired. Please request a new one.";
       setError(message);
     } finally {
@@ -54,7 +53,7 @@ const ResetPassword = () => {
     }
   };
 
-  if (!code) {
+  if (!token) {
     return (
       <Box className="authPage">
         <Box className="authCard">

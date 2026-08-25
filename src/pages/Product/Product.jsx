@@ -1,36 +1,48 @@
 import React from "react";
 import "./Product.scss";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import BalanceIcon from "@mui/icons-material/Balance";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
 import useFetch from "../../hooks/useFetch";
-import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useParams, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { addToCart } from "../../redux/cartReducer";
-import { LinearProgress } from "@mui/material";
+import ProductSkeleton from "./ProductSkeleton";
 import { toast, ToastContainer } from "react-toastify";
+import { fetchStore } from "../../api/marketplaceApi";
 import "react-toastify/dist/ReactToastify.css";
 
 const Product = () => {
   const id = useParams().id;
   const [selectedImg, setSelectedImg] = React.useState("img");
+  const [store, setStore] = React.useState(null);
+  const [qty, setQty] = React.useState(1);
 
   const dispatch = useDispatch();
-  const cartProducts = useSelector((state) => state.cart.products);
-  const { data, loading, error } = useFetch(`/products/${id}?populate=*`);
+  const { data, loading, error } = useFetch(`/products/${id}`);
 
-  console.log("Product Data:", data);
+  // Reset the picker back to 1 whenever a different product loads (also
+  // covers the id param changing while this component stays mounted).
+  React.useEffect(() => {
+    setQty(1);
+  }, [data?.id]);
+
+  const maxQty = data?.quantity > 0 ? data.quantity : 1;
+  const decrementQty = () => setQty((q) => Math.max(1, q - 1));
+  const incrementQty = () => setQty((q) => Math.min(maxQty, q + 1));
+
+  // "Sold by" link — resolved from the product's own tenantSlug once it
+  // loads, not fetched eagerly, since we don't know the tenant until then.
+  // Fails silently (store stays null) if this tenant hasn't set up a
+  // Store profile yet — the product itself is still viewable either way.
+  React.useEffect(() => {
+    if (!data?.tenantSlug) return;
+    fetchStore(data.tenantSlug)
+      .then(setStore)
+      .catch(() => setStore(null));
+  }, [data?.tenantSlug]);
 
   const handleAddToCart = () => {
-    const alreadyInCart = cartProducts.some((item) => item.id === data.id);
-
-    if (alreadyInCart) {
-      toast.error("You can only add one of each product to your cart.", {
-        containerId: "product-toast",
-      });
-      return;
-    }
-
     dispatch(
       addToCart({
         id: data.id,
@@ -40,33 +52,33 @@ const Product = () => {
         img: data.img,
         isConsignment: data.isConsignment,
         supplierWallet: data.supplierWallet,
-        quantity: 1,
+        quantity: qty,
       }),
     );
 
-    console.log(data);
-
-    toast.success(`${data.title} added to cart!`, {
-      containerId: "product-toast",
-    });
+    toast.success(
+      `${qty > 1 ? `${qty} × ` : ""}${data.title} added to cart!`,
+      { containerId: "product-toast" },
+    );
+    setQty(1);
   };
 
   return (
     <div className="product">
       {loading ? (
-        <div className="product-loading">
-          <LinearProgress />
-        </div>
+        <ProductSkeleton />
       ) : (
         <>
           <div className="left">
             <div className="images">
               <img
+                className={selectedImg === "img" ? "active" : ""}
                 src={data?.img || ""}
                 alt=""
                 onClick={() => setSelectedImg("img")}
               />
               <img
+                className={selectedImg === "img2" ? "active" : ""}
                 src={data?.img2 || data?.img || ""}
                 alt=""
                 onClick={() => setSelectedImg("img2")}
@@ -80,24 +92,57 @@ const Product = () => {
 
           <div className="right">
             <h1>{data?.title}</h1>
-            <span className="price">$USDC{data?.price}</span>
+            {store && (
+              <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
+                {store.name}
+              </Link>
+            )}
+            <span className="price">${data?.price} USDC</span>
             <p>{data?.description}</p>
 
             {data?.quantity > 0 ? (
-              <button className="add" onClick={handleAddToCart}>
-                <AddShoppingCartIcon /> ADD TO CART
-              </button>
+              <div className="addRow">
+                <div className="qtyStepper">
+                  <button
+                    type="button"
+                    onClick={decrementQty}
+                    disabled={qty <= 1}
+                    aria-label="Decrease quantity"
+                  >
+                    <RemoveIcon fontSize="inherit" />
+                  </button>
+                  <span>{qty}</span>
+                  <button
+                    type="button"
+                    onClick={incrementQty}
+                    disabled={qty >= maxQty}
+                    aria-label="Increase quantity"
+                  >
+                    <AddIcon fontSize="inherit" />
+                  </button>
+                </div>
+                <button className="add" onClick={handleAddToCart}>
+                  <AddShoppingCartIcon fontSize="small" /> Add to cart
+                </button>
+              </div>
             ) : (
-              <span className="out-of-stock">No Units Available</span>
+              <span className="out-of-stock">No units available</span>
             )}
 
             <div className="info">
-              <span>Vendor: {data?.vendor}</span>
-              <span>Product Type: T-Shirt</span>
-              <span>Tag: T-Shirt, Women, Top</span>
+              {data?.vendor && (
+                <div className="infoRow">
+                  <span className="infoLabel">Vendor</span>
+                  <span>{data.vendor}</span>
+                </div>
+              )}
+              {data?.categories?.length > 0 && (
+                <div className="infoRow">
+                  <span className="infoLabel">Category</span>
+                  <span>{data.categories.map((c) => c.title).join(", ")}</span>
+                </div>
+              )}
             </div>
-
-            <hr />
           </div>
         </>
       )}
@@ -111,7 +156,7 @@ const Product = () => {
         closeOnClick
         pauseOnHover
         draggable
-        theme="colored"
+        theme="light"
       />
     </div>
   );

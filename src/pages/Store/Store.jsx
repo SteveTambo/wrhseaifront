@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import List from "../../components/List/List";
 import useFetch from "../../hooks/useFetch";
 import { fetchStore } from "../../api/marketplaceApi";
@@ -62,6 +63,11 @@ const Store = () => {
           <div>
             <h1>{store?.name || "…"}</h1>
             {store?.description && <p>{store.description}</p>}
+            {store?.user?.email && (
+              <a className="storeContact" href={`mailto:${store.user.email}`}>
+                <MailOutlineIcon fontSize="inherit" /> {store.user.email}
+              </a>
+            )}
           </div>
           {isAuthenticated && store?.id && (
             <button

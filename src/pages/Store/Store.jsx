@@ -1,9 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import List from "../../components/List/List";
 import useFetch from "../../hooks/useFetch";
 import { fetchStore } from "../../api/marketplaceApi";
+import { selectIsAuthenticated } from "../../redux/authSlice";
+import ReportModal from "../../components/ReportModal/ReportModal";
 import "./Store.scss";
+
+const STORE_REPORT_REASONS = [
+  "Suspected scam",
+  "Counterfeit or prohibited items",
+  "Misleading store info",
+  "Inappropriate content",
+];
 
 // A single store's own page within the shared marketplace — the "walk
 // into this store" step of the mall analogy. Category/sub-category
@@ -19,6 +30,9 @@ const Store = () => {
   const [sort, setSort] = useState("asc");
   const [selectedCats, setSelectedCats] = useState([]);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
+  const [showReportModal, setShowReportModal] = useState(false);
+
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   useEffect(() => {
     setStore(null);
@@ -49,8 +63,28 @@ const Store = () => {
             <h1>{store?.name || "…"}</h1>
             {store?.description && <p>{store.description}</p>}
           </div>
+          {isAuthenticated && store?.id && (
+            <button
+              type="button"
+              className="reportTrigger"
+              onClick={() => setShowReportModal(true)}
+            >
+              <FlagOutlinedIcon fontSize="inherit" /> Report
+            </button>
+          )}
         </div>
       </div>
+
+      {store?.id && (
+        <ReportModal
+          open={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          targetType="STORE"
+          targetId={store.id}
+          title="Report Store"
+          reasons={STORE_REPORT_REASONS}
+        />
+      )}
 
       <div className="storeBody">
         <div className="left">

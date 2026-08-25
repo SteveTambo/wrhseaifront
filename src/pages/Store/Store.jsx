@@ -32,6 +32,7 @@ const Store = () => {
   const [selectedCats, setSelectedCats] = useState([]);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showContact, setShowContact] = useState(false);
 
   const isAuthenticated = useSelector(selectIsAuthenticated);
 
@@ -64,9 +65,19 @@ const Store = () => {
             <h1>{store?.name || "…"}</h1>
             {store?.description && <p>{store.description}</p>}
             {store?.user?.email && (
-              <a className="storeContact" href={`mailto:${store.user.email}`}>
-                <MailOutlineIcon fontSize="inherit" /> {store.user.email}
-              </a>
+              showContact ? (
+                <a className="storeContact" href={`mailto:${store.user.email}`}>
+                  <MailOutlineIcon fontSize="inherit" /> {store.user.email}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="storeContact storeContactTrigger"
+                  onClick={() => setShowContact(true)}
+                >
+                  <MailOutlineIcon fontSize="inherit" /> View contact details
+                </button>
+              )
             )}
           </div>
           {isAuthenticated && store?.id && (

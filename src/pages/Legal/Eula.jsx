@@ -129,13 +129,6 @@ const Eula = () => (
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
     </section>
-
-    <div className="legalDisclaimer">
-      This is a draft template written to satisfy app-store submission
-      requirements (an EULA is typically required for Android/dApp store
-      listings) — it has not been reviewed by a lawyer. Have it reviewed by
-      counsel before relying on it for a real submission.
-    </div>
   </LegalLayout>
 );
 

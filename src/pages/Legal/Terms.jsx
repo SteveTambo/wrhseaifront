@@ -137,14 +137,6 @@ const Terms = () => (
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
     </section>
-
-    <div className="legalDisclaimer">
-      This is a draft template tailored to how WRHSE actually works — it has
-      not been reviewed by a lawyer and shouldn't be treated as final legal
-      advice. Have it reviewed by counsel (and confirm the governing-law
-      jurisdiction) before relying on it in production or app-store
-      submissions.
-    </div>
   </LegalLayout>
 );
 

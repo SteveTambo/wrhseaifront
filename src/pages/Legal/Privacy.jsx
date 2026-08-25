@@ -140,14 +140,6 @@ const Privacy = () => (
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
     </section>
-
-    <div className="legalDisclaimer">
-      This is a draft template tailored to how WRHSE actually works — it has
-      not been reviewed by a lawyer and doesn't cover jurisdiction-specific
-      requirements (e.g. GDPR, Kenya's Data Protection Act). Have it
-      reviewed by counsel before relying on it in production or app-store
-      submissions.
-    </div>
   </LegalLayout>
 );
 

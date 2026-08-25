@@ -1,0 +1,128 @@
+.cart {
+  position: absolute;
+  right: 20px;
+  top: 80px;
+  z-index: 999;
+  background-color: white;
+  padding: 15px;
+  -webkit-box-shadow: 0px 0px 7px -5px rgba(0, 0, 0, 0.5);
+  box-shadow: 0px 0px 7px -5px rgba(0, 0, 0, 0.5);
+
+  h1 {
+    margin-bottom: 30px;
+    color: gray;
+    font-weight: 400;
+    font-size: 24px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    img {
+      width: 80px;
+      height: 100px;
+      object-fit: cover;
+    }
+
+    .details {
+      h1 {
+        font-size: 18px;
+        font-weight: 500;
+      }
+
+      p {
+        color: gray;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+
+      .price {
+        color: #2879fe;
+      }
+    }
+
+    .delete {
+      color: red;
+      font-size: 30px;
+      cursor: pointer;
+    }
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+
+  button {
+    width: 250px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    cursor: pointer;
+    border: none;
+    background-color: #2879fe;
+    color: white;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .reset {
+    color: red;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
+
+// ─── "Pay with $HBX" button, styled like a Stripe checkout button ──────────
+// Top-level (not nested in .cart) since the payment dialog renders via a
+// MUI portal outside the .cart element.
+.hbx-pay-btn {
+  background: linear-gradient(180deg, #7a73ff 0%, #635bff 100%) !important;
+  color: #ffffff !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.1px;
+  border-radius: 6px !important;
+  height: 36px; // pinned so a bigger logo doesn't stretch the button taller
+  padding: 0 18px !important; // vertical centering now comes from height, not padding
+  box-shadow:
+    0 2px 4px rgba(60, 66, 87, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.06) !important;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: linear-gradient(180deg, #6a63f5 0%, #554ee0 100%) !important;
+    box-shadow:
+      0 4px 8px rgba(60, 66, 87, 0.2),
+      0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  &.Mui-disabled {
+    background: #b8b6ee !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+    box-shadow: none !important;
+  }
+
+  .MuiButton-startIcon {
+    margin-right: 6px;
+  }
+
+  .hbx-pay-btn__logo {
+    width: 38px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 3px;
+    padding: 1px;
+    flex-shrink: 0; // keeps the logo from being squashed by the fixed-height button
+  }
+}

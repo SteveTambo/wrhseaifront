@@ -1,0 +1,152 @@
+.footer {
+  margin: 100px 200px 20px 200px;
+
+  .top {
+    display: flex;
+    gap: 50px;
+
+    .item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: justify;
+      font-size: 14px;
+
+      h1 {
+        font-size: 18px;
+        font-weight: 500;
+        color: #555;
+      }
+
+      span {
+        color: gray;
+      }
+    }
+  }
+
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 50px;
+
+    .left {
+      display: flex;
+      align-items: center;
+
+      .logo {
+        color: #2879fe;
+        font-weight: bold;
+        font-size: 24px;
+      }
+
+      .copyright {
+        margin-left: 20px;
+        font-size: 12px;
+        color: gray;
+      }
+    }
+
+    .right {
+      img {
+        height: 140px;
+        width: 150px;
+      }
+    }
+  }
+}
+
+/* Tablet screens */
+@media (max-width: 1024px) {
+  .footer {
+    margin: 80px 60px 20px 60px;
+
+    .top {
+      gap: 30px;
+    }
+
+    .bottom {
+      margin-top: 40px;
+    }
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+  .footer {
+    margin: 60px 20px 20px 20px;
+
+    .top {
+      flex-direction: column;
+      gap: 25px;
+
+      .item {
+        text-align: left;
+      }
+    }
+
+    .bottom {
+      flex-direction: column;
+      gap: 20px;
+      align-items: flex-start;
+
+      .left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+
+        .copyright {
+          margin-left: 0;
+        }
+      }
+
+      .right {
+        img {
+          height: 110px;
+          width: 120px;
+        }
+      }
+    }
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .footer {
+    margin: 40px 10px 20px 10px;
+
+    .top {
+      gap: 18px;
+
+      .item {
+        font-size: 13px;
+
+        h1 {
+          font-size: 16px;
+        }
+      }
+    }
+
+    .bottom {
+      gap: 15px;
+
+      .left {
+        .logo {
+          font-size: 20px;
+        }
+
+        .copyright {
+          font-size: 11px;
+        }
+      }
+
+      .right {
+        img {
+          height: 90px;
+          width: 100px;
+        }
+      }
+    }
+  }
+}

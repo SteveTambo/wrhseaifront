@@ -1,0 +1,404 @@
+.navbar {
+  height: 60px;
+  position: relative;
+
+  .wrapper {
+    padding: 10px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .item {
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+
+      /* ✅ ONLY EN FLAG IMAGE FIX */
+      img {
+        width: 20px;
+        height: 14px;
+        object-fit: cover;
+        display: block;
+        border-radius: 2px;
+      }
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .center {
+      font-size: 30px;
+      letter-spacing: 2px;
+
+      .link {
+        font-weight: bold;
+      }
+    }
+
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+
+      .icons {
+        display: flex;
+        align-items: center;
+        color: #666;
+        cursor: pointer;
+        gap: 15px;
+        flex-shrink: 0;
+
+        .walletBtn {
+          background-color: #000;
+          color: #fff;
+          border: none;
+          padding: 8px 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-weight: 600;
+          font-size: 14px;
+
+          white-space: nowrap;
+          min-width: fit-content;
+          width: auto;
+          flex-shrink: 0;
+        }
+
+        .walletBtn:hover {
+          opacity: 0.9;
+        }
+
+        .cartIcon {
+          position: relative;
+          flex-shrink: 0;
+
+          span {
+            font-size: 14px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: rgb(185, 4, 4);
+            color: white;
+            position: absolute;
+            right: -10px;
+            top: -10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        }
+
+        .accountIconWrapper {
+          position: relative;
+          flex-shrink: 0;
+
+          .accountIcon {
+            display: flex;
+            align-items: center;
+          }
+
+          .accountMenu {
+            position: absolute;
+            top: 32px;
+            right: 0;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 150px;
+            z-index: 10;
+
+            .link {
+              font-size: 14px;
+              color: #333;
+              white-space: nowrap;
+            }
+
+            .accountMenuLabel {
+              font-size: 12px;
+              font-weight: 600;
+              color: #999;
+              border-bottom: 1px solid #eee;
+              padding-bottom: 6px;
+              margin-bottom: 2px;
+            }
+
+            .accountMenuLogout {
+              background: none;
+              border: none;
+              padding: 0;
+              text-align: left;
+              font-size: 14px;
+              color: #333;
+              cursor: pointer;
+            }
+          }
+        }
+      }
+
+      /* hamburger hidden on desktop */
+      .hamburger {
+        display: none;
+        font-size: 26px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  /* dropdown hidden by default */
+  .mobileMenu {
+    display: none;
+  }
+
+  /* Wallet selection modal */
+  .walletModalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  .walletModal {
+    background: #fff;
+    width: 340px;
+    max-width: calc(100vw - 40px);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+  }
+
+  .walletModalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+  }
+
+  .walletModalClose {
+    background: none;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      color: #000;
+    }
+  }
+
+  .walletModalList {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  .walletModalOption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #000;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+
+    .walletIcon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    span:first-of-type {
+      flex-grow: 1;
+    }
+
+    .walletStatus {
+      font-size: 12px;
+      font-weight: 600;
+      color: #999;
+      flex-shrink: 0;
+
+      &.installed {
+        color: #1a9c4d;
+      }
+    }
+  }
+}
+
+/* Tablet screens */
+@media (max-width: 1024px) {
+  .navbar {
+    height: 55px;
+
+    .wrapper {
+      padding: 10px 20px;
+
+      .left {
+        gap: 18px;
+      }
+
+      .right {
+        gap: 18px;
+      }
+
+      .center {
+        font-size: 26px;
+      }
+
+      .item {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+  .navbar {
+    height: 50px;
+
+    .wrapper {
+      padding: 8px 15px;
+
+      .left {
+        gap: 12px;
+
+        /* hide Women Men Children */
+        .item:nth-child(2),
+        .item:nth-child(3),
+        .item:nth-child(4) {
+          display: none;
+        }
+      }
+
+      .right {
+        gap: 12px;
+
+        /* hide Homepage About Contact */
+        .item:nth-child(1),
+        .item:nth-child(2),
+        .item:nth-child(3) {
+          display: none;
+        }
+
+        /* hide icons */
+        .icons {
+          display: none;
+        }
+
+        /* show hamburger */
+        .hamburger {
+          display: block;
+        }
+      }
+
+      .center {
+        font-size: 22px;
+        letter-spacing: 1px;
+      }
+
+      .item {
+        font-size: 14px;
+      }
+    }
+
+    /* dropdown menu styling */
+    .mobileMenu {
+      position: absolute;
+      top: 50px;
+      left: 0;
+      width: 100%;
+      background: white;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      gap: 20px;
+      padding: 20px 0;
+
+      transform: translateY(-200%);
+      transition: transform 0.35s ease;
+
+      z-index: 999;
+    }
+
+    .mobileMenu.active {
+      transform: translateY(0);
+    }
+
+    .mobileMenu a {
+      font-size: 18px;
+    }
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .navbar {
+    height: 48px;
+
+    .wrapper {
+      padding: 6px 10px;
+
+      .left {
+        gap: 8px;
+      }
+
+      .right {
+        gap: 8px;
+      }
+
+      .center {
+        font-size: 18px;
+      }
+
+      .item {
+        font-size: 13px;
+      }
+
+      .icons {
+        .walletBtn {
+          font-size: 12px;
+          padding: 6px 10px;
+        }
+      }
+    }
+
+    .walletModal {
+      width: 100%;
+      max-width: calc(100vw - 24px);
+    }
+
+    .walletModalOption {
+      padding: 10px;
+      font-size: 14px;
+    }
+  }
+}

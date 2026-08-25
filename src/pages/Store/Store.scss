@@ -43,6 +43,28 @@
         opacity: 0.85;
         margin-top: 4px;
       }
+
+      .reportTrigger {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: auto;
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+          background: rgba(239, 68, 68, 0.85);
+          border-color: #ef4444;
+        }
+      }
     }
   }
 
@@ -165,6 +187,11 @@
   @media (max-width: 768px) {
     .storeBanner .storeBannerContent {
       padding: 16px 20px;
+      flex-wrap: wrap;
+
+      .reportTrigger {
+        margin-left: 0;
+      }
     }
 
     .storeBody {

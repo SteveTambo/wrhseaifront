@@ -66,6 +66,35 @@
       color: #111;
     }
 
+    .titleRow {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reportTrigger {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      margin-top: 6px;
+      padding: 5px 10px;
+      background: none;
+      border: 1px solid #e2e2e2;
+      border-radius: 999px;
+      color: #999;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+
+      &:hover {
+        color: #ef4444;
+        border-color: #ef4444;
+      }
+    }
+
     .soldBy {
       align-self: flex-start;
       font-size: 13px;
@@ -281,6 +310,10 @@
 
       h1 {
         font-size: 1.6rem;
+      }
+
+      .titleRow {
+        flex-wrap: wrap;
       }
 
       .price {

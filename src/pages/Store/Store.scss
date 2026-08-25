@@ -44,6 +44,24 @@
         margin-top: 4px;
       }
 
+      .storeContact {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-size: 0.85rem;
+        color: white;
+        opacity: 0.85;
+        text-decoration: none;
+        width: fit-content;
+        transition: opacity 0.15s ease;
+
+        &:hover {
+          opacity: 1;
+          text-decoration: underline;
+        }
+      }
+
       .reportTrigger {
         display: flex;
         align-items: center;

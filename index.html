@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
 
     <title>WRHSE — Web3 Pop-Up Marketplace</title>
     <meta
@@ -16,7 +19,13 @@
     <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <!-- black-translucent (not "black") is what actually makes this
+         edge-to-edge: it makes the status bar transparent so the app's own
+         content paints underneath it, instead of a solid bar sitting on
+         top. Paired with viewport-fit=cover above and the safe-area-inset
+         padding in app.scss, which keeps readable content clear of the
+         notch/status bar instead of hiding under it. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Open Graph (Facebook, WhatsApp, Discord, Telegram, LinkedIn) -->
     <meta property="og:type" content="website" />

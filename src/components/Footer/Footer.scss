@@ -129,20 +129,16 @@
     }
 
     .bottom {
-      // Both logos stay the same fixed size and side by side even here
-      // — only .left's own logo + copyright stack (below).
+      // Both logos stay the same fixed size and side by side even here —
+      // the "Powered by" label is what didn't fit (measured: .left +
+      // .right combined 380px vs ~355px available at 375px/iPhone 12
+      // mini width), forcing a wrap that left .right stuck at the left
+      // edge under space-between's every-item-per-line behavior. Hiding
+      // the label frees enough width that both logos fit on one row
+      // without wrapping at all -- flex-wrap stays on purely as a
+      // fallback for anything narrower than this was measured against.
       flex-wrap: wrap;
       gap: 20px;
-      // Measured at 375px (iPhone 12 mini width): .left + .right combined
-      // (380px) don't fit the available ~355px, so they wrap onto separate
-      // lines -- and the base rule's justify-content: space-between has
-      // nothing to distribute against with one item per line, leaving
-      // .right (the "Powered by" block) stuck at the left edge instead of
-      // where it visually reads as "aligned". flex-start keeps both
-      // wrapped blocks starting from the same left edge as .left's own
-      // stacked logo/copyright below them, which is what this actually
-      // needs to look intentional once wrapped, same fix as
-      // Area.scss's .areaProductGrid and List.scss's .list.
       justify-content: flex-start;
 
       .left {
@@ -153,6 +149,10 @@
         .copyright {
           margin-left: 0;
         }
+      }
+
+      .right .poweredBy {
+        display: none;
       }
     }
   }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import {
   fetchMyCategories,
   createCategory,
@@ -21,17 +22,19 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
 
   return (
     <div className="storeSetupImageEditor">
+      <span className="storeSetupImageEditorLabel">
+        Image for "{category.title}"
+      </span>
       <ImageField
         value={img}
         onChange={setImg}
         folder="wrhse-categories"
       />
       <div className="storeSetupImageEditorActions">
-        <Button size="small" onClick={onCancel} disabled={saving}>
+        <Button variant="text" onClick={onCancel} disabled={saving}>
           Cancel
         </Button>
         <Button
-          size="small"
           variant="contained"
           onClick={() => onSave(img)}
           disabled={saving}
@@ -50,6 +53,8 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
 // useful anyway.
 function EntitySection({
   label,
+  itemLabel,
+  description,
   items,
   onCreate,
   onDelete,
@@ -87,7 +92,12 @@ function EntitySection({
 
   return (
     <div className="storeSetupPanel">
-      <h2>{label}</h2>
+      <div className="storeSetupPanelHeader">
+        <div>
+          <h2>{label}</h2>
+          {description && <p className="storeSetupPanelDescription">{description}</p>}
+        </div>
+      </div>
 
       {items === null ? (
         <CircularProgress size={28} />
@@ -103,11 +113,13 @@ function EntitySection({
                     (item.img ? (
                       <img src={item.img} alt="" className="storeSetupListItemThumb" />
                     ) : (
-                      <span className="storeSetupListItemThumb storeSetupListItemThumb--empty" />
+                      <span className="storeSetupListItemThumb storeSetupListItemThumb--empty">
+                        <ImageOutlinedIcon fontSize="inherit" />
+                      </span>
                     ))}
                   <span>{item.title}</span>
                 </div>
-                <div className="storeSetupListItemActions">
+                <div className="storeSetupRowActions">
                   {withImage && (
                     <button
                       type="button"
@@ -121,7 +133,6 @@ function EntitySection({
                   )}
                   <button
                     type="button"
-                    className="storeSetupDeleteBtn"
                     onClick={() => onDelete(item.id)}
                     disabled={deletingId === item.id}
                   >
@@ -146,7 +157,7 @@ function EntitySection({
       <form onSubmit={handleAdd} className="storeSetupInlineForm">
         <TextField
           size="small"
-          label={`New ${label.toLowerCase().replace(/s$/, "")} title`}
+          label={`New ${itemLabel} title`}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -158,8 +169,8 @@ function EntitySection({
             onChange={(e) => setImg(e.target.value)}
           />
         )}
-        <Button type="submit" variant="outlined" disabled={creating || !title.trim()}>
-          {creating ? <CircularProgress size={20} /> : "Add"}
+        <Button type="submit" variant="contained" disabled={creating || !title.trim()}>
+          {creating ? <CircularProgress size={20} color="inherit" /> : "Add"}
         </Button>
       </form>
     </div>
@@ -273,6 +284,8 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       )}
       <EntitySection
         label="Categories"
+        itemLabel="category"
+        description="How buyers browse your store — Sneakers, Hats, and so on."
         items={categories}
         onCreate={handleCreateCategory}
         onDelete={handleDeleteCategory}
@@ -284,6 +297,8 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       />
       <EntitySection
         label="Sub-categories"
+        itemLabel="sub-category"
+        description="Optional finer split within a category — e.g. Sneakers → High-tops."
         items={subCategories}
         onCreate={handleCreateSubCategory}
         onDelete={handleDeleteSubCategory}

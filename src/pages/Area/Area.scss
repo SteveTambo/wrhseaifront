@@ -44,6 +44,32 @@
     }
   }
 
+  // Same two-column layout as Store.scss's .storeBody (sticky filters
+  // box + product feed) — kept page-local rather than shared since each
+  // page's surrounding sections (this hero, that banner) differ enough
+  // that a shared wrapper would need its own escape hatches anyway. The
+  // actual filter control styling (CatalogFilters) IS shared.
+  .areaProductsBody {
+    display: flex;
+    gap: 30px;
+
+    .left {
+      flex: 1;
+      position: sticky;
+      height: fit-content;
+      top: 50px;
+      background-color: #fafafa;
+      border: 1px solid #f0f0f0;
+      border-radius: 16px;
+      padding: 26px 24px;
+    }
+
+    .right {
+      flex: 3;
+      min-width: 0;
+    }
+  }
+
   .areaSectionHead {
     display: flex;
     align-items: center;
@@ -201,6 +227,15 @@
 
     .areaProducts {
       padding: 0 20px 30px;
+    }
+
+    .areaProductsBody {
+      flex-direction: column;
+
+      .left {
+        position: static;
+        width: 100%;
+      }
     }
   }
 }

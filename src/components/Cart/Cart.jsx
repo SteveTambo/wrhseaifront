@@ -117,53 +117,56 @@ const Cart = ({ onClose }) => {
     name: "",
     email: "",
     phone: "",
-    country: "", // ISO2 code, one of SUPPORTED_COUNTRIES — pre-filled below
     province: "",
     city: "",
     address: "", // street, complex, unit — free text
   });
 
-  // Same "built-in safety" the navbar's flag icon already relies on
-  // (detectCountry.js — IP-based, cached, falls back to Kenya) — pre-fills
-  // the country field instead of leaving it on "pick one" by default.
-  // Deliberately does NOT fall back to any detected country outside
-  // SUPPORTED_COUNTRIES; WRHSE only serves these five, so a buyer browsing
-  // from elsewhere sees the field empty and picks one explicitly rather
-  // than getting a country silently filled in that isn't actually
-  // deliverable. Only runs once per dialog-open (guarded by
-  // customer.country already being set).
+  // Country is never a field the buyer fills in or overrides — it's
+  // detected (detectCountry.js — IP-based, cached, Kenya fallback) and
+  // gates the whole delivery step. `undefined` = not checked yet (never
+  // shown as either eligible or blocked while this is unresolved, to
+  // avoid a flash of the wrong state); once resolved it's the ISO2 code
+  // regardless of whether it's actually one of SUPPORTED_COUNTRIES — see
+  // countryEligible below for that check.
+  const [detectedCountry, setDetectedCountry] = useState(undefined);
+
   useEffect(() => {
-    if (step !== STEP.DETAILS || customer.country) return;
+    if (step !== STEP.DETAILS || detectedCountry !== undefined) return;
     let cancelled = false;
     detectCountry().then((code) => {
-      if (cancelled) return;
-      const upper = code.toUpperCase();
-      if (!SUPPORTED_COUNTRIES.includes(upper)) return;
-      setCustomer((c) => (c.country ? c : { ...c, country: upper }));
+      if (!cancelled) setDetectedCountry(code.toUpperCase());
     });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, customer.country]);
+  }, [step, detectedCountry]);
 
-  // Cascading dropdowns: both derived, not stored — changing country/
-  // province just recomputes these, no separate "reset the list" effect
-  // needed. Every SUPPORTED_COUNTRIES entry has real state/city data (this
-  // is a small, hand-curated set, not the full country-state-city
-  // dataset), so — unlike an arbitrary country — there's no "no data for
-  // this one" case to fall back on here.
+  // null = still checking. WRHSE only ships to SUPPORTED_COUNTRIES — a
+  // buyer detected outside that set gets no dropdowns and no working Pay
+  // button at all (see the DETAILS step JSX and handlePayment's guard
+  // below), not a country picker that would let them place an order
+  // that can't actually be fulfilled.
+  const countryEligible =
+    detectedCountry === undefined ? null : SUPPORTED_COUNTRIES.includes(detectedCountry);
+
+  // Cascading dropdowns: both derived, not stored — changing province
+  // just recomputes cities, no separate "reset the list" effect needed.
+  // Every SUPPORTED_COUNTRIES entry has real state/city data (this is a
+  // small, hand-curated set, not the full country-state-city dataset), so
+  // there's no "no data for this one" case to handle here — that's what
+  // countryEligible above is for.
   const provinces = useMemo(
-    () => (customer.country ? getStatesOfCountry(customer.country) : []),
-    [customer.country],
+    () => (countryEligible ? getStatesOfCountry(detectedCountry) : []),
+    [countryEligible, detectedCountry],
   );
 
   const cities = useMemo(
     () =>
-      customer.country && customer.province
-        ? getCitiesOfState(customer.country, customer.province)
+      countryEligible && customer.province
+        ? getCitiesOfState(detectedCountry, customer.province)
         : [],
-    [customer.country, customer.province],
+    [countryEligible, detectedCountry, customer.province],
   );
 
   // ─── Helper to set error in both Alert and toast ──────────────────────────
@@ -203,7 +206,10 @@ const Cart = ({ onClose }) => {
           supplierWallet: p.supplierWallet || undefined,
         }));
 
-        const intent = await createPaymentIntent({ customer, lineItems });
+        const intent = await createPaymentIntent({
+          customer: { ...customer, country: detectedCountry },
+          lineItems,
+        });
         currentIntentId = intent.intentId;
         setIntentId(currentIntentId);
       }
@@ -297,10 +303,10 @@ const Cart = ({ onClose }) => {
   };
 
   const validateForm = () => {
+    if (!countryEligible) return "WRHSE does not currently deliver to your location.";
     if (!customer.name.trim()) return "Full name is required.";
     if (!customer.email.trim()) return "Email is required.";
     if (!customer.phone.trim()) return "Phone number is required.";
-    if (!customer.country) return "Country is required.";
     if (!customer.province.trim()) return "Province/State is required.";
     if (!customer.city.trim()) return "City is required.";
     if (!customer.address.trim()) return "Street address is required.";
@@ -831,110 +837,100 @@ const Cart = ({ onClose }) => {
                 </Alert>
               )}
 
-              {[
-                { key: "name", label: "Full Name" },
-                { key: "email", label: "Email Address" },
-                { key: "phone", label: "Phone Number" },
-              ].map(({ key, label }) => (
-                <TextField
-                  key={key}
-                  className="modernField"
-                  margin="dense"
-                  label={label}
-                  fullWidth
-                  value={customer[key]}
-                  onChange={(e) =>
-                    setCustomer({ ...customer, [key]: e.target.value })
-                  }
-                  disabled={loading}
-                />
-              ))}
-
-              <FormControl
-                fullWidth
-                margin="dense"
-                size="small"
-                className="modernField"
-                disabled={loading}
-              >
-                <InputLabel id="country-label">Country</InputLabel>
-                <Select
-                  labelId="country-label"
-                  label="Country"
-                  value={customer.country}
-                  onChange={(e) =>
-                    setCustomer((c) => ({
-                      ...c,
-                      country: e.target.value,
-                      province: "",
-                      city: "",
-                    }))
-                  }
-                >
-                  {SUPPORTED_COUNTRIES.map((code) => (
-                    <MenuItem key={code} value={code}>
-                      {getCountryName(code)}
-                    </MenuItem>
+              {/* Country is never a field the buyer fills in — it's
+                  detected (see detectedCountry above) and gates this whole
+                  step. Not one of SUPPORTED_COUNTRIES means no delivery
+                  fields and no working Pay button (see its disabled prop
+                  below), full stop — not a country picker that would let
+                  an order get placed WRHSE can't actually fulfill. */}
+              {countryEligible === null ? (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+                  <CircularProgress size={24} />
+                </Box>
+              ) : countryEligible === false ? (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                  WRHSE doesn't currently deliver to your location. We ship
+                  to {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
+                </Alert>
+              ) : (
+                <>
+                  {[
+                    { key: "name", label: "Full Name" },
+                    { key: "email", label: "Email Address" },
+                    { key: "phone", label: "Phone Number" },
+                  ].map(({ key, label }) => (
+                    <TextField
+                      key={key}
+                      className="modernField"
+                      margin="dense"
+                      label={label}
+                      fullWidth
+                      value={customer[key]}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, [key]: e.target.value })
+                      }
+                      disabled={loading}
+                    />
                   ))}
-                </Select>
-              </FormControl>
 
-              <FormControl
-                fullWidth
-                margin="dense"
-                size="small"
-                className="modernField"
-                disabled={loading || !customer.country}
-              >
-                <InputLabel id="province-label">Province / State</InputLabel>
-                <Select
-                  labelId="province-label"
-                  label="Province / State"
-                  value={customer.province}
-                  onChange={(e) =>
-                    setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
-                  }
-                >
-                  {provinces.map((p) => (
-                    <MenuItem key={p.isoCode} value={p.isoCode}>
-                      {p.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                  <FormControl
+                    fullWidth
+                    margin="dense"
+                    size="small"
+                    className="modernField"
+                    disabled={loading}
+                  >
+                    <InputLabel id="province-label">Province / State</InputLabel>
+                    <Select
+                      labelId="province-label"
+                      label="Province / State"
+                      value={customer.province}
+                      onChange={(e) =>
+                        setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
+                      }
+                    >
+                      {provinces.map((p) => (
+                        <MenuItem key={p.isoCode} value={p.isoCode}>
+                          {p.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
 
-              {/* Autocomplete (searchable), not a plain Select — a few of
-                  these states have well over a thousand cities (Texas
-                  alone has 1,277 in this dataset), which is unusable as a
-                  plain scrolling dropdown. */}
-              <Autocomplete
-                className="modernField"
-                size="small"
-                options={cities}
-                value={customer.city || null}
-                onChange={(_e, newValue) =>
-                  setCustomer((c) => ({ ...c, city: newValue || "" }))
-                }
-                disabled={loading || !customer.province}
-                renderInput={(params) => (
-                  <TextField {...params} margin="dense" label="City / Town" fullWidth />
-                )}
-              />
+                  {/* Autocomplete (searchable), not a plain Select — a few
+                      of these states have well over a thousand cities
+                      (Texas alone has 1,277 in this dataset), which is
+                      unusable as a plain scrolling dropdown. */}
+                  <Autocomplete
+                    className="modernField"
+                    size="small"
+                    options={cities}
+                    value={customer.city || null}
+                    onChange={(_e, newValue) =>
+                      setCustomer((c) => ({ ...c, city: newValue || "" }))
+                    }
+                    disabled={loading || !customer.province}
+                    renderInput={(params) => (
+                      <TextField {...params} margin="dense" label="City / Town" fullWidth />
+                    )}
+                  />
 
-              <TextField
-                className="modernField"
-                margin="dense"
-                label="Street Address"
-                helperText="Street, building/complex, unit number"
-                fullWidth
-                multiline
-                rows={3}
-                value={customer.address}
-                onChange={(e) =>
-                  setCustomer((c) => ({ ...c, address: e.target.value }))
-                }
-                disabled={loading}
-              />
+                  <TextField
+                    className="modernField"
+                    margin="dense"
+                    label="Street Address"
+                    helperText="Street, building/complex, unit number"
+                    fullWidth
+                    multiline
+                    rows={3}
+                    value={customer.address}
+                    onChange={(e) =>
+                      setCustomer((c) => ({ ...c, address: e.target.value }))
+                    }
+                    disabled={loading}
+                  />
+                </>
+              )}
             </DialogContent>
 
             <DialogActions className="paymentDialogActions">
@@ -948,7 +944,7 @@ const Cart = ({ onClose }) => {
               <Button
                 variant="contained"
                 className="hbx-pay-btn"
-                disabled={!walletAddress || loading}
+                disabled={!walletAddress || loading || !countryEligible}
                 onClick={handlePayment}
                 startIcon={
                   loading ? (

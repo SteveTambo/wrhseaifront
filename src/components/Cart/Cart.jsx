@@ -13,7 +13,6 @@ import { createPaymentIntent } from "../../createPaymentIntent";
 
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   TextField,
@@ -491,17 +490,33 @@ const Cart = ({ onClose }) => {
       </div>
 
       {/* ── CHECKOUT DIALOG ── */}
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ className: "paymentDialogPaper" }}
+      >
         {/* SUCCESS SCREEN */}
         {step === STEP.SUCCESS && (
           <>
-            <DialogContent>
+            <div className="paymentDialogHeader paymentDialogHeader--minimal">
+              <button
+                type="button"
+                className="paymentDialogClose"
+                onClick={handleClose}
+                aria-label="Close"
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            <DialogContent sx={{ pt: 0 }}>
               <Box
                 display="flex"
                 flexDirection="column"
                 alignItems="center"
                 textAlign="center"
-                py={4}
+                py={2}
                 gap={2}
               >
                 <CheckCircleOutlineIcon
@@ -536,8 +551,8 @@ const Cart = ({ onClose }) => {
                 )}
               </Box>
             </DialogContent>
-            <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
-              <Button variant="contained" onClick={handleClose}>
+            <DialogActions className="paymentDialogActions" sx={{ justifyContent: "center" }}>
+              <Button className="paymentDoneBtn" onClick={handleClose}>
                 Done
               </Button>
             </DialogActions>
@@ -547,41 +562,52 @@ const Cart = ({ onClose }) => {
         {/* FORM SCREEN */}
         {step === STEP.FORM && (
           <>
-            <DialogTitle>WRHSE Payment Checkout</DialogTitle>
-            <DialogContent>
-              <Box mb={2}>
-                <Typography variant="body2" color="text.secondary">
-                  Wallet:{" "}
-                  <strong>
-                    {walletAddress
-                      ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-                      : "Not connected"}
-                  </strong>
-                </Typography>
-
-                {eligibilityStatus === "checking" && (
-                  <Alert
-                    severity="info"
-                    icon={<CircularProgress size={16} />}
-                    sx={{ mt: 1 }}
-                  >
-                    Verifying wallet eligibility…
-                  </Alert>
-                )}
-                {eligibilityStatus === "approved" && (
-                  <Alert severity="success" sx={{ mt: 1 }}>
-                    ✅ Wallet verified — you're eligible to pay.
-                  </Alert>
-                )}
-                {eligibilityStatus === "rejected" && (
-                  <Alert severity="error" sx={{ mt: 1 }}>
-                    ❌ This wallet is not eligible to complete a transaction.
-                    Connect a different wallet or contact{" "}
-                    <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
-                    .
-                  </Alert>
-                )}
+            <div className="paymentDialogHeader">
+              <Typography variant="h6" className="paymentDialogTitle">
+                WRHSE Payment Checkout
+              </Typography>
+              <button
+                type="button"
+                className="paymentDialogClose"
+                onClick={handleClose}
+                disabled={loading}
+                aria-label="Close"
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            <DialogContent sx={{ pt: 1 }}>
+              <Box className="walletStatusRow">
+                <span className="walletStatusLabel">Wallet</span>
+                <span className="walletStatusValue">
+                  {walletAddress
+                    ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
+                    : "Not connected"}
+                </span>
               </Box>
+
+              {eligibilityStatus === "checking" && (
+                <Alert
+                  severity="info"
+                  icon={<CircularProgress size={16} />}
+                  sx={{ mt: 1, mb: 1 }}
+                >
+                  Verifying wallet eligibility…
+                </Alert>
+              )}
+              {eligibilityStatus === "approved" && (
+                <Alert severity="success" sx={{ mt: 1, mb: 1 }}>
+                  Wallet verified — you're eligible to pay.
+                </Alert>
+              )}
+              {eligibilityStatus === "rejected" && (
+                <Alert severity="error" sx={{ mt: 1, mb: 1 }}>
+                  This wallet is not eligible to complete a transaction.
+                  Connect a different wallet or contact{" "}
+                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
+                  .
+                </Alert>
+              )}
 
               {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
@@ -589,37 +615,42 @@ const Cart = ({ onClose }) => {
                 </Alert>
               )}
 
-              <Typography variant="body2">
-                Subtotal: <strong>{netAmount().toFixed(2)} USDC</strong>
-              </Typography>
-              <Typography variant="body2">
-                VAT (16%): <strong>{vatAmount().toFixed(2)} USDC</strong>
-              </Typography>
-              <Typography variant="body2">
-                Transaction Fee (1%):{" "}
-                <strong>{transactionFee().toFixed(2)} USDC</strong>
-              </Typography>
-              {isConsignmentOrder() && (
-                <Typography variant="body2">
-                  Supplier settlement (est.):{" "}
-                  <strong>{totalSupplierAmount().toFixed(2)} USDC</strong>
-                </Typography>
-              )}
-              <Typography variant="body2" mb={2}>
-                Total to pay: <strong>{totalAmount().toFixed(2)} USDC</strong>
-                {paymentMethod !== "USDC" && (
-                  <>
-                    {" "}
-                    (or the {paymentMethod} equivalent — the exact amount is
-                    calculated by the payment gateway when you pay)
-                  </>
+              <Box className="orderSummaryCard">
+                <div className="summaryRow">
+                  <span>Subtotal</span>
+                  <span>{netAmount().toFixed(2)} USDC</span>
+                </div>
+                <div className="summaryRow">
+                  <span>VAT (16%)</span>
+                  <span>{vatAmount().toFixed(2)} USDC</span>
+                </div>
+                <div className="summaryRow">
+                  <span>Transaction fee (1%)</span>
+                  <span>{transactionFee().toFixed(2)} USDC</span>
+                </div>
+                {isConsignmentOrder() && (
+                  <div className="summaryRow">
+                    <span>Supplier settlement (est.)</span>
+                    <span>{totalSupplierAmount().toFixed(2)} USDC</span>
+                  </div>
                 )}
-              </Typography>
+                <div className="summaryRow summaryTotal">
+                  <span>Total to pay</span>
+                  <span>{totalAmount().toFixed(2)} USDC</span>
+                </div>
+                {paymentMethod !== "USDC" && (
+                  <div className="summaryNote">
+                    Or the {paymentMethod} equivalent — the exact amount is
+                    calculated by the payment gateway when you pay.
+                  </div>
+                )}
+              </Box>
 
               <FormControl
                 fullWidth
                 margin="dense"
                 size="small"
+                className="modernField"
                 sx={{ mb: 1 }}
                 disabled={loading}
               >
@@ -649,6 +680,7 @@ const Cart = ({ onClose }) => {
               ].map(({ key, label, multiline, rows }) => (
                 <TextField
                   key={key}
+                  className="modernField"
                   margin="dense"
                   label={label}
                   fullWidth
@@ -663,8 +695,12 @@ const Cart = ({ onClose }) => {
               ))}
             </DialogContent>
 
-            <DialogActions>
-              <Button onClick={handleClose} disabled={loading}>
+            <DialogActions className="paymentDialogActions">
+              <Button
+                className="paymentCancelBtn"
+                onClick={handleClose}
+                disabled={loading}
+              >
                 Cancel
               </Button>
               <Button

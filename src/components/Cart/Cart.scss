@@ -328,3 +328,197 @@
     max-width: none;
   }
 }
+
+// ─── Payment dialog — matches the hand-rolled modal language used
+// elsewhere in the app (ReportModal, Navbar's walletModal): rounded
+// white card, soft large shadow, plain header row with title + a
+// round close button, black as the only accent color. Same idea as
+// .hbx-pay-btn above, just extended to the rest of the dialog instead
+// of leaving it as stock MUI chrome (default DialogTitle border,
+// MUI-blue focus rings, plain-text Cancel link).
+.paymentDialogPaper {
+  border-radius: 20px !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+.paymentDialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 4px;
+
+  &--minimal {
+    justify-content: flex-end;
+    padding: 14px 14px 0;
+  }
+}
+
+.paymentDialogTitle {
+  font-weight: 700 !important;
+  font-size: 17px !important;
+  color: #111 !important;
+}
+
+.paymentDialogClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: #999;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #f2f2f2;
+    color: #000;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.walletStatusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f8f8;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 4px;
+
+  .walletStatusLabel {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #999;
+  }
+
+  .walletStatusValue {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.orderSummaryCard {
+  background: #f8f8f8;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 16px;
+
+  .summaryRow {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    span:last-child {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+
+  .summaryTotal {
+    border-top: 1px solid #e6e6e6;
+    margin-top: 6px;
+    padding-top: 10px;
+
+    span {
+      font-size: 15px;
+      font-weight: 700;
+      color: #000;
+    }
+  }
+
+  .summaryNote {
+    font-size: 11px;
+    color: #999;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+}
+
+// Rounded, black-focus inputs instead of MUI's default blue outline —
+// matches the border/focus treatment already used on ReportModal's
+// textarea and every plain <input> in ProductForm.scss.
+.modernField {
+  .MuiOutlinedInput-root {
+    border-radius: 10px;
+
+    fieldset {
+      border-color: #e2e2e2;
+    }
+
+    &:hover:not(.Mui-disabled) fieldset {
+      border-color: #bbb;
+    }
+
+    &.Mui-focused fieldset {
+      border-color: #000 !important;
+      border-width: 1.5px;
+    }
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: #000;
+  }
+}
+
+.paymentDialogActions {
+  padding: 12px 24px 20px !important;
+  gap: 10px;
+}
+
+.paymentCancelBtn {
+  background: #f2f2f2 !important;
+  color: #444 !important;
+  border-radius: 10px !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  height: 36px;
+  padding: 0 18px !important;
+  box-shadow: none !important;
+
+  &:hover {
+    background: #e6e6e6 !important;
+  }
+
+  &.Mui-disabled {
+    color: #bbb !important;
+  }
+}
+
+.paymentDoneBtn {
+  background: #000 !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  height: 36px;
+  padding: 0 24px !important;
+  box-shadow: none !important;
+
+  &:hover {
+    background: #000 !important;
+    opacity: 0.85;
+  }
+}

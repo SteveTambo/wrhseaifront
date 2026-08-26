@@ -76,9 +76,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
     setSuccess(null);
+
+    // MUI's Select doesn't enforce its own `required` prop (no native
+    // <select>, no `name`) — without this, LOCAL + blank country only
+    // surfaces as a 400 from the server after a round trip.
+    if (form.shippingScope === "LOCAL" && !form.country) {
+      setError("Please select a country for local shipping.");
+      return;
+    }
+
+    setSaving(true);
     try {
       const saved = await setMyStoreProfile(form);
       setSuccess("Store profile saved.");

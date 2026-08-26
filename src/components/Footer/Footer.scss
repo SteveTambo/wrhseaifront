@@ -133,6 +133,17 @@
       // — only .left's own logo + copyright stack (below).
       flex-wrap: wrap;
       gap: 20px;
+      // Measured at 375px (iPhone 12 mini width): .left + .right combined
+      // (380px) don't fit the available ~355px, so they wrap onto separate
+      // lines -- and the base rule's justify-content: space-between has
+      // nothing to distribute against with one item per line, leaving
+      // .right (the "Powered by" block) stuck at the left edge instead of
+      // where it visually reads as "aligned". flex-start keeps both
+      // wrapped blocks starting from the same left edge as .left's own
+      // stacked logo/copyright below them, which is what this actually
+      // needs to look intentional once wrapped, same fix as
+      // Area.scss's .areaProductGrid and List.scss's .list.
+      justify-content: flex-start;
 
       .left {
         flex-direction: column;

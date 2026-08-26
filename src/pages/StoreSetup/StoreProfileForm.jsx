@@ -112,17 +112,6 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         </>
       )}
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          {success}
-        </Alert>
-      )}
-
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is missing) — you can
@@ -224,7 +213,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           </FormControl>
         )}
 
-        <Button type="submit" variant="contained" sx={{ mt: 3 }} disabled={saving}>
+        {error && (
+          <Alert severity="error" sx={{ mt: 3, mb: 1 }}>
+            {error}
+          </Alert>
+        )}
+        {success && (
+          <Alert severity="success" sx={{ mt: 3, mb: 1 }}>
+            {success}
+          </Alert>
+        )}
+
+        <Button type="submit" variant="contained" sx={{ mt: success || error ? 1 : 3 }} disabled={saving}>
           {saving ? <CircularProgress size={22} /> : "Save changes"}
         </Button>
       </form>

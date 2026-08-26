@@ -1,7 +1,11 @@
 .assistantWidget {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  // max() so this never shrinks below the intended 20px gap on a regular
+  // phone (safe-area inset is 0 there), but clears the home-indicator/
+  // side-notch area on devices that have one -- same reasoning as
+  // app.scss's edge-to-edge padding.
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 900; // Below the cart overlay (998/999), above ordinary page content.
 
   .assistantLauncher {
@@ -35,7 +39,12 @@
     width: 340px;
     max-width: calc(100vw - 40px);
     height: 440px;
+    // dvh tracks the actual visible viewport on mobile browsers (100vh
+    // historically includes the address bar's height even when it's
+    // hidden, cutting off the bottom of this panel) -- vh stays as the
+    // fallback for browsers that don't support dvh yet.
     max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
     background: #fff;
     border-radius: 16px;
     box-shadow:
@@ -170,8 +179,8 @@
   }
 
   @media (max-width: 480px) {
-    right: 12px;
-    bottom: 12px;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
 
     .assistantPanel {
       width: calc(100vw - 24px);

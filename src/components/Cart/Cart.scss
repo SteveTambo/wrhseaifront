@@ -12,7 +12,11 @@
   z-index: 999;
   width: 360px;
   max-width: calc(100vw - 40px);
+  // dvh tracks the actual visible viewport on mobile browsers (100vh
+  // historically includes the address bar's height even when it's
+  // hidden) -- vh stays as the fallback for browsers without dvh support.
   max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
   overflow-y: auto;
   background-color: #fff;
   border-radius: 16px;

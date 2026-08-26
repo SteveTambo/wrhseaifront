@@ -129,17 +129,20 @@
     }
 
     .bottom {
-      // Both logos stay the same fixed size and side by side even here —
-      // the "Powered by" label is what didn't fit (measured: .left +
-      // .right combined 380px vs ~355px available at 375px/iPhone 12
-      // mini width), forcing a wrap that left .right stuck at the left
-      // edge under space-between's every-item-per-line behavior. Hiding
-      // the label frees enough width that both logos fit on one row
-      // without wrapping at all -- flex-wrap stays on purely as a
-      // fallback for anything narrower than this was measured against.
+      // Both logos stay the same fixed size and at opposite edges even
+      // here (wrhse at the left, ivana at the right) — the "Powered by"
+      // label is what didn't fit (measured: .left + .right combined
+      // 380px vs ~355px available at 375px/iPhone 12 mini width), forcing
+      // a wrap that left .right stuck at the left edge under
+      // space-between's every-item-per-line behavior. Hiding the label
+      // frees enough width that both logos fit on one row without
+      // wrapping at all, so space-between now correctly spreads them to
+      // the two edges instead of having nothing to distribute against.
+      // flex-wrap stays on purely as a fallback for anything narrower
+      // than this was measured against.
       flex-wrap: wrap;
       gap: 20px;
-      justify-content: flex-start;
+      justify-content: space-between;
 
       .left {
         flex-direction: column;

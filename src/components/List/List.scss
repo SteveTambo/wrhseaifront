@@ -1,5 +1,11 @@
 .list {
   display: flex;
-  justify-content: space-between;
+  // space-between only reads as "spread evenly" when a row is full — with
+  // a lone card wrapped onto its own row (any mobile width where only one
+  // fixed-width .card fits per line), there's nothing to distribute
+  // between and the single item just sits at flex-start, same failure
+  // mode Area.scss's .areaProductGrid had. center handles both cases.
+  justify-content: center;
+  gap: 20px;
   flex-wrap: wrap;
 }

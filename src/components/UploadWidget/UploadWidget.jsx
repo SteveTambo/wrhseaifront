@@ -14,7 +14,20 @@ import "./UploadWidget.scss";
 // than this component assuming array-shaped state.
 function UploadWidget({ uwConfig, onUpload }) {
   const [loaded, setLoaded] = useState(false);
+  // The script fetch itself has no built-in timeout — a slow network, an
+  // ad-blocker silently dropping the request, or Cloudinary being briefly
+  // unreachable all leave this stuck on "Loading uploader…" forever with
+  // no way out. After a generous window, stop waiting and tell the buyer
+  // to fall back to the URL field instead of leaving them staring at a
+  // spinner-that-never-resolves.
+  const [loadTimedOut, setLoadTimedOut] = useState(false);
   const widgetRef = useRef(null);
+
+  useEffect(() => {
+    if (loaded) return;
+    const timeoutId = setTimeout(() => setLoadTimedOut(true), 10000);
+    return () => clearTimeout(timeoutId);
+  }, [loaded]);
 
   useEffect(() => {
     if (loaded) return;
@@ -68,6 +81,10 @@ function UploadWidget({ uwConfig, onUpload }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
+
+  if (!loaded && loadTimedOut) {
+    return <span className="uploadWidgetUnavailable">Uploader unavailable — paste a URL above instead.</span>;
+  }
 
   return (
     <button

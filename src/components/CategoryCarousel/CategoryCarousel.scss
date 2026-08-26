@@ -1,0 +1,138 @@
+.categoryCarousel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 50px 4px;
+
+  @media (max-width: 768px) {
+    padding: 18px 20px 4px;
+    gap: 6px;
+  }
+}
+
+.categoryCarouselNav {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 50%;
+  border: 1px solid #e2e2e2;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+
+  @media (max-width: 768px) {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+}
+
+.categoryCarouselTiles {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.categoryTile {
+  position: relative;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 110px;
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(135deg, #1a1a1a, #3a3a3a);
+  display: flex;
+  align-items: flex-end;
+
+  @media (max-width: 768px) {
+    width: 120px;
+    height: 90px;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+
+  .categoryTilePlaceholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+  }
+
+  .categoryTileLabel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.2s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.06);
+  }
+
+  &:hover .categoryTileLabel {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  // Outline (not box-shadow) so the active ring stays visible outside
+  // the tile's own background regardless of how dark that image is —
+  // including the solid-black "All" tile below.
+  &--active {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+  }
+
+  &--all {
+    align-items: center;
+    justify-content: center;
+
+    .categoryTileLabel {
+      background: none;
+      text-align: center;
+      font-size: 14px;
+    }
+  }
+}

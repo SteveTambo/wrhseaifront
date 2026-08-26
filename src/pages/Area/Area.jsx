@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
+import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./Area.scss";
 import Card from "../../components/Card/Card";
 import CardSkeleton from "../../components/Card/CardSkeleton";
+import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
+import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 
@@ -15,13 +19,23 @@ const STORE_SCROLL_STEP = 400;
 // The "mall wing" page — mixed browsing per the mall analogy: a directory
 // of stores in this area, AND a live cross-store product feed (each card
 // labeled with which store it's from), rather than forcing a buyer to
-// pick a store before seeing anything.
+// pick a store before seeing anything. Category/sub-category/price/sort
+// filtering here mirrors Store.jsx's (same CategoryCarousel/CatalogFilters
+// components), just scoped by areaSlug instead of one store's tenantSlug
+// — every category across every store in this area, not one store's own.
 const Area = () => {
   const { slug } = useParams();
 
   const [area, setArea] = useState(null);
   const [stores, setStores] = useState(null);
   const storeScrollerRef = useRef(null);
+
+  // null = no cap — see Store.jsx's identical comment on this same
+  // pattern (List.jsx there; the raw useFetch call below here).
+  const [maxPrice, setMaxPrice] = useState(null);
+  const [sort, setSort] = useState("asc");
+  const [activeCategoryId, setActiveCategoryId] = useState(null);
+  const [selectedSubCats, setSelectedSubCats] = useState([]);
 
   const scrollStores = (direction) => {
     storeScrollerRef.current?.scrollBy({
@@ -49,6 +63,14 @@ const Area = () => {
     };
   }, [slug]);
 
+  // Reset the category/sub-category selection on area change — a
+  // category id selected while browsing one area has no meaning in
+  // another (categories are per-tenant, not shared).
+  useEffect(() => {
+    setActiveCategoryId(null);
+    setSelectedSubCats([]);
+  }, [slug]);
+
   const storeNameByTenant = useMemo(() => {
     const map = {};
     (stores || []).forEach((s) => {
@@ -57,11 +79,20 @@ const Area = () => {
     return map;
   }, [stores]);
 
+  const { data: categories } = useFetch("/categories", { areaSlug: slug, sort: "title:asc" });
+  const { data: subCategories } = useFetch("/sub-categories", { areaSlug: slug, sort: "title:asc" });
+
   const {
     data: products,
     loading: productsLoading,
     error: productsError,
-  } = useFetch("/products", { areaSlug: slug, sort: "createdAt:desc" });
+  } = useFetch("/products", {
+    areaSlug: slug,
+    ...(activeCategoryId !== null && { categoryIds: activeCategoryId }),
+    ...(selectedSubCats.length > 0 && { subCategoryIds: selectedSubCats.join(",") }),
+    ...(maxPrice && { maxPrice }),
+    sort: `price:${sort}`,
+  });
 
   return (
     <div className="areaPage">
@@ -122,25 +153,47 @@ const Area = () => {
         </section>
       </div>
 
+      <CategoryCarousel
+        categories={categories}
+        activeId={activeCategoryId}
+        onSelect={setActiveCategoryId}
+      />
+
       <section className="areaProducts">
-        <h2>Products</h2>
-        {productsError ? (
-          "Something went wrong!"
-        ) : productsLoading ? (
-          <div className="areaProductGrid">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <CardSkeleton key={i} />
-            ))}
+        <div className="areaProductsBody">
+          <div className="left">
+            <CatalogFilters
+              subCategories={subCategories}
+              selectedSubCats={selectedSubCats}
+              setSelectedSubCats={setSelectedSubCats}
+              maxPrice={maxPrice}
+              setMaxPrice={setMaxPrice}
+              sort={sort}
+              setSort={setSort}
+            />
           </div>
-        ) : products?.length === 0 ? (
-          <p className="areaEmpty">No products here yet — check back soon.</p>
-        ) : (
-          <div className="areaProductGrid">
-            {products?.map((item) => (
-              <Card item={item} storeName={storeNameByTenant[item.tenantSlug]} key={item.id} />
-            ))}
+
+          <div className="right">
+            <h2>Products</h2>
+            {productsError ? (
+              "Something went wrong!"
+            ) : productsLoading ? (
+              <div className="areaProductGrid">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <CardSkeleton key={i} />
+                ))}
+              </div>
+            ) : products?.length === 0 ? (
+              <p className="areaEmpty">No products match those filters.</p>
+            ) : (
+              <div className="areaProductGrid">
+                {products?.map((item) => (
+                  <Card item={item} storeName={storeNameByTenant[item.tenantSlug]} key={item.id} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
     </div>
   );

@@ -12,12 +12,19 @@ export async function fetchAreas() {
   return data.data; // [{ id, slug, name, imageUrl }]
 }
 
-export async function fetchStores({ areaSlug } = {}) {
-  const { data } = await makeRequest.get("/stores", { params: { areaSlug } });
+// buyerCountry (an ISO2 code from detectCountry.js) filters out stores
+// whose own shippingScope is LOCAL to a different country — omit it to
+// list every store regardless of shipping scope.
+export async function fetchStores({ areaSlug, buyerCountry } = {}) {
+  const { data } = await makeRequest.get("/stores", { params: { areaSlug, buyerCountry } });
   return data.data; // [{ id, tenantSlug, name, description, logoUrl, bannerUrl, area }]
 }
 
-export async function fetchStore(tenantSlug) {
-  const { data } = await makeRequest.get(`/stores/${tenantSlug}`);
+// Same buyerCountry gate as fetchStores — a LOCAL store outside the
+// buyer's own country 404s here exactly like a nonexistent store (see
+// store.controller.js's findOne for why: no leaking that it exists at all
+// to someone it isn't meant for).
+export async function fetchStore(tenantSlug, { buyerCountry } = {}) {
+  const { data } = await makeRequest.get(`/stores/${tenantSlug}`, { params: { buyerCountry } });
   return data.data;
 }

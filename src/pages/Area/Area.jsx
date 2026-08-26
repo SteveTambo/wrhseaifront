@@ -10,6 +10,7 @@ import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
+import { detectCountry } from "../../lib/detectCountry";
 
 // Scrolled by roughly "a few tiles" per click — matches the tile+gap
 // width in Area.scss (.areaStoreCard width + gap), not tied to it exactly
@@ -29,6 +30,23 @@ const Area = () => {
   const [area, setArea] = useState(null);
   const [stores, setStores] = useState(null);
   const storeScrollerRef = useRef(null);
+
+  // Gates which stores (and their products) are even visible here — a
+  // LOCAL store only shows up for a buyer detected in its own country, a
+  // GLOBAL one shows up for a buyer in any of the countries WRHSE serves.
+  // `undefined` = not detected yet; the stores fetch below waits for this
+  // rather than fetching once unfiltered and once filtered.
+  const [buyerCountry, setBuyerCountry] = useState(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (!cancelled) setBuyerCountry(code.toUpperCase());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // null = no cap — see Store.jsx's identical comment on this same
   // pattern (List.jsx there; the raw useFetch call below here).
@@ -51,7 +69,15 @@ const Area = () => {
         if (!cancelled) setArea(areas.find((a) => a.slug === slug) || null);
       })
       .catch(() => {});
-    fetchStores({ areaSlug: slug })
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    if (buyerCountry === undefined) return;
+    let cancelled = false;
+    fetchStores({ areaSlug: slug, buyerCountry })
       .then((data) => {
         if (!cancelled) setStores(data);
       })
@@ -61,7 +87,7 @@ const Area = () => {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, buyerCountry]);
 
   // Reset the category/sub-category selection on area change — a
   // category id selected while browsing one area has no meaning in
@@ -88,6 +114,7 @@ const Area = () => {
     error: productsError,
   } = useFetch("/products", {
     areaSlug: slug,
+    ...(buyerCountry && { buyerCountry }),
     ...(activeCategoryId !== null && { categoryIds: activeCategoryId }),
     ...(selectedSubCats.length > 0 && { subCategoryIds: selectedSubCats.join(",") }),
     ...(maxPrice && { maxPrice }),

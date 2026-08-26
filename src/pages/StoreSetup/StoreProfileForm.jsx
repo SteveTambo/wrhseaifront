@@ -12,6 +12,7 @@ import {
 import { fetchAreas } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
 import ImageField from "../../components/ImageField/ImageField";
+import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
@@ -36,6 +37,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     logoUrl: "",
     bannerUrl: "",
     areaSlug: "",
+    // GLOBAL: visible to buyers in any of the 5 countries WRHSE serves.
+    // LOCAL: visible only to buyers detected in `country` — see
+    // wrhseapi's store.controller.js (find/findOne) for the actual
+    // buyer-side filtering this setting drives.
+    shippingScope: "LOCAL",
+    country: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -53,6 +60,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             logoUrl: myStore.logoUrl || "",
             bannerUrl: myStore.bannerUrl || "",
             areaSlug: myStore.area?.slug || "",
+            shippingScope: myStore.shippingScope || "LOCAL",
+            country: myStore.country || "",
           });
         } else if (areaList.length > 0) {
           setForm((f) => ({ ...f, areaSlug: areaList[0].slug }));
@@ -162,6 +171,49 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             ))}
           </Select>
         </FormControl>
+
+        <FormControl fullWidth margin="normal">
+          <InputLabel id="shipping-scope-label">Shipping</InputLabel>
+          <Select
+            labelId="shipping-scope-label"
+            label="Shipping"
+            value={form.shippingScope}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                shippingScope: e.target.value,
+                // country only means anything for LOCAL — drop it the
+                // moment the merchant switches to GLOBAL rather than
+                // leaving a stale value they'd have to notice and clear
+                // themselves.
+                country: e.target.value === "GLOBAL" ? "" : f.country,
+              }))
+            }
+            required
+          >
+            <MenuItem value="LOCAL">Local — one country only</MenuItem>
+            <MenuItem value="GLOBAL">Global — all {SUPPORTED_COUNTRIES.length} countries WRHSE serves</MenuItem>
+          </Select>
+        </FormControl>
+
+        {form.shippingScope === "LOCAL" && (
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="shipping-country-label">Country</InputLabel>
+            <Select
+              labelId="shipping-country-label"
+              label="Country"
+              value={form.country}
+              onChange={setField("country")}
+              required
+            >
+              {SUPPORTED_COUNTRIES.map((code) => (
+                <MenuItem key={code} value={code}>
+                  {getCountryName(code)}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
 
         <Button type="submit" variant="contained" sx={{ mt: 3 }} disabled={saving}>
           {saving ? <CircularProgress size={22} /> : "Save changes"}

@@ -8,6 +8,7 @@ import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
 import { fetchStore } from "../../api/marketplaceApi";
+import { detectCountry } from "../../lib/detectCountry";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import "./Store.scss";
@@ -45,13 +46,31 @@ const Store = () => {
 
   const isAuthenticated = useSelector(selectIsAuthenticated);
 
+  // A LOCAL store outside the buyer's own country 404s here exactly like
+  // a nonexistent one (store.controller.js's findOne, deliberately — see
+  // its comment) — the existing storeError branch below already covers
+  // this with no extra UI needed, so this is only about not fetching
+  // before the buyer's country is actually known.
+  const [buyerCountry, setBuyerCountry] = useState(undefined);
+
   useEffect(() => {
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (!cancelled) setBuyerCountry(code.toUpperCase());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (buyerCountry === undefined) return;
     setStore(null);
     setStoreError(false);
-    fetchStore(tenantSlug)
+    fetchStore(tenantSlug, { buyerCountry })
       .then(setStore)
       .catch(() => setStoreError(true));
-  }, [tenantSlug]);
+  }, [tenantSlug, buyerCountry]);
 
   const { data: categories } = useFetch("/categories", { tenantSlug, sort: "title:asc" });
   const { data: subCategories } = useFetch("/sub-categories", { tenantSlug, sort: "title:asc" });

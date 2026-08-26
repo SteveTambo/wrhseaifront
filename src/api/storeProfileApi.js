@@ -20,7 +20,23 @@ export async function fetchMyStoreProfile() {
   return data.data; // store object or null
 }
 
-export async function setMyStoreProfile({ name, description, logoUrl, bannerUrl, areaSlug }) {
-  const { data } = await client.put("/stores/me", { name, description, logoUrl, bannerUrl, areaSlug });
+export async function setMyStoreProfile({
+  name,
+  description,
+  logoUrl,
+  bannerUrl,
+  areaSlug,
+  shippingScope,
+  country,
+}) {
+  const { data } = await client.put("/stores/me", {
+    name,
+    description,
+    logoUrl,
+    bannerUrl,
+    areaSlug,
+    shippingScope,
+    country,
+  });
   return data.data;
 }

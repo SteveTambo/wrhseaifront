@@ -17,11 +17,48 @@ const STORE_REPORT_REASONS = [
   "Inappropriate content",
 ];
 
+// Same tile language as the homepage's AreaTiles (image + bottom label,
+// hover zoom) — a category picker, not a navigation link, so tiles are
+// buttons that toggle the active filter instead of anchors that leave the
+// page. "All" is always first so a buyer can clear the filter without
+// having to remember to click the currently-active tile again.
+const CategoryTiles = ({ categories, activeId, onSelect }) => {
+  if (!categories || categories.length === 0) return null;
+
+  return (
+    <div className="storeCategoryTiles">
+      <button
+        type="button"
+        className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
+        onClick={() => onSelect(null)}
+      >
+        <span className="categoryTileLabel">All</span>
+      </button>
+      {categories.map((item) => (
+        <button
+          type="button"
+          key={item.id}
+          className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
+          onClick={() => onSelect(activeId === item.id ? null : item.id)}
+        >
+          {item.img ? (
+            <img src={item.img} alt="" />
+          ) : (
+            <span className="categoryTilePlaceholder">{item.title?.[0]}</span>
+          )}
+          <span className="categoryTileLabel">{item.title}</span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 // A single store's own page within the shared marketplace — the "walk
 // into this store" step of the mall analogy. Category/sub-category
 // filtering here is entirely in-page state (same idiom List.jsx already
-// used for maxPrice/sort), not separate routes: a buyer picks filters
-// with checkboxes rather than navigating between category pages.
+// used for maxPrice/sort), not separate routes: a buyer picks a category
+// tile (single-select, like a tab) or a sub-category chip (multi-select)
+// rather than navigating between category pages.
 const Store = () => {
   const { tenantSlug } = useParams();
 
@@ -29,7 +66,10 @@ const Store = () => {
   const [storeError, setStoreError] = useState(false);
   const [maxPrice, setMaxPrice] = useState(100000);
   const [sort, setSort] = useState("asc");
-  const [selectedCats, setSelectedCats] = useState([]);
+  // Category is single-select (tiles read as tabs — "All" or exactly one
+  // category), unlike sub-categories below, which stay multi-select
+  // checkboxes since there's no tile UI replacing those.
+  const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showContact, setShowContact] = useState(false);
@@ -103,23 +143,14 @@ const Store = () => {
         />
       )}
 
+      <CategoryTiles
+        categories={categories}
+        activeId={activeCategoryId}
+        onSelect={setActiveCategoryId}
+      />
+
       <div className="storeBody">
         <div className="left">
-          <div className="filterItem">
-            <h2>Categories</h2>
-            {categories?.map((item) => (
-              <div className="inputItem" key={item.id}>
-                <input
-                  type="checkbox"
-                  id={`cat-${item.id}`}
-                  value={item.id}
-                  onChange={toggle(setSelectedCats, selectedCats)}
-                />
-                <label htmlFor={`cat-${item.id}`}>{item.title}</label>
-              </div>
-            ))}
-          </div>
-
           {subCategories?.length > 0 && (
             <div className="filterItem">
               <h2>Sub-categories</h2>
@@ -167,7 +198,7 @@ const Store = () => {
         <div className="right">
           <List
             tenantSlug={tenantSlug}
-            categories={selectedCats}
+            categories={activeCategoryId !== null ? [activeCategoryId] : []}
             subCats={selectedSubCats}
             maxPrice={maxPrice}
             sort={sort}

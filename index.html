@@ -55,6 +55,13 @@
       * {
         font-family: "Open Sans", sans-serif;
         margin: 0;
+        /* No box-sizing reset existed anywhere in this codebase -- every
+           element defaulted to content-box, so any width:100%/fixed-width
+           element that also had its own padding/border (e.g. Store.scss's
+           .left filter sidebar on mobile) rendered wider than its
+           container instead of the padding/border being included in that
+           width. border-box is what every modern CSS reset sets here. */
+        box-sizing: border-box;
       }
     </style>
   </head>

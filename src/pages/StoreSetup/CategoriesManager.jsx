@@ -121,6 +121,7 @@ function EntitySection({
                   )}
                   <button
                     type="button"
+                    className="storeSetupDeleteBtn"
                     onClick={() => onDelete(item.id)}
                     disabled={deletingId === item.id}
                   >

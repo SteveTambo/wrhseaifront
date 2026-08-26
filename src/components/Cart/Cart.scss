@@ -403,6 +403,31 @@
   }
 }
 
+.paymentDialogBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: #666;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #f2f2f2;
+    color: #000;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
 .paymentDialogContent {
   padding: 8px 20px 4px !important;
 }
@@ -473,6 +498,20 @@
     color: #999;
     margin-top: 6px;
     line-height: 1.4;
+  }
+
+  // Step 2 (delivery details) only needs the final number as a reminder,
+  // not the full subtotal/VAT/fee breakdown already shown and confirmed
+  // on step 1 — a single highlighted row instead of the whole card.
+  &--compact {
+    padding: 10px 14px;
+    margin: 0 0 12px;
+
+    .summaryTotal {
+      border-top: none;
+      margin-top: 0;
+      padding-top: 0;
+    }
   }
 }
 

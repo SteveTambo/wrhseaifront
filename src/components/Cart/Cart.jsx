@@ -6,6 +6,7 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
@@ -56,7 +57,11 @@ const TRANSACTION_FEE_RATE = 0.01; // 1% of the pre-VAT subtotal
 const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
 
-const STEP = { FORM: "FORM", SUCCESS: "SUCCESS" };
+// Two-leg checkout: pick a payment method against the order summary first,
+// then collect delivery details right before the actual pay action — each
+// screen only shows what's relevant to that decision, instead of one long
+// dialog with everything stacked at once.
+const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
 const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
@@ -65,7 +70,7 @@ const Cart = ({ onClose }) => {
   const walletAddress = localStorage.getItem("walletAddress");
 
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(STEP.FORM);
+  const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC" | "USDT"
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -253,12 +258,21 @@ const Cart = ({ onClose }) => {
     if (loading) return;
     setOpen(false);
     setTimeout(() => {
-      setStep(STEP.FORM);
+      setStep(STEP.METHOD);
       setError(null);
       setTxSignature(null);
       setEligibilityStatus(null);
       setIntentId(null);
     }, 300);
+  };
+
+  const handleNext = () => {
+    if (!walletAddress) {
+      setPaymentError("Please connect your wallet first.");
+      return;
+    }
+    setError(null);
+    setStep(STEP.DETAILS);
   };
 
   // ─── Sponsored payment (fee abstraction) ───────────────────────────────────
@@ -557,8 +571,8 @@ const Cart = ({ onClose }) => {
           </>
         )}
 
-        {/* FORM SCREEN */}
-        {step === STEP.FORM && (
+        {/* STEP 1 — payment method, against the order summary */}
+        {step === STEP.METHOD && (
           <>
             <div className="paymentDialogHeader">
               <Typography variant="h6" className="paymentDialogTitle">
@@ -568,7 +582,6 @@ const Cart = ({ onClose }) => {
                 type="button"
                 className="paymentDialogClose"
                 onClick={handleClose}
-                disabled={loading}
                 aria-label="Close"
               >
                 <CloseIcon fontSize="small" />
@@ -583,29 +596,6 @@ const Cart = ({ onClose }) => {
                     : "Not connected"}
                 </span>
               </Box>
-
-              {eligibilityStatus === "checking" && (
-                <Alert
-                  severity="info"
-                  icon={<CircularProgress size={16} />}
-                  sx={{ mt: 1, mb: 1 }}
-                >
-                  Verifying wallet eligibility…
-                </Alert>
-              )}
-              {eligibilityStatus === "approved" && (
-                <Alert severity="success" sx={{ mt: 1, mb: 1 }}>
-                  Wallet verified — you're eligible to pay.
-                </Alert>
-              )}
-              {eligibilityStatus === "rejected" && (
-                <Alert severity="error" sx={{ mt: 1, mb: 1 }}>
-                  This wallet is not eligible to complete a transaction.
-                  Connect a different wallet or contact{" "}
-                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
-                  .
-                </Alert>
-              )}
 
               {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
@@ -649,8 +639,6 @@ const Cart = ({ onClose }) => {
                 margin="dense"
                 size="small"
                 className="modernField"
-                sx={{ mb: 1 }}
-                disabled={loading}
               >
                 <InputLabel id="payment-method-label">Pay with</InputLabel>
                 <Select
@@ -664,6 +652,88 @@ const Cart = ({ onClose }) => {
                   <MenuItem value="USDT">USDT</MenuItem>
                 </Select>
               </FormControl>
+            </DialogContent>
+
+            <DialogActions className="paymentDialogActions">
+              <Button className="paymentCancelBtn" onClick={handleClose}>
+                Cancel
+              </Button>
+              <Button
+                className="paymentDoneBtn"
+                disabled={!walletAddress}
+                onClick={handleNext}
+              >
+                Next
+              </Button>
+            </DialogActions>
+          </>
+        )}
+
+        {/* STEP 2 — delivery details, right before the actual pay action */}
+        {step === STEP.DETAILS && (
+          <>
+            <div className="paymentDialogHeader">
+              <button
+                type="button"
+                className="paymentDialogBack"
+                onClick={() => setStep(STEP.METHOD)}
+                disabled={loading}
+                aria-label="Back"
+              >
+                <ArrowBackIcon fontSize="small" />
+              </button>
+              <Typography variant="h6" className="paymentDialogTitle">
+                Delivery Details
+              </Typography>
+              <button
+                type="button"
+                className="paymentDialogClose"
+                onClick={handleClose}
+                disabled={loading}
+                aria-label="Close"
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+              <Box className="orderSummaryCard orderSummaryCard--compact">
+                <div className="summaryRow summaryTotal">
+                  <span>Total to pay</span>
+                  <span>
+                    {totalAmount().toFixed(2)} USDC
+                    {paymentMethod !== "USDC" && ` (${paymentMethod})`}
+                  </span>
+                </div>
+              </Box>
+
+              {eligibilityStatus === "checking" && (
+                <Alert
+                  severity="info"
+                  icon={<CircularProgress size={16} />}
+                  sx={{ mb: 1 }}
+                >
+                  Verifying wallet eligibility…
+                </Alert>
+              )}
+              {eligibilityStatus === "approved" && (
+                <Alert severity="success" sx={{ mb: 1 }}>
+                  Wallet verified — you're eligible to pay.
+                </Alert>
+              )}
+              {eligibilityStatus === "rejected" && (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                  This wallet is not eligible to complete a transaction.
+                  Connect a different wallet or contact{" "}
+                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
+                  .
+                </Alert>
+              )}
+
+              {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
 
               {[
                 { key: "name", label: "Full Name" },
@@ -696,10 +766,10 @@ const Cart = ({ onClose }) => {
             <DialogActions className="paymentDialogActions">
               <Button
                 className="paymentCancelBtn"
-                onClick={handleClose}
+                onClick={() => setStep(STEP.METHOD)}
                 disabled={loading}
               >
-                Cancel
+                Back
               </Button>
               <Button
                 variant="contained"

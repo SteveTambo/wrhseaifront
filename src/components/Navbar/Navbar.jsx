@@ -158,11 +158,26 @@ const Navbar = () => {
   // using whichever provider the user connected with last time.
   useEffect(() => {
     const savedAddress = localStorage.getItem("walletAddress");
+    if (!savedAddress) return;
+
     const savedWalletId = getStoredWalletId();
+
+    // MWA has no silent "only if already trusted" reconnect mode — unlike
+    // Phantom/Solflare below, connect() always surfaces the OS wallet
+    // picker, which would pop up on every single app launch if verified
+    // live here the same way. Trust the cached address instead; Cart.jsx's
+    // ensureConnected() does the real, live reconnect right before it's
+    // actually needed (checkout), not on every page load.
+    if (savedWalletId === "mwa") {
+      setWalletAddress(savedAddress);
+      getUsdcBalance(new PublicKey(savedAddress));
+      return;
+    }
+
     const walletConfig = savedWalletId ? WALLET_PROVIDERS[savedWalletId] : null;
     const provider = walletConfig?.getProvider();
 
-    if (savedAddress && provider) {
+    if (provider) {
       provider
         .connect({ onlyIfTrusted: true })
         .then((response) => {

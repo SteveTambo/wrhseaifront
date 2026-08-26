@@ -546,6 +546,16 @@
   }
 }
 
+// Read-only "Delivering to <country>" line — the country itself is
+// detected (detectCountry.js), never a field the buyer fills in, so it
+// gets a plain caption instead of another input.
+.deliveryCountryNote {
+  display: block;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: #888;
+}
+
 .paymentDialogActions {
   padding: 10px 20px 18px !important;
   gap: 10px;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./Cart.scss";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -38,6 +38,7 @@ import {
   clearStoredWallet,
   ensureConnected,
 } from "../../walletProviders";
+import { detectCountry } from "../../lib/detectCountry";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
@@ -109,8 +110,66 @@ const Cart = ({ onClose }) => {
     name: "",
     email: "",
     phone: "",
-    location: "",
+    country: "", // ISO2 code — pre-filled from detectCountry() below
+    province: "",
+    city: "",
+    address: "", // street, complex, unit — free text
   });
+
+  // country-state-city bundles ~8.5MB of city data (every country, down to
+  // city level) — fine for what a real province/city dropdown needs, but
+  // not something to ship in the main bundle for buyers who never reach
+  // checkout. Loaded on demand, once, the first time the delivery-details
+  // step actually renders, not on dialog open or app load.
+  const [geoData, setGeoData] = useState(null);
+
+  // Lazy-load the province/city dataset once the buyer actually reaches the
+  // delivery-details step (not on dialog open, and never on the payment-
+  // method step, which doesn't need it at all).
+  useEffect(() => {
+    if (step !== STEP.DETAILS || geoData) return;
+    let cancelled = false;
+    import("country-state-city").then((mod) => {
+      if (!cancelled) setGeoData(mod);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, geoData]);
+
+  // Same "built-in safety" the navbar's flag icon already relies on
+  // (detectCountry.js — IP-based, cached, falls back to Kenya) — pre-fills
+  // the country instead of asking the buyer to find it in a 195-country
+  // dropdown themselves. Only runs once per dialog-open (guarded by
+  // customer.country already being set) and never overwrites a country the
+  // buyer has since changed themselves.
+  useEffect(() => {
+    if (step !== STEP.DETAILS || customer.country) return;
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (cancelled) return;
+      setCustomer((c) => (c.country ? c : { ...c, country: code.toUpperCase() }));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, customer.country]);
+
+  // Cascading dropdowns: both derived, not stored — changing country/
+  // province just recomputes these, no separate "reset the list" effect
+  // needed. An empty list here is the signal the UI falls back to a plain
+  // text field for that level (some countries have no state/province-level
+  // subdivisions in this dataset at all).
+  const provinces = useMemo(() => {
+    if (!geoData || !customer.country) return [];
+    return geoData.State.getStatesOfCountry(customer.country);
+  }, [geoData, customer.country]);
+
+  const cities = useMemo(() => {
+    if (!geoData || !customer.country || !customer.province) return [];
+    return geoData.City.getCitiesOfState(customer.country, customer.province);
+  }, [geoData, customer.country, customer.province]);
 
   // ─── Helper to set error in both Alert and toast ──────────────────────────
   const setPaymentError = (message) => {
@@ -246,7 +305,10 @@ const Cart = ({ onClose }) => {
     if (!customer.name.trim()) return "Full name is required.";
     if (!customer.email.trim()) return "Email is required.";
     if (!customer.phone.trim()) return "Phone number is required.";
-    if (!customer.location.trim()) return "Delivery location is required.";
+    if (!customer.country) return "Country is required.";
+    if (!customer.province.trim()) return "Province/State is required.";
+    if (!customer.city.trim()) return "City is required.";
+    if (!customer.address.trim()) return "Street address is required.";
     return null;
   };
 
@@ -778,21 +840,13 @@ const Cart = ({ onClose }) => {
                 { key: "name", label: "Full Name" },
                 { key: "email", label: "Email Address" },
                 { key: "phone", label: "Phone Number" },
-                {
-                  key: "location",
-                  label: "Delivery Location",
-                  multiline: true,
-                  rows: 3,
-                },
-              ].map(({ key, label, multiline, rows }) => (
+              ].map(({ key, label }) => (
                 <TextField
                   key={key}
                   className="modernField"
                   margin="dense"
                   label={label}
                   fullWidth
-                  multiline={!!multiline}
-                  rows={rows}
                   value={customer[key]}
                   onChange={(e) =>
                     setCustomer({ ...customer, [key]: e.target.value })
@@ -800,6 +854,110 @@ const Cart = ({ onClose }) => {
                   disabled={loading}
                 />
               ))}
+
+              {customer.country && (
+                <Typography variant="caption" className="deliveryCountryNote">
+                  Delivering to{" "}
+                  {geoData?.Country.getCountryByCode(customer.country)?.name ||
+                    customer.country}
+                </Typography>
+              )}
+
+              {/* Province/City: a real dropdown once the country's data has
+                  loaded (or immediately, for a country with no state-level
+                  subdivisions in this dataset — plain text instead of an
+                  empty dropdown). Never blocks typing while the ~8.5MB
+                  dataset is still loading. */}
+              {provinces.length > 0 ? (
+                <FormControl
+                  fullWidth
+                  margin="dense"
+                  size="small"
+                  className="modernField"
+                  disabled={loading}
+                >
+                  <InputLabel id="province-label">Province / State</InputLabel>
+                  <Select
+                    labelId="province-label"
+                    label="Province / State"
+                    value={customer.province}
+                    onChange={(e) =>
+                      setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
+                    }
+                  >
+                    {provinces.map((p) => (
+                      <MenuItem key={p.isoCode} value={p.isoCode}>
+                        {p.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              ) : (
+                <TextField
+                  className="modernField"
+                  margin="dense"
+                  label="Province / State"
+                  fullWidth
+                  value={customer.province}
+                  onChange={(e) =>
+                    setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
+                  }
+                  disabled={loading || !geoData}
+                />
+              )}
+
+              {customer.province && cities.length > 0 ? (
+                <FormControl
+                  fullWidth
+                  margin="dense"
+                  size="small"
+                  className="modernField"
+                  disabled={loading}
+                >
+                  <InputLabel id="city-label">City / Town</InputLabel>
+                  <Select
+                    labelId="city-label"
+                    label="City / Town"
+                    value={customer.city}
+                    onChange={(e) =>
+                      setCustomer((c) => ({ ...c, city: e.target.value }))
+                    }
+                  >
+                    {cities.map((ct) => (
+                      <MenuItem key={ct.name} value={ct.name}>
+                        {ct.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              ) : (
+                <TextField
+                  className="modernField"
+                  margin="dense"
+                  label="City / Town"
+                  fullWidth
+                  value={customer.city}
+                  onChange={(e) =>
+                    setCustomer((c) => ({ ...c, city: e.target.value }))
+                  }
+                  disabled={loading || !customer.province.trim()}
+                />
+              )}
+
+              <TextField
+                className="modernField"
+                margin="dense"
+                label="Street Address"
+                helperText="Street, building/complex, unit number"
+                fullWidth
+                multiline
+                rows={3}
+                value={customer.address}
+                onChange={(e) =>
+                  setCustomer((c) => ({ ...c, address: e.target.value }))
+                }
+                disabled={loading}
+              />
             </DialogContent>
 
             <DialogActions className="paymentDialogActions">

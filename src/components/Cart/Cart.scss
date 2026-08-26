@@ -284,9 +284,10 @@
   font-weight: 600 !important;
   font-size: 15px !important;
   letter-spacing: 0.1px;
-  border-radius: 6px !important;
-  height: 36px; // pinned so a bigger logo doesn't stretch the button taller
+  border-radius: 8px !important;
+  height: 42px; // pinned so a bigger logo doesn't stretch the button taller
   padding: 0 18px !important; // vertical centering now comes from height, not padding
+  white-space: nowrap;
   box-shadow:
     0 2px 4px rgba(60, 66, 87, 0.15),
     0 1px 2px rgba(0, 0, 0, 0.06) !important;
@@ -309,14 +310,22 @@
   }
 
   .MuiButton-startIcon {
-    margin-right: 6px;
+    margin-right: 8px;
   }
 
   .hbx-pay-btn__logo {
-    width: 38px;
-    height: 22px;
+    // A small light chip behind the mark gives it contrast against the
+    // solid black button (the logo's own wordmark is a thin cyan/white
+    // line that otherwise reads as too faint at a glance), and the
+    // padding lets height grow without the button itself getting taller
+    // than its fixed 42px.
+    height: 28px;
+    width: auto;
     object-fit: contain;
-    flex-shrink: 0; // keeps the logo from being squashed by the fixed-height button
+    flex-shrink: 0;
+    padding: 3px 5px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
   }
 }
 
@@ -336,7 +345,15 @@
 // .hbx-pay-btn above, just extended to the rest of the dialog instead
 // of leaving it as stock MUI chrome (default DialogTitle border,
 // MUI-blue focus rings, plain-text Cancel link).
+// Sized like this codebase's own .authCard (Signup.scss, 440px max-width,
+// reused by Login/AccountPayments/Profile) and Cradle's buyModal
+// (width: min(100%, 420px), dvh-based max-height) — NOT MUI's "sm"
+// breakpoint (600px), which is what made this dialog feel oversized
+// and risked overflowing short mobile viewports.
 .paymentDialogPaper {
+  width: min(100%, 440px) !important;
+  margin: 16px !important;
+  max-height: calc(100dvh - 32px) !important;
   border-radius: 20px !important;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.25),
@@ -347,17 +364,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px 4px;
+  padding: 18px 20px 2px;
 
   &--minimal {
     justify-content: flex-end;
-    padding: 14px 14px 0;
+    padding: 12px 12px 0;
   }
 }
 
 .paymentDialogTitle {
   font-weight: 700 !important;
-  font-size: 17px !important;
+  font-size: 16px !important;
   color: #111 !important;
 }
 
@@ -365,8 +382,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: none;
   background: none;
@@ -386,17 +403,21 @@
   }
 }
 
+.paymentDialogContent {
+  padding: 8px 20px 4px !important;
+}
+
 .walletStatusRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: #f8f8f8;
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   margin-bottom: 4px;
 
   .walletStatusLabel {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -404,7 +425,7 @@
   }
 
   .walletStatusValue {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: #111;
     font-variant-numeric: tabular-nums;
@@ -414,15 +435,15 @@
 .orderSummaryCard {
   background: #f8f8f8;
   border-radius: 12px;
-  padding: 14px 16px;
-  margin: 14px 0 16px;
+  padding: 12px 14px;
+  margin: 10px 0 12px;
 
   .summaryRow {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #666;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 
     &:last-child {
       margin-bottom: 0;
@@ -437,11 +458,11 @@
 
   .summaryTotal {
     border-top: 1px solid #e6e6e6;
-    margin-top: 6px;
-    padding-top: 10px;
+    margin-top: 4px;
+    padding-top: 8px;
 
     span {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #000;
     }
@@ -450,17 +471,22 @@
   .summaryNote {
     font-size: 11px;
     color: #999;
-    margin-top: 8px;
-    line-height: 1.5;
+    margin-top: 6px;
+    line-height: 1.4;
   }
 }
 
 // Rounded, black-focus inputs instead of MUI's default blue outline —
-// matches the border/focus treatment already used on ReportModal's
-// textarea and every plain <input> in ProductForm.scss.
+// matches the border/focus treatment already used on .authCard
+// (Signup.scss), ReportModal's textarea, and every plain <input> in
+// ProductForm.scss.
 .modernField {
   .MuiOutlinedInput-root {
     border-radius: 10px;
+
+    .MuiOutlinedInput-input {
+      padding: 10.5px 12px;
+    }
 
     fieldset {
       border-color: #e2e2e2;
@@ -482,7 +508,7 @@
 }
 
 .paymentDialogActions {
-  padding: 12px 24px 20px !important;
+  padding: 10px 20px 18px !important;
   gap: 10px;
 }
 
@@ -493,7 +519,7 @@
   text-transform: none !important;
   font-weight: 600 !important;
   font-size: 14px !important;
-  height: 36px;
+  height: 38px;
   padding: 0 18px !important;
   box-shadow: none !important;
 
@@ -513,12 +539,44 @@
   text-transform: none !important;
   font-weight: 600 !important;
   font-size: 14px !important;
-  height: 36px;
+  height: 38px;
   padding: 0 24px !important;
   box-shadow: none !important;
 
   &:hover {
     background: #000 !important;
     opacity: 0.85;
+  }
+}
+
+@media (max-width: 480px) {
+  .paymentDialogPaper {
+    margin: 10px !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-radius: 16px !important;
+  }
+
+  .paymentDialogHeader {
+    padding: 14px 16px 2px;
+  }
+
+  .paymentDialogContent {
+    padding: 6px 16px 2px !important;
+  }
+
+  .paymentDialogActions {
+    padding: 8px 16px 14px !important;
+    // Side by side, the pay button's icon + "Pay with USDC" text has no
+    // room left after Cancel and wraps to two lines. Stack full-width
+    // instead, primary action on top (column-reverse — Cancel is first
+    // in the DOM, Pay/Done second) so nothing has to shrink to fit.
+    flex-direction: column-reverse !important;
+    align-items: stretch;
+
+    .hbx-pay-btn,
+    .paymentCancelBtn,
+    .paymentDoneBtn {
+      width: 100%;
+    }
   }
 }

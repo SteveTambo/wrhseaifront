@@ -3,21 +3,65 @@ import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 import {
   fetchMyCategories,
   createCategory,
+  updateCategory,
   deleteCategory,
   fetchMySubCategories,
   createSubCategory,
   deleteSubCategory,
 } from "../../api/storeApi";
 import { useStoreSession } from "./StoreSessionContext";
+import ImageField from "../../components/ImageField/ImageField";
+
+// Inline editor for an existing category's image — the create-time form
+// below only takes a plain pasted URL, with no way back into a category
+// once it exists. Opened per-row by the "Edit image" button; draft state
+// is local (not written until Save) so Cancel can discard it for free.
+function CategoryImageEditor({ category, onSave, onCancel, saving }) {
+  const [img, setImg] = useState(category.img || "");
+
+  return (
+    <div className="storeSetupImageEditor">
+      <ImageField
+        value={img}
+        onChange={setImg}
+        folder="wrhse-categories"
+      />
+      <div className="storeSetupImageEditorActions">
+        <Button size="small" onClick={onCancel} disabled={saving}>
+          Cancel
+        </Button>
+        <Button
+          size="small"
+          variant="contained"
+          onClick={() => onSave(img)}
+          disabled={saving}
+        >
+          {saving ? <CircularProgress size={18} color="inherit" /> : "Save image"}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 // Simple flat CRUD — categories/sub-categories are just a title each (plus
 // an optional image on categories), nothing as involved as the product
 // form. Kept on one page since a merchant sets these up once, rarely
 // revisits them, and the product form needs both lists to exist before it's
 // useful anyway.
-function EntitySection({ label, items, onCreate, onDelete, creating, deletingId, withImage }) {
+function EntitySection({
+  label,
+  items,
+  onCreate,
+  onDelete,
+  creating,
+  deletingId,
+  withImage,
+  onUpdateImage,
+  updatingImageId,
+}) {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
+  const [editingImageId, setEditingImageId] = useState(null);
   // Reused across every retry of the SAME entry (a failed submit leaves
   // title/img filled in, so a follow-up click is a retry, not a new
   // entry) — see wrhseapi's lib/idempotentCreate.js. Only re-minted after
@@ -36,6 +80,11 @@ function EntitySection({ label, items, onCreate, onDelete, creating, deletingId,
     setIdempotencyKey(crypto.randomUUID());
   };
 
+  const handleImageSave = async (id, newImg) => {
+    await onUpdateImage(id, newImg);
+    setEditingImageId(null);
+  };
+
   return (
     <div className="storeSetupPanel">
       <h2>{label}</h2>
@@ -48,14 +97,46 @@ function EntitySection({ label, items, onCreate, onDelete, creating, deletingId,
         <ul className="storeSetupList">
           {items.map((item) => (
             <li key={item.id}>
-              <span>{item.title}</span>
-              <button
-                type="button"
-                onClick={() => onDelete(item.id)}
-                disabled={deletingId === item.id}
-              >
-                {deletingId === item.id ? "Deleting…" : "Delete"}
-              </button>
+              <div className="storeSetupListItemRow">
+                <div className="storeSetupListItemMain">
+                  {withImage &&
+                    (item.img ? (
+                      <img src={item.img} alt="" className="storeSetupListItemThumb" />
+                    ) : (
+                      <span className="storeSetupListItemThumb storeSetupListItemThumb--empty" />
+                    ))}
+                  <span>{item.title}</span>
+                </div>
+                <div className="storeSetupListItemActions">
+                  {withImage && (
+                    <button
+                      type="button"
+                      className="storeSetupEditImageBtn"
+                      onClick={() =>
+                        setEditingImageId(editingImageId === item.id ? null : item.id)
+                      }
+                    >
+                      {editingImageId === item.id ? "Close" : "Edit image"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onDelete(item.id)}
+                    disabled={deletingId === item.id}
+                  >
+                    {deletingId === item.id ? "Deleting…" : "Delete"}
+                  </button>
+                </div>
+              </div>
+
+              {withImage && editingImageId === item.id && (
+                <CategoryImageEditor
+                  category={item}
+                  saving={updatingImageId === item.id}
+                  onSave={(newImg) => handleImageSave(item.id, newImg)}
+                  onCancel={() => setEditingImageId(null)}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -97,6 +178,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
   const [creatingSubCategory, setCreatingSubCategory] = useState(false);
   const [deletingCategoryId, setDeletingCategoryId] = useState(null);
   const [deletingSubCategoryId, setDeletingSubCategoryId] = useState(null);
+  const [updatingCategoryImageId, setUpdatingCategoryImageId] = useState(null);
 
   const loadCategories = () => fetchMyCategories(tenantSlug).then(setCategories);
   const loadSubCategories = () => fetchMySubCategories(tenantSlug).then(setSubCategories);
@@ -123,6 +205,22 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       setError(err?.response?.data?.message || "Could not add that category.");
     } finally {
       setCreatingCategory(false);
+    }
+  };
+
+  // img is always sent as a string ("" to clear) — the backend field is
+  // nullable but its zod schema (categorySchema) validates a plain
+  // optional string, not string|null.
+  const handleUpdateCategoryImage = async (id, img) => {
+    setUpdatingCategoryImageId(id);
+    setError(null);
+    try {
+      const updated = await updateCategory(id, { img: img || "" });
+      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)));
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not update that category's image.");
+    } finally {
+      setUpdatingCategoryImageId(null);
     }
   };
 
@@ -180,6 +278,8 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         creating={creatingCategory}
         deletingId={deletingCategoryId}
         withImage
+        onUpdateImage={handleUpdateCategoryImage}
+        updatingImageId={updatingCategoryImageId}
       />
       <EntitySection
         label="Sub-categories"

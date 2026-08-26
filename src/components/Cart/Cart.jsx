@@ -493,8 +493,6 @@ const Cart = ({ onClose }) => {
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="sm"
-        fullWidth
         PaperProps={{ className: "paymentDialogPaper" }}
       >
         {/* SUCCESS SCREEN */}
@@ -510,17 +508,17 @@ const Cart = ({ onClose }) => {
                 <CloseIcon fontSize="small" />
               </button>
             </div>
-            <DialogContent sx={{ pt: 0 }}>
+            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
               <Box
                 display="flex"
                 flexDirection="column"
                 alignItems="center"
                 textAlign="center"
-                py={2}
-                gap={2}
+                py={1}
+                gap={1.5}
               >
                 <CheckCircleOutlineIcon
-                  sx={{ fontSize: 72, color: "success.main" }}
+                  sx={{ fontSize: 56, color: "success.main" }}
                 />
                 <Typography variant="h5" fontWeight={700}>
                   Payment Successful!
@@ -576,7 +574,7 @@ const Cart = ({ onClose }) => {
                 <CloseIcon fontSize="small" />
               </button>
             </div>
-            <DialogContent sx={{ pt: 1 }}>
+            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
               <Box className="walletStatusRow">
                 <span className="walletStatusLabel">Wallet</span>
                 <span className="walletStatusValue">

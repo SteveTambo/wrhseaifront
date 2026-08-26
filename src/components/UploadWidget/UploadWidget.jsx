@@ -19,15 +19,21 @@ function UploadWidget({ uwConfig, onUpload }) {
   // unreachable all leave this stuck on "Loading uploader…" forever with
   // no way out. After a generous window, stop waiting and tell the buyer
   // to fall back to the URL field instead of leaving them staring at a
-  // spinner-that-never-resolves.
+  // spinner-that-never-resolves. 20s (not 10s) — a genuinely slow
+  // connection legitimately finishing at, say, 12s should still get to
+  // "Upload image" instead of being told to give up.
   const [loadTimedOut, setLoadTimedOut] = useState(false);
+  // Bumped by the "try again" link in the timed-out state below — forces
+  // both effects to re-run and make a fresh attempt.
+  const [retryCount, setRetryCount] = useState(0);
   const widgetRef = useRef(null);
 
   useEffect(() => {
     if (loaded) return;
-    const timeoutId = setTimeout(() => setLoadTimedOut(true), 10000);
+    setLoadTimedOut(false);
+    const timeoutId = setTimeout(() => setLoadTimedOut(true), 20000);
     return () => clearTimeout(timeoutId);
-  }, [loaded]);
+  }, [loaded, retryCount]);
 
   useEffect(() => {
     if (loaded) return;
@@ -43,6 +49,14 @@ function UploadWidget({ uwConfig, onUpload }) {
     if (window.cloudinary) {
       setLoaded(true);
       return;
+    }
+
+    // A retry means the PREVIOUS attempt already failed — reusing that
+    // same <script> element wouldn't actually re-issue the network
+    // request (a script tag whose fetch already errored doesn't retry
+    // itself), so drop it and let the block below create a fresh one.
+    if (retryCount > 0) {
+      document.getElementById("cloudinary-upload-widget-script")?.remove();
     }
 
     // Neither branch below previously listened for "error" at all — if the
@@ -77,7 +91,7 @@ function UploadWidget({ uwConfig, onUpload }) {
       ),
     );
     document.body.appendChild(script);
-  }, [loaded]);
+  }, [loaded, retryCount]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -103,7 +117,19 @@ function UploadWidget({ uwConfig, onUpload }) {
   }, [loaded]);
 
   if (!loaded && loadTimedOut) {
-    return <span className="uploadWidgetUnavailable">Uploader unavailable — paste a URL above instead.</span>;
+    return (
+      <span className="uploadWidgetUnavailable">
+        Uploader unavailable — paste a URL above, or{" "}
+        <button
+          type="button"
+          className="uploadWidgetRetry"
+          onClick={() => setRetryCount((c) => c + 1)}
+        >
+          try again
+        </button>
+        .
+      </span>
+    );
   }
 
   return (

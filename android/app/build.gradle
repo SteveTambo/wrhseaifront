@@ -1,4 +1,11 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
 
 android {
     namespace = "com.habixgroup.wrhse"
@@ -16,10 +23,51 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+        // Mobile Wallet Adapter (and Android App Links generally) verify
+        // the *installed APK's actual signing cert* against
+        // public/.well-known/assetlinks.json's sha256_cert_fingerprints.
+        // assetlinks.json only lists the release keystore's fingerprint.
+        // Without this block, `debug` falls back to Android Gradle
+        // Plugin's auto-generated ~/.android/debug.keystore, whose
+        // fingerprint is NOT in assetlinks.json — so Phantom's identity
+        // check fails and authorize() comes back with the wallet's raw
+        // JsonRpc20 "authorization request failed" error, even though
+        // assetlinks.json itself is correctly deployed. Signing debug
+        // builds with the SAME release keystore fixes that: the debug
+        // APK's cert fingerprint then matches assetlinks.json too, so
+        // on-device MWA testing works without a full release build every
+        // time (same pattern proven working on cradleaifront).
+        debug {
+            if (keystorePropertiesFile.exists()) {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : null
+        }
+        debug {
+            // If keystore.properties isn't present (e.g. a machine without
+            // the release keystore), signingConfigs.debug has no
+            // storeFile/passwords set and AGP falls back to its normal
+            // auto-generated debug keystore — this still builds fine
+            // locally, it just won't pass MWA identity verification there.
+            signingConfig signingConfigs.debug
         }
     }
 }
@@ -36,6 +84,11 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Mobile Wallet Adapter 2.1.1 — current stable MWA 2.x client. The
+    // dApp explicitly authorizes on MainnetBeta in MwaPlugin.kt. Same
+    // version already proven working on cradleaifront.
+    implementation "com.solanamobile:mobile-wallet-adapter-clientlib-ktx:2.1.1"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

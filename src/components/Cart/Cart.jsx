@@ -32,7 +32,12 @@ import { Transaction } from "@solana/web3.js";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { getActiveProvider, clearStoredWallet } from "../../walletProviders";
+import {
+  getActiveProvider,
+  getStoredWalletId,
+  clearStoredWallet,
+  ensureConnected,
+} from "../../walletProviders";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
@@ -56,6 +61,24 @@ const TRANSACTION_FEE_RATE = 0.01; // 1% of the pre-VAT subtotal
 // non-default rate.
 const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
+
+// A built transaction's blockhash is only valid for ~150 slots (roughly
+// 60-90s). The gap between build (blockhash baked in, fee payer signs) and
+// submit is bounded by how long the buyer takes to approve in their
+// wallet, which can outlive that window. ivanaservertenant detects this
+// specifically and responds with `error.details.code === "BLOCKHASH_EXPIRED"`
+// (a 400) rather than a generic broadcast-failure 500, so it can be told
+// apart from a real on-chain rejection and retried automatically — same
+// pattern as cradleaifront's lib/hbxPurchase.js, which this was ported
+// from (that flow doesn't have this app's separate eligibility-check
+// step, so only the build/sign/submit cycle is retried here, not the
+// whole ensureIntentAndEligibility call — the wallet is already known
+// eligible for this intent from the first pass).
+const MAX_BLOCKHASH_RETRIES = 2;
+
+function isBlockhashExpiredError(err) {
+  return err?.response?.data?.error?.details?.code === "BLOCKHASH_EXPIRED";
+}
 
 // Two-leg checkout: pick a payment method against the order summary first,
 // then collect delivery details right before the actual pay action — each
@@ -93,33 +116,6 @@ const Cart = ({ onClose }) => {
   const setPaymentError = (message) => {
     setError(message);
     toast.error(message, { containerId: "cart-toast" });
-  };
-
-  // ─── Guard: confirm the wallet extension's currently active account
-  // still matches the cached walletAddress before building/signing a
-  // transaction. Protects against the user switching accounts inside
-  // Solflare/Phantom without disconnecting through our UI first — without
-  // this, userPubKey (built from the stale localStorage address) could
-  // silently diverge from what the extension actually signs with.
-  const ensureWalletMatchesProvider = (provider) => {
-    const activePublicKey = provider?.publicKey;
-
-    if (!activePublicKey) {
-      setPaymentError(
-        "Wallet is not connected. Please reconnect and try again.",
-      );
-      return false;
-    }
-
-    if (activePublicKey.toString() !== walletAddress) {
-      clearStoredWallet();
-      setPaymentError(
-        "Your wallet's active account has changed. Please reconnect and try again.",
-      );
-      return false;
-    }
-
-    return true;
   };
 
   // ─── Create the payment intent, then check AML eligibility ────────────────
@@ -308,50 +304,93 @@ const Cart = ({ onClose }) => {
       return;
     }
 
-    const provider = getActiveProvider();
-    if (!provider) {
+    const walletId = getStoredWalletId();
+    if (!walletId) {
       setPaymentError("Please connect your wallet first.");
       return;
     }
-    if (!ensureWalletMatchesProvider(provider)) return;
 
     setLoading(true);
+
+    // Re-verifies (and, if needed, silently or actively reconnects) the
+    // wallet right before it's actually needed — never on page load. For
+    // Phantom/Solflare this just confirms the extension's active account
+    // still matches walletAddress; for MWA (no silent reconnect mode at
+    // all, see walletProviders.js) this is the moment the OS wallet picker
+    // is allowed to appear, after a fresh app launch lost the in-memory
+    // session.
+    let provider;
+    try {
+      provider = await ensureConnected(walletId, walletAddress);
+    } catch (err) {
+      if (err.message === "wallet_account_mismatch" || err.message === "wallet_not_installed") {
+        clearStoredWallet();
+      }
+      setPaymentError(
+        err.message === "wallet_account_mismatch"
+          ? "Your wallet's active account has changed. Please reconnect and try again."
+          : "Please connect your wallet first.",
+      );
+      setLoading(false);
+      return;
+    }
+
     try {
       const currentIntentId = await ensureIntentAndEligibility();
       if (!currentIntentId) {
         return;
       }
 
-      const buildRes = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        { intentId: currentIntentId, walletAddress, paymentMethod },
-      );
-      const { orderId, transaction: serializedTransaction } = buildRes.data;
+      // Retried in full (fresh build => fresh blockhash => the wallet
+      // approves again) up to MAX_BLOCKHASH_RETRIES times if submit
+      // reports the blockhash expired — see the constant's comment above.
+      let submitRes;
+      for (let attempt = 0; ; attempt++) {
+        const buildRes = await makePaymentsRequest.post(
+          "/webthree/build-payment-transaction",
+          { intentId: currentIntentId, walletAddress, paymentMethod },
+        );
+        const { orderId, transaction: serializedTransaction } = buildRes.data;
 
-      const transaction = Transaction.from(
-        Buffer.from(serializedTransaction, "base64"),
-      );
+        const transaction = Transaction.from(
+          Buffer.from(serializedTransaction, "base64"),
+        );
 
-      let signedTransaction;
-      try {
-        signedTransaction = await provider.signTransaction(transaction);
-      } catch (signErr) {
-        if (signErr.code === 4001) {
-          setPaymentError("Transaction cancelled.");
-        } else {
-          setPaymentError("Could not sign the transaction. Please try again.");
+        let signedTransaction;
+        try {
+          signedTransaction = await provider.signTransaction(transaction);
+        } catch (signErr) {
+          if (signErr.code === 4001) {
+            setPaymentError("Transaction cancelled.");
+          } else {
+            setPaymentError("Could not sign the transaction. Please try again.");
+          }
+          return;
         }
-        return;
+
+        const signedBase64 = signedTransaction
+          .serialize({ requireAllSignatures: false, verifySignatures: false })
+          .toString("base64");
+
+        try {
+          submitRes = await makePaymentsRequest.post(
+            "/webthree/submit-payment-transaction",
+            { orderId, signedTransaction: signedBase64 },
+          );
+          break;
+        } catch (submitErr) {
+          if (isBlockhashExpiredError(submitErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+            // Not silent — the buyer is about to see their wallet's
+            // approval screen again for the same purchase, which would
+            // otherwise look like a bug rather than an automatic retry.
+            toast.info("That approval took a little long — retrying…", {
+              containerId: "cart-toast",
+            });
+            continue;
+          }
+          throw submitErr;
+        }
       }
-
-      const signedBase64 = signedTransaction
-        .serialize({ requireAllSignatures: false, verifySignatures: false })
-        .toString("base64");
-
-      const submitRes = await makePaymentsRequest.post(
-        "/webthree/submit-payment-transaction",
-        { orderId, signedTransaction: signedBase64 },
-      );
 
       if (submitRes.data?.success) {
         setTxSignature(submitRes.data.signature);

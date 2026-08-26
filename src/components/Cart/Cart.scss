@@ -278,7 +278,7 @@
 // Top-level (not nested in .cart) since the payment dialog renders via a
 // MUI portal outside the .cart element.
 .hbx-pay-btn {
-  background: linear-gradient(180deg, #7a73ff 0%, #635bff 100%) !important;
+  background: #000 !important;
   color: #ffffff !important;
   text-transform: none !important;
   font-weight: 600 !important;
@@ -291,18 +291,19 @@
     0 2px 4px rgba(60, 66, 87, 0.15),
     0 1px 2px rgba(0, 0, 0, 0.06) !important;
   transition:
-    background 0.15s ease,
+    opacity 0.15s ease,
     box-shadow 0.15s ease;
 
   &:hover {
-    background: linear-gradient(180deg, #6a63f5 0%, #554ee0 100%) !important;
+    background: #000 !important;
+    opacity: 0.85;
     box-shadow:
       0 4px 8px rgba(60, 66, 87, 0.2),
       0 1px 3px rgba(0, 0, 0, 0.08) !important;
   }
 
   &.Mui-disabled {
-    background: #b8b6ee !important;
+    background: #ddd !important;
     color: rgba(255, 255, 255, 0.75) !important;
     box-shadow: none !important;
   }

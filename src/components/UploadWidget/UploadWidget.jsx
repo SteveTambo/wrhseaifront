@@ -45,9 +45,21 @@ function UploadWidget({ uwConfig, onUpload }) {
       return;
     }
 
+    // Neither branch below previously listened for "error" at all — if the
+    // request was blocked or failed outright (an ad-blocker/privacy
+    // extension silently dropping requests to this exact kind of
+    // third-party CDN URL is the single most common cause), this used to
+    // fail completely silently: no console trace, nothing to debug from,
+    // just "Loading uploader…" forever until the timeout above kicked in.
     const existing = document.getElementById("cloudinary-upload-widget-script");
     if (existing) {
       existing.addEventListener("load", () => setLoaded(true));
+      existing.addEventListener("error", () =>
+        console.error(
+          "[UploadWidget] Cloudinary widget script failed to load (existing <script> tag). " +
+            "Likely an ad-blocker/privacy extension blocking upload-widget.cloudinary.com.",
+        ),
+      );
       return;
     }
 
@@ -56,6 +68,14 @@ function UploadWidget({ uwConfig, onUpload }) {
     script.setAttribute("id", "cloudinary-upload-widget-script");
     script.src = "https://upload-widget.cloudinary.com/global/all.js";
     script.addEventListener("load", () => setLoaded(true));
+    script.addEventListener("error", () =>
+      console.error(
+        "[UploadWidget] Cloudinary widget script failed to load from " +
+          script.src +
+          ". Likely an ad-blocker/privacy extension blocking this request — check the Network tab " +
+          "for a blocked/failed request to upload-widget.cloudinary.com.",
+      ),
+    );
     document.body.appendChild(script);
   }, [loaded]);
 

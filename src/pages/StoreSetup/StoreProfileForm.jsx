@@ -11,54 +11,11 @@ import {
 } from "@mui/material";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
-import UploadWidget from "../../components/UploadWidget/UploadWidget";
+import ImageField from "../../components/ImageField/ImageField";
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+// Only needed here for the "upload isn't configured" warning banner below
+// — ImageField itself reads this internally too.
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-
-// A URL field a merchant can either paste into directly (if the image is
-// already hosted somewhere) or fill via the Cloudinary upload button —
-// same "Upload image" widget ProductForm uses, just replacing a single
-// string field instead of appending to an image array.
-function ImageField({ label, helperText, value, onChange, folder }) {
-  return (
-    <div className="storeImageField">
-      <span className="storeImageFieldLabel">{label}</span>
-
-      {value && (
-        <div className="storeImageFieldPreview">
-          <img src={value} alt="" />
-          <button type="button" onClick={() => onChange("")} aria-label={`Remove ${label}`}>
-            ×
-          </button>
-        </div>
-      )}
-
-      <div className="storeImageFieldRow">
-        <TextField
-          fullWidth
-          size="small"
-          placeholder="Paste an image URL, or upload one"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        {UPLOAD_PRESET && (
-          <UploadWidget
-            uwConfig={{
-              multiple: false,
-              cloudName: CLOUD_NAME,
-              uploadPreset: UPLOAD_PRESET,
-              folder,
-              clientAllowedFormats: ["image"],
-            }}
-            onUpload={onChange}
-          />
-        )}
-      </div>
-      {helperText && <span className="fieldHint">{helperText}</span>}
-    </div>
-  );
-}
 
 // Sets the tenant's public marketplace profile — which Area it appears
 // under (Fashion Merch / Accessories / ...), display name, description,

@@ -97,6 +97,11 @@ export async function createCategory(fields, idempotencyKey) {
   return data.data;
 }
 
+export async function updateCategory(id, fields) {
+  const { data } = await writeClient.put(`/categories/${id}`, { data: fields }, withAccount);
+  return data.data;
+}
+
 export async function deleteCategory(id) {
   await writeClient.delete(`/categories/${id}`, withAccount);
 }

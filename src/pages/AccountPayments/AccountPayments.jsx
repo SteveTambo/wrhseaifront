@@ -7,8 +7,10 @@ import {
   Alert,
   CircularProgress,
 } from "@mui/material";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { setTenantPaymentConfig } from "../../api/tenantConfigApi";
 import "../Signup/Signup.scss";
+import "./AccountPayments.scss";
 
 // Tenant API keys are generated as crypto.randomBytes(32).toString("base64url")
 // on ivanaservertenant (src/utils/secret-crypto.js's generateApiKey) — always
@@ -87,10 +89,30 @@ const AccountPayments = () => {
           Connect your store's payments
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Paste the ivanaservertenant API key you already use for your
-          product catalog. This registers it so your storefront can create
-          payment intents under your own account.
+          Paste the IVANA API key you already use for your product catalog.
+          This registers it so your storefront can create payment intents
+          under your own account.
         </Typography>
+
+        <Box className="paymentsInfoCard">
+          <div className="paymentsInfoCardIcon">
+            <InfoOutlinedIcon fontSize="small" />
+          </div>
+          <div>
+            <Typography variant="subtitle2" className="paymentsInfoCardTitle">
+              Don't have a tenant API key yet?
+            </Typography>
+            <Typography variant="body2" className="paymentsInfoCardBody">
+              Register your store at{" "}
+              <a href="https://ivanabeta.habixgroup.top" target="_blank" rel="noopener noreferrer">
+                ivanabeta.habixgroup.top
+              </a>{" "}
+              to get one. Before saving it here, make sure you've also
+              configured your treasury wallet in the IVANA dashboard —
+              payments can't settle without one.
+            </Typography>
+          </div>
+        </Box>
 
         {error && (
           <Alert severity="error" sx={{ my: 2 }}>

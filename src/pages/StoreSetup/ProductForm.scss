@@ -1,15 +1,18 @@
 // Two-column product form — form card on the left, image side panel on
 // the right (same layout idea as Cradle's add-post page, since that's
-// the UX pattern being matched), but styled with WRHSE's OWN established
-// brand system: black (#000) primary/focus, the exact card border+shadow
-// already used by .storeSetupPanel/.authCard (StoreSetup.scss,
-// Signup.scss), #fafafa neutral backgrounds. No purple/cyan — those were
-// Cradle's colors, not WRHSE's, and don't belong here.
+// the UX pattern being matched), but styled with WRHSE's OWN brand
+// palette: black (#000) as the established primary/focus/CTA color
+// (matches Login/Signup buttons), white/#fafafa neutrals, and a bold
+// red (#e4002b) as the accent used for the header badge, section icons,
+// decorative glows and hover states. Deliberately a different red from
+// the muted #ef4444 used for validation errors elsewhere in this file,
+// so an accent never gets mistaken for an error state.
 
 .productFormPage {
   display: flex;
   gap: 32px;
   padding: 8px 0 40px;
+  animation: pageFadeIn 0.4s ease;
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -31,6 +34,8 @@
   .formContainer {
     flex: 3;
     min-width: 0;
+    position: relative;
+    overflow: hidden;
     background-color: #fff;
     border-radius: 16px;
     border: 1px solid #f0f0f0;
@@ -46,36 +51,159 @@
       padding: 0 4px;
     }
 
-    h1 {
-      font-size: 28px;
-      margin: 0 0 24px;
+    // Soft red glow in the top-right corner. Purely cosmetic — a
+    // pseudo-element so it never affects layout or intercepts clicks.
+    &::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(228, 0, 43, 0.08), transparent 70%);
+      pointer-events: none;
+      animation: blobFloat 11s ease-in-out infinite;
+    }
 
-      @media (max-width: 768px) {
-        font-size: 22px;
-        margin-bottom: 16px;
+    .formHeader {
+      position: relative;
+      margin-bottom: 24px;
+
+      &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px 6px 10px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #e4002b, #ff4d6d);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 20px rgba(228, 0, 43, 0.28);
+
+        svg {
+          width: 13px;
+          height: 13px;
+        }
+      }
+
+      h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #000, #4a4a4a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+
+        @media (max-width: 768px) {
+          font-size: 22px;
+        }
+      }
+
+      &__subtitle {
+        margin: 0;
+        font-size: 14px;
+        color: #767676;
+        max-width: 46ch;
       }
     }
 
     .wrapper {
       margin: 0;
+      position: relative;
 
       form {
         display: flex;
-        flex-wrap: wrap;
-        gap: 18px 30px;
+        flex-direction: column;
+        gap: 34px;
 
         @media (max-width: 768px) {
-          gap: 14px;
+          gap: 22px;
+        }
+
+        .formSection {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          opacity: 0;
+          animation: sectionEnter 0.5s ease forwards;
+
+          &:nth-of-type(1) {
+            animation-delay: 0.02s;
+          }
+          &:nth-of-type(2) {
+            animation-delay: 0.08s;
+          }
+          &:nth-of-type(3) {
+            animation-delay: 0.14s;
+          }
+          &:nth-of-type(4) {
+            animation-delay: 0.2s;
+          }
+
+          &__header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+          }
+
+          &__icon {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(228, 0, 43, 0.12), rgba(228, 0, 43, 0.04));
+            color: #e4002b;
+
+            svg {
+              width: 18px;
+              height: 18px;
+            }
+          }
+
+          &__title {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #111;
+          }
+
+          &__caption {
+            display: block;
+            font-size: 12.5px;
+            color: #888;
+            margin-top: 2px;
+          }
+
+          &__grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px 24px;
+
+            @media (max-width: 768px) {
+              gap: 14px;
+            }
+          }
         }
 
         .item {
-          width: 30%;
+          flex: 1 1 200px;
+          max-width: 320px;
           display: flex;
           flex-direction: column;
           gap: 6px;
 
           @media (max-width: 768px) {
             width: 100%;
+            max-width: none;
           }
 
           label {
@@ -131,11 +259,13 @@
               background: #fff;
               border-color: #000;
               border-width: 1.5px;
+              box-shadow: 0 0 0 3px rgba(228, 0, 43, 0.1);
             }
           }
 
           &.description {
             width: 100%;
+            max-width: none;
 
             textarea {
               height: 140px;
@@ -145,6 +275,7 @@
 
           &.checkboxGroup {
             width: 100%;
+            max-width: none;
 
             .checkboxList {
               display: flex;
@@ -163,6 +294,7 @@
               input {
                 width: auto;
                 padding: 0;
+                accent-color: #e4002b;
               }
             }
           }
@@ -179,7 +311,35 @@
           font-weight: 700;
           font-size: 15px;
           cursor: pointer;
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
           transition: background-color 0.2s ease;
+
+          svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+          }
+
+          // Diagonal light sweep on hover — decorative, sits above the
+          // solid background and below the button's own content.
+          &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+              120deg,
+              transparent,
+              rgba(228, 0, 43, 0.35),
+              transparent
+            );
+            transform: translateX(-120%);
+            transition: transform 0.6s ease;
+          }
 
           @media (max-width: 768px) {
             width: 100%;
@@ -187,6 +347,14 @@
 
           &:hover:not(:disabled) {
             background-color: #1a1a1a;
+
+            svg {
+              transform: translateX(3px);
+            }
+
+            &::before {
+              transform: translateX(120%);
+            }
           }
 
           &:disabled {
@@ -209,6 +377,7 @@
   .sideContainer {
     flex: 2;
     min-width: 0;
+    position: relative;
     background-color: #fafafa;
     border: 1px solid #f0f0f0;
     display: flex;
@@ -218,6 +387,7 @@
     justify-content: flex-start;
     border-radius: 16px;
     padding: 24px;
+    overflow: hidden;
 
     @media (max-width: 768px) {
       border-radius: 12px;
@@ -225,10 +395,88 @@
       order: -1;
     }
 
-    .imageThumb {
+    // One soft red glow for visual interest, kept behind every real
+    // (statically positioned) child via z-index 0 without needing
+    // z-index set on each child individually.
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      width: 170px;
+      height: 170px;
+      top: -40px;
+      left: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(228, 0, 43, 0.09), transparent 70%);
+      pointer-events: none;
+      animation: blobFloat 12s ease-in-out infinite;
+    }
+
+    .imageThumb,
+    .emptyPhotos,
+    .uploadWidgetButton,
+    .uploadWidgetUnavailable {
       position: relative;
+      z-index: 1;
+    }
+
+    .emptyPhotos {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 40px 20px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(228, 0, 43, 0.3);
+      background: rgba(255, 255, 255, 0.6);
+
+      &__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(228, 0, 43, 0.1);
+        color: #e4002b;
+        margin-bottom: 8px;
+        animation: emptyPhotosPulse 2.4s ease-in-out infinite;
+
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+
+      p {
+        margin: 0;
+        font-weight: 700;
+        font-size: 14px;
+        color: #111;
+      }
+
+      span {
+        font-size: 12.5px;
+        color: #888;
+        max-width: 200px;
+      }
+    }
+
+    .imageThumb {
       width: 100%;
       max-width: 220px;
+      opacity: 0;
+      animation: photoPop 0.4s ease forwards;
+
+      &:nth-of-type(1) {
+        animation-delay: 0.05s;
+      }
+      &:nth-of-type(2) {
+        animation-delay: 0.1s;
+      }
 
       img {
         width: 100%;
@@ -237,6 +485,12 @@
         border-radius: 8px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         display: block;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      &:hover img {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
       }
 
       button {
@@ -246,12 +500,18 @@
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: #000;
+        background: #e4002b;
         color: #fff;
         border: none;
         font-size: 14px;
         line-height: 1;
         cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+          background: #b8001f;
+          transform: scale(1.08);
+        }
       }
     }
   }
@@ -265,6 +525,50 @@
   50% {
     transform: scale(0.98);
     opacity: 0.75;
+  }
+}
+
+@keyframes blobFloat {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(10px, -14px) scale(1.08);
+  }
+}
+
+@keyframes sectionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes photoPop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes emptyPhotosPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
   }
 }
 

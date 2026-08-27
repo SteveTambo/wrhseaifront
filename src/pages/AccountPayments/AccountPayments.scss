@@ -1,0 +1,46 @@
+// Same icon-badge convention as ReportModal.scss's .reportModalIcon
+// (circular badge + heading), just in a neutral info blue instead of the
+// red used there — this is guidance, not a warning.
+.paymentsInfoCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 20px;
+  padding: 14px 16px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+}
+
+.paymentsInfoCardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.paymentsInfoCardTitle {
+  font-weight: 700 !important;
+  color: #1e3a8a !important;
+  margin-bottom: 4px !important;
+}
+
+.paymentsInfoCardBody {
+  color: #1e40af !important;
+  line-height: 1.5 !important;
+
+  a {
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: underline;
+
+    &:hover {
+      color: #1e3a8a;
+    }
+  }
+}

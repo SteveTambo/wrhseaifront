@@ -16,6 +16,53 @@ import "./ProductForm.scss";
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
+// Small inline line-icons for the form's section headers — same idea as
+// Cradle's newPostPage.jsx icon set, redrawn here so this file has no
+// dependency on Cradle's component. Kept local since this is the only
+// place in WRHSE that needs this exact set.
+const IconSparkle = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />
+  </svg>
+);
+const IconTag = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11.5 3.5H5a1.5 1.5 0 0 0-1.5 1.5v6.5a1.5 1.5 0 0 0 .44 1.06l8.5 8.5a1.5 1.5 0 0 0 2.12 0l6.5-6.5a1.5 1.5 0 0 0 0-2.12l-8.5-8.5a1.5 1.5 0 0 0-1.06-.44Z" />
+    <circle cx="8.5" cy="8.5" r="1.4" />
+  </svg>
+);
+const IconAlignLeft = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 6h16M4 12h11M4 18h14" />
+  </svg>
+);
+const IconGrid = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+    <rect x="13" y="13" width="7" height="7" rx="1.5" />
+  </svg>
+);
+const IconFlag = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 21V4" />
+    <path d="M5 5c2-1.5 4-1.5 6 0s4 1.5 6 0v9c-2 1.5-4 1.5-6 0s-4-1.5-6 0Z" />
+  </svg>
+);
+const IconBox = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3.5 8 8.5-4.5L20.5 8 12 12.5 3.5 8Z" />
+    <path d="M3.5 8v8l8.5 4.5 8.5-4.5V8" />
+    <path d="M12 12.5V21" />
+  </svg>
+);
+const IconArrowRight = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 const emptyForm = {
   title: "",
   description: "",
@@ -171,7 +218,18 @@ const ProductForm = () => {
   return (
     <div className={`productFormPage ${isSubmitting ? "isSubmitting" : ""}`}>
       <div className="formContainer">
-        <h1>{isEditMode ? "Edit Product" : "Add Product"}</h1>
+        <div className="formHeader">
+          <span className="formHeader__badge">
+            <IconSparkle />
+            {isEditMode ? "Edit product" : "New product"}
+          </span>
+          <h1>{isEditMode ? "Edit Product" : "Add Product"}</h1>
+          <p className="formHeader__subtitle">
+            {isEditMode
+              ? "Update the details below — changes go live as soon as you save."
+              : "Add what shoppers need to know. Photos go on the right."}
+          </p>
+        </div>
 
         {!UPLOAD_PRESET && (
           <span className="warning">
@@ -182,152 +240,229 @@ const ProductForm = () => {
 
         <div className="wrapper">
           <form onSubmit={handleSubmit}>
-            <div className="item">
-              <label htmlFor="title">
-                Title <span className="required">*</span>
-              </label>
-              <input
-                id="title"
-                type="text"
-                placeholder="e.g. Oversized Logo Hoodie"
-                value={form.title}
-                onChange={setField("title")}
-                required
-              />
-            </div>
-
-            <div className="item">
-              <label htmlFor="price">
-                Price (USDC) <span className="required">*</span>
-              </label>
-              <input
-                id="price"
-                type="number"
-                min={0}
-                step="0.01"
-                value={form.price}
-                onChange={setField("price")}
-                required
-              />
-            </div>
-
-            <div className="item">
-              <label htmlFor="quantity">Quantity in stock</label>
-              <input
-                id="quantity"
-                type="number"
-                min={0}
-                value={form.quantity}
-                onChange={setField("quantity")}
-              />
-            </div>
-
-            <div className="item">
-              <label htmlFor="vendor">Vendor / brand</label>
-              <input id="vendor" type="text" value={form.vendor} onChange={setField("vendor")} />
-            </div>
-
-            <div className="item">
-              <label htmlFor="type">Listing type</label>
-              <select id="type" value={form.type} onChange={setField("type")}>
-                <option value="normal">Normal</option>
-                <option value="featured">Featured</option>
-                <option value="trending">Trending</option>
-              </select>
-            </div>
-
-            <div className="item description">
-              <label htmlFor="description">Description</label>
-              <textarea
-                id="description"
-                placeholder="Fabric, fit, sizing notes, anything a buyer should know."
-                value={form.description}
-                onChange={setField("description")}
-              />
-            </div>
-
-            {categories.length > 0 && (
-              <div className="item checkboxGroup">
-                <label>Categories</label>
-                <div className="checkboxList">
-                  {categories.map((c) => (
-                    <label className="checkboxItem" key={c.id}>
-                      <input
-                        type="checkbox"
-                        value={c.id}
-                        checked={form.categoryIds.includes(String(c.id))}
-                        onChange={toggleId("categoryIds")}
-                      />
-                      {c.title}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {subCategories.length > 0 && (
-              <div className="item checkboxGroup">
-                <label>Sub-categories</label>
-                <div className="checkboxList">
-                  {subCategories.map((s) => (
-                    <label className="checkboxItem" key={s.id}>
-                      <input
-                        type="checkbox"
-                        value={s.id}
-                        checked={form.subCategoryIds.includes(String(s.id))}
-                        onChange={toggleId("subCategoryIds")}
-                      />
-                      {s.title}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="item checkboxGroup">
-              <label>Flags</label>
-              <div className="checkboxList">
-                <label className="checkboxItem">
-                  <input type="checkbox" checked={form.isNew} onChange={setChecked("isNew")} />
-                  Mark as new
-                </label>
-                <label className="checkboxItem">
-                  <input
-                    type="checkbox"
-                    checked={form.isConsignment}
-                    onChange={setChecked("isConsignment")}
-                  />
-                  Consignment item (sold on behalf of a supplier)
-                </label>
-              </div>
-            </div>
-
-            {form.isConsignment && (
-              <div className="item">
-                <label htmlFor="supplierWallet">
-                  Supplier wallet address <span className="required">*</span>
-                </label>
-                <input
-                  id="supplierWallet"
-                  type="text"
-                  value={form.supplierWallet}
-                  onChange={setField("supplierWallet")}
-                  required
-                />
-                <span className="fieldHint">
-                  Must be different from your own treasury wallet and every other settlement wallet.
+            <div className="formSection">
+              <div className="formSection__header">
+                <span className="formSection__icon">
+                  <IconTag />
+                </span>
+                <span>
+                  <span className="formSection__title">Product basics</span>
+                  <span className="formSection__caption">
+                    What shoppers see first
+                  </span>
                 </span>
               </div>
+              <div className="formSection__grid">
+                <div className="item">
+                  <label htmlFor="title">
+                    Title <span className="required">*</span>
+                  </label>
+                  <input
+                    id="title"
+                    type="text"
+                    placeholder="e.g. Oversized Logo Hoodie"
+                    value={form.title}
+                    onChange={setField("title")}
+                    required
+                  />
+                </div>
+
+                <div className="item">
+                  <label htmlFor="price">
+                    Price (USDC) <span className="required">*</span>
+                  </label>
+                  <input
+                    id="price"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={form.price}
+                    onChange={setField("price")}
+                    required
+                  />
+                </div>
+
+                <div className="item">
+                  <label htmlFor="quantity">Quantity in stock</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    min={0}
+                    value={form.quantity}
+                    onChange={setField("quantity")}
+                  />
+                </div>
+
+                <div className="item">
+                  <label htmlFor="vendor">Vendor / brand</label>
+                  <input
+                    id="vendor"
+                    type="text"
+                    value={form.vendor}
+                    onChange={setField("vendor")}
+                  />
+                </div>
+
+                <div className="item">
+                  <label htmlFor="type">Listing type</label>
+                  <select id="type" value={form.type} onChange={setField("type")}>
+                    <option value="normal">Normal</option>
+                    <option value="featured">Featured</option>
+                    <option value="trending">Trending</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="formSection">
+              <div className="formSection__header">
+                <span className="formSection__icon">
+                  <IconAlignLeft />
+                </span>
+                <span>
+                  <span className="formSection__title">Description</span>
+                  <span className="formSection__caption">
+                    Sell the piece
+                  </span>
+                </span>
+              </div>
+              <div className="formSection__grid">
+                <div className="item description">
+                  <label htmlFor="description">Description</label>
+                  <textarea
+                    id="description"
+                    placeholder="Fabric, fit, sizing notes, anything a buyer should know."
+                    value={form.description}
+                    onChange={setField("description")}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {(categories.length > 0 || subCategories.length > 0) && (
+              <div className="formSection">
+                <div className="formSection__header">
+                  <span className="formSection__icon">
+                    <IconGrid />
+                  </span>
+                  <span>
+                    <span className="formSection__title">Categories</span>
+                    <span className="formSection__caption">
+                      Where this shows up in your catalog
+                    </span>
+                  </span>
+                </div>
+                <div className="formSection__grid">
+                  {categories.length > 0 && (
+                    <div className="item checkboxGroup">
+                      <label>Categories</label>
+                      <div className="checkboxList">
+                        {categories.map((c) => (
+                          <label className="checkboxItem" key={c.id}>
+                            <input
+                              type="checkbox"
+                              value={c.id}
+                              checked={form.categoryIds.includes(String(c.id))}
+                              onChange={toggleId("categoryIds")}
+                            />
+                            {c.title}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {subCategories.length > 0 && (
+                    <div className="item checkboxGroup">
+                      <label>Sub-categories</label>
+                      <div className="checkboxList">
+                        {subCategories.map((s) => (
+                          <label className="checkboxItem" key={s.id}>
+                            <input
+                              type="checkbox"
+                              value={s.id}
+                              checked={form.subCategoryIds.includes(String(s.id))}
+                              onChange={toggleId("subCategoryIds")}
+                            />
+                            {s.title}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
 
+            <div className="formSection">
+              <div className="formSection__header">
+                <span className="formSection__icon">
+                  <IconFlag />
+                </span>
+                <span>
+                  <span className="formSection__title">
+                    Flags &amp; consignment
+                  </span>
+                  <span className="formSection__caption">
+                    Extra listing details
+                  </span>
+                </span>
+              </div>
+              <div className="formSection__grid">
+                <div className="item checkboxGroup">
+                  <label>Flags</label>
+                  <div className="checkboxList">
+                    <label className="checkboxItem">
+                      <input
+                        type="checkbox"
+                        checked={form.isNew}
+                        onChange={setChecked("isNew")}
+                      />
+                      Mark as new
+                    </label>
+                    <label className="checkboxItem">
+                      <input
+                        type="checkbox"
+                        checked={form.isConsignment}
+                        onChange={setChecked("isConsignment")}
+                      />
+                      Consignment item (sold on behalf of a supplier)
+                    </label>
+                  </div>
+                </div>
+
+                {form.isConsignment && (
+                  <div className="item">
+                    <label htmlFor="supplierWallet">
+                      Supplier wallet address <span className="required">*</span>
+                    </label>
+                    <input
+                      id="supplierWallet"
+                      type="text"
+                      value={form.supplierWallet}
+                      onChange={setField("supplierWallet")}
+                      required
+                    />
+                    <span className="fieldHint">
+                      Must be different from your own treasury wallet and every
+                      other settlement wallet.
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
             <button className="sendButton" type="submit" disabled={isSubmitting}>
-              {isSubmitting
-                ? isEditMode
-                  ? "Saving..."
-                  : "Adding..."
-                : isEditMode
-                  ? "Save Changes"
-                  : "Add Product"}
+              <span>
+                {isSubmitting
+                  ? isEditMode
+                    ? "Saving..."
+                    : "Adding..."
+                  : isEditMode
+                    ? "Save Changes"
+                    : "Add Product"}
+              </span>
+              {!isSubmitting && <IconArrowRight />}
             </button>
             {error && <span className="error">{error}</span>}
           </form>
@@ -347,6 +482,15 @@ const ProductForm = () => {
       </Dialog>
 
       <div className="sideContainer">
+        {images.length === 0 && (
+          <div className="emptyPhotos">
+            <span className="emptyPhotos__icon">
+              <IconBox />
+            </span>
+            <p>No photos yet</p>
+            <span>Add up to two clear shots of the product.</span>
+          </div>
+        )}
         {images.map((src, i) => (
           <div className="imageThumb" key={i}>
             <img src={src} alt="" />

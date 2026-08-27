@@ -144,7 +144,10 @@
       border: 1px solid #e2e2e2;
       border-radius: 999px;
       padding: 10px 14px;
-      font-size: 13.5px;
+      // 16px, not the visually-tighter 13.5px it used to be — iOS Safari
+      // zooms the whole page in on focus if a text input's font-size
+      // computes under 16px, and this chat input is reachable on mobile.
+      font-size: 16px;
       outline: none;
       transition: border-color 0.15s ease;
 

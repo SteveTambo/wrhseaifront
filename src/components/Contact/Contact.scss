@@ -15,6 +15,11 @@
       padding: 10px;
       border: none;
       border-radius: 5px 0 0 5px;
+      // iOS Safari zooms the whole page in on focus if a text input's
+      // font-size computes under 16px. Set explicitly (not left to the
+      // UA default, which is smaller) so the small-mobile override below
+      // has something safe to already start from.
+      font-size: 16px;
     }
 
     button {
@@ -83,6 +88,13 @@
       button {
         padding: 9px;
         font-size: 14px;
+      }
+
+      // The rule above drops font-size to 14px for both input and button —
+      // fine for the button, but re-introduces iOS auto-zoom on the input
+      // (see the base `input` rule above). Restore 16px for the input only.
+      input {
+        font-size: 16px;
       }
 
       .icons {

@@ -27,6 +27,11 @@ const Navbar = () => {
   const [usdcBalance, setUsdcBalance] = useState(null);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  // Drives the logout exit animation (see navAccountMenuOut in
+  // Navbar.scss) -- true for the animation's duration, during which the
+  // menu stays mounted showing "Logging out..." instead of vanishing
+  // instantly the moment isAuthenticated flips.
+  const [loggingOut, setLoggingOut] = useState(false);
   const products = useSelector((state) => state.cart.products);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const currentUser = useSelector(selectCurrentUser);
@@ -56,14 +61,25 @@ const Navbar = () => {
 
   const closeMobileMenu = () => setMenuOpen(false);
 
+  // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
+  const LOGOUT_ANIMATION_MS = 200;
+
   const handleLogout = () => {
+    if (loggingOut) return; // already animating out — ignore a second click
     // Best-effort — clears the httpOnly auth cookie server-side. Even if
-    // this fails (network blip), still clear local state so the UI
-    // reflects "logged out" immediately.
+    // this fails (network blip), local state below still clears the UI.
     logoutRequest().catch(() => {});
-    dispatch(logout());
-    setAccountMenuOpen(false);
-    closeMobileMenu();
+    // Play the exit animation (menu still shows the logged-in content,
+    // just fading/sliding out) before actually flipping auth state —
+    // dispatching logout() first would swap the menu to its logged-out
+    // content mid-animation instead of letting it close cleanly.
+    setLoggingOut(true);
+    setTimeout(() => {
+      dispatch(logout());
+      setAccountMenuOpen(false);
+      closeMobileMenu();
+      setLoggingOut(false);
+    }, LOGOUT_ANIMATION_MS);
   };
 
   // Opens the wallet-selection modal instead of connecting straight to
@@ -255,8 +271,8 @@ const Navbar = () => {
                 <Link className="link" to="/account/store" onClick={closeMobileMenu}>
                   Store setup
                 </Link>
-                <button className="mobileMenuButton" onClick={handleLogout}>
-                  Log out
+                <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
+                  {loggingOut ? "Logging out…" : "Log out"}
                 </button>
               </>
             ) : (
@@ -337,7 +353,7 @@ const Navbar = () => {
                 <PersonOutlineOutlinedIcon />
               </div>
               {accountMenuOpen && (
-                <div className="accountMenu">
+                <div className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}>
                   {isAuthenticated ? (
                     <>
                       <span className="accountMenuLabel">
@@ -364,8 +380,8 @@ const Navbar = () => {
                       >
                         Store setup
                       </Link>
-                      <button className="accountMenuLogout" onClick={handleLogout}>
-                        Log out
+                      <button className="accountMenuLogout" onClick={handleLogout} disabled={loggingOut}>
+                        {loggingOut ? "Logging out…" : "Log out"}
                       </button>
                     </>
                   ) : (

@@ -146,6 +146,15 @@
             z-index: 10;
             animation: navAccountMenuIn 0.15s ease;
 
+            // Plays while Navbar.jsx's `loggingOut` is true -- the menu
+            // stays mounted (still showing the logged-in content) for the
+            // animation's duration instead of vanishing the instant
+            // isAuthenticated flips. `forwards` holds the faded-out end
+            // state for the brief moment before React unmounts it.
+            &.accountMenuClosing {
+              animation: navAccountMenuOut 0.2s ease forwards;
+            }
+
             .link {
               font-size: 14px;
               color: #333;
@@ -174,10 +183,16 @@
               font-size: 14px;
               color: #333;
               cursor: pointer;
-              transition: color 0.15s ease;
+              transition: color 0.15s ease, opacity 0.15s ease;
 
               &:hover {
                 color: #000;
+              }
+
+              &:disabled {
+                color: #999;
+                cursor: default;
+                opacity: 0.7;
               }
             }
           }
@@ -215,6 +230,17 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @keyframes navAccountMenuOut {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
     }
   }
 
@@ -455,6 +481,13 @@
       color: #1a1a1a;
       cursor: pointer;
       padding: 0;
+      transition: opacity 0.15s ease;
+
+      &:disabled {
+        color: #999;
+        cursor: default;
+        opacity: 0.7;
+      }
     }
 
     .mobileMenuActions {

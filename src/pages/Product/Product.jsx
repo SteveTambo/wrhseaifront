@@ -10,10 +10,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../redux/cartReducer";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
-import { toast, ToastContainer } from "react-toastify";
+import { showToast } from "../../lib/toastStore";
 import { fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
-import "react-toastify/dist/ReactToastify.css";
 
 const PRODUCT_REPORT_REASONS = [
   "Fake or misleading listing",
@@ -68,9 +67,9 @@ const Product = () => {
       }),
     );
 
-    toast.success(
+    showToast(
       `${qty > 1 ? `${qty} × ` : ""}${data.title} added to cart!`,
-      { containerId: "product-toast" },
+      "success",
     );
     setQty(1);
   };
@@ -169,18 +168,6 @@ const Product = () => {
           </div>
         </>
       )}
-
-      <ToastContainer
-        containerId="product-toast"
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="light"
-      />
 
       {data?.id && (
         <ReportModal

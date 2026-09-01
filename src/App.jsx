@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
+import Toast from "./components/Toast/Toast";
 import Home from "./pages/Home/Home";
 import Area from "./pages/Area/Area";
 import Store from "./pages/Store/Store";
@@ -32,6 +33,7 @@ const Layout = () => {
       <Outlet />
       <Footer />
       <AssistantWidget />
+      <Toast />
     </div>
   );
 };

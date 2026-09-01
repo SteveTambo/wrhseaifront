@@ -6,8 +6,7 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 import GoogleIcon from "@mui/icons-material/Google";
 import PinterestIcon from "@mui/icons-material/Pinterest";
 
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { showToast } from "../../lib/toastStore";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -44,13 +43,13 @@ const Contact = () => {
         }),
       });
 
-      toast.success("Successfully joined our mailing list!");
+      showToast("Successfully joined our mailing list!", "success");
 
       setFormData({
         email: "",
       });
     } catch (error) {
-      toast.error("Submission failed. Please try again.");
+      showToast("Submission failed. Please try again.", "error");
     }
   };
 
@@ -122,7 +121,6 @@ const Contact = () => {
           </a>
         </div>
       </div>
-      <ToastContainer position="top-right" autoClose={3000} />
     </div>
   );
 };

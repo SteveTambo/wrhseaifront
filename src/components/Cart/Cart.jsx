@@ -30,8 +30,7 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { Transaction } from "@solana/web3.js";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { showToast } from "../../lib/toastStore";
 
 import {
   getActiveProvider,
@@ -179,7 +178,7 @@ const Cart = ({ onClose }) => {
   // ─── Helper to set error in both Alert and toast ──────────────────────────
   const setPaymentError = (message) => {
     setError(message);
-    toast.error(message, { containerId: "cart-toast" });
+    showToast(message, "error");
   };
 
   // ─── Create the payment intent, then check AML eligibility ────────────────
@@ -459,9 +458,7 @@ const Cart = ({ onClose }) => {
             // Not silent — the buyer is about to see their wallet's
             // approval screen again for the same purchase, which would
             // otherwise look like a bug rather than an automatic retry.
-            toast.info("That approval took a little long — retrying…", {
-              containerId: "cart-toast",
-            });
+            showToast("That approval took a little long — retrying…", "info");
             continue;
           }
           throw submitErr;
@@ -506,9 +503,7 @@ const Cart = ({ onClose }) => {
 
   const handleCheckoutClick = () => {
     if (!getActiveProvider() || !walletAddress) {
-      toast.error("Please connect your wallet first.", {
-        containerId: "cart-toast",
-      });
+      showToast("Please connect your wallet first.", "error");
       return;
     }
     setOpen(true);
@@ -985,18 +980,6 @@ const Cart = ({ onClose }) => {
           </>
         )}
       </Dialog>
-
-      <ToastContainer
-        containerId="cart-toast"
-        position="top-right"
-        autoClose={4000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="light"
-      />
     </>
   );
 };

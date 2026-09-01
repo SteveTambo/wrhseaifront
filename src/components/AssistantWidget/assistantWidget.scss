@@ -130,6 +130,30 @@
       color: #b91c1c;
       font-size: 12.5px;
     }
+
+    .assistantProductLinks {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      a {
+        display: block;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid #ddd;
+        color: #000;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+          border-color: #000;
+        }
+      }
+    }
   }
 
   .assistantInputRow {

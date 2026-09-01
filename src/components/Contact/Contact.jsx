@@ -59,7 +59,7 @@ const Contact = () => {
       {" "}
       <div className="wrapper">
         {" "}
-        <span>BE IN TOUCH WITH US:</span>
+        <span>JOIN OUR MAILING LIST:</span>
         <form
           name="newsletter"
           method="POST"

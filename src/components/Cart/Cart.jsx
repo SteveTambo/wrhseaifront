@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./Cart.scss";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -112,6 +112,13 @@ const Cart = ({ onClose }) => {
   // customer/product data, per the multitenant backend's payment-intent
   // model.
   const [intentId, setIntentId] = useState(null);
+  // Minted once per checkout attempt (lazily, on the first
+  // createPaymentIntent call), reused across every retry of that SAME
+  // attempt, cleared alongside intentId in handleClose. Guards against a
+  // dropped response minting a second, independently-payable intent for
+  // one order if the retry never saw intentId get set the first time — a
+  // ref, not state, since it doesn't need to trigger a re-render.
+  const idempotencyKeyRef = useRef(null);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -206,9 +213,14 @@ const Cart = ({ onClose }) => {
           supplierWallet: p.supplierWallet || undefined,
         }));
 
+        if (!idempotencyKeyRef.current) {
+          idempotencyKeyRef.current = crypto.randomUUID();
+        }
+
         const intent = await createPaymentIntent({
           customer: { ...customer, country: detectedCountry },
           lineItems,
+          idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
         setIntentId(currentIntentId);
@@ -322,6 +334,7 @@ const Cart = ({ onClose }) => {
       setTxSignature(null);
       setEligibilityStatus(null);
       setIntentId(null);
+      idempotencyKeyRef.current = null;
     }, 300);
   };
 

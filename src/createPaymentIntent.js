@@ -27,7 +27,7 @@ import axios from "axios";
 //   VITE_CREATE_INTENT_URL   required — apiwrhse's create-payment-intent
 //                            route, e.g.
 //                            https://apiwrhse.onrender.com/api/webthree/create-payment-intent
-export async function createPaymentIntent({ customer, lineItems, merchantReference }) {
+export async function createPaymentIntent({ customer, lineItems, merchantReference, idempotencyKey }) {
   const url = import.meta.env.VITE_CREATE_INTENT_URL;
   if (!url) {
     throw new Error(
@@ -39,6 +39,7 @@ export async function createPaymentIntent({ customer, lineItems, merchantReferen
     customer,
     lineItems,
     merchantReference,
+    idempotencyKey,
   });
 
   // { intentId, expiresAt, breakdown: { netAmount, vatAmount, transactionFee, total, currency, supplierAmounts } }

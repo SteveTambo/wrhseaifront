@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
@@ -43,10 +44,10 @@ const AssistantWidget = () => {
     setIsSending(true);
 
     try {
-      const reply = await askAssistant(text);
+      const { reply, products } = await askAssistant(text);
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: "assistant", text: reply },
+        { id: crypto.randomUUID(), role: "assistant", text: reply, products },
       ]);
     } catch (err) {
       setError(
@@ -83,6 +84,18 @@ const AssistantWidget = () => {
             {messages.map((m) => (
               <div className={`assistantBubble ${m.role}`} key={m.id}>
                 {m.text}
+                {m.products?.length > 0 && (
+                  <ul className="assistantProductLinks">
+                    {m.products.map((p) => (
+                      <li key={p.id}>
+                        <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
+                          {p.title || "Untitled product"}
+                          {p.price != null && ` — $${p.price}`}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
             {isSending && <div className="assistantBubble assistant typing">…</div>}

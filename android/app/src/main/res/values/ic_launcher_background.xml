@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The adaptive icon's background layer (see
+         mipmap-anydpi-v26/ic_launcher.xml). Black, because the launcher
+         foreground is now the white "wrhse" wordmark: on the previous white
+         background it would have been white-on-white, i.e. an empty icon. -->
+    <color name="ic_launcher_background">#000000</color>
 </resources>

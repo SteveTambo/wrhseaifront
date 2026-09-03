@@ -1,11 +1,15 @@
 .assistantWidget {
   position: fixed;
   // max() so this never shrinks below the intended 20px gap on a regular
-  // phone (safe-area inset is 0 there), but clears the home-indicator/
-  // side-notch area on devices that have one -- same reasoning as
-  // app.scss's edge-to-edge padding.
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
+  // phone (safe-area inset is 0 there), but clears the gesture bar /
+  // home-indicator / side-notch on devices that have one -- see app.scss
+  // for why these are variables rather than env() calls.
+  //
+  // --kb keeps the launcher above the soft keyboard. That only matters in
+  // the browser build: the Android one resizes the WebView instead, so --kb
+  // stays 0 there and this reduces to the inset.
+  right: max(20px, var(--sar));
+  bottom: calc(max(20px, var(--sab)) + var(--kb));
   z-index: 900; // Below the cart overlay (998/999), above ordinary page content.
 
   .assistantLauncher {
@@ -22,9 +26,11 @@
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      }
     }
 
     svg {
@@ -79,9 +85,11 @@
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
 
-      &:hover {
-        background-color: #f2f2f2;
-        color: #000;
+      @media (hover: hover) {
+        &:hover {
+          background-color: #f2f2f2;
+          color: #000;
+        }
       }
     }
   }
@@ -149,8 +157,10 @@
         font-weight: 600;
         text-decoration: none;
 
-        &:hover {
-          border-color: #000;
+        @media (hover: hover) {
+          &:hover {
+            border-color: #000;
+          }
         }
       }
     }
@@ -206,12 +216,31 @@
   }
 
   @media (max-width: 480px) {
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(12px, var(--sar));
+    bottom: calc(max(12px, var(--sab)) + var(--kb));
 
     .assistantPanel {
       width: calc(100vw - 24px);
+      // A chat thread on a phone should get the screen, not a 440px box
+      // floating in the middle of it. Bounded by the status bar at the top
+      // and the launcher at the bottom, so both stay reachable.
+      height: calc(100dvh - var(--sat) - var(--sab) - 100px);
+      max-height: none;
     }
+  }
+}
+
+// Lifted clear of a page's pinned bottom action bar (Product.jsx sets
+// .hasBottomBar on <body>, and measures the bar into --bottomBarH, while
+// one is on screen). Without this the launcher floats directly on top of
+// "Add to cart" -- the FAB is fixed to the bottom-right corner and the bar
+// spans the full width, so they occupy the same corner of the screen.
+//
+// --bottomBarH already includes the bar's own safe-area padding, so this
+// does not add --sab again on top of it.
+body.hasBottomBar .assistantWidget {
+  @media (max-width: 768px) {
+    bottom: calc(var(--bottomBarH, 96px) + 16px + var(--kb));
   }
 }
 

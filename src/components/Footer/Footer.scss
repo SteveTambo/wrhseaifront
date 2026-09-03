@@ -88,8 +88,10 @@
       text-decoration: none;
       transition: color 0.15s ease;
 
-      &:hover {
-        color: #000;
+      @media (hover: hover) {
+        &:hover {
+          color: #000;
+        }
       }
     }
 

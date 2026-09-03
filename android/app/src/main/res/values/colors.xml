@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own chrome is white, so every window background the user
+         can see before/behind the WebView is white too. Anything else shows
+         up as a coloured flash on cold start and as a coloured band in the
+         overscroll gutter. -->
+    <color name="wrhseBackground">#FFFFFFFF</color>
+    <color name="wrhseSplashBackground">#FFFFFFFF</color>
+</resources>

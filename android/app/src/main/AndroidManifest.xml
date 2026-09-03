@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+      android:enableOnBackInvokedCallback: predictive back. Apps targeting
+      SDK 36 get this by default; declaring it explicitly turns it on for
+      pre-36 devices too, so the back gesture behaves the same everywhere.
+      Safe here because nothing in this app overrides
+      Activity.onBackPressed() (which the new callback bypasses):
+      @capacitor/app routes the back button through OnBackPressedDispatcher,
+      which AppCompat bridges to the platform callback for us, and native.js
+      is the sole listener.
+    -->
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/AppTheme">
 
         <activity
@@ -15,7 +28,8 @@
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,4 +52,27 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+      Package visibility for Mobile Wallet Adapter.
+
+      From Android 11 (API 30) an app can only see other installed apps that
+      match a declared <queries> filter. MWA finds a wallet by resolving the
+      `solana-wallet:` intent; without this declaration that resolution
+      comes back empty on every modern device, and the association fails as
+      TransactionResult.NoWalletFound - i.e. MwaPlugin reports "No Solana
+      wallet app was found on this device" to a user who has Phantom
+      installed and open on the very same phone.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="solana-wallet" />
+        </intent>
+        <!-- Custom Tabs, used by @capacitor/browser for external links. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
 </manifest>

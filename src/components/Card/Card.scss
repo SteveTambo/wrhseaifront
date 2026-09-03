@@ -6,11 +6,13 @@
   margin-bottom: 50px;
   transition: transform 0.2s ease;
 
-  &:hover {
-    transform: translateY(-4px);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
 
-    .image img.mainImg {
-      transform: scale(1.04);
+      .image img.mainImg {
+        transform: scale(1.04);
+      }
     }
   }
 
@@ -21,9 +23,11 @@
     border-radius: 10px;
     position: relative;
 
-    &:hover {
-      .secondImg {
-        z-index: 2;
+    @media (hover: hover) {
+      &:hover {
+        .secondImg {
+          z-index: 2;
+        }
       }
     }
 

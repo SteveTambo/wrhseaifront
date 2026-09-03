@@ -9,14 +9,52 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
-    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <!--
+      The theme MainActivity actually runs under: BridgeActivity swaps to
+      this in onCreate, after the splash theme below has done its job.
+
+      Not DayNight: the whole UI is a fixed light-mode web app, so letting
+      the *native* window follow the system's dark mode only ever produced
+      a black frame around a white page (and a black flash on cold start in
+      dark mode). Pinned Light so the native shell matches what the WebView
+      renders.
+    -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/wrhseBackground</item>
+        <!-- Transparent bars, drawn over the WebView. The window is laid
+             out edge-to-edge in MainActivity.enableEdgeToEdge(); these are
+             the theme-level half of the same thing, applied a frame earlier
+             (before onCreate runs) so the bars are never briefly opaque. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <!-- Dark system icons, to be legible over the white chrome. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
-
+    <!--
+      Launch theme. Parenting Theme.SplashScreen alone was not enough: on
+      Android 12+ the platform draws the splash from the
+      windowSplashScreen* attributes and ignores android:background
+      entirely, so the old `<item name="android:background">@drawable/splash`
+      produced the *stock* system splash (default launcher icon on the
+      default background) followed by a jump to the real one: two
+      different splashes in a row on every cold start. Declaring the
+      windowSplashScreen* attributes makes the Android 12+ splash show the
+      same white/blue mark the pre-12 drawable does; android:background is
+      kept as the pre-12 path.
+    -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/wrhseSplashBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <!-- What the window becomes once the splash is dismissed. Without
+             it the activity falls back to the launch theme's own
+             (transparent-ish) background between splash teardown and the
+             WebView's first paint. -->
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

@@ -1,16 +1,60 @@
+// ─── Safe-area inset variables ──────────────────────────────────────────
+// Every stylesheet in the app reads var(--sat) / --sar / --sab / --sal
+// rather than env(safe-area-inset-*) directly, because `env()` alone
+// isn't enough on the platform this app actually ships to.
+//
+// In a browser and on iOS, env() is populated and these fallbacks are the
+// real values. Inside the Capacitor Android build they are not: Android's
+// WebView only ever reflects a display cutout through env(), never the
+// status bar or the gesture/navigation bar, and the window is laid out
+// edge-to-edge underneath both (mandatory from Android 15 / targetSdk 35
+// on). SafeAreaPlugin.kt reads the true insets natively and native.js
+// overwrites these four properties on <html> with them, so the same
+// declarations below are correct in all three places.
+//
+// --kb is the soft keyboard's height. It is 0 everywhere except Android,
+// and even there it is normally 0 too, because the native side resizes
+// the WebView when the keyboard opens rather than leaving the web layer
+// to work around it. It's exposed for anything position:fixed that has to
+// stay above the keyboard regardless.
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --kb: 0px;
+}
+
+html {
+  // A WebView has no browser chrome to bounce against, so the rubber-band
+  // at the end of a scroll just exposes the window background behind the
+  // page. `contain` keeps the gesture inside the document.
+  overscroll-behavior-y: contain;
+  // Android's WebView will otherwise inflate font sizes it decides are too
+  // small for the viewport, which silently breaks any layout tuned in px.
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  // Without this the WebView paints its default background in the moment
+  // between the splash tearing down and React's first paint.
+  background: #fff;
+}
+
 .app {
-  // Edge-to-edge on notched/native-app screens (Capacitor's Android build
-  // in particular renders behind the system status bar by default, unlike
-  // a browser tab): the app's own background now paints under the notch/
-  // status bar and the home-indicator area instead of leaving the
-  // WebView's default background showing through there. max() so this
-  // never shrinks below 0 on a regular phone (safe-area inset is 0 there)
-  // but clears the actual notch/punch-hole/home-indicator where one
-  // exists -- same pattern as cradleaifront's layout.scss.
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  // Edge-to-edge: the app's own background paints under the status bar,
+  // the notch and the gesture bar, and this padding keeps readable content
+  // clear of them.
+  //
+  // No --sat here on purpose. The navbar is the topmost thing on every
+  // route and it is sticky, so it applies the top inset to itself instead
+  // (Navbar.scss) -- its white background then runs all the way up behind
+  // the status bar, rather than the whole page being pushed down and
+  // leaving an empty band above the navbar.
+  padding-bottom: var(--sab);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
   min-height: 100vh;
   min-height: 100dvh;
 
@@ -18,6 +62,53 @@
     color: inherit;
     text-decoration: none;
   }
+}
+
+// Placeholder for App.jsx's lazily-loaded routes. Reserves roughly a
+// screenful so the footer doesn't jump up to meet the navbar and then back
+// down again in the frame it takes to read the chunk.
+.routeFallback {
+  min-height: 60dvh;
+}
+
+// ─── Touch behaviour ────────────────────────────────────────────────────
+// A WebView inherits a *browser's* defaults for touch, which are wrong for
+// something presented as an app: a grey flash on every tap, a text
+// caret/selection loupe on buttons, and a long-press context menu on
+// images. These are the four that matter.
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+.link,
+.hamburger,
+.cartIcon,
+.accountIcon {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  // Opts out of the WebView's 300ms double-tap-to-zoom wait, so taps
+  // register immediately.
+  touch-action: manipulation;
+}
+
+// Text still has to be selectable where selecting it is the point.
+input,
+textarea,
+select,
+p,
+h1,
+h2,
+h3 {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img {
+  -webkit-touch-callout: none;
 }
 
 // ─── Shared page-entrance animation ─────────────────────────────────────
@@ -33,6 +124,22 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// The same entrance, minus the translate. An element with a transform
+// applied becomes the containing block for its position:fixed descendants,
+// so any page that pins something to the edge of the screen -- the product
+// page's mobile add-to-cart bar -- would have that thing anchored to the
+// page box for the animation's first 400ms and then snap to the viewport
+// when the transform stops applying. Opacity creates a stacking context
+// but not a containing block, so this is the variant those pages use.
+@keyframes pageFadeInOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

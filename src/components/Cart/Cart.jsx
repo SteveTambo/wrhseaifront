@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useBackButton from "../../hooks/useBackButton";
 import "./Cart.scss";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -324,7 +325,7 @@ const Cart = ({ onClose }) => {
     return null;
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (loading) return;
     setOpen(false);
     setTimeout(() => {
@@ -335,7 +336,14 @@ const Cart = ({ onClose }) => {
       setIntentId(null);
       idempotencyKeyRef.current = null;
     }, 300);
-  };
+  }, [loading]);
+
+  // Android's back gesture closes the checkout dialog, matching what
+  // Escape already does on desktop. handleClose's own `loading` guard is
+  // what keeps back from abandoning a payment that is mid-flight -- during
+  // a signature or a broadcast it consumes the press and does nothing,
+  // which is the correct behaviour here.
+  useBackButton(open, handleClose);
 
   const handleNext = () => {
     if (!walletAddress) {

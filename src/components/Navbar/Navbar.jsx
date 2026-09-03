@@ -1,16 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Connection, PublicKey } from "@solana/web3.js";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Cart from "../Cart/Cart";
 import { useSelector, useDispatch } from "react-redux";
 import { selectIsAuthenticated, selectCurrentUser, logout } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
+import { showToast } from "../../lib/toastStore";
+import { openExternal, tapFeedback } from "../../lib/native";
+import useBackButton from "../../hooks/useBackButton";
 import {
   listWalletProviders,
   setStoredWalletId,
@@ -55,11 +58,51 @@ const Navbar = () => {
     };
   }, []);
 
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+
   const handleAccountIconClick = () => {
     setAccountMenuOpen((prev) => !prev);
   };
 
-  const closeMobileMenu = () => setMenuOpen(false);
+  const closeMobileMenu = useCallback(() => setMenuOpen(false), []);
+
+  // The navbar is sticky, so it needs to tell the user whether there is
+  // page above it. Passive because this runs on every scroll frame and
+  // never calls preventDefault.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Every navigation happens through a panel that is itself covering the
+  // page, so nothing here should survive the route change that it caused.
+  useEffect(() => {
+    setMenuOpen(false);
+    setAccountMenuOpen(false);
+    setOpen(false);
+  }, [location.pathname]);
+
+  // With the menu open the page behind it is inert (see .mobileMenuScrim),
+  // but it will still scroll under the panel unless the body is pinned.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
+  // Android's back gesture dismisses whatever is on top before it
+  // navigates. Registered innermost-last so the wallet picker, which can
+  // be opened from inside the menu, wins over the menu itself.
+  useBackButton(menuOpen, closeMobileMenu);
+  useBackButton(open, useCallback(() => setOpen(false), []));
+  useBackButton(accountMenuOpen, useCallback(() => setAccountMenuOpen(false), []));
+  useBackButton(walletModalOpen, useCallback(() => setWalletModalOpen(false), []));
 
   // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
   const LOGOUT_ANIMATION_MS = 200;
@@ -98,7 +141,17 @@ const Navbar = () => {
     const provider = walletConfig?.getProvider();
 
     if (!provider) {
-      window.open(walletConfig.downloadUrl, "_blank", "noopener,noreferrer");
+      // MWA is the only provider with no downloadUrl (there is nothing to
+      // install -- connecting is what surfaces the OS wallet picker), so a
+      // missing provider there means something else went wrong.
+      if (!walletConfig?.downloadUrl) {
+        showToast("That wallet isn't available on this device", "error");
+        return;
+      }
+      // openExternal, not window.open: inside the WebView a plain
+      // window.open hands the wallet's install page to the system browser
+      // and drops the user out of WRHSE entirely.
+      openExternal(walletConfig.downloadUrl);
       return;
     }
 
@@ -121,8 +174,20 @@ const Navbar = () => {
 
       getUsdcBalance(publicKey);
       setWalletModalOpen(false);
+      tapFeedback();
     } catch (error) {
       console.log(error);
+      // On the Android build this is the *only* signal the user gets. MWA
+      // failures are routine and specific -- no wallet app installed, the
+      // approval screen dismissed, an auth token the wallet has since
+      // revoked -- and a silent console.log leaves the picker sitting open
+      // as if the tap did nothing at all.
+      showToast(
+        error?.message?.includes("wallet app")
+          ? error.message
+          : "Couldn't connect to that wallet. Please try again.",
+        "error",
+      );
     }
   };
 
@@ -231,9 +296,21 @@ const Navbar = () => {
   };
 
   return (
-    <div className="navbar">
+    <div className={`navbar${scrolled ? " navbarScrolled" : ""}`}>
       <div className="wrapper">
-        <div className={`mobileMenu ${menuOpen ? "active" : ""}`}>
+        {menuOpen && (
+          <div
+            className="mobileMenuScrim"
+            onClick={closeMobileMenu}
+            aria-hidden="true"
+          />
+        )}
+        <div
+          className={`mobileMenu ${menuOpen ? "active" : ""}`}
+          // Kept mounted for the slide transition, so it has to be taken
+          // out of the tab order and off the screen reader while closed.
+          inert={menuOpen ? undefined : ""}
+        >
           <div className="mobileMenuSection">
             {areas.map((area) => (
               <Link
@@ -251,6 +328,7 @@ const Navbar = () => {
               href="https://habixgroup.top/contact"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={closeMobileMenu}
             >
               Contact
             </a>
@@ -405,18 +483,28 @@ const Navbar = () => {
                 </div>
               )}
             </div>
-            <div className="cartIcon" onClick={() => setOpen(!open)}>
+            <button
+              type="button"
+              className="cartIcon"
+              onClick={() => setOpen((prev) => !prev)}
+              aria-label={`Cart (${products.length} items)`}
+            >
               <ShoppingCartOutlinedIcon />
               <span>{products.length}</span>
-            </div>
+            </button>
           </div>
-          <div
+          <button
+            type="button"
             className="hamburger"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => {
+              tapFeedback();
+              setMenuOpen((prev) => !prev);
+            }}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </div>
+          </button>
         </div>
       </div>
       {open && <Cart onClose={() => setOpen(false)} />}

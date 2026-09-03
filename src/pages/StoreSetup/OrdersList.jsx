@@ -1,0 +1,114 @@
+import React, { useEffect, useState } from "react";
+import { Alert, CircularProgress } from "@mui/material";
+import { fetchMyOrders, markOrderDelivered } from "../../api/storeApi";
+
+const OrdersList = () => {
+  const [orders, setOrders] = useState(null); // null = still loading
+  const [error, setError] = useState(null);
+  const [deliveringId, setDeliveringId] = useState(null);
+
+  const load = () => {
+    setError(null);
+    fetchMyOrders()
+      .then(setOrders)
+      .catch((err) => setError(err.message || "Could not load your orders."));
+  };
+
+  useEffect(load, []);
+
+  const handleMarkDelivered = async (id) => {
+    setDeliveringId(id);
+    try {
+      const updated = await markOrderDelivered(id);
+      setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not mark that order delivered.");
+    } finally {
+      setDeliveringId(null);
+    }
+  };
+
+  return (
+    <div className="storeSetupPanel">
+      <div className="storeSetupPanelHeader">
+        <h2>Orders</h2>
+      </div>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {orders === null ? (
+        <CircularProgress size={28} />
+      ) : orders.length === 0 ? (
+        <p className="storeSetupEmpty">
+          No orders yet. They'll show up here as soon as a buyer checks out.
+        </p>
+      ) : (
+        <table className="storeSetupTable storeSetupOrdersTable">
+          <thead>
+            <tr>
+              <th className="storeSetupOrderCol">Order</th>
+              <th className="storeSetupTitleCol">Customer</th>
+              <th className="storeSetupPriceCol">Total (USDC)</th>
+              <th className="storeSetupTypeCol">Status</th>
+              <th className="storeSetupActionsCol"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td className="storeSetupOrderCol" data-label="Order">
+                  <div className="storeSetupOrderId">{o.externalOrderId}</div>
+                  <div className="storeSetupOrderMeta">
+                    {new Date(o.createdAt).toLocaleString()}
+                  </div>
+                  <div className="storeSetupOrderItems">
+                    {(o.items || [])
+                      .map((it) => `${it.quantity}× ${it.title || `#${it.productId}`}`)
+                      .join(", ")}
+                  </div>
+                </td>
+                <td className="storeSetupTitleCol" data-label="Customer">
+                  <div>{o.customerName || "—"}</div>
+                  {o.customerEmail && <div className="storeSetupOrderMeta">{o.customerEmail}</div>}
+                  <div className="storeSetupOrderMeta">
+                    {[o.deliveryAddress, o.deliveryCity, o.deliveryProvince, o.deliveryCountry]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
+                </td>
+                <td className="storeSetupPriceCol" data-label="Total">
+                  {o.totalAmount != null ? `$${o.totalAmount}` : "—"}
+                </td>
+                <td className="storeSetupTypeCol" data-label="">
+                  <span
+                    className={`storeSetupTypeBadge storeSetupStatusBadge--${o.status.toLowerCase()}`}
+                  >
+                    {o.status === "DELIVERED" ? "Delivered" : "Placed"}
+                  </span>
+                </td>
+                <td className="storeSetupRowActions" data-label="">
+                  {o.status !== "DELIVERED" && (
+                    <button
+                      type="button"
+                      className="storeSetupMarkDeliveredBtn"
+                      onClick={() => handleMarkDelivered(o.id)}
+                      disabled={deliveringId === o.id}
+                    >
+                      {deliveringId === o.id ? "Marking…" : "Mark delivered"}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+};
+
+export default OrdersList;

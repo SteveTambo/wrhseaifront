@@ -127,3 +127,28 @@ export async function createSubCategory(fields, idempotencyKey) {
 export async function deleteSubCategory(id) {
   await writeClient.delete(`/sub-categories/${id}`, withAccount);
 }
+
+// ─── Orders ────────────────────────────────────────────────────────────
+
+// POST /orders — public route, called by Cart.jsx right after a payment
+// succeeds. The tenant is resolved server-side from `productIds`, so no
+// tenantSlug is sent here. Best-effort from the caller's side: a failure
+// shouldn't undo a payment that already went through on-chain, so
+// Cart.jsx only logs if this rejects.
+export async function recordOrder(fields) {
+  const { data } = await makeRequest.post("/orders", fields);
+  return data.data;
+}
+
+// GET /orders — merchant-only, Store Setup's Orders tab. Uses the
+// logged-in account's own cookie, same as the catalog writes above —
+// wrhseapi resolves the tenant server-side, no tenantSlug param needed.
+export async function fetchMyOrders() {
+  const { data } = await writeClient.get("/orders", withAccount);
+  return data.data;
+}
+
+export async function markOrderDelivered(id) {
+  const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
+  return data.data;
+}

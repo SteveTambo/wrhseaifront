@@ -1,4 +1,4 @@
-import { Children } from "react";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
@@ -12,25 +12,36 @@ import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
-import AccountPayments from "./pages/AccountPayments/AccountPayments";
-import Profile from "./pages/Profile/Profile";
-import StoreSetupLayout from "./pages/StoreSetup/StoreSetupLayout";
-import ProductsList from "./pages/StoreSetup/ProductsList";
-import ProductForm from "./pages/StoreSetup/ProductForm";
-import CategoriesManager from "./pages/StoreSetup/CategoriesManager";
-import StoreProfileForm from "./pages/StoreSetup/StoreProfileForm";
-import Terms from "./pages/Legal/Terms";
-import Privacy from "./pages/Legal/Privacy";
-import Eula from "./pages/Legal/Eula";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 
 import "./app.scss";
+
+// Split out of the entry chunk. None of these is ever the first screen a
+// shopper sees: the seller-facing store setup pages are behind auth, and
+// the legal pages are reached from the footer. On a cold app start that's
+// the difference between parsing them and not -- and the store-setup
+// bundle in particular pulls in the whole product form and its uploader.
+const AccountPayments = lazy(() => import("./pages/AccountPayments/AccountPayments"));
+const Profile = lazy(() => import("./pages/Profile/Profile"));
+const StoreSetupLayout = lazy(() => import("./pages/StoreSetup/StoreSetupLayout"));
+const ProductsList = lazy(() => import("./pages/StoreSetup/ProductsList"));
+const ProductForm = lazy(() => import("./pages/StoreSetup/ProductForm"));
+const CategoriesManager = lazy(() => import("./pages/StoreSetup/CategoriesManager"));
+const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"));
+const Terms = lazy(() => import("./pages/Legal/Terms"));
+const Privacy = lazy(() => import("./pages/Legal/Privacy"));
+const Eula = lazy(() => import("./pages/Legal/Eula"));
 
 const Layout = () => {
   return (
     <div className="app">
       <Navbar />
-      <Outlet />
+      {/* Covers every lazily-loaded route below. The chunks are on local
+          disk in the APK, so this fallback is typically a single frame --
+          it exists so a slow first read can't throw instead of waiting. */}
+      <Suspense fallback={<div className="routeFallback" />}>
+        <Outlet />
+      </Suspense>
       <Footer />
       <AssistantWidget />
       <Toast />

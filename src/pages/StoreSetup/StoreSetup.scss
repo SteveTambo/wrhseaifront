@@ -34,8 +34,10 @@
   font-size: 13px;
   cursor: pointer;
 
-  &:hover {
-    background: #f5f5f5;
+  @media (hover: hover) {
+    &:hover {
+      background: #f5f5f5;
+    }
   }
 }
 
@@ -126,8 +128,10 @@
     vertical-align: middle;
   }
 
-  tbody tr:hover {
-    background: #fafafa;
+  @media (hover: hover) {
+    tbody tr:hover {
+      background: #fafafa;
+    }
   }
 
   .storeSetupThumbCol {
@@ -203,8 +207,10 @@
     color: #000;
     text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 
@@ -215,8 +221,10 @@
     cursor: pointer;
     padding: 0;
 
-    &:hover:not(:disabled) {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
     }
 
     &:disabled {
@@ -255,8 +263,10 @@
       padding: 14px 0;
       border-bottom: 1px solid #f0f0f0;
 
-      &:hover {
-        background: none;
+      @media (hover: hover) {
+        &:hover {
+          background: none;
+        }
       }
     }
 
@@ -379,8 +389,10 @@
     font-size: 14px;
     transition: background-color 0.15s ease;
 
-    &:hover {
-      background: #fafafa;
+    @media (hover: hover) {
+      &:hover {
+        background: #fafafa;
+      }
     }
 
     &:last-child {
@@ -469,8 +481,10 @@
       border-color: #e2e2e2;
     }
 
-    &:hover:not(.Mui-disabled) fieldset {
-      border-color: #bbb;
+    @media (hover: hover) {
+      &:hover:not(.Mui-disabled) fieldset {
+        border-color: #bbb;
+      }
     }
 
     &.Mui-focused fieldset {
@@ -490,9 +504,11 @@
     text-transform: none;
     box-shadow: none;
 
-    &:hover {
-      background-color: #1a1a1a;
-      box-shadow: none;
+    @media (hover: hover) {
+      &:hover {
+        background-color: #1a1a1a;
+        box-shadow: none;
+      }
     }
 
     &.Mui-disabled {
@@ -506,8 +522,10 @@
     font-weight: 600;
     text-transform: none;
 
-    &:hover {
-      background-color: #f2f2f2;
+    @media (hover: hover) {
+      &:hover {
+        background-color: #f2f2f2;
+      }
     }
   }
 }

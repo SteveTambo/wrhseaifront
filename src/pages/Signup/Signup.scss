@@ -35,8 +35,10 @@
         border-color: #e2e2e2;
       }
 
-      &:hover .MuiOutlinedInput-notchedOutline {
-        border-color: #bbb;
+      @media (hover: hover) {
+        &:hover .MuiOutlinedInput-notchedOutline {
+          border-color: #bbb;
+        }
       }
 
       &.Mui-focused {
@@ -79,9 +81,11 @@
     letter-spacing: 0.01em;
     box-shadow: none;
 
-    &:hover {
-      background-color: #1a1a1a;
-      box-shadow: none;
+    @media (hover: hover) {
+      &:hover {
+        background-color: #1a1a1a;
+        box-shadow: none;
+      }
     }
 
     &.Mui-disabled {
@@ -99,9 +103,11 @@
     font-weight: 700;
     text-transform: none;
 
-    &:hover {
-      background-color: #f5f5f5;
-      border-color: #000;
+    @media (hover: hover) {
+      &:hover {
+        background-color: #f5f5f5;
+        border-color: #000;
+      }
     }
   }
 
@@ -122,8 +128,10 @@
       transition: right 0.2s ease;
     }
 
-    &:hover::after {
-      right: 0;
+    @media (hover: hover) {
+      &:hover::after {
+        right: 0;
+      }
     }
   }
 }

@@ -1,9 +1,45 @@
 .navbar {
-  height: 60px;
-  position: relative;
+  // The height of the navbar's own row, without the status-bar inset. Set
+  // once per breakpoint below instead of being repeated in the four places
+  // that need to line up with it (the row itself, the mobile menu's top
+  // edge and max-height, and the cart panel's offset in Cart.scss).
+  --navH: 60px;
+
+  // Sticky rather than static: in a full-screen app there is no browser
+  // chrome to fall back on, so scrolling a static navbar away leaves no
+  // route to the cart, the menu or the wallet until the user scrolls all
+  // the way back up.
+  position: sticky;
+  top: 0;
+  // Above the assistant launcher's 900. This matters more than it looks:
+  // making the navbar sticky gives it a stacking context, which traps the
+  // cart panel and its overlay (both rendered inside Navbar, at 998/999)
+  // inside it. Their z-indexes now only order them against each other, so
+  // it's this value that has to clear the launcher -- otherwise the FAB
+  // floats on top of the cart's dimmed backdrop and stays tappable behind
+  // the open menu.
+  z-index: 1000;
+  background: #fff;
+
+  // The navbar's own background fills the status-bar strip, rather than
+  // .app padding the whole page down and leaving a bare band above it.
+  // This is the edge-to-edge half of the layout: content stays clear of
+  // the clock and the notch, but the app's surface runs to the very top of
+  // the screen. (.app drops its top inset for exactly this reason.)
+  padding-top: var(--sat);
+  height: auto;
+
+  // Only while scrolled, via Navbar.jsx: at rest the navbar should read as
+  // part of the page, not as a floating bar.
+  transition: box-shadow 0.2s ease;
+
+  &.navbarScrolled {
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.05);
+  }
 
   .wrapper {
     padding: 10px 30px;
+    height: var(--navH);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -38,8 +74,10 @@
           transition: right 0.2s ease;
         }
 
-        &:hover::after {
-          right: 0;
+        @media (hover: hover) {
+          &:hover::after {
+            right: 0;
+          }
         }
       }
     }
@@ -88,13 +126,25 @@
           flex-shrink: 0;
         }
 
-        .walletBtn:hover {
-          opacity: 0.9;
+        @media (hover: hover) {
+          .walletBtn:hover {
+            opacity: 0.9;
+          }
         }
 
         .cartIcon {
           position: relative;
           flex-shrink: 0;
+          // A <button> in the markup (it opens a panel), so it needs the
+          // UA's button chrome stripped back to the icon it looks like.
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: none;
+          border: none;
+          padding: 0;
+          color: inherit;
+          cursor: pointer;
 
           span {
             font-size: 14px;
@@ -125,8 +175,10 @@
             border-radius: 50%;
             transition: background-color 0.15s ease;
 
-            &:hover {
-              background-color: #f2f2f2;
+            @media (hover: hover) {
+              &:hover {
+                background-color: #f2f2f2;
+              }
             }
           }
 
@@ -161,8 +213,10 @@
               white-space: nowrap;
               transition: color 0.15s ease;
 
-              &:hover {
-                color: #000;
+              @media (hover: hover) {
+                &:hover {
+                  color: #000;
+                }
               }
             }
 
@@ -185,8 +239,10 @@
               cursor: pointer;
               transition: color 0.15s ease, opacity 0.15s ease;
 
-              &:hover {
-                color: #000;
+              @media (hover: hover) {
+                &:hover {
+                  color: #000;
+                }
               }
 
               &:disabled {
@@ -208,10 +264,23 @@
         height: 34px;
         border-radius: 50%;
         cursor: pointer;
+        // Same as .cartIcon: a real <button>, styled as a bare icon.
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
         transition: background-color 0.15s ease;
 
-        &:hover {
-          background-color: #f2f2f2;
+        // Touch has no hover to fall back on, so the press itself has to
+        // acknowledge the tap.
+        &:active {
+          background-color: #ededed;
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: #f2f2f2;
+          }
         }
       }
     }
@@ -230,6 +299,15 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @keyframes navScrimIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 
@@ -284,8 +362,10 @@
     cursor: pointer;
     padding: 0;
 
-    &:hover {
-      color: #000;
+    @media (hover: hover) {
+      &:hover {
+        color: #000;
+      }
     }
   }
 
@@ -310,8 +390,10 @@
     cursor: pointer;
     text-align: left;
 
-    &:hover {
-      background-color: #f5f5f5;
+    @media (hover: hover) {
+      &:hover {
+        background-color: #f5f5f5;
+      }
     }
 
     .walletIcon {
@@ -341,7 +423,7 @@
 /* Tablet screens */
 @media (max-width: 1024px) {
   .navbar {
-    height: 55px;
+    --navH: 55px;
 
     .wrapper {
       padding: 10px 20px;
@@ -368,7 +450,7 @@
 /* Mobile screens */
 @media (max-width: 768px) {
   .navbar {
-    height: 50px;
+    --navH: 50px;
 
     .wrapper {
       padding: 8px 15px;
@@ -402,6 +484,8 @@
         /* show hamburger */
         .hamburger {
           display: flex;
+          width: 42px;
+          height: 42px;
         }
       }
 
@@ -417,12 +501,21 @@
 
     /* dropdown menu styling */
     .mobileMenu {
-      position: absolute;
-      top: 50px;
+      // Fixed, not absolute: the panel is measured against the viewport
+      // (its height is "whatever is left below the navbar"), and pinning it
+      // to the navbar's padding box would put its top edge up inside the
+      // status bar instead.
+      position: fixed;
+      top: calc(var(--sat) + var(--navH));
       left: 0;
+      right: 0;
       width: 100%;
-      max-height: calc(100dvh - 50px);
+      max-height: calc(100dvh - var(--sat) - var(--navH));
       overflow-y: auto;
+      // The menu scrolls independently of the page behind it; without this
+      // a flick past its last item scrolls the page underneath.
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: white;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
 
@@ -431,7 +524,9 @@
       align-items: center;
 
       gap: 4px;
-      padding: 20px 0 28px;
+      // The gesture bar overlaps the bottom of the panel when the menu is
+      // long enough to reach it.
+      padding: 20px 0 calc(28px + var(--sab));
 
       transform: translateY(-200%);
       transition: transform 0.3s ease;
@@ -443,8 +538,32 @@
       transform: translateY(0);
     }
 
-    .mobileMenu a {
+    // Tapping anywhere outside the menu closes it, and the page behind
+    // stops reading as tappable while it's open. Sits below the panel but
+    // above the page.
+    .mobileMenuScrim {
+      position: fixed;
+      top: calc(var(--sat) + var(--navH));
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 998;
+      border: none;
+      padding: 0;
+      animation: navScrimIn 0.2s ease;
+    }
+
+    .mobileMenu a,
+    .mobileMenu .mobileMenuButton {
       font-size: 18px;
+      // A 44px row is the smallest reliably tappable target; the links'
+      // own line-height leaves them around 25px.
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
     }
 
     .mobileMenuSection {
@@ -495,6 +614,12 @@
       justify-content: center;
       gap: 24px;
 
+      // The stacked links above are full-width rows; these two sit side by
+      // side, so they take their width from their content.
+      .mobileMenuButton {
+        width: auto;
+      }
+
       .walletBtn {
         background-color: #000;
         color: #fff;
@@ -504,6 +629,7 @@
         font-weight: 600;
         font-size: 14px;
         cursor: pointer;
+        min-height: 44px;
       }
     }
   }
@@ -512,7 +638,7 @@
 /* Small mobile screens */
 @media (max-width: 480px) {
   .navbar {
-    height: 48px;
+    --navH: 48px;
 
     .wrapper {
       padding: 6px 10px;

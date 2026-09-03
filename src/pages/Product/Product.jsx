@@ -39,6 +39,44 @@ const Product = () => {
   }, [data?.id]);
 
   const maxQty = data?.quantity > 0 ? data.quantity : 1;
+
+  // Below 768px the add-to-cart row is pinned to the bottom of the screen
+  // (see .productActionBar in Product.scss). The assistant launcher has to
+  // lift above it rather than sitting on top of the primary CTA, so the
+  // bar's measured height goes onto <html> as --bottomBarH and the
+  // launcher offsets itself by that. Measured rather than hard-coded: the
+  // bar's height moves with the safe-area inset and with the button's own
+  // type size, and a constant that is a few px short puts the FAB back on
+  // top of the button it was moved off.
+  const hasActionBar = data?.quantity > 0;
+  const actionBarRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const bar = actionBarRef.current;
+    const root = document.documentElement;
+    if (!hasActionBar || !bar) return undefined;
+
+    document.body.classList.add("hasBottomBar");
+    const publishHeight = (height) =>
+      root.style.setProperty("--bottomBarH", `${height}px`);
+
+    // Once up front so the launcher is in the right place on the very
+    // first frame, then on every subsequent change. ResizeObserver's
+    // initial callback is delivered as part of the rendering lifecycle,
+    // which means it does not arrive at all while the page is in a
+    // background tab -- so it can't be the only source of the value.
+    publishHeight(bar.offsetHeight);
+    const observer = new ResizeObserver(([entry]) => {
+      publishHeight(entry.target.offsetHeight);
+    });
+    observer.observe(bar);
+
+    return () => {
+      observer.disconnect();
+      document.body.classList.remove("hasBottomBar");
+      root.style.removeProperty("--bottomBarH");
+    };
+  }, [hasActionBar]);
   const decrementQty = () => setQty((q) => Math.max(1, q - 1));
   const incrementQty = () => setQty((q) => Math.min(maxQty, q + 1));
 
@@ -123,7 +161,7 @@ const Product = () => {
             <p>{data?.description}</p>
 
             {data?.quantity > 0 ? (
-              <div className="addRow">
+              <div className="addRow productActionBar" ref={actionBarRef}>
                 <div className="qtyStepper">
                   <button
                     type="button"

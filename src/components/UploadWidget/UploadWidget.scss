@@ -8,8 +8,10 @@
   font-size: 14px;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: #1a1a1a;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #1a1a1a;
+    }
   }
 
   &:disabled {
@@ -35,7 +37,9 @@
   text-decoration: underline;
   cursor: pointer;
 
-  &:hover {
-    color: #444;
+  @media (hover: hover) {
+    &:hover {
+      color: #444;
+    }
   }
 }

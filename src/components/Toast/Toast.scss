@@ -4,10 +4,11 @@
 // around), each one auto-dismissing independently (see toastStore.js).
 .toastStack {
   position: fixed;
-  // env(safe-area-inset-top) is 0 on most devices but is the notch/status
-  // bar height on iPhone in standalone mode — same pattern as app.scss's
-  // own safe-area padding, so a toast never renders partly under it.
-  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  // --sat is the status bar / notch height (see app.scss), so a toast
+  // never renders partly underneath it. On the Android build that inset is
+  // always non-zero -- the window is edge-to-edge, so 16px alone would put
+  // every toast under the clock.
+  top: calc(var(--sat) + 16px);
   right: 24px;
   left: auto;
   z-index: 2000;
@@ -90,8 +91,10 @@
     padding: 0;
     transition: opacity 0.15s ease;
 
-    &:hover {
-      opacity: 1;
+    @media (hover: hover) {
+      &:hover {
+        opacity: 1;
+      }
     }
   }
 

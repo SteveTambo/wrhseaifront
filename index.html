@@ -13,9 +13,19 @@
       content="WRHSE is a Web3 e-commerce platform built and designed by Habix Group as an exclusive giveaway pop-up marketplace in collaboration with artists and brands. Items can be purchased using USDC (or $HBX)."
     />
 
-    <!-- Favicon / home-screen icons -->
-    <link rel="icon" type="image/png" href="/img/logo.png" />
-    <link rel="apple-touch-icon" href="/img/logo.png" />
+    <!-- Favicon / home-screen icons.
+         These deliberately do NOT point at /img/logo.png, which is the
+         marketing lockup: 2000x1163, and a palette PNG with a tRNS chunk.
+         As an apple-touch-icon that produced no visible icon at all on iOS
+         - the system flattens a transparent touch icon onto black, and the
+         lockup's ink is dark grey, so it came out dark-on-black and then
+         got centre-cropped to a square on top of that. The icons below are
+         square, opaque, and cropped to just the "wrhse" wordmark (the
+         straplines are illegible at 60pt anyway). -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

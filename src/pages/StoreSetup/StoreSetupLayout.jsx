@@ -272,6 +272,7 @@ const StoreSetupLayout = () => {
               <NavLink to="/account/store/products" end>
                 Products
               </NavLink>
+              <NavLink to="/account/store/orders">Orders</NavLink>
               <NavLink to="/account/store/categories">Categories</NavLink>
               <NavLink to="/account/store/profile">Store Profile</NavLink>
             </nav>

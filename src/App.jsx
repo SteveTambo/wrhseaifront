@@ -25,6 +25,7 @@ const AccountPayments = lazy(() => import("./pages/AccountPayments/AccountPaymen
 const Profile = lazy(() => import("./pages/Profile/Profile"));
 const StoreSetupLayout = lazy(() => import("./pages/StoreSetup/StoreSetupLayout"));
 const ProductsList = lazy(() => import("./pages/StoreSetup/ProductsList"));
+const OrdersList = lazy(() => import("./pages/StoreSetup/OrdersList"));
 const ProductForm = lazy(() => import("./pages/StoreSetup/ProductForm"));
 const CategoriesManager = lazy(() => import("./pages/StoreSetup/CategoriesManager"));
 const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"));
@@ -126,6 +127,7 @@ const router = createBrowserRouter([
           { path: "products", element: <ProductsList /> },
           { path: "products/new", element: <ProductForm /> },
           { path: "products/:id/edit", element: <ProductForm /> },
+          { path: "orders", element: <OrdersList /> },
           { path: "categories", element: <CategoriesManager /> },
           { path: "profile", element: <StoreProfileForm /> },
         ],

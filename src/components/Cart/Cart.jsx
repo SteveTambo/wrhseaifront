@@ -12,6 +12,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import { createPaymentIntent } from "../../createPaymentIntent";
+import { recordOrder } from "../../api/storeApi";
 
 import {
   Dialog,
@@ -428,12 +429,14 @@ const Cart = ({ onClose }) => {
       // approves again) up to MAX_BLOCKHASH_RETRIES times if submit
       // reports the blockhash expired — see the constant's comment above.
       let submitRes;
+      let currentOrderId;
       for (let attempt = 0; ; attempt++) {
         const buildRes = await makePaymentsRequest.post(
           "/webthree/build-payment-transaction",
           { intentId: currentIntentId, walletAddress, paymentMethod },
         );
         const { orderId, transaction: serializedTransaction } = buildRes.data;
+        currentOrderId = orderId;
 
         const transaction = Transaction.from(
           Buffer.from(serializedTransaction, "base64"),
@@ -476,6 +479,28 @@ const Cart = ({ onClose }) => {
       if (submitRes.data?.success) {
         setTxSignature(submitRes.data.signature);
         setStep(STEP.SUCCESS);
+
+        // Best-effort — wrhseapi's own record of this order, for the
+        // merchant's Orders tab. Never blocks or reverts the success
+        // screen: the payment already went through on-chain by this
+        // point, so a failure here would only mean this order doesn't
+        // show up in Store Setup, not that anything needs undoing.
+        recordOrder({
+          productIds: products.map((p) => p.id),
+          items: products.map((p) => ({
+            productId: p.id,
+            title: p.title,
+            quantity: p.quantity,
+            unitPriceUsdc: p.price,
+          })),
+          customer: { ...customer, country: detectedCountry },
+          totalAmount: totalAmount(),
+          paymentMethod,
+          walletAddress,
+          externalOrderId: currentOrderId,
+          txSignature: submitRes.data.signature,
+        }).catch((err) => console.error("Could not record order:", err));
+
         dispatch(resetCart());
       } else {
         setPaymentError(

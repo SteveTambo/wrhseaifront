@@ -2,6 +2,7 @@ import React from "react";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { showToast } from "../../lib/toastStore";
 import { reportTarget } from "../../api/reportApi";
+import useBackButton from "../../hooks/useBackButton";
 import "./ReportModal.scss";
 
 const REASON_MAX_LENGTH = 300;
@@ -16,6 +17,12 @@ const REASON_MAX_LENGTH = 300;
 const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) => {
   const [reason, setReason] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
+
+  // Android's back gesture dismisses the modal instead of navigating away
+  // from the product/store page behind it. Declared before the early
+  // return below so the hook order stays stable across renders -- passing
+  // `open` is what makes it inactive while the modal is closed.
+  useBackButton(open && !submitting, onClose);
 
   if (!open) return null;
 

@@ -8,7 +8,13 @@
 .cart {
   position: absolute;
   right: 20px;
-  top: 70px;
+  // Anchored below the navbar row rather than at a fixed 70px. The cart
+  // renders inside .navbar, and an absolutely positioned child is placed
+  // against its containing block's *padding* box: now that the navbar
+  // carries the status-bar inset as padding, its padding box starts at the
+  // very top of the screen, so a bare 70px would slide up under the navbar
+  // on any device with a tall status bar. (--navH comes from Navbar.scss.)
+  top: calc(var(--sat) + var(--navH) + 10px);
   z-index: 999;
   width: 360px;
   max-width: calc(100vw - 40px);
@@ -16,8 +22,9 @@
   // historically includes the address bar's height even when it's
   // hidden) -- vh stays as the fallback for browsers without dvh support.
   max-height: calc(100vh - 100px);
-  max-height: calc(100dvh - 100px);
+  max-height: calc(100dvh - var(--sat) - var(--navH) - 30px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: #fff;
   border-radius: 16px;
   padding: 22px;
@@ -52,9 +59,11 @@
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
 
-      &:hover {
-        background-color: #f2f2f2;
-        color: #000;
+      @media (hover: hover) {
+        &:hover {
+          background-color: #f2f2f2;
+          color: #000;
+        }
       }
     }
   }
@@ -147,8 +156,10 @@
           padding: 0;
           transition: background-color 0.15s ease;
 
-          &:hover {
-            background-color: #f2f2f2;
+          @media (hover: hover) {
+            &:hover {
+              background-color: #f2f2f2;
+            }
           }
         }
 
@@ -183,9 +194,11 @@
       flex-shrink: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
 
-      &:hover {
-        background-color: #fdecec;
-        color: #d32f2f;
+      @media (hover: hover) {
+        &:hover {
+          background-color: #fdecec;
+          color: #d32f2f;
+        }
       }
     }
   }
@@ -235,8 +248,10 @@
     margin-bottom: 12px;
     transition: opacity 0.15s ease;
 
-    &:hover {
-      opacity: 0.85;
+    @media (hover: hover) {
+      &:hover {
+        opacity: 0.85;
+      }
     }
 
     &:disabled {
@@ -257,8 +272,10 @@
     padding: 4px;
     transition: color 0.15s ease;
 
-    &:hover {
-      color: #d32f2f;
+    @media (hover: hover) {
+      &:hover {
+        color: #d32f2f;
+      }
     }
   }
 }
@@ -295,12 +312,14 @@
     opacity 0.15s ease,
     box-shadow 0.15s ease;
 
-  &:hover {
-    background: #000 !important;
-    opacity: 0.85;
-    box-shadow:
-      0 4px 8px rgba(60, 66, 87, 0.2),
-      0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  @media (hover: hover) {
+    &:hover {
+      background: #000 !important;
+      opacity: 0.85;
+      box-shadow:
+        0 4px 8px rgba(60, 66, 87, 0.2),
+        0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    }
   }
 
   &.Mui-disabled {
@@ -329,12 +348,49 @@
   }
 }
 
-@media (max-width: 480px) {
+// On a phone the cart becomes a bottom sheet instead of a dropdown pinned
+// under the navbar. Two reasons: it's reachable with a thumb (a panel
+// hanging from the top of a 6" screen is not), and on mobile the cart is
+// opened from the mobile menu at the top of the screen, so a sheet rising
+// from the bottom reads as a new surface rather than as a second menu.
+@media (max-width: 768px) {
   .cart {
-    right: 10px;
-    left: 10px;
+    position: fixed;
+    inset: auto 0 0 0;
     width: auto;
     max-width: none;
+    max-height: 85dvh;
+    border-radius: 20px 20px 0 0;
+    // Clears the gesture bar, so the "Reset cart" row isn't sitting on top
+    // of the system's own home affordance.
+    padding: 20px 18px calc(20px + var(--sab));
+    animation: cartSheetIn 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+  }
+
+  // The grab handle that says "this can be dismissed", drawn rather than
+  // added to the markup so Cart.jsx stays one component for both layouts.
+  .cart::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: #e0e0e0;
+    margin: -6px auto 14px;
+  }
+
+  .cart .cartItems {
+    max-height: none;
+  }
+}
+
+@keyframes cartSheetIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 
@@ -352,8 +408,11 @@
 // and risked overflowing short mobile viewports.
 .paymentDialogPaper {
   width: min(100%, 440px) !important;
-  margin: 16px !important;
-  max-height: calc(100dvh - 32px) !important;
+  // Insets folded into the margin so the dialog never sits under the
+  // status bar or the gesture bar on a short screen, where a 440px-tall
+  // checkout form does reach both edges.
+  margin: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) !important;
+  max-height: calc(100dvh - 32px - var(--sat) - var(--sab)) !important;
   border-radius: 20px !important;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.25),
@@ -392,9 +451,11 @@
   flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 
-  &:hover:not(:disabled) {
-    background-color: #f2f2f2;
-    color: #000;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: #f2f2f2;
+      color: #000;
+    }
   }
 
   &:disabled {
@@ -417,9 +478,11 @@
   flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 
-  &:hover:not(:disabled) {
-    background-color: #f2f2f2;
-    color: #000;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: #f2f2f2;
+      color: #000;
+    }
   }
 
   &:disabled {
@@ -531,8 +594,10 @@
       border-color: #e2e2e2;
     }
 
-    &:hover:not(.Mui-disabled) fieldset {
-      border-color: #bbb;
+    @media (hover: hover) {
+      &:hover:not(.Mui-disabled) fieldset {
+        border-color: #bbb;
+      }
     }
 
     &.Mui-focused fieldset {
@@ -562,8 +627,10 @@
   padding: 0 18px !important;
   box-shadow: none !important;
 
-  &:hover {
-    background: #e6e6e6 !important;
+  @media (hover: hover) {
+    &:hover {
+      background: #e6e6e6 !important;
+    }
   }
 
   &.Mui-disabled {
@@ -582,16 +649,18 @@
   padding: 0 24px !important;
   box-shadow: none !important;
 
-  &:hover {
-    background: #000 !important;
-    opacity: 0.85;
+  @media (hover: hover) {
+    &:hover {
+      background: #000 !important;
+      opacity: 0.85;
+    }
   }
 }
 
 @media (max-width: 480px) {
   .paymentDialogPaper {
-    margin: 10px !important;
-    max-height: calc(100dvh - 20px) !important;
+    margin: calc(10px + var(--sat)) 10px calc(10px + var(--sab)) !important;
+    max-height: calc(100dvh - 20px - var(--sat) - var(--sab)) !important;
     border-radius: 16px !important;
   }
 

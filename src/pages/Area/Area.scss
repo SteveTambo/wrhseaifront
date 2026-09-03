@@ -108,10 +108,12 @@
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
 
-      &:hover {
-        background: #fff;
-        border-color: #fff;
-        color: #000;
+      @media (hover: hover) {
+        &:hover {
+          background: #fff;
+          border-color: #fff;
+          color: #000;
+        }
       }
     }
   }
@@ -174,10 +176,12 @@
       text-transform: uppercase;
     }
 
-    &:hover img,
-    &:hover .areaStoreCardPlaceholder {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+    @media (hover: hover) {
+      &:hover img,
+      &:hover .areaStoreCardPlaceholder {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+      }
     }
 
     span {
@@ -202,9 +206,11 @@
       color: #fff;
     }
 
-    &:hover img,
-    &:hover .areaStoreCardPlaceholder {
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    @media (hover: hover) {
+      &:hover img,
+      &:hover .areaStoreCardPlaceholder {
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
     }
   }
 

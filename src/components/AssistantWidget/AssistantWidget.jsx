@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import { askAssistant } from "../../api/assistantApi";
+import useBackButton from "../../hooks/useBackButton";
 import "./assistantWidget.scss";
 
 const GREETING = {
@@ -31,6 +32,10 @@ const AssistantWidget = () => {
   useEffect(() => {
     if (open) messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
+
+  // The panel covers most of a phone screen, so Android's back gesture has
+  // to close it rather than navigate the page underneath it away.
+  useBackButton(open, useCallback(() => setOpen(false), []));
 
   const handleSend = async (e) => {
     e.preventDefault();

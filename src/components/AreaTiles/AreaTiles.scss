@@ -36,13 +36,15 @@
       transition: background-color 0.2s ease;
     }
 
-    &:hover {
-      img {
-        transform: scale(1.06);
-      }
+    @media (hover: hover) {
+      &:hover {
+        img {
+          transform: scale(1.06);
+        }
 
-      .areaTileLabel {
-        background: rgba(0, 0, 0, 0.75);
+        .areaTileLabel {
+          background: rgba(0, 0, 0, 0.75);
+        }
       }
     }
   }

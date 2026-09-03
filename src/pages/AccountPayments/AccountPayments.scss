@@ -39,8 +39,10 @@
     font-weight: 600;
     text-decoration: underline;
 
-    &:hover {
-      color: #1e3a8a;
+    @media (hover: hover) {
+      &:hover {
+        color: #1e3a8a;
+      }
     }
   }
 }

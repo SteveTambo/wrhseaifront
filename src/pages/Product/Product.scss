@@ -26,9 +26,11 @@
         opacity: 0.7;
         transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 
-        &:hover {
-          opacity: 1;
-          transform: translateY(-2px);
+        @media (hover: hover) {
+          &:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+          }
         }
 
         &.active {
@@ -89,9 +91,11 @@
       cursor: pointer;
       transition: color 0.15s ease, border-color 0.15s ease;
 
-      &:hover {
-        color: #ef4444;
-        border-color: #ef4444;
+      @media (hover: hover) {
+        &:hover {
+          color: #ef4444;
+          border-color: #ef4444;
+        }
       }
     }
 
@@ -113,8 +117,10 @@
         color: #999;
       }
 
-      &:hover {
-        color: #000;
+      @media (hover: hover) {
+        &:hover {
+          color: #000;
+        }
       }
     }
 
@@ -163,8 +169,10 @@
         font-size: 16px;
         transition: background-color 0.15s ease;
 
-        &:hover:not(:disabled) {
-          background-color: #f2f2f2;
+        @media (hover: hover) {
+          &:hover:not(:disabled) {
+            background-color: #f2f2f2;
+          }
         }
 
         &:disabled {
@@ -198,10 +206,12 @@
       letter-spacing: 0.04em;
       transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 
-      &:hover {
-        background-color: #554ee0;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(99, 91, 255, 0.35);
+      @media (hover: hover) {
+        &:hover {
+          background-color: #554ee0;
+          transform: translateY(-2px);
+          box-shadow: 0 10px 24px rgba(99, 91, 255, 0.35);
+        }
       }
 
       &:active {
@@ -275,8 +285,35 @@
   // Mobile
   @media (max-width: 768px) {
     flex-direction: column;
-    padding: 20px 20px 40px;
+    // Bottom padding clears the pinned action bar below, so the last of
+    // the product info is scrollable out from under it rather than being
+    // permanently covered.
+    padding: 20px 20px calc(96px + var(--sab));
     gap: 24px;
+
+    // See app.scss: pageFadeIn's translateY would make .product the
+    // containing block for the fixed action bar below while it runs.
+    animation-name: pageFadeInOpacity;
+
+    // The one thing a shopper is on this page to do, always within reach
+    // instead of only while the middle of the page happens to be scrolled
+    // into view. Full-bleed against the bottom edge of the screen, with
+    // the gesture bar's inset folded into its own padding so the button
+    // itself never sits under the system's home affordance.
+    .productActionBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 800;
+      background: #fff;
+      border-top: 1px solid #eee;
+      padding: 12px 20px calc(12px + var(--sab));
+      margin: 0;
+      gap: 12px;
+      flex-wrap: nowrap;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    }
 
     .left {
       flex-direction: column;

@@ -19,4 +19,26 @@ export default defineConfig({
       include: ["buffer", "process"],
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Split the three heavyweights out of the entry chunk. In the APK
+        // these files are on local disk, so this isn't about download time
+        // -- it's about what the WebView has to parse and evaluate before
+        // the first paint on a cold start. @solana/web3.js and MUI together
+        // are the bulk of the bundle and neither is needed to render the
+        // home page, so keeping them in separate chunks lets the browser
+        // schedule that work independently of the app shell.
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-solana": ["@solana/web3.js", "@solana/spl-token"],
+          "vendor-mui": ["@mui/material", "@mui/icons-material"],
+        },
+      },
+    },
+    // The entry chunk is legitimately large for an app that bundles a
+    // Solana client; the split above is the mitigation, and the warning
+    // would otherwise fire on every build with nothing left to act on.
+    chunkSizeWarningLimit: 900,
+  },
 });

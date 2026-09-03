@@ -250,8 +250,10 @@
               font-size: 13px;
             }
 
-            &:hover {
-              border-color: #bbb;
+            @media (hover: hover) {
+              &:hover {
+                border-color: #bbb;
+              }
             }
 
             &:focus {
@@ -345,15 +347,17 @@
             width: 100%;
           }
 
-          &:hover:not(:disabled) {
-            background-color: #1a1a1a;
+          @media (hover: hover) {
+            &:hover:not(:disabled) {
+              background-color: #1a1a1a;
 
-            svg {
-              transform: translateX(3px);
-            }
+              svg {
+                transform: translateX(3px);
+              }
 
-            &::before {
-              transform: translateX(120%);
+              &::before {
+                transform: translateX(120%);
+              }
             }
           }
 
@@ -488,9 +492,11 @@
         transition: transform 0.25s ease, box-shadow 0.25s ease;
       }
 
-      &:hover img {
-        transform: translateY(-3px) scale(1.02);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      @media (hover: hover) {
+        &:hover img {
+          transform: translateY(-3px) scale(1.02);
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+        }
       }
 
       button {
@@ -508,9 +514,11 @@
         cursor: pointer;
         transition: background 0.15s ease, transform 0.15s ease;
 
-        &:hover {
-          background: #b8001f;
-          transform: scale(1.08);
+        @media (hover: hover) {
+          &:hover {
+            background: #b8001f;
+            transform: scale(1.08);
+          }
         }
       }
     }

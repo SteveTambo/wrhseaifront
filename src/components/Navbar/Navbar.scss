@@ -458,10 +458,15 @@
       .left {
         gap: 12px;
 
-        /* hide Women Men Children */
-        .item:nth-child(2),
-        .item:nth-child(3),
-        .item:nth-child(4) {
+        /* The area links (Fashion, Accessories, ...) live in the mobile
+           menu on small screens; only the country flag stays in the bar.
+           Written as :not(:first-child) rather than an nth-child list
+           because the areas are seeded server-side and there can be any
+           number of them -- the old rule named children 2, 3 and 4, which
+           silently stopped covering the whole set the moment a fourth area
+           was added, leaking it into the bar beside the flag and shoving
+           the centred WRHSE wordmark off-centre. */
+        .item:not(:first-child) {
           display: none;
         }
       }
@@ -469,10 +474,10 @@
       .right {
         gap: 12px;
 
-        /* hide Homepage About Contact */
-        .item:nth-child(1),
-        .item:nth-child(2),
-        .item:nth-child(3) {
+        /* Same reasoning as .left above: match the links by what they
+           are, not by how many there happen to be. .icons and .hamburger
+           are not .item, so they are unaffected. */
+        .item {
           display: none;
         }
 

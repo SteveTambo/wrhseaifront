@@ -9,12 +9,28 @@ import {
   fetchMySubCategories,
   fetchProduct,
 } from "../../api/storeApi";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import "./ProductForm.scss";
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+// Which area's stores sell events. The stage selector below replaces the
+// listing-type one for these, because "Featured" and "Trending" say
+// nothing useful about a ticket - what a buyer needs to know is where the
+// sale has got to.
+const EVENTS_AREA_SLUG = "events";
+
+// Mirrors the EventStage enum in wrhseapi's schema.prisma. The values are
+// the enum's; the labels are what a merchant reads.
+const EVENT_STAGES = [
+  { value: "upcoming", label: "Upcoming" },
+  { value: "early_bird", label: "Early bird" },
+  { value: "advance", label: "Advance" },
+  { value: "sold_out", label: "Sold out" },
+];
 
 // Small inline line-icons for the form's section headers — same idea as
 // Cradle's newPostPage.jsx icon set, redrawn here so this file has no
@@ -69,6 +85,7 @@ const emptyForm = {
   price: "",
   quantity: "",
   type: "normal",
+  eventStage: "upcoming",
   vendor: "",
   isNew: false,
   isConsignment: false,
@@ -89,6 +106,12 @@ const ProductForm = () => {
   const isEditMode = Boolean(id);
 
   const [form, setForm] = useState(emptyForm);
+  // The product itself has no area - a store does (Store.areaId), and a
+  // store sits in exactly one. So "is this an event listing" is answered
+  // by the merchant's own store profile, not by anything on this form.
+  // null while unknown, so the selector doesn't flip from one kind to the
+  // other after the profile arrives.
+  const [isEventsStore, setIsEventsStore] = useState(null);
   const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
@@ -111,6 +134,14 @@ const ProductForm = () => {
   }, [tenantSlug]);
 
   useEffect(() => {
+    fetchMyStoreProfile()
+      .then((store) => setIsEventsStore(store?.area?.slug === EVENTS_AREA_SLUG))
+      // A merchant who hasn't set a profile yet has no area, so this is
+      // not an events store as far as the form is concerned.
+      .catch(() => setIsEventsStore(false));
+  }, []);
+
+  useEffect(() => {
     if (!isEditMode) return;
     fetchProduct(id)
       .then((product) => {
@@ -124,6 +155,7 @@ const ProductForm = () => {
           price: product.price ?? "",
           quantity: product.quantity ?? "",
           type: product.type || "normal",
+          eventStage: product.eventStage || "upcoming",
           vendor: product.vendor || "",
           isNew: !!product.isNew,
           isConsignment: !!product.isConsignment,
@@ -164,7 +196,13 @@ const ProductForm = () => {
       description: form.description,
       price: form.price === "" ? null : Number(form.price),
       quantity: form.quantity === "" ? null : parseInt(form.quantity, 10),
-      type: form.type,
+      // An events store sets a stage and leaves the listing type at its
+      // default; every other store does the reverse. Both are sent on
+      // every write (rather than one being omitted) so switching a store's
+      // area later clears the field that stopped applying, instead of
+      // leaving a stale stage on a product that is no longer an event.
+      type: isEventsStore ? "normal" : form.type,
+      eventStage: isEventsStore ? form.eventStage : null,
       vendor: form.vendor,
       isNew: form.isNew,
       isConsignment: form.isConsignment,
@@ -303,14 +341,35 @@ const ProductForm = () => {
                   />
                 </div>
 
-                <div className="item">
-                  <label htmlFor="type">Listing type</label>
-                  <select id="type" value={form.type} onChange={setField("type")}>
-                    <option value="normal">Normal</option>
-                    <option value="featured">Featured</option>
-                    <option value="trending">Trending</option>
-                  </select>
-                </div>
+                {isEventsStore ? (
+                  <div className="item">
+                    <label htmlFor="eventStage">Ticket stage</label>
+                    <select
+                      id="eventStage"
+                      value={form.eventStage}
+                      onChange={setField("eventStage")}
+                    >
+                      {EVENT_STAGES.map((stage) => (
+                        <option key={stage.value} value={stage.value}>
+                          {stage.label}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="fieldHint">
+                      Shown on the listing so buyers can see where the sale has
+                      got to.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="item">
+                    <label htmlFor="type">Listing type</label>
+                    <select id="type" value={form.type} onChange={setField("type")}>
+                      <option value="normal">Normal</option>
+                      <option value="featured">Featured</option>
+                      <option value="trending">Trending</option>
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 

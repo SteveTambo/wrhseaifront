@@ -352,58 +352,67 @@ const Navbar = () => {
           // out of the tab order and off the screen reader while closed.
           inert={menuOpen ? undefined : ""}
         >
-          <div className="mobileMenuSection">
-            {areas.map((area) => (
-              <Link
-                className="link"
-                to={`/area/${area.slug}`}
-                key={area.id}
-                onClick={closeMobileMenu}
-              >
-                {area.name}
-              </Link>
-            ))}
-
-            <a
-              className="link"
-              href="https://habixgroup.top/contact"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMobileMenu}
-            >
-              Contact
-            </a>
+          {/* Grouped under headings and laid out two-up, rather than as one
+              flat column of full-width rows. Flat, the menu was 578px tall
+              signed out and would have run past the viewport signed in --
+              and it grows with every area seeded. Two columns halves the
+              row count without hiding anything behind an extra tap, which
+              matters most for the areas: they are the primary navigation
+              on this screen. */}
+          <div className="mobileMenuGroup">
+            <span className="mobileMenuLabel">Shop</span>
+            <div className="mobileMenuGrid">
+              {areas.map((area) => {
+                const path = `/area/${area.slug}`;
+                const active = location.pathname === path;
+                return (
+                  <Link
+                    className={`link${active ? " mobileMenuLinkActive" : ""}`}
+                    to={path}
+                    key={area.id}
+                    aria-current={active ? "page" : undefined}
+                    onClick={closeMobileMenu}
+                  >
+                    {area.name}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mobileMenuDivider" />
 
-          <div className="mobileMenuSection">
-            {isAuthenticated ? (
-              <>
-                <span className="mobileMenuLabel">{currentUser?.username}</span>
-                <Link className="link" to="/account/profile" onClick={closeMobileMenu}>
-                  Account settings
-                </Link>
-                <Link className="link" to="/account/payments" onClick={closeMobileMenu}>
-                  Payments setup
-                </Link>
-                <Link className="link" to="/account/store" onClick={closeMobileMenu}>
-                  Store setup
-                </Link>
-                <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
-                  {loggingOut ? "Logging out…" : "Log out"}
-                </button>
-              </>
-            ) : (
-              <>
-                <Link className="link" to="/login" onClick={closeMobileMenu}>
-                  Log in
-                </Link>
-                <Link className="link" to="/signup" onClick={closeMobileMenu}>
-                  Sign up
-                </Link>
-              </>
-            )}
+          <div className="mobileMenuGroup">
+            <span className="mobileMenuLabel">
+              {isAuthenticated ? currentUser?.username : "Account"}
+            </span>
+            <div className="mobileMenuGrid">
+              {isAuthenticated ? (
+                <>
+                  <Link className="link" to="/account/profile" onClick={closeMobileMenu}>
+                    Account
+                  </Link>
+                  <Link className="link" to="/account/payments" onClick={closeMobileMenu}>
+                    Payments
+                  </Link>
+                  <Link className="link" to="/account/store" onClick={closeMobileMenu}>
+                    My store
+                  </Link>
+                  <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
+                    {loggingOut ? "Logging out…" : "Log out"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link className="link" to="/login" onClick={closeMobileMenu}>
+                    Log in
+                  </Link>
+                  <Link className="link" to="/signup" onClick={closeMobileMenu}>
+                    Sign up
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="mobileMenuDivider" />
@@ -423,6 +432,19 @@ const Navbar = () => {
               Cart ({products.length})
             </button>
           </div>
+
+          {/* Neither a place to shop nor an account action, and off-site.
+              It was sitting among the area links, which read as if it were
+              one of them. */}
+          <a
+            className="mobileMenuFootLink"
+            href="https://habixgroup.top/contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeMobileMenu}
+          >
+            Contact
+          </a>
         </div>
         <div className="left">
           <div className="item">
@@ -449,7 +471,7 @@ const Navbar = () => {
                 aria-expanded={areasMenuOpen}
                 aria-haspopup="true"
               >
-                Areas
+                Shop
                 <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
               </button>
 

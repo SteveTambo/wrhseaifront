@@ -636,7 +636,7 @@
       gap: 4px;
       // The gesture bar overlaps the bottom of the panel when the menu is
       // long enough to reach it.
-      padding: 20px 0 calc(28px + var(--sab));
+      padding: 18px 0 calc(22px + var(--sab));
 
       transform: translateY(-200%);
       transition: transform 0.3s ease;
@@ -676,6 +676,63 @@
       width: 100%;
     }
 
+    // A heading and its links. The heading is what turns a run of links
+    // into a group you can skim past rather than read through.
+    .mobileMenuGroup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 4px 0;
+    }
+
+    // Two-up. Column widths are equal and fixed by the grid, so a long
+    // label ("Merchandise") doesn't make its column wider than its
+    // neighbour's and leave the pair looking unbalanced.
+    .mobileMenuGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      width: 100%;
+      padding: 0 24px;
+
+      a,
+      .mobileMenuButton {
+        font-size: 16px;
+        border-radius: 10px;
+        padding: 0 8px;
+        text-align: center;
+        transition: background-color 0.15s ease;
+
+        &:active {
+          background-color: #f2f2f2;
+        }
+      }
+
+      // An odd number of items leaves the last one alone on its row;
+      // spanning it keeps the block rectangular instead of visibly
+      // lopsided.
+      > *:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    // Matches the dropdown's own current-page treatment on desktop.
+    .mobileMenuLinkActive {
+      font-weight: 700;
+      background-color: #f5f5f5;
+    }
+
+    // Support, at the foot of the menu and visibly not part of either
+    // group above.
+    .mobileMenuFootLink {
+      font-size: 14px;
+      color: #999;
+      text-decoration: none;
+      margin-top: 4px;
+    }
+
     .mobileMenuSection {
       display: flex;
       flex-direction: column;
@@ -689,15 +746,15 @@
       width: 60%;
       height: 1px;
       background: #eee;
-      margin: 14px 0;
+      margin: 10px 0;
     }
 
     .mobileMenuLabel {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #999;
+      letter-spacing: 0.1em;
+      color: #aaa;
     }
 
     .mobileMenuButton {

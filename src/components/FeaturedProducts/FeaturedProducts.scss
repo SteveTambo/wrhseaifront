@@ -85,3 +85,11 @@
     }
   }
 }
+
+// Only rendered when a row is given explicit empty copy; otherwise the row
+// removes itself entirely (see FeaturedProducts.jsx).
+.featuredProductsEmpty {
+  color: #999;
+  font-size: 15px;
+  padding: 8px 0 24px;
+}

@@ -4,6 +4,7 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
 import Cart from "../Cart/Cart";
 import { useSelector, useDispatch } from "react-redux";
@@ -30,6 +31,8 @@ const Navbar = () => {
   const [usdcBalance, setUsdcBalance] = useState(null);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [areasMenuOpen, setAreasMenuOpen] = useState(false);
+  const areasMenuRef = useRef(null);
   // Drives the logout exit animation (see navAccountMenuOut in
   // Navbar.scss) -- true for the animation's duration, during which the
   // menu stays mounted showing "Logging out..." instead of vanishing
@@ -62,10 +65,9 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
 
-  // The navbar is one row on phones and two on desktop (the area bar
-  // below), and the top row's height moves with the status-bar inset on
-  // the native build. The cart panel hangs off the bottom of the whole
-  // thing, so it needs the measured height rather than a constant.
+  // The cart panel hangs off the bottom of the navbar, whose height moves
+  // with the status-bar inset on the native build and with the breakpoint.
+  // Measured rather than recomputed from constants in two stylesheets.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return undefined;
@@ -75,12 +77,7 @@ const Navbar = () => {
     const observer = new ResizeObserver(([entry]) => publish(entry.target.offsetHeight));
     observer.observe(nav);
     return () => observer.disconnect();
-    // areas.length is a dependency because the area bar only renders once
-    // the areas have loaded, which is after this first runs. ResizeObserver
-    // would catch that on its own, but its callbacks are delivered as part
-    // of the rendering lifecycle and so never arrive in a background tab -
-    // re-measuring here means the value is right without depending on that.
-  }, [areas.length]);
+  }, []);
 
   const handleAccountIconClick = () => {
     setAccountMenuOpen((prev) => !prev);
@@ -103,6 +100,7 @@ const Navbar = () => {
   useEffect(() => {
     setMenuOpen(false);
     setAccountMenuOpen(false);
+    setAreasMenuOpen(false);
     setOpen(false);
   }, [location.pathname]);
 
@@ -117,6 +115,27 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
+  // A dropdown that only closes by re-tapping its own trigger feels
+  // stuck. Pointerdown rather than click so it also closes when the press
+  // starts on something that will itself navigate away.
+  useEffect(() => {
+    if (!areasMenuOpen) return undefined;
+
+    const onPointerDown = (event) => {
+      if (!areasMenuRef.current?.contains(event.target)) setAreasMenuOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setAreasMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [areasMenuOpen]);
+
   // Android's back gesture dismisses whatever is on top before it
   // navigates. Registered innermost-last so the wallet picker, which can
   // be opened from inside the menu, wins over the menu itself.
@@ -124,6 +143,7 @@ const Navbar = () => {
   useBackButton(open, useCallback(() => setOpen(false), []));
   useBackButton(accountMenuOpen, useCallback(() => setAccountMenuOpen(false), []));
   useBackButton(walletModalOpen, useCallback(() => setWalletModalOpen(false), []));
+  useBackButton(areasMenuOpen, useCallback(() => setAreasMenuOpen(false), []));
 
   // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
   const LOGOUT_ANIMATION_MS = 200;
@@ -411,6 +431,49 @@ const Navbar = () => {
               alt={countryCode.toUpperCase()}
             />
           </div>
+
+          {/* The marketplace areas, behind one trigger rather than laid out
+              as N links. The list is server-seeded (wrhseapi's
+              scripts/seed-areas.js), so its width isn't something the row
+              can budget for -- collapsing it to a single fixed-width
+              control is what keeps the wordmark centred no matter how many
+              areas exist. Wrapped in .item so the mobile rule that hides
+              everything but the flag covers it for free; on phones the
+              areas are already in the mobile menu. */}
+          {areas.length > 0 && (
+            <div className="item areasMenuWrapper" ref={areasMenuRef}>
+              <button
+                type="button"
+                className={`areasMenuTrigger${areasMenuOpen ? " areasMenuTriggerOpen" : ""}`}
+                onClick={() => setAreasMenuOpen((prev) => !prev)}
+                aria-expanded={areasMenuOpen}
+                aria-haspopup="true"
+              >
+                Areas
+                <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
+              </button>
+
+              {areasMenuOpen && (
+                <div className="areasMenu">
+                  {areas.map((area) => {
+                    const path = `/area/${area.slug}`;
+                    const active = location.pathname === path;
+                    return (
+                      <Link
+                        key={area.id}
+                        to={path}
+                        className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setAreasMenuOpen(false)}
+                      >
+                        {area.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <div className="center">
           <Link className="link" to="/">
@@ -520,28 +583,6 @@ const Navbar = () => {
           </button>
         </div>
       </div>
-
-      {/* The marketplace areas, on their own row rather than crowded in
-          beside the wordmark. Hidden on phones, where they already live in
-          the mobile menu. */}
-      {areas.length > 0 && (
-        <nav className="areaBar" aria-label="Marketplace areas">
-          {areas.map((area) => {
-            const path = `/area/${area.slug}`;
-            const active = location.pathname === path;
-            return (
-              <Link
-                key={area.id}
-                to={path}
-                className={`areaBarLink${active ? " areaBarLinkActive" : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                {area.name}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
 
       {open && <Cart onClose={() => setOpen(false)} />}
 

@@ -307,76 +307,88 @@
     }
   }
 
-  // The marketplace areas, on their own centred row beneath the wordmark.
+  // The marketplace areas, behind a single trigger in .left.
   //
-  // They used to sit in .left, which is what pushed the wordmark off
-  // centre -- and the list is server-seeded (wrhseapi's
-  // scripts/seed-areas.js), so its width was never something the layout
-  // could count on. Here the row is full-width and centred, so any number
-  // of areas is fine and none of them can move the wordmark.
-  .areaBar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 34px;
-    padding: 0 30px 12px;
-    // Enough areas to overflow scrolls sideways instead of wrapping onto a
-    // second line and changing the navbar's height under the sticky
-    // positioning.
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+  // They were briefly laid out as N links here, which is what pushed the
+  // wordmark off centre: the list comes from the server (wrhseapi's
+  // scripts/seed-areas.js), so the row could never budget for its width.
+  // One fixed-width control instead, so the left group's size no longer
+  // tracks the data.
+  .areasMenuWrapper {
+    position: relative;
   }
 
-  .areaBarLink {
-    position: relative;
-    flex-shrink: 0;
-    padding: 4px 0;
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    color: #444;
-    text-decoration: none;
+  .areasMenuTrigger {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    cursor: pointer;
     white-space: nowrap;
-    transition: color 0.15s ease;
+    transition: opacity 0.15s ease;
 
-    // A pseudo-element rather than text-decoration, so the underline can
-    // animate out from the left edge - same treatment the area links
-    // already had as .link items in .left.
-    &::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 100%;
-      bottom: 0;
-      height: 1.5px;
-      background: currentColor;
-      transition: right 0.2s ease;
+    .areasMenuChevron {
+      transition: transform 0.2s ease;
     }
 
     @media (hover: hover) {
       &:hover {
-        color: #000;
-
-        &::after {
-          right: 0;
-        }
+        opacity: 0.65;
       }
     }
   }
 
-  // Which wing of the marketplace you are currently in. The areas had no
-  // current-page indicator as loose items in .left; giving them a row of
-  // their own without one would have been a step backwards.
-  .areaBarLinkActive {
+  // Points at the open panel, so the control reads as a disclosure rather
+  // than a link that did nothing.
+  .areasMenuTriggerOpen .areasMenuChevron {
+    transform: rotate(180deg);
+  }
+
+  // Left-aligned under the trigger, mirroring .accountMenu on the right of
+  // the bar (which opens right-aligned under its own icon) so the navbar
+  // has one dropdown language rather than two.
+  .areasMenu {
+    position: absolute;
+    top: 34px;
+    left: 0;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    min-width: 190px;
+    z-index: 10;
+    animation: navAccountMenuIn 0.15s ease;
+  }
+
+  .areasMenuLink {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: #f5f5f5;
+        color: #000;
+      }
+    }
+  }
+
+  // Which wing of the marketplace you are currently in.
+  .areasMenuLinkActive {
     color: #000;
     font-weight: 600;
-
-    &::after {
-      right: 0;
-    }
+    background-color: #f5f5f5;
   }
 
   /* dropdown hidden by default */
@@ -544,13 +556,6 @@
 @media (max-width: 768px) {
   .navbar {
     --navH: 50px;
-
-    // On a phone the areas live in the mobile menu; a second sticky row
-    // here would just cost viewport height for links that are already one
-    // tap away.
-    .areaBar {
-      display: none;
-    }
 
     .wrapper {
       padding: 8px 15px;

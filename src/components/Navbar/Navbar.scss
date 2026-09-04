@@ -82,15 +82,33 @@
       }
     }
 
+    // .left and .right both flex from a zero basis, so they always take
+    // an equal share of the row and .center lands on the exact midpoint.
+    //
+    // The old `justify-content: space-between` alone put the wordmark
+    // wherever the two side groups happened to leave it: the offset from
+    // centre was (leftWidth - rightWidth) / 2, which measured 62px at
+    // 1440px wide. Worse, it wasn't stable -- it moved with the number of
+    // seeded areas, and it shifted again when the wallet button's label
+    // changed from "Connect Wallet" to a balance.
+    //
+    // min-width: 0 so a long label shrinks its own group rather than
+    // shoving the wordmark off the midpoint again.
     .left {
       display: flex;
       align-items: center;
       gap: 25px;
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     .center {
       font-size: 30px;
       letter-spacing: 2px;
+      // Sized by its content; the two flexible side groups either side do
+      // the centring.
+      flex: 0 0 auto;
+      white-space: nowrap;
 
       .link {
         font-weight: bold;
@@ -100,6 +118,9 @@
     .right {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      flex: 1 1 0;
+      min-width: 0;
       gap: 25px;
 
       .icons {
@@ -286,6 +307,78 @@
     }
   }
 
+  // The marketplace areas, on their own centred row beneath the wordmark.
+  //
+  // They used to sit in .left, which is what pushed the wordmark off
+  // centre -- and the list is server-seeded (wrhseapi's
+  // scripts/seed-areas.js), so its width was never something the layout
+  // could count on. Here the row is full-width and centred, so any number
+  // of areas is fine and none of them can move the wordmark.
+  .areaBar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 34px;
+    padding: 0 30px 12px;
+    // Enough areas to overflow scrolls sideways instead of wrapping onto a
+    // second line and changing the navbar's height under the sticky
+    // positioning.
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .areaBarLink {
+    position: relative;
+    flex-shrink: 0;
+    padding: 4px 0;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    color: #444;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+
+    // A pseudo-element rather than text-decoration, so the underline can
+    // animate out from the left edge - same treatment the area links
+    // already had as .link items in .left.
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 100%;
+      bottom: 0;
+      height: 1.5px;
+      background: currentColor;
+      transition: right 0.2s ease;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: #000;
+
+        &::after {
+          right: 0;
+        }
+      }
+    }
+  }
+
+  // Which wing of the marketplace you are currently in. The areas had no
+  // current-page indicator as loose items in .left; giving them a row of
+  // their own without one would have been a step backwards.
+  .areaBarLinkActive {
+    color: #000;
+    font-weight: 600;
+
+    &::after {
+      right: 0;
+    }
+  }
+
   /* dropdown hidden by default */
   .mobileMenu {
     display: none;
@@ -451,6 +544,13 @@
 @media (max-width: 768px) {
   .navbar {
     --navH: 50px;
+
+    // On a phone the areas live in the mobile menu; a second sticky row
+    // here would just cost viewport height for links that are already one
+    // tap away.
+    .areaBar {
+      display: none;
+    }
 
     .wrapper {
       padding: 8px 15px;

@@ -11,6 +11,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { selectIsAuthenticated, selectCurrentUser, logout } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAreas } from "../../api/marketplaceApi";
+import { fetchMyOrders } from "../../api/storeApi";
+import { getLastSeenOrdersAt } from "../../lib/orderNotifications";
 import { detectCountry } from "../../lib/detectCountry";
 import { showToast } from "../../lib/toastStore";
 import { openExternal, tapFeedback } from "../../lib/native";
@@ -44,6 +46,7 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const [areas, setAreas] = useState([]);
   const [countryCode, setCountryCode] = useState("ke");
+  const [newOrdersCount, setNewOrdersCount] = useState(0);
 
   useEffect(() => {
     fetchAreas()
@@ -64,6 +67,42 @@ const Navbar = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
+
+  // Purple badge on the account icon: how many of this merchant's orders
+  // are still PLACED and newer than the last time they opened Store
+  // Setup's Orders tab (OrdersList.jsx clears this on load). Silently
+  // yields 0 for a buyer account with no tenant payments key registered
+  // (fetchMyOrders 403s) — this is a merchant-only nicety, not an error
+  // worth surfacing here. Re-checked on route change too, so the badge
+  // clears immediately on navigating back from Orders rather than
+  // waiting out the poll interval.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setNewOrdersCount(0);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const checkForNewOrders = () => {
+      fetchMyOrders()
+        .then((orders) => {
+          if (cancelled) return;
+          const lastSeen = getLastSeenOrdersAt(currentUser?.id);
+          const count = orders.filter(
+            (o) => o.status === "PLACED" && new Date(o.createdAt).getTime() > lastSeen,
+          ).length;
+          setNewOrdersCount(count);
+        })
+        .catch(() => {});
+    };
+
+    checkForNewOrders();
+    const interval = setInterval(checkForNewOrders, 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [isAuthenticated, currentUser?.id, location.pathname]);
 
   // The cart panel hangs off the bottom of the navbar, whose height moves
   // with the status-bar inset on the native build and with the breakpoint.
@@ -527,6 +566,9 @@ const Navbar = () => {
                 title={isAuthenticated ? currentUser?.username : "Account"}
               >
                 <PersonOutlineOutlinedIcon />
+                {newOrdersCount > 0 && (
+                  <span className="accountIconBadge">{newOrdersCount}</span>
+                )}
               </div>
               {accountMenuOpen && (
                 <div className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}>

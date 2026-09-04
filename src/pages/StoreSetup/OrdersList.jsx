@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { Alert, CircularProgress } from "@mui/material";
 import { fetchMyOrders, markOrderDelivered } from "../../api/storeApi";
+import { selectCurrentUser } from "../../redux/authSlice";
+import { markOrdersSeen } from "../../lib/orderNotifications";
 
 const OrdersList = () => {
+  const currentUser = useSelector(selectCurrentUser);
   const [orders, setOrders] = useState(null); // null = still loading
   const [error, setError] = useState(null);
   const [deliveringId, setDeliveringId] = useState(null);
@@ -10,7 +14,12 @@ const OrdersList = () => {
   const load = () => {
     setError(null);
     fetchMyOrders()
-      .then(setOrders)
+      .then((data) => {
+        setOrders(data);
+        // Viewing this list is what clears the account icon's badge —
+        // see lib/orderNotifications.js.
+        markOrdersSeen(currentUser?.id);
+      })
       .catch((err) => setError(err.message || "Could not load your orders."));
   };
 
@@ -70,6 +79,18 @@ const OrdersList = () => {
                       .map((it) => `${it.quantity}× ${it.title || `#${it.productId}`}`)
                       .join(", ")}
                   </div>
+                  {o.txSignature && (
+                    <div className="storeSetupOrderTx" title={o.txSignature}>
+                      Tx:{" "}
+                      <a
+                        href={`https://solscan.io/tx/${o.txSignature}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {o.txSignature.slice(0, 12)}…{o.txSignature.slice(-6)}
+                      </a>
+                    </div>
+                  )}
                 </td>
                 <td className="storeSetupTitleCol" data-label="Customer">
                   <div>{o.customerName || "—"}</div>

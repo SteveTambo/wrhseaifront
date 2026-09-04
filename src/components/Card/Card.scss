@@ -123,3 +123,39 @@
     }
   }
 }
+
+// Resting empty state for a homepage row that has nothing in it yet (see
+// CardPlaceholder.jsx). Not a skeleton: it doesn't shimmer, because it is
+// not waiting for anything.
+.cardPlaceholder {
+  color: #c9c9c9;
+  cursor: default;
+
+  // The real card's hover lift would promise something to click.
+  @media (hover: hover) {
+    &:hover {
+      transform: none;
+    }
+  }
+
+  .image {
+    background: #f6f6f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+
+  .cardPlaceholderLabel {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #bbb;
+  }
+}

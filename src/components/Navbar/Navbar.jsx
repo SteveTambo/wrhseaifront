@@ -390,7 +390,7 @@ const Navbar = () => {
               {isAuthenticated ? (
                 <>
                   <Link className="link" to="/account/profile" onClick={closeMobileMenu}>
-                    Account
+                    Settings
                   </Link>
                   <Link className="link" to="/account/payments" onClick={closeMobileMenu}>
                     Payments

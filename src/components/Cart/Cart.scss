@@ -11,9 +11,8 @@
   // Anchored below the navbar rather than at a fixed 70px. The cart renders
   // inside .navbar, and an absolutely positioned child is placed against
   // its containing block's *padding* box -- which starts at the very top of
-  // the screen (the navbar carries the status-bar inset as padding) and, on
-  // desktop, is two rows tall now that the areas have their own bar.
-  // top: 100% is both of those at once, with no constant to keep in sync.
+  // the screen, since the navbar carries the status-bar inset as padding.
+  // top: 100% tracks that with no constant to keep in sync.
   top: calc(100% + 10px);
   z-index: 999;
   width: 360px;
@@ -22,8 +21,8 @@
   // historically includes the address bar's height even when it's
   // hidden) -- vh stays as the fallback for browsers without dvh support.
   max-height: calc(100vh - 100px);
-  // --navTotalH is the measured height of the whole navbar, both rows and
-  // the status-bar inset included (set by Navbar.jsx).
+  // --navTotalH is the measured height of the navbar, status-bar inset
+  // included (set by Navbar.jsx).
   max-height: calc(100dvh - var(--navTotalH, 100px) - 30px);
   overflow-y: auto;
   overscroll-behavior: contain;

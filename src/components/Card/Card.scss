@@ -55,6 +55,33 @@
       font-size: 12px;
     }
 
+    // Event ticket stage, in place of the "New Season" badge above.
+    // Solid black by default rather than the teal-on-white that marks new
+    // stock: a stage is a status, not a promotion, and it has to stay
+    // legible over whatever photography the merchant uploaded.
+    .stageBadge {
+      background-color: #000;
+      color: #fff;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    // Early bird is the one stage that is an offer, so it gets the accent.
+    .stageBadge--early_bird {
+      background-color: #1a9c4d;
+    }
+
+    // Sold out is the only stage that means "you cannot buy this" - muted
+    // rather than shouted, but visibly different from the buyable ones.
+    .stageBadge--sold_out {
+      background-color: rgba(0, 0, 0, 0.55);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
     // react-loading-skeleton's wrapper is inline-block, sized by its own
     // line-height by default — stretch it to fill this fixed-height box.
     .cardSkeletonImage {

@@ -47,7 +47,23 @@
   border-bottom: 1px solid #eee;
   margin-bottom: 24px;
 
+  // Four tabs don't fit across a phone — left to wrap, the last one broke
+  // onto two lines and still got clipped at the right edge, so it couldn't
+  // be tapped at all. Scroll the row horizontally instead: every tab keeps
+  // its full label on one line and stays reachable. The scrollbar itself is
+  // hidden (it would sit on top of the row's bottom border); the row is
+  // visibly cut off mid-tab when it overflows, which is the affordance.
+  overflow-x: auto;
+  scrollbar-width: none; // Firefox
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   a {
+    flex: 0 0 auto;
+    white-space: nowrap;
     padding: 10px 16px;
     font-weight: 600;
     font-size: 14px;
@@ -58,6 +74,16 @@
     &.active {
       color: #000;
       border-bottom-color: #000;
+    }
+  }
+
+  // Buys back ~32px on the narrowest phones, which is usually enough for
+  // all four tabs to fit without scrolling at all.
+  @media (max-width: 480px) {
+    gap: 4px;
+
+    a {
+      padding: 10px 10px;
     }
   }
 }

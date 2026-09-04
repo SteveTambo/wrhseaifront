@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Connection, PublicKey } from "@solana/web3.js";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -60,6 +60,27 @@ const Navbar = () => {
 
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef(null);
+
+  // The navbar is one row on phones and two on desktop (the area bar
+  // below), and the top row's height moves with the status-bar inset on
+  // the native build. The cart panel hangs off the bottom of the whole
+  // thing, so it needs the measured height rather than a constant.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const publish = (h) =>
+      document.documentElement.style.setProperty("--navTotalH", `${h}px`);
+    publish(nav.offsetHeight);
+    const observer = new ResizeObserver(([entry]) => publish(entry.target.offsetHeight));
+    observer.observe(nav);
+    return () => observer.disconnect();
+    // areas.length is a dependency because the area bar only renders once
+    // the areas have loaded, which is after this first runs. ResizeObserver
+    // would catch that on its own, but its callbacks are delivered as part
+    // of the rendering lifecycle and so never arrive in a background tab -
+    // re-measuring here means the value is right without depending on that.
+  }, [areas.length]);
 
   const handleAccountIconClick = () => {
     setAccountMenuOpen((prev) => !prev);
@@ -296,7 +317,7 @@ const Navbar = () => {
   };
 
   return (
-    <div className={`navbar${scrolled ? " navbarScrolled" : ""}`}>
+    <div className={`navbar${scrolled ? " navbarScrolled" : ""}`} ref={navRef}>
       <div className="wrapper">
         {menuOpen && (
           <div
@@ -390,14 +411,6 @@ const Navbar = () => {
               alt={countryCode.toUpperCase()}
             />
           </div>
-
-          {areas.map((area) => (
-            <div className="item" key={area.id}>
-              <Link className="link" to={`/area/${area.slug}`}>
-                {area.name}
-              </Link>
-            </div>
-          ))}
         </div>
         <div className="center">
           <Link className="link" to="/">
@@ -507,6 +520,29 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+
+      {/* The marketplace areas, on their own row rather than crowded in
+          beside the wordmark. Hidden on phones, where they already live in
+          the mobile menu. */}
+      {areas.length > 0 && (
+        <nav className="areaBar" aria-label="Marketplace areas">
+          {areas.map((area) => {
+            const path = `/area/${area.slug}`;
+            const active = location.pathname === path;
+            return (
+              <Link
+                key={area.id}
+                to={path}
+                className={`areaBarLink${active ? " areaBarLinkActive" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                {area.name}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
       {open && <Cart onClose={() => setOpen(false)} />}
 
       {walletModalOpen && (

@@ -50,7 +50,9 @@ const OrdersList = () => {
       )}
 
       {orders === null ? (
-        <CircularProgress size={28} />
+        // Only still loading if nothing has failed — a failed load leaves
+        // `orders` null forever, which otherwise spins under the error.
+        !error && <CircularProgress size={28} />
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty">
           No orders yet. They'll show up here as soon as a buyer checks out.

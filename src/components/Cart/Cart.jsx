@@ -108,6 +108,11 @@ const Cart = ({ onClose }) => {
   const [error, setError] = useState(null);
   const [eligibilityStatus, setEligibilityStatus] = useState(null);
   const [txSignature, setTxSignature] = useState(null);
+  // Snapshot of everything the receipt PDF needs, taken at the moment
+  // payment succeeds — dispatch(resetCart()) clears `products` right
+  // after, so the SUCCESS screen's "Download receipt" button can't read
+  // any of this from live state by the time it's clicked.
+  const [completedOrder, setCompletedOrder] = useState(null);
   // Returned by createPaymentIntent — every downstream call (AML check,
   // build-payment-transaction) is scoped by this instead of raw
   // customer/product data, per the multitenant backend's payment-intent
@@ -335,6 +340,7 @@ const Cart = ({ onClose }) => {
       setTxSignature(null);
       setEligibilityStatus(null);
       setIntentId(null);
+      setCompletedOrder(null);
       idempotencyKeyRef.current = null;
     }, 300);
   }, [loading]);
@@ -480,6 +486,30 @@ const Cart = ({ onClose }) => {
         setTxSignature(submitRes.data.signature);
         setStep(STEP.SUCCESS);
 
+        const items = products.map((p) => ({
+          productId: p.id,
+          title: p.title,
+          quantity: p.quantity,
+          unitPriceUsdc: p.price,
+        }));
+
+        // Snapshot for the receipt PDF — taken now because
+        // dispatch(resetCart()) below wipes `products`.
+        setCompletedOrder({
+          orderId: currentOrderId,
+          date: new Date(),
+          paymentMethod,
+          txSignature: submitRes.data.signature,
+          customer: { ...customer, country: detectedCountry },
+          items,
+          totals: {
+            subtotal: netAmount(),
+            vat: vatAmount(),
+            fee: transactionFee(),
+            total: totalAmount(),
+          },
+        });
+
         // Best-effort — wrhseapi's own record of this order, for the
         // merchant's Orders tab. Never blocks or reverts the success
         // screen: the payment already went through on-chain by this
@@ -487,12 +517,7 @@ const Cart = ({ onClose }) => {
         // show up in Store Setup, not that anything needs undoing.
         recordOrder({
           productIds: products.map((p) => p.id),
-          items: products.map((p) => ({
-            productId: p.id,
-            title: p.title,
-            quantity: p.quantity,
-            unitPriceUsdc: p.price,
-          })),
+          items,
           customer: { ...customer, country: detectedCountry },
           totalAmount: totalAmount(),
           paymentMethod,
@@ -532,6 +557,95 @@ const Cart = ({ onClose }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Builds a plain, one-page PDF receipt from the completedOrder snapshot
+  // taken the moment payment succeeded (see handlePayment) and triggers a
+  // browser download. Pure client-side — no server round trip, no stored
+  // copy; if the buyer needs another one, wrhseapi's own Order row (see
+  // recordOrder above) is the durable record.
+  const handleDownloadReceipt = async () => {
+    if (!completedOrder) return;
+    const { orderId, date, paymentMethod: method, txSignature: sig, customer: buyer, items, totals } =
+      completedOrder;
+
+    // Dynamically imported (not a top-level import) so jsPDF and its
+    // html2canvas/DOMPurify dependencies only ever load for a buyer who
+    // actually clicks this button, instead of bloating the main bundle
+    // Navbar/Cart already ship on every page.
+    const { default: jsPDF } = await import("jspdf");
+    const doc = new jsPDF();
+    const left = 20;
+    const right = 190;
+    let y = 20;
+
+    doc.setFontSize(18);
+    doc.text("WRHSE Receipt", left, y);
+    y += 10;
+
+    doc.setFontSize(10);
+    doc.text(`Order: ${orderId}`, left, y);
+    y += 6;
+    doc.text(`Date: ${date.toLocaleString()}`, left, y);
+    y += 6;
+    doc.text(`Paid with: ${method}`, left, y);
+    y += 10;
+
+    doc.setFontSize(12);
+    doc.text("Billed to", left, y);
+    y += 6;
+    doc.setFontSize(10);
+    if (buyer.name) {
+      doc.text(buyer.name, left, y);
+      y += 5;
+    }
+    if (buyer.email) {
+      doc.text(buyer.email, left, y);
+      y += 5;
+    }
+    const addressLine = [buyer.address, buyer.city, buyer.province, buyer.country]
+      .filter(Boolean)
+      .join(", ");
+    if (addressLine) {
+      doc.text(addressLine, left, y);
+      y += 5;
+    }
+    y += 5;
+
+    doc.setFontSize(12);
+    doc.text("Items", left, y);
+    y += 6;
+    doc.setFontSize(10);
+    items.forEach((item) => {
+      doc.text(`${item.quantity}x ${item.title}`, left, y);
+      doc.text(`$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`, right, y, { align: "right" });
+      y += 6;
+    });
+
+    y += 2;
+    doc.line(left, y, right, y);
+    y += 8;
+
+    const row = (label, value, big) => {
+      doc.setFontSize(big ? 12 : 10);
+      doc.text(label, left, y);
+      doc.text(value, right, y, { align: "right" });
+      y += big ? 8 : 6;
+    };
+    row("Subtotal", `$${totals.subtotal.toFixed(2)}`);
+    row("VAT (16%)", `$${totals.vat.toFixed(2)}`);
+    row("Transaction fee (1%)", `$${totals.fee.toFixed(2)}`);
+    row("Total", `$${totals.total.toFixed(2)} USDC`, true);
+
+    if (sig) {
+      y += 6;
+      doc.setFontSize(9);
+      doc.text(`Transaction signature: ${sig}`, left, y);
+      y += 5;
+      doc.text(`https://solscan.io/tx/${sig}`, left, y);
+    }
+
+    doc.save(`wrhse-receipt-${orderId}.pdf`);
   };
 
   const handleCheckoutClick = () => {
@@ -707,6 +821,11 @@ const Cart = ({ onClose }) => {
               </Box>
             </DialogContent>
             <DialogActions className="paymentDialogActions" sx={{ justifyContent: "center" }}>
+              {completedOrder && (
+                <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
+                  Download receipt
+                </Button>
+              )}
               <Button className="paymentDoneBtn" onClick={handleClose}>
                 Done
               </Button>

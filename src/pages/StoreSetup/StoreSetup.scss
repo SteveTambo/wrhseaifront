@@ -266,6 +266,24 @@
   color: #555;
 }
 
+.storeSetupOrderTx {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #aaa;
+  font-family: monospace;
+
+  a {
+    color: #6c3ce9;
+    text-decoration: none;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
 .storeSetupStatusBadge--delivered {
   background: #e6f4ea;
   color: #1e7e34;

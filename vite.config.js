@@ -41,4 +41,13 @@ export default defineConfig({
     // would otherwise fire on every build with nothing left to act on.
     chunkSizeWarningLimit: 900,
   },
+
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./src/test/setup.js"],
+    // Only our own tests. Without this vitest walks node_modules and
+    // tries to run the test files shipped inside dependencies.
+    include: ["src/**/*.test.{js,jsx}"],
+  },
 });

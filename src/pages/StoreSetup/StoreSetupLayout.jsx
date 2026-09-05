@@ -268,6 +268,29 @@ const StoreSetupLayout = () => {
           </div>
         ) : (
           <>
+            {/* A merchant whose store is waiting on review can still set
+                everything up — they just aren't listed yet. Saying so
+                here is the difference between "my products aren't
+                showing, the app is broken" and a known state with a
+                reason attached. */}
+            {myStore?.status && myStore.status !== "APPROVED" && (
+              <div
+                className={`storeReviewBanner storeReviewBanner--${myStore.status.toLowerCase()}`}
+              >
+                <strong>
+                  {myStore.status === "PENDING"
+                    ? "Your store is waiting to be reviewed"
+                    : "Your store isn't listed"}
+                </strong>
+                <span>
+                  {myStore.status === "PENDING"
+                    ? "You can add products and set everything up now. Nothing is visible to buyers until it's approved."
+                    : myStore.reviewNote ||
+                      "Get in touch if you think this is a mistake."}
+                </span>
+              </div>
+            )}
+
             <nav className="storeSetupTabs">
               <NavLink to="/account/store/products" end>
                 Products

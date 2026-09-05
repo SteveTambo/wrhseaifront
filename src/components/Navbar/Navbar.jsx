@@ -437,6 +437,15 @@ const Navbar = () => {
                   <Link className="link" to="/account/store" onClick={closeMobileMenu}>
                     My store
                   </Link>
+                  {/* Rendered from the flag on /account/me, which is a
+                      convenience only — every admin route re-checks it
+                      server-side, so a forged flag reveals a link that
+                      then 404s. */}
+                  {currentUser?.isAdmin && (
+                    <Link className="link" to="/admin/stores" onClick={closeMobileMenu}>
+                      Store review
+                    </Link>
+                  )}
                   <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
                     {loggingOut ? "Logging out…" : "Log out"}
                   </button>

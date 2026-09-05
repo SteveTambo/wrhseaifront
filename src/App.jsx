@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
@@ -13,6 +13,8 @@ import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
+import RouteError from "./components/RouteError/RouteError";
+import { lazyRoute } from "./lib/lazyRoute";
 
 import "./app.scss";
 
@@ -21,24 +23,24 @@ import "./app.scss";
 // the legal pages are reached from the footer. On a cold app start that's
 // the difference between parsing them and not -- and the store-setup
 // bundle in particular pulls in the whole product form and its uploader.
-const AccountPayments = lazy(() => import("./pages/AccountPayments/AccountPayments"));
-const Profile = lazy(() => import("./pages/Profile/Profile"));
-const StoreSetupLayout = lazy(() => import("./pages/StoreSetup/StoreSetupLayout"));
-const ProductsList = lazy(() => import("./pages/StoreSetup/ProductsList"));
-const OrdersList = lazy(() => import("./pages/StoreSetup/OrdersList"));
-const TicketsList = lazy(() => import("./pages/StoreSetup/TicketsList"));
-const AdminStores = lazy(() => import("./pages/Admin/AdminStores"));
-const AdminReports = lazy(() => import("./pages/Admin/AdminReports"));
-const ProductForm = lazy(() => import("./pages/StoreSetup/ProductForm"));
-const CategoriesManager = lazy(() => import("./pages/StoreSetup/CategoriesManager"));
-const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"));
+const AccountPayments = lazyRoute(() => import("./pages/AccountPayments/AccountPayments"));
+const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
+const StoreSetupLayout = lazyRoute(() => import("./pages/StoreSetup/StoreSetupLayout"));
+const ProductsList = lazyRoute(() => import("./pages/StoreSetup/ProductsList"));
+const OrdersList = lazyRoute(() => import("./pages/StoreSetup/OrdersList"));
+const TicketsList = lazyRoute(() => import("./pages/StoreSetup/TicketsList"));
+const AdminStores = lazyRoute(() => import("./pages/Admin/AdminStores"));
+const AdminReports = lazyRoute(() => import("./pages/Admin/AdminReports"));
+const ProductForm = lazyRoute(() => import("./pages/StoreSetup/ProductForm"));
+const CategoriesManager = lazyRoute(() => import("./pages/StoreSetup/CategoriesManager"));
+const StoreProfileForm = lazyRoute(() => import("./pages/StoreSetup/StoreProfileForm"));
 // Lazy for the same reason as the rest: it's a page you navigate to, not
 // the first screen, and it carries its own sizeable stylesheet.
-const WhatIsWrhse = lazy(() => import("./pages/WhatIsWrhse/WhatIsWrhse"));
-const Contact = lazy(() => import("./pages/Contact/Contact"));
-const Terms = lazy(() => import("./pages/Legal/Terms"));
-const Privacy = lazy(() => import("./pages/Legal/Privacy"));
-const Eula = lazy(() => import("./pages/Legal/Eula"));
+const WhatIsWrhse = lazyRoute(() => import("./pages/WhatIsWrhse/WhatIsWrhse"));
+const Contact = lazyRoute(() => import("./pages/Contact/Contact"));
+const Terms = lazyRoute(() => import("./pages/Legal/Terms"));
+const Privacy = lazyRoute(() => import("./pages/Legal/Privacy"));
+const Eula = lazyRoute(() => import("./pages/Legal/Eula"));
 
 const Layout = () => {
   return (
@@ -61,6 +63,10 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
+    // Catches everything nested below, including an unmatched path. The
+    // router previously had none, so every error rendered React Router's
+    // built-in developer screen to whoever hit it.
+    errorElement: <RouteError />,
     children: [
       {
         path: "/",
@@ -166,6 +172,10 @@ const router = createBrowserRouter([
           { path: "categories", element: <CategoriesManager /> },
           { path: "profile", element: <StoreProfileForm /> },
         ],
+      },
+      {
+        path: "*",
+        element: <RouteError />,
       },
     ],
   },

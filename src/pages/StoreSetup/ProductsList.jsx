@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchMyProducts, deleteProduct } from "../../api/storeApi";
 import { useStoreSession } from "./StoreSessionContext";
+import { formatUsdc } from "../../lib/money";
 
 const ProductsList = () => {
   const { tenantSlug } = useStoreSession();
@@ -76,7 +77,7 @@ const ProductsList = () => {
                   {p.title}
                 </td>
                 <td className="storeSetupPriceCol" data-label="Price">
-                  ${p.price}
+                  ${formatUsdc(p.price)}
                 </td>
                 <td className="storeSetupQtyCol" data-label="Qty">
                   {p.quantity ?? "—"}

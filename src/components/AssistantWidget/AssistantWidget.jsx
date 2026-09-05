@@ -6,6 +6,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { askAssistant } from "../../api/assistantApi";
 import useBackButton from "../../hooks/useBackButton";
 import "./assistantWidget.scss";
+import { formatUsdc } from "../../lib/money";
 
 const GREETING = {
   id: "greeting",
@@ -95,7 +96,7 @@ const AssistantWidget = () => {
                       <li key={p.id}>
                         <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
                           {p.title || "Untitled product"}
-                          {p.price != null && ` — $${p.price}`}
+                          {p.price != null && ` — $${formatUsdc(p.price)}`}
                         </Link>
                       </li>
                     ))}

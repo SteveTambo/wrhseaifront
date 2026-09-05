@@ -1,5 +1,6 @@
 import React from "react";
 import "./Product.scss";
+import { formatUsdc } from "../../lib/money";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
@@ -157,7 +158,7 @@ const Product = () => {
                 {store.name}
               </Link>
             )}
-            <span className="price">${data?.price} USDC</span>
+            <span className="price">${formatUsdc(data?.price)} USDC</span>
             <p>{data?.description}</p>
 
             {data?.quantity > 0 ? (

@@ -32,6 +32,7 @@ const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"
 // Lazy for the same reason as the rest: it's a page you navigate to, not
 // the first screen, and it carries its own sizeable stylesheet.
 const WhatIsWrhse = lazy(() => import("./pages/WhatIsWrhse/WhatIsWrhse"));
+const Contact = lazy(() => import("./pages/Contact/Contact"));
 const Terms = lazy(() => import("./pages/Legal/Terms"));
 const Privacy = lazy(() => import("./pages/Legal/Privacy"));
 const Eula = lazy(() => import("./pages/Legal/Eula"));
@@ -77,6 +78,10 @@ const router = createBrowserRouter([
       {
         path: "/what-is-wrhse",
         element: <WhatIsWrhse />,
+      },
+      {
+        path: "/contact",
+        element: <Contact />,
       },
       {
         path: "/login",

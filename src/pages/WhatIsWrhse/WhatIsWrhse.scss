@@ -1,0 +1,875 @@
+// The "What is WRHSE" walkthrough. A few rules hold this file together,
+// and they're what keep it smooth on a phone:
+//
+// Everything that animates moves with transform and opacity only — no
+// width, top or box-shadow transitions — so nothing here forces layout or
+// paint mid-scroll. Reveals come from IntersectionObserver in the
+// component, not a scroll listener, so nothing runs per frame.
+//
+// No section is 100vh. On a phone that measurement fights the browser's
+// collapsing chrome and leaves either a gap or a cut-off; content plus
+// generous padding reads the same without the argument.
+//
+// Nothing is downloaded to draw the mock screens. The phone, cards and
+// chat below are HTML and CSS, so they stay sharp at any density, cost
+// nothing on a slow connection, and can't fall out of date with the real
+// app the way a screenshot does.
+//
+// Palette is the app's own: black on white, with the purple already used
+// for the Add-to-cart bar and the Solscan links. No new brand colour is
+// introduced here.
+
+$wiw-ink: #0a0a0a;
+$wiw-muted: #6b6b6b;
+$wiw-line: #ececec;
+$wiw-accent: #6c3ce9;
+$wiw-accent-soft: #b98bff;
+
+.whatIsWrhse {
+  color: $wiw-ink;
+  background: #fff;
+  // Children are inset individually below; this is the only place a
+  // full-bleed section could otherwise leak a horizontal scrollbar.
+  overflow-x: clip;
+
+  // ---------------------------------------------------------------- Reveal
+  .wiwReveal {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--wiw-delay, 0ms);
+
+    &.isVisible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  // ----------------------------------------------------------- Shared type
+  .wiwTitle {
+    // clamp() rather than breakpoint steps: the headline is the loudest
+    // thing on the page and should scale continuously between a 320px
+    // phone and a wide desktop, not jump at 768.
+    font-size: clamp(30px, 7vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0;
+
+    span {
+      display: block;
+      color: $wiw-accent;
+    }
+
+    &--cta {
+      max-width: 16ch;
+      margin: 0 auto;
+    }
+  }
+
+  .wiwKicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $wiw-muted;
+    margin-bottom: 18px;
+
+    &--assistant {
+      color: $wiw-accent;
+    }
+  }
+
+  .wiwLead p {
+    margin: 0;
+    font-size: clamp(15.5px, 1.9vw, 19px);
+    line-height: 1.65;
+    color: #4a4a4a;
+    max-width: 62ch;
+  }
+
+  .wiwLead + .wiwLead {
+    margin-top: 16px;
+  }
+
+  .wiwBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    // A comfortable thumb target on the smallest phone this ships to.
+    min-height: 50px;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+
+    &--primary {
+      background: $wiw-ink;
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    &--ghost {
+      border: 1px solid #d8d8d8;
+      color: $wiw-ink;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      &--primary:hover {
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      &--ghost:hover {
+        border-color: $wiw-ink;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ Hero
+  .wiwHero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 48px;
+    padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 80px) clamp(72px, 9vw, 120px);
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(108, 60, 233, 0.09), transparent 60%),
+      #fff;
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  .wiwEyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $wiw-muted;
+    margin-bottom: 22px;
+  }
+
+  .wiwEyebrowIcon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .wiwHeroTitle {
+    margin: 0;
+    font-size: clamp(38px, 8.4vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+
+    .wiwLine {
+      display: block;
+    }
+
+    .wiwLine--accent {
+      color: $wiw-accent;
+    }
+  }
+
+  .wiwHeroLead {
+    margin-top: 22px;
+
+    p {
+      margin: 0;
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.6;
+      color: #4a4a4a;
+      max-width: 46ch;
+    }
+  }
+
+  .wiwHeroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .wiwHeroStage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .wiwScrollHint {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 34px;
+    border: 1px solid #d5d5d5;
+    border-radius: 999px;
+
+    span {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 3px;
+      height: 7px;
+      margin-left: -1.5px;
+      border-radius: 999px;
+      background: #bdbdbd;
+      animation: wiwScroll 1.8s ease-in-out infinite;
+    }
+  }
+
+  // ----------------------------------------------------------- Phone mock
+  .wiwPhone {
+    position: relative;
+    width: min(300px, 78vw);
+    aspect-ratio: 300 / 610;
+    padding: 10px;
+    border-radius: 40px;
+    background: #0a0a0a;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.12),
+      0 30px 70px rgba(0, 0, 0, 0.26);
+  }
+
+  .wiwPhoneScreen {
+    position: relative;
+    height: 100%;
+    border-radius: 31px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wiwPhoneBar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 14px 5px;
+
+    span {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      background: #d0d0d0;
+
+      &:last-child {
+        width: 16px;
+      }
+    }
+  }
+
+  .wiwMockTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 14px 10px;
+    border-bottom: 1px solid #f2f2f2;
+  }
+
+  .wiwMockFlag {
+    width: 15px;
+    height: 10px;
+    border-radius: 2px;
+    // The Kenya flag the navbar shows, at mock scale — a solid swatch
+    // would read as a missing asset rather than a deliberate stand-in.
+    background: linear-gradient(#000 0 33%, #b00 33% 66%, #060 66% 100%);
+  }
+
+  .wiwMockWordmark {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .wiwMockBurger {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+
+    i {
+      width: 13px;
+      height: 1.6px;
+      border-radius: 2px;
+      background: #111;
+    }
+  }
+
+  .wiwMockHero {
+    position: relative;
+    margin: 10px 12px 0;
+    border-radius: 12px;
+    aspect-ratio: 1 / 1;
+    background:
+      linear-gradient(135deg, #3a3a3a, #101010 60%, #2c2c2c);
+  }
+
+  .wiwMockBadge {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: #fff;
+    color: #1a7f5a;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+
+  .wiwMockBody {
+    padding: 11px 14px 0;
+
+    strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    em {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-style: normal;
+      color: #8a8a8a;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  .wiwMockBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding: 10px 12px 14px;
+    border-top: 1px solid #f2f2f2;
+  }
+
+  .wiwMockQty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border: 1px solid #e4e4e4;
+    border-radius: 999px;
+    font-size: 10px;
+    color: #666;
+
+    b {
+      font-size: 10.5px;
+      color: #111;
+    }
+  }
+
+  .wiwMockCta {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 999px;
+    background: $wiw-accent;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  // Two product cards drifting beside the phone, so the hero reads as a
+  // marketplace rather than a single product page.
+  // Inset within the screen, never overhanging it. These are children of
+  // .wiwPhoneScreen, which is overflow: hidden so the mock keeps its
+  // rounded corners - so a negative offset here doesn't float the cards
+  // beside the phone, it just slices them off at the bezel.
+  .wiwMockCards {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 74px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wiwMockCard {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+
+    strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    em {
+      display: block;
+      font-size: 10px;
+      font-style: normal;
+      color: $wiw-accent;
+      font-weight: 700;
+    }
+  }
+
+  .wiwMockThumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #4a4a4a, #111);
+    flex-shrink: 0;
+
+    &--alt {
+      background: linear-gradient(135deg, #c9c9c9, #7d7d7d);
+    }
+  }
+
+  .wiwFloat {
+    animation: wiwFloat 5.5s ease-in-out infinite;
+    animation-delay: var(--wiw-float, 0s);
+  }
+
+  // -------------------------------------------------------------- Sections
+  .wiwSection {
+    padding: clamp(64px, 9vw, 116px) clamp(20px, 6vw, 80px);
+  }
+
+  .wiwSectionHead {
+    max-width: 760px;
+    margin: 0 auto clamp(36px, 5vw, 56px);
+    text-align: center;
+
+    &--left {
+      margin: 0;
+      text-align: left;
+    }
+  }
+
+  .wiwSectionHead--left .wiwLead p {
+    margin-left: 0;
+  }
+
+  .wiwSectionHead:not(.wiwSectionHead--left) .wiwLead p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  // ------------------------------------------------------------- Discovery
+  .wiwSection--discover {
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  .wiwFeatureGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwCard {
+    padding: 28px 26px;
+    border: 1px solid $wiw-line;
+    border-radius: 18px;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- Solana
+  .wiwSection--solana {
+    background: #fafafa;
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  .wiwSolanaGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(36px, 6vw, 72px);
+    align-items: start;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwWalletRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 26px;
+  }
+
+  .wiwWalletChip {
+    padding: 8px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #444;
+  }
+
+  .wiwFlow {
+    position: relative;
+  }
+
+  .wiwFlowList {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .wiwFlowStep {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    padding-left: 2px;
+
+    strong {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+  }
+
+  .wiwFlowDot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid $wiw-accent;
+  }
+
+  // The rail behind the dots. Inset top and bottom so it starts and ends
+  // at the first and last dot rather than floating past them.
+  .wiwFlowLine {
+    position: absolute;
+    left: 6px;
+    top: 11px;
+    bottom: 11px;
+    width: 1.5px;
+    background: linear-gradient($wiw-accent, rgba(108, 60, 233, 0.15));
+  }
+
+  .wiwNote {
+    max-width: 1080px;
+    margin: clamp(36px, 5vw, 56px) auto 0;
+    padding: 18px 22px;
+    border-left: 3px solid $wiw-accent;
+    background: #fff;
+    border-radius: 0 12px 12px 0;
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #4a4a4a;
+    }
+  }
+
+  // ------------------------------------------------------------- Assistant
+  .wiwSection--assistant {
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  .wiwAssistantStage {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwChat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid $wiw-line;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.08);
+  }
+
+  .wiwChatHead {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f2f2f2;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .wiwBubble {
+    align-self: flex-start;
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    background: #f2f2f2;
+    font-size: 13.5px;
+    line-height: 1.5;
+
+    &--you {
+      align-self: flex-end;
+      background: $wiw-ink;
+      color: #fff;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 4px;
+    }
+  }
+
+  .wiwBubbleBtn {
+    display: block;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  // The exchange plays in sequence once the panel is on screen. Held at
+  // opacity 0 until then, so it can't finish before it's been seen.
+  .wiwChat .wiwChatStep {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  .wiwChat.isPlaying .wiwChatStep {
+    animation: wiwChatIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--wiw-step, 0s);
+  }
+
+  .wiwAskBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 10px 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: #9a9a9a;
+
+    i {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: $wiw-ink;
+      flex-shrink: 0;
+    }
+  }
+
+  .wiwAssistantPoints {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .wiwPoint {
+    padding-left: 18px;
+    border-left: 2px solid $wiw-accent-soft;
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+  }
+
+  // --------------------------------------------------------------- Sellers
+  .wiwSection--sellers {
+    background: #fafafa;
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  .wiwSellerActions {
+    margin-top: 28px;
+  }
+
+  // ------------------------------------------------------------------- CTA
+  .wiwCta {
+    text-align: center;
+    background:
+      radial-gradient(90% 120% at 50% 0%, rgba(108, 60, 233, 0.08), transparent 65%),
+      #fff;
+  }
+
+  .wiwCtaActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  // --------------------------------------------------------------- Tablet
+  @media (max-width: 980px) {
+    .wiwHero {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding-bottom: clamp(56px, 8vw, 88px);
+    }
+
+    .wiwHeroLead p,
+    .wiwHeroActions {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .wiwHeroActions {
+      justify-content: center;
+    }
+
+    .wiwSolanaGrid,
+    .wiwAssistantStage {
+      grid-template-columns: 1fr;
+    }
+
+    .wiwSectionHead--left {
+      text-align: center;
+    }
+
+    .wiwSectionHead--left .wiwLead p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .wiwFeatureGrid {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+    }
+  }
+
+  // ---------------------------------------------------------------- Phone
+  @media (max-width: 560px) {
+    // The mock is shorter at phone width, so the cards need to sit a
+    // little higher to stay clear of the Add-to-cart bar.
+    .wiwMockCards {
+      bottom: 84px;
+    }
+
+    .wiwScrollHint {
+      display: none;
+    }
+
+    .wiwNote {
+      border-left-width: 3px;
+      padding: 16px 18px;
+    }
+  }
+}
+
+@keyframes wiwScroll {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(10px);
+    opacity: 0.35;
+  }
+}
+
+@keyframes wiwFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+
+@keyframes wiwChatIn {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+// Everything on this page is decorative motion over content that is
+// already legible without it, so honouring the OS setting costs nothing.
+// The reveal must still resolve to visible, or the page stays blank.
+@media (prefers-reduced-motion: reduce) {
+  .whatIsWrhse {
+    .wiwReveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .wiwChat .wiwChatStep {
+      opacity: 1;
+      transform: none;
+    }
+
+    .wiwChat.isPlaying .wiwChatStep,
+    .wiwFloat,
+    .wiwScrollHint span {
+      animation: none;
+    }
+  }
+}

@@ -472,6 +472,16 @@ const Navbar = () => {
             </button>
           </div>
 
+          {/* Grouped with Contact rather than the area links above: both
+              are about WRHSE itself, not somewhere to shop. */}
+          <Link
+            className="mobileMenuFootLink"
+            to="/what-is-wrhse"
+            onClick={closeMobileMenu}
+          >
+            What is WRHSE
+          </Link>
+
           {/* Neither a place to shop nor an account action, and off-site.
               It was sitting among the area links, which read as if it were
               one of them. */}
@@ -542,6 +552,12 @@ const Navbar = () => {
           </Link>
         </div>
         <div className="right">
+          <div className="item">
+            <Link className="link" to="/what-is-wrhse">
+              What is WRHSE
+            </Link>
+          </div>
+
           <div className="item">
             <a
               className="link"

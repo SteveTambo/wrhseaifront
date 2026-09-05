@@ -31,7 +31,7 @@ import {
   MenuItem,
   Autocomplete,
 } from "@mui/material";
-import { Transaction } from "@solana/web3.js";
+import { Connection, Transaction } from "@solana/web3.js";
 import { showToast } from "../../lib/toastStore";
 
 import {
@@ -72,21 +72,34 @@ const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
 
 // A built transaction's blockhash is only valid for ~150 slots (roughly
-// 60-90s). The gap between build (blockhash baked in, fee payer signs) and
-// submit is bounded by how long the buyer takes to approve in their
-// wallet, which can outlive that window. ivanaservertenant detects this
-// specifically and responds with `error.details.code === "BLOCKHASH_EXPIRED"`
-// (a 400) rather than a generic broadcast-failure 500, so it can be told
-// apart from a real on-chain rejection and retried automatically — same
-// pattern as cradleaifront's lib/hbxPurchase.js, which this was ported
-// from (that flow doesn't have this app's separate eligibility-check
-// step, so only the build/sign/submit cycle is retried here, not the
-// whole ensureIntentAndEligibility call — the wallet is already known
-// eligible for this intent from the first pass).
+// 60-90s), and the gap between building it and broadcasting it is bounded
+// by how long the buyer takes to approve in their wallet — which on
+// Android, where returning from the wallet app can also pay for an MWA
+// (re)authorization, can outlive that window.
+//
+// This used to be recovered by asking the backend to rebuild the whole
+// transaction, because the platform's fee payer had signed the message and
+// any change to it invalidated that signature. In the buyer-paid flow the
+// buyer is the sole signer, so there's no such signature to protect: a
+// stale blockhash is now fixed entirely on the client by dropping a fresh
+// one into the SAME instructions and re-signing. The buyer still has to
+// approve again, but the retry costs no server round trip and can't fail
+// on a rebuild.
 const MAX_BLOCKHASH_RETRIES = 2;
 
+// The buyer's own RPC endpoint, used to broadcast and confirm. Note this is
+// the buyer's connection, not the backend's — the amounts and destinations
+// were fixed server-side at build time and are re-verified server-side
+// against the on-chain result, so nothing here is trusted with anything but
+// getting the bytes to the cluster.
+const solanaConnection = new Connection(import.meta.env.VITE_SOLANA_RPC, "confirmed");
+
+// web3.js surfaces an expired blockhash as a plain send error rather than a
+// typed one, so this matches on the message. Kept deliberately narrow: a
+// genuine on-chain rejection must NOT be retried, or the buyer gets sent
+// back to their wallet for a payment that will never succeed.
 function isBlockhashExpiredError(err) {
-  return err?.response?.data?.error?.details?.code === "BLOCKHASH_EXPIRED";
+  return /blockhash not found|block height exceeded/i.test(err?.message || "");
 }
 
 // Two-leg checkout: pick a payment method against the order summary first,
@@ -361,26 +374,35 @@ const Cart = ({ onClose }) => {
     setStep(STEP.DETAILS);
   };
 
-  // ─── Sponsored payment (fee abstraction) ───────────────────────────────────
-  // Two-step flow against ivanaservertenant, replacing what used to be a
-  // client-built raw Transaction with hardcoded treasury/gov wallet
-  // addresses (see the CONFIG comment above for why that was broken for
-  // every tenant but whichever one matched this app's .env):
+  // ─── Buyer-paid payment ────────────────────────────────────────────────────
+  // Three steps against ivanaservertenant:
   //
-  //   1. build-payment-transaction — the backend computes order totals from
-  //      the stored intent, builds every transfer leg (treasury/gov/
-  //      platform-fee/suppliers) using THIS order's tenant's own configured
-  //      wallets, sets their fee payer as the transaction's feePayer, and
-  //      partially signs with it. The buyer pays no SOL gas.
-  //   2. The buyer's wallet adds its own signature (signTransaction, not
-  //      signAndSendTransaction — the fee payer already covers broadcast/
-  //      fees), and the result is posted to submit-payment-transaction,
-  //      which verifies nothing changed since step 1, broadcasts it, and
-  //      runs settlement (VAT/supplier records, loyalty reward).
+  //   1. build-payment-transaction with feeMode: "buyer" — the backend
+  //      computes order totals from the stored intent and builds every
+  //      transfer leg (treasury/gov/platform-fee/suppliers) using THIS
+  //      order's tenant's own configured wallets, then hands the
+  //      transaction back UNSIGNED with the buyer as its feePayer.
+  //   2. The buyer's wallet signs it, and this app broadcasts it directly
+  //      to the cluster and waits for confirmation.
+  //   3. verify-payment — the backend re-reads the confirmed transaction
+  //      and checks the actual on-chain balance delta for every leg against
+  //      the intent before recording settlement.
   //
-  // Requires the tenant to have a fee payer wallet configured in their
-  // ivanaservertenant dashboard — see AccountPayments for the tenant API
-  // key setup step this depends on.
+  // Why the build step still exists rather than constructing the
+  // transaction here: every tenant has their own treasury, gov, platform-fee
+  // and supplier wallets and their own rate table. Building client-side
+  // means shipping all of that in the bundle, which is exactly the bug this
+  // flow used to have (hardcoded addresses that were correct for one tenant
+  // and wrong for every other). Who pays the network fee and who builds the
+  // instructions are separate questions — the backend keeps the second one.
+  //
+  // Compared to the sponsored flow this replaced: no platform SOL is spent
+  // per order, there's no fee payer wallet that can run dry and take
+  // checkout down for every tenant at once, the submit round trip is gone
+  // entirely, and verification is strictly stronger (real on-chain deltas
+  // rather than the expected values the fee payer had signed for). The buyer
+  // needs a small amount of SOL for the network fee; the build step checks
+  // that up front and returns INSUFFICIENT_SOL if they don't have it.
   const handlePayment = async () => {
     setError(null);
 
@@ -431,22 +453,30 @@ const Cart = ({ onClose }) => {
         return;
       }
 
-      // Retried in full (fresh build => fresh blockhash => the wallet
-      // approves again) up to MAX_BLOCKHASH_RETRIES times if submit
-      // reports the blockhash expired — see the constant's comment above.
-      let submitRes;
-      let currentOrderId;
-      for (let attempt = 0; ; attempt++) {
-        const buildRes = await makePaymentsRequest.post(
-          "/webthree/build-payment-transaction",
-          { intentId: currentIntentId, walletAddress, paymentMethod },
-        );
-        const { orderId, transaction: serializedTransaction } = buildRes.data;
-        currentOrderId = orderId;
+      // Built ONCE. Only the blockhash is allowed to change between
+      // attempts, so the instructions the backend authored — and therefore
+      // every amount and destination — are identical on a retry to what they
+      // were on the first pass.
+      const buildRes = await makePaymentsRequest.post(
+        "/webthree/build-payment-transaction",
+        { intentId: currentIntentId, walletAddress, paymentMethod, feeMode: "buyer" },
+      );
+      const { orderId, transaction: serializedTransaction } = buildRes.data;
+      const currentOrderId = orderId;
 
+      let signature;
+      for (let attempt = 0; ; attempt++) {
+        // Rehydrated from the original bytes each pass rather than mutating
+        // the previous attempt's object, so a stale signature from a failed
+        // attempt can't ride along on the next one.
         const transaction = Transaction.from(
           Buffer.from(serializedTransaction, "base64"),
         );
+
+        if (attempt > 0) {
+          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          transaction.recentBlockhash = blockhash;
+        }
 
         let signedTransaction;
         try {
@@ -460,30 +490,40 @@ const Cart = ({ onClose }) => {
           return;
         }
 
-        const signedBase64 = signedTransaction
-          .serialize({ requireAllSignatures: false, verifySignatures: false })
-          .toString("base64");
-
         try {
-          submitRes = await makePaymentsRequest.post(
-            "/webthree/submit-payment-transaction",
-            { orderId, signedTransaction: signedBase64 },
+          signature = await solanaConnection.sendRawTransaction(
+            signedTransaction.serialize(),
+            { skipPreflight: false, maxRetries: 3 },
           );
+          await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
-        } catch (submitErr) {
-          if (isBlockhashExpiredError(submitErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+        } catch (sendErr) {
+          if (isBlockhashExpiredError(sendErr) && attempt < MAX_BLOCKHASH_RETRIES) {
             // Not silent — the buyer is about to see their wallet's
             // approval screen again for the same purchase, which would
             // otherwise look like a bug rather than an automatic retry.
             showToast("That approval took a little long — retrying…", "info");
             continue;
           }
-          throw submitErr;
+          throw sendErr;
         }
       }
 
-      if (submitRes.data?.success) {
-        setTxSignature(submitRes.data.signature);
+      // Settled server-side. The money has already moved on-chain by this
+      // point, so a failure here means "confirmed but not recorded", not
+      // "not paid" — hence the contact-us wording rather than a retry
+      // prompt. The backend's reconcile job independently sweeps intents
+      // that were paid but never verified, so this is recoverable without
+      // the buyer doing anything.
+      const verifyRes = await makePaymentsRequest.post("/webthree/verify-payment", {
+        intentId: currentIntentId,
+        signature,
+        walletAddress,
+        paymentMethod,
+      });
+
+      if (verifyRes.data?.success) {
+        setTxSignature(signature);
         setStep(STEP.SUCCESS);
 
         const items = products.map((p) => ({
@@ -523,13 +563,13 @@ const Cart = ({ onClose }) => {
           paymentMethod,
           walletAddress,
           externalOrderId: currentOrderId,
-          txSignature: submitRes.data.signature,
+          txSignature: signature,
         }).catch((err) => console.error("Could not record order:", err));
 
         dispatch(resetCart());
       } else {
         setPaymentError(
-          submitRes.data?.message ||
+          verifyRes.data?.message ||
             `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
         );
       }
@@ -547,7 +587,15 @@ const Cart = ({ onClose }) => {
         err.response?.data?.message ||
         null;
 
-      if (code === "BLOCKHASH_EXPIRED") {
+      if (code === "INSUFFICIENT_SOL") {
+        // Distinct from "not enough USDC" — the buyer has the money for the
+        // order itself and only lacks the fraction of a cent of SOL the
+        // network charges to move it, so the message has to say that
+        // clearly or it reads as a contradiction.
+        setPaymentError(
+          "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
+        );
+      } else if (isBlockhashExpiredError(err)) {
         setPaymentError("That approval took too long. Please try again.");
       } else if (serverMessage) {
         setPaymentError(serverMessage);

@@ -2,8 +2,9 @@
 
 `capacitor.config.ts`, `AndroidManifest.xml` and `MainActivity.java` are
 set up for a release build, the signing key exists, and its fingerprint is
-in `assetlinks.json`. The one remaining prerequisite is deploying the web
-app so wallets can actually read that fingerprint - see step 2.
+both in `assetlinks.json` and live on the deployed site (step 2, now done).
+
+The prerequisite that IS easy to miss is `.env.production` - see step 3.
 
 ## 1. The release keystore - already created
 
@@ -44,10 +45,19 @@ fingerprint:
 C4:89:8B:E1:EB:DC:E0:BF:67:92:8B:7C:69:05:FF:E0:22:59:44:64:A7:ED:C5:3B:DA:00:ED:0D:84:F6:B9:BA
 ```
 
-What is still outstanding is **deploying the web app** - the wallet reads
+**This is deployed and verified.** The wallet reads
 `https://wrhse.habixgroup.top/.well-known/assetlinks.json` from the live
-site, not the file in this repo. Until that deploy happens, wallet connect
-fails on-device no matter how the APK is built.
+site, not the file in this repo; that URL serves the JSON (the catch-all
+rewrite in `vercel.json` does not swallow it) and the fingerprint it
+returns matches `wrhse-release.jks` exactly. Re-check with:
+
+```bash
+curl -s https://wrhse.habixgroup.top/.well-known/assetlinks.json
+```
+
+If that ever returns HTML instead of JSON, the static file has stopped
+being served ahead of the SPA rewrite and wallet connect will fail
+on-device no matter how the APK is built.
 
 To re-derive the fingerprint later:
 
@@ -78,10 +88,41 @@ For a Play upload use `./gradlew bundleRelease` instead, which produces an
 project. Running Gradle without it ships whatever web assets were last
 copied, which during development is rarely what you meant.
 
+### The APK's config comes from `.env.production`, not `.env`
+
+Vite inlines `import.meta.env.*` at build time, and `.env` is the LOCAL
+dev config - localhost API, Solana devnet. `.env.production` (repo root)
+overrides it for a production build and is what makes the APK point at
+mainnet and the live API. Do not delete it, and do not assume `.env` is
+harmless: without the override the APK fails three ways at once, none of
+them with an obvious error.
+
+- The API is unreachable. `AndroidManifest.xml` sets
+  `usesCleartextTraffic="false"`, so plain `http://localhost` is blocked
+  outright and the app can't even load a catalog.
+- The navbar reads a USDC balance off the devnet mint, which a real
+  wallet has no account for, so it shows nothing.
+- `Cart.jsx` broadcasts to devnet a transaction meant for mainnet.
+  `MwaPlugin.kt` authorizes on `Solana.Mainnet`, so the wallet and the
+  web layer end up on different clusters and checkout cannot succeed.
+
+To confirm a build picked the right config up, grep the output before
+handing it to Gradle - this should print nothing:
+
+```bash
+grep -l "api.devnet.solana.com\|localhost:1337" dist/assets/*.js
+```
+
+Note that a host's dashboard env vars (Vercel, CI) take precedence over
+`.env.production`, since Vite applies `process.env` last. That is why the
+deployed site can differ from a local build even on the same commit.
+
 ## 4. Before each release
 
+- Confirm `.env.production` is present and the grep above is silent.
 - Bump `versionCode` (must increase on every upload) and `versionName` in
-  `android/app/build.gradle`.
+  `android/app/build.gradle`. Still `1` / `1.0` - fine for the first
+  submission, must increase for every one after it.
 - Confirm `webContentsDebuggingEnabled` is still `false` in
   `capacitor.config.ts`. It disables the Chrome DevTools remote inspector
   against the shipped app.

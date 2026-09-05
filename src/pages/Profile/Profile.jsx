@@ -64,9 +64,13 @@ const Profile = () => {
     let cancelled = false;
     fetchAccount()
       .then((data) => {
-        if (!cancelled) {
-          setProfileForm({ username: data.username, email: data.email });
-        }
+        if (cancelled) return;
+        setProfileForm({ username: data.username, email: data.email });
+        // Refresh the cached copy too. redux-persist holds whatever shape
+        // the user had at their last login, so a field added since then
+        // (isAdmin, which decides whether the Store review nav appears)
+        // would otherwise stay missing until they logged out and back in.
+        dispatch(setCredentials({ user: data }));
       })
       .catch(() => {
         // Fall back silently to whatever redux already has (set below via

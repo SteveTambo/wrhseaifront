@@ -27,6 +27,7 @@ const StoreSetupLayout = lazy(() => import("./pages/StoreSetup/StoreSetupLayout"
 const ProductsList = lazy(() => import("./pages/StoreSetup/ProductsList"));
 const OrdersList = lazy(() => import("./pages/StoreSetup/OrdersList"));
 const TicketsList = lazy(() => import("./pages/StoreSetup/TicketsList"));
+const AdminStores = lazy(() => import("./pages/Admin/AdminStores"));
 const ProductForm = lazy(() => import("./pages/StoreSetup/ProductForm"));
 const CategoriesManager = lazy(() => import("./pages/StoreSetup/CategoriesManager"));
 const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"));
@@ -83,6 +84,17 @@ const router = createBrowserRouter([
       {
         path: "/contact",
         element: <Contact />,
+      },
+      {
+        // Behind ProtectedRoute only for the login requirement — the
+        // admin check itself is server-side on every request, so a
+        // non-admin who reaches this page just gets 404s from the API.
+        path: "/admin/stores",
+        element: (
+          <ProtectedRoute>
+            <AdminStores />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/login",

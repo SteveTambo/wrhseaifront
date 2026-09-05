@@ -28,6 +28,7 @@ const ProductsList = lazy(() => import("./pages/StoreSetup/ProductsList"));
 const OrdersList = lazy(() => import("./pages/StoreSetup/OrdersList"));
 const TicketsList = lazy(() => import("./pages/StoreSetup/TicketsList"));
 const AdminStores = lazy(() => import("./pages/Admin/AdminStores"));
+const AdminReports = lazy(() => import("./pages/Admin/AdminReports"));
 const ProductForm = lazy(() => import("./pages/StoreSetup/ProductForm"));
 const CategoriesManager = lazy(() => import("./pages/StoreSetup/CategoriesManager"));
 const StoreProfileForm = lazy(() => import("./pages/StoreSetup/StoreProfileForm"));

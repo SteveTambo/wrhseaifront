@@ -24,3 +24,21 @@ export async function setStoreStatus(id, status, note) {
   const { data } = await client.patch(`/admin/stores/${id}/status`, { status, note });
   return data.data;
 }
+
+// GET /admin/reports?status=OPEN — grouped by target, worst first.
+export async function fetchReports(status) {
+  const { data } = await client.get("/admin/reports", { params: { status } });
+  return data; // { data: [groups], counts: { OPEN, ACTIONED, DISMISSED } }
+}
+
+// PATCH /admin/reports/target — resolves every report about one target.
+// Per target, not per report: the admin decides about the store, not
+// about each person who complained about it.
+export async function resolveReports(targetType, targetId, status) {
+  const { data } = await client.patch("/admin/reports/target", {
+    targetType,
+    targetId,
+    status,
+  });
+  return data.data;
+}

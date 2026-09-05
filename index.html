@@ -46,7 +46,24 @@
       property="og:description"
       content="An exclusive giveaway pop-up marketplace built on Solana — shop drops from independent artists and brands, paid for in USDC (or $HBX)."
     />
-    <meta property="og:image" content="https://wrhse.habixgroup.top/img/logo.png" />
+    <!-- NOT /img/logo.png. That file is the marketing lockup: a palette PNG
+         that is 77% transparent, with #373737 ink. Every scraper flattens a
+         transparent image onto its own background, and on a dark chat UI
+         (Instagram, WhatsApp, Discord) dark-grey ink on near-black came out
+         effectively invisible - the shared card looked blank. This is the
+         same lockup pre-flattened onto opaque white at the 1.91:1 ratio
+         scrapers crop to, so what they receive is already the finished
+         image. Same reason the touch icons below don't use it either.
+
+         The dimensions are declared because Facebook/LinkedIn reserve the
+         card's space from these before the image itself finishes loading;
+         without them the preview can collapse to a small thumbnail. -->
+    <meta property="og:image" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
+    <meta property="og:image:secure_url" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="WRHSE - innovative fashion, est 2025, Nairobi City" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -55,7 +72,8 @@
       name="twitter:description"
       content="An exclusive giveaway pop-up marketplace built on Solana — shop drops from independent artists and brands, paid for in USDC (or $HBX)."
     />
-    <meta name="twitter:image" content="https://wrhse.habixgroup.top/img/logo.png" />
+    <meta name="twitter:image" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
+    <meta name="twitter:image:alt" content="WRHSE - innovative fashion, est 2025, Nairobi City" />
 
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"

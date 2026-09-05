@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useBackButton from "../../hooks/useBackButton";
 import "./Cart.scss";
+import { formatUsdc } from "../../lib/money";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
@@ -852,7 +853,7 @@ const Cart = ({ onClose }) => {
                         <AddIcon fontSize="inherit" />
                       </button>
                     </div>
-                    <div className="price">${item.price} USDC</div>
+                    <div className="price">${formatUsdc(item.price)} USDC</div>
                   </div>
                   <button
                     type="button"

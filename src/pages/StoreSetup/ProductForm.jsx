@@ -112,6 +112,7 @@ const ProductForm = () => {
   // null while unknown, so the selector doesn't flip from one kind to the
   // other after the profile arrives.
   const [isEventsStore, setIsEventsStore] = useState(null);
+  const [storeLookupFailed, setStoreLookupFailed] = useState(false);
   const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
@@ -136,9 +137,16 @@ const ProductForm = () => {
   useEffect(() => {
     fetchMyStoreProfile()
       .then((store) => setIsEventsStore(store?.area?.slug === EVENTS_AREA_SLUG))
-      // A merchant who hasn't set a profile yet has no area, so this is
-      // not an events store as far as the form is concerned.
-      .catch(() => setIsEventsStore(false));
+      // A merchant who hasn't set a profile yet legitimately has no area,
+      // so falling back to "not an events store" is right for them. But a
+      // network failure lands here too, and for an events merchant that
+      // would silently save a listing with no ticket stage — which sells
+      // fine and then admits nobody. Flagged so the form can say so rather
+      // than quietly producing a broken listing.
+      .catch(() => {
+        setStoreLookupFailed(true);
+        setIsEventsStore(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -185,6 +193,17 @@ const ProductForm = () => {
     if (isSubmitting) return;
 
     if (!e.target.reportValidity()) {
+      return;
+    }
+
+    // isEventsStore is null until the store profile arrives, and the
+    // fields below read it as a plain boolean — so submitting during that
+    // window saved eventStage: null on what should have been a ticket.
+    // The selector isn't rendered yet either, so nothing looked wrong: the
+    // listing sold and then minted no tickets. Wait for the answer instead
+    // of guessing at it.
+    if (isEventsStore === null) {
+      setError("Still loading your store details — try again in a moment.");
       return;
     }
 
@@ -340,6 +359,17 @@ const ProductForm = () => {
                     onChange={setField("vendor")}
                   />
                 </div>
+
+                {storeLookupFailed && (
+                  <div className="item">
+                    <p className="productFormWarning">
+                      Couldn&apos;t load your store profile, so ticket settings
+                      aren&apos;t available. If this is an events store, reload
+                      before saving — otherwise the listing will sell without
+                      issuing tickets.
+                    </p>
+                  </div>
+                )}
 
                 {isEventsStore ? (
                   <div className="item">
@@ -511,7 +541,7 @@ const ProductForm = () => {
               </div>
             </div>
 
-            <button className="sendButton" type="submit" disabled={isSubmitting}>
+            <button className="sendButton" type="submit" disabled={isSubmitting || isEventsStore === null}>
               <span>
                 {isSubmitting
                   ? isEditMode

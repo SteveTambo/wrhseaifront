@@ -989,3 +989,15 @@
   background: #f2f2f2;
   color: #666;
 }
+
+// Shown on the product form when the store-profile lookup failed, so a
+// merchant can't silently publish an event listing that issues no tickets.
+.productFormWarning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #8a5300;
+  font-size: 13px;
+  line-height: 1.5;
+}

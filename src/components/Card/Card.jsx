@@ -1,5 +1,6 @@
 import React from "react";
 import "./Card.scss";
+import { formatUsdc } from "../../lib/money";
 import { Link } from "react-router-dom";
 
 // Mirrors the EventStage enum in wrhseapi's schema.prisma. Only set on
@@ -37,8 +38,8 @@ const Card = ({ item, storeName }) => {
         {storeName && <span className="storeLabel">{storeName}</span>}
         <h2>{item.title}</h2>
         <div className="prices">
-          <h3>$USDC{item.oldPrice || Number(item.price) + 4}</h3>
-          <h3>$USDC{item.price}</h3>
+          <h3>$USDC{formatUsdc(item.oldPrice ?? Number(item.price) + 4)}</h3>
+          <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
       </div>
     </Link>

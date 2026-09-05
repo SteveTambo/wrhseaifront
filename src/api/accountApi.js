@@ -21,3 +21,13 @@ export async function changePassword({ currentPassword, password }) {
   const { data } = await client.post("/account/change-password", { currentPassword, password });
   return data; // { message }
 }
+
+// DELETE /account/me — irreversible. Re-authenticates with the password
+// rather than relying on the session cookie alone (see the backend's
+// deleteAccountSchema), so an unattended unlocked device can't destroy
+// the account. The server clears the auth cookie in its response, so
+// there's no separate logout call to make afterwards.
+export async function deleteAccount({ password }) {
+  const { data } = await client.delete("/account/me", { data: { password } });
+  return data; // { message }
+}

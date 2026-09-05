@@ -126,6 +126,9 @@ const Cart = ({ onClose }) => {
   // after, so the SUCCESS screen's "Download receipt" button can't read
   // any of this from live state by the time it's clicked.
   const [completedOrder, setCompletedOrder] = useState(null);
+  // Set when recordOrder rejects. Only surfaced on the success screen,
+  // because by then the payment itself has already succeeded.
+  const [orderRecordFailed, setOrderRecordFailed] = useState(false);
   // Returned by createPaymentIntent — every downstream call (AML check,
   // build-payment-transaction) is scoped by this instead of raw
   // customer/product data, per the multitenant backend's payment-intent
@@ -354,6 +357,7 @@ const Cart = ({ onClose }) => {
       setEligibilityStatus(null);
       setIntentId(null);
       setCompletedOrder(null);
+    setOrderRecordFailed(false);
       idempotencyKeyRef.current = null;
     }, 300);
   }, [loading]);
@@ -564,7 +568,26 @@ const Cart = ({ onClose }) => {
           walletAddress,
           externalOrderId: currentOrderId,
           txSignature: signature,
-        }).catch((err) => console.error("Could not record order:", err));
+        })
+          .then((saved) => {
+            // Admission tickets are minted server-side for any event
+            // listing in this order (see wrhseapi's order.controller) and
+            // come back on this response only. Fold them into the snapshot
+            // so the success screen can offer the PDF.
+            if (saved?.tickets?.length) {
+              setCompletedOrder((prev) => (prev ? { ...prev, tickets: saved.tickets } : prev));
+            }
+          })
+          .catch((err) => {
+            console.error("Could not record order:", err);
+            // For ordinary goods this is cosmetic — the payment already
+            // settled on-chain and the merchant can reconcile from the
+            // signature. For an event it is not: the tickets are minted by
+            // that same call, so if it failed there is nothing to admit
+            // the buyer with and they need to know now, while they still
+            // have the screen in front of them.
+            setOrderRecordFailed(true);
+          });
 
         dispatch(resetCart());
       } else {
@@ -694,6 +717,77 @@ const Cart = ({ onClose }) => {
     }
 
     doc.save(`wrhse-receipt-${orderId}.pdf`);
+  };
+
+  // Builds one A6-ish page per admission ticket, each carrying its own QR.
+  //
+  // One page per ticket rather than one sheet listing all of them: each
+  // code is redeemed separately at the door, so a group arriving apart
+  // needs to be able to send each other a single page. jsPDF is imported
+  // lazily here for the same reason as the receipt — neither library
+  // should be in the bundle for buyers who never check out.
+  const handleDownloadTickets = async () => {
+    if (!completedOrder?.tickets?.length) return;
+
+    const { orderId, date, customer: buyer, tickets } = completedOrder;
+    const [{ default: jsPDF }, QRCode] = await Promise.all([
+      import("jspdf"),
+      import("qrcode"),
+    ]);
+
+    const doc = new jsPDF({ unit: "mm", format: "a6" });
+    const W = doc.internal.pageSize.getWidth();
+
+    for (let i = 0; i < tickets.length; i += 1) {
+      const t = tickets[i];
+      if (i > 0) doc.addPage();
+
+      // The QR carries a verify URL rather than the bare code, so a
+      // phone's stock camera resolves it to something actionable instead
+      // of showing 22 characters of base64 and leaving the door to type
+      // them. The merchant's scanner reads the code back out of the path.
+      const verifyUrl = `${window.location.origin}/verify/${t.code}`;
+      const qr = await QRCode.toDataURL(verifyUrl, {
+        margin: 1,
+        width: 512,
+        errorCorrectionLevel: "M",
+      });
+
+      doc.setFillColor(0, 0, 0);
+      doc.rect(0, 0, W, 18, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.text("WRHSE", 10, 12);
+      doc.setFontSize(8);
+      doc.text("ADMIT ONE", W - 10, 12, { align: "right" });
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(13);
+      doc.text(doc.splitTextToSize(t.productTitle, W - 20), 10, 28);
+
+      doc.setFontSize(8);
+      doc.setTextColor(110, 110, 110);
+      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, 40);
+      if (buyer?.name) doc.text(buyer.name, 10, 45);
+      doc.text(new Date(date).toLocaleString(), 10, 50);
+
+      const qrSize = 46;
+      doc.addImage(qr, "PNG", (W - qrSize) / 2, 56, qrSize, qrSize);
+
+      doc.setFontSize(7);
+      doc.setTextColor(140, 140, 140);
+      // The code is printed under the QR as a fallback: a cracked screen,
+      // a bad print or a scanner that won't focus shouldn't stop someone
+      // getting in, and the door can key it in by hand.
+      doc.text(t.code, W / 2, 108, { align: "center" });
+      doc.text(`Order ${orderId}`, W / 2, 113, { align: "center" });
+      doc.setFontSize(6.5);
+      doc.text("Valid for one admission. Scannable at the door.", W / 2, 120, {
+        align: "center",
+      });
+    }
+
+    doc.save(`wrhse-tickets-${orderId}.pdf`);
   };
 
   const handleCheckoutClick = () => {
@@ -866,9 +960,24 @@ const Cart = ({ onClose }) => {
                     </Link>
                   </Typography>
                 )}
+                {orderRecordFailed && (
+                  <Alert severity="warning" sx={{ mt: 2, textAlign: "left" }}>
+                    Your payment went through, but we couldn&apos;t save the order
+                    record. If this purchase included event tickets, email{" "}
+                    <strong>main@habixgroup.top</strong> with your transaction
+                    signature and we&apos;ll issue them.
+                  </Alert>
+                )}
               </Box>
             </DialogContent>
             <DialogActions className="paymentDialogActions" sx={{ justifyContent: "center" }}>
+              {completedOrder?.tickets?.length > 0 && (
+                <Button className="paymentDoneBtn" onClick={handleDownloadTickets}>
+                  {completedOrder.tickets.length > 1
+                    ? `Download ${completedOrder.tickets.length} tickets`
+                    : "Download ticket"}
+                </Button>
+              )}
               {completedOrder && (
                 <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
                   Download receipt

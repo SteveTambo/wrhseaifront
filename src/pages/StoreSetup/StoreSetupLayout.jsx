@@ -273,6 +273,10 @@ const StoreSetupLayout = () => {
                 Products
               </NavLink>
               <NavLink to="/account/store/orders">Orders</NavLink>
+              {/* Next to Orders rather than at the end: for an events
+                  merchant this is the tab they live in on the night, and
+                  it's the same list of sales seen from the door. */}
+              <NavLink to="/account/store/tickets">Tickets</NavLink>
               <NavLink to="/account/store/categories">Categories</NavLink>
               <NavLink to="/account/store/profile">Store Profile</NavLink>
             </nav>

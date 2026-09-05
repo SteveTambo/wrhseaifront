@@ -18,8 +18,12 @@ const Footer = () => {
         <div className="item">
           <h1>Contact</h1>
           <span>
-            Want to hear more from us? Reach us via our dedicated communication
-            form by clicking the contact link in the navigation bar above
+            A question about an order, a delivery, or selling on WRHSE?{" "}
+            {/* Was "click the contact link in the navigation bar above",
+                which asked the reader to go hunting for it — and on a phone
+                that link lives inside the collapsed menu, so it isn't
+                visible from here at all. */}
+            <Link to="/contact">Send us a message</Link>.
           </span>
         </div>
       </div>

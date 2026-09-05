@@ -98,6 +98,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: "/admin/reports",
+        element: (
+          <ProtectedRoute>
+            <AdminReports />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "/login",
         element: <Login />,
       },

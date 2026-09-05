@@ -57,9 +57,9 @@ const Login = () => {
       <Box className="loginBrandPanel">
         <Typography className="loginBrandWordmark">WRHSE</Typography>
         <Typography className="loginBrandTagline">
-          An exclusive giveaway pop-up marketplace built on Solana — shop
-          drops from independent artists and brands, paid for in USDC (or
-          $HBX).
+          A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
+          across Fashion, Merchandise, Accessories and Events, and close it
+          when you&apos;re done — paid in USDC (or $HBX).
         </Typography>
         <Typography className="loginBrandFootnote">
           Powered by IVANA Engine

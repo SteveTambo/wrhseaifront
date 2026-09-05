@@ -8,8 +8,9 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
 import Cart from "../Cart/Cart";
 import { useSelector, useDispatch } from "react-redux";
-import { selectIsAuthenticated, selectCurrentUser, logout } from "../../redux/authSlice";
+import { selectIsAuthenticated, selectCurrentUser, logout, setCredentials } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
+import { fetchAccount } from "../../api/accountApi";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { fetchMyOrders } from "../../api/storeApi";
 import { getLastSeenOrdersAt } from "../../lib/orderNotifications";
@@ -44,6 +45,31 @@ const Navbar = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
+
+  // Refresh the cached account once per load.
+  //
+  // redux-persist stores whatever shape the user had at their last login,
+  // so any field added to the API since then stays missing until they log
+  // out and back in — which is how an account that had just been granted
+  // admin still saw no admin links. Re-reading it here keeps the cached
+  // identity current for this and anything added later.
+  //
+  // Failures are ignored on purpose: this is a refresh, not an auth
+  // check, and logging someone out over a flaky request would be a much
+  // worse outcome than a slightly stale menu.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    fetchAccount()
+      .then((user) => {
+        if (!cancelled) dispatch(setCredentials({ user }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
   const [areas, setAreas] = useState([]);
   const [countryCode, setCountryCode] = useState("ke");
   const [newOrdersCount, setNewOrdersCount] = useState(0);
@@ -442,9 +468,14 @@ const Navbar = () => {
                       server-side, so a forged flag reveals a link that
                       then 404s. */}
                   {currentUser?.isAdmin && (
-                    <Link className="link" to="/admin/stores" onClick={closeMobileMenu}>
-                      Store review
-                    </Link>
+                    <>
+                      <Link className="link" to="/admin/stores" onClick={closeMobileMenu}>
+                        Store review
+                      </Link>
+                      <Link className="link" to="/admin/reports" onClick={closeMobileMenu}>
+                        Reports
+                      </Link>
+                    </>
                   )}
                   <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
                     {loggingOut ? "Logging out…" : "Log out"}
@@ -617,6 +648,29 @@ const Navbar = () => {
                       >
                         Store setup
                       </Link>
+                      {/* The account menu exists twice — this desktop
+                          dropdown and the mobile sheet above — so an entry
+                          added to one is silently missing from the other.
+                          Both are gated on the same flag; the routes
+                          re-check it server-side regardless. */}
+                      {currentUser?.isAdmin && (
+                        <>
+                          <Link
+                            className="link"
+                            to="/admin/stores"
+                            onClick={() => setAccountMenuOpen(false)}
+                          >
+                            Store review
+                          </Link>
+                          <Link
+                            className="link"
+                            to="/admin/reports"
+                            onClick={() => setAccountMenuOpen(false)}
+                          >
+                            Reports
+                          </Link>
+                        </>
+                      )}
                       <button className="accountMenuLogout" onClick={handleLogout} disabled={loggingOut}>
                         {loggingOut ? "Logging out…" : "Log out"}
                       </button>

@@ -1,0 +1,64 @@
+import React from "react";
+import { Link, useRouteError } from "react-router-dom";
+import "./RouteError.scss";
+
+// What a user sees when a route throws.
+//
+// Until this existed the router had no errorElement at all, so every
+// failure — a 404, a chunk that wouldn't load, an exception in a page —
+// rendered React Router's built-in developer screen, complete with
+// "Hey developer 👋" and advice about adding an errorElement. Shipping
+// that to buyers is bad on its own; shipping it in an app under review
+// for an app store is worse.
+//
+// Deliberately plain: it says what happened, offers the two things that
+// actually help (reload, or go home), and doesn't pretend to diagnose.
+const RouteError = () => {
+  const error = useRouteError();
+
+  // Two ways to land here, and they deserve different words.
+  //
+  // A thrown 404 comes from the router. But the catch-all route ("*")
+  // renders this component directly, with nothing thrown at all — so
+  // "no error object" also means the URL simply didn't match anything,
+  // and telling that person "something went wrong, that's on us" would
+  // be both wrong and slightly alarming.
+  const notFound = error?.status === 404 || !error;
+
+  // The stale-deploy case. lazyRoute already reloads once on its own, so
+  // reaching here means that didn't fix it — usually offline.
+  const chunkFailed = /dynamically imported module|Importing a module script failed/i.test(
+    error?.message || "",
+  );
+
+  return (
+    <div className="routeError">
+      <div className="routeErrorCard">
+        <h1>
+          {notFound
+            ? "That page doesn't exist"
+            : chunkFailed
+              ? "Couldn't finish loading"
+              : "Something went wrong"}
+        </h1>
+        <p>
+          {notFound
+            ? "The link may be out of date, or the page may have moved."
+            : chunkFailed
+              ? "Part of the app didn't load. This is usually a connection problem — try again."
+              : "That's on us. Reloading usually clears it."}
+        </p>
+        <div className="routeErrorActions">
+          {!notFound && (
+            <button type="button" onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          )}
+          <Link to="/">Back to the marketplace</Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default RouteError;

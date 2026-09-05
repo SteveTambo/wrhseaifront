@@ -1,5 +1,19 @@
 {
+  "//": [
+    "The SPA fallback, with one exclusion that matters.",
+    "",
+    "A bare /(.*) rewrote EVERY unmatched path to index.html — including",
+    "/assets/*. Vercel serves real static files ahead of rewrites, so this",
+    "only bit on files that don't exist: a content-hashed chunk from a",
+    "previous deploy came back 200 with an HTML body instead of 404. The",
+    "browser asked for a JavaScript module, got a web page, and failed with",
+    "'Failed to fetch dynamically imported module' — which is a far more",
+    "confusing symptom than the honest 404 underneath it.",
+    "",
+    "Excluding /assets means a missing chunk 404s, which is both truthful",
+    "and what lazyRoute.js keys off to reload into the current deploy."
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ]
 }

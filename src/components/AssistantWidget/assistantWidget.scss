@@ -8,8 +8,16 @@
   // --kb keeps the launcher above the soft keyboard. That only matters in
   // the browser build: the Android one resizes the WebView instead, so --kb
   // stays 0 there and this reduces to the inset.
+  //
+  // Held in a variable because the panel's height has to subtract the same
+  // offset to know how much room is actually left above the launcher. The
+  // two were previously independent, so the product page's bottom bar
+  // (which raises the launcher, below) pushed the panel off the top of the
+  // screen without anything capping it.
+  --assistantBottom: calc(max(20px, var(--sab)) + var(--kb));
+
   right: max(20px, var(--sar));
-  bottom: calc(max(20px, var(--sab)) + var(--kb));
+  bottom: var(--assistantBottom);
   z-index: 900; // Below the cart overlay (998/999), above ordinary page content.
 
   .assistantLauncher {
@@ -216,16 +224,30 @@
   }
 
   @media (max-width: 480px) {
+    --assistantBottom: calc(max(12px, var(--sab)) + var(--kb));
+
     right: max(12px, var(--sar));
-    bottom: calc(max(12px, var(--sab)) + var(--kb));
 
     .assistantPanel {
       width: calc(100vw - 24px);
-      // A chat thread on a phone should get the screen, not a 440px box
-      // floating in the middle of it. Bounded by the status bar at the top
-      // and the launcher at the bottom, so both stay reachable.
-      height: calc(100dvh - var(--sat) - var(--sab) - 100px);
-      max-height: none;
+      // Sized to the conversation, not to the screen. Filling the viewport
+      // made an FAQ bot read as a full-screen takeover the page had been
+      // replaced by, and buried the content the question was about - the
+      // product being asked about should stay visible behind it.
+      //
+      // 58dvh still shows several exchanges before scrolling; min-height
+      // keeps it usable on a short/landscape screen where 58% is tiny.
+      height: 58dvh;
+      // Kept low deliberately: min-height beats max-height in the CSS
+      // cascade, so a floor set too high would win against the clamp below
+      // and push the panel back off the top of a short (landscape) screen -
+      // the exact failure this rule exists to prevent. 240px clears the
+      // shortest phone landscape viewport with room to spare.
+      min-height: 240px;
+      // The real ceiling: whatever is left between the status bar and the
+      // launcher. --assistantBottom is the launcher's own offset, 68px is
+      // the panel's gap above it, 12px keeps it off the status bar.
+      max-height: calc(100dvh - var(--sat) - var(--assistantBottom) - 80px);
     }
   }
 }
@@ -240,7 +262,10 @@
 // does not add --sab again on top of it.
 body.hasBottomBar .assistantWidget {
   @media (max-width: 768px) {
-    bottom: calc(var(--bottomBarH, 96px) + 16px + var(--kb));
+    // Sets the shared variable rather than `bottom` directly, so the
+    // panel's max-height above shrinks by the same amount and the panel
+    // still can't grow past the status bar on a product page.
+    --assistantBottom: calc(var(--bottomBarH, 96px) + 16px + var(--kb));
   }
 }
 

@@ -101,18 +101,27 @@ function TagGlyph({ className = "" }) {
   );
 }
 
+// Deliberately names the trades rather than saying "independent brands"
+// and leaving everyone else to wonder whether they count. WRHSE was built
+// for local fashion houses, labels, tailors, studios, artists, creatives,
+// event companies and small businesses — copy that only talks about
+// clothing drops quietly tells four of those they're in the wrong place.
 const DISCOVERY = [
   {
-    title: "Drops, not endless aisles",
-    body: "WRHSE is a pop-up. Stores open with a run of pieces, sell through, and close — so what you're looking at is what's actually available right now.",
+    title: "Fashion houses and labels",
+    body: "A full collection or a handful of pieces. Set up a storefront, list what you're selling, and keep the margin a reseller would have taken.",
   },
   {
-    title: "Independent brands",
-    body: "Every store is run by the people who make the thing. Browse by area, open a store, see who's behind it and how to reach them.",
+    title: "Tailors and workshops",
+    body: "Made-to-order and commissions belong here too. List what you offer, take the payment up front, and talk to the customer directly about the rest.",
   },
   {
-    title: "Straight from the seller",
-    body: "No reseller in the middle marking it up. You buy from the brand, and they ship it to you.",
+    title: "Artists and creatives",
+    body: "Prints, one-offs, editions, merch. Whether you're selling a run of a hundred or a single original, it works the same way.",
+  },
+  {
+    title: "Events and ticketing",
+    body: "Event companies and promoters sell tickets through the Events area, with early bird, advance and sold-out stages on each listing.",
   },
 ];
 
@@ -122,8 +131,8 @@ const ASSISTANT_POINTS = [
     body: "How payment works, which wallets connect, where it ships, what happens if something arrives wrong.",
   },
   {
-    title: "It finds pieces",
-    body: "Ask for something in the catalogue and it comes back with the products, each one a tap from its page.",
+    title: "It finds listings",
+    body: "Ask for something in the catalogue — a garment, a print, a ticket — and it comes back with the listings, each one a tap from its page.",
   },
   {
     title: "No account needed",
@@ -151,24 +160,25 @@ function WhatIsWrhse() {
 
           <h1 className="wiwHeroTitle">
             <Reveal as="span" className="wiwLine" delay={80}>
-              A pop-up shop
+              Buy direct from
             </Reveal>
             <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
-              that pays in USDC.
+              the people behind it.
             </Reveal>
           </h1>
 
           <Reveal className="wiwHeroLead" delay={300}>
             <p>
-              WRHSE is a marketplace for limited drops from independent artists
-              and brands. You pay from your own Solana wallet, the brand ships
-              it to you, and the receipt is on-chain. No card details, anywhere.
+              WRHSE is a marketplace for local fashion houses, brands, tailors,
+              artists, creatives, event companies and independent businesses.
+              You pay from your own Solana wallet, and the money goes to the
+              people who made or ran the thing — not to anyone in between.
             </p>
           </Reveal>
 
           <Reveal className="wiwHeroActions" delay={420}>
             <Link to="/" className="wiwBtn wiwBtn--primary">
-              Browse the drops
+              Browse the marketplace
             </Link>
             <a href="#how" className="wiwBtn wiwBtn--ghost">
               How it works
@@ -205,19 +215,22 @@ function WhatIsWrhse() {
               </span>
               <span className="wiwMockCta">Add to cart</span>
             </div>
+            {/* One garment, one ticket. The mock is the fastest read on the
+                page, so an all-clothing one says "fashion marketplace"
+                before the copy gets a chance to say otherwise. */}
             <div className="wiwMockCards" aria-hidden="true">
               <div className="wiwMockCard wiwFloat" style={{ "--wiw-float": "0s" }}>
                 <span className="wiwMockThumb" />
                 <div>
-                  <strong>Bandana</strong>
-                  <em>4 USDC</em>
+                  <strong>Tailored shirt</strong>
+                  <em>Made to order</em>
                 </div>
               </div>
               <div className="wiwMockCard wiwFloat" style={{ "--wiw-float": "1.4s" }}>
                 <span className="wiwMockThumb wiwMockThumb--alt" />
                 <div>
-                  <strong>Crew Neck</strong>
-                  <em>25 USDC</em>
+                  <strong>Live session · ticket</strong>
+                  <em>Early bird</em>
                 </div>
               </div>
             </div>
@@ -234,13 +247,13 @@ function WhatIsWrhse() {
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">The marketplace</Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Small runs from <span>people who make things.</span>
+            One floor, <span>every kind of business.</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              The floor is split into areas — Fashion, Merchandise,
-              Accessories, Events. Each one holds the stores trading in it, and
-              each store holds its own drop.
+              It&apos;s split into areas — Fashion, Merchandise, Accessories
+              and Events. Each holds the storefronts trading in it, and each
+              storefront is run by whoever is actually behind the work.
             </p>
           </Reveal>
         </div>
@@ -298,8 +311,11 @@ function WhatIsWrhse() {
               <li className="wiwFlowStep">
                 <span className="wiwFlowDot" aria-hidden="true" />
                 <div>
-                  <strong>Pick your pieces</strong>
-                  <p>Add to cart across stores, then check out once.</p>
+                  <strong>Fill your cart</strong>
+                  <p>
+                    Add from as many storefronts as you like, then check out
+                    once.
+                  </p>
                 </div>
               </li>
               <li className="wiwFlowStep">
@@ -315,10 +331,11 @@ function WhatIsWrhse() {
               <li className="wiwFlowStep">
                 <span className="wiwFlowDot" aria-hidden="true" />
                 <div>
-                  <strong>It ships</strong>
+                  <strong>They take it from there</strong>
                   <p>
-                    Delivery details go to the store that made it. They mark it
-                    sent when it's on the way.
+                    Your details go to the storefront you bought from — to
+                    ship it, fit it, or put you on the door — and they mark
+                    the order delivered once it&apos;s done.
                   </p>
                 </div>
               </li>
@@ -350,8 +367,9 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               There&apos;s an assistant on every screen. Ask it how payment
-              works or what happens if something doesn&apos;t fit, and it
-              answers straight — or hands you the products it found.
+              works, where a storefront ships to, or what happens if an order
+              arrives wrong, and it answers straight — or hands you the
+              listings it found.
             </p>
           </Reveal>
         </div>
@@ -377,11 +395,12 @@ function WhatIsWrhse() {
                 className="wiwBubble wiwBubble--you wiwChatStep"
                 style={{ "--wiw-step": "1.35s" }}
               >
-                got any bandanas?
+                where do you deliver?
               </div>
               <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "1.95s" }}>
-                One in stock right now:
-                <span className="wiwBubbleBtn">VIPWC Bandana (White) &#8594;</span>
+                Kenya, Nigeria, South Africa, the UAE and the US — each
+                storefront sets its own range within that.
+                <span className="wiwBubbleBtn">Browse storefronts &#8594;</span>
               </div>
 
               <div className="wiwAskBar" aria-hidden="true">
@@ -407,19 +426,20 @@ function WhatIsWrhse() {
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Selling on WRHSE</Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Bring your own <span>drop.</span>
+            Set up your <span>storefront.</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Set up a store, list what you made, and take payment straight to
-              your wallet. Orders land in your dashboard with the buyer&apos;s
-              delivery details and the transaction that paid for them, and you
-              mark each one delivered as it goes out.
+              Whether you run a label, a workshop, a studio or an events
+              company: create a storefront, list what you sell, and take
+              payment straight to your own wallet. Orders arrive in your
+              dashboard with the buyer&apos;s details and the transaction that
+              paid for them, and you mark each one delivered as you fulfil it.
             </p>
           </Reveal>
           <Reveal className="wiwSellerActions" delay={240}>
             <Link to="/signup" className="wiwBtn wiwBtn--primary">
-              Open a store
+              Open a storefront
             </Link>
           </Reveal>
         </div>
@@ -428,11 +448,11 @@ function WhatIsWrhse() {
       {/* ------------------------------------------------------------- CTA */}
       <section className="wiwSection wiwCta">
         <Reveal as="h2" className="wiwTitle wiwTitle--cta">
-          The drop is live <span>right now.</span>
+          The floor is open <span>right now.</span>
         </Reveal>
         <Reveal className="wiwCtaActions" delay={120}>
           <Link to="/" className="wiwBtn wiwBtn--primary">
-            Browse the drops
+            Browse the marketplace
           </Link>
           <Link to="/signup" className="wiwBtn wiwBtn--ghost">
             Create an account

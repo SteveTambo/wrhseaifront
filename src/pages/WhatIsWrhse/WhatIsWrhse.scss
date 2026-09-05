@@ -476,9 +476,12 @@ $wiw-accent-soft: #b98bff;
     border-bottom: 1px solid $wiw-line;
   }
 
+  // auto-fit rather than a fixed count: the card list names the trades
+  // WRHSE is for, so it should be able to grow or shrink as that list
+  // changes without the layout needing a matching edit.
   .wiwFeatureGrid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
     max-width: 1080px;
     margin: 0 auto;
@@ -796,9 +799,10 @@ $wiw-accent-soft: #b98bff;
       margin-right: auto;
     }
 
+    // Two across still reads on a tablet; the single column is left to the
+    // auto-fit minimum on an actual phone.
     .wiwFeatureGrid {
-      grid-template-columns: 1fr;
-      max-width: 560px;
+      max-width: 620px;
     }
   }
 

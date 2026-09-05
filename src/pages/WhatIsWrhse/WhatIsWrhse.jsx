@@ -331,6 +331,19 @@ function WhatIsWrhse() {
               <li className="wiwFlowStep">
                 <span className="wiwFlowDot" aria-hidden="true" />
                 <div>
+                  <strong>Download your receipt</strong>
+                  <p>
+                    A PDF with the order, the items, VAT and the total — and
+                    the Solana transaction signature that paid for it, with
+                    its Solscan link. Proof of payment you can hand to an
+                    accountant or an auditor and have them verify on-chain
+                    themselves.
+                  </p>
+                </div>
+              </li>
+              <li className="wiwFlowStep">
+                <span className="wiwFlowDot" aria-hidden="true" />
+                <div>
                   <strong>They take it from there</strong>
                   <p>
                     Your details go to the storefront you bought from — to

@@ -9,10 +9,10 @@ const Footer = () => {
         <div className="item">
           <h1>About</h1>
           <span>
-            WRHSE is a Web3 e-commerce platform built and designed by Habix
-            Group as an exclusive giveaway pop-up marketplace in collaboration
-            with artists and brands. Items can be purchased using $USDC/HBX
-            tokens
+            WRHSE is a Web3 pop-up marketplace built and designed by Habix
+            Group. Anyone can open a pop-up store, sell across Fashion,
+            Merchandise, Accessories and Events, and close it when they&apos;re
+            done. Buyers pay in $USDC (or $HBX) from their own Solana wallet.
           </span>
         </div>
         <div className="item">

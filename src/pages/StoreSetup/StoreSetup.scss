@@ -102,6 +102,12 @@
     margin: 0 0 16px;
     font-weight: 700;
   }
+
+  // 28px a side is over a seventh of a small phone's width, and the tables
+  // inside are the first thing to overflow because of it.
+  @media (max-width: 680px) {
+    padding: 20px 16px;
+  }
 }
 
 .storeSetupPanelHeader {
@@ -275,10 +281,25 @@
   .storeSetupOrderCol {
     width: 260px;
   }
+
+  // An order row's cells are stacked mini-blocks, not one line of text, so
+  // they need to sit at the top of the row rather than centred against the
+  // tallest neighbour.
+  td {
+    vertical-align: top;
+  }
+
+  // A UUID has no spaces to break at, so it blows past its fixed column
+  // width and shoves the status/actions columns off the panel.
+  .storeSetupTitleCol {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .storeSetupOrderId {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .storeSetupOrderMeta {
@@ -297,6 +318,7 @@
   font-size: 11px;
   color: #aaa;
   font-family: monospace;
+  overflow-wrap: anywhere;
 
   a {
     color: #6c3ce9;
@@ -386,6 +408,125 @@
       color: #888;
       font-weight: 600;
       margin-right: 4px;
+    }
+  }
+
+  // The rule above collapses a row into a single horizontal line, which
+  // suits a product (thumb · title · price) but not an order: an order cell
+  // is itself a stack of several lines (id, date, items, tx / name, email,
+  // address), so laying those cells out side by side squeezes each into a
+  // sliver and pushes the row past the screen edge. Give orders their own
+  // card: full-width blocks for the order and customer details, then a
+  // footer line pairing the total with its status pill.
+  .storeSetupTable.storeSetupOrdersTable {
+    tbody tr {
+      gap: 0;
+      padding: 20px 0;
+      // Stretch, not centre, so the total and its status pill — which share
+      // the footer line at different text sizes — draw their top borders as
+      // one continuous rule rather than two offset segments.
+      align-items: stretch;
+      // Darker than the hairlines dividing sections *within* a card, so the
+      // boundary between two orders reads as the stronger of the two.
+      border-bottom: 1px solid #e4e4e4;
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    td {
+      display: block;
+      width: auto;
+      order: 0;
+      text-align: left;
+    }
+
+    // Every field is self-evident here (a name, an address, a price next to
+    // its status pill), so the "Order:"/"Total:" prefixes the products card
+    // needs are just noise taking up a line each.
+    td[data-label]::before {
+      content: none;
+    }
+
+    .storeSetupOrderCol,
+    .storeSetupTitleCol {
+      flex: 0 0 100%;
+    }
+
+    .storeSetupTitleCol {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f5f5f5;
+      font-weight: 400;
+    }
+
+    // The id is for support lookups, not scanning — keep it to one line and
+    // let the item summary below it be what the eye lands on.
+    .storeSetupOrderId {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 400;
+      color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .storeSetupOrderItems {
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    // Total and status share the footer line: the total pushed left, the
+    // pill hard right.
+    .storeSetupPriceCol,
+    .storeSetupTypeCol {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f5f5f5;
+    }
+
+    // Grows to fill the gap up to the pill rather than pushing it there with
+    // an auto margin — an unoccupied gap would break the footer's top border
+    // into two visibly separate segments.
+    .storeSetupPriceCol {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .storeSetupTypeCol {
+      justify-content: flex-end;
+    }
+
+    // An empty actions cell would still draw its own top margin and leave a
+    // dead gap under an already-delivered order, so it only lays out when
+    // OrdersList flags that it actually holds a button.
+    .storeSetupRowActions {
+      display: none;
+    }
+
+    .storeSetupRowActions--filled {
+      display: block;
+      flex: 0 0 100%;
+      margin-top: 12px;
+    }
+
+    .storeSetupMarkDeliveredBtn {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #000;
+      border-radius: 999px;
+      font-size: 14px;
     }
   }
 }

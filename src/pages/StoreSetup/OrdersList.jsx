@@ -5,6 +5,11 @@ import { fetchMyOrders, markOrderDelivered } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
 
+const deliveryAddressOf = (o) =>
+  [o.deliveryAddress, o.deliveryCity, o.deliveryProvince, o.deliveryCountry]
+    .filter(Boolean)
+    .join(", ");
+
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const [orders, setOrders] = useState(null); // null = still loading
@@ -97,11 +102,12 @@ const OrdersList = () => {
                 <td className="storeSetupTitleCol" data-label="Customer">
                   <div>{o.customerName || "—"}</div>
                   {o.customerEmail && <div className="storeSetupOrderMeta">{o.customerEmail}</div>}
-                  <div className="storeSetupOrderMeta">
-                    {[o.deliveryAddress, o.deliveryCity, o.deliveryProvince, o.deliveryCountry]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </div>
+                  {/* Orders placed before delivery details were collected have
+                      no address at all — rendering the div regardless left an
+                      empty line inside every such card. */}
+                  {deliveryAddressOf(o) && (
+                    <div className="storeSetupOrderMeta">{deliveryAddressOf(o)}</div>
+                  )}
                 </td>
                 <td className="storeSetupPriceCol" data-label="Total">
                   {o.totalAmount != null ? `$${o.totalAmount}` : "—"}
@@ -113,7 +119,12 @@ const OrdersList = () => {
                     {o.status === "DELIVERED" ? "Delivered" : "Placed"}
                   </span>
                 </td>
-                <td className="storeSetupRowActions" data-label="">
+                <td
+                  className={`storeSetupRowActions${
+                    o.status !== "DELIVERED" ? " storeSetupRowActions--filled" : ""
+                  }`}
+                  data-label=""
+                >
                   {o.status !== "DELIVERED" && (
                     <button
                       type="button"

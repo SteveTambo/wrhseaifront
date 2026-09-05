@@ -311,13 +311,16 @@ $wiw-accent-soft: #b98bff;
     }
   }
 
+  // WRHSE's own campaign photography, not a grey gradient. The mock is the
+  // first thing read on this page, so a placeholder there makes the whole
+  // product look unfinished. Cropped and re-encoded into img/mock/ rather
+  // than pointing at the originals in img/, which are 2-6MB each.
   .wiwMockHero {
     position: relative;
     margin: 10px 12px 0;
     border-radius: 12px;
     aspect-ratio: 1 / 1;
-    background:
-      linear-gradient(135deg, #3a3a3a, #101010 60%, #2c2c2c);
+    background: #111 url("/img/mock/wiw-hero.jpg") center / cover no-repeat;
   }
 
   .wiwMockBadge {
@@ -433,11 +436,11 @@ $wiw-accent-soft: #b98bff;
     width: 30px;
     height: 30px;
     border-radius: 7px;
-    background: linear-gradient(135deg, #4a4a4a, #111);
+    background: #111 url("/img/mock/wiw-1.jpg") center / cover no-repeat;
     flex-shrink: 0;
 
     &--alt {
-      background: linear-gradient(135deg, #c9c9c9, #7d7d7d);
+      background-image: url("/img/mock/wiw-2.jpg");
     }
   }
 

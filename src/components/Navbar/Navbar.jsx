@@ -482,18 +482,17 @@ const Navbar = () => {
             What is WRHSE
           </Link>
 
-          {/* Neither a place to shop nor an account action, and off-site.
-              It was sitting among the area links, which read as if it were
-              one of them. */}
-          <a
+          {/* Was an off-site link to habixgroup.top/contact, which dropped
+              a buyer out of the app (into a Custom Tab on Android) just to
+              ask about their own order. Now an in-app page that posts to
+              /contact. */}
+          <Link
             className="mobileMenuFootLink"
-            href="https://habixgroup.top/contact"
-            target="_blank"
-            rel="noopener noreferrer"
+            to="/contact"
             onClick={closeMobileMenu}
           >
             Contact
-          </a>
+          </Link>
         </div>
         <div className="left">
           <div className="item">
@@ -559,14 +558,9 @@ const Navbar = () => {
           </div>
 
           <div className="item">
-            <a
-              className="link"
-              href="https://habixgroup.top/contact"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link className="link" to="/contact">
               Contact
-            </a>
+            </Link>
           </div>
 
           <div className="icons">

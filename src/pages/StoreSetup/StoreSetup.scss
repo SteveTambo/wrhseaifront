@@ -1001,3 +1001,35 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+// Shown to a merchant whose store isn't approved yet, so "my products
+// aren't showing" reads as a known state rather than a broken app.
+.storeReviewBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+
+  strong {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  span {
+    font-size: 13.5px;
+    line-height: 1.5;
+    opacity: 0.92;
+  }
+
+  &--pending {
+    background: #fff4e5;
+    color: #8a5300;
+  }
+
+  &--rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+}

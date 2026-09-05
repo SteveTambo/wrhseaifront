@@ -12,11 +12,14 @@
 // Trailing ".00" is dropped instead, so a whole price reads as a whole
 // number ("25", not "25.00") and a fractional one keeps its cents.
 export function formatUsdc(value) {
-  // Checked before Number(), not after: Number(null) and Number("") are
-  // both 0, which is finite, so a product whose price was never set would
-  // otherwise render as "$USDC0" — advertising it as free rather than as
-  // missing. Price is nullable on Product, so this is reachable.
-  if (value === null || value === undefined || value === "") return "—";
+  // Checked before Number(), not after: Number(null), Number("") and
+  // Number("   ") are all 0, which is finite, so a product whose price was
+  // never set would otherwise render as "$USDC0" — advertising it as free
+  // rather than as missing. Price is nullable on Product, so this is
+  // reachable, and a whitespace-only value is what a trimmed-to-nothing
+  // form field leaves behind.
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "string" && value.trim() === "") return "—";
 
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";

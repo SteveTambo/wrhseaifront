@@ -5,8 +5,11 @@ import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts
 import Slider from "../../components/Slider/Slider";
 import "./Home.scss";
 
+// "in association with ... brands we have partnered with" described a
+// curated roster WRHSE had signed, which is the opposite of what this is:
+// any seller can open a pop-up store here, and nobody is partnered in.
 const MERCH_BLURB =
-  "Available merchandise pieces in association with different design houses and brands we have partnered with. Currently running promotions for purchase using USDC (or $HBX tokens) from ongoing giveaways";
+  "Listings from the pop-up stores currently trading on WRHSE - fashion houses, brands, tailors, artists and independent businesses. Buy with USDC (or $HBX tokens) straight from your own wallet.";
 
 const Home = () => {
   return (
@@ -32,7 +35,7 @@ const Home = () => {
       */}
       <FeaturedProducts
         title="Events"
-        description="Upcoming drops, parties and pop-ups from the brands and artists on WRHSE. Grab early-bird and advance tickets with USDC (or $HBX)."
+        description="Shows, parties and sessions from the event companies and promoters trading on WRHSE. Grab early-bird and advance tickets with USDC (or $HBX)."
         query={{ eventStage: "any" }}
       />
       <Contact />

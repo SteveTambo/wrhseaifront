@@ -108,11 +108,17 @@ const Privacy = () => (
     <section>
       <h2>6. Your rights</h2>
       <p>
-        You can request a copy of the personal data we hold about you, ask
-        us to correct it, or ask us to delete your account and associated
-        data. Email{" "}
+        You can delete your account yourself at any time, without asking us
+        first: go to <strong>Account settings &rarr; Delete account</strong>.
+        This permanently removes your login, your store profile and your
+        saved payments key. Orders that buyers have already placed are kept,
+        because they are also the buyer&apos;s own record of a purchase.
+      </p>
+      <p>
+        You can also request a copy of the personal data we hold about you,
+        or ask us to correct it. Email{" "}
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a> or use
-        the Contact link, and we'll action it.
+        the Contact link, and we&apos;ll action it.
       </p>
     </section>
 

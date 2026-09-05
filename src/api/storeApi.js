@@ -152,3 +152,38 @@ export async function markOrderDelivered(id) {
   const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
   return data.data;
 }
+
+// ─── Tickets (event admissions) ───────────────────────────────────────
+// All merchant-only and tenant-scoped server-side, same as fetchMyOrders.
+
+// GET /tickets — the door list. Optional status: "VALID" | "REDEEMED".
+export async function fetchMyTickets(status) {
+  const { data } = await writeClient.get("/tickets", {
+    ...withAccount,
+    params: status ? { status } : undefined,
+  });
+  return data.data;
+}
+
+// POST /tickets/:code/redeem — admit someone. Resolves on a first
+// admission; rejects with 409 when the ticket has already been used and
+// 404 when it isn't ours, and the caller is expected to tell those apart
+// (see TicketsList) because they mean very different things at a door.
+export async function redeemTicket(code) {
+  const { data } = await writeClient.post(
+    `/tickets/${encodeURIComponent(code)}/redeem`,
+    {},
+    withAccount,
+  );
+  return data;
+}
+
+// POST /tickets/:code/unredeem — undo a mis-scan.
+export async function unredeemTicket(code) {
+  const { data } = await writeClient.post(
+    `/tickets/${encodeURIComponent(code)}/unredeem`,
+    {},
+    withAccount,
+  );
+  return data;
+}

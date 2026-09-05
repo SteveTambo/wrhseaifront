@@ -345,10 +345,35 @@
 // ::before, the same "responsive table" idiom used industry-wide.
 @media (max-width: 680px) {
   .storeSetupTable {
+    // display: block on the table AND tbody, not just the rows. This is the
+    // half of the responsive-table idiom that was missing, and without it
+    // the rest of the rules below are laid out at the wrong width.
+    //
+    // `tbody tr { display: flex }` alone does not stop a <table> being a
+    // table: the table-layout algorithm still sizes the element from its
+    // cells' min-content, and both .storeSetupRowActions and
+    // .storeSetupTitleCol carry white-space: nowrap, which makes their
+    // min-content the full untruncated string. The table grew to ~700px
+    // inside a ~460px panel, so each row's flex line was laid out ~240px
+    // wider than the screen and every cell after the title — price,
+    // quantity, type, and both the Edit and Delete controls — sat off the
+    // right edge with no way to scroll to them. On a phone that made a
+    // merchant's own catalogue uneditable.
+    //
+    // Taking the table out of table layout entirely makes the rows plain
+    // flex containers constrained by the panel, which is what the wrapping
+    // below has always assumed.
+    display: block;
+    width: 100%;
     table-layout: auto;
 
     thead {
       display: none;
+    }
+
+    tbody {
+      display: block;
+      width: 100%;
     }
 
     tbody tr {
@@ -384,12 +409,38 @@
       flex: 1 1 auto;
       min-width: 0;
       width: auto;
+      // The base rule truncates the title to one line with an ellipsis,
+      // which suits a desktop column of fixed width. Here it is the only
+      // thing identifying which product the row's Edit and Delete act on,
+      // so let it wrap and show the whole name instead.
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
     }
 
     .storeSetupActionsCol,
     .storeSetupRowActions {
       order: 3;
       width: auto;
+    }
+
+    // Edit measured 24x18 and Delete 41x18 — roughly a third of the 48dp
+    // Android asks for, with a destructive action 17px from a benign one.
+    // Padding rather than a larger font: the row is a dense list and the
+    // labels should stay quiet, but the box you can actually hit has to be
+    // thumb-sized. The negative margin keeps the text optically aligned
+    // with the row despite the added padding.
+    .storeSetupRowActions {
+      gap: 4px;
+      margin: 0 -10px;
+
+      a,
+      button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 10px;
+      }
     }
 
     .storeSetupPriceCol,

@@ -1,0 +1,109 @@
+import React from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+
+// Delete used to go through window.confirm(), which jsdom stubs and a
+// headless browser can't style — so the guard was untestable and, in the
+// Android WebView, showed up as a bare "localhost says…" OS alert.
+//
+// These assertions are about the guard rather than the dialog's looks: the
+// thing that must not regress is that a single click never reaches
+// deleteProduct(). A snapshot of the dialog markup would pass just as well
+// against a build that deleted first and asked afterwards.
+
+const mocks = vi.hoisted(() => ({
+  fetchMyProducts: vi.fn(),
+  deleteProduct: vi.fn(),
+}));
+
+vi.mock("../../api/storeApi", () => ({
+  fetchMyProducts: mocks.fetchMyProducts,
+  deleteProduct: mocks.deleteProduct,
+}));
+
+vi.mock("./StoreSessionContext", () => ({
+  useStoreSession: () => ({ tenantSlug: "ivana-dev", tenantApiKey: "k" }),
+}));
+
+let ProductsList;
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  mocks.fetchMyProducts.mockResolvedValue([
+    { id: 7, title: "Warehouse Session — Early Bird", price: "25", quantity: 100, type: null },
+  ]);
+  mocks.deleteProduct.mockResolvedValue({});
+  ({ default: ProductsList } = await import("./ProductsList"));
+});
+
+const renderList = async () => {
+  render(
+    <MemoryRouter>
+      <ProductsList />
+    </MemoryRouter>,
+  );
+  await screen.findByText("Warehouse Session — Early Bird");
+};
+
+describe("ProductsList — delete confirmation", () => {
+  it("asks before deleting instead of calling the API on the first click", async () => {
+    const user = userEvent.setup();
+    await renderList();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Delete this product?")).toBeInTheDocument();
+    // Names the row, so the merchant can tell which listing they hit —
+    // scoped to the dialog, since the table behind it shows the title too.
+    expect(within(dialog).getByText(/Warehouse Session — Early Bird/)).toBeInTheDocument();
+    expect(mocks.deleteProduct).not.toHaveBeenCalled();
+  });
+
+  it("deletes nothing when the merchant cancels", async () => {
+    const user = userEvent.setup();
+    await renderList();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(mocks.deleteProduct).not.toHaveBeenCalled();
+    // The row survives a cancel.
+    expect(screen.getByText("Warehouse Session — Early Bird")).toBeInTheDocument();
+  });
+
+  it("deletes the row once confirmed, and drops it from the table", async () => {
+    const user = userEvent.setup();
+    await renderList();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "Delete product" }));
+
+    await waitFor(() => expect(mocks.deleteProduct).toHaveBeenCalledWith(7));
+    expect(mocks.deleteProduct).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.queryByText("Warehouse Session — Early Bird")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("closes and surfaces the reason when the delete fails", async () => {
+    mocks.deleteProduct.mockRejectedValue({
+      response: { data: { message: "Product has open orders." } },
+    });
+    const user = userEvent.setup();
+    await renderList();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "Delete product" }));
+
+    // The page-level Alert is what carries the message, so the dialog has
+    // to get out of the way rather than sit on top of it.
+    expect(await screen.findByText("Product has open orders.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    // Nothing was removed optimistically.
+    expect(screen.getByText("Warehouse Session — Early Bird")).toBeInTheDocument();
+  });
+});

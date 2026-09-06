@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Box,
   Button,
@@ -14,19 +13,18 @@ import {
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { login } from "../../api/authApi";
-import { setCredentials } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import "./Login.scss";
 
 const Login = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const location = useLocation();
-
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // A correct password no longer logs the user in directly — it only
+  // triggers a magic-link email. This flips the card to a "check your
+  // email" state; actual login now completes on /magic-login.
+  const [linkSent, setLinkSent] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -38,10 +36,8 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const user = await login(form);
-      dispatch(setCredentials({ user }));
-      const redirectTo = location.state?.from?.pathname || "/account/payments";
-      navigate(redirectTo, { replace: true });
+      await login(form);
+      setLinkSent(true);
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -51,6 +47,40 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  if (linkSent) {
+    return (
+      <Box className="loginPage">
+        <Box className="loginBrandPanel">
+          <Typography className="loginBrandWordmark">WRHSE</Typography>
+          <Typography className="loginBrandTagline">
+            A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
+            across Fashion, Merchandise, Accessories and Events, and close it
+            when you&apos;re done — paid in USDC (or $HBX).
+          </Typography>
+          <Typography className="loginBrandFootnote">
+            Powered by IVANA Engine
+          </Typography>
+        </Box>
+        <Box className="loginFormPanel">
+          <Box className="authCard">
+            <Typography variant="h5" gutterBottom>
+              Check your email
+            </Typography>
+            <Alert severity="success" sx={{ my: 2 }}>
+              We sent a login link to the email on that account. Click it to
+              finish signing in.
+            </Alert>
+            <Typography variant="body2" sx={{ mt: 2 }}>
+              <Link to="/login" onClick={() => setLinkSent(false)}>
+                Back to log in
+              </Link>
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
 
   return (
     <Box className="loginPage">

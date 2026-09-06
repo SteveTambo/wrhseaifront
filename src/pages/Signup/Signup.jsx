@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Box,
   Button,
@@ -10,16 +9,16 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { signup } from "../../api/authApi";
-import { setCredentials } from "../../redux/authSlice";
 import "./Signup.scss";
 
 const Signup = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  // Sign-up no longer logs the user in directly — it just queues a
+  // confirmation email. This flips the card to a "check your email"
+  // state instead of navigating away, same pattern as ForgotPassword.
+  const [submittedEmail, setSubmittedEmail] = useState(null);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -31,9 +30,8 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const user = await signup(form);
-      dispatch(setCredentials({ user }));
-      navigate("/account/payments");
+      await signup(form);
+      setSubmittedEmail(form.email);
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -43,6 +41,25 @@ const Signup = () => {
       setLoading(false);
     }
   };
+
+  if (submittedEmail) {
+    return (
+      <Box className="authPage">
+        <Box className="authCard">
+          <Typography variant="h5" gutterBottom>
+            Confirm your email
+          </Typography>
+          <Alert severity="success" sx={{ my: 2 }}>
+            We sent a confirmation link to {submittedEmail}. Click it to
+            finish creating your account, then log in.
+          </Alert>
+          <Typography variant="body2" sx={{ mt: 2 }}>
+            Already confirmed? <Link to="/login">Log in</Link>
+          </Typography>
+        </Box>
+      </Box>
+    );
+  }
 
   return (
     <Box className="authPage">

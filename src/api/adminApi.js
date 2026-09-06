@@ -31,14 +31,20 @@ export async function fetchReports(status) {
   return data; // { data: [groups], counts: { OPEN, ACTIONED, DISMISSED } }
 }
 
-// PATCH /admin/reports/target — resolves every report about one target.
-// Per target, not per report: the admin decides about the store, not
-// about each person who complained about it.
-export async function resolveReports(targetType, targetId, status) {
+// PATCH /admin/reports/target — resolves every report about one target
+// that's currently in fromStatus. Per target, not per report: the admin
+// decides about the store, not about each person who complained about
+// it. fromStatus (the tab the group was fetched under) is required — the
+// server scopes its update to it so resolving a group can never touch a
+// DIFFERENT report on the same target that a previous admin already
+// reviewed under a different status (see admin.controller.js's comment
+// on resolveReports for the bug this closed).
+export async function resolveReports(targetType, targetId, status, fromStatus) {
   const { data } = await client.patch("/admin/reports/target", {
     targetType,
     targetId,
     status,
+    fromStatus,
   });
   return data.data;
 }

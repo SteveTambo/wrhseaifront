@@ -1,34 +1,68 @@
 // deliveryLocations.js
 //
 // Province/city data for checkout's delivery-details step — scoped to only
-// the countries WRHSE actually serves (the same markets as Cradle: UAE,
-// Kenya, US, South Africa, Nigeria), not the full country-state-city
-// dataset (8.5MB of every country on Earth down to city level, for a
-// storefront that ships to five of them). deliveryLocationsData.json was
-// generated once from that package (see git history for the generator
-// script) and checked in as a plain ~275KB static file — small enough to
-// import directly, no lazy-loading needed.
+// the countries WRHSE actually serves, not the full country-state-city
+// dataset (8.5MB of every country on Earth). Both JSON files here are
+// generated: see scripts/generate-delivery-locations.mjs, which owns the
+// served-countries list. Do not hand-edit them.
 //
-// Regenerating: if the served-countries list ever changes, re-run the
-// generator against country-state-city (add it back as a devDependency)
-// rather than hand-editing the JSON.
-import data from "./deliveryLocationsData.json";
+// SPLIT INTO TWO FILES, and the split is the point:
+//
+//   deliveryCountries.json      ~0.3KB   code -> display name
+//   deliveryLocationsData.json  ~900KB   every state and city
+//
+// Only the checkout delivery step needs states and cities. The What is
+// WRHSE page, the store profile form's shipping selector and checkout's own
+// "we don't deliver there" message need nothing but the names. When those
+// lived in one file, all of them parsed ~900KB — inside an Android WebView,
+// on every cold start, for a screen most sessions never open.
+//
+// So the names are imported statically (cheap, always available,
+// synchronous — callers didn't change) and the bulk is fetched on demand
+// through loadDeliveryLocations(), the same lazy-import idiom Cart.jsx
+// already uses for jsPDF and qrcode.
+import countries from "./deliveryCountries.json";
 
-// ["AE", "KE", "US", "ZA", "NG"]
-export const SUPPORTED_COUNTRIES = Object.keys(data);
+// ["AE", "KE", "US", ...] — 21 markets. Order follows the generator's list,
+// which is grouped by why each country is served.
+export const SUPPORTED_COUNTRIES = Object.keys(countries);
 
 export function getCountryName(code) {
-  return data[code]?.name || code;
+  return countries[code] || code;
 }
 
+// Cached at module scope, so a buyer who backs out of checkout and returns
+// doesn't re-fetch the chunk, and two components mounting at once share one
+// in-flight request rather than racing.
+let dataPromise = null;
+
+export function loadDeliveryLocations() {
+  if (!dataPromise) {
+    dataPromise = import("./deliveryLocationsData.json")
+      .then((mod) => mod.default)
+      .catch((err) => {
+        // Clear the cache so a later attempt can retry: a chunk that failed
+        // on a flaky connection should not permanently disable the province
+        // and city fields for the rest of the session.
+        dataPromise = null;
+        throw err;
+      });
+  }
+  return dataPromise;
+}
+
+// Both take the loaded dataset rather than reaching for module state, so a
+// caller cannot accidentally read them before the chunk has arrived and get
+// a silently empty list back.
+//
 // [{ name, isoCode }] — cities intentionally stripped here; use
 // getCitiesOfState for those once a specific state is picked.
-export function getStatesOfCountry(countryCode) {
-  return (data[countryCode]?.states || []).map(({ name, isoCode }) => ({ name, isoCode }));
+export function getStatesOfCountry(data, countryCode) {
+  return (data?.[countryCode]?.states || []).map(({ name, isoCode }) => ({ name, isoCode }));
 }
 
 // string[] — plain city names, scoped to one state within one country.
-export function getCitiesOfState(countryCode, stateIsoCode) {
-  const state = data[countryCode]?.states.find((s) => s.isoCode === stateIsoCode);
+export function getCitiesOfState(data, countryCode, stateIsoCode) {
+  const state = data?.[countryCode]?.states.find((s) => s.isoCode === stateIsoCode);
   return state?.cities || [];
 }

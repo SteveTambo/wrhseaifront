@@ -56,14 +56,29 @@ const Terms = () => (
     </section>
 
     <section>
-      <h2>4. Orders, fulfillment, and returns</h2>
+      <h2>4. Orders, delivery, and returns</h2>
       <p>
         Once you complete checkout, your order is placed directly with the
         Store(s) that listed the purchased item(s). Shipping timelines,
         return policies, and order fulfillment are set and handled by each
-        individual Store — not by WRHSE. If something's gone wrong with an
-        order, contact us via the Contact link and we'll connect you with
-        the relevant Store.
+        individual Store — not by WRHSE.
+      </p>
+      <p>
+        <strong>WRHSE does not ship anything.</strong> We operate the
+        marketplace and the payment flow; we do not package, dispatch,
+        carry, insure, or track any order. We hold no stock and use no
+        carriers of our own. The delivery address you enter at checkout is
+        passed to the Store so that they can deliver to you, and every
+        question about whether, when, and how an order arrives is answered
+        by that Store.
+      </p>
+      <p>
+        This means the Store — not WRHSE — is responsible for delivery
+        costs, delivery times, customs and import charges, and for anything
+        that is lost, delayed, or damaged in transit. If something has gone
+        wrong with an order, contact us via the Contact link and we will
+        connect you with the relevant Store, but the resolution is theirs to
+        provide.
       </p>
     </section>
 
@@ -75,6 +90,26 @@ const Terms = () => (
         fulfilling orders you accept, and for configuring your own payment
         settlement details correctly. WRHSE may remove listings or suspend
         merchant accounts that violate these Terms or applicable law.
+      </p>
+      <p>
+        <strong>
+          Delivery is entirely yours to arrange and pay for.
+        </strong>{" "}
+        WRHSE provides no shipping service of any kind: no carrier accounts,
+        no labels, no packaging, no tracking, no insurance, and no returns
+        handling. When a buyer orders from you, you receive their delivery
+        details in your dashboard and it is on you to get the goods to them
+        — choosing the courier, covering the cost unless you have charged
+        for it, meeting whatever timeline you advertised, and dealing with
+        anything lost, delayed, damaged, or returned.
+      </p>
+      <p>
+        You are also responsible for making your own delivery terms clear to
+        buyers before they pay — where you ship to, what it costs, and how
+        long it takes — since WRHSE cannot answer any of that on your behalf.
+        Buyers who are let down on delivery will hold you responsible, and
+        repeated failures are grounds for suspending a merchant account
+        under these Terms.
       </p>
     </section>
 

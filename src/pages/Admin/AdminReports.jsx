@@ -48,10 +48,20 @@ const AdminReports = () => {
   useEffect(() => load(tab), [tab]);
 
   const resolve = async (group, status) => {
+    // Without this, a fast double-click could fire two resolveReports
+    // calls before the disabled attribute's re-render committed — both
+    // server-side no-ops against each other (see admin.controller.js),
+    // but the optimistic setCounts below would still double-apply,
+    // leaving the tab badges wrong until the next full load().
+    if (busyKey === group.key) return;
     setBusyKey(group.key);
     setError(null);
     try {
-      await resolveReports(group.targetType, group.targetId, status);
+      // fromStatus: the tab this group was fetched under — the server
+      // only resolves reports still in that exact status, so this can
+      // never touch a different report on the same target that a
+      // previous admin already reviewed separately.
+      await resolveReports(group.targetType, group.targetId, status, tab);
       setCounts((c) => ({
         ...c,
         [tab]: Math.max(0, (c[tab] || 0) - group.count),
@@ -69,7 +79,7 @@ const AdminReports = () => {
   // here: doing the first without the second leaves the queue claiming
   // the complaint is unhandled.
   const suspendAndAction = async (group) => {
-    if (!group.store) return;
+    if (!group.store || busyKey === group.key) return;
     setBusyKey(group.key);
     setError(null);
     try {
@@ -78,7 +88,7 @@ const AdminReports = () => {
         "REJECTED",
         `Suspended after ${group.count} report${group.count === 1 ? "" : "s"}.`,
       );
-      await resolveReports(group.targetType, group.targetId, "ACTIONED");
+      await resolveReports(group.targetType, group.targetId, "ACTIONED", tab);
       setGroups((prev) => (prev ? prev.filter((g) => g.key !== group.key) : prev));
       setCounts((c) => ({
         ...c,

@@ -119,7 +119,7 @@ const Navbar = () => {
     let cancelled = false;
     const checkForNewOrders = () => {
       fetchMyOrders()
-        .then((orders) => {
+        .then(({ orders }) => {
           if (cancelled) return;
           const lastSeen = getLastSeenOrdersAt(currentUser?.id);
           const count = orders.filter(

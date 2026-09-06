@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { VitePWA } from "vite-plugin-pwa";
 
 // No top-level `define: { global: "globalThis" }` here — that's what was
 // silently corrupting UploadWidget.jsx's Cloudinary script URL. Vite's
@@ -17,6 +18,49 @@ export default defineConfig({
     react(),
     nodePolyfills({
       include: ["buffer", "process"],
+    }),
+
+    // The site had a manifest and icons but no service worker, so it was
+    // never actually installable — a browser needs both.
+    VitePWA({
+      registerType: "autoUpdate",
+
+      // public/site.webmanifest is hand-written and already linked from
+      // index.html. Letting the plugin emit its own would leave two
+      // manifests competing, so it only generates the service worker.
+      manifest: false,
+      injectManifest: undefined,
+
+      // Registration is done by hand in main.jsx so it can be skipped on
+      // the native build — see there for why.
+      injectRegister: null,
+
+      workbox: {
+        // A stale document asking for a chunk that no longer exists is the
+        // failure lib/lazyRoute.jsx already recovers from with a single
+        // guarded reload, which is what makes autoUpdate safe here.
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api\//],
+
+        // Precache the shell, NOT the deliberately-lazy heavyweights.
+        // deliveryLocationsData is ~900KB and only checkout's delivery step
+        // needs it; jsQR only loads for merchants scanning on a browser
+        // without BarcodeDetector; jspdf only when a receipt or ticket is
+        // downloaded. Precaching those would re-download for every visitor
+        // exactly what splitting them out was meant to avoid.
+        globIgnores: [
+          "**/deliveryLocationsData-*.js",
+          "**/jsQR-*.js",
+          "**/jspdf*",
+          "**/html2canvas*",
+        ],
+      },
+
+      devOptions: {
+        // Off in dev. A service worker caching a dev server's output is a
+        // reliable way to spend an hour debugging a change that did apply.
+        enabled: false,
+      },
     }),
   ],
   build: {

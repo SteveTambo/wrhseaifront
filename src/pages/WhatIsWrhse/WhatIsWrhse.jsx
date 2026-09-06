@@ -458,6 +458,61 @@ function WhatIsWrhse() {
         </div>
       </section>
 
+      {/* -------------------------------------------------------------- Fees */}
+      {/* The numbers here are the two GLOBAL rates mirrored in Cart.jsx
+          (TRANSACTION_FEE_RATE and VAT_RATE). If either moves, this copy
+          has to move with it — it's the public promise the checkout
+          breakdown is then read against. */}
+      <section className="wiwSection wiwSection--fees">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Transaction fees</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            We keep 1. <span>You keep 99.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              WRHSE charges a flat 1% transaction fee on every sale. That is
+              the whole of what the platform takes — there is no listing fee,
+              no monthly subscription, no commission band that climbs as you
+              sell more, and nothing deducted for having a storefront sit
+              open. Sell nothing in a month and you are charged nothing.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwFeeSplit">
+          <Reveal className="wiwFeeCard wiwFeeCard--you" delay={220}>
+            <span className="wiwFeeNum">99%</span>
+            <h3>Goes to the store</h3>
+            <p>
+              Paid straight to your own Solana wallet as the transaction
+              confirms. It doesn&apos;t sit in a WRHSE account waiting on a
+              payout run, because WRHSE never holds it.
+            </p>
+          </Reveal>
+          <Reveal className="wiwFeeCard wiwFeeCard--us" delay={300}>
+            <span className="wiwFeeNum">1%</span>
+            <h3>Goes to WRHSE</h3>
+            <p>
+              What keeps the marketplace running — the storefronts, the
+              checkout, the order dashboard and the support behind them.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* VAT is the thing sellers most often read as a second platform
+            cut, so it's stated plainly rather than left to the checkout
+            breakdown to explain. */}
+        <Reveal className="wiwFeeNote" delay={360}>
+          <p>
+            VAT of 16% is shown as its own line at checkout and is collected
+            on top of the item price. It is remitted to the tax authority, not
+            to WRHSE — it is not part of the 1%, and it never comes out of
+            your 99%.
+          </p>
+        </Reveal>
+      </section>
+
       {/* ------------------------------------------------------------- CTA */}
       <section className="wiwSection wiwCta">
         <Reveal as="h2" className="wiwTitle wiwTitle--cta">

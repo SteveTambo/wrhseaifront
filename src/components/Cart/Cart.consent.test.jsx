@@ -1,0 +1,140 @@
+import React from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import { MemoryRouter } from "react-router-dom";
+
+// The delivery step now carries a liability acknowledgement, and the whole
+// point of it is that a buyer cannot pay without having ticked it. So these
+// assertions are about the GATE, not about the checkbox's presence: a test
+// that only queried for the control would still pass against a build where
+// the Pay button ignored it.
+//
+// Everything below the UI is mocked. This file is about the gate; the
+// on-chain path has no business running in jsdom.
+
+const mocks = vi.hoisted(() => ({
+  getActiveProvider: vi.fn(),
+  createPaymentIntent: vi.fn(),
+  detectCountry: vi.fn(),
+}));
+
+vi.mock("../../walletProviders", () => ({
+  getActiveProvider: mocks.getActiveProvider,
+  getStoredWalletId: () => "phantom",
+  clearStoredWallet: vi.fn(),
+  ensureConnected: vi.fn(),
+}));
+
+vi.mock("../../createPaymentIntent", () => ({
+  createPaymentIntent: mocks.createPaymentIntent,
+}));
+
+vi.mock("../../makePaymentsRequest", () => ({ makePaymentsRequest: vi.fn() }));
+vi.mock("../../api/storeApi", () => ({ recordOrder: vi.fn() }));
+
+// Kenya is the app's own fallback country and is in SUPPORTED_COUNTRIES,
+// so the delivery fields render rather than the "we don't ship here" alert.
+vi.mock("../../lib/detectCountry", () => ({ detectCountry: mocks.detectCountry }));
+
+// Constructing a Connection would open a real RPC socket.
+vi.mock("@solana/web3.js", () => ({
+  Connection: class {
+    getLatestBlockhash() {
+      return { blockhash: "x", lastValidBlockHeight: 1 };
+    }
+  },
+  Transaction: { from: () => ({}) },
+}));
+
+import cartReducer from "../../redux/cartReducer";
+import authReducer from "../../redux/authSlice";
+
+let Cart;
+
+const makeStore = () =>
+  configureStore({
+    reducer: { cart: cartReducer, auth: authReducer },
+    preloadedState: {
+      cart: {
+        products: [
+          { id: 14, title: "Habix WRHSE Giveaway", price: 3, quantity: 1, img: null },
+        ],
+      },
+    },
+  });
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  localStorage.setItem("walletAddress", "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6");
+  mocks.getActiveProvider.mockReturnValue({ name: "phantom" });
+  mocks.detectCountry.mockResolvedValue("KE");
+  ({ default: Cart } = await import("./Cart"));
+});
+
+// Cart → "Proceed to checkout" → method step → "Continue" → delivery step.
+const openDeliveryStep = async (user) => {
+  render(
+    <Provider store={makeStore()}>
+      <MemoryRouter>
+        <Cart onClose={() => {}} />
+      </MemoryRouter>
+    </Provider>,
+  );
+
+  await user.click(await screen.findByRole("button", { name: /proceed to checkout/i }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: /continue|next/i }));
+  return screen.findByRole("dialog");
+};
+
+describe("Cart — delivery consent gate", () => {
+  it("keeps the Pay button disabled until the risk acknowledgement is ticked", async () => {
+    const user = userEvent.setup();
+    const dialog = await openDeliveryStep(user);
+
+    const consent = within(dialog).getByRole("checkbox");
+    expect(consent).not.toBeChecked();
+
+    const payButton = within(dialog).getByRole("button", { name: /pay with/i });
+    expect(payButton).toBeDisabled();
+
+    await user.click(consent);
+    await waitFor(() => expect(payButton).toBeEnabled());
+
+    // And back off again — unticking must re-lock it, not latch open.
+    await user.click(consent);
+    await waitFor(() => expect(payButton).toBeDisabled());
+  });
+
+  it("never starts a payment while the box is unticked", async () => {
+    const user = userEvent.setup();
+    const dialog = await openDeliveryStep(user);
+
+    // fireEvent, not user-event: user-event refuses to click a disabled
+    // control at all, which would make this pass without ever reaching the
+    // button. Firing the event directly is the stricter check — it proves
+    // no payment starts even if the click does land.
+    fireEvent.click(within(dialog).getByRole("button", { name: /pay with/i }));
+
+    expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it("states the three things the buyer is accepting", async () => {
+    const user = userEvent.setup();
+    const dialog = await openDeliveryStep(user);
+    const label = within(dialog).getByRole("checkbox").closest("label");
+
+    // Irreversibility is the whole point of the acknowledgement.
+    expect(label).toHaveTextContent(/cannot be reversed, cancelled or refunded/i);
+    // WRHSE is the venue, not the seller.
+    expect(label).toHaveTextContent(/sold by an independent store/i);
+    // And the terms are linked, not just named.
+    expect(within(label).getByRole("link", { name: /terms of service/i })).toHaveAttribute(
+      "href",
+      "/terms",
+    );
+  });
+});

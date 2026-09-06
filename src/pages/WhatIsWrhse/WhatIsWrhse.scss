@@ -837,6 +837,99 @@ $wiw-accent-soft: #b98bff;
     }
   }
 
+  // ------------------------------------------------------ Events / the door
+  // Grey, so it separates from the white --fees section directly above it.
+  .wiwSection--door {
+    background: #fafafa;
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  // Ticket on the left, steps on the right. Below the tablet breakpoint
+  // this collapses to one column (see the 980px block).
+  .wiwDoorGrid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .wiwTicketFigure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    // Holds the ticket in view while the five steps scroll past it — every
+    // one of them is about this object.
+    position: sticky;
+    top: 90px;
+  }
+
+  .wiwTicketSvg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    // A ticket is a physical thing; the lift is what stops it reading as a
+    // flat diagram sitting on the section background.
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.13);
+  }
+
+  .wiwTicketCaption {
+    font-size: 12px;
+    color: $wiw-muted;
+    text-align: center;
+  }
+
+  // A single column: these are sequential steps, and side-by-side cards
+  // would stop reading as an order of operations.
+  .wiwDoorSteps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wiwDoorStep {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 18px 0;
+
+    & + .wiwDoorStep {
+      border-top: 1px solid $wiw-line;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+  }
+
+  .wiwDoorNum {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $wiw-ink;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
   // ------------------------------------------------------------------- CTA
   .wiwCta {
     text-align: center;
@@ -890,6 +983,24 @@ $wiw-accent-soft: #b98bff;
     .wiwFeatureGrid {
       max-width: 620px;
     }
+
+    // Ticket above the steps rather than beside them. Sticky is dropped
+    // with the side column — pinned at the top of a single-column flow it
+    // would sit over the steps as they scroll under it.
+    .wiwDoorGrid {
+      grid-template-columns: 1fr;
+      max-width: 620px;
+      justify-items: center;
+    }
+
+    .wiwTicketFigure {
+      position: static;
+      margin-bottom: 8px;
+    }
+
+    .wiwDoorSteps {
+      width: 100%;
+    }
   }
 
   // ---------------------------------------------------------------- Phone
@@ -913,6 +1024,13 @@ $wiw-accent-soft: #b98bff;
     // to about four words a line. Stacked, 99 still reads first.
     .wiwFeeSplit {
       grid-template-columns: 1fr;
+    }
+
+    // The number badge costs ~48px of a ~290px column; stacking it above
+    // the text gives the body copy the full width back.
+    .wiwDoorStep {
+      flex-direction: column;
+      gap: 10px;
     }
   }
 }

@@ -12,6 +12,7 @@ import {
 } from "../../api/storeApi";
 import { useStoreSession } from "./StoreSessionContext";
 import ImageField from "../../components/ImageField/ImageField";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 // Inline editor for an existing category's image — the create-time form
 // below only takes a plain pasted URL, with no way back into a category
@@ -133,7 +134,7 @@ function EntitySection({
                   )}
                   <button
                     type="button"
-                    onClick={() => onDelete(item.id)}
+                    onClick={() => onDelete(item)}
                     disabled={deletingId === item.id}
                   >
                     {deletingId === item.id ? "Deleting…" : "Delete"}
@@ -191,6 +192,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
   const [deletingCategoryId, setDeletingCategoryId] = useState(null);
   const [deletingSubCategoryId, setDeletingSubCategoryId] = useState(null);
   const [updatingCategoryImageId, setUpdatingCategoryImageId] = useState(null);
+  // One dialog serves both sections; `kind` says which list the pending row
+  // came from, and so which delete the confirm button should run.
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const loadCategories = () => fetchMyCategories(tenantSlug).then(setCategories);
   const loadSubCategories = () => fetchMySubCategories(tenantSlug).then(setSubCategories);
@@ -236,8 +240,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     }
   };
 
-  const handleDeleteCategory = async (id) => {
-    if (!window.confirm("Delete this category?")) return;
+  const handleDeleteCategory = async () => {
+    if (pendingDelete?.kind !== "category") return;
+    const { id } = pendingDelete;
     setDeletingCategoryId(id);
     try {
       await deleteCategory(id);
@@ -246,6 +251,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       setError(err?.response?.data?.message || "Could not delete that category.");
     } finally {
       setDeletingCategoryId(null);
+      // Closed either way — the error renders in the Alert above, which an
+      // open dialog would sit on top of.
+      setPendingDelete(null);
     }
   };
 
@@ -262,8 +270,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     }
   };
 
-  const handleDeleteSubCategory = async (id) => {
-    if (!window.confirm("Delete this sub-category?")) return;
+  const handleDeleteSubCategory = async () => {
+    if (pendingDelete?.kind !== "sub-category") return;
+    const { id } = pendingDelete;
     setDeletingSubCategoryId(id);
     try {
       await deleteSubCategory(id);
@@ -272,6 +281,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       setError(err?.response?.data?.message || "Could not delete that sub-category.");
     } finally {
       setDeletingSubCategoryId(null);
+      setPendingDelete(null);
     }
   };
 
@@ -288,7 +298,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         description="How buyers browse your store — Sneakers, Hats, and so on."
         items={categories}
         onCreate={handleCreateCategory}
-        onDelete={handleDeleteCategory}
+        onDelete={(item) => setPendingDelete({ ...item, kind: "category" })}
         creating={creatingCategory}
         deletingId={deletingCategoryId}
         withImage
@@ -301,9 +311,25 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         description="Optional finer split within a category — e.g. Sneakers → High-tops."
         items={subCategories}
         onCreate={handleCreateSubCategory}
-        onDelete={handleDeleteSubCategory}
+        onDelete={(item) => setPendingDelete({ ...item, kind: "sub-category" })}
         creating={creatingSubCategory}
         deletingId={deletingSubCategoryId}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title={`Delete this ${pendingDelete?.kind || "item"}?`}
+        message={
+          pendingDelete?.title
+            ? `"${pendingDelete.title}" will be removed. Products already filed under it stay in your store, but lose this ${pendingDelete.kind}.`
+            : "This will be removed from your store."
+        }
+        confirmLabel="Delete"
+        busy={deletingCategoryId !== null || deletingSubCategoryId !== null}
+        onConfirm={
+          pendingDelete?.kind === "category" ? handleDeleteCategory : handleDeleteSubCategory
+        }
+        onClose={() => setPendingDelete(null)}
       />
     </>
   );

@@ -27,6 +27,8 @@ import {
   Typography,
   Link,
   FormControl,
+  FormControlLabel,
+  Checkbox,
   InputLabel,
   Select,
   MenuItem,
@@ -151,6 +153,12 @@ const Cart = ({ onClose }) => {
     city: "",
     address: "", // street, complex, unit — free text
   });
+
+  // Deliberately NOT part of `customer`: it's an acknowledgement made for
+  // one checkout, not a detail about the buyer, and it must never be
+  // carried over or pre-ticked on a later order. handleClose resets it
+  // with the rest of the per-attempt state.
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   // Country is never a field the buyer fills in or overrides — it's
   // detected (detectCountry.js — IP-based, cached, Kenya fallback) and
@@ -345,6 +353,8 @@ const Cart = ({ onClose }) => {
     if (!customer.province.trim()) return "Province/State is required.";
     if (!customer.city.trim()) return "City is required.";
     if (!customer.address.trim()) return "Street address is required.";
+    if (!consentAccepted)
+      return "Please confirm you understand the payment is final before continuing.";
     return null;
   };
 
@@ -359,6 +369,7 @@ const Cart = ({ onClose }) => {
       setIntentId(null);
       setCompletedOrder(null);
     setOrderRecordFailed(false);
+      setConsentAccepted(false);
       idempotencyKeyRef.current = null;
     }, 300);
   }, [loading]);
@@ -1172,80 +1183,136 @@ const Cart = ({ onClose }) => {
                 </Alert>
               ) : (
                 <>
-                  {[
-                    { key: "name", label: "Full Name" },
-                    { key: "email", label: "Email Address" },
-                    { key: "phone", label: "Phone Number" },
-                  ].map(({ key, label }) => (
+                  {/* Two-column grid (one column on narrow phones, see
+                      Cart.scss). The fields were previously six full-width
+                      rows stacked at rows={3} for the address, which ran
+                      past the fold on a laptop — the buyer had to scroll a
+                      dialog to find the Pay button. Pairing the short
+                      fields and dropping the address to two rows fits the
+                      whole step, consent included, without scrolling. */}
+                  <div className="deliveryFormGrid">
                     <TextField
-                      key={key}
                       className="modernField"
-                      margin="dense"
-                      label={label}
+                      size="small"
+                      label="Full Name"
                       fullWidth
-                      value={customer[key]}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, [key]: e.target.value })
-                      }
+                      value={customer.name}
+                      onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
                       disabled={loading}
                     />
-                  ))}
+                    <TextField
+                      className="modernField"
+                      size="small"
+                      label="Phone Number"
+                      fullWidth
+                      value={customer.phone}
+                      onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+                      disabled={loading}
+                    />
 
-                  <FormControl
-                    fullWidth
-                    margin="dense"
-                    size="small"
-                    className="modernField"
-                    disabled={loading}
-                  >
-                    <InputLabel id="province-label">Province / State</InputLabel>
-                    <Select
-                      labelId="province-label"
-                      label="Province / State"
-                      value={customer.province}
-                      onChange={(e) =>
-                        setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
-                      }
+                    {/* Full width — an email is the one field here that
+                        routinely outruns half a dialog. */}
+                    <TextField
+                      className="modernField deliveryFormGrid__wide"
+                      size="small"
+                      label="Email Address"
+                      type="email"
+                      fullWidth
+                      value={customer.email}
+                      onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
+                      disabled={loading}
+                    />
+
+                    <FormControl
+                      fullWidth
+                      size="small"
+                      className="modernField"
+                      disabled={loading}
                     >
-                      {provinces.map((p) => (
-                        <MenuItem key={p.isoCode} value={p.isoCode}>
-                          {p.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+                      <InputLabel id="province-label">Province / State</InputLabel>
+                      <Select
+                        labelId="province-label"
+                        label="Province / State"
+                        value={customer.province}
+                        onChange={(e) =>
+                          setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
+                        }
+                      >
+                        {provinces.map((p) => (
+                          <MenuItem key={p.isoCode} value={p.isoCode}>
+                            {p.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
 
-                  {/* Autocomplete (searchable), not a plain Select — a few
-                      of these states have well over a thousand cities
-                      (Texas alone has 1,277 in this dataset), which is
-                      unusable as a plain scrolling dropdown. */}
-                  <Autocomplete
-                    className="modernField"
-                    size="small"
-                    options={cities}
-                    value={customer.city || null}
-                    onChange={(_e, newValue) =>
-                      setCustomer((c) => ({ ...c, city: newValue || "" }))
-                    }
-                    disabled={loading || !customer.province}
-                    renderInput={(params) => (
-                      <TextField {...params} margin="dense" label="City / Town" fullWidth />
-                    )}
-                  />
+                    {/* Autocomplete (searchable), not a plain Select — a few
+                        of these states have well over a thousand cities
+                        (Texas alone has 1,277 in this dataset), which is
+                        unusable as a plain scrolling dropdown. */}
+                    <Autocomplete
+                      className="modernField"
+                      size="small"
+                      options={cities}
+                      value={customer.city || null}
+                      onChange={(_e, newValue) =>
+                        setCustomer((c) => ({ ...c, city: newValue || "" }))
+                      }
+                      disabled={loading || !customer.province}
+                      renderInput={(params) => (
+                        <TextField {...params} label="City / Town" fullWidth />
+                      )}
+                    />
 
-                  <TextField
-                    className="modernField"
-                    margin="dense"
-                    label="Street Address"
-                    helperText="Street, building/complex, unit number"
-                    fullWidth
-                    multiline
-                    rows={3}
-                    value={customer.address}
-                    onChange={(e) =>
-                      setCustomer((c) => ({ ...c, address: e.target.value }))
-                    }
+                    {/* The old helperText below the box cost a whole line;
+                        as a placeholder it says the same thing in the space
+                        the field already occupies. */}
+                    <TextField
+                      className="modernField deliveryFormGrid__wide"
+                      size="small"
+                      label="Street Address"
+                      placeholder="Street, building/complex, unit number"
+                      fullWidth
+                      multiline
+                      rows={2}
+                      value={customer.address}
+                      onChange={(e) => setCustomer((c) => ({ ...c, address: e.target.value }))}
+                      disabled={loading}
+                    />
+                  </div>
+
+                  {/* Payment here is an on-chain transfer: there is no
+                      chargeback path and no way for WRHSE to claw a
+                      transaction back once it confirms, and the goods come
+                      from an independent pop-up store rather than from
+                      WRHSE. The buyer has to actively acknowledge both
+                      before the Pay button unlocks — see validateForm. */}
+                  <FormControlLabel
+                    className="deliveryConsent"
                     disabled={loading}
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={consentAccepted}
+                        onChange={(e) => setConsentAccepted(e.target.checked)}
+                      />
+                    }
+                    label={
+                      <span>
+                        I understand this is a crypto payment that is{" "}
+                        <strong>final and cannot be reversed, cancelled or refunded</strong>{" "}
+                        once confirmed on-chain, that the item is sold by an independent
+                        store trading on WRHSE, and I accept the{" "}
+                        <Link href="/terms" target="_blank" rel="noopener">
+                          Terms of Service
+                        </Link>{" "}
+                        and{" "}
+                        <Link href="/privacy" target="_blank" rel="noopener">
+                          Privacy Policy
+                        </Link>
+                        .
+                      </span>
+                    }
                   />
                 </>
               )}
@@ -1262,7 +1329,7 @@ const Cart = ({ onClose }) => {
               <Button
                 variant="contained"
                 className="hbx-pay-btn"
-                disabled={!walletAddress || loading || !countryEligible}
+                disabled={!walletAddress || loading || !countryEligible || !consentAccepted}
                 onClick={handlePayment}
                 startIcon={
                   loading ? (

@@ -4,6 +4,7 @@ import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchMyProducts, deleteProduct } from "../../api/storeApi";
 import { useStoreSession } from "./StoreSessionContext";
 import { formatUsdc } from "../../lib/money";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const ProductsList = () => {
   const { tenantSlug } = useStoreSession();
@@ -11,6 +12,9 @@ const ProductsList = () => {
   const [products, setProducts] = useState(null); // null = still loading
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  // The row awaiting confirmation. Held separately from `deletingId` so the
+  // dialog stays open, with its button spinning, while the request runs.
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const load = () => {
     setError(null);
@@ -21,14 +25,19 @@ const ProductsList = () => {
 
   useEffect(load, [tenantSlug]);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this product? This can't be undone.")) return;
+  const handleDelete = async () => {
+    if (!pendingDelete) return;
+    const { id } = pendingDelete;
     setDeletingId(id);
     try {
       await deleteProduct(id);
       setProducts((prev) => prev.filter((p) => p.id !== id));
+      setPendingDelete(null);
     } catch (err) {
       setError(err?.response?.data?.message || "Could not delete that product.");
+      // Close on failure too: the error lands in the page-level Alert
+      // above, which the open dialog would otherwise cover.
+      setPendingDelete(null);
     } finally {
       setDeletingId(null);
     }
@@ -89,7 +98,7 @@ const ProductsList = () => {
                   <Link to={`/account/store/products/${p.id}/edit`}>Edit</Link>
                   <button
                     type="button"
-                    onClick={() => handleDelete(p.id)}
+                    onClick={() => setPendingDelete({ id: p.id, title: p.title })}
                     disabled={deletingId === p.id}
                   >
                     {deletingId === p.id ? "Deleting…" : "Delete"}
@@ -100,6 +109,20 @@ const ProductsList = () => {
           </tbody>
         </table>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete this product?"
+        message={
+          pendingDelete?.title
+            ? `"${pendingDelete.title}" will be removed from your store. This can't be undone.`
+            : "This product will be removed from your store. This can't be undone."
+        }
+        confirmLabel="Delete product"
+        busy={deletingId !== null}
+        onConfirm={handleDelete}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 };

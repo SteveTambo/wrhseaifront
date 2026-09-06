@@ -54,6 +54,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Ticket scanning at the door (TicketScanner.jsx calls getUserMedia).
+         Without this the WebView denies the camera outright and the Scan
+         button opens to a permission error every time.
+
+         Declared as NOT required so the Play listing isn't restricted to
+         devices with a camera: scanning is one merchant feature, and every
+         buyer using the app needs none of it. The typed-code fallback
+         covers a device that has no camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <!--
       Package visibility for Mobile Wallet Adapter.
 

@@ -138,7 +138,15 @@ class MwaPlugin : Plugin() {
                 // Wallets that verify app identity (Phantom in particular)
                 // reject authorization outright if this URI can't be
                 // associated with the requesting app.
-                identityUri = Uri.parse("https://wrhse.habixgroup.top/"),
+                // Moved with the site to wrhse.top. The package name and
+                // signing fingerprint in assetlinks.json are unchanged --
+                // only the domain serving it moves, and that file ships from
+                // the client's public/ folder, so it is published at
+                // https://wrhse.top/.well-known/assetlinks.json by the same
+                // deploy. This URI must not be pointed at a domain before
+                // that file is actually reachable there, or Phantom will
+                // refuse to authorize.
+                identityUri = Uri.parse("https://wrhse.top/"),
                 // Relative icon URI is resolved against the verified identity domain.
                 iconUri = Uri.parse("img/logo.png"),
                 identityName = "WRHSE",

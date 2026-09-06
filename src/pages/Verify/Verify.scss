@@ -1,0 +1,131 @@
+// Deliberately shaped like the printed ticket (Cart.jsx's PDF and the
+// mockup on What is WRHSE): black ADMIT ONE header over a white card. Someone
+// who scans a paper ticket should land on something they recognise as the
+// same object, not a generic web page.
+.verifyPage {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: #fafafa;
+}
+
+.verifyCard {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
+}
+
+.verifyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0a0a0a;
+  color: #fff;
+  padding: 16px 20px;
+}
+
+.verifyWordmark {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.verifyAdmit {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.verifyBody {
+  padding: 24px 20px 22px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+}
+
+.verifyLead {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5a5a5a;
+}
+
+.verifyCodeLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #999;
+  margin-bottom: 6px;
+}
+
+.verifyCode {
+  display: block;
+  // The code is the one thing on this page someone may have to read aloud
+  // or retype, so it gets a monospace face and room to breathe. Wrapping is
+  // allowed — truncating a credential would make it useless.
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  word-break: break-all;
+  background: #fafafa;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #111;
+}
+
+.verifyActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.verifyBtn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 700;
+
+  &--primary {
+    background: #0a0a0a;
+    color: #fff;
+
+    @media (hover: hover) {
+      &:hover {
+        opacity: 0.88;
+      }
+    }
+  }
+
+  &--ghost {
+    background: #f2f2f2;
+    color: #444;
+
+    @media (hover: hover) {
+      &:hover {
+        background: #e6e6e6;
+      }
+    }
+  }
+}
+
+.verifyNote {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #8a8a8a;
+}

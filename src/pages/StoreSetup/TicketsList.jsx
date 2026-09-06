@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import { fetchMyTickets, redeemTicket, unredeemTicket } from "../../api/storeApi";
+import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
 
 // The door list for an event, and the control that admits someone.
 //
@@ -20,6 +22,12 @@ const TicketsList = () => {
   // { kind: "admitted" | "used" | "unknown" | "error", message, ticket }
   const [result, setResult] = useState(null);
   const [undoing, setUndoing] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  // Resolved once, not per render: the answer can't change mid-session and
+  // it gates whether the Scan button exists at all.
+  const [scanSupported] = useState(isScanSupported);
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const load = () => {
     setError(null);
@@ -30,6 +38,20 @@ const TicketsList = () => {
 
   useEffect(load, []);
 
+  // Arriving from /verify/:code — the merchant scanned a ticket with their
+  // phone's own camera app, landed on the public page and tapped through to
+  // admit it. Prefill rather than auto-admit: admitting is irreversible
+  // enough to want a deliberate tap, and a link can be opened by accident.
+  //
+  // The param is cleared immediately so a refresh, or a back-navigation
+  // later in the shift, doesn't silently repopulate a stale code.
+  useEffect(() => {
+    const fromLink = searchParams.get("code");
+    if (!fromLink) return;
+    setCodeInput(fromLink);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   // A scanner that reads the QR gives back the whole verify URL, and
   // someone reading a printed ticket types just the code. Accept either
   // rather than making the person at the door work out which is wanted.
@@ -39,9 +61,11 @@ const TicketsList = () => {
     return match ? match[1] : value;
   };
 
-  const handleCheck = async (e) => {
-    e.preventDefault();
-    const code = normalise(codeInput);
+  // Split out of the submit handler so the camera can drive the exact same
+  // path as a typed code — one place decides what admitting means, so the
+  // two entry points can't drift into behaving differently.
+  const checkCode = async (raw) => {
+    const code = normalise(raw);
     if (!code || checking) return;
 
     setChecking(true);
@@ -70,6 +94,19 @@ const TicketsList = () => {
     } finally {
       setChecking(false);
     }
+  };
+
+  const handleCheck = (e) => {
+    e.preventDefault();
+    checkCode(codeInput);
+  };
+
+  // The scanner hands back whatever the QR encoded — a full verify URL —
+  // and normalise() inside checkCode pulls the code out of it, exactly as
+  // it already does for a scanner gun that types the link into the box.
+  const handleScanned = (value) => {
+    setScannerOpen(false);
+    checkCode(value);
   };
 
   // Undo is offered only straight after an admission, while the person is
@@ -134,14 +171,35 @@ const TicketsList = () => {
             autoCorrect="off"
             spellCheck="false"
           />
+          {/* Only where the platform can actually decode a QR — offering a
+              Scan button that opens a camera and then never reads anything
+              is worse than not offering one. */}
+          {scanSupported && (
+            <button
+              type="button"
+              className="ticketScanBtn"
+              onClick={() => setScannerOpen(true)}
+              disabled={checking}
+            >
+              Scan
+            </button>
+          )}
           <button type="submit" disabled={checking || !codeInput.trim()}>
             {checking ? "Checking…" : "Admit"}
           </button>
         </div>
         <p className="ticketCheckHint">
-          A scanner pastes the whole link — that works too.
+          {scanSupported
+            ? "Tap Scan to use the camera, or type the code. A scanner gun pasting the whole link works too."
+            : "A scanner pastes the whole link — that works too."}
         </p>
       </form>
+
+      <TicketScanner
+        open={scannerOpen}
+        onDetected={handleScanned}
+        onClose={() => setScannerOpen(false)}
+      />
 
       {result && (
         <div className={`ticketResult ticketResult--${result.kind}`} role="status">

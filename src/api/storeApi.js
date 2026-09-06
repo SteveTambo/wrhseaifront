@@ -145,9 +145,12 @@ export async function recordOrder(fields) {
 // GET /orders — merchant-only, Store Setup's Orders tab. Uses the
 // logged-in account's own cookie, same as the catalog writes above —
 // wrhseapi resolves the tenant server-side, no tenantSlug param needed.
+// Returns { orders, totalCount } — orders is capped at 200 (newest
+// first) server-side; totalCount is the real total, so a caller that
+// cares (OrdersList.jsx) can tell when it isn't showing everything.
 export async function fetchMyOrders() {
   const { data } = await writeClient.get("/orders", withAccount);
-  return data.data;
+  return { orders: data.data, totalCount: data.totalCount };
 }
 
 export async function markOrderDelivered(id) {

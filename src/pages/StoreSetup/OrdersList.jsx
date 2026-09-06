@@ -4,6 +4,7 @@ import { Alert, CircularProgress } from "@mui/material";
 import { fetchMyOrders, markOrderDelivered } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const deliveryAddressOf = (o) =>
   [o.deliveryAddress, o.deliveryCity, o.deliveryProvince, o.deliveryCountry]
@@ -13,14 +14,23 @@ const deliveryAddressOf = (o) =>
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const [orders, setOrders] = useState(null); // null = still loading
+  const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
   const [deliveringId, setDeliveringId] = useState(null);
+  // Marking delivered is one-way — there's no "undo" route, and the
+  // server now guards against a second call quietly overwriting the
+  // original deliveredAt (see order.controller.js's markDelivered). But
+  // that guard doesn't help a merchant who genuinely meant to click
+  // something else; nothing here previously asked "are you sure" before
+  // an action with no recovery path.
+  const [pendingDeliver, setPendingDeliver] = useState(null); // the order object, or null
 
   const load = () => {
     setError(null);
     fetchMyOrders()
-      .then((data) => {
+      .then(({ orders: data, totalCount: total }) => {
         setOrders(data);
+        setTotalCount(total);
         // Viewing this list is what clears the account icon's badge —
         // see lib/orderNotifications.js.
         markOrdersSeen(currentUser?.id);
@@ -30,7 +40,9 @@ const OrdersList = () => {
 
   useEffect(load, []);
 
-  const handleMarkDelivered = async (id) => {
+  const handleMarkDelivered = async () => {
+    if (!pendingDeliver) return;
+    const id = pendingDeliver.id;
     setDeliveringId(id);
     try {
       const updated = await markOrderDelivered(id);
@@ -39,6 +51,7 @@ const OrdersList = () => {
       setError(err?.response?.data?.message || "Could not mark that order delivered.");
     } finally {
       setDeliveringId(null);
+      setPendingDeliver(null);
     }
   };
 
@@ -51,6 +64,17 @@ const OrdersList = () => {
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
+        </Alert>
+      )}
+
+      {/* orders is capped at 200 (newest first) server-side — without
+          this, a store past that count had its older order history
+          silently and permanently inaccessible through this list, with
+          nothing telling the merchant it was incomplete. */}
+      {orders !== null && totalCount > orders.length && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Showing your {orders.length} most recent orders of {totalCount} total. Older orders
+          aren't shown here yet — contact us if you need one from further back.
         </Alert>
       )}
 
@@ -110,7 +134,7 @@ const OrdersList = () => {
                   )}
                 </td>
                 <td className="storeSetupPriceCol" data-label="Total">
-                  {o.totalAmount != null ? `$${o.totalAmount}` : "—"}
+                  {o.totalAmount != null ? `$${Number(o.totalAmount).toFixed(2)}` : "—"}
                 </td>
                 <td className="storeSetupTypeCol" data-label="">
                   <span
@@ -129,7 +153,7 @@ const OrdersList = () => {
                     <button
                       type="button"
                       className="storeSetupMarkDeliveredBtn"
-                      onClick={() => handleMarkDelivered(o.id)}
+                      onClick={() => setPendingDeliver(o)}
                       disabled={deliveringId === o.id}
                     >
                       {deliveringId === o.id ? "Marking…" : "Mark delivered"}
@@ -141,6 +165,17 @@ const OrdersList = () => {
           </tbody>
         </table>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeliver)}
+        title="Mark this order delivered?"
+        message="This can't be undone — there's no way to mark it back to Placed afterward."
+        confirmLabel="Mark delivered"
+        confirmColor="primary"
+        busy={deliveringId != null}
+        onConfirm={handleMarkDelivered}
+        onClose={() => setPendingDeliver(null)}
+      />
     </div>
   );
 };

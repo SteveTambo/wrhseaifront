@@ -1,10 +1,11 @@
 import { createContext, useContext } from "react";
 
-// Holds the merchant's tenant API key + resolved tenantSlug for the
-// lifetime of one Store Setup visit only — component state (see
-// StoreSetupLayout), never localStorage/redux, cleared on refresh or
-// navigating away. Same trust level as AccountPayments' key field: typed
-// in once per session, not a persisted credential.
+// Holds the merchant's resolved tenantSlug for the lifetime of one Store
+// Setup visit — component state (see StoreSetupLayout), never
+// localStorage/redux, cleared on refresh or navigating away. Deliberately
+// not the tenant API key itself: nothing under Store Setup needs it (see
+// StoreSetupLayout's fetchMySavedTenantApiKey comment), so it's never
+// fetched into the browser here at all.
 const StoreSessionContext = createContext(null);
 
 export function useStoreSession() {

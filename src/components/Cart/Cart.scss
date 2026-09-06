@@ -658,6 +658,32 @@
   }
 }
 
+// Success screen. Stacked and full width at every size, primary action on
+// top — MUI's DialogActions is a row by default, which in an xs dialog put
+// "Download ticket" and "Done" side by side and broke the download label
+// across two lines. These are two unequal choices (take your tickets /
+// dismiss), not a balanced pair, so they read better one above the other.
+// Doubled class deliberately: the phone breakpoint below sets
+// column-reverse on .paymentDialogActions (correct for the pay step, where
+// Cancel precedes Pay in the DOM) and comes later in the file, so a single
+// class here would lose and put "Done" above the download.
+.paymentDialogActions.paymentSuccessActions {
+  flex-direction: column !important;
+  align-items: stretch;
+
+  // DialogActions applies a left margin to every child after the first,
+  // which indents the stacked buttons; the column gap replaces it.
+  > :not(:first-of-type) {
+    margin-left: 0 !important;
+  }
+
+  .paymentDoneBtn,
+  .paymentCancelBtn {
+    width: 100%;
+    white-space: nowrap;
+  }
+}
+
 // Delivery details, two across. The six fields used to be one full-width
 // column, which pushed the Pay button below the fold on a laptop; pairing
 // the short ones keeps the whole step visible. `gap` supplies the vertical

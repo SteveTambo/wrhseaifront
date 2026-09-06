@@ -42,6 +42,21 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   // Guards against a second detection firing while the parent is still
   // acting on the first — the loop keeps running until cleanup lands.
   const doneRef = useRef(false);
+  // Guards against a DIFFERENT race: setInterval doesn't wait for a
+  // previous async tick to finish, so if decode() ever takes longer
+  // than SCAN_INTERVAL_MS (plausible on the jsQR/iOS fallback path on
+  // slower hardware), a second tick could start — and see
+  // doneRef.current still false, since that only flips AFTER a decode
+  // resolves — while the first tick's decode() is still in flight. Both
+  // could then resolve with the same QR still in frame and both call
+  // onDetected(), firing two redeem requests for one physical scan.
+  // Server-side that's handled correctly (one 200, one 409), but
+  // whichever response resolves last wins the single result banner —
+  // if the 409 (loser) resolves after the 200 (winner), the merchant
+  // sees "Already used" for a ticket their own scan just admitted. Set
+  // synchronously before any await, so the very next tick's check
+  // reliably sees it.
+  const decodingRef = useRef(false);
   const [error, setError] = useState(null);
 
   useBackButton(open, onClose);
@@ -129,10 +144,21 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
         if (cancelled) return;
 
         timerRef.current = setInterval(async () => {
-          if (doneRef.current || !videoRef.current || videoRef.current.readyState < 2) return;
+          if (
+            doneRef.current ||
+            decodingRef.current ||
+            !videoRef.current ||
+            videoRef.current.readyState < 2
+          ) {
+            return;
+          }
+          decodingRef.current = true;
           try {
             const value = await decode(videoRef.current);
-            if (!value) return;
+            // Re-checked after the await, not just before it — doneRef
+            // could have flipped while this decode was in flight if
+            // this tick lost the race to an earlier one.
+            if (!value || doneRef.current) return;
             doneRef.current = true;
             stopCamera();
             onDetected(value);
@@ -140,6 +166,8 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
             // A single failed frame is normal (motion blur, no focus yet).
             // Swallowed deliberately: surfacing it would flash an error at
             // the door on almost every scan.
+          } finally {
+            decodingRef.current = false;
           }
         }, SCAN_INTERVAL_MS);
       } catch (err) {

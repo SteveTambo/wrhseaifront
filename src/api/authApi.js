@@ -19,27 +19,27 @@ export async function signup({ username, email, password }) {
 
 // POST /api/auth/login — identifier can be username OR email. A correct
 // password no longer sets the auth cookie itself: it only triggers a
-// magic-link email. Returns { message }; the caller should show a
-// "check your email for a login link" state. The cookie is set later by
-// verifyLoginToken, once that link is clicked.
+// login-code email. Returns { message }; the caller should show an
+// inline "enter the code we emailed you" field, not navigate away — the
+// cookie is set later by verifyLoginOtp, once that code is submitted.
 export async function login({ identifier, password }) {
   const { data } = await authClient.post("/auth/login", { identifier, password });
   return data;
 }
 
-// POST /api/auth/confirm-email — `token` is from the confirmation
-// email's ?token= query param. Returns { message }. Does not log the
-// user in — route them to /login afterward.
-export async function confirmEmail({ token }) {
-  const { data } = await authClient.post("/auth/confirm-email", { token });
+// POST /api/auth/confirm-email — `code` is the 6-digit code from the
+// confirmation email. Returns { message }. Does not log the user in —
+// route them to /login afterward.
+export async function confirmEmail({ email, code }) {
+  const { data } = await authClient.post("/auth/confirm-email", { email, code });
   return data;
 }
 
-// POST /api/auth/verify-login — `token` is from the magic-link email's
-// ?token= query param. This is the call that actually sets the auth
-// cookie. Returns { id, username, email, createdAt }.
-export async function verifyLoginToken({ token }) {
-  const { data } = await authClient.post("/auth/verify-login", { token });
+// POST /api/auth/verify-login — `code` is the 6-digit code from the
+// login email. This is the call that actually sets the auth cookie.
+// Returns { id, username, email, createdAt }.
+export async function verifyLoginOtp({ identifier, code }) {
+  const { data } = await authClient.post("/auth/verify-login", { identifier, code });
   return data;
 }
 

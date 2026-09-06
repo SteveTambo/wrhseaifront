@@ -1,12 +1,20 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Connection, PublicKey } from "@solana/web3.js";
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
-import Cart from "../Cart/Cart";
+
+// Navbar (and everything it statically imports) is mounted on every
+// route via App.jsx's Layout — so a top-level `import Cart from
+// "../Cart/Cart"` would put Cart's own @solana/web3.js import, and
+// jsPDF/jsQR's already-deferred chunks, back on the critical path for
+// every visitor, wallet or no wallet. Cart is already only ever rendered
+// once `open` is true (below), so lazy() is a pure win here: nothing
+// changes about when Cart itself loads, it just stops loading for
+// everyone who never opens the cart.
+const Cart = lazy(() => import("../Cart/Cart"));
 import { useSelector, useDispatch } from "react-redux";
 import { selectIsAuthenticated, selectCurrentUser, logout, setCredentials } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
@@ -317,12 +325,25 @@ const Navbar = () => {
   // USDC is WRHSE's primary currency (see the wallet button below) — HBX
   // is still a supported payment method at checkout (see Cart.jsx), just
   // not what's shown at a glance in the navbar.
-  const getUsdcBalance = async (publicKey) => {
+  //
+  // Takes a base58 address string OR an already-constructed PublicKey
+  // (the wallet provider's own connect() response hands back the latter)
+  // — accepting both means this can dynamically import @solana/web3.js
+  // itself rather than requiring every caller to have already loaded it,
+  // which is what keeps the whole package off the eager bundle every
+  // other route pays for (see the Cart lazy-import above for the same
+  // reasoning).
+  const getUsdcBalance = async (addressOrPublicKey) => {
     try {
+      const { Connection, PublicKey } = await import("@solana/web3.js");
+      const owner =
+        typeof addressOrPublicKey === "string"
+          ? new PublicKey(addressOrPublicKey)
+          : addressOrPublicKey;
       const connection = new Connection(import.meta.env.VITE_SOLANA_RPC);
 
       const accounts = await connection.getParsedTokenAccountsByOwner(
-        publicKey,
+        owner,
         {
           mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
         },
@@ -357,7 +378,7 @@ const Navbar = () => {
     // actually needed (checkout), not on every page load.
     if (savedWalletId === "mwa") {
       setWalletAddress(savedAddress);
-      getUsdcBalance(new PublicKey(savedAddress));
+      getUsdcBalance(savedAddress);
       return;
     }
 
@@ -721,7 +742,11 @@ const Navbar = () => {
         </div>
       </div>
 
-      {open && <Cart onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <Cart onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
 
       {walletModalOpen && (
         <div

@@ -9,6 +9,7 @@ import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
 import { fetchStore } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import "./Store.scss";
@@ -81,9 +82,25 @@ const Store = () => {
 
   return (
     <div className="storePage">
-      <div className="storeBanner" style={store?.bannerUrl ? { backgroundImage: `url(${store.bannerUrl})` } : undefined}>
+      <div
+        className="storeBanner"
+        style={
+          store?.bannerUrl
+            ? { backgroundImage: `url(${cloudinaryUrl(store.bannerUrl, 1600)})` }
+            : undefined
+        }
+      >
         <div className="storeBannerContent">
-          {store?.logoUrl && <img className="storeLogo" src={store.logoUrl} alt="" />}
+          {store?.logoUrl && (
+            <img
+              className="storeLogo"
+              src={cloudinaryUrl(store.logoUrl, 128)}
+              alt=""
+              loading="lazy"
+              width={64}
+              height={64}
+            />
+          )}
           <div>
             <h1>{store?.name || "…"}</h1>
             {store?.description && <p>{store.description}</p>}

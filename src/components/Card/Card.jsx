@@ -1,7 +1,12 @@
 import React from "react";
 import "./Card.scss";
 import { formatUsdc } from "../../lib/money";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { Link } from "react-router-dom";
+
+// The card renders at 200x400 CSS px (Card.scss) — 2x that for a crisp
+// result on high-DPI screens without shipping the full uploaded photo.
+const CARD_IMAGE_WIDTH = 400;
 
 // Mirrors the EventStage enum in wrhseapi's schema.prisma. Only set on
 // products from stores in the Events area, so everything else falls
@@ -32,8 +37,22 @@ const Card = ({ item, storeName }) => {
           ) : (
             item.isNew && <span>New Season</span>
           )}
-          <img src={mainImage} alt="" className="mainImg" />
-          <img src={secondaryImage} alt="" className="secondImg" />
+          <img
+            src={cloudinaryUrl(mainImage, CARD_IMAGE_WIDTH)}
+            alt=""
+            className="mainImg"
+            loading="lazy"
+            width={200}
+            height={400}
+          />
+          <img
+            src={cloudinaryUrl(secondaryImage, CARD_IMAGE_WIDTH)}
+            alt=""
+            className="secondImg"
+            loading="lazy"
+            width={200}
+            height={400}
+          />
         </div>
         {storeName && <span className="storeLabel">{storeName}</span>}
         <h2>{item.title}</h2>

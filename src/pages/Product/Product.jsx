@@ -14,6 +14,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import { showToast } from "../../lib/toastStore";
 import { fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 const PRODUCT_REPORT_REASONS = [
   "Fake or misleading listing",
@@ -123,20 +124,28 @@ const Product = () => {
             <div className="images">
               <img
                 className={selectedImg === "img" ? "active" : ""}
-                src={data?.img || ""}
+                src={cloudinaryUrl(data?.img || "", 300)}
                 alt=""
+                loading="lazy"
+                width={150}
+                height={150}
                 onClick={() => setSelectedImg("img")}
               />
               <img
                 className={selectedImg === "img2" ? "active" : ""}
-                src={data?.img2 || data?.img || ""}
+                src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
                 alt=""
+                loading="lazy"
+                width={150}
+                height={150}
                 onClick={() => setSelectedImg("img2")}
               />
             </div>
 
             <div className="mainImg">
-              <img src={data?.[selectedImg] || data?.img || ""} alt="" />
+              {/* The primary, above-the-fold image on this page — kept
+                  eager (no loading="lazy") unlike the thumbnails. */}
+              <img src={cloudinaryUrl(data?.[selectedImg] || data?.img || "", 1000)} alt="" />
             </div>
           </div>
 

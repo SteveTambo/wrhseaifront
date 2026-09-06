@@ -12,7 +12,19 @@ import "./UploadWidget.scss";
 // successful upload — the caller decides what to do with it (append to
 // an array of images, replace a single logo/banner field, etc), rather
 // than this component assuming array-shaped state.
-function UploadWidget({ uwConfig, onUpload }) {
+//
+// onUploadStateChange(isUploading), if given, tracks whether a file is
+// actively mid-upload — without it, nothing stopped a caller's submit
+// button from being clicked (and the form submitted with no image)
+// during the window between picking a file and Cloudinary's success
+// callback actually firing. Driven off the widget's own event names:
+// "upload-added" (a file was picked and started uploading) flips it on,
+// "success" and "close" both flip it off. "close" — which Cloudinary
+// fires whenever the widget's modal closes for ANY reason (a completed
+// upload, a cancelled one, or an error) — is what makes this safe to
+// rely on: it's not just "the happy path also resets this," it's
+// guaranteed to eventually fire no matter how the widget session ends.
+function UploadWidget({ uwConfig, onUpload, onUploadStateChange }) {
   const [loaded, setLoaded] = useState(false);
   // The script fetch itself has no built-in timeout — a slow network, an
   // ad-blocker silently dropping the request, or Cloudinary being briefly
@@ -103,8 +115,12 @@ function UploadWidget({ uwConfig, onUpload }) {
           console.error(error);
           return;
         }
-        if (result?.event === "success") {
+        if (result?.event === "upload-added") {
+          onUploadStateChange?.(true);
+        } else if (result?.event === "success") {
           onUpload(result.info.secure_url);
+        } else if (result?.event === "close") {
+          onUploadStateChange?.(false);
         }
       },
     );

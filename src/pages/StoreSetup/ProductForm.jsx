@@ -119,11 +119,31 @@ const ProductForm = () => {
   const [isLoadingProduct, setIsLoadingProduct] = useState(isEditMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // True between UploadWidget's "upload-added" and "success"/"close"
+  // events — without this, nothing stopped Add Product from being
+  // clicked while a photo was still mid-upload, saving the listing with
+  // no image and silently dropping whatever the merchant had just
+  // picked. See UploadWidget.jsx's own comment for why "close" (fires
+  // no matter how the widget session ends) is what makes this safe
+  // rather than a way to get the form permanently stuck.
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Generated once per mount, reused across every submit attempt on this
-  // page load — see wrhseapi's lib/idempotentCreate.js. Only relevant in
-  // create mode; updateProduct isn't a create, so it's never sent there.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  // Regenerated (not just generated once) — see handleSubmit's catch
+  // block for why. See wrhseapi's lib/idempotentCreate.js for how this
+  // is used. Only relevant in create mode; updateProduct isn't a
+  // create, so it's never sent there.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+
+  // Safety net, not the primary mechanism — Cloudinary's "close" event
+  // should always clear isUploadingImage on its own (see UploadWidget's
+  // comment). This just guarantees the submit button can never be stuck
+  // disabled forever if that event is ever missed for some reason this
+  // wasn't tested against.
+  useEffect(() => {
+    if (!isUploadingImage) return;
+    const timeoutId = setTimeout(() => setIsUploadingImage(false), 90000);
+    return () => clearTimeout(timeoutId);
+  }, [isUploadingImage]);
 
   useEffect(() => {
     Promise.all([fetchMyCategories(tenantSlug), fetchMySubCategories(tenantSlug)])
@@ -218,6 +238,33 @@ const ProductForm = () => {
       return;
     }
 
+    // Nothing previously blocked this: a merchant could pick a photo and
+    // click Add Product before Cloudinary's upload actually finished,
+    // saving the listing with no image and no indication the photo they
+    // just chose never made it in.
+    if (isUploadingImage) {
+      setError("Still uploading your photo — try again in a moment.");
+      return;
+    }
+
+    // HTML's native `required` doesn't trim whitespace, so a title of
+    // "   " passes reportValidity() above — the server catches it, but
+    // only after a full round trip and an "Adding…" spinner for what
+    // looked like valid input.
+    if (!form.title.trim()) {
+      setError("Title is required.");
+      return;
+    }
+
+    // Same reasoning: the supplier wallet field's `required` only
+    // renders/applies when isConsignment is checked, but a single space
+    // still satisfies it. A consignment item with no real wallet is a
+    // listing flagged for a payout that has nowhere to go.
+    if (form.isConsignment && !form.supplierWallet.trim()) {
+      setError("A supplier wallet is required for a consignment item.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError("");
 
@@ -225,7 +272,10 @@ const ProductForm = () => {
       title: form.title,
       description: form.description,
       price: form.price === "" ? null : Number(form.price),
-      quantity: form.quantity === "" ? null : parseInt(form.quantity, 10),
+      // Number(), not parseInt() — parseInt silently truncates "5.5" to
+      // 5 with no warning to the merchant. Sending the real value lets
+      // the server's own quantity.int() reject it properly instead.
+      quantity: form.quantity === "" ? null : Number(form.quantity),
       // An events store sets a stage and leaves the listing type at its
       // default; every other store does the reverse. Both are sent on
       // every write (rather than one being omitted) so switching a store's
@@ -255,6 +305,20 @@ const ProductForm = () => {
         err?.response?.data?.message ||
           `Could not ${isEditMode ? "update" : "create"} this product.`,
       );
+      // Create only: a "failed" request might have actually succeeded
+      // server-side (the response just never made it back — a network
+      // drop, not a rejection) under the OLD idempotencyKey. If the
+      // merchant then edits a field and resubmits while still reusing
+      // that key, wrhseapi's idempotentCreate finds the first attempt's
+      // row and returns IT unchanged with a 200 — silently discarding
+      // the edit, with no error shown, since ProductForm never inspects
+      // the response body. A fresh key on any failure means a retry is
+      // always treated as a new attempt: this trades a rare duplicate
+      // product (only possible if the first attempt truly did succeed
+      // AND the merchant resubmits with no edits at all) for the much
+      // worse failure mode of silently losing a correction with no sign
+      // anything went wrong.
+      if (!isEditMode) setIdempotencyKey(crypto.randomUUID());
     } finally {
       setIsSubmitting(false);
     }
@@ -552,7 +616,11 @@ const ProductForm = () => {
               </div>
             </div>
 
-            <button className="sendButton" type="submit" disabled={isSubmitting || isEventsStore === null}>
+            <button
+              className="sendButton"
+              type="submit"
+              disabled={isSubmitting || isEventsStore === null || isUploadingImage}
+            >
               <span>
                 {isSubmitting
                   ? isEditMode
@@ -613,6 +681,7 @@ const ProductForm = () => {
               clientAllowedFormats: ["image"],
             }}
             onUpload={(url) => setImages((prev) => [...prev, url])}
+            onUploadStateChange={setIsUploadingImage}
           />
         )}
       </div>

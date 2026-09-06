@@ -2,31 +2,41 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import useBackButton from "../../hooks/useBackButton";
 import "./TicketScanner.scss";
 
-// Camera QR scanning for the door, built on the platform's own
-// BarcodeDetector rather than a bundled decoder.
+// Camera QR scanning for the door.
 //
-// The reason is where this actually runs: the person admitting a queue is
-// on an Android phone, either in Chrome or in the app's WebView, and both
-// ship BarcodeDetector. Pulling in a JS decoder (jsQR, zxing) would add
-// ~200KB to a bundle every buyer downloads so that a handful of merchants
-// can scan — and the merchants are precisely the users who already have
-// the native API. Anyone without it keeps the typed/pasted input, which
-// has always been the fallback for a scan that won't focus anyway.
+// Two decoders, because one is not enough in practice. BarcodeDetector is
+// the platform's own, hardware-accelerated and free of bundle cost, but it
+// is Chromium-only: on iOS EVERY browser is Safari's engine, so an iPhone
+// at the door has no BarcodeDetector at all. This first shipped detecting
+// that API and hiding the Scan button without it, which meant the button
+// simply never appeared on an iPhone — the scanner "didn't work" with
+// nothing on screen to say why.
+//
+// So jsQR is the fallback, and it is imported dynamically: ~13KB gzipped
+// that only downloads when someone without BarcodeDetector actually opens
+// the scanner. Buyers, and merchants on Android, never fetch it.
 export function isScanSupported() {
-  return (
-    typeof window !== "undefined" &&
-    "BarcodeDetector" in window &&
-    !!navigator.mediaDevices?.getUserMedia
-  );
+  // No BarcodeDetector check here any more. getUserMedia is the real
+  // requirement — a secure context with a camera — and jsQR covers the
+  // decoding everywhere else. Note this is false on plain http:// over a
+  // LAN address, which is why testing from a phone against the dev server
+  // shows no button: localhost and https are secure contexts, 192.168.x.x
+  // is not.
+  return typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+}
+
+function hasNativeDetector() {
+  return typeof window !== "undefined" && "BarcodeDetector" in window;
 }
 
 // Poll rather than rAF: a door only needs a few reads a second, and rAF
-// would run the detector 60x/s, heating the phone and flattening the
-// battery of the one device the door depends on.
+// would run the decoder 60x/s, heating the phone and flattening the battery
+// of the one device the door depends on.
 const SCAN_INTERVAL_MS = 250;
 
 const TicketScanner = ({ open, onDetected, onClose }) => {
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
   const streamRef = useRef(null);
   const timerRef = useRef(null);
   // Guards against a second detection firing while the parent is still
@@ -37,8 +47,8 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   useBackButton(open, onClose);
 
   // Releasing the camera matters more than usual here: a stream left open
-  // keeps the phone's camera light on and locks the device out of any
-  // other scanning app until the tab is closed.
+  // keeps the phone's camera light on and locks the device out of any other
+  // scanning app until the tab is closed.
   const stopCamera = useCallback(() => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
@@ -77,17 +87,51 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          // iOS needs the play() promise awaited before readyState climbs,
+          // and rejects it silently if the element isn't muted+playsInline.
           await videoRef.current.play().catch(() => {});
         }
 
-        // eslint-disable-next-line no-undef
-        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        // Pick a decoder once, not per frame.
+        let decode;
+        if (hasNativeDetector()) {
+          // eslint-disable-next-line no-undef
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          decode = async (video) => {
+            const codes = await detector.detect(video);
+            return codes?.[0]?.rawValue || null;
+          };
+        } else {
+          const { default: jsQR } = await import("jsqr");
+          if (cancelled) return;
+          decode = async (video) => {
+            const canvas = canvasRef.current;
+            if (!canvas) return null;
+            const w = video.videoWidth;
+            const h = video.videoHeight;
+            if (!w || !h) return null;
+            // Match the canvas to the frame so the pixel data jsQR reads is
+            // the full resolution the camera gave us; downscaling here is
+            // what makes a small or slightly blurred code stop resolving.
+            if (canvas.width !== w || canvas.height !== h) {
+              canvas.width = w;
+              canvas.height = h;
+            }
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, w, h);
+            const result = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
+              inversionAttempts: "dontInvert",
+            });
+            return result?.data || null;
+          };
+        }
+
+        if (cancelled) return;
 
         timerRef.current = setInterval(async () => {
           if (doneRef.current || !videoRef.current || videoRef.current.readyState < 2) return;
           try {
-            const codes = await detector.detect(videoRef.current);
-            const value = codes?.[0]?.rawValue;
+            const value = await decode(videoRef.current);
             if (!value) return;
             doneRef.current = true;
             stopCamera();
@@ -130,9 +174,13 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
           <p className="ticketScannerError">{error}</p>
         ) : (
           <div className="ticketScannerStage">
-            {/* playsInline is what stops iOS taking the video fullscreen
-                and hiding the whole dialog behind it. */}
+            {/* playsInline is what stops iOS taking the video fullscreen and
+                hiding the whole dialog behind it. */}
             <video ref={videoRef} muted playsInline />
+            {/* Only used by the jsQR path, which needs pixel data. Hidden
+                rather than conditionally rendered so the ref is always
+                attached by the time the decode loop starts. */}
+            <canvas ref={canvasRef} hidden />
             <div className="ticketScannerReticle" aria-hidden="true" />
           </div>
         )}

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { Box, Button, TextField, Typography, Alert, CircularProgress } from "@mui/material";
+import { Box, Button, Typography, Alert, CircularProgress } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { resolveMyTenantSlug, fetchMySavedTenantApiKey, fetchMyCategories } from "../../api/storeApi";
+import { fetchMySavedTenantApiKey, fetchMyCategories } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
 import StoreProfileForm from "./StoreProfileForm";
@@ -50,11 +50,8 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // a one-time flag — if a merchant later removes their only category,
 // they're correctly shown the Categories step again next visit.
 const StoreSetupLayout = () => {
-  const [tenantApiKeyInput, setTenantApiKeyInput] = useState("");
   const [session, setSession] = useState(null); // { tenantApiKey, tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
-  const [noSavedKey, setNoSavedKey] = useState(false);
-  const [unlocking, setUnlocking] = useState(false);
   const [error, setError] = useState(null);
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
@@ -73,14 +70,11 @@ const StoreSetupLayout = () => {
         if (cancelled) return;
         if (tenantApiKey && tenantSlug) {
           setSession({ tenantApiKey, tenantSlug });
-        } else {
-          setNoSavedKey(true);
         }
       })
       .catch(() => {
-        // Fails open into the manual-entry form below, not an error state
-        // of its own — this is a convenience lookup, not a requirement.
-        if (!cancelled) setNoSavedKey(true);
+        // Fails open into the signpost below, not an error state of its
+        // own — this is a convenience lookup, not a requirement.
       })
       .finally(() => {
         if (!cancelled) setCheckingSaved(false);
@@ -118,26 +112,6 @@ const StoreSetupLayout = () => {
     };
   }, [session]);
 
-  const handleUnlock = async (e) => {
-    e.preventDefault();
-    const trimmedKey = tenantApiKeyInput.trim();
-    if (!trimmedKey) return;
-
-    setUnlocking(true);
-    setError(null);
-    try {
-      const tenantSlug = await resolveMyTenantSlug(trimmedKey);
-      setSession({ tenantApiKey: trimmedKey, tenantSlug });
-    } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not verify that tenant API key. Check it's correct and try again.";
-      setError(message);
-    } finally {
-      setUnlocking(false);
-    }
-  };
-
   const handleSkipCategories = () => {
     localStorage.setItem(skipKey(session.tenantSlug), "1");
     setCategoriesDone(true);
@@ -151,6 +125,13 @@ const StoreSetupLayout = () => {
     );
   }
 
+  // No key on the account. This used to be a "paste your tenant API key"
+  // form with a matching lock button in the header, which asked a merchant
+  // to re-enter a credential their own account already stores, every visit,
+  // and let them lock themselves back out by accident. Nothing downstream
+  // ever used the key either — every consumer of useStoreSession reads only
+  // tenantSlug — so the form existed purely to obtain something the saved
+  // key already provides. It is a signpost now, not a gate.
   if (!session) {
     return (
       <Box className="authPage">
@@ -159,18 +140,11 @@ const StoreSetupLayout = () => {
             Store setup
           </Typography>
 
-          {noSavedKey && (
-            <Alert severity="info" sx={{ my: 2 }}>
-              You haven't saved a tenant API key yet — save one once on the{" "}
-              <Link to="/account/payments">Payments setup</Link> page and
-              Store Setup will open automatically after that. Or paste it
-              below just for this visit.
-            </Alert>
-          )}
-
-          <Typography variant="body2" color="text.secondary" gutterBottom>
-            Paste your tenant API key to manage your product catalog.
-          </Typography>
+          <Alert severity="info" sx={{ my: 2 }}>
+            Save your tenant API key once on the{" "}
+            <Link to="/account/payments">Payments setup</Link> page and Store
+            Setup opens here automatically from then on.
+          </Alert>
 
           {error && (
             <Alert severity="error" sx={{ my: 2 }}>
@@ -178,25 +152,9 @@ const StoreSetupLayout = () => {
             </Alert>
           )}
 
-          <form onSubmit={handleUnlock}>
-            <TextField
-              fullWidth
-              margin="normal"
-              label="Tenant API key"
-              type="password"
-              value={tenantApiKeyInput}
-              onChange={(e) => setTenantApiKeyInput(e.target.value)}
-              required
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{ mt: 2 }}
-              disabled={unlocking || !tenantApiKeyInput}
-            >
-              {unlocking ? <CircularProgress size={22} /> : "Continue"}
-            </Button>
-          </form>
+          <Button component={Link} to="/account/payments" variant="contained" sx={{ mt: 1 }}>
+            Go to Payments setup
+          </Button>
         </Box>
       </Box>
     );
@@ -217,14 +175,15 @@ const StoreSetupLayout = () => {
   return (
     <StoreSessionProvider value={session}>
       <div className="storeSetup">
+        {/* No Lock button. It cleared the session so the merchant had to
+            re-enter a key their account already stores — a way to lock
+            yourself out of your own catalogue mid-task, protecting nothing
+            that the account login does not already protect. */}
         <div className="storeSetupHeader">
           <div>
             <h1>Store setup</h1>
             <span className="storeSetupTenant">Tenant: {session.tenantSlug}</span>
           </div>
-          <button type="button" className="storeSetupLock" onClick={() => setSession(null)}>
-            Lock
-          </button>
         </div>
 
         {!fullyOnboarded ? (

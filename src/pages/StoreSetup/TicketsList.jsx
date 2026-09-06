@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import { fetchMyTickets, redeemTicket, unredeemTicket } from "../../api/storeApi";
 import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 // The door list for an event, and the control that admits someone.
 //
@@ -14,6 +15,7 @@ import TicketScanner, { isScanSupported } from "../../components/TicketScanner/T
 // row that has to be found in a list.
 const TicketsList = () => {
   const [tickets, setTickets] = useState(null); // null = still loading
+  const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState("ALL");
 
@@ -22,6 +24,12 @@ const TicketsList = () => {
   // { kind: "admitted" | "used" | "unknown" | "error", message, ticket }
   const [result, setResult] = useState(null);
   const [undoing, setUndoing] = useState(false);
+  // A stray tap on Undo immediately un-admits a real guest with zero
+  // recovery — redeem is deliberately unforgiving (see redeemTicket's
+  // comment), so undoing it by accident is not a small mistake at a
+  // real door. Confirmed before it runs, same as OrdersList's
+  // mark-delivered.
+  const [confirmingUndo, setConfirmingUndo] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   // Resolved once, not per render: the answer can't change mid-session and
   // it gates whether the Scan button exists at all.
@@ -32,7 +40,10 @@ const TicketsList = () => {
   const load = () => {
     setError(null);
     fetchMyTickets()
-      .then(setTickets)
+      .then(({ tickets: data, totalCount: total }) => {
+        setTickets(data);
+        setTotalCount(total);
+      })
       .catch((err) => setError(err?.response?.data?.message || "Could not load your tickets."));
   };
 
@@ -65,8 +76,17 @@ const TicketsList = () => {
   // path as a typed code — one place decides what admitting means, so the
   // two entry points can't drift into behaving differently.
   const checkCode = async (raw) => {
+    if (checking) return;
+
     const code = normalise(raw);
-    if (!code || checking) return;
+    if (!code) {
+      // A scanned QR that decodes to an empty/unparseable value used to
+      // hit this same guard and silently do nothing — the scanner
+      // dialog had already closed, so the merchant was left looking at
+      // the plain form with zero feedback about what just happened.
+      setResult({ kind: "unknown", message: "That didn't look like a valid ticket code." });
+      return;
+    }
 
     setChecking(true);
     setResult(null);
@@ -128,6 +148,7 @@ const TicketsList = () => {
       });
     } finally {
       setUndoing(false);
+      setConfirmingUndo(false);
     }
   };
 
@@ -155,6 +176,16 @@ const TicketsList = () => {
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
+        </Alert>
+      )}
+
+      {/* tickets is capped at 500 (newest first) server-side — checking/
+          redeeming a code is unaffected either way (always a live
+          lookup by code), but the list/counts below it would otherwise
+          silently miss an event's earliest buyers with no indication. */}
+      {tickets !== null && totalCount > tickets.length && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Showing your {tickets.length} most recent tickets of {totalCount} total.
         </Alert>
       )}
 
@@ -220,7 +251,12 @@ const TicketsList = () => {
           )}
           {result.message && <span className="ticketResultMeta">{result.message}</span>}
           {result.kind === "admitted" && (
-            <button type="button" className="ticketUndo" onClick={handleUndo} disabled={undoing}>
+            <button
+              type="button"
+              className="ticketUndo"
+              onClick={() => setConfirmingUndo(true)}
+              disabled={undoing}
+            >
               {undoing ? "Undoing…" : "Undo — that was a mis-scan"}
             </button>
           )}
@@ -289,6 +325,17 @@ const TicketsList = () => {
           </table>
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmingUndo}
+        title="Undo this admission?"
+        message="This un-admits the guest — only do this if the scan really was a mistake."
+        confirmLabel="Undo"
+        confirmColor="error"
+        busy={undoing}
+        onConfirm={handleUndo}
+        onClose={() => setConfirmingUndo(false)}
+      />
     </div>
   );
 };

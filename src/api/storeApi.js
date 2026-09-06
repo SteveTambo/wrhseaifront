@@ -36,15 +36,17 @@ export async function resolveMyTenantSlug(tenantApiKey) {
 }
 
 // GET /webthree/tenant-payment-config/my-key — the reverse lookup: given
-// the logged-in account (httpOnly cookie, not the tenant key), returns
-// whichever tenant API key this account already saved via
-// AccountPayments, if any. Returns { tenantApiKey: null, tenantSlug: null }
-// if nothing's saved yet — not an error, just "not set up yet".
+// the logged-in account (httpOnly cookie, not the tenant key), reports
+// whether this account already has a tenant API key saved via
+// AccountPayments (and which tenant), without ever returning the key's
+// plaintext value — nothing that calls this needs the actual key, only
+// "is one set up". Returns { hasKey: false, tenantSlug: null } if
+// nothing's saved yet — not an error, just "not set up yet".
 export async function fetchMySavedTenantApiKey() {
   const { data } = await writeClient.get("/webthree/tenant-payment-config/my-key", {
     withCredentials: true,
   });
-  return data; // { tenantApiKey, tenantSlug }
+  return data; // { hasKey, tenantSlug }
 }
 
 // ─── Products ──────────────────────────────────────────────────────────

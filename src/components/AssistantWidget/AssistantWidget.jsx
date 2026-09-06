@@ -118,6 +118,11 @@ const AssistantWidget = () => {
               placeholder="Ask a question…"
               disabled={isSending}
               aria-label="Your question"
+              // Matches assistantAskSchema's server-side cap (the real
+              // enforcement) — without this, a buyer typing past 500
+              // characters only found out via a failed submit instead of
+              // simply not being able to type further.
+              maxLength={500}
             />
             <button type="submit" disabled={isSending || !draft.trim()} aria-label="Send">
               <SendIcon fontSize="small" />

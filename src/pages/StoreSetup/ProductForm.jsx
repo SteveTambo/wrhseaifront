@@ -151,6 +151,17 @@ const ProductForm = () => {
 
   useEffect(() => {
     if (!isEditMode) return;
+    // React Router doesn't remount this component just because :id
+    // changes between two matches of the same route (e.g. SPA
+    // back/forward between /products/1/edit and /products/2/edit) — so
+    // without resetting this here, the OLD product's fields stayed
+    // rendered and editable (isLoadingProduct was already false from the
+    // previous id) during the window before the new fetch resolved. A
+    // submit in that window sent the previous product's field values
+    // against the new id. Setting this back to true re-shows the
+    // skeleton below until the new product has actually loaded.
+    setIsLoadingProduct(true);
+    setError("");
     fetchProduct(id)
       .then((product) => {
         if (product.tenantSlug !== tenantSlug) {

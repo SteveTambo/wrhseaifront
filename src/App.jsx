@@ -12,8 +12,6 @@ import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
-import ConfirmEmail from "./pages/ConfirmEmail/ConfirmEmail";
-import MagicLogin from "./pages/MagicLogin/MagicLogin";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
@@ -141,14 +139,6 @@ const router = createBrowserRouter([
       {
         path: "/reset-password",
         element: <ResetPassword />,
-      },
-      {
-        path: "/confirm-email",
-        element: <ConfirmEmail />,
-      },
-      {
-        path: "/magic-login",
-        element: <MagicLogin />,
       },
       {
         path: "/terms",

@@ -819,6 +819,37 @@
   }
 }
 
+// Prerequisites for taking money at all. Amber rather than red: nothing is
+// broken, but getting it wrong means no sale completes — so it has to
+// outrank the tabs visually without reading as an error state.
+.storeSetupNotice {
+  border: 1px solid #f0d9a8;
+  border-left: 4px solid #d99a2b;
+  border-radius: 10px;
+  background: #fffbf3;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #7a5310;
+    margin-bottom: 6px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #6b5a3c;
+
+    + p {
+      margin-top: 8px;
+    }
+  }
+}
+
 .ticketCheckRow {
   display: flex;
   gap: 8px;
@@ -856,6 +887,37 @@
     &:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+  }
+
+  // Secondary to Admit: scanning only fills the box, admitting is the act.
+  // Same height and pill shape so the row still reads as one control group.
+  .ticketScanBtn {
+    background: #f2f2f2;
+    color: #222;
+    padding: 0 18px;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #e6e6e6;
+      }
+    }
+  }
+}
+
+// Three controls don't fit across a phone without the input shrinking to
+// nothing. Input on its own row, the two buttons sharing the next.
+@media (max-width: 560px) {
+  .ticketCheckRow {
+    flex-wrap: wrap;
+
+    input {
+      flex: 1 0 100%;
+    }
+
+    button {
+      flex: 1 1 0;
+      padding: 0 12px;
     }
   }
 }

@@ -41,6 +41,10 @@ const Contact = lazyRoute(() => import("./pages/Contact/Contact"));
 const Terms = lazyRoute(() => import("./pages/Legal/Terms"));
 const Privacy = lazyRoute(() => import("./pages/Legal/Privacy"));
 const Eula = lazyRoute(() => import("./pages/Legal/Eula"));
+// Where a ticket QR lands. Public and lazy: it is reached by scanning a
+// printed ticket, not by navigating the app, so it should cost nothing to
+// everyone who never opens it.
+const Verify = lazyRoute(() => import("./pages/Verify/Verify"));
 
 const Layout = () => {
   return (
@@ -91,6 +95,15 @@ const router = createBrowserRouter([
       {
         path: "/contact",
         element: <Contact />,
+      },
+      {
+        // The URL encoded in every ticket QR. Public by necessity — the
+        // person scanning at the door may not be signed in on that device,
+        // and the buyer scanning their own ticket never is. It shows the
+        // code and nothing else; admitting happens behind the login, on
+        // /account/store/tickets.
+        path: "/verify/:code",
+        element: <Verify />,
       },
       {
         // Behind ProtectedRoute only for the login requirement — the

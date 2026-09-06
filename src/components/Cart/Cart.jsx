@@ -49,6 +49,7 @@ import {
   getCountryName,
   getStatesOfCountry,
   getCitiesOfState,
+  loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
@@ -89,6 +90,21 @@ const SUPPLIER_PAYOUT_RATE = 0.7;
 // approve again, but the retry costs no server round trip and can't fail
 // on a rebuild.
 const MAX_BLOCKHASH_RETRIES = 2;
+
+// Where a scanned ticket QR should point.
+//
+// This used to be window.location.origin, which is wrong everywhere the
+// ticket actually matters: in dev it bakes http://localhost:5173 into the
+// PDF, and inside the Android WebView the origin is https://localhost —
+// neither resolves to anything on the phone at the door, and the PDF
+// outlives the session that produced it. It has to be the public site,
+// which the running page has no way to know, so it is configured.
+//
+// Falls back to the current origin only so a preview build with no env set
+// still produces a QR rather than "undefined/verify/...".
+const PUBLIC_SITE_URL = (
+  import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+).replace(/\/+$/, "");
 
 // The buyer's own RPC endpoint, used to broadcast and confirm. Note this is
 // the buyer's connection, not the backend's — the amounts and destinations
@@ -154,6 +170,13 @@ const Cart = ({ onClose }) => {
     address: "", // street, complex, unit — free text
   });
 
+  // True from just before recordOrder until it settles. Gates every way out
+  // of the success screen, so the buyer can't dismiss it in the window
+  // before their tickets exist. Set alongside STEP.SUCCESS rather than in
+  // recordOrder's .then, so there is no frame where the screen is up and
+  // this is still false.
+  const [recordingOrder, setRecordingOrder] = useState(false);
+
   // Deliberately NOT part of `customer`: it's an acknowledgement made for
   // one checkout, not a detail about the buyer, and it must never be
   // carried over or pre-ticked on a later order. handleClose resets it
@@ -194,17 +217,46 @@ const Cart = ({ onClose }) => {
   // small, hand-curated set, not the full country-state-city dataset), so
   // there's no "no data for this one" case to handle here — that's what
   // countryEligible above is for.
+  // The states/cities dataset is ~900KB across 21 markets, so it is NOT in
+  // the main bundle — it arrives as its own chunk the first time a buyer
+  // opens the dialog. Fetched on `open` rather than on reaching the delivery
+  // step so it is already in hand by the time the fields render; most
+  // sessions never open the cart at all and pay nothing for it.
+  const [locationData, setLocationData] = useState(null);
+  const [locationsFailed, setLocationsFailed] = useState(false);
+
+  useEffect(() => {
+    if (!open || locationData) return undefined;
+    let alive = true;
+    setLocationsFailed(false);
+    loadDeliveryLocations()
+      .then((data) => {
+        if (alive) setLocationData(data);
+      })
+      .catch((err) => {
+        console.error("Could not load delivery locations:", err);
+        // Surfaced rather than swallowed: without this chunk the province
+        // and city selects are empty, and validateForm requires both — so
+        // the buyer would otherwise face a Pay button that can never
+        // unlock, with nothing on screen explaining why.
+        if (alive) setLocationsFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, locationData]);
+
   const provinces = useMemo(
-    () => (countryEligible ? getStatesOfCountry(detectedCountry) : []),
-    [countryEligible, detectedCountry],
+    () => (countryEligible && locationData ? getStatesOfCountry(locationData, detectedCountry) : []),
+    [countryEligible, detectedCountry, locationData],
   );
 
   const cities = useMemo(
     () =>
-      countryEligible && customer.province
-        ? getCitiesOfState(detectedCountry, customer.province)
+      countryEligible && locationData && customer.province
+        ? getCitiesOfState(locationData, detectedCountry, customer.province)
         : [],
-    [countryEligible, detectedCountry, customer.province],
+    [countryEligible, detectedCountry, customer.province, locationData],
   );
 
   // ─── Helper to set error in both Alert and toast ──────────────────────────
@@ -360,6 +412,11 @@ const Cart = ({ onClose }) => {
 
   const handleClose = useCallback(() => {
     if (loading) return;
+    // Guarded here rather than only on the buttons, because Escape, a
+    // backdrop click and Android's back gesture all land on this same
+    // function — hiding the × alone would leave three other ways to dismiss
+    // the screen before the tickets exist.
+    if (recordingOrder) return;
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -370,9 +427,10 @@ const Cart = ({ onClose }) => {
       setCompletedOrder(null);
     setOrderRecordFailed(false);
       setConsentAccepted(false);
+      setRecordingOrder(false);
       idempotencyKeyRef.current = null;
     }, 300);
-  }, [loading]);
+  }, [loading, recordingOrder]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -540,6 +598,7 @@ const Cart = ({ onClose }) => {
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
+        setRecordingOrder(true);
         setStep(STEP.SUCCESS);
 
         const items = products.map((p) => ({
@@ -555,7 +614,20 @@ const Cart = ({ onClose }) => {
           orderId: currentOrderId,
           date: new Date(),
           paymentMethod,
-          txSignature: submitRes.data.signature,
+          // `signature` — the one this client broadcast and just had
+          // verified above. This used to read submitRes.data.signature, a
+          // variable that does not exist in this flow (a leftover from the
+          // sponsored submit-payment-transaction path), so it threw a
+          // ReferenceError here on EVERY successful payment.
+          //
+          // It threw after setStep(STEP.SUCCESS), which is what made it so
+          // hard to see: the buyer got the success screen and a working Tx
+          // link, while everything below this line silently never ran —
+          // setCompletedOrder (so no receipt and no ticket download),
+          // recordOrder (so no order for the merchant and no tickets
+          // minted) and the cart reset (so the cart still showed the items
+          // that had just been paid for).
+          txSignature: signature,
           customer: { ...customer, country: detectedCountry },
           items,
           totals: {
@@ -599,7 +671,8 @@ const Cart = ({ onClose }) => {
             // the buyer with and they need to know now, while they still
             // have the screen in front of them.
             setOrderRecordFailed(true);
-          });
+          })
+          .finally(() => setRecordingOrder(false));
 
         dispatch(resetCart());
       } else {
@@ -627,8 +700,13 @@ const Cart = ({ onClose }) => {
         // order itself and only lacks the fraction of a cent of SOL the
         // network charges to move it, so the message has to say that
         // clearly or it reads as a contradiction.
+        //
+        // Prefer the server's wording: it names the wallet's actual SOL
+        // balance, which this hardcoded copy can't. Kept as the fallback
+        // for the case where the code arrives without a message.
         setPaymentError(
-          "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
+          serverMessage ||
+            "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
         );
       } else if (isBlockhashExpiredError(err)) {
         setPaymentError("That approval took too long. Please try again.");
@@ -758,7 +836,7 @@ const Cart = ({ onClose }) => {
       // phone's stock camera resolves it to something actionable instead
       // of showing 22 characters of base64 and leaving the door to type
       // them. The merchant's scanner reads the code back out of the path.
-      const verifyUrl = `${window.location.origin}/verify/${t.code}`;
+      const verifyUrl = `${PUBLIC_SITE_URL}/verify/${t.code}`;
       const qr = await QRCode.toDataURL(verifyUrl, {
         margin: 1,
         width: 512,
@@ -812,6 +890,12 @@ const Cart = ({ onClose }) => {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   const isEmpty = !products || products.length === 0;
+
+  // An event purchase, i.e. one wrhseapi minted admissions for. Decided by
+  // whether tickets came back on the order, not by anything about the
+  // products, so the success screen can never offer a ticket download for
+  // an order that has none to download.
+  const hasTickets = completedOrder?.tickets?.length > 0;
 
   return (
     <>
@@ -923,15 +1007,25 @@ const Cart = ({ onClose }) => {
         {/* SUCCESS SCREEN */}
         {step === STEP.SUCCESS && (
           <>
+            {/* No close affordance while the order is still being recorded.
+                recordOrder is what mints the admissions, so between the
+                success screen appearing and that call returning there is a
+                window — short, but real on a slow connection — where the
+                ticket download does not exist yet. Closing during it drops
+                completedOrder and the buyer loses the only chance they get
+                to save the PDF; the codes are never handed to the client
+                again. */}
             <div className="paymentDialogHeader paymentDialogHeader--minimal">
-              <button
-                type="button"
-                className="paymentDialogClose"
-                onClick={handleClose}
-                aria-label="Close"
-              >
-                <CloseIcon fontSize="small" />
-              </button>
+              {!recordingOrder && (
+                <button
+                  type="button"
+                  className="paymentDialogClose"
+                  onClick={handleClose}
+                  aria-label="Close"
+                >
+                  <CloseIcon fontSize="small" />
+                </button>
+              )}
             </div>
             <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
               <Box
@@ -982,21 +1076,37 @@ const Cart = ({ onClose }) => {
                 )}
               </Box>
             </DialogContent>
-            <DialogActions className="paymentDialogActions" sx={{ justifyContent: "center" }}>
-              {completedOrder?.tickets?.length > 0 && (
+            {/* Stacked full-width rather than a row: side by side in an
+                xs dialog these wrapped mid-label ("Download / ticket"),
+                and the download is the one thing the buyer must not miss
+                on this screen. */}
+            <DialogActions className="paymentDialogActions paymentSuccessActions">
+              {hasTickets && (
                 <Button className="paymentDoneBtn" onClick={handleDownloadTickets}>
                   {completedOrder.tickets.length > 1
                     ? `Download ${completedOrder.tickets.length} tickets`
                     : "Download ticket"}
                 </Button>
               )}
-              {completedOrder && (
+              {/* An event order's receipt is deliberately not offered. The
+                  ticket PDF already carries the order id, the amount and
+                  the buyer's details, so a second document duplicates it —
+                  and offering both invites someone to arrive at the door
+                  holding the receipt, which has no QR and admits nobody. */}
+              {completedOrder && !hasTickets && (
                 <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
                   Download receipt
                 </Button>
               )}
-              <Button className="paymentDoneBtn" onClick={handleClose}>
-                Done
+              {/* Disabled, not hidden, for the same window the × is: the
+                  screen would otherwise have no button at all and read as
+                  frozen. The label says what it is waiting for. */}
+              <Button
+                className={hasTickets || completedOrder ? "paymentCancelBtn" : "paymentDoneBtn"}
+                onClick={handleClose}
+                disabled={recordingOrder}
+              >
+                {recordingOrder ? "Finalising…" : "Done"}
               </Button>
             </DialogActions>
           </>
@@ -1183,6 +1293,14 @@ const Cart = ({ onClose }) => {
                 </Alert>
               ) : (
                 <>
+                  {locationsFailed && (
+                    <Alert severity="error" sx={{ mb: 1 }}>
+                      Couldn&apos;t load the delivery location list. Check your
+                      connection and reopen the cart — you can&apos;t complete
+                      an order without picking a province and city.
+                    </Alert>
+                  )}
+
                   {/* Two-column grid (one column on narrow phones, see
                       Cart.scss). The fields were previously six full-width
                       rows stacked at rows={3} for the address, which ran

@@ -342,7 +342,7 @@ const ProductForm = () => {
                   <input
                     id="price"
                     type="number"
-                    min={0}
+                    min={1}
                     step="0.01"
                     value={form.price}
                     onChange={setField("price")}

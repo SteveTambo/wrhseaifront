@@ -34,8 +34,19 @@ const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) =>
     }
     setSubmitting(true);
     try {
-      await reportTarget({ targetType, targetId, reason });
-      showToast("Report submitted successfully!", "success");
+      // The server responds 200 (not 201) with this exact message for a
+      // genuine no-op — a still-open report this same account already
+      // filed against this target. Axios treats any 2xx as success, and
+      // the response body was never inspected here before, so this case
+      // used to show the same "Report submitted successfully!" toast as
+      // a real new submission, telling the buyer their report was
+      // recorded when nothing new actually happened.
+      const response = await reportTarget({ targetType, targetId, reason });
+      const alreadyReported = response?.message === "You've already reported this.";
+      showToast(
+        alreadyReported ? "You've already reported this." : "Report submitted successfully!",
+        alreadyReported ? "info" : "success",
+      );
       setReason("");
       onClose();
     } catch (err) {

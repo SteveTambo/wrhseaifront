@@ -22,6 +22,30 @@
       span {
         color: gray;
       }
+
+      // Matches Login/Signup's .MuiButton-contained (Card.jsx's card
+      // corner-radius, too) — solid black, no elevation, the site's one
+      // consistent "primary action" look — even though this is a plain
+      // anchor tag, not an MUI Button (nothing else here pulls in MUI).
+      .downloadApkButton {
+        align-self: flex-start;
+        margin-top: 4px;
+        padding: 10px 20px;
+        background-color: #000;
+        color: #fff;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: #1a1a1a;
+          }
+        }
+      }
     }
   }
 

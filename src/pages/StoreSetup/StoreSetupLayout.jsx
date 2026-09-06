@@ -29,12 +29,15 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 );
 
 // Gate: nothing under /account/store renders until a tenant API key is
-// available. Most merchants reach here having already saved one via
-// AccountPayments, so this tries that saved key automatically on load
+// on file. Most merchants reach here having already saved one via
+// AccountPayments, so this checks for that automatically on load
 // (fetchMySavedTenantApiKey, keyed off the apiwrhse login — no re-typing
-// needed) before ever falling back to asking for one manually. Once
-// resolved, the key + tenantSlug are provided to every nested page via
-// context (see StoreSessionContext).
+// needed) before ever falling back to asking for one manually. That
+// check only ever needs a yes/no + the tenantSlug, never the key's
+// plaintext (nothing under Store Setup calls ivanaservertenant
+// directly — every write here goes through wrhseapi's own cookie-scoped
+// routes), so only tenantSlug is resolved and provided to every nested
+// page via context (see StoreSessionContext).
 //
 // Past that gate, a SECOND gate runs: a guided, ordered setup wizard —
 // Store Details, then Categories, then Products — enforced regardless of
@@ -50,7 +53,7 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // a one-time flag — if a merchant later removes their only category,
 // they're correctly shown the Categories step again next visit.
 const StoreSetupLayout = () => {
-  const [session, setSession] = useState(null); // { tenantApiKey, tenantSlug }
+  const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
   const [error, setError] = useState(null);
 
@@ -66,10 +69,10 @@ const StoreSetupLayout = () => {
   useEffect(() => {
     let cancelled = false;
     fetchMySavedTenantApiKey()
-      .then(({ tenantApiKey, tenantSlug }) => {
+      .then(({ hasKey, tenantSlug }) => {
         if (cancelled) return;
-        if (tenantApiKey && tenantSlug) {
-          setSession({ tenantApiKey, tenantSlug });
+        if (hasKey && tenantSlug) {
+          setSession({ tenantSlug });
         }
       })
       .catch(() => {

@@ -54,6 +54,46 @@ export default defineConfig({
           "**/jspdf*",
           "**/html2canvas*",
         ],
+
+        // Without this, the precache list above covers only the JS/CSS/
+        // HTML shell — every product photo, store logo, and country flag
+        // re-fetches from the network on every single visit regardless of
+        // install, which is the opposite of what "installed app" should
+        // feel like. CacheFirst (not StaleWhileRevalidate) because both
+        // origins here are immutable-once-fetched: a Cloudinary URL's
+        // resize/format transform and version number are baked into the
+        // path, and a flag icon for a given country code never changes —
+        // there is nothing to revalidate against, so a background
+        // network request on every repeat view would just be wasted.
+        // cacheableResponse.statuses includes 0 because an <img> tag's
+        // cross-origin request is "no-cors" by default, which Workbox
+        // otherwise refuses to cache as an opaque response.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.hostname === "res.cloudinary.com",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "cloudinary-images",
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === "flagcdn.com",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "flag-icons",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
 
       devOptions: {

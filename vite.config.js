@@ -39,7 +39,16 @@ export default defineConfig({
     // The entry chunk is legitimately large for an app that bundles a
     // Solana client; the split above is the mitigation, and the warning
     // would otherwise fire on every build with nothing left to act on.
-    chunkSizeWarningLimit: 900,
+    //
+    // Raised past 900 for one chunk only: deliveryLocationsData.json, the
+    // states/cities for the 21 markets WRHSE delivers to (~900KB raw,
+    // ~317KB gzipped). It is deliberately NOT in the entry chunk — it is
+    // dynamically imported when a buyer opens the cart, and most sessions
+    // never pay for it (see src/lib/deliveryLocations.js for why it is
+    // split from the country-name file). Left at 900 this warned on every
+    // build about a chunk that is already doing the thing the warning
+    // recommends, which is how real warnings get ignored.
+    chunkSizeWarningLimit: 1000,
   },
 
   test: {

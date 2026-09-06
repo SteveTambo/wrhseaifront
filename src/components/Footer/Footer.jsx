@@ -26,6 +26,18 @@ const Footer = () => {
             <Link to="/contact">Send us a message</Link>.
           </span>
         </div>
+        <div className="item">
+          <h1>Get the app</h1>
+          <span>
+            Install WRHSE on Android for a faster, app-like experience.
+          </span>
+          {/* A plain static file under public/, not a route — Vercel
+              serves it as-is, and `download` tells the browser to save
+              it rather than try to render/navigate to a .apk. */}
+          <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
+            Download for Android
+          </a>
+        </div>
       </div>
       <div className="bottom">
         <div className="left">

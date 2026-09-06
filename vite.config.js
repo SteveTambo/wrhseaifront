@@ -40,19 +40,28 @@ export default defineConfig({
         // failure lib/lazyRoute.jsx already recovers from with a single
         // guarded reload, which is what makes autoUpdate safe here.
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        // A browser still classifies an `<a href download>` click as a
+        // navigation-mode request, even though it never renders a page —
+        // so without excluding it here, Workbox's navigateFallback above
+        // intercepted the "download WRHSE.apk" click and served the
+        // cached SPA shell instead, which is why the download showed up
+        // as "index.html". /downloads/ is the one path on this site that
+        // is a real file to save, never a route to render.
+        navigateFallbackDenylist: [/^\/api\//, /^\/downloads\//],
 
         // Precache the shell, NOT the deliberately-lazy heavyweights.
         // deliveryLocationsData is ~900KB and only checkout's delivery step
         // needs it; jsQR only loads for merchants scanning on a browser
         // without BarcodeDetector; jspdf only when a receipt or ticket is
-        // downloaded. Precaching those would re-download for every visitor
-        // exactly what splitting them out was meant to avoid.
+        // downloaded; the APK is a 30+MB installer nobody needs cached for
+        // app usage. Precaching any of these would download it for every
+        // visitor, exactly what splitting/excluding them is meant to avoid.
         globIgnores: [
           "**/deliveryLocationsData-*.js",
           "**/jsQR-*.js",
           "**/jspdf*",
           "**/html2canvas*",
+          "**/downloads/**",
         ],
 
         // Without this, the precache list above covers only the JS/CSS/

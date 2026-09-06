@@ -162,12 +162,17 @@ export async function markOrderDelivered(id) {
 // All merchant-only and tenant-scoped server-side, same as fetchMyOrders.
 
 // GET /tickets — the door list. Optional status: "VALID" | "REDEEMED".
+// Returns { tickets, totalCount } — tickets is capped at 500 server-side
+// (scanning/redeeming itself always queries live by code, unaffected by
+// the cap); totalCount is the real total for the given filter, so a
+// caller that cares (TicketsList.jsx) can tell when it isn't showing
+// everything.
 export async function fetchMyTickets(status) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
     params: status ? { status } : undefined,
   });
-  return data.data;
+  return { tickets: data.data, totalCount: data.totalCount };
 }
 
 // POST /tickets/:code/redeem — admit someone. Resolves on a first

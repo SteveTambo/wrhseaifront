@@ -11,6 +11,7 @@ import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 // Scrolled by roughly "a few tiles" per click — matches the tile+gap
 // width in Area.scss (.areaStoreCard width + gap), not tied to it exactly
@@ -168,7 +169,13 @@ const Area = () => {
               {stores.map((store) => (
                 <Link className="areaStoreCard" to={`/store/${store.tenantSlug}`} key={store.id}>
                   {store.logoUrl ? (
-                    <img src={store.logoUrl} alt="" />
+                    <img
+                      src={cloudinaryUrl(store.logoUrl, 176)}
+                      alt=""
+                      loading="lazy"
+                      width={88}
+                      height={88}
+                    />
                   ) : (
                     <div className="areaStoreCardPlaceholder">{store.name[0]}</div>
                   )}

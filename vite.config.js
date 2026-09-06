@@ -77,6 +77,26 @@ export default defineConfig({
           "vendor-react": ["react", "react-dom", "react-router-dom"],
           "vendor-solana": ["@solana/web3.js", "@solana/spl-token"],
           "vendor-mui": ["@mui/material", "@mui/icons-material"],
+          // vite-plugin-node-polyfills' Buffer shim (main.jsx sets
+          // globalThis.Buffer from it unconditionally at startup) is also
+          // pulled in by @solana/web3.js/@solana/spl-token internally.
+          // Without an entry of its own, Rollup resolved that ONE shared
+          // shim into the vendor-solana chunk below it — so the entry's
+          // own eager Buffer setup silently carried the entire Solana
+          // library along with it as a static import, undoing every
+          // dynamic-import deferral of @solana/web3.js elsewhere (Cart,
+          // Navbar's getUsdcBalance, mwaBridge's connect/signTransaction).
+          // Listed first so it's matched before "vendor-solana" gets a
+          // chance to claim it. (An earlier attempt at this used the
+          // function form of manualChunks instead of this array form —
+          // reverted, it triggered a "Cannot access ... before
+          // initialization" TDZ error in the MUI chunk. The array form's
+          // built-in handling of shared-module chunk boundaries is what
+          // the function form gives up by taking full manual control.)
+          "vendor-polyfills": [
+            "vite-plugin-node-polyfills/shims/buffer",
+            "vite-plugin-node-polyfills/shims/process",
+          ],
         },
       },
     },

@@ -16,7 +16,6 @@
 // is the thin client for it.
 
 import { registerPlugin, Capacitor } from "@capacitor/core";
-import { PublicKey, Transaction } from "@solana/web3.js";
 import { Buffer } from "buffer";
 
 const Mwa = registerPlugin("Mwa");
@@ -46,6 +45,7 @@ const mwaProvider = {
     clearLegacyAuthTokens();
     const result = await Mwa.connect();
     // result: { publicKey: "<base58>" }
+    const { PublicKey } = await import("@solana/web3.js");
     this.publicKey = new PublicKey(result.publicKey);
     return { publicKey: this.publicKey };
   },
@@ -75,6 +75,7 @@ const mwaProvider = {
       transaction: base64Tx,
     });
 
+    const { Transaction } = await import("@solana/web3.js");
     const signedBytes = Buffer.from(result.signedTransaction, "base64");
     return Transaction.from(signedBytes);
   },

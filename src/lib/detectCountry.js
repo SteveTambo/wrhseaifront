@@ -9,6 +9,14 @@ const CACHE_KEY = "wrhse_country";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h — a visitor's country rarely changes mid-session
 const FALLBACK_COUNTRY = "ke";
 
+// Navbar, Store, and Area all call detectCountry() independently on
+// mount. On a cache miss (cold visit, or the 24h TTL just expired), that
+// used to mean two or three simultaneous fetches to ipapi.co for the
+// exact same answer. Cached at module scope, same idiom as
+// deliveryLocations.js's loadDeliveryLocations, so concurrent callers
+// share one in-flight request instead of racing.
+let inFlight = null;
+
 export async function detectCountry() {
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
@@ -19,21 +27,30 @@ export async function detectCountry() {
     // Corrupt/unexpected cache shape — fall through and re-fetch.
   }
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!res.ok) throw new Error(`ipapi.co responded ${res.status}`);
+  if (inFlight) return inFlight;
 
-    const data = await res.json();
-    const country = (data.country_code || FALLBACK_COUNTRY).toLowerCase();
+  inFlight = (async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error(`ipapi.co responded ${res.status}`);
 
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
-    return country;
-  } catch {
-    // Third-party API down/blocked/offline — the flag is cosmetic, never
-    // block the navbar on it.
-    return FALLBACK_COUNTRY;
-  }
+      const data = await res.json();
+      const country = (data.country_code || FALLBACK_COUNTRY).toLowerCase();
+
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
+      return country;
+    } catch {
+      // Third-party API down/blocked/offline — the flag is cosmetic, never
+      // block the navbar on it. Not cached: a transient failure shouldn't
+      // pin the fallback country in localStorage for 24h.
+      return FALLBACK_COUNTRY;
+    } finally {
+      inFlight = null;
+    }
+  })();
+
+  return inFlight;
 }

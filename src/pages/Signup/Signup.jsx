@@ -8,17 +8,24 @@ import {
   Alert,
   CircularProgress,
 } from "@mui/material";
-import { signup } from "../../api/authApi";
+import { signup, confirmEmail } from "../../api/authApi";
 import "./Signup.scss";
 
 const Signup = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  // Sign-up no longer logs the user in directly — it just queues a
-  // confirmation email. This flips the card to a "check your email"
-  // state instead of navigating away, same pattern as ForgotPassword.
+  // Sign-up no longer logs the user in directly — it queues a
+  // confirmation code and this flips the card to an inline "enter the
+  // code" field, same pattern as Login's post-password step. Deliberately
+  // NOT a separate page reached via an emailed link: that meant leaving
+  // the app before the buyer had even finished signing up.
   const [submittedEmail, setSubmittedEmail] = useState(null);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [resent, setResent] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -42,6 +49,37 @@ const Signup = () => {
     }
   };
 
+  const handleConfirm = async (e) => {
+    e.preventDefault();
+    setCodeError(null);
+    setConfirming(true);
+
+    try {
+      await confirmEmail({ email: submittedEmail, code });
+      setConfirmed(true);
+    } catch (err) {
+      const message =
+        err?.response?.data?.message ||
+        "This code is invalid or has expired. Please request a new one.";
+      setCodeError(message);
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setCodeError(null);
+    setResent(false);
+    try {
+      await signup(form);
+      setResent(true);
+      setCode("");
+    } catch (err) {
+      const message = err?.response?.data?.message || "Could not resend the code. Please try again.";
+      setCodeError(message);
+    }
+  };
+
   if (submittedEmail) {
     return (
       <Box className="authPage">
@@ -49,13 +87,66 @@ const Signup = () => {
           <Typography variant="h5" gutterBottom>
             Confirm your email
           </Typography>
-          <Alert severity="success" sx={{ my: 2 }}>
-            We sent a confirmation link to {submittedEmail}. Click it to
-            finish creating your account, then log in.
-          </Alert>
-          <Typography variant="body2" sx={{ mt: 2 }}>
-            Already confirmed? <Link to="/login">Log in</Link>
-          </Typography>
+
+          {confirmed ? (
+            <>
+              <Alert severity="success" sx={{ my: 2 }}>
+                Email confirmed. You can now log in.
+              </Alert>
+              <Typography variant="body2" sx={{ mt: 2 }}>
+                <Link to="/login">Log in</Link>
+              </Typography>
+            </>
+          ) : (
+            <>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                We sent a 6-digit code to {submittedEmail}. Enter it below to
+                finish creating your account.
+              </Typography>
+
+              {resent && (
+                <Alert severity="success" sx={{ my: 2 }}>
+                  A new code is on its way.
+                </Alert>
+              )}
+              {codeError && (
+                <Alert severity="error" sx={{ my: 2 }}>
+                  {codeError}
+                </Alert>
+              )}
+
+              <form onSubmit={handleConfirm}>
+                <TextField
+                  fullWidth
+                  margin="normal"
+                  label="6-digit code"
+                  name="code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  slotProps={{ htmlInput: { maxLength: 6 } }}
+                  required
+                />
+                <Button
+                  fullWidth
+                  type="submit"
+                  variant="contained"
+                  sx={{ mt: 2 }}
+                  disabled={confirming || code.length !== 6}
+                >
+                  {confirming ? <CircularProgress size={22} /> : "Confirm"}
+                </Button>
+              </form>
+
+              <Typography variant="body2" sx={{ mt: 2 }}>
+                Didn't get a code?{" "}
+                <Link to="#" onClick={handleResend}>
+                  Resend code
+                </Link>
+              </Typography>
+            </>
+          )}
         </Box>
       </Box>
     );

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
 import {
   Box,
   Button,
@@ -12,19 +13,29 @@ import {
 } from "@mui/material";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import { login } from "../../api/authApi";
+import { login, verifyLoginOtp } from "../../api/authApi";
+import { setCredentials } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import "./Login.scss";
 
 const Login = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // A correct password no longer logs the user in directly — it only
-  // triggers a magic-link email. This flips the card to a "check your
-  // email" state; actual login now completes on /magic-login.
-  const [linkSent, setLinkSent] = useState(false);
+  // triggers a login-code email. This flips the card to an inline
+  // "enter the code" field; the cookie is set only once that code is
+  // verified below. Deliberately NOT a separate page reached via an
+  // emailed link: that meant leaving the app on every single login.
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState(null);
+  const [verifying, setVerifying] = useState(false);
+  const [resent, setResent] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -37,7 +48,7 @@ const Login = () => {
 
     try {
       await login(form);
-      setLinkSent(true);
+      setCodeSent(true);
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -48,7 +59,39 @@ const Login = () => {
     }
   };
 
-  if (linkSent) {
+  const handleVerify = async (e) => {
+    e.preventDefault();
+    setCodeError(null);
+    setVerifying(true);
+
+    try {
+      const user = await verifyLoginOtp({ identifier: form.identifier, code });
+      dispatch(setCredentials({ user }));
+      navigate("/account/payments", { replace: true });
+    } catch (err) {
+      const message =
+        err?.response?.data?.message ||
+        "This code is invalid or has expired. Please request a new one.";
+      setCodeError(message);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setCodeError(null);
+    setResent(false);
+    try {
+      await login(form);
+      setResent(true);
+      setCode("");
+    } catch (err) {
+      const message = err?.response?.data?.message || "Could not resend the code. Please try again.";
+      setCodeError(message);
+    }
+  };
+
+  if (codeSent) {
     return (
       <Box className="loginPage">
         <Box className="loginBrandPanel">
@@ -65,14 +108,56 @@ const Login = () => {
         <Box className="loginFormPanel">
           <Box className="authCard">
             <Typography variant="h5" gutterBottom>
-              Check your email
+              Enter your code
             </Typography>
-            <Alert severity="success" sx={{ my: 2 }}>
-              We sent a login link to the email on that account. Click it to
-              finish signing in.
-            </Alert>
+            <Typography variant="body2" color="text.secondary" gutterBottom>
+              We sent a 6-digit code to the email on that account.
+            </Typography>
+
+            {resent && (
+              <Alert severity="success" sx={{ my: 2 }}>
+                A new code is on its way.
+              </Alert>
+            )}
+            {codeError && (
+              <Alert severity="error" sx={{ my: 2 }}>
+                {codeError}
+              </Alert>
+            )}
+
+            <form onSubmit={handleVerify}>
+              <TextField
+                fullWidth
+                margin="normal"
+                label="6-digit code"
+                name="code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                slotProps={{ htmlInput: { maxLength: 6 } }}
+                required
+                autoFocus
+              />
+              <Button
+                fullWidth
+                type="submit"
+                variant="contained"
+                sx={{ mt: 2 }}
+                disabled={verifying || code.length !== 6}
+              >
+                {verifying ? <CircularProgress size={22} /> : "Verify"}
+              </Button>
+            </form>
+
             <Typography variant="body2" sx={{ mt: 2 }}>
-              <Link to="/login" onClick={() => setLinkSent(false)}>
+              Didn't get a code?{" "}
+              <Link to="#" onClick={handleResend}>
+                Resend code
+              </Link>
+            </Typography>
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              <Link to="/login" onClick={() => setCodeSent(false)}>
                 Back to log in
               </Link>
             </Typography>

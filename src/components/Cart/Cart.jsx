@@ -177,6 +177,15 @@ const Cart = ({ onClose }) => {
   // this is still false.
   const [recordingOrder, setRecordingOrder] = useState(false);
 
+  // Same reasoning as recordingOrder, for the window AFTER the tickets
+  // exist: the codes are never handed to the client again once this
+  // dialog closes (see order.controller.js's own comment on the same
+  // point), so every way out of the success screen stays blocked until
+  // handleDownloadTickets has actually run once. Once it has, closing
+  // without having kept the file is the buyer's own risk from there --
+  // this only guards the one chance they get, not every subsequent one.
+  const [ticketsDownloaded, setTicketsDownloaded] = useState(false);
+
   // Deliberately NOT part of `customer`: it's an acknowledgement made for
   // one checkout, not a detail about the buyer, and it must never be
   // carried over or pre-ticked on a later order. handleClose resets it
@@ -417,6 +426,10 @@ const Cart = ({ onClose }) => {
     // function — hiding the × alone would leave three other ways to dismiss
     // the screen before the tickets exist.
     if (recordingOrder) return;
+    // Same reasoning, for the window after: an order with tickets stays
+    // undismissable — by any of the same four routes — until the buyer
+    // has actually triggered the download at least once.
+    if (completedOrder?.tickets?.length > 0 && !ticketsDownloaded) return;
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -428,9 +441,10 @@ const Cart = ({ onClose }) => {
     setOrderRecordFailed(false);
       setConsentAccepted(false);
       setRecordingOrder(false);
+      setTicketsDownloaded(false);
       idempotencyKeyRef.current = null;
     }, 300);
-  }, [loading, recordingOrder]);
+  }, [loading, recordingOrder, completedOrder, ticketsDownloaded]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -878,6 +892,11 @@ const Cart = ({ onClose }) => {
     }
 
     doc.save(`wrhse-tickets-${orderId}.pdf`);
+    // Unblocks handleClose. A browser's save dialog/download can't be
+    // awaited for an actual "kept the file" confirmation — this is "the
+    // download was triggered," the same ceiling every download flow on
+    // the web has, not a guarantee the buyer didn't discard it after.
+    setTicketsDownloaded(true);
   };
 
   const handleCheckoutClick = () => {
@@ -896,6 +915,9 @@ const Cart = ({ onClose }) => {
   // products, so the success screen can never offer a ticket download for
   // an order that has none to download.
   const hasTickets = completedOrder?.tickets?.length > 0;
+  // Same shape as recordingOrder's own gate, for the window after: blocks
+  // every dismiss route until the download has actually run once.
+  const mustDownloadFirst = hasTickets && !ticketsDownloaded;
 
   return (
     <>
@@ -1007,16 +1029,16 @@ const Cart = ({ onClose }) => {
         {/* SUCCESS SCREEN */}
         {step === STEP.SUCCESS && (
           <>
-            {/* No close affordance while the order is still being recorded.
-                recordOrder is what mints the admissions, so between the
-                success screen appearing and that call returning there is a
+            {/* No close affordance while the order is still being recorded
+                (recordOrder is what mints the admissions, so there is a
                 window — short, but real on a slow connection — where the
-                ticket download does not exist yet. Closing during it drops
-                completedOrder and the buyer loses the only chance they get
-                to save the PDF; the codes are never handed to the client
-                again. */}
+                ticket download does not exist yet), and none again once it
+                does until the buyer has actually triggered that download.
+                Closing either window drops completedOrder and the buyer
+                loses the only chance they get to save the PDF; the codes
+                are never handed to the client again. */}
             <div className="paymentDialogHeader paymentDialogHeader--minimal">
-              {!recordingOrder && (
+              {!recordingOrder && !mustDownloadFirst && (
                 <button
                   type="button"
                   className="paymentDialogClose"
@@ -1074,6 +1096,16 @@ const Cart = ({ onClose }) => {
                     signature and we&apos;ll issue them.
                   </Alert>
                 )}
+                {/* This is the only chance to save the PDF — the codes
+                    aren't handed to the client again after this screen
+                    closes — so the screen says so rather than leaving the
+                    buyer to wonder why Done won't respond. */}
+                {mustDownloadFirst && (
+                  <Typography variant="caption" color="text.disabled">
+                    Download your ticket{completedOrder.tickets.length > 1 ? "s" : ""} to
+                    continue — this is the only chance to save them.
+                  </Typography>
+                )}
               </Box>
             </DialogContent>
             {/* Stacked full-width rather than a row: side by side in an
@@ -1098,15 +1130,19 @@ const Cart = ({ onClose }) => {
                   Download receipt
                 </Button>
               )}
-              {/* Disabled, not hidden, for the same window the × is: the
+              {/* Disabled, not hidden, for the same windows the × is: the
                   screen would otherwise have no button at all and read as
                   frozen. The label says what it is waiting for. */}
               <Button
                 className={hasTickets || completedOrder ? "paymentCancelBtn" : "paymentDoneBtn"}
                 onClick={handleClose}
-                disabled={recordingOrder}
+                disabled={recordingOrder || mustDownloadFirst}
               >
-                {recordingOrder ? "Finalising…" : "Done"}
+                {recordingOrder
+                  ? "Finalising…"
+                  : mustDownloadFirst
+                    ? "Download to continue"
+                    : "Done"}
               </Button>
             </DialogActions>
           </>

@@ -175,6 +175,24 @@ export async function fetchMyTickets(status) {
   return { tickets: data.data, totalCount: data.totalCount };
 }
 
+// GET /tickets/:code — read-only lookup, doesn't touch status. Used to
+// check which event a scanned code belongs to (see TicketsList's event
+// filter) before deciding whether to actually redeem it.
+export async function fetchTicketByCode(code) {
+  const { data } = await writeClient.get(`/tickets/${encodeURIComponent(code)}`, withAccount);
+  return data.data;
+}
+
+// GET /tickets/:code/history — the audit trail for one ticket: every
+// redeem/undo, oldest first, with who did it.
+export async function fetchTicketHistory(code) {
+  const { data } = await writeClient.get(
+    `/tickets/${encodeURIComponent(code)}/history`,
+    withAccount,
+  );
+  return data.data;
+}
+
 // POST /tickets/:code/redeem — admit someone. Resolves on a first
 // admission; rejects with 409 when the ticket has already been used and
 // 404 when it isn't ours, and the caller is expected to tell those apart

@@ -16,6 +16,7 @@ import { fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import useJsonLd from "../../hooks/useJsonLd";
 
 const PRODUCT_REPORT_REASONS = [
   "Fake or misleading listing",
@@ -48,6 +49,33 @@ const Product = () => {
     description: data?.description || undefined,
     path: `/product/${id}`,
   });
+
+  // Product/Offer, not just the page-level Organization/WebSite in
+  // index.html -- this is what makes a listing eligible for price and
+  // availability directly in a search result. priceCurrency is "USD"
+  // rather than "USDC": schema.org's Offer wants an ISO 4217 code, USDC
+  // isn't one, and the price is already the USD-pegged figure shown to
+  // the buyer (Product.jsx's own `$${formatUsdc(price)}` above).
+  useJsonLd(
+    data
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: data.title,
+          description: data.description || undefined,
+          image: data.img ? cloudinaryUrl(data.img, 1000) : undefined,
+          sku: String(data.id),
+          offers: {
+            "@type": "Offer",
+            url: `https://www.wrhse.top/product/${id}`,
+            priceCurrency: "USD",
+            price: data.price,
+            availability:
+              data.quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          },
+        }
+      : null,
+  );
 
   // Below 768px the add-to-cart row is pinned to the bottom of the screen
   // (see .productActionBar in Product.scss). The assistant launcher has to
@@ -132,7 +160,7 @@ const Product = () => {
               <img
                 className={selectedImg === "img" ? "active" : ""}
                 src={cloudinaryUrl(data?.img || "", 300)}
-                alt=""
+                alt={data?.title || ""}
                 loading="lazy"
                 width={150}
                 height={150}
@@ -141,7 +169,7 @@ const Product = () => {
               <img
                 className={selectedImg === "img2" ? "active" : ""}
                 src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
-                alt=""
+                alt={data?.title || ""}
                 loading="lazy"
                 width={150}
                 height={150}
@@ -152,7 +180,10 @@ const Product = () => {
             <div className="mainImg">
               {/* The primary, above-the-fold image on this page — kept
                   eager (no loading="lazy") unlike the thumbnails. */}
-              <img src={cloudinaryUrl(data?.[selectedImg] || data?.img || "", 1000)} alt="" />
+              <img
+                src={cloudinaryUrl(data?.[selectedImg] || data?.img || "", 1000)}
+                alt={data?.title || ""}
+              />
             </div>
           </div>
 

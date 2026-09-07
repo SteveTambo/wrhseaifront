@@ -682,6 +682,11 @@ const ProductForm = () => {
             }}
             onUpload={(url) => setImages((prev) => [...prev, url])}
             onUploadStateChange={setIsUploadingImage}
+            // Unlike ImageField's pairing of a URL TextField + this
+            // widget, this image section has no URL input at all — the
+            // widget's default "paste a URL above" fallback text would
+            // point at a field that doesn't exist here.
+            hasUrlFallback={false}
           />
         )}
       </div>

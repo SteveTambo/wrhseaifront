@@ -24,7 +24,12 @@ import "./UploadWidget.scss";
 // upload, a cancelled one, or an error) — is what makes this safe to
 // rely on: it's not just "the happy path also resets this," it's
 // guaranteed to eventually fire no matter how the widget session ends.
-function UploadWidget({ uwConfig, onUpload, onUploadStateChange }) {
+// hasUrlFallback: true when the caller also renders a plain URL text
+// field next to this widget (ImageField does; ProductForm's bare usage
+// doesn't) — changes the copy in the timed-out state below so it never
+// tells a merchant to "paste a URL above" on a form with no such field
+// to paste into.
+function UploadWidget({ uwConfig, onUpload, onUploadStateChange, hasUrlFallback = true }) {
   const [loaded, setLoaded] = useState(false);
   // The script fetch itself has no built-in timeout — a slow network, an
   // ad-blocker silently dropping the request, or Cloudinary being briefly
@@ -135,7 +140,7 @@ function UploadWidget({ uwConfig, onUpload, onUploadStateChange }) {
   if (!loaded && loadTimedOut) {
     return (
       <span className="uploadWidgetUnavailable">
-        Uploader unavailable — paste a URL above, or{" "}
+        Uploader unavailable — {hasUrlFallback ? "paste a URL above, or " : ""}
         <button
           type="button"
           className="uploadWidgetRetry"

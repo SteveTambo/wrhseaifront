@@ -51,10 +51,13 @@ export async function fetchMySavedTenantApiKey() {
 
 // ─── Products ──────────────────────────────────────────────────────────
 
-export async function fetchMyProducts(tenantSlug) {
-  const { data } = await makeRequest.get("/products", {
-    params: { tenantSlug, sort: "createdAt:desc", pageSize: 100 },
-  });
+// GET /products/mine — merchant-only, Store Setup's Products tab. Uses
+// the logged-in account's own cookie, same as fetchMyOrders/
+// fetchMyTickets — NOT the public GET /products (which only returns
+// products from APPROVED stores, so a brand-new merchant's own catalog
+// would render as empty until an admin reviewed their store).
+export async function fetchMyProducts() {
+  const { data } = await writeClient.get("/products/mine", withAccount);
   return data.data;
 }
 

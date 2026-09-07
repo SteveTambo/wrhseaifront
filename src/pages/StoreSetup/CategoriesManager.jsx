@@ -57,6 +57,7 @@ function EntitySection({
   itemLabel,
   description,
   items,
+  error,
   onCreate,
   onDelete,
   creating,
@@ -77,17 +78,34 @@ function EntitySection({
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await onCreate(
-      { title: title.trim(), ...(withImage && img.trim() ? { img: img.trim() } : {}) },
-      idempotencyKey,
-    );
+    try {
+      await onCreate(
+        { title: title.trim(), ...(withImage && img.trim() ? { img: img.trim() } : {}) },
+        idempotencyKey,
+      );
+    } catch {
+      // Left as-is on failure: the typed title/img survive so a retry
+      // reuses them, and idempotencyKey is only re-minted below on
+      // success — a follow-up click after a failure has to be a retry of
+      // THIS attempt, or the point of sending the same key at all is
+      // lost (see this component's own comment on idempotencyKey above).
+      // The error itself is already shown via the parent's Alert.
+      return;
+    }
     setTitle("");
     setImg("");
     setIdempotencyKey(crypto.randomUUID());
   };
 
   const handleImageSave = async (id, newImg) => {
-    await onUpdateImage(id, newImg);
+    try {
+      await onUpdateImage(id, newImg);
+    } catch {
+      // Editor stays open with the merchant's draft intact on failure —
+      // closing it here discarded the edit even though nothing had
+      // actually been saved (the error is shown via the parent's Alert).
+      return;
+    }
     setEditingImageId(null);
   };
 
@@ -101,7 +119,11 @@ function EntitySection({
       </div>
 
       {items === null ? (
-        <CircularProgress size={28} />
+        // A failed initial load previously left this spinning forever —
+        // items never leaves null once the fetch rejects, and nothing
+        // ever retried it. Guarded the same way OrdersList/TicketsList
+        // already guard their own equivalent spinners.
+        !error && <CircularProgress size={28} />
       ) : items.length === 0 ? (
         <p className="storeSetupEmpty">None yet.</p>
       ) : (
@@ -219,6 +241,11 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await loadCategories();
     } catch (err) {
       setError(err?.response?.data?.message || "Could not add that category.");
+      // Rethrown so EntitySection's handleAdd knows the create actually
+      // failed — it was swallowing this and clearing the merchant's
+      // typed title (and re-minting the idempotency key) as if every
+      // attempt had succeeded.
+      throw err;
     } finally {
       setCreatingCategory(false);
     }
@@ -235,6 +262,10 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)));
     } catch (err) {
       setError(err?.response?.data?.message || "Could not update that category's image.");
+      // Rethrown so EntitySection's handleImageSave knows the save
+      // failed — it was swallowing this and closing the inline editor
+      // as if it had saved, discarding the merchant's edit.
+      throw err;
     } finally {
       setUpdatingCategoryImageId(null);
     }
@@ -265,6 +296,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await loadSubCategories();
     } catch (err) {
       setError(err?.response?.data?.message || "Could not add that sub-category.");
+      throw err;
     } finally {
       setCreatingSubCategory(false);
     }
@@ -297,6 +329,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         itemLabel="category"
         description="How buyers browse your store — Sneakers, Hats, and so on."
         items={categories}
+        error={error}
         onCreate={handleCreateCategory}
         onDelete={(item) => setPendingDelete({ ...item, kind: "category" })}
         creating={creatingCategory}
@@ -310,6 +343,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         itemLabel="sub-category"
         description="Optional finer split within a category — e.g. Sneakers → High-tops."
         items={subCategories}
+        error={error}
         onCreate={handleCreateSubCategory}
         onDelete={(item) => setPendingDelete({ ...item, kind: "sub-category" })}
         creating={creatingSubCategory}

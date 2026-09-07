@@ -7,7 +7,11 @@ import {
   Typography,
   Alert,
   CircularProgress,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { signup, confirmEmail } from "../../api/authApi";
 import "./Signup.scss";
 
@@ -15,6 +19,11 @@ const Signup = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  // Login already has this — a typo in a password field is an easy
+  // mistake to make on a phone keyboard and an annoying one to debug
+  // blind, so hiding it by default with no way to check before
+  // submitting was a real gap between the two forms.
+  const [showPassword, setShowPassword] = useState(false);
   // Sign-up no longer logs the user in directly — it queues a
   // confirmation code and this flips the card to an inline "enter the
   // code" field, same pattern as Login's post-password step. Deliberately
@@ -119,6 +128,7 @@ const Signup = () => {
                 <TextField
                   fullWidth
                   margin="normal"
+                  className="authCodeInput"
                   label="6-digit code"
                   name="code"
                   value={code}
@@ -127,6 +137,7 @@ const Signup = () => {
                   autoComplete="one-time-code"
                   slotProps={{ htmlInput: { maxLength: 6 } }}
                   required
+                  autoFocus
                 />
                 <Button
                   fullWidth
@@ -194,10 +205,30 @@ const Signup = () => {
             margin="normal"
             label="Password"
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             value={form.password}
             onChange={handleChange}
             required
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      tabIndex={-1}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? (
+                        <VisibilityOffOutlinedIcon fontSize="small" />
+                      ) : (
+                        <VisibilityOutlinedIcon fontSize="small" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
           />
           <Button
             fullWidth

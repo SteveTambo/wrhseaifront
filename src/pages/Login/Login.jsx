@@ -129,6 +129,7 @@ const Login = () => {
               <TextField
                 fullWidth
                 margin="normal"
+                className="authCodeInput"
                 label="6-digit code"
                 name="code"
                 value={code}

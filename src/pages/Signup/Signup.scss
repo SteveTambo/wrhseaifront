@@ -14,6 +14,17 @@
     0 20px 48px rgba(0, 0, 0, 0.07);
   animation: authCardPopIn 0.35s ease;
 
+  // Neither this nor .authPage below had a mobile breakpoint at all — on
+  // a small phone, 40px of card padding plus 20px of page padding either
+  // side left barely more room for the actual input than the padding
+  // itself was taking, and these are the three literal entry points to
+  // the app. Same two-tier reduction ReportModal/ConfirmDialog/Contact's
+  // own card already use.
+  @media (max-width: 480px) {
+    padding: 32px 24px;
+    border-radius: 14px;
+  }
+
   h5 {
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -28,7 +39,7 @@
   // matching the navbar's walletBtn.
   .MuiTextField-root {
     .MuiOutlinedInput-root {
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fafafa;
 
       .MuiOutlinedInput-notchedOutline {
@@ -69,23 +80,48 @@
     }
   }
 
-  // Primary action — solid black, no MUI blue, no elevation shadow (the
-  // card itself already carries the shadow).
+  // A 6-digit login/confirmation code (Login's post-password step,
+  // Signup's post-signup step) reads faster spaced out and centred than
+  // packed flush-left like a normal word — the standard OTP-input
+  // treatment. Applied via a className prop on just those two
+  // TextFields, not every field in this card.
+  .authCodeInput input {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    // Compensates the last character's own trailing letter-spacing so
+    // the whole run of digits still looks centred instead of drifting
+    // half a step right.
+    text-indent: 0.5em;
+  }
+
+  // Primary action — solid black, full pill (matches every other
+  // primary CTA in the app now: Footer's APK download, Contact's Send
+  // message, AccountPayments' Save key), no MUI blue, no elevation
+  // shadow (the card itself already carries the shadow).
   .MuiButton-contained {
     background-color: #000;
-    border-radius: 8px;
+    border-radius: 999px;
     padding: 13px;
+    min-height: 48px;
     font-weight: 700;
     font-size: 15px;
     text-transform: none;
     letter-spacing: 0.01em;
     box-shadow: none;
+    transition: background-color 0.15s ease, transform 0.15s ease;
 
     @media (hover: hover) {
       &:hover {
         background-color: #1a1a1a;
         box-shadow: none;
+        transform: translateY(-1px);
       }
+    }
+
+    &:active {
+      transform: translateY(0);
     }
 
     &.Mui-disabled {
@@ -98,8 +134,9 @@
   .MuiButton-outlined {
     border-color: #000;
     color: #000;
-    border-radius: 8px;
+    border-radius: 999px;
     padding: 13px;
+    min-height: 48px;
     font-weight: 700;
     text-transform: none;
 
@@ -143,6 +180,10 @@
   min-height: 70vh;
   background: #fafafa;
   animation: pageFadeIn 0.4s ease;
+
+  @media (max-width: 480px) {
+    padding: 32px 16px;
+  }
 }
 
 @keyframes authCardPopIn {

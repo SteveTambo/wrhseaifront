@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import useBackButton from "../../hooks/useBackButton";
 import "./Cart.scss";
 import { formatUsdc } from "../../lib/money";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
@@ -106,6 +107,42 @@ const PUBLIC_SITE_URL = (
   import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
 ).replace(/\/+$/, "");
 
+// The store's logo, as something jsPDF's addImage will take.
+//
+// Goes through a canvas rather than handing the URL straight to jsPDF
+// for two reasons: jsPDF needs the raw bytes and won't fetch for us, and
+// Cloudinary's f_auto can serve webp/avif, which it can't decode. Drawing
+// to a canvas and re-exporting PNG sidesteps both.
+//
+// Deliberately best-effort and never rethrows: a CORS refusal, a broken
+// URL or a store that simply never set a logo all end the same way, with
+// the plain unbranded ticket that every ticket looked like before this.
+// A missing logo must not cost the buyer their admission PDF.
+async function loadLogoDataUrl(url) {
+  if (!url) return null;
+  try {
+    // Capped small — a ticket header is ~14mm tall, and pulling a 3000px
+    // original into a PDF the buyer downloads on mobile data is waste.
+    const src = cloudinaryUrl(url, 240);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      // Required for the canvas below to stay untainted; Cloudinary
+      // serves delivery URLs with a permissive CORS header.
+      el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("logo failed to load"));
+      el.src = src;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    return { dataUrl: canvas.toDataURL("image/png"), ratio: img.naturalWidth / img.naturalHeight };
+  } catch {
+    return null;
+  }
+}
+
 // The buyer's own RPC endpoint, used to broadcast and confirm. Note this is
 // the buyer's connection, not the backend's — the amounts and destinations
 // were fixed server-side at build time and are re-verified server-side
@@ -185,6 +222,12 @@ const Cart = ({ onClose }) => {
   // without having kept the file is the buyer's own risk from there --
   // this only guards the one chance they get, not every subsequent one.
   const [ticketsDownloaded, setTicketsDownloaded] = useState(false);
+
+  // The same one-chance problem, for an order with no tickets: the
+  // collection code is on the receipt and nowhere else the buyer can
+  // reach, and it is now the only way a stall can mark their order handed
+  // over. Closing without it means turning up with nothing to show.
+  const [receiptDownloaded, setReceiptDownloaded] = useState(false);
 
   // Deliberately NOT part of `customer`: it's an acknowledgement made for
   // one checkout, not a detail about the buyer, and it must never be
@@ -430,6 +473,18 @@ const Cart = ({ onClose }) => {
     // undismissable — by any of the same four routes — until the buyer
     // has actually triggered the download at least once.
     if (completedOrder?.tickets?.length > 0 && !ticketsDownloaded) return;
+    // And for an order with no tickets, the receipt carries the
+    // collection code — the only thing that gets it handed over at the
+    // stall. Only gated once a code actually exists: an order recorded
+    // before collection codes, or one whose recordOrder call failed, has
+    // nothing to download that the buyer needs, and trapping them on a
+    // screen they can't satisfy would be worse than letting them out.
+    if (
+      !completedOrder?.tickets?.length &&
+      completedOrder?.collectionCode &&
+      !receiptDownloaded
+    )
+      return;
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -442,9 +497,10 @@ const Cart = ({ onClose }) => {
       setConsentAccepted(false);
       setRecordingOrder(false);
       setTicketsDownloaded(false);
+      setReceiptDownloaded(false);
       idempotencyKeyRef.current = null;
     }, 300);
-  }, [loading, recordingOrder, completedOrder, ticketsDownloaded]);
+  }, [loading, recordingOrder, completedOrder, ticketsDownloaded, receiptDownloaded]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -672,9 +728,21 @@ const Cart = ({ onClose }) => {
             // listing in this order (see wrhseapi's order.controller) and
             // come back on this response only. Fold them into the snapshot
             // so the success screen can offer the PDF.
-            if (saved?.tickets?.length) {
-              setCompletedOrder((prev) => (prev ? { ...prev, tickets: saved.tickets } : prev));
-            }
+            // Same one-shot deal for the collection code and the store's
+            // branding: this response is the only place either of them
+            // reaches the buyer's browser. The code is what the merchant
+            // scans to hand the order over, so a receipt built without it
+            // is a receipt the buyer can't collect on.
+            setCompletedOrder((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
+                    collectionCode: saved?.collectionCode || null,
+                    store: saved?.store || null,
+                  }
+                : prev,
+            );
           })
           .catch((err) => {
             console.error("Could not record order:", err);
@@ -741,18 +809,45 @@ const Cart = ({ onClose }) => {
   // recordOrder above) is the durable record.
   const handleDownloadReceipt = async () => {
     if (!completedOrder) return;
-    const { orderId, date, paymentMethod: method, txSignature: sig, customer: buyer, items, totals } =
-      completedOrder;
+    const {
+      orderId,
+      date,
+      paymentMethod: method,
+      txSignature: sig,
+      customer: buyer,
+      items,
+      totals,
+      collectionCode,
+    } = completedOrder;
 
     // Dynamically imported (not a top-level import) so jsPDF and its
     // html2canvas/DOMPurify dependencies only ever load for a buyer who
     // actually clicks this button, instead of bloating the main bundle
     // Navbar/Cart already ship on every page.
-    const { default: jsPDF } = await import("jspdf");
+    //
+    // qrcode only loads when there's actually a code to draw — an order
+    // recorded before collection codes existed, or one whose recordOrder
+    // call failed, still gets its receipt.
+    const [{ default: jsPDF }, QRCode] = await Promise.all([
+      import("jspdf"),
+      collectionCode ? import("qrcode") : Promise.resolve(null),
+    ]);
     const doc = new jsPDF();
     const left = 20;
     const right = 190;
     let y = 20;
+
+    // This receipt was written assuming one page, which held right up
+    // until it started carrying the collection QR: a long enough item
+    // list pushed the QR — the one thing on here that the buyer needs to
+    // actually receive their order — clean off the bottom of the page,
+    // silently. Anything that needs vertical room asks for it first.
+    const PAGE_BOTTOM = doc.internal.pageSize.getHeight() - 20;
+    const ensureRoom = (mm) => {
+      if (y + mm <= PAGE_BOTTOM) return;
+      doc.addPage();
+      y = 20;
+    };
 
     doc.setFontSize(18);
     doc.text("WRHSE Receipt", left, y);
@@ -792,11 +887,15 @@ const Cart = ({ onClose }) => {
     y += 6;
     doc.setFontSize(10);
     items.forEach((item) => {
+      ensureRoom(6);
       doc.text(`${item.quantity}x ${item.title}`, left, y);
       doc.text(`$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`, right, y, { align: "right" });
       y += 6;
     });
 
+    // The totals block and the divider above it belong together — a page
+    // break between them reads as a receipt with no total.
+    ensureRoom(34);
     y += 2;
     doc.line(left, y, right, y);
     y += 8;
@@ -813,6 +912,7 @@ const Cart = ({ onClose }) => {
     row("Total", `$${totals.total.toFixed(2)} USDC`, true);
 
     if (sig) {
+      ensureRoom(16);
       y += 6;
       doc.setFontSize(9);
       doc.text(`Transaction signature: ${sig}`, left, y);
@@ -820,7 +920,53 @@ const Cart = ({ onClose }) => {
       doc.text(`https://solscan.io/tx/${sig}`, left, y);
     }
 
+    // The collection QR. This is now the only way an order the buyer
+    // picks up in person gets marked delivered — the merchant scans it
+    // at the stall — which protects the buyer as much as the seller:
+    // nothing can be recorded as handed over unless the buyer was
+    // standing there with this.
+    //
+    // Same URL-not-bare-code reasoning as the ticket QR: a phone's stock
+    // camera resolves /collect/<code> to something actionable instead of
+    // showing 22 characters of base64 and leaving the stall to type them.
+    if (collectionCode && QRCode) {
+      const qr = await QRCode.toDataURL(`${PUBLIC_SITE_URL}/collect/${collectionCode}`, {
+        margin: 1,
+        width: 512,
+        errorCorrectionLevel: "M",
+      });
+
+      // The whole block, heading through QR, kept on one page — a QR
+      // split across a page break scans as nothing.
+      ensureRoom(66);
+      y += 14;
+      doc.setFontSize(12);
+      doc.setTextColor(0, 0, 0);
+      doc.text("Collecting in person", left, y);
+      y += 6;
+      doc.setFontSize(9);
+      doc.setTextColor(90, 90, 90);
+      doc.text("Show this to the seller when you pick your order up.", left, y);
+      y += 4;
+
+      const qrSize = 42;
+      doc.addImage(qr, "PNG", left, y, qrSize, qrSize);
+
+      // Printed beside the QR for the same reason it's printed under the
+      // ticket QR: a cracked screen or a scanner that won't focus
+      // shouldn't stop someone collecting what they paid for.
+      doc.setFontSize(8);
+      doc.text("Collection code", left + qrSize + 8, y + 16);
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(9);
+      doc.text(doc.splitTextToSize(collectionCode, right - left - qrSize - 8), left + qrSize + 8, y + 22);
+    }
+
     doc.save(`wrhse-receipt-${orderId}.pdf`);
+    // Unblocks handleClose for a non-event order, exactly as
+    // handleDownloadTickets does for an event one — same ceiling on what
+    // "downloaded" can mean, see that comment.
+    setReceiptDownloaded(true);
   };
 
   // Builds one A6-ish page per admission ticket, each carrying its own QR.
@@ -833,10 +979,16 @@ const Cart = ({ onClose }) => {
   const handleDownloadTickets = async () => {
     if (!completedOrder?.tickets?.length) return;
 
-    const { orderId, date, customer: buyer, tickets } = completedOrder;
-    const [{ default: jsPDF }, QRCode] = await Promise.all([
+    const { orderId, date, customer: buyer, tickets, store } = completedOrder;
+    // The logo is fetched alongside the libraries rather than after them
+    // — it's a network round trip either way, and a buyer standing on a
+    // success screen shouldn't wait for them in sequence. Resolves to
+    // null on any failure (see loadLogoDataUrl) and the ticket falls back
+    // to the plain wordmark header.
+    const [{ default: jsPDF }, QRCode, logo] = await Promise.all([
       import("jspdf"),
       import("qrcode"),
+      loadLogoDataUrl(store?.logoUrl),
     ]);
 
     const doc = new jsPDF({ unit: "mm", format: "a6" });
@@ -866,27 +1018,69 @@ const Cart = ({ onClose }) => {
       doc.text("ADMIT ONE", W - 10, 12, { align: "right" });
 
       doc.setTextColor(0, 0, 0);
+
+      // The seller's own mark, under the WRHSE band. A ticket is the one
+      // thing from this whole flow the buyer keeps and shows to someone
+      // else, so it's worth it carrying whose event it actually is —
+      // WRHSE is the platform, not the promoter.
+      //
+      // Height-constrained, width derived from the real aspect ratio: a
+      // wordmark logo and a square one are both common, and forcing
+      // either into a fixed box would squash it.
+      let headerBottom = 24;
+      if (logo) {
+        const logoH = 10;
+        const logoW = Math.min(logoH * logo.ratio, W - 20);
+        doc.addImage(logo.dataUrl, "PNG", 10, headerBottom, logoW, logoH);
+        // The name sits beside the logo when there's room for it, since
+        // a logo alone often isn't legible at 10mm.
+        if (store?.name && W - 20 - logoW > 24) {
+          doc.setFontSize(8);
+          doc.setTextColor(110, 110, 110);
+          doc.text(store.name, 10 + logoW + 4, headerBottom + 6.5);
+          doc.setTextColor(0, 0, 0);
+        }
+        headerBottom += logoH + 4;
+      } else if (store?.name) {
+        doc.setFontSize(9);
+        doc.setTextColor(110, 110, 110);
+        doc.text(doc.splitTextToSize(store.name, W - 20), 10, headerBottom + 3);
+        doc.setTextColor(0, 0, 0);
+        headerBottom += 7;
+      } else {
+        // No branding at all — keep the original spacing exactly, so a
+        // store without a logo gets the ticket it always got.
+        headerBottom = 22;
+      }
+
       doc.setFontSize(13);
-      doc.text(doc.splitTextToSize(t.productTitle, W - 20), 10, 28);
+      doc.text(doc.splitTextToSize(t.productTitle, W - 20), 10, headerBottom + 6);
 
       doc.setFontSize(8);
       doc.setTextColor(110, 110, 110);
-      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, 40);
-      if (buyer?.name) doc.text(buyer.name, 10, 45);
-      doc.text(new Date(date).toLocaleString(), 10, 50);
+      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, headerBottom + 18);
+      if (buyer?.name) doc.text(buyer.name, 10, headerBottom + 23);
+      doc.text(new Date(date).toLocaleString(), 10, headerBottom + 28);
 
+      // Everything below flows from headerBottom rather than fixed page
+      // coordinates — a store with a logo pushes the whole ticket down,
+      // and a hardcoded QR position would have landed on top of the
+      // buyer's own name. The offsets are the original ones measured
+      // from the old fixed header, so an unbranded ticket comes out
+      // pixel-identical to before.
       const qrSize = 46;
-      doc.addImage(qr, "PNG", (W - qrSize) / 2, 56, qrSize, qrSize);
+      const qrTop = headerBottom + 34;
+      doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
 
       doc.setFontSize(7);
       doc.setTextColor(140, 140, 140);
       // The code is printed under the QR as a fallback: a cracked screen,
       // a bad print or a scanner that won't focus shouldn't stop someone
       // getting in, and the door can key it in by hand.
-      doc.text(t.code, W / 2, 108, { align: "center" });
-      doc.text(`Order ${orderId}`, W / 2, 113, { align: "center" });
+      doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
+      doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, { align: "center" });
       doc.setFontSize(6.5);
-      doc.text("Valid for one admission. Scannable at the door.", W / 2, 120, {
+      doc.text("Valid for one admission. Scannable at the door.", W / 2, qrTop + qrSize + 18, {
         align: "center",
       });
     }
@@ -916,8 +1110,12 @@ const Cart = ({ onClose }) => {
   // an order that has none to download.
   const hasTickets = completedOrder?.tickets?.length > 0;
   // Same shape as recordingOrder's own gate, for the window after: blocks
-  // every dismiss route until the download has actually run once.
-  const mustDownloadFirst = hasTickets && !ticketsDownloaded;
+  // every dismiss route until the download has actually run once. An
+  // order without tickets is gated on its receipt instead, because that's
+  // where its collection code lives — see handleClose.
+  const mustDownloadFirst = hasTickets
+    ? !ticketsDownloaded
+    : Boolean(completedOrder?.collectionCode) && !receiptDownloaded;
 
   return (
     <>
@@ -1102,8 +1300,11 @@ const Cart = ({ onClose }) => {
                     buyer to wonder why Done won't respond. */}
                 {mustDownloadFirst && (
                   <Typography variant="caption" color="text.disabled">
-                    Download your ticket{completedOrder.tickets.length > 1 ? "s" : ""} to
-                    continue — this is the only chance to save them.
+                    {hasTickets
+                      ? `Download your ticket${
+                          completedOrder.tickets.length > 1 ? "s" : ""
+                        } to continue — this is the only chance to save them.`
+                      : "Download your receipt to continue — it carries the QR the seller scans when you collect, and this is the only chance to save it."}
                   </Typography>
                 )}
               </Box>
@@ -1124,9 +1325,15 @@ const Cart = ({ onClose }) => {
                   ticket PDF already carries the order id, the amount and
                   the buyer's details, so a second document duplicates it —
                   and offering both invites someone to arrive at the door
-                  holding the receipt, which has no QR and admits nobody. */}
+                  holding the receipt, which has no QR and admits nobody.
+                  For a non-event order the receipt is the opposite of
+                  optional: it carries the collection QR, so it gets the
+                  primary button. */}
               {completedOrder && !hasTickets && (
-                <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
+                <Button
+                  className={mustDownloadFirst ? "paymentDoneBtn" : "paymentCancelBtn"}
+                  onClick={handleDownloadReceipt}
+                >
                   Download receipt
                 </Button>
               )}

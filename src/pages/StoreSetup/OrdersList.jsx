@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress, Pagination } from "@mui/material";
-import { archiveDeliveredOrders, fetchMyOrders, markOrderDelivered } from "../../api/storeApi";
+import {
+  archiveDeliveredOrders,
+  collectOrder,
+  fetchMyOrders,
+  markOrderDelivered,
+} from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
+import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const PAGE_SIZE = 25;
@@ -13,11 +20,31 @@ const PAGE_SIZE = 25;
 // way to typing "Sam".
 const SEARCH_DEBOUNCE_MS = 350;
 
+// The scan banner's four outcomes reuse TicketsList's colours rather
+// than growing a second palette that means the same four things — green
+// for a clean collection, amber for "real order, already handed over"
+// (which needs looking into, not turning away), red for a code that
+// isn't ours. See .ticketResult in StoreSetup.scss.
+const resultTone = {
+  collected: "admitted",
+  already: "used",
+  unknown: "unknown",
+  error: "error",
+};
+
 const deliveryAddressOf = (o) =>
   [o.deliveryAddress, o.deliveryCity, o.deliveryProvince, o.deliveryCountry]
     .filter(Boolean)
     .join(", ");
 
+// The stall's counter, and the list behind it.
+//
+// Scanning the buyer's collection QR is the normal way an order gets
+// marked delivered — it's the only route that proves the buyer was
+// actually there, which protects them as much as the merchant. The
+// per-row "Mark delivered" button is still here, but demoted to what it's
+// genuinely for: orders shipped by courier, where nobody turns up with a
+// QR to scan.
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const [orders, setOrders] = useState(null); // null = still loading
@@ -36,8 +63,19 @@ const OrdersList = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
+  const [codeInput, setCodeInput] = useState("");
+  const [collecting, setCollecting] = useState(false);
+  // { kind: "collected" | "already" | "unknown" | "error", message, order }
+  const [result, setResult] = useState(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  // Resolved once, not per render: the answer can't change mid-session
+  // and it gates whether the Scan button exists at all.
+  const [scanSupported] = useState(isScanSupported);
+
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Debounce the typed search into the value that actually drives the
   // fetch below, and drop back to page 1 whenever the search changes —
@@ -66,6 +104,76 @@ const OrdersList = () => {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, [page, search]);
+
+  // Arriving from /collect/:code — the merchant scanned a receipt with
+  // their phone's own camera app, landed on the public page and tapped
+  // through. Prefill rather than auto-collect: it's one-way, and a link
+  // can be opened by accident. Same reasoning, and same clearing of the
+  // param, as TicketsList.
+  useEffect(() => {
+    const fromLink = searchParams.get("code");
+    if (!fromLink) return;
+    setCodeInput(fromLink);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  // The in-app scanner hands back the whole /collect URL; someone reading
+  // the printed code types just the code; a scanner gun pastes the link.
+  // Accept all three rather than making the person at the stall work out
+  // which is wanted.
+  const normalise = (raw) => {
+    const value = raw.trim();
+    const match = value.match(/\/collect\/([^/?#\s]+)/);
+    return match ? match[1] : value;
+  };
+
+  // Split out so the camera drives the exact same path as a typed code —
+  // one place decides what collecting means, so the two entry points
+  // can't drift.
+  const collectCode = async (raw) => {
+    if (collecting) return;
+
+    const code = normalise(raw);
+    if (!code) {
+      setResult({ kind: "unknown", message: "That didn't look like a valid collection code." });
+      return;
+    }
+
+    setCollecting(true);
+    setResult(null);
+    try {
+      const res = await collectOrder(code);
+      setResult({ kind: "collected", message: res.message, order: res.data });
+      setCodeInput("");
+      // Reloads rather than patching locally: the order may not be on
+      // the current page at all (the stall usually scans without
+      // searching first), so there may be nothing here to patch.
+      load();
+    } catch (err) {
+      const status = err?.response?.status;
+      const data = err?.response?.data;
+      if (status === 409) {
+        setResult({ kind: "already", message: data?.message, order: data?.data });
+        load();
+      } else if (status === 404) {
+        setResult({ kind: "unknown", message: data?.message || "Not a valid collection code." });
+      } else {
+        setResult({ kind: "error", message: data?.message || "Could not check that code." });
+      }
+    } finally {
+      setCollecting(false);
+    }
+  };
+
+  const handleCollect = (e) => {
+    e.preventDefault();
+    collectCode(codeInput);
+  };
+
+  const handleScanned = (value) => {
+    setScannerOpen(false);
+    collectCode(value);
+  };
 
   const handleMarkDelivered = async () => {
     if (!pendingDeliver) return;
@@ -111,6 +219,80 @@ const OrdersList = () => {
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
         </Alert>
+      )}
+
+      {/* First thing on the page, for the same reason the door's check box
+          is first on TicketsList: a buyer is standing there, and the
+          answer needs to arrive in under a second. */}
+      <form className="ticketCheck" onSubmit={handleCollect}>
+        <label htmlFor="collectionCode">Collect an order</label>
+        <div className="ticketCheckRow">
+          <input
+            id="collectionCode"
+            value={codeInput}
+            onChange={(e) => setCodeInput(e.target.value)}
+            placeholder="Scan the QR or type the code"
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck="false"
+          />
+          {/* Only where the platform can actually decode a QR — offering a
+              Scan button that opens a camera and then never reads anything
+              is worse than not offering one. */}
+          {scanSupported && (
+            <button
+              type="button"
+              className="ticketScanBtn"
+              onClick={() => setScannerOpen(true)}
+              disabled={collecting}
+            >
+              Scan
+            </button>
+          )}
+          <button type="submit" disabled={collecting || !codeInput.trim()}>
+            {collecting ? "Checking…" : "Collect"}
+          </button>
+        </div>
+        <p className="ticketCheckHint">
+          {scanSupported
+            ? "Tap Scan to read the QR on the buyer's receipt, or type the code. A scanner gun pasting the whole link works too."
+            : "The QR on the buyer's receipt, or the code printed under it. A scanner pastes the whole link — that works too."}
+        </p>
+      </form>
+
+      <TicketScanner
+        open={scannerOpen}
+        onDetected={handleScanned}
+        onClose={() => setScannerOpen(false)}
+      />
+
+      {result && (
+        <div className={`ticketResult ticketResult--${resultTone[result.kind]}`} role="status">
+          <strong>
+            {result.kind === "collected" && "Collected"}
+            {result.kind === "already" && "Already collected"}
+            {result.kind === "unknown" && "Not valid"}
+            {result.kind === "error" && "Couldn't check"}
+          </strong>
+          {result.order && (
+            <span className="ticketResultMeta">
+              {result.order.externalOrderId}
+              {result.order.customerName ? ` · ${result.order.customerName}` : ""}
+              {result.kind === "already" && result.order.deliveredAt
+                ? ` · first collected ${new Date(result.order.deliveredAt).toLocaleString()}`
+                : ""}
+            </span>
+          )}
+          {result.order?.items?.length > 0 && (
+            <span className="ticketResultMeta">
+              {result.order.items
+                .map((it) => `${it.quantity}× ${it.title || `#${it.productId}`}`)
+                .join(", ")}
+            </span>
+          )}
+          {result.message && <span className="ticketResultMeta">{result.message}</span>}
+        </div>
       )}
 
       <div className="storeSetupListToolbar">
@@ -206,14 +388,18 @@ const OrdersList = () => {
                     }`}
                     data-label=""
                   >
+                    {/* Deliberately quiet now. Collecting in person goes
+                        through the scan box at the top of the page, which
+                        is the only route that proves the buyer was
+                        actually there. This is the courier fallback. */}
                     {o.status !== "DELIVERED" && (
                       <button
                         type="button"
-                        className="storeSetupMarkDeliveredBtn"
+                        className="storeSetupMarkDeliveredBtn storeSetupMarkDeliveredBtn--secondary"
                         onClick={() => setPendingDeliver(o)}
                         disabled={deliveringId === o.id}
                       >
-                        {deliveringId === o.id ? "Marking…" : "Mark delivered"}
+                        {deliveringId === o.id ? "Marking…" : "Mark shipped/delivered"}
                       </button>
                     )}
                   </td>
@@ -237,10 +423,10 @@ const OrdersList = () => {
 
       <ConfirmDialog
         open={Boolean(pendingDeliver)}
-        title="Mark this order delivered?"
-        message="This can't be undone — there's no way to mark it back to Placed afterward."
+        title="Mark this delivered by hand?"
+        message="Only for orders you shipped, where nobody turns up to scan. If the buyer is collecting in person, scan the QR on their receipt instead — that's what proves they actually got it. This can't be undone."
         confirmLabel="Mark delivered"
-        confirmColor="primary"
+        confirmColor="warning"
         busy={deliveringId != null}
         onConfirm={handleMarkDelivered}
         onClose={() => setPendingDeliver(null)}

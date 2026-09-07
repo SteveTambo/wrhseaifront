@@ -54,7 +54,7 @@ const Footer = () => {
         <div className="left">
           <img
             src="/img/logo.png"
-            alt=""
+            alt="WRHSE"
             style={{
               width: "100px",
               height: "64px",
@@ -64,7 +64,7 @@ const Footer = () => {
         </div>
         <div className="right">
           <span className="poweredBy">Powered by</span>
-          <img src="/img/newivanalogo.png" alt="" />
+          <img src="/img/newivanalogo.png" alt="ivana" />
         </div>
       </div>
 

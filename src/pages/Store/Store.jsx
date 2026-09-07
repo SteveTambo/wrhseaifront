@@ -104,7 +104,7 @@ const Store = () => {
             <img
               className="storeLogo"
               src={cloudinaryUrl(store.logoUrl, 128)}
-              alt=""
+              alt={store.name || ""}
               loading="lazy"
               width={64}
               height={64}

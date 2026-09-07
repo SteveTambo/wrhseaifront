@@ -1,13 +1,10 @@
 import React, { useState } from "react";
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  Alert,
-  CircularProgress,
-} from "@mui/material";
+import { Box, Typography, Alert, CircularProgress } from "@mui/material";
+import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import { setTenantPaymentConfig } from "../../api/tenantConfigApi";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
@@ -46,8 +43,14 @@ function validateTenantApiKey(key) {
 // key actually works is on the merchant to verify (e.g. by testing a real
 // checkout); this page doesn't call ivanaservertenant just to ask "is this
 // right?" before you've even tried using it.
+//
+// The form stays visible even after a successful save (rather than being
+// replaced by the result) — rotating a key is exactly as legitimate a
+// reason to be here as registering one for the first time, and hiding the
+// form behind an extra click would make that harder for no reason.
 const AccountPayments = () => {
   const [tenantApiKey, setTenantApiKeyInput] = useState("");
+  const [showKey, setShowKey] = useState(false);
   const [result, setResult] = useState(null); // { tenantSlug, configured, keyPreview, updatedAt }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -84,15 +87,22 @@ const AccountPayments = () => {
 
   return (
     <Box className="authPage">
-      <Box className="authCard" sx={{ maxWidth: 480 }}>
-        <Typography variant="h5" gutterBottom>
-          Connect your store's payments
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Paste the IVANA API key you already use for your product catalog.
-          This registers it so your storefront can create payment intents
-          under your own account.
-        </Typography>
+      <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
+        <div className="paymentsHeader">
+          <span className="paymentsHeaderIcon">
+            <KeyOutlinedIcon />
+          </span>
+          <div>
+            <Typography variant="h5" className="paymentsHeaderTitle">
+              Connect your store&apos;s payments
+            </Typography>
+            <Typography variant="body2" className="paymentsHeaderSubtitle">
+              Paste the IVANA API key you already use for your product
+              catalog — this registers it so your storefront can create
+              payment intents under your own account.
+            </Typography>
+          </div>
+        </div>
 
         <Box className="paymentsInfoCard">
           <div className="paymentsInfoCardIcon">
@@ -114,55 +124,87 @@ const AccountPayments = () => {
           </div>
         </Box>
 
+        {result && (
+          <div className="paymentsResult">
+            <span className="paymentsResultIcon">
+              <CheckCircleOutlinedIcon fontSize="small" />
+            </span>
+            <div className="paymentsResultBody">
+              <strong>Payments connected</strong>
+              <dl className="paymentsResultDetails">
+                <div>
+                  <dt>Tenant</dt>
+                  <dd>{result.tenantSlug}</dd>
+                </div>
+                {result.keyPreview && (
+                  <div>
+                    <dt>Key on file</dt>
+                    <dd className="paymentsResultKey">{result.keyPreview}</dd>
+                  </div>
+                )}
+                {result.updatedAt && (
+                  <div>
+                    <dt>Last updated</dt>
+                    <dd>{new Date(result.updatedAt).toLocaleString()}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </div>
+        )}
+
         {error && (
-          <Alert severity="error" sx={{ my: 2 }}>
+          <Alert severity="error" className="paymentsAlert">
             {error}
           </Alert>
         )}
         {success && (
-          <Alert severity="success" sx={{ my: 2 }}>
+          <Alert severity="success" className="paymentsAlert">
             {success}
           </Alert>
         )}
 
-        <form onSubmit={handleSave}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Tenant API key"
-            type="password"
-            value={tenantApiKey}
-            onChange={(e) => setTenantApiKeyInput(e.target.value)}
-            required
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            sx={{ mt: 2 }}
-            disabled={saving || !tenantApiKey}
-          >
-            {saving ? <CircularProgress size={22} /> : "Save key"}
-          </Button>
-        </form>
+        <form onSubmit={handleSave} className="paymentsForm">
+          <label className="paymentsFieldLabel" htmlFor="tenantApiKey">
+            {result ? "Rotate to a new key" : "Tenant API key"}
+          </label>
+          <div className="paymentsFieldRow">
+            <input
+              id="tenantApiKey"
+              className="paymentsFieldInput"
+              type={showKey ? "text" : "password"}
+              value={tenantApiKey}
+              onChange={(e) => setTenantApiKeyInput(e.target.value)}
+              placeholder="Paste your tenant API key"
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck="false"
+              required
+            />
+            <button
+              type="button"
+              className="paymentsFieldToggle"
+              onClick={() => setShowKey((v) => !v)}
+              aria-label={showKey ? "Hide key" : "Show key"}
+              tabIndex={-1}
+            >
+              {showKey ? (
+                <VisibilityOffOutlinedIcon fontSize="small" />
+              ) : (
+                <VisibilityOutlinedIcon fontSize="small" />
+              )}
+            </button>
+          </div>
 
-        {result && (
-          <Box sx={{ mt: 3 }}>
-            <Typography variant="subtitle2">Saved</Typography>
-            <Typography variant="body2">
-              Tenant: {result.tenantSlug}
-            </Typography>
-            {result.keyPreview && (
-              <Typography variant="body2">
-                Key on file: {result.keyPreview}
-              </Typography>
-            )}
-            {result.updatedAt && (
-              <Typography variant="body2">
-                Last updated: {new Date(result.updatedAt).toLocaleString()}
-              </Typography>
-            )}
-          </Box>
-        )}
+          <button
+            type="submit"
+            className="paymentsSaveBtn"
+            disabled={saving || !tenantApiKey.trim()}
+          >
+            {saving ? <CircularProgress size={20} color="inherit" /> : "Save key"}
+          </button>
+        </form>
       </Box>
     </Box>
   );

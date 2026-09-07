@@ -2,7 +2,7 @@ import React from "react";
 import LegalLayout from "./LegalLayout";
 
 const Terms = () => (
-  <LegalLayout title="Terms of Service" updated="August 25, 2026">
+  <LegalLayout title="Terms of Service" updated="September 7, 2026">
     <p className="legalIntro">
       These Terms of Service ("Terms") govern your access to and use of WRHSE
       — the website, mobile app, and any related services (together, the
@@ -80,6 +80,14 @@ const Terms = () => (
         connect you with the relevant Store, but the resolution is theirs to
         provide.
       </p>
+      <p>
+        If you're collecting an order in person rather than having it
+        shipped, your receipt carries a one-time QR code. The Store scans it
+        when they hand the order over, and that scan — not the time you
+        paid — is what marks the order delivered. Keep your receipt until
+        you've collected your order; if it's lost before then, contact the
+        Store directly.
+      </p>
     </section>
 
     <section>
@@ -110,6 +118,14 @@ const Terms = () => (
         Buyers who are let down on delivery will hold you responsible, and
         repeated failures are grounds for suspending a merchant account
         under these Terms.
+      </p>
+      <p>
+        For an order a buyer collects in person, mark it delivered by
+        scanning the QR code on their receipt as you hand it over — that
+        scan is the record of when the order actually changed hands, and it
+        protects you as much as the buyer. Marking an order delivered
+        without that scan is reserved for orders you shipped by courier, and
+        should reflect an order you've genuinely fulfilled.
       </p>
     </section>
 

@@ -112,7 +112,10 @@ const Contact = () => {
               </label>
 
               <label className="contactField">
-                <span>Message</span>
+                <span>
+                  Message
+                  <em className="contactCharCount">{form.message.length}/5000</em>
+                </span>
                 <textarea
                   name="message"
                   rows={6}

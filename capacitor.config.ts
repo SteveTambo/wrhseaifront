@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.habixgroup.wrhse',
+  appId: 'com.wrhseglobal.app',
   appName: 'WRHSE',
   webDir: 'dist',
 

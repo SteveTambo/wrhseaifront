@@ -221,6 +221,14 @@
         cursor: not-allowed;
       }
     }
+
+    // Same size/shape as the send button, but visually secondary —
+    // scanning isn't the primary action of this row, sending is.
+    .assistantScanBtn {
+      background: #fff;
+      color: #000;
+      border: 1px solid #e2e2e2;
+    }
   }
 
   @media (max-width: 480px) {

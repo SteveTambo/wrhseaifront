@@ -321,16 +321,16 @@ function ReceiptGraphic() {
         $24.00
       </text>
       <text x="22" y="214" fill={grey} fontSize="7.5">
-        Transaction fee (1%)
+        Transaction fee (1.6%)
       </text>
       <text x="278" y="214" fill={grey} fontSize="7.5" textAnchor="end">
-        $1.74
+        $2.40
       </text>
       <text x="22" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700">
         Total
       </text>
       <text x="278" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700" textAnchor="end">
-        $175.74 USDC
+        $176.40 USDC
       </text>
 
       <text x="22" y="250" fill="#b0b0b0" fontSize="6.5">
@@ -774,11 +774,11 @@ function WhatIsWrhse() {
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Transaction fees</Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            We keep 1. <span>You keep 99.</span>
+            We keep 1.6. <span>You keep 98.4.</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              WRHSE charges a flat 1% transaction fee on every sale. That is
+              WRHSE charges a flat 1.6% transaction fee on every sale. That is
               the whole of what the platform takes — there is no listing fee,
               no monthly subscription, no commission band that climbs as you
               sell more, and nothing deducted for having a storefront sit
@@ -789,7 +789,7 @@ function WhatIsWrhse() {
 
         <div className="wiwFeeSplit">
           <Reveal className="wiwFeeCard wiwFeeCard--you" delay={220}>
-            <span className="wiwFeeNum">99%</span>
+            <span className="wiwFeeNum">98.4%</span>
             <h3>Goes to the store</h3>
             <p>
               Paid straight to your own Solana wallet as the transaction
@@ -798,7 +798,7 @@ function WhatIsWrhse() {
             </p>
           </Reveal>
           <Reveal className="wiwFeeCard wiwFeeCard--us" delay={300}>
-            <span className="wiwFeeNum">1%</span>
+            <span className="wiwFeeNum">1.6%</span>
             <h3>Goes to WRHSE</h3>
             <p>
               What keeps the marketplace running — the storefronts, the
@@ -814,8 +814,8 @@ function WhatIsWrhse() {
           <p>
             VAT of 16% is shown as its own line at checkout and is collected
             on top of the item price. It is remitted to the tax authority, not
-            to WRHSE — it is not part of the 1%, and it never comes out of
-            your 99%.
+            to WRHSE — it is not part of the 1.6%, and it never comes out of
+            your 98.4%.
           </p>
         </Reveal>
       </section>

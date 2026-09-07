@@ -794,7 +794,7 @@ $wiw-accent-soft: #b98bff;
     }
 
     // The seller's share is the headline of the section, so it carries the
-    // accent and the platform's 1% is deliberately the quieter of the two.
+    // accent and the platform's 1.6% is deliberately the quieter of the two.
     &--you {
       border-color: rgba(108, 60, 233, 0.28);
       background:
@@ -1031,8 +1031,8 @@ $wiw-accent-soft: #b98bff;
       padding: 16px 18px;
     }
 
-    // Side by side at phone width the 99%/1% cards squeeze their body copy
-    // to about four words a line. Stacked, 99 still reads first.
+    // Side by side at phone width the 98.4%/1.6% cards squeeze their body
+    // copy to about four words a line. Stacked, 98.4 still reads first.
     .wiwFeeSplit {
       grid-template-columns: 1fr;
     }

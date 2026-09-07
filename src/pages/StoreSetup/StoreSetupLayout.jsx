@@ -356,7 +356,7 @@ const StoreSetupLayout = () => {
                     Your treasury needs no starting balance to receive. Buyers
                     pay Solana&apos;s network fee themselves, so they need a
                     small amount of SOL alongside enough USDC to cover the
-                    item, VAT and the 1% fee — a wallet holding USDC and no
+                    item, VAT and the 1.6% fee — a wallet holding USDC and no
                     SOL cannot check out.
                   </p>
                 </div>

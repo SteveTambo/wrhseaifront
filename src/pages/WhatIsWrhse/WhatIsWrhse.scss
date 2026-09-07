@@ -67,6 +67,13 @@ $wiw-accent-soft: #b98bff;
       max-width: 16ch;
       margin: 0 auto;
     }
+
+    // A sub-heading inside a section that already has its own h2 (the
+    // merchant half of the assistant block below the buyer one) — same
+    // family, quieter volume.
+    &--sub {
+      font-size: clamp(22px, 4vw, 32px);
+    }
   }
 
   .wiwKicker {
@@ -639,6 +646,13 @@ $wiw-accent-soft: #b98bff;
     margin: 0 auto;
   }
 
+  // The merchant half, stacked below the buyer conversation — same two
+  // pieces (a chat mock and a points list), so it borrows every rule
+  // above rather than needing its own.
+  .wiwAssistantSecond {
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+
   .wiwChat {
     display: flex;
     flex-direction: column;
@@ -842,6 +856,26 @@ $wiw-accent-soft: #b98bff;
   .wiwSection--door {
     background: #fafafa;
     border-bottom: 1px solid $wiw-line;
+  }
+
+  // Solid accent fill rather than the quiet left-border treatment
+  // .wiwNote uses elsewhere — this one line is meant to be the loudest
+  // thing in the section, not a footnote to it.
+  .wiwDoorHighlight {
+    display: block;
+    max-width: 62ch;
+    margin: 22px auto 0;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: $wiw-accent;
+    color: #fff;
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-weight: 600;
+
+    strong {
+      font-weight: 800;
+    }
   }
 
   // Ticket on the left, steps on the right. Below the tablet breakpoint

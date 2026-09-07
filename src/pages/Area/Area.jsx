@@ -12,6 +12,7 @@ import useFetch from "../../hooks/useFetch";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 
 // Scrolled by roughly "a few tiles" per click — matches the tile+gap
 // width in Area.scss (.areaStoreCard width + gap), not tied to it exactly
@@ -55,6 +56,14 @@ const Area = () => {
   const [sort, setSort] = useState("asc");
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
+
+  useDocumentMeta({
+    title: area?.name,
+    description: area?.name
+      ? `Browse ${area.name} storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.`
+      : undefined,
+    path: `/area/${slug}`,
+  });
 
   const scrollStores = (direction) => {
     storeScrollerRef.current?.scrollBy({

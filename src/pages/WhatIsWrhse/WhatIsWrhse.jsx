@@ -7,6 +7,7 @@ import "./WhatIsWrhse.scss";
 // drift from what a buyer is really allowed to do. Anywhere else and the
 // Pay button never enables (see Cart.jsx's countryEligible).
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 
 // Reveals run off IntersectionObserver rather than a scroll handler: one
 // callback as an element crosses into view, nothing executing per frame of
@@ -471,6 +472,13 @@ function WhatIsWrhse() {
   // The merchant conversation gets its own observer so it plays on its
   // own arrival rather than replaying (or missing) the buyer one's cue.
   const [merchantChatRef, merchantChatShown] = useReveal({ threshold: 0.3 });
+
+  useDocumentMeta({
+    title: "What is WRHSE",
+    description:
+      "WRHSE is a Web3 marketplace for local fashion houses, tailors, artists and event companies. Buy direct from the people behind it, paid in USDC from your own Solana wallet.",
+    path: "/what-is-wrhse",
+  });
 
   const countries = SUPPORTED_COUNTRIES.map(getCountryName);
 

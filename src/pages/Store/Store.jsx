@@ -12,6 +12,7 @@ import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ReportModal from "../../components/ReportModal/ReportModal";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./Store.scss";
 
 const STORE_REPORT_REASONS = [
@@ -46,6 +47,14 @@ const Store = () => {
   const [showContact, setShowContact] = useState(false);
 
   const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  useDocumentMeta({
+    title: store?.name,
+    description:
+      store?.description ||
+      (store?.name ? `Shop ${store.name} on WRHSE — pay in USDC from your own Solana wallet.` : undefined),
+    path: `/store/${tenantSlug}`,
+  });
 
   // A LOCAL store outside the buyer's own country 404s here exactly like
   // a nonexistent one (store.controller.js's findOne, deliberately — see

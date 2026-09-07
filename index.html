@@ -66,10 +66,17 @@
          notch/status bar instead of hiding under it. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
+    <!-- Canonical + Open Graph both point at the live domain. This used to
+         be wrhse.habixgroup.top, which the site moved off of and which now
+         404s outright -- every share card and every crawler reading og:url
+         was pointing at a dead page, and there was no canonical tag at
+         all. -->
+    <link rel="canonical" href="https://www.wrhse.top/" />
+
     <!-- Open Graph (Facebook, WhatsApp, Discord, Telegram, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WRHSE" />
-    <meta property="og:url" content="https://wrhse.habixgroup.top/" />
+    <meta property="og:url" content="https://www.wrhse.top/" />
     <meta property="og:title" content="WRHSE — Web3 Pop-Up Marketplace" />
     <meta
       property="og:description"
@@ -87,8 +94,8 @@
          The dimensions are declared because Facebook/LinkedIn reserve the
          card's space from these before the image itself finishes loading;
          without them the preview can collapse to a small thumbnail. -->
-    <meta property="og:image" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
-    <meta property="og:image:secure_url" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
+    <meta property="og:image" content="https://www.wrhse.top/og/wrhse-og.png" />
+    <meta property="og:image:secure_url" content="https://www.wrhse.top/og/wrhse-og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -101,8 +108,36 @@
       name="twitter:description"
       content="A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories and Events, and close it when they're done — paid in USDC (or $HBX)."
     />
-    <meta name="twitter:image" content="https://wrhse.habixgroup.top/og/wrhse-og.png" />
+    <meta name="twitter:image" content="https://www.wrhse.top/og/wrhse-og.png" />
     <meta name="twitter:image:alt" content="WRHSE - innovative fashion, est 2025, Nairobi City" />
+
+    <!-- Structured data. Two separate objects rather than one @graph, so
+         either can be dropped or changed without touching the other.
+         Organization is what backs a Knowledge Panel; WebSite just
+         confirms the canonical name/URL pairing. No SearchAction here --
+         the site has no dedicated search-results URL to point one at. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "WRHSE",
+        "url": "https://www.wrhse.top/",
+        "logo": "https://www.wrhse.top/og/wrhse-og.png",
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Habix Technologies",
+          "url": "https://habixgroup.top/"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "WRHSE",
+        "url": "https://www.wrhse.top/"
+      }
+    </script>
 
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"

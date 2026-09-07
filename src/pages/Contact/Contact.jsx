@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { sendContactMessage } from "../../api/contactApi";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./Contact.scss";
 
 // The address the server falls back to in its error message, and the one
@@ -19,6 +20,12 @@ const Contact = () => {
   // form entirely (below), so it doesn't need the same treatment.
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+
+  useDocumentMeta({
+    title: "Contact",
+    description: "Get in touch with the WRHSE team.",
+    path: "/contact",
+  });
 
   const handleChange = (e) => {
     if (error) setError("");

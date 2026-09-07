@@ -1,0 +1,8 @@
+# Everything here is either public storefront content or gated behind a
+# login the crawler can't pass anyway, so there's nothing to Disallow --
+# account/store-setup/admin routes just render a login redirect to a bot
+# with no session, same as they do to a signed-out visitor.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.wrhse.top/sitemap.xml

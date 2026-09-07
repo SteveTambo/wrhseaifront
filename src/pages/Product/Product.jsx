@@ -15,6 +15,7 @@ import { showToast } from "../../lib/toastStore";
 import { fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
 
 const PRODUCT_REPORT_REASONS = [
   "Fake or misleading listing",
@@ -41,6 +42,12 @@ const Product = () => {
   }, [data?.id]);
 
   const maxQty = data?.quantity > 0 ? data.quantity : 1;
+
+  useDocumentMeta({
+    title: data?.title,
+    description: data?.description || undefined,
+    path: `/product/${id}`,
+  });
 
   // Below 768px the add-to-cart row is pinned to the bottom of the screen
   // (see .productActionBar in Product.scss). The assistant launcher has to

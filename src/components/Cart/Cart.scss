@@ -605,6 +605,22 @@
       border-color: #000 !important;
       border-width: 1.5px;
     }
+
+    // Chrome/Edge paint an autofilled input with their own pale blue
+    // background via this UA pseudo-class, ignoring background-color
+    // entirely — only a shadow trick can override it. Name/phone/email/
+    // address are exactly the fields a browser offers to autofill, and
+    // without this every one of them a buyer accepts an autofill
+    // suggestion for turns blue-tinted with navy text, which is what
+    // made this whole step look broken rather than styled. Same fix as
+    // .authCard's own MuiTextField-root in Signup.scss.
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #111;
+      box-shadow: 0 0 0 1000px #fff inset;
+      transition: background-color 9999s ease-in-out 0s;
+    }
   }
 
   .MuiInputLabel-root.Mui-focused {
@@ -750,6 +766,39 @@
 
   .paymentDialogHeader {
     padding: 14px 16px 2px;
+  }
+
+  // Surrounding text only — 2px off the title, field labels, order-total
+  // row and the consent copy. NOT the field values themselves
+  // (.MuiOutlinedInput-input, left untouched below): those sit at MUI's
+  // default ~16px, and dropping under that is what makes iOS Safari zoom
+  // the whole page in on focus — the same floor every other mobile input
+  // in this codebase (Contact, the assistant) deliberately keeps.
+  .paymentDialogTitle {
+    font-size: 14px !important;
+  }
+
+  .modernField .MuiInputLabel-root {
+    // MUI's own floating label already shrinks by a further 0.75x
+    // transform once a field has focus or a value (true for every field
+    // in this step by the time a buyer is looking at it) — sized so
+    // that shrunk state lands ~2px under where it sits today (16 * 0.75
+    // = 12px now; 13 * 0.75 = 9.75px), not just the resting state.
+    font-size: 13px;
+  }
+
+  .orderSummaryCard {
+    .summaryRow {
+      font-size: 10.5px;
+    }
+
+    .summaryTotal span {
+      font-size: 12px;
+    }
+  }
+
+  .deliveryConsent .MuiFormControlLabel-label {
+    font-size: 9.5px;
   }
 
   .paymentDialogContent {

@@ -106,6 +106,15 @@ const router = createBrowserRouter([
         element: <Verify />,
       },
       {
+        // The URL encoded in every receipt's collection QR. Public for the
+        // same reason /verify is — the person scanning at the stall may
+        // not be signed in on that device, and it changes nothing on its
+        // own. Collecting happens behind the login, on
+        // /account/store/orders.
+        path: "/collect/:code",
+        element: <Verify variant="order" />,
+      },
+      {
         // Behind ProtectedRoute only for the login requirement — the
         // admin check itself is server-side on every request, so a
         // non-admin who reaches this page just gets 404s from the API.

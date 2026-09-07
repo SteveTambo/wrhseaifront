@@ -323,6 +323,15 @@
   .storeSetupMarkDeliveredBtn {
     color: #000;
   }
+
+  // Quieter still than the black above. Marking delivered by hand is now
+  // the courier fallback, not the normal way an order gets completed —
+  // collecting in person goes through the scan box at the top of the
+  // Orders tab. This shouldn't read as the row's main action.
+  .storeSetupMarkDeliveredBtn--secondary {
+    color: #6b6b6b;
+    font-size: 13px;
+  }
 }
 
 // Orders tab — reuses .storeSetupTable's column/hover/responsive rules;
@@ -629,6 +638,14 @@
       border: 1px solid #000;
       border-radius: 999px;
       font-size: 14px;
+    }
+
+    // Same demotion as on desktop — a full-strength black pill would
+    // read as the thing to tap, when at a stall the thing to tap is
+    // Scan.
+    .storeSetupMarkDeliveredBtn--secondary {
+      border-color: #d5d5d5;
+      font-size: 13px;
     }
   }
 }

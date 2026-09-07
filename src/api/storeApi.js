@@ -160,9 +160,26 @@ export async function fetchMyOrders({ page, pageSize, search } = {}) {
   return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }
 
+// PATCH /orders/:id/deliver — the manual path, kept for orders shipped
+// by courier rather than collected in person. Scanning (collectOrder
+// below) is the normal way an order reaches DELIVERED.
 export async function markOrderDelivered(id) {
   const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
   return data.data;
+}
+
+// POST /orders/collect/:code — hand an order over at the stall. Same
+// three-outcome contract as redeemTicket, and for the same reason: 409
+// (already collected) and 404 (not ours / not a code we issued) mean
+// very different things to whoever is standing there, so the caller is
+// expected to tell them apart rather than see one generic failure.
+export async function collectOrder(code) {
+  const { data } = await writeClient.post(
+    `/orders/collect/${encodeURIComponent(code)}`,
+    {},
+    withAccount,
+  );
+  return data;
 }
 
 // PATCH /orders/archive-delivered — bulk-hides every DELIVERED order

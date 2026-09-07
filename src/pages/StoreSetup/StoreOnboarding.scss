@@ -182,6 +182,21 @@
   }
 }
 
+// Sits inline inside an MUI Alert's own text, so it inherits color/size
+// rather than declaring its own — a "try again" link for a failed check,
+// not a standalone action.
+.onboardingInlineRetry {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 // ─── Brand-consistent MUI overrides for the whole Store Setup area —
 // otherwise MUI's stock blue leaks through on every page here that isn't
 // wrapped in .authCard (CategoriesManager, ProductsList, this wizard).

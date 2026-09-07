@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0}
+  body{width:1200px;height:1200px;overflow:hidden}
+  .banner{
+    width:1200px;height:1200px;
+    background:#E4261C;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    font-family:"Open Sans",sans-serif;
+    color:#000;
+  }
+  /* Matches the navbar wordmark (Navbar.scss .center): Open Sans, bold,
+     uppercase, letter-spacing scaled proportionally from its 2px@30px
+     (0.0667em) so the banner reads as the same mark, just at display size. */
+  .wordmark{
+    font-size:200px;
+    font-weight:800;
+    letter-spacing:0.0667em;
+    line-height:1;
+    /* letter-spacing adds trailing space after the final glyph, which
+       shifts an otherwise-centred word left by half that amount. */
+    text-indent:0.0667em;
+  }
+</style></head>
+<body><div class="banner">
+  <div class="wordmark">WRHSE</div>
+</div></body></html>

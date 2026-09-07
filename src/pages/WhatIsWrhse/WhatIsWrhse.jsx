@@ -121,7 +121,7 @@ const DISCOVERY = [
   },
   {
     title: "Events and ticketing",
-    body: "Event companies and promoters sell tickets through the Events area, with early bird, advance and sold-out stages on each listing.",
+    body: "Event companies and promoters sell tickets through the Events area — gigs, listening parties, pop-ups — with early bird, advance and sold-out stages on each listing.",
   },
 ];
 
@@ -444,11 +444,33 @@ const ASSISTANT_POINTS = [
   },
 ];
 
+// Mirrors merchantAssistant.js exactly: a code lookup answers from that
+// ticket/order's own row (describeTicket/describeOrder), and a count
+// question is a real Prisma aggregate scoped to the asking store — never
+// a guess, and never another store's numbers.
+const MERCHANT_ASSISTANT_POINTS = [
+  {
+    title: "It checks tickets and orders",
+    body: "Scan a code or paste one in and it tells you whether it's been used or collected, and when — read straight from your store's own records, not a guess.",
+  },
+  {
+    title: "It knows your numbers",
+    body: "\"How many orders today\" or \"tickets sold for <event>\" get a real count back. Revenue too, filtered by today, yesterday, this week or this month.",
+  },
+  {
+    title: "The same chat, a different mode",
+    body: "There's nothing extra to install. Sign in with a registered storefront and the assistant on every page switches to yours automatically.",
+  },
+];
+
 function WhatIsWrhse() {
   // The chat only starts playing once it's actually on screen. Otherwise
   // the whole exchange runs while it's still two sections below the fold
   // and there's nothing left to watch by the time you reach it.
   const [chatRef, chatShown] = useReveal({ threshold: 0.3 });
+  // The merchant conversation gets its own observer so it plays on its
+  // own arrival rather than replaying (or missing) the buyer one's cue.
+  const [merchantChatRef, merchantChatShown] = useReveal({ threshold: 0.3 });
 
   const countries = SUPPORTED_COUNTRIES.map(getCountryName);
 
@@ -738,6 +760,69 @@ function WhatIsWrhse() {
             ))}
           </div>
         </div>
+
+        <div className="wiwAssistantSecond">
+          <div className="wiwSectionHead">
+            <Reveal className="wiwKicker wiwKicker--assistant">
+              <TagGlyph className="wiwEyebrowIcon" />
+              For your storefront
+            </Reveal>
+            <Reveal as="h3" className="wiwTitle wiwTitle--sub" delay={80}>
+              It knows <span>your orders and tickets, too.</span>
+            </Reveal>
+            <Reveal className="wiwLead" delay={160}>
+              <p>
+                Sign in as a seller and the same chat switches modes. Scan or
+                paste a code and it tells you, from your own data, whether
+                it&apos;s been used or collected — or ask it for the numbers.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="wiwAssistantStage" ref={merchantChatRef}>
+            <Reveal className="wiwAssistantPanel">
+              <div className={`wiwChat ${merchantChatShown ? "isPlaying" : ""}`}>
+                <div className="wiwChatHead">
+                  <span className="wiwChatName">WRHSE Assistant</span>
+                </div>
+
+                <div
+                  className="wiwBubble wiwBubble--you wiwChatStep"
+                  style={{ "--wiw-step": "0.15s" }}
+                >
+                  has ticket rK4pQmZ1tYcNw6HfZLb2A been used?
+                </div>
+                <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "0.7s" }}>
+                  No — the ticket for &quot;Habix WRHSE Giveaway&quot; hasn&apos;t
+                  been used yet. It&apos;s still valid.
+                </div>
+                <div
+                  className="wiwBubble wiwBubble--you wiwChatStep"
+                  style={{ "--wiw-step": "1.35s" }}
+                >
+                  how many orders today
+                </div>
+                <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "1.95s" }}>
+                  You&apos;ve made $612.40 across 14 orders today.
+                </div>
+
+                <div className="wiwAskBar" aria-hidden="true">
+                  <span>Ask about your store&hellip;</span>
+                  <i />
+                </div>
+              </div>
+            </Reveal>
+
+            <div className="wiwAssistantPoints">
+              {MERCHANT_ASSISTANT_POINTS.map((point, i) => (
+                <Reveal key={point.title} className="wiwPoint" delay={i * 90}>
+                  <h3>{point.title}</h3>
+                  <p>{point.body}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* --------------------------------------------------------- Sellers */}
@@ -840,6 +925,18 @@ function WhatIsWrhse() {
               no per-ticket booking fee on top of what you charge — the door is
               whichever phone you happen to be holding.
             </p>
+          </Reveal>
+
+          {/* Called out on its own rather than buried in the paragraph
+              above — listening parties are a near-perfect fit for exactly
+              what this section is selling (one room, one door, a guest
+              list that's just whoever bought a ticket), and it's worth
+              saying that plainly rather than leaving it implied. */}
+          <Reveal className="wiwDoorHighlight" delay={220}>
+            <strong>Running a listening party?</strong> This is built for it —
+            a small room, one door, and a guest list that&apos;s just
+            whoever bought a ticket. Sell the tickets, scan them in, press
+            play.
           </Reveal>
         </div>
 

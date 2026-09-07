@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Box, Button, Typography, Alert, CircularProgress } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import { fetchMySavedTenantApiKey, fetchMyCategories } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
@@ -324,42 +326,68 @@ const StoreSetupLayout = () => {
               </div>
             )}
 
-            {/* Above the tabs, not inside one, because it is a condition on
-                every sale rather than on any single screen. Kept to what
-                the payment path actually enforces: buildPaymentTransaction
-                rejects a buyer with too little USDC or too little SOL, and
-                verifyPayment rejects an order whose treasury did not
-                receive its share — which is what makes the "not a wallet
-                you buy from" line a real requirement and not advice. */}
-            <div className="storeSetupNotice" role="note">
-              <strong>Before you can take payments</strong>
-              <p>
-                Sales settle straight to your treasury wallet on Solana — WRHSE
-                never holds your funds, so that wallet must be one you control
-                and it must be set in the IVANA dashboard. Do not use a wallet
-                you also buy from: paying yourself nets to zero and the order
-                will be rejected.
-              </p>
-              <p>
-                Your treasury needs no starting balance to receive. Buyers pay
-                Solana&apos;s network fee themselves, so they need a small
-                amount of SOL alongside enough USDC to cover the item, VAT and
-                the 1% fee — a wallet holding USDC and no SOL cannot check out.
-              </p>
+            {/* Above the tabs, not inside one, because both are conditions
+                on every sale rather than on any single screen. Two
+                separate cards, not one block under a single heading — the
+                delivery paragraph isn't really about "before you can take
+                payments" at all, and burying it under that heading was as
+                much a clarity problem as a visual one. */}
+            <div className="storeSetupNoticeGrid">
+              {/* Kept to what the payment path actually enforces:
+                  buildPaymentTransaction rejects a buyer with too little
+                  USDC or too little SOL, and verifyPayment rejects an
+                  order whose treasury did not receive its share — which
+                  is what makes the "not a wallet you buy from" line a
+                  real requirement and not advice. */}
+              <div className="storeSetupNoticeCard storeSetupNoticeCard--warn" role="note">
+                <span className="storeSetupNoticeIcon">
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" />
+                </span>
+                <div>
+                  <strong>Before you can take payments</strong>
+                  <p>
+                    Sales settle straight to your treasury wallet on Solana —
+                    WRHSE never holds your funds, so that wallet must be one
+                    you control and it must be set in the IVANA dashboard. Do
+                    not use a wallet you also buy from: paying yourself nets
+                    to zero and the order will be rejected.
+                  </p>
+                  <p>
+                    Your treasury needs no starting balance to receive. Buyers
+                    pay Solana&apos;s network fee themselves, so they need a
+                    small amount of SOL alongside enough USDC to cover the
+                    item, VAT and the 1% fee — a wallet holding USDC and no
+                    SOL cannot check out.
+                  </p>
+                </div>
+              </div>
+
               {/* Stated here rather than only in the Terms because it is the
-                  single most expensive thing for a merchant to assume wrongly:
-                  someone who lists a product believing WRHSE ships it has
-                  already sold something they have no plan to deliver. */}
-              <p>
-                <strong>You handle delivery yourself.</strong> WRHSE takes the
-                payment and passes you the buyer&apos;s address — it does not
-                ship anything. No couriers, labels, packaging, tracking or
-                insurance are provided. Choosing the courier, covering the
-                cost, meeting the timeline you advertised and sorting out
-                anything lost or damaged are all yours. Say where you deliver
-                to, what it costs and how long it takes in your listings and
-                store description, because we can&apos;t answer that for you.
-              </p>
+                  single most expensive thing for a merchant to assume
+                  wrongly: someone who lists a product believing WRHSE ships
+                  it has already sold something they have no plan to
+                  deliver. */}
+              <div className="storeSetupNoticeCard" role="note">
+                <span className="storeSetupNoticeIcon">
+                  <LocalShippingOutlinedIcon fontSize="small" />
+                </span>
+                <div>
+                  <strong>You handle delivery yourself</strong>
+                  <p>
+                    WRHSE takes the payment and passes you the buyer&apos;s
+                    address — it does not ship anything. No couriers, labels,
+                    packaging, tracking or insurance are provided. Choosing
+                    the courier, covering the cost, meeting the timeline you
+                    advertised and sorting out anything lost or damaged are
+                    all yours.
+                  </p>
+                  <p>
+                    Say where you deliver to, what it costs and how long it
+                    takes in your listings and store description, because we
+                    can&apos;t answer that for you.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <nav className="storeSetupTabs">

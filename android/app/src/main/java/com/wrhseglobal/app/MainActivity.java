@@ -1,4 +1,4 @@
-package com.habixgroup.wrhse;
+package com.wrhseglobal.app;
 
 import android.graphics.Color;
 import android.os.Build;

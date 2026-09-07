@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.habixgroup.wrhse",
+      "package_name": "com.wrhseglobal.app",
       "sha256_cert_fingerprints": [
         "C4:89:8B:E1:EB:DC:E0:BF:67:92:8B:7C:69:05:FF:E0:22:59:44:64:A7:ED:C5:3B:DA:00:ED:0D:84:F6:B9:BA"
       ]

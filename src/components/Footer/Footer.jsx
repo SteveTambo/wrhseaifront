@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import AndroidIcon from "@mui/icons-material/Android";
+import { isNative } from "../../lib/native";
 import "./Footer.scss";
 
 const Footer = () => {
@@ -27,19 +28,27 @@ const Footer = () => {
             <Link to="/contact">Send us a message</Link>.
           </span>
         </div>
-        <div className="item">
-          <h1>Get the app</h1>
-          <span>
-            Install WRHSE on Android for a faster, app-like experience.
-          </span>
-          {/* A plain static file under public/, not a route — Vercel
-              serves it as-is, and `download` tells the browser to save
-              it rather than try to render/navigate to a .apk. */}
-          <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
-            <AndroidIcon fontSize="small" />
-            Download for Android
-          </a>
-        </div>
+        {/* Pointless — worse than pointless — inside the app it's already
+            installed into: "install WRHSE" makes no sense to someone
+            already running it, and the .apk link would have the WebView
+            try to download a copy of itself. The whole card disappears
+            rather than just the button, since the heading/description
+            alone would be an orphaned non-sequitur without it. */}
+        {!isNative() && (
+          <div className="item">
+            <h1>Get the app</h1>
+            <span>
+              Install WRHSE on Android for a faster, app-like experience.
+            </span>
+            {/* A plain static file under public/, not a route — Vercel
+                serves it as-is, and `download` tells the browser to save
+                it rather than try to render/navigate to a .apk. */}
+            <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
+              <AndroidIcon fontSize="small" />
+              Download for Android
+            </a>
+          </div>
+        )}
       </div>
       <div className="bottom">
         <div className="left">

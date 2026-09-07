@@ -55,11 +55,19 @@
   margin-bottom: 14px;
 
   span {
-    display: block;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     margin-bottom: 5px;
     font-size: 12.5px;
     font-weight: 600;
     color: #444;
+  }
+
+  .contactCharCount {
+    font-style: normal;
+    font-weight: 500;
+    color: #bbb;
   }
 
   input,

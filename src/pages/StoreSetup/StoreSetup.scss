@@ -928,6 +928,29 @@
   color: #999;
 }
 
+.ticketEventFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  select {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+  }
+}
+
 // One loud banner, not a row to find in a list. Colour carries the answer
 // before the text is read, which is the whole job at a door.
 .ticketResult {
@@ -1029,6 +1052,41 @@
   color: #aaa;
   // 22 base64url characters with no spaces to break at.
   overflow-wrap: anywhere;
+}
+
+.ticketHistoryToggle {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ticketHistoryRow td {
+  background: #fafafa;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.ticketHistoryError {
+  color: #b91c1c;
+}
+
+.ticketHistoryEmpty {
+  color: #999;
+}
+
+.ticketHistoryList {
+  margin: 0;
+  padding-left: 18px;
+
+  li {
+    margin-bottom: 4px;
+  }
 }
 
 .storeSetupTicketsTable {

@@ -132,6 +132,57 @@
   font-size: 14px;
 }
 
+.storeSetupListToolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+
+  @media (max-width: 560px) {
+    flex-wrap: wrap;
+  }
+}
+
+.storeSetupSearch {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+
+  &::placeholder {
+    color: #aaa;
+  }
+}
+
+// Deliberately not styled as destructive (no red) — it hides rows, it
+// doesn't delete anything, and the confirm dialog already says so.
+.storeSetupClearBtn {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  min-height: 40px;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.storeSetupPagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
 // Table columns get deliberate widths/alignment rather than leaving it to
 // browser auto-layout — that's what was producing the uneven spacing
 // (a wide gap before Edit/Delete, columns not lining up under their

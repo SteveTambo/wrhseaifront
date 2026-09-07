@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert, CircularProgress, Pagination } from "@mui/material";
 import {
+  archiveUsedTickets,
   fetchMyTickets,
   fetchTicketByCode,
+  fetchTicketEvents,
   fetchTicketHistory,
   redeemTicket,
   unredeemTicket,
@@ -18,6 +20,11 @@ import { useStoreSession } from "./StoreSessionContext";
 // standing choice about how THIS merchant's door behaves, not per-visit
 // scratch state.
 const eventFilterKey = (tenantSlug) => `wrhse_ticket_event_filter_${tenantSlug}`;
+
+const PAGE_SIZE = 25;
+// Waits for a pause in typing before actually querying — a fetch on
+// every keystroke would fire a request per character for no benefit.
+const SEARCH_DEBOUNCE_MS = 350;
 
 // The door list for an event, and the control that admits someone.
 //
@@ -35,6 +42,10 @@ const TicketsList = () => {
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState("ALL");
 
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
   const [codeInput, setCodeInput] = useState("");
   const [checking, setChecking] = useState(false);
   // { kind: "admitted" | "used" | "unknown" | "error", message, ticket }
@@ -51,9 +62,23 @@ const TicketsList = () => {
   // it gates whether the Scan button exists at all.
   const [scanSupported] = useState(isScanSupported);
 
-  // "ALL" (the default) never blocks anything — only a tenant that
-  // deliberately narrows this to one event gets the mismatch check
-  // below, so a single-event tenant sees zero change in behaviour.
+  // Every distinct event this tenant has ever sold tickets for —
+  // independent of the current page/filter/search, since it drives the
+  // picker's own options rather than being derived from whatever page
+  // happens to be loaded. Fetched once; a brand new event won't appear
+  // here until the page is reloaded, which is an acceptable gap for a
+  // back-office screen.
+  const [events, setEvents] = useState([]);
+  useEffect(() => {
+    fetchTicketEvents()
+      .then(setEvents)
+      .catch(() => {});
+  }, []);
+
+  // "ALL" (the default) never blocks anything and shows every event —
+  // only a tenant that deliberately narrows this to one event gets the
+  // list filtered to it and the mismatch check below, so a single-event
+  // tenant sees zero change in behaviour.
   const [eventFilter, setEventFilter] = useState(() => {
     try {
       return localStorage.getItem(eventFilterKey(tenantSlug)) || "ALL";
@@ -68,6 +93,9 @@ const TicketsList = () => {
   const [eventMismatch, setEventMismatch] = useState(null);
   const [admittingAnyway, setAdmittingAnyway] = useState(false);
 
+  const [confirmingArchive, setConfirmingArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+
   // Which ticket's history panel is open, and what it holds once loaded.
   // One at a time, fetched on demand — most tickets are never opened, so
   // there's no reason to pull every ticket's events on page load.
@@ -76,9 +104,26 @@ const TicketsList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // Debounce the typed search into the value that actually drives the
+  // fetch below, and drop back to page 1 — staying on page 4 of a new,
+  // much shorter result set would just show an empty page.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const load = () => {
     setError(null);
-    fetchMyTickets()
+    fetchMyTickets({
+      status: filter === "ALL" ? undefined : filter,
+      productId: eventFilter === "ALL" ? undefined : eventFilter,
+      search,
+      page,
+      pageSize: PAGE_SIZE,
+    })
       .then(({ tickets: data, totalCount: total }) => {
         setTickets(data);
         setTotalCount(total);
@@ -86,7 +131,8 @@ const TicketsList = () => {
       .catch((err) => setError(err?.response?.data?.message || "Could not load your tickets."));
   };
 
-  useEffect(load, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(load, [filter, eventFilter, search, page]);
 
   // Arriving from /verify/:code — the merchant scanned a ticket with their
   // phone's own camera app, landed on the public page and tapped through to
@@ -114,6 +160,10 @@ const TicketsList = () => {
   // The actual admission call — split out of checkCode so the "wrong
   // event, admit anyway?" confirmation path can call the exact same
   // logic as a clean scan, rather than a second copy that could drift.
+  // Reloads the current page afterward rather than patching `tickets`
+  // locally: status/event/search are now applied server-side, so a
+  // ticket that just changed status may need to move onto or off of the
+  // page entirely — something a local splice can't do correctly.
   const admit = async (code) => {
     setChecking(true);
     setResult(null);
@@ -121,18 +171,13 @@ const TicketsList = () => {
       const res = await redeemTicket(code);
       setResult({ kind: "admitted", message: res.message, ticket: res.data });
       setCodeInput("");
-      // Keep the list honest without a full refetch round trip.
-      setTickets((prev) =>
-        prev ? prev.map((t) => (t.code === code ? { ...t, ...res.data } : t)) : prev,
-      );
+      load();
     } catch (err) {
       const status = err?.response?.status;
       const data = err?.response?.data;
       if (status === 409) {
         setResult({ kind: "used", message: data?.message, ticket: data?.data });
-        setTickets((prev) =>
-          prev ? prev.map((t) => (t.code === code ? { ...t, ...(data?.data || {}) } : t)) : prev,
-        );
+        load();
       } else if (status === 404) {
         setResult({ kind: "unknown", message: data?.message || "Not a valid ticket." });
       } else {
@@ -231,10 +276,8 @@ const TicketsList = () => {
     if (!result?.ticket?.code || undoing) return;
     setUndoing(true);
     try {
-      const res = await unredeemTicket(result.ticket.code);
-      setTickets((prev) =>
-        prev ? prev.map((t) => (t.code === res.data.code ? { ...t, ...res.data } : t)) : prev,
-      );
+      await unredeemTicket(result.ticket.code);
+      load();
       setResult(null);
     } catch (err) {
       setResult({
@@ -247,32 +290,19 @@ const TicketsList = () => {
     }
   };
 
-  const counts = useMemo(() => {
-    const all = tickets || [];
-    return {
-      all: all.length,
-      valid: all.filter((t) => t.status === "VALID").length,
-      redeemed: all.filter((t) => t.status === "REDEEMED").length,
-    };
-  }, [tickets]);
-
-  const shown = useMemo(() => {
-    if (!tickets) return [];
-    if (filter === "ALL") return tickets;
-    return tickets.filter((t) => t.status === filter);
-  }, [tickets, filter]);
-
-  // Every distinct event present in this tenant's own ticket list. A
-  // tenant that has only ever sold one event never sees the picker at
-  // all — see the render below — since there is nothing to scope
-  // against.
-  const events = useMemo(() => {
-    const seen = new Map();
-    for (const t of tickets || []) {
-      if (!seen.has(t.productId)) seen.set(t.productId, t.productTitle);
+  const handleClearUsed = async () => {
+    setArchiving(true);
+    try {
+      await archiveUsedTickets();
+      setPage(1);
+      load();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not clear used tickets.");
+    } finally {
+      setArchiving(false);
+      setConfirmingArchive(false);
     }
-    return [...seen.entries()].map(([productId, productTitle]) => ({ productId, productTitle }));
-  }, [tickets]);
+  };
 
   const selectedEventTitle = useMemo(
     () => events.find((e) => String(e.productId) === String(eventFilter))?.productTitle,
@@ -281,6 +311,7 @@ const TicketsList = () => {
 
   const handleEventFilterChange = (value) => {
     setEventFilter(value);
+    setPage(1);
     try {
       localStorage.setItem(eventFilterKey(tenantSlug), value);
     } catch {
@@ -288,6 +319,13 @@ const TicketsList = () => {
       // the choice doesn't survive a reload, not a broken door.
     }
   };
+
+  const handleFilterChange = (value) => {
+    setFilter(value);
+    setPage(1);
+  };
+
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <div className="storeSetupPanel">
@@ -301,22 +339,13 @@ const TicketsList = () => {
         </Alert>
       )}
 
-      {/* tickets is capped at 500 (newest first) server-side — checking/
-          redeeming a code is unaffected either way (always a live
-          lookup by code), but the list/counts below it would otherwise
-          silently miss an event's earliest buyers with no indication. */}
-      {tickets !== null && totalCount > tickets.length && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Showing your {tickets.length} most recent tickets of {totalCount} total.
-        </Alert>
-      )}
-
       {/* Only shown once there are actually two or more events to mix
           up — a tenant selling one event's tickets gets no picker and
-          no behaviour change at all. */}
+          no behaviour change at all. Doubles as the list filter and the
+          door's own event check (see checkCode above). */}
       {events.length > 1 && (
         <div className="ticketEventFilter">
-          <label htmlFor="ticketEventFilter">Door for</label>
+          <label htmlFor="ticketEventFilter">Event</label>
           <select
             id="ticketEventFilter"
             value={eventFilter}
@@ -406,26 +435,46 @@ const TicketsList = () => {
         </div>
       )}
 
+      <div className="storeSetupListToolbar">
+        <input
+          type="search"
+          className="storeSetupSearch"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Search by code, name, email or event"
+          aria-label="Search tickets"
+        />
+        <button
+          type="button"
+          className="storeSetupClearBtn"
+          onClick={() => setConfirmingArchive(true)}
+          disabled={archiving}
+        >
+          {archiving ? "Clearing…" : "Clear used"}
+        </button>
+      </div>
+
       {tickets === null ? (
         !error && <CircularProgress size={28} />
       ) : tickets.length === 0 ? (
         <p className="storeSetupEmpty">
-          No tickets yet. They&apos;re created automatically when someone buys an
-          event listing.
+          {search || filter !== "ALL" || eventFilter !== "ALL"
+            ? "No tickets match this view."
+            : "No tickets yet. They're created automatically when someone buys an event listing."}
         </p>
       ) : (
         <>
           <div className="ticketFilters">
             {[
-              ["ALL", `All ${counts.all}`],
-              ["VALID", `Unused ${counts.valid}`],
-              ["REDEEMED", `Used ${counts.redeemed}`],
+              ["ALL", "All"],
+              ["VALID", "Unused"],
+              ["REDEEMED", "Used"],
             ].map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 className={filter === value ? "isActive" : ""}
-                onClick={() => setFilter(value)}
+                onClick={() => handleFilterChange(value)}
               >
                 {label}
               </button>
@@ -440,7 +489,7 @@ const TicketsList = () => {
               </tr>
             </thead>
             <tbody>
-              {shown.map((t) => (
+              {tickets.map((t) => (
                 <React.Fragment key={t.id}>
                   <tr>
                     <td className="storeSetupTitleCol" data-label="">
@@ -502,6 +551,17 @@ const TicketsList = () => {
               ))}
             </tbody>
           </table>
+
+          {pageCount > 1 && (
+            <div className="storeSetupPagination">
+              <Pagination
+                count={pageCount}
+                page={page}
+                onChange={(_, value) => setPage(value)}
+                size="small"
+              />
+            </div>
+          )}
         </>
       )}
 
@@ -531,6 +591,17 @@ const TicketsList = () => {
         busy={admittingAnyway}
         onConfirm={handleAdmitAnyway}
         onClose={() => setEventMismatch(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmingArchive}
+        title="Clear used tickets?"
+        message="Hides every used ticket from this list. Nothing is deleted — the tickets and their history are still kept, just out of the way."
+        confirmLabel="Clear used"
+        confirmColor="primary"
+        busy={archiving}
+        onConfirm={handleClearUsed}
+        onClose={() => setConfirmingArchive(false)}
       />
     </div>
   );

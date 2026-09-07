@@ -145,12 +145,16 @@ export async function recordOrder(fields) {
 // GET /orders — merchant-only, Store Setup's Orders tab. Uses the
 // logged-in account's own cookie, same as the catalog writes above —
 // wrhseapi resolves the tenant server-side, no tenantSlug param needed.
-// Returns { orders, totalCount } — orders is capped at 200 (newest
-// first) server-side; totalCount is the real total, so a caller that
-// cares (OrdersList.jsx) can tell when it isn't showing everything.
-export async function fetchMyOrders() {
-  const { data } = await writeClient.get("/orders", withAccount);
-  return { orders: data.data, totalCount: data.totalCount };
+// Real server-side pagination: pass { page, pageSize, search } (all
+// optional — called with nothing, this is page 1 of the newest orders,
+// which is what Navbar's new-orders badge wants). Returns
+// { orders, page, pageSize, totalCount }.
+export async function fetchMyOrders({ page, pageSize, search } = {}) {
+  const { data } = await writeClient.get("/orders", {
+    ...withAccount,
+    params: { page, pageSize, search: search || undefined },
+  });
+  return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }
 
 export async function markOrderDelivered(id) {
@@ -158,21 +162,42 @@ export async function markOrderDelivered(id) {
   return data.data;
 }
 
+// PATCH /orders/archive-delivered — bulk-hides every DELIVERED order
+// from the default fetchMyOrders list. Nothing is deleted server-side —
+// see the schema comment on Order.archivedAt.
+export async function archiveDeliveredOrders() {
+  const { data } = await writeClient.patch("/orders/archive-delivered", {}, withAccount);
+  return data.archivedCount;
+}
+
 // ─── Tickets (event admissions) ───────────────────────────────────────
 // All merchant-only and tenant-scoped server-side, same as fetchMyOrders.
 
-// GET /tickets — the door list. Optional status: "VALID" | "REDEEMED".
-// Returns { tickets, totalCount } — tickets is capped at 500 server-side
-// (scanning/redeeming itself always queries live by code, unaffected by
-// the cap); totalCount is the real total for the given filter, so a
-// caller that cares (TicketsList.jsx) can tell when it isn't showing
-// everything.
-export async function fetchMyTickets(status) {
+// GET /tickets — the door list. Optional { status, productId, search,
+// page, pageSize }. Returns { tickets, page, pageSize, totalCount }.
+export async function fetchMyTickets({ status, productId, search, page, pageSize } = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
-    params: status ? { status } : undefined,
+    params: { status, productId, search: search || undefined, page, pageSize },
   });
-  return { tickets: data.data, totalCount: data.totalCount };
+  return { tickets: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
+}
+
+// GET /tickets/events — every distinct event this tenant has ever sold
+// tickets for, independent of any filter/pagination on fetchMyTickets.
+// Feeds the event picker, which needs a stable set of options rather
+// than whatever happens to be on the currently loaded page.
+export async function fetchTicketEvents() {
+  const { data } = await writeClient.get("/tickets/events", withAccount);
+  return data.data;
+}
+
+// PATCH /tickets/archive-used — bulk-hides every REDEEMED ticket from
+// the default fetchMyTickets list. Nothing is deleted server-side — see
+// the schema comment on Ticket.archivedAt.
+export async function archiveUsedTickets() {
+  const { data } = await writeClient.patch("/tickets/archive-used", {}, withAccount);
+  return data.archivedCount;
 }
 
 // GET /tickets/:code — read-only lookup, doesn't touch status. Used to

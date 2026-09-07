@@ -68,7 +68,7 @@ import {
 // .env — see the git history for why this file no longer builds the Solana
 // transaction itself.
 const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
-const TRANSACTION_FEE_RATE = 0.01; // 1% of the pre-VAT subtotal
+const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
 // Client-side ESTIMATE only, for display before checkout — the actual split
 // used on-chain is computed by build-payment-transaction from the tenant's
 // own configured rate, and may differ from this if a merchant has set a
@@ -407,7 +407,7 @@ const Cart = ({ onClose }) => {
   // VAT — 16% of the net subtotal, remitted to the government wallet.
   const vatAmount = () => netAmount() * VAT_RATE;
 
-  // Transaction fee — 1% of the net subtotal, part of what the customer
+  // Transaction fee — 1.6% of the net subtotal, part of what the customer
   // pays. Settles to the treasury wallet alongside the company commission.
   const transactionFee = () => netAmount() * TRANSACTION_FEE_RATE;
 
@@ -908,7 +908,7 @@ const Cart = ({ onClose }) => {
     };
     row("Subtotal", `$${totals.subtotal.toFixed(2)}`);
     row("VAT (16%)", `$${totals.vat.toFixed(2)}`);
-    row("Transaction fee (1%)", `$${totals.fee.toFixed(2)}`);
+    row("Transaction fee (1.6%)", `$${totals.fee.toFixed(2)}`);
     row("Total", `$${totals.total.toFixed(2)} USDC`, true);
 
     if (sig) {
@@ -1192,7 +1192,7 @@ const Cart = ({ onClose }) => {
                 <span>${vatAmount().toFixed(2)} USDC</span>
               </div>
               <div className="total">
-                <span>Transaction fee (1%)</span>
+                <span>Transaction fee (1.6%)</span>
                 <span>${transactionFee().toFixed(2)} USDC</span>
               </div>
               {isConsignmentOrder() && (
@@ -1397,7 +1397,7 @@ const Cart = ({ onClose }) => {
                   <span>{vatAmount().toFixed(2)} USDC</span>
                 </div>
                 <div className="summaryRow">
-                  <span>Transaction fee (1%)</span>
+                  <span>Transaction fee (1.6%)</span>
                   <span>{transactionFee().toFixed(2)} USDC</span>
                 </div>
                 {isConsignmentOrder() && (

@@ -55,18 +55,31 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 const StoreSetupLayout = () => {
   const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
+  // Distinct from `error` below (a leftover field never actually set —
+  // kept as the dialog's own error slot). This one specifically means
+  // "the saved-key check itself failed," so the signpost can say so
+  // instead of unconditionally implying no key has ever been saved.
+  const [checkSavedFailed, setCheckSavedFailed] = useState(false);
   const [error, setError] = useState(null);
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  // null | "error" — a failed onboarding-state check used to fail open
+  // (pretend the merchant was fully set up) rather than surface a real
+  // error, which let a merchant hit Products/Orders/etc with no store
+  // profile and no category at all, and no way back into the wizard.
+  const [onboardingError, setOnboardingError] = useState(null);
   const [myStore, setMyStore] = useState(null);
   // categoriesDone gates the wizard (only flips on an explicit Continue/
-  // Skip click); hasCategories just tracks whether the Continue button
-  // should be enabled. Keeping them separate means adding a category
-  // doesn't yank the merchant out of this step before they're ready.
+  // Skip click, or on the backend actually reporting a category);
+  // hasCategories just tracks whether the Continue button should be
+  // enabled. Keeping them separate means adding a category doesn't yank
+  // the merchant out of this step before they're ready.
   const [categoriesDone, setCategoriesDone] = useState(false);
   const [hasCategories, setHasCategories] = useState(false);
 
-  useEffect(() => {
+  const loadSavedKey = () => {
+    setCheckingSaved(true);
+    setCheckSavedFailed(false);
     let cancelled = false;
     fetchMySavedTenantApiKey()
       .then(({ hasKey, tenantSlug }) => {
@@ -76,8 +89,11 @@ const StoreSetupLayout = () => {
         }
       })
       .catch(() => {
-        // Fails open into the signpost below, not an error state of its
-        // own — this is a convenience lookup, not a requirement.
+        // Previously failed open into the signpost below with no
+        // indication anything had gone wrong, which read as "you never
+        // saved a key" to a merchant who actually has one — a transient
+        // failure of this one lookup, not a real "not configured" state.
+        if (!cancelled) setCheckSavedFailed(true);
       })
       .finally(() => {
         if (!cancelled) setCheckingSaved(false);
@@ -85,27 +101,46 @@ const StoreSetupLayout = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  };
 
-  useEffect(() => {
-    if (!session) return;
+  useEffect(loadSavedKey, []);
+
+  const loadOnboardingState = () => {
+    if (!session) return undefined;
     let cancelled = false;
     setCheckingOnboarding(true);
+    setOnboardingError(null);
     Promise.all([fetchMyStoreProfile(), fetchMyCategories(session.tenantSlug)])
       .then(([store, categories]) => {
         if (cancelled) return;
         setMyStore(store);
         setHasCategories(categories.length > 0);
-        const skipped = localStorage.getItem(skipKey(session.tenantSlug)) === "1";
-        setCategoriesDone(categories.length > 0 || skipped);
+        if (categories.length > 0) {
+          // A real category now exists, so any earlier "skip for now"
+          // flag is stale — leaving it set would keep satisfying this
+          // step forever even after every category is later deleted
+          // again, which is exactly the case this file's own comment
+          // above claims is handled correctly.
+          try {
+            localStorage.removeItem(skipKey(session.tenantSlug));
+          } catch {
+            // Best-effort only.
+          }
+          setCategoriesDone(true);
+        } else {
+          const skipped = localStorage.getItem(skipKey(session.tenantSlug)) === "1";
+          setCategoriesDone(skipped);
+        }
       })
       .catch(() => {
-        // Fails open — if this check itself fails, don't trap a merchant
-        // who may already be fully set up behind a broken loading state.
-        if (!cancelled) {
-          setMyStore({});
-          setCategoriesDone(true);
-        }
+        // Used to fail open (pretend fully onboarded) so a genuinely
+        // set-up merchant wouldn't get trapped behind a broken loading
+        // state — but that let a BRAND NEW merchant with no store and no
+        // categories sail straight past the entire wizard on a single
+        // dropped request, landing on Products with nothing set up and
+        // no indication anything was wrong. A real, retriable error
+        // state is the honest middle ground.
+        if (!cancelled) setOnboardingError("Could not check your store setup.");
       })
       .finally(() => {
         if (!cancelled) setCheckingOnboarding(false);
@@ -113,7 +148,9 @@ const StoreSetupLayout = () => {
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  };
+
+  useEffect(loadOnboardingState, [session]);
 
   const handleSkipCategories = () => {
     localStorage.setItem(skipKey(session.tenantSlug), "1");
@@ -143,11 +180,25 @@ const StoreSetupLayout = () => {
             Store setup
           </Typography>
 
-          <Alert severity="info" sx={{ my: 2 }}>
-            Save your tenant API key once on the{" "}
-            <Link to="/account/payments">Payments setup</Link> page and Store
-            Setup opens here automatically from then on.
-          </Alert>
+          {checkSavedFailed ? (
+            // Distinct from "you haven't saved a key yet" below — this
+            // means the check itself failed, which previously showed the
+            // exact same "save your key" signpost to a merchant who
+            // already has one on file.
+            <Alert severity="warning" sx={{ my: 2 }}>
+              Couldn't check whether you already have a payments key saved.{" "}
+              <button type="button" className="onboardingInlineRetry" onClick={loadSavedKey}>
+                Try again
+              </button>
+              , or head to Payments setup below.
+            </Alert>
+          ) : (
+            <Alert severity="info" sx={{ my: 2 }}>
+              Save your tenant API key once on the{" "}
+              <Link to="/account/payments">Payments setup</Link> page and Store
+              Setup opens here automatically from then on.
+            </Alert>
+          )}
 
           {error && (
             <Alert severity="error" sx={{ my: 2 }}>
@@ -167,6 +218,26 @@ const StoreSetupLayout = () => {
     return (
       <Box className="authPage">
         <CircularProgress size={28} />
+      </Box>
+    );
+  }
+
+  if (onboardingError) {
+    return (
+      <Box className="authPage">
+        <Box className="authCard" sx={{ maxWidth: 480 }}>
+          <Typography variant="h5" gutterBottom>
+            Store setup
+          </Typography>
+          <Alert severity="error" sx={{ my: 2 }}>
+            {onboardingError} This determines whether you still need to finish
+            setting up your store — showing your catalog before checking would
+            risk skipping that.
+          </Alert>
+          <Button variant="contained" onClick={loadOnboardingState} sx={{ mt: 1 }}>
+            Try again
+          </Button>
+        </Box>
       </Box>
     );
   }

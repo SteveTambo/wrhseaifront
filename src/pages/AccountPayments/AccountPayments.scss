@@ -1,3 +1,48 @@
+// A little more room than the plain .authCard default — this page has
+// more going on (a header badge, an info callout, a result card) than a
+// short login/signup form.
+.paymentsCard {
+  padding: 40px 36px !important;
+
+  @media (max-width: 480px) {
+    padding: 28px 22px !important;
+  }
+}
+
+.paymentsHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.paymentsHeaderIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+
+  svg {
+    font-size: 22px;
+  }
+}
+
+.paymentsHeaderTitle {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px !important;
+}
+
+.paymentsHeaderSubtitle {
+  color: #666 !important;
+  line-height: 1.55 !important;
+}
+
 // Same icon-badge convention as ReportModal.scss's .reportModalIcon
 // (circular badge + heading), just in a neutral info blue instead of the
 // red used there — this is guidance, not a warning.
@@ -5,7 +50,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin: 4px 0 20px;
+  margin: 0 0 20px;
   padding: 14px 16px;
   background: #eff6ff;
   border: 1px solid #dbeafe;
@@ -44,5 +89,182 @@
         color: #1e3a8a;
       }
     }
+  }
+}
+
+// Same badge-plus-card idiom as .paymentsInfoCard above, in green for
+// "this succeeded" rather than blue for "here's some context." Shown
+// once a key has actually been saved THIS session — there's no GET on
+// load, so a merchant who already has one configured sees only the
+// form until they save again, same as before this redesign.
+.paymentsResult {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  border-radius: 12px;
+}
+
+.paymentsResultIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.paymentsResultBody {
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #14532d;
+    margin-bottom: 10px;
+  }
+}
+
+.paymentsResultDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+
+  > div {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  dt {
+    flex-shrink: 0;
+    width: 90px;
+    color: #4d7c5f;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    color: #14532d;
+    overflow-wrap: anywhere;
+  }
+}
+
+.paymentsResultKey {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.paymentsAlert {
+  margin-bottom: 20px !important;
+}
+
+.paymentsForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentsFieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #999;
+}
+
+.paymentsFieldRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 14px;
+  border: 1.5px solid #e2e2e2;
+  border-radius: 10px;
+  background: #fafafa;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:focus-within {
+    background: #fff;
+    border-color: #000;
+  }
+}
+
+.paymentsFieldInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 13px 0;
+  // 16px, not smaller — iOS Safari zooms the whole page in on focus if a
+  // text input's font-size computes under 16px, and this field is
+  // reachable on mobile.
+  font-size: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #111;
+  outline: none;
+
+  &::placeholder {
+    font-family: inherit;
+    color: #aaa;
+  }
+}
+
+.paymentsFieldToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #888;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: #eee;
+      color: #000;
+    }
+  }
+}
+
+.paymentsSaveBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #1a1a1a;
+    }
+  }
+
+  &:disabled {
+    background: #d8d8d8;
+    color: #fff;
+    cursor: not-allowed;
   }
 }

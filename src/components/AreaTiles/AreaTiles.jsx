@@ -23,7 +23,9 @@ const AreaTiles = () => {
     <div className="areaTiles">
       {areas.map((area) => (
         <Link className="areaTile" to={`/area/${area.slug}`} key={area.id}>
-          {area.imageUrl && <img src={area.imageUrl} alt="" />}
+          {/* Below the hero, so never in the first viewport — there is no
+              reason to spend a first-paint request on these. */}
+          {area.imageUrl && <img src={area.imageUrl} alt="" loading="lazy" decoding="async" />}
           <span className="areaTileLabel">{area.name}</span>
         </Link>
       ))}

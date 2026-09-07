@@ -5,10 +5,18 @@
   overflow: hidden;
 
   .container {
-    width: 300vw;
+    // Width is set inline from the slide count in Slider.jsx — it was
+    // hardcoded to 300vw here while five slides were rendered, which is
+    // half of why the last two were unreachable.
     height: 100%;
     display: flex;
-    transition: all 1s ease;
+    // Was `all`, which invites the browser to watch every animatable
+    // property on a full-viewport element. Only the transform moves.
+    transition: transform 1s ease;
+
+    picture {
+      display: contents;
+    }
 
     img {
       width: 100vw;

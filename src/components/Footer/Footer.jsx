@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import AndroidIcon from "@mui/icons-material/Android";
 import "./Footer.scss";
 
 const Footer = () => {
@@ -35,6 +36,7 @@ const Footer = () => {
               serves it as-is, and `download` tells the browser to save
               it rather than try to render/navigate to a .apk. */}
           <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
+            <AndroidIcon fontSize="small" />
             Download for Android
           </a>
         </div>

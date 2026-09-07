@@ -138,17 +138,26 @@ class MwaPlugin : Plugin() {
                 // Wallets that verify app identity (Phantom in particular)
                 // reject authorization outright if this URI can't be
                 // associated with the requesting app.
-                // Moved with the site to wrhse.top. The package name and
-                // signing fingerprint in assetlinks.json are unchanged --
-                // only the domain serving it moves, and that file ships from
-                // the client's public/ folder, so it is published at
-                // https://wrhse.top/.well-known/assetlinks.json by the same
-                // deploy. This URI must not be pointed at a domain before
-                // that file is actually reachable there, or Phantom will
-                // refuse to authorize.
-                identityUri = Uri.parse("https://wrhse.top/"),
-                // Relative icon URI is resolved against the verified identity domain.
-                iconUri = Uri.parse("img/logo.png"),
+                //
+                // www, not the bare apex: Vercel 308-redirects every request
+                // on wrhse.top (assetlinks.json included) to www.wrhse.top,
+                // and Phantom's identity/asset-link check does not follow
+                // that redirect -- it was fetching a 308 and silently
+                // failing verification, which is what put Phantom's own
+                // fallback "unverified app" icon on the connect/approve
+                // screens instead of WRHSE's. www.wrhse.top serves the same
+                // file with a direct 200. If the apex ever stops redirecting
+                // (canonicalization changes), this can move back.
+                identityUri = Uri.parse("https://www.wrhse.top/"),
+                // Relative icon URI is resolved against the verified identity
+                // domain. Was img/logo.png -- a wide promotional banner
+                // ("wrhse / Innovative Fashion", ~2000x1200), never meant to
+                // be squeezed into a wallet's small icon slot. icon-512.png
+                // is the actual square app icon (also what Android/the dApp
+                // store use), and is the only thing that should ever appear
+                // in the connect/approve screen and the app-switch transition
+                // back from the wallet.
+                iconUri = Uri.parse("icons/icon-512.png"),
                 identityName = "WRHSE",
             ),
         ).also {

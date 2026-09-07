@@ -44,13 +44,23 @@
       default background) followed by a jump to the real one: two
       different splashes in a row on every cold start. Declaring the
       windowSplashScreen* attributes makes the Android 12+ splash show the
-      same white/blue mark the pre-12 drawable does; android:background is
-      kept as the pre-12 path.
+      same WRHSE mark the pre-12 drawable does; android:background is kept
+      as the pre-12 path.
+
+      windowSplashScreenAnimatedIcon is its own drawable (@drawable/
+      splash_icon), not a reuse of @mipmap/ic_launcher_foreground: that
+      foreground layer is solid WHITE, drawn to sit on the launcher
+      icon's own BLACK background (ic_launcher_background) -- composited
+      instead over this theme's WHITE windowSplashScreenBackground, the
+      white-on-white wordmark was invisible, an all-white splash with no
+      logo at all. splash_icon is the same wordmark recoloured black,
+      alpha channel untouched, so it reads against white the way the
+      foreground layer reads against black.
     -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/wrhseSplashBackground</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <!-- What the window becomes once the splash is dismissed. Without
              it the activity falls back to the launch theme's own
              (transparent-ish) background between splash teardown and the

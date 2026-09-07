@@ -50,7 +50,7 @@
       windowSplashScreenAnimatedIcon is its own drawable (@drawable/
       splash_icon), not a reuse of @mipmap/ic_launcher_foreground: that
       foreground layer is solid WHITE, drawn to sit on the launcher
-      icon's own BLACK background (ic_launcher_background) -- composited
+      icon's own BLACK background (ic_launcher_background); composited
       instead over this theme's WHITE windowSplashScreenBackground, the
       white-on-white wordmark was invisible, an all-white splash with no
       logo at all. splash_icon is the same wordmark recoloured black,

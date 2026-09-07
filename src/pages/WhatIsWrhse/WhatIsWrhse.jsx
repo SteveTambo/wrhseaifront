@@ -241,6 +241,141 @@ function TicketGraphic() {
   );
 }
 
+// The buyer's receipt, drawn for the same reasons as the ticket above.
+// Mirrors what Cart.jsx's handleDownloadReceipt actually produces, in the
+// same order: order id, date and payment method; who it's billed to; the
+// items; subtotal, VAT, fee and total; the Solana signature; then the
+// collection block — heading, one line of instruction, the QR, and the
+// code printed beside it.
+//
+// The type runs a little larger than true A4 scale. At 300px wide, a
+// faithful 10pt line would render around five pixels and be decoration
+// rather than information, and the point of drawing this at all is that
+// it can be read.
+function ReceiptGraphic() {
+  const qrSize = 80;
+  const qrTop = 292;
+  const grey = "#8a8a8a";
+
+  return (
+    <svg
+      className="wiwTicketSvg"
+      viewBox="0 0 300 420"
+      role="img"
+      aria-label="An example WRHSE receipt: the order details, items and total, and beneath them a collection block with a QR code and the collection code printed beside it."
+    >
+      <rect width="300" height="420" rx="10" fill="#fff" />
+
+      <text x="22" y="34" fill="#0a0a0a" fontSize="15" fontWeight="800">
+        WRHSE Receipt
+      </text>
+
+      <text x="22" y="52" fill={grey} fontSize="7.5">
+        Order: 527610ab-65f9-4143-82e0-8c1c514ab8f8
+      </text>
+      <text x="22" y="63" fill={grey} fontSize="7.5">
+        Date: 9/6/2026, 1:37 PM
+      </text>
+      <text x="22" y="74" fill={grey} fontSize="7.5">
+        Paid with: USDC
+      </text>
+
+      <text x="22" y="94" fill="#0a0a0a" fontSize="9.5" fontWeight="700">
+        Billed to
+      </text>
+      <text x="22" y="107" fill={grey} fontSize="7.5">
+        MIRVKI FOREVER
+      </text>
+      <text x="22" y="118" fill={grey} fontSize="7.5">
+        12 Riverside Dr, Nairobi, Kenya
+      </text>
+
+      <text x="22" y="140" fill="#0a0a0a" fontSize="9.5" fontWeight="700">
+        Items
+      </text>
+      <text x="22" y="154" fill="#3a3a3a" fontSize="7.5">
+        2x Oversized Crew Neck
+      </text>
+      <text x="278" y="154" fill="#3a3a3a" fontSize="7.5" textAnchor="end">
+        $90.00
+      </text>
+      <text x="22" y="166" fill="#3a3a3a" fontSize="7.5">
+        1x Tailored shirt
+      </text>
+      <text x="278" y="166" fill="#3a3a3a" fontSize="7.5" textAnchor="end">
+        $60.00
+      </text>
+
+      <line x1="22" y1="176" x2="278" y2="176" stroke="#ececec" />
+
+      <text x="22" y="190" fill={grey} fontSize="7.5">
+        Subtotal
+      </text>
+      <text x="278" y="190" fill={grey} fontSize="7.5" textAnchor="end">
+        $150.00
+      </text>
+      <text x="22" y="202" fill={grey} fontSize="7.5">
+        VAT (16%)
+      </text>
+      <text x="278" y="202" fill={grey} fontSize="7.5" textAnchor="end">
+        $24.00
+      </text>
+      <text x="22" y="214" fill={grey} fontSize="7.5">
+        Transaction fee (1%)
+      </text>
+      <text x="278" y="214" fill={grey} fontSize="7.5" textAnchor="end">
+        $1.74
+      </text>
+      <text x="22" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700">
+        Total
+      </text>
+      <text x="278" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700" textAnchor="end">
+        $175.74 USDC
+      </text>
+
+      <text x="22" y="250" fill="#b0b0b0" fontSize="6.5">
+        Transaction signature: 4vJ2r9QpX7mLd3s8Kb1tYcNw6HfZ
+      </text>
+      <text x="22" y="260" fill="#b0b0b0" fontSize="6.5">
+        https://solscan.io/tx/4vJ2r9QpX7mLd3s8Kb1tYcNw6HfZ
+      </text>
+
+      <text x="22" y="282" fill="#0a0a0a" fontSize="11" fontWeight="800">
+        Collecting in person
+      </text>
+      <text x="22" y="294" fill={grey} fontSize="7.5">
+        Show this to the seller when you pick your order up.
+      </text>
+
+      {/* 25 modules scaled to fill qrSize, so the finder squares stay
+          square whatever qrSize is set to. */}
+      <g transform={`translate(22 ${qrTop + 8})`}>
+        <g transform={`scale(${qrSize / QR_MODULES})`}>
+          <QrFinder x={0} y={0} />
+          <QrFinder x={QR_MODULES - QR_FINDER} y={0} />
+          <QrFinder x={0} y={QR_MODULES - QR_FINDER} />
+          {QR_CELLS.map(([x, y]) => (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#111" />
+          ))}
+        </g>
+      </g>
+
+      <text x={22 + qrSize + 14} y={qrTop + 42} fill={grey} fontSize="7.5">
+        Collection code
+      </text>
+      <text
+        x={22 + qrSize + 14}
+        y={qrTop + 55}
+        fill="#0a0a0a"
+        fontSize="8"
+        fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+      >
+        hQ7xK2mPz9Lv4Nc8
+      </text>
+    </svg>
+  );
+}
+
 // The admission path end to end. Written from what the code actually does
 // (see the section's comment below) so it can be checked against the app
 // rather than believed.
@@ -264,6 +399,33 @@ const DOOR_STEPS = [
   {
     title: "One yes or no",
     body: "First scan admits and stamps who admitted it. A second scan of the same ticket is refused as already used, and a code you never issued comes back as unknown rather than being quietly waved through.",
+  },
+];
+
+// The goods equivalent of DOOR_STEPS, and equally checkable: the code is
+// minted with the Order row (order.controller.js's create), it rides on
+// the receipt PDF and the confirmation email, the stall scans it from the
+// Orders tab, and POST /orders/collect/:code is what flips the status.
+const COLLECT_STEPS = [
+  {
+    title: "Every order gets a collection code",
+    body: "Created with the order itself, on the server, the moment the payment settles. One per order, and the same 128 bits of randomness as an event ticket — because it does the same job.",
+  },
+  {
+    title: "It's on the buyer's receipt",
+    body: "The receipt PDF carries it as a QR, with the code printed beside it for a cracked screen or a scanner that won't focus. It's in the confirmation email too, so closing the tab doesn't lose it.",
+  },
+  {
+    title: "Your phone is the counter",
+    body: "Open Orders in your dashboard and scan. The order comes up with the buyer's name and what they bought, so you know what you're handing over before you hand it over.",
+  },
+  {
+    title: "The scan is what marks it collected",
+    body: "First scan hands it over and stamps the moment. A second scan of the same order says it's already been collected, and tells you exactly when — so \"I never got it\" is settled on the spot rather than argued about later.",
+  },
+  {
+    title: "Posting it instead? Still covered",
+    body: "A couriered order has nobody standing there to scan, so marking it by hand is still there for exactly that. It just isn't the default any more, and it asks you to confirm first.",
   },
 ];
 
@@ -479,7 +641,8 @@ function WhatIsWrhse() {
                     the Solana transaction signature that paid for it, with
                     its Solscan link. Proof of payment you can hand to an
                     accountant or an auditor and have them verify on-chain
-                    themselves.
+                    themselves. It also carries the QR you show to collect
+                    the order, so keep it.
                   </p>
                 </div>
               </li>
@@ -489,8 +652,9 @@ function WhatIsWrhse() {
                   <strong>They take it from there</strong>
                   <p>
                     Your details go to the storefront you bought from — to
-                    ship it, fit it, or put you on the door — and they mark
-                    the order delivered once it&apos;s done.
+                    ship it, fit it, or put you on the door. Collecting in
+                    person? They scan the QR on your receipt as they hand it
+                    over, and that&apos;s what closes the order.
                   </p>
                 </div>
               </li>
@@ -589,7 +753,8 @@ function WhatIsWrhse() {
               company: create a storefront, list what you sell, and take
               payment straight to your own wallet. Orders arrive in your
               dashboard with the buyer&apos;s details and the transaction that
-              paid for them, and you mark each one delivered as you fulfil it.
+              paid for them, and you close each one by scanning the QR on
+              their receipt as you hand it over.
             </p>
           </Reveal>
           <Reveal className="wiwSellerActions" delay={240}>
@@ -711,6 +876,69 @@ function WhatIsWrhse() {
             database decides the winner, so the second gets &ldquo;already
             used.&rdquo; And a mis-tap at a busy entrance is undoable while the
             guest is still standing there.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* --------------------------------------------------- Collecting goods */}
+      {/* Same rule as the door section above: every claim is a property of
+          the code, not a promise. The collection code is minted with the
+          Order row (order.controller.js's create), it reaches the buyer on
+          the receipt PDF (Cart.jsx's handleDownloadReceipt) and in the
+          confirmation email (lib/mailer.js), and the scan is
+          OrdersList.jsx calling POST /orders/collect/:code, which returns
+          three distinct answers rather than an ok/not-ok. Keep them in
+          step. */}
+      <section className="wiwSection wiwSection--collect">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Collecting an order</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Handing it over? <span>Scan, don&apos;t guess.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              The same idea as the door, for everything that isn&apos;t a
+              ticket. Buyers at a pop-up, a studio or a market stall turn up
+              with a QR on their receipt, you scan it, and that scan is what
+              records the order as collected. Not a button you press
+              afterwards from memory.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwDoorGrid">
+          <Reveal className="wiwTicketFigure" delay={200}>
+            <ReceiptGraphic />
+            <span className="wiwTicketCaption">
+              Every receipt carries the code that collects the order.
+            </span>
+          </Reveal>
+
+          <ol className="wiwDoorSteps">
+            {COLLECT_STEPS.map((step, i) => (
+              <Reveal as="li" key={step.title} className="wiwDoorStep" delay={220 + i * 70}>
+                <span className="wiwDoorNum" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+
+        {/* Stated from the buyer's side deliberately. A merchant reads this
+            page too, but "it protects you" is the part that isn't obvious
+            and is the actual reason the scan replaced the button. */}
+        <Reveal className="wiwFeeNote" delay={560}>
+          <p>
+            This protects the person who paid as much as the person selling.
+            An order can&apos;t be marked as handed over unless the buyer was
+            standing there with the code that came out of their own checkout
+            — so &ldquo;delivered&rdquo; means something, and the time it
+            says is the time it actually happened.
           </p>
         </Reveal>
       </section>

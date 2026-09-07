@@ -873,32 +873,78 @@
 // Prerequisites for taking money at all. Amber rather than red: nothing is
 // broken, but getting it wrong means no sale completes — so it has to
 // outrank the tabs visually without reading as an error state.
-.storeSetupNotice {
-  border: 1px solid #f0d9a8;
-  border-left: 4px solid #d99a2b;
-  border-radius: 10px;
-  background: #fffbf3;
-  padding: 14px 16px;
-  margin-bottom: 18px;
+// Two icon-badge cards side by side — same convention as ReportModal's
+// .reportModalIcon and AccountPayments' info/result cards, rather than
+// the wall-of-text single bordered block this replaced.
+.storeSetupNoticeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 22px;
+
+  @media (max-width: 780px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.storeSetupNoticeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f7f7f5;
+  border: 1px solid #ececea;
 
   strong {
     display: block;
     font-size: 14px;
-    font-weight: 800;
-    color: #7a5310;
+    font-weight: 700;
+    color: #1a1a1a;
     margin-bottom: 6px;
   }
 
   p {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
-    color: #6b5a3c;
+    color: #666;
 
     + p {
       margin-top: 8px;
     }
   }
+
+  // The payments card carries the real "this can get an order rejected"
+  // weight — amber, same accent family as CategoriesManager/TicketsList
+  // use for a consequential-but-not-destructive warning. Delivery stays
+  // in the neutral default above: important to read, but nothing here
+  // fails a transaction the way a wrong wallet does.
+  &--warn {
+    background: #fffbf3;
+    border-color: #f0d9a8;
+
+    .storeSetupNoticeIcon {
+      background: #fdecc8;
+      color: #92650f;
+    }
+
+    strong {
+      color: #7a5310;
+    }
+  }
+}
+
+.storeSetupNoticeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ecebe8;
+  color: #555;
 }
 
 .ticketCheckRow {

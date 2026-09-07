@@ -114,7 +114,7 @@
     <!-- Structured data. Two separate objects rather than one @graph, so
          either can be dropped or changed without touching the other.
          Organization is what backs a Knowledge Panel; WebSite just
-         confirms the canonical name/URL pairing. No SearchAction here --
+         confirms the canonical name/URL pairing. No SearchAction here;
          the site has no dedicated search-results URL to point one at. -->
     <script type="application/ld+json">
       {
@@ -139,10 +139,26 @@
       }
     </script>
 
+    <!-- Loaded as a non-blocking preload rather than a plain stylesheet
+         link: PageSpeed measured this request alone as ~750ms sitting in
+         the render-blocking path, on top of the handshake the preconnect
+         above already pays for. The swap in the URL means unstyled text
+         was never hidden while this loads, so deferring it costs nothing
+         visually and the onload flip is what actually applies the font
+         once it's in. noscript covers the (rare) case of JS disabled,
+         where the onload swap never fires. -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"
+      />
+    </noscript>
     <style>
       * {
         font-family: "Open Sans", sans-serif;

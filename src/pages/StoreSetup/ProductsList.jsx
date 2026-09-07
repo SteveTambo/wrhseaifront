@@ -2,13 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchMyProducts, deleteProduct } from "../../api/storeApi";
-import { useStoreSession } from "./StoreSessionContext";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const ProductsList = () => {
-  const { tenantSlug } = useStoreSession();
-
   const [products, setProducts] = useState(null); // null = still loading
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -18,12 +15,12 @@ const ProductsList = () => {
 
   const load = () => {
     setError(null);
-    fetchMyProducts(tenantSlug)
+    fetchMyProducts()
       .then(setProducts)
       .catch((err) => setError(err.message || "Could not load your products."));
   };
 
-  useEffect(load, [tenantSlug]);
+  useEffect(load, []);
 
   const handleDelete = async () => {
     if (!pendingDelete) return;
@@ -59,7 +56,11 @@ const ProductsList = () => {
       )}
 
       {products === null ? (
-        <CircularProgress size={28} />
+        // Guarded against a failed initial load spinning forever — same
+        // fix as CategoriesManager's EntitySection, matching the pattern
+        // OrdersList/TicketsList already use for their own equivalent
+        // spinners.
+        !error && <CircularProgress size={28} />
       ) : products.length === 0 ? (
         <p className="storeSetupEmpty">
           No products yet. Add your first one to start selling.

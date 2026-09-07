@@ -23,27 +23,43 @@
         color: gray;
       }
 
-      // Matches Login/Signup's .MuiButton-contained (Card.jsx's card
-      // corner-radius, too) — solid black, no elevation, the site's one
-      // consistent "primary action" look — even though this is a plain
-      // anchor tag, not an MUI Button (nothing else here pulls in MUI).
+      // Same pill-CTA shape as WhatIsWrhse's .wiwBtn--primary (radius
+      // 999px, a soft lift-on-hover shadow) rather than Login/Signup's
+      // squared-off .MuiButton-contained — a plain anchor tag, not an
+      // MUI Button, but it does pull in the Android glyph from
+      // @mui/icons-material.
       .downloadApkButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         align-self: flex-start;
         margin-top: 4px;
-        padding: 10px 20px;
+        padding: 12px 22px;
+        min-height: 46px;
         background-color: #000;
         color: #fff;
-        border-radius: 8px;
+        border-radius: 999px;
         font-size: 14px;
         font-weight: 700;
         text-decoration: none;
         white-space: nowrap;
-        transition: background-color 0.15s ease;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
+
+        svg {
+          font-size: 20px;
+        }
 
         @media (hover: hover) {
           &:hover {
             background-color: #1a1a1a;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
           }
+        }
+
+        &:active {
+          transform: translateY(0);
         }
       }
     }

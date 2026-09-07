@@ -1,9 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { fetchMyTickets, redeemTicket, unredeemTicket } from "../../api/storeApi";
+import {
+  fetchMyTickets,
+  fetchTicketByCode,
+  fetchTicketHistory,
+  redeemTicket,
+  unredeemTicket,
+} from "../../api/storeApi";
 import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { useStoreSession } from "./StoreSessionContext";
+
+// Which event a door is currently working, for tenants that run more
+// than one at once (see the eventFilter state below). Per-tenant like
+// StoreSetupLayout's category-skip flag, and for the same reason: it's a
+// standing choice about how THIS merchant's door behaves, not per-visit
+// scratch state.
+const eventFilterKey = (tenantSlug) => `wrhse_ticket_event_filter_${tenantSlug}`;
 
 // The door list for an event, and the control that admits someone.
 //
@@ -14,6 +28,8 @@ import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 // stays focused, and the answer is a single large banner rather than a
 // row that has to be found in a list.
 const TicketsList = () => {
+  const { tenantSlug } = useStoreSession();
+
   const [tickets, setTickets] = useState(null); // null = still loading
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
@@ -34,6 +50,29 @@ const TicketsList = () => {
   // Resolved once, not per render: the answer can't change mid-session and
   // it gates whether the Scan button exists at all.
   const [scanSupported] = useState(isScanSupported);
+
+  // "ALL" (the default) never blocks anything — only a tenant that
+  // deliberately narrows this to one event gets the mismatch check
+  // below, so a single-event tenant sees zero change in behaviour.
+  const [eventFilter, setEventFilter] = useState(() => {
+    try {
+      return localStorage.getItem(eventFilterKey(tenantSlug)) || "ALL";
+    } catch {
+      return "ALL";
+    }
+  });
+  // A code that resolved to a DIFFERENT event than the one selected
+  // above. Set before redeeming, not after — the whole point is to
+  // catch it before the ticket gets consumed.
+  // { code, ticket } | null
+  const [eventMismatch, setEventMismatch] = useState(null);
+  const [admittingAnyway, setAdmittingAnyway] = useState(false);
+
+  // Which ticket's history panel is open, and what it holds once loaded.
+  // One at a time, fetched on demand — most tickets are never opened, so
+  // there's no reason to pull every ticket's events on page load.
+  const [openHistoryCode, setOpenHistoryCode] = useState(null);
+  const [historyState, setHistoryState] = useState(null); // { loading, events, error }
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -72,22 +111,10 @@ const TicketsList = () => {
     return match ? match[1] : value;
   };
 
-  // Split out of the submit handler so the camera can drive the exact same
-  // path as a typed code — one place decides what admitting means, so the
-  // two entry points can't drift into behaving differently.
-  const checkCode = async (raw) => {
-    if (checking) return;
-
-    const code = normalise(raw);
-    if (!code) {
-      // A scanned QR that decodes to an empty/unparseable value used to
-      // hit this same guard and silently do nothing — the scanner
-      // dialog had already closed, so the merchant was left looking at
-      // the plain form with zero feedback about what just happened.
-      setResult({ kind: "unknown", message: "That didn't look like a valid ticket code." });
-      return;
-    }
-
+  // The actual admission call — split out of checkCode so the "wrong
+  // event, admit anyway?" confirmation path can call the exact same
+  // logic as a clean scan, rather than a second copy that could drift.
+  const admit = async (code) => {
     setChecking(true);
     setResult(null);
     try {
@@ -116,9 +143,77 @@ const TicketsList = () => {
     }
   };
 
+  // Split out of the submit handler so the camera can drive the exact same
+  // path as a typed code — one place decides what admitting means, so the
+  // two entry points can't drift into behaving differently.
+  const checkCode = async (raw) => {
+    if (checking) return;
+
+    const code = normalise(raw);
+    if (!code) {
+      // A scanned QR that decodes to an empty/unparseable value used to
+      // hit this same guard and silently do nothing — the scanner
+      // dialog had already closed, so the merchant was left looking at
+      // the plain form with zero feedback about what just happened.
+      setResult({ kind: "unknown", message: "That didn't look like a valid ticket code." });
+      return;
+    }
+
+    // Only a tenant that has actually picked an event runs this check —
+    // "ALL" is the default and behaves exactly as before. A failed
+    // lookup here (404, network) doesn't block anything: it just falls
+    // through to admit(), which surfaces the real error through the
+    // one path that already handles it.
+    if (eventFilter !== "ALL") {
+      setChecking(true);
+      try {
+        const ticket = await fetchTicketByCode(code);
+        if (String(ticket.productId) !== String(eventFilter)) {
+          setChecking(false);
+          setEventMismatch({ code, ticket });
+          return;
+        }
+      } catch {
+        // Fall through to admit() below.
+      }
+      setChecking(false);
+    }
+
+    await admit(code);
+  };
+
   const handleCheck = (e) => {
     e.preventDefault();
     checkCode(codeInput);
+  };
+
+  const handleAdmitAnyway = async () => {
+    if (!eventMismatch) return;
+    setAdmittingAnyway(true);
+    try {
+      await admit(eventMismatch.code);
+    } finally {
+      setAdmittingAnyway(false);
+      setEventMismatch(null);
+    }
+  };
+
+  const toggleHistory = (code) => {
+    if (openHistoryCode === code) {
+      setOpenHistoryCode(null);
+      return;
+    }
+    setOpenHistoryCode(code);
+    setHistoryState({ loading: true, events: null, error: null });
+    fetchTicketHistory(code)
+      .then((events) => setHistoryState({ loading: false, events, error: null }))
+      .catch((err) =>
+        setHistoryState({
+          loading: false,
+          events: null,
+          error: err?.response?.data?.message || "Could not load history.",
+        }),
+      );
   };
 
   // The scanner hands back whatever the QR encoded — a full verify URL —
@@ -167,6 +262,33 @@ const TicketsList = () => {
     return tickets.filter((t) => t.status === filter);
   }, [tickets, filter]);
 
+  // Every distinct event present in this tenant's own ticket list. A
+  // tenant that has only ever sold one event never sees the picker at
+  // all — see the render below — since there is nothing to scope
+  // against.
+  const events = useMemo(() => {
+    const seen = new Map();
+    for (const t of tickets || []) {
+      if (!seen.has(t.productId)) seen.set(t.productId, t.productTitle);
+    }
+    return [...seen.entries()].map(([productId, productTitle]) => ({ productId, productTitle }));
+  }, [tickets]);
+
+  const selectedEventTitle = useMemo(
+    () => events.find((e) => String(e.productId) === String(eventFilter))?.productTitle,
+    [events, eventFilter],
+  );
+
+  const handleEventFilterChange = (value) => {
+    setEventFilter(value);
+    try {
+      localStorage.setItem(eventFilterKey(tenantSlug), value);
+    } catch {
+      // Best-effort only — a private window or full storage just means
+      // the choice doesn't survive a reload, not a broken door.
+    }
+  };
+
   return (
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
@@ -187,6 +309,27 @@ const TicketsList = () => {
         <Alert severity="info" sx={{ mb: 2 }}>
           Showing your {tickets.length} most recent tickets of {totalCount} total.
         </Alert>
+      )}
+
+      {/* Only shown once there are actually two or more events to mix
+          up — a tenant selling one event's tickets gets no picker and
+          no behaviour change at all. */}
+      {events.length > 1 && (
+        <div className="ticketEventFilter">
+          <label htmlFor="ticketEventFilter">Door for</label>
+          <select
+            id="ticketEventFilter"
+            value={eventFilter}
+            onChange={(e) => handleEventFilterChange(e.target.value)}
+          >
+            <option value="ALL">All events</option>
+            {events.map((e) => (
+              <option key={e.productId} value={e.productId}>
+                {e.productTitle}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
 
       <form className="ticketCheck" onSubmit={handleCheck}>
@@ -298,28 +441,64 @@ const TicketsList = () => {
             </thead>
             <tbody>
               {shown.map((t) => (
-                <tr key={t.id}>
-                  <td className="storeSetupTitleCol" data-label="">
-                    <div className="ticketTitle">{t.productTitle}</div>
-                    {t.customerName && <div className="storeSetupOrderMeta">{t.customerName}</div>}
-                    {t.customerEmail && (
-                      <div className="storeSetupOrderMeta">{t.customerEmail}</div>
-                    )}
-                    <div className="ticketCode">{t.code}</div>
-                  </td>
-                  <td className="storeSetupTypeCol" data-label="">
-                    <span
-                      className={`storeSetupTypeBadge storeSetupStatusBadge--${t.status.toLowerCase()}`}
-                    >
-                      {t.status === "REDEEMED" ? "Used" : "Unused"}
-                    </span>
-                    {t.redeemedAt && (
-                      <div className="storeSetupOrderMeta">
-                        {new Date(t.redeemedAt).toLocaleString()}
-                      </div>
-                    )}
-                  </td>
-                </tr>
+                <React.Fragment key={t.id}>
+                  <tr>
+                    <td className="storeSetupTitleCol" data-label="">
+                      <div className="ticketTitle">{t.productTitle}</div>
+                      {t.customerName && (
+                        <div className="storeSetupOrderMeta">{t.customerName}</div>
+                      )}
+                      {t.customerEmail && (
+                        <div className="storeSetupOrderMeta">{t.customerEmail}</div>
+                      )}
+                      <div className="ticketCode">{t.code}</div>
+                    </td>
+                    <td className="storeSetupTypeCol" data-label="">
+                      <span
+                        className={`storeSetupTypeBadge storeSetupStatusBadge--${t.status.toLowerCase()}`}
+                      >
+                        {t.status === "REDEEMED" ? "Used" : "Unused"}
+                      </span>
+                      {t.redeemedAt && (
+                        <div className="storeSetupOrderMeta">
+                          {new Date(t.redeemedAt).toLocaleString()}
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className="ticketHistoryToggle"
+                        onClick={() => toggleHistory(t.code)}
+                      >
+                        {openHistoryCode === t.code ? "Hide history" : "History"}
+                      </button>
+                    </td>
+                  </tr>
+                  {openHistoryCode === t.code && (
+                    <tr className="ticketHistoryRow">
+                      <td colSpan={2}>
+                        {historyState?.loading && <CircularProgress size={16} />}
+                        {historyState?.error && (
+                          <span className="ticketHistoryError">{historyState.error}</span>
+                        )}
+                        {historyState?.events && historyState.events.length === 0 && (
+                          <span className="ticketHistoryEmpty">Never scanned.</span>
+                        )}
+                        {historyState?.events && historyState.events.length > 0 && (
+                          <ul className="ticketHistoryList">
+                            {historyState.events.map((ev) => (
+                              <li key={ev.id}>
+                                <strong>{ev.type === "REDEEMED" ? "Admitted" : "Undone"}</strong>
+                                {" — "}
+                                {new Date(ev.createdAt).toLocaleString()}
+                                {ev.actorName ? ` by ${ev.actorName}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
@@ -335,6 +514,23 @@ const TicketsList = () => {
         busy={undoing}
         onConfirm={handleUndo}
         onClose={() => setConfirmingUndo(false)}
+      />
+
+      <ConfirmDialog
+        open={!!eventMismatch}
+        title="Wrong event?"
+        message={
+          eventMismatch
+            ? `This ticket is for "${eventMismatch.ticket?.productTitle}", not ` +
+              `"${selectedEventTitle}" — the event this door is currently checking. ` +
+              `Admit it anyway?`
+            : ""
+        }
+        confirmLabel="Admit anyway"
+        confirmColor="warning"
+        busy={admittingAnyway}
+        onConfirm={handleAdmitAnyway}
+        onClose={() => setEventMismatch(null)}
       />
     </div>
   );

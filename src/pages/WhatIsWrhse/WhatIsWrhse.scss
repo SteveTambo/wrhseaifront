@@ -930,6 +930,17 @@ $wiw-accent-soft: #b98bff;
     font-variant-numeric: tabular-nums;
   }
 
+  // ------------------------------------------------- Collecting an order
+  // White, so it separates from the grey --door section directly above it.
+  // Reuses the door section's own grid, figure and step classes — it is
+  // the same layout telling the same kind of story, and a parallel set of
+  // near-identical rules would have drifted the first time one was
+  // touched.
+  .wiwSection--collect {
+    background: #fff;
+    border-bottom: 1px solid $wiw-line;
+  }
+
   // ------------------------------------------------------------------- CTA
   .wiwCta {
     text-align: center;

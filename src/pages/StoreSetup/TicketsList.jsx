@@ -131,7 +131,6 @@ const TicketsList = () => {
       .catch((err) => setError(err?.response?.data?.message || "Could not load your tickets."));
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, [filter, eventFilter, search, page]);
 
   // Arriving from /verify/:code — the merchant scanned a ticket with their

@@ -9,9 +9,10 @@ import useFetch from "../../hooks/useFetch";
 // each) — omit either to mean "no filter on that dimension." areaSlug is
 // the alternative scope (a cross-store Area feed) — pass at most one of
 // tenantSlug/areaSlug.
-const List = ({ tenantSlug, areaSlug, categories = [], subCats = [], maxPrice, sort }) => {
+const List = ({ tenantSlug, shareToken, areaSlug, categories = [], subCats = [], maxPrice, sort }) => {
   const { data, loading, error } = useFetch("/products", {
     ...(tenantSlug && { tenantSlug }),
+    ...(shareToken && { shareToken }),
     ...(areaSlug && { areaSlug }),
     ...(categories.length > 0 && { categoryIds: categories.join(",") }),
     ...(subCats.length > 0 && { subCategoryIds: subCats.join(",") }),
@@ -28,7 +29,7 @@ const List = ({ tenantSlug, areaSlug, categories = [], subCats = [], maxPrice, s
       ) : data?.length === 0 ? (
         <p>No products match those filters.</p>
       ) : (
-        data?.map((item) => <Card item={item} key={item.id} />)
+        data?.map((item) => <Card item={item} shareToken={shareToken} key={item.id} />)
       )}
     </div>
   );

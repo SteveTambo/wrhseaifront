@@ -62,7 +62,7 @@ const StoreSetupLayout = () => {
   // "the saved-key check itself failed," so the signpost can say so
   // instead of unconditionally implying no key has ever been saved.
   const [checkSavedFailed, setCheckSavedFailed] = useState(false);
-  const [error, setError] = useState(null);
+  const [error] = useState(null);
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   // null | "error" — a failed onboarding-state check used to fail open

@@ -28,3 +28,8 @@ export async function fetchStore(tenantSlug, { buyerCountry } = {}) {
   const { data } = await makeRequest.get(`/stores/${tenantSlug}`, { params: { buyerCountry } });
   return data.data;
 }
+
+export async function fetchPrivateStore(shareToken, { buyerCountry } = {}) {
+  const { data } = await makeRequest.get(`/stores/private/${shareToken}`, { params: { buyerCountry } });
+  return data.data;
+}

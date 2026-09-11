@@ -81,6 +81,10 @@ const router = createBrowserRouter([
         element: <Area />,
       },
       {
+        path: "/store/private/:shareToken",
+        element: <Store />,
+      },
+      {
         path: "/store/:tenantSlug",
         element: <Store />,
       },

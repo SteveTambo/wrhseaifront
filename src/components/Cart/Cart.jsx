@@ -414,9 +414,6 @@ const Cart = ({ onClose }) => {
   // Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
   const totalAmount = () => netAmount() + vatAmount() + transactionFee();
 
-  // Kept for display compatibility with the rest of the component (subtotal only).
-  const totalPrice = () => netAmount().toFixed(2);
-
   // ─── Consignment / supplier settlement helpers ────────────────────────────
   // Expects each product in the cart to carry `isConsignment` (bool) and
   // `supplierWallet` (string) fields — populate these from the product API

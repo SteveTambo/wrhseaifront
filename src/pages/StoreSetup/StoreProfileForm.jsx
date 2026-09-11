@@ -13,6 +13,7 @@ import { fetchAreas } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
 import ImageField from "../../components/ImageField/ImageField";
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
@@ -43,17 +44,22 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // buyer-side filtering this setting drives.
     shippingScope: "LOCAL",
     country: "",
+    isPublic: true,
+    acceptsDonations: false,
+    donationReason: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [shareToken, setShareToken] = useState(null);
 
   useEffect(() => {
     Promise.all([fetchAreas(), fetchMyStoreProfile()])
       .then(([areaList, myStore]) => {
         setAreas(areaList);
         if (myStore) {
+          setShareToken(myStore.shareToken || null);
           setForm({
             name: myStore.name || "",
             description: myStore.description || "",
@@ -62,6 +68,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             areaSlug: myStore.area?.slug || "",
             shippingScope: myStore.shippingScope || "LOCAL",
             country: myStore.country || "",
+            isPublic: myStore.isPublic !== false,
+            acceptsDonations: myStore.acceptsDonations || false,
+            donationReason: myStore.donationReason || "",
           });
         } else if (areaList.length > 0) {
           setForm((f) => ({ ...f, areaSlug: areaList[0].slug }));
@@ -86,10 +95,15 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setError("Please select a country for local shipping.");
       return;
     }
+    if (form.acceptsDonations && !form.donationReason) {
+      setError("Please choose why you are asking for donations.");
+      return;
+    }
 
     setSaving(true);
     try {
       const saved = await setMyStoreProfile(form);
+      setShareToken(saved.shareToken || null);
       setSuccess("Store profile saved.");
       onSaved?.(saved);
     } catch (err) {
@@ -209,6 +223,78 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
                   {getCountryName(code)}
                 </MenuItem>
               ))}
+            </Select>
+          </FormControl>
+        )}
+
+        <FormControl fullWidth margin="normal">
+          <InputLabel id="store-visibility-label">Store visibility</InputLabel>
+          <Select
+            labelId="store-visibility-label"
+            label="Store visibility"
+            value={form.isPublic ? "public" : "private"}
+            onChange={(e) => setForm((f) => ({ ...f, isPublic: e.target.value === "public" }))}
+          >
+            <MenuItem value="public">Public — show in marketplace areas</MenuItem>
+            <MenuItem value="private">Private — only people with your link can view it</MenuItem>
+          </Select>
+        </FormControl>
+
+        {!form.isPublic && shareToken && (
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Private store link"
+            value={`${window.location.origin}/store/private/${shareToken}`}
+            helperText="Share this unique link with people you want to visit your store."
+            InputProps={{
+              readOnly: true,
+              endAdornment: (
+                <Button
+                  size="small"
+                  startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
+                  onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/store/private/${shareToken}`)}
+                >
+                  Copy
+                </Button>
+              ),
+            }}
+          />
+        )}
+
+        <FormControl fullWidth margin="normal">
+          <InputLabel id="donations-enabled-label">Donations</InputLabel>
+          <Select
+            labelId="donations-enabled-label"
+            label="Donations"
+            value={form.acceptsDonations ? "enabled" : "disabled"}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                acceptsDonations: e.target.value === "enabled",
+                donationReason: e.target.value === "enabled" ? f.donationReason : "",
+              }))
+            }
+          >
+            <MenuItem value="disabled">Donations off</MenuItem>
+            <MenuItem value="enabled">Accept donations</MenuItem>
+          </Select>
+        </FormControl>
+
+        {form.acceptsDonations && (
+          <FormControl fullWidth margin="normal" required>
+            <InputLabel id="donation-reason-label">Donation reason</InputLabel>
+            <Select
+              labelId="donation-reason-label"
+              label="Donation reason"
+              value={form.donationReason}
+              onChange={setField("donationReason")}
+            >
+              <MenuItem value="Community support">Community support</MenuItem>
+              <MenuItem value="Keep our small business growing">Keep our small business growing</MenuItem>
+              <MenuItem value="Fund a creative project">Fund a creative project</MenuItem>
+              <MenuItem value="Support a charitable cause">Support a charitable cause</MenuItem>
+              <MenuItem value="Help with emergency recovery">Help with emergency recovery</MenuItem>
             </Select>
           </FormControl>
         )}

@@ -1,0 +1,59 @@
+$donate-purple: #7c3aed;
+$donate-purple-dark: #6d28d9;
+
+.donateTrigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 6px 14px;
+  background: $donate-purple;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: $donate-purple-dark;
+    }
+  }
+}
+
+.donate-pay-btn {
+  background: $donate-purple !important;
+  color: #fff !important;
+
+  &:hover {
+    background: $donate-purple-dark !important;
+  }
+
+  &.Mui-disabled {
+    background: rgba($donate-purple, 0.4) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+}
+
+.donateAmountPresets {
+  display: flex;
+  width: 100%;
+  margin: 8px 0 4px;
+
+  .MuiToggleButton-root {
+    flex: 1;
+    text-transform: none;
+    font-weight: 600;
+
+    &.Mui-selected {
+      background: $donate-purple;
+      color: #fff;
+
+      &:hover {
+        background: $donate-purple-dark;
+      }
+    }
+  }
+}

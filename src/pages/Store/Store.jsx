@@ -7,11 +7,12 @@ import List from "../../components/List/List";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
-import { fetchStore } from "../../api/marketplaceApi";
+import { fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ReportModal from "../../components/ReportModal/ReportModal";
+import Donate from "../../components/Donate/Donate";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./Store.scss";
 
@@ -29,7 +30,7 @@ const STORE_REPORT_REASONS = [
 // tile (single-select, like a tab) or a sub-category chip (multi-select)
 // rather than navigating between category pages.
 const Store = () => {
-  const { tenantSlug } = useParams();
+  const { tenantSlug, shareToken } = useParams();
 
   const [store, setStore] = useState(null);
   const [storeError, setStoreError] = useState(false);
@@ -53,7 +54,7 @@ const Store = () => {
     description:
       store?.description ||
       (store?.name ? `Shop ${store.name} on WRHSE — pay in USDC from your own Solana wallet.` : undefined),
-    path: `/store/${tenantSlug}`,
+    path: shareToken ? `/store/private/${shareToken}` : `/store/${tenantSlug}`,
   });
 
   // A LOCAL store outside the buyer's own country 404s here exactly like
@@ -77,13 +78,18 @@ const Store = () => {
     if (buyerCountry === undefined) return;
     setStore(null);
     setStoreError(false);
-    fetchStore(tenantSlug, { buyerCountry })
+    const loadStore = shareToken
+      ? fetchPrivateStore(shareToken, { buyerCountry })
+      : fetchStore(tenantSlug, { buyerCountry });
+    loadStore
       .then(setStore)
       .catch(() => setStoreError(true));
-  }, [tenantSlug, buyerCountry]);
+  }, [tenantSlug, shareToken, buyerCountry]);
 
-  const { data: categories } = useFetch("/categories", { tenantSlug, sort: "title:asc" });
-  const { data: subCategories } = useFetch("/sub-categories", { tenantSlug, sort: "title:asc" });
+  const storeTenantSlug = store?.tenantSlug || tenantSlug;
+
+  const { data: categories } = useFetch("/categories", { tenantSlug: storeTenantSlug, sort: "title:asc" });
+  const { data: subCategories } = useFetch("/sub-categories", { tenantSlug: storeTenantSlug, sort: "title:asc" });
 
   if (storeError) {
     return <div className="storePage storeNotFound">This store couldn't be found.</div>;
@@ -129,15 +135,23 @@ const Store = () => {
               )
             )}
           </div>
-          {isAuthenticated && store?.id && (
-            <button
-              type="button"
-              className="reportTrigger"
-              onClick={() => setShowReportModal(true)}
-            >
-              <FlagOutlinedIcon fontSize="inherit" /> Report
-            </button>
-          )}
+          <div className="storeBannerActions">
+            {store?.id && store.acceptsDonations && (
+              <div className="storeDonation">
+                <Donate store={store} />
+                {store.donationReason && <span>{store.donationReason}</span>}
+              </div>
+            )}
+            {isAuthenticated && store?.id && (
+              <button
+                type="button"
+                className="reportTrigger"
+                onClick={() => setShowReportModal(true)}
+              >
+                <FlagOutlinedIcon fontSize="inherit" /> Report
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -173,7 +187,8 @@ const Store = () => {
 
         <div className="right">
           <List
-            tenantSlug={tenantSlug}
+            tenantSlug={storeTenantSlug}
+            shareToken={shareToken}
             categories={activeCategoryId !== null ? [activeCategoryId] : []}
             subCats={selectedSubCats}
             maxPrice={maxPrice}

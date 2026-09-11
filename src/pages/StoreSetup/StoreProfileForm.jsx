@@ -3,6 +3,10 @@ import {
   Alert,
   Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   InputLabel,
   MenuItem,
@@ -14,6 +18,7 @@ import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileAp
 import ImageField from "../../components/ImageField/ImageField";
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
@@ -53,6 +58,14 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [shareToken, setShareToken] = useState(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState(null);
+  const [qrDialogOpen, setQrDialogOpen] = useState(false);
+  const [qrError, setQrError] = useState(null);
+  const [qrGenerating, setQrGenerating] = useState(false);
+
+  const privateStoreUrl = shareToken
+    ? `${window.location.origin}/store/private/${shareToken}`
+    : null;
 
   useEffect(() => {
     Promise.all([fetchAreas(), fetchMyStoreProfile()])
@@ -82,6 +95,31 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   const setField = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   const setValue = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
+
+  const showQrCode = async () => {
+    if (!privateStoreUrl) return;
+
+    setQrDialogOpen(true);
+    setQrError(null);
+    setQrCodeUrl(null);
+    setQrGenerating(true);
+    try {
+      // The share token is unique to this private store, so the encoded
+      // URL — and therefore the QR code — is unique as well.
+      const QRCode = await import("qrcode");
+      setQrCodeUrl(
+        await QRCode.toDataURL(privateStoreUrl, {
+          width: 320,
+          margin: 2,
+          errorCorrectionLevel: "M",
+        })
+      );
+    } catch {
+      setQrError("Could not generate the QR code. Please try again.");
+    } finally {
+      setQrGenerating(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -245,18 +283,27 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             fullWidth
             margin="normal"
             label="Private store link"
-            value={`${window.location.origin}/store/private/${shareToken}`}
+            value={privateStoreUrl}
             helperText="Share this unique link with people you want to visit your store."
             InputProps={{
               readOnly: true,
               endAdornment: (
-                <Button
-                  size="small"
-                  startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
-                  onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/store/private/${shareToken}`)}
-                >
-                  Copy
-                </Button>
+                <>
+                  <Button
+                    size="small"
+                    startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
+                    onClick={() => navigator.clipboard?.writeText(privateStoreUrl)}
+                  >
+                    Copy
+                  </Button>
+                  <Button
+                    size="small"
+                    startIcon={<QrCode2OutlinedIcon fontSize="small" />}
+                    onClick={showQrCode}
+                  >
+                    QR code
+                  </Button>
+                </>
               ),
             }}
           />
@@ -314,6 +361,26 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           {saving ? <CircularProgress size={22} /> : "Save changes"}
         </Button>
       </form>
+
+      <Dialog open={qrDialogOpen} onClose={() => setQrDialogOpen(false)} aria-labelledby="private-store-qr-title">
+        <DialogTitle id="private-store-qr-title">Private store QR code</DialogTitle>
+        <DialogContent sx={{ textAlign: "center" }}>
+          {qrGenerating && <CircularProgress aria-label="Generating QR code" />}
+          {qrError && <Alert severity="error">{qrError}</Alert>}
+          {!qrGenerating && qrCodeUrl && (
+            <img
+              src={qrCodeUrl}
+              alt="QR code for your private store link"
+              width="320"
+              height="320"
+              style={{ display: "block", maxWidth: "100%", height: "auto", margin: "0 auto" }}
+            />
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setQrDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };

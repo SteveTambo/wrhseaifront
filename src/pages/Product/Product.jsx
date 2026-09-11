@@ -6,13 +6,13 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import useFetch from "../../hooks/useFetch";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../redux/cartReducer";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
 import { showToast } from "../../lib/toastStore";
-import { fetchStore } from "../../api/marketplaceApi";
+import { fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
@@ -27,6 +27,8 @@ const PRODUCT_REPORT_REASONS = [
 
 const Product = () => {
   const id = useParams().id;
+  const [searchParams] = useSearchParams();
+  const shareToken = searchParams.get("store");
   const [selectedImg, setSelectedImg] = React.useState("img");
   const [store, setStore] = React.useState(null);
   const [qty, setQty] = React.useState(1);
@@ -34,7 +36,7 @@ const Product = () => {
 
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const { data, loading, error } = useFetch(`/products/${id}`);
+  const { data, loading } = useFetch(`/products/${id}`);
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -123,10 +125,11 @@ const Product = () => {
   // Store profile yet — the product itself is still viewable either way.
   React.useEffect(() => {
     if (!data?.tenantSlug) return;
-    fetchStore(data.tenantSlug)
+    const loadStore = shareToken ? fetchPrivateStore(shareToken) : fetchStore(data.tenantSlug);
+    loadStore
       .then(setStore)
       .catch(() => setStore(null));
-  }, [data?.tenantSlug]);
+  }, [data?.tenantSlug, shareToken]);
 
   const handleAddToCart = () => {
     dispatch(

@@ -28,6 +28,9 @@ export async function setMyStoreProfile({
   areaSlug,
   shippingScope,
   country,
+  isPublic,
+  acceptsDonations,
+  donationReason,
 }) {
   const { data } = await client.put("/stores/me", {
     name,
@@ -37,6 +40,9 @@ export async function setMyStoreProfile({
     areaSlug,
     shippingScope,
     country,
+    isPublic,
+    acceptsDonations,
+    donationReason,
   });
   return data.data;
 }

@@ -80,12 +80,35 @@
         }
       }
 
+      .storeBannerActions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+
+      .storeDonation {
+        display: grid;
+        gap: 4px;
+
+        span {
+          align-self: center;
+          max-width: 190px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.16);
+          font-size: 0.7rem;
+          line-height: 1.25;
+          text-align: center;
+        }
+      }
+
       .reportTrigger {
         display: flex;
         align-items: center;
         gap: 4px;
         flex-shrink: 0;
-        margin-left: auto;
         padding: 6px 12px;
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.3);
@@ -141,7 +164,7 @@
       padding: 16px 20px;
       flex-wrap: wrap;
 
-      .reportTrigger {
+      .storeBannerActions {
         margin-left: 0;
       }
     }

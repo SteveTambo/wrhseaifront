@@ -18,13 +18,13 @@ const EVENT_STAGE_LABELS = {
   sold_out: "Sold out",
 };
 
-const Card = ({ item, storeName }) => {
+const Card = ({ item, storeName, shareToken }) => {
   const mainImage = item?.img || "";
   const secondaryImage = item?.img2 || mainImage;
   const stageLabel = EVENT_STAGE_LABELS[item?.eventStage];
 
   return (
-    <Link className="link" to={`/product/${item.id}`}>
+    <Link className="link" to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}>
       <div className="card">
         <div className="image">
           {/* The stage wins over "New Season" when both apply: for a

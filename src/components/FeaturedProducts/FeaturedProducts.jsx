@@ -110,7 +110,7 @@ const FeaturedProducts = ({ title, description, query }) => {
               ))
             : isEmpty
               ? Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
-                  <CardPlaceholder key={i} />
+                  <CardPlaceholder key={i} index={i} category={title} />
                 ))
               : data?.map((item) => <Card item={item} key={item.id} />)}
         </div>

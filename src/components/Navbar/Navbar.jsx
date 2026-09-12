@@ -484,20 +484,6 @@ const Navbar = () => {
                   <Link className="link" to="/account/store" onClick={closeMobileMenu}>
                     My store
                   </Link>
-                  {/* Rendered from the flag on /account/me, which is a
-                      convenience only — every admin route re-checks it
-                      server-side, so a forged flag reveals a link that
-                      then 404s. */}
-                  {currentUser?.isAdmin && (
-                    <>
-                      <Link className="link" to="/admin/stores" onClick={closeMobileMenu}>
-                        Store review
-                      </Link>
-                      <Link className="link" to="/admin/reports" onClick={closeMobileMenu}>
-                        Reports
-                      </Link>
-                    </>
-                  )}
                   <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
                     {loggingOut ? "Logging out…" : "Log out"}
                   </button>
@@ -669,29 +655,6 @@ const Navbar = () => {
                       >
                         Store setup
                       </Link>
-                      {/* The account menu exists twice — this desktop
-                          dropdown and the mobile sheet above — so an entry
-                          added to one is silently missing from the other.
-                          Both are gated on the same flag; the routes
-                          re-check it server-side regardless. */}
-                      {currentUser?.isAdmin && (
-                        <>
-                          <Link
-                            className="link"
-                            to="/admin/stores"
-                            onClick={() => setAccountMenuOpen(false)}
-                          >
-                            Store review
-                          </Link>
-                          <Link
-                            className="link"
-                            to="/admin/reports"
-                            onClick={() => setAccountMenuOpen(false)}
-                          >
-                            Reports
-                          </Link>
-                        </>
-                      )}
                       <button className="accountMenuLogout" onClick={handleLogout} disabled={loggingOut}>
                         {loggingOut ? "Logging out…" : "Log out"}
                       </button>

@@ -430,6 +430,42 @@ const COLLECT_STEPS = [
   },
 ];
 
+// Public vs private store copy. Mirrors exactly what store.controller.js
+// and StoreProfileForm.jsx implement: isPublic=true goes through the vetting
+// queue and appears in area directories; isPublic=false is auto-approved,
+// never listed, and reachable only via the shareToken URL. Both live
+// permanently on the same checkout infrastructure — the distinction is
+// purely about who can discover the storefront.
+const PUBLIC_STORE_POINTS = [
+  {
+    title: "Listed in marketplace areas",
+    body: "A public store appears in Fashion, Merchandise, Accessories or Events alongside every other approved storefront. Buyers browsing the marketplace can find it without a direct link.",
+  },
+  {
+    title: "Reviewed before it goes live",
+    body: "Because buyers pay merchants directly with no escrow to fall back on, every public store is vetted first. It stays invisible until that review clears — the only real protection a buyer has before money changes hands.",
+  },
+  {
+    title: "The same checkout, the same fees",
+    body: "Going public doesn't change how payment works or what WRHSE charges. The 1.6% transaction fee applies the same way. The only difference is discoverability.",
+  },
+];
+
+const PRIVATE_STORE_POINTS = [
+  {
+    title: "Only people with your link can see it",
+    body: "A private store is never shown in any area directory and never appears in search. It's reachable exclusively via the unique link WRHSE generates for it — share that, and whoever has it can browse and buy.",
+  },
+  {
+    title: "No review queue",
+    body: "Private stores are approved automatically. There's no wait — set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
+  },
+  {
+    title: "Switching to public starts a fresh review",
+    body: "Moving a private store into the public marketplace deliberately resets its status to pending and routes it through the same vetting as any other new public store. A private approval doesn't carry over.",
+  },
+];
+
 const ASSISTANT_POINTS = [
   {
     title: "It answers the buying questions",
@@ -856,6 +892,71 @@ function WhatIsWrhse() {
             </Link>
           </Reveal>
         </div>
+      </section>
+
+      {/* -------------------------------------------------- Store visibility */}
+      {/* isPublic and shareToken are the two fields that drive this in the
+          stack. store.controller.js's setMe: isPublic=false auto-approves
+          and generates shareToken; isPublic=true starts a PENDING review
+          and the store is hidden until APPROVED. findPrivate uses shareToken
+          for direct-link access; the public find/findOne both require
+          isPublic=true to return a row. Keep copy in step with that logic. */}
+      <section className="wiwSection wiwSection--storeVisibility">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Store visibility</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Public listing or <span>private link.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              Every storefront on WRHSE is either public or private. The choice
+              is a single toggle in your store profile, and it controls whether
+              the marketplace can surface your store to strangers — or whether
+              only the people you hand a link to can find it at all.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwStoreVisGrid">
+          <div className="wiwStoreVisSide">
+            <Reveal className="wiwStoreVisLabel" delay={80}>
+              Public store
+            </Reveal>
+            <div className="wiwFeatureGrid wiwFeatureGrid--vis">
+              {PUBLIC_STORE_POINTS.map((card, i) => (
+                <Reveal key={card.title} className="wiwCard" delay={100 + i * 90}>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
+          <div className="wiwStoreVisDivider" aria-hidden="true" />
+
+          <div className="wiwStoreVisSide">
+            <Reveal className="wiwStoreVisLabel wiwStoreVisLabel--private" delay={80}>
+              Private store
+            </Reveal>
+            <div className="wiwFeatureGrid wiwFeatureGrid--vis">
+              {PRIVATE_STORE_POINTS.map((card, i) => (
+                <Reveal key={card.title} className="wiwCard" delay={100 + i * 90}>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <Reveal className="wiwNote" delay={360}>
+          <p>
+            The toggle is in your store profile under <strong>Store
+            visibility</strong>. Public stores default to private while
+            the review is in progress — they become visible the moment the
+            review clears, without any further action from you.
+          </p>
+        </Reveal>
       </section>
 
       {/* -------------------------------------------------------------- Fees */}

@@ -1,0 +1,74 @@
+import fs from "node:fs";
+import path from "node:path";
+import express from "express";
+
+const isProd = process.env.NODE_ENV === "production";
+const port = process.env.PORT || 5173;
+
+async function createServer() {
+  const app = express();
+
+  let vite;
+  if (!isProd) {
+    const { createServer: createViteServer } = await import("vite");
+    vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "custom",
+    });
+    app.use(vite.middlewares);
+  } else {
+    const compression = (await import("compression").catch(() => null))?.default;
+    if (compression) app.use(compression());
+    const sirv = (await import("sirv")).default;
+    app.use(
+      sirv("dist", {
+        extensions: [],
+        gzip: true,
+        single: false,
+      })
+    );
+  }
+
+  // Express 5's path matcher requires a named wildcard. The braced form
+  // includes `/` itself as well as every nested frontend route.
+  app.use("/{*splat}", async (req, res) => {
+    const url = req.originalUrl;
+
+    try {
+      let template;
+      let render;
+
+      if (!isProd) {
+        template = fs.readFileSync(path.resolve("index.html"), "utf-8");
+        template = await vite.transformIndexHtml(url, template);
+        render = (await vite.ssrLoadModule("/src/entry-server.jsx")).render;
+      } else {
+        // `dist/index.html` is replaced with the pre-rendered home page at
+        // build time. Keep a separate untouched shell for runtime SSR so a
+        // dynamic route never inherits the home page's HTML.
+        template = fs.readFileSync(path.resolve("dist/ssr-template.html"), "utf-8");
+        render = (await import("./dist/server/entry-server.js")).render;
+      }
+
+      const fullUrl = `${req.protocol}://${req.get("host")}${url}`;
+      const rendered = await render(fullUrl);
+
+      if (rendered.response) {
+        return res.redirect(rendered.response.status, rendered.response.headers.get("Location"));
+      }
+
+      const html = template.replace('<div id="root"></div>', `<div id="root">${rendered.html || ""}</div>`);
+      res.status(200).set({ "Content-Type": "text/html" }).end(html);
+    } catch (e) {
+      if (vite) vite.ssrFixStacktrace(e);
+      console.error(e.stack);
+      res.status(500).end(e.stack);
+    }
+  });
+
+  app.listen(port, () => {
+    console.log(`SSR server running at http://localhost:${port}`);
+  });
+}
+
+createServer();

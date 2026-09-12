@@ -6,12 +6,13 @@
 const keyFor = (userId) => `wrhse_orders_last_seen_${userId}`;
 
 export function getLastSeenOrdersAt(userId) {
-  if (!userId) return 0;
+  if (!userId || typeof localStorage === "undefined") return 0;
   const raw = localStorage.getItem(keyFor(userId));
   return raw ? Number(raw) : 0;
 }
 
 export function markOrdersSeen(userId) {
-  if (!userId) return;
+  if (!userId || typeof localStorage === "undefined") return;
   localStorage.setItem(keyFor(userId), String(Date.now()));
 }
+

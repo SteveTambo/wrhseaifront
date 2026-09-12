@@ -18,13 +18,19 @@ const FALLBACK_COUNTRY = "ke";
 let inFlight = null;
 
 export async function detectCountry() {
-  try {
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-    if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
-      return cached.country;
+  if (typeof localStorage !== "undefined") {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+        return cached.country;
+      }
+    } catch {
+      // Corrupt/unexpected cache shape — fall through and re-fetch.
     }
-  } catch {
-    // Corrupt/unexpected cache shape — fall through and re-fetch.
+  }
+
+  if (typeof window === "undefined") {
+    return FALLBACK_COUNTRY;
   }
 
   if (inFlight) return inFlight;
@@ -40,9 +46,12 @@ export async function detectCountry() {
       const data = await res.json();
       const country = (data.country_code || FALLBACK_COUNTRY).toLowerCase();
 
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
+      }
       return country;
     } catch {
+
       // Third-party API down/blocked/offline — the flag is cosmetic, never
       // block the navbar on it. Not cached: a transient failure shouldn't
       // pin the fallback country in localStorage for 24h.

@@ -39,12 +39,20 @@ if (!isNative() && "serviceWorker" in navigator) {
     .catch((err) => console.warn("Service worker registration skipped:", err));
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const rootElement = document.getElementById("root");
+const appElement = (
   <React.StrictMode>
     <Provider store={store}>
       <PersistGate loading={"loading"} persistor={persistor}>
         <App />
       </PersistGate>
     </Provider>
-  </React.StrictMode>,
+  </React.StrictMode>
 );
+
+if (rootElement.hasChildNodes()) {
+  ReactDOM.hydrateRoot(rootElement, appElement);
+} else {
+  ReactDOM.createRoot(rootElement).render(appElement);
+}
+

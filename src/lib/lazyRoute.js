@@ -54,6 +54,7 @@ export function lazyRoute(factory) {
       clearFlag();
       return mod;
     } catch (err) {
+      if (typeof window === "undefined") throw err;
       if (readFlag()) throw err;
 
       writeFlag();
@@ -64,5 +65,6 @@ export function lazyRoute(factory) {
       // the frames before the page goes away.
       return new Promise(() => {});
     }
+
   });
 }

@@ -21,6 +21,7 @@ export const WALLET_PROVIDERS = {
     // This only ever exists in a real browser — never inside the native
     // Android WebView — so it's naturally a no-op there.
     getProvider: () => {
+      if (typeof window === "undefined") return null;
       if (window?.phantom?.solana?.isPhantom) return window.phantom.solana;
       if (window?.solana?.isPhantom) return window.solana;
       return null;
@@ -33,6 +34,7 @@ export const WALLET_PROVIDERS = {
     downloadUrl: "https://solflare.com/",
     // Solflare injects at window.solflare. Same story as Phantom above.
     getProvider: () => {
+      if (typeof window === "undefined") return null;
       if (window?.solflare?.isSolflare) return window.solflare;
       return null;
     },
@@ -64,17 +66,21 @@ export function listWalletProviders() {
 // Persist which wallet the user picked, so a page refresh (or Cart.jsx,
 // in a different component) knows which injected provider to talk to.
 export function setStoredWalletId(id) {
+  if (typeof localStorage === "undefined") return;
   localStorage.setItem("walletProviderId", id);
 }
 
 export function getStoredWalletId() {
+  if (typeof localStorage === "undefined") return null;
   return localStorage.getItem("walletProviderId");
 }
 
 export function clearStoredWallet() {
+  if (typeof localStorage === "undefined") return;
   localStorage.removeItem("walletProviderId");
   localStorage.removeItem("walletAddress");
 }
+
 
 // The function Cart.jsx (and Navbar's reconnect-on-mount) should call
 // instead of reading window.solana directly. Returns null if no

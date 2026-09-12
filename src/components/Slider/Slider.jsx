@@ -55,8 +55,9 @@ const Slider = () => {
               // Only the visible slide is worth the bandwidth up front;
               // the rest are behind an arrow tap that may never come.
               loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "low"}
+              fetchpriority={i === 0 ? "high" : "low"}
               decoding={i === 0 ? "sync" : "async"}
+
             />
           </picture>
         ))}

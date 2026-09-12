@@ -24,9 +24,11 @@ const Mwa = registerPlugin("Mwa");
 // adapter instance for the current app process; never revive a token saved by
 // an older build, which may be for Devnet or Testnet.
 function clearLegacyAuthTokens() {
+  if (typeof localStorage === "undefined") return;
   localStorage.removeItem("mwaAuthToken");
   localStorage.removeItem("mwaAuthCluster");
 }
+
 
 // True only on an actual Android device/emulator running the Capacitor
 // build — never in a regular browser tab, even on an Android phone's Chrome.

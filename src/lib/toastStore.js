@@ -36,6 +36,12 @@ export function hideToast(id) {
   emitChange();
 }
 
-export function useToasts() {
-  return useSyncExternalStore(subscribe, getSnapshot);
+const EMPTY_TOASTS = [];
+function getServerSnapshot() {
+  return EMPTY_TOASTS;
 }
+
+export function useToasts() {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+

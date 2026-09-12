@@ -768,6 +768,65 @@ $wiw-accent-soft: #b98bff;
     margin-top: 28px;
   }
 
+  // -------------------------------------------- Store visibility (public/private)
+  // Sits between --sellers and --fees. Grey background so it alternates
+  // with the white --sellers block above it, matching the existing
+  // --solana/#fafafa / --assistant/white / --sellers/#fafafa rhythm.
+  .wiwSection--storeVisibility {
+    background: #fafafa;
+    border-bottom: 1px solid $wiw-line;
+  }
+
+  // Two columns — Public | divider | Private — at normal width; stacks
+  // to one column on phones where the cards already reflow via auto-fit.
+  .wiwStoreVisGrid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwStoreVisSide {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  // "Public store" / "Private store" heading label above each column.
+  // Uses the kicker type treatment: same family, same caps, just the
+  // colour distinguishes the two.
+  .wiwStoreVisLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $wiw-accent;
+
+    &--private {
+      color: $wiw-muted;
+    }
+  }
+
+  // A 1px vertical rule between the two halves. Transparent at the ends
+  // so it fades rather than hard-stopping at the card edges.
+  .wiwStoreVisDivider {
+    align-self: stretch;
+    background: linear-gradient(to bottom, transparent, $wiw-line 15%, $wiw-line 85%, transparent);
+  }
+
+  // The card grid inside each side. Locks to a single column so cards
+  // stack vertically rather than running side-by-side within the half —
+  // the outer grid already provides the two-up comparison layout.
+  .wiwFeatureGrid--vis {
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+
   // ------------------------------------------------------------------ Fees
   // White, so it separates from the grey --sellers section directly above
   // it rather than reading as more of the same block.
@@ -1012,6 +1071,17 @@ $wiw-accent-soft: #b98bff;
     .wiwSolanaGrid,
     .wiwAssistantStage {
       grid-template-columns: 1fr;
+    }
+
+    // Two-column comparison collapses to a single stacked column; the
+    // vertical divider disappears with it since it only makes sense in
+    // the side-by-side layout.
+    .wiwStoreVisGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .wiwStoreVisDivider {
+      display: none;
     }
 
     .wiwSectionHead--left {

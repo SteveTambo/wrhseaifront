@@ -4,6 +4,9 @@
   "main": "worker/index.js",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "www.wrhse.top", "custom_domain": true }
+  ],
   "assets": {
     "directory": "dist",
     "not_found_handling": "none"

@@ -24,7 +24,24 @@
   "workers_dev": false,
   "assets": {
     "directory": "dist",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+
+    // scripts/prerender.mjs writes directory-style output —
+    // dist/what-is-wrhse/index.html, dist/area/fashion/index.html — and
+    // Cloudflare's default "auto-trailing-slash" therefore treats
+    // /what-is-wrhse/ as the canonical spelling and 307s /what-is-wrhse to
+    // it. But every URL this site declares uses the NO-slash form: the
+    // canonical link and og:url built by src/hooks/useDocumentMeta.js, and
+    // every <loc> in public/sitemap.xml and scripts/generate-sitemap.mjs.
+    //
+    // So a crawler took a sitemap URL, got redirected, landed on a page
+    // whose rel=canonical pointed back at the URL it had just been
+    // redirected away from. Every indexable page contradicted itself.
+    //
+    // "drop-trailing-slash" inverts it: /what-is-wrhse serves 200 directly
+    // and /what-is-wrhse/ redirects to it, which is the form the sitemap,
+    // the canonical tags and og:url already agree on.
+    "html_handling": "drop-trailing-slash"
   },
   "rules": [
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }

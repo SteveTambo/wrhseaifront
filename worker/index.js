@@ -37,8 +37,12 @@ export default {
         html = html.replace("</head>", `${rendered.css}</head>`);
       }
 
+      // Not hardcoded 200: entry-server reports 404 when the request fell
+      // through to the catch-all route, so an unknown URL is an actual 404
+      // rather than a soft one. The body is still the rendered error page,
+      // which is what a person should see.
       return new Response(html, {
-        status: 200,
+        status: rendered.status || 200,
         headers: { "Content-Type": "text/html; charset=utf-8" },
       });
     } catch (err) {

@@ -21,6 +21,24 @@ export async function render(url) {
 
   const router = createStaticRouter(handler.dataRoutes, context);
 
+  // routesConfig.jsx ends with `{ path: "*", element: <RouteError /> }`, so an
+  // unknown URL is a successful match as far as react-router is concerned and
+  // context.statusCode stays 200. worker/index.js then sent 200 with the error
+  // page — a "soft 404": the crawler is told the page exists, indexes a thin
+  // near-duplicate of every other unknown URL, and keeps spending crawl budget
+  // rediscovering them. Verified live: /this-page-does-not-exist,
+  // /server/entry-server.js and /ssr-template.html all returned 200 with
+  // byte-identical bodies.
+  //
+  // Detected by inspecting the match rather than giving the catch-all a
+  // loader that throws a 404 Response. A loader would be the idiomatic fix,
+  // but every route here is deliberately loader-free — that is what lets
+  // App.jsx's createBrowserRouter skip window.__staticRouterHydrationData and
+  // keeps hydrate={false} below honest. Adding one reintroduces the hydration
+  // mismatch class this file spent real effort eliminating.
+  const matched = context.matches?.[context.matches.length - 1];
+  const status = matched?.route?.path === "*" ? 404 : context.statusCode || 200;
+
   const rootReducer = combineReducers({
     cart: cartReducer,
     auth: authReducer,
@@ -64,5 +82,5 @@ export async function render(url) {
   // See lib/emotionCache.js.
   const css = constructStyleTagsFromChunks(extractCriticalToChunks(html));
 
-  return { html, css };
+  return { html, css, status };
 }

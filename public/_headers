@@ -1,0 +1,32 @@
+# Cache-Control for static assets. Vite copies this file from public/ into
+# dist/, where Cloudflare consumes it as configuration rather than serving it.
+#
+# Cloudflare's default for Workers static assets is
+# `public, max-age=0, must-revalidate` on EVERYTHING — correct for HTML, but
+# it meant every hashed JS and CSS chunk was revalidated on every navigation,
+# so repeat visitors paid a round trip per asset before anything could render.
+# That is a Core Web Vitals cost on a site whose pages are otherwise
+# prerendered.
+
+# Vite fingerprints these with a content hash (index-f36f0d5c.js), so the URL
+# changes whenever the bytes do. They can never go stale, which is exactly
+# what `immutable` asserts: don't even revalidate.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# NOT fingerprinted — a week, so replacing one still propagates.
+/img/*
+  Cache-Control: public, max-age=604800
+
+/og/*
+  Cache-Control: public, max-age=604800
+
+/icons/*
+  Cache-Control: public, max-age=2592000
+
+# Deliberately absent: /sw.js and /workbox-*.js. They keep Cloudflare's
+# must-revalidate default, and that is load-bearing — a long-lived service
+# worker script is how a site pins itself to an old build, which is the class
+# of bug already fixed once here (see vite.config.js's workbox section). HTML
+# is likewise left alone: prerendered pages must revalidate or a deploy never
+# reaches anyone holding one.

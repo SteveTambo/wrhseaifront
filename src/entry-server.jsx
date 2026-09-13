@@ -29,7 +29,13 @@ export async function render(url) {
 
   const html = renderToString(
     <Provider store={store}>
-      <StaticRouterProvider router={router} context={context} />
+      {/* The client's createBrowserRouter(routes) in App.jsx never reads
+          window.__staticRouterHydrationData (no hydrationData option, and
+          no route has a loader), so the default hydrate=true here would
+          embed a <script> as a real child of #root that the client's first
+          render never produces — a guaranteed hydration mismatch on every
+          page. */}
+      <StaticRouterProvider router={router} context={context} hydrate={false} />
     </Provider>
   );
 

@@ -39,8 +39,25 @@ export default defineConfig((configEnv) => {
         injectManifest: undefined,
         injectRegister: null,
         workbox: {
-          navigateFallback: "/index.html",
-          navigateFallbackDenylist: [/^\/api\//, /^\/downloads\//],
+          // Precache the hashed build assets, never HTML.
+          //
+          // Every static route has its own prerendered HTML (see
+          // scripts/prerender.mjs) and the dynamic ones are server-rendered
+          // by worker/index.js, so HTML has to come from the network to be
+          // both fresh and route-correct. Precaching index.html and pairing
+          // it with a navigateFallback — which is what this did — made the
+          // service worker answer EVERY navigation with the home page's
+          // cached HTML: /terms and /verify/:code hydrated their own client
+          // code against Home's markup, and after a deploy every route kept
+          // serving the previous build's HTML until the worker updated.
+          globPatterns: ["**/*.{js,css}"],
+          // Explicitly off, not merely omitted: vite-plugin-pwa fills in
+          // `index.html` as its own default, and that route registers ahead
+          // of the navigation entry in runtimeCaching below, so it would
+          // still answer every navigation — and now that index.html is no
+          // longer precached, createHandlerBoundToURL would have nothing to
+          // resolve against.
+          navigateFallback: null,
           globIgnores: [
             "**/deliveryLocationsData-*.js",
             "**/jsQR-*.js",
@@ -49,6 +66,20 @@ export default defineConfig((configEnv) => {
             "**/downloads/**",
           ],
           runtimeCaching: [
+            {
+              // Replaces the navigateFallback above. Keeps the app usable
+              // offline without pinning one page's HTML to every URL: each
+              // navigation is cached under its own URL, and the network wins
+              // whenever it is reachable, so a deploy is picked up on the
+              // next load instead of persisting until the worker updates.
+              urlPattern: ({ request }) => request.mode === "navigate",
+              handler: "NetworkFirst",
+              options: {
+                cacheName: "pages",
+                expiration: { maxEntries: 50 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
             {
               urlPattern: ({ url }) => url.hostname === "res.cloudinary.com",
               handler: "CacheFirst",

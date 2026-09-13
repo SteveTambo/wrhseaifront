@@ -16,6 +16,12 @@
   "routes": [
     { "pattern": "www.wrhse.top", "custom_domain": true }
   ],
+  // Off because the whole site would otherwise also be reachable at
+  // <worker>.<subdomain>.workers.dev — a second public origin serving the
+  // same pages, competing with the canonical www.wrhse.top that every
+  // prerendered page's canonical/og:url tag points at (see index.html and
+  // scripts/prerender.mjs). The Custom Domain above is the only way in.
+  "workers_dev": false,
   "assets": {
     "directory": "dist",
     "not_found_handling": "none"

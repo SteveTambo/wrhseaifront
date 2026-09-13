@@ -57,7 +57,12 @@ async function createServer() {
         return res.redirect(rendered.response.status, rendered.response.headers.get("Location"));
       }
 
-      const html = template.replace('<div id="root"></div>', `<div id="root">${rendered.html || ""}</div>`);
+      let html = template.replace('<div id="root"></div>', `<div id="root">${rendered.html || ""}</div>`);
+      // See src/lib/emotionCache.js — these belong in <head>, not as inline
+      // <style> children the client never renders.
+      if (rendered.css) {
+        html = html.replace("</head>", `${rendered.css}</head>`);
+      }
       res.status(200).set({ "Content-Type": "text/html" }).end(html);
     } catch (e) {
       if (vite) vite.ssrFixStacktrace(e);

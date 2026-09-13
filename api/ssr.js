@@ -48,7 +48,12 @@ export default async function handler(req, res) {
       return;
     }
 
-    const html = template.replace('<div id="root"></div>', `<div id="root">${rendered.html || ""}</div>`);
+    let html = template.replace('<div id="root"></div>', `<div id="root">${rendered.html || ""}</div>`);
+    // See src/lib/emotionCache.js — these belong in <head>, not as inline
+    // <style> children the client never renders.
+    if (rendered.css) {
+      html = html.replace("</head>", `${rendered.css}</head>`);
+    }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.end(html);

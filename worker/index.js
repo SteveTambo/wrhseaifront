@@ -26,10 +26,16 @@ export default {
         return Response.redirect(new URL(location, request.url), rendered.response.status);
       }
 
-      const html = ssrTemplate.replace(
+      let html = ssrTemplate.replace(
         '<div id="root"></div>',
         `<div id="root">${rendered.html || ""}</div>`
       );
+      // Emotion's extracted styles belong in <head>; without this they'd be
+      // inline <style> children next to each styled element, which the
+      // client never renders. See src/lib/emotionCache.js.
+      if (rendered.css) {
+        html = html.replace("</head>", `${rendered.css}</head>`);
+      }
 
       return new Response(html, {
         status: 200,

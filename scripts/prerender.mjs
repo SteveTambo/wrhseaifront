@@ -7,6 +7,18 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 
+// Must be set before dist/server/entry-server.js is imported below.
+//
+// Vite externalizes dependencies in an SSR build rather than bundling them,
+// so Emotion is not inlined into entry-server.js — it is resolved from
+// node_modules and reads process.env.NODE_ENV at runtime, here, in this
+// plain `node` process where nothing sets it. Unset, Emotion treats it as
+// development and appends a debug label to every generated class name,
+// which changes the hash: the same MUI icon prerenders as
+// `css-120dh41-MuiSvgIcon-root` but hydrates client-side as `css-vh810p`
+// (the client bundle has NODE_ENV statically replaced at build time). That
+// mismatch on every styled element is a hydration failure on every page.
+process.env.NODE_ENV = "production";
 
 config({ path: ".env.production" });
 
@@ -191,17 +203,25 @@ async function main() {
   for (const route of allRoutes) {
     const fullUrl = `${SITE_URL}${route.path}`;
     let appHtml = "";
+    let appCss = "";
 
     try {
       const result = await render(fullUrl);
       if (result && result.html) {
         appHtml = result.html;
+        appCss = result.css || "";
       }
     } catch (err) {
       console.warn(`prerender: SSR render error for ${route.path} (${err.message}), falling back to meta-only shell.`);
     }
 
     let pageHtml = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+
+    // See src/lib/emotionCache.js — these belong in <head>, not as inline
+    // <style> children the client never renders.
+    if (appCss) {
+      pageHtml = pageHtml.replace("</head>", `${appCss}</head>`);
+    }
 
     pageHtml = injectMeta(pageHtml, {
       title: route.title,

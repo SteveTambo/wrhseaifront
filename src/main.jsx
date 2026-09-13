@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { store } from "./redux/store";
 import { Provider } from "react-redux";
+import { CacheProvider } from "@emotion/react";
+import { createEmotionCache } from "./lib/emotionCache";
 import { Buffer } from "buffer";
 import process from "process";
 import { initNative, isNative } from "./lib/native";
@@ -38,12 +40,19 @@ if (!isNative() && "serviceWorker" in navigator) {
     .catch((err) => console.warn("Service worker registration skipped:", err));
 }
 
+// Same cache `key` the server rendered with, so Emotion treats the <style>
+// tag entry-server.jsx extracted into <head> as already inserted rather than
+// regenerating it — see lib/emotionCache.js.
+const clientEmotionCache = createEmotionCache();
+
 const rootElement = document.getElementById("root");
 const appElement = (
   <React.StrictMode>
-    <Provider store={store}>
-      <App />
-    </Provider>
+    <CacheProvider value={clientEmotionCache}>
+      <Provider store={store}>
+        <App />
+      </Provider>
+    </CacheProvider>
   </React.StrictMode>
 );
 

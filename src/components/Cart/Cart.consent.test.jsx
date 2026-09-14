@@ -51,8 +51,12 @@ vi.mock("@solana/web3.js", () => ({
 
 import cartReducer from "../../redux/cartReducer";
 import authReducer from "../../redux/authSlice";
-
-let Cart;
+// A plain import (the vi.mock calls above are hoisted over it), not an
+// import() in beforeEach: Cart's module graph is heavy, and loaded inside
+// the hook it counted against the 10s hook timeout, which a cold load on a
+// busy machine could exceed. Loaded here, it happens during collection,
+// which has no timeout.
+import Cart from "./Cart";
 
 const makeStore = () =>
   configureStore({
@@ -71,7 +75,6 @@ beforeEach(async () => {
   localStorage.setItem("walletAddress", "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6");
   mocks.getActiveProvider.mockReturnValue({ name: "phantom" });
   mocks.detectCountry.mockResolvedValue("KE");
-  ({ default: Cart } = await import("./Cart"));
 });
 
 // Cart → "Proceed to checkout" → method step → "Continue" → delivery step.

@@ -1,12 +1,13 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import CategoryPicker from "./CategoryPicker";
 
-// The product form's category picker, for a store in several areas: its
-// categories under a heading per area (see lib/groupByArea.js), and still
-// the same category ids reaching the API.
+// The product form's category picker, for a store in several areas: a
+// toggle per area showing that area's categories (CategoryPicker.jsx),
+// with ticks surviving a switch and the same ids reaching the API.
 
 const mocks = vi.hoisted(() => ({
   fetchMyStoreProfile: vi.fn(),
@@ -39,16 +40,18 @@ vi.mock("../../components/ImageField/ImageField", () => ({
 
 const EVENTS = { id: 1, slug: "events", name: "Events" };
 const FASHION = { id: 2, slug: "fashion", name: "Fashion" };
+const MERCH = { id: 3, slug: "merchandise", name: "Merchandise" };
+
+const TICKETS = { id: 10, title: "Tickets", areaId: EVENTS.id };
+const HOODIES = { id: 11, title: "Hoodies", areaId: FASHION.id };
 
 let ProductForm;
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "shop-a", areas: [EVENTS, FASHION] });
-  mocks.fetchMyCategories.mockResolvedValue([
-    { id: 10, title: "Tickets", areaId: EVENTS.id },
-    { id: 11, title: "Hoodies", areaId: FASHION.id },
-  ]);
+  // Merchandise has no categories, so it gets no toggle.
+  mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "shop-a", areas: [EVENTS, FASHION, MERCH] });
+  mocks.fetchMyCategories.mockResolvedValue([TICKETS, HOODIES]);
   mocks.fetchMySubCategories.mockResolvedValue([]);
   mocks.createProduct.mockResolvedValue({ id: 1 });
   ({ default: ProductForm } = await import("./ProductForm"));
@@ -68,38 +71,71 @@ const renderForm = () =>
     </MemoryRouter>,
   );
 
-const areaGroup = (name) => screen.getByRole("heading", { name }).closest(".checkboxListGroup");
+const toggle = (name) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
-describe("ProductForm — categories by area", () => {
-  it("lists a multi-area store's categories under each area", async () => {
-    renderForm();
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Fashion" })).toBeInTheDocument());
-    expect(within(areaGroup("Fashion")).getByLabelText("Hoodies")).toBeInTheDocument();
-    expect(within(areaGroup("Events")).getByLabelText("Tickets")).toBeInTheDocument();
-    expect(within(areaGroup("Events")).queryByLabelText("Hoodies")).not.toBeInTheDocument();
-  });
-
-  it("still sends the ticked category's id", async () => {
+describe("ProductForm — area toggle", () => {
+  it("toggles between the areas that have categories, showing each one's own", async () => {
     const user = userEvent.setup();
     renderForm();
 
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Fashion" })).toBeInTheDocument());
-    await user.type(screen.getByLabelText(/title/i), "Club hoodie");
+    await waitFor(() => expect(toggle("Events")).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: /^Merchandise/ })).not.toBeInTheDocument();
+    expect(toggle("Events")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Tickets")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Hoodies")).not.toBeInTheDocument();
+
+    await user.click(toggle("Fashion"));
+    expect(toggle("Fashion")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Hoodies")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Tickets")).not.toBeInTheDocument();
+  });
+
+  it("keeps categories ticked across a switch, and sends them all", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await waitFor(() => expect(toggle("Events")).toBeInTheDocument());
+    await user.type(screen.getByLabelText(/title/i), "Club night + hoodie");
     await user.type(screen.getByLabelText(/price/i), "20");
-    await user.click(within(areaGroup("Fashion")).getByLabelText("Hoodies"));
+
+    await user.click(toggle("Fashion"));
+    await user.click(screen.getByLabelText("Hoodies"));
+    await user.click(toggle("Events"));
+    await user.click(screen.getByLabelText("Tickets"));
+    // Out of sight but still ticked, and counted on its toggle.
+    expect(toggle("Fashion")).toHaveTextContent("Fashion1");
+
     await user.click(screen.getByRole("button", { name: /add product/i }));
 
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
-    expect(mocks.createProduct.mock.calls[0][0].categories).toEqual([11]);
+    expect([...mocks.createProduct.mock.calls[0][0].categories].sort()).toEqual([10, 11]);
   });
 
   it("keeps a one-area store's plain list", async () => {
     mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "shop-a", areas: [FASHION] });
-    mocks.fetchMyCategories.mockResolvedValue([{ id: 11, title: "Hoodies", areaId: FASHION.id }]);
+    mocks.fetchMyCategories.mockResolvedValue([HOODIES]);
     renderForm();
 
     await screen.findByLabelText("Hoodies");
-    expect(screen.queryByRole("heading", { name: "Fashion" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Area" })).not.toBeInTheDocument();
+  });
+});
+
+describe("CategoryPicker", () => {
+  const areas = [EVENTS, FASHION];
+  const categories = [TICKETS, HOODIES];
+
+  it("opens on the area a product being edited already has a category in", () => {
+    render(<CategoryPicker categories={categories} areas={areas} selectedIds={["11"]} onToggle={() => {}} />);
+
+    expect(toggle("Fashion")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Hoodies")).toBeChecked();
+  });
+
+  it("shows no toggle when only one area has categories", () => {
+    render(<CategoryPicker categories={[HOODIES]} areas={areas} selectedIds={[]} onToggle={() => {}} />);
+
+    expect(screen.queryByRole("group", { name: "Area" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Hoodies")).toBeInTheDocument();
   });
 });

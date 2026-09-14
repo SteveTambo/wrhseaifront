@@ -10,7 +10,7 @@ import {
   fetchProduct,
 } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
-import { groupByArea } from "../../lib/groupByArea";
+import CategoryPicker from "./CategoryPicker";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import "./ProductForm.scss";
@@ -116,7 +116,7 @@ const ProductForm = () => {
   const [isEventsStore, setIsEventsStore] = useState(null);
   const [storeLookupFailed, setStoreLookupFailed] = useState(false);
   // The store's areas, from the same profile lookup: a store in several
-  // lists its categories under a heading per area (lib/groupByArea.js).
+  // picks categories through a toggle per area (CategoryPicker.jsx).
   const [storeAreas, setStoreAreas] = useState([]);
   const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
@@ -530,31 +530,12 @@ const ProductForm = () => {
                   {categories.length > 0 && (
                     <div className="item checkboxGroup">
                       <label>Categories</label>
-                      {/* A heading per area for a store in several; one
-                          unlabelled group (the plain list) otherwise. Empty
-                          areas are left out: there is nothing to tick. */}
-                      {(
-                        groupByArea(categories, storeAreas)?.filter((g) => g.items.length > 0) ?? [
-                          { key: "all", items: categories },
-                        ]
-                      ).map((group) => (
-                        <div className="checkboxListGroup" key={group.key}>
-                          {group.label && <h4 className="checkboxListHeading">{group.label}</h4>}
-                          <div className="checkboxList">
-                            {group.items.map((c) => (
-                              <label className="checkboxItem" key={c.id}>
-                                <input
-                                  type="checkbox"
-                                  value={c.id}
-                                  checked={form.categoryIds.includes(String(c.id))}
-                                  onChange={toggleId("categoryIds")}
-                                />
-                                {c.title}
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
+                      <CategoryPicker
+                        categories={categories}
+                        areas={storeAreas}
+                        selectedIds={form.categoryIds}
+                        onToggle={toggleId("categoryIds")}
+                      />
                     </div>
                   )}
 

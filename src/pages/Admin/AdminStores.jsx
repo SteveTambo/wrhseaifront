@@ -140,7 +140,7 @@ const AdminStores = () => {
                   <div>
                     <h2>{s.name}</h2>
                     <div className="adminStoreMeta">
-                      {s.area?.name || "No area"} · {s.tenantSlug}
+                      {s.areas?.length ? s.areas.map((a) => a.name).join(", ") : s.area?.name || "No area"} · {s.tenantSlug}
                     </div>
                   </div>
                 </div>

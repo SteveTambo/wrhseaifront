@@ -2,13 +2,16 @@ import React, { useEffect, useState } from "react";
 import {
   Alert,
   Button,
+  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
+  FormHelperText,
   InputLabel,
+  ListItemText,
   MenuItem,
   Select,
   TextField,
@@ -24,8 +27,8 @@ import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 // — ImageField itself reads this internally too.
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
-// Sets the tenant's public marketplace profile — which Area it appears
-// under (Fashion Merch / Accessories / ...), display name, description,
+// Sets the tenant's public marketplace profile — which Areas it appears
+// under (Fashion Merch / Accessories / ..., any number), display name, description,
 // logo/banner. Distinct from AccountPayments (payments key) and from
 // Products/Categories (the catalog itself) — this is purely "how this
 // store shows up when a buyer browses the marketplace."
@@ -42,7 +45,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     description: "",
     logoUrl: "",
     bannerUrl: "",
-    areaSlug: "",
+    // Every area the store is listed in, in the areas list's own order --
+    // the API takes the first as the store's primary area.
+    areaSlugs: [],
     // GLOBAL: visible to buyers in any of the 5 countries WRHSE serves.
     // LOCAL: visible only to buyers detected in `country` — see
     // wrhseapi's store.controller.js (find/findOne) for the actual
@@ -78,15 +83,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             description: myStore.description || "",
             logoUrl: myStore.logoUrl || "",
             bannerUrl: myStore.bannerUrl || "",
-            areaSlug: myStore.area?.slug || "",
+            // `area` alone is an API still on single-area stores (mid-deploy).
+            areaSlugs: (myStore.areas?.length ? myStore.areas : myStore.area ? [myStore.area] : []).map(
+              (a) => a.slug,
+            ),
             shippingScope: myStore.shippingScope || "LOCAL",
             country: myStore.country || "",
             isPublic: myStore.isPublic !== false,
             acceptsDonations: myStore.acceptsDonations || false,
             donationReason: myStore.donationReason || "",
           });
-        } else if (areaList.length > 0) {
-          setForm((f) => ({ ...f, areaSlug: areaList[0].slug }));
         }
       })
       .catch(() => setError("Could not load your store profile."))
@@ -129,6 +135,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // MUI's Select doesn't enforce its own `required` prop (no native
     // <select>, no `name`) — without this, LOCAL + blank country only
     // surfaces as a 400 from the server after a round trip.
+    if (form.areaSlugs.length === 0) {
+      setError("Please choose at least one area.");
+      return;
+    }
     if (form.shippingScope === "LOCAL" && !form.country) {
       setError("Please select a country for local shipping.");
       return;
@@ -206,20 +216,37 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         />
 
         <FormControl fullWidth margin="normal">
-          <InputLabel id="area-label">Area</InputLabel>
+          <InputLabel id="area-label">Areas</InputLabel>
           <Select
             labelId="area-label"
-            label="Area"
-            value={form.areaSlug}
-            onChange={setField("areaSlug")}
-            required
+            label="Areas"
+            multiple
+            value={form.areaSlugs}
+            onChange={(e) => {
+              // A string only when the browser autofills the field.
+              const picked = typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value;
+              // Kept in the list's own order rather than click order, so
+              // the primary area (the first) doesn't depend on click order.
+              setForm((f) => ({
+                ...f,
+                areaSlugs: areas.map((a) => a.slug).filter((slug) => picked.includes(slug)),
+              }));
+            }}
+            renderValue={(selected) =>
+              areas
+                .filter((a) => selected.includes(a.slug))
+                .map((a) => a.name)
+                .join(", ")
+            }
           >
             {areas.map((area) => (
               <MenuItem key={area.id} value={area.slug}>
-                {area.name}
+                <Checkbox size="small" checked={form.areaSlugs.includes(area.slug)} />
+                <ListItemText primary={area.name} />
               </MenuItem>
             ))}
           </Select>
+          <FormHelperText>Pick every area your store sells in.</FormHelperText>
         </FormControl>
 
         <FormControl fullWidth margin="normal">

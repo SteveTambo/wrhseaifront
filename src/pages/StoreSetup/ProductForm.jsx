@@ -107,12 +107,11 @@ const ProductForm = () => {
   const isEditMode = Boolean(id);
 
   const [form, setForm] = useState(emptyForm);
-  // The product itself has no area - a store does (Store.areas), and a
-  // store in the Events area among others still sells tickets. So "is this
-  // an event listing" is answered by the merchant's own store profile, not
-  // by anything on this form.
-  // null while unknown, so the selector doesn't flip from one kind to the
-  // other after the profile arrives.
+  // Whether the store is in the Events area at all, from its own profile.
+  // The product itself has no area; whether IT is an event listing also
+  // depends on its ticked categories -- see isEventListing below. null
+  // while unknown, so the selector doesn't flip from one kind to the other
+  // after the profile arrives.
   const [isEventsStore, setIsEventsStore] = useState(null);
   const [storeLookupFailed, setStoreLookupFailed] = useState(false);
   // The store's areas, from the same profile lookup: a store in several
@@ -120,6 +119,13 @@ const ProductForm = () => {
   const [storeAreas, setStoreAreas] = useState([]);
   const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
+  // Which area each category is filed under is what decides whether a
+  // multi-area store's product is an event listing (see isEventListing).
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  // Edit mode: whether the product was already an event listing when
+  // loaded. Keeps an uncategorised ticket a ticket (see isEventListing),
+  // rather than an unrelated edit silently clearing its stage.
+  const [wasEventListing, setWasEventListing] = useState(false);
   const [subCategories, setSubCategories] = useState([]);
   const [isLoadingProduct, setIsLoadingProduct] = useState(isEditMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -155,7 +161,11 @@ const ProductForm = () => {
       .then(([cats, subs]) => {
         setCategories(cats);
         setSubCategories(subs);
+        setCategoriesLoaded(true);
       })
+      // Not marked loaded on failure: for a store in Events and other areas
+      // that leaves isEventListing unknown, and submit blocked, rather than
+      // guessing "not a ticket" for what might be one.
       .catch((err) => setError(err.message || "Could not load categories."));
   }, [tenantSlug]);
 
@@ -178,6 +188,34 @@ const ProductForm = () => {
         setIsEventsStore(false);
       });
   }, []);
+
+  // Whether this product is an event listing. That decides the ticket
+  // stage, and so whether a sale mints tickets. Every listing of an
+  // Events-only store is one, as before. A store in Events and other areas
+  // lists a ticket when one of its ticked categories is filed under
+  // Events: a ticket stage on its Hoodies would be misleading, and saving
+  // one would mint tickets for them. With no category ticked at all, a new
+  // product isn't a ticket, but one that already was stays one: it shows
+  // on the Events page regardless, and an unrelated edit clearing its stage
+  // would leave it selling without minting tickets. null while that can't
+  // be told yet (profile or categories still loading); submit waits on it.
+  let isEventListing;
+  if (isEventsStore === null) {
+    isEventListing = null;
+  } else if (!isEventsStore) {
+    isEventListing = false;
+  } else if (storeAreas.length <= 1) {
+    isEventListing = true;
+  } else if (!categoriesLoaded) {
+    isEventListing = null;
+  } else {
+    const eventsAreaIds = new Set(
+      storeAreas.filter((a) => a.slug === EVENTS_AREA_SLUG).map((a) => a.id),
+    );
+    const ticked = categories.filter((c) => form.categoryIds.includes(String(c.id)));
+    isEventListing =
+      ticked.length === 0 ? wasEventListing : ticked.some((c) => eventsAreaIds.has(c.areaId));
+  }
 
   useEffect(() => {
     if (!isEditMode) return;
@@ -213,6 +251,7 @@ const ProductForm = () => {
           subCategoryIds: (product.subCategories || []).map((s) => String(s.id)),
         });
         setImages([product.img, product.img2].filter(Boolean));
+        setWasEventListing(Boolean(product.eventStage));
       })
       .catch((err) => setError(err.message || "Could not load this product."))
       .finally(() => setIsLoadingProduct(false));
@@ -237,13 +276,13 @@ const ProductForm = () => {
       return;
     }
 
-    // isEventsStore is null until the store profile arrives, and the
-    // fields below read it as a plain boolean — so submitting during that
-    // window saved eventStage: null on what should have been a ticket.
-    // The selector isn't rendered yet either, so nothing looked wrong: the
-    // listing sold and then minted no tickets. Wait for the answer instead
-    // of guessing at it.
-    if (isEventsStore === null) {
+    // isEventListing is null until the store profile (and, for a store in
+    // Events and other areas, the categories) arrive, and the fields below
+    // read it as a plain boolean — so submitting during that window saved
+    // eventStage: null on what should have been a ticket. The selector
+    // isn't rendered yet either, so nothing looked wrong: the listing sold
+    // and then minted no tickets. Wait for the answer instead of guessing.
+    if (isEventListing === null) {
       setError("Still loading your store details — try again in a moment.");
       return;
     }
@@ -286,13 +325,13 @@ const ProductForm = () => {
       // 5 with no warning to the merchant. Sending the real value lets
       // the server's own quantity.int() reject it properly instead.
       quantity: form.quantity === "" ? null : Number(form.quantity),
-      // An events store sets a stage and leaves the listing type at its
-      // default; every other store does the reverse. Both are sent on
-      // every write (rather than one being omitted) so switching a store's
-      // area later clears the field that stopped applying, instead of
-      // leaving a stale stage on a product that is no longer an event.
-      type: isEventsStore ? "normal" : form.type,
-      eventStage: isEventsStore ? form.eventStage : null,
+      // An event listing sets a stage and leaves the listing type at its
+      // default; every other listing does the reverse. Both are sent on
+      // every write (rather than one being omitted) so a product that
+      // stops being an event (its Events category unticked, or its store
+      // leaving Events) has its stale stage cleared, not left behind.
+      type: isEventListing ? "normal" : form.type,
+      eventStage: isEventListing ? form.eventStage : null,
       vendor: form.vendor,
       isNew: form.isNew,
       isConsignment: form.isConsignment,
@@ -456,7 +495,7 @@ const ProductForm = () => {
                   </div>
                 )}
 
-                {isEventsStore ? (
+                {isEventListing ? (
                   <div className="item">
                     <label htmlFor="eventStage">Ticket stage</label>
                     <select
@@ -622,7 +661,7 @@ const ProductForm = () => {
             <button
               className="sendButton"
               type="submit"
-              disabled={isSubmitting || isEventsStore === null || isUploadingImage}
+              disabled={isSubmitting || isEventListing === null || isUploadingImage}
             >
               <span>
                 {isSubmitting

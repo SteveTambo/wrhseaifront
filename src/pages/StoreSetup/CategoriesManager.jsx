@@ -10,6 +10,7 @@ import {
   createSubCategory,
   deleteSubCategory,
 } from "../../api/storeApi";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useStoreSession } from "./StoreSessionContext";
 import ImageField from "../../components/ImageField/ImageField";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
@@ -47,11 +48,45 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
   );
 }
 
+// Categories under a heading per area the store is in (a store can be in
+// several, and each category is filed under one -- see wrhseapi's
+// lib/categoryArea.js). Returns null where headings would say nothing: a
+// store in a single area with everything filed under it gets the plain
+// list it always had, and a store with no profile yet has no areas to show.
+function groupByArea(items, areas) {
+  if (areas.length === 0) return null;
+  const known = new Set(areas.map((a) => a.id));
+  const unfiled = items.filter((item) => !known.has(item.areaId));
+  if (areas.length === 1 && unfiled.length === 0) return null;
+  return [
+    ...areas.map((area) => ({
+      key: area.id,
+      label: area.name,
+      items: items.filter((item) => item.areaId === area.id),
+    })),
+    // No area, or one the store has since left. The former shows in all of
+    // the store's areas, the latter in none; either way it's worth filing.
+    ...(unfiled.length
+      ? [
+          {
+            key: "unfiled",
+            label: "Not in any of your areas",
+            note: "Move these into one of your store's areas so they show on the right area page.",
+            items: unfiled,
+          },
+        ]
+      : []),
+  ];
+}
+
 // Simple flat CRUD — categories/sub-categories are just a title each (plus
 // an optional image on categories), nothing as involved as the product
 // form. Kept on one page since a merchant sets these up once, rarely
 // revisits them, and the product form needs both lists to exist before it's
 // useful anyway.
+//
+// `areas` (categories only) turns on filing by area: grouped headings, an
+// area picker on the add form, and a per-row picker to move one.
 function EntitySection({
   label,
   itemLabel,
@@ -65,22 +100,37 @@ function EntitySection({
   withImage,
   onUpdateImage,
   updatingImageId,
+  areas,
+  onMoveArea,
+  movingId,
 }) {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
   const [editingImageId, setEditingImageId] = useState(null);
+  const [newAreaId, setNewAreaId] = useState(null);
   // Reused across every retry of the SAME entry (a failed submit leaves
   // title/img filled in, so a follow-up click is a retry, not a new
   // entry) — see wrhseapi's lib/idempotentCreate.js. Only re-minted after
   // a successful create, for the NEXT entry.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
+  const areaList = areas || [];
+  const knownAreaIds = new Set(areaList.map((a) => a.id));
+  const pickArea = areaList.length > 1;
+  // The picker's choice, or the first area until the merchant makes one.
+  const chosenAreaId = knownAreaIds.has(newAreaId) ? newAreaId : areaList[0]?.id;
+  const groups = areas && items ? groupByArea(items, areas) : null;
+
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
     try {
       await onCreate(
-        { title: title.trim(), ...(withImage && img.trim() ? { img: img.trim() } : {}) },
+        {
+          title: title.trim(),
+          ...(withImage && img.trim() ? { img: img.trim() } : {}),
+          ...(areaList.length ? { areaId: chosenAreaId } : {}),
+        },
         idempotencyKey,
       );
     } catch {
@@ -109,6 +159,78 @@ function EntitySection({
     setEditingImageId(null);
   };
 
+  const renderItem = (item) => (
+    <li key={item.id}>
+      <div className="storeSetupListItemRow">
+        <div className="storeSetupListItemMain">
+          {withImage &&
+            (item.img ? (
+              <img src={item.img} alt="" className="storeSetupListItemThumb" />
+            ) : (
+              <span className="storeSetupListItemThumb storeSetupListItemThumb--empty">
+                <ImageOutlinedIcon fontSize="inherit" />
+              </span>
+            ))}
+          <span>{item.title}</span>
+        </div>
+        <div className="storeSetupRowActions">
+          {/* Moving only means something with somewhere to move to: a
+              second area, or an unfiled category that needs a home. */}
+          {areaList.length > 0 && (pickArea || !knownAreaIds.has(item.areaId)) && (
+            <TextField
+              select
+              size="small"
+              className="storeSetupAreaSelect"
+              SelectProps={{ native: true }}
+              inputProps={{ "aria-label": `Area for "${item.title}"` }}
+              value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
+              onChange={(e) => onMoveArea(item.id, Number(e.target.value))}
+              disabled={movingId === item.id}
+            >
+              {!knownAreaIds.has(item.areaId) && (
+                <option value="" disabled>
+                  Choose an area
+                </option>
+              )}
+              {areaList.map((area) => (
+                <option key={area.id} value={area.id}>
+                  {area.name}
+                </option>
+              ))}
+            </TextField>
+          )}
+          {withImage && (
+            <button
+              type="button"
+              className="storeSetupEditImageBtn"
+              onClick={() =>
+                setEditingImageId(editingImageId === item.id ? null : item.id)
+              }
+            >
+              {editingImageId === item.id ? "Close" : "Edit image"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onDelete(item)}
+            disabled={deletingId === item.id}
+          >
+            {deletingId === item.id ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </div>
+
+      {withImage && editingImageId === item.id && (
+        <CategoryImageEditor
+          category={item}
+          saving={updatingImageId === item.id}
+          onSave={(newImg) => handleImageSave(item.id, newImg)}
+          onCancel={() => setEditingImageId(null)}
+        />
+      )}
+    </li>
+  );
+
   return (
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
@@ -124,57 +246,22 @@ function EntitySection({
         // ever retried it. Guarded the same way OrdersList/TicketsList
         // already guard their own equivalent spinners.
         !error && <CircularProgress size={28} />
+      ) : groups ? (
+        groups.map((group) => (
+          <div className="storeSetupAreaGroup" key={group.key}>
+            <h3 className="storeSetupAreaGroupHeading">{group.label}</h3>
+            {group.note && <p className="storeSetupPanelDescription">{group.note}</p>}
+            {group.items.length === 0 ? (
+              <p className="storeSetupEmpty">None yet.</p>
+            ) : (
+              <ul className="storeSetupList">{group.items.map(renderItem)}</ul>
+            )}
+          </div>
+        ))
       ) : items.length === 0 ? (
         <p className="storeSetupEmpty">None yet.</p>
       ) : (
-        <ul className="storeSetupList">
-          {items.map((item) => (
-            <li key={item.id}>
-              <div className="storeSetupListItemRow">
-                <div className="storeSetupListItemMain">
-                  {withImage &&
-                    (item.img ? (
-                      <img src={item.img} alt="" className="storeSetupListItemThumb" />
-                    ) : (
-                      <span className="storeSetupListItemThumb storeSetupListItemThumb--empty">
-                        <ImageOutlinedIcon fontSize="inherit" />
-                      </span>
-                    ))}
-                  <span>{item.title}</span>
-                </div>
-                <div className="storeSetupRowActions">
-                  {withImage && (
-                    <button
-                      type="button"
-                      className="storeSetupEditImageBtn"
-                      onClick={() =>
-                        setEditingImageId(editingImageId === item.id ? null : item.id)
-                      }
-                    >
-                      {editingImageId === item.id ? "Close" : "Edit image"}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item)}
-                    disabled={deletingId === item.id}
-                  >
-                    {deletingId === item.id ? "Deleting…" : "Delete"}
-                  </button>
-                </div>
-              </div>
-
-              {withImage && editingImageId === item.id && (
-                <CategoryImageEditor
-                  category={item}
-                  saving={updatingImageId === item.id}
-                  onSave={(newImg) => handleImageSave(item.id, newImg)}
-                  onCancel={() => setEditingImageId(null)}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+        <ul className="storeSetupList">{items.map(renderItem)}</ul>
       )}
 
       <form onSubmit={handleAdd} className="storeSetupInlineForm">
@@ -192,6 +279,25 @@ function EntitySection({
             onChange={(e) => setImg(e.target.value)}
           />
         )}
+        {pickArea && (
+          <TextField
+            select
+            size="small"
+            id={`new-${itemLabel}-area`}
+            label="Area"
+            className="storeSetupAreaSelect"
+            SelectProps={{ native: true }}
+            InputLabelProps={{ shrink: true }}
+            value={chosenAreaId}
+            onChange={(e) => setNewAreaId(Number(e.target.value))}
+          >
+            {areaList.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </TextField>
+        )}
         <Button type="submit" variant="contained" disabled={creating || !title.trim()}>
           {creating ? <CircularProgress size={20} color="inherit" /> : "Add"}
         </Button>
@@ -208,21 +314,31 @@ const CategoriesManager = ({ onCategoriesChange }) => {
 
   const [categories, setCategories] = useState(null);
   const [subCategories, setSubCategories] = useState(null);
+  // The store's own areas, which its categories are filed under. [] when
+  // it has no profile yet (or it couldn't be loaded): filing is then off
+  // and the API decides, rather than the list never appearing.
+  const [areas, setAreas] = useState(null);
   const [error, setError] = useState(null);
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [creatingSubCategory, setCreatingSubCategory] = useState(false);
   const [deletingCategoryId, setDeletingCategoryId] = useState(null);
   const [deletingSubCategoryId, setDeletingSubCategoryId] = useState(null);
   const [updatingCategoryImageId, setUpdatingCategoryImageId] = useState(null);
+  const [movingCategoryId, setMovingCategoryId] = useState(null);
   // One dialog serves both sections; `kind` says which list the pending row
   // came from, and so which delete the confirm button should run.
   const [pendingDelete, setPendingDelete] = useState(null);
 
   const loadCategories = () => fetchMyCategories(tenantSlug).then(setCategories);
   const loadSubCategories = () => fetchMySubCategories(tenantSlug).then(setSubCategories);
+  const loadAreas = () =>
+    fetchMyStoreProfile()
+      // `area` alone is an API still on single-area stores (mid-deploy).
+      .then((store) => setAreas(store?.areas ?? (store?.area ? [store.area] : [])))
+      .catch(() => setAreas([]));
 
   useEffect(() => {
-    Promise.all([loadCategories(), loadSubCategories()]).catch((err) =>
+    Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch((err) =>
       setError(err.message || "Could not load categories."),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -268,6 +384,19 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       throw err;
     } finally {
       setUpdatingCategoryImageId(null);
+    }
+  };
+
+  const handleMoveCategoryArea = async (id, areaId) => {
+    setMovingCategoryId(id);
+    setError(null);
+    try {
+      const updated = await updateCategory(id, { areaId });
+      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)));
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not move that category.");
+    } finally {
+      setMovingCategoryId(null);
     }
   };
 
@@ -327,8 +456,10 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       <EntitySection
         label="Categories"
         itemLabel="category"
-        description="How buyers browse your store — Sneakers, Hats, and so on."
-        items={categories}
+        description="How buyers browse your store — Sneakers, Hats, and so on. Each shows on the area page it's filed under."
+        // Held back until the areas arrive too, so the list doesn't redraw
+        // under headings a moment after appearing without them.
+        items={areas === null ? null : categories}
         error={error}
         onCreate={handleCreateCategory}
         onDelete={(item) => setPendingDelete({ ...item, kind: "category" })}
@@ -337,6 +468,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         withImage
         onUpdateImage={handleUpdateCategoryImage}
         updatingImageId={updatingCategoryImageId}
+        areas={areas}
+        onMoveArea={handleMoveCategoryArea}
+        movingId={movingCategoryId}
       />
       <EntitySection
         label="Sub-categories"

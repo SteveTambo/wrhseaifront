@@ -735,6 +735,22 @@
   }
 }
 
+// A heading per area a store's categories are filed under — see
+// CategoriesManager.jsx's groupByArea.
+.storeSetupAreaGroupHeading {
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #888;
+}
+
+// A native select, so a phone gets its own picker.
+.storeSetupAreaSelect {
+  min-width: 140px;
+}
+
 .storeSetupListItemRow {
   display: flex;
   align-items: center;

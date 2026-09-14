@@ -25,7 +25,7 @@ export async function setMyStoreProfile({
   description,
   logoUrl,
   bannerUrl,
-  areaSlug,
+  areaSlugs,
   shippingScope,
   country,
   isPublic,
@@ -37,7 +37,10 @@ export async function setMyStoreProfile({
     description,
     logoUrl,
     bannerUrl,
-    areaSlug,
+    areaSlugs,
+    // For an API still on single-area stores (mid-deploy); the current one
+    // reads areaSlugs and ignores this.
+    areaSlug: areaSlugs?.[0],
     shippingScope,
     country,
     isPublic,

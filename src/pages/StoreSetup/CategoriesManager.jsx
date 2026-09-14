@@ -14,6 +14,7 @@ import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useStoreSession } from "./StoreSessionContext";
 import ImageField from "../../components/ImageField/ImageField";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { groupByArea } from "../../lib/groupByArea";
 
 // Inline editor for an existing category's image — the create-time form
 // below only takes a plain pasted URL, with no way back into a category
@@ -48,45 +49,15 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
   );
 }
 
-// Categories under a heading per area the store is in (a store can be in
-// several, and each category is filed under one -- see wrhseapi's
-// lib/categoryArea.js). Returns null where headings would say nothing: a
-// store in a single area with everything filed under it gets the plain
-// list it always had, and a store with no profile yet has no areas to show.
-function groupByArea(items, areas) {
-  if (areas.length === 0) return null;
-  const known = new Set(areas.map((a) => a.id));
-  const unfiled = items.filter((item) => !known.has(item.areaId));
-  if (areas.length === 1 && unfiled.length === 0) return null;
-  return [
-    ...areas.map((area) => ({
-      key: area.id,
-      label: area.name,
-      items: items.filter((item) => item.areaId === area.id),
-    })),
-    // No area, or one the store has since left. The former shows in all of
-    // the store's areas, the latter in none; either way it's worth filing.
-    ...(unfiled.length
-      ? [
-          {
-            key: "unfiled",
-            label: "Not in any of your areas",
-            note: "Move these into one of your store's areas so they show on the right area page.",
-            items: unfiled,
-          },
-        ]
-      : []),
-  ];
-}
-
 // Simple flat CRUD — categories/sub-categories are just a title each (plus
 // an optional image on categories), nothing as involved as the product
 // form. Kept on one page since a merchant sets these up once, rarely
 // revisits them, and the product form needs both lists to exist before it's
 // useful anyway.
 //
-// `areas` (categories only) turns on filing by area: grouped headings, an
-// area picker on the add form, and a per-row picker to move one.
+// `areas` (categories only) turns on filing by area: grouped headings (see
+// lib/groupByArea.js), an area picker on the add form, and a per-row picker
+// to move one.
 function EntitySection({
   label,
   itemLabel,
@@ -250,7 +221,13 @@ function EntitySection({
         groups.map((group) => (
           <div className="storeSetupAreaGroup" key={group.key}>
             <h3 className="storeSetupAreaGroupHeading">{group.label}</h3>
-            {group.note && <p className="storeSetupPanelDescription">{group.note}</p>}
+            {/* No area shows in all of the store's areas; an area the store
+                has left shows in none. Either way it's worth filing. */}
+            {group.unfiled && (
+              <p className="storeSetupPanelDescription">
+                Move these into one of your store's areas so they show on the right area page.
+              </p>
+            )}
             {group.items.length === 0 ? (
               <p className="storeSetupEmpty">None yet.</p>
             ) : (

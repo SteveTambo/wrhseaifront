@@ -10,6 +10,7 @@ import {
   fetchProduct,
 } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
+import { groupByArea } from "../../lib/groupByArea";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import "./ProductForm.scss";
@@ -114,6 +115,9 @@ const ProductForm = () => {
   // other after the profile arrives.
   const [isEventsStore, setIsEventsStore] = useState(null);
   const [storeLookupFailed, setStoreLookupFailed] = useState(false);
+  // The store's areas, from the same profile lookup: a store in several
+  // lists its categories under a heading per area (lib/groupByArea.js).
+  const [storeAreas, setStoreAreas] = useState([]);
   const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
@@ -157,12 +161,12 @@ const ProductForm = () => {
 
   useEffect(() => {
     fetchMyStoreProfile()
-      .then((store) =>
-        setIsEventsStore(
-          // `area` alone is an API still on single-area stores (mid-deploy).
-          (store?.areas ?? (store?.area ? [store.area] : [])).some((a) => a.slug === EVENTS_AREA_SLUG),
-        ),
-      )
+      .then((store) => {
+        // `area` alone is an API still on single-area stores (mid-deploy).
+        const areas = store?.areas ?? (store?.area ? [store.area] : []);
+        setStoreAreas(areas);
+        setIsEventsStore(areas.some((a) => a.slug === EVENTS_AREA_SLUG));
+      })
       // A merchant who hasn't set a profile yet legitimately has no area,
       // so falling back to "not an events store" is right for them. But a
       // network failure lands here too, and for an events merchant that
@@ -526,19 +530,31 @@ const ProductForm = () => {
                   {categories.length > 0 && (
                     <div className="item checkboxGroup">
                       <label>Categories</label>
-                      <div className="checkboxList">
-                        {categories.map((c) => (
-                          <label className="checkboxItem" key={c.id}>
-                            <input
-                              type="checkbox"
-                              value={c.id}
-                              checked={form.categoryIds.includes(String(c.id))}
-                              onChange={toggleId("categoryIds")}
-                            />
-                            {c.title}
-                          </label>
-                        ))}
-                      </div>
+                      {/* A heading per area for a store in several; one
+                          unlabelled group (the plain list) otherwise. Empty
+                          areas are left out: there is nothing to tick. */}
+                      {(
+                        groupByArea(categories, storeAreas)?.filter((g) => g.items.length > 0) ?? [
+                          { key: "all", items: categories },
+                        ]
+                      ).map((group) => (
+                        <div className="checkboxListGroup" key={group.key}>
+                          {group.label && <h4 className="checkboxListHeading">{group.label}</h4>}
+                          <div className="checkboxList">
+                            {group.items.map((c) => (
+                              <label className="checkboxItem" key={c.id}>
+                                <input
+                                  type="checkbox"
+                                  value={c.id}
+                                  checked={form.categoryIds.includes(String(c.id))}
+                                  onChange={toggleId("categoryIds")}
+                                />
+                                {c.title}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
 

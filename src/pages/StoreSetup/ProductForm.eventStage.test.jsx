@@ -89,8 +89,13 @@ const fillRequired = async (user) => {
   await user.type(price, "4.97");
 };
 
-const eventsStore = { tenantSlug: "ivana-dev", area: { slug: "events" } };
-const fashionStore = { tenantSlug: "habix-test-2", area: { slug: "fashion" } };
+// In Events alongside another area: any one of them being Events is enough.
+const eventsStore = {
+  tenantSlug: "ivana-dev",
+  area: { slug: "fashion" },
+  areas: [{ slug: "events" }, { slug: "fashion" }],
+};
+const fashionStore = { tenantSlug: "habix-test-2", area: { slug: "fashion" }, areas: [{ slug: "fashion" }] };
 
 describe("ProductForm — event stage", () => {
   it("sends the ticket stage for a store in the events area", async () => {

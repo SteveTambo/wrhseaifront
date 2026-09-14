@@ -106,9 +106,10 @@ const ProductForm = () => {
   const isEditMode = Boolean(id);
 
   const [form, setForm] = useState(emptyForm);
-  // The product itself has no area - a store does (Store.areaId), and a
-  // store sits in exactly one. So "is this an event listing" is answered
-  // by the merchant's own store profile, not by anything on this form.
+  // The product itself has no area - a store does (Store.areas), and a
+  // store in the Events area among others still sells tickets. So "is this
+  // an event listing" is answered by the merchant's own store profile, not
+  // by anything on this form.
   // null while unknown, so the selector doesn't flip from one kind to the
   // other after the profile arrives.
   const [isEventsStore, setIsEventsStore] = useState(null);
@@ -156,7 +157,12 @@ const ProductForm = () => {
 
   useEffect(() => {
     fetchMyStoreProfile()
-      .then((store) => setIsEventsStore(store?.area?.slug === EVENTS_AREA_SLUG))
+      .then((store) =>
+        setIsEventsStore(
+          // `area` alone is an API still on single-area stores (mid-deploy).
+          (store?.areas ?? (store?.area ? [store.area] : [])).some((a) => a.slug === EVENTS_AREA_SLUG),
+        ),
+      )
       // A merchant who hasn't set a profile yet legitimately has no area,
       // so falling back to "not an events store" is right for them. But a
       // network failure lands here too, and for an events merchant that

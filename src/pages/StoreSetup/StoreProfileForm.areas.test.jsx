@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import StoreProfileForm from "./StoreProfileForm.jsx";
+
+// A store can be listed in several areas. These pin what the form sends,
+// since the API takes the FIRST slug as the store's primary area.
+
+const mocks = vi.hoisted(() => ({
+  fetchAreas: vi.fn(),
+  fetchMyStoreProfile: vi.fn(),
+  setMyStoreProfile: vi.fn(),
+}));
+
+vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
+vi.mock("../../api/storeProfileApi", () => ({
+  fetchMyStoreProfile: mocks.fetchMyStoreProfile,
+  setMyStoreProfile: mocks.setMyStoreProfile,
+}));
+vi.mock("../../components/ImageField/ImageField", () => ({ default: () => null }));
+
+const AREAS = [
+  { id: 1, slug: "events", name: "Events" },
+  { id: 2, slug: "fashion", name: "Fashion" },
+  { id: 3, slug: "accessories", name: "Accessories" },
+];
+
+const store = {
+  name: "Shop A",
+  shippingScope: "GLOBAL",
+  isPublic: true,
+  area: AREAS[1],
+  areas: [AREAS[1]],
+};
+
+const openAreas = () => fireEvent.mouseDown(document.querySelector('[aria-labelledby~="area-label"]'));
+const option = (name) => screen.getByRole("option", { name });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.fetchAreas.mockResolvedValue(AREAS);
+  mocks.fetchMyStoreProfile.mockResolvedValue(store);
+  mocks.setMyStoreProfile.mockImplementation(async (form) => ({ ...store, ...form }));
+});
+
+describe("StoreProfileForm — areas", () => {
+  it("offers every area as a checkbox, with the store's current areas ticked", async () => {
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    openAreas();
+
+    expect(within(option(/fashion/i)).getByRole("checkbox")).toBeChecked();
+    expect(within(option(/events/i)).getByRole("checkbox")).not.toBeChecked();
+    expect(within(option(/accessories/i)).getByRole("checkbox")).not.toBeChecked();
+  });
+
+  it("saves several areas, in the list's order rather than click order", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    openAreas();
+    await user.click(option(/accessories/i));
+    await user.click(option(/events/i));
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
+    expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual(["events", "fashion", "accessories"]);
+  });
+
+  it("refuses to save with no area ticked", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    openAreas();
+    await user.click(option(/fashion/i));
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/choose at least one area/i)).toBeInTheDocument();
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+  });
+
+  it("reads a store from an API that still returns a single area", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, areas: undefined, area: AREAS[0] });
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    openAreas();
+
+    expect(within(option(/events/i)).getByRole("checkbox")).toBeChecked();
+  });
+});

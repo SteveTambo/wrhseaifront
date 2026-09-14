@@ -42,6 +42,15 @@ export function phantomBrowseUrl(href = window.location.href) {
   return `https://phantom.app/ul/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
 }
 
+// Solflare's equivalent: opens `href` inside Solflare's in-app browser,
+// where window.solflare is injected. Same encoding rules as Phantom's --
+// but note Solflare's path carries an extra `/v1/` segment that Phantom's
+// doesn't, so the two can't share a template.
+export function solflareBrowseUrl(href = window.location.href) {
+  const { origin } = new URL(href);
+  return `https://solflare.com/ul/v1/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
+}
+
 export const WALLET_PROVIDERS = {
   phantom: {
     id: "phantom",
@@ -74,6 +83,8 @@ export const WALLET_PROVIDERS = {
       if (window?.solflare?.isSolflare) return window.solflare;
       return null;
     },
+    // Same reasoning as Phantom's openInAppUrl above.
+    openInAppUrl: () => (isMobileBrowser() ? solflareBrowseUrl() : null),
   },
   mwa: {
     id: "mwa",

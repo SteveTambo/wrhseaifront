@@ -89,12 +89,9 @@ const fillRequired = async (user) => {
   await user.type(price, "4.97");
 };
 
-// In Events alongside another area: any one of them being Events is enough.
-const eventsStore = {
-  tenantSlug: "ivana-dev",
-  area: { slug: "fashion" },
-  areas: [{ slug: "events" }, { slug: "fashion" }],
-};
+// An Events-only store: every listing is a ticket, categorised or not. A
+// store in Events and elsewhere is covered by the multi-area tests below.
+const eventsStore = { tenantSlug: "ivana-dev", area: { slug: "events" }, areas: [{ id: 15, slug: "events" }] };
 const fashionStore = { tenantSlug: "habix-test-2", area: { slug: "fashion" }, areas: [{ slug: "fashion" }] };
 
 describe("ProductForm — event stage", () => {
@@ -178,5 +175,101 @@ describe("ProductForm — event stage", () => {
     renderForm();
 
     expect(await screen.findByText(/couldn't load your store profile/i)).toBeInTheDocument();
+  });
+});
+
+// A store in Events AND other areas. Its Hoodies aren't tickets, so a
+// ticket stage there is misleading -- and saving one would mint tickets for
+// them. The stage belongs to products with a category filed under Events.
+describe("ProductForm — event stage in a store with Events and other areas", () => {
+  const EVENTS = { id: 15, slug: "events", name: "Events" };
+  const FASHION = { id: 1, slug: "fashion", name: "Fashion" };
+
+  beforeEach(() => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "vip", area: FASHION, areas: [EVENTS, FASHION] });
+    mocks.fetchMyCategories.mockResolvedValue([
+      { id: 10, title: "Tickets", areaId: EVENTS.id },
+      { id: 11, title: "Hoodies", areaId: FASHION.id },
+    ]);
+  });
+
+  const areaToggle = (name) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
+
+  it("shows no ticket stage, and sends none, for a product in a Fashion category", async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await waitFor(() => expect(areaToggle("Fashion")).toBeInTheDocument());
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+
+    await fillRequired(user);
+    await user.click(areaToggle("Fashion"));
+    await user.click(screen.getByLabelText("Hoodies"));
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /add product/i }));
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+    expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
+  });
+
+  it("shows the ticket stage once an Events category is ticked, and sends it", async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await waitFor(() => expect(areaToggle("Events")).toBeInTheDocument());
+
+    await fillRequired(user);
+    await user.click(screen.getByLabelText("Tickets"));
+    expect(await screen.findByLabelText(/ticket stage/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /add product/i }));
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+    expect(mocks.createProduct.mock.calls[0][0].eventStage).toBe("upcoming");
+  });
+
+  // A ticket product with no category -- VIPWC's live one, from before
+  // stores had several areas. An unrelated edit (stock, price) must not
+  // clear its stage, or it goes on selling and stops minting tickets.
+  it("keeps an existing uncategorised ticket's stage when it's edited", async () => {
+    mocks.fetchProduct.mockResolvedValue({
+      id: 7,
+      tenantSlug: "ivana-dev",
+      title: "Habix WRHSE Giveaway",
+      price: "3",
+      quantity: 10,
+      eventStage: "early_bird",
+      categories: [],
+      subCategories: [],
+    });
+    mocks.updateProduct.mockResolvedValue({ id: 7 });
+    render(
+      <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
+        <Routes>
+          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route path="/account/store/products" element={<div>list</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByLabelText(/ticket stage/i)).toHaveValue("early_bird");
+
+    document.querySelector("form").requestSubmit();
+    await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
+    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "eventStage" in arg);
+    expect(sent.eventStage).toBe("early_bird");
+  });
+
+  it("drops the ticket stage again when the Events category is unticked", async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await waitFor(() => expect(areaToggle("Events")).toBeInTheDocument());
+
+    await fillRequired(user);
+    await user.click(screen.getByLabelText("Tickets"));
+    await screen.findByLabelText(/ticket stage/i);
+    await user.click(screen.getByLabelText("Tickets"));
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /add product/i }));
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+    expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
   });
 });

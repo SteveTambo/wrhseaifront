@@ -10,6 +10,38 @@
 
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
 
+// True for a phone or tablet browser, including an installed home-screen
+// PWA -- NOT the native Android build, which talks to wallets through MWA.
+//
+// This matters because "no injected provider" means something different
+// here than on desktop. On desktop it means the extension isn't installed.
+// On mobile nothing ever injects window.phantom: there is no Phantom
+// extension for iOS Safari or Android Chrome, and none reaches a home-screen
+// app. The one mobile place it IS injected is Phantom's own in-app browser.
+export function isMobileBrowser() {
+  if (typeof navigator === "undefined") return false;
+  if (isMwaAvailable()) return false;
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+  // iPadOS 13+ reports a desktop Mac user agent; touch support gives it away.
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
+// Phantom's "browse" universal link: opens `href` inside Phantom's in-app
+// browser, where window.phantom.solana is injected and the ordinary
+// connect/sign path below works unchanged. Both parts must be URL-encoded;
+// `ref` identifies this site to Phantom.
+//
+// Why this rather than Phantom's connect deeplink protocol: that protocol
+// round-trips through a redirect back to the site, and on iOS the redirect
+// lands in Safari -- whose storage is separate from an installed PWA's -- so
+// the session the PWA started is gone by the time the wallet answers. The
+// browse link has no return trip to lose.
+export function phantomBrowseUrl(href = window.location.href) {
+  const { origin } = new URL(href);
+  return `https://phantom.app/ul/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
+}
+
 export const WALLET_PROVIDERS = {
   phantom: {
     id: "phantom",
@@ -26,6 +58,10 @@ export const WALLET_PROVIDERS = {
       if (window?.solana?.isPhantom) return window.solana;
       return null;
     },
+    // On a mobile browser, where there is nothing to install, reopen the
+    // current page inside Phantom instead of sending the user to a download
+    // page for an app they very likely already have.
+    openInAppUrl: () => (isMobileBrowser() ? phantomBrowseUrl() : null),
   },
   solflare: {
     id: "solflare",
@@ -59,7 +95,11 @@ export function listWalletProviders() {
   const ids = isMwaAvailable() ? ["mwa"] : ["phantom", "solflare"];
   return ids.map((id) => {
     const w = WALLET_PROVIDERS[id];
-    return { ...w, installed: !!w.getProvider() };
+    const installed = !!w.getProvider();
+    // Only when there is nothing injected: inside Phantom's own browser the
+    // provider is present, and the normal "Detected" path takes over.
+    const canOpenInApp = !installed && !!w.openInAppUrl?.();
+    return { ...w, installed, canOpenInApp };
   });
 }
 

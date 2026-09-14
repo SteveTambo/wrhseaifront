@@ -255,6 +255,16 @@ const Navbar = () => {
     const provider = walletConfig?.getProvider();
 
     if (!provider) {
+      // Mobile browser (iOS Safari, an installed PWA, Android Chrome): the
+      // wallet can't inject here at all, so an install page is the wrong
+      // answer. Reopen this page inside the wallet's own browser, where it
+      // does inject -- see phantomBrowseUrl() in walletProviders.js.
+      const openInAppUrl = walletConfig?.openInAppUrl?.();
+      if (openInAppUrl) {
+        openExternal(openInAppUrl);
+        return;
+      }
+
       // MWA is the only provider with no downloadUrl (there is nothing to
       // install -- connecting is what surfaces the OS wallet picker), so a
       // missing provider there means something else went wrong.
@@ -739,7 +749,7 @@ const Navbar = () => {
                   <span
                     className={`walletStatus ${w.installed ? "installed" : ""}`}
                   >
-                    {w.installed ? "Detected" : "Install"}
+                    {w.installed ? "Detected" : w.canOpenInApp ? `Open in ${w.name}` : "Install"}
                   </span>
                 </button>
               ))}

@@ -279,19 +279,44 @@
             width: 100%;
             max-width: none;
 
-            // A store in several areas: its categories under a heading
-            // per area (lib/groupByArea.js).
-            .checkboxListGroup + .checkboxListGroup {
-              margin-top: 14px;
+            // A store in several areas: one toggle per area, showing that
+            // area's categories (CategoryPicker.jsx).
+            .areaToggle {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 14px;
             }
 
-            .checkboxListHeading {
-              margin: 0 0 8px;
-              font-size: 12px;
-              font-weight: 600;
-              letter-spacing: 0.06em;
-              text-transform: uppercase;
-              color: #888;
+            .areaToggle__option {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              padding: 6px 14px;
+              border: 1px solid #ddd;
+              border-radius: 999px;
+              background: #fff;
+              color: #333;
+              font: inherit;
+              font-size: 13px;
+              cursor: pointer;
+
+              &--active {
+                background: #111;
+                border-color: #111;
+                color: #fff;
+              }
+            }
+
+            // How many categories are ticked in that area.
+            .areaToggle__count {
+              min-width: 18px;
+              padding: 0 5px;
+              border-radius: 999px;
+              background: rgba(127, 127, 127, 0.3);
+              font-size: 11px;
+              line-height: 18px;
+              text-align: center;
             }
 
             .checkboxList {

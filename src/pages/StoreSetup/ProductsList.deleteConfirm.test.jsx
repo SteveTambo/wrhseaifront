@@ -27,15 +27,19 @@ vi.mock("./StoreSessionContext", () => ({
   useStoreSession: () => ({ tenantSlug: "ivana-dev", tenantApiKey: "k" }),
 }));
 
-let ProductsList;
+// A plain import (the vi.mock calls above are hoisted over it), not an
+// import() in beforeEach: loaded inside the hook, the component's module
+// graph counted against the 10s hook timeout, which a cold load on a busy
+// machine could exceed. Loaded here, it happens during collection, which
+// has no timeout.
+import ProductsList from "./ProductsList";
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchMyProducts.mockResolvedValue([
     { id: 7, title: "Warehouse Session — Early Bird", price: "25", quantity: 100, type: null },
   ]);
   mocks.deleteProduct.mockResolvedValue({});
-  ({ default: ProductsList } = await import("./ProductsList"));
 });
 
 const renderList = async () => {

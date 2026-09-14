@@ -43,7 +43,9 @@ import {
   getStoredWalletId,
   clearStoredWallet,
   ensureConnected,
+  isMobileBrowser,
 } from "../../walletProviders";
+import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
 import {
   SUPPORTED_COUNTRIES,
@@ -800,12 +802,11 @@ const Cart = ({ onClose }) => {
   };
 
   // Builds a plain, one-page PDF receipt from the completedOrder snapshot
-  // taken the moment payment succeeded (see handlePayment) and triggers a
-  // browser download. Pure client-side — no server round trip, no stored
-  // copy; if the buyer needs another one, wrhseapi's own Order row (see
-  // recordOrder above) is the durable record.
-  const handleDownloadReceipt = async () => {
-    if (!completedOrder) return;
+  // taken the moment payment succeeded (see handlePayment). Saving it is
+  // downloadPdf's job, below. Pure client-side — no server round trip, no
+  // stored copy; if the buyer needs another one, wrhseapi's own Order row
+  // (see recordOrder above) is the durable record.
+  const buildReceiptPdf = async (order) => {
     const {
       orderId,
       date,
@@ -815,7 +816,7 @@ const Cart = ({ onClose }) => {
       items,
       totals,
       collectionCode,
-    } = completedOrder;
+    } = order;
 
     // Dynamically imported (not a top-level import) so jsPDF and its
     // html2canvas/DOMPurify dependencies only ever load for a buyer who
@@ -959,11 +960,7 @@ const Cart = ({ onClose }) => {
       doc.text(doc.splitTextToSize(collectionCode, right - left - qrSize - 8), left + qrSize + 8, y + 22);
     }
 
-    doc.save(`wrhse-receipt-${orderId}.pdf`);
-    // Unblocks handleClose for a non-event order, exactly as
-    // handleDownloadTickets does for an event one — same ceiling on what
-    // "downloaded" can mean, see that comment.
-    setReceiptDownloaded(true);
+    return { doc, filename: `wrhse-receipt-${orderId}.pdf` };
   };
 
   // Builds one A6-ish page per admission ticket, each carrying its own QR.
@@ -973,10 +970,8 @@ const Cart = ({ onClose }) => {
   // needs to be able to send each other a single page. jsPDF is imported
   // lazily here for the same reason as the receipt — neither library
   // should be in the bundle for buyers who never check out.
-  const handleDownloadTickets = async () => {
-    if (!completedOrder?.tickets?.length) return;
-
-    const { orderId, date, customer: buyer, tickets, store } = completedOrder;
+  const buildTicketsPdf = async (order) => {
+    const { orderId, date, customer: buyer, tickets, store } = order;
     // The logo is fetched alongside the libraries rather than after them
     // — it's a network round trip either way, and a buyer standing on a
     // success screen shouldn't wait for them in sequence. Resolves to
@@ -1082,13 +1077,54 @@ const Cart = ({ onClose }) => {
       });
     }
 
-    doc.save(`wrhse-tickets-${orderId}.pdf`);
-    // Unblocks handleClose. A browser's save dialog/download can't be
-    // awaited for an actual "kept the file" confirmation — this is "the
-    // download was triggered," the same ceiling every download flow on
-    // the web has, not a guarantee the buyer didn't discard it after.
-    setTicketsDownloaded(true);
+    return { doc, filename: `wrhse-tickets-${orderId}.pdf` };
   };
+
+  // On a phone the PDF is built as soon as the success screen shows, not in
+  // the tap: see lib/savePdf.js. The share sheet only opens straight after
+  // a tap, and building the ticket PDF (the libraries, the store logo, one
+  // QR per ticket) can take longer than that allows. Rebuilt whenever the
+  // order changes, since the tickets and collection code arrive after the
+  // screen first appears.
+  const pdfRef = useRef(null);
+  useEffect(() => {
+    pdfRef.current = null;
+    if (!completedOrder || !isMobileBrowser()) return;
+    const pending = (completedOrder.tickets?.length ? buildTicketsPdf : buildReceiptPdf)(completedOrder);
+    // A failed build here is retried by the tap itself.
+    pending.catch(() => {});
+    pdfRef.current = pending;
+  }, [completedOrder]);
+
+  // onSaved unblocks handleClose. A download can't be awaited for an actual
+  // "kept the file" confirmation, so "saved" means the download was
+  // triggered -- the same ceiling every download flow on the web has. A
+  // closed share sheet is different: the buyer plainly didn't keep the
+  // file, so they stay on this screen.
+  const downloadPdf = async (build, onSaved) => {
+    if (!completedOrder) return;
+    let pdf;
+    try {
+      pdf = await (pdfRef.current ?? build(completedOrder));
+    } catch {
+      pdfRef.current = null;
+      showToast("Could not create the PDF. Please try again.", "error");
+      return;
+    }
+    const result = await savePdf(pdf.doc, pdf.filename);
+    if (result === "retry") {
+      showToast("Your file is ready. Tap download again to save it.", "info");
+      return;
+    }
+    if (result !== "cancelled") onSaved();
+  };
+
+  const handleDownloadTickets = () => {
+    if (!completedOrder?.tickets?.length) return;
+    downloadPdf(buildTicketsPdf, () => setTicketsDownloaded(true));
+  };
+
+  const handleDownloadReceipt = () => downloadPdf(buildReceiptPdf, () => setReceiptDownloaded(true));
 
   const handleCheckoutClick = () => {
     if (!getActiveProvider() || !walletAddress) {

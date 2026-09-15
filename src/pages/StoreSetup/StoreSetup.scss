@@ -626,14 +626,21 @@
       display: none;
     }
 
+    // The whole margin, not just the top: the generic actions rule above
+    // pulls the cell 10px out on each side to line up the Products table's
+    // text links, which shoved this full-width button off the card's left
+    // edge and short of its right.
     .storeSetupRowActions--filled {
       display: block;
       flex: 0 0 100%;
-      margin-top: 12px;
+      margin: 12px 0 0;
     }
 
+    // Centred label: the generic rule makes buttons here inline-flex for
+    // the links' tap height, which left this label hugging the left end.
     .storeSetupMarkDeliveredBtn {
       width: 100%;
+      justify-content: center;
       padding: 11px;
       border: 1px solid #000;
       border-radius: 999px;

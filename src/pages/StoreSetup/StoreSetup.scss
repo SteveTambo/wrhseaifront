@@ -179,8 +179,24 @@
 
 .storeSetupPagination {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   margin-top: 18px;
+}
+
+// "Showing 11–20 of 34 tickets" (ListPager) — shown even when the whole
+// list fits on one page.
+.storeSetupListSummary {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+}
+
+// Changing page scrolls the list back into view (ListPager). Keep its first
+// row clear of the sticky navbar rather than tucked under it.
+.storeSetupTable {
+  scroll-margin-top: calc(var(--navTotalH, 64px) + 12px);
 }
 
 // Table columns get deliberate widths/alignment rather than leaving it to

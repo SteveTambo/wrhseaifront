@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { Alert, CircularProgress, Pagination } from "@mui/material";
+import { Alert, CircularProgress } from "@mui/material";
 import {
   archiveDeliveredOrders,
   collectOrder,
@@ -12,8 +12,11 @@ import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
 import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import ListPager from "./ListPager";
 
-const PAGE_SIZE = 25;
+// Ten, not 25: an order card is tall on a phone, and 25 of them was a long
+// scroll before any page controls appeared at all.
+const PAGE_SIZE = 10;
 // Waits for a pause in typing before actually querying — a fetch on
 // every keystroke would fire a request per character for no benefit,
 // since nobody reads the result of a search for "S", "Sa", "Sam" on the
@@ -207,7 +210,6 @@ const OrdersList = () => {
     }
   };
 
-  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <div className="storeSetupPanel">
@@ -408,16 +410,13 @@ const OrdersList = () => {
             </tbody>
           </table>
 
-          {pageCount > 1 && (
-            <div className="storeSetupPagination">
-              <Pagination
-                count={pageCount}
-                page={page}
-                onChange={(_, value) => setPage(value)}
-                size="small"
-              />
-            </div>
-          )}
+          <ListPager
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalCount={totalCount}
+            noun="order"
+            onChange={setPage}
+          />
         </>
       )}
 

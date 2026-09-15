@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Alert, CircularProgress, Pagination } from "@mui/material";
+import { Alert, CircularProgress } from "@mui/material";
 import {
   archiveUsedTickets,
   fetchMyTickets,
@@ -13,6 +13,7 @@ import {
 import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useStoreSession } from "./StoreSessionContext";
+import ListPager from "./ListPager";
 
 // Which event a door is currently working, for tenants that run more
 // than one at once (see the eventFilter state below). Per-tenant like
@@ -21,7 +22,10 @@ import { useStoreSession } from "./StoreSessionContext";
 // scratch state.
 const eventFilterKey = (tenantSlug) => `wrhse_ticket_event_filter_${tenantSlug}`;
 
-const PAGE_SIZE = 25;
+// Ten, not 25: on a phone 25 ticket cards was a long scroll before any page
+// controls appeared at all. The door's own check doesn't depend on this —
+// it looks the scanned code up directly.
+const PAGE_SIZE = 10;
 // Waits for a pause in typing before actually querying — a fetch on
 // every keystroke would fire a request per character for no benefit.
 const SEARCH_DEBOUNCE_MS = 350;
@@ -324,7 +328,6 @@ const TicketsList = () => {
     setPage(1);
   };
 
-  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <div className="storeSetupPanel">
@@ -551,16 +554,13 @@ const TicketsList = () => {
             </tbody>
           </table>
 
-          {pageCount > 1 && (
-            <div className="storeSetupPagination">
-              <Pagination
-                count={pageCount}
-                page={page}
-                onChange={(_, value) => setPage(value)}
-                size="small"
-              />
-            </div>
-          )}
+          <ListPager
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalCount={totalCount}
+            noun="ticket"
+            onChange={setPage}
+          />
         </>
       )}
 

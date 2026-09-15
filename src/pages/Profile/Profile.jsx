@@ -143,7 +143,7 @@ const Profile = () => {
         currentPassword: passwordForm.currentPassword,
         password: passwordForm.password,
       });
-      setPasswordSuccess("Password updated.");
+      setPasswordSuccess("Password updated. You've been signed out on your other devices.");
       setPasswordForm({ currentPassword: "", password: "", passwordConfirmation: "" });
     } catch (err) {
       const message =

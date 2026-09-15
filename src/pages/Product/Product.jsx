@@ -5,6 +5,8 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import useFetch from "../../hooks/useFetch";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -207,6 +209,12 @@ const Product = () => {
               <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
                 {store.name}
               </Link>
+            )}
+            {EVENT_STAGE_LABELS[data?.eventStage] && (
+              <span className={`stageBadge stageBadge--${data.eventStage}`}>
+                <ConfirmationNumberOutlinedIcon fontSize="inherit" />
+                {EVENT_STAGE_LABELS[data.eventStage]}
+              </span>
             )}
             <span className="price">${formatUsdc(data?.price)} USDC</span>
             <p>{data?.description}</p>

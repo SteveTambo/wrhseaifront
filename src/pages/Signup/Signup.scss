@@ -2,39 +2,13 @@
 // AccountPayments, and Profile. Kept as standalone top-level selectors
 // (not nested under .authPage) so Login's split-panel layout (Login.scss)
 // can reuse the exact same card without duplicating these rules.
-.authCard {
-  width: 100%;
-  max-width: 440px;
-  padding: 44px 40px;
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid #f0f0f0;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.04),
-    0 20px 48px rgba(0, 0, 0, 0.07);
-  animation: authCardPopIn 0.35s ease;
 
-  // Neither this nor .authPage below had a mobile breakpoint at all — on
-  // a small phone, 40px of card padding plus 20px of page padding either
-  // side left barely more room for the actual input than the padding
-  // itself was taking, and these are the three literal entry points to
-  // the app. Same two-tier reduction ReportModal/ConfirmDialog/Contact's
-  // own card already use.
-  @media (max-width: 480px) {
-    padding: 32px 24px;
-    border-radius: 14px;
-  }
-
-  h5 {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin-bottom: 6px;
-  }
-
-  h6 {
-    font-weight: 700;
-  }
-
+// The card's form controls: fields, the 6-digit code input, primary and
+// secondary buttons, links. A mixin rather than rules nested only under
+// .authCard, because Profile's dialogs need exactly the same controls and
+// MUI portals a Dialog to document.body, outside the card, where nested
+// rules never reach. See .accountDialog below.
+@mixin authControls {
   // MUI TextField — swap the default blue focus ring for the brand's black,
   // matching the navbar's walletBtn.
   .MuiTextField-root {
@@ -81,10 +55,10 @@
   }
 
   // A 6-digit login/confirmation code (Login's post-password step,
-  // Signup's post-signup step) reads faster spaced out and centred than
-  // packed flush-left like a normal word — the standard OTP-input
-  // treatment. Applied via a className prop on just those two
-  // TextFields, not every field in this card.
+  // Signup's post-signup step, Profile's email change) reads faster spaced
+  // out and centred than packed flush-left like a normal word — the
+  // standard OTP-input treatment. Applied via a className prop on just
+  // those TextFields, not every field.
   .authCodeInput input {
     text-align: center;
     font-size: 22px;
@@ -169,6 +143,143 @@
       &:hover::after {
         right: 0;
       }
+    }
+  }
+}
+
+.authCard {
+  width: 100%;
+  max-width: 440px;
+  padding: 44px 40px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 20px 48px rgba(0, 0, 0, 0.07);
+  animation: authCardPopIn 0.35s ease;
+
+  // Neither this nor .authPage below had a mobile breakpoint at all — on
+  // a small phone, 40px of card padding plus 20px of page padding either
+  // side left barely more room for the actual input than the padding
+  // itself was taking, and these are the three literal entry points to
+  // the app. Same two-tier reduction ReportModal/ConfirmDialog/Contact's
+  // own card already use.
+  @media (max-width: 480px) {
+    padding: 32px 24px;
+    border-radius: 14px;
+  }
+
+  h5 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  h6 {
+    font-weight: 700;
+  }
+
+  @include authControls;
+}
+
+// Profile's dialogs (Change email, Delete account), applied through the
+// Dialog's PaperProps. Portalled to document.body, they got none of the
+// card's styling and rendered as stock MUI: blue uppercase buttons, plain
+// corners, grey inputs. Same controls as the card via authControls, on a
+// panel shaped like the checkout dialog (Cart.scss's .paymentDialogPaper).
+.accountDialog {
+  width: min(100%, 440px) !important;
+  // Insets folded into the margin so a dialog never sits under the status
+  // bar or the gesture bar on the Android build.
+  margin: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.06) !important;
+
+  @include authControls;
+
+  .MuiDialogTitle-root {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    padding: 24px 24px 4px;
+  }
+
+  .MuiDialogContent-root {
+    padding: 8px 24px 4px;
+  }
+
+  .MuiDialogContentText-root {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #555;
+  }
+
+  .MuiDialogActions-root {
+    padding: 14px 24px 22px;
+    gap: 10px;
+
+    // DialogActions puts a left margin on every child after the first;
+    // the gap above replaces it.
+    > :not(:first-of-type) {
+      margin-left: 0;
+    }
+
+    .MuiButton-root {
+      min-height: 44px;
+      padding: 0 22px;
+    }
+
+    // Cancel: the quiet grey pill checkout's Cancel uses.
+    .MuiButton-text {
+      background: #f2f2f2;
+      color: #444;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: none;
+
+      @media (hover: hover) {
+        &:hover {
+          background: #e8e8e8;
+        }
+      }
+    }
+  }
+
+  // Destructive confirm (Delete account): red, not the card's black.
+  .MuiButton-contained.MuiButton-containedError {
+    background-color: #d32f2f;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: #b71c1c;
+      }
+    }
+
+    &.Mui-disabled {
+      background-color: #efc4c4;
+    }
+  }
+
+  @media (max-width: 480px) {
+    margin: calc(10px + var(--sat)) 10px calc(10px + var(--sab)) !important;
+    border-radius: 16px !important;
+
+    .MuiDialogTitle-root {
+      padding: 20px 18px 4px;
+    }
+
+    .MuiDialogContent-root {
+      padding: 6px 18px 2px;
+    }
+
+    // Stacked full-width, primary on top (Cancel comes first in the DOM).
+    .MuiDialogActions-root {
+      padding: 12px 18px 18px;
+      flex-direction: column-reverse;
+      align-items: stretch;
     }
   }
 }

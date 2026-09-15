@@ -75,8 +75,8 @@ const renderForm = () =>
   );
 
 // Fills every field the browser's own required-field validation blocks
-// on, so the submit actually reaches the API call. Title AND price are
-// both marked required in the markup — filling only one leaves
+// on, so the submit actually reaches the API call. Title, price and
+// quantity are all marked required in the markup — missing any leaves
 // reportValidity() false and the submit returns before doing anything,
 // which looks identical to the guard under test.
 const fillRequired = async (user) => {
@@ -87,6 +87,10 @@ const fillRequired = async (user) => {
   const price = screen.getByLabelText(/price/i);
   await user.clear(price);
   await user.type(price, "4.97");
+
+  const quantity = screen.getByLabelText(/quantity/i);
+  await user.clear(quantity);
+  await user.type(quantity, "100");
 };
 
 // An Events-only store: every listing is a ticket, categorised or not. A
@@ -175,6 +179,39 @@ describe("ProductForm — event stage", () => {
     renderForm();
 
     expect(await screen.findByText(/couldn't load your store profile/i)).toBeInTheDocument();
+  });
+
+  // The same failure while editing an existing ticket: "not an events
+  // store" is only a guess there, and saving on it cleared the stage, so
+  // the ticket went on selling and stopped minting tickets.
+  it("keeps an existing ticket's stage when the profile lookup fails", async () => {
+    mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
+    mocks.fetchProduct.mockResolvedValue({
+      id: 7,
+      tenantSlug: "ivana-dev",
+      title: "Habix WRHSE Giveaway",
+      price: "3",
+      quantity: 10,
+      eventStage: "early_bird",
+      categories: [],
+      subCategories: [],
+    });
+    mocks.updateProduct.mockResolvedValue({ id: 7 });
+    render(
+      <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
+        <Routes>
+          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route path="/account/store/products" element={<div>list</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByLabelText(/ticket stage/i)).toHaveValue("early_bird");
+
+    document.querySelector("form").requestSubmit();
+    await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
+    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "eventStage" in arg);
+    expect(sent.eventStage).toBe("early_bird");
   });
 });
 

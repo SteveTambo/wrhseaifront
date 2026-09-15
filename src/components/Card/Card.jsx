@@ -49,8 +49,10 @@ const Card = ({ item, storeName, shareToken }) => {
         </div>
         {storeName && <span className="storeLabel">{storeName}</span>}
         <h2>{item.title}</h2>
+        {/* Just the price. There used to be a struck-through "was" price
+            beside it, invented as price + 4 for every product — no product
+            has ever carried a real previous price to show. */}
         <div className="prices">
-          <h3>$USDC{formatUsdc(item.oldPrice ?? Number(item.price) + 4)}</h3>
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
       </div>

@@ -110,14 +110,25 @@ const Navbar = () => {
   // worth surfacing here. Re-checked on route change too, so the badge
   // clears immediately on navigating back from Orders rather than
   // waiting out the poll interval.
+  //
+  // Polled only while the tab is visible, every 10 minutes, and not at all
+  // once an account turns out not to be a merchant. Every check reaches
+  // the database, and Neon only suspends its compute after 5 quiet
+  // minutes: the old 60-second poll, from every signed-in tab (buyers'
+  // included, background tabs included), kept the database awake whenever
+  // anyone signed in had the site open anywhere. Coming back to the tab
+  // re-checks straight away, so a merchant still sees new orders promptly.
+  const notMerchantUserRef = useRef(null);
   useEffect(() => {
     if (!isAuthenticated) {
       setNewOrdersCount(0);
       return undefined;
     }
 
+    const NEW_ORDERS_POLL_MS = 10 * 60 * 1000;
     let cancelled = false;
     const checkForNewOrders = () => {
+      if (document.hidden || notMerchantUserRef.current === currentUser?.id) return;
       fetchMyOrders()
         .then(({ orders }) => {
           if (cancelled) return;
@@ -127,14 +138,23 @@ const Navbar = () => {
           ).length;
           setNewOrdersCount(count);
         })
-        .catch(() => {});
+        .catch((err) => {
+          // 403: signed in, but no registered tenant — a buyer. Nothing to
+          // badge for this account, so stop asking.
+          if (err?.response?.status === 403) notMerchantUserRef.current = currentUser?.id;
+        });
+    };
+    const onVisibilityChange = () => {
+      if (!document.hidden) checkForNewOrders();
     };
 
     checkForNewOrders();
-    const interval = setInterval(checkForNewOrders, 60000);
+    const interval = setInterval(checkForNewOrders, NEW_ORDERS_POLL_MS);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelled = true;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [isAuthenticated, currentUser?.id, location.pathname]);
 

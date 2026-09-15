@@ -6,7 +6,6 @@ import {
   archiveDeliveredOrders,
   collectOrder,
   fetchMyOrders,
-  markOrderDelivered,
 } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
@@ -42,25 +41,15 @@ const deliveryAddressOf = (o) =>
 
 // The stall's counter, and the list behind it.
 //
-// Scanning the buyer's collection QR is the normal way an order gets
-// marked delivered — it's the only route that proves the buyer was
-// actually there, which protects them as much as the merchant. The
-// per-row "Mark delivered" button is still here, but demoted to what it's
-// genuinely for: orders shipped by courier, where nobody turns up with a
-// QR to scan.
+// Scanning the buyer's collection QR is the only way an order gets marked
+// delivered. It's the one route that proves the buyer was actually there,
+// which protects them as much as the merchant, so there is deliberately no
+// button to mark an order delivered by hand.
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const [orders, setOrders] = useState(null); // null = still loading
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
-  const [deliveringId, setDeliveringId] = useState(null);
-  // Marking delivered is one-way — there's no "undo" route, and the
-  // server now guards against a second call quietly overwriting the
-  // original deliveredAt (see order.controller.js's markDelivered). But
-  // that guard doesn't help a merchant who genuinely meant to click
-  // something else; nothing here previously asked "are you sure" before
-  // an action with no recovery path.
-  const [pendingDeliver, setPendingDeliver] = useState(null); // the order object, or null
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -178,21 +167,6 @@ const OrdersList = () => {
     collectCode(value);
   };
 
-  const handleMarkDelivered = async () => {
-    if (!pendingDeliver) return;
-    const id = pendingDeliver.id;
-    setDeliveringId(id);
-    try {
-      const updated = await markOrderDelivered(id);
-      setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
-    } catch (err) {
-      setError(err?.response?.data?.message || "Could not mark that order delivered.");
-    } finally {
-      setDeliveringId(null);
-      setPendingDeliver(null);
-    }
-  };
-
   const handleClearDelivered = async () => {
     setArchiving(true);
     try {
@@ -209,7 +183,6 @@ const OrdersList = () => {
       setConfirmingArchive(false);
     }
   };
-
 
   return (
     <div className="storeSetupPanel">
@@ -335,7 +308,6 @@ const OrdersList = () => {
                 <th className="storeSetupTitleCol">Customer</th>
                 <th className="storeSetupPriceCol">Total (USDC)</th>
                 <th className="storeSetupTypeCol">Status</th>
-                <th className="storeSetupActionsCol"></th>
               </tr>
             </thead>
             <tbody>
@@ -384,27 +356,6 @@ const OrdersList = () => {
                       {o.status === "DELIVERED" ? "Delivered" : "Placed"}
                     </span>
                   </td>
-                  <td
-                    className={`storeSetupRowActions${
-                      o.status !== "DELIVERED" ? " storeSetupRowActions--filled" : ""
-                    }`}
-                    data-label=""
-                  >
-                    {/* Deliberately quiet now. Collecting in person goes
-                        through the scan box at the top of the page, which
-                        is the only route that proves the buyer was
-                        actually there. This is the courier fallback. */}
-                    {o.status !== "DELIVERED" && (
-                      <button
-                        type="button"
-                        className="storeSetupMarkDeliveredBtn storeSetupMarkDeliveredBtn--secondary"
-                        onClick={() => setPendingDeliver(o)}
-                        disabled={deliveringId === o.id}
-                      >
-                        {deliveringId === o.id ? "Marking…" : "Mark shipped/delivered"}
-                      </button>
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -419,17 +370,6 @@ const OrdersList = () => {
           />
         </>
       )}
-
-      <ConfirmDialog
-        open={Boolean(pendingDeliver)}
-        title="Mark this delivered by hand?"
-        message="Only for orders you shipped, where nobody turns up to scan. If the buyer is collecting in person, scan the QR on their receipt instead — that's what proves they actually got it. This can't be undone."
-        confirmLabel="Mark delivered"
-        confirmColor="warning"
-        busy={deliveringId != null}
-        onConfirm={handleMarkDelivered}
-        onClose={() => setPendingDeliver(null)}
-      />
 
       <ConfirmDialog
         open={confirmingArchive}

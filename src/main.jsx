@@ -8,6 +8,7 @@ import { createEmotionCache } from "./lib/emotionCache";
 import { Buffer } from "buffer";
 import process from "process";
 import { initNative, isNative } from "./lib/native";
+import { initErrorTracking } from "./lib/errorTracking";
 import "react-loading-skeleton/dist/skeleton.css";
 
 globalThis.Buffer = Buffer;
@@ -19,6 +20,10 @@ globalThis.process = process;
 // already in flight while React mounts; the splash screen covers whatever
 // is left of that gap, and it hides itself once this has finished.
 initNative();
+
+// Error reporting. A no-op unless this build has VITE_SENTRY_DSN, and
+// otherwise loads the SDK in the background; see lib/errorTracking.js.
+initErrorTracking();
 
 // Service worker — web only, never in the Capacitor build.
 //

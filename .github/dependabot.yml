@@ -1,0 +1,29 @@
+# Weekly dependency PRs. The storefront runs on fresh majors (React
+# Router 7, MUI 7, Capacitor 8), so patch and minor bumps arrive grouped
+# as one reviewable PR a week, and a major gets its own PR because that is
+# the one that needs reading. CI (.github/workflows/ci.yml) lints and runs
+# the tests on every one.
+#
+# Capacitor is grouped on its own: its packages must move in lockstep with
+# each other and with the Android project, and a bump means a new APK
+# (android/RELEASE.md), not just a web deploy.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+      patch-and-minor:
+        update-types: [patch, minor]
+        exclude-patterns: ["@capacitor/*"]
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

@@ -120,12 +120,11 @@ const Terms = () => (
         under these Terms.
       </p>
       <p>
-        For an order a buyer collects in person, mark it delivered by
-        scanning the QR code on their receipt as you hand it over — that
-        scan is the record of when the order actually changed hands, and it
-        protects you as much as the buyer. Marking an order delivered
-        without that scan is reserved for orders you shipped by courier, and
-        should reflect an order you've genuinely fulfilled.
+        An order is marked delivered only by scanning the QR code on the
+        buyer's receipt as you hand it over — that scan is the record of
+        when the order actually changed hands, and it protects you as much
+        as the buyer. There is no way to mark an order delivered without
+        it.
       </p>
     </section>
 

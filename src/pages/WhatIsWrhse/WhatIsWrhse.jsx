@@ -425,8 +425,8 @@ const COLLECT_STEPS = [
     body: "First scan hands it over and stamps the moment. A second scan of the same order says it's already been collected, and tells you exactly when — so \"I never got it\" is settled on the spot rather than argued about later.",
   },
   {
-    title: "Posting it instead? Still covered",
-    body: "A couriered order has nobody standing there to scan, so marking it by hand is still there for exactly that. It just isn't the default any more, and it asks you to confirm first.",
+    title: "No scan, no handover",
+    body: "There's no button to mark an order collected by hand. The only way an order changes hands on WRHSE is a scan of the buyer's own code — so the record can't be filled in after the fact, by anyone.",
   },
 ];
 

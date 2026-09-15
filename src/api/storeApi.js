@@ -161,14 +161,6 @@ export async function fetchMyOrders({ page, pageSize, search } = {}) {
   return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }
 
-// PATCH /orders/:id/deliver — the manual path, kept for orders shipped
-// by courier rather than collected in person. Scanning (collectOrder
-// below) is the normal way an order reaches DELIVERED.
-export async function markOrderDelivered(id) {
-  const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
-  return data.data;
-}
-
 // A scan at a door or a stall, named with a scan id so a retry after a
 // dropped response is recognised as the same scan (see lib/scanIds.js).
 // The id is kept only while the attempt has no answer: any response from

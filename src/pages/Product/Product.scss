@@ -124,6 +124,36 @@
       }
     }
 
+    // Same palette as the card's .stageBadge (Card.scss), so a ticket
+    // reads as the same stage in the feed and on its own page.
+    .stageBadge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #000;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+
+      svg {
+        font-size: 16px;
+      }
+
+      &.stageBadge--early_bird {
+        background: #1a9c4d;
+      }
+
+      &.stageBadge--sold_out {
+        background: #e5e5e5;
+        color: #555;
+      }
+    }
+
     .price {
       font-size: 32px;
       color: #000;

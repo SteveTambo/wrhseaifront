@@ -2,21 +2,12 @@ import React from "react";
 import "./Card.scss";
 import { formatUsdc } from "../../lib/money";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { Link } from "react-router-dom";
 
 // The card renders at 200x400 CSS px (Card.scss) — 2x that for a crisp
 // result on high-DPI screens without shipping the full uploaded photo.
 const CARD_IMAGE_WIDTH = 400;
-
-// Mirrors the EventStage enum in wrhseapi's schema.prisma. Only set on
-// products from stores in the Events area, so everything else falls
-// through to the existing "New Season" badge.
-const EVENT_STAGE_LABELS = {
-  upcoming: "Upcoming",
-  early_bird: "Early bird",
-  advance: "Advance",
-  sold_out: "Sold out",
-};
 
 const Card = ({ item, storeName, shareToken }) => {
   const mainImage = item?.img || "";

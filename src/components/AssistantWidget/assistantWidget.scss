@@ -31,13 +31,14 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    // No drop shadow: a solid black circle already stands out on the light
+    // pages it floats over, and the soft 28px halo it used to carry read as
+    // a grey smudge around the button rather than as depth.
+    transition: transform 0.15s ease;
 
     @media (hover: hover) {
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
       }
     }
 

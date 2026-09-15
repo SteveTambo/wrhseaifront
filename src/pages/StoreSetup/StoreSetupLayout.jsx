@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Box, Button, Typography, Alert, CircularProgress } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -10,6 +10,7 @@ import { StoreSessionProvider } from "./StoreSessionContext";
 import StoreProfileForm from "./StoreProfileForm";
 import CategoriesManager from "./CategoriesManager";
 import OnboardingStepper, { STEPS } from "./OnboardingStepper";
+import StoreReviewStatus, { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
 
@@ -55,6 +56,7 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // a one-time flag — if a merchant later removes their only category,
 // they're correctly shown the Categories step again next visit.
 const StoreSetupLayout = () => {
+  const location = useLocation();
   const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
   // Distinct from `error` below (a leftover field never actually set —
@@ -78,6 +80,15 @@ const StoreSetupLayout = () => {
   // the merchant out of this step before they're ready.
   const [categoriesDone, setCategoriesDone] = useState(false);
   const [hasCategories, setHasCategories] = useState(false);
+
+  // The Store Profile tab saves through its own form, below the Outlet.
+  // Listening for its save keeps the review status above the tabs current —
+  // switching to public starts a review — without refetching on every tab.
+  useEffect(() => {
+    const onStoreSaved = (event) => setMyStore(event.detail);
+    window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
+    return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);
+  }, []);
 
   const loadSavedKey = () => {
     setCheckingSaved(true);
@@ -247,6 +258,8 @@ const StoreSetupLayout = () => {
   const storeDone = !!myStore;
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
+  // The Store Profile tab shows the full review card itself.
+  const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
   return (
     <StoreSessionProvider value={session}>
@@ -303,28 +316,12 @@ const StoreSetupLayout = () => {
           </div>
         ) : (
           <>
-            {/* A merchant whose store is waiting on review can still set
-                everything up — they just aren't listed yet. Saying so
-                here is the difference between "my products aren't
-                showing, the app is broken" and a known state with a
-                reason attached. */}
-            {myStore?.status && myStore.status !== "APPROVED" && (
-              <div
-                className={`storeReviewBanner storeReviewBanner--${myStore.status.toLowerCase()}`}
-              >
-                <strong>
-                  {myStore.status === "PENDING"
-                    ? "Your store is waiting to be reviewed"
-                    : "Your store isn't listed"}
-                </strong>
-                <span>
-                  {myStore.status === "PENDING"
-                    ? "You can add products and set everything up now. Nothing is visible to buyers until it's approved."
-                    : myStore.reviewNote ||
-                      "Get in touch if you think this is a mistake."}
-                </span>
-              </div>
-            )}
+            {/* Where the store stands with review, on every tab: waiting,
+                live, private or not approved. A merchant still waiting can
+                set everything up — saying so is the difference between "my
+                products aren't showing, the app is broken" and a known state
+                with a reason attached. */}
+            {!onProfileTab && <StoreReviewStatus store={myStore} compact />}
 
             {/* Above the tabs, not inside one, because both are conditions
                 on every sale rather than on any single screen. Two

@@ -97,6 +97,7 @@ describe("ProductForm — area toggle", () => {
     await waitFor(() => expect(toggle("Events")).toBeInTheDocument());
     await user.type(screen.getByLabelText(/title/i), "Club night + hoodie");
     await user.type(screen.getByLabelText(/price/i), "20");
+    await user.type(screen.getByLabelText(/quantity/i), "10");
 
     await user.click(toggle("Fashion"));
     await user.click(screen.getByLabelText("Hoodies"));

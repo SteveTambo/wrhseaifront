@@ -203,7 +203,11 @@ const ProductForm = () => {
   if (isEventsStore === null) {
     isEventListing = null;
   } else if (!isEventsStore) {
-    isEventListing = false;
+    // A failed profile lookup lands here too (see its catch above). For a
+    // product that was already a ticket, "not an events store" is a guess,
+    // and saving on it cleared the stage -- the ticket then sold without
+    // minting tickets. Keep what it was instead.
+    isEventListing = storeLookupFailed ? wasEventListing : false;
   } else if (storeAreas.length <= 1) {
     isEventListing = true;
   } else if (!categoriesLoaded) {
@@ -463,14 +467,20 @@ const ProductForm = () => {
                   />
                 </div>
 
+                {/* Required: a blank saved as no stock, so the listing went
+                    up looking fine and could never be bought. */}
                 <div className="item">
-                  <label htmlFor="quantity">Quantity in stock</label>
+                  <label htmlFor="quantity">
+                    Quantity in stock <span className="required">*</span>
+                  </label>
                   <input
                     id="quantity"
                     type="number"
                     min={0}
+                    step={1}
                     value={form.quantity}
                     onChange={setField("quantity")}
+                    required
                   />
                 </div>
 

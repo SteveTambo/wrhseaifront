@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachSessionExpiry } from "../lib/sessionExpiry";
 
 // withCredentials: true so the httpOnly `token` cookie login/register set
 // gets sent back on every later request (account/webthree calls) — see
@@ -7,6 +8,7 @@ const authClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
+attachSessionExpiry(authClient); // see lib/sessionExpiry.js
 
 // POST /api/auth/register — creates the account (hashed password, stored
 // in wrhseapi's own User table) but does NOT set the auth cookie — the

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachSessionExpiry } from "../lib/sessionExpiry";
 
 // withCredentials: true — the httpOnly token cookie authenticates these
 // calls, not a header this code has to attach.
@@ -6,6 +7,7 @@ const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
+attachSessionExpiry(client);
 
 export async function fetchAccount() {
   const { data } = await client.get("/account/me");

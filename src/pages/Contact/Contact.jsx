@@ -32,6 +32,13 @@ const Contact = () => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  // One key per message, reused when the same message is resent after a
+  // failure: if the first attempt actually landed and only the response
+  // was lost, the server recognises the resend instead of storing it and
+  // emailing support twice. Replaced as soon as the message is edited,
+  // and cleared once it's sent.
+  const submitAttemptRef = React.useRef(null); // { snapshot, key }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
@@ -41,10 +48,16 @@ const Contact = () => {
       return;
     }
 
+    const snapshot = JSON.stringify(form);
+    if (submitAttemptRef.current?.snapshot !== snapshot) {
+      submitAttemptRef.current = { snapshot, key: crypto.randomUUID() };
+    }
+
     setError("");
     setSending(true);
     try {
-      await sendContactMessage(form);
+      await sendContactMessage({ ...form, idempotencyKey: submitAttemptRef.current.key });
+      submitAttemptRef.current = null;
       setSent(true);
       setForm(EMPTY);
     } catch (err) {

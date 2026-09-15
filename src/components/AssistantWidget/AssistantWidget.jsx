@@ -11,6 +11,7 @@ import {
   endSupportChat,
   fetchSupportAvailability,
   fetchSupportMessages,
+  newSupportToken,
   sendSupportMessage,
   startSupportChat,
 } from "../../api/supportApi";
@@ -254,23 +255,43 @@ const AssistantWidget = () => {
     };
   }, [supportChatId, supportToken, open, applySupportMessages, endSupportLocally]);
 
+  // The key for a start or message that may need resending. One whose
+  // response never arrived may still have landed; resent with the same
+  // key, the server recognises it instead of opening a second chat or
+  // posting the message twice. Reused only for the same text and the same
+  // kind of send — an edited message is a new one.
+  const pendingSupportSendRef = useRef(null); // { mode, text, key }
+
   const sendSupportText = async (text) => {
+    const mode = support ? "message" : "start";
+    const pending = pendingSupportSendRef.current;
+    if (pending?.mode !== mode || pending?.text !== text) {
+      pendingSupportSendRef.current = {
+        mode,
+        text,
+        key: mode === "start" ? newSupportToken() : crypto.randomUUID(),
+      };
+    }
+    const { key } = pendingSupportSendRef.current;
+
     setDraft("");
     setError(null);
     setIsSending(true);
     try {
       if (!support) {
-        const { chat, token, messages: initial } = await startSupportChat(text);
+        const { chat, token, messages: initial } = await startSupportChat(text, key);
         writeSupportSession({ chatId: chat.id, token });
         lastSupportIdRef.current = 0;
         setSupport({ chatId: chat.id, token, status: chat.status, messages: [] });
         applySupportMessages(initial);
         setComposingSupport(false);
       } else {
-        applySupportMessages([await sendSupportMessage(support.chatId, support.token, text)]);
+        applySupportMessages([await sendSupportMessage(support.chatId, support.token, text, key)]);
       }
+      pendingSupportSendRef.current = null;
     } catch (err) {
       if (support && err?.response?.status === 404) {
+        pendingSupportSendRef.current = null;
         endSupportLocally("This chat has ended, and it's been deleted.");
         return;
       }

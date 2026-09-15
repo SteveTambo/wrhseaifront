@@ -1,5 +1,6 @@
 import axios from "axios";
 import { makeRequest } from "../makeRequest";
+import { scanIds } from "../lib/scanIds";
 
 // Store Setup — lets a logged-in merchant manage their own product catalog
 // directly. Two trust levels here:
@@ -168,18 +169,30 @@ export async function markOrderDelivered(id) {
   return data.data;
 }
 
+// A scan at a door or a stall, named with a scan id so a retry after a
+// dropped response is recognised as the same scan (see lib/scanIds.js).
+// The id is kept only while the attempt has no answer: any response from
+// the server, success or refusal, settles it.
+async function postScan(kind, code, path) {
+  const key = `${kind}:${code}`;
+  const scanId = scanIds.begin(key);
+  try {
+    const { data } = await writeClient.post(path, { scanId }, withAccount);
+    scanIds.settle(key);
+    return data;
+  } catch (err) {
+    if (err?.response) scanIds.settle(key);
+    throw err;
+  }
+}
+
 // POST /orders/collect/:code — hand an order over at the stall. Same
 // three-outcome contract as redeemTicket, and for the same reason: 409
 // (already collected) and 404 (not ours / not a code we issued) mean
 // very different things to whoever is standing there, so the caller is
 // expected to tell them apart rather than see one generic failure.
 export async function collectOrder(code) {
-  const { data } = await writeClient.post(
-    `/orders/collect/${encodeURIComponent(code)}`,
-    {},
-    withAccount,
-  );
-  return data;
+  return postScan("collect", code, `/orders/collect/${encodeURIComponent(code)}`);
 }
 
 // PATCH /orders/archive-delivered — bulk-hides every DELIVERED order
@@ -242,13 +255,10 @@ export async function fetchTicketHistory(code) {
 // admission; rejects with 409 when the ticket has already been used and
 // 404 when it isn't ours, and the caller is expected to tell those apart
 // (see TicketsList) because they mean very different things at a door.
+// A retry of a scan that got no answer resolves as the admission it made,
+// rather than a 409 that would turn the guest away (see postScan above).
 export async function redeemTicket(code) {
-  const { data } = await writeClient.post(
-    `/tickets/${encodeURIComponent(code)}/redeem`,
-    {},
-    withAccount,
-  );
-  return data;
+  return postScan("redeem", code, `/tickets/${encodeURIComponent(code)}/redeem`);
 }
 
 // POST /tickets/:code/unredeem — undo a mis-scan.

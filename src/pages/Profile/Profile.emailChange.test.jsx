@@ -4,18 +4,15 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 
-// Every login code goes to the account's email, so the address must never
-// change on the strength of a session alone: the profile form no longer
-// sends it, and the dedicated dialog only changes it once the code emailed
-// to the new address comes back.
+// Every login code goes to the account's email, so an account can't change
+// its own: the profile form never sends it, and the only route to a change
+// is a request to support, which an admin confirms with the current address.
 
 const mocks = vi.hoisted(() => ({
   fetchAccount: vi.fn(),
   updateAccount: vi.fn(),
-  requestEmailChange: vi.fn(),
-  confirmEmailChange: vi.fn(),
   changePassword: vi.fn(),
   deleteAccount: vi.fn(),
 }));
@@ -27,11 +24,20 @@ import Profile from "./Profile";
 
 const USER = { id: "u1", username: "alice", email: "alice@example.com" };
 
+// Stands in for the Contact page: shows what it was opened with.
+const ContactStub = () => {
+  const { state } = useLocation();
+  return <p data-testid="contact-prefill">{state?.prefill?.message}</p>;
+};
+
 const renderProfile = () =>
   render(
     <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
-      <MemoryRouter>
-        <Profile />
+      <MemoryRouter initialEntries={["/account/profile"]}>
+        <Routes>
+          <Route path="/account/profile" element={<Profile />} />
+          <Route path="/contact" element={<ContactStub />} />
+        </Routes>
       </MemoryRouter>
     </Provider>,
   );
@@ -41,7 +47,7 @@ beforeEach(() => {
   mocks.fetchAccount.mockResolvedValue(USER);
 });
 
-describe("Profile — email change", () => {
+describe("Profile — email", () => {
   it("saving the profile sends the username and never the email", async () => {
     const user = userEvent.setup();
     mocks.updateAccount.mockResolvedValue({ ...USER, username: "alice2" });
@@ -56,33 +62,27 @@ describe("Profile — email change", () => {
     expect(mocks.updateAccount).toHaveBeenCalledWith({ username: "alice2" });
   });
 
-  it("changes the email only after the code sent to the new address is confirmed", async () => {
-    const user = userEvent.setup();
-    mocks.requestEmailChange.mockResolvedValue({ message: "sent" });
-    mocks.confirmEmailChange.mockResolvedValue({ ...USER, email: "new@example.com" });
-    renderProfile();
-
-    await user.click(await screen.findByRole("button", { name: "Change email" }));
-    await user.type(screen.getByLabelText(/^new email/i), "new@example.com");
-    await user.type(screen.getByLabelText(/^password/i), "hunter22");
-    await user.click(screen.getByRole("button", { name: "Send code" }));
-
-    await waitFor(() =>
-      expect(mocks.requestEmailChange).toHaveBeenCalledWith({ newEmail: "new@example.com", password: "hunter22" }),
-    );
-    expect(mocks.confirmEmailChange).not.toHaveBeenCalled();
-
-    await user.type(await screen.findByLabelText(/^6-digit code/i), "123456");
-    await user.click(screen.getByRole("button", { name: "Confirm email" }));
-
-    await waitFor(() =>
-      expect(mocks.confirmEmailChange).toHaveBeenCalledWith({ newEmail: "new@example.com", code: "123456" }),
-    );
-    await waitFor(() => expect(screen.getByLabelText(/^email/i)).toHaveValue("new@example.com"));
-  });
-
   it("the email field can't be edited directly", async () => {
     renderProfile();
     expect(await screen.findByLabelText(/^email/i)).toHaveAttribute("readonly");
+  });
+
+  it("a change is requested through Contact, drafted with the current address", async () => {
+    const user = userEvent.setup();
+    renderProfile();
+    await screen.findByDisplayValue("alice@example.com");
+
+    await user.click(screen.getByRole("link", { name: "Request an email change" }));
+
+    const prefill = await screen.findByTestId("contact-prefill");
+    expect(prefill).toHaveTextContent("alice@example.com");
+    expect(prefill).toHaveTextContent("alice");
+  });
+
+  it("offers no way to change the email in place", async () => {
+    renderProfile();
+    await screen.findByDisplayValue("alice@example.com");
+    expect(screen.queryByRole("button", { name: /change email/i })).toBeNull();
+    expect(screen.queryByLabelText(/new email/i)).toBeNull();
   });
 });

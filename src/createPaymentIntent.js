@@ -26,7 +26,7 @@ import axios from "axios";
 // Env vars:
 //   VITE_CREATE_INTENT_URL   required — apiwrhse's create-payment-intent
 //                            route, e.g.
-//                            https://apiwrhse.onrender.com/api/webthree/create-payment-intent
+//                            https://api.wrhse.top/api/webthree/create-payment-intent
 export async function createPaymentIntent({ customer, lineItems, merchantReference, idempotencyKey }) {
   const url = import.meta.env.VITE_CREATE_INTENT_URL;
   if (!url) {

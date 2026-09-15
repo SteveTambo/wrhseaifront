@@ -139,10 +139,10 @@ class MwaPlugin : Plugin() {
                 // reject authorization outright if this URI can't be
                 // associated with the requesting app.
                 //
-                // www, not the bare apex: Vercel 308-redirects every request
-                // on wrhse.top (assetlinks.json included) to www.wrhse.top,
+                // www, not the bare apex: every request on wrhse.top
+                // (assetlinks.json included) redirects to www.wrhse.top,
                 // and Phantom's identity/asset-link check does not follow
-                // that redirect -- it was fetching a 308 and silently
+                // that redirect -- it was fetching a redirect and silently
                 // failing verification, which is what put Phantom's own
                 // fallback "unverified app" icon on the connect/approve
                 // screens instead of WRHSE's. www.wrhse.top serves the same

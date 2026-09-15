@@ -1,18 +1,17 @@
 // Cloudflare Worker entry point for SSR.
 //
-// This is the Cloudflare equivalent of api/ssr.js (Vercel's Node serverless
-// SSR function) and server.js's production branch (self-hosted Express).
-// Neither of those runs here — Cloudflare Workers have no long-lived Node
-// process and no filesystem, so this uses the Fetch API request/response
-// signature and static imports instead of fs.readFileSync/dynamic import().
+// The Cloudflare equivalent of server.js's production branch, which is what
+// `npm run serve` uses for a self-hosted Express build. Workers have no
+// long-lived Node process and no filesystem, so this uses the Fetch API
+// request/response signature and static imports instead of
+// fs.readFileSync/dynamic import().
 //
 // wrangler.jsonc's `assets` config serves everything in dist/ directly
 // (prerendered pages, hashed JS/CSS, sitemap.xml, etc.) without invoking
 // this Worker at all. This fetch handler only runs for requests that don't
 // match a file in dist/ — routes that weren't known at build time: new
 // products/stores created after the last deploy, /verify/:code,
-// /collect/:code, /account/*, and anything else dynamic. Same split as
-// vercel.json's `{"handle":"filesystem"}` rule.
+// /collect/:code, /account/*, and anything else dynamic.
 import ssrTemplate from "../dist/ssr-template.html";
 import { render } from "../dist/server/entry-server.js";
 
@@ -46,7 +45,8 @@ export default {
         headers: { "Content-Type": "text/html; charset=utf-8" },
       });
     } catch (err) {
-      // Mirrors api/ssr.js: don't leak the stack trace to a public response.
+      // Unlike server.js (a local dev server), don't leak the stack trace to
+      // a public response.
       console.error(err.stack || err);
       return new Response("Internal Server Error", {
         status: 500,

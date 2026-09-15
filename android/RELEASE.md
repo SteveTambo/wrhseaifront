@@ -47,16 +47,16 @@ C4:89:8B:E1:EB:DC:E0:BF:67:92:8B:7C:69:05:FF:E0:22:59:44:64:A7:ED:C5:3B:DA:00:ED
 
 **This is deployed and verified.** The wallet reads
 `https://www.wrhse.top/.well-known/assetlinks.json` from the live site,
-not the file in this repo; that URL serves the JSON (the catch-all
-rewrite in `vercel.json` does not swallow it) and the fingerprint it
-returns matches `wrhse-release.jks` exactly. Re-check with:
+not the file in this repo; that URL serves the JSON (Cloudflare serves
+static assets ahead of the SSR Worker, so it is never rendered as a page)
+and the fingerprint it returns matches `wrhse-release.jks` exactly. Re-check with:
 
 ```bash
 curl -s https://www.wrhse.top/.well-known/assetlinks.json
 ```
 
 If that ever returns HTML instead of JSON, the static file has stopped
-being served ahead of the SPA rewrite and wallet connect will fail
+being served ahead of the SSR Worker and wallet connect will fail
 on-device no matter how the APK is built.
 
 The host in that URL and the `identityUri` in `MwaPlugin.kt` have to be
@@ -128,7 +128,7 @@ built-in table of every cluster's public URL (behind `clusterApiUrl`),
 so that string is in the Solana vendor chunk of every build, correct
 ones included.
 
-Note that a host's dashboard env vars (Vercel, CI) take precedence over
+Note that a host's build env vars (Cloudflare Workers Builds, CI) take precedence over
 `.env.production`, since Vite applies `process.env` last. That is why the
 deployed site can differ from a local build even on the same commit.
 

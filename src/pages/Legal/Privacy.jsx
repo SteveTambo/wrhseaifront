@@ -2,7 +2,7 @@ import React from "react";
 import LegalLayout from "./LegalLayout";
 
 const Privacy = () => (
-  <LegalLayout title="Privacy Policy" updated="August 25, 2026">
+  <LegalLayout title="Privacy Policy" updated="September 15, 2026">
     <p className="legalIntro">
       This Privacy Policy explains what information WRHSE (operated by
       Habix Group) collects when you use our website and app, why we
@@ -51,6 +51,7 @@ const Privacy = () => (
         <li>To send order confirmations and account-related emails</li>
         <li>To respond to support requests submitted via Contact</li>
         <li>To prevent fraud and abuse of the Platform</li>
+        <li>To find and fix errors that break the Platform</li>
       </ul>
     </section>
 
@@ -78,7 +79,15 @@ const Privacy = () => (
           resets, order confirmations) on our behalf
         </li>
         <li>
-          <strong>Solana RPC providers</strong> (e.g. Helius) — read your
+          <strong>Sentry</strong> — receives an automatic error report when
+          something breaks on the website, in the app or on our servers:
+          what failed, the page or request it happened on, and your browser
+          and device type. Login cookies, form contents, ticket and order
+          codes and link tokens are removed before a report is sent, and we
+          don&apos;t attach your name or contact details to it
+        </li>
+        <li>
+          <strong>Solana RPC providers</strong> (e.g. Alchemy) — read your
           wallet's public token balances so we can display them; this is
           public on-chain data
         </li>

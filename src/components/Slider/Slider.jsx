@@ -5,18 +5,15 @@ import "./Slider.scss";
 
 // The homepage hero.
 //
-// The sources under public/img/*.jpeg are camera originals — 15 to 24
-// megapixels, 1.8MB to 5.9MB each — and this slider was loading all five
-// of them eagerly, ~22MB, on every single visit, to fill a viewport that
-// is at most 1600px wide. On the connections most of this app's buyers
-// are on that is the difference between a hero that paints and one that
-// doesn't. The `hero-*` files beside them are the same photographs at
-// 1600w and 800w in WebP: 864KB for all five at 1600w, 172KB at 800w,
-// and with the lazy loading below a first visit pays for slide 1 alone
-// (58KB desktop / 18KB mobile).
-//
-// The originals are left in place deliberately — they are the masters
-// these were derived from, and nothing else references them.
+// These photographs started as camera originals — 15 to 24 megapixels,
+// 1.8MB to 5.9MB each — and this slider used to load all five eagerly,
+// ~22MB, on every single visit, to fill a viewport that is at most 1600px
+// wide. On the connections most of this app's buyers are on that is the
+// difference between a hero that paints and one that doesn't. The
+// `hero-*` files under public/img are the same photographs at 1600w and
+// 800w in WebP (864KB for all five at 1600w, 172KB at 800w) plus a 1600w
+// JPEG fallback, and with the lazy loading below a first visit pays for
+// slide 1 alone (58KB desktop / 18KB mobile).
 const SLIDES = [1, 2, 3, 4, 5];
 
 const Slider = () => {
@@ -57,7 +54,6 @@ const Slider = () => {
               loading={i === 0 ? "eager" : "lazy"}
               fetchpriority={i === 0 ? "high" : "low"}
               decoding={i === 0 ? "sync" : "async"}
-
             />
           </picture>
         ))}

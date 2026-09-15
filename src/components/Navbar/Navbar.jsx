@@ -320,11 +320,11 @@ const Navbar = () => {
       setWalletModalOpen(false);
       tapFeedback();
     } catch (error) {
-      console.log(error);
+      console.error(error);
       // On the Android build this is the *only* signal the user gets. MWA
       // failures are routine and specific -- no wallet app installed, the
       // approval screen dismissed, an auth token the wallet has since
-      // revoked -- and a silent console.log leaves the picker sitting open
+      // revoked -- and a console message alone leaves the picker sitting open
       // as if the tap did nothing at all.
       showToast(
         error?.message?.includes("wallet app")
@@ -344,7 +344,7 @@ const Navbar = () => {
     try {
       if (provider?.disconnect) await provider.disconnect();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
 
     clearStoredWallet();
@@ -388,7 +388,7 @@ const Navbar = () => {
         setUsdcBalance(0);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 

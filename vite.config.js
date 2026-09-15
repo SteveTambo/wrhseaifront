@@ -137,6 +137,10 @@ export default defineConfig((configEnv) => {
     // Only our own tests. Without this vitest walks node_modules and
     // tries to run the test files shipped inside dependencies.
     include: ["src/**/*.test.{js,jsx}"],
+    // The ProductForm tests re-import the component in beforeEach after
+    // vi.resetModules(), so every hook pays a cold module-graph load. On a
+    // busy machine that overran vitest's 10s default and failed the hook.
+    hookTimeout: 30_000,
   },
 };
 });

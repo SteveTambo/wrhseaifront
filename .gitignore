@@ -18,7 +18,6 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
-.eslintrc.cjs
 .env
 yarn.lock
 *.suo
@@ -26,3 +25,6 @@ yarn.lock
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code local config (machine-specific paths)
+.claude/

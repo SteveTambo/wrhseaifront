@@ -1,0 +1,114 @@
+# WRHSE — Web3 pop-up marketplace on Solana
+
+**Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
+
+WRHSE lets anyone open a pop-up store — fashion houses, brands, tailors,
+artists, creatives, event companies — sell across Fashion, Merchandise,
+Accessories and Events, and close it when they're done. Buyers pay in USDC
+(or $HBX) straight from their own Solana wallet. Event purchases issue QR
+tickets that the merchant scans at the door.
+
+This repository is the storefront and merchant dashboard: a React app with
+server-side rendering, deployed as a Cloudflare Worker, and packaged for
+Android with Capacitor.
+
+## How a payment works
+
+WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
+funds never pass through an account WRHSE controls.
+
+1. **Create an intent.** The cart posts its line items to wrhseapi
+   (`src/createPaymentIntent.js`). wrhseapi works out which merchant owns
+   the order and creates a payment intent on the payments service using that
+   merchant's own tenant key. The key stays server-side and never reaches
+   the browser.
+2. **Build.** `build-payment-transaction` (with `feeMode: "buyer"`) returns
+   an **unsigned** transaction. The backend computes it from the stored
+   intent, with a transfer leg to each of the merchant's configured wallets
+   and the buyer as fee payer.
+3. **Sign and send.** The buyer's wallet signs it and the client broadcasts
+   it directly to the cluster.
+4. **Verify.** `verify-payment` re-reads the confirmed transaction and checks
+   the actual on-chain balance change for each leg, and only then is the
+   order recorded and any tickets minted.
+
+The full flow is documented above `handlePayment` in
+`src/components/Cart/Cart.jsx`.
+
+Wallets are reached three ways: browser extensions on desktop, "Open in
+Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
+and **Solana Mobile Wallet Adapter** inside the Android app
+(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.js`).
+
+## Architecture
+
+| Piece | Repo | Role |
+|---|---|---|
+| **wrhseclient** (this repo) | `wrhseaifront` | Storefront, checkout, merchant dashboard, ticket scanner. Cloudflare Workers at www.wrhse.top |
+| wrhseapi | `wrhseaiback` | Express + Prisma API: catalog, stores, orders, tickets, auth. Render at api.wrhse.top |
+| ivanaservertenant | — | Multitenant Solana payments service: intents, AML check, transaction build and verification |
+
+The site and API have to share a registrable domain (`wrhse.top`): auth is
+an httpOnly cookie, and on mobile Safari or the Android WebView a
+third-party cookie is blocked.
+
+## Repository layout
+
+```
+src/
+  pages/            routes (Home, Area, Store, Product, Verify, StoreSetup/…)
+  components/       Cart (checkout), Navbar (wallet connect), TicketScanner, …
+  api/              thin wrappers over wrhseapi endpoints
+  lib/              money, ticket PDFs, scan-id parsing, native/MWA bridges
+  redux/            cart + auth state (redux-persist)
+  entry-server.jsx  SSR render() used by the Worker, server.js and prerender
+worker/index.js     Cloudflare Worker: SSR for routes not prerendered
+server.js           the same SSR on Express, for `npm run serve`
+scripts/            sitemap generation, prerendering, delivery-location data
+android/            Capacitor Android project (see android/RELEASE.md)
+public/             static assets, assetlinks.json, the downloadable APK
+store-assets/       Solana dApp Store listing screenshots and banners
+```
+
+## Running locally
+
+Requires Node 20+.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+npm run dev
+```
+
+The dev server runs at http://localhost:5173. It expects wrhseapi on
+`:1337` and the payments service on `:1338`, as set in `.env.example`.
+Browsing works with just wrhseapi; checkout needs all three.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server |
+| `npm test` | Vitest + Testing Library (`src/**/*.test.{js,jsx}`) |
+| `npm run lint` | ESLint over `src` |
+| `npm run build` | Client + SSR bundles, sitemap, and prerendered static pages into `dist/` |
+| `npm run serve` | Serve the production build through `server.js` |
+| `npm run cap:sync` | Build and copy web assets into the Android project |
+
+## Deployment
+
+- **Web:** every push to `main` builds on Cloudflare Workers Builds
+  (`npm run build && npx wrangler deploy`). Static and prerendered pages are
+  served straight from `dist/`. Only the remaining dynamic routes, such as new
+  products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
+  `wrangler.jsonc`.
+- **Build config:** `.env.production` holds the mainnet and live-API values.
+  Every value in it is public, and its comments explain each one.
+- **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
+  keystore is not in this repo.

@@ -58,11 +58,11 @@ const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 // classes, wallet/AML/build/sign/verify flow) so it looks and behaves like
 // the same checkout everywhere else in the app.
 //
-// TODO (backend): createPaymentIntent/recordOrder below send a
-// donation-shaped payload ({ type: "donation", storeId, amountUsdc })
-// that apiwrhse doesn't understand yet — it only resolves tenants from a
-// lineItem's productId today. Needs a donation intent + order type before
-// this actually completes a payment.
+// createPaymentIntent/recordOrder below send a donation-shaped payload
+// ({ type: "donation", storeId, amountUsdc }). wrhseapi resolves the
+// tenant from storeId rather than a lineItem's productId — see the
+// donation branches of its webthree.controller.js createPaymentIntent and
+// order.controller.js POST /orders.
 const Donate = ({ store }) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.AMOUNT);

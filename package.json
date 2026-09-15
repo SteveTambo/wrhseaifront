@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "cap:sync": "vite build && node scripts/strip-native-downloads.mjs && cap sync android",
-    "deploy": "npm run lint && npm test && npm run build && npx wrangler deploy"
+    "deploy": "npm run lint && npm test && npm run build && npx wrangler deploy",
+    "audit:ci": "node scripts/audit-gate.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

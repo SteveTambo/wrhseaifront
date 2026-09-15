@@ -275,7 +275,7 @@ const Profile = () => {
             <Button type="submit" variant="contained" disabled={profileLoading}>
               {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
             </Button>
-            <Button variant="text" onClick={openEmailDialog}>
+            <Button variant="outlined" onClick={openEmailDialog}>
               Change email
             </Button>
           </Box>
@@ -358,7 +358,15 @@ const Profile = () => {
         </Button>
       </Box>
 
-      <Dialog open={emailOpen} onClose={closeEmailDialog} fullWidth maxWidth="xs">
+      {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
+          outside .authCard, so it needs the card's styles applied itself. */}
+      <Dialog
+        open={emailOpen}
+        onClose={closeEmailDialog}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{ className: "accountDialog" }}
+      >
         <DialogTitle>Change your email</DialogTitle>
         <form onSubmit={emailStep === "request" ? handleEmailRequest : handleEmailConfirm}>
           <DialogContent>
@@ -402,6 +410,7 @@ const Profile = () => {
                   fullWidth
                   margin="dense"
                   label="6-digit code"
+                  className="authCodeInput"
                   value={emailCode}
                   onChange={(e) => setEmailCode(e.target.value)}
                   inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 }}
@@ -435,7 +444,13 @@ const Profile = () => {
         </form>
       </Dialog>
 
-      <Dialog open={deleteOpen} onClose={closeDeleteDialog} fullWidth maxWidth="xs">
+      <Dialog
+        open={deleteOpen}
+        onClose={closeDeleteDialog}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{ className: "accountDialog" }}
+      >
         <DialogTitle>Delete your account?</DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ mb: 2 }}>

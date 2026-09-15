@@ -5,7 +5,15 @@ import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutline
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import { askAssistant, askMerchantAssistant } from "../../api/assistantApi";
+import {
+  endSupportChat,
+  fetchSupportAvailability,
+  fetchSupportMessages,
+  sendSupportMessage,
+  startSupportChat,
+} from "../../api/supportApi";
 import { fetchMySavedTenantApiKey } from "../../api/storeApi";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import useBackButton from "../../hooks/useBackButton";
@@ -28,10 +36,51 @@ const MERCHANT_GREETING = {
     "payments/wallets/shipping/returns questions.",
 };
 
-// A self-contained chat widget — every question is sent stateless to
-// wrhseapi, no persisted thread, no multi-turn context. Mounted once in
-// App.jsx's Layout, so it's on every page for every visitor — buyer or
-// merchant alike.
+// ─── Live support ─────────────────────────────────────────────────────────
+// Polled rather than pushed (see wrhseapi's support.controller.js): quickly
+// while the panel is open, slowly while it's closed so a reply can still
+// light up the launcher, and barely at all in a background tab.
+const SUPPORT_POLL_OPEN_MS = 4000;
+const SUPPORT_POLL_CLOSED_MS = 15000;
+const SUPPORT_POLL_HIDDEN_MS = 30000;
+const AVAILABILITY_POLL_MS = 30000;
+
+// Which bubble style each sender gets — the visitor's own messages look
+// like their questions to the bot, support's replies like its answers.
+const SUPPORT_BUBBLE = { USER: "buyer", ADMIN: "assistant", SYSTEM: "system" };
+
+// The open chat's id and token, so a reload (or a new page on the
+// Android build) picks it back up. sessionStorage, not localStorage: the
+// chat is meant to be disposable, and this is the key to it.
+const SUPPORT_SESSION_KEY = "wrhse.supportChat";
+
+function readSupportSession() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SUPPORT_SESSION_KEY) || "null");
+    return saved?.chatId && saved?.token ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSupportSession(session) {
+  try {
+    if (session) sessionStorage.setItem(SUPPORT_SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(SUPPORT_SESSION_KEY);
+  } catch {
+    // Private mode or blocked storage: the chat still works, it just won't
+    // survive a reload.
+  }
+}
+
+function mergeMessages(prev, incoming) {
+  const seen = new Set(prev.map((m) => m.id));
+  const added = incoming.filter((m) => !seen.has(m.id));
+  return added.length ? [...prev, ...added].sort((a, b) => a.id - b.id) : prev;
+}
+
+// A self-contained chat widget, mounted once in App.jsx's Layout, so it's
+// on every page for every visitor — buyer or merchant alike.
 //
 // Two backends behind one UI: a browsing buyer's questions go to the
 // public FAQ/product-search endpoint (see wrhseapi's
@@ -41,6 +90,11 @@ const MERCHANT_GREETING = {
 // tenant-scoped merchant endpoint (lib/merchantAssistant.js), which adds
 // ticket/order lookups and store count/revenue questions on top of the
 // same FAQ base — plus a Scan button that only appears in that mode.
+//
+// Both are stateless, one question at a time. Live support is the
+// exception: while an admin is online, "Talk to a person" turns the panel
+// into a chat with them. That chat is disposable — ending it from either
+// side deletes it.
 const AssistantWidget = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const [merchantMode, setMerchantMode] = useState(false);
@@ -55,6 +109,21 @@ const AssistantWidget = () => {
   // ever appear, same idiom as TicketsList.jsx.
   const [scanSupported] = useState(isScanSupported);
   const messageEndRef = useRef(null);
+
+  // The live chat, when there is one: { chatId, token, status, messages }.
+  const [support, setSupport] = useState(() => {
+    const saved = readSupportSession();
+    return saved ? { ...saved, status: "WAITING", messages: [] } : null;
+  });
+  // "Talk to a person" was tapped, but the first message isn't sent yet.
+  const [composingSupport, setComposingSupport] = useState(false);
+  const [supportAvailable, setSupportAvailable] = useState(false);
+  const [confirmingEnd, setConfirmingEnd] = useState(false);
+  const [hasUnread, setHasUnread] = useState(false);
+  const lastSupportIdRef = useRef(0);
+  const openRef = useRef(open);
+
+  const inSupport = Boolean(support) || composingSupport;
 
   // Silent, best-effort: a buyer account (or a logged-out visitor) 403s/
   // errors here and just stays in buyer mode — this is never surfaced as
@@ -88,12 +157,155 @@ const AssistantWidget = () => {
   }, [merchantMode]);
 
   useEffect(() => {
+    openRef.current = open;
+    if (open) setHasUnread(false);
+  }, [open]);
+
+  useEffect(() => {
     if (open) messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open]);
+  }, [messages, support?.messages, composingSupport, open]);
 
   // The panel covers most of a phone screen, so Android's back gesture has
   // to close it rather than navigate the page underneath it away.
   useBackButton(open, useCallback(() => setOpen(false), []));
+
+  const applySupportMessages = useCallback((incoming) => {
+    if (!incoming?.length) return;
+    lastSupportIdRef.current = Math.max(lastSupportIdRef.current, ...incoming.map((m) => m.id));
+    setSupport((prev) => (prev ? { ...prev, messages: mergeMessages(prev.messages, incoming) } : prev));
+  }, []);
+
+  // Back to the assistant, with a note in its conversation saying why.
+  const endSupportLocally = useCallback((notice) => {
+    writeSupportSession(null);
+    lastSupportIdRef.current = 0;
+    setSupport(null);
+    setComposingSupport(false);
+    setConfirmingEnd(false);
+    if (notice) {
+      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", text: notice }]);
+    }
+  }, []);
+
+  // Offer "Talk to a person" only while an admin is online to answer.
+  useEffect(() => {
+    if (!open || support) return undefined;
+    let cancelled = false;
+    const check = () =>
+      fetchSupportAvailability()
+        .then((available) => {
+          if (!cancelled) setSupportAvailable(available);
+        })
+        .catch(() => {
+          if (!cancelled) setSupportAvailable(false);
+        });
+    check();
+    const intervalId = setInterval(check, AVAILABILITY_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [open, support]);
+
+  // Polls the open chat. Restarts when the panel opens or closes, so
+  // opening it fetches straight away rather than after a slow tick.
+  const supportChatId = support?.chatId;
+  const supportToken = support?.token;
+  useEffect(() => {
+    if (!supportChatId) return undefined;
+    let cancelled = false;
+    let timer;
+
+    const tick = async () => {
+      try {
+        const hadHistory = lastSupportIdRef.current > 0;
+        const { chat, messages: incoming } = await fetchSupportMessages(
+          supportChatId,
+          supportToken,
+          lastSupportIdRef.current,
+        );
+        if (cancelled) return;
+        setSupport((prev) => (prev ? { ...prev, status: chat.status } : prev));
+        if (hadHistory && !openRef.current && incoming.some((m) => m.sender !== "USER")) {
+          setHasUnread(true);
+        }
+        applySupportMessages(incoming);
+      } catch (err) {
+        if (cancelled) return;
+        if (err?.response?.status === 404) {
+          endSupportLocally("Support closed this chat, and it's been deleted.");
+          return;
+        }
+        // Anything else is transient — keep polling.
+      }
+      if (cancelled) return;
+      const delay = document.hidden
+        ? SUPPORT_POLL_HIDDEN_MS
+        : openRef.current
+          ? SUPPORT_POLL_OPEN_MS
+          : SUPPORT_POLL_CLOSED_MS;
+      timer = setTimeout(tick, delay);
+    };
+
+    tick();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [supportChatId, supportToken, open, applySupportMessages, endSupportLocally]);
+
+  const sendSupportText = async (text) => {
+    setDraft("");
+    setError(null);
+    setIsSending(true);
+    try {
+      if (!support) {
+        const { chat, token, messages: initial } = await startSupportChat(text);
+        writeSupportSession({ chatId: chat.id, token });
+        lastSupportIdRef.current = 0;
+        setSupport({ chatId: chat.id, token, status: chat.status, messages: [] });
+        applySupportMessages(initial);
+        setComposingSupport(false);
+      } else {
+        applySupportMessages([await sendSupportMessage(support.chatId, support.token, text)]);
+      }
+    } catch (err) {
+      if (support && err?.response?.status === 404) {
+        endSupportLocally("This chat has ended, and it's been deleted.");
+        return;
+      }
+      // Put their words back rather than make them type it all again.
+      setDraft(text);
+      setError(err?.response?.data?.message || "Couldn't reach support. Try again shortly.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Two taps: ending deletes the whole conversation for both sides, and
+  // there's no getting it back.
+  const handleEndChat = async () => {
+    if (!support) return;
+    if (!confirmingEnd) {
+      setConfirmingEnd(true);
+      return;
+    }
+    setIsSending(true);
+    setError(null);
+    try {
+      await endSupportChat(support.chatId, support.token);
+      endSupportLocally("Chat ended. The conversation has been deleted.");
+    } catch (err) {
+      if (err?.response?.status === 404) {
+        endSupportLocally("Chat ended. The conversation has been deleted.");
+      } else {
+        setConfirmingEnd(false);
+        setError("Couldn't end the chat. Try again.");
+      }
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   // Shared by the typed-and-submitted path and the Scan button below, so
   // a scanned code answers through the exact same pipeline as a typed
@@ -101,6 +313,10 @@ const AssistantWidget = () => {
   const sendText = async (raw) => {
     const text = raw.trim();
     if (!text || isSending) return;
+    if (inSupport) {
+      sendSupportText(text);
+      return;
+    }
 
     const question = { id: crypto.randomUUID(), role: "buyer", text };
     setMessages((prev) => [...prev, question]);
@@ -149,50 +365,123 @@ const AssistantWidget = () => {
     sendText(`Has ticket ${code} been used?`);
   };
 
+  const placeholder = support
+    ? "Message support…"
+    : composingSupport
+      ? "Describe what you need help with…"
+      : merchantMode
+        ? "Ask about your store…"
+        : "Ask a question…";
+
   return (
     <div className="assistantWidget">
       {open && (
-        <div className="assistantPanel" role="dialog" aria-label="WRHSE assistant">
+        <div
+          className="assistantPanel"
+          role="dialog"
+          aria-label={inSupport ? "WRHSE support chat" : "WRHSE assistant"}
+        >
           <div className="assistantHeader">
-            <span>WRHSE Assistant</span>
-            <button
-              type="button"
-              className="assistantClose"
-              onClick={() => setOpen(false)}
-              aria-label="Close assistant"
-            >
-              <CloseIcon fontSize="small" />
-            </button>
+            <span>{inSupport ? "WRHSE Support" : "WRHSE Assistant"}</span>
+            <div className="assistantHeaderActions">
+              {support && (
+                <button
+                  type="button"
+                  className={`assistantEndBtn${confirmingEnd ? " confirming" : ""}`}
+                  onClick={handleEndChat}
+                  disabled={isSending}
+                >
+                  {confirmingEnd ? "End & delete?" : "End chat"}
+                </button>
+              )}
+              {composingSupport && !support && (
+                <button
+                  type="button"
+                  className="assistantEndBtn"
+                  onClick={() => {
+                    setComposingSupport(false);
+                    setError(null);
+                  }}
+                >
+                  Back
+                </button>
+              )}
+              <button
+                type="button"
+                className="assistantClose"
+                onClick={() => setOpen(false)}
+                aria-label="Close assistant"
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
           </div>
 
+          {support && (
+            <div className="assistantSupportStatus" role="status">
+              {support.status === "ACTIVE"
+                ? "You're chatting with WRHSE support."
+                : "Waiting for a support agent — you can keep browsing."}
+            </div>
+          )}
+
           <div className="assistantMessages">
-            {messages.map((m) => (
-              <div className={`assistantBubble ${m.role}`} key={m.id}>
-                {m.text}
-                {m.products?.length > 0 && (
-                  <ul className="assistantProductLinks">
-                    {m.products.map((p) => (
-                      <li key={p.id}>
-                        <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
-                          {p.title || "Untitled product"}
-                          {p.price != null && ` — $${formatUsdc(p.price)}`}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+            {support ? (
+              support.messages.map((m) => (
+                <div className={`assistantBubble ${SUPPORT_BUBBLE[m.sender] || "assistant"}`} key={m.id}>
+                  {m.body}
+                </div>
+              ))
+            ) : (
+              <>
+                {messages.map((m) => (
+                  <div className={`assistantBubble ${m.role}`} key={m.id}>
+                    {m.text}
+                    {m.products?.length > 0 && (
+                      <ul className="assistantProductLinks">
+                        {m.products.map((p) => (
+                          <li key={p.id}>
+                            <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
+                              {p.title || "Untitled product"}
+                              {p.price != null && ` — $${formatUsdc(p.price)}`}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+                {composingSupport && (
+                  <div className="assistantBubble assistant">
+                    Tell us what you need help with and a support agent will pick it up here. The
+                    chat is deleted as soon as it ends.
+                  </div>
                 )}
-              </div>
-            ))}
+              </>
+            )}
             {isSending && <div className="assistantBubble assistant typing">…</div>}
             {error && <div className="assistantBubble error">{error}</div>}
             <div ref={messageEndRef} />
           </div>
 
+          {!inSupport && supportAvailable && (
+            <button
+              type="button"
+              className="assistantSupportEntry"
+              onClick={() => {
+                setComposingSupport(true);
+                setError(null);
+              }}
+            >
+              <SupportAgentOutlinedIcon fontSize="small" /> Talk to a person
+            </button>
+          )}
+
           <form className="assistantInputRow" onSubmit={handleSend}>
             {/* Merchant-only, and only where the platform can actually
                 decode a QR — same gating as TicketsList.jsx's own Scan
                 button. */}
-            {merchantMode && scanSupported && (
+            {!inSupport && merchantMode && scanSupported && (
               <button
                 type="button"
                 className="assistantScanBtn"
@@ -208,14 +497,14 @@ const AssistantWidget = () => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={merchantMode ? "Ask about your store…" : "Ask a question…"}
+              placeholder={placeholder}
               disabled={isSending}
-              aria-label="Your question"
-              // Matches assistantAskSchema's server-side cap (the real
-              // enforcement) — without this, a buyer typing past 500
-              // characters only found out via a failed submit instead of
-              // simply not being able to type further.
-              maxLength={500}
+              aria-label={inSupport ? "Your message" : "Your question"}
+              // Matches the server-side caps (the real enforcement):
+              // assistantAskSchema for the bot, supportMessageSchema for a
+              // person — without this, typing past the limit only showed
+              // up as a failed submit.
+              maxLength={inSupport ? 2000 : 500}
             />
             <button type="submit" disabled={isSending || !draft.trim()} aria-label="Send">
               <SendIcon fontSize="small" />
@@ -234,9 +523,12 @@ const AssistantWidget = () => {
         type="button"
         className="assistantLauncher"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={open ? "Close assistant" : "Open assistant"}
+        aria-label={
+          open ? "Close assistant" : hasUnread ? "Open assistant — new message from support" : "Open assistant"
+        }
       >
         {open ? <CloseIcon /> : <ChatBubbleOutlineOutlinedIcon />}
+        {hasUnread && !open && <span className="assistantUnread" aria-hidden="true" />}
       </button>
     </div>
   );

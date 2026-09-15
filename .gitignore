@@ -28,3 +28,6 @@ yarn.lock
 
 # Claude Code local config (machine-specific paths)
 .claude/
+
+# Local snapshot archives of the repo — never committed
+*.zip

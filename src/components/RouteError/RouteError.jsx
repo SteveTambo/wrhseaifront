@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link, useRouteError } from "react-router-dom";
+import { captureError } from "../../lib/errorTracking";
 import "./RouteError.scss";
 
 // What a user sees when a route throws.
@@ -30,6 +31,12 @@ const RouteError = () => {
   const chunkFailed = /dynamically imported module|Importing a module script failed/i.test(
     error?.message || "",
   );
+
+  // Only a real crash is worth an error report: a 404 is a bad link and a
+  // failed chunk is a connection problem. See lib/errorTracking.js.
+  useEffect(() => {
+    if (error && !notFound && !chunkFailed) captureError(error);
+  }, [error, notFound, chunkFailed]);
 
   return (
     <div className="routeError">

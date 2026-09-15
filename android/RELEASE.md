@@ -31,9 +31,9 @@ Setting up a second machine means copying both files across, not running
 This step is not optional if wallet connect has to work. Mobile Wallet
 Adapter asks the wallet app (Phantom, Solflare) to verify that the app
 requesting authorization really is the one that owns
-`https://wrhse.habixgroup.top/` - the identity declared in
+`https://www.wrhse.top/` - the `identityUri` declared in
 `MwaPlugin.kt`. The wallet does that by fetching
-`https://wrhse.habixgroup.top/.well-known/assetlinks.json` and checking
+`https://www.wrhse.top/.well-known/assetlinks.json` and checking
 the installed APK's signing certificate against the fingerprints listed
 there. A mismatch surfaces as the wallet's raw "authorization request
 failed" error, with nothing to suggest the cause.
@@ -46,18 +46,21 @@ C4:89:8B:E1:EB:DC:E0:BF:67:92:8B:7C:69:05:FF:E0:22:59:44:64:A7:ED:C5:3B:DA:00:ED
 ```
 
 **This is deployed and verified.** The wallet reads
-`https://wrhse.habixgroup.top/.well-known/assetlinks.json` from the live
-site, not the file in this repo; that URL serves the JSON (the catch-all
+`https://www.wrhse.top/.well-known/assetlinks.json` from the live site,
+not the file in this repo; that URL serves the JSON (the catch-all
 rewrite in `vercel.json` does not swallow it) and the fingerprint it
 returns matches `wrhse-release.jks` exactly. Re-check with:
 
 ```bash
-curl -s https://wrhse.habixgroup.top/.well-known/assetlinks.json
+curl -s https://www.wrhse.top/.well-known/assetlinks.json
 ```
 
 If that ever returns HTML instead of JSON, the static file has stopped
 being served ahead of the SPA rewrite and wallet connect will fail
 on-device no matter how the APK is built.
+
+The host in that URL and the `identityUri` in `MwaPlugin.kt` have to be
+the same origin. If the site domain moves again, change both together.
 
 To re-derive the fingerprint later:
 
@@ -107,11 +110,23 @@ them with an obvious error.
   web layer end up on different clusters and checkout cannot succeed.
 
 To confirm a build picked the right config up, grep the output before
-handing it to Gradle - this should print nothing:
+handing it to Gradle. The first command looks for the two values only
+`.env` carries - the local API and the devnet USDC mint - and should
+print nothing. The second looks for the mainnet USDC mint and should
+list at least one file:
 
 ```bash
-grep -l "api.devnet.solana.com\|localhost:1337" dist/assets/*.js
+grep -l "localhost:1337\|4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" dist/assets/*.js
 ```
+
+```bash
+grep -l "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" dist/assets/*.js
+```
+
+Don't grep for `api.devnet.solana.com`. `@solana/web3.js` ships a
+built-in table of every cluster's public URL (behind `clusterApiUrl`),
+so that string is in the Solana vendor chunk of every build, correct
+ones included.
 
 Note that a host's dashboard env vars (Vercel, CI) take precedence over
 `.env.production`, since Vite applies `process.env` last. That is why the
@@ -120,9 +135,10 @@ deployed site can differ from a local build even on the same commit.
 ## 4. Before each release
 
 - Confirm `.env.production` is present and the grep above is silent.
-- Bump `versionCode` (must increase on every upload) and `versionName` in
-  `android/app/build.gradle`. Still `1` / `1.0` - fine for the first
-  submission, must increase for every one after it.
+- Bump `versionCode` (must increase on every release) and `versionName`
+  in `android/app/build.gradle`.
+- After building, copy the APK over `public/downloads/wrhse.apk` and
+  deploy the site - that is the file the footer's download button serves.
 - Confirm `webContentsDebuggingEnabled` is still `false` in
   `capacitor.config.ts`. It disables the Chrome DevTools remote inspector
   against the shipped app.

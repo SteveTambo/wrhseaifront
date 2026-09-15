@@ -335,18 +335,8 @@
   // Edit image sits in this same row but isn't a destructive action —
   // override the red the plain "button" rule above assumes by default
   // (written for Delete, the only button this row originally had).
-  .storeSetupEditImageBtn,
-  .storeSetupMarkDeliveredBtn {
+  .storeSetupEditImageBtn {
     color: #000;
-  }
-
-  // Quieter still than the black above. Marking delivered by hand is now
-  // the courier fallback, not the normal way an order gets completed —
-  // collecting in person goes through the scan box at the top of the
-  // Orders tab. This shouldn't read as the row's main action.
-  .storeSetupMarkDeliveredBtn--secondary {
-    color: #6b6b6b;
-    font-size: 13px;
   }
 }
 
@@ -635,41 +625,6 @@
       justify-content: flex-end;
     }
 
-    // An empty actions cell would still draw its own top margin and leave a
-    // dead gap under an already-delivered order, so it only lays out when
-    // OrdersList flags that it actually holds a button.
-    .storeSetupRowActions {
-      display: none;
-    }
-
-    // The whole margin, not just the top: the generic actions rule above
-    // pulls the cell 10px out on each side to line up the Products table's
-    // text links, which shoved this full-width button off the card's left
-    // edge and short of its right.
-    .storeSetupRowActions--filled {
-      display: block;
-      flex: 0 0 100%;
-      margin: 12px 0 0;
-    }
-
-    // Centred label: the generic rule makes buttons here inline-flex for
-    // the links' tap height, which left this label hugging the left end.
-    .storeSetupMarkDeliveredBtn {
-      width: 100%;
-      justify-content: center;
-      padding: 11px;
-      border: 1px solid #000;
-      border-radius: 999px;
-      font-size: 14px;
-    }
-
-    // Same demotion as on desktop — a full-strength black pill would
-    // read as the thing to tap, when at a stall the thing to tap is
-    // Scan.
-    .storeSetupMarkDeliveredBtn--secondary {
-      border-color: #d5d5d5;
-      font-size: 13px;
-    }
   }
 
   // Tickets need their own card for the same reason orders do: the ticket

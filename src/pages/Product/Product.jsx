@@ -89,7 +89,10 @@ const Product = () => {
   // bar's height moves with the safe-area inset and with the button's own
   // type size, and a constant that is a few px short puts the FAB back on
   // top of the button it was moved off.
-  const hasActionBar = data?.quantity > 0;
+  // A sold-out ticket can't be bought whatever its stock says — the API
+  // refuses it at checkout (wrhseapi's lib/checkoutLineItems.js).
+  const isSoldOut = data?.eventStage === "sold_out";
+  const hasActionBar = data?.quantity > 0 && !isSoldOut;
   const actionBarRef = React.useRef(null);
 
   React.useEffect(() => {
@@ -219,7 +222,7 @@ const Product = () => {
             <span className="price">${formatUsdc(data?.price)} USDC</span>
             <p>{data?.description}</p>
 
-            {data?.quantity > 0 ? (
+            {hasActionBar ? (
               <div className="addRow productActionBar" ref={actionBarRef}>
                 <div className="qtyStepper">
                   <button
@@ -245,7 +248,7 @@ const Product = () => {
                 </button>
               </div>
             ) : (
-              <span className="out-of-stock">No units available</span>
+              <span className="out-of-stock">{isSoldOut ? "Sold out" : "No units available"}</span>
             )}
 
             <div className="info">

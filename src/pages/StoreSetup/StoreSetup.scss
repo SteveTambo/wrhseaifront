@@ -648,6 +648,78 @@
       font-size: 13px;
     }
   }
+
+  // Tickets need their own card for the same reason orders do: the ticket
+  // cell is a stack (event, name, email, code) and the status cell another
+  // (badge, redeemed time, History). Laid out as flex rows by the generic
+  // rule above, the name broke mid-word, the email split across lines, and
+  // the time ran straight into "History" with no gap. Now the details take
+  // the full width, stacked, with a status line beneath them.
+  .storeSetupTable.storeSetupTicketsTable {
+    tbody tr {
+      gap: 0;
+      padding: 16px 0;
+      border-bottom: 1px solid #e4e4e4;
+    }
+
+    td {
+      display: block;
+      width: auto;
+      order: 0;
+    }
+
+    .storeSetupTitleCol {
+      flex: 0 0 100%;
+      // Full width now, so a name or email only breaks if it truly doesn't
+      // fit a line, not wherever a narrow column happened to end.
+      overflow-wrap: break-word;
+    }
+
+    // The code is a single 22-character token with nothing to break at, so
+    // it keeps its break-anywhere.
+    .ticketCode {
+      overflow-wrap: anywhere;
+    }
+
+    .storeSetupTypeCol {
+      display: flex;
+      flex: 0 0 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      margin-top: 10px;
+    }
+
+    .storeSetupTypeCol .storeSetupOrderMeta {
+      margin: 0;
+    }
+
+    // Pushed to the far end of the status line, and tall enough to hit
+    // with a thumb rather than only the 12px text.
+    .ticketHistoryToggle {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      margin: 0 0 0 auto;
+    }
+
+    // An opened history sits under its card as a block of its own. The
+    // card's divider moves below the history, so the history reads as part
+    // of its own ticket rather than the top of the next one.
+    tbody tr:has(+ tr.ticketHistoryRow) {
+      border-bottom: none;
+      padding-bottom: 10px;
+    }
+
+    tbody tr.ticketHistoryRow {
+      padding: 0 0 16px;
+    }
+
+    .ticketHistoryRow td {
+      flex: 0 0 100%;
+      border-radius: 8px;
+    }
+  }
 }
 
 .storeSetupForm {
@@ -751,8 +823,14 @@
   min-width: 140px;
 }
 
+// Wraps rather than squeezing. The actions (an area picker, Edit image,
+// Delete) don't shrink, and on a narrow panel there isn't room for them
+// beside the name: a row that couldn't wrap crushed the name to nothing
+// and slid the picker over the thumbnail. Now the actions drop to a line
+// of their own once the name would get less than its flex-basis.
 .storeSetupListItemRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -760,6 +838,7 @@
 
 .storeSetupListItemMain {
   display: flex;
+  flex: 1 1 180px;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -769,6 +848,51 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 560px) {
+  // Flat, full-width rows. The rounded, pulled-out hover shape suits a
+  // pointer; on a phone it only bent each separator into a stray card
+  // edge.
+  .storeSetupList li {
+    margin: 0;
+    padding: 12px 0;
+    border-radius: 0;
+  }
+
+  // The actions line: the picker takes whatever Edit image and Delete
+  // leave, and those two get thumb-sized hit areas — same sizing as the
+  // Products table's actions on a phone.
+  .storeSetupListItemRow .storeSetupRowActions {
+    flex: 1 1 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+
+    .storeSetupAreaSelect {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-right: 4px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+    }
+  }
+
+  // The add form stacks: two text fields, a picker and a button don't fit
+  // across a phone, and wrapping them left a ragged heap.
+  .storeSetupPanel .storeSetupInlineForm {
+    flex-direction: column;
+    align-items: stretch;
+
+    .storeSetupAreaSelect {
+      min-width: 0;
+    }
   }
 }
 

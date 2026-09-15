@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
@@ -18,8 +18,6 @@ import {
 import {
   fetchAccount,
   updateAccount,
-  requestEmailChange,
-  confirmEmailChange,
   changePassword,
   deleteAccount,
 } from "../../api/accountApi";
@@ -31,9 +29,9 @@ import "../Signup/Signup.scss";
 // control is a red button is one mis-tap away from doing that.
 const DELETE_CONFIRMATION_WORD = "DELETE";
 
-// General account settings — username/email and password. Distinct from
-// AccountPayments, which is only about the ivanaservertenant tenant
-// payments API key.
+// General account settings — username and password; the email is shown but
+// changes only on request. Distinct from AccountPayments, which is only
+// about the ivanaservertenant tenant payments API key.
 const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -52,16 +50,6 @@ const Profile = () => {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordError, setPasswordError] = useState(null);
   const [passwordSuccess, setPasswordSuccess] = useState(null);
-
-  // Changing the email is two-step (the API sends a code to the new
-  // address), so it lives in its own dialog rather than the profile form.
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [emailStep, setEmailStep] = useState("request"); // "request" | "confirm"
-  const [newEmail, setNewEmail] = useState("");
-  const [emailPassword, setEmailPassword] = useState("");
-  const [emailCode, setEmailCode] = useState("");
-  const [emailLoading, setEmailLoading] = useState(false);
-  const [emailError, setEmailError] = useState(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -154,52 +142,19 @@ const Profile = () => {
     }
   };
 
-  const openEmailDialog = () => {
-    setEmailStep("request");
-    setNewEmail("");
-    setEmailPassword("");
-    setEmailCode("");
-    setEmailError(null);
-    setEmailOpen(true);
-  };
-
-  const closeEmailDialog = () => {
-    if (emailLoading) return;
-    setEmailOpen(false);
-    setEmailPassword("");
-  };
-
-  const handleEmailRequest = async (e) => {
-    e.preventDefault();
-    setEmailError(null);
-    setEmailLoading(true);
-    try {
-      await requestEmailChange({ newEmail, password: emailPassword });
-      setEmailPassword("");
-      setEmailStep("confirm");
-    } catch (err) {
-      setEmailError(err?.response?.data?.message || "Could not send the code. Please try again.");
-    } finally {
-      setEmailLoading(false);
-    }
-  };
-
-  const handleEmailConfirm = async (e) => {
-    e.preventDefault();
-    setEmailError(null);
-    setEmailLoading(true);
-    try {
-      const updated = await confirmEmailChange({ newEmail, code: emailCode.trim() });
-      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
-      setProfileForm((form) => ({ ...form, email: updated.email }));
-      setProfileError(null);
-      setProfileSuccess(`Email changed to ${updated.email}.`);
-      setEmailOpen(false);
-    } catch (err) {
-      setEmailError(err?.response?.data?.message || "Could not confirm the code. Please try again.");
-    } finally {
-      setEmailLoading(false);
-    }
+  // An account can't change its own email: every login code goes there, so
+  // anyone holding a session and the password could otherwise move the
+  // account to an inbox they own. The owner asks instead, and an admin
+  // confirms with the current address before changing it. This opens the
+  // Contact page with that request already drafted.
+  const emailChangeRequest = {
+    prefill: {
+      name: profileForm.username,
+      email: profileForm.email,
+      message:
+        `Please change the email on my WRHSE account (username: ${profileForm.username}) ` +
+        `from ${profileForm.email} to: `,
+    },
   };
 
   const closeDeleteDialog = () => {
@@ -269,14 +224,14 @@ const Profile = () => {
             type="email"
             value={profileForm.email}
             InputProps={{ readOnly: true }}
-            helperText="Login codes are sent here."
+            helperText="Login codes are sent here. To change it, send us a request — we confirm with this address first, so nobody who gets into your account can move it."
           />
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
             <Button type="submit" variant="contained" disabled={profileLoading}>
               {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
             </Button>
-            <Button variant="outlined" onClick={openEmailDialog}>
-              Change email
+            <Button component={Link} to="/contact" state={emailChangeRequest} variant="outlined">
+              Request an email change
             </Button>
           </Box>
         </form>
@@ -360,90 +315,6 @@ const Profile = () => {
 
       {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
           outside .authCard, so it needs the card's styles applied itself. */}
-      <Dialog
-        open={emailOpen}
-        onClose={closeEmailDialog}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ className: "accountDialog" }}
-      >
-        <DialogTitle>Change your email</DialogTitle>
-        <form onSubmit={emailStep === "request" ? handleEmailRequest : handleEmailConfirm}>
-          <DialogContent>
-            {emailError && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {emailError}
-              </Alert>
-            )}
-
-            {emailStep === "request" ? (
-              <>
-                <DialogContentText sx={{ mb: 1 }}>
-                  We'll send a code to the new address. Your email only changes once
-                  you enter it.
-                </DialogContentText>
-                <TextField
-                  fullWidth
-                  margin="dense"
-                  label="New email"
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  autoComplete="email"
-                />
-                <TextField
-                  fullWidth
-                  margin="dense"
-                  label="Password"
-                  type="password"
-                  value={emailPassword}
-                  onChange={(e) => setEmailPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-              </>
-            ) : (
-              <>
-                <DialogContentText sx={{ mb: 1 }}>
-                  Enter the 6-digit code we sent to {newEmail}. It expires in 10 minutes.
-                </DialogContentText>
-                <TextField
-                  fullWidth
-                  margin="dense"
-                  label="6-digit code"
-                  className="authCodeInput"
-                  value={emailCode}
-                  onChange={(e) => setEmailCode(e.target.value)}
-                  inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 }}
-                />
-              </>
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={closeEmailDialog} disabled={emailLoading}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={
-                emailLoading ||
-                (emailStep === "request"
-                  ? !newEmail.trim() || !emailPassword
-                  : emailCode.trim().length !== 6)
-              }
-            >
-              {emailLoading ? (
-                <CircularProgress size={22} />
-              ) : emailStep === "request" ? (
-                "Send code"
-              ) : (
-                "Confirm email"
-              )}
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-
       <Dialog
         open={deleteOpen}
         onClose={closeDeleteDialog}

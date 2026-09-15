@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { sendContactMessage } from "../../api/contactApi";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./Contact.scss";
@@ -12,8 +12,18 @@ const SUPPORT_EMAIL = "main@habixgroup.top";
 
 const EMPTY = { name: "", email: "", message: "" };
 
+// A page can open Contact with a message already drafted, by passing
+// { prefill: { name, email, message } } as router state — Profile's "Request
+// an email change" does. Only those three string fields are taken.
+function initialForm(state) {
+  const prefill = state?.prefill || {};
+  const pick = (key) => (typeof prefill[key] === "string" ? prefill[key] : "");
+  return { ...EMPTY, name: pick("name"), email: pick("email"), message: pick("message") };
+}
+
 const Contact = () => {
-  const [form, setForm] = useState(EMPTY);
+  const location = useLocation();
+  const [form, setForm] = useState(() => initialForm(location.state));
   const [sending, setSending] = useState(false);
   // Inline rather than a toast: a corner notification about a field the
   // user is currently looking at is easy to miss. Success replaces the

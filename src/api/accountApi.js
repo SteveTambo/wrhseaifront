@@ -14,23 +14,10 @@ export async function fetchAccount() {
   return data; // { id, username, email, createdAt }
 }
 
-// Username only. The email address changes through the two-step flow
-// below, never here.
+// Username only. An account's email changes only on request, made by an
+// admin — see Profile.jsx's "Request a change".
 export async function updateAccount({ username }) {
   const { data } = await client.put("/account/me", { username });
-  return data; // { id, username, email }
-}
-
-// Email change, step one: re-checks the password and emails a 6-digit code
-// to the NEW address. Nothing changes yet.
-export async function requestEmailChange({ newEmail, password }) {
-  const { data } = await client.post("/account/email-change", { newEmail, password });
-  return data; // { message }
-}
-
-// Step two: the address changes only once the code sent to it comes back.
-export async function confirmEmailChange({ newEmail, code }) {
-  const { data } = await client.post("/account/email-change/confirm", { newEmail, code });
   return data; // { id, username, email }
 }
 

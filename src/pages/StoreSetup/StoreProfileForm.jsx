@@ -22,6 +22,7 @@ import ImageField from "../../components/ImageField/ImageField";
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
+import StoreReviewStatus, { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
@@ -58,6 +59,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     acceptsDonations: false,
     donationReason: "",
   });
+  // The store as saved — drives the review status card, which reflects what
+  // is actually on record rather than unsaved edits in the form.
+  const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -77,6 +81,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       .then(([areaList, myStore]) => {
         setAreas(areaList);
         if (myStore) {
+          setStore(myStore);
           setShareToken(myStore.shareToken || null);
           setForm({
             name: myStore.name || "",
@@ -151,9 +156,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSaving(true);
     try {
       const saved = await setMyStoreProfile(form);
+      const wasPending = reviewStateOf(store) === "pending";
+      setStore(saved);
       setShareToken(saved.shareToken || null);
-      setSuccess("Store profile saved.");
+      setSuccess(
+        reviewStateOf(saved) === "pending" && !wasPending
+          ? "Saved. Your store has been sent for review — its status is shown above."
+          : "Store profile saved.",
+      );
       onSaved?.(saved);
+      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
     } catch (err) {
       setError(err?.response?.data?.message || "Could not save your store profile.");
     } finally {
@@ -165,6 +177,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     return <CircularProgress size={28} />;
   }
 
+  // Public listing is what review is for, so say so where the choice is
+  // made — and warn before a save that would start a fresh review.
+  const startsReview =
+    form.isPublic && (store?.isPublic === false) && reviewStateOf(store) !== "rejected";
+  const visibilityHint = form.isPublic
+    ? startsReview
+      ? "Switching to public sends your store for review. It stays unlisted until it's approved."
+      : "Public stores are reviewed before they're listed in the marketplace."
+    : "Private stores aren't listed anywhere, so they don't need review.";
+
   return (
     <div className="storeSetupPanel">
       {!hideIntro && (
@@ -173,6 +195,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           <p>This is how your store appears when buyers browse the marketplace.</p>
         </>
       )}
+
+      <StoreReviewStatus store={store} />
 
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -303,6 +327,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             <MenuItem value="public">Public — show in marketplace areas</MenuItem>
             <MenuItem value="private">Private — only people with your link can view it</MenuItem>
           </Select>
+          <FormHelperText>{visibilityHint}</FormHelperText>
         </FormControl>
 
         {!form.isPublic && shareToken && (

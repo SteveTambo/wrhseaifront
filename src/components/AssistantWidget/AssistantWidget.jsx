@@ -96,6 +96,14 @@ function mergeMessages(prev, incoming) {
 // exception: while an admin is online, "Talk to a person" turns the panel
 // into a chat with them. That chat is disposable — ending it from either
 // side deletes it.
+//
+// Future: the plan is to answer the questions the matcher misses with an
+// LLM grounded by retrieval (RAG) — see the roadmap in wrhseapi's
+// controllers/assistant.controller.js. That happens server-side, behind
+// the same { reply, products } response, so this widget shouldn't need to
+// change for it. Follow-up questions would need the last few turns sent
+// with each request, and streaming the reply would be an addition here.
+// Neither exists yet.
 const AssistantWidget = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const [merchantMode, setMerchantMode] = useState(false);

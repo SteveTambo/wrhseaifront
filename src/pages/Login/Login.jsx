@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Box,
   Button,
@@ -21,6 +21,9 @@ import "./Login.scss";
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  // Set by ProtectedRoute. A merchant whose session ended mid-task (see
+  // lib/sessionExpiry.js) goes back to where they were, not to Payments.
+  const location = useLocation();
 
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState(null);
@@ -67,7 +70,7 @@ const Login = () => {
     try {
       const user = await verifyLoginOtp({ identifier: form.identifier, code });
       dispatch(setCredentials({ user }));
-      navigate("/account/payments", { replace: true });
+      navigate(location.state?.from?.pathname || "/account/payments", { replace: true });
     } catch (err) {
       const message =
         err?.response?.data?.message ||

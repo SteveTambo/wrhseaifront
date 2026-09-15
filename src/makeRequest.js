@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachSessionExpiry } from "./lib/sessionExpiry";
 
 // withCredentials: true sends the httpOnly `token` cookie set by
 // /auth/login and /auth/register on every request — that's what
@@ -18,3 +19,7 @@ export const makeRequest = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
+
+// Signs the browser out if the API says the session has ended. Every
+// wrhseapi client does this; see lib/sessionExpiry.js for why.
+attachSessionExpiry(makeRequest);

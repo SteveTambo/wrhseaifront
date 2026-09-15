@@ -24,6 +24,7 @@ import { fetchMyOrders } from "../../api/storeApi";
 import { getLastSeenOrdersAt } from "../../lib/orderNotifications";
 import { detectCountry } from "../../lib/detectCountry";
 import { showToast } from "../../lib/toastStore";
+import { isSessionEnded } from "../../lib/sessionExpiry";
 import { openExternal, tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
 import {
@@ -140,8 +141,14 @@ const Navbar = () => {
         })
         .catch((err) => {
           // 403: signed in, but no registered tenant — a buyer. Nothing to
-          // badge for this account, so stop asking.
-          if (err?.response?.status === 403) notMerchantUserRef.current = currentUser?.id;
+          // badge for this account, so stop asking. An expired token is
+          // also a 403, but that's an ended session (signed out by
+          // lib/sessionExpiry.js), not a buyer: marking it here used to
+          // keep the badge off for the rest of the visit, even after the
+          // merchant signed back in.
+          if (err?.response?.status === 403 && !isSessionEnded(err)) {
+            notMerchantUserRef.current = currentUser?.id;
+          }
         });
     };
     const onVisibilityChange = () => {

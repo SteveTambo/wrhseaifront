@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachSessionExpiry } from "../lib/sessionExpiry";
 
 // Admin surface — store vetting. Uses the logged-in account's own cookie,
 // same as the merchant catalog writes; the server re-checks the isAdmin
@@ -8,6 +9,7 @@ const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
+attachSessionExpiry(client); // see lib/sessionExpiry.js
 
 // GET /admin/stores?status=... — the vetting queue plus per-status counts.
 export async function fetchStoresForReview(status) {

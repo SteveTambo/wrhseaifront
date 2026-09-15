@@ -18,6 +18,8 @@ import {
 import {
   fetchAccount,
   updateAccount,
+  requestEmailChange,
+  confirmEmailChange,
   changePassword,
   deleteAccount,
 } from "../../api/accountApi";
@@ -50,6 +52,16 @@ const Profile = () => {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordError, setPasswordError] = useState(null);
   const [passwordSuccess, setPasswordSuccess] = useState(null);
+
+  // Changing the email is two-step (the API sends a code to the new
+  // address), so it lives in its own dialog rather than the profile form.
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailStep, setEmailStep] = useState("request"); // "request" | "confirm"
+  const [newEmail, setNewEmail] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailError, setEmailError] = useState(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -99,7 +111,7 @@ const Profile = () => {
     setProfileSuccess(null);
     setProfileLoading(true);
     try {
-      const updated = await updateAccount(profileForm);
+      const updated = await updateAccount({ username: profileForm.username });
       dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
       setProfileSuccess("Profile updated.");
     } catch (err) {
@@ -139,6 +151,54 @@ const Profile = () => {
       setPasswordError(message);
     } finally {
       setPasswordLoading(false);
+    }
+  };
+
+  const openEmailDialog = () => {
+    setEmailStep("request");
+    setNewEmail("");
+    setEmailPassword("");
+    setEmailCode("");
+    setEmailError(null);
+    setEmailOpen(true);
+  };
+
+  const closeEmailDialog = () => {
+    if (emailLoading) return;
+    setEmailOpen(false);
+    setEmailPassword("");
+  };
+
+  const handleEmailRequest = async (e) => {
+    e.preventDefault();
+    setEmailError(null);
+    setEmailLoading(true);
+    try {
+      await requestEmailChange({ newEmail, password: emailPassword });
+      setEmailPassword("");
+      setEmailStep("confirm");
+    } catch (err) {
+      setEmailError(err?.response?.data?.message || "Could not send the code. Please try again.");
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  const handleEmailConfirm = async (e) => {
+    e.preventDefault();
+    setEmailError(null);
+    setEmailLoading(true);
+    try {
+      const updated = await confirmEmailChange({ newEmail, code: emailCode.trim() });
+      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
+      setProfileForm((form) => ({ ...form, email: updated.email }));
+      setProfileError(null);
+      setProfileSuccess(`Email changed to ${updated.email}.`);
+      setEmailOpen(false);
+    } catch (err) {
+      setEmailError(err?.response?.data?.message || "Could not confirm the code. Please try again.");
+    } finally {
+      setEmailLoading(false);
     }
   };
 
@@ -208,17 +268,17 @@ const Profile = () => {
             name="email"
             type="email"
             value={profileForm.email}
-            onChange={handleProfileChange}
-            required
+            InputProps={{ readOnly: true }}
+            helperText="Login codes are sent here."
           />
-          <Button
-            type="submit"
-            variant="contained"
-            sx={{ mt: 2 }}
-            disabled={profileLoading}
-          >
-            {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
-          </Button>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
+            <Button type="submit" variant="contained" disabled={profileLoading}>
+              {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
+            </Button>
+            <Button variant="text" onClick={openEmailDialog}>
+              Change email
+            </Button>
+          </Box>
         </form>
 
         <Divider sx={{ my: 4 }} />
@@ -297,6 +357,83 @@ const Profile = () => {
           Delete my account
         </Button>
       </Box>
+
+      <Dialog open={emailOpen} onClose={closeEmailDialog} fullWidth maxWidth="xs">
+        <DialogTitle>Change your email</DialogTitle>
+        <form onSubmit={emailStep === "request" ? handleEmailRequest : handleEmailConfirm}>
+          <DialogContent>
+            {emailError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {emailError}
+              </Alert>
+            )}
+
+            {emailStep === "request" ? (
+              <>
+                <DialogContentText sx={{ mb: 1 }}>
+                  We'll send a code to the new address. Your email only changes once
+                  you enter it.
+                </DialogContentText>
+                <TextField
+                  fullWidth
+                  margin="dense"
+                  label="New email"
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  autoComplete="email"
+                />
+                <TextField
+                  fullWidth
+                  margin="dense"
+                  label="Password"
+                  type="password"
+                  value={emailPassword}
+                  onChange={(e) => setEmailPassword(e.target.value)}
+                  autoComplete="current-password"
+                />
+              </>
+            ) : (
+              <>
+                <DialogContentText sx={{ mb: 1 }}>
+                  Enter the 6-digit code we sent to {newEmail}. It expires in 10 minutes.
+                </DialogContentText>
+                <TextField
+                  fullWidth
+                  margin="dense"
+                  label="6-digit code"
+                  value={emailCode}
+                  onChange={(e) => setEmailCode(e.target.value)}
+                  inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 }}
+                />
+              </>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={closeEmailDialog} disabled={emailLoading}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={
+                emailLoading ||
+                (emailStep === "request"
+                  ? !newEmail.trim() || !emailPassword
+                  : emailCode.trim().length !== 6)
+              }
+            >
+              {emailLoading ? (
+                <CircularProgress size={22} />
+              ) : emailStep === "request" ? (
+                "Send code"
+              ) : (
+                "Confirm email"
+              )}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
 
       <Dialog open={deleteOpen} onClose={closeDeleteDialog} fullWidth maxWidth="xs">
         <DialogTitle>Delete your account?</DialogTitle>

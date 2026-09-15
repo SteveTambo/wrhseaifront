@@ -17,11 +17,11 @@ import axios from "axios";
 // backend's tenant-resolver middleware was built to close off. The ONE
 // route that does require a credential (POST /webthree/payment-intents,
 // authenticated with the tenant's API key) must be called server-to-server
-// instead — see src/createPaymentIntent.js and api/create-payment-intent.js,
+// instead — see src/createPaymentIntent.js, which goes through wrhseapi —
 // never from here.
 //
 // Env vars:
-//   VITE_PAYMENTS_API_URL   e.g. https://ivanatenant.onrender.com/api
+//   VITE_PAYMENTS_API_URL   e.g. https://ivanaservertenant.onrender.com/api
 export const makePaymentsRequest = axios.create({
   baseURL: import.meta.env.VITE_PAYMENTS_API_URL,
 });

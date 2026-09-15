@@ -764,10 +764,8 @@ const Cart = ({ onClose }) => {
       }
     } catch (err) {
       console.error("Payment error:", err);
-
       if (err.response) {
-        console.log("STATUS:", err.response.status);
-        console.log("DATA:", err.response.data);
+        console.error("Payment error response:", err.response.status, err.response.data);
       }
 
       const code = err.response?.data?.error?.details?.code;

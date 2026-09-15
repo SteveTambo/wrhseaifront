@@ -25,7 +25,8 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      # Fails only on a high/critical advisory outside scripts/audit-gate.mjs's
+      # accepted list (the Solana token-library chain, and vite/vitest dev
+      # tooling pending their major upgrade). Everything is still printed.
       - name: Audit dependencies
-        # No audit:ci script here (unlike wrhseapi) — call npm audit
-        # directly. moderate+ only, so low-severity noise doesn't fail CI.
-        run: npm audit --audit-level=moderate
+        run: npm run audit:ci

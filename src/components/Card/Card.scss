@@ -15,6 +15,7 @@
     @media (hover: hover) { &:hover .secondImg { z-index: 2; } }
     img { width: 100%; height: 100%; object-fit: cover; position: absolute; transition: transform .3s ease; }
     .mainImg { z-index: 1; }
+    &.image--poster { background: #000; img { object-fit: contain; } }
     span { position: absolute; top: 5px; left: 5px; background: #fff; color: teal; padding: 3px 5px; z-index: 3; font-weight: 500; font-size: 12px; }
     .stageBadge { background: #000; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; font-size: 10px; }
     .stageBadge--early_bird { background: #1a9c4d; }

@@ -26,7 +26,9 @@ const Card = ({ item, storeName, shareToken }) => {
   return (
     <Link className="link" to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}>
       <div className="card">
-        <div className="image">
+        {/* A ticket's image is an event poster — its lettering runs to the
+            edges, so it's letterboxed rather than cropped to fill. */}
+        <div className={`image${stageLabel ? " image--poster" : ""}`}>
           {/* The stage wins over "New Season" when both apply: for a
               ticket, where the sale has got to is the more useful of the
               two, and stacking two badges in one corner reads as clutter. */}

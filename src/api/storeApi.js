@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachSessionExpiry } from "../lib/sessionExpiry";
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
 
@@ -21,6 +22,10 @@ import { scanIds } from "../lib/scanIds";
 const writeClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
+// Store setup's "Couldn't check whether you already have a payments key
+// saved" was this client meeting an expired session. See
+// lib/sessionExpiry.js.
+attachSessionExpiry(writeClient);
 
 function authHeaders(tenantApiKey) {
   return { headers: { "x-tenant-api-key": tenantApiKey } };

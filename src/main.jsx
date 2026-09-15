@@ -9,6 +9,9 @@ import { Buffer } from "buffer";
 import process from "process";
 import { initNative, isNative } from "./lib/native";
 import { initErrorTracking } from "./lib/errorTracking";
+import { onSessionEnded } from "./lib/sessionExpiry";
+import { logout } from "./redux/authSlice";
+import { showToast } from "./lib/toastStore";
 import "react-loading-skeleton/dist/skeleton.css";
 
 globalThis.Buffer = Buffer;
@@ -24,6 +27,17 @@ initNative();
 // Error reporting. A no-op unless this build has VITE_SENTRY_DSN, and
 // otherwise loads the SDK in the background; see lib/errorTracking.js.
 initErrorTracking();
+
+// When the API says the session is over (cookie expired, ended by a password
+// change elsewhere, account deleted), stop showing the user as signed in.
+// ProtectedRoute then sends them to Login, which brings them back to the page
+// they were on. See lib/sessionExpiry.js. The user check makes a burst of
+// failing requests sign out once, not once per request.
+onSessionEnded(() => {
+  if (!store.getState().auth.user) return;
+  store.dispatch(logout());
+  showToast("Your session has ended. Please sign in again.", "info", 6000);
+});
 
 // Service worker — web only, never in the Capacitor build.
 //

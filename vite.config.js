@@ -64,6 +64,9 @@ export default defineConfig((configEnv) => {
             "**/jspdf*",
             "**/html2canvas*",
             "**/downloads/**",
+            // Error-reporting SDK: fetched on demand when a DSN is set, and
+            // not worth pre-downloading for every visitor either way.
+            "**/vendor-sentry*",
           ],
           runtimeCaching: [
             {
@@ -120,6 +123,9 @@ export default defineConfig((configEnv) => {
               "vendor-react": ["react", "react-dom", "react-router-dom"],
               "vendor-solana": ["@solana/web3.js", "@solana/spl-token"],
               "vendor-mui": ["@mui/material", "@mui/icons-material"],
+              // Loaded only by lib/errorTracking.js's dynamic import, and
+              // only when the build has a Sentry DSN.
+              "vendor-sentry": ["@sentry/react"],
               "vendor-polyfills": [
                 "vite-plugin-node-polyfills/shims/buffer",
                 "vite-plugin-node-polyfills/shims/process",

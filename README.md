@@ -103,8 +103,10 @@ Browsing works with just wrhseapi; checkout needs all three.
 
 ## Deployment
 
-- **Web:** every push to `main` builds on Cloudflare Workers Builds
-  (`npm run build && npx wrangler deploy`). Static and prerendered pages are
+- **Web:** every push to `main` builds on Cloudflare Workers Builds, whose
+  deploy command should be `npm run deploy`. That runs lint and the tests
+  first, so a red build never ships; Workers Builds can't wait for the
+  GitHub Actions checks on its own. Static and prerendered pages are
   served straight from `dist/`. Only the remaining dynamic routes, such as new
   products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
@@ -112,3 +114,8 @@ Browsing works with just wrhseapi; checkout needs all three.
   Every value in it is public, and its comments explain each one.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.
+- **Error reports:** Sentry, when `VITE_SENTRY_DSN` is set in
+  `.env.production` (`src/lib/errorTracking.js`). URLs are scrubbed of
+  ticket codes, share tokens and query strings before anything is sent.
+- **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
+  Capacitor on its own because a bump there means a new APK.

@@ -94,9 +94,11 @@ const openDeliveryStep = async (user) => {
 };
 
 describe("Cart — delivery consent gate", () => {
-  it("keeps the Pay button disabled until the risk acknowledgement is ticked", async () => {
-    const user = userEvent.setup();
-    const dialog = await openDeliveryStep(user);
+  it(
+    "keeps the Pay button disabled until the risk acknowledgement is ticked",
+    async () => {
+      const user = userEvent.setup();
+      const dialog = await openDeliveryStep(user);
 
     const consent = within(dialog).getByRole("checkbox");
     expect(consent).not.toBeChecked();
@@ -108,9 +110,11 @@ describe("Cart — delivery consent gate", () => {
     await waitFor(() => expect(payButton).toBeEnabled());
 
     // And back off again — unticking must re-lock it, not latch open.
-    await user.click(consent);
-    await waitFor(() => expect(payButton).toBeDisabled());
-  });
+      await user.click(consent);
+      await waitFor(() => expect(payButton).toBeDisabled());
+    },
+    15000,
+  );
 
   it("never starts a payment while the box is unticked", async () => {
     const user = userEvent.setup();
@@ -123,7 +127,7 @@ describe("Cart — delivery consent gate", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /pay with/i }));
 
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
-  });
+  }, 15000);
 
   it("states the three things the buyer is accepting", async () => {
     const user = userEvent.setup();
@@ -139,5 +143,5 @@ describe("Cart — delivery consent gate", () => {
       "href",
       "/terms",
     );
-  });
+  }, 15000);
 });

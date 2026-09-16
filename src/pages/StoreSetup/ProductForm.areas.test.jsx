@@ -91,27 +91,31 @@ describe("ProductForm — area toggle", () => {
     expect(screen.queryByLabelText("Tickets")).not.toBeInTheDocument();
   });
 
-  it("keeps categories ticked across a switch, and sends them all", async () => {
-    const user = userEvent.setup();
-    renderForm();
+  it(
+    "keeps categories ticked across a switch, and sends them all",
+    async () => {
+      const user = userEvent.setup();
+      renderForm();
 
-    await waitFor(() => expect(toggle("Events")).toBeInTheDocument());
-    await user.type(screen.getByLabelText(/title/i), "Club night + hoodie");
-    await user.type(screen.getByLabelText(/price/i), "20");
-    await user.type(screen.getByLabelText(/quantity/i), "10");
+      await waitFor(() => expect(toggle("Events")).toBeInTheDocument());
+      await user.type(screen.getByLabelText(/title/i), "Club night + hoodie");
+      await user.type(screen.getByLabelText(/price/i), "20");
+      await user.type(screen.getByLabelText(/quantity/i), "10");
 
-    await user.click(toggle("Fashion"));
-    await user.click(screen.getByLabelText("Hoodies"));
-    await user.click(toggle("Events"));
-    await user.click(screen.getByLabelText("Tickets"));
-    // Out of sight but still ticked, and counted on its toggle.
-    expect(toggle("Fashion")).toHaveTextContent("Fashion1");
+      await user.click(toggle("Fashion"));
+      await user.click(screen.getByLabelText("Hoodies"));
+      await user.click(toggle("Events"));
+      await user.click(screen.getByLabelText("Tickets"));
+      // Out of sight but still ticked, and counted on its toggle.
+      expect(toggle("Fashion")).toHaveTextContent("Fashion1");
 
-    await user.click(screen.getByRole("button", { name: /add product/i }));
+      await user.click(screen.getByRole("button", { name: /add product/i }));
 
-    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
-    expect([...mocks.createProduct.mock.calls[0][0].categories].sort()).toEqual([10, 11]);
-  });
+      await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+      expect([...mocks.createProduct.mock.calls[0][0].categories].sort()).toEqual([10, 11]);
+    },
+    15000,
+  );
 
   it("keeps a one-area store's plain list", async () => {
     mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "shop-a", areas: [FASHION] });

@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import useBackButton from "../../hooks/useBackButton";
 import "./Cart.scss";
 import { formatUsdc } from "../../lib/money";
@@ -141,7 +147,10 @@ async function loadLogoDataUrl(url) {
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
     canvas.getContext("2d").drawImage(img, 0, 0);
-    return { dataUrl: canvas.toDataURL("image/png"), ratio: img.naturalWidth / img.naturalHeight };
+    return {
+      dataUrl: canvas.toDataURL("image/png"),
+      ratio: img.naturalWidth / img.naturalHeight,
+    };
   } catch {
     return null;
   }
@@ -152,7 +161,10 @@ async function loadLogoDataUrl(url) {
 // were fixed server-side at build time and are re-verified server-side
 // against the on-chain result, so nothing here is trusted with anything but
 // getting the bytes to the cluster.
-const solanaConnection = new Connection(import.meta.env.VITE_SOLANA_RPC, "confirmed");
+const solanaConnection = new Connection(
+  import.meta.env.VITE_SOLANA_RPC,
+  "confirmed",
+);
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
 // typed one, so this matches on the message. Kept deliberately narrow: a
@@ -265,7 +277,9 @@ const Cart = ({ onClose }) => {
   // below), not a country picker that would let them place an order
   // that can't actually be fulfilled.
   const countryEligible =
-    detectedCountry === undefined ? null : SUPPORTED_COUNTRIES.includes(detectedCountry);
+    detectedCountry === undefined
+      ? null
+      : SUPPORTED_COUNTRIES.includes(detectedCountry);
 
   // Cascading dropdowns: both derived, not stored — changing province
   // just recomputes cities, no separate "reset the list" effect needed.
@@ -303,7 +317,10 @@ const Cart = ({ onClose }) => {
   }, [open, locationData]);
 
   const provinces = useMemo(
-    () => (countryEligible && locationData ? getStatesOfCountry(locationData, detectedCountry) : []),
+    () =>
+      countryEligible && locationData
+        ? getStatesOfCountry(locationData, detectedCountry)
+        : [],
     [countryEligible, detectedCountry, locationData],
   );
 
@@ -447,7 +464,8 @@ const Cart = ({ onClose }) => {
   };
 
   const validateForm = () => {
-    if (!countryEligible) return "WRHSE does not currently deliver to your location.";
+    if (!countryEligible)
+      return "WRHSE does not currently deliver to your location.";
     if (!customer.name.trim()) return "Full name is required.";
     if (!customer.email.trim()) return "Email is required.";
     if (!customer.phone.trim()) return "Phone number is required.";
@@ -490,14 +508,20 @@ const Cart = ({ onClose }) => {
       setEligibilityStatus(null);
       setIntentId(null);
       setCompletedOrder(null);
-    setOrderRecordFailed(false);
+      setOrderRecordFailed(false);
       setConsentAccepted(false);
       setRecordingOrder(false);
       setTicketsDownloaded(false);
       setReceiptDownloaded(false);
       idempotencyKeyRef.current = null;
     }, 300);
-  }, [loading, recordingOrder, completedOrder, ticketsDownloaded, receiptDownloaded]);
+  }, [
+    loading,
+    recordingOrder,
+    completedOrder,
+    ticketsDownloaded,
+    receiptDownloaded,
+  ]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -576,7 +600,10 @@ const Cart = ({ onClose }) => {
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (err) {
-      if (err.message === "wallet_account_mismatch" || err.message === "wallet_not_installed") {
+      if (
+        err.message === "wallet_account_mismatch" ||
+        err.message === "wallet_not_installed"
+      ) {
         clearStoredWallet();
       }
       setPaymentError(
@@ -600,7 +627,12 @@ const Cart = ({ onClose }) => {
       // were on the first pass.
       const buildRes = await makePaymentsRequest.post(
         "/webthree/build-payment-transaction",
-        { intentId: currentIntentId, walletAddress, paymentMethod, feeMode: "buyer" },
+        {
+          intentId: currentIntentId,
+          walletAddress,
+          paymentMethod,
+          feeMode: "buyer",
+        },
       );
       const { orderId, transaction: serializedTransaction } = buildRes.data;
       const currentOrderId = orderId;
@@ -615,7 +647,8 @@ const Cart = ({ onClose }) => {
         );
 
         if (attempt > 0) {
-          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          const { blockhash } =
+            await solanaConnection.getLatestBlockhash("confirmed");
           transaction.recentBlockhash = blockhash;
         }
 
@@ -626,7 +659,9 @@ const Cart = ({ onClose }) => {
           if (signErr.code === 4001) {
             setPaymentError("Transaction cancelled.");
           } else {
-            setPaymentError("Could not sign the transaction. Please try again.");
+            setPaymentError(
+              "Could not sign the transaction. Please try again.",
+            );
           }
           return;
         }
@@ -639,7 +674,10 @@ const Cart = ({ onClose }) => {
           await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
         } catch (sendErr) {
-          if (isBlockhashExpiredError(sendErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+          if (
+            isBlockhashExpiredError(sendErr) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
             // Not silent — the buyer is about to see their wallet's
             // approval screen again for the same purchase, which would
             // otherwise look like a bug rather than an automatic retry.
@@ -656,12 +694,15 @@ const Cart = ({ onClose }) => {
       // prompt. The backend's reconcile job independently sweeps intents
       // that were paid but never verified, so this is recoverable without
       // the buyer doing anything.
-      const verifyRes = await makePaymentsRequest.post("/webthree/verify-payment", {
-        intentId: currentIntentId,
-        signature,
-        walletAddress,
-        paymentMethod,
-      });
+      const verifyRes = await makePaymentsRequest.post(
+        "/webthree/verify-payment",
+        {
+          intentId: currentIntentId,
+          signature,
+          walletAddress,
+          paymentMethod,
+        },
+      );
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
@@ -735,7 +776,9 @@ const Cart = ({ onClose }) => {
               prev
                 ? {
                     ...prev,
-                    tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
+                    tickets: saved?.tickets?.length
+                      ? saved.tickets
+                      : prev.tickets,
                     collectionCode: saved?.collectionCode || null,
                     store: saved?.store || null,
                   }
@@ -764,7 +807,11 @@ const Cart = ({ onClose }) => {
     } catch (err) {
       console.error("Payment error:", err);
       if (err.response) {
-        console.error("Payment error response:", err.response.status, err.response.data);
+        console.error(
+          "Payment error response:",
+          err.response.status,
+          err.response.data,
+        );
       }
 
       const code = err.response?.data?.error?.details?.code;
@@ -868,7 +915,12 @@ const Cart = ({ onClose }) => {
       doc.text(buyer.email, left, y);
       y += 5;
     }
-    const addressLine = [buyer.address, buyer.city, buyer.province, buyer.country]
+    const addressLine = [
+      buyer.address,
+      buyer.city,
+      buyer.province,
+      buyer.country,
+    ]
       .filter(Boolean)
       .join(", ");
     if (addressLine) {
@@ -884,7 +936,12 @@ const Cart = ({ onClose }) => {
     items.forEach((item) => {
       ensureRoom(6);
       doc.text(`${item.quantity}x ${item.title}`, left, y);
-      doc.text(`$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`, right, y, { align: "right" });
+      doc.text(
+        `$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`,
+        right,
+        y,
+        { align: "right" },
+      );
       y += 6;
     });
 
@@ -925,11 +982,14 @@ const Cart = ({ onClose }) => {
     // camera resolves /collect/<code> to something actionable instead of
     // showing 22 characters of base64 and leaving the stall to type them.
     if (collectionCode && QRCode) {
-      const qr = await QRCode.toDataURL(`${PUBLIC_SITE_URL}/collect/${collectionCode}`, {
-        margin: 1,
-        width: 512,
-        errorCorrectionLevel: "M",
-      });
+      const qr = await QRCode.toDataURL(
+        `${PUBLIC_SITE_URL}/collect/${collectionCode}`,
+        {
+          margin: 1,
+          width: 512,
+          errorCorrectionLevel: "M",
+        },
+      );
 
       // The whole block, heading through QR, kept on one page — a QR
       // split across a page break scans as nothing.
@@ -954,7 +1014,11 @@ const Cart = ({ onClose }) => {
       doc.text("Collection code", left + qrSize + 8, y + 16);
       doc.setTextColor(0, 0, 0);
       doc.setFontSize(9);
-      doc.text(doc.splitTextToSize(collectionCode, right - left - qrSize - 8), left + qrSize + 8, y + 22);
+      doc.text(
+        doc.splitTextToSize(collectionCode, right - left - qrSize - 8),
+        left + qrSize + 8,
+        y + 22,
+      );
     }
 
     return { doc, filename: `wrhse-receipt-${orderId}.pdf` };
@@ -968,7 +1032,14 @@ const Cart = ({ onClose }) => {
   // lazily here for the same reason as the receipt — neither library
   // should be in the bundle for buyers who never check out.
   const buildTicketsPdf = async (order) => {
-    const { orderId, date, customer: buyer, items = [], tickets, store } = order;
+    const {
+      orderId,
+      date,
+      customer: buyer,
+      items = [],
+      tickets,
+      store,
+    } = order;
     // The logo is fetched alongside the libraries rather than after them
     // — it's a network round trip either way, and a buyer standing on a
     // success screen shouldn't wait for them in sequence. Resolves to
@@ -1083,11 +1154,18 @@ const Cart = ({ onClose }) => {
       // a bad print or a scanner that won't focus shouldn't stop someone
       // getting in, and the door can key it in by hand.
       doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
-      doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, { align: "center" });
-      doc.setFontSize(6.5);
-      doc.text("Valid for one admission. Scannable at the door.", W / 2, qrTop + qrSize + 18, {
+      doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, {
         align: "center",
       });
+      doc.setFontSize(6.5);
+      doc.text(
+        "Valid for one admission. Scannable at the door.",
+        W / 2,
+        qrTop + qrSize + 18,
+        {
+          align: "center",
+        },
+      );
     }
 
     return { doc, filename: `wrhse-tickets-${orderId}.pdf` };
@@ -1103,7 +1181,9 @@ const Cart = ({ onClose }) => {
   useEffect(() => {
     pdfRef.current = null;
     if (!completedOrder || !isMobileBrowser()) return;
-    const pending = (completedOrder.tickets?.length ? buildTicketsPdf : buildReceiptPdf)(completedOrder);
+    const pending = (
+      completedOrder.tickets?.length ? buildTicketsPdf : buildReceiptPdf
+    )(completedOrder);
     // A failed build here is retried by the tap itself.
     pending.catch(() => {});
     pdfRef.current = pending;
@@ -1137,7 +1217,8 @@ const Cart = ({ onClose }) => {
     downloadPdf(buildTicketsPdf, () => setTicketsDownloaded(true));
   };
 
-  const handleDownloadReceipt = () => downloadPdf(buildReceiptPdf, () => setReceiptDownloaded(true));
+  const handleDownloadReceipt = () =>
+    downloadPdf(buildReceiptPdf, () => setReceiptDownloaded(true));
 
   const handleCheckoutClick = () => {
     if (!getActiveProvider() || !walletAddress) {
@@ -1202,7 +1283,12 @@ const Cart = ({ onClose }) => {
                       <button
                         type="button"
                         onClick={() =>
-                          dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))
+                          dispatch(
+                            updateQuantity({
+                              id: item.id,
+                              quantity: item.quantity - 1,
+                            }),
+                          )
                         }
                         aria-label={`Decrease quantity of ${item.title}`}
                       >
@@ -1212,7 +1298,12 @@ const Cart = ({ onClose }) => {
                       <button
                         type="button"
                         onClick={() =>
-                          dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))
+                          dispatch(
+                            updateQuantity({
+                              id: item.id,
+                              quantity: item.quantity + 1,
+                            }),
+                          )
                         }
                         aria-label={`Increase quantity of ${item.title}`}
                       >
@@ -1339,8 +1430,8 @@ const Cart = ({ onClose }) => {
                 )}
                 {orderRecordFailed && (
                   <Alert severity="warning" sx={{ mt: 2, textAlign: "left" }}>
-                    Your payment went through, but we couldn&apos;t save the order
-                    record. If this purchase included event tickets, email{" "}
+                    Your payment went through, but we couldn&apos;t save the
+                    order record. If this purchase included event tickets, email{" "}
                     <strong>main@habixgroup.top</strong> with your transaction
                     signature and we&apos;ll issue them.
                   </Alert>
@@ -1366,7 +1457,10 @@ const Cart = ({ onClose }) => {
                 on this screen. */}
             <DialogActions className="paymentDialogActions paymentSuccessActions">
               {hasTickets && (
-                <Button className="paymentDoneBtn" onClick={handleDownloadTickets}>
+                <Button
+                  className="paymentDoneBtn"
+                  onClick={handleDownloadTickets}
+                >
                   {completedOrder.tickets.length > 1
                     ? `Download ${completedOrder.tickets.length} tickets`
                     : "Download ticket"}
@@ -1382,7 +1476,9 @@ const Cart = ({ onClose }) => {
                   primary button. */}
               {completedOrder && !hasTickets && (
                 <Button
-                  className={mustDownloadFirst ? "paymentDoneBtn" : "paymentCancelBtn"}
+                  className={
+                    mustDownloadFirst ? "paymentDoneBtn" : "paymentCancelBtn"
+                  }
                   onClick={handleDownloadReceipt}
                 >
                   Download receipt
@@ -1392,7 +1488,11 @@ const Cart = ({ onClose }) => {
                   screen would otherwise have no button at all and read as
                   frozen. The label says what it is waiting for. */}
               <Button
-                className={hasTickets || completedOrder ? "paymentCancelBtn" : "paymentDoneBtn"}
+                className={
+                  hasTickets || completedOrder
+                    ? "paymentCancelBtn"
+                    : "paymentDoneBtn"
+                }
                 onClick={handleClose}
                 disabled={recordingOrder || mustDownloadFirst}
               >
@@ -1443,7 +1543,9 @@ const Cart = ({ onClose }) => {
                   EVENT_STAGE_LABELS[item.eventStage] ? (
                     <div className="summaryRow ticketSummaryRow" key={item.id}>
                       <span>{item.title}</span>
-                      <strong>Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}</strong>
+                      <strong>
+                        Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}
+                      </strong>
                     </div>
                   ) : null,
                 )}
@@ -1565,10 +1667,9 @@ const Cart = ({ onClose }) => {
               )}
               {eligibilityStatus === "rejected" && (
                 <Alert severity="error" sx={{ mb: 1 }}>
-                  This wallet is not eligible to complete a transaction.
-                  Connect a different wallet or contact{" "}
-                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>
-                  .
+                  This wallet is not eligible to complete a transaction. Connect
+                  a different wallet or contact{" "}
+                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
                 </Alert>
               )}
 
@@ -1590,8 +1691,8 @@ const Cart = ({ onClose }) => {
                 </Box>
               ) : countryEligible === false ? (
                 <Alert severity="error" sx={{ mb: 1 }}>
-                  WRHSE doesn't currently deliver to your location. We ship
-                  to {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
+                  WRHSE doesn't currently deliver to your location. We ship to{" "}
+                  {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
                 </Alert>
               ) : (
                 <>
@@ -1617,7 +1718,9 @@ const Cart = ({ onClose }) => {
                       label="Full Name"
                       fullWidth
                       value={customer.name}
-                      onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, name: e.target.value })
+                      }
                       disabled={loading}
                     />
                     <TextField
@@ -1626,7 +1729,9 @@ const Cart = ({ onClose }) => {
                       label="Phone Number"
                       fullWidth
                       value={customer.phone}
-                      onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, phone: e.target.value })
+                      }
                       disabled={loading}
                     />
 
@@ -1639,7 +1744,9 @@ const Cart = ({ onClose }) => {
                       type="email"
                       fullWidth
                       value={customer.email}
-                      onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, email: e.target.value })
+                      }
                       disabled={loading}
                     />
 
@@ -1649,13 +1756,19 @@ const Cart = ({ onClose }) => {
                       className="modernField"
                       disabled={loading}
                     >
-                      <InputLabel id="province-label">Province / State</InputLabel>
+                      <InputLabel id="province-label">
+                        Province / State
+                      </InputLabel>
                       <Select
                         labelId="province-label"
                         label="Province / State"
                         value={customer.province}
                         onChange={(e) =>
-                          setCustomer((c) => ({ ...c, province: e.target.value, city: "" }))
+                          setCustomer((c) => ({
+                            ...c,
+                            province: e.target.value,
+                            city: "",
+                          }))
                         }
                       >
                         {provinces.map((p) => (
@@ -1696,7 +1809,9 @@ const Cart = ({ onClose }) => {
                       multiline
                       rows={2}
                       value={customer.address}
-                      onChange={(e) => setCustomer((c) => ({ ...c, address: e.target.value }))}
+                      onChange={(e) =>
+                        setCustomer((c) => ({ ...c, address: e.target.value }))
+                      }
                       disabled={loading}
                     />
                   </div>
@@ -1720,9 +1835,11 @@ const Cart = ({ onClose }) => {
                     label={
                       <span>
                         I understand this is a crypto payment that is{" "}
-                        <strong>final and cannot be reversed, cancelled or refunded</strong>{" "}
-                        once confirmed on-chain, that the item is sold by an independent
-                        store trading on WRHSE, and I accept the{" "}
+                        <strong>
+                          final and cannot be reversed, cancelled or refunded
+                        </strong>{" "}
+                        once confirmed on-chain, that the item is sold by an
+                        independent store trading on WRHSE, and I accept the{" "}
                         <Link href="/terms" target="_blank" rel="noopener">
                           Terms of Service
                         </Link>{" "}
@@ -1749,7 +1866,12 @@ const Cart = ({ onClose }) => {
               <Button
                 variant="contained"
                 className="hbx-pay-btn"
-                disabled={!walletAddress || loading || !countryEligible || !consentAccepted}
+                disabled={
+                  !walletAddress ||
+                  loading ||
+                  !countryEligible ||
+                  !consentAccepted
+                }
                 onClick={handlePayment}
                 startIcon={
                   loading ? (

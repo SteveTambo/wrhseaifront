@@ -71,6 +71,7 @@ export const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, updateQuantity, removeItem, resetCart } = cartSlice.actions;
+export const { addToCart, updateQuantity, removeItem, resetCart } =
+  cartSlice.actions;
 
 export default cartSlice.reducer;

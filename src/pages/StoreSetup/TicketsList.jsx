@@ -10,7 +10,9 @@ import {
   redeemTicket,
   unredeemTicket,
 } from "../../api/storeApi";
-import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
+import TicketScanner, {
+  isScanSupported,
+} from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useStoreSession } from "./StoreSessionContext";
 import ListPager from "./ListPager";
@@ -21,7 +23,8 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 // StoreSetupLayout's category-skip flag, and for the same reason: it's a
 // standing choice about how THIS merchant's door behaves, not per-visit
 // scratch state.
-const eventFilterKey = (tenantSlug) => `wrhse_ticket_event_filter_${tenantSlug}`;
+const eventFilterKey = (tenantSlug) =>
+  `wrhse_ticket_event_filter_${tenantSlug}`;
 
 // Ten, not 25: on a phone 25 ticket cards was a long scroll before any page
 // controls appeared at all. The door's own check doesn't depend on this —
@@ -133,7 +136,11 @@ const TicketsList = () => {
         setTickets(data);
         setTotalCount(total);
       })
-      .catch((err) => setError(err?.response?.data?.message || "Could not load your tickets."));
+      .catch((err) =>
+        setError(
+          err?.response?.data?.message || "Could not load your tickets.",
+        ),
+      );
   };
 
   useEffect(load, [filter, eventFilter, search, page]);
@@ -183,9 +190,15 @@ const TicketsList = () => {
         setResult({ kind: "used", message: data?.message, ticket: data?.data });
         load();
       } else if (status === 404) {
-        setResult({ kind: "unknown", message: data?.message || "Not a valid ticket." });
+        setResult({
+          kind: "unknown",
+          message: data?.message || "Not a valid ticket.",
+        });
       } else {
-        setResult({ kind: "error", message: data?.message || "Could not check that ticket." });
+        setResult({
+          kind: "error",
+          message: data?.message || "Could not check that ticket.",
+        });
       }
     } finally {
       setChecking(false);
@@ -204,7 +217,10 @@ const TicketsList = () => {
       // hit this same guard and silently do nothing — the scanner
       // dialog had already closed, so the merchant was left looking at
       // the plain form with zero feedback about what just happened.
-      setResult({ kind: "unknown", message: "That didn't look like a valid ticket code." });
+      setResult({
+        kind: "unknown",
+        message: "That didn't look like a valid ticket code.",
+      });
       return;
     }
 
@@ -255,7 +271,9 @@ const TicketsList = () => {
     setOpenHistoryCode(code);
     setHistoryState({ loading: true, events: null, error: null });
     fetchTicketHistory(code)
-      .then((events) => setHistoryState({ loading: false, events, error: null }))
+      .then((events) =>
+        setHistoryState({ loading: false, events, error: null }),
+      )
       .catch((err) =>
         setHistoryState({
           loading: false,
@@ -286,7 +304,8 @@ const TicketsList = () => {
     } catch (err) {
       setResult({
         kind: "error",
-        message: err?.response?.data?.message || "Could not reopen that ticket.",
+        message:
+          err?.response?.data?.message || "Could not reopen that ticket.",
       });
     } finally {
       setUndoing(false);
@@ -309,7 +328,9 @@ const TicketsList = () => {
   };
 
   const selectedEventTitle = useMemo(
-    () => events.find((e) => String(e.productId) === String(eventFilter))?.productTitle,
+    () =>
+      events.find((e) => String(e.productId) === String(eventFilter))
+        ?.productTitle,
     [events, eventFilter],
   );
 
@@ -328,7 +349,6 @@ const TicketsList = () => {
     setFilter(value);
     setPage(1);
   };
-
 
   return (
     <div className="storeSetupPanel">
@@ -408,7 +428,10 @@ const TicketsList = () => {
       />
 
       {result && (
-        <div className={`ticketResult ticketResult--${result.kind}`} role="status">
+        <div
+          className={`ticketResult ticketResult--${result.kind}`}
+          role="status"
+        >
           <strong>
             {result.kind === "admitted" && "Admitted"}
             {result.kind === "used" && "Already used"}
@@ -419,15 +442,24 @@ const TicketsList = () => {
             <span className="ticketResultMeta">
               {result.ticket.productTitle}
               {(result.ticket.eventStage || result.ticket.ticketType) && (
-                <> · Ticket type: {EVENT_STAGE_LABELS[result.ticket.eventStage] || result.ticket.ticketType}</>
+                <>
+                  {" "}
+                  · Ticket type:{" "}
+                  {EVENT_STAGE_LABELS[result.ticket.eventStage] ||
+                    result.ticket.ticketType}
+                </>
               )}
-              {result.ticket.customerName ? ` · ${result.ticket.customerName}` : ""}
+              {result.ticket.customerName
+                ? ` · ${result.ticket.customerName}`
+                : ""}
               {result.kind === "used" && result.ticket.redeemedAt
                 ? ` · first admitted ${new Date(result.ticket.redeemedAt).toLocaleString()}`
                 : ""}
             </span>
           )}
-          {result.message && <span className="ticketResultMeta">{result.message}</span>}
+          {result.message && (
+            <span className="ticketResultMeta">{result.message}</span>
+          )}
           {result.kind === "admitted" && (
             <button
               type="button"
@@ -502,14 +534,19 @@ const TicketsList = () => {
                       <div className="ticketTitle">{t.productTitle}</div>
                       {(t.eventStage || t.ticketType) && (
                         <div className="storeSetupOrderMeta ticketStage">
-                          Ticket type: {EVENT_STAGE_LABELS[t.eventStage] || t.ticketType}
+                          Ticket type:{" "}
+                          {EVENT_STAGE_LABELS[t.eventStage] || t.ticketType}
                         </div>
                       )}
                       {t.customerName && (
-                        <div className="storeSetupOrderMeta">{t.customerName}</div>
+                        <div className="storeSetupOrderMeta">
+                          {t.customerName}
+                        </div>
                       )}
                       {t.customerEmail && (
-                        <div className="storeSetupOrderMeta">{t.customerEmail}</div>
+                        <div className="storeSetupOrderMeta">
+                          {t.customerEmail}
+                        </div>
                       )}
                       <div className="ticketCode">{t.code}</div>
                     </td>
@@ -529,32 +566,46 @@ const TicketsList = () => {
                         className="ticketHistoryToggle"
                         onClick={() => toggleHistory(t.code)}
                       >
-                        {openHistoryCode === t.code ? "Hide history" : "History"}
+                        {openHistoryCode === t.code
+                          ? "Hide history"
+                          : "History"}
                       </button>
                     </td>
                   </tr>
                   {openHistoryCode === t.code && (
                     <tr className="ticketHistoryRow">
                       <td colSpan={2}>
-                        {historyState?.loading && <CircularProgress size={16} />}
+                        {historyState?.loading && (
+                          <CircularProgress size={16} />
+                        )}
                         {historyState?.error && (
-                          <span className="ticketHistoryError">{historyState.error}</span>
+                          <span className="ticketHistoryError">
+                            {historyState.error}
+                          </span>
                         )}
-                        {historyState?.events && historyState.events.length === 0 && (
-                          <span className="ticketHistoryEmpty">Never scanned.</span>
-                        )}
-                        {historyState?.events && historyState.events.length > 0 && (
-                          <ul className="ticketHistoryList">
-                            {historyState.events.map((ev) => (
-                              <li key={ev.id}>
-                                <strong>{ev.type === "REDEEMED" ? "Admitted" : "Undone"}</strong>
-                                {" — "}
-                                {new Date(ev.createdAt).toLocaleString()}
-                                {ev.actorName ? ` by ${ev.actorName}` : ""}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                        {historyState?.events &&
+                          historyState.events.length === 0 && (
+                            <span className="ticketHistoryEmpty">
+                              Never scanned.
+                            </span>
+                          )}
+                        {historyState?.events &&
+                          historyState.events.length > 0 && (
+                            <ul className="ticketHistoryList">
+                              {historyState.events.map((ev) => (
+                                <li key={ev.id}>
+                                  <strong>
+                                    {ev.type === "REDEEMED"
+                                      ? "Admitted"
+                                      : "Undone"}
+                                  </strong>
+                                  {" — "}
+                                  {new Date(ev.createdAt).toLocaleString()}
+                                  {ev.actorName ? ` by ${ev.actorName}` : ""}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                       </td>
                     </tr>
                   )}

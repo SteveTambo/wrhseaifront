@@ -87,8 +87,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [qrError, setQrError] = useState(null);
   const [qrGenerating, setQrGenerating] = useState(false);
 
+  const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin).replace(/\/+$/, "");
   const privateStoreUrl = shareToken
-    ? `${window.location.origin}/store/private/${shareToken}`
+    ? `${publicSiteUrl}/store/private/${shareToken}`
     : null;
 
   useEffect(() => {

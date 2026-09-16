@@ -56,17 +56,6 @@ const PRESET_AMOUNTS = [5, 10, 25, 50];
 
 const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
-const getDonationCustomer = ({ name, email }) => {
-  const customer = {};
-  const trimmedName = name.trim();
-  const trimmedEmail = email.trim();
-
-  if (trimmedName) customer.name = trimmedName;
-  if (trimmedEmail) customer.email = trimmedEmail;
-
-  return customer;
-};
-
 // Donation checkout for a single store. Deliberately its own component
 // rather than a Cart.jsx mode — a donation has no line items, quantities,
 // delivery, or tickets — but it reuses Cart's payment dialog shell (steps,
@@ -83,7 +72,6 @@ const Donate = ({ store }) => {
   const [step, setStep] = useState(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
   const [paymentMethod, setPaymentMethod] = useState("USDC");
-  const [customer, setCustomer] = useState({ name: "", email: "" });
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -130,7 +118,6 @@ const Donate = ({ store }) => {
         if (!idempotencyKeyRef.current)
           idempotencyKeyRef.current = crypto.randomUUID();
         const intent = await createPaymentIntent({
-          customer: getDonationCustomer(customer),
           lineItems: [
             {
               type: "donation",
@@ -275,7 +262,6 @@ const Donate = ({ store }) => {
             amountUsdc: parsedAmount,
             paymentMethod,
             txSignature: signature,
-            customer: getDonationCustomer(customer),
           });
         } catch (recordErr) {
           console.error("Could not record donation order:", recordErr);
@@ -424,32 +410,6 @@ const Donate = ({ store }) => {
                   <span>{parsedAmount.toFixed(2)} USDC</span>
                 </div>
               </Box>
-
-              <TextField
-                className="modernField"
-                margin="dense"
-                size="small"
-                fullWidth
-                label="Name (optional)"
-                value={customer.name}
-                onChange={(e) =>
-                  setCustomer({ ...customer, name: e.target.value })
-                }
-                disabled={loading}
-              />
-              <TextField
-                className="modernField"
-                margin="dense"
-                size="small"
-                fullWidth
-                label="Email (optional, for a receipt)"
-                type="email"
-                value={customer.email}
-                onChange={(e) =>
-                  setCustomer({ ...customer, email: e.target.value })
-                }
-                disabled={loading}
-              />
 
               <FormControlLabel
                 className="deliveryConsent"

@@ -1,0 +1,205 @@
+// Deliberately not scoped under .footer, unlike Footer.scss's sibling
+// .downloadApkButton — this component is meant to be droppable anywhere the
+// install offer makes sense (an empty-cart nudge, the What is WRHSE page),
+// so it carries its own styles rather than inheriting a parent's.
+.installAppBtn {
+  // Same pill CTA as .downloadApkButton next to it in the footer: the two
+  // buttons are peers (install the web app / download the APK), and the
+  // labels are what tells them apart.
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 12px 22px;
+  min-height: 46px;
+  border: none;
+  background-color: #000;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
+
+  svg {
+    font-size: 20px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: #1a1a1a;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.installSheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  // Bottom-anchored rather than centred: this only ever opens on iOS, and
+  // the sheet is pointing at the Share button in the toolbar below it.
+  // Sitting over the middle of the screen would put the instructions
+  // furthest from the control they describe.
+  align-items: flex-end;
+  justify-content: center;
+  animation: installSheetFadeIn 0.15s ease;
+}
+
+.installSheet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 26px 22px 22px;
+  // Keeps the last step clear of the iPhone home indicator. var(--sab), not
+  // env(safe-area-inset-bottom) — see app.scss.
+  padding-bottom: calc(22px + var(--sab, 0px));
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  animation: installSheetSlideUp 0.22s ease;
+
+  @media (min-width: 600px) {
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+}
+
+.installSheetClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // 36px, not the icon's own size: a close button in the corner of a sheet
+  // is the easiest thing on screen to miss with a thumb.
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #444;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: #e6e6e6;
+    }
+  }
+}
+
+.installSheetTitle {
+  margin: 0 40px 8px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111;
+}
+
+.installSheetLead {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #666;
+}
+
+.installSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+.installStepNum {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.installStepText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+
+  b {
+    font-weight: 700;
+    color: #111;
+  }
+}
+
+// The Share glyph inline in the sentence, because most people know the icon
+// by sight and not one of them knows it by name.
+.installStepGlyph {
+  vertical-align: -5px;
+  margin-left: 6px;
+  color: #000;
+}
+
+.installSheetSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 11px 18px;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: #444;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: #e6e6e6;
+    }
+  }
+}
+
+@keyframes installSheetFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes installSheetSlideUp {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

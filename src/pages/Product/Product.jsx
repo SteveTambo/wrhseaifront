@@ -75,7 +75,9 @@ const Product = () => {
             priceCurrency: "USD",
             price: data.price,
             availability:
-              data.quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              data.quantity > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
           },
         }
       : null,
@@ -130,10 +132,10 @@ const Product = () => {
   // Store profile yet — the product itself is still viewable either way.
   React.useEffect(() => {
     if (!data?.tenantSlug) return;
-    const loadStore = shareToken ? fetchPrivateStore(shareToken) : fetchStore(data.tenantSlug);
-    loadStore
-      .then(setStore)
-      .catch(() => setStore(null));
+    const loadStore = shareToken
+      ? fetchPrivateStore(shareToken)
+      : fetchStore(data.tenantSlug);
+    loadStore.then(setStore).catch(() => setStore(null));
   }, [data?.tenantSlug, shareToken]);
 
   const handleAddToCart = () => {
@@ -190,7 +192,10 @@ const Product = () => {
               {/* The primary, above-the-fold image on this page — kept
                   eager (no loading="lazy") unlike the thumbnails. */}
               <img
-                src={cloudinaryUrl(data?.[selectedImg] || data?.img || "", 1000)}
+                src={cloudinaryUrl(
+                  data?.[selectedImg] || data?.img || "",
+                  1000,
+                )}
                 alt={data?.title || ""}
               />
             </div>
@@ -249,7 +254,9 @@ const Product = () => {
                 </button>
               </div>
             ) : (
-              <span className="out-of-stock">{isSoldOut ? "Sold out" : "No units available"}</span>
+              <span className="out-of-stock">
+                {isSoldOut ? "Sold out" : "No units available"}
+              </span>
             )}
 
             <div className="info">

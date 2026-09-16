@@ -2,9 +2,15 @@ import React from "react";
 import { Link } from "react-router-dom";
 import AndroidIcon from "@mui/icons-material/Android";
 import { isNative } from "../../lib/native";
+import { useInstallPlatform } from "../../lib/installApp";
+import InstallApp from "../InstallApp/InstallApp";
 import "./Footer.scss";
 
 const Footer = () => {
+  // Only to keep the .apk away from iPhones (see below) — InstallApp does
+  // its own detection and renders the platform-correct button, or nothing.
+  const platform = useInstallPlatform();
+
   return (
     <div className="footer">
       <div className="top">
@@ -38,15 +44,27 @@ const Footer = () => {
           <div className="item">
             <h1>Get the app</h1>
             <span>
-              Install WRHSE on Android for a faster, app-like experience.
+              Install WRHSE for a faster, app-like experience.
             </span>
+            {/* iOS has no equivalent download — there is no App Store build
+                and no way for a page to install itself there — so this is
+                the "Add to Home Screen" walkthrough on an iPhone and a real
+                one-tap install wherever the browser offers one. */}
+            <InstallApp />
             {/* A plain static file under public/, not a route — it is
                 served as-is, and `download` tells the browser to save
-                it rather than try to render/navigate to a .apk. */}
-            <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
-              <AndroidIcon fontSize="small" />
-              Download for Android
-            </a>
+                it rather than try to render/navigate to a .apk.
+
+                Hidden on iOS, where an Android package is nothing but a
+                dead end: it can't be opened, let alone installed. Absent
+                until `platform` resolves after mount, this stays rendered,
+                so only iPhones lose it and no one sees it flicker in. */}
+            {!platform?.ios && (
+              <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
+                <AndroidIcon fontSize="small" />
+                Download for Android
+              </a>
+            )}
           </div>
         )}
       </div>

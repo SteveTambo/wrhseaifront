@@ -87,7 +87,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [qrError, setQrError] = useState(null);
   const [qrGenerating, setQrGenerating] = useState(false);
 
-  const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin).replace(/\/+$/, "");
+  const publicSiteUrl = (
+    import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+  ).replace(/\/+$/, "");
   const privateStoreUrl = shareToken
     ? `${publicSiteUrl}/store/private/${shareToken}`
     : null;
@@ -97,11 +99,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       .then(([areaList, myStore]) => {
         setAreas(areaList);
         if (myStore) {
-          const areaSlugs = (myStore.areas?.length
-            ? myStore.areas
-            : myStore.area
-              ? [myStore.area]
-              : []
+          const areaSlugs = (
+            myStore.areas?.length
+              ? myStore.areas
+              : myStore.area
+                ? [myStore.area]
+                : []
           ).map((a) => a.slug);
           setStore(myStore);
           setSavedAreaSlugs(areaSlugs);
@@ -178,7 +181,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     setSaving(true);
     try {
-      const saved = await setMyStoreProfile({ ...form, areaSlugs: savedAreaSlugs });
+      const saved = await setMyStoreProfile({
+        ...form,
+        areaSlugs: savedAreaSlugs,
+      });
       const wasPending = reviewStateOf(store) === "pending";
       setStore(saved);
       setShareToken(saved.shareToken || null);
@@ -210,7 +216,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     setSavingAreas(true);
     try {
-      const saved = await setMyStoreProfile({ ...form, areaSlugs: form.areaSlugs });
+      const saved = await setMyStoreProfile({
+        ...form,
+        areaSlugs: form.areaSlugs,
+      });
       setSavedAreaSlugs(form.areaSlugs);
       const eventsArea = areas.find((area) => area.slug === "events");
       if (eventsArea && form.areaSlugs.includes("events") && tenantSlug) {
@@ -343,7 +352,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               }));
             }}
             renderValue={(selected) => {
-              const selectedAreas = areas.filter((a) => selected.includes(a.slug));
+              const selectedAreas = areas.filter((a) =>
+                selected.includes(a.slug),
+              );
               return (
                 <span className="storeSetupAreaValue">
                   {selectedAreas.length > 0 ? (
@@ -351,7 +362,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
                       <Chip key={area.slug} label={area.name} size="small" />
                     ))
                   ) : (
-                    <span className="storeSetupAreaPlaceholder">Choose areas</span>
+                    <span className="storeSetupAreaPlaceholder">
+                      Choose areas
+                    </span>
                   )}
                 </span>
               );
@@ -362,7 +375,11 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               <span>{form.areaSlugs.length} selected</span>
             </div>
             {areas.map((area) => (
-              <MenuItem key={area.id} value={area.slug} className="storeSetupAreaMenuItem">
+              <MenuItem
+                key={area.id}
+                value={area.slug}
+                className="storeSetupAreaMenuItem"
+              >
                 <Checkbox
                   size="small"
                   checked={form.areaSlugs.includes(area.slug)}

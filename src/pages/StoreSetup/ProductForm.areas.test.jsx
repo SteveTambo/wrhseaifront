@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyStoreProfile: vi.fn(),
   createProduct: vi.fn(),
   updateProduct: vi.fn(),
-  fetchProduct: vi.fn(),
+  fetchMyProducts: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMySubCategories: vi.fn(),
 }));
@@ -25,7 +25,7 @@ vi.mock("../../api/storeProfileApi", () => ({
 vi.mock("../../api/storeApi", () => ({
   createProduct: mocks.createProduct,
   updateProduct: mocks.updateProduct,
-  fetchProduct: mocks.fetchProduct,
+  fetchMyProducts: mocks.fetchMyProducts,
   fetchMyCategories: mocks.fetchMyCategories,
   fetchMySubCategories: mocks.fetchMySubCategories,
 }));
@@ -53,6 +53,7 @@ beforeEach(async () => {
   mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "shop-a", areas: [EVENTS, FASHION, MERCH] });
   mocks.fetchMyCategories.mockResolvedValue([TICKETS, HOODIES]);
   mocks.fetchMySubCategories.mockResolvedValue([]);
+  mocks.fetchMyProducts.mockResolvedValue([]);
   mocks.createProduct.mockResolvedValue({ id: 1 });
   ({ default: ProductForm } = await import("./ProductForm"));
 });

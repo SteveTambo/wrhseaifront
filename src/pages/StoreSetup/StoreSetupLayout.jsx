@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Box, Button, Typography, Alert, CircularProgress } from "@mui/material";
+import {
+  Box,
+  Button,
+  Typography,
+  Alert,
+  CircularProgress,
+} from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
-import { fetchMySavedTenantApiKey, fetchMyCategories } from "../../api/storeApi";
+import {
+  fetchMySavedTenantApiKey,
+  fetchMyCategories,
+} from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
 import StoreProfileForm from "./StoreProfileForm";
@@ -141,7 +150,8 @@ const StoreSetupLayout = () => {
           }
           setCategoriesDone(true);
         } else {
-          const skipped = localStorage.getItem(skipKey(session.tenantSlug)) === "1";
+          const skipped =
+            localStorage.getItem(skipKey(session.tenantSlug)) === "1";
           setCategoriesDone(skipped);
         }
       })
@@ -204,7 +214,11 @@ const StoreSetupLayout = () => {
             // already has one on file.
             <Alert severity="warning" sx={{ my: 2 }}>
               Couldn't check whether you already have a payments key saved.{" "}
-              <button type="button" className="onboardingInlineRetry" onClick={loadSavedKey}>
+              <button
+                type="button"
+                className="onboardingInlineRetry"
+                onClick={loadSavedKey}
+              >
                 Try again
               </button>
               , or head to Payments setup below.
@@ -223,7 +237,12 @@ const StoreSetupLayout = () => {
             </Alert>
           )}
 
-          <Button component={Link} to="/account/payments" variant="contained" sx={{ mt: 1 }}>
+          <Button
+            component={Link}
+            to="/account/payments"
+            variant="contained"
+            sx={{ mt: 1 }}
+          >
             Go to Payments setup
           </Button>
         </Box>
@@ -251,7 +270,11 @@ const StoreSetupLayout = () => {
             setting up your store — showing your catalog before checking would
             risk skipping that.
           </Alert>
-          <Button variant="contained" onClick={loadOnboardingState} sx={{ mt: 1 }}>
+          <Button
+            variant="contained"
+            onClick={loadOnboardingState}
+            sx={{ mt: 1 }}
+          >
             Try again
           </Button>
         </Box>
@@ -275,7 +298,9 @@ const StoreSetupLayout = () => {
         <div className="storeSetupHeader">
           <div>
             <h1>Store setup</h1>
-            <span className="storeSetupTenant">Tenant: {session.tenantSlug}</span>
+            <span className="storeSetupTenant">
+              Tenant: {session.tenantSlug}
+            </span>
           </div>
         </div>
 
@@ -289,7 +314,10 @@ const StoreSetupLayout = () => {
                 title="Set up your store"
                 description="This is how your store appears to buyers browsing the marketplace — pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
               >
-                <StoreProfileForm hideIntro onSaved={(store) => setMyStore(store)} />
+                <StoreProfileForm
+                  hideIntro
+                  onSaved={(store) => setMyStore(store)}
+                />
               </StepCard>
             )}
 
@@ -300,7 +328,11 @@ const StoreSetupLayout = () => {
                 description="Add at least one category so buyers can browse your store by type. You can always add more later, or skip this for now."
                 footer={
                   <>
-                    <button type="button" className="onboardingSkip" onClick={handleSkipCategories}>
+                    <button
+                      type="button"
+                      className="onboardingSkip"
+                      onClick={handleSkipCategories}
+                    >
                       Skip for now
                     </button>
                     <Button
@@ -314,7 +346,11 @@ const StoreSetupLayout = () => {
                   </>
                 }
               >
-                <CategoriesManager onCategoriesChange={(cats) => setHasCategories(cats.length > 0)} />
+                <CategoriesManager
+                  onCategoriesChange={(cats) =>
+                    setHasCategories(cats.length > 0)
+                  }
+                />
               </StepCard>
             )}
           </div>
@@ -340,7 +376,10 @@ const StoreSetupLayout = () => {
                   order whose treasury did not receive its share — which
                   is what makes the "not a wallet you buy from" line a
                   real requirement and not advice. */}
-              <div className="storeSetupNoticeCard storeSetupNoticeCard--warn" role="note">
+              <div
+                className="storeSetupNoticeCard storeSetupNoticeCard--warn"
+                role="note"
+              >
                 <span className="storeSetupNoticeIcon">
                   <AccountBalanceWalletOutlinedIcon fontSize="small" />
                 </span>
@@ -348,17 +387,17 @@ const StoreSetupLayout = () => {
                   <strong>Before you can take payments</strong>
                   <p>
                     Sales settle straight to your treasury wallet on Solana —
-                    WRHSE never holds your funds, so that wallet must be one
-                    you control and it must be set in the IVANA dashboard. Do
-                    not use a wallet you also buy from: paying yourself nets
-                    to zero and the order will be rejected.
+                    WRHSE never holds your funds, so that wallet must be one you
+                    control and it must be set in the IVANA dashboard. Do not
+                    use a wallet you also buy from: paying yourself nets to zero
+                    and the order will be rejected.
                   </p>
                   <p>
                     Your treasury needs no starting balance to receive. Buyers
                     pay Solana&apos;s network fee themselves, so they need a
-                    small amount of SOL alongside enough USDC to cover the
-                    item, VAT and the 1.6% fee — a wallet holding USDC and no
-                    SOL cannot check out.
+                    small amount of SOL alongside enough USDC to cover the item,
+                    VAT and the 1.6% fee — a wallet holding USDC and no SOL
+                    cannot check out.
                   </p>
                 </div>
               </div>
@@ -377,10 +416,10 @@ const StoreSetupLayout = () => {
                   <p>
                     WRHSE takes the payment and passes you the buyer&apos;s
                     address — it does not ship anything. No couriers, labels,
-                    packaging, tracking or insurance are provided. Choosing
-                    the courier, covering the cost, meeting the timeline you
-                    advertised and sorting out anything lost or damaged are
-                    all yours.
+                    packaging, tracking or insurance are provided. Choosing the
+                    courier, covering the cost, meeting the timeline you
+                    advertised and sorting out anything lost or damaged are all
+                    yours.
                   </p>
                   <p>
                     Say where you deliver to, what it costs and how long it

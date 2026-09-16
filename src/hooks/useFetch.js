@@ -13,17 +13,27 @@ const useFetch = (url, params) => {
   const paramsKey = JSON.stringify(params || {});
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
     const fetchData = async () => {
       try {
         setLoading(true);
-        const res = await makeRequest.get(url, { params });
-        setData(res.data.data);
+        setError(false);
+        const res = await makeRequest.get(url, { params, signal: controller.signal });
+        if (active) setData(res.data.data);
       } catch (err) {
-        setError(true);
+        if (active && err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+          setError(true);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     };
     fetchData();
+    return () => {
+      active = false;
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, paramsKey]);
 

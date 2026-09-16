@@ -456,6 +456,23 @@ const TicketsList = () => {
         </button>
       </div>
 
+      <div className="ticketFilters">
+        {[
+          ["ALL", "All"],
+          ["VALID", "Unused"],
+          ["REDEEMED", "Used"],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={filter === value ? "isActive" : ""}
+            onClick={() => handleFilterChange(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {tickets === null ? (
         !error && <CircularProgress size={28} />
       ) : tickets.length === 0 ? (
@@ -466,23 +483,6 @@ const TicketsList = () => {
         </p>
       ) : (
         <>
-          <div className="ticketFilters">
-            {[
-              ["ALL", "All"],
-              ["VALID", "Unused"],
-              ["REDEEMED", "Used"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={filter === value ? "isActive" : ""}
-                onClick={() => handleFilterChange(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
           <table className="storeSetupTable storeSetupTicketsTable">
             <thead>
               <tr>

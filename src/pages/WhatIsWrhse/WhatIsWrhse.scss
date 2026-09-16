@@ -1304,6 +1304,89 @@ $wiw-accent-soft: #b98bff;
     text-align: center;
   }
 
+  // ------------------------------------------------ Pinned-to-home mock
+  // Reuses the .wiwPhone shell and the door section's grid, so the pin
+  // steps sit beside their picture exactly like the ticket ones do.
+
+  // A wallpaper rather than the white app background the other mocks use:
+  // this is the phone's home screen, not a page of WRHSE, and grey tiles
+  // on white would have nothing to read against.
+  .wiwPhone--home .wiwPhoneScreen {
+    background: linear-gradient(160deg, #2a2340 0%, #120f1e 60%, #0a0a0a 100%);
+  }
+
+  .wiwHomeGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px 12px;
+    padding: 16px 16px 0;
+  }
+
+  .wiwHomeCell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wiwHomeIcon {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    // Frosted, not solid: the placeholders are meant to read as "some
+    // other apps" at a glance and then be ignored.
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  // The stand-in for an app's name under its icon. A bar, not lorem text —
+  // anything readable here would pull the eye off the one tile that
+  // matters.
+  .wiwHomeLabel {
+    width: 74%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .wiwHomeCell--pinned {
+    .wiwHomeIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      // The one lit tile on the screen. Tinted with the page's own accent
+      // so it reads as belonging to WRHSE without printing the wordmark.
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.9),
+        0 10px 22px rgba(108, 60, 233, 0.55);
+    }
+  }
+
+  .wiwHomeGlyph {
+    width: 56%;
+    height: 56%;
+    color: $wiw-accent;
+  }
+
+  .wiwHomeName {
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+  }
+
+  // `margin-top: auto` against .wiwPhoneScreen's column flex: the dock sits
+  // on the bottom edge whatever the grid above it comes to.
+  .wiwHomeDock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: auto 12px 14px;
+    padding: 10px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
   // A single column: these are sequential steps, and side-by-side cards
   // would stop reading as an order of operations.
   .wiwDoorSteps {

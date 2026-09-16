@@ -156,7 +156,7 @@
 .analyticsTrendChart svg {
   display: block;
   width: 100%;
-  min-width: 460px;
+  min-width: 0;
   height: auto;
 }
 
@@ -343,6 +343,14 @@
     padding: 18px;
   }
 
+  .analyticsPanelHeading {
+    flex-wrap: wrap;
+  }
+
+  .analyticsPeriod {
+    white-space: normal;
+  }
+
   .analyticsDonutLayout {
     justify-content: center;
     flex-wrap: wrap;
@@ -355,13 +363,12 @@
   }
 
   .analyticsTrendChart {
-    margin-inline: -18px;
-    width: calc(100% + 36px);
-    overflow-x: auto;
+    margin-inline: 0;
+    width: 100%;
   }
 
   .analyticsTrendChart svg {
-    min-width: 520px;
+    min-width: 0;
   }
 
   .analyticsDonut {
@@ -373,5 +380,14 @@
   .analyticsDonut::before {
     width: 110px;
     height: 110px;
+  }
+
+  .analyticsDonutLayout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .analyticsDonut {
+    align-self: center;
   }
 }

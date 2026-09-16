@@ -54,6 +54,7 @@ const OrdersList = () => {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [filter, setFilter] = useState("ALL");
 
   const [codeInput, setCodeInput] = useState("");
   const [collecting, setCollecting] = useState(false);
@@ -83,7 +84,12 @@ const OrdersList = () => {
 
   const load = () => {
     setError(null);
-    fetchMyOrders({ page, pageSize: PAGE_SIZE, search })
+    fetchMyOrders({
+      status: filter === "ALL" ? undefined : filter,
+      page,
+      pageSize: PAGE_SIZE,
+      search,
+    })
       .then(({ orders: data, totalCount: total }) => {
         setOrders(data);
         setTotalCount(total);
@@ -95,7 +101,12 @@ const OrdersList = () => {
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, [page, search]);
+  useEffect(load, [filter, page, search]);
+
+  const handleFilterChange = (value) => {
+    setFilter(value);
+    setPage(1);
+  };
 
   // Arriving from /collect/:code — the merchant scanned a receipt with
   // their phone's own camera app, landed on the public page and tapped
@@ -287,6 +298,23 @@ const OrdersList = () => {
         >
           {archiving ? "Clearing…" : "Clear delivered"}
         </button>
+      </div>
+
+      <div className="ticketFilters" aria-label="Order status filter">
+        {[
+          ["ALL", "All"],
+          ["PLACED", "Placed"],
+          ["DELIVERED", "Delivered"],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={filter === value ? "isActive" : ""}
+            onClick={() => handleFilterChange(value)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {orders === null ? (

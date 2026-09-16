@@ -22,7 +22,11 @@ import {
   fetchMyStoreProfile,
   setMyStoreProfile,
 } from "../../api/storeProfileApi";
-import { createCategory, fetchMyCategories } from "../../api/storeApi";
+import {
+  createCategory,
+  fetchMyCategories,
+  fetchMyProducts,
+} from "../../api/storeApi";
 import ImageField from "../../components/ImageField/ImageField";
 import {
   SUPPORTED_COUNTRIES,
@@ -76,6 +80,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   // is actually on record rather than unsaved edits in the form.
   const [store, setStore] = useState(null);
   const [savedAreaSlugs, setSavedAreaSlugs] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingAreas, setSavingAreas] = useState(false);
@@ -86,6 +91,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [qrDialogOpen, setQrDialogOpen] = useState(false);
   const [qrError, setQrError] = useState(null);
   const [qrGenerating, setQrGenerating] = useState(false);
+  const [areaRemovalWarning, setAreaRemovalWarning] = useState(null);
 
   const publicSiteUrl = (
     import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
@@ -95,9 +101,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     : null;
 
   useEffect(() => {
-    Promise.all([fetchAreas(), fetchMyStoreProfile()])
-      .then(([areaList, myStore]) => {
+    Promise.all([fetchAreas(), fetchMyStoreProfile(), fetchMyProducts()])
+      .then(([areaList, myStore, productList]) => {
         setAreas(areaList);
+        setProducts(productList || []);
         if (myStore) {
           const areaSlugs = (
             myStore.areas?.length
@@ -211,6 +218,24 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSuccess(null);
     if (form.areaSlugs.length === 0) {
       setError("Please choose at least one area.");
+      return;
+    }
+
+    const removedAreas = areas.filter(
+      (area) =>
+        savedAreaSlugs.includes(area.slug) &&
+        !form.areaSlugs.includes(area.slug),
+    );
+    const affectedProducts = products.filter((product) =>
+      product.categories?.some((category) =>
+        removedAreas.some((area) => Number(category.areaId) === Number(area.id)),
+      ),
+    );
+    if (affectedProducts.length > 0) {
+      setAreaRemovalWarning({
+        areas: removedAreas,
+        productCount: affectedProducts.length,
+      });
       return;
     }
 
@@ -399,6 +424,27 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
           </Button>
         </FormControl>
+
+        <Dialog
+          open={Boolean(areaRemovalWarning)}
+          onClose={() => setAreaRemovalWarning(null)}
+          aria-labelledby="area-removal-warning-title"
+        >
+          <DialogTitle id="area-removal-warning-title">
+            Delete products before removing this area
+          </DialogTitle>
+          <DialogContent>
+            <p>
+              {areaRemovalWarning?.productCount} product
+              {areaRemovalWarning?.productCount === 1 ? " is" : "s are"} filed
+              under {areaRemovalWarning?.areas.map((area) => area.name).join(", ")}.
+              You must delete those products first, then remove the area.
+            </p>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAreaRemovalWarning(null)}>Close</Button>
+          </DialogActions>
+        </Dialog>
 
         <FormControl fullWidth margin="normal">
           <InputLabel id="shipping-scope-label">Shipping</InputLabel>

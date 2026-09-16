@@ -193,10 +193,8 @@ const Cart = ({ onClose }) => {
   const [error, setError] = useState(null);
   const [eligibilityStatus, setEligibilityStatus] = useState(null);
   const [txSignature, setTxSignature] = useState(null);
-  // Snapshot of everything the receipt PDF needs, taken at the moment
-  // payment succeeds — dispatch(resetCart()) clears `products` right
-  // after, so the SUCCESS screen's "Download receipt" button can't read
-  // any of this from live state by the time it's clicked.
+  // Snapshot of the order details taken at the moment payment succeeds —
+  // dispatch(resetCart()) clears `products` right after.
   const [completedOrder, setCompletedOrder] = useState(null);
   // Set when recordOrder rejects. Only surfaced on the success screen,
   // because by then the payment itself has already succeeded.
@@ -238,12 +236,6 @@ const Cart = ({ onClose }) => {
   // without having kept the file is the buyer's own risk from there --
   // this only guards the one chance they get, not every subsequent one.
   const [ticketsDownloaded, setTicketsDownloaded] = useState(false);
-
-  // The same one-chance problem, for an order with no tickets: the
-  // collection code is on the receipt and nowhere else the buyer can
-  // reach, and it is now the only way a stall can mark their order handed
-  // over. Closing without it means turning up with nothing to show.
-  const [receiptDownloaded, setReceiptDownloaded] = useState(false);
 
   // Deliberately NOT part of `customer`: it's an acknowledgement made for
   // one checkout, not a detail about the buyer, and it must never be
@@ -488,18 +480,6 @@ const Cart = ({ onClose }) => {
     // undismissable — by any of the same four routes — until the buyer
     // has actually triggered the download at least once.
     if (completedOrder?.tickets?.length > 0 && !ticketsDownloaded) return;
-    // And for an order with no tickets, the receipt carries the
-    // collection code — the only thing that gets it handed over at the
-    // stall. Only gated once a code actually exists: an order recorded
-    // before collection codes, or one whose recordOrder call failed, has
-    // nothing to download that the buyer needs, and trapping them on a
-    // screen they can't satisfy would be worse than letting them out.
-    if (
-      !completedOrder?.tickets?.length &&
-      completedOrder?.collectionCode &&
-      !receiptDownloaded
-    )
-      return;
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -512,7 +492,6 @@ const Cart = ({ onClose }) => {
       setConsentAccepted(false);
       setRecordingOrder(false);
       setTicketsDownloaded(false);
-      setReceiptDownloaded(false);
       idempotencyKeyRef.current = null;
     }, 300);
   }, [
@@ -520,7 +499,6 @@ const Cart = ({ onClose }) => {
     recordingOrder,
     completedOrder,
     ticketsDownloaded,
-    receiptDownloaded,
   ]);
 
   // Android's back gesture closes the checkout dialog, matching what
@@ -1191,7 +1169,10 @@ const Cart = ({ onClose }) => {
     if (!completedOrder) return;
     let pdf;
     try {
-      pdf = await (pdfRef.current ?? build(completedOrder));
+      // The mobile prebuild is reserved for the ticket PDF. A mixed order
+      // can also request its receipt, which must build independently.
+      const cachedPdf = build === buildTicketsPdf ? pdfRef.current : null;
+      pdf = await (cachedPdf ?? build(completedOrder));
     } catch {
       pdfRef.current = null;
       showToast("Could not create the PDF. Please try again.", "error");
@@ -1210,8 +1191,10 @@ const Cart = ({ onClose }) => {
     downloadPdf(buildTicketsPdf, () => setTicketsDownloaded(true));
   };
 
-  const handleDownloadReceipt = () =>
-    downloadPdf(buildReceiptPdf, () => setReceiptDownloaded(true));
+  const handleDownloadReceipt = () => {
+    if (!completedOrder || !hasTickets || !hasProducts) return;
+    downloadPdf(buildReceiptPdf, () => {});
+  };
 
   const handleCheckoutClick = () => {
     if (!getActiveProvider() || !walletAddress) {
@@ -1229,13 +1212,10 @@ const Cart = ({ onClose }) => {
   // products, so the success screen can never offer a ticket download for
   // an order that has none to download.
   const hasTickets = completedOrder?.tickets?.length > 0;
-  // Same shape as recordingOrder's own gate, for the window after: blocks
-  // every dismiss route until the download has actually run once. An
-  // order without tickets is gated on its receipt instead, because that's
-  // where its collection code lives — see handleClose.
-  const mustDownloadFirst = hasTickets
-    ? !ticketsDownloaded
-    : Boolean(completedOrder?.collectionCode) && !receiptDownloaded;
+  const hasProducts = completedOrder?.items?.some((item) => !item.eventStage);
+  // Tickets are the only downloadable artifact. Product receipts, including
+  // their collection QR, are sent by recordOrder to the buyer's email.
+  const mustDownloadFirst = hasTickets && !ticketsDownloaded;
 
   return (
     <>
@@ -1398,9 +1378,10 @@ const Cart = ({ onClose }) => {
                   Payment Successful!
                 </Typography>
                 <Typography variant="body1" color="text.secondary">
-                  Your order has been confirmed. A confirmation email has been
-                  sent to <strong>{customer.email}</strong> with your order
-                  details.
+                  {recordingOrder
+                    ? "Your payment is confirmed. We are sending your receipt with its collection QR code to "
+                    : "Your order has been confirmed. Your receipt with its collection QR code was sent to "}
+                  <strong>{customer.email}.</strong>
                 </Typography>
                 {txSignature && (
                   <Typography variant="caption" color="text.disabled">
@@ -1436,17 +1417,13 @@ const Cart = ({ onClose }) => {
                     </Button>
                   </Alert>
                 )}
-                {/* This is the only chance to save the PDF — the codes
-                    aren't handed to the client again after this screen
-                    closes — so the screen says so rather than leaving the
-                    buyer to wonder why Done won't respond. */}
+                {/* Ticket codes are only handed to the client on this screen,
+                    so make the required download state explicit. */}
                 {mustDownloadFirst && (
                   <Typography variant="caption" color="text.disabled">
-                    {hasTickets
-                      ? `Download your ticket${
-                          completedOrder.tickets.length > 1 ? "s" : ""
-                        } to continue — this is the only chance to save them.`
-                      : "Download your receipt to continue — it carries the QR the seller scans when you collect, and this is the only chance to save it."}
+                    {`Download your ticket${
+                      completedOrder.tickets.length > 1 ? "s" : ""
+                    } to continue — this is the only chance to save them.`}
                   </Typography>
                 )}
               </Box>
@@ -1466,22 +1443,12 @@ const Cart = ({ onClose }) => {
                     : "Download ticket"}
                 </Button>
               )}
-              {/* An event order's receipt is deliberately not offered. The
-                  ticket PDF already carries the order id, the amount and
-                  the buyer's details, so a second document duplicates it —
-                  and offering both invites someone to arrive at the door
-                  holding the receipt, which has no QR and admits nobody.
-                  For a non-event order the receipt is the opposite of
-                  optional: it carries the collection QR, so it gets the
-                  primary button. */}
-              {completedOrder && !hasTickets && (
+              {hasTickets && hasProducts && (
                 <Button
-                  className={
-                    mustDownloadFirst ? "paymentDoneBtn" : "paymentCancelBtn"
-                  }
+                  className="paymentCancelBtn"
                   onClick={handleDownloadReceipt}
                 >
-                  Download receipt
+                  Download receipt copy
                 </Button>
               )}
               {/* Disabled, not hidden, for the same windows the × is: the

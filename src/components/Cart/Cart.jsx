@@ -54,7 +54,7 @@ import {
 } from "../../walletProviders";
 import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
-import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
+import { EVENT_STAGE_LABELS, ticketStageLabel } from "../../lib/eventStage";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -1021,10 +1021,10 @@ const Cart = ({ onClose }) => {
       const t = tickets[i];
       if (i > 0) doc.addPage();
       const matchingItem = items.find((item) => item.title === t.productTitle);
-      const ticketType =
-        EVENT_STAGE_LABELS[t.eventStage] ||
-        EVENT_STAGE_LABELS[matchingItem?.eventStage] ||
-        null;
+      const ticketStage = ticketStageLabel({
+        ...t,
+        eventStage: t.eventStage || matchingItem?.eventStage,
+      });
 
       // The QR carries a verify URL rather than the bare code, so a
       // phone's stock camera resolves it to something actionable instead
@@ -1091,16 +1091,17 @@ const Cart = ({ onClose }) => {
       doc.text(titleLines, 10, titleY);
 
       const ticketTypeY = titleY + titleLines.length * 6 + 1;
-      if (ticketType) {
+      if (ticketStage !== "Unknown") {
         doc.setFontSize(10);
         doc.setTextColor(26, 156, 77);
-        doc.text(`Ticket type: ${ticketType}`, 10, ticketTypeY);
+        doc.text(`Ticket stage: ${ticketStage}`, 10, ticketTypeY);
         doc.setTextColor(0, 0, 0);
       }
 
       doc.setFontSize(8);
       doc.setTextColor(110, 110, 110);
-      const ticketInfoY = ticketType ? ticketTypeY + 8 : headerBottom + 18;
+      const ticketInfoY =
+        ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
       doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
       if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
       doc.text(new Date(date).toLocaleString(), 10, ticketInfoY + 10);
@@ -1249,7 +1250,7 @@ const Cart = ({ onClose }) => {
                     <h2>{item.title}</h2>
                     {EVENT_STAGE_LABELS[item.eventStage] && (
                       <div className="ticketType">
-                        Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}
+                        Ticket stage: {EVENT_STAGE_LABELS[item.eventStage]}
                       </div>
                     )}
                     <div className="qtyStepper">
@@ -1511,7 +1512,7 @@ const Cart = ({ onClose }) => {
                     <div className="summaryRow ticketSummaryRow" key={item.id}>
                       <span>{item.title}</span>
                       <strong>
-                        Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}
+                        Ticket stage: {EVENT_STAGE_LABELS[item.eventStage]}
                       </strong>
                     </div>
                   ) : null,

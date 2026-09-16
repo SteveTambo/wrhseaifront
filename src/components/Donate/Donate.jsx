@@ -43,7 +43,10 @@ import "./Donate.scss";
 
 // Same on-chain client the Cart payment dialog uses — see Cart.jsx for why
 // this is the buyer's own connection, not the backend's.
-const solanaConnection = new Connection(import.meta.env.VITE_SOLANA_RPC, "confirmed");
+const solanaConnection = new Connection(
+  import.meta.env.VITE_SOLANA_RPC,
+  "confirmed",
+);
 const MAX_BLOCKHASH_RETRIES = 2;
 function isBlockhashExpiredError(err) {
   return /blockhash not found|block height exceeded/i.test(err?.message || "");
@@ -124,7 +127,8 @@ const Donate = ({ store }) => {
     try {
       let currentIntentId = intentId;
       if (!currentIntentId) {
-        if (!idempotencyKeyRef.current) idempotencyKeyRef.current = crypto.randomUUID();
+        if (!idempotencyKeyRef.current)
+          idempotencyKeyRef.current = crypto.randomUUID();
         const intent = await createPaymentIntent({
           customer: getDonationCustomer(customer),
           lineItems: [
@@ -146,7 +150,9 @@ const Donate = ({ store }) => {
         `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
       );
       if (!res.data?.eligible) {
-        setPaymentError("This wallet is not eligible to complete this transaction.");
+        setPaymentError(
+          "This wallet is not eligible to complete this transaction.",
+        );
         return null;
       }
       return currentIntentId;
@@ -173,7 +179,10 @@ const Donate = ({ store }) => {
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (err) {
-      if (err.message === "wallet_account_mismatch" || err.message === "wallet_not_installed") {
+      if (
+        err.message === "wallet_account_mismatch" ||
+        err.message === "wallet_not_installed"
+      ) {
         clearStoredWallet();
       }
       setPaymentError(
@@ -189,19 +198,25 @@ const Donate = ({ store }) => {
       const currentIntentId = await ensureIntentAndEligibility(walletAddress);
       if (!currentIntentId) return;
 
-      const buildRes = await makePaymentsRequest.post("/webthree/build-payment-transaction", {
-        intentId: currentIntentId,
-        walletAddress,
-        paymentMethod,
-        feeMode: "buyer",
-      });
+      const buildRes = await makePaymentsRequest.post(
+        "/webthree/build-payment-transaction",
+        {
+          intentId: currentIntentId,
+          walletAddress,
+          paymentMethod,
+          feeMode: "buyer",
+        },
+      );
       const { orderId, transaction: serializedTransaction } = buildRes.data;
 
       let signature;
       for (let attempt = 0; ; attempt++) {
-        const transaction = Transaction.from(Buffer.from(serializedTransaction, "base64"));
+        const transaction = Transaction.from(
+          Buffer.from(serializedTransaction, "base64"),
+        );
         if (attempt > 0) {
-          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          const { blockhash } =
+            await solanaConnection.getLatestBlockhash("confirmed");
           transaction.recentBlockhash = blockhash;
         }
 
@@ -210,20 +225,28 @@ const Donate = ({ store }) => {
           signedTransaction = await provider.signTransaction(transaction);
         } catch (signErr) {
           setPaymentError(
-            signErr.code === 4001 ? "Transaction cancelled." : "Could not sign the transaction. Please try again.",
+            signErr.code === 4001
+              ? "Transaction cancelled."
+              : "Could not sign the transaction. Please try again.",
           );
           return;
         }
 
         try {
-          signature = await solanaConnection.sendRawTransaction(signedTransaction.serialize(), {
-            skipPreflight: false,
-            maxRetries: 3,
-          });
+          signature = await solanaConnection.sendRawTransaction(
+            signedTransaction.serialize(),
+            {
+              skipPreflight: false,
+              maxRetries: 3,
+            },
+          );
           await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
         } catch (sendErr) {
-          if (isBlockhashExpiredError(sendErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+          if (
+            isBlockhashExpiredError(sendErr) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
             showToast("That approval took a little long — retrying…", "info");
             continue;
           }
@@ -231,12 +254,15 @@ const Donate = ({ store }) => {
         }
       }
 
-      const verifyRes = await makePaymentsRequest.post("/webthree/verify-payment", {
-        intentId: currentIntentId,
-        signature,
-        walletAddress,
-        paymentMethod,
-      });
+      const verifyRes = await makePaymentsRequest.post(
+        "/webthree/verify-payment",
+        {
+          intentId: currentIntentId,
+          signature,
+          walletAddress,
+          paymentMethod,
+        },
+      );
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
@@ -255,12 +281,16 @@ const Donate = ({ store }) => {
           console.error("Could not record donation order:", recordErr);
         }
       } else {
-        setPaymentError("Payment could not be verified. Please contact support.");
+        setPaymentError(
+          "Payment could not be verified. Please contact support.",
+        );
       }
     } catch (err) {
       console.error("Donation payment error:", err);
       setPaymentError(
-        err.response?.data?.message || err.response?.data?.error?.message || "Payment failed. Please try again.",
+        err.response?.data?.message ||
+          err.response?.data?.error?.message ||
+          "Payment failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -286,7 +316,12 @@ const Donate = ({ store }) => {
               <Typography variant="h6" className="paymentDialogTitle">
                 Donate to {store?.name}
               </Typography>
-              <button type="button" className="paymentDialogClose" onClick={handleClose} aria-label="Close">
+              <button
+                type="button"
+                className="paymentDialogClose"
+                onClick={handleClose}
+                aria-label="Close"
+              >
                 <CloseIcon fontSize="small" />
               </button>
             </div>
@@ -300,7 +335,9 @@ const Donate = ({ store }) => {
               <ToggleButtonGroup
                 className="donateAmountPresets"
                 exclusive
-                value={PRESET_AMOUNTS.includes(parsedAmount) ? parsedAmount : null}
+                value={
+                  PRESET_AMOUNTS.includes(parsedAmount) ? parsedAmount : null
+                }
                 onChange={(_e, val) => val !== null && setAmount(String(val))}
               >
                 {PRESET_AMOUNTS.map((a) => (
@@ -322,8 +359,15 @@ const Donate = ({ store }) => {
                 onChange={(e) => setAmount(e.target.value)}
               />
 
-              <FormControl fullWidth margin="dense" size="small" className="modernField">
-                <InputLabel id="donate-payment-method-label">Pay with</InputLabel>
+              <FormControl
+                fullWidth
+                margin="dense"
+                size="small"
+                className="modernField"
+              >
+                <InputLabel id="donate-payment-method-label">
+                  Pay with
+                </InputLabel>
                 <Select
                   labelId="donate-payment-method-label"
                   label="Pay with"
@@ -388,7 +432,9 @@ const Donate = ({ store }) => {
                 fullWidth
                 label="Name (optional)"
                 value={customer.name}
-                onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
+                onChange={(e) =>
+                  setCustomer({ ...customer, name: e.target.value })
+                }
                 disabled={loading}
               />
               <TextField
@@ -399,7 +445,9 @@ const Donate = ({ store }) => {
                 label="Email (optional, for a receipt)"
                 type="email"
                 value={customer.email}
-                onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
+                onChange={(e) =>
+                  setCustomer({ ...customer, email: e.target.value })
+                }
                 disabled={loading}
               />
 
@@ -416,9 +464,11 @@ const Donate = ({ store }) => {
                 label={
                   <span>
                     I understand this donation is a crypto payment that is{" "}
-                    <strong>final and cannot be reversed, cancelled or refunded</strong> once
-                    confirmed on-chain, that it goes directly to an independent store trading on
-                    WRHSE, and I accept the{" "}
+                    <strong>
+                      final and cannot be reversed, cancelled or refunded
+                    </strong>{" "}
+                    once confirmed on-chain, that it goes directly to an
+                    independent store trading on WRHSE, and I accept the{" "}
                     <Link href="/terms" target="_blank" rel="noopener">
                       Terms of Service
                     </Link>{" "}
@@ -432,7 +482,11 @@ const Donate = ({ store }) => {
               />
             </DialogContent>
             <DialogActions className="paymentDialogActions">
-              <Button className="paymentCancelBtn" onClick={() => setStep(STEP.AMOUNT)} disabled={loading}>
+              <Button
+                className="paymentCancelBtn"
+                onClick={() => setStep(STEP.AMOUNT)}
+                disabled={loading}
+              >
                 Back
               </Button>
               <Button
@@ -440,9 +494,15 @@ const Donate = ({ store }) => {
                 className="donate-pay-btn"
                 disabled={loading || !consentAccepted}
                 onClick={handlePayment}
-                startIcon={loading ? <CircularProgress size={16} color="inherit" /> : null}
+                startIcon={
+                  loading ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : null
+                }
               >
-                {loading ? "Processing…" : `Donate ${parsedAmount.toFixed(2)} ${paymentMethod}`}
+                {loading
+                  ? "Processing…"
+                  : `Donate ${parsedAmount.toFixed(2)} ${paymentMethod}`}
               </Button>
             </DialogActions>
           </>
@@ -453,8 +513,12 @@ const Donate = ({ store }) => {
             <DialogContent className="paymentDialogContent paymentSuccessContent">
               <CheckCircleOutlineIcon className="paymentSuccessIcon" />
               <Typography variant="h6">Thank you!</Typography>
-              <Typography variant="body2" sx={{ opacity: 0.75, textAlign: "center" }}>
-                Your {parsedAmount.toFixed(2)} USDC donation to {store?.name} is on its way.
+              <Typography
+                variant="body2"
+                sx={{ opacity: 0.75, textAlign: "center" }}
+              >
+                Your {parsedAmount.toFixed(2)} USDC donation to {store?.name} is
+                on its way.
               </Typography>
               {txSignature && (
                 <Link
@@ -468,7 +532,11 @@ const Donate = ({ store }) => {
               )}
             </DialogContent>
             <DialogActions className="paymentDialogActions paymentSuccessActions">
-              <Button variant="contained" className="donate-pay-btn" onClick={handleClose}>
+              <Button
+                variant="contained"
+                className="donate-pay-btn"
+                onClick={handleClose}
+              >
                 Done
               </Button>
             </DialogActions>

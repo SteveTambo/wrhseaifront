@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   fetchAreas: vi.fn(),
   fetchMyStoreProfile: vi.fn(),
   setMyStoreProfile: vi.fn(),
+  fetchMyCategories: vi.fn(),
+  createCategory: vi.fn(),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
@@ -17,7 +19,14 @@ vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: mocks.fetchMyStoreProfile,
   setMyStoreProfile: mocks.setMyStoreProfile,
 }));
+vi.mock("../../api/storeApi", () => ({
+  fetchMyCategories: mocks.fetchMyCategories,
+  createCategory: mocks.createCategory,
+}));
 vi.mock("../../components/ImageField/ImageField", () => ({ default: () => null }));
+vi.mock("./StoreSessionContext", () => ({
+  useOptionalStoreSession: () => ({ tenantSlug: "shop-a" }),
+}));
 
 const AREAS = [
   { id: 1, slug: "events", name: "Events" },
@@ -29,6 +38,7 @@ const store = {
   name: "Shop A",
   shippingScope: "GLOBAL",
   isPublic: true,
+  tenantSlug: "shop-a",
   area: AREAS[1],
   areas: [AREAS[1]],
 };
@@ -41,6 +51,8 @@ beforeEach(() => {
   mocks.fetchAreas.mockResolvedValue(AREAS);
   mocks.fetchMyStoreProfile.mockResolvedValue(store);
   mocks.setMyStoreProfile.mockImplementation(async (form) => ({ ...store, ...form }));
+  mocks.fetchMyCategories.mockResolvedValue([]);
+  mocks.createCategory.mockResolvedValue({ id: 10, title: "Tickets", areaId: 1 });
 });
 
 describe("StoreProfileForm — areas", () => {
@@ -68,6 +80,10 @@ describe("StoreProfileForm — areas", () => {
 
     await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
     expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual(["events", "fashion", "accessories"]);
+    expect(mocks.createCategory).toHaveBeenCalledWith(
+      { title: "Tickets", areaId: AREAS[0].id },
+      expect.any(String),
+    );
   });
 
   it("refuses to save with no area ticked", async () => {

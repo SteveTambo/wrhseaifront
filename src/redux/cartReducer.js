@@ -24,6 +24,7 @@ export const cartSlice = createSlice({
         isConsignment = false,
         supplierWallet = null,
         quantity = 1,
+        tenantSlug = null,
       } = action.payload;
 
       const existing = state.products.find((item) => item.id === id);
@@ -32,11 +33,11 @@ export const cartSlice = createSlice({
         // capping at 1. Real stock limits are enforced server-side at
         // payment time (see wrhseapi's decrementStock), not here.
         existing.quantity += quantity;
-        // Refresh consignment fields too, in case the product record
         // changed since it was first added.
         existing.isConsignment = isConsignment;
         existing.supplierWallet = supplierWallet;
         existing.eventStage = eventStage;
+        existing.tenantSlug = tenantSlug;
       } else {
         state.products.push({
           id,
@@ -48,6 +49,7 @@ export const cartSlice = createSlice({
           isConsignment,
           supplierWallet,
           quantity,
+          tenantSlug,
         });
       }
     },

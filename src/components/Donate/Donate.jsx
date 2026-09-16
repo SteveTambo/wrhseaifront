@@ -4,7 +4,6 @@ import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import {
-  Dialog,
   DialogContent,
   DialogActions,
   TextField,
@@ -35,10 +34,7 @@ import {
   clearStoredWallet,
   ensureConnected,
 } from "../../walletProviders";
-// Donation checkout intentionally uses the same dialog shell as cart
-// checkout. Importing the shared global dialog styles here prevents the
-// Donate route from falling back to MUI's unstyled default dialog.
-import "../Cart/Cart.scss";
+import DonationDialog from "./DonationDialog";
 import "./Donate.scss";
 
 // Same on-chain client the Cart payment dialog uses — see Cart.jsx for why
@@ -118,6 +114,7 @@ const Donate = ({ store }) => {
         if (!idempotencyKeyRef.current)
           idempotencyKeyRef.current = crypto.randomUUID();
         const intent = await createPaymentIntent({
+          customer: {},
           lineItems: [
             {
               type: "donation",
@@ -262,6 +259,7 @@ const Donate = ({ store }) => {
             amountUsdc: parsedAmount,
             paymentMethod,
             txSignature: signature,
+            customer: {},
           });
         } catch (recordErr) {
           console.error("Could not record donation order:", recordErr);
@@ -289,12 +287,9 @@ const Donate = ({ store }) => {
         <FavoriteBorderIcon fontSize="inherit" /> Donate
       </button>
 
-      <Dialog
+      <DonationDialog
         open={open}
         onClose={step === STEP.SUCCESS ? undefined : handleClose}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{ className: "paymentDialogPaper" }}
       >
         {step === STEP.AMOUNT && (
           <>
@@ -502,7 +497,7 @@ const Donate = ({ store }) => {
             </DialogActions>
           </>
         )}
-      </Dialog>
+      </DonationDialog>
     </>
   );
 };

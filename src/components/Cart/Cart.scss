@@ -136,6 +136,12 @@
         text-overflow: ellipsis;
       }
 
+      .ticketType {
+        color: #168b45;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
       .qtyStepper {
         display: flex;
         align-items: center;
@@ -790,6 +796,17 @@
   .orderSummaryCard {
     .summaryRow {
       font-size: 10.5px;
+    }
+
+    .ticketSummaryRow {
+      align-items: flex-start;
+      color: #168b45;
+      font-size: 12px;
+      gap: 12px;
+
+      strong {
+        text-align: right;
+      }
     }
 
     .summaryTotal span {

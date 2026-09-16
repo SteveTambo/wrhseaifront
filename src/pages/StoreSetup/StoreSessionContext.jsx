@@ -16,4 +16,8 @@ export function useStoreSession() {
   return ctx;
 }
 
+export function useOptionalStoreSession() {
+  return useContext(StoreSessionContext);
+}
+
 export const StoreSessionProvider = StoreSessionContext.Provider;

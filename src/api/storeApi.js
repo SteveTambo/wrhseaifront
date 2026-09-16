@@ -158,10 +158,10 @@ export async function recordOrder(fields) {
 // optional — called with nothing, this is page 1 of the newest orders,
 // which is what Navbar's new-orders badge wants). Returns
 // { orders, page, pageSize, totalCount }.
-export async function fetchMyOrders({ page, pageSize, search } = {}) {
+export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
   const { data } = await writeClient.get("/orders", {
     ...withAccount,
-    params: { page, pageSize, search: search || undefined },
+    params: { status, page, pageSize, search: search || undefined },
   });
   return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }

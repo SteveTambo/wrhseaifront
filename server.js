@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
+import {
+  STORE_MANIFEST_CACHE_CONTROL,
+  STORE_MANIFEST_CONTENT_TYPE,
+  STORE_MANIFEST_PATH,
+  buildStoreManifest,
+} from "./src/lib/storeManifest.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const port = process.env.PORT || 5173;
@@ -28,6 +34,19 @@ async function createServer() {
       })
     );
   }
+
+  // Per-store manifests, so a pinned storefront opens that storefront
+  // rather than the marketplace front page — see src/lib/storeManifest.js.
+  // Registered before the SSR catch-all below, which would otherwise
+  // answer it with HTML.
+  app.get(STORE_MANIFEST_PATH, (req, res) => {
+    const manifest = buildStoreManifest(new URL(req.originalUrl, "http://localhost").searchParams);
+    if (!manifest) return res.status(404).type("text/plain").send("Not Found");
+    return res
+      .type(STORE_MANIFEST_CONTENT_TYPE)
+      .set("Cache-Control", STORE_MANIFEST_CACHE_CONTROL)
+      .send(JSON.stringify(manifest));
+  });
 
   // Express 5's path matcher requires a named wildcard. The braced form
   // includes `/` itself as well as every nested frontend route.

@@ -14,6 +14,8 @@ import { selectIsAuthenticated } from "../../redux/authSlice";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import Donate from "../../components/Donate/Donate";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import useAppManifest from "../../hooks/useAppManifest";
+import { storeManifestHref } from "../../lib/storeManifest";
 import "./Store.scss";
 
 const STORE_REPORT_REASONS = [
@@ -49,13 +51,26 @@ const Store = () => {
 
   const isAuthenticated = useSelector(selectIsAuthenticated);
 
+  const storePath = shareToken ? `/store/private/${shareToken}` : `/store/${tenantSlug}`;
+
   useDocumentMeta({
     title: store?.name,
     description:
       store?.description ||
       (store?.name ? `Shop ${store.name} on WRHSE — pay in USDC from your own Solana wallet.` : undefined),
-    path: shareToken ? `/store/private/${shareToken}` : `/store/${tenantSlug}`,
+    path: storePath,
   });
+
+  // Adding this page to a home screen should pin this store, under this
+  // store's name and logo — which only happens if the manifest in force at
+  // that moment describes the store rather than the marketplace. Waits for
+  // `store`, so an install can't be offered a manifest naming a store
+  // whose details haven't arrived yet.
+  useAppManifest(
+    store
+      ? storeManifestHref({ path: storePath, name: store.name, logoUrl: store.logoUrl })
+      : null,
+  );
 
   // A LOCAL store outside the buyer's own country 404s here exactly like
   // a nonexistent one (store.controller.js's findOne, deliberately — see

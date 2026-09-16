@@ -129,12 +129,13 @@ const DISCOVERY = [
 // The three things worth knowing about paying from a phone. Kept as copy
 // rather than prose in the section because each one answers a question a
 // buyer actually asks when the connect sheet says "Open in Phantom"
-// instead of "Connect": why there's nothing to install, why it's a
-// hand-off rather than a redirect, and what they'll find on the far side.
+// instead of "Connect": why it says that even with Phantom installed, why
+// it's a hand-off rather than a redirect, and what they'll find on the far
+// side.
 const WALLET_HANDOFF = [
   {
-    title: "Nothing to install",
-    body: "Phantom and Solflare are browser extensions on a desktop, and there is no equivalent for Safari or Chrome on a phone — nothing injects a wallet, so there is nothing for the page to detect. The connect sheet offers to open WRHSE in the wallet you already have rather than sending you to an app store for it.",
+    title: "The wallet app, not an extension",
+    body: "You need Phantom or Solflare installed on your phone: the link opens the wallet's own app, and without it there is nothing to open. What a phone doesn't have is the browser extension, and nothing injects a wallet into Safari or Chrome — so WRHSE can't detect a wallet even when the app is sitting right there. That is why the connect sheet offers to open WRHSE inside the wallet rather than showing it as already connected.",
   },
   {
     title: "A hand-off, not a redirect",

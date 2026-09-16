@@ -292,9 +292,10 @@ const Navbar = () => {
         return;
       }
 
-      // MWA is the only provider with no downloadUrl (there is nothing to
-      // install -- connecting is what surfaces the OS wallet picker), so a
-      // missing provider there means something else went wrong.
+      // MWA is the only provider with no downloadUrl (nothing for WRHSE to
+      // link to -- connecting is what surfaces the OS's picker of the wallet
+      // apps already on the phone), so a missing provider there means
+      // something else went wrong.
       if (!walletConfig?.downloadUrl) {
         showToast("That wallet isn't available on this device", "error");
         return;

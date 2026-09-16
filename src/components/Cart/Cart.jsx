@@ -539,6 +539,39 @@ const Cart = ({ onClose }) => {
     setStep(STEP.DETAILS);
   };
 
+  const saveCompletedOrder = async (order) => {
+    if (!order) return;
+    setRecordingOrder(true);
+    setOrderRecordFailed(false);
+    try {
+      const saved = await recordOrder({
+        productIds: order.items.map((item) => item.productId),
+        items: order.items,
+        customer: order.customer,
+        totalAmount: order.totals.total,
+        paymentMethod: order.paymentMethod,
+        walletAddress: order.walletAddress,
+        externalOrderId: order.orderId,
+        txSignature: order.txSignature,
+      });
+      setCompletedOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
+              collectionCode: saved?.collectionCode || prev.collectionCode || null,
+              store: saved?.store || prev.store || null,
+            }
+          : prev,
+      );
+    } catch (err) {
+      console.error("Could not record order:", err);
+      setOrderRecordFailed(true);
+    } finally {
+      setRecordingOrder(false);
+    }
+  };
+
   // ─── Buyer-paid payment ────────────────────────────────────────────────────
   // Three steps against ivanaservertenant:
   //
@@ -706,7 +739,6 @@ const Cart = ({ onClose }) => {
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
-        setRecordingOrder(true);
         setStep(STEP.SUCCESS);
 
         const items = products.map((p) => ({
@@ -719,7 +751,7 @@ const Cart = ({ onClose }) => {
 
         // Snapshot for the receipt PDF — taken now because
         // dispatch(resetCart()) below wipes `products`.
-        setCompletedOrder({
+        const orderSnapshot = {
           orderId: currentOrderId,
           date: new Date(),
           paymentMethod,
@@ -737,6 +769,7 @@ const Cart = ({ onClose }) => {
           // minted) and the cart reset (so the cart still showed the items
           // that had just been paid for).
           txSignature: signature,
+          walletAddress,
           customer: { ...customer, country: detectedCountry },
           items,
           totals: {
@@ -745,57 +778,9 @@ const Cart = ({ onClose }) => {
             fee: transactionFee(),
             total: totalAmount(),
           },
-        });
-
-        // Best-effort — wrhseapi's own record of this order, for the
-        // merchant's Orders tab. Never blocks or reverts the success
-        // screen: the payment already went through on-chain by this
-        // point, so a failure here would only mean this order doesn't
-        // show up in Store Setup, not that anything needs undoing.
-        recordOrder({
-          productIds: products.map((p) => p.id),
-          items,
-          customer: { ...customer, country: detectedCountry },
-          totalAmount: totalAmount(),
-          paymentMethod,
-          walletAddress,
-          externalOrderId: currentOrderId,
-          txSignature: signature,
-        })
-          .then((saved) => {
-            // Admission tickets are minted server-side for any event
-            // listing in this order (see wrhseapi's order.controller) and
-            // come back on this response only. Fold them into the snapshot
-            // so the success screen can offer the PDF.
-            // Same one-shot deal for the collection code and the store's
-            // branding: this response is the only place either of them
-            // reaches the buyer's browser. The code is what the merchant
-            // scans to hand the order over, so a receipt built without it
-            // is a receipt the buyer can't collect on.
-            setCompletedOrder((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    tickets: saved?.tickets?.length
-                      ? saved.tickets
-                      : prev.tickets,
-                    collectionCode: saved?.collectionCode || null,
-                    store: saved?.store || null,
-                  }
-                : prev,
-            );
-          })
-          .catch((err) => {
-            console.error("Could not record order:", err);
-            // For ordinary goods this is cosmetic — the payment already
-            // settled on-chain and the merchant can reconcile from the
-            // signature. For an event it is not: the tickets are minted by
-            // that same call, so if it failed there is nothing to admit
-            // the buyer with and they need to know now, while they still
-            // have the screen in front of them.
-            setOrderRecordFailed(true);
-          })
-          .finally(() => setRecordingOrder(false));
+        };
+        setCompletedOrder(orderSnapshot);
+        saveCompletedOrder(orderSnapshot);
 
         dispatch(resetCart());
       } else {
@@ -1118,8 +1103,12 @@ const Cart = ({ onClose }) => {
         headerBottom = 22;
       }
 
-      doc.setFontSize(13);
-      const titleLines = doc.splitTextToSize(t.productTitle, W - 20);
+      const rawTitleLines = doc.splitTextToSize(t.productTitle, W - 20);
+      const titleLines = rawTitleLines.slice(0, 3);
+      if (rawTitleLines.length > titleLines.length) {
+        titleLines[titleLines.length - 1] += "...";
+      }
+      doc.setFontSize(titleLines.length > 2 ? 10 : 13);
       const titleY = headerBottom + 6;
       doc.text(titleLines, 10, titleY);
 
@@ -1144,8 +1133,12 @@ const Cart = ({ onClose }) => {
       // buyer's own name. The offsets are the original ones measured
       // from the old fixed header, so an unbranded ticket comes out
       // pixel-identical to before.
-      const qrSize = 46;
       const qrTop = ticketInfoY + 16;
+      const pageBottom = doc.internal.pageSize.getHeight() - 8;
+      const qrSize = Math.max(
+        28,
+        Math.min(46, pageBottom - qrTop - 18),
+      );
       doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
 
       doc.setFontSize(7);
@@ -1434,6 +1427,13 @@ const Cart = ({ onClose }) => {
                     order record. If this purchase included event tickets, email{" "}
                     <strong>main@habixgroup.top</strong> with your transaction
                     signature and we&apos;ll issue them.
+                    <Button
+                      size="small"
+                      sx={{ mt: 1, display: "block" }}
+                      onClick={() => saveCompletedOrder(completedOrder)}
+                    >
+                      Retry saving order
+                    </Button>
                   </Alert>
                 )}
                 {/* This is the only chance to save the PDF — the codes

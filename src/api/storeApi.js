@@ -67,8 +67,8 @@ export async function fetchMyProducts() {
   return data.data;
 }
 
-export async function fetchProduct(id) {
-  const { data } = await makeRequest.get(`/products/${id}`);
+export async function fetchProduct(id, config = {}) {
+  const { data } = await makeRequest.get(`/products/${id}`, config);
   return data.data;
 }
 

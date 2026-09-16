@@ -144,6 +144,7 @@ const Product = () => {
         desc: data.description,
         price: data.price,
         img: data.img,
+        eventStage: data.eventStage,
         isConsignment: data.isConsignment,
         supplierWallet: data.supplierWallet,
         quantity: qty,

@@ -69,7 +69,7 @@ describe("CategoriesManager — areas", () => {
     const panel = categoriesPanel();
     await user.type(within(panel).getByLabelText(/new category title/i), "Caps");
     await user.selectOptions(within(panel).getByLabelText("Area"), String(FASHION.id));
-    await user.click(within(panel).getByRole("button", { name: "Add" }));
+    await user.click(within(panel).getByRole("button", { name: "Save category" }));
 
     await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
     expect(mocks.createCategory.mock.calls[0][0]).toEqual({ title: "Caps", areaId: FASHION.id });
@@ -99,7 +99,7 @@ describe("CategoriesManager — areas", () => {
 
     const panel = categoriesPanel();
     await user.type(within(panel).getByLabelText(/new category title/i), "Passes");
-    await user.click(within(panel).getByRole("button", { name: "Add" }));
+    await user.click(within(panel).getByRole("button", { name: "Save category" }));
 
     await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
     expect(mocks.createCategory.mock.calls[0][0]).toEqual({ title: "Passes", areaId: EVENTS.id });

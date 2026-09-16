@@ -18,11 +18,13 @@ import {
 } from "@mui/material";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
+import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import ImageField from "../../components/ImageField/ImageField";
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import StoreReviewStatus, { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
+import { useOptionalStoreSession } from "./StoreSessionContext";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
@@ -40,6 +42,7 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 // the onboarding wizard's StepCard already provides that framing, so the
 // two don't stack redundantly.
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
+  const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const [areas, setAreas] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -156,6 +159,21 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSaving(true);
     try {
       const saved = await setMyStoreProfile(form);
+      const eventsArea = areas.find((area) => area.slug === "events");
+      if (eventsArea && form.areaSlugs.includes("events") && tenantSlug) {
+        const categories = await fetchMyCategories(tenantSlug);
+        const hasTicketsCategory = categories.some(
+          (category) =>
+            category.title.trim().toLowerCase() === "tickets" &&
+            Number(category.areaId) === Number(eventsArea.id),
+        );
+        if (!hasTicketsCategory) {
+          await createCategory(
+            { title: "Tickets", areaId: eventsArea.id },
+            crypto.randomUUID(),
+          );
+        }
+      }
       const wasPending = reviewStateOf(store) === "pending";
       setStore(saved);
       setShareToken(saved.shareToken || null);

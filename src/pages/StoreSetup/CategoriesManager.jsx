@@ -276,7 +276,7 @@ function EntitySection({
           </TextField>
         )}
         <Button type="submit" variant="contained" disabled={creating || !title.trim()}>
-          {creating ? <CircularProgress size={20} color="inherit" /> : "Add"}
+          {creating ? <CircularProgress size={20} color="inherit" /> : `Save ${itemLabel}`}
         </Button>
       </form>
     </div>

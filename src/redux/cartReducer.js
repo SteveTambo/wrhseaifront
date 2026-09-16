@@ -20,6 +20,7 @@ export const cartSlice = createSlice({
         desc,
         img,
         price,
+        eventStage = null,
         isConsignment = false,
         supplierWallet = null,
         quantity = 1,
@@ -35,6 +36,7 @@ export const cartSlice = createSlice({
         // changed since it was first added.
         existing.isConsignment = isConsignment;
         existing.supplierWallet = supplierWallet;
+        existing.eventStage = eventStage;
       } else {
         state.products.push({
           id,
@@ -42,6 +44,7 @@ export const cartSlice = createSlice({
           desc,
           img,
           price,
+          eventStage,
           isConsignment,
           supplierWallet,
           quantity,

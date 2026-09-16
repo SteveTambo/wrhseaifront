@@ -14,6 +14,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import { createPaymentIntent } from "../../createPaymentIntent";
+import { getPaymentErrorMessage } from "../../lib/paymentError";
 import { recordOrder } from "../../api/storeApi";
 
 import {
@@ -47,6 +48,7 @@ import {
 } from "../../walletProviders";
 import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
+import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -389,11 +391,7 @@ const Cart = ({ onClose }) => {
       // { message } (e.g. "no tenant payments key configured yet");
       // ivanaservertenant's upstream errors (proxied through unchanged)
       // use { error: { message } } — check both.
-      setPaymentError(
-        err.response?.data?.message ||
-          err.response?.data?.error?.message ||
-          "Could not verify eligibility. Please try again.",
-      );
+      setPaymentError(getPaymentErrorMessage(err));
       return null;
     }
   };
@@ -673,6 +671,7 @@ const Cart = ({ onClose }) => {
         const items = products.map((p) => ({
           productId: p.id,
           title: p.title,
+          eventStage: p.eventStage || null,
           quantity: p.quantity,
           unitPriceUsdc: p.price,
         }));
@@ -969,7 +968,7 @@ const Cart = ({ onClose }) => {
   // lazily here for the same reason as the receipt — neither library
   // should be in the bundle for buyers who never check out.
   const buildTicketsPdf = async (order) => {
-    const { orderId, date, customer: buyer, tickets, store } = order;
+    const { orderId, date, customer: buyer, items = [], tickets, store } = order;
     // The logo is fetched alongside the libraries rather than after them
     // — it's a network round trip either way, and a buyer standing on a
     // success screen shouldn't wait for them in sequence. Resolves to
@@ -987,6 +986,11 @@ const Cart = ({ onClose }) => {
     for (let i = 0; i < tickets.length; i += 1) {
       const t = tickets[i];
       if (i > 0) doc.addPage();
+      const matchingItem = items.find((item) => item.title === t.productTitle);
+      const ticketType =
+        EVENT_STAGE_LABELS[t.eventStage] ||
+        EVENT_STAGE_LABELS[matchingItem?.eventStage] ||
+        null;
 
       // The QR carries a verify URL rather than the bare code, so a
       // phone's stock camera resolves it to something actionable instead
@@ -1044,13 +1048,24 @@ const Cart = ({ onClose }) => {
       }
 
       doc.setFontSize(13);
-      doc.text(doc.splitTextToSize(t.productTitle, W - 20), 10, headerBottom + 6);
+      const titleLines = doc.splitTextToSize(t.productTitle, W - 20);
+      const titleY = headerBottom + 6;
+      doc.text(titleLines, 10, titleY);
+
+      const ticketTypeY = titleY + titleLines.length * 6 + 1;
+      if (ticketType) {
+        doc.setFontSize(10);
+        doc.setTextColor(26, 156, 77);
+        doc.text(`Ticket type: ${ticketType}`, 10, ticketTypeY);
+        doc.setTextColor(0, 0, 0);
+      }
 
       doc.setFontSize(8);
       doc.setTextColor(110, 110, 110);
-      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, headerBottom + 18);
-      if (buyer?.name) doc.text(buyer.name, 10, headerBottom + 23);
-      doc.text(new Date(date).toLocaleString(), 10, headerBottom + 28);
+      const ticketInfoY = ticketType ? ticketTypeY + 8 : headerBottom + 18;
+      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
+      if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
+      doc.text(new Date(date).toLocaleString(), 10, ticketInfoY + 10);
 
       // Everything below flows from headerBottom rather than fixed page
       // coordinates — a store with a logo pushes the whole ticket down,
@@ -1059,7 +1074,7 @@ const Cart = ({ onClose }) => {
       // from the old fixed header, so an unbranded ticket comes out
       // pixel-identical to before.
       const qrSize = 46;
-      const qrTop = headerBottom + 34;
+      const qrTop = ticketInfoY + 16;
       doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
 
       doc.setFontSize(7);
@@ -1178,6 +1193,11 @@ const Cart = ({ onClose }) => {
                   <img src={item.img || ""} alt="" />
                   <div className="details">
                     <h2>{item.title}</h2>
+                    {EVENT_STAGE_LABELS[item.eventStage] && (
+                      <div className="ticketType">
+                        Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}
+                      </div>
+                    )}
                     <div className="qtyStepper">
                       <button
                         type="button"
@@ -1419,6 +1439,14 @@ const Cart = ({ onClose }) => {
               )}
 
               <Box className="orderSummaryCard">
+                {products.map((item) =>
+                  EVENT_STAGE_LABELS[item.eventStage] ? (
+                    <div className="summaryRow ticketSummaryRow" key={item.id}>
+                      <span>{item.title}</span>
+                      <strong>Ticket type: {EVENT_STAGE_LABELS[item.eventStage]}</strong>
+                    </div>
+                  ) : null,
+                )}
                 <div className="summaryRow">
                   <span>Subtotal</span>
                   <span>{netAmount().toFixed(2)} USDC</span>

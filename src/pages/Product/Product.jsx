@@ -1,5 +1,6 @@
 import React from "react";
 import "./Product.scss";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import { formatUsdc } from "../../lib/money";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
@@ -10,7 +11,7 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import useFetch from "../../hooks/useFetch";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "../../redux/cartReducer";
+import { addToCart, resetCart } from "../../redux/cartReducer";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
 import { showToast } from "../../lib/toastStore";
@@ -35,9 +36,11 @@ const Product = () => {
   const [store, setStore] = React.useState(null);
   const [qty, setQty] = React.useState(1);
   const [showReportModal, setShowReportModal] = React.useState(false);
+  const [pendingCartProduct, setPendingCartProduct] = React.useState(null);
 
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const cartProducts = useSelector((state) => state.cart.products);
   const { data, loading } = useFetch(`/products/${id}`);
 
   // Reset the picker back to 1 whenever a different product loads (also
@@ -138,30 +141,52 @@ const Product = () => {
     loadStore.then(setStore).catch(() => setStore(null));
   }, [data?.tenantSlug, shareToken]);
 
-  const handleAddToCart = () => {
-    dispatch(
-      addToCart({
-        id: data.id,
-        title: data.title,
-        desc: data.description,
-        price: data.price,
-        img: data.img,
-        eventStage: data.eventStage,
-        isConsignment: data.isConsignment,
-        supplierWallet: data.supplierWallet,
-        quantity: qty,
-      }),
-    );
+  const cartProductPayload = () => ({
+    id: data.id,
+    title: data.title,
+    desc: data.description,
+    price: data.price,
+    img: data.img,
+    eventStage: data.eventStage,
+    isConsignment: data.isConsignment,
+    supplierWallet: data.supplierWallet,
+    tenantSlug: data.tenantSlug,
+    quantity: qty,
+  });
+
+  const addProductToCart = (product) => {
+    dispatch(addToCart(product));
 
     showToast(
-      `${qty > 1 ? `${qty} × ` : ""}${data.title} added to cart!`,
+      `${product.quantity > 1 ? `${product.quantity} × ` : ""}${product.title} added to cart!`,
       "success",
     );
     setQty(1);
   };
 
+  const handleAddToCart = () => {
+    const product = cartProductPayload();
+    const belongsToAnotherStore =
+      cartProducts.length > 0 &&
+      cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
+
+    if (belongsToAnotherStore) {
+      setPendingCartProduct(product);
+      return;
+    }
+    addProductToCart(product);
+  };
+
+  const handleStartNewCart = () => {
+    if (!pendingCartProduct) return;
+    dispatch(resetCart());
+    addProductToCart(pendingCartProduct);
+    setPendingCartProduct(null);
+  };
+
   return (
-    <div className="product">
+    <>
+      <div className="product">
       {loading ? (
         <ProductSkeleton />
       ) : (
@@ -287,7 +312,27 @@ const Product = () => {
           reasons={PRODUCT_REPORT_REASONS}
         />
       )}
-    </div>
+      </div>
+      <Dialog
+        open={Boolean(pendingCartProduct)}
+        onClose={() => setPendingCartProduct(null)}
+        aria-labelledby="new-store-cart-title"
+      >
+        <DialogTitle id="new-store-cart-title">Start a new cart?</DialogTitle>
+        <DialogContent>
+          You can only check out from one store at a time. Starting a new cart
+          will remove the items currently in your cart.
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingCartProduct(null)}>
+            Keep current cart
+          </Button>
+          <Button variant="contained" onClick={handleStartNewCart}>
+            Start new cart
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 

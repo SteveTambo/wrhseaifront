@@ -6,7 +6,11 @@ import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
-import { askAssistant, askMerchantAssistant } from "../../api/assistantApi";
+import {
+  answerTodayMerchantMetric,
+  askAssistant,
+  askMerchantAssistant,
+} from "../../api/assistantApi";
 import {
   endSupportChat,
   fetchSupportAvailability,
@@ -354,9 +358,14 @@ const AssistantWidget = () => {
     setIsSending(true);
 
     try {
-      const { reply, products } = merchantMode
-        ? await askMerchantAssistant(text)
-        : await askAssistant(text);
+      const metricAnswer = merchantMode
+        ? await answerTodayMerchantMetric(text)
+        : null;
+      const { reply, products } =
+        metricAnswer ||
+        (merchantMode
+          ? await askMerchantAssistant(text)
+          : await askAssistant(text));
       setMessages((prev) => [
         ...prev,
         { id: crypto.randomUUID(), role: "assistant", text: reply, products },

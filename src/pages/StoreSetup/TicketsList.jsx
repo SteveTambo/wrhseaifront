@@ -16,7 +16,7 @@ import TicketScanner, {
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useStoreSession } from "./StoreSessionContext";
 import ListPager from "./ListPager";
-import { ticketTypeLabel } from "../../lib/eventStage";
+import { ticketStageLabel } from "../../lib/eventStage";
 
 // Which event a door is currently working, for tenants that run more
 // than one at once (see the eventFilter state below). Per-tenant like
@@ -441,7 +441,7 @@ const TicketsList = () => {
           {result.ticket && (
             <span className="ticketResultMeta">
               {result.ticket.productTitle}
-              {" "}· Ticket type: {ticketTypeLabel(result.ticket)}
+              {" "}· Ticket stage: {ticketStageLabel(result.ticket)}
               {result.ticket.customerName
                 ? ` · ${result.ticket.customerName}`
                 : ""}
@@ -526,7 +526,7 @@ const TicketsList = () => {
                     <td className="storeSetupTitleCol" data-label="">
                       <div className="ticketTitle">{t.productTitle}</div>
                       <div className="storeSetupOrderMeta ticketStage">
-                        Ticket type: {ticketTypeLabel(t)}
+                        Ticket stage: {ticketStageLabel(t)}
                       </div>
                       {t.customerName && (
                         <div className="storeSetupOrderMeta">

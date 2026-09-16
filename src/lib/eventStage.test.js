@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { ticketTypeLabel } from "./eventStage";
+import { ticketStageLabel } from "./eventStage";
 
-describe("ticketTypeLabel", () => {
+describe("ticketStageLabel", () => {
   it.each([
     [{ eventStage: "early_bird" }, "Early bird"],
     [{ eventStage: "ADVANCE" }, "Advance"],
     [{ ticketType: "sold_out" }, "Sold out"],
     [{ product: { eventStage: "upcoming" } }, "Upcoming"],
     [{ product: { ticketType: "advance" } }, "Advance"],
-  ])("reads the ticket type from %o", (ticket, expected) => {
-    expect(ticketTypeLabel(ticket)).toBe(expected);
+  ])("reads the ticket stage from %o", (ticket, expected) => {
+    expect(ticketStageLabel(ticket)).toBe(expected);
   });
 
   it("keeps a visible fallback for an incomplete ticket response", () => {
-    expect(ticketTypeLabel({ productTitle: "Concert" })).toBe("Ticket");
+    expect(ticketStageLabel({ productTitle: "Concert" })).toBe("Unknown");
   });
 });

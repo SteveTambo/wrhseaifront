@@ -96,7 +96,7 @@ describe("StoreProfileForm — areas", () => {
     await user.click(option(/events/i));
     await user.keyboard("{Escape}");
 
-    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
 
     await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
     expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual([
@@ -119,7 +119,7 @@ describe("StoreProfileForm — areas", () => {
     await user.click(option(/fashion/i));
     await user.keyboard("{Escape}");
 
-    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
 
     expect(
       await screen.findByText(/choose at least one area/i),

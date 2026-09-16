@@ -291,7 +291,7 @@ function EntitySection({
           {creating ? (
             <CircularProgress size={20} color="inherit" />
           ) : (
-            `Save ${itemLabel}`
+            "Add"
           )}
         </Button>
       </form>

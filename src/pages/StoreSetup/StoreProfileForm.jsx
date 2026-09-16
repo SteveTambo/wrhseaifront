@@ -74,8 +74,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   // The store as saved — drives the review status card, which reflects what
   // is actually on record rather than unsaved edits in the form.
   const [store, setStore] = useState(null);
+  const [savedAreaSlugs, setSavedAreaSlugs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingAreas, setSavingAreas] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [shareToken, setShareToken] = useState(null);
@@ -93,7 +95,14 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       .then(([areaList, myStore]) => {
         setAreas(areaList);
         if (myStore) {
+          const areaSlugs = (myStore.areas?.length
+            ? myStore.areas
+            : myStore.area
+              ? [myStore.area]
+              : []
+          ).map((a) => a.slug);
           setStore(myStore);
+          setSavedAreaSlugs(areaSlugs);
           setShareToken(myStore.shareToken || null);
           setForm({
             name: myStore.name || "",
@@ -101,12 +110,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             logoUrl: myStore.logoUrl || "",
             bannerUrl: myStore.bannerUrl || "",
             // `area` alone is an API still on single-area stores (mid-deploy).
-            areaSlugs: (myStore.areas?.length
-              ? myStore.areas
-              : myStore.area
-                ? [myStore.area]
-                : []
-            ).map((a) => a.slug),
+            areaSlugs,
             shippingScope: myStore.shippingScope || "LOCAL",
             country: myStore.country || "",
             isPublic: myStore.isPublic !== false,
@@ -157,7 +161,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // MUI's Select doesn't enforce its own `required` prop (no native
     // <select>, no `name`) — without this, LOCAL + blank country only
     // surfaces as a 400 from the server after a round trip.
-    if (form.areaSlugs.length === 0) {
+    if (savedAreaSlugs.length === 0) {
       setError("Please choose at least one area.");
       return;
     }
@@ -172,7 +176,40 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     setSaving(true);
     try {
-      const saved = await setMyStoreProfile(form);
+      const saved = await setMyStoreProfile({ ...form, areaSlugs: savedAreaSlugs });
+      const wasPending = reviewStateOf(store) === "pending";
+      setStore(saved);
+      setShareToken(saved.shareToken || null);
+      setSuccess(
+        reviewStateOf(saved) === "pending" && !wasPending
+          ? "Saved. Your store has been sent for review — its status is shown above."
+          : "Store information saved.",
+      );
+      onSaved?.(saved);
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+      );
+    } catch (err) {
+      setError(
+        err?.response?.data?.message || "Could not save your store profile.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveAreas = async () => {
+    setError(null);
+    setSuccess(null);
+    if (form.areaSlugs.length === 0) {
+      setError("Please choose at least one area.");
+      return;
+    }
+
+    setSavingAreas(true);
+    try {
+      const saved = await setMyStoreProfile({ ...form, areaSlugs: form.areaSlugs });
+      setSavedAreaSlugs(form.areaSlugs);
       const eventsArea = areas.find((area) => area.slug === "events");
       if (eventsArea && form.areaSlugs.includes("events") && tenantSlug) {
         const categories = await fetchMyCategories(tenantSlug);
@@ -194,18 +231,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setSuccess(
         reviewStateOf(saved) === "pending" && !wasPending
           ? "Saved. Your store has been sent for review — its status is shown above."
-          : "Store profile saved.",
+          : "Areas saved.",
       );
       onSaved?.(saved);
       window.dispatchEvent(
         new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
       );
     } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not save your store profile.",
-      );
+      setError(err?.response?.data?.message || "Could not save your areas.");
     } finally {
-      setSaving(false);
+      setSavingAreas(false);
     }
   };
 
@@ -319,6 +354,15 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             ))}
           </Select>
           <FormHelperText>Pick every area your store sells in.</FormHelperText>
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={handleSaveAreas}
+            disabled={savingAreas || saving}
+            sx={{ mt: 1, alignSelf: "flex-start" }}
+          >
+            {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
+          </Button>
         </FormControl>
 
         <FormControl fullWidth margin="normal">

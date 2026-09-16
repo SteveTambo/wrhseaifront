@@ -95,7 +95,7 @@ describe("CategoriesManager — areas", () => {
       String(FASHION.id),
     );
     await user.click(
-      within(panel).getByRole("button", { name: "Save category" }),
+      within(panel).getByRole("button", { name: "Add" }),
     );
 
     await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
@@ -145,9 +145,7 @@ describe("CategoriesManager — areas", () => {
       within(panel).getByLabelText(/new category title/i),
       "Passes",
     );
-    await user.click(
-      within(panel).getByRole("button", { name: "Save category" }),
-    );
+    await user.click(within(panel).getByRole("button", { name: "Add" }));
 
     await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
     expect(mocks.createCategory.mock.calls[0][0]).toEqual({

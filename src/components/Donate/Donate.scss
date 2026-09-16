@@ -45,20 +45,41 @@
 .donateAmountPresets {
   display: flex;
   width: 100%;
-  margin: 8px 0 4px;
+  gap: 8px;
+  margin: 12px 0 14px;
 
   .MuiToggleButton-root {
     flex: 1;
+    min-height: 44px;
+    border: 1px solid #dedede !important;
+    border-radius: 10px !important;
     text-transform: none;
     font-weight: 600;
+    color: #555;
 
     &.Mui-selected {
       background: #000;
       color: #fff;
+      border-color: #000 !important;
 
       &:hover {
         background: #000;
       }
     }
   }
+}
+
+.donateCustomAmount {
+  padding: 12px;
+  border: 1px solid #ededed;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.donateCustomAmountLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: #666;
+  font-size: 12px;
+  font-weight: 600;
 }

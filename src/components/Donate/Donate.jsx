@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -21,6 +21,7 @@ import {
   MenuItem,
   ToggleButton,
   ToggleButtonGroup,
+  Autocomplete,
 } from "@mui/material";
 import { Connection, Transaction } from "@solana/web3.js";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
@@ -35,6 +36,14 @@ import {
   ensureConnected,
 } from "../../walletProviders";
 import DonationDialog from "./DonationDialog";
+import { detectCountry } from "../../lib/detectCountry";
+import {
+  SUPPORTED_COUNTRIES,
+  getCountryName,
+  getStatesOfCountry,
+  getCitiesOfState,
+  loadDeliveryLocations,
+} from "../../lib/deliveryLocations";
 import "./Donate.scss";
 
 // Same on-chain client the Cart payment dialog uses — see Cart.jsx for why
@@ -73,10 +82,66 @@ const Donate = ({ store }) => {
   const [error, setError] = useState(null);
   const [intentId, setIntentId] = useState(null);
   const [txSignature, setTxSignature] = useState(null);
+  const [customer, setCustomer] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    province: "",
+    city: "",
+    address: "",
+  });
+  const [detectedCountry, setDetectedCountry] = useState(undefined);
+  const [locationData, setLocationData] = useState(null);
+  const [locationsFailed, setLocationsFailed] = useState(false);
   const idempotencyKeyRef = useRef(null);
 
   const parsedAmount = Number(amount);
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
+  const countryEligible =
+    detectedCountry === undefined
+      ? null
+      : SUPPORTED_COUNTRIES.includes(detectedCountry);
+  const provinces = useMemo(
+    () =>
+      countryEligible && locationData
+        ? getStatesOfCountry(locationData, detectedCountry)
+        : [],
+    [countryEligible, detectedCountry, locationData],
+  );
+  const cities = useMemo(
+    () =>
+      countryEligible && locationData && customer.province
+        ? getCitiesOfState(locationData, detectedCountry, customer.province)
+        : [],
+    [countryEligible, customer.province, detectedCountry, locationData],
+  );
+
+  useEffect(() => {
+    if (step !== STEP.DETAILS || detectedCountry !== undefined) return;
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (!cancelled) setDetectedCountry(code.toUpperCase());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, detectedCountry]);
+
+  useEffect(() => {
+    if (!open || locationData) return undefined;
+    let alive = true;
+    setLocationsFailed(false);
+    loadDeliveryLocations()
+      .then((data) => {
+        if (alive) setLocationData(data);
+      })
+      .catch(() => {
+        if (alive) setLocationsFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, locationData]);
 
   const setPaymentError = (message) => {
     setError(message);
@@ -104,7 +169,30 @@ const Donate = ({ store }) => {
     setIntentId(null);
     setTxSignature(null);
     setConsentAccepted(false);
+    setCustomer({
+      name: "",
+      email: "",
+      phone: "",
+      province: "",
+      city: "",
+      address: "",
+    });
+    setDetectedCountry(undefined);
     idempotencyKeyRef.current = null;
+  };
+
+  const validateForm = () => {
+    if (!countryEligible)
+      return "WRHSE does not currently deliver to your location.";
+    if (!customer.name.trim()) return "Full name is required.";
+    if (!customer.email.trim()) return "Email is required.";
+    if (!customer.phone.trim()) return "Phone number is required.";
+    if (!customer.province.trim()) return "Province/State is required.";
+    if (!customer.city.trim()) return "City is required.";
+    if (!customer.address.trim()) return "Street address is required.";
+    if (!consentAccepted)
+      return "Please confirm you understand the donation is final before continuing.";
+    return null;
   };
 
   const ensureIntentAndEligibility = async (walletAddress) => {
@@ -114,7 +202,7 @@ const Donate = ({ store }) => {
         if (!idempotencyKeyRef.current)
           idempotencyKeyRef.current = crypto.randomUUID();
         const intent = await createPaymentIntent({
-          customer: {},
+          customer: { ...customer, country: detectedCountry },
           lineItems: [
             {
               type: "donation",
@@ -147,7 +235,11 @@ const Donate = ({ store }) => {
   };
 
   const handlePayment = async () => {
-    if (!amountValid || !consentAccepted) return;
+    const formError = validateForm();
+    if (!amountValid || formError) {
+      if (formError) setPaymentError(formError);
+      return;
+    }
 
     const walletId = getStoredWalletId();
     const walletAddress = getWalletAddress();
@@ -259,7 +351,7 @@ const Donate = ({ store }) => {
             amountUsdc: parsedAmount,
             paymentMethod,
             txSignature: signature,
-            customer: {},
+            customer: { ...customer, country: detectedCountry },
           });
         } catch (recordErr) {
           console.error("Could not record donation order:", recordErr);
@@ -328,17 +420,19 @@ const Donate = ({ store }) => {
                 ))}
               </ToggleButtonGroup>
 
-              <TextField
-                className="modernField"
-                margin="dense"
-                size="small"
-                fullWidth
-                label="Amount (USDC)"
-                type="number"
-                inputProps={{ min: 1, step: "0.01" }}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
+              <div className="donateCustomAmount">
+                <span className="donateCustomAmountLabel">Custom amount</span>
+                <TextField
+                  className="modernField"
+                  size="small"
+                  fullWidth
+                  label="Amount (USDC)"
+                  type="number"
+                  inputProps={{ min: 1, step: "0.01" }}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
 
               <FormControl
                 fullWidth
@@ -406,6 +500,123 @@ const Donate = ({ store }) => {
                 </div>
               </Box>
 
+              {countryEligible === null ? (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+                  <CircularProgress size={24} />
+                </Box>
+              ) : countryEligible === false ? (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                  WRHSE doesn&apos;t currently deliver to your location. We ship
+                  to {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
+                </Alert>
+              ) : (
+                <>
+                  {locationsFailed && (
+                    <Alert severity="error" sx={{ mb: 1 }}>
+                      Couldn&apos;t load the delivery location list. Please
+                      reopen the dialog and try again.
+                    </Alert>
+                  )}
+                  <div className="deliveryFormGrid">
+                    <TextField
+                      className="modernField"
+                      size="small"
+                      label="Full Name"
+                      fullWidth
+                      value={customer.name}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, name: e.target.value })
+                      }
+                      disabled={loading}
+                    />
+                    <TextField
+                      className="modernField"
+                      size="small"
+                      label="Phone Number"
+                      fullWidth
+                      value={customer.phone}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, phone: e.target.value })
+                      }
+                      disabled={loading}
+                    />
+                    <TextField
+                      className="modernField deliveryFormGrid__wide"
+                      size="small"
+                      label="Email Address"
+                      type="email"
+                      fullWidth
+                      value={customer.email}
+                      onChange={(e) =>
+                        setCustomer({ ...customer, email: e.target.value })
+                      }
+                      disabled={loading}
+                    />
+                    <FormControl
+                      fullWidth
+                      size="small"
+                      className="modernField"
+                      disabled={loading}
+                    >
+                      <InputLabel id="donate-province-label">
+                        Province / State
+                      </InputLabel>
+                      <Select
+                        labelId="donate-province-label"
+                        label="Province / State"
+                        value={customer.province}
+                        onChange={(e) =>
+                          setCustomer((current) => ({
+                            ...current,
+                            province: e.target.value,
+                            city: "",
+                          }))
+                        }
+                      >
+                        {provinces.map((province) => (
+                          <MenuItem key={province.isoCode} value={province.isoCode}>
+                            {province.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                    <Autocomplete
+                      className="modernField"
+                      size="small"
+                      options={cities}
+                      value={customer.city || null}
+                      onChange={(_e, newValue) =>
+                        setCustomer((current) => ({
+                          ...current,
+                          city: newValue || "",
+                        }))
+                      }
+                      disabled={loading || !customer.province}
+                      renderInput={(params) => (
+                        <TextField {...params} label="City / Town" fullWidth />
+                      )}
+                    />
+                    <TextField
+                      className="modernField deliveryFormGrid__wide"
+                      size="small"
+                      label="Street Address"
+                      placeholder="Street, building/complex, unit number"
+                      fullWidth
+                      multiline
+                      rows={2}
+                      value={customer.address}
+                      onChange={(e) =>
+                        setCustomer((current) => ({
+                          ...current,
+                          address: e.target.value,
+                        }))
+                      }
+                      disabled={loading}
+                    />
+                  </div>
+                </>
+              )}
+
               <FormControlLabel
                 className="deliveryConsent"
                 disabled={loading}
@@ -447,7 +658,7 @@ const Donate = ({ store }) => {
               <Button
                 variant="contained"
                 className="donate-pay-btn"
-                disabled={loading || !consentAccepted}
+                disabled={loading || !countryEligible || !consentAccepted}
                 onClick={handlePayment}
                 startIcon={
                   loading ? (

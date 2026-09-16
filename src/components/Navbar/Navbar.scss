@@ -535,9 +535,20 @@
       font-weight: 600;
       color: #999;
       flex-shrink: 0;
+      text-align: right;
 
       &.installed {
         color: #1a9c4d;
+      }
+
+      // Quieter than the line above it: the answer to "why did this open
+      // a website?", not a second instruction.
+      .walletStatusHint {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #b3b3b3;
       }
     }
   }

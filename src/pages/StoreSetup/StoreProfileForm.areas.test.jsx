@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyStoreProfile: vi.fn(),
   setMyStoreProfile: vi.fn(),
   fetchMyCategories: vi.fn(),
+  fetchMyProducts: vi.fn(),
   createCategory: vi.fn(),
 }));
 
@@ -27,6 +28,7 @@ vi.mock("../../api/storeProfileApi", () => ({
 }));
 vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
+  fetchMyProducts: mocks.fetchMyProducts,
   createCategory: mocks.createCategory,
 }));
 vi.mock("../../components/ImageField/ImageField", () => ({
@@ -66,6 +68,7 @@ beforeEach(() => {
     ...form,
   }));
   mocks.fetchMyCategories.mockResolvedValue([]);
+  mocks.fetchMyProducts.mockResolvedValue([]);
   mocks.createCategory.mockResolvedValue({
     id: 10,
     title: "Tickets",
@@ -138,5 +141,31 @@ describe("StoreProfileForm — areas", () => {
     openAreas();
 
     expect(within(option(/events/i)).getByRole("checkbox")).toBeChecked();
+  });
+
+  it("blocks removing an area that still has products", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      areas: [AREAS[0], AREAS[1]],
+      area: AREAS[0],
+    });
+    mocks.fetchMyProducts.mockResolvedValue([
+      { id: 22, title: "Jacket", categories: [{ id: 8, areaId: AREAS[1].id }] },
+    ]);
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    openAreas();
+    await user.click(option(/fashion/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    expect(
+      await screen.findByRole("dialog", {
+        name: /delete products before removing this area/i,
+      }),
+    ).toHaveTextContent(/1 product is filed under Fashion/i);
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 });

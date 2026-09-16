@@ -801,6 +801,97 @@
   min-width: 140px;
 }
 
+.storeSetupAreasField {
+  .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .storeSetupAreaValue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .MuiChip-root {
+    height: 27px;
+    border: 1px solid #d7e6f4;
+    background: #edf6ff;
+    color: #14527d;
+    font-weight: 600;
+  }
+
+  .MuiChip-label {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .storeSetupAreaPlaceholder {
+    color: #8b939c;
+  }
+}
+
+.storeSetupAreaMenu {
+  margin-top: 8px;
+  border: 1px solid #e3e9ef;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(28, 42, 56, 0.16) !important;
+  overflow: hidden;
+}
+
+.storeSetupAreaMenuList {
+  padding: 8px !important;
+}
+
+.storeSetupAreaMenuHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px 10px;
+  color: #1c2d3d;
+  font-size: 13px;
+
+  span {
+    color: #7b8792;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.storeSetupAreaMenuItem {
+  min-height: 48px !important;
+  border-radius: 9px !important;
+  color: #273746 !important;
+  font-size: 15px !important;
+
+  .MuiCheckbox-root {
+    margin-right: 6px;
+    color: #a7b2bc;
+  }
+
+  .MuiCheckbox-root.Mui-checked {
+    color: #1976b8;
+  }
+
+  &:hover {
+    background: #f2f7fb !important;
+  }
+
+  &.Mui-selected {
+    background: #eaf4fc !important;
+    font-weight: 600;
+  }
+
+  &.Mui-selected:hover {
+    background: #e2f0fb !important;
+  }
+}
+
 // Wraps rather than squeezing. The actions (an area picker, Edit image,
 // Delete) don't shrink, and on a narrow panel there isn't room for them
 // beside the name: a row that couldn't wrap crushed the name to nothing

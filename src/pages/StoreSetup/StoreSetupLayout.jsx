@@ -166,7 +166,11 @@ const StoreSetupLayout = () => {
   useEffect(loadOnboardingState, [session]);
 
   const handleSkipCategories = () => {
-    localStorage.setItem(skipKey(session.tenantSlug), "1");
+    try {
+      localStorage.setItem(skipKey(session.tenantSlug), "1");
+    } catch {
+      // The wizard can still advance when browser storage is unavailable.
+    }
     setCategoriesDone(true);
   };
 

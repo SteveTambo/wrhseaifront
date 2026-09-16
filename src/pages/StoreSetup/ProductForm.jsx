@@ -7,7 +7,7 @@ import {
   updateProduct,
   fetchMyCategories,
   fetchMySubCategories,
-  fetchProduct,
+  fetchMyProducts,
 } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import CategoryPicker from "./CategoryPicker";
@@ -223,6 +223,7 @@ const ProductForm = () => {
 
   useEffect(() => {
     if (!isEditMode) return;
+    const controller = new AbortController();
     // React Router doesn't remount this component just because :id
     // changes between two matches of the same route (e.g. SPA
     // back/forward between /products/1/edit and /products/2/edit) — so
@@ -234,8 +235,11 @@ const ProductForm = () => {
     // skeleton below until the new product has actually loaded.
     setIsLoadingProduct(true);
     setError("");
-    fetchProduct(id)
-      .then((product) => {
+    fetchMyProducts()
+      .then((products) => {
+        const product = products.find((candidate) => String(candidate.id) === String(id));
+        if (!product) throw new Error("Product not found.");
+      if (controller.signal.aborted) return;
         if (product.tenantSlug !== tenantSlug) {
           setError("You can only edit your own products.");
           return;
@@ -257,8 +261,15 @@ const ProductForm = () => {
         setImages([product.img, product.img2].filter(Boolean));
         setWasEventListing(Boolean(product.eventStage));
       })
-      .catch((err) => setError(err.message || "Could not load this product."))
-      .finally(() => setIsLoadingProduct(false));
+      .catch((err) => {
+        if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+          setError(err.message || "Could not load this product.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoadingProduct(false);
+      });
+    return () => controller.abort();
   }, [id, isEditMode, tenantSlug]);
 
   const setField = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));

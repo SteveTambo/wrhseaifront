@@ -41,7 +41,12 @@ const Product = () => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const cartProducts = useSelector((state) => state.cart.products);
-  const { data, loading } = useFetch(`/products/${id}`);
+  const { data, loading } = useFetch(
+    `/products/${id}`,
+    shareToken && store?.tenantSlug
+      ? { tenantSlug: store.tenantSlug, shareToken }
+      : undefined,
+  );
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -134,11 +139,17 @@ const Product = () => {
   // Fails silently (store stays null) if this tenant hasn't set up a
   // Store profile yet — the product itself is still viewable either way.
   React.useEffect(() => {
-    if (!data?.tenantSlug) return;
-    const loadStore = shareToken
-      ? fetchPrivateStore(shareToken)
-      : fetchStore(data.tenantSlug);
-    loadStore.then(setStore).catch(() => setStore(null));
+    if (shareToken) {
+      fetchPrivateStore(shareToken)
+        .then(setStore)
+        .catch(() => setStore(null));
+      return;
+    }
+    if (data?.tenantSlug) {
+      fetchStore(data.tenantSlug)
+        .then(setStore)
+        .catch(() => setStore(null));
+    }
   }, [data?.tenantSlug, shareToken]);
 
   const cartProductPayload = () => ({

@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -314,12 +315,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           folder="wrhse-stores/banners"
         />
 
-        <FormControl fullWidth margin="normal">
+        <FormControl fullWidth margin="normal" className="storeSetupAreasField">
           <InputLabel id="area-label">Areas</InputLabel>
           <Select
             labelId="area-label"
             label="Areas"
             multiple
+            MenuProps={{
+              PaperProps: { className: "storeSetupAreaMenu" },
+              MenuListProps: { className: "storeSetupAreaMenuList" },
+            }}
             value={form.areaSlugs}
             onChange={(e) => {
               // A string only when the browser autofills the field.
@@ -336,15 +341,27 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
                   .filter((slug) => picked.includes(slug)),
               }));
             }}
-            renderValue={(selected) =>
-              areas
-                .filter((a) => selected.includes(a.slug))
-                .map((a) => a.name)
-                .join(", ")
-            }
+            renderValue={(selected) => {
+              const selectedAreas = areas.filter((a) => selected.includes(a.slug));
+              return (
+                <span className="storeSetupAreaValue">
+                  {selectedAreas.length > 0 ? (
+                    selectedAreas.map((area) => (
+                      <Chip key={area.slug} label={area.name} size="small" />
+                    ))
+                  ) : (
+                    <span className="storeSetupAreaPlaceholder">Choose areas</span>
+                  )}
+                </span>
+              );
+            }}
           >
+            <div className="storeSetupAreaMenuHeading">
+              <strong>Where do you sell?</strong>
+              <span>{form.areaSlugs.length} selected</span>
+            </div>
             {areas.map((area) => (
-              <MenuItem key={area.id} value={area.slug}>
+              <MenuItem key={area.id} value={area.slug} className="storeSetupAreaMenuItem">
                 <Checkbox
                   size="small"
                   checked={form.areaSlugs.includes(area.slug)}

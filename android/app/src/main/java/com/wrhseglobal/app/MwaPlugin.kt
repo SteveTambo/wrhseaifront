@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 private const val BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 private const val PREF_AUTH_TOKEN = "auth_token"
 private const val PREF_CLUSTER = "auth_token_cluster"
-private const val CLUSTER_MAINNET = "mainnet-beta"
+private const val CLUSTER_DEVNET = "devnet"
 
 // Solana public keys need to cross to JS as base58 (the standard Solana
 // address format). Implemented locally rather than pulled in as a
@@ -74,7 +74,7 @@ private fun base58Encode(input: ByteArray): String {
  * reauthorize/persisted-token behavior this carries over unchanged.
  *
  * One MobileWalletAdapter instance is kept per plugin lifetime so a
- * successful mainnet authToken can be reused for signing within a single
+ * successful devnet authToken can be reused for signing within a single
  * app session. That in-memory instance doesn't survive the process being
  * killed, though — which Android does readily to a backgrounded app while
  * the user is over in the wallet app approving something — so a successful
@@ -103,7 +103,7 @@ class MwaPlugin : Plugin() {
         get() = activity.getSharedPreferences("wrhse_mwa", Context.MODE_PRIVATE)
 
     private fun loadPersistedAuthToken(): String? {
-        if (prefs.getString(PREF_CLUSTER, null) != CLUSTER_MAINNET) return null
+        if (prefs.getString(PREF_CLUSTER, null) != CLUSTER_DEVNET) return null
         return prefs.getString(PREF_AUTH_TOKEN, null)
     }
 
@@ -113,7 +113,7 @@ class MwaPlugin : Plugin() {
         } else {
             prefs.edit()
                 .putString(PREF_AUTH_TOKEN, authToken)
-                .putString(PREF_CLUSTER, CLUSTER_MAINNET)
+                .putString(PREF_CLUSTER, CLUSTER_DEVNET)
                 .apply()
         }
     }
@@ -124,7 +124,7 @@ class MwaPlugin : Plugin() {
     }
 
     // Reuses the plugin-lifetime adapter instance if one already exists in
-    // this process. A brand-new instance is seeded with whatever mainnet
+    // this process. A brand-new instance is seeded with whatever devnet
     // authToken was last persisted (see connect()) so that signTransaction()
     // also benefits from silent reauthorization if it's ever the first MWA
     // call of a fresh process — not just connect().
@@ -163,10 +163,10 @@ class MwaPlugin : Plugin() {
         ).also {
             // MobileWalletAdapter defaults to Devnet. transact() performs its
             // own authorization *before* its lambda runs, so supplying a
-            // mainnet chain inside that lambda is too late: the wallet has
+            // devnet chain inside that lambda is too late: the wallet has
             // already received a Devnet request. Set the library's actual
             // network selector before every transaction is started.
-            it.blockchain = Solana.Mainnet
+            it.blockchain = Solana.Devnet
             it.authToken = loadPersistedAuthToken()
             walletAdapter = it
         }
@@ -272,7 +272,7 @@ class MwaPlugin : Plugin() {
 
         val adapter = adapter()
         val txBytes = Base64.decode(base64Tx, Base64.NO_WRAP)
-        // Same rationale as connect(): a persisted mainnet authToken may
+        // Same rationale as connect(): a persisted devnet authToken may
         // have been revoked wallet-side (disconnected from the wallet app,
         // wallet reinstalled, etc.) since it was last used. Without this,
         // that surfaces here as a bare TransactionResult.Failure wrapping
@@ -283,7 +283,7 @@ class MwaPlugin : Plugin() {
         val persistedToken = adapter.authToken
 
         CoroutineScope(Dispatchers.Main).launch {
-            // transact() authorizes/reauthorizes on Mainnet before this
+            // transact() authorizes/reauthorizes on Devnet before this
             // lambda. Do not call authorize() here: that previous pattern
             // let transact's default-Devnet authorization run first.
             suspend fun attemptSign() = adapter.transact(activityResultSender) {

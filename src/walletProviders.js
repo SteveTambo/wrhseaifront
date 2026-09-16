@@ -67,9 +67,10 @@ export const WALLET_PROVIDERS = {
       if (window?.solana?.isPhantom) return window.solana;
       return null;
     },
-    // On a mobile browser, where there is nothing to install, reopen the
-    // current page inside Phantom instead of sending the user to a download
-    // page for an app they very likely already have.
+    // On a mobile browser, where there is no extension to install, reopen
+    // the current page inside Phantom instead of sending the user to a
+    // download page for an app they very likely already have. The app
+    // itself is still required -- this link is what opens it.
     openInAppUrl: () => (isMobileBrowser() ? phantomBrowseUrl() : null),
   },
   solflare: {

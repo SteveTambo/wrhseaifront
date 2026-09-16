@@ -1,0 +1,209 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Alert, CircularProgress } from "@mui/material";
+import { fetchAnalyticsSummary } from "../../api/storeApi";
+import { formatUsdc } from "../../lib/money";
+import "./Analytics.scss";
+
+const RANGE_OPTIONS = [
+  { days: 7, label: "7 days" },
+  { days: 30, label: "30 days" },
+  { days: 90, label: "90 days" },
+];
+
+const AREA_COLORS = ["#f05a47", "#f0a23b", "#168b68", "#2f6f91", "#7d5ca6", "#c25b83"];
+
+function money(value) {
+  return `$${formatUsdc(Number(value) || 0)}`;
+}
+
+function maxOf(values) {
+  return Math.max(...values, 1);
+}
+
+function TrendChart({ timeline }) {
+  const width = 760;
+  const height = 220;
+  const padding = { top: 18, right: 18, bottom: 34, left: 42 };
+  const values = timeline.map((entry) => Number(entry.sales) || 0);
+  const max = maxOf(values);
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+  const points = values.map((value, index) => {
+    const x = padding.left + (index / Math.max(values.length - 1, 1)) * plotWidth;
+    const y = padding.top + plotHeight - (value / max) * plotHeight;
+    return `${x},${y}`;
+  });
+  const areaPoints = [
+    `${padding.left},${height - padding.bottom}`,
+    ...points,
+    `${padding.left + plotWidth},${height - padding.bottom}`,
+  ].join(" ");
+  const labelIndexes = values.length <= 7
+    ? values.map((_, index) => index)
+    : [0, Math.floor((values.length - 1) / 2), values.length - 1];
+
+  return (
+    <div className="analyticsTrendChart">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Sales trend">
+        {[0, 0.5, 1].map((ratio) => {
+          const y = padding.top + plotHeight * ratio;
+          return (
+            <g key={ratio}>
+              <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="analyticsGridLine" />
+              <text x={padding.left - 9} y={y + 4} textAnchor="end" className="analyticsAxisLabel">
+                {money(max * (1 - ratio))}
+              </text>
+            </g>
+          );
+        })}
+        <polygon points={areaPoints} className="analyticsTrendFill" />
+        <polyline points={points.join(" ")} className="analyticsTrendLine" />
+        {labelIndexes.map((index) => {
+          const [x] = points[index].split(",");
+          return (
+            <text key={index} x={x} y={height - 10} textAnchor="middle" className="analyticsAxisLabel">
+              {timeline[index].date.slice(5)}
+            </text>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+const Analytics = () => {
+  const [days, setDays] = useState(30);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    fetchAnalyticsSummary(days)
+      .then((summary) => {
+        if (active) setData(summary);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load analytics.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [days]);
+
+  const areaTotal = useMemo(
+    () => (data?.areas || []).reduce((total, area) => total + Number(area.sales || 0), 0),
+    [data],
+  );
+  const donut = useMemo(() => {
+    let cursor = 0;
+    return (data?.areas || []).map((area, index) => {
+      const share = areaTotal ? (Number(area.sales || 0) / areaTotal) * 100 : 0;
+      const slice = `${AREA_COLORS[index % AREA_COLORS.length]} ${cursor}% ${cursor + share}%`;
+      cursor += share;
+      return { ...area, share, slice, color: AREA_COLORS[index % AREA_COLORS.length] };
+    });
+  }, [areaTotal, data]);
+
+  return (
+    <section className="analyticsDashboard">
+      <div className="analyticsHero">
+        <div>
+          <span className="analyticsEyebrow">Sales intelligence</span>
+          <h2>Know what is moving.</h2>
+          <p>See where your store is selling and how momentum is building.</p>
+        </div>
+        <div className="analyticsRange" role="group" aria-label="Analytics date range">
+          {RANGE_OPTIONS.map((option) => (
+            <button
+              type="button"
+              key={option.days}
+              className={days === option.days ? "is-active" : ""}
+              onClick={() => setDays(option.days)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && <Alert severity="error">{error}</Alert>}
+      {loading && !data ? (
+        <div className="analyticsLoading"><CircularProgress size={28} /></div>
+      ) : (
+        <>
+          <div className="analyticsStatGrid">
+            <div className="analyticsStat analyticsStat--accent">
+              <span>Sales</span>
+              <strong>{money(data?.summary.sales)}</strong>
+              <small>Across the selected period</small>
+            </div>
+            <div className="analyticsStat">
+              <span>Orders</span>
+              <strong>{data?.summary.orders || 0}</strong>
+              <small>Completed checkouts</small>
+            </div>
+            <div className="analyticsStat">
+              <span>Units moved</span>
+              <strong>{Math.round(data?.summary.units || 0)}</strong>
+              <small>Items sold</small>
+            </div>
+          </div>
+
+          <div className="analyticsMainGrid">
+            <div className="analyticsPanel analyticsPanel--trend">
+              <div className="analyticsPanelHeading">
+                <div><span className="analyticsKicker">Daily pulse</span><h3>Sales over time</h3></div>
+                <span className="analyticsPeriod">{data?.range.from} to {data?.range.to}</span>
+              </div>
+              <TrendChart timeline={data?.timeline || []} />
+            </div>
+
+            <div className="analyticsPanel analyticsPanel--mix">
+              <div className="analyticsPanelHeading">
+                <div><span className="analyticsKicker">Where it lands</span><h3>Sales by area</h3></div>
+              </div>
+              {donut.length ? (
+                <div className="analyticsDonutLayout">
+                  <div className="analyticsDonut" style={{ background: `conic-gradient(${donut.map((item) => item.slice).join(", ")})` }}>
+                    <div><strong>{money(areaTotal)}</strong><span>Total</span></div>
+                  </div>
+                  <div className="analyticsLegend">
+                    {donut.map((item) => (
+                      <div className="analyticsLegendItem" key={item.slug}>
+                        <span className="analyticsLegendDot" style={{ backgroundColor: item.color }} />
+                        <span>{item.name}</span>
+                        <strong>{Math.round(item.share)}%</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : <p className="analyticsEmpty">Sales by area will appear here after your first order.</p>}
+            </div>
+          </div>
+
+          <div className="analyticsPanel analyticsPanel--bars">
+            <div className="analyticsPanelHeading">
+              <div><span className="analyticsKicker">Ranked performance</span><h3>Area leaderboard</h3></div>
+              <span className="analyticsPeriod">Sales share</span>
+            </div>
+            {donut.length ? donut.map((area) => (
+              <div className="analyticsBarRow" key={area.slug}>
+                <div className="analyticsBarLabel"><span>{area.name}</span><strong>{money(area.sales)}</strong></div>
+                <div className="analyticsBarTrack"><span style={{ width: `${Math.max(area.share, 1)}%`, backgroundColor: area.color }} /></div>
+                <div className="analyticsBarMeta">{Math.round(area.units)} units · {area.orders} orders</div>
+              </div>
+            )) : <p className="analyticsEmpty">No area sales to rank yet.</p>}
+          </div>
+        </>
+      )}
+    </section>
+  );
+};
+
+export default Analytics;

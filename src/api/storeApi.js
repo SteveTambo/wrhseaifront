@@ -166,6 +166,14 @@ export async function fetchMyOrders({ page, pageSize, search } = {}) {
   return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }
 
+export async function fetchAnalyticsSummary(days = 30) {
+  const { data } = await writeClient.get("/analytics/summary", {
+    ...withAccount,
+    params: { days },
+  });
+  return data.data;
+}
+
 // A scan at a door or a stall, named with a scan id so a retry after a
 // dropped response is recognised as the same scan (see lib/scanIds.js).
 // The id is kept only while the attempt has no answer: any response from

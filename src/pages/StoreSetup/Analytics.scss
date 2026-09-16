@@ -1,0 +1,377 @@
+.analyticsDashboard {
+  --analytics-ink: #171717;
+  --analytics-muted: #777;
+  --analytics-line: #e8e6e1;
+  color: var(--analytics-ink);
+  animation: analyticsRise 0.45s ease both;
+}
+
+.analyticsHero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 28px 30px;
+  background: #f1ede7;
+  border: 1px solid #e5ded5;
+  border-radius: 12px;
+}
+
+.analyticsEyebrow,
+.analyticsKicker {
+  display: block;
+  color: #c95442;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.analyticsHero h2 {
+  margin: 7px 0 4px;
+  font-size: clamp(25px, 4vw, 42px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.analyticsHero p {
+  margin: 0;
+  color: #68635e;
+  font-size: 14px;
+}
+
+.analyticsRange {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #ded8d0;
+  border-radius: 9px;
+}
+
+.analyticsRange button {
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  background: transparent;
+  color: #76716b;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analyticsRange button.is-active {
+  background: #171717;
+  color: #fff;
+}
+
+.analyticsStatGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.analyticsStat,
+.analyticsPanel {
+  border: 1px solid var(--analytics-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.analyticsStat {
+  min-height: 128px;
+  padding: 21px 22px;
+}
+
+.analyticsStat--accent {
+  background: #171717;
+  border-color: #171717;
+  color: #fff;
+}
+
+.analyticsStat span {
+  display: block;
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.analyticsStat--accent span,
+.analyticsStat--accent small {
+  color: #bab6b0;
+}
+
+.analyticsStat strong {
+  display: block;
+  margin: 12px 0 5px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.analyticsStat small {
+  color: #888;
+  font-size: 12px;
+}
+
+.analyticsMainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.analyticsPanel {
+  padding: 22px;
+}
+
+.analyticsPanelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.analyticsPanelHeading h3 {
+  margin: 5px 0 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.analyticsPeriod {
+  color: #999;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.analyticsTrendChart {
+  width: 100%;
+  overflow: hidden;
+}
+
+.analyticsTrendChart svg {
+  display: block;
+  width: 100%;
+  min-width: 460px;
+  height: auto;
+}
+
+.analyticsGridLine {
+  stroke: #ece9e4;
+  stroke-width: 1;
+}
+
+.analyticsAxisLabel {
+  fill: #a09b94;
+  font-size: 10px;
+}
+
+.analyticsTrendFill {
+  fill: rgba(240, 90, 71, 0.12);
+}
+
+.analyticsTrendLine {
+  fill: none;
+  stroke: #e45442;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.analyticsDonutLayout {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 205px;
+}
+
+.analyticsDonut {
+  position: relative;
+  display: grid;
+  flex: 0 0 178px;
+  place-items: center;
+  width: 178px;
+  height: 178px;
+  border-radius: 50%;
+}
+
+.analyticsDonut::before {
+  position: absolute;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.analyticsDonut > div {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.analyticsDonut strong,
+.analyticsDonut span {
+  display: block;
+}
+
+.analyticsDonut strong {
+  font-size: 19px;
+}
+
+.analyticsDonut span {
+  margin-top: 3px;
+  color: #999;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.analyticsLegend {
+  flex: 1;
+  min-width: 0;
+}
+
+.analyticsLegendItem {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f0eeeb;
+  font-size: 12px;
+}
+
+.analyticsLegendItem strong {
+  font-size: 12px;
+}
+
+.analyticsLegendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.analyticsEmpty,
+.analyticsLoading {
+  color: #999;
+  font-size: 13px;
+}
+
+.analyticsLoading {
+  display: grid;
+  min-height: 340px;
+  place-items: center;
+}
+
+.analyticsBarRow + .analyticsBarRow {
+  margin-top: 18px;
+}
+
+.analyticsBarLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.analyticsBarTrack {
+  height: 10px;
+  margin: 8px 0 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f0eeeb;
+}
+
+.analyticsBarTrack span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  animation: analyticsBarIn 0.7s ease both;
+}
+
+.analyticsBarMeta {
+  color: #999;
+  font-size: 11px;
+}
+
+@keyframes analyticsRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes analyticsBarIn {
+  from { width: 0; }
+}
+
+@media (max-width: 760px) {
+  .analyticsHero {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 18px;
+  }
+
+  .analyticsRange {
+    width: 100%;
+  }
+
+  .analyticsRange button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+
+  .analyticsStatGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .analyticsStat:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .analyticsMainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .analyticsPanel {
+    padding: 18px;
+  }
+
+  .analyticsDonutLayout {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 430px) {
+  .analyticsStat strong {
+    font-size: 24px;
+  }
+
+  .analyticsTrendChart {
+    margin-inline: -18px;
+    width: calc(100% + 36px);
+    overflow-x: auto;
+  }
+
+  .analyticsTrendChart svg {
+    min-width: 520px;
+  }
+
+  .analyticsDonut {
+    flex-basis: 156px;
+    width: 156px;
+    height: 156px;
+  }
+
+  .analyticsDonut::before {
+    width: 110px;
+    height: 110px;
+  }
+}

@@ -441,6 +441,7 @@ const StoreSetupLayout = () => {
               <NavLink to="/account/store/tickets">Tickets</NavLink>
               <NavLink to="/account/store/categories">Categories</NavLink>
               <NavLink to="/account/store/profile">Store Profile</NavLink>
+              <NavLink to="/account/store/analytics">Analytics</NavLink>
             </nav>
             <div className="storeSetupContent">
               <Outlet />

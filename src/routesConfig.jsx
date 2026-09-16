@@ -39,6 +39,7 @@ const TicketsList = lazyRoute(() => import("./pages/StoreSetup/TicketsList"));
 const ProductForm = lazyRoute(() => import("./pages/StoreSetup/ProductForm"));
 const CategoriesManager = lazyRoute(() => import("./pages/StoreSetup/CategoriesManager"));
 const StoreProfileForm = lazyRoute(() => import("./pages/StoreSetup/StoreProfileForm"));
+const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
 
 
 export const Layout = () => {
@@ -117,6 +118,7 @@ const sharedChildren = [
       { path: "tickets", element: <TicketsList /> },
       { path: "categories", element: <CategoriesManager /> },
       { path: "profile", element: <StoreProfileForm /> },
+      { path: "analytics", element: <Analytics /> },
     ],
   },
   { path: "*", element: <RouteError /> },

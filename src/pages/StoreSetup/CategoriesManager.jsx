@@ -28,11 +28,7 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
       <span className="storeSetupImageEditorLabel">
         Image for "{category.title}"
       </span>
-      <ImageField
-        value={img}
-        onChange={setImg}
-        folder="wrhse-categories"
-      />
+      <ImageField value={img} onChange={setImg} folder="wrhse-categories" />
       <div className="storeSetupImageEditorActions">
         <Button variant="text" onClick={onCancel} disabled={saving}>
           Cancel
@@ -42,7 +38,11 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
           onClick={() => onSave(img)}
           disabled={saving}
         >
-          {saving ? <CircularProgress size={18} color="inherit" /> : "Save image"}
+          {saving ? (
+            <CircularProgress size={18} color="inherit" />
+          ) : (
+            "Save image"
+          )}
         </Button>
       </div>
     </div>
@@ -83,13 +83,17 @@ function EntitySection({
   // title/img filled in, so a follow-up click is a retry, not a new
   // entry) — see wrhseapi's lib/idempotentCreate.js. Only re-minted after
   // a successful create, for the NEXT entry.
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
 
   const areaList = areas || [];
   const knownAreaIds = new Set(areaList.map((a) => a.id));
   const pickArea = areaList.length > 1;
   // The picker's choice, or the first area until the merchant makes one.
-  const chosenAreaId = knownAreaIds.has(newAreaId) ? newAreaId : areaList[0]?.id;
+  const chosenAreaId = knownAreaIds.has(newAreaId)
+    ? newAreaId
+    : areaList[0]?.id;
   const groups = areas && items ? groupByArea(items, areas) : null;
 
   const handleAdd = async (e) => {
@@ -147,29 +151,30 @@ function EntitySection({
         <div className="storeSetupRowActions">
           {/* Moving only means something with somewhere to move to: a
               second area, or an unfiled category that needs a home. */}
-          {areaList.length > 0 && (pickArea || !knownAreaIds.has(item.areaId)) && (
-            <TextField
-              select
-              size="small"
-              className="storeSetupAreaSelect"
-              SelectProps={{ native: true }}
-              inputProps={{ "aria-label": `Area for "${item.title}"` }}
-              value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
-              onChange={(e) => onMoveArea(item.id, Number(e.target.value))}
-              disabled={movingId === item.id}
-            >
-              {!knownAreaIds.has(item.areaId) && (
-                <option value="" disabled>
-                  Choose an area
-                </option>
-              )}
-              {areaList.map((area) => (
-                <option key={area.id} value={area.id}>
-                  {area.name}
-                </option>
-              ))}
-            </TextField>
-          )}
+          {areaList.length > 0 &&
+            (pickArea || !knownAreaIds.has(item.areaId)) && (
+              <TextField
+                select
+                size="small"
+                className="storeSetupAreaSelect"
+                SelectProps={{ native: true }}
+                inputProps={{ "aria-label": `Area for "${item.title}"` }}
+                value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
+                onChange={(e) => onMoveArea(item.id, Number(e.target.value))}
+                disabled={movingId === item.id}
+              >
+                {!knownAreaIds.has(item.areaId) && (
+                  <option value="" disabled>
+                    Choose an area
+                  </option>
+                )}
+                {areaList.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </TextField>
+            )}
           {withImage && (
             <button
               type="button"
@@ -207,7 +212,9 @@ function EntitySection({
       <div className="storeSetupPanelHeader">
         <div>
           <h2>{label}</h2>
-          {description && <p className="storeSetupPanelDescription">{description}</p>}
+          {description && (
+            <p className="storeSetupPanelDescription">{description}</p>
+          )}
         </div>
       </div>
 
@@ -225,7 +232,8 @@ function EntitySection({
                 has left shows in none. Either way it's worth filing. */}
             {group.unfiled && (
               <p className="storeSetupPanelDescription">
-                Move these into one of your store's areas so they show on the right area page.
+                Move these into one of your store's areas so they show on the
+                right area page.
               </p>
             )}
             {group.items.length === 0 ? (
@@ -275,8 +283,16 @@ function EntitySection({
             ))}
           </TextField>
         )}
-        <Button type="submit" variant="contained" disabled={creating || !title.trim()}>
-          {creating ? <CircularProgress size={20} color="inherit" /> : `Save ${itemLabel}`}
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={creating || !title.trim()}
+        >
+          {creating ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : (
+            `Save ${itemLabel}`
+          )}
         </Button>
       </form>
     </div>
@@ -306,17 +322,21 @@ const CategoriesManager = ({ onCategoriesChange }) => {
   // came from, and so which delete the confirm button should run.
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  const loadCategories = () => fetchMyCategories(tenantSlug).then(setCategories);
-  const loadSubCategories = () => fetchMySubCategories(tenantSlug).then(setSubCategories);
+  const loadCategories = () =>
+    fetchMyCategories(tenantSlug).then(setCategories);
+  const loadSubCategories = () =>
+    fetchMySubCategories(tenantSlug).then(setSubCategories);
   const loadAreas = () =>
     fetchMyStoreProfile()
       // `area` alone is an API still on single-area stores (mid-deploy).
-      .then((store) => setAreas(store?.areas ?? (store?.area ? [store.area] : [])))
+      .then((store) =>
+        setAreas(store?.areas ?? (store?.area ? [store.area] : [])),
+      )
       .catch(() => setAreas([]));
 
   useEffect(() => {
-    Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch((err) =>
-      setError(err.message || "Could not load categories."),
+    Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch(
+      (err) => setError(err.message || "Could not load categories."),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug]);
@@ -352,9 +372,14 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       const updated = await updateCategory(id, { img: img || "" });
-      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)));
+      setCategories((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)),
+      );
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not update that category's image.");
+      setError(
+        err?.response?.data?.message ||
+          "Could not update that category's image.",
+      );
       // Rethrown so EntitySection's handleImageSave knows the save
       // failed — it was swallowing this and closing the inline editor
       // as if it had saved, discarding the merchant's edit.
@@ -369,7 +394,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       const updated = await updateCategory(id, { areaId });
-      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)));
+      setCategories((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)),
+      );
     } catch (err) {
       setError(err?.response?.data?.message || "Could not move that category.");
     } finally {
@@ -385,7 +412,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await deleteCategory(id);
       setCategories((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not delete that category.");
+      setError(
+        err?.response?.data?.message || "Could not delete that category.",
+      );
     } finally {
       setDeletingCategoryId(null);
       // Closed either way — the error renders in the Alert above, which an
@@ -401,7 +430,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await createSubCategory(fields, idempotencyKey);
       await loadSubCategories();
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not add that sub-category.");
+      setError(
+        err?.response?.data?.message || "Could not add that sub-category.",
+      );
       throw err;
     } finally {
       setCreatingSubCategory(false);
@@ -416,7 +447,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await deleteSubCategory(id);
       setSubCategories((prev) => prev.filter((s) => s.id !== id));
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not delete that sub-category.");
+      setError(
+        err?.response?.data?.message || "Could not delete that sub-category.",
+      );
     } finally {
       setDeletingSubCategoryId(null);
       setPendingDelete(null);
@@ -472,7 +505,9 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         confirmLabel="Delete"
         busy={deletingCategoryId !== null || deletingSubCategoryId !== null}
         onConfirm={
-          pendingDelete?.kind === "category" ? handleDeleteCategory : handleDeleteSubCategory
+          pendingDelete?.kind === "category"
+            ? handleDeleteCategory
+            : handleDeleteSubCategory
         }
         onClose={() => setPendingDelete(null)}
       />

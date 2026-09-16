@@ -397,6 +397,72 @@ function ReceiptGraphic() {
   );
 }
 
+// A pinned storefront sitting among the phone's other apps. The whole
+// point of the drawing is the one tile that isn't a grey placeholder: it
+// carries the store's own logo and name, which is what makes a pin read as
+// that store rather than as a bookmark to a marketplace.
+const HOME_SLOTS = 12;
+const PINNED_SLOT = 5;
+
+function HomeScreenGraphic() {
+  return (
+    <Phone
+      className="wiwPhone--home"
+      label="A storefront pinned to a phone's home screen, beside the other apps"
+    >
+      <div className="wiwHomeGrid" aria-hidden="true">
+        {Array.from({ length: HOME_SLOTS }, (_, i) =>
+          i === PINNED_SLOT ? (
+            <span key={i} className="wiwHomeCell wiwHomeCell--pinned">
+              <span className="wiwHomeIcon">
+                <TagGlyph className="wiwHomeGlyph" />
+              </span>
+              <span className="wiwHomeName">Habix</span>
+            </span>
+          ) : (
+            <span key={i} className="wiwHomeCell">
+              <span className="wiwHomeIcon" />
+              <span className="wiwHomeLabel" />
+            </span>
+          ),
+        )}
+      </div>
+
+      {/* The dock. Only there so the screen reads as a home screen rather
+          than a grid of squares on a dark rectangle — a phone with nothing
+          along the bottom edge doesn't look like anyone's. */}
+      <div className="wiwHomeDock" aria-hidden="true">
+        {Array.from({ length: 4 }, (_, i) => (
+          <span key={i} className="wiwHomeIcon" />
+        ))}
+      </div>
+    </Phone>
+  );
+}
+
+// What actually happens, in the order it happens. Each step is held to
+// something the code does: the manifest swap is src/lib/storeManifest.js
+// and hooks/useAppManifest.js, and the "no download" claim is only true
+// because the pin is a link to the live page rather than a copy of it.
+const PIN_STEPS = [
+  {
+    title: "Open the store you want",
+    body: "A public storefront you found on the marketplace, or a private one someone sent you a link to. Either works — a private store pins by its own link, and stays as unlisted afterwards as it was before.",
+  },
+  {
+    title: "Add it to your home screen",
+    body: "On an iPhone that's the Share button, then Add to Home Screen. On Android the browser offers Install outright. There is no App Store listing to find and nothing to download — the button in the footer walks you through whichever one you're on.",
+  },
+  {
+    title: "The icon is the store's own",
+    body: "Its logo, its name, not WRHSE's. Pin three storefronts and you get three separate icons, because each store hands the browser its own app description rather than sharing the marketplace's.",
+  },
+  {
+    title: "It opens straight into that store",
+    body: "Full screen, no address bar, on the store's own shelves rather than the marketplace front page. The rest of WRHSE is still one tap away — the cart, checkout and every other store stay inside the same window.",
+  },
+];
+
 // The admission path end to end. Written from what the code actually does
 // (see the section's comment below) so it can be checked against the app
 // rather than believed.
@@ -1151,6 +1217,67 @@ function WhatIsWrhse() {
             visibility</strong>. Public stores default to private while
             the review is in progress — they become visible the moment the
             review clears, without any further action from you.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ------------------------------------------------- Pin to home screen */}
+      {/* The claim that the icon opens the STORE is only true because
+          Store.jsx swaps <link rel="manifest"> for a per-store one — see
+          src/lib/storeManifest.js. With the site manifest in force, every
+          pin would open "/" instead, whatever page it was added from,
+          which is what both Safari and Chrome do with start_url. If that
+          swap is ever removed, this section becomes a lie. */}
+      <section className="wiwSection wiwSection--pin">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">On your home screen</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Pin a store, <span>skip the app store.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              A storefront you come back to doesn&apos;t have to be a
+              bookmark you go hunting for. Add it to your home screen and it
+              sits there like any other app — the store&apos;s own logo, the
+              store&apos;s own name — and opens straight into that
+              store&apos;s shelves. Nothing to download, nothing to update,
+              and no listing to wait for anyone&apos;s approval.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwDoorGrid">
+          <Reveal className="wiwTicketFigure" delay={200}>
+            <HomeScreenGraphic />
+            <span className="wiwTicketCaption">
+              A pinned storefront, sitting with everything else on the phone.
+            </span>
+          </Reveal>
+
+          <ol className="wiwDoorSteps">
+            {PIN_STEPS.map((step, i) => (
+              <Reveal as="li" key={step.title} className="wiwDoorStep" delay={220 + i * 70}>
+                <span className="wiwDoorNum" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+
+        {/* The merchant reading of the same feature, which is the one that
+            isn't obvious from the buyer-facing steps above. */}
+        <Reveal className="wiwNote" delay={520}>
+          <p>
+            For a merchant this is the closest thing to having your own app,
+            without being one: no review queue, no store listing, no build to
+            ship every time you change something. A customer who pins your
+            storefront is pinning the live page — so the moment you add a
+            product or close the pop-up, that&apos;s what their icon opens.
           </p>
         </Reveal>
       </section>

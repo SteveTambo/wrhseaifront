@@ -13,8 +13,8 @@ const stageValueOf = (value) =>
 // Ticket responses have used both a flattened shape and a nested product
 // shape over time. Keep the label mandatory at the display boundary so a
 // valid ticket cannot silently lose its type when either shape is returned.
-export function ticketTypeLabel(ticket) {
-  if (!ticket) return "Ticket";
+export function ticketStageLabel(ticket) {
+  if (!ticket) return "Unknown";
 
   const rawStage =
     ticket.eventStage ||
@@ -28,6 +28,6 @@ export function ticketTypeLabel(ticket) {
   return (
     EVENT_STAGE_LABELS[stage] ||
     (typeof rawStage === "string" && rawStage.trim()) ||
-    "Ticket"
+    "Unknown"
   );
 }

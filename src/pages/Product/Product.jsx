@@ -1,6 +1,5 @@
 import React from "react";
 import "./Product.scss";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import { formatUsdc } from "../../lib/money";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
@@ -17,6 +16,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import { showToast } from "../../lib/toastStore";
 import { fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
+import "../../components/ReportModal/ReportModal.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import useJsonLd from "../../hooks/useJsonLd";
@@ -324,25 +324,56 @@ const Product = () => {
         />
       )}
       </div>
-      <Dialog
-        open={Boolean(pendingCartProduct)}
-        onClose={() => setPendingCartProduct(null)}
-        aria-labelledby="new-store-cart-title"
-      >
-        <DialogTitle id="new-store-cart-title">Start a new cart?</DialogTitle>
-        <DialogContent>
-          You can only check out from one store at a time. Starting a new cart
-          will remove the items currently in your cart.
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPendingCartProduct(null)}>
-            Keep current cart
-          </Button>
-          <Button variant="contained" onClick={handleStartNewCart}>
-            Start new cart
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {pendingCartProduct && (
+        <div
+          className="reportModalOverlay"
+          onClick={() => setPendingCartProduct(null)}
+        >
+          <div
+            className="reportModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-store-cart-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="reportModalHeader">
+              <div className="reportModalTitle">
+                <span className="reportModalIcon">
+                  <AddShoppingCartIcon fontSize="small" />
+                </span>
+                <h3 id="new-store-cart-title">Start a new cart?</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingCartProduct(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <p>
+              You can only check out from one store at a time. Starting a new
+              cart will remove the items currently in your cart.
+            </p>
+            <div className="reportModalButtons">
+              <button
+                type="button"
+                className="reportCancelBtn"
+                onClick={() => setPendingCartProduct(null)}
+              >
+                Keep current cart
+              </button>
+              <button
+                type="button"
+                className="reportSubmitBtn"
+                onClick={handleStartNewCart}
+              >
+                Start new cart
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

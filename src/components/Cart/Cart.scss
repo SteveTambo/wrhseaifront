@@ -58,7 +58,9 @@
       background: none;
       color: #666;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
@@ -199,7 +201,9 @@
       color: #999;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
@@ -456,7 +460,9 @@
   color: #999;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
@@ -483,7 +489,9 @@
   color: #666;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   @media (hover: hover) {
     &:hover:not(:disabled) {

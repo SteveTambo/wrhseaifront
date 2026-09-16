@@ -17,13 +17,22 @@ import {
   TextField,
 } from "@mui/material";
 import { fetchAreas } from "../../api/marketplaceApi";
-import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
+import {
+  fetchMyStoreProfile,
+  setMyStoreProfile,
+} from "../../api/storeProfileApi";
 import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import ImageField from "../../components/ImageField/ImageField";
-import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
+import {
+  SUPPORTED_COUNTRIES,
+  getCountryName,
+} from "../../lib/deliveryLocations";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
-import StoreReviewStatus, { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
+import StoreReviewStatus, {
+  STORE_SAVED_EVENT,
+  reviewStateOf,
+} from "./StoreReviewStatus";
 import { useOptionalStoreSession } from "./StoreSessionContext";
 
 // Only needed here for the "upload isn't configured" warning banner below
@@ -92,9 +101,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             logoUrl: myStore.logoUrl || "",
             bannerUrl: myStore.bannerUrl || "",
             // `area` alone is an API still on single-area stores (mid-deploy).
-            areaSlugs: (myStore.areas?.length ? myStore.areas : myStore.area ? [myStore.area] : []).map(
-              (a) => a.slug,
-            ),
+            areaSlugs: (myStore.areas?.length
+              ? myStore.areas
+              : myStore.area
+                ? [myStore.area]
+                : []
+            ).map((a) => a.slug),
             shippingScope: myStore.shippingScope || "LOCAL",
             country: myStore.country || "",
             isPublic: myStore.isPublic !== false,
@@ -107,8 +119,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       .finally(() => setLoading(false));
   }, []);
 
-  const setField = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
-  const setValue = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
+  const setField = (field) => (e) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+  const setValue = (field) => (value) =>
+    setForm((f) => ({ ...f, [field]: value }));
 
   const showQrCode = async () => {
     if (!privateStoreUrl) return;
@@ -126,7 +140,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           width: 320,
           margin: 2,
           errorCorrectionLevel: "M",
-        })
+        }),
       );
     } catch {
       setQrError("Could not generate the QR code. Please try again.");
@@ -183,9 +197,13 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           : "Store profile saved.",
       );
       onSaved?.(saved);
-      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+      );
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not save your store profile.");
+      setError(
+        err?.response?.data?.message || "Could not save your store profile.",
+      );
     } finally {
       setSaving(false);
     }
@@ -198,7 +216,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   // Public listing is what review is for, so say so where the choice is
   // made — and warn before a save that would start a fresh review.
   const startsReview =
-    form.isPublic && (store?.isPublic === false) && reviewStateOf(store) !== "rejected";
+    form.isPublic &&
+    store?.isPublic === false &&
+    reviewStateOf(store) !== "rejected";
   const visibilityHint = form.isPublic
     ? startsReview
       ? "Switching to public sends your store for review. It stays unlisted until it's approved."
@@ -210,7 +230,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       {!hideIntro && (
         <>
           <h2>Store Profile</h2>
-          <p>This is how your store appears when buyers browse the marketplace.</p>
+          <p>
+            This is how your store appears when buyers browse the marketplace.
+          </p>
         </>
       )}
 
@@ -218,8 +240,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is missing) — you can
-          still paste image URLs directly below.
+          Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
+          missing) — you can still paste image URLs directly below.
         </Alert>
       )}
 
@@ -266,12 +288,17 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             value={form.areaSlugs}
             onChange={(e) => {
               // A string only when the browser autofills the field.
-              const picked = typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value;
+              const picked =
+                typeof e.target.value === "string"
+                  ? e.target.value.split(",")
+                  : e.target.value;
               // Kept in the list's own order rather than click order, so
               // the primary area (the first) doesn't depend on click order.
               setForm((f) => ({
                 ...f,
-                areaSlugs: areas.map((a) => a.slug).filter((slug) => picked.includes(slug)),
+                areaSlugs: areas
+                  .map((a) => a.slug)
+                  .filter((slug) => picked.includes(slug)),
               }));
             }}
             renderValue={(selected) =>
@@ -283,7 +310,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           >
             {areas.map((area) => (
               <MenuItem key={area.id} value={area.slug}>
-                <Checkbox size="small" checked={form.areaSlugs.includes(area.slug)} />
+                <Checkbox
+                  size="small"
+                  checked={form.areaSlugs.includes(area.slug)}
+                />
                 <ListItemText primary={area.name} />
               </MenuItem>
             ))}
@@ -311,7 +341,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             required
           >
             <MenuItem value="LOCAL">Local — one country only</MenuItem>
-            <MenuItem value="GLOBAL">Global — all {SUPPORTED_COUNTRIES.length} countries WRHSE serves</MenuItem>
+            <MenuItem value="GLOBAL">
+              Global — all {SUPPORTED_COUNTRIES.length} countries WRHSE serves
+            </MenuItem>
           </Select>
         </FormControl>
 
@@ -340,10 +372,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             labelId="store-visibility-label"
             label="Store visibility"
             value={form.isPublic ? "public" : "private"}
-            onChange={(e) => setForm((f) => ({ ...f, isPublic: e.target.value === "public" }))}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, isPublic: e.target.value === "public" }))
+            }
           >
-            <MenuItem value="public">Public — show in marketplace areas</MenuItem>
-            <MenuItem value="private">Private — only people with your link can view it</MenuItem>
+            <MenuItem value="public">
+              Public — show in marketplace areas
+            </MenuItem>
+            <MenuItem value="private">
+              Private — only people with your link can view it
+            </MenuItem>
           </Select>
           <FormHelperText>{visibilityHint}</FormHelperText>
         </FormControl>
@@ -362,7 +400,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
                   <Button
                     size="small"
                     startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
-                    onClick={() => navigator.clipboard?.writeText(privateStoreUrl)}
+                    onClick={() =>
+                      navigator.clipboard?.writeText(privateStoreUrl)
+                    }
                   >
                     Copy
                   </Button>
@@ -389,7 +429,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               setForm((f) => ({
                 ...f,
                 acceptsDonations: e.target.value === "enabled",
-                donationReason: e.target.value === "enabled" ? f.donationReason : "",
+                donationReason:
+                  e.target.value === "enabled" ? f.donationReason : "",
               }))
             }
           >
@@ -408,10 +449,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               onChange={setField("donationReason")}
             >
               <MenuItem value="Community support">Community support</MenuItem>
-              <MenuItem value="Keep our small business growing">Keep our small business growing</MenuItem>
-              <MenuItem value="Fund a creative project">Fund a creative project</MenuItem>
-              <MenuItem value="Support a charitable cause">Support a charitable cause</MenuItem>
-              <MenuItem value="Help with emergency recovery">Help with emergency recovery</MenuItem>
+              <MenuItem value="Keep our small business growing">
+                Keep our small business growing
+              </MenuItem>
+              <MenuItem value="Fund a creative project">
+                Fund a creative project
+              </MenuItem>
+              <MenuItem value="Support a charitable cause">
+                Support a charitable cause
+              </MenuItem>
+              <MenuItem value="Help with emergency recovery">
+                Help with emergency recovery
+              </MenuItem>
             </Select>
           </FormControl>
         )}
@@ -427,13 +476,24 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           </Alert>
         )}
 
-        <Button type="submit" variant="contained" sx={{ mt: success || error ? 1 : 3 }} disabled={saving}>
+        <Button
+          type="submit"
+          variant="contained"
+          sx={{ mt: success || error ? 1 : 3 }}
+          disabled={saving}
+        >
           {saving ? <CircularProgress size={22} /> : "Save changes"}
         </Button>
       </form>
 
-      <Dialog open={qrDialogOpen} onClose={() => setQrDialogOpen(false)} aria-labelledby="private-store-qr-title">
-        <DialogTitle id="private-store-qr-title">Private store QR code</DialogTitle>
+      <Dialog
+        open={qrDialogOpen}
+        onClose={() => setQrDialogOpen(false)}
+        aria-labelledby="private-store-qr-title"
+      >
+        <DialogTitle id="private-store-qr-title">
+          Private store QR code
+        </DialogTitle>
         <DialogContent sx={{ textAlign: "center" }}>
           {qrGenerating && <CircularProgress aria-label="Generating QR code" />}
           {qrError && <Alert severity="error">{qrError}</Alert>}
@@ -443,7 +503,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               alt="QR code for your private store link"
               width="320"
               height="320"
-              style={{ display: "block", maxWidth: "100%", height: "auto", margin: "0 auto" }}
+              style={{
+                display: "block",
+                maxWidth: "100%",
+                height: "auto",
+                margin: "0 auto",
+              }}
             />
           )}
         </DialogContent>

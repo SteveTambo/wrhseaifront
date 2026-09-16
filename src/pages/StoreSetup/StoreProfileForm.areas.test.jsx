@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import StoreProfileForm from "./StoreProfileForm.jsx";
 
@@ -23,7 +29,9 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
   createCategory: mocks.createCategory,
 }));
-vi.mock("../../components/ImageField/ImageField", () => ({ default: () => null }));
+vi.mock("../../components/ImageField/ImageField", () => ({
+  default: () => null,
+}));
 vi.mock("./StoreSessionContext", () => ({
   useOptionalStoreSession: () => ({ tenantSlug: "shop-a" }),
 }));
@@ -43,16 +51,26 @@ const store = {
   areas: [AREAS[1]],
 };
 
-const openAreas = () => fireEvent.mouseDown(document.querySelector('[aria-labelledby~="area-label"]'));
+const openAreas = () =>
+  fireEvent.mouseDown(
+    document.querySelector('[aria-labelledby~="area-label"]'),
+  );
 const option = (name) => screen.getByRole("option", { name });
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchAreas.mockResolvedValue(AREAS);
   mocks.fetchMyStoreProfile.mockResolvedValue(store);
-  mocks.setMyStoreProfile.mockImplementation(async (form) => ({ ...store, ...form }));
+  mocks.setMyStoreProfile.mockImplementation(async (form) => ({
+    ...store,
+    ...form,
+  }));
   mocks.fetchMyCategories.mockResolvedValue([]);
-  mocks.createCategory.mockResolvedValue({ id: 10, title: "Tickets", areaId: 1 });
+  mocks.createCategory.mockResolvedValue({
+    id: 10,
+    title: "Tickets",
+    areaId: 1,
+  });
 });
 
 describe("StoreProfileForm — areas", () => {
@@ -63,7 +81,9 @@ describe("StoreProfileForm — areas", () => {
 
     expect(within(option(/fashion/i)).getByRole("checkbox")).toBeChecked();
     expect(within(option(/events/i)).getByRole("checkbox")).not.toBeChecked();
-    expect(within(option(/accessories/i)).getByRole("checkbox")).not.toBeChecked();
+    expect(
+      within(option(/accessories/i)).getByRole("checkbox"),
+    ).not.toBeChecked();
   });
 
   it("saves several areas, in the list's order rather than click order", async () => {
@@ -79,7 +99,11 @@ describe("StoreProfileForm — areas", () => {
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
-    expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual(["events", "fashion", "accessories"]);
+    expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual([
+      "events",
+      "fashion",
+      "accessories",
+    ]);
     expect(mocks.createCategory).toHaveBeenCalledWith(
       { title: "Tickets", areaId: AREAS[0].id },
       expect.any(String),
@@ -97,12 +121,18 @@ describe("StoreProfileForm — areas", () => {
 
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/choose at least one area/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/choose at least one area/i),
+    ).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
   it("reads a store from an API that still returns a single area", async () => {
-    mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, areas: undefined, area: AREAS[0] });
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      areas: undefined,
+      area: AREAS[0],
+    });
     render(<StoreProfileForm />);
     await screen.findByLabelText(/store name/i);
     openAreas();

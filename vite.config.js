@@ -2,6 +2,38 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { VitePWA } from "vite-plugin-pwa";
+import {
+  STORE_MANIFEST_CACHE_CONTROL,
+  STORE_MANIFEST_CONTENT_TYPE,
+  STORE_MANIFEST_PATH,
+  buildStoreManifest,
+} from "./src/lib/storeManifest.js";
+
+// `npm run dev` serves straight from Vite, bypassing both server.js and
+// worker/index.js — the two places the store manifest is actually
+// implemented. Without this it is the one environment where pinning a
+// store can't be tested at all.
+function storeManifestDev() {
+  return {
+    name: "wrhse-store-manifest",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = new URL(req.url, "http://localhost");
+        if (url.pathname !== STORE_MANIFEST_PATH) return next();
+
+        const manifest = buildStoreManifest(url.searchParams);
+        if (!manifest) {
+          res.statusCode = 404;
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          return res.end("Not Found");
+        }
+        res.setHeader("Content-Type", STORE_MANIFEST_CONTENT_TYPE);
+        res.setHeader("Cache-Control", STORE_MANIFEST_CACHE_CONTROL);
+        return res.end(JSON.stringify(manifest));
+      });
+    },
+  };
+}
 
 // No top-level `define: { global: "globalThis" }` here — that's what was
 // silently corrupting UploadWidget.jsx's Cloudinary script URL. Vite's
@@ -25,6 +57,7 @@ export default defineConfig((configEnv) => {
       : undefined,
     plugins: [
       react(),
+      storeManifestDev(),
       nodePolyfills({
         include: ["buffer", "process"],
       }),

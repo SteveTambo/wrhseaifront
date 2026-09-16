@@ -14,10 +14,37 @@
 // /collect/:code, /account/*, and anything else dynamic.
 import ssrTemplate from "../dist/ssr-template.html";
 import { render } from "../dist/server/entry-server.js";
+import {
+  STORE_MANIFEST_CACHE_CONTROL,
+  STORE_MANIFEST_CONTENT_TYPE,
+  STORE_MANIFEST_PATH,
+  buildStoreManifest,
+} from "../src/lib/storeManifest.js";
 
 export default {
   async fetch(request) {
     try {
+      // Per-store manifests, so a pinned storefront opens that storefront
+      // (see src/lib/storeManifest.js). Ahead of the SSR path because it
+      // answers with JSON, not a page — and it never reaches dist/, so
+      // wrangler's asset handler passes it through to here.
+      const url = new URL(request.url);
+      if (url.pathname === STORE_MANIFEST_PATH) {
+        const manifest = buildStoreManifest(url.searchParams);
+        if (!manifest) {
+          return new Response("Not Found", {
+            status: 404,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
+        }
+        return new Response(JSON.stringify(manifest), {
+          headers: {
+            "Content-Type": STORE_MANIFEST_CONTENT_TYPE,
+            "Cache-Control": STORE_MANIFEST_CACHE_CONTROL,
+          },
+        });
+      }
+
       const rendered = await render(request.url);
 
       if (rendered.response) {

@@ -969,6 +969,26 @@
     }
   }
 
+  .MuiButton-outlined {
+    border-color: #d2d2d2;
+    border-radius: 8px;
+    color: #222;
+    font-weight: 700;
+    text-transform: none;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: #000;
+        background-color: #f7f7f7;
+      }
+    }
+
+    &.Mui-disabled {
+      border-color: #e5e5e5;
+      color: #aaa;
+    }
+  }
+
   .MuiButton-text {
     color: #555;
     font-weight: 600;

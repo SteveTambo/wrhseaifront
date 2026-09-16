@@ -26,6 +26,7 @@ import {
 import { Connection, Transaction } from "@solana/web3.js";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import { createPaymentIntent } from "../../createPaymentIntent";
+import { getPaymentErrorMessage } from "../../lib/paymentError";
 import { recordOrder } from "../../api/storeApi";
 import { showToast } from "../../lib/toastStore";
 import {
@@ -139,11 +140,7 @@ const Donate = ({ store }) => {
       }
       return currentIntentId;
     } catch (err) {
-      setPaymentError(
-        err.response?.data?.message ||
-          err.response?.data?.error?.message ||
-          "Could not verify eligibility. Please try again.",
-      );
+      setPaymentError(getPaymentErrorMessage(err));
       return null;
     }
   };

@@ -19,10 +19,17 @@ const useFetch = (url, params) => {
       try {
         setLoading(true);
         setError(false);
-        const res = await makeRequest.get(url, { params, signal: controller.signal });
+        const res = await makeRequest.get(url, {
+          params,
+          signal: controller.signal,
+        });
         if (active) setData(res.data.data);
       } catch (err) {
-        if (active && err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+        if (
+          active &&
+          err?.name !== "CanceledError" &&
+          err?.code !== "ERR_CANCELED"
+        ) {
           setError(true);
         }
       } finally {

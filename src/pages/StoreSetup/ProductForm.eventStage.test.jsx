@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyStoreProfile: vi.fn(),
   createProduct: vi.fn(),
   updateProduct: vi.fn(),
-  fetchProduct: vi.fn(),
+  fetchMyProducts: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMySubCategories: vi.fn(),
 }));
@@ -36,7 +36,7 @@ vi.mock("../../api/storeProfileApi", () => ({
 vi.mock("../../api/storeApi", () => ({
   createProduct: mocks.createProduct,
   updateProduct: mocks.updateProduct,
-  fetchProduct: mocks.fetchProduct,
+  fetchMyProducts: mocks.fetchMyProducts,
   fetchMyCategories: mocks.fetchMyCategories,
   fetchMySubCategories: mocks.fetchMySubCategories,
 }));
@@ -56,6 +56,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   mocks.fetchMyCategories.mockResolvedValue([]);
   mocks.fetchMySubCategories.mockResolvedValue([]);
+  mocks.fetchMyProducts.mockResolvedValue([]);
   mocks.createProduct.mockResolvedValue({ id: 1 });
   ({ default: ProductForm } = await import("./ProductForm"));
 });
@@ -186,7 +187,7 @@ describe("ProductForm — event stage", () => {
   // the ticket went on selling and stopped minting tickets.
   it("keeps an existing ticket's stage when the profile lookup fails", async () => {
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
-    mocks.fetchProduct.mockResolvedValue({
+    mocks.fetchMyProducts.mockResolvedValue([{
       id: 7,
       tenantSlug: "ivana-dev",
       title: "Habix WRHSE Giveaway",
@@ -195,7 +196,7 @@ describe("ProductForm — event stage", () => {
       eventStage: "early_bird",
       categories: [],
       subCategories: [],
-    });
+    }]);
     mocks.updateProduct.mockResolvedValue({ id: 7 });
     render(
       <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
@@ -266,7 +267,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
   // stores had several areas. An unrelated edit (stock, price) must not
   // clear its stage, or it goes on selling and stops minting tickets.
   it("keeps an existing uncategorised ticket's stage when it's edited", async () => {
-    mocks.fetchProduct.mockResolvedValue({
+    mocks.fetchMyProducts.mockResolvedValue([{
       id: 7,
       tenantSlug: "ivana-dev",
       title: "Habix WRHSE Giveaway",
@@ -275,7 +276,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       eventStage: "early_bird",
       categories: [],
       subCategories: [],
-    });
+    }]);
     mocks.updateProduct.mockResolvedValue({ id: 7 });
     render(
       <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>

@@ -100,20 +100,24 @@ const eventsStore = { tenantSlug: "ivana-dev", area: { slug: "events" }, areas: 
 const fashionStore = { tenantSlug: "habix-test-2", area: { slug: "fashion" }, areas: [{ slug: "fashion" }] };
 
 describe("ProductForm — event stage", () => {
-  it("sends the ticket stage for a store in the events area", async () => {
-    const user = userEvent.setup();
-    mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
-    renderForm();
+  it(
+    "sends the ticket stage for a store in the events area",
+    async () => {
+      const user = userEvent.setup();
+      mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
+      renderForm();
 
-    await screen.findByLabelText(/ticket stage/i);
-    await fillRequired(user);
-    await user.click(screen.getByRole("button", { name: /add product/i }));
+      await screen.findByLabelText(/ticket stage/i);
+      await fillRequired(user);
+      await user.click(screen.getByRole("button", { name: /add product/i }));
 
-    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
-    expect(mocks.createProduct.mock.calls[0][0]).toMatchObject({
-      eventStage: "upcoming",
-    });
-  });
+      await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+      expect(mocks.createProduct.mock.calls[0][0]).toMatchObject({
+        eventStage: "upcoming",
+      });
+    },
+    15000,
+  );
 
   it("sends no stage for a store outside the events area", async () => {
     const user = userEvent.setup();

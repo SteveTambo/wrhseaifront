@@ -288,6 +288,15 @@ const Navbar = () => {
       // does inject -- see phantomBrowseUrl() in walletProviders.js.
       const openInAppUrl = walletConfig?.openInAppUrl?.();
       if (openInAppUrl) {
+        // A universal link either opens the app or, when it is not
+        // installed, lands on the wallet's website -- and nothing tells
+        // the page which happened. Said up front, that second outcome
+        // reads as the answer to a question rather than a dead end.
+        showToast(
+          `Opening ${walletConfig.name}. Without the app installed you'll land on their site instead.`,
+          "info",
+          6000,
+        );
         openExternal(openInAppUrl);
         return;
       }
@@ -778,6 +787,11 @@ const Navbar = () => {
                     className={`walletStatus ${w.installed ? "installed" : ""}`}
                   >
                     {w.installed ? "Detected" : w.canOpenInApp ? `Open in ${w.name}` : "Install"}
+                    {/* The one requirement this path has, said before the
+                        tap rather than discovered afterwards: the link
+                        opens the wallet's app, and there is no way for a
+                        page to know whether it is there. */}
+                    {w.canOpenInApp && <span className="walletStatusHint">needs the app</span>}
                   </span>
                 </button>
               ))}

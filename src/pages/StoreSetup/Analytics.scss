@@ -302,12 +302,20 @@
 }
 
 @keyframes analyticsRise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes analyticsBarIn {
-  from { width: 0; }
+  from {
+    width: 0;
+  }
 }
 
 @media (max-width: 760px) {

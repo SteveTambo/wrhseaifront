@@ -53,6 +53,17 @@ const PRESET_AMOUNTS = [5, 10, 25, 50];
 
 const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
+const getDonationCustomer = ({ name, email }) => {
+  const customer = {};
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+
+  if (trimmedName) customer.name = trimmedName;
+  if (trimmedEmail) customer.email = trimmedEmail;
+
+  return customer;
+};
+
 // Donation checkout for a single store. Deliberately its own component
 // rather than a Cart.jsx mode — a donation has no line items, quantities,
 // delivery, or tickets — but it reuses Cart's payment dialog shell (steps,
@@ -115,7 +126,7 @@ const Donate = ({ store }) => {
       if (!currentIntentId) {
         if (!idempotencyKeyRef.current) idempotencyKeyRef.current = crypto.randomUUID();
         const intent = await createPaymentIntent({
-          customer,
+          customer: getDonationCustomer(customer),
           lineItems: [
             {
               type: "donation",
@@ -238,7 +249,7 @@ const Donate = ({ store }) => {
             amountUsdc: parsedAmount,
             paymentMethod,
             txSignature: signature,
-            customer,
+            customer: getDonationCustomer(customer),
           });
         } catch (recordErr) {
           console.error("Could not record donation order:", recordErr);

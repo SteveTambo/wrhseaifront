@@ -6,3 +6,28 @@ export const EVENT_STAGE_LABELS = {
   advance: "Advance",
   sold_out: "Sold out",
 };
+
+const stageValueOf = (value) =>
+  typeof value === "string" ? value.trim().toLowerCase() : "";
+
+// Ticket responses have used both a flattened shape and a nested product
+// shape over time. Keep the label mandatory at the display boundary so a
+// valid ticket cannot silently lose its type when either shape is returned.
+export function ticketTypeLabel(ticket) {
+  if (!ticket) return "Ticket";
+
+  const rawStage =
+    ticket.eventStage ||
+    ticket.ticketType ||
+    ticket.product?.eventStage ||
+    ticket.product?.ticketType ||
+    ticket.item?.eventStage ||
+    ticket.item?.ticketType;
+  const stage = stageValueOf(rawStage);
+
+  return (
+    EVENT_STAGE_LABELS[stage] ||
+    (typeof rawStage === "string" && rawStage.trim()) ||
+    "Ticket"
+  );
+}

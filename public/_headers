@@ -30,3 +30,22 @@
 # of bug already fixed once here (see vite.config.js's workbox section). HTML
 # is likewise left alone: prerendered pages must revalidate or a deploy never
 # reaches anyone holding one.
+
+# --- Security headers -----------------------------------------------------
+# Applies to every path Cloudflare serves directly from dist/ (prerendered
+# HTML pages, hashed JS/CSS, sitemap.xml, etc.) WITHOUT invoking
+# worker/index.js at all — see wrangler.jsonc's `assets` config and its
+# comment in worker/index.js. Dynamic routes that DO fall through to the
+# Worker get these same values from src/lib/securityHeaders.js instead.
+#
+# Keep this block's values in sync with SECURITY_HEADERS in
+# src/lib/securityHeaders.js by hand — this is a static Cloudflare config
+# file, not JS, so it can't import that module directly. If you change one,
+# change both.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(), microphone=(), payment=(self)
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://upload-widget.cloudinary.com; frame-src https://upload-widget.cloudinary.com; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Strict-Transport-Security: max-age=15552000; includeSubDomains

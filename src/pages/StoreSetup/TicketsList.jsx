@@ -468,6 +468,9 @@ const TicketsList = () => {
             <span className="ticketResultMeta">
               {result.ticket.productTitle} · Ticket stage:{" "}
               {ticketStageLabel(result.ticket)}
+              {result.ticket.eventDate
+                ? ` · Event ends ${new Date(result.ticket.eventDate).toLocaleDateString()}`
+                : ""}
               {result.ticket.customerName
                 ? ` · ${result.ticket.customerName}`
                 : ""}
@@ -553,7 +556,7 @@ const TicketsList = () => {
                       <div className="ticketTitle">{t.productTitle}</div>
                       {t.eventDate && (
                         <div className="storeSetupOrderMeta">
-                          Event date:{" "}
+                          Event ends:{" "}
                           {new Date(t.eventDate).toLocaleDateString()}
                         </div>
                       )}

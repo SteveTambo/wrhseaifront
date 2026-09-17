@@ -166,10 +166,10 @@ export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
   return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
 }
 
-export async function fetchAnalyticsSummary(days = 30) {
+export async function fetchAnalyticsSummary(days = 30, scope = "ALL") {
   const { data } = await writeClient.get("/analytics/summary", {
     ...withAccount,
-    params: { days },
+    params: { days, scope },
   });
   return data.data;
 }

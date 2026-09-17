@@ -193,12 +193,18 @@ describe("ProductForm — event stage", () => {
   // silently produce a listing that sells and admits nobody, so the form
   // has to say so rather than quietly carrying on.
   it("warns when the store profile lookup fails", async () => {
+    const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     renderForm();
 
     expect(
       await screen.findByText(/couldn't load your store profile/i),
     ).toBeInTheDocument();
+    await fillRequired(user);
+    const submit = screen.getByRole("button", { name: /add product/i });
+    expect(submit).toBeDisabled();
+    await user.click(submit);
+    expect(mocks.createProduct).not.toHaveBeenCalled();
   });
 
   // Once a product is live, the merchant is only allowed to adjust the

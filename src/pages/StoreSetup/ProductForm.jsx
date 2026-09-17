@@ -372,6 +372,10 @@ const ProductForm = () => {
       setError("Still loading your store details — try again in a moment.");
       return;
     }
+    if (!isEditMode && storeLookupFailed) {
+      setError("Couldn’t load your store profile — reload before saving.");
+      return;
+    }
 
     // Nothing previously blocked this: a merchant could pick a photo and
     // click Add Product before Cloudinary's upload actually finished,
@@ -656,7 +660,7 @@ const ProductForm = () => {
                       </div>
                     )}
 
-                    {isEventListing || wasEventListing ? (
+                    {!isEditMode && isEventListing ? (
                       <>
                         <div className="item">
                           <label htmlFor="eventDate">
@@ -671,7 +675,7 @@ const ProductForm = () => {
                           />
                           <span className="fieldHint">
                             Shown on each ticket and used to protect post-event
-                            admission records.
+                            admission records. Be sure once set, as changing it once published is not possible
                           </span>
                         </div>
                         <div className="item">
@@ -850,7 +854,10 @@ const ProductForm = () => {
               className="sendButton"
               type="submit"
               disabled={
-                isSubmitting || isEventListing === null || isUploadingImage
+                isSubmitting ||
+                isEventListing === null ||
+                (!isEditMode && storeLookupFailed) ||
+                isUploadingImage
               }
             >
               <span>

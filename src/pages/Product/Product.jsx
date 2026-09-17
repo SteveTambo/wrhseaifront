@@ -195,16 +195,8 @@ const Product = () => {
     const belongsToAnotherStore =
       cartProducts.length > 0 &&
       cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
-    const productAreas = new Set(product.areaIds);
-    const belongsToAnotherArea =
-      cartProducts.length > 0 &&
-      cartProducts.some((item) =>
-        (item.areaIds?.length ? item.areaIds : ["unassigned"]).every(
-          (areaId) => !productAreas.has(areaId),
-        ),
-      );
 
-    if (belongsToAnotherStore || belongsToAnotherArea) {
+    if (belongsToAnotherStore) {
       setPendingCartProduct(product);
       return;
     }

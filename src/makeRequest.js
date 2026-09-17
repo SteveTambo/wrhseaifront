@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachSessionExpiry } from "./lib/sessionExpiry";
+import { attachIdempotentRetry } from "./lib/httpRetry";
 
 // withCredentials: true sends the httpOnly `token` cookie set by
 // /auth/login and /auth/register on every request — that's what
@@ -18,7 +19,17 @@ import { attachSessionExpiry } from "./lib/sessionExpiry";
 export const makeRequest = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
+  // Hardening: bound how long a hung request can block a caller's loading
+  // state. Every route on this client is an ordinary request/response API
+  // call (catalog reads, auth, orders, uploads' metadata) — none of them
+  // are long-polls or expected to legitimately take longer than this.
+  timeout: 15000,
 });
+
+// GET-only retry with backoff — see src/lib/httpRetry.js. Every mutation
+// this client makes (auth, orders, store setup, etc.) is a non-GET call and
+// is therefore never auto-retried.
+attachIdempotentRetry(makeRequest);
 
 // Signs the browser out if the API says the session has ended. Every
 // wrhseapi client does this; see lib/sessionExpiry.js for why.

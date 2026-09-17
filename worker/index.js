@@ -20,9 +20,34 @@ import {
   STORE_MANIFEST_PATH,
   buildStoreManifest,
 } from "../src/lib/storeManifest.js";
+import { applySecurityHeaders } from "../src/lib/securityHeaders.js";
+import { createRateLimiter } from "../src/lib/rateLimit.js";
+
+// One limiter per isolate for each route class — see src/lib/rateLimit.js
+// for why this is best-effort rather than distributed, and why the limits
+// are deliberately generous (normal shopper/crawler traffic, not just
+// abuse). Module-scoped so it persists across requests within the same
+// isolate instead of resetting every call.
+const manifestLimiter = createRateLimiter({ windowMs: 60_000, max: 120 });
+const ssrLimiter = createRateLimiter({ windowMs: 60_000, max: 300 });
+
+function tooManyRequests(retryAfterSeconds, request) {
+  return applySecurityHeaders(new Response("Too Many Requests", {
+    status: 429,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Retry-After": String(retryAfterSeconds),
+    },
+  }), { request });
+}
 
 export default {
   async fetch(request) {
+    // cf-connecting-ip is Cloudflare's own header for the real client IP —
+    // reliable here in a way an X-Forwarded-For chain isn't, since
+    // Cloudflare sets it itself at the edge.
+    const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+
     try {
       // Per-store manifests, so a pinned storefront opens that storefront
       // (see src/lib/storeManifest.js). Ahead of the SSR path because it
@@ -30,26 +55,43 @@ export default {
       // wrangler's asset handler passes it through to here.
       const url = new URL(request.url);
       if (url.pathname === STORE_MANIFEST_PATH) {
+        const limit = manifestLimiter(clientIp);
+        if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds, request);
+
         const manifest = buildStoreManifest(url.searchParams);
         if (!manifest) {
-          return new Response("Not Found", {
-            status: 404,
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          });
+          return applySecurityHeaders(
+            new Response("Not Found", {
+              status: 404,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            }),
+            { request }
+          );
         }
-        return new Response(JSON.stringify(manifest), {
-          headers: {
-            "Content-Type": STORE_MANIFEST_CONTENT_TYPE,
-            "Cache-Control": STORE_MANIFEST_CACHE_CONTROL,
-          },
-        });
+        return applySecurityHeaders(
+          new Response(JSON.stringify(manifest), {
+            headers: {
+              "Content-Type": STORE_MANIFEST_CONTENT_TYPE,
+              "Cache-Control": STORE_MANIFEST_CACHE_CONTROL,
+            },
+          }),
+          { request }
+        );
       }
+
+      // Everything past this point is a real SSR render — generous but
+      // non-trivial cost per request, hence the limiter.
+      const ssrLimit = ssrLimiter(clientIp);
+      if (!ssrLimit.allowed) return tooManyRequests(ssrLimit.retryAfterSeconds, request);
 
       const rendered = await render(request.url);
 
       if (rendered.response) {
         const location = rendered.response.headers.get("Location") || "/";
-        return Response.redirect(new URL(location, request.url), rendered.response.status);
+        return applySecurityHeaders(
+          Response.redirect(new URL(location, request.url), rendered.response.status),
+          { request }
+        );
       }
 
       let html = ssrTemplate.replace(
@@ -67,18 +109,24 @@ export default {
       // through to the catch-all route, so an unknown URL is an actual 404
       // rather than a soft one. The body is still the rendered error page,
       // which is what a person should see.
-      return new Response(html, {
-        status: rendered.status || 200,
-        headers: { "Content-Type": "text/html; charset=utf-8" },
-      });
+      return applySecurityHeaders(
+        new Response(html, {
+          status: rendered.status || 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+        { request }
+      );
     } catch (err) {
       // Unlike server.js (a local dev server), don't leak the stack trace to
       // a public response.
       console.error(err.stack || err);
-      return new Response("Internal Server Error", {
-        status: 500,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
-      });
+      return applySecurityHeaders(
+        new Response("Internal Server Error", {
+          status: 500,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        }),
+        { request }
+      );
     }
   },
 };

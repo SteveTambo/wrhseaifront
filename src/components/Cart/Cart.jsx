@@ -1195,7 +1195,7 @@ const Cart = ({ onClose }) => {
   };
 
   const handleDownloadReceipt = () => {
-    if (!completedOrder || !hasTickets || !hasProducts) return;
+    if (!completedOrder || !hasProducts) return;
     downloadPdf(buildReceiptPdf, () => {});
   };
 
@@ -1446,7 +1446,7 @@ const Cart = ({ onClose }) => {
                     : "Download ticket"}
                 </Button>
               )}
-              {hasTickets && hasProducts && (
+              {hasProducts && (
                 <Button
                   className="paymentCancelBtn"
                   onClick={handleDownloadReceipt}

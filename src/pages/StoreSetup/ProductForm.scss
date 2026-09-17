@@ -31,6 +31,27 @@
     margin-bottom: 20px;
   }
 
+  .productEditNotice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 9px 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 12px;
+    line-height: 1.45;
+
+    svg {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+    }
+  }
+
   .formContainer {
     flex: 3;
     min-width: 0;

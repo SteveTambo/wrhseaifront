@@ -37,7 +37,10 @@ const withAccount = { withCredentials: true };
 // GET /webthree/tenant/me — resolves "who am I" from the tenant API key
 // alone (see controllers/webthree.controller.js's myTenant action).
 export async function resolveMyTenantSlug(tenantApiKey) {
-  const { data } = await writeClient.get("/webthree/tenant/me", authHeaders(tenantApiKey));
+  const { data } = await writeClient.get(
+    "/webthree/tenant/me",
+    authHeaders(tenantApiKey),
+  );
   return data.tenantSlug;
 }
 
@@ -49,9 +52,12 @@ export async function resolveMyTenantSlug(tenantApiKey) {
 // "is one set up". Returns { hasKey: false, tenantSlug: null } if
 // nothing's saved yet — not an error, just "not set up yet".
 export async function fetchMySavedTenantApiKey() {
-  const { data } = await writeClient.get("/webthree/tenant-payment-config/my-key", {
-    withCredentials: true,
-  });
+  const { data } = await writeClient.get(
+    "/webthree/tenant-payment-config/my-key",
+    {
+      withCredentials: true,
+    },
+  );
   return data; // { hasKey, tenantSlug }
 }
 
@@ -82,7 +88,11 @@ export async function createProduct(fields, idempotencyKey) {
 }
 
 export async function updateProduct(id, fields) {
-  const { data } = await writeClient.put(`/products/${id}`, { data: fields }, withAccount);
+  const { data } = await writeClient.put(
+    `/products/${id}`,
+    { data: fields },
+    withAccount,
+  );
   return data.data;
 }
 
@@ -109,7 +119,11 @@ export async function createCategory(fields, idempotencyKey) {
 }
 
 export async function updateCategory(id, fields) {
-  const { data } = await writeClient.put(`/categories/${id}`, { data: fields }, withAccount);
+  const { data } = await writeClient.put(
+    `/categories/${id}`,
+    { data: fields },
+    withAccount,
+  );
   return data.data;
 }
 
@@ -163,7 +177,12 @@ export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
     ...withAccount,
     params: { status, page, pageSize, search: search || undefined },
   });
-  return { orders: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
+  return {
+    orders: data.data,
+    page: data.page,
+    pageSize: data.pageSize,
+    totalCount: data.totalCount,
+  };
 }
 
 export async function fetchAnalyticsSummary(days = 30, scope = "ALL") {
@@ -197,13 +216,21 @@ async function postScan(kind, code, path) {
 // very different things to whoever is standing there, so the caller is
 // expected to tell them apart rather than see one generic failure.
 export async function collectOrder(code) {
-  return postScan("collect", code, `/orders/collect/${encodeURIComponent(code)}`);
+  return postScan(
+    "collect",
+    code,
+    `/orders/collect/${encodeURIComponent(code)}`,
+  );
 }
 
 // PATCH /orders/:id/deliver — merchant-confirmed delivery fallback for an
 // order whose collection code cannot be used.
 export async function markOrderDelivered(id) {
-  const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
+  const { data } = await writeClient.patch(
+    `/orders/${id}/deliver`,
+    {},
+    withAccount,
+  );
   return data;
 }
 
@@ -211,7 +238,11 @@ export async function markOrderDelivered(id) {
 // from the default fetchMyOrders list. Nothing is deleted server-side —
 // see the schema comment on Order.archivedAt.
 export async function archiveDeliveredOrders() {
-  const { data } = await writeClient.patch("/orders/archive-delivered", {}, withAccount);
+  const { data } = await writeClient.patch(
+    "/orders/archive-delivered",
+    {},
+    withAccount,
+  );
   return data.archivedCount;
 }
 
@@ -220,12 +251,23 @@ export async function archiveDeliveredOrders() {
 
 // GET /tickets — the door list. Optional { status, productId, search,
 // page, pageSize }. Returns { tickets, page, pageSize, totalCount }.
-export async function fetchMyTickets({ status, productId, search, page, pageSize } = {}) {
+export async function fetchMyTickets({
+  status,
+  productId,
+  search,
+  page,
+  pageSize,
+} = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
     params: { status, productId, search: search || undefined, page, pageSize },
   });
-  return { tickets: data.data, page: data.page, pageSize: data.pageSize, totalCount: data.totalCount };
+  return {
+    tickets: data.data,
+    page: data.page,
+    pageSize: data.pageSize,
+    totalCount: data.totalCount,
+  };
 }
 
 // GET /tickets/events — every distinct event this tenant has ever sold
@@ -241,7 +283,11 @@ export async function fetchTicketEvents() {
 // the default fetchMyTickets list. Nothing is deleted server-side — see
 // the schema comment on Ticket.archivedAt.
 export async function archiveUsedTickets() {
-  const { data } = await writeClient.patch("/tickets/archive-used", {}, withAccount);
+  const { data } = await writeClient.patch(
+    "/tickets/archive-used",
+    {},
+    withAccount,
+  );
   return data.archivedCount;
 }
 
@@ -249,7 +295,10 @@ export async function archiveUsedTickets() {
 // check which event a scanned code belongs to (see TicketsList's event
 // filter) before deciding whether to actually redeem it.
 export async function fetchTicketByCode(code) {
-  const { data } = await writeClient.get(`/tickets/${encodeURIComponent(code)}`, withAccount);
+  const { data } = await writeClient.get(
+    `/tickets/${encodeURIComponent(code)}`,
+    withAccount,
+  );
   return data.data;
 }
 
@@ -270,7 +319,22 @@ export async function fetchTicketHistory(code) {
 // A retry of a scan that got no answer resolves as the admission it made,
 // rather than a 409 that would turn the guest away (see postScan above).
 export async function redeemTicket(code) {
-  return postScan("redeem", code, `/tickets/${encodeURIComponent(code)}/redeem`);
+  return postScan(
+    "redeem",
+    code,
+    `/tickets/${encodeURIComponent(code)}/redeem`,
+  );
+}
+
+// PATCH /tickets/:code/admit — post-event manual admission fallback. The
+// API enforces the one-day delay from the ticket's event-date snapshot.
+export async function markTicketAdmitted(code) {
+  const { data } = await writeClient.patch(
+    `/tickets/${encodeURIComponent(code)}/admit`,
+    {},
+    withAccount,
+  );
+  return data;
 }
 
 // POST /tickets/:code/unredeem — undo a mis-scan.

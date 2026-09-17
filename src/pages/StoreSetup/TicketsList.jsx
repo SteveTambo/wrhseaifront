@@ -7,6 +7,7 @@ import {
   fetchTicketByCode,
   fetchTicketEvents,
   fetchTicketHistory,
+  markTicketAdmitted,
   redeemTicket,
   unredeemTicket,
 } from "../../api/storeApi";
@@ -103,6 +104,8 @@ const TicketsList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [confirmingAdmission, setConfirmingAdmission] = useState(null);
+  const [markingAdmitted, setMarkingAdmitted] = useState(false);
 
   // Which ticket's history panel is open, and what it holds once loaded.
   // One at a time, fetched on demand — most tickets are never opened, so
@@ -327,6 +330,29 @@ const TicketsList = () => {
     }
   };
 
+  const handleMarkAdmitted = async () => {
+    if (!confirmingAdmission) return;
+    setMarkingAdmitted(true);
+    try {
+      await markTicketAdmitted(confirmingAdmission.code);
+      setConfirmingAdmission(null);
+      load();
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+          "Could not mark the ticket as admitted.",
+      );
+    } finally {
+      setMarkingAdmitted(false);
+    }
+  };
+
+  const admissionEligibleAt = (eventDate) => {
+    const eligibleAt = new Date(eventDate);
+    eligibleAt.setUTCDate(eligibleAt.getUTCDate() + 1);
+    return eligibleAt;
+  };
+
   const selectedEventTitle = useMemo(
     () =>
       events.find((e) => String(e.productId) === String(eventFilter))
@@ -440,8 +466,8 @@ const TicketsList = () => {
           </strong>
           {result.ticket && (
             <span className="ticketResultMeta">
-              {result.ticket.productTitle}
-              {" "}· Ticket stage: {ticketStageLabel(result.ticket)}
+              {result.ticket.productTitle} · Ticket stage:{" "}
+              {ticketStageLabel(result.ticket)}
               {result.ticket.customerName
                 ? ` · ${result.ticket.customerName}`
                 : ""}
@@ -525,6 +551,12 @@ const TicketsList = () => {
                   <tr>
                     <td className="storeSetupTitleCol" data-label="">
                       <div className="ticketTitle">{t.productTitle}</div>
+                      {t.eventDate && (
+                        <div className="storeSetupOrderMeta">
+                          Event date:{" "}
+                          {new Date(t.eventDate).toLocaleDateString()}
+                        </div>
+                      )}
                       <div className="storeSetupOrderMeta ticketStage">
                         Ticket stage: {ticketStageLabel(t)}
                       </div>
@@ -550,6 +582,28 @@ const TicketsList = () => {
                         <div className="storeSetupOrderMeta">
                           {new Date(t.redeemedAt).toLocaleString()}
                         </div>
+                      )}
+                      {t.status === "VALID" && t.eventDate && (
+                        <>
+                          <button
+                            type="button"
+                            className="storeSetupMarkDeliveredBtn"
+                            disabled={
+                              new Date() < admissionEligibleAt(t.eventDate)
+                            }
+                            onClick={() => setConfirmingAdmission(t)}
+                          >
+                            Mark admitted
+                          </button>
+                          {new Date() < admissionEligibleAt(t.eventDate) && (
+                            <div className="storeSetupOrderMeta">
+                              Available after{" "}
+                              {admissionEligibleAt(
+                                t.eventDate,
+                              ).toLocaleDateString()}
+                            </div>
+                          )}
+                        </>
                       )}
                       <button
                         type="button"
@@ -623,6 +677,21 @@ const TicketsList = () => {
         busy={undoing}
         onConfirm={handleUndo}
         onClose={() => setConfirmingUndo(false)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmingAdmission)}
+        title="Mark ticket as admitted?"
+        message={
+          confirmingAdmission
+            ? `Confirm that ${confirmingAdmission.productTitle} was admitted. This is only available after the event date and will be recorded in ticket history.`
+            : ""
+        }
+        confirmLabel="Yes, mark admitted"
+        confirmColor="primary"
+        busy={markingAdmitted}
+        onConfirm={handleMarkAdmitted}
+        onClose={() => setConfirmingAdmission(null)}
       />
 
       <ConfirmDialog

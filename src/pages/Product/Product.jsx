@@ -162,6 +162,9 @@ const Product = () => {
     isConsignment: data.isConsignment,
     supplierWallet: data.supplierWallet,
     tenantSlug: data.tenantSlug,
+    areaIds: data.categories?.length
+      ? data.categories.map((category) => category.areaId).filter(Boolean)
+      : ["unassigned"],
     quantity: qty,
   });
 
@@ -180,8 +183,16 @@ const Product = () => {
     const belongsToAnotherStore =
       cartProducts.length > 0 &&
       cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
+    const productAreas = new Set(product.areaIds);
+    const belongsToAnotherArea =
+      cartProducts.length > 0 &&
+      cartProducts.some((item) =>
+        (item.areaIds?.length ? item.areaIds : ["unassigned"]).every(
+          (areaId) => !productAreas.has(areaId),
+        ),
+      );
 
-    if (belongsToAnotherStore) {
+    if (belongsToAnotherStore || belongsToAnotherArea) {
       setPendingCartProduct(product);
       return;
     }
@@ -352,8 +363,8 @@ const Product = () => {
               </button>
             </div>
             <p>
-              You can only check out from one store at a time. Starting a new
-              cart will remove the items currently in your cart.
+              You can only check out from one store and one area at a time.
+              Starting a new cart will remove the items currently in your cart.
             </p>
             <div className="reportModalButtons">
               <button

@@ -207,10 +207,9 @@ describe("ProductForm — event stage", () => {
     expect(mocks.createProduct).not.toHaveBeenCalled();
   });
 
-  // Once a product is live, the merchant is only allowed to adjust the
-  // stock-facing fields. Event metadata is locked, even if the profile
-  // lookup fails while the form loads.
-  it("locks live edits to title, price and quantity", async () => {
+  // Once a product is live, the merchant is only allowed to adjust its
+  // price, quantity, and photos. Event metadata and the title are locked.
+  it("limits live edits to price, quantity, and photos", async () => {
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     mocks.fetchMyProducts.mockResolvedValue([
       {
@@ -221,6 +220,8 @@ describe("ProductForm — event stage", () => {
         quantity: 10,
         eventStage: "early_bird",
         eventDate: "2026-10-01T00:00:00.000Z",
+        img: "https://example.com/old.jpg",
+        img2: "https://example.com/old-back.jpg",
         categories: [],
         subCategories: [],
       },
@@ -238,22 +239,25 @@ describe("ProductForm — event stage", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByLabelText(/title/i)).toHaveValue(
+    const title = await screen.findByLabelText(/title/i);
+    expect(title).toHaveValue(
       "Habix WRHSE Giveaway",
     );
+    expect(title).toHaveAttribute("readonly");
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
 
+    await userEvent
+      .setup()
+      .click(screen.getAllByRole("button", { name: /remove image/i })[0]);
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find(
-      (arg) => arg && typeof arg === "object" && "title" in arg,
-    );
-    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
-    expect(sent.eventStage).toBeUndefined();
-    expect(sent.eventDate).toBeUndefined();
+    const sent = mocks.updateProduct.mock.calls[0][1];
+    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(sent.img).toBe("https://example.com/old-back.jpg");
+    expect(sent.img2).toBe(null);
   });
 });
 
@@ -354,15 +358,14 @@ describe("ProductForm — event stage in a store with Events and other areas", (
 
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find(
-      (arg) => arg && typeof arg === "object" && "title" in arg,
-    );
-    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
-    expect(sent.eventStage).toBeUndefined();
-    expect(sent.eventDate).toBeUndefined();
+    const sent = mocks.updateProduct.mock.calls[0][1];
+    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(sent).not.toHaveProperty("title");
+    expect(sent).not.toHaveProperty("eventStage");
+    expect(sent).not.toHaveProperty("eventDate");
   });
 
-  it("limits live edits to title, price and quantity", async () => {
+  it("does not expose title or other metadata for live edits", async () => {
     const user = userEvent.setup();
     mocks.fetchMyProducts.mockResolvedValue([
       {
@@ -404,19 +407,18 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     expect(screen.queryByLabelText(/vendor/i)).not.toBeInTheDocument();
 
     const title = screen.getByLabelText(/title/i);
-    await user.clear(title);
-    await user.type(title, "Updated giveaway");
+    expect(title).toHaveAttribute("readonly");
+    expect(screen.queryByLabelText(/description/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find(
-      (arg) => arg && typeof arg === "object" && "title" in arg,
-    );
-    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
-    expect(sent.eventStage).toBeUndefined();
-    expect(sent.eventDate).toBeUndefined();
-    expect(sent.vendor).toBeUndefined();
+    const sent = mocks.updateProduct.mock.calls[0][1];
+    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(sent).not.toHaveProperty("title");
+    expect(sent).not.toHaveProperty("eventStage");
+    expect(sent).not.toHaveProperty("eventDate");
+    expect(sent).not.toHaveProperty("vendor");
   });
 
   it("drops the ticket stage again when the Events category is unticked", async () => {

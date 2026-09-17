@@ -11,6 +11,12 @@ const RANGE_OPTIONS = [
   { days: 90, label: "90 days" },
 ];
 
+const SCOPE_OPTIONS = [
+  { value: "ALL", label: "All sales" },
+  { value: "LOCAL", label: "Local" },
+  { value: "GLOBAL", label: "Global" },
+];
+
 const AREA_COLORS = ["#f05a47", "#f0a23b", "#168b68", "#2f6f91", "#7d5ca6", "#c25b83"];
 
 function money(value) {
@@ -123,6 +129,7 @@ function TrendChart({ timeline }) {
 
 const Analytics = () => {
   const [days, setDays] = useState(30);
+  const [scope, setScope] = useState("ALL");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -132,7 +139,7 @@ const Analytics = () => {
     let active = true;
     setLoading(true);
     setError(null);
-    fetchAnalyticsSummary(days)
+    fetchAnalyticsSummary(days, scope)
       .then((summary) => {
         if (active) setData(summary);
       })
@@ -145,7 +152,7 @@ const Analytics = () => {
     return () => {
       active = false;
     };
-  }, [days]);
+  }, [days, scope]);
 
   useEffect(() => {
     let active = true;
@@ -190,6 +197,18 @@ const Analytics = () => {
               key={option.days}
               className={days === option.days ? "is-active" : ""}
               onClick={() => setDays(option.days)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="analyticsRange analyticsScopeRange" role="group" aria-label="Sales scope">
+          {SCOPE_OPTIONS.map((option) => (
+            <button
+              type="button"
+              key={option.value}
+              className={scope === option.value ? "is-active" : ""}
+              onClick={() => setScope(option.value)}
             >
               {option.label}
             </button>

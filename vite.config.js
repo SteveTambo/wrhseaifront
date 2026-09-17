@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { VitePWA } from "vite-plugin-pwa";
@@ -47,7 +47,12 @@ function storeManifestDev() {
 // references, not string contents — the same effect, without the bug.
 export default defineConfig((configEnv) => {
   const isSsr = Boolean(configEnv.isSsrBuild || process.argv.includes("--ssr"));
+  const env = loadEnv(configEnv.mode, process.cwd(), "");
+  const hbxToUsdcRate = env.VITE_HBX_TO_USDC_RATE || env.HBX_TO_USDC_RATE;
   return {
+    define: {
+      "import.meta.env.VITE_HBX_TO_USDC_RATE": JSON.stringify(hbxToUsdcRate || ""),
+    },
     // react-router-dom's Node export resolves through `react-router/dom`,
     // while the static router lives in `react-router`; they carry separate
     // contexts in SSR. Point DOM imports at the core package for the server

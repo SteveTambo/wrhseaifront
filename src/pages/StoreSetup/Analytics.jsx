@@ -251,7 +251,7 @@ const Analytics = () => {
 
             <div className="analyticsPanel analyticsPanel--mix">
               <div className="analyticsPanelHeading">
-                <div><span className="analyticsKicker">Where it lands</span><h3>Sales by area</h3></div>
+                <div><span className="analyticsKicker">Marketplace mix</span><h3>Sales by marketplace area</h3></div>
               </div>
               {donut.length ? (
                 <div className="analyticsDonutLayout">
@@ -268,13 +268,13 @@ const Analytics = () => {
                     ))}
                   </div>
                 </div>
-              ) : <p className="analyticsEmpty">Sales by area will appear here after your first order.</p>}
+              ) : <p className="analyticsEmpty">Marketplace-area sales will appear here after your first order.</p>}
             </div>
           </div>
 
           <div className="analyticsPanel analyticsPanel--bars">
             <div className="analyticsPanelHeading">
-              <div><span className="analyticsKicker">Ranked performance</span><h3>Area leaderboard</h3></div>
+              <div><span className="analyticsKicker">Ranked performance</span><h3>Marketplace-area leaderboard</h3></div>
               <span className="analyticsPeriod">Sales share</span>
             </div>
             {donut.length ? donut.map((area) => (
@@ -283,7 +283,59 @@ const Analytics = () => {
                 <div className="analyticsBarTrack"><span style={{ width: `${Math.max(area.share, 1)}%`, backgroundColor: area.color }} /></div>
                 <div className="analyticsBarMeta">{Math.round(area.units)} units · {area.orders} orders</div>
               </div>
-            )) : <p className="analyticsEmpty">No area sales to rank yet.</p>}
+            )) : <p className="analyticsEmpty">No marketplace-area sales to rank yet.</p>}
+          </div>
+
+          <div className="analyticsInsightGrid">
+            <div className="analyticsPanel">
+              <div className="analyticsPanelHeading">
+                <div><span className="analyticsKicker">Community support</span><h3>Donations received</h3></div>
+                <span className="analyticsPeriod">Store-wide</span>
+              </div>
+              <strong className="analyticsInsightValue">{money(data?.donations?.amount)}</strong>
+              <div className="analyticsInsightMeta">
+                <span>{data?.donations?.count || 0} donations</span>
+                <span>{money(data?.donations?.average)} average</span>
+              </div>
+            </div>
+
+            <div className="analyticsPanel">
+              <div className="analyticsPanelHeading">
+                <div><span className="analyticsKicker">Checkout preference</span><h3>Payment mix</h3></div>
+                <span className="analyticsPeriod">Sales only</span>
+              </div>
+              {(data?.payments || []).length ? (
+                <div className="analyticsCompactList">
+                  {data.payments.map((payment) => (
+                    <div key={payment.method} className="analyticsCompactRow">
+                      <span>{payment.method}</span><strong>{money(payment.sales)}</strong><small>{payment.orders} orders</small>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="analyticsEmpty">Payment preferences will appear after your first sale.</p>}
+            </div>
+          </div>
+
+          <div className="analyticsPanel">
+            <div className="analyticsPanelHeading">
+              <div><span className="analyticsKicker">Event operations</span><h3>Ticket performance</h3></div>
+              <span className="analyticsPeriod">Tickets sold in this period</span>
+            </div>
+            {(data?.events || []).length ? (
+              <div className="analyticsCompactList">
+                {data.events.map((event) => {
+                  const admittedRate = event.sold ? Math.round((event.redeemed / event.sold) * 100) : 0;
+                  return (
+                    <div key={event.productId} className="analyticsEventRow">
+                      <div><strong>{event.title || `Event #${event.productId}`}</strong><small>{event.eventDate ? formatDate(new Date(event.eventDate)) : "Date unavailable"}</small></div>
+                      <div><strong>{event.sold}</strong><small>sold</small></div>
+                      <div><strong>{event.redeemed}</strong><small>admitted · {admittedRate}%</small></div>
+                      <div><strong>{event.valid}</strong><small>valid</small></div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : <p className="analyticsEmpty">Ticket performance will appear after tickets are sold.</p>}
           </div>
         </>
       )}

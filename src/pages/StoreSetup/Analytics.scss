@@ -51,6 +51,10 @@
   border-radius: 9px;
 }
 
+.analyticsScopeRange {
+  margin-top: 8px;
+}
+
 .analyticsRange button {
   border: 0;
   border-radius: 6px;
@@ -458,6 +462,10 @@
 
   .analyticsRange {
     width: 100%;
+  }
+
+  .analyticsScopeRange {
+    margin-top: -10px;
   }
 
   .analyticsRange button {

@@ -7,12 +7,26 @@ import {
   STORE_MANIFEST_PATH,
   buildStoreManifest,
 } from "./src/lib/storeManifest.js";
+import { securityHeadersMiddleware } from "./src/lib/securityHeaders.js";
+import { rateLimitMiddleware } from "./src/lib/rateLimit.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const port = process.env.PORT || 5173;
 
 async function createServer() {
   const app = express();
+
+  // This server almost always sits behind a proxy/load balancer (Render,
+  // Cloudflare, etc.) in any real deployment — without this, req.ip is the
+  // proxy's own address, and the rate limiter below would bucket every
+  // visitor together under one "IP". Harmless for local `npm run serve`.
+  app.set("trust proxy", true);
+
+  // Storefront hardening only — see src/lib/securityHeaders.js for why the
+  // CSP is scoped the way it is, and why this is not the payment trust
+  // boundary. Registered before every route so it applies to the manifest
+  // endpoint and the SSR catch-all alike.
+  app.use(securityHeadersMiddleware({ isProd }));
 
   let vite;
   if (!isProd) {
@@ -39,7 +53,13 @@ async function createServer() {
   // rather than the marketplace front page — see src/lib/storeManifest.js.
   // Registered before the SSR catch-all below, which would otherwise
   // answer it with HTML.
-  app.get(STORE_MANIFEST_PATH, (req, res) => {
+  app.get(
+    STORE_MANIFEST_PATH,
+    // Modest limit: a pinned storefront (PWA/Android shell) re-fetches its
+    // own manifest on every cold start, so this needs headroom above
+    // normal per-visitor traffic, not just abuse.
+    rateLimitMiddleware({ windowMs: 60_000, max: 120 }),
+    (req, res) => {
     const manifest = buildStoreManifest(new URL(req.originalUrl, "http://localhost").searchParams);
     if (!manifest) return res.status(404).type("text/plain").send("Not Found");
     return res
@@ -50,7 +70,14 @@ async function createServer() {
 
   // Express 5's path matcher requires a named wildcard. The braced form
   // includes `/` itself as well as every nested frontend route.
-  app.use("/{*splat}", async (req, res) => {
+  app.use(
+    "/{*splat}",
+    // Generous limit: this gates every page navigation a shopper makes
+    // (each one triggers a real SSR render), plus SEO/crawler traffic —
+    // not just abuse. Static assets never reach this: sirv (prod) or
+    // Vite's own middleware (dev) answers those first.
+    rateLimitMiddleware({ windowMs: 60_000, max: 300 }),
+    async (req, res) => {
     const url = req.originalUrl;
 
     try {

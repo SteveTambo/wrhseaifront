@@ -1,4 +1,5 @@
 import axios from "axios";
+import { attachIdempotentRetry } from "./lib/httpRetry";
 
 // Points at the multitenant Solana payments service (ivanatenant) — the
 // replacement for the old single-tenant wrhse-payments Strapi deployment.
@@ -24,4 +25,19 @@ import axios from "axios";
 //   VITE_PAYMENTS_API_URL   e.g. https://ivanaservertenant.onrender.com/api
 export const makePaymentsRequest = axios.create({
   baseURL: import.meta.env.VITE_PAYMENTS_API_URL,
+  // Hardening: bound how long a hung request can block the checkout UI.
+  // Deliberately generous — on-chain confirmation and wallet-approval waits
+  // already have their own timing in usePaymentFlow.js/Donate.jsx; this is
+  // just a ceiling on the plain HTTP round trip to this service, not on the
+  // wallet interaction itself.
+  timeout: 20000,
 });
+
+// GET-only retry with backoff — see src/lib/httpRetry.js. This client's
+// only GET is check-aml-eligibility (a safe, idempotent read); every write here —
+// build-payment-transaction, submit-payment-transaction, verify-payment — is
+// a POST and is therefore never auto-retried. Do not add a blanket retry
+// wrapper around those calls; see the payment-hardening assessment and this
+// file's own header comment on why a duplicated write here can race with
+// wallet-signing state or double-submit a transaction.
+attachIdempotentRetry(makePaymentsRequest);

@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  lazy,
+  Suspense,
+} from "react";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
@@ -16,7 +23,12 @@ import { Link, useLocation } from "react-router-dom";
 // everyone who never opens the cart.
 const Cart = lazy(() => import("../Cart/Cart"));
 import { useSelector, useDispatch } from "react-redux";
-import { selectIsAuthenticated, selectCurrentUser, logout, setCredentials } from "../../redux/authSlice";
+import {
+  selectIsAuthenticated,
+  selectCurrentUser,
+  logout,
+  setCredentials,
+} from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAccount } from "../../api/accountApi";
 import { fetchAreas } from "../../api/marketplaceApi";
@@ -129,13 +141,16 @@ const Navbar = () => {
     const NEW_ORDERS_POLL_MS = 10 * 60 * 1000;
     let cancelled = false;
     const checkForNewOrders = () => {
-      if (document.hidden || notMerchantUserRef.current === currentUser?.id) return;
+      if (document.hidden || notMerchantUserRef.current === currentUser?.id)
+        return;
       fetchMyOrders()
         .then(({ orders }) => {
           if (cancelled) return;
           const lastSeen = getLastSeenOrdersAt(currentUser?.id);
           const count = orders.filter(
-            (o) => o.status === "PLACED" && new Date(o.createdAt).getTime() > lastSeen,
+            (o) =>
+              o.status === "PLACED" &&
+              new Date(o.createdAt).getTime() > lastSeen,
           ).length;
           setNewOrdersCount(count);
         })
@@ -174,7 +189,9 @@ const Navbar = () => {
     const publish = (h) =>
       document.documentElement.style.setProperty("--navTotalH", `${h}px`);
     publish(nav.offsetHeight);
-    const observer = new ResizeObserver(([entry]) => publish(entry.target.offsetHeight));
+    const observer = new ResizeObserver(([entry]) =>
+      publish(entry.target.offsetHeight),
+    );
     observer.observe(nav);
     return () => observer.disconnect();
   }, []);
@@ -222,7 +239,8 @@ const Navbar = () => {
     if (!areasMenuOpen) return undefined;
 
     const onPointerDown = (event) => {
-      if (!areasMenuRef.current?.contains(event.target)) setAreasMenuOpen(false);
+      if (!areasMenuRef.current?.contains(event.target))
+        setAreasMenuOpen(false);
     };
     const onKeyDown = (event) => {
       if (event.key === "Escape") setAreasMenuOpen(false);
@@ -240,10 +258,22 @@ const Navbar = () => {
   // navigates. Registered innermost-last so the wallet picker, which can
   // be opened from inside the menu, wins over the menu itself.
   useBackButton(menuOpen, closeMobileMenu);
-  useBackButton(open, useCallback(() => setOpen(false), []));
-  useBackButton(accountMenuOpen, useCallback(() => setAccountMenuOpen(false), []));
-  useBackButton(walletModalOpen, useCallback(() => setWalletModalOpen(false), []));
-  useBackButton(areasMenuOpen, useCallback(() => setAreasMenuOpen(false), []));
+  useBackButton(
+    open,
+    useCallback(() => setOpen(false), []),
+  );
+  useBackButton(
+    accountMenuOpen,
+    useCallback(() => setAccountMenuOpen(false), []),
+  );
+  useBackButton(
+    walletModalOpen,
+    useCallback(() => setWalletModalOpen(false), []),
+  );
+  useBackButton(
+    areasMenuOpen,
+    useCallback(() => setAreasMenuOpen(false), []),
+  );
 
   // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
   const LOGOUT_ANIMATION_MS = 200;
@@ -389,12 +419,9 @@ const Navbar = () => {
           : addressOrPublicKey;
       const connection = new Connection(import.meta.env.VITE_SOLANA_RPC);
 
-      const accounts = await connection.getParsedTokenAccountsByOwner(
-        owner,
-        {
-          mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
-        },
-      );
+      const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
+        mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
+      });
 
       if (accounts.value.length > 0) {
         const balance =
@@ -522,16 +549,32 @@ const Navbar = () => {
             <div className="mobileMenuGrid">
               {isAuthenticated ? (
                 <>
-                  <Link className="link" to="/account/profile" onClick={closeMobileMenu}>
+                  <Link
+                    className="link"
+                    to="/account/profile"
+                    onClick={closeMobileMenu}
+                  >
                     Settings
                   </Link>
-                  <Link className="link" to="/account/payments" onClick={closeMobileMenu}>
+                  <Link
+                    className="link"
+                    to="/account/payments"
+                    onClick={closeMobileMenu}
+                  >
                     Payments
                   </Link>
-                  <Link className="link" to="/account/store" onClick={closeMobileMenu}>
+                  <Link
+                    className="link"
+                    to="/account/store"
+                    onClick={closeMobileMenu}
+                  >
                     My store
                   </Link>
-                  <button className="mobileMenuButton" onClick={handleLogout} disabled={loggingOut}>
+                  <button
+                    className="mobileMenuButton"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                  >
                     {loggingOut ? "Logging out…" : "Log out"}
                   </button>
                 </>
@@ -552,7 +595,9 @@ const Navbar = () => {
 
           <div className="mobileMenuSection mobileMenuActions">
             <button className="walletBtn" onClick={handleWalletButtonClick}>
-              {walletAddress ? `${formatBalance(usdcBalance)} USDC` : "Connect Wallet"}
+              {walletAddress
+                ? `${formatBalance(usdcBalance)} USDC`
+                : "Connect Wallet"}
             </button>
             <button
               className="mobileMenuButton"
@@ -644,7 +689,9 @@ const Navbar = () => {
             <Link className="link" to="/">
               WRHSE
             </Link>
-            <span className="devnetBadge" title="Solana Devnet">DEVNET</span>
+            <span className="devnetBadge" title="Solana Devnet">
+              DEVNET
+            </span>
           </div>
         </div>
         <div className="right">
@@ -678,7 +725,9 @@ const Navbar = () => {
                 )}
               </div>
               {accountMenuOpen && (
-                <div className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}>
+                <div
+                  className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}
+                >
                   {isAuthenticated ? (
                     <>
                       <span className="accountMenuLabel">
@@ -705,7 +754,11 @@ const Navbar = () => {
                       >
                         Store setup
                       </Link>
-                      <button className="accountMenuLogout" onClick={handleLogout} disabled={loggingOut}>
+                      <button
+                        className="accountMenuLogout"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                      >
                         {loggingOut ? "Logging out…" : "Log out"}
                       </button>
                     </>
@@ -789,12 +842,18 @@ const Navbar = () => {
                   <span
                     className={`walletStatus ${w.installed ? "installed" : ""}`}
                   >
-                    {w.installed ? "Detected" : w.canOpenInApp ? `Open in ${w.name}` : "Install"}
+                    {w.installed
+                      ? "Detected"
+                      : w.canOpenInApp
+                        ? `Open in ${w.name}`
+                        : "Install"}
                     {/* The one requirement this path has, said before the
                         tap rather than discovered afterwards: the link
                         opens the wallet's app, and there is no way for a
                         page to know whether it is there. */}
-                    {w.canOpenInApp && <span className="walletStatusHint">needs the app</span>}
+                    {w.canOpenInApp && (
+                      <span className="walletStatusHint">needs the app</span>
+                    )}
                   </span>
                 </button>
               ))}
@@ -807,4 +866,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
- 

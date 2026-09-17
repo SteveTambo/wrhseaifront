@@ -111,7 +111,7 @@ function TagGlyph({ className = "" }) {
 
 function CurrencyGraphic({ rate }) {
   const rateLabel =
-    rate > 0 ? `1 HBX = ${rate.toFixed(6)} USDC` : "Rate set at checkout";
+    rate > 0 ? `1 USDC = ${rate.toFixed(6)} HBX` : "Rate set at checkout";
 
   return (
     <div
@@ -692,7 +692,7 @@ function WhatIsWrhse() {
   });
 
   const countries = SUPPORTED_COUNTRIES.map(getCountryName);
-  const hbxToUsdcRate = Number(import.meta.env.VITE_HBX_TO_USDC_RATE);
+  const usdcToHbxRate = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
 
   return (
     <div className="whatIsWrhse">
@@ -1130,7 +1130,7 @@ function WhatIsWrhse() {
           </div>
 
           <Reveal className="wiwCurrencyStage" delay={120}>
-            <CurrencyGraphic rate={hbxToUsdcRate} />
+            <CurrencyGraphic rate={usdcToHbxRate} />
           </Reveal>
         </div>
 
@@ -1138,11 +1138,11 @@ function WhatIsWrhse() {
           <p>
             Conversion rate:{" "}
             <strong>
-              1 HBX ={" "}
-              {hbxToUsdcRate > 0
-                ? hbxToUsdcRate.toFixed(6)
+              1 USDC ={" "}
+              {usdcToHbxRate > 0
+                ? usdcToHbxRate.toFixed(6)
                 : "the store's configured rate"}{" "}
-              USDC
+              HBX
             </strong>
             . The live rate is applied at checkout, and the wallet shows the
             exact amount before you approve the transfer.

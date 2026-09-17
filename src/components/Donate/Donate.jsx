@@ -82,6 +82,10 @@ const Donate = ({ store }) => {
   const [error, setError] = useState(null);
   const [intentId, setIntentId] = useState(null);
   const [txSignature, setTxSignature] = useState(null);
+  // A verified blockchain payment must never be sent through the payment
+  // flow a second time just because recording it in WRHSE failed. Keep the
+  // exact idempotent payload here so the buyer can retry the record only.
+  const [pendingRecord, setPendingRecord] = useState(null);
   const [customer, setCustomer] = useState({
     name: "",
     email: "",
@@ -168,6 +172,7 @@ const Donate = ({ store }) => {
     setError(null);
     setIntentId(null);
     setTxSignature(null);
+    setPendingRecord(null);
     setConsentAccepted(false);
     setCustomer({
       name: "",
@@ -231,6 +236,26 @@ const Donate = ({ store }) => {
     } catch (err) {
       setPaymentError(getPaymentErrorMessage(err));
       return null;
+    }
+  };
+
+  const recordDonation = async (payload) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await recordOrder(payload);
+      setTxSignature(payload.txSignature);
+      setPendingRecord(null);
+      setStep(STEP.SUCCESS);
+    } catch (recordErr) {
+      console.error("Could not record donation order:", recordErr);
+      setTxSignature(payload.txSignature);
+      setPendingRecord(payload);
+      setPaymentError(
+        "Your donation was paid, but we could not record it yet. Do not pay again — use Retry recording donation.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -341,21 +366,19 @@ const Donate = ({ store }) => {
       );
 
       if (verifyRes.data?.success) {
-        setTxSignature(signature);
-        setStep(STEP.SUCCESS);
-        try {
-          await recordOrder({
-            id: orderId,
-            type: "donation",
-            storeId: store.id,
-            amountUsdc: parsedAmount,
-            paymentMethod: PAYMENT_METHOD,
-            txSignature: signature,
-            customer: { ...customer, country: detectedCountry },
-          });
-        } catch (recordErr) {
-          console.error("Could not record donation order:", recordErr);
-        }
+        await recordDonation({
+          // This is the required idempotent field in orderCreateSchema.
+          // The former `id` field was discarded by validation, so paid
+          // donations were rejected before they could reach analytics.
+          externalOrderId: orderId,
+          type: "donation",
+          storeId: store.id,
+          amountUsdc: parsedAmount,
+          paymentMethod: PAYMENT_METHOD,
+          walletAddress,
+          txSignature: signature,
+          customer: { ...customer, country: detectedCountry },
+        });
       } else {
         setPaymentError(
           "Payment could not be verified. Please contact support.",
@@ -638,7 +661,12 @@ const Donate = ({ store }) => {
               <Button
                 variant="contained"
                 className="donate-pay-btn"
-                disabled={loading || !countryEligible || !consentAccepted}
+                disabled={
+                  loading ||
+                  !countryEligible ||
+                  !consentAccepted ||
+                  Boolean(pendingRecord)
+                }
                 onClick={handlePayment}
                 startIcon={
                   loading ? (
@@ -648,8 +676,20 @@ const Donate = ({ store }) => {
               >
                 {loading
                   ? "Processing…"
-                  : `Donate ${parsedAmount.toFixed(2)} USDC`}
+                  : pendingRecord
+                    ? "Donation paid"
+                    : `Donate ${parsedAmount.toFixed(2)} USDC`}
               </Button>
+              {pendingRecord && (
+                <Button
+                  variant="outlined"
+                  className="donate-pay-btn"
+                  disabled={loading}
+                  onClick={() => recordDonation(pendingRecord)}
+                >
+                  Retry recording donation
+                </Button>
+              )}
             </DialogActions>
           </>
         )}

@@ -102,7 +102,18 @@ const Product = () => {
   // A sold-out ticket can't be bought whatever its stock says — the API
   // refuses it at checkout (wrhseapi's lib/checkoutLineItems.js).
   const isSoldOut = data?.eventStage === "sold_out";
-  const hasActionBar = data?.quantity > 0 && !isSoldOut;
+  const eventEndDate = data?.eventDate ? new Date(data.eventDate) : null;
+  const today = new Date();
+  const eventHasPassed =
+    data?.eventStage &&
+    eventEndDate &&
+    !Number.isNaN(eventEndDate.getTime()) &&
+    Date.UTC(
+      eventEndDate.getUTCFullYear(),
+      eventEndDate.getUTCMonth(),
+      eventEndDate.getUTCDate(),
+    ) < Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const hasActionBar = data?.quantity > 0 && !isSoldOut && !eventHasPassed;
   const actionBarRef = React.useRef(null);
 
   React.useEffect(() => {
@@ -308,7 +319,11 @@ const Product = () => {
                 </div>
               ) : (
                 <span className="out-of-stock">
-                  {isSoldOut ? "Sold out" : "No units available"}
+                  {eventHasPassed
+                    ? "Event ended"
+                    : isSoldOut
+                      ? "Sold out"
+                      : "No units available"}
                 </span>
               )}
 

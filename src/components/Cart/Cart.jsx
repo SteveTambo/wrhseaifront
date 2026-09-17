@@ -537,7 +537,9 @@ const Cart = ({ onClose }) => {
           ? {
               ...prev,
               tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
-              collectionCode: saved?.collectionCode || prev.collectionCode || null,
+              collectionCode: saved?.tickets?.length
+                ? null
+                : saved?.collectionCode || prev.collectionCode || null,
               store: saved?.store || prev.store || null,
             }
           : prev,
@@ -1380,8 +1382,8 @@ const Cart = ({ onClose }) => {
                 </Typography>
                 <Typography variant="body1" color="text.secondary">
                   {recordingOrder
-                    ? "Your payment is confirmed. We are sending your receipt with its collection QR code to "
-                    : "Your order has been confirmed. Your receipt with its collection QR code was sent to "}
+                    ? "Your payment is confirmed. We are sending your receipt to "
+                    : "Your order has been confirmed. Your receipt was sent to "}
                   <strong>{customer.email}.</strong>
                 </Typography>
                 {txSignature && (

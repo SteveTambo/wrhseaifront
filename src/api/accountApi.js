@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachSessionExpiry } from "../lib/sessionExpiry";
+import { attachApiErrorNormalizer } from "../lib/apiError";
 
 // withCredentials: true — the httpOnly token cookie authenticates these
 // calls, not a header this code has to attach.
@@ -8,6 +9,7 @@ const client = axios.create({
   withCredentials: true,
 });
 attachSessionExpiry(client);
+attachApiErrorNormalizer(client);
 
 export async function fetchAccount() {
   const { data } = await client.get("/account/me");

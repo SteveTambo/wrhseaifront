@@ -2,6 +2,7 @@ import axios from "axios";
 import { attachSessionExpiry } from "../lib/sessionExpiry";
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
+import { attachApiErrorNormalizer } from "../lib/apiError";
 
 // Store Setup — lets a logged-in merchant manage their own product catalog
 // directly. Two trust levels here:
@@ -26,6 +27,7 @@ const writeClient = axios.create({
 // saved" was this client meeting an expired session. See
 // lib/sessionExpiry.js.
 attachSessionExpiry(writeClient);
+attachApiErrorNormalizer(writeClient);
 
 function authHeaders(tenantApiKey) {
   return { headers: { "x-tenant-api-key": tenantApiKey } };

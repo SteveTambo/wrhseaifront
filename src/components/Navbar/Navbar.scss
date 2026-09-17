@@ -110,8 +110,29 @@
       flex: 0 0 auto;
       white-space: nowrap;
 
+      .logoLockup {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+
       .link {
         font-weight: bold;
+      }
+
+      .devnetBadge {
+        position: absolute;
+        top: -4px;
+        right: -29px;
+        padding: 3px 6px;
+        border-radius: 3px;
+        background: #f28c28;
+        color: #fff;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.1;
+        pointer-events: none;
       }
     }
 
@@ -631,6 +652,13 @@
       .center {
         font-size: 22px;
         letter-spacing: 1px;
+
+        .devnetBadge {
+          top: -3px;
+          right: -27px;
+          font-size: 7px;
+          padding: 3px 5px;
+        }
       }
 
       .item {
@@ -849,6 +877,13 @@
 
       .center {
         font-size: 18px;
+
+        .devnetBadge {
+          top: -2px;
+          right: -25px;
+          font-size: 6px;
+          padding: 3px 4px;
+        }
       }
 
       .item {

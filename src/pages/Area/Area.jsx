@@ -6,6 +6,7 @@ import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./Area.scss";
 import Card from "../../components/Card/Card";
 import CardSkeleton from "../../components/Card/CardSkeleton";
+import ErrorState from "../../components/ErrorState/ErrorState";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import useFetch from "../../hooks/useFetch";
@@ -219,7 +220,7 @@ const Area = () => {
           <div className="right">
             <h2>Products</h2>
             {productsError ? (
-              "Something went wrong!"
+              <ErrorState compact message="Please try again in a moment." />
             ) : productsLoading ? (
               <div className="areaProductGrid">
                 {Array.from({ length: 4 }).map((_, i) => (

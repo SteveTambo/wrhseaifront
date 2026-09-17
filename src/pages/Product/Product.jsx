@@ -159,6 +159,7 @@ const Product = () => {
     price: data.price,
     img: data.img,
     eventStage: data.eventStage,
+    eventDate: data.eventDate,
     isConsignment: data.isConsignment,
     supplierWallet: data.supplierWallet,
     tenantSlug: data.tenantSlug,
@@ -270,6 +271,11 @@ const Product = () => {
                 <span className={`stageBadge stageBadge--${data.eventStage}`}>
                   <ConfirmationNumberOutlinedIcon fontSize="inherit" />
                   {EVENT_STAGE_LABELS[data.eventStage]}
+                </span>
+              )}
+              {data?.eventStage && data?.eventDate && (
+                <span className="eventDate">
+                  Event ends {new Date(data.eventDate).toLocaleDateString()}
                 </span>
               )}
               <span className="price">${formatUsdc(data?.price)} USDC</span>

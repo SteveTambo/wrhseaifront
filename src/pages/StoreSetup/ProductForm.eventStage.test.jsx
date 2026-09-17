@@ -119,6 +119,9 @@ describe("ProductForm — event stage", () => {
     mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
     renderForm();
 
+    expect(
+      screen.getByText(/after publishing, only price and quantity can change/i),
+    ).toBeInTheDocument();
     await screen.findByLabelText(/ticket stage/i);
     await fillRequired(user);
     await user.click(screen.getByRole("button", { name: /add product/i }));

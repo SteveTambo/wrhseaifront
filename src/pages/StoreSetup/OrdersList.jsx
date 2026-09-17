@@ -6,6 +6,7 @@ import {
   archiveDeliveredOrders,
   collectOrder,
   fetchMyOrders,
+  markOrderDelivered,
 } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
@@ -67,6 +68,8 @@ const OrdersList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [confirmingDelivery, setConfirmingDelivery] = useState(null);
+  const [markingDelivered, setMarkingDelivered] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -192,6 +195,20 @@ const OrdersList = () => {
     } finally {
       setArchiving(false);
       setConfirmingArchive(false);
+    }
+  };
+
+  const handleMarkDelivered = async () => {
+    if (!confirmingDelivery) return;
+    setMarkingDelivered(true);
+    try {
+      await markOrderDelivered(confirmingDelivery.id);
+      load();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not mark the order as delivered.");
+    } finally {
+      setMarkingDelivered(false);
+      setConfirmingDelivery(null);
     }
   };
 
@@ -383,6 +400,15 @@ const OrdersList = () => {
                     >
                       {o.status === "DELIVERED" ? "Delivered" : "Placed"}
                     </span>
+                    {o.status === "PLACED" && (
+                      <button
+                        type="button"
+                        className="storeSetupMarkDeliveredBtn"
+                        onClick={() => setConfirmingDelivery(o)}
+                      >
+                        Mark delivered
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -408,6 +434,20 @@ const OrdersList = () => {
         busy={archiving}
         onConfirm={handleClearDelivered}
         onClose={() => setConfirmingArchive(false)}
+      />
+      <ConfirmDialog
+        open={Boolean(confirmingDelivery)}
+        title="Mark order as delivered?"
+        message={
+          confirmingDelivery
+            ? `Confirm that order ${confirmingDelivery.externalOrderId} has been handed to the customer. This action will be recorded in the merchant audit history.`
+            : ""
+        }
+        confirmLabel="Yes, mark delivered"
+        confirmColor="primary"
+        busy={markingDelivered}
+        onConfirm={handleMarkDelivered}
+        onClose={() => setConfirmingDelivery(null)}
       />
     </div>
   );

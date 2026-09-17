@@ -200,6 +200,13 @@ export async function collectOrder(code) {
   return postScan("collect", code, `/orders/collect/${encodeURIComponent(code)}`);
 }
 
+// PATCH /orders/:id/deliver — merchant-confirmed delivery fallback for an
+// order whose collection code cannot be used.
+export async function markOrderDelivered(id) {
+  const { data } = await writeClient.patch(`/orders/${id}/deliver`, {}, withAccount);
+  return data;
+}
+
 // PATCH /orders/archive-delivered — bulk-hides every DELIVERED order
 // from the default fetchMyOrders list. Nothing is deleted server-side —
 // see the schema comment on Order.archivedAt.

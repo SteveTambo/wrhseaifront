@@ -186,6 +186,24 @@ export default defineConfig((configEnv) => {
       // vi.resetModules(), so every hook pays a cold module-graph load. On a
       // busy machine that overran vitest's 10s default and failed the hook.
       hookTimeout: 30_000,
+      coverage: {
+        provider: "v8",
+        reporter: ["text", "text-summary", "html"],
+        // A floor, not a target: this locks in the coverage the suite
+        // already has (see src/lib and src/redux's *.test.js files) so a
+        // future PR can't silently delete or hollow out tests. It is not
+        // "80% is good code" — most components (pages/, most of
+        // components/) have no tests at all yet, which is exactly the gap
+        // `npm run test:coverage`'s HTML report is for. Raise these
+        // numbers as coverage grows; never lower them to make a red build
+        // pass.
+        thresholds: {
+          statements: 25,
+          lines: 25,
+          functions: 35,
+          branches: 65,
+        },
+      },
     },
   };
 });

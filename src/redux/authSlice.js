@@ -10,18 +10,36 @@ import { createSlice } from "@reduxjs/toolkit";
 // ONLY the storefront-account login — it has nothing to do with the
 // tenant's ivanaservertenant payments API key, which is never stored
 // here (see pages/AccountPayments).
+/**
+ * @typedef {Object} AuthUser
+ * @property {string|number} id
+ * @property {string} username
+ * @property {string} email
+ * @property {string} [createdAt]
+ */
+
+/** @typedef {Object} AuthState
+ * @property {AuthUser|null} user
+ */
+
+/** @type {AuthState} */
 const initialState = {
-  user: null, // { id, username, email, createdAt } — whatever /api/auth/* returns
+  user: null, // whatever /api/auth/* returns
 };
 
 export const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    /**
+     * @param {AuthState} state
+     * @param {{payload: {user: AuthUser}}} action
+     */
     setCredentials: (state, action) => {
       const { user } = action.payload;
       state.user = user;
     },
+    /** @param {AuthState} state */
     logout: (state) => {
       state.user = null;
     },
@@ -30,7 +48,9 @@ export const authSlice = createSlice({
 
 export const { setCredentials, logout } = authSlice.actions;
 
+/** @param {{auth: AuthState}} state */
 export const selectIsAuthenticated = (state) => !!state.auth.user;
+/** @param {{auth: AuthState}} state */
 export const selectCurrentUser = (state) => state.auth.user;
 
 export default authSlice.reducer;

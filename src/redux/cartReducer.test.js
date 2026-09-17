@@ -1,0 +1,80 @@
+import { describe, it, expect } from "vitest";
+import cartReducer, {
+  addToCart,
+  updateQuantity,
+  removeItem,
+  resetCart,
+} from "./cartReducer";
+
+const baseItem = { id: "p1", title: "Chair", price: 10 };
+
+describe("cartReducer", () => {
+  it("adds a new item with safe defaults for the optional fields", () => {
+    const state = cartReducer(undefined, addToCart(baseItem));
+    expect(state.products).toEqual([
+      {
+        id: "p1",
+        title: "Chair",
+        desc: undefined,
+        img: undefined,
+        price: 10,
+        eventStage: null,
+        isConsignment: false,
+        supplierWallet: null,
+        quantity: 1,
+        tenantSlug: null,
+        areaIds: [],
+      },
+    ]);
+  });
+
+  it("adds to the existing quantity instead of capping at 1 when added again", () => {
+    let state = cartReducer(undefined, addToCart({ ...baseItem, quantity: 2 }));
+    state = cartReducer(state, addToCart({ ...baseItem, quantity: 3 }));
+    expect(state.products).toHaveLength(1);
+    expect(state.products[0].quantity).toBe(5);
+  });
+
+  it("refreshes consignment/wallet/area fields on an existing item rather than ignoring the update", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(
+      state,
+      addToCart({
+        ...baseItem,
+        isConsignment: true,
+        supplierWallet: "wallet123",
+        areaIds: ["a1"],
+      }),
+    );
+    expect(state.products[0]).toMatchObject({
+      isConsignment: true,
+      supplierWallet: "wallet123",
+      areaIds: ["a1"],
+    });
+  });
+
+  it("updateQuantity sets a new quantity for an existing item", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(state, updateQuantity({ id: "p1", quantity: 4 }));
+    expect(state.products[0].quantity).toBe(4);
+  });
+
+  it("updateQuantity to zero or below removes the item, rather than leaving a 0-quantity row", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(state, updateQuantity({ id: "p1", quantity: 0 }));
+    expect(state.products).toEqual([]);
+  });
+
+  it("removeItem drops only the matching product", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(state, addToCart({ ...baseItem, id: "p2" }));
+    state = cartReducer(state, removeItem("p1"));
+    expect(state.products.map((p) => p.id)).toEqual(["p2"]);
+  });
+
+  it("resetCart empties the cart", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(state, resetCart());
+    expect(state.products).toEqual([]);
+  });
+});

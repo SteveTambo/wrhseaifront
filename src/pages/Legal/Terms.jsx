@@ -17,7 +17,7 @@ const Terms = () => (
       <p>
         WRHSE is a Web3 marketplace: a shared platform where independent
         merchants ("Stores") list and sell products directly to buyers.
-        Items are paid for in USDC, USDT, or $HBX via a connected Solana
+        Items are paid for in USDC or $HBX via a connected Solana
         wallet. WRHSE provides the storefront, checkout, and payment
         infrastructure — each Store is responsible for its own product
         listings, descriptions, pricing, fulfillment, shipping, and customer

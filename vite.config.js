@@ -48,10 +48,11 @@ function storeManifestDev() {
 export default defineConfig((configEnv) => {
   const isSsr = Boolean(configEnv.isSsrBuild || process.argv.includes("--ssr"));
   const env = loadEnv(configEnv.mode, process.cwd(), "");
-  const hbxToUsdcRate = env.VITE_HBX_TO_USDC_RATE || env.HBX_TO_USDC_RATE;
+  const usdcToHbxRate =
+    env.VITE_USDC_TO_HBX_RATE || env.USDC_TO_HBX_RATE;
   return {
     define: {
-      "import.meta.env.VITE_HBX_TO_USDC_RATE": JSON.stringify(hbxToUsdcRate || ""),
+      "import.meta.env.VITE_USDC_TO_HBX_RATE": JSON.stringify(usdcToHbxRate || ""),
     },
     // react-router-dom's Node export resolves through `react-router/dom`,
     // while the static router lives in `react-router`; they carry separate

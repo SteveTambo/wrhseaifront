@@ -79,12 +79,12 @@ import {
 // transaction itself.
 const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
 const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
-const HBX_TO_USDC_RATE = Number(import.meta.env.VITE_HBX_TO_USDC_RATE);
+const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
 
 const paidAmountForOrder = (order) => {
   const total = Number(order?.totals?.total || 0);
-  return order?.paymentMethod === "HBX" && HBX_TO_USDC_RATE > 0
-    ? total * HBX_TO_USDC_RATE
+  return order?.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
+    ? total * USDC_TO_HBX_RATE
     : total;
 };
 // Client-side ESTIMATE only, for display before checkout — the actual split
@@ -432,7 +432,7 @@ const Cart = ({ onClose }) => {
   const totalAmount = () => netAmount() + vatAmount() + transactionFee();
 
   const hbxAmount = () =>
-    HBX_TO_USDC_RATE > 0 ? totalAmount() * HBX_TO_USDC_RATE : null;
+    USDC_TO_HBX_RATE > 0 ? totalAmount() * USDC_TO_HBX_RATE : null;
 
   // ─── Consignment / supplier settlement helpers ────────────────────────────
   // Expects each product in the cart to carry `isConsignment` (bool) and
@@ -533,6 +533,7 @@ const Cart = ({ onClose }) => {
         items: order.items,
         customer: order.customer,
         totalAmount: order.totals.total,
+        hbxRate: USDC_TO_HBX_RATE,
         paymentMethod: order.paymentMethod,
         walletAddress: order.walletAddress,
         externalOrderId: order.orderId,

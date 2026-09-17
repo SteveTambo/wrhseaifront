@@ -25,6 +25,7 @@ export const cartSlice = createSlice({
         supplierWallet = null,
         quantity = 1,
         tenantSlug = null,
+        areaIds = [],
       } = action.payload;
 
       const existing = state.products.find((item) => item.id === id);
@@ -38,6 +39,7 @@ export const cartSlice = createSlice({
         existing.supplierWallet = supplierWallet;
         existing.eventStage = eventStage;
         existing.tenantSlug = tenantSlug;
+        existing.areaIds = areaIds;
       } else {
         state.products.push({
           id,
@@ -50,6 +52,7 @@ export const cartSlice = createSlice({
           supplierWallet,
           quantity,
           tenantSlug,
+          areaIds,
         });
       }
     },

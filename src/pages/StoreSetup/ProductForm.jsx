@@ -62,6 +62,20 @@ const IconTag = () => (
     <circle cx="8.5" cy="8.5" r="1.4" />
   </svg>
 );
+const IconInfo = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 10.5v5M12 7.5h.01" />
+  </svg>
+);
 const IconAlignLeft = () => (
   <svg
     viewBox="0 0 24 24"
@@ -516,6 +530,16 @@ const ProductForm = () => {
             missing) — you can still save a product without photos and add them
             later.
           </span>
+        )}
+
+        {isEditMode && (
+          <div className="productEditNotice" role="note">
+            <IconInfo />
+            <span>
+              Published products: only price and quantity can change. Delete
+              and recreate to change anything else.
+            </span>
+          </div>
         )}
 
         <div className="wrapper">

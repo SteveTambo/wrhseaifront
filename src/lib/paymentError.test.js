@@ -25,4 +25,24 @@ describe("getPaymentErrorMessage", () => {
       "No payment config.",
     );
   });
+
+  it("explains when HBX is not configured", () => {
+    expect(
+      getPaymentErrorMessage({
+        response: { data: { error: { code: "HBX_NOT_CONFIGURED" } } },
+      }),
+    ).toMatch(/HBX payments are not configured/i);
+  });
+
+  it("explains when the buyer has no HBX token account", () => {
+    expect(
+      getPaymentErrorMessage({
+        response: {
+          data: {
+            error: { details: { message: "Associated token account not found" } },
+          },
+        },
+      }),
+    ).toMatch(/HBX token account/i);
+  });
 });

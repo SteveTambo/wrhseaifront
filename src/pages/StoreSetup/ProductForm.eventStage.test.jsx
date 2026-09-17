@@ -313,6 +313,9 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       </MemoryRouter>,
     );
 
+    // fetchMyProducts resolves asynchronously; wait for the product to
+    // actually load (and the form to render) before asserting on it.
+    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
 

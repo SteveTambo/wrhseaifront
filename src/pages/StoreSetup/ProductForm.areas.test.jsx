@@ -109,6 +109,12 @@ describe("ProductForm — area toggle", () => {
       // Out of sight but still ticked, and counted on its toggle.
       expect(toggle("Fashion")).toHaveTextContent("Fashion1");
 
+      // Ticking an Events category makes this an event listing, which
+      // requires an end date before the native form will submit.
+      const eventDate = screen.getByLabelText(/event end date/i);
+      await user.clear(eventDate);
+      await user.type(eventDate, "2026-10-01");
+
       await user.click(screen.getByRole("button", { name: /add product/i }));
 
       await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());

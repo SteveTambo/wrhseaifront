@@ -451,7 +451,6 @@ const Donate = ({ store }) => {
                 >
                   <MenuItem value="USDC">USDC</MenuItem>
                   <MenuItem value="HBX">$HBX</MenuItem>
-                  <MenuItem value="USDT">USDT</MenuItem>
                 </Select>
               </FormControl>
             </DialogContent>

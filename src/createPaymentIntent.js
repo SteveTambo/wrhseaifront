@@ -1,4 +1,7 @@
 import axios from "axios";
+import { attachApiErrorNormalizer } from "./lib/apiError";
+
+attachApiErrorNormalizer(axios);
 
 // ─── createPaymentIntent ───────────────────────────────────────────────────
 // The multitenant payments backend (ivanatenant) requires every order to

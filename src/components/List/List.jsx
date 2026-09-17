@@ -2,6 +2,7 @@ import React from "react";
 import "./List.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
+import ErrorState from "../ErrorState/ErrorState";
 import useFetch from "../../hooks/useFetch";
 
 // tenantSlug scopes the product feed to one store's page. categories/
@@ -23,7 +24,7 @@ const List = ({ tenantSlug, shareToken, areaSlug, categories = [], subCats = [],
   return (
     <div className="list">
       {error ? (
-        "Something went wrong!"
+        <ErrorState compact message="Please try again in a moment." />
       ) : loading ? (
         Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
       ) : data?.length === 0 ? (

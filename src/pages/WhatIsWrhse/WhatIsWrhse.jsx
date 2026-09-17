@@ -6,7 +6,10 @@ import "./WhatIsWrhse.scss";
 // read from the same module the delivery step uses, so this page can't
 // drift from what a buyer is really allowed to do. Anywhere else and the
 // Pay button never enables (see Cart.jsx's countryEligible).
-import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
+import {
+  SUPPORTED_COUNTRIES,
+  getCountryName,
+} from "../../lib/deliveryLocations";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 
 // Reveals run off IntersectionObserver rather than a scroll handler: one
@@ -71,7 +74,11 @@ function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
 // next time the real screens change.
 function Phone({ children, className = "", label }) {
   return (
-    <div className={`wiwPhone ${className}`.trim()} role="img" aria-label={label}>
+    <div
+      className={`wiwPhone ${className}`.trim()}
+      role="img"
+      aria-label={label}
+    >
       <div className="wiwPhoneScreen">
         <div className="wiwPhoneBar" aria-hidden="true">
           <span />
@@ -99,6 +106,42 @@ function TagGlyph({ className = "" }) {
       <path d="M20.6 13.1l-7.5 7.5a2 2 0 0 1-2.8 0l-7-7a2 2 0 0 1-.6-1.4V4.5a1.5 1.5 0 0 1 1.5-1.5h7.7a2 2 0 0 1 1.4.6l7.3 7.3a2 2 0 0 1 0 2.2z" />
       <circle cx="7.8" cy="7.8" r="1.3" />
     </svg>
+  );
+}
+
+function CurrencyGraphic({ rate }) {
+  const rateLabel =
+    rate > 0 ? `1 HBX = ${rate.toFixed(6)} USDC` : "Rate set at checkout";
+
+  return (
+    <div
+      className="wiwCurrencyGraphic"
+      role="img"
+      aria-label={`Payment conversion: ${rateLabel}`}
+    >
+      <div className="wiwCurrencyOrbit wiwCurrencyOrbit--hbx">
+        <span className="wiwCurrencySymbol">H</span>
+        <small>HBX</small>
+      </div>
+      <div className="wiwCurrencyExchange" aria-hidden="true">
+        <span className="wiwCurrencyLine" />
+        <strong>&harr;</strong>
+        <span className="wiwCurrencyLine" />
+      </div>
+      <div className="wiwCurrencyOrbit wiwCurrencyOrbit--usdc">
+        <span className="wiwCurrencySymbol">$</span>
+        <small>USDC</small>
+      </div>
+      <div className="wiwCurrencyRate">{rateLabel}</div>
+      <div
+        className="wiwCurrencyTrail wiwCurrencyTrail--one"
+        aria-hidden="true"
+      />
+      <div
+        className="wiwCurrencyTrail wiwCurrencyTrail--two"
+        aria-hidden="true"
+      />
+    </div>
   );
 }
 
@@ -206,11 +249,28 @@ function TicketGraphic() {
       <rect width="300" height="420" rx="10" fill="#fff" />
 
       {/* Header */}
-      <path d="M0 10a10 10 0 0 1 10-10h280a10 10 0 0 1 10 10v46H0z" fill="#0a0a0a" />
-      <text x="22" y="36" fill="#fff" fontSize="19" fontWeight="800" letterSpacing="0.5">
+      <path
+        d="M0 10a10 10 0 0 1 10-10h280a10 10 0 0 1 10 10v46H0z"
+        fill="#0a0a0a"
+      />
+      <text
+        x="22"
+        y="36"
+        fill="#fff"
+        fontSize="19"
+        fontWeight="800"
+        letterSpacing="0.5"
+      >
         WRHSE
       </text>
-      <text x="278" y="34" fill="#fff" fontSize="10.5" fontWeight="700" textAnchor="end">
+      <text
+        x="278"
+        y="34"
+        fill="#fff"
+        fontSize="10.5"
+        fontWeight="700"
+        textAnchor="end"
+      >
         ADMIT ONE
       </text>
 
@@ -236,7 +296,14 @@ function TicketGraphic() {
           <QrFinder x={QR_MODULES - QR_FINDER} y={0} />
           <QrFinder x={0} y={QR_MODULES - QR_FINDER} />
           {QR_CELLS.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#111" />
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="1"
+              height="1"
+              fill="#111"
+            />
           ))}
         </g>
       </g>
@@ -255,7 +322,14 @@ function TicketGraphic() {
         Order 527610ab-65f9-4143-82e0-8c1c514ab8f8
       </text>
 
-      <line x1="22" y1="392" x2="278" y2="392" stroke="#ececec" strokeDasharray="3 3" />
+      <line
+        x1="22"
+        y1="392"
+        x2="278"
+        y2="392"
+        stroke="#ececec"
+        strokeDasharray="3 3"
+      />
       <text x="150" y="408" fill="#9a9a9a" fontSize="9" textAnchor="middle">
         Valid for one admission. Scannable at the door.
       </text>
@@ -351,7 +425,14 @@ function ReceiptGraphic() {
       <text x="22" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700">
         Total
       </text>
-      <text x="278" y="230" fill="#0a0a0a" fontSize="9.5" fontWeight="700" textAnchor="end">
+      <text
+        x="278"
+        y="230"
+        fill="#0a0a0a"
+        fontSize="9.5"
+        fontWeight="700"
+        textAnchor="end"
+      >
         $176.40 USDC
       </text>
 
@@ -377,7 +458,14 @@ function ReceiptGraphic() {
           <QrFinder x={QR_MODULES - QR_FINDER} y={0} />
           <QrFinder x={0} y={QR_MODULES - QR_FINDER} />
           {QR_CELLS.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#111" />
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="1"
+              height="1"
+              fill="#111"
+            />
           ))}
         </g>
       </g>
@@ -509,7 +597,7 @@ const COLLECT_STEPS = [
   },
   {
     title: "The scan is what marks it collected",
-    body: "First scan hands it over and stamps the moment. A second scan of the same order says it's already been collected, and tells you exactly when — so \"I never got it\" is settled on the spot rather than argued about later.",
+    body: 'First scan hands it over and stamps the moment. A second scan of the same order says it\'s already been collected, and tells you exactly when — so "I never got it" is settled on the spot rather than argued about later.',
   },
   {
     title: "No scan, no handover",
@@ -579,7 +667,7 @@ const MERCHANT_ASSISTANT_POINTS = [
   },
   {
     title: "It knows your numbers",
-    body: "\"How many orders today\" or \"tickets sold for <event>\" get a real count back. Revenue too, filtered by today, yesterday, this week or this month.",
+    body: '"How many orders today" or "tickets sold for <event>" get a real count back. Revenue too, filtered by today, yesterday, this week or this month.',
   },
   {
     title: "The same chat, a different mode",
@@ -604,6 +692,7 @@ function WhatIsWrhse() {
   });
 
   const countries = SUPPORTED_COUNTRIES.map(getCountryName);
+  const hbxToUsdcRate = Number(import.meta.env.VITE_HBX_TO_USDC_RATE);
 
   return (
     <div className="whatIsWrhse">
@@ -678,14 +767,20 @@ function WhatIsWrhse() {
                 page, so an all-clothing one says "fashion marketplace"
                 before the copy gets a chance to say otherwise. */}
             <div className="wiwMockCards" aria-hidden="true">
-              <div className="wiwMockCard wiwFloat" style={{ "--wiw-float": "0s" }}>
+              <div
+                className="wiwMockCard wiwFloat"
+                style={{ "--wiw-float": "0s" }}
+              >
                 <span className="wiwMockThumb" />
                 <div>
                   <strong>Tailored shirt</strong>
                   <em>Made to order</em>
                 </div>
               </div>
-              <div className="wiwMockCard wiwFloat" style={{ "--wiw-float": "1.4s" }}>
+              <div
+                className="wiwMockCard wiwFloat"
+                style={{ "--wiw-float": "1.4s" }}
+              >
                 <span className="wiwMockThumb wiwMockThumb--alt" />
                 <div>
                   <strong>Live session · ticket</strong>
@@ -710,8 +805,8 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              It&apos;s split into areas — Fashion, Merchandise, Accessories
-              and Events. Each holds the storefronts trading in it, and each
+              It&apos;s split into areas — Fashion, Merchandise, Accessories and
+              Events. Each holds the storefronts trading in it, and each
               storefront is run by whoever is actually behind the work.
             </p>
           </Reveal>
@@ -739,15 +834,16 @@ function WhatIsWrhse() {
               <p>
                 Checkout is a transfer you sign yourself. Connect Phantom or
                 Solflare on the web, or your Mobile Wallet on Android, approve
-                the payment, and it settles on Solana devnet in a couple of seconds.
+                the payment, and it settles on Solana devnet in a couple of
+                seconds.
               </p>
             </Reveal>
             <Reveal className="wiwLead" delay={220}>
               <p>
-                WRHSE never sees a card number, because there isn't one — and
-                it never holds your keys. Every order links out to its
-                transaction on Solscan, so the receipt isn't something you have
-                to take our word for.
+                WRHSE never sees a card number, because there isn't one — and it
+                never holds your keys. Every order links out to its transaction
+                on Solscan, so the receipt isn't something you have to take our
+                word for.
               </p>
             </Reveal>
 
@@ -782,8 +878,8 @@ function WhatIsWrhse() {
                 <div>
                   <strong>Pay in USDC</strong>
                   <p>
-                    Or $HBX. You approve the exact amount in your own
-                    wallet — nothing is charged to you afterwards.
+                    Or $HBX. You approve the exact amount in your own wallet —
+                    nothing is charged to you afterwards.
                   </p>
                 </div>
               </li>
@@ -792,12 +888,12 @@ function WhatIsWrhse() {
                 <div>
                   <strong>Download your receipt</strong>
                   <p>
-                    A PDF with the order, the items, VAT and the total — and
-                    the Solana transaction signature that paid for it, with
-                    its Solscan link. Proof of payment you can hand to an
-                    accountant or an auditor and have them verify on-chain
-                    themselves. It also carries the QR you show to collect
-                    the order, so keep it.
+                    A PDF with the order, the items, VAT and the total — and the
+                    Solana transaction signature that paid for it, with its
+                    Solscan link. Proof of payment you can hand to an accountant
+                    or an auditor and have them verify on-chain themselves. It
+                    also carries the QR you show to collect the order, so keep
+                    it.
                   </p>
                 </div>
               </li>
@@ -806,10 +902,10 @@ function WhatIsWrhse() {
                 <div>
                   <strong>They take it from there</strong>
                   <p>
-                    Your details go to the storefront you bought from — to
-                    ship it, fit it, or put you on the door. Collecting in
-                    person? They scan the QR on your receipt as they hand it
-                    over, and that&apos;s what closes the order.
+                    Your details go to the storefront you bought from — to ship
+                    it, fit it, or put you on the door. Collecting in person?
+                    They scan the QR on your receipt as they hand it over, and
+                    that&apos;s what closes the order.
                   </p>
                 </div>
               </li>
@@ -835,13 +931,12 @@ function WhatIsWrhse() {
               <p>
                 Tapping <strong>Open in Phantom</strong> or{" "}
                 <strong>Open in Solflare</strong> follows that wallet&apos;s
-                deep link — a universal link that hands the app the exact
-                WRHSE page you&apos;re on, and reopens it inside the
-                wallet&apos;s own browser. There the wallet is present, so
-                connecting, approving and confirming all happen in one
-                place: you finish the purchase inside Phantom or Solflare
-                and never bounce back out to a browser tab that has lost
-                your session.
+                deep link — a universal link that hands the app the exact WRHSE
+                page you&apos;re on, and reopens it inside the wallet&apos;s own
+                browser. There the wallet is present, so connecting, approving
+                and confirming all happen in one place: you finish the purchase
+                inside Phantom or Solflare and never bounce back out to a
+                browser tab that has lost your session.
               </p>
             </Reveal>
           </div>
@@ -864,7 +959,9 @@ function WhatIsWrhse() {
                   either side of the link is the whole point of the
                   diagram, so it gets drawn rather than described. */}
               <div className="wiwHandoffCart" aria-hidden="true">
-                <span className="wiwHandoffCartTitle">Your cart &middot; 2 items</span>
+                <span className="wiwHandoffCartTitle">
+                  Your cart &middot; 2 items
+                </span>
                 <span className="wiwHandoffItem">
                   <i className="wiwMockThumb" />
                   <span className="wiwHandoffItemText">
@@ -935,7 +1032,9 @@ function WhatIsWrhse() {
                 </span>
               </div>
               <div className="wiwHandoffCart" aria-hidden="true">
-                <span className="wiwHandoffCartTitle">Your cart &middot; 2 items</span>
+                <span className="wiwHandoffCartTitle">
+                  Your cart &middot; 2 items
+                </span>
                 <span className="wiwHandoffItem">
                   <i className="wiwMockThumb" />
                   <span className="wiwHandoffItemText">
@@ -985,9 +1084,9 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead wiwHandoffTail" delay={200}>
             <p>
               On the Android app there is no browser to hand off from, so it
-              uses the Mobile Wallet Adapter instead: tapping connect brings
-              up Android&apos;s own picker of the wallets on your phone, and
-              the same approval screen comes from whichever one you choose.
+              uses the Mobile Wallet Adapter instead: tapping connect brings up
+              Android&apos;s own picker of the wallets on your phone, and the
+              same approval screen comes from whichever one you choose.
             </p>
           </Reveal>
         </div>
@@ -998,6 +1097,55 @@ function WhatIsWrhse() {
             {countries[countries.length - 1]}. Checkout only opens for a
             delivery address in one of them, rather than taking an order that
             can&apos;t be fulfilled.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* --------------------------------------------------------- Payments */}
+      <section className="wiwSection wiwSection--payments">
+        <div className="wiwPaymentsGrid">
+          <div className="wiwSectionHead wiwSectionHead--left">
+            <Reveal className="wiwKicker">Two ways to pay</Reveal>
+            <Reveal as="h2" className="wiwTitle" delay={80}>
+              Choose your <span>currency.</span>
+            </Reveal>
+            <Reveal className="wiwLead" delay={160}>
+              <p>
+                Pay in USDC, the stablecoin that keeps the checkout total
+                steady, or use $HBX, our platform token. Both payments are
+                approved from your own Solana wallet and settle on the same
+                network.
+              </p>
+            </Reveal>
+            <Reveal className="wiwPaymentOptions" delay={240}>
+              <div className="wiwPaymentOption">
+                <strong>USDC</strong>
+                <span>Stablecoin pricing</span>
+              </div>
+              <div className="wiwPaymentOption wiwPaymentOption--hbx">
+                <strong>$HBX</strong>
+                <span>WRHSE platform token</span>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal className="wiwCurrencyStage" delay={120}>
+            <CurrencyGraphic rate={hbxToUsdcRate} />
+          </Reveal>
+        </div>
+
+        <Reveal className="wiwPaymentNote" delay={320}>
+          <p>
+            Conversion rate:{" "}
+            <strong>
+              1 HBX ={" "}
+              {hbxToUsdcRate > 0
+                ? hbxToUsdcRate.toFixed(6)
+                : "the store's configured rate"}{" "}
+              USDC
+            </strong>
+            . The live rate is applied at checkout, and the wallet shows the
+            exact amount before you approve the transfer.
           </p>
         </Reveal>
       </section>
@@ -1016,8 +1164,8 @@ function WhatIsWrhse() {
             <p>
               There&apos;s an assistant on every screen. Ask it how payment
               works, where a storefront ships to, or what happens if an order
-              arrives wrong, and it answers straight — or hands you the
-              listings it found.
+              arrives wrong, and it answers straight — or hands you the listings
+              it found.
             </p>
           </Reveal>
         </div>
@@ -1035,7 +1183,10 @@ function WhatIsWrhse() {
               >
                 how do I pay?
               </div>
-              <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "0.7s" }}>
+              <div
+                className="wiwBubble wiwChatStep"
+                style={{ "--wiw-step": "0.7s" }}
+              >
                 In USDC from your own Solana wallet — you approve the transfer
                 yourself. $HBX works too.
               </div>
@@ -1045,7 +1196,10 @@ function WhatIsWrhse() {
               >
                 where do you deliver?
               </div>
-              <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "1.95s" }}>
+              <div
+                className="wiwBubble wiwChatStep"
+                style={{ "--wiw-step": "1.95s" }}
+              >
                 Kenya, Nigeria, South Africa, the UAE and the US — each
                 storefront sets its own range within that.
                 <span className="wiwBubbleBtn">Browse storefronts &#8594;</span>
@@ -1088,7 +1242,9 @@ function WhatIsWrhse() {
 
           <div className="wiwAssistantStage" ref={merchantChatRef}>
             <Reveal className="wiwAssistantPanel">
-              <div className={`wiwChat ${merchantChatShown ? "isPlaying" : ""}`}>
+              <div
+                className={`wiwChat ${merchantChatShown ? "isPlaying" : ""}`}
+              >
                 <div className="wiwChatHead">
                   <span className="wiwChatName">WRHSE Assistant</span>
                 </div>
@@ -1099,9 +1255,12 @@ function WhatIsWrhse() {
                 >
                   has ticket rK4pQmZ1tYcNw6HfZLb2A been used?
                 </div>
-                <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "0.7s" }}>
-                  No — the ticket for &quot;Habix WRHSE Giveaway&quot; hasn&apos;t
-                  been used yet. It&apos;s still valid.
+                <div
+                  className="wiwBubble wiwChatStep"
+                  style={{ "--wiw-step": "0.7s" }}
+                >
+                  No — the ticket for &quot;Habix WRHSE Giveaway&quot;
+                  hasn&apos;t been used yet. It&apos;s still valid.
                 </div>
                 <div
                   className="wiwBubble wiwBubble--you wiwChatStep"
@@ -1109,7 +1268,10 @@ function WhatIsWrhse() {
                 >
                   how many orders today
                 </div>
-                <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "1.95s" }}>
+                <div
+                  className="wiwBubble wiwChatStep"
+                  style={{ "--wiw-step": "1.95s" }}
+                >
                   You&apos;ve made $612.40 across 14 orders today.
                 </div>
 
@@ -1142,11 +1304,11 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               Whether you run a label, a workshop, a studio or an events
-              company: create a storefront, list what you sell, and take
-              payment straight to your own wallet. Orders arrive in your
-              dashboard with the buyer&apos;s details and the transaction that
-              paid for them, and you close each one by scanning the QR on
-              their receipt as you hand it over.
+              company: create a storefront, list what you sell, and take payment
+              straight to your own wallet. Orders arrive in your dashboard with
+              the buyer&apos;s details and the transaction that paid for them,
+              and you close each one by scanning the QR on their receipt as you
+              hand it over.
             </p>
           </Reveal>
           <Reveal className="wiwSellerActions" delay={240}>
@@ -1187,7 +1349,11 @@ function WhatIsWrhse() {
             </Reveal>
             <div className="wiwFeatureGrid wiwFeatureGrid--vis">
               {PUBLIC_STORE_POINTS.map((card, i) => (
-                <Reveal key={card.title} className="wiwCard" delay={100 + i * 90}>
+                <Reveal
+                  key={card.title}
+                  className="wiwCard"
+                  delay={100 + i * 90}
+                >
                   <h3>{card.title}</h3>
                   <p>{card.body}</p>
                 </Reveal>
@@ -1198,12 +1364,19 @@ function WhatIsWrhse() {
           <div className="wiwStoreVisDivider" aria-hidden="true" />
 
           <div className="wiwStoreVisSide">
-            <Reveal className="wiwStoreVisLabel wiwStoreVisLabel--private" delay={80}>
+            <Reveal
+              className="wiwStoreVisLabel wiwStoreVisLabel--private"
+              delay={80}
+            >
               Private store
             </Reveal>
             <div className="wiwFeatureGrid wiwFeatureGrid--vis">
               {PRIVATE_STORE_POINTS.map((card, i) => (
-                <Reveal key={card.title} className="wiwCard" delay={100 + i * 90}>
+                <Reveal
+                  key={card.title}
+                  className="wiwCard"
+                  delay={100 + i * 90}
+                >
                   <h3>{card.title}</h3>
                   <p>{card.body}</p>
                 </Reveal>
@@ -1214,9 +1387,9 @@ function WhatIsWrhse() {
 
         <Reveal className="wiwNote" delay={360}>
           <p>
-            The toggle is in your store profile under <strong>Store
-            visibility</strong>. Public stores default to private while
-            the review is in progress — they become visible the moment the
+            The toggle is in your store profile under{" "}
+            <strong>Store visibility</strong>. Public stores default to private
+            while the review is in progress — they become visible the moment the
             review clears, without any further action from you.
           </p>
         </Reveal>
@@ -1237,12 +1410,12 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              A storefront you come back to doesn&apos;t have to be a
-              bookmark you go hunting for. Add it to your home screen and it
-              sits there like any other app — the store&apos;s own logo, the
-              store&apos;s own name — and opens straight into that
-              store&apos;s shelves. Nothing to download, nothing to update,
-              and no listing to wait for anyone&apos;s approval.
+              A storefront you come back to doesn&apos;t have to be a bookmark
+              you go hunting for. Add it to your home screen and it sits there
+              like any other app — the store&apos;s own logo, the store&apos;s
+              own name — and opens straight into that store&apos;s shelves.
+              Nothing to download, nothing to update, and no listing to wait for
+              anyone&apos;s approval.
             </p>
           </Reveal>
         </div>
@@ -1257,7 +1430,12 @@ function WhatIsWrhse() {
 
           <ol className="wiwDoorSteps">
             {PIN_STEPS.map((step, i) => (
-              <Reveal as="li" key={step.title} className="wiwDoorStep" delay={220 + i * 70}>
+              <Reveal
+                as="li"
+                key={step.title}
+                className="wiwDoorStep"
+                delay={220 + i * 70}
+              >
                 <span className="wiwDoorNum" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -1297,10 +1475,10 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               WRHSE charges a flat 1.6% transaction fee on every sale. That is
-              the whole of what the platform takes — there is no listing fee,
-              no monthly subscription, no commission band that climbs as you
-              sell more, and nothing deducted for having a storefront sit
-              open. Sell nothing in a month and you are charged nothing.
+              the whole of what the platform takes — there is no listing fee, no
+              monthly subscription, no commission band that climbs as you sell
+              more, and nothing deducted for having a storefront sit open. Sell
+              nothing in a month and you are charged nothing.
             </p>
           </Reveal>
         </div>
@@ -1330,10 +1508,10 @@ function WhatIsWrhse() {
             breakdown to explain. */}
         <Reveal className="wiwFeeNote" delay={360}>
           <p>
-            VAT of 16% is shown as its own line at checkout and is collected
-            on top of the item price. It is remitted to the tax authority, not
-            to WRHSE — it is not part of the 1.6%, and it never comes out of
-            your 98.4%.
+            VAT of 16% is shown as its own line at checkout and is collected on
+            top of the item price. It is remitted to the tax authority, not to
+            WRHSE — it is not part of the 1.6%, and it never comes out of your
+            98.4%.
           </p>
         </Reveal>
       </section>
@@ -1366,10 +1544,9 @@ function WhatIsWrhse() {
               list that's just whoever bought a ticket), and it's worth
               saying that plainly rather than leaving it implied. */}
           <Reveal className="wiwDoorHighlight" delay={220}>
-            <strong>Running a listening party?</strong> This is built for it —
-            a small room, one door, and a guest list that&apos;s just
-            whoever bought a ticket. Sell the tickets, scan them in, press
-            play.
+            <strong>Running a listening party?</strong> This is built for it — a
+            small room, one door, and a guest list that&apos;s just whoever
+            bought a ticket. Sell the tickets, scan them in, press play.
           </Reveal>
         </div>
 
@@ -1385,7 +1562,12 @@ function WhatIsWrhse() {
 
           <ol className="wiwDoorSteps">
             {DOOR_STEPS.map((step, i) => (
-              <Reveal as="li" key={step.title} className="wiwDoorStep" delay={220 + i * 70}>
+              <Reveal
+                as="li"
+                key={step.title}
+                className="wiwDoorStep"
+                delay={220 + i * 70}
+              >
                 <span className="wiwDoorNum" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -1430,8 +1612,8 @@ function WhatIsWrhse() {
               The same idea as the door, for everything that isn&apos;t a
               ticket. Buyers at a pop-up, a studio or a market stall turn up
               with a QR on their receipt, you scan it, and that scan is what
-              records the order as collected. Not a button you press
-              afterwards from memory.
+              records the order as collected. Not a button you press afterwards
+              from memory.
             </p>
           </Reveal>
         </div>
@@ -1446,7 +1628,12 @@ function WhatIsWrhse() {
 
           <ol className="wiwDoorSteps">
             {COLLECT_STEPS.map((step, i) => (
-              <Reveal as="li" key={step.title} className="wiwDoorStep" delay={220 + i * 70}>
+              <Reveal
+                as="li"
+                key={step.title}
+                className="wiwDoorStep"
+                delay={220 + i * 70}
+              >
                 <span className="wiwDoorNum" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -1464,11 +1651,11 @@ function WhatIsWrhse() {
             and is the actual reason the scan replaced the button. */}
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
-            This protects the person who paid as much as the person selling.
-            An order can&apos;t be marked as handed over unless the buyer was
-            standing there with the code that came out of their own checkout
-            — so &ldquo;delivered&rdquo; means something, and the time it
-            says is the time it actually happened.
+            This protects the person who paid as much as the person selling. An
+            order can&apos;t be marked as handed over unless the buyer was
+            standing there with the code that came out of their own checkout —
+            so &ldquo;delivered&rdquo; means something, and the time it says is
+            the time it actually happened.
           </p>
         </Reveal>
       </section>

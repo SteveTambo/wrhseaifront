@@ -244,6 +244,9 @@ describe("ProductForm — event stage", () => {
       "Habix WRHSE Giveaway",
     );
     expect(title).toHaveAttribute("readonly");
+    expect(
+      screen.getByText(/only price and quantity can change/i),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();

@@ -8,6 +8,30 @@
 // store with no profile yet (no areas to show). Otherwise one group per
 // area in the store's own order, plus, last, the categories filed under no
 // area or under one the store has since left, flagged `unfiled`.
+/**
+ * @typedef {Object} AreaItem
+ * @property {string|number} areaId
+ */
+
+/**
+ * @typedef {Object} Area
+ * @property {string|number} id
+ * @property {string} name
+ */
+
+/**
+ * @typedef {Object} AreaGroup
+ * @property {string|number} key
+ * @property {string} label
+ * @property {AreaItem[]} items
+ * @property {boolean} [unfiled]
+ */
+
+/**
+ * @param {AreaItem[]} items
+ * @param {Area[]|null|undefined} areas
+ * @returns {AreaGroup[]|null}
+ */
 export function groupByArea(items, areas) {
   if (!areas || areas.length === 0) return null;
   const known = new Set(areas.map((a) => a.id));

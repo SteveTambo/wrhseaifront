@@ -1,5 +1,25 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+/**
+ * @typedef {Object} CartItem
+ * @property {string|number} id
+ * @property {string} title
+ * @property {string} [desc]
+ * @property {string} [img]
+ * @property {number} price
+ * @property {string|null} [eventStage]
+ * @property {boolean} isConsignment
+ * @property {string|null} supplierWallet
+ * @property {number} quantity
+ * @property {string|null} tenantSlug
+ * @property {(string|number)[]} areaIds
+ */
+
+/** @typedef {Object} CartState
+ * @property {CartItem[]} products
+ */
+
+/** @type {CartState} */
 const initialState = {
   products: [],
 };

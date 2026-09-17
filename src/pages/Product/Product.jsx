@@ -183,16 +183,8 @@ const Product = () => {
     const belongsToAnotherStore =
       cartProducts.length > 0 &&
       cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
-    const productAreas = new Set(product.areaIds);
-    const belongsToAnotherArea =
-      cartProducts.length > 0 &&
-      cartProducts.some((item) =>
-        (item.areaIds?.length ? item.areaIds : ["unassigned"]).every(
-          (areaId) => !productAreas.has(areaId),
-        ),
-      );
 
-    if (belongsToAnotherStore || belongsToAnotherArea) {
+    if (belongsToAnotherStore) {
       setPendingCartProduct(product);
       return;
     }
@@ -363,7 +355,7 @@ const Product = () => {
               </button>
             </div>
             <p>
-              You can only check out from one store and one area at a time.
+              You can only check out from one store at a time.
               Starting a new cart will remove the items currently in your cart.
             </p>
             <div className="reportModalButtons">

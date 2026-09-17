@@ -537,9 +537,8 @@ const Cart = ({ onClose }) => {
           ? {
               ...prev,
               tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
-              collectionCode: saved?.tickets?.length
-                ? null
-                : saved?.collectionCode || prev.collectionCode || null,
+              collectionCode:
+                saved?.collectionCode || prev.collectionCode || null,
               store: saved?.store || prev.store || null,
             }
           : prev,

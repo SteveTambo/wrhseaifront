@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, CircularProgress } from "@mui/material";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { formatUsdc } from "../../lib/money";
 import "./Analytics.scss";
 
@@ -18,6 +19,55 @@ function money(value) {
 
 function maxOf(values) {
   return Math.max(...values, 1);
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(value);
+}
+
+function StoreTimeline({ startedAt }) {
+  const now = new Date();
+  const start = startedAt ? new Date(startedAt) : null;
+  const elapsedDays = start
+    ? Math.max(0, Math.floor((now - start) / 86400000))
+    : null;
+
+  return (
+    <div className="analyticsTimeline" aria-label="Store timeline">
+      <div className="analyticsTimelineHeader">
+        <div>
+          <span className="analyticsKicker">Store journey</span>
+          <h3>From opening day to today</h3>
+        </div>
+        <strong>
+          {elapsedDays === null
+            ? "Start date unavailable"
+            : `${elapsedDays} ${elapsedDays === 1 ? "day" : "days"} live`}
+        </strong>
+      </div>
+      <div className="analyticsTimelineRail" aria-hidden="true">
+        <span className="analyticsTimelineFill" />
+        <span className="analyticsTimelineNode analyticsTimelineNode--start" />
+        <span className="analyticsTimelineNode analyticsTimelineNode--now">
+          <i />
+        </span>
+      </div>
+      <div className="analyticsTimelineLabels">
+        <span>
+          <b>Opened</b>
+          {start ? formatDate(start) : "Not available"}
+        </span>
+        <span>
+          <b>Today</b>
+          {formatDate(now)}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function TrendChart({ timeline }) {
@@ -76,6 +126,7 @@ const Analytics = () => {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [storeStartedAt, setStoreStartedAt] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +146,20 @@ const Analytics = () => {
       active = false;
     };
   }, [days]);
+
+  useEffect(() => {
+    let active = true;
+    fetchMyStoreProfile()
+      .then((store) => {
+        if (active) setStoreStartedAt(store?.createdAt || null);
+      })
+      .catch(() => {
+        if (active) setStoreStartedAt(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const areaTotal = useMemo(
     () => (data?.areas || []).reduce((total, area) => total + Number(area.sales || 0), 0),
@@ -137,6 +202,7 @@ const Analytics = () => {
         <div className="analyticsLoading"><CircularProgress size={28} /></div>
       ) : (
         <>
+          <StoreTimeline startedAt={storeStartedAt} />
           <div className="analyticsStatGrid">
             <div className="analyticsStat analyticsStat--accent">
               <span>Sales</span>

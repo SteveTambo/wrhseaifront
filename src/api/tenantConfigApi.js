@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachSessionExpiry } from "../lib/sessionExpiry";
+import { attachApiErrorNormalizer } from "../lib/apiError";
 
 // PUT /api/webthree/tenant-payment-config/me requires BOTH:
 //   1. The httpOnly auth cookie — proves a signed-up, logged-in account
@@ -15,6 +16,7 @@ const client = axios.create({
   withCredentials: true,
 });
 attachSessionExpiry(client);
+attachApiErrorNormalizer(client);
 
 export async function setTenantPaymentConfig({ tenantApiKey }) {
   const { data } = await client.put(

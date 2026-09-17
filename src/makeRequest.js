@@ -1,6 +1,7 @@
 import axios from "axios";
 import { attachSessionExpiry } from "./lib/sessionExpiry";
 import { attachIdempotentRetry } from "./lib/httpRetry";
+import { attachApiErrorNormalizer } from "./lib/apiError";
 
 // withCredentials: true sends the httpOnly `token` cookie set by
 // /auth/login and /auth/register on every request — that's what
@@ -30,6 +31,7 @@ export const makeRequest = axios.create({
 // this client makes (auth, orders, store setup, etc.) is a non-GET call and
 // is therefore never auto-retried.
 attachIdempotentRetry(makeRequest);
+attachApiErrorNormalizer(makeRequest);
 
 // Signs the browser out if the API says the session has ended. Every
 // wrhseapi client does this; see lib/sessionExpiry.js for why.

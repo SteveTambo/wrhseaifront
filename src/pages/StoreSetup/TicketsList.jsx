@@ -3,11 +3,11 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import {
   archiveUsedTickets,
+  archiveUnusedTickets,
   fetchMyTickets,
   fetchTicketByCode,
   fetchTicketEvents,
   fetchTicketHistory,
-  markTicketAdmitted,
   redeemTicket,
   unredeemTicket,
 } from "../../api/storeApi";
@@ -104,8 +104,6 @@ const TicketsList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
-  const [confirmingAdmission, setConfirmingAdmission] = useState(null);
-  const [markingAdmitted, setMarkingAdmitted] = useState(false);
 
   // Which ticket's history panel is open, and what it holds once loaded.
   // One at a time, fetched on demand — most tickets are never opened, so
@@ -330,28 +328,23 @@ const TicketsList = () => {
     }
   };
 
-  const handleMarkAdmitted = async () => {
-    if (!confirmingAdmission) return;
-    setMarkingAdmitted(true);
+  const handleClearUnused = async () => {
+    setArchiving(true);
     try {
-      await markTicketAdmitted(confirmingAdmission.code);
-      setConfirmingAdmission(null);
+      await archiveUnusedTickets();
+      setPage(1);
       load();
     } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          "Could not mark the ticket as admitted.",
-      );
+      setError(err?.response?.data?.message || "Could not clear unused tickets.");
     } finally {
-      setMarkingAdmitted(false);
+      setArchiving(false);
+      setConfirmingArchive(false);
     }
   };
 
-  const admissionEligibleAt = (eventDate) => {
-    const eligibleAt = new Date(eventDate);
-    eligibleAt.setUTCDate(eligibleAt.getUTCDate() + 1);
-    return eligibleAt;
-  };
+  const clearUnused = filter === "VALID";
+  const clearLabel = clearUnused ? "Clear unused" : "Clear used";
+  const handleClear = clearUnused ? handleClearUnused : handleClearUsed;
 
   const selectedEventTitle = useMemo(
     () =>
@@ -510,7 +503,7 @@ const TicketsList = () => {
           onClick={() => setConfirmingArchive(true)}
           disabled={archiving}
         >
-          {archiving ? "Clearing…" : "Clear used"}
+          {archiving ? "Clearing…" : clearLabel}
         </button>
       </div>
 
@@ -585,28 +578,6 @@ const TicketsList = () => {
                         <div className="storeSetupOrderMeta">
                           {new Date(t.redeemedAt).toLocaleString()}
                         </div>
-                      )}
-                      {t.status === "VALID" && t.eventDate && (
-                        <>
-                          <button
-                            type="button"
-                            className="storeSetupMarkDeliveredBtn"
-                            disabled={
-                              new Date() < admissionEligibleAt(t.eventDate)
-                            }
-                            onClick={() => setConfirmingAdmission(t)}
-                          >
-                            Mark admitted
-                          </button>
-                          {new Date() < admissionEligibleAt(t.eventDate) && (
-                            <div className="storeSetupOrderMeta">
-                              Available after{" "}
-                              {admissionEligibleAt(
-                                t.eventDate,
-                              ).toLocaleDateString()}
-                            </div>
-                          )}
-                        </>
                       )}
                       <button
                         type="button"
@@ -683,21 +654,6 @@ const TicketsList = () => {
       />
 
       <ConfirmDialog
-        open={Boolean(confirmingAdmission)}
-        title="Mark ticket as admitted?"
-        message={
-          confirmingAdmission
-            ? `Confirm that ${confirmingAdmission.productTitle} was admitted. This is only available after the event date and will be recorded in ticket history.`
-            : ""
-        }
-        confirmLabel="Yes, mark admitted"
-        confirmColor="primary"
-        busy={markingAdmitted}
-        onConfirm={handleMarkAdmitted}
-        onClose={() => setConfirmingAdmission(null)}
-      />
-
-      <ConfirmDialog
         open={!!eventMismatch}
         title="Wrong event?"
         message={
@@ -716,12 +672,12 @@ const TicketsList = () => {
 
       <ConfirmDialog
         open={confirmingArchive}
-        title="Clear used tickets?"
-        message="Hides every used ticket from this list. Nothing is deleted — the tickets and their history are still kept, just out of the way."
-        confirmLabel="Clear used"
+        title={`${clearLabel} tickets?`}
+        message={`Hides every ${clearUnused ? "unused" : "used"} ticket from this list. Nothing is deleted - the tickets and their history are still kept, just out of the way.`}
+        confirmLabel={clearLabel}
         confirmColor="primary"
         busy={archiving}
-        onConfirm={handleClearUsed}
+        onConfirm={handleClear}
         onClose={() => setConfirmingArchive(false)}
       />
     </div>

@@ -58,6 +58,7 @@ function isBlockhashExpiredError(err) {
 }
 
 const PRESET_AMOUNTS = [5, 10, 25, 50];
+const PAYMENT_METHOD = "USDC";
 
 const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
@@ -76,7 +77,6 @@ const Donate = ({ store }) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
-  const [paymentMethod, setPaymentMethod] = useState("USDC");
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -279,7 +279,7 @@ const Donate = ({ store }) => {
         {
           intentId: currentIntentId,
           walletAddress,
-          paymentMethod,
+          paymentMethod: PAYMENT_METHOD,
           feeMode: "buyer",
         },
       );
@@ -336,7 +336,7 @@ const Donate = ({ store }) => {
           intentId: currentIntentId,
           signature,
           walletAddress,
-          paymentMethod,
+          paymentMethod: PAYMENT_METHOD,
         },
       );
 
@@ -349,7 +349,7 @@ const Donate = ({ store }) => {
             type: "donation",
             storeId: store.id,
             amountUsdc: parsedAmount,
-            paymentMethod,
+            paymentMethod: PAYMENT_METHOD,
             txSignature: signature,
             customer: { ...customer, country: detectedCountry },
           });
@@ -434,25 +434,6 @@ const Donate = ({ store }) => {
                 />
               </div>
 
-              <FormControl
-                fullWidth
-                margin="dense"
-                size="small"
-                className="modernField"
-              >
-                <InputLabel id="donate-payment-method-label">
-                  Pay with
-                </InputLabel>
-                <Select
-                  labelId="donate-payment-method-label"
-                  label="Pay with"
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                >
-                  <MenuItem value="USDC">USDC</MenuItem>
-                  <MenuItem value="HBX">$HBX</MenuItem>
-                </Select>
-              </FormControl>
             </DialogContent>
             <DialogActions className="paymentDialogActions">
               <Button className="paymentCancelBtn" onClick={handleClose}>
@@ -667,7 +648,7 @@ const Donate = ({ store }) => {
               >
                 {loading
                   ? "Processing…"
-                  : `Donate ${parsedAmount.toFixed(2)} ${paymentMethod}`}
+                  : `Donate ${parsedAmount.toFixed(2)} USDC`}
               </Button>
             </DialogActions>
           </>

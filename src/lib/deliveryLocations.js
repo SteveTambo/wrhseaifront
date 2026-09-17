@@ -27,15 +27,30 @@ import countries from "./deliveryCountries.json";
 // which is grouped by why each country is served.
 export const SUPPORTED_COUNTRIES = Object.keys(countries);
 
+/**
+ * @param {string} code
+ * @returns {string}
+ */
 export function getCountryName(code) {
-  return countries[code] || code;
+  return (/** @type {Record<string, string>} */ (countries)[code]) || code;
 }
 
 // Cached at module scope, so a buyer who backs out of checkout and returns
 // doesn't re-fetch the chunk, and two components mounting at once share one
 // in-flight request rather than racing.
+/**
+ * @typedef {Object} DeliveryState
+ * @property {string} name
+ * @property {string} isoCode
+ * @property {string[]} [cities]
+ */
+
+/** @typedef {Object.<string, {states: DeliveryState[]}>} DeliveryLocationsData */
+
+/** @type {Promise<DeliveryLocationsData>|null} */
 let dataPromise = null;
 
+/** @returns {Promise<DeliveryLocationsData>} */
 export function loadDeliveryLocations() {
   if (!dataPromise) {
     dataPromise = import("./deliveryLocationsData.json")
@@ -57,11 +72,22 @@ export function loadDeliveryLocations() {
 //
 // [{ name, isoCode }] — cities intentionally stripped here; use
 // getCitiesOfState for those once a specific state is picked.
+/**
+ * @param {DeliveryLocationsData|null|undefined} data
+ * @param {string} countryCode
+ * @returns {{name: string, isoCode: string}[]}
+ */
 export function getStatesOfCountry(data, countryCode) {
   return (data?.[countryCode]?.states || []).map(({ name, isoCode }) => ({ name, isoCode }));
 }
 
-// string[] — plain city names, scoped to one state within one country.
+/**
+ * string[] — plain city names, scoped to one state within one country.
+ * @param {DeliveryLocationsData|null|undefined} data
+ * @param {string} countryCode
+ * @param {string} stateIsoCode
+ * @returns {string[]}
+ */
 export function getCitiesOfState(data, countryCode, stateIsoCode) {
   const state = data?.[countryCode]?.states.find((s) => s.isoCode === stateIsoCode);
   return state?.cities || [];

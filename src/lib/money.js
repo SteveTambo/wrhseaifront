@@ -11,6 +11,10 @@
 // shown as "$5" is a different price from the one the wallet approves.
 // Trailing ".00" is dropped instead, so a whole price reads as a whole
 // number ("25", not "25.00") and a fractional one keeps its cents.
+/**
+ * @param {number|string|null|undefined} value
+ * @returns {string}
+ */
 export function formatUsdc(value) {
   // Checked before Number(), not after: Number(null), Number("") and
   // Number("   ") are all 0, which is finite, so a product whose price was

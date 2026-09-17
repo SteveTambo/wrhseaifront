@@ -1,0 +1,34 @@
+{
+  // Type-checks plain JS via JSDoc annotations — no build-step change, no
+  // file renames. `include` below is deliberately a short, named list
+  // rather than "src/**/*": the codebase is untyped JS, so checking
+  // everything on day one would surface hundreds of pre-existing
+  // `any`-shaped issues unrelated to any real bug. Add a file to `include`
+  // once it has JSDoc types worth enforcing; that's the intended way this
+  // list grows over time; the app's runtime build is untouched.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": ["vite/client"],
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "src/lib/money.js",
+    "src/lib/orderTotals.js",
+    "src/lib/groupByArea.js",
+    "src/lib/deliveryLocations.js",
+    "src/redux/cartReducer.js",
+    "src/redux/authSlice.js"
+  ]
+}

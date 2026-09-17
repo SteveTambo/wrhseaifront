@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 .wrangler
+coverage
 
 # Editor directories and files
 .vscode/*
@@ -31,3 +32,6 @@ yarn.lock
 
 # Local snapshot archives of the repo — never committed
 *.zip
+
+# Local assessment document
+payment-hardening-assessment.md

@@ -23,8 +23,15 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Scoped to the files listed in tsconfig.json's `include` — see that
+      # file's comment for why this isn't the whole (untyped) src tree yet.
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Runs with coverage so vite.config.js's thresholds gate the build;
+      # a PR that deletes or guts tests fails here, not months later.
       - name: Run unit tests
-        run: npm test
+        run: npm run test:coverage
 
       # Fails only on a high/critical advisory outside scripts/audit-gate.mjs's
       # accepted list (the Solana token-library chain, and vite/vitest dev

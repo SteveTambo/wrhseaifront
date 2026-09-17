@@ -87,6 +87,7 @@ const emptyForm = {
   quantity: "",
   type: "normal",
   eventStage: "upcoming",
+  eventDate: "",
   vendor: "",
   isNew: false,
   isConsignment: false,
@@ -94,6 +95,9 @@ const emptyForm = {
   categoryIds: [],
   subCategoryIds: [],
 };
+
+const dateInputValue = (value) =>
+  value ? new Date(value).toISOString().slice(0, 10) : "";
 
 // One-page create/edit form, laid out like Cradle's newPostPage.jsx:
 // a scrollable form card on the left, an image side panel on the right.
@@ -251,6 +255,7 @@ const ProductForm = () => {
           quantity: product.quantity ?? "",
           type: product.type || "normal",
           eventStage: product.eventStage || "upcoming",
+          eventDate: dateInputValue(product.eventDate),
           vendor: product.vendor || "",
           isNew: !!product.isNew,
           isConsignment: !!product.isConsignment,
@@ -347,6 +352,7 @@ const ProductForm = () => {
       // leaving Events) has its stale stage cleared, not left behind.
       type: isEventListing ? "normal" : form.type,
       eventStage: isEventListing ? form.eventStage : null,
+      eventDate: isEventListing ? form.eventDate : null,
       vendor: form.vendor,
       isNew: form.isNew,
       isConsignment: form.isConsignment,
@@ -517,23 +523,41 @@ const ProductForm = () => {
                 )}
 
                 {isEventListing ? (
-                  <div className="item">
-                    <label htmlFor="eventStage">Ticket stage</label>
-                    <select
-                      id="eventStage"
-                      value={form.eventStage}
-                      onChange={setField("eventStage")}
-                    >
-                      {EVENT_STAGES.map((stage) => (
-                        <option key={stage.value} value={stage.value}>
-                          {stage.label}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="fieldHint">
-                      Shown on the listing so buyers can see where the sale has
-                      got to.
-                    </span>
+                  <>
+                    <div className="item">
+                      <label htmlFor="eventDate">
+                        Event end date <span className="required">*</span>
+                      </label>
+                      <input
+                        id="eventDate"
+                        type="date"
+                        value={form.eventDate}
+                        onChange={setField("eventDate")}
+                        required
+                      />
+                      <span className="fieldHint">
+                        Shown on each ticket and used to protect post-event admission records.
+                      </span>
+                    </div>
+                    <div className="item">
+                      <label htmlFor="eventStage">Ticket stage</label>
+                      <select
+                        id="eventStage"
+                        value={form.eventStage}
+                        onChange={setField("eventStage")}
+                      >
+                        {EVENT_STAGES.map((stage) => (
+                          <option key={stage.value} value={stage.value}>
+                            {stage.label}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="fieldHint">
+                        Shown on the listing so buyers can see where the sale has
+                        got to.
+                      </span>
+                    </div>
+                  </>
                   </div>
                 ) : (
                   <div className="item">

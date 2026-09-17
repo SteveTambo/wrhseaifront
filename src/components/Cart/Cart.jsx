@@ -69,7 +69,7 @@ import {
 // PLATFORM_TRANSACTION_FEE_RATE env vars there, not tenant-configurable), so
 // mirroring them here for the pre-checkout summary is safe. Everything else
 // this component used to hardcode — treasury/gov wallet addresses, mint
-  // addresses, HBX conversion rates, the supplier payout rate — is
+// addresses, HBX conversion rates, the supplier payout rate — is
 // per-tenant on ivanaservertenant (each merchant sets their own in the
 // dashboard's "Wallets & mints" tab) and is now resolved SERVER-SIDE by
 // build-payment-transaction below, using the tenant the payment intent
@@ -80,6 +80,13 @@ import {
 const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
 const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
 const HBX_TO_USDC_RATE = Number(import.meta.env.VITE_HBX_TO_USDC_RATE);
+
+const paidAmountForOrder = (order) => {
+  const total = Number(order?.totals?.total || 0);
+  return order?.paymentMethod === "HBX" && HBX_TO_USDC_RATE > 0
+    ? total * HBX_TO_USDC_RATE
+    : total;
+};
 // Client-side ESTIMATE only, for display before checkout — the actual split
 // used on-chain is computed by build-payment-transaction from the tenant's
 // own configured rate, and may differ from this if a merchant has set a
@@ -498,12 +505,7 @@ const Cart = ({ onClose }) => {
       setTicketsDownloaded(false);
       idempotencyKeyRef.current = null;
     }, 300);
-  }, [
-    loading,
-    recordingOrder,
-    completedOrder,
-    ticketsDownloaded,
-  ]);
+  }, [loading, recordingOrder, completedOrder, ticketsDownloaded]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -782,7 +784,10 @@ const Cart = ({ onClose }) => {
         );
       }
 
-      if (paymentMethod === "HBX" && err.response?.config?.url?.includes("build-payment-transaction")) {
+      if (
+        paymentMethod === "HBX" &&
+        err.response?.config?.url?.includes("build-payment-transaction")
+      ) {
         setPaymentError(getPaymentErrorMessage(err));
         return;
       }
@@ -935,6 +940,11 @@ const Cart = ({ onClose }) => {
     row("VAT (16%)", `$${totals.vat.toFixed(2)}`);
     row("Transaction fee (1.6%)", `$${totals.fee.toFixed(2)}`);
     row("Total", `$${totals.total.toFixed(2)} USDC`, true);
+    row(
+      "Total paid",
+      `${paidAmountForOrder(order).toFixed(2)} ${method}`,
+      true,
+    );
 
     if (sig) {
       ensureRoom(16);
@@ -1012,6 +1022,8 @@ const Cart = ({ onClose }) => {
       items = [],
       tickets,
       store,
+      paymentMethod,
+      totals,
     } = order;
     // The logo is fetched alongside the libraries rather than after them
     // — it's a network round trip either way, and a buyer standing on a
@@ -1040,7 +1052,7 @@ const Cart = ({ onClose }) => {
       // phone's stock camera resolves it to something actionable instead
       // of showing 22 characters of base64 and leaving the door to type
       // them. The merchant's scanner reads the code back out of the path.
-      const verifyUrl = `${PUBLIC_SITE_URL}/verify/${t.code}`;
+      const verifyUrl = `${PUBLIC_SITE_URL}/verify/${t.code}?date=${encodeURIComponent(t.eventDate || matchingItem?.eventDate || "")}`;
       const qr = await QRCode.toDataURL(verifyUrl, {
         margin: 1,
         width: 512,
@@ -1114,7 +1126,23 @@ const Cart = ({ onClose }) => {
         ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
       doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
       if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
-      doc.text(new Date(date).toLocaleString(), 10, ticketInfoY + 10);
+      if (t.eventDate || matchingItem?.eventDate) {
+        doc.text(
+          `Event date: ${new Date(t.eventDate || matchingItem.eventDate).toLocaleDateString()}`,
+          10,
+          ticketInfoY + 10,
+        );
+      }
+      doc.text(
+        new Date(date).toLocaleString(),
+        10,
+        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
+      );
+      doc.text(
+        `Paid: ${paidAmountForOrder({ paymentMethod, totals }).toFixed(2)} ${paymentMethod}`,
+        10,
+        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
+      );
 
       // Everything below flows from headerBottom rather than fixed page
       // coordinates — a store with a logo pushes the whole ticket down,
@@ -1122,12 +1150,10 @@ const Cart = ({ onClose }) => {
       // buyer's own name. The offsets are the original ones measured
       // from the old fixed header, so an unbranded ticket comes out
       // pixel-identical to before.
-      const qrTop = ticketInfoY + 16;
+      const qrTop =
+        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
       const pageBottom = doc.internal.pageSize.getHeight() - 8;
-      const qrSize = Math.max(
-        28,
-        Math.min(46, pageBottom - qrTop - 18),
-      );
+      const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
       doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
 
       doc.setFontSize(7);

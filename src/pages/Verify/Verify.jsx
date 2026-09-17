@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import "./Verify.scss";
 
 // Where a ticket QR points, and — via the "order" variant on /collect/:code
@@ -48,7 +48,9 @@ const COPY = {
 
 const Verify = ({ variant = "ticket" }) => {
   const { code } = useParams();
+  const location = useLocation();
   const copy = COPY[variant] || COPY.ticket;
+  const eventDate = new URLSearchParams(location.search).get("date");
 
   return (
     <div className="verifyPage">
@@ -64,6 +66,12 @@ const Verify = ({ variant = "ticket" }) => {
 
           <span className="verifyCodeLabel">{copy.codeLabel}</span>
           <code className="verifyCode">{code}</code>
+
+          {variant === "ticket" && eventDate && (
+            <p className="verifyEventDate">
+              Event date: {new Date(eventDate).toLocaleDateString()}
+            </p>
+          )}
 
           <div className="verifyActions">
             {/* The merchant's route in. Requires a login, so a buyer who

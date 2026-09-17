@@ -183,8 +183,16 @@ const Product = () => {
     const belongsToAnotherStore =
       cartProducts.length > 0 &&
       cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
+    const productAreas = new Set(product.areaIds);
+    const belongsToAnotherArea =
+      cartProducts.length > 0 &&
+      cartProducts.some((item) =>
+        (item.areaIds?.length ? item.areaIds : ["unassigned"]).every(
+          (areaId) => !productAreas.has(areaId),
+        ),
+      );
 
-    if (belongsToAnotherStore) {
+    if (belongsToAnotherStore || belongsToAnotherArea) {
       setPendingCartProduct(product);
       return;
     }
@@ -201,131 +209,133 @@ const Product = () => {
   return (
     <>
       <div className="product">
-      {loading ? (
-        <ProductSkeleton />
-      ) : (
-        <>
-          <div className="left">
-            <div className="images">
-              <img
-                className={selectedImg === "img" ? "active" : ""}
-                src={cloudinaryUrl(data?.img || "", 300)}
-                alt={data?.title || ""}
-                loading="lazy"
-                width={150}
-                height={150}
-                onClick={() => setSelectedImg("img")}
-              />
-              <img
-                className={selectedImg === "img2" ? "active" : ""}
-                src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
-                alt={data?.title || ""}
-                loading="lazy"
-                width={150}
-                height={150}
-                onClick={() => setSelectedImg("img2")}
-              />
-            </div>
-
-            <div className="mainImg">
-              {/* The primary, above-the-fold image on this page — kept
-                  eager (no loading="lazy") unlike the thumbnails. */}
-              <img
-                src={cloudinaryUrl(
-                  data?.[selectedImg] || data?.img || "",
-                  1000,
-                )}
-                alt={data?.title || ""}
-              />
-            </div>
-          </div>
-
-          <div className="right">
-            <div className="titleRow">
-              <h1>{data?.title}</h1>
-              {isAuthenticated && data?.id && (
-                <button
-                  type="button"
-                  className="reportTrigger"
-                  onClick={() => setShowReportModal(true)}
-                >
-                  <FlagOutlinedIcon fontSize="inherit" /> Report
-                </button>
-              )}
-            </div>
-            {store && (
-              <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
-                {store.name}
-              </Link>
-            )}
-            {EVENT_STAGE_LABELS[data?.eventStage] && (
-              <span className={`stageBadge stageBadge--${data.eventStage}`}>
-                <ConfirmationNumberOutlinedIcon fontSize="inherit" />
-                {EVENT_STAGE_LABELS[data.eventStage]}
-              </span>
-            )}
-            <span className="price">${formatUsdc(data?.price)} USDC</span>
-            <p>{data?.description}</p>
-
-            {hasActionBar ? (
-              <div className="addRow productActionBar" ref={actionBarRef}>
-                <div className="qtyStepper">
-                  <button
-                    type="button"
-                    onClick={decrementQty}
-                    disabled={qty <= 1}
-                    aria-label="Decrease quantity"
-                  >
-                    <RemoveIcon fontSize="inherit" />
-                  </button>
-                  <span>{qty}</span>
-                  <button
-                    type="button"
-                    onClick={incrementQty}
-                    disabled={qty >= maxQty}
-                    aria-label="Increase quantity"
-                  >
-                    <AddIcon fontSize="inherit" />
-                  </button>
-                </div>
-                <button className="add" onClick={handleAddToCart}>
-                  <AddShoppingCartIcon fontSize="small" /> Add to cart
-                </button>
+        {loading ? (
+          <ProductSkeleton />
+        ) : (
+          <>
+            <div className="left">
+              <div className="images">
+                <img
+                  className={selectedImg === "img" ? "active" : ""}
+                  src={cloudinaryUrl(data?.img || "", 300)}
+                  alt={data?.title || ""}
+                  loading="lazy"
+                  width={150}
+                  height={150}
+                  onClick={() => setSelectedImg("img")}
+                />
+                <img
+                  className={selectedImg === "img2" ? "active" : ""}
+                  src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
+                  alt={data?.title || ""}
+                  loading="lazy"
+                  width={150}
+                  height={150}
+                  onClick={() => setSelectedImg("img2")}
+                />
               </div>
-            ) : (
-              <span className="out-of-stock">
-                {isSoldOut ? "Sold out" : "No units available"}
-              </span>
-            )}
 
-            <div className="info">
-              {data?.vendor && (
-                <div className="infoRow">
-                  <span className="infoLabel">Vendor</span>
-                  <span>{data.vendor}</span>
-                </div>
-              )}
-              {data?.categories?.length > 0 && (
-                <div className="infoRow">
-                  <span className="infoLabel">Category</span>
-                  <span>{data.categories.map((c) => c.title).join(", ")}</span>
-                </div>
-              )}
+              <div className="mainImg">
+                {/* The primary, above-the-fold image on this page — kept
+                  eager (no loading="lazy") unlike the thumbnails. */}
+                <img
+                  src={cloudinaryUrl(
+                    data?.[selectedImg] || data?.img || "",
+                    1000,
+                  )}
+                  alt={data?.title || ""}
+                />
+              </div>
             </div>
-          </div>
-        </>
-      )}
 
-      {data?.id && (
-        <ReportModal
-          open={showReportModal}
-          onClose={() => setShowReportModal(false)}
-          targetType="PRODUCT"
-          targetId={data.id}
-          title="Report Listing"
-          reasons={PRODUCT_REPORT_REASONS}
-        />
-      )}
+            <div className="right">
+              <div className="titleRow">
+                <h1>{data?.title}</h1>
+                {isAuthenticated && data?.id && (
+                  <button
+                    type="button"
+                    className="reportTrigger"
+                    onClick={() => setShowReportModal(true)}
+                  >
+                    <FlagOutlinedIcon fontSize="inherit" /> Report
+                  </button>
+                )}
+              </div>
+              {store && (
+                <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
+                  {store.name}
+                </Link>
+              )}
+              {EVENT_STAGE_LABELS[data?.eventStage] && (
+                <span className={`stageBadge stageBadge--${data.eventStage}`}>
+                  <ConfirmationNumberOutlinedIcon fontSize="inherit" />
+                  {EVENT_STAGE_LABELS[data.eventStage]}
+                </span>
+              )}
+              <span className="price">${formatUsdc(data?.price)} USDC</span>
+              <p>{data?.description}</p>
+
+              {hasActionBar ? (
+                <div className="addRow productActionBar" ref={actionBarRef}>
+                  <div className="qtyStepper">
+                    <button
+                      type="button"
+                      onClick={decrementQty}
+                      disabled={qty <= 1}
+                      aria-label="Decrease quantity"
+                    >
+                      <RemoveIcon fontSize="inherit" />
+                    </button>
+                    <span>{qty}</span>
+                    <button
+                      type="button"
+                      onClick={incrementQty}
+                      disabled={qty >= maxQty}
+                      aria-label="Increase quantity"
+                    >
+                      <AddIcon fontSize="inherit" />
+                    </button>
+                  </div>
+                  <button className="add" onClick={handleAddToCart}>
+                    <AddShoppingCartIcon fontSize="small" /> Add to cart
+                  </button>
+                </div>
+              ) : (
+                <span className="out-of-stock">
+                  {isSoldOut ? "Sold out" : "No units available"}
+                </span>
+              )}
+
+              <div className="info">
+                {data?.vendor && (
+                  <div className="infoRow">
+                    <span className="infoLabel">Vendor</span>
+                    <span>{data.vendor}</span>
+                  </div>
+                )}
+                {data?.categories?.length > 0 && (
+                  <div className="infoRow">
+                    <span className="infoLabel">Category</span>
+                    <span>
+                      {data.categories.map((c) => c.title).join(", ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {data?.id && (
+          <ReportModal
+            open={showReportModal}
+            onClose={() => setShowReportModal(false)}
+            targetType="PRODUCT"
+            targetId={data.id}
+            title="Report Listing"
+            reasons={PRODUCT_REPORT_REASONS}
+          />
+        )}
       </div>
       {pendingCartProduct && (
         <div
@@ -355,7 +365,7 @@ const Product = () => {
               </button>
             </div>
             <p>
-              You can only check out from one store at a time.
+              You can only check out from one store and one area at a time.
               Starting a new cart will remove the items currently in your cart.
             </p>
             <div className="reportModalButtons">

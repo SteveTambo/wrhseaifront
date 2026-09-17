@@ -409,9 +409,10 @@ const ProductForm = () => {
 
     const fields = isEditMode
       ? {
-          title: form.title,
           price: form.price === "" ? null : Number(form.price),
           quantity: form.quantity === "" ? null : Number(form.quantity),
+          img: images[0] || null,
+          img2: images[1] || null,
         }
       : {
           title: form.title,
@@ -528,7 +529,7 @@ const ProductForm = () => {
                   <span>
                     <span className="formSection__title">Update product</span>
                     <span className="formSection__caption">
-                      You can only change the live title, price, and quantity.
+                      You can change the price, quantity, and photos.
                     </span>
                   </span>
                 </div>
@@ -542,7 +543,7 @@ const ProductForm = () => {
                       type="text"
                       placeholder="e.g. Oversized Logo Hoodie"
                       value={form.title}
-                      onChange={setField("title")}
+                      readOnly
                       required
                     />
                   </div>

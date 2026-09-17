@@ -1,14 +1,9 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import PropTypes from "prop-types";
 import useBackButton from "../../hooks/useBackButton";
+import usePaymentFlow from "../../hooks/usePaymentFlow";
 import "./Cart.scss";
 import { formatUsdc } from "../../lib/money";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
@@ -18,10 +13,6 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
-import { makePaymentsRequest } from "../../makePaymentsRequest";
-import { createPaymentIntent } from "../../createPaymentIntent";
-import { getPaymentErrorMessage } from "../../lib/paymentError";
-import { recordOrder } from "../../api/storeApi";
 
 import {
   Dialog,
@@ -42,19 +33,12 @@ import {
   MenuItem,
   Autocomplete,
 } from "@mui/material";
-import { Connection, Transaction } from "@solana/web3.js";
 import { showToast } from "../../lib/toastStore";
 
-import {
-  getActiveProvider,
-  getStoredWalletId,
-  clearStoredWallet,
-  ensureConnected,
-  isMobileBrowser,
-} from "../../walletProviders";
+import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
 import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
-import { EVENT_STAGE_LABELS, ticketStageLabel } from "../../lib/eventStage";
+import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -62,125 +46,16 @@ import {
   getCitiesOfState,
   loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
-
-// ─── CONFIG ───────────────────────────────────────────────────────────────────
-// VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
-// GLOBAL on ivanaservertenant (GOVERNMENT_WALLET_ADDRESS/
-// PLATFORM_TRANSACTION_FEE_RATE env vars there, not tenant-configurable), so
-// mirroring them here for the pre-checkout summary is safe. Everything else
-// this component used to hardcode — treasury/gov wallet addresses, mint
-// addresses, HBX conversion rates, the supplier payout rate — is
-// per-tenant on ivanaservertenant (each merchant sets their own in the
-// dashboard's "Wallets & mints" tab) and is now resolved SERVER-SIDE by
-// build-payment-transaction below, using the tenant the payment intent
-// belongs to. Hardcoding any of that here would silently send every
-// merchant's payment to whichever one address happened to be in this app's
-// .env — see the git history for why this file no longer builds the Solana
-// transaction itself.
-const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
-const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
-const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
-
-const paidAmountForOrder = (order) => {
-  const total = Number(order?.totals?.total || 0);
-  return order?.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
-    ? total * USDC_TO_HBX_RATE
-    : total;
-};
-// Client-side ESTIMATE only, for display before checkout — the actual split
-// used on-chain is computed by build-payment-transaction from the tenant's
-// own configured rate, and may differ from this if a merchant has set a
-// non-default rate.
-const SUPPLIER_PAYOUT_RATE = 0.7;
-// ─────────────────────────────────────────────────────────────────────────────
-
-// A built transaction's blockhash is only valid for ~150 slots (roughly
-// 60-90s), and the gap between building it and broadcasting it is bounded
-// by how long the buyer takes to approve in their wallet — which on
-// Android, where returning from the wallet app can also pay for an MWA
-// (re)authorization, can outlive that window.
-//
-// This used to be recovered by asking the backend to rebuild the whole
-// transaction, because the platform's fee payer had signed the message and
-// any change to it invalidated that signature. In the buyer-paid flow the
-// buyer is the sole signer, so there's no such signature to protect: a
-// stale blockhash is now fixed entirely on the client by dropping a fresh
-// one into the SAME instructions and re-signing. The buyer still has to
-// approve again, but the retry costs no server round trip and can't fail
-// on a rebuild.
-const MAX_BLOCKHASH_RETRIES = 2;
-
-// Where a scanned ticket QR should point.
-//
-// This used to be window.location.origin, which is wrong everywhere the
-// ticket actually matters: in dev it bakes http://localhost:5173 into the
-// PDF, and inside the Android WebView the origin is https://localhost —
-// neither resolves to anything on the phone at the door, and the PDF
-// outlives the session that produced it. It has to be the public site,
-// which the running page has no way to know, so it is configured.
-//
-// Falls back to the current origin only so a preview build with no env set
-// still produces a QR rather than "undefined/verify/...".
-const PUBLIC_SITE_URL = (
-  import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
-).replace(/\/+$/, "");
-
-// The store's logo, as something jsPDF's addImage will take.
-//
-// Goes through a canvas rather than handing the URL straight to jsPDF
-// for two reasons: jsPDF needs the raw bytes and won't fetch for us, and
-// Cloudinary's f_auto can serve webp/avif, which it can't decode. Drawing
-// to a canvas and re-exporting PNG sidesteps both.
-//
-// Deliberately best-effort and never rethrows: a CORS refusal, a broken
-// URL or a store that simply never set a logo all end the same way, with
-// the plain unbranded ticket that every ticket looked like before this.
-// A missing logo must not cost the buyer their admission PDF.
-async function loadLogoDataUrl(url) {
-  if (!url) return null;
-  try {
-    // Capped small — a ticket header is ~14mm tall, and pulling a 3000px
-    // original into a PDF the buyer downloads on mobile data is waste.
-    const src = cloudinaryUrl(url, 240);
-    const img = await new Promise((resolve, reject) => {
-      const el = new Image();
-      // Required for the canvas below to stay untainted; Cloudinary
-      // serves delivery URLs with a permissive CORS header.
-      el.crossOrigin = "anonymous";
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("logo failed to load"));
-      el.src = src;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    canvas.getContext("2d").drawImage(img, 0, 0);
-    return {
-      dataUrl: canvas.toDataURL("image/png"),
-      ratio: img.naturalWidth / img.naturalHeight,
-    };
-  } catch {
-    return null;
-  }
-}
-
-// The buyer's own RPC endpoint, used to broadcast and confirm. Note this is
-// the buyer's connection, not the backend's — the amounts and destinations
-// were fixed server-side at build time and are re-verified server-side
-// against the on-chain result, so nothing here is trusted with anything but
-// getting the bytes to the cluster.
-const solanaConnection = new Connection(
-  import.meta.env.VITE_SOLANA_RPC,
-  "confirmed",
-);
-
-// web3.js surfaces an expired blockhash as a plain send error rather than a
-// typed one, so this matches on the message. Kept deliberately narrow: a
-// genuine on-chain rejection must NOT be retried, or the buyer gets sent
-// back to their wallet for a payment that will never succeed.
-function isBlockhashExpiredError(err) {
-  return /blockhash not found|block height exceeded/i.test(err?.message || "");
-}
+import {
+  netAmount,
+  vatAmount,
+  transactionFee,
+  totalAmount,
+  hbxAmount,
+  isConsignmentOrder,
+  totalSupplierAmount,
+} from "../../lib/orderTotals";
+import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
 
 // Two-leg checkout: pick a payment method against the order summary first,
 // then collect delivery details right before the actual pay action — each
@@ -194,31 +69,24 @@ const Cart = ({ onClose }) => {
 
   const walletAddress = localStorage.getItem("walletAddress");
 
+  // Payment/blockchain execution (intent creation, AML eligibility,
+  // build+sign+broadcast, verification, order recording) lives in this
+  // hook — see usePaymentFlow.js for why that's split out of this
+  // component.
+  const paymentFlow = usePaymentFlow();
+  const {
+    loading,
+    error,
+    eligibilityStatus,
+    txSignature,
+    completedOrder,
+    orderRecordFailed,
+    recordingOrder,
+  } = paymentFlow;
+
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [eligibilityStatus, setEligibilityStatus] = useState(null);
-  const [txSignature, setTxSignature] = useState(null);
-  // Snapshot of the order details taken at the moment payment succeeds —
-  // dispatch(resetCart()) clears `products` right after.
-  const [completedOrder, setCompletedOrder] = useState(null);
-  // Set when recordOrder rejects. Only surfaced on the success screen,
-  // because by then the payment itself has already succeeded.
-  const [orderRecordFailed, setOrderRecordFailed] = useState(false);
-  // Returned by createPaymentIntent — every downstream call (AML check,
-  // build-payment-transaction) is scoped by this instead of raw
-  // customer/product data, per the multitenant backend's payment-intent
-  // model.
-  const [intentId, setIntentId] = useState(null);
-  // Minted once per checkout attempt (lazily, on the first
-  // createPaymentIntent call), reused across every retry of that SAME
-  // attempt, cleared alongside intentId in handleClose. Guards against a
-  // dropped response minting a second, independently-payable intent for
-  // one order if the retry never saw intentId get set the first time — a
-  // ref, not state, since it doesn't need to trigger a re-render.
-  const idempotencyKeyRef = useRef(null);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -228,13 +96,6 @@ const Cart = ({ onClose }) => {
     city: "",
     address: "", // street, complex, unit — free text
   });
-
-  // True from just before recordOrder until it settles. Gates every way out
-  // of the success screen, so the buyer can't dismiss it in the window
-  // before their tickets exist. Set alongside STEP.SUCCESS rather than in
-  // recordOrder's .then, so there is no frame where the screen is up and
-  // this is still false.
-  const [recordingOrder, setRecordingOrder] = useState(false);
 
   // Same reasoning as recordingOrder, for the window AFTER the tickets
   // exist: the codes are never handed to the client again once this
@@ -332,139 +193,13 @@ const Cart = ({ onClose }) => {
     [countryEligible, detectedCountry, customer.province, locationData],
   );
 
-  // ─── Helper to set error in both Alert and toast ──────────────────────────
-  const setPaymentError = (message) => {
-    setError(message);
-    showToast(message, "error");
-  };
+  // Payment intent creation, AML eligibility, and the on-chain build/sign/
+  // verify sequence all live in usePaymentFlow (see the hook for why).
 
-  // ─── Create the payment intent, then check AML eligibility ────────────────
-  // The multitenant backend can no longer check eligibility on a bare
-  // wallet address — check-aml-eligibility now takes ?intentId=...&wallet=...
-  // and resolves the tenant from the intent. And creating an intent needs
-  // the full customer object (name/email/phone/location are all required by
-  // createPaymentIntent), which isn't available the instant the dialog
-  // opens the way a bare wallet address was. So this used to run
-  // automatically on dialog-open; now it runs as a preflight step right
-  // before payment, once the form is filled in — see handlePayment below.
-  // Returns the intentId on success, or null (having already surfaced an
-  // error) on failure.
-  const ensureIntentAndEligibility = async () => {
-    setEligibilityStatus("checking");
-    try {
-      let currentIntentId = intentId; // reuse an existing intent on retry
-
-      if (!currentIntentId) {
-        const lineItems = products.map((p) => ({
-          // apiwrhse resolves which tenant this order belongs to from
-          // productId server-side (never trusts a tenantSlug the client
-          // sends directly) — see webthree.createPaymentIntent and
-          // src/utils/resolve-order-tenant.js on the API. Stripped
-          // before the request is forwarded to ivanatenant.
-          productId: p.id,
-          title: p.title,
-          unitPriceUsdc: p.price,
-          quantity: p.quantity,
-          isConsignment: !!p.isConsignment,
-          supplierWallet: p.supplierWallet || undefined,
-        }));
-
-        if (!idempotencyKeyRef.current) {
-          idempotencyKeyRef.current = crypto.randomUUID();
-        }
-
-        const intent = await createPaymentIntent({
-          customer: { ...customer, country: detectedCountry },
-          lineItems,
-          idempotencyKey: idempotencyKeyRef.current,
-        });
-        currentIntentId = intent.intentId;
-        setIntentId(currentIntentId);
-      }
-
-      // Always re-run the eligibility check itself, even when reusing an
-      // existing intent — the wallet may have changed since the last
-      // attempt (e.g. rejected, then the buyer connected a different one).
-      const res = await makePaymentsRequest.get(
-        `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
-      );
-      const eligible = !!res.data?.eligible;
-      setEligibilityStatus(eligible ? "approved" : "rejected");
-
-      if (!eligible) {
-        setPaymentError(
-          "This wallet is not eligible to complete this transaction.",
-        );
-        return null;
-      }
-
-      return currentIntentId;
-    } catch (err) {
-      // Fail closed on the frontend too — an errored check should not read
-      // as a green light to pay.
-      console.error("Eligibility check error:", err);
-      setEligibilityStatus("rejected");
-      // wrhseapi's own create-payment-intent errors come back as
-      // { message } (e.g. "no tenant payments key configured yet");
-      // ivanaservertenant's upstream errors (proxied through unchanged)
-      // use { error: { message } } — check both.
-      setPaymentError(getPaymentErrorMessage(err));
-      return null;
-    }
-  };
-
-  // ─── Helpers (all USDC-denominated — the base currency) ───────────────────
-  // Net subtotal — amount owed to the company (treasury), pre-VAT.
-  const netAmount = () => {
-    let total = 0;
-    products.forEach((item) => (total += item.quantity * item.price));
-    return total;
-  };
-
-  // VAT — 16% of the net subtotal, remitted to the government wallet.
-  const vatAmount = () => netAmount() * VAT_RATE;
-
-  // Transaction fee — 1.6% of the net subtotal, part of what the customer
-  // pays. Settles to the treasury wallet alongside the company commission.
-  const transactionFee = () => netAmount() * TRANSACTION_FEE_RATE;
-
-  // Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
-  const totalAmount = () => netAmount() + vatAmount() + transactionFee();
-
-  const hbxAmount = () =>
-    USDC_TO_HBX_RATE > 0 ? totalAmount() * USDC_TO_HBX_RATE : null;
-
-  // ─── Consignment / supplier settlement helpers ────────────────────────────
-  // Expects each product in the cart to carry `isConsignment` (bool) and
-  // `supplierWallet` (string) fields — populate these from the product API
-  // response when the item is added to the cart.
-  const consignmentItems = () =>
-    products.filter((p) => p.isConsignment && p.supplierWallet);
-
-  const isConsignmentOrder = () => consignmentItems().length > 0;
-
-  // Groups consignment items by supplier wallet, summing each supplier's own
-  // net amount (qty × price, in USDC). Display-only estimate — see
-  // SUPPLIER_PAYOUT_RATE above.
-  const supplierBreakdown = () => {
-    const map = new Map(); // supplierWallet -> netAmount
-    consignmentItems().forEach((p) => {
-      const itemNet = p.quantity * p.price;
-      map.set(p.supplierWallet, (map.get(p.supplierWallet) || 0) + itemNet);
-    });
-    return map;
-  };
-
-  // Estimated total settlement across all suppliers in the cart, in USDC —
-  // display only; build-payment-transaction computes the authoritative
-  // split server-side from the tenant's own configured rate.
-  const totalSupplierAmount = () => {
-    let total = 0;
-    supplierBreakdown().forEach((net) => {
-      total += net * SUPPLIER_PAYOUT_RATE;
-    });
-    return total;
-  };
+  // Order-total math (VAT, transaction fee, consignment/supplier split) and
+  // PDF generation are pure functions with no React dependency — see
+  // lib/orderTotals.js and lib/orderPdf.js. Every call site below now
+  // passes `products` explicitly instead of closing over component state.
 
   const validateForm = () => {
     if (!countryEligible)
@@ -494,18 +229,11 @@ const Cart = ({ onClose }) => {
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
-      setError(null);
-      setTxSignature(null);
-      setEligibilityStatus(null);
-      setIntentId(null);
-      setCompletedOrder(null);
-      setOrderRecordFailed(false);
       setConsentAccepted(false);
-      setRecordingOrder(false);
       setTicketsDownloaded(false);
-      idempotencyKeyRef.current = null;
+      paymentFlow.reset();
     }, 300);
-  }, [loading, recordingOrder, completedOrder, ticketsDownloaded]);
+  }, [loading, recordingOrder, completedOrder, ticketsDownloaded, paymentFlow]);
 
   // Android's back gesture closes the checkout dialog, matching what
   // Escape already does on desktop. handleClose's own `loading` guard is
@@ -516,668 +244,29 @@ const Cart = ({ onClose }) => {
 
   const handleNext = () => {
     if (!walletAddress) {
-      setPaymentError("Please connect your wallet first.");
+      paymentFlow.showError("Please connect your wallet first.");
       return;
     }
-    setError(null);
     setStep(STEP.DETAILS);
   };
 
-  const saveCompletedOrder = async (order) => {
-    if (!order) return;
-    setRecordingOrder(true);
-    setOrderRecordFailed(false);
-    try {
-      const saved = await recordOrder({
-        productIds: order.items.map((item) => item.productId),
-        items: order.items,
-        customer: order.customer,
-        totalAmount: order.totals.total,
-        hbxRate: USDC_TO_HBX_RATE,
-        paymentMethod: order.paymentMethod,
-        walletAddress: order.walletAddress,
-        externalOrderId: order.orderId,
-        txSignature: order.txSignature,
-      });
-      setCompletedOrder((prev) =>
-        prev
-          ? {
-              ...prev,
-              tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
-              collectionCode:
-                saved?.collectionCode || prev.collectionCode || null,
-              store: saved?.store || prev.store || null,
-            }
-          : prev,
-      );
-    } catch (err) {
-      console.error("Could not record order:", err);
-      setOrderRecordFailed(true);
-    } finally {
-      setRecordingOrder(false);
-    }
-  };
-
   // ─── Buyer-paid payment ────────────────────────────────────────────────────
-  // Three steps against ivanaservertenant:
-  //
-  //   1. build-payment-transaction with feeMode: "buyer" — the backend
-  //      computes order totals from the stored intent and builds every
-  //      transfer leg (treasury/gov/platform-fee/suppliers) using THIS
-  //      order's tenant's own configured wallets, then hands the
-  //      transaction back UNSIGNED with the buyer as its feePayer.
-  //   2. The buyer's wallet signs it, and this app broadcasts it directly
-  //      to the cluster and waits for confirmation.
-  //   3. verify-payment — the backend re-reads the confirmed transaction
-  //      and checks the actual on-chain balance delta for every leg against
-  //      the intent before recording settlement.
-  //
-  // Why the build step still exists rather than constructing the
-  // transaction here: every tenant has their own treasury, gov, platform-fee
-  // and supplier wallets and their own rate table. Building client-side
-  // means shipping all of that in the bundle, which is exactly the bug this
-  // flow used to have (hardcoded addresses that were correct for one tenant
-  // and wrong for every other). Who pays the network fee and who builds the
-  // instructions are separate questions — the backend keeps the second one.
-  //
-  // Compared to the sponsored flow this replaced: no platform SOL is spent
-  // per order, there's no fee payer wallet that can run dry and take
-  // checkout down for every tenant at once, the submit round trip is gone
-  // entirely, and verification is strictly stronger (real on-chain deltas
-  // rather than the expected values the fee payer had signed for). The buyer
-  // needs a small amount of SOL for the network fee; the build step checks
-  // that up front and returns INSUFFICIENT_SOL if they don't have it.
-  const handlePayment = async () => {
-    setError(null);
-
-    if (!walletAddress) {
-      setPaymentError("Please connect your wallet first.");
-      return;
-    }
-    const formError = validateForm();
-    if (formError) {
-      setPaymentError(formError);
-      return;
-    }
-
-    const walletId = getStoredWalletId();
-    if (!walletId) {
-      setPaymentError("Please connect your wallet first.");
-      return;
-    }
-
-    setLoading(true);
-
-    // Re-verifies (and, if needed, silently or actively reconnects) the
-    // wallet right before it's actually needed — never on page load. For
-    // Phantom/Solflare this just confirms the extension's active account
-    // still matches walletAddress; for MWA (no silent reconnect mode at
-    // all, see walletProviders.js) this is the moment the OS wallet picker
-    // is allowed to appear, after a fresh app launch lost the in-memory
-    // session.
-    let provider;
-    try {
-      provider = await ensureConnected(walletId, walletAddress);
-    } catch (err) {
-      if (
-        err.message === "wallet_account_mismatch" ||
-        err.message === "wallet_not_installed"
-      ) {
-        clearStoredWallet();
-      }
-      setPaymentError(
-        err.message === "wallet_account_mismatch"
-          ? "Your wallet's active account has changed. Please reconnect and try again."
-          : "Please connect your wallet first.",
-      );
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const currentIntentId = await ensureIntentAndEligibility();
-      if (!currentIntentId) {
-        return;
-      }
-
-      // Built ONCE. Only the blockhash is allowed to change between
-      // attempts, so the instructions the backend authored — and therefore
-      // every amount and destination — are identical on a retry to what they
-      // were on the first pass.
-      const buildRes = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        {
-          intentId: currentIntentId,
-          walletAddress,
-          paymentMethod,
-          feeMode: "buyer",
-        },
-      );
-      const { orderId, transaction: serializedTransaction } = buildRes.data;
-      const currentOrderId = orderId;
-
-      let signature;
-      for (let attempt = 0; ; attempt++) {
-        // Rehydrated from the original bytes each pass rather than mutating
-        // the previous attempt's object, so a stale signature from a failed
-        // attempt can't ride along on the next one.
-        const transaction = Transaction.from(
-          Buffer.from(serializedTransaction, "base64"),
-        );
-
-        if (attempt > 0) {
-          const { blockhash } =
-            await solanaConnection.getLatestBlockhash("confirmed");
-          transaction.recentBlockhash = blockhash;
-        }
-
-        let signedTransaction;
-        try {
-          signedTransaction = await provider.signTransaction(transaction);
-        } catch (signErr) {
-          if (signErr.code === 4001) {
-            setPaymentError("Transaction cancelled.");
-          } else {
-            setPaymentError(
-              "Could not sign the transaction. Please try again.",
-            );
-          }
-          return;
-        }
-
-        try {
-          signature = await solanaConnection.sendRawTransaction(
-            signedTransaction.serialize(),
-            { skipPreflight: false, maxRetries: 3 },
-          );
-          await solanaConnection.confirmTransaction(signature, "confirmed");
-          break;
-        } catch (sendErr) {
-          if (
-            isBlockhashExpiredError(sendErr) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            // Not silent — the buyer is about to see their wallet's
-            // approval screen again for the same purchase, which would
-            // otherwise look like a bug rather than an automatic retry.
-            showToast("That approval took a little long — retrying…", "info");
-            continue;
-          }
-          throw sendErr;
-        }
-      }
-
-      // Settled server-side. The money has already moved on-chain by this
-      // point, so a failure here means "confirmed but not recorded", not
-      // "not paid" — hence the contact-us wording rather than a retry
-      // prompt. The backend's reconcile job independently sweeps intents
-      // that were paid but never verified, so this is recoverable without
-      // the buyer doing anything.
-      const verifyRes = await makePaymentsRequest.post(
-        "/webthree/verify-payment",
-        {
-          intentId: currentIntentId,
-          signature,
-          walletAddress,
-          paymentMethod,
-        },
-      );
-
-      if (verifyRes.data?.success) {
-        setTxSignature(signature);
-        setStep(STEP.SUCCESS);
-
-        const items = products.map((p) => ({
-          productId: p.id,
-          title: p.title,
-          eventStage: p.eventStage || null,
-          quantity: p.quantity,
-          unitPriceUsdc: p.price,
-        }));
-
-        // Snapshot for the receipt PDF — taken now because
-        // dispatch(resetCart()) below wipes `products`.
-        const orderSnapshot = {
-          orderId: currentOrderId,
-          date: new Date(),
-          paymentMethod,
-          // `signature` — the one this client broadcast and just had
-          // verified above. This used to read submitRes.data.signature, a
-          // variable that does not exist in this flow (a leftover from the
-          // sponsored submit-payment-transaction path), so it threw a
-          // ReferenceError here on EVERY successful payment.
-          //
-          // It threw after setStep(STEP.SUCCESS), which is what made it so
-          // hard to see: the buyer got the success screen and a working Tx
-          // link, while everything below this line silently never ran —
-          // setCompletedOrder (so no receipt and no ticket download),
-          // recordOrder (so no order for the merchant and no tickets
-          // minted) and the cart reset (so the cart still showed the items
-          // that had just been paid for).
-          txSignature: signature,
-          walletAddress,
-          customer: { ...customer, country: detectedCountry },
-          items,
-          totals: {
-            subtotal: netAmount(),
-            vat: vatAmount(),
-            fee: transactionFee(),
-            total: totalAmount(),
-          },
-        };
-        setCompletedOrder(orderSnapshot);
-        saveCompletedOrder(orderSnapshot);
-
-        dispatch(resetCart());
-      } else {
-        setPaymentError(
-          verifyRes.data?.message ||
-            `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
-        );
-      }
-    } catch (err) {
-      console.error("Payment error:", err);
-      if (err.response) {
-        console.error(
-          "Payment error response:",
-          err.response.status,
-          err.response.data,
-        );
-      }
-
-      if (
-        paymentMethod === "HBX" &&
-        err.response?.config?.url?.includes("build-payment-transaction")
-      ) {
-        setPaymentError(getPaymentErrorMessage(err));
-        return;
-      }
-
-      const code = err.response?.data?.error?.details?.code;
-      const serverMessage =
-        err.response?.data?.error?.message ||
-        err.response?.data?.message ||
-        null;
-
-      if (code === "INSUFFICIENT_SOL") {
-        // Distinct from "not enough USDC" — the buyer has the money for the
-        // order itself and only lacks the fraction of a cent of SOL the
-        // network charges to move it, so the message has to say that
-        // clearly or it reads as a contradiction.
-        //
-        // Prefer the server's wording: it names the wallet's actual SOL
-        // balance, which this hardcoded copy can't. Kept as the fallback
-        // for the case where the code arrives without a message.
-        setPaymentError(
-          serverMessage ||
-            "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
-        );
-      } else if (isBlockhashExpiredError(err)) {
-        setPaymentError("That approval took too long. Please try again.");
-      } else if (serverMessage) {
-        setPaymentError(serverMessage);
-      } else {
-        setPaymentError("Payment failed: " + (err.message || "Unknown error"));
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Builds a plain, one-page PDF receipt from the completedOrder snapshot
-  // taken the moment payment succeeded (see handlePayment). Saving it is
-  // downloadPdf's job, below. Pure client-side — no server round trip, no
-  // stored copy; if the buyer needs another one, wrhseapi's own Order row
-  // (see recordOrder above) is the durable record.
-  const buildReceiptPdf = async (order) => {
-    const {
-      orderId,
-      date,
-      paymentMethod: method,
-      txSignature: sig,
-      customer: buyer,
-      items,
-      totals,
-      collectionCode,
-    } = order;
-
-    // Dynamically imported (not a top-level import) so jsPDF and its
-    // html2canvas/DOMPurify dependencies only ever load for a buyer who
-    // actually clicks this button, instead of bloating the main bundle
-    // Navbar/Cart already ship on every page.
-    //
-    // qrcode only loads when there's actually a code to draw — an order
-    // recorded before collection codes existed, or one whose recordOrder
-    // call failed, still gets its receipt.
-    const [{ default: jsPDF }, QRCode] = await Promise.all([
-      import("jspdf"),
-      collectionCode ? import("qrcode") : Promise.resolve(null),
-    ]);
-    const doc = new jsPDF();
-    const left = 20;
-    const right = 190;
-    let y = 20;
-
-    // This receipt was written assuming one page, which held right up
-    // until it started carrying the collection QR: a long enough item
-    // list pushed the QR — the one thing on here that the buyer needs to
-    // actually receive their order — clean off the bottom of the page,
-    // silently. Anything that needs vertical room asks for it first.
-    const PAGE_BOTTOM = doc.internal.pageSize.getHeight() - 20;
-    const ensureRoom = (mm) => {
-      if (y + mm <= PAGE_BOTTOM) return;
-      doc.addPage();
-      y = 20;
-    };
-
-    doc.setFontSize(18);
-    doc.text("WRHSE Receipt", left, y);
-    y += 10;
-
-    doc.setFontSize(10);
-    doc.text(`Order: ${orderId}`, left, y);
-    y += 6;
-    doc.text(`Date: ${date.toLocaleString()}`, left, y);
-    y += 6;
-    doc.text(`Paid with: ${method}`, left, y);
-    y += 10;
-
-    doc.setFontSize(12);
-    doc.text("Billed to", left, y);
-    y += 6;
-    doc.setFontSize(10);
-    if (buyer.name) {
-      doc.text(buyer.name, left, y);
-      y += 5;
-    }
-    if (buyer.email) {
-      doc.text(buyer.email, left, y);
-      y += 5;
-    }
-    const addressLine = [
-      buyer.address,
-      buyer.city,
-      buyer.province,
-      buyer.country,
-    ]
-      .filter(Boolean)
-      .join(", ");
-    if (addressLine) {
-      doc.text(addressLine, left, y);
-      y += 5;
-    }
-    y += 5;
-
-    doc.setFontSize(12);
-    doc.text("Items", left, y);
-    y += 6;
-    doc.setFontSize(10);
-    items.forEach((item) => {
-      ensureRoom(6);
-      doc.text(`${item.quantity}x ${item.title}`, left, y);
-      doc.text(
-        `$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`,
-        right,
-        y,
-        { align: "right" },
-      );
-      y += 6;
-    });
-
-    // The totals block and the divider above it belong together — a page
-    // break between them reads as a receipt with no total.
-    ensureRoom(34);
-    y += 2;
-    doc.line(left, y, right, y);
-    y += 8;
-
-    const row = (label, value, big) => {
-      doc.setFontSize(big ? 12 : 10);
-      doc.text(label, left, y);
-      doc.text(value, right, y, { align: "right" });
-      y += big ? 8 : 6;
-    };
-    row("Subtotal", `$${totals.subtotal.toFixed(2)}`);
-    row("VAT (16%)", `$${totals.vat.toFixed(2)}`);
-    row("Transaction fee (1.6%)", `$${totals.fee.toFixed(2)}`);
-    row("Total", `$${totals.total.toFixed(2)} USDC`, true);
-    row(
-      "Total paid",
-      `${paidAmountForOrder(order).toFixed(2)} ${method}`,
-      true,
-    );
-
-    if (sig) {
-      ensureRoom(16);
-      y += 6;
-      doc.setFontSize(9);
-      doc.text(`Transaction signature: ${sig}`, left, y);
-      y += 5;
-      doc.text(`https://solscan.io/tx/${sig}`, left, y);
-    }
-
-    // The collection QR. This is now the only way an order the buyer
-    // picks up in person gets marked delivered — the merchant scans it
-    // at the stall — which protects the buyer as much as the seller:
-    // nothing can be recorded as handed over unless the buyer was
-    // standing there with this.
-    //
-    // Same URL-not-bare-code reasoning as the ticket QR: a phone's stock
-    // camera resolves /collect/<code> to something actionable instead of
-    // showing 22 characters of base64 and leaving the stall to type them.
-    if (collectionCode && QRCode) {
-      const qr = await QRCode.toDataURL(
-        `${PUBLIC_SITE_URL}/collect/${collectionCode}`,
-        {
-          margin: 1,
-          width: 512,
-          errorCorrectionLevel: "M",
-        },
-      );
-
-      // The whole block, heading through QR, kept on one page — a QR
-      // split across a page break scans as nothing.
-      ensureRoom(66);
-      y += 14;
-      doc.setFontSize(12);
-      doc.setTextColor(0, 0, 0);
-      doc.text("Collecting in person", left, y);
-      y += 6;
-      doc.setFontSize(9);
-      doc.setTextColor(90, 90, 90);
-      doc.text("Show this to the seller when you pick your order up.", left, y);
-      y += 4;
-
-      const qrSize = 42;
-      doc.addImage(qr, "PNG", left, y, qrSize, qrSize);
-
-      // Printed beside the QR for the same reason it's printed under the
-      // ticket QR: a cracked screen or a scanner that won't focus
-      // shouldn't stop someone collecting what they paid for.
-      doc.setFontSize(8);
-      doc.text("Collection code", left + qrSize + 8, y + 16);
-      doc.setTextColor(0, 0, 0);
-      doc.setFontSize(9);
-      doc.text(
-        doc.splitTextToSize(collectionCode, right - left - qrSize - 8),
-        left + qrSize + 8,
-        y + 22,
-      );
-    }
-
-    return { doc, filename: `wrhse-receipt-${orderId}.pdf` };
-  };
-
-  // Builds one A6-ish page per admission ticket, each carrying its own QR.
-  //
-  // One page per ticket rather than one sheet listing all of them: each
-  // code is redeemed separately at the door, so a group arriving apart
-  // needs to be able to send each other a single page. jsPDF is imported
-  // lazily here for the same reason as the receipt — neither library
-  // should be in the bundle for buyers who never check out.
-  const buildTicketsPdf = async (order) => {
-    const {
-      orderId,
-      date,
-      customer: buyer,
-      items = [],
-      tickets,
-      store,
+  // The actual intent creation, eligibility check, and build/sign/verify
+  // sequence live in usePaymentFlow.pay — see that hook for the full
+  // three-step explanation of the buyer-paid flow against
+  // ivanaservertenant. This just gathers what the hook needs from local
+  // form state and hands off.
+  const handlePayment = () => {
+    const validationError = !walletAddress ? null : validateForm();
+    return paymentFlow.pay({
+      products,
+      customer,
+      detectedCountry,
+      walletAddress,
       paymentMethod,
-      totals,
-    } = order;
-    // The logo is fetched alongside the libraries rather than after them
-    // — it's a network round trip either way, and a buyer standing on a
-    // success screen shouldn't wait for them in sequence. Resolves to
-    // null on any failure (see loadLogoDataUrl) and the ticket falls back
-    // to the plain wordmark header.
-    const [{ default: jsPDF }, QRCode, logo] = await Promise.all([
-      import("jspdf"),
-      import("qrcode"),
-      loadLogoDataUrl(store?.logoUrl),
-    ]);
-
-    const doc = new jsPDF({ unit: "mm", format: "a6" });
-    const W = doc.internal.pageSize.getWidth();
-
-    for (let i = 0; i < tickets.length; i += 1) {
-      const t = tickets[i];
-      if (i > 0) doc.addPage();
-      const matchingItem = items.find((item) => item.title === t.productTitle);
-      const ticketStage = ticketStageLabel({
-        ...t,
-        eventStage: t.eventStage || matchingItem?.eventStage,
-      });
-
-      // The QR carries a verify URL rather than the bare code, so a
-      // phone's stock camera resolves it to something actionable instead
-      // of showing 22 characters of base64 and leaving the door to type
-      // them. The merchant's scanner reads the code back out of the path.
-      const verifyUrl = `${PUBLIC_SITE_URL}/verify/${t.code}?date=${encodeURIComponent(t.eventDate || matchingItem?.eventDate || "")}`;
-      const qr = await QRCode.toDataURL(verifyUrl, {
-        margin: 1,
-        width: 512,
-        errorCorrectionLevel: "M",
-      });
-
-      doc.setFillColor(0, 0, 0);
-      doc.rect(0, 0, W, 18, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(16);
-      doc.text("WRHSE", 10, 12);
-      doc.setFontSize(8);
-      doc.text("ADMIT ONE", W - 10, 12, { align: "right" });
-
-      doc.setTextColor(0, 0, 0);
-
-      // The seller's own mark, under the WRHSE band. A ticket is the one
-      // thing from this whole flow the buyer keeps and shows to someone
-      // else, so it's worth it carrying whose event it actually is —
-      // WRHSE is the platform, not the promoter.
-      //
-      // Height-constrained, width derived from the real aspect ratio: a
-      // wordmark logo and a square one are both common, and forcing
-      // either into a fixed box would squash it.
-      let headerBottom = 24;
-      if (logo) {
-        const logoH = 10;
-        const logoW = Math.min(logoH * logo.ratio, W - 20);
-        doc.addImage(logo.dataUrl, "PNG", 10, headerBottom, logoW, logoH);
-        // The name sits beside the logo when there's room for it, since
-        // a logo alone often isn't legible at 10mm.
-        if (store?.name && W - 20 - logoW > 24) {
-          doc.setFontSize(8);
-          doc.setTextColor(110, 110, 110);
-          doc.text(store.name, 10 + logoW + 4, headerBottom + 6.5);
-          doc.setTextColor(0, 0, 0);
-        }
-        headerBottom += logoH + 4;
-      } else if (store?.name) {
-        doc.setFontSize(9);
-        doc.setTextColor(110, 110, 110);
-        doc.text(doc.splitTextToSize(store.name, W - 20), 10, headerBottom + 3);
-        doc.setTextColor(0, 0, 0);
-        headerBottom += 7;
-      } else {
-        // No branding at all — keep the original spacing exactly, so a
-        // store without a logo gets the ticket it always got.
-        headerBottom = 22;
-      }
-
-      const rawTitleLines = doc.splitTextToSize(t.productTitle, W - 20);
-      const titleLines = rawTitleLines.slice(0, 3);
-      if (rawTitleLines.length > titleLines.length) {
-        titleLines[titleLines.length - 1] += "...";
-      }
-      doc.setFontSize(titleLines.length > 2 ? 10 : 13);
-      const titleY = headerBottom + 6;
-      doc.text(titleLines, 10, titleY);
-
-      const ticketTypeY = titleY + titleLines.length * 6 + 1;
-      if (ticketStage !== "Unknown") {
-        doc.setFontSize(10);
-        doc.setTextColor(26, 156, 77);
-        doc.text(`Ticket stage: ${ticketStage}`, 10, ticketTypeY);
-        doc.setTextColor(0, 0, 0);
-      }
-
-      doc.setFontSize(8);
-      doc.setTextColor(110, 110, 110);
-      const ticketInfoY =
-        ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
-      doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
-      if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
-      if (t.eventDate || matchingItem?.eventDate) {
-        doc.text(
-          `Event ends: ${new Date(t.eventDate || matchingItem.eventDate).toLocaleDateString()}`,
-          10,
-          ticketInfoY + 10,
-        );
-      }
-      doc.text(
-        new Date(date).toLocaleString(),
-        10,
-        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
-      );
-      doc.text(
-        `Paid: ${paidAmountForOrder({ paymentMethod, totals }).toFixed(2)} ${paymentMethod}`,
-        10,
-        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
-      );
-
-      // Everything below flows from headerBottom rather than fixed page
-      // coordinates — a store with a logo pushes the whole ticket down,
-      // and a hardcoded QR position would have landed on top of the
-      // buyer's own name. The offsets are the original ones measured
-      // from the old fixed header, so an unbranded ticket comes out
-      // pixel-identical to before.
-      const qrTop =
-        ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
-      const pageBottom = doc.internal.pageSize.getHeight() - 8;
-      const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
-      doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
-
-      doc.setFontSize(7);
-      doc.setTextColor(140, 140, 140);
-      // The code is printed under the QR as a fallback: a cracked screen,
-      // a bad print or a scanner that won't focus shouldn't stop someone
-      // getting in, and the door can key it in by hand.
-      doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
-      doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, {
-        align: "center",
-      });
-      doc.setFontSize(6.5);
-      doc.text(
-        "Valid for one admission. Scannable at the door.",
-        W / 2,
-        qrTop + qrSize + 18,
-        {
-          align: "center",
-        },
-      );
-    }
-
-    return { doc, filename: `wrhse-tickets-${orderId}.pdf` };
+      validationError,
+      onSuccess: () => setStep(STEP.SUCCESS),
+    });
   };
 
   // On a phone the PDF is built as soon as the success screen shows, not in
@@ -1338,25 +427,25 @@ const Cart = ({ onClose }) => {
             <div className="totals">
               <div className="total">
                 <span>Subtotal</span>
-                <span>${netAmount().toFixed(2)} USDC</span>
+                <span>${netAmount(products).toFixed(2)} USDC</span>
               </div>
               <div className="total">
                 <span>VAT (16%)</span>
-                <span>${vatAmount().toFixed(2)} USDC</span>
+                <span>${vatAmount(products).toFixed(2)} USDC</span>
               </div>
               <div className="total">
                 <span>Transaction fee (1.6%)</span>
-                <span>${transactionFee().toFixed(2)} USDC</span>
+                <span>${transactionFee(products).toFixed(2)} USDC</span>
               </div>
-              {isConsignmentOrder() && (
+              {isConsignmentOrder(products) && (
                 <div className="total">
                   <span>Supplier settlement (est.)</span>
-                  <span>${totalSupplierAmount().toFixed(2)} USDC</span>
+                  <span>${totalSupplierAmount(products).toFixed(2)} USDC</span>
                 </div>
               )}
               <div className="total grandTotal">
                 <span>Total</span>
-                <span>${totalAmount().toFixed(2)} USDC</span>
+                <span>${totalAmount(products).toFixed(2)} USDC</span>
               </div>
             </div>
 
@@ -1449,7 +538,7 @@ const Cart = ({ onClose }) => {
                     <Button
                       size="small"
                       sx={{ mt: 1, display: "block" }}
-                      onClick={() => saveCompletedOrder(completedOrder)}
+                      onClick={paymentFlow.retrySaveOrder}
                     >
                       Retry saving order
                     </Button>
@@ -1556,31 +645,31 @@ const Cart = ({ onClose }) => {
                 )}
                 <div className="summaryRow">
                   <span>Subtotal</span>
-                  <span>{netAmount().toFixed(2)} USDC</span>
+                  <span>{netAmount(products).toFixed(2)} USDC</span>
                 </div>
                 <div className="summaryRow">
                   <span>VAT (16%)</span>
-                  <span>{vatAmount().toFixed(2)} USDC</span>
+                  <span>{vatAmount(products).toFixed(2)} USDC</span>
                 </div>
                 <div className="summaryRow">
                   <span>Transaction fee (1.6%)</span>
-                  <span>{transactionFee().toFixed(2)} USDC</span>
+                  <span>{transactionFee(products).toFixed(2)} USDC</span>
                 </div>
-                {isConsignmentOrder() && (
+                {isConsignmentOrder(products) && (
                   <div className="summaryRow">
                     <span>Supplier settlement (est.)</span>
-                    <span>{totalSupplierAmount().toFixed(2)} USDC</span>
+                    <span>{totalSupplierAmount(products).toFixed(2)} USDC</span>
                   </div>
                 )}
                 <div className="summaryRow summaryTotal">
                   <span>Total to pay</span>
-                  <span>{totalAmount().toFixed(2)} USDC</span>
+                  <span>{totalAmount(products).toFixed(2)} USDC</span>
                 </div>
-                {paymentMethod === "HBX" && hbxAmount() !== null && (
+                {paymentMethod === "HBX" && hbxAmount(products) !== null && (
                   <div className="summaryNote">
-                    Pay {hbxAmount().toFixed(6)} HBX
+                    Pay {hbxAmount(products).toFixed(6)} HBX
                     <br />
-                    USDC equivalent: {totalAmount().toFixed(2)} USDC
+                    USDC equivalent: {totalAmount(products).toFixed(2)} USDC
                   </div>
                 )}
               </Box>
@@ -1650,14 +739,14 @@ const Cart = ({ onClose }) => {
                 <div className="summaryRow summaryTotal">
                   <span>Total to pay</span>
                   <span>
-                    {paymentMethod === "HBX" && hbxAmount() !== null
-                      ? `${hbxAmount().toFixed(6)} HBX`
-                      : `${totalAmount().toFixed(2)} USDC`}
+                    {paymentMethod === "HBX" && hbxAmount(products) !== null
+                      ? `${hbxAmount(products).toFixed(6)} HBX`
+                      : `${totalAmount(products).toFixed(2)} USDC`}
                   </span>
                 </div>
-                {paymentMethod === "HBX" && hbxAmount() !== null && (
+                {paymentMethod === "HBX" && hbxAmount(products) !== null && (
                   <div className="summaryNote">
-                    USDC equivalent: {totalAmount().toFixed(2)} USDC
+                    USDC equivalent: {totalAmount(products).toFixed(2)} USDC
                   </div>
                 )}
               </Box>
@@ -1906,6 +995,10 @@ const Cart = ({ onClose }) => {
       </Dialog>
     </>
   );
+};
+
+Cart.propTypes = {
+  onClose: PropTypes.func.isRequired,
 };
 
 export default Cart;

@@ -403,6 +403,27 @@
   color: #1e7e34;
 }
 
+.storeSetupMarkDeliveredBtn {
+  display: block;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border: 1px solid #222;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f3f3f3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #222;
+    outline-offset: 2px;
+  }
+}
+
 // Below ~680px there's no longer room for 6 fixed table columns without
 // the actions column (Edit/Delete) getting pushed off-screen. Rebuild
 // each row as a stacked card instead of relying on horizontal scroll —

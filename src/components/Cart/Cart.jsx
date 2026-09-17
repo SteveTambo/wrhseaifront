@@ -425,7 +425,7 @@ const Cart = ({ onClose }) => {
   const totalAmount = () => netAmount() + vatAmount() + transactionFee();
 
   const hbxAmount = () =>
-    HBX_TO_USDC_RATE > 0 ? totalAmount() / HBX_TO_USDC_RATE : null;
+    HBX_TO_USDC_RATE > 0 ? totalAmount() * HBX_TO_USDC_RATE : null;
 
   // ─── Consignment / supplier settlement helpers ────────────────────────────
   // Expects each product in the cart to carry `isConsignment` (bool) and

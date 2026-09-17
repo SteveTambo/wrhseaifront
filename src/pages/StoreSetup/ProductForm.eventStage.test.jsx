@@ -102,28 +102,32 @@ const fillRequired = async (user) => {
 
 // An Events-only store: every listing is a ticket, categorised or not. A
 // store in Events and elsewhere is covered by the multi-area tests below.
-const eventsStore = { tenantSlug: "ivana-dev", area: { slug: "events" }, areas: [{ id: 15, slug: "events" }] };
-const fashionStore = { tenantSlug: "habix-test-2", area: { slug: "fashion" }, areas: [{ slug: "fashion" }] };
+const eventsStore = {
+  tenantSlug: "ivana-dev",
+  area: { slug: "events" },
+  areas: [{ id: 15, slug: "events" }],
+};
+const fashionStore = {
+  tenantSlug: "habix-test-2",
+  area: { slug: "fashion" },
+  areas: [{ slug: "fashion" }],
+};
 
 describe("ProductForm — event stage", () => {
-  it(
-    "sends the ticket stage for a store in the events area",
-    async () => {
-      const user = userEvent.setup();
-      mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
-      renderForm();
+  it("sends the ticket stage for a store in the events area", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
+    renderForm();
 
-      await screen.findByLabelText(/ticket stage/i);
-      await fillRequired(user);
-      await user.click(screen.getByRole("button", { name: /add product/i }));
+    await screen.findByLabelText(/ticket stage/i);
+    await fillRequired(user);
+    await user.click(screen.getByRole("button", { name: /add product/i }));
 
-      await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
-      expect(mocks.createProduct.mock.calls[0][0]).toMatchObject({
-        eventStage: "upcoming",
-      });
-    },
-    15000,
-  );
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+    expect(mocks.createProduct.mock.calls[0][0]).toMatchObject({
+      eventStage: "upcoming",
+    });
+  }, 15000);
 
   it("sends no stage for a store outside the events area", async () => {
     const user = userEvent.setup();
@@ -192,7 +196,9 @@ describe("ProductForm — event stage", () => {
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     renderForm();
 
-    expect(await screen.findByText(/couldn't load your store profile/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/couldn't load your store profile/i),
+    ).toBeInTheDocument();
   });
 
   // Once a product is live, the merchant is only allowed to adjust the
@@ -200,28 +206,35 @@ describe("ProductForm — event stage", () => {
   // lookup fails while the form loads.
   it("locks live edits to title, price and quantity", async () => {
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
-    mocks.fetchMyProducts.mockResolvedValue([{
-      id: 7,
-      tenantSlug: "ivana-dev",
-      title: "Habix WRHSE Giveaway",
-      price: "3",
-      quantity: 10,
-      eventStage: "early_bird",
-      eventDate: "2026-10-01T00:00:00.000Z",
-      categories: [],
-      subCategories: [],
-    }]);
+    mocks.fetchMyProducts.mockResolvedValue([
+      {
+        id: 7,
+        tenantSlug: "ivana-dev",
+        title: "Habix WRHSE Giveaway",
+        price: "3",
+        quantity: 10,
+        eventStage: "early_bird",
+        eventDate: "2026-10-01T00:00:00.000Z",
+        categories: [],
+        subCategories: [],
+      },
+    ]);
     mocks.updateProduct.mockResolvedValue({ id: 7 });
     render(
       <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
         <Routes>
-          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route
+            path="/account/store/products/:id/edit"
+            element={<ProductForm />}
+          />
           <Route path="/account/store/products" element={<div>list</div>} />
         </Routes>
       </MemoryRouter>,
     );
 
-    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
+    expect(await screen.findByLabelText(/title/i)).toHaveValue(
+      "Habix WRHSE Giveaway",
+    );
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
@@ -229,7 +242,9 @@ describe("ProductForm — event stage", () => {
 
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    const sent = mocks.updateProduct.mock.calls[0].find(
+      (arg) => arg && typeof arg === "object" && "title" in arg,
+    );
     expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
     expect(sent.eventStage).toBeUndefined();
     expect(sent.eventDate).toBeUndefined();
@@ -244,14 +259,19 @@ describe("ProductForm — event stage in a store with Events and other areas", (
   const FASHION = { id: 1, slug: "fashion", name: "Fashion" };
 
   beforeEach(() => {
-    mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "vip", area: FASHION, areas: [EVENTS, FASHION] });
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      tenantSlug: "vip",
+      area: FASHION,
+      areas: [EVENTS, FASHION],
+    });
     mocks.fetchMyCategories.mockResolvedValue([
       { id: 10, title: "Tickets", areaId: EVENTS.id },
       { id: 11, title: "Hoodies", areaId: FASHION.id },
     ]);
   });
 
-  const areaToggle = (name) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
+  const areaToggle = (name) =>
+    screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
   it("shows no ticket stage, and sends none, for a product in a Fashion category", async () => {
     const user = userEvent.setup();
@@ -292,22 +312,27 @@ describe("ProductForm — event stage in a store with Events and other areas", (
   // Once a product is live, the store is no longer allowed to edit this
   // ticket metadata. The only fields left open are the stock-facing ones.
   it("locks an existing uncategorised ticket's stage when it's edited", async () => {
-    mocks.fetchMyProducts.mockResolvedValue([{
-      id: 7,
-      tenantSlug: "ivana-dev",
-      title: "Habix WRHSE Giveaway",
-      price: "3",
-      quantity: 10,
-      eventStage: "early_bird",
-      eventDate: "2026-10-01T00:00:00.000Z",
-      categories: [],
-      subCategories: [],
-    }]);
+    mocks.fetchMyProducts.mockResolvedValue([
+      {
+        id: 7,
+        tenantSlug: "ivana-dev",
+        title: "Habix WRHSE Giveaway",
+        price: "3",
+        quantity: 10,
+        eventStage: "early_bird",
+        eventDate: "2026-10-01T00:00:00.000Z",
+        categories: [],
+        subCategories: [],
+      },
+    ]);
     mocks.updateProduct.mockResolvedValue({ id: 7 });
     render(
       <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
         <Routes>
-          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route
+            path="/account/store/products/:id/edit"
+            element={<ProductForm />}
+          />
           <Route path="/account/store/products" element={<div>list</div>} />
         </Routes>
       </MemoryRouter>,
@@ -315,13 +340,17 @@ describe("ProductForm — event stage in a store with Events and other areas", (
 
     // fetchMyProducts resolves asynchronously; wait for the product to
     // actually load (and the form to render) before asserting on it.
-    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
+    expect(await screen.findByLabelText(/title/i)).toHaveValue(
+      "Habix WRHSE Giveaway",
+    );
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
 
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    const sent = mocks.updateProduct.mock.calls[0].find(
+      (arg) => arg && typeof arg === "object" && "title" in arg,
+    );
     expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
     expect(sent.eventStage).toBeUndefined();
     expect(sent.eventDate).toBeUndefined();
@@ -329,32 +358,39 @@ describe("ProductForm — event stage in a store with Events and other areas", (
 
   it("limits live edits to title, price and quantity", async () => {
     const user = userEvent.setup();
-    mocks.fetchMyProducts.mockResolvedValue([{
-      id: 7,
-      tenantSlug: "ivana-dev",
-      title: "Habix WRHSE Giveaway",
-      price: "3",
-      quantity: 10,
-      eventStage: "early_bird",
-      eventDate: "2026-10-01T00:00:00.000Z",
-      categories: [],
-      subCategories: [],
-      vendor: "Acme",
-      description: "Test product",
-      isNew: false,
-      isConsignment: false,
-    }]);
+    mocks.fetchMyProducts.mockResolvedValue([
+      {
+        id: 7,
+        tenantSlug: "ivana-dev",
+        title: "Habix WRHSE Giveaway",
+        price: "3",
+        quantity: 10,
+        eventStage: "early_bird",
+        eventDate: "2026-10-01T00:00:00.000Z",
+        categories: [],
+        subCategories: [],
+        vendor: "Acme",
+        description: "Test product",
+        isNew: false,
+        isConsignment: false,
+      },
+    ]);
     mocks.updateProduct.mockResolvedValue({ id: 7 });
     render(
       <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
         <Routes>
-          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route
+            path="/account/store/products/:id/edit"
+            element={<ProductForm />}
+          />
           <Route path="/account/store/products" element={<div>list</div>} />
         </Routes>
       </MemoryRouter>,
     );
 
-    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
+    expect(await screen.findByLabelText(/title/i)).toHaveValue(
+      "Habix WRHSE Giveaway",
+    );
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
@@ -368,7 +404,9 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    const sent = mocks.updateProduct.mock.calls[0].find(
+      (arg) => arg && typeof arg === "object" && "title" in arg,
+    );
     expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
     expect(sent.eventStage).toBeUndefined();
     expect(sent.eventDate).toBeUndefined();

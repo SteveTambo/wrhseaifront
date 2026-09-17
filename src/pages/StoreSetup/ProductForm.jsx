@@ -38,23 +38,51 @@ const EVENT_STAGES = [
 // dependency on Cradle's component. Kept local since this is the only
 // place in WRHSE that needs this exact set.
 const IconSparkle = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />
   </svg>
 );
 const IconTag = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M11.5 3.5H5a1.5 1.5 0 0 0-1.5 1.5v6.5a1.5 1.5 0 0 0 .44 1.06l8.5 8.5a1.5 1.5 0 0 0 2.12 0l6.5-6.5a1.5 1.5 0 0 0 0-2.12l-8.5-8.5a1.5 1.5 0 0 0-1.06-.44Z" />
     <circle cx="8.5" cy="8.5" r="1.4" />
   </svg>
 );
 const IconAlignLeft = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M4 6h16M4 12h11M4 18h14" />
   </svg>
 );
 const IconGrid = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <rect x="4" y="4" width="7" height="7" rx="1.5" />
     <rect x="13" y="4" width="7" height="7" rx="1.5" />
     <rect x="4" y="13" width="7" height="7" rx="1.5" />
@@ -62,20 +90,41 @@ const IconGrid = () => (
   </svg>
 );
 const IconFlag = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M5 21V4" />
     <path d="M5 5c2-1.5 4-1.5 6 0s4 1.5 6 0v9c-2 1.5-4 1.5-6 0s-4-1.5-6 0Z" />
   </svg>
 );
 const IconBox = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="m3.5 8 8.5-4.5L20.5 8 12 12.5 3.5 8Z" />
     <path d="M3.5 8v8l8.5 4.5 8.5-4.5V8" />
     <path d="M12 12.5V21" />
   </svg>
 );
 const IconArrowRight = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
@@ -147,7 +196,9 @@ const ProductForm = () => {
   // block for why. See wrhseapi's lib/idempotentCreate.js for how this
   // is used. Only relevant in create mode; updateProduct isn't a
   // create, so it's never sent there.
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
 
   // Safety net, not the primary mechanism — Cloudinary's "close" event
   // should always clear isUploadingImage on its own (see UploadWidget's
@@ -161,7 +212,10 @@ const ProductForm = () => {
   }, [isUploadingImage]);
 
   useEffect(() => {
-    Promise.all([fetchMyCategories(tenantSlug), fetchMySubCategories(tenantSlug)])
+    Promise.all([
+      fetchMyCategories(tenantSlug),
+      fetchMySubCategories(tenantSlug),
+    ])
       .then(([cats, subs]) => {
         setCategories(cats);
         setSubCategories(subs);
@@ -220,9 +274,13 @@ const ProductForm = () => {
     const eventsAreaIds = new Set(
       storeAreas.filter((a) => a.slug === EVENTS_AREA_SLUG).map((a) => a.id),
     );
-    const ticked = categories.filter((c) => form.categoryIds.includes(String(c.id)));
+    const ticked = categories.filter((c) =>
+      form.categoryIds.includes(String(c.id)),
+    );
     isEventListing =
-      ticked.length === 0 ? wasEventListing : ticked.some((c) => eventsAreaIds.has(c.areaId));
+      ticked.length === 0
+        ? wasEventListing
+        : ticked.some((c) => eventsAreaIds.has(c.areaId));
   }
 
   useEffect(() => {
@@ -241,9 +299,11 @@ const ProductForm = () => {
     setError("");
     fetchMyProducts()
       .then((products) => {
-        const product = products.find((candidate) => String(candidate.id) === String(id));
+        const product = products.find(
+          (candidate) => String(candidate.id) === String(id),
+        );
         if (!product) throw new Error("Product not found.");
-      if (controller.signal.aborted) return;
+        if (controller.signal.aborted) return;
         if (product.tenantSlug !== tenantSlug) {
           setError("You can only edit your own products.");
           return;
@@ -261,7 +321,9 @@ const ProductForm = () => {
           isConsignment: !!product.isConsignment,
           supplierWallet: product.supplierWallet || "",
           categoryIds: (product.categories || []).map((c) => String(c.id)),
-          subCategoryIds: (product.subCategories || []).map((s) => String(s.id)),
+          subCategoryIds: (product.subCategories || []).map((s) =>
+            String(s.id),
+          ),
         });
         setImages([product.img, product.img2].filter(Boolean));
         setWasEventListing(Boolean(product.eventStage));
@@ -277,14 +339,18 @@ const ProductForm = () => {
     return () => controller.abort();
   }, [id, isEditMode, tenantSlug]);
 
-  const setField = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
-  const setChecked = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.checked }));
+  const setField = (field) => (e) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+  const setChecked = (field) => (e) =>
+    setForm((f) => ({ ...f, [field]: e.target.checked }));
 
   const toggleId = (field) => (e) => {
     const { value, checked } = e.target;
     setForm((f) => ({
       ...f,
-      [field]: checked ? [...f[field], value] : f[field].filter((v) => v !== value),
+      [field]: checked
+        ? [...f[field], value]
+        : f[field].filter((v) => v !== value),
     }));
   };
 
@@ -442,7 +508,8 @@ const ProductForm = () => {
         {!UPLOAD_PRESET && (
           <span className="warning">
             Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-            missing) — you can still save a product without photos and add them later.
+            missing) — you can still save a product without photos and add them
+            later.
           </span>
         )}
 
@@ -581,10 +648,10 @@ const ProductForm = () => {
                     {storeLookupFailed && (
                       <div className="item">
                         <p className="productFormWarning">
-                          Couldn&apos;t load your store profile, so ticket settings
-                          aren&apos;t available. If this is an events store, reload
-                          before saving — otherwise the listing will sell without
-                          issuing tickets.
+                          Couldn&apos;t load your store profile, so ticket
+                          settings aren&apos;t available. If this is an events
+                          store, reload before saving — otherwise the listing
+                          will sell without issuing tickets.
                         </p>
                       </div>
                     )}
@@ -603,7 +670,8 @@ const ProductForm = () => {
                             required
                           />
                           <span className="fieldHint">
-                            Shown on each ticket and used to protect post-event admission records.
+                            Shown on each ticket and used to protect post-event
+                            admission records.
                           </span>
                         </div>
                         <div className="item">
@@ -620,15 +688,19 @@ const ProductForm = () => {
                             ))}
                           </select>
                           <span className="fieldHint">
-                            Shown on the listing so buyers can see where the sale has
-                            got to.
+                            Shown on the listing so buyers can see where the
+                            sale has got to.
                           </span>
                         </div>
                       </>
                     ) : (
                       <div className="item">
                         <label htmlFor="type">Listing type</label>
-                        <select id="type" value={form.type} onChange={setField("type")}>
+                        <select
+                          id="type"
+                          value={form.type}
+                          onChange={setField("type")}
+                        >
                           <option value="normal">Normal</option>
                           <option value="featured">Featured</option>
                           <option value="trending">Trending</option>
@@ -698,7 +770,9 @@ const ProductForm = () => {
                                 <input
                                   type="checkbox"
                                   value={s.id}
-                                  checked={form.subCategoryIds.includes(String(s.id))}
+                                  checked={form.subCategoryIds.includes(
+                                    String(s.id),
+                                  )}
                                   onChange={toggleId("subCategoryIds")}
                                 />
                                 {s.title}
@@ -751,7 +825,8 @@ const ProductForm = () => {
                     {form.isConsignment && (
                       <div className="item">
                         <label htmlFor="supplierWallet">
-                          Supplier wallet address <span className="required">*</span>
+                          Supplier wallet address{" "}
+                          <span className="required">*</span>
                         </label>
                         <input
                           id="supplierWallet"
@@ -761,8 +836,8 @@ const ProductForm = () => {
                           required
                         />
                         <span className="fieldHint">
-                          Must be different from your own treasury wallet and every
-                          other settlement wallet.
+                          Must be different from your own treasury wallet and
+                          every other settlement wallet.
                         </span>
                       </div>
                     )}
@@ -774,7 +849,9 @@ const ProductForm = () => {
             <button
               className="sendButton"
               type="submit"
-              disabled={isSubmitting || isEventListing === null || isUploadingImage}
+              disabled={
+                isSubmitting || isEventListing === null || isUploadingImage
+              }
             >
               <span>
                 {isSubmitting
@@ -819,7 +896,9 @@ const ProductForm = () => {
             <img src={src} alt="" />
             <button
               type="button"
-              onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+              onClick={() =>
+                setImages((prev) => prev.filter((_, idx) => idx !== i))
+              }
               aria-label="Remove image"
             >
               ×

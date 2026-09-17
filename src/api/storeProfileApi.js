@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachSessionExpiry } from "../lib/sessionExpiry";
+import { attachApiErrorNormalizer } from "../lib/apiError";
 
 // A logged-in merchant editing their OWN store profile (name/description/
 // logo/banner/area) — distinct from api/marketplaceApi.js (public
@@ -13,6 +14,7 @@ const client = axios.create({
   withCredentials: true,
 });
 attachSessionExpiry(client); // see lib/sessionExpiry.js
+attachApiErrorNormalizer(client);
 
 // GET /stores/me/mine — whichever store profile the logged-in account
 // already owns, if any (null otherwise). Used to pre-fill the Store

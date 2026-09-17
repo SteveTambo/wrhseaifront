@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachIdempotentRetry } from "./lib/httpRetry";
+import { attachApiErrorNormalizer } from "./lib/apiError";
 
 // Points at the multitenant Solana payments service (ivanatenant) — the
 // replacement for the old single-tenant wrhse-payments Strapi deployment.
@@ -41,3 +42,4 @@ export const makePaymentsRequest = axios.create({
 // file's own header comment on why a duplicated write here can race with
 // wallet-signing state or double-submit a transaction.
 attachIdempotentRetry(makePaymentsRequest);
+attachApiErrorNormalizer(makePaymentsRequest);

@@ -1,0 +1,23 @@
+// Keeps existing UI error handling compatible with the API's standard
+// { error: { code, message, details } } response envelope. The normalized
+// fields are aliases only; the original error object remains available.
+export function normalizeApiError(error) {
+  const payload = error?.response?.data;
+  const apiError = payload?.error;
+
+  if (apiError && typeof apiError === "object") {
+    error.response.data = {
+      ...payload,
+      message: apiError.message,
+      code: apiError.code,
+      ...(apiError.details && typeof apiError.details === "object" ? apiError.details : {}),
+    };
+  }
+
+  return Promise.reject(error);
+}
+
+export function attachApiErrorNormalizer(client) {
+  client.interceptors.response.use(undefined, normalizeApiError);
+  return client;
+}

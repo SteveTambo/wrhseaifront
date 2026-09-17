@@ -337,31 +337,37 @@ const ProductForm = () => {
     setIsSubmitting(true);
     setError("");
 
-    const fields = {
-      title: form.title,
-      description: form.description,
-      price: form.price === "" ? null : Number(form.price),
-      // Number(), not parseInt() — parseInt silently truncates "5.5" to
-      // 5 with no warning to the merchant. Sending the real value lets
-      // the server's own quantity.int() reject it properly instead.
-      quantity: form.quantity === "" ? null : Number(form.quantity),
-      // An event listing sets a stage and leaves the listing type at its
-      // default; every other listing does the reverse. Both are sent on
-      // every write (rather than one being omitted) so a product that
-      // stops being an event (its Events category unticked, or its store
-      // leaving Events) has its stale stage cleared, not left behind.
-      type: isEventListing ? "normal" : form.type,
-      eventStage: isEventListing ? form.eventStage : null,
-      eventDate: isEventListing ? form.eventDate : null,
-      vendor: form.vendor,
-      isNew: form.isNew,
-      isConsignment: form.isConsignment,
-      supplierWallet: form.isConsignment ? form.supplierWallet : null,
-      img: images[0] || null,
-      img2: images[1] || null,
-      categories: form.categoryIds.map(Number),
-      subCategories: form.subCategoryIds.map(Number),
-    };
+    const fields = isEditMode
+      ? {
+          title: form.title,
+          price: form.price === "" ? null : Number(form.price),
+          quantity: form.quantity === "" ? null : Number(form.quantity),
+        }
+      : {
+          title: form.title,
+          description: form.description,
+          price: form.price === "" ? null : Number(form.price),
+          // Number(), not parseInt() — parseInt silently truncates "5.5" to
+          // 5 with no warning to the merchant. Sending the real value lets
+          // the server's own quantity.int() reject it properly instead.
+          quantity: form.quantity === "" ? null : Number(form.quantity),
+          // An event listing sets a stage and leaves the listing type at its
+          // default; every other listing does the reverse. Both are sent on
+          // every write (rather than one being omitted) so a product that
+          // stops being an event (its Events category unticked, or its store
+          // leaving Events) has its stale stage cleared, not left behind.
+          type: isEventListing ? "normal" : form.type,
+          eventStage: isEventListing ? form.eventStage : null,
+          eventDate: isEventListing ? form.eventDate : null,
+          vendor: form.vendor,
+          isNew: form.isNew,
+          isConsignment: form.isConsignment,
+          supplierWallet: form.isConsignment ? form.supplierWallet : null,
+          img: images[0] || null,
+          img2: images[1] || null,
+          categories: form.categoryIds.map(Number),
+          subCategories: form.subCategoryIds.map(Number),
+        };
 
     try {
       if (isEditMode) {
@@ -442,265 +448,328 @@ const ProductForm = () => {
 
         <div className="wrapper">
           <form onSubmit={handleSubmit}>
-            <div className="formSection">
-              <div className="formSection__header">
-                <span className="formSection__icon">
-                  <IconTag />
-                </span>
-                <span>
-                  <span className="formSection__title">Product basics</span>
-                  <span className="formSection__caption">
-                    What shoppers see first
-                  </span>
-                </span>
-              </div>
-              <div className="formSection__grid">
-                <div className="item">
-                  <label htmlFor="title">
-                    Title <span className="required">*</span>
-                  </label>
-                  <input
-                    id="title"
-                    type="text"
-                    placeholder="e.g. Oversized Logo Hoodie"
-                    value={form.title}
-                    onChange={setField("title")}
-                    required
-                  />
-                </div>
-
-                <div className="item">
-                  <label htmlFor="price">
-                    Price (USDC) <span className="required">*</span>
-                  </label>
-                  <input
-                    id="price"
-                    type="number"
-                    min={1}
-                    step="0.01"
-                    value={form.price}
-                    onChange={setField("price")}
-                    required
-                  />
-                </div>
-
-                {/* Required: a blank saved as no stock, so the listing went
-                    up looking fine and could never be bought. */}
-                <div className="item">
-                  <label htmlFor="quantity">
-                    Quantity in stock <span className="required">*</span>
-                  </label>
-                  <input
-                    id="quantity"
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={form.quantity}
-                    onChange={setField("quantity")}
-                    required
-                  />
-                </div>
-
-                <div className="item">
-                  <label htmlFor="vendor">Vendor / brand</label>
-                  <input
-                    id="vendor"
-                    type="text"
-                    value={form.vendor}
-                    onChange={setField("vendor")}
-                  />
-                </div>
-
-                {storeLookupFailed && (
-                  <div className="item">
-                    <p className="productFormWarning">
-                      Couldn&apos;t load your store profile, so ticket settings
-                      aren&apos;t available. If this is an events store, reload
-                      before saving — otherwise the listing will sell without
-                      issuing tickets.
-                    </p>
-                  </div>
-                )}
-
-                {isEventListing || isEventsStore || wasEventListing ? (
-                  <>
-                    <div className="item">
-                      <label htmlFor="eventDate">
-                        Event end date <span className="required">*</span>
-                      </label>
-                      <input
-                        id="eventDate"
-                        type="date"
-                        value={form.eventDate}
-                        onChange={setField("eventDate")}
-                        required
-                      />
-                      <span className="fieldHint">
-                        Shown on each ticket and used to protect post-event admission records.
-                      </span>
-                    </div>
-                    <div className="item">
-                      <label htmlFor="eventStage">Ticket stage</label>
-                      <select
-                        id="eventStage"
-                        value={form.eventStage}
-                        onChange={setField("eventStage")}
-                      >
-                        {EVENT_STAGES.map((stage) => (
-                          <option key={stage.value} value={stage.value}>
-                            {stage.label}
-                          </option>
-                        ))}
-                      </select>
-                      <span className="fieldHint">
-                        Shown on the listing so buyers can see where the sale has
-                        got to.
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="item">
-                    <label htmlFor="type">Listing type</label>
-                    <select id="type" value={form.type} onChange={setField("type")}>
-                      <option value="normal">Normal</option>
-                      <option value="featured">Featured</option>
-                      <option value="trending">Trending</option>
-                    </select>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="formSection">
-              <div className="formSection__header">
-                <span className="formSection__icon">
-                  <IconAlignLeft />
-                </span>
-                <span>
-                  <span className="formSection__title">Description</span>
-                  <span className="formSection__caption">
-                    Sell the piece
-                  </span>
-                </span>
-              </div>
-              <div className="formSection__grid">
-                <div className="item description">
-                  <label htmlFor="description">Description</label>
-                  <textarea
-                    id="description"
-                    placeholder="Fabric, fit, sizing notes, anything a buyer should know."
-                    value={form.description}
-                    onChange={setField("description")}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {(categories.length > 0 || subCategories.length > 0) && (
+            {isEditMode ? (
               <div className="formSection">
                 <div className="formSection__header">
                   <span className="formSection__icon">
-                    <IconGrid />
+                    <IconTag />
                   </span>
                   <span>
-                    <span className="formSection__title">Categories</span>
+                    <span className="formSection__title">Update product</span>
                     <span className="formSection__caption">
-                      Where this shows up in your catalog
+                      You can only change the live title, price, and quantity.
                     </span>
                   </span>
                 </div>
                 <div className="formSection__grid">
-                  {categories.length > 0 && (
-                    <div className="item checkboxGroup">
-                      <label>Categories</label>
-                      <CategoryPicker
-                        categories={categories}
-                        areas={storeAreas}
-                        selectedIds={form.categoryIds}
-                        onToggle={toggleId("categoryIds")}
-                      />
-                    </div>
-                  )}
-
-                  {subCategories.length > 0 && (
-                    <div className="item checkboxGroup">
-                      <label>Sub-categories</label>
-                      <div className="checkboxList">
-                        {subCategories.map((s) => (
-                          <label className="checkboxItem" key={s.id}>
-                            <input
-                              type="checkbox"
-                              value={s.id}
-                              checked={form.subCategoryIds.includes(String(s.id))}
-                              onChange={toggleId("subCategoryIds")}
-                            />
-                            {s.title}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="formSection">
-              <div className="formSection__header">
-                <span className="formSection__icon">
-                  <IconFlag />
-                </span>
-                <span>
-                  <span className="formSection__title">
-                    Flags &amp; consignment
-                  </span>
-                  <span className="formSection__caption">
-                    Extra listing details
-                  </span>
-                </span>
-              </div>
-              <div className="formSection__grid">
-                <div className="item checkboxGroup">
-                  <label>Flags</label>
-                  <div className="checkboxList">
-                    <label className="checkboxItem">
-                      <input
-                        type="checkbox"
-                        checked={form.isNew}
-                        onChange={setChecked("isNew")}
-                      />
-                      Mark as new
-                    </label>
-                    <label className="checkboxItem">
-                      <input
-                        type="checkbox"
-                        checked={form.isConsignment}
-                        onChange={setChecked("isConsignment")}
-                      />
-                      Consignment item (sold on behalf of a supplier)
-                    </label>
-                  </div>
-                </div>
-
-                {form.isConsignment && (
                   <div className="item">
-                    <label htmlFor="supplierWallet">
-                      Supplier wallet address <span className="required">*</span>
+                    <label htmlFor="title">
+                      Title <span className="required">*</span>
                     </label>
                     <input
-                      id="supplierWallet"
+                      id="title"
                       type="text"
-                      value={form.supplierWallet}
-                      onChange={setField("supplierWallet")}
+                      placeholder="e.g. Oversized Logo Hoodie"
+                      value={form.title}
+                      onChange={setField("title")}
                       required
                     />
-                    <span className="fieldHint">
-                      Must be different from your own treasury wallet and every
-                      other settlement wallet.
+                  </div>
+
+                  <div className="item">
+                    <label htmlFor="price">
+                      Price (USDC) <span className="required">*</span>
+                    </label>
+                    <input
+                      id="price"
+                      type="number"
+                      min={1}
+                      step="0.01"
+                      value={form.price}
+                      onChange={setField("price")}
+                      required
+                    />
+                  </div>
+
+                  <div className="item">
+                    <label htmlFor="quantity">
+                      Quantity in stock <span className="required">*</span>
+                    </label>
+                    <input
+                      id="quantity"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={form.quantity}
+                      onChange={setField("quantity")}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="formSection">
+                  <div className="formSection__header">
+                    <span className="formSection__icon">
+                      <IconTag />
+                    </span>
+                    <span>
+                      <span className="formSection__title">Product basics</span>
+                      <span className="formSection__caption">
+                        What shoppers see first
+                      </span>
                     </span>
                   </div>
+                  <div className="formSection__grid">
+                    <div className="item">
+                      <label htmlFor="title">
+                        Title <span className="required">*</span>
+                      </label>
+                      <input
+                        id="title"
+                        type="text"
+                        placeholder="e.g. Oversized Logo Hoodie"
+                        value={form.title}
+                        onChange={setField("title")}
+                        required
+                      />
+                    </div>
+
+                    <div className="item">
+                      <label htmlFor="price">
+                        Price (USDC) <span className="required">*</span>
+                      </label>
+                      <input
+                        id="price"
+                        type="number"
+                        min={1}
+                        step="0.01"
+                        value={form.price}
+                        onChange={setField("price")}
+                        required
+                      />
+                    </div>
+
+                    {/* Required: a blank saved as no stock, so the listing went
+                        up looking fine and could never be bought. */}
+                    <div className="item">
+                      <label htmlFor="quantity">
+                        Quantity in stock <span className="required">*</span>
+                      </label>
+                      <input
+                        id="quantity"
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={form.quantity}
+                        onChange={setField("quantity")}
+                        required
+                      />
+                    </div>
+
+                    <div className="item">
+                      <label htmlFor="vendor">Vendor / brand</label>
+                      <input
+                        id="vendor"
+                        type="text"
+                        value={form.vendor}
+                        onChange={setField("vendor")}
+                      />
+                    </div>
+
+                    {storeLookupFailed && (
+                      <div className="item">
+                        <p className="productFormWarning">
+                          Couldn&apos;t load your store profile, so ticket settings
+                          aren&apos;t available. If this is an events store, reload
+                          before saving — otherwise the listing will sell without
+                          issuing tickets.
+                        </p>
+                      </div>
+                    )}
+
+                    {isEventListing || isEventsStore || wasEventListing ? (
+                      <>
+                        <div className="item">
+                          <label htmlFor="eventDate">
+                            Event end date <span className="required">*</span>
+                          </label>
+                          <input
+                            id="eventDate"
+                            type="date"
+                            value={form.eventDate}
+                            onChange={setField("eventDate")}
+                            required
+                          />
+                          <span className="fieldHint">
+                            Shown on each ticket and used to protect post-event admission records.
+                          </span>
+                        </div>
+                        <div className="item">
+                          <label htmlFor="eventStage">Ticket stage</label>
+                          <select
+                            id="eventStage"
+                            value={form.eventStage}
+                            onChange={setField("eventStage")}
+                          >
+                            {EVENT_STAGES.map((stage) => (
+                              <option key={stage.value} value={stage.value}>
+                                {stage.label}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="fieldHint">
+                            Shown on the listing so buyers can see where the sale has
+                            got to.
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="item">
+                        <label htmlFor="type">Listing type</label>
+                        <select id="type" value={form.type} onChange={setField("type")}>
+                          <option value="normal">Normal</option>
+                          <option value="featured">Featured</option>
+                          <option value="trending">Trending</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="formSection">
+                  <div className="formSection__header">
+                    <span className="formSection__icon">
+                      <IconAlignLeft />
+                    </span>
+                    <span>
+                      <span className="formSection__title">Description</span>
+                      <span className="formSection__caption">
+                        Sell the piece
+                      </span>
+                    </span>
+                  </div>
+                  <div className="formSection__grid">
+                    <div className="item description">
+                      <label htmlFor="description">Description</label>
+                      <textarea
+                        id="description"
+                        placeholder="Fabric, fit, sizing notes, anything a buyer should know."
+                        value={form.description}
+                        onChange={setField("description")}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {(categories.length > 0 || subCategories.length > 0) && (
+                  <div className="formSection">
+                    <div className="formSection__header">
+                      <span className="formSection__icon">
+                        <IconGrid />
+                      </span>
+                      <span>
+                        <span className="formSection__title">Categories</span>
+                        <span className="formSection__caption">
+                          Where this shows up in your catalog
+                        </span>
+                      </span>
+                    </div>
+                    <div className="formSection__grid">
+                      {categories.length > 0 && (
+                        <div className="item checkboxGroup">
+                          <label>Categories</label>
+                          <CategoryPicker
+                            categories={categories}
+                            areas={storeAreas}
+                            selectedIds={form.categoryIds}
+                            onToggle={toggleId("categoryIds")}
+                          />
+                        </div>
+                      )}
+
+                      {subCategories.length > 0 && (
+                        <div className="item checkboxGroup">
+                          <label>Sub-categories</label>
+                          <div className="checkboxList">
+                            {subCategories.map((s) => (
+                              <label className="checkboxItem" key={s.id}>
+                                <input
+                                  type="checkbox"
+                                  value={s.id}
+                                  checked={form.subCategoryIds.includes(String(s.id))}
+                                  onChange={toggleId("subCategoryIds")}
+                                />
+                                {s.title}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )}
-              </div>
-            </div>
+
+                <div className="formSection">
+                  <div className="formSection__header">
+                    <span className="formSection__icon">
+                      <IconFlag />
+                    </span>
+                    <span>
+                      <span className="formSection__title">
+                        Flags &amp; consignment
+                      </span>
+                      <span className="formSection__caption">
+                        Extra listing details
+                      </span>
+                    </span>
+                  </div>
+                  <div className="formSection__grid">
+                    <div className="item checkboxGroup">
+                      <label>Flags</label>
+                      <div className="checkboxList">
+                        <label className="checkboxItem">
+                          <input
+                            type="checkbox"
+                            checked={form.isNew}
+                            onChange={setChecked("isNew")}
+                          />
+                          Mark as new
+                        </label>
+                        <label className="checkboxItem">
+                          <input
+                            type="checkbox"
+                            checked={form.isConsignment}
+                            onChange={setChecked("isConsignment")}
+                          />
+                          Consignment item (sold on behalf of a supplier)
+                        </label>
+                      </div>
+                    </div>
+
+                    {form.isConsignment && (
+                      <div className="item">
+                        <label htmlFor="supplierWallet">
+                          Supplier wallet address <span className="required">*</span>
+                        </label>
+                        <input
+                          id="supplierWallet"
+                          type="text"
+                          value={form.supplierWallet}
+                          onChange={setField("supplierWallet")}
+                          required
+                        />
+                        <span className="fieldHint">
+                          Must be different from your own treasury wallet and every
+                          other settlement wallet.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
 
             <button
               className="sendButton"

@@ -291,6 +291,17 @@ export async function archiveUsedTickets() {
   return data.archivedCount;
 }
 
+// PATCH /tickets/archive-unused - bulk-hides every VALID ticket from the
+// default fetchMyTickets list without changing its admission status.
+export async function archiveUnusedTickets() {
+  const { data } = await writeClient.patch(
+    "/tickets/archive-unused",
+    {},
+    withAccount,
+  );
+  return data.archivedCount;
+}
+
 // GET /tickets/:code — read-only lookup, doesn't touch status. Used to
 // check which event a scanned code belongs to (see TicketsList's event
 // filter) before deciding whether to actually redeem it.

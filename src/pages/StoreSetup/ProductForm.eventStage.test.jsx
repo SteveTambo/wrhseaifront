@@ -92,6 +92,12 @@ const fillRequired = async (user) => {
   const quantity = screen.getByLabelText(/quantity/i);
   await user.clear(quantity);
   await user.type(quantity, "100");
+
+  const eventDate = screen.queryByLabelText(/event end date/i);
+  if (eventDate) {
+    await user.clear(eventDate);
+    await user.type(eventDate, "2026-10-01");
+  }
 };
 
 // An Events-only store: every listing is a ticket, categorised or not. A
@@ -168,6 +174,9 @@ describe("ProductForm — event stage", () => {
     // Once the answer arrives the form becomes usable and carries the stage.
     resolveProfile(eventsStore);
     await screen.findByLabelText(/ticket stage/i);
+    const resolvedEventDate = screen.getByLabelText(/event end date/i);
+    await user.clear(resolvedEventDate);
+    await user.type(resolvedEventDate, "2026-10-01");
     await waitFor(() => expect(submit).not.toBeDisabled());
 
     await user.click(submit);
@@ -186,10 +195,10 @@ describe("ProductForm — event stage", () => {
     expect(await screen.findByText(/couldn't load your store profile/i)).toBeInTheDocument();
   });
 
-  // The same failure while editing an existing ticket: "not an events
-  // store" is only a guess there, and saving on it cleared the stage, so
-  // the ticket went on selling and stopped minting tickets.
-  it("keeps an existing ticket's stage when the profile lookup fails", async () => {
+  // Once a product is live, the merchant is only allowed to adjust the
+  // stock-facing fields. Event metadata is locked, even if the profile
+  // lookup fails while the form loads.
+  it("locks live edits to title, price and quantity", async () => {
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     mocks.fetchMyProducts.mockResolvedValue([{
       id: 7,
@@ -198,6 +207,7 @@ describe("ProductForm — event stage", () => {
       price: "3",
       quantity: 10,
       eventStage: "early_bird",
+      eventDate: "2026-10-01T00:00:00.000Z",
       categories: [],
       subCategories: [],
     }]);
@@ -211,12 +221,18 @@ describe("ProductForm — event stage", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByLabelText(/ticket stage/i)).toHaveValue("early_bird");
+    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
+    expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
 
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "eventStage" in arg);
-    expect(sent.eventStage).toBe("early_bird");
+    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
+    expect(sent.eventStage).toBeUndefined();
+    expect(sent.eventDate).toBeUndefined();
   });
 });
 
@@ -248,6 +264,9 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await user.click(screen.getByLabelText("Hoodies"));
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
 
+    // In a non-ticket listing there is no required event date; the test is
+    // only checking that no ticket metadata is sent.
+
     await user.click(screen.getByRole("button", { name: /add product/i }));
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
@@ -261,16 +280,18 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await fillRequired(user);
     await user.click(screen.getByLabelText("Tickets"));
     expect(await screen.findByLabelText(/ticket stage/i)).toBeInTheDocument();
+    const eventDate = screen.getByLabelText(/event end date/i);
+    await user.clear(eventDate);
+    await user.type(eventDate, "2026-10-01");
 
     await user.click(screen.getByRole("button", { name: /add product/i }));
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBe("upcoming");
   });
 
-  // A ticket product with no category -- VIPWC's live one, from before
-  // stores had several areas. An unrelated edit (stock, price) must not
-  // clear its stage, or it goes on selling and stops minting tickets.
-  it("keeps an existing uncategorised ticket's stage when it's edited", async () => {
+  // Once a product is live, the store is no longer allowed to edit this
+  // ticket metadata. The only fields left open are the stock-facing ones.
+  it("locks an existing uncategorised ticket's stage when it's edited", async () => {
     mocks.fetchMyProducts.mockResolvedValue([{
       id: 7,
       tenantSlug: "ivana-dev",
@@ -278,6 +299,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       price: "3",
       quantity: 10,
       eventStage: "early_bird",
+      eventDate: "2026-10-01T00:00:00.000Z",
       categories: [],
       subCategories: [],
     }]);
@@ -291,12 +313,63 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       </MemoryRouter>,
     );
 
-    expect(await screen.findByLabelText(/ticket stage/i)).toHaveValue("early_bird");
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
 
     document.querySelector("form").requestSubmit();
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
-    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "eventStage" in arg);
-    expect(sent.eventStage).toBe("early_bird");
+    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
+    expect(sent.eventStage).toBeUndefined();
+    expect(sent.eventDate).toBeUndefined();
+  });
+
+  it("limits live edits to title, price and quantity", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyProducts.mockResolvedValue([{
+      id: 7,
+      tenantSlug: "ivana-dev",
+      title: "Habix WRHSE Giveaway",
+      price: "3",
+      quantity: 10,
+      eventStage: "early_bird",
+      eventDate: "2026-10-01T00:00:00.000Z",
+      categories: [],
+      subCategories: [],
+      vendor: "Acme",
+      description: "Test product",
+      isNew: false,
+      isConsignment: false,
+    }]);
+    mocks.updateProduct.mockResolvedValue({ id: 7 });
+    render(
+      <MemoryRouter initialEntries={["/account/store/products/7/edit"]}>
+        <Routes>
+          <Route path="/account/store/products/:id/edit" element={<ProductForm />} />
+          <Route path="/account/store/products" element={<div>list</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByLabelText(/title/i)).toHaveValue("Habix WRHSE Giveaway");
+    expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/vendor/i)).not.toBeInTheDocument();
+
+    const title = screen.getByLabelText(/title/i);
+    await user.clear(title);
+    await user.type(title, "Updated giveaway");
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
+    const sent = mocks.updateProduct.mock.calls[0].find((arg) => arg && typeof arg === "object" && "title" in arg);
+    expect(Object.keys(sent).sort()).toEqual(["price", "quantity", "title"]);
+    expect(sent.eventStage).toBeUndefined();
+    expect(sent.eventDate).toBeUndefined();
+    expect(sent.vendor).toBeUndefined();
   });
 
   it("drops the ticket stage again when the Events category is unticked", async () => {
@@ -307,6 +380,9 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await fillRequired(user);
     await user.click(screen.getByLabelText("Tickets"));
     await screen.findByLabelText(/ticket stage/i);
+    const eventDate = screen.getByLabelText(/event end date/i);
+    await user.clear(eventDate);
+    await user.type(eventDate, "2026-10-01");
     await user.click(screen.getByLabelText("Tickets"));
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
 

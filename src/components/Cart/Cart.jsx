@@ -1128,7 +1128,7 @@ const Cart = ({ onClose }) => {
       if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
       if (t.eventDate || matchingItem?.eventDate) {
         doc.text(
-          `Event date: ${new Date(t.eventDate || matchingItem.eventDate).toLocaleDateString()}`,
+          `Event ends: ${new Date(t.eventDate || matchingItem.eventDate).toLocaleDateString()}`,
           10,
           ticketInfoY + 10,
         );

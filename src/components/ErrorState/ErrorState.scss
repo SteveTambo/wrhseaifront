@@ -1,0 +1,73 @@
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 260px;
+  padding: 28px 20px;
+  color: #242424;
+  text-align: center;
+
+  .errorStateIcon {
+    width: 52px;
+    height: 52px;
+    color: #e17724;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+
+  p {
+    max-width: 34rem;
+    margin: 0;
+    color: #666;
+    line-height: 1.5;
+  }
+
+  button,
+  a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid #242424;
+    border-radius: 4px;
+    background: #242424;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+}
+
+.errorStateCompact {
+  min-height: 180px;
+  padding: 20px 16px;
+
+  .errorStateIcon {
+    width: 42px;
+    height: 42px;
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+  }
+}
+
+.errorStateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}

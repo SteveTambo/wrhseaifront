@@ -5,6 +5,7 @@ import "./FeaturedProducts.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
+import ErrorState from "../ErrorState/ErrorState";
 import useFetch from "../../hooks/useFetch";
 
 // How many placeholders stand in for an empty row. Enough to fill the
@@ -98,7 +99,7 @@ const FeaturedProducts = ({ title, description, query }) => {
       </div>
 
       {error ? (
-        <p className="featuredProductsEmpty">Something went wrong!</p>
+        <ErrorState compact message="Please try again in a moment." />
       ) : (
         <div
           className={`bottom${scrollable ? " bottomScrollable" : ""}`}

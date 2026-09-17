@@ -640,9 +640,12 @@ const Navbar = () => {
           )}
         </div>
         <div className="center">
-          <Link className="link" to="/">
-            WRHSE
-          </Link>
+          <div className="logoLockup">
+            <Link className="link" to="/">
+              WRHSE
+            </Link>
+            <span className="devnetBadge" title="Solana Devnet">DEVNET</span>
+          </div>
         </div>
         <div className="right">
           <div className="item">

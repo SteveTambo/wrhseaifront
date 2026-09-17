@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, useRouteError } from "react-router-dom";
 import { captureError } from "../../lib/errorTracking";
+import ErrorState from "../ErrorState/ErrorState";
 import "./RouteError.scss";
 
 // What a user sees when a route throws.
@@ -41,28 +42,29 @@ const RouteError = () => {
   return (
     <div className="routeError">
       <div className="routeErrorCard">
-        <h1>
-          {notFound
-            ? "That page doesn't exist"
-            : chunkFailed
-              ? "Couldn't finish loading"
-              : "Something went wrong"}
-        </h1>
-        <p>
-          {notFound
-            ? "The link may be out of date, or the page may have moved."
-            : chunkFailed
-              ? "Part of the app didn't load. This is usually a connection problem — try again."
-              : "That's on us. Reloading usually clears it."}
-        </p>
-        <div className="routeErrorActions">
+        <ErrorState
+          title={
+            notFound
+              ? "That page doesn't exist"
+              : chunkFailed
+                ? "Couldn't finish loading"
+                : "Something went wrong"
+          }
+          message={
+            notFound
+              ? "The link may be out of date, or the page may have moved."
+              : chunkFailed
+                ? "Part of the app didn't load. This is usually a connection problem — try again."
+                : "That's on us. Reloading usually clears it."
+          }
+        >
           {!notFound && (
             <button type="button" onClick={() => window.location.reload()}>
               Reload
             </button>
           )}
           <Link to="/">Back to the marketplace</Link>
-        </div>
+        </ErrorState>
       </div>
     </div>
   );

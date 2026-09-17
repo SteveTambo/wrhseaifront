@@ -522,7 +522,7 @@ const ProductForm = () => {
                   </div>
                 )}
 
-                {isEventListing ? (
+                {isEventListing || isEventsStore || wasEventListing ? (
                   <>
                     <div className="item">
                       <label htmlFor="eventDate">
@@ -558,7 +558,6 @@ const ProductForm = () => {
                       </span>
                     </div>
                   </>
-                  </div>
                 ) : (
                   <div className="item">
                     <label htmlFor="type">Listing type</label>

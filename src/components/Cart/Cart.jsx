@@ -69,7 +69,7 @@ import {
 // PLATFORM_TRANSACTION_FEE_RATE env vars there, not tenant-configurable), so
 // mirroring them here for the pre-checkout summary is safe. Everything else
 // this component used to hardcode — treasury/gov wallet addresses, mint
-// addresses, HBX/USDT conversion rates, the supplier payout rate — is
+  // addresses, HBX conversion rates, the supplier payout rate — is
 // per-tenant on ivanaservertenant (each merchant sets their own in the
 // dashboard's "Wallets & mints" tab) and is now resolved SERVER-SIDE by
 // build-payment-transaction below, using the tenant the payment intent
@@ -188,7 +188,7 @@ const Cart = ({ onClose }) => {
 
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
-  const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC" | "USDT"
+  const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [eligibilityStatus, setEligibilityStatus] = useState(null);
@@ -1564,7 +1564,6 @@ const Cart = ({ onClose }) => {
                 >
                   <MenuItem value="USDC">USDC</MenuItem>
                   <MenuItem value="HBX">$HBX</MenuItem>
-                  <MenuItem value="USDT">USDT</MenuItem>
                 </Select>
               </FormControl>
             </DialogContent>
@@ -1857,13 +1856,7 @@ const Cart = ({ onClose }) => {
               >
                 {loading
                   ? "Processing…"
-                  : `Pay with ${
-                      paymentMethod === "USDC"
-                        ? "USDC"
-                        : paymentMethod === "USDT"
-                          ? "USDT"
-                          : "$HBX"
-                    }`}
+                  : `Pay with ${paymentMethod === "USDC" ? "USDC" : "$HBX"}`}
               </Button>
             </DialogActions>
           </>

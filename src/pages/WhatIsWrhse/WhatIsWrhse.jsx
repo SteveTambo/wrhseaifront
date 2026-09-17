@@ -782,7 +782,7 @@ function WhatIsWrhse() {
                 <div>
                   <strong>Pay in USDC</strong>
                   <p>
-                    Or USDT, or $HBX. You approve the exact amount in your own
+                    Or $HBX. You approve the exact amount in your own
                     wallet — nothing is charged to you afterwards.
                   </p>
                 </div>
@@ -1037,7 +1037,7 @@ function WhatIsWrhse() {
               </div>
               <div className="wiwBubble wiwChatStep" style={{ "--wiw-step": "0.7s" }}>
                 In USDC from your own Solana wallet — you approve the transfer
-                yourself. USDT and $HBX work too.
+                yourself. $HBX works too.
               </div>
               <div
                 className="wiwBubble wiwBubble--you wiwChatStep"

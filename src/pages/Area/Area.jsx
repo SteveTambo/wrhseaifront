@@ -116,8 +116,14 @@ const Area = () => {
     return map;
   }, [stores]);
 
-  const { data: categories } = useFetch("/categories", { areaSlug: slug, sort: "title:asc" });
-  const { data: subCategories } = useFetch("/sub-categories", { areaSlug: slug, sort: "title:asc" });
+  const { data: categories } = useFetch("/categories", {
+    areaSlug: slug,
+    sort: "title:asc",
+  });
+  const { data: subCategories } = useFetch("/sub-categories", {
+    areaSlug: slug,
+    sort: "title:asc",
+  });
 
   const {
     data: products,
@@ -127,7 +133,9 @@ const Area = () => {
     areaSlug: slug,
     ...(buyerCountry && { buyerCountry }),
     ...(activeCategoryId !== null && { categoryIds: activeCategoryId }),
-    ...(selectedSubCats.length > 0 && { subCategoryIds: selectedSubCats.join(",") }),
+    ...(selectedSubCats.length > 0 && {
+      subCategoryIds: selectedSubCats.join(","),
+    }),
     ...(maxPrice && { maxPrice }),
     sort: `price:${sort}`,
   });
@@ -177,7 +185,11 @@ const Area = () => {
           ) : (
             <div className="areaStoreScroller" ref={storeScrollerRef}>
               {stores.map((store) => (
-                <Link className="areaStoreCard" to={`/store/${store.tenantSlug}`} key={store.id}>
+                <Link
+                  className="areaStoreCard"
+                  to={`/store/${store.tenantSlug}`}
+                  key={store.id}
+                >
                   {store.logoUrl ? (
                     <img
                       src={cloudinaryUrl(store.logoUrl, 176)}
@@ -187,7 +199,9 @@ const Area = () => {
                       height={88}
                     />
                   ) : (
-                    <div className="areaStoreCardPlaceholder">{store.name[0]}</div>
+                    <div className="areaStoreCardPlaceholder">
+                      {store.name[0]}
+                    </div>
                   )}
                   <span>{store.name}</span>
                 </Link>
@@ -232,7 +246,11 @@ const Area = () => {
             ) : (
               <div className="areaProductGrid">
                 {products?.map((item) => (
-                  <Card item={item} storeName={storeNameByTenant[item.tenantSlug]} key={item.id} />
+                  <Card
+                    item={item}
+                    storeName={storeNameByTenant[item.tenantSlug]}
+                    key={item.id}
+                  />
                 ))}
               </div>
             )}

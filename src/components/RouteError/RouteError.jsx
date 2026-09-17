@@ -29,9 +29,10 @@ const RouteError = () => {
 
   // The stale-deploy case. lazyRoute already reloads once on its own, so
   // reaching here means that didn't fix it — usually offline.
-  const chunkFailed = /dynamically imported module|Importing a module script failed/i.test(
-    error?.message || "",
-  );
+  const chunkFailed =
+    /dynamically imported module|Importing a module script failed/i.test(
+      error?.message || "",
+    );
 
   // Only a real crash is worth an error report: a 404 is a bad link and a
   // failed chunk is a connection problem. See lib/errorTracking.js.

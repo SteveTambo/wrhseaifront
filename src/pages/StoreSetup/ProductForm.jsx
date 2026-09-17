@@ -532,15 +532,13 @@ const ProductForm = () => {
           </span>
         )}
 
-        {isEditMode && (
-          <div className="productEditNotice" role="note">
-            <IconInfo />
-            <span>
-              Published products: only price and quantity can change. Delete
-              and recreate to change anything else.
-            </span>
-          </div>
-        )}
+        <div className="productEditNotice" role="note">
+          <IconInfo />
+          <span>
+            After publishing, only price and quantity can change. Delete and
+            recreate to change anything else.
+          </span>
+        </div>
 
         <div className="wrapper">
           <form onSubmit={handleSubmit}>

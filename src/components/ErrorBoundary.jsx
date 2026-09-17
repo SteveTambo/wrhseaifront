@@ -1,5 +1,6 @@
 import { Component } from "react";
 import { captureError } from "../lib/errorTracking";
+import ErrorState from "./ErrorState/ErrorState";
 
 // Catches a throw anywhere in the component tree beneath it and renders a
 // fallback instead of unmounting the whole app to a blank white screen.
@@ -36,30 +37,14 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          role="alert"
-          style={{
-            minHeight: "60vh",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "1rem",
-            padding: "2rem",
-            textAlign: "center",
-          }}
+        <ErrorState
+          title="Something went wrong"
+          message="Sorry about that — try reloading the page. If it keeps happening, let us know through the contact form."
         >
-          <h1 style={{ fontSize: "1.25rem", margin: 0 }}>
-            Something went wrong.
-          </h1>
-          <p style={{ margin: 0, color: "#666" }}>
-            Sorry about that — try reloading the page. If it keeps
-            happening, let us know through the contact form.
-          </p>
           <button type="button" onClick={this.handleReload}>
             Reload
           </button>
-        </div>
+        </ErrorState>
       );
     }
 

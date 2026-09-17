@@ -79,6 +79,7 @@ import {
 // transaction itself.
 const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
 const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
+const HBX_TO_USDC_RATE = Number(import.meta.env.VITE_HBX_TO_USDC_RATE);
 // Client-side ESTIMATE only, for display before checkout — the actual split
 // used on-chain is computed by build-payment-transaction from the tenant's
 // own configured rate, and may differ from this if a merchant has set a
@@ -422,6 +423,9 @@ const Cart = ({ onClose }) => {
 
   // Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
   const totalAmount = () => netAmount() + vatAmount() + transactionFee();
+
+  const hbxAmount = () =>
+    HBX_TO_USDC_RATE > 0 ? totalAmount() / HBX_TO_USDC_RATE : null;
 
   // ─── Consignment / supplier settlement helpers ────────────────────────────
   // Expects each product in the cart to carry `isConsignment` (bool) and
@@ -1540,10 +1544,11 @@ const Cart = ({ onClose }) => {
                   <span>Total to pay</span>
                   <span>{totalAmount().toFixed(2)} USDC</span>
                 </div>
-                {paymentMethod !== "USDC" && (
+                {paymentMethod === "HBX" && hbxAmount() !== null && (
                   <div className="summaryNote">
-                    Or the {paymentMethod} equivalent — the exact amount is
-                    calculated by the payment gateway when you pay.
+                    Pay {hbxAmount().toFixed(6)} HBX
+                    <br />
+                    USDC equivalent: {totalAmount().toFixed(2)} USDC
                   </div>
                 )}
               </Box>
@@ -1613,10 +1618,16 @@ const Cart = ({ onClose }) => {
                 <div className="summaryRow summaryTotal">
                   <span>Total to pay</span>
                   <span>
-                    {totalAmount().toFixed(2)} USDC
-                    {paymentMethod !== "USDC" && ` (${paymentMethod})`}
+                    {paymentMethod === "HBX" && hbxAmount() !== null
+                      ? `${hbxAmount().toFixed(6)} HBX`
+                      : `${totalAmount().toFixed(2)} USDC`}
                   </span>
                 </div>
+                {paymentMethod === "HBX" && hbxAmount() !== null && (
+                  <div className="summaryNote">
+                    USDC equivalent: {totalAmount().toFixed(2)} USDC
+                  </div>
+                )}
               </Box>
 
               {eligibilityStatus === "checking" && (

@@ -24,7 +24,10 @@
         border-radius: 12px;
         border: 2px solid transparent;
         opacity: 0.7;
-        transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        transition:
+          opacity 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.15s ease;
 
         @media (hover: hover) {
           &:hover {
@@ -89,7 +92,9 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
@@ -241,7 +246,10 @@
       font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
@@ -447,4 +455,3 @@
     }
   }
 }
-

@@ -782,6 +782,11 @@ const Cart = ({ onClose }) => {
         );
       }
 
+      if (paymentMethod === "HBX" && err.response?.config?.url?.includes("build-payment-transaction")) {
+        setPaymentError(getPaymentErrorMessage(err));
+        return;
+      }
+
       const code = err.response?.data?.error?.details?.code;
       const serverMessage =
         err.response?.data?.error?.message ||

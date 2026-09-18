@@ -18,9 +18,13 @@ vi.mock("../../lib/savePdf", () => ({ savePdf: vi.fn() }));
 describe("StorePublicationPaymentDialog", () => {
   it("labels the payment action with the selected currency", async () => {
     const user = userEvent.setup();
-    render(<StorePublicationPaymentDialog open onClose={vi.fn()} onPaid={vi.fn()} />);
+    render(
+      <StorePublicationPaymentDialog open onClose={vi.fn()} onPaid={vi.fn()} />,
+    );
 
-    expect(screen.getByRole("button", { name: "Pay with USDC" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Pay with USDC" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("combobox", { name: /pay with/i }));
     const hbxOption = screen.queryByRole("option", { name: "$HBX" });
@@ -32,7 +36,11 @@ describe("StorePublicationPaymentDialog", () => {
 
     await user.click(hbxOption);
 
-    expect(screen.getByRole("button", { name: "Pay with $HBX" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Pay with USDC" })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Pay with $HBX" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Pay with USDC" }),
+    ).not.toBeInTheDocument();
   });
 });

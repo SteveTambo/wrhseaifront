@@ -50,6 +50,13 @@ export default defineConfig((configEnv) => {
   const env = loadEnv(configEnv.mode, process.cwd(), "");
   const usdcToHbxRate = env.VITE_USDC_TO_HBX_RATE || env.USDC_TO_HBX_RATE;
   return {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          api: "modern",
+        },
+      },
+    },
     define: {
       "import.meta.env.VITE_USDC_TO_HBX_RATE": JSON.stringify(
         usdcToHbxRate || "",

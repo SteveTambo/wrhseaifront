@@ -220,7 +220,7 @@ const Analytics = () => {
       {loading && !data ? (
         <div className="analyticsLoading"><CircularProgress size={28} /></div>
       ) : (
-        <>
+        <div key={`${days}-${scope}`} className="analyticsFilteredContent">
           <StoreTimeline startedAt={storeStartedAt} />
           <div className="analyticsStatGrid">
             <div className="analyticsStat analyticsStat--accent">
@@ -337,7 +337,7 @@ const Analytics = () => {
               </div>
             ) : <p className="analyticsEmpty">Ticket performance will appear after tickets are sold.</p>}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

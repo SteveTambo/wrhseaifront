@@ -3,12 +3,13 @@ import { fetchMyOrders, fetchMyTickets } from "./storeApi";
 
 // Storefront assistant — public, no auth (a browsing buyer is frequently
 // not logged in at all). See AssistantWidget.jsx: every question is sent
-// stateless, no conversation history kept client- or server-side.
+// The widget sends a small bounded context window, without server-side
+// conversation state.
 // Returns { reply, products? } — products is only present when the
 // backend's product-search fallback found catalog matches (see
 // wrhseapi's controllers/assistant.controller.js).
-export async function askAssistant(message) {
-  const { data } = await makeRequest.post("/assistant/ask", { message });
+export async function askAssistant(message, context = []) {
+  const { data } = await makeRequest.post("/assistant/ask", { message, context });
   return data;
 }
 
@@ -19,8 +20,8 @@ export async function askAssistant(message) {
 // only difference from askAssistant. A 403 means the account has no
 // registered tenant — AssistantWidget treats that as "not a merchant"
 // and falls back to askAssistant instead of surfacing it as an error.
-export async function askMerchantAssistant(message) {
-  const { data } = await makeRequest.post("/assistant/merchant-ask", { message });
+export async function askMerchantAssistant(message, context = []) {
+  const { data } = await makeRequest.post("/assistant/merchant-ask", { message, context });
   return data;
 }
 

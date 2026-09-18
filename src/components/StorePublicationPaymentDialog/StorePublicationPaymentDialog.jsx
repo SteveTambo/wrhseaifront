@@ -7,7 +7,11 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
+  FormControl,
+  InputLabel,
   Link,
+  MenuItem,
+  Select,
   Typography,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
@@ -18,9 +22,13 @@ import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
 import "../Cart/Cart.scss";
 
+const PUBLICATION_FEE_USDC = 15;
+const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
+
 const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
   const paymentFlow = useIntentPayment();
   const [step, setStep] = useState("METHOD");
+  const [paymentMethod, setPaymentMethod] = useState("USDC");
   const [error, setError] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [idempotencyKey, setIdempotencyKey] = useState(null);
@@ -31,6 +39,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
     setError(null);
     setReceipt(null);
     setIdempotencyKey(null);
+    setPaymentMethod("USDC");
     onClose();
   };
 
@@ -43,7 +52,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       const result = await paymentFlow.payIntent({
         intentId: intent.intentId,
         walletAddress: localStorage.getItem("walletAddress"),
-        paymentMethod: "USDC",
+        paymentMethod,
       });
       if (!result?.success) return;
 
@@ -51,7 +60,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       const completedReceipt = {
         orderId: intent.intentId,
         date: new Date(),
-        paymentMethod: "USDC",
+        paymentMethod,
         txSignature: result.signature,
         walletAddress: localStorage.getItem("walletAddress"),
         customer,
@@ -106,9 +115,28 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               </div>
               <div className="summaryRow summaryTotal">
                 <span>Total to pay</span>
-                <span>15.00 USDC</span>
+                <span>
+                  {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
+                    ? `${(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE).toFixed(6)} HBX`
+                    : "15.00 USDC"}
+                </span>
               </div>
+              {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
+                <div className="summaryNote">USDC equivalent: 15.00 USDC</div>
+              )}
             </Box>
+            <FormControl fullWidth margin="dense" className="modernField">
+              <InputLabel id="publication-payment-method-label">Pay with</InputLabel>
+              <Select
+                labelId="publication-payment-method-label"
+                label="Pay with"
+                value={paymentMethod}
+                onChange={(event) => setPaymentMethod(event.target.value)}
+              >
+                <MenuItem value="USDC">USDC</MenuItem>
+                {USDC_TO_HBX_RATE > 0 && <MenuItem value="HBX">$HBX</MenuItem>}
+              </Select>
+            </FormControl>
             <Typography variant="body2" color="text.secondary">
               Your payment is sent to WRHSE and your store is submitted for public review after the transaction is verified.
             </Typography>
@@ -134,7 +162,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               <CheckCircleOutlineIcon sx={{ fontSize: 56, color: "success.main" }} />
               <Typography variant="h5" fontWeight={700}>Payment Successful!</Typography>
               <Typography variant="body1" color="text.secondary">
-                Your 15 USDC application fee was confirmed. A receipt has been sent to your account email.
+                Your {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
+                  ? `${(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE).toFixed(6)} HBX`
+                  : "15 USDC"} application fee was confirmed. A receipt has been sent to your account email.
               </Typography>
               {receipt?.txSignature && (
                 <Typography variant="caption" color="text.disabled">

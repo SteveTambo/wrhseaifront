@@ -2,9 +2,8 @@ import React, { useState } from "react";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
-import TwitterIcon from "@mui/icons-material/Twitter";
-import GoogleIcon from "@mui/icons-material/Google";
-import PinterestIcon from "@mui/icons-material/Pinterest";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import MusicNoteIcon from "@mui/icons-material/MusicNote";
 
 import { showToast } from "../../lib/toastStore";
 
@@ -81,43 +80,39 @@ const Contact = () => {
         </form>
         <div className="icons">
           <a
-            href="https://facebook.com/yourpage"
+            href="https://www.instagram.com/wrhseglobal/"
             target="_blank"
             rel="noopener noreferrer"
-          >
-            <FacebookIcon />
-          </a>
-
-          <a
-            href="https://instagram.com/yourpage"
-            target="_blank"
-            rel="noopener noreferrer"
+            aria-label="WRHSE on Instagram"
           >
             <InstagramIcon />
           </a>
 
           <a
-            href="https://twitter.com/yourpage"
+            href="https://www.linkedin.com/company/wrhseglobal/"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="WRHSE on LinkedIn"
           >
-            <TwitterIcon />
+            <LinkedInIcon />
           </a>
 
           <a
-            href="https://google.com"
+            href="https://www.tiktok.com/@wrhseglobal"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="WRHSE on TikTok"
           >
-            <GoogleIcon />
+            <MusicNoteIcon />
           </a>
 
           <a
-            href="https://pinterest.com/yourpage"
+            href="https://www.facebook.com/profile.php?id=61594105418047"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="WRHSE on Facebook"
           >
-            <PinterestIcon />
+            <FacebookIcon />
           </a>
         </div>
       </div>

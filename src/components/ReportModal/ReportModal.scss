@@ -28,6 +28,71 @@
   }
 }
 
+.rejectedStoreDialog {
+  .MuiDialogTitle-root {
+    padding: 0;
+  }
+
+  .MuiDialogContent-root {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .MuiDialogActions-root {
+    padding: 0;
+  }
+}
+
+.rejectedStoreDialogContent {
+  .rejectedStoreReason {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fee2e2;
+    color: #7f1d1d;
+    font-size: 13px;
+    line-height: 1.5;
+
+    strong {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  .rejectedStoreError {
+    margin: 14px 0 0;
+  }
+}
+
+.rejectedStoreDialogActions {
+  margin-top: 20px;
+}
+
+.rejectedStoreDialogButton {
+  min-width: 210px !important;
+  padding: 10px 20px !important;
+  border-radius: 10px !important;
+  background: #ef4444 !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #dc2626 !important;
+      transform: translateY(-1px);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
 .reportModalHeader {
   display: flex;
   align-items: center;

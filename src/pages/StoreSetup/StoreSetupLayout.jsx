@@ -6,6 +6,10 @@ import {
   Typography,
   Alert,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -14,7 +18,7 @@ import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
 } from "../../api/storeApi";
-import { fetchMyStoreProfile } from "../../api/storeProfileApi";
+import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
 import StoreProfileForm from "./StoreProfileForm";
 import CategoriesManager from "./CategoriesManager";
@@ -89,6 +93,8 @@ const StoreSetupLayout = () => {
   // the merchant out of this step before they're ready.
   const [categoriesDone, setCategoriesDone] = useState(false);
   const [hasCategories, setHasCategories] = useState(false);
+  const [switchingPrivate, setSwitchingPrivate] = useState(false);
+  const [switchPrivateError, setSwitchPrivateError] = useState(null);
 
   // The Store Profile tab saves through its own form, below the Outlet.
   // Listening for its save keeps the review status above the tabs current —
@@ -182,6 +188,44 @@ const StoreSetupLayout = () => {
       // The wizard can still advance when browser storage is unavailable.
     }
     setCategoriesDone(true);
+  };
+
+  const handleSwitchBackToPrivate = async () => {
+    if (!myStore || switchingPrivate) return;
+    setSwitchingPrivate(true);
+    setSwitchPrivateError(null);
+    try {
+      const areaSlugs = myStore.areas?.length
+        ? myStore.areas.map((area) => area.slug)
+        : myStore.area?.slug
+          ? [myStore.area.slug]
+          : [];
+      const saved = await setMyStoreProfile({
+        name: myStore.name || "",
+        description: myStore.description || "",
+        logoUrl: myStore.logoUrl || "",
+        bannerUrl: myStore.bannerUrl || "",
+        areaSlugs,
+        shippingScope: myStore.shippingScope || "LOCAL",
+        country: myStore.country || "",
+        isPublic: false,
+        acceptsDonations: myStore.acceptsDonations || false,
+        donationReason: myStore.donationReason || "",
+      });
+      if (saved?.isPublic !== false || saved?.status === "REJECTED") {
+        throw new Error("The store was not switched to private.");
+      }
+      setMyStore(saved);
+      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
+    } catch (switchError) {
+      setSwitchPrivateError(
+        switchError?.response?.data?.message ||
+          switchError.message ||
+          "Could not switch the store to private. Please try again.",
+      );
+    } finally {
+      setSwitchingPrivate(false);
+    }
   };
 
   if (checkingSaved) {
@@ -285,12 +329,46 @@ const StoreSetupLayout = () => {
   const storeDone = !!myStore;
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
+  const rejectedStore = myStore?.status === "REJECTED";
   // The Store Profile tab shows the full review card itself.
   const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
   return (
     <StoreSessionProvider value={session}>
       <div className="storeSetup">
+        <Dialog
+          open={rejectedStore}
+          disableEscapeKeyDown
+          onClose={() => {}}
+          aria-labelledby="rejected-store-title"
+        >
+          <DialogTitle id="rejected-store-title">Store not approved</DialogTitle>
+          <DialogContent>
+            <Typography paragraph>
+              Your store was rejected and is not visible to buyers. You must switch it back to private before continuing.
+            </Typography>
+            <Alert severity="error">
+              <strong>Reason from the review team</strong>
+              <br />
+              {myStore.reviewNote || "No reason was provided. Please contact support."}
+            </Alert>
+            {switchPrivateError && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {switchPrivateError}
+              </Alert>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button
+              variant="contained"
+              onClick={handleSwitchBackToPrivate}
+              disabled={switchingPrivate}
+              startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}
+            >
+              Switch back to private
+            </Button>
+          </DialogActions>
+        </Dialog>
         {/* No Lock button. It cleared the session so the merchant had to
             re-enter a key their account already stores — a way to lock
             yourself out of your own catalogue mid-task, protecting nothing

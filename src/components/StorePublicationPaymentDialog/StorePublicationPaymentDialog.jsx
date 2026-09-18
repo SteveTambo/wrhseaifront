@@ -144,7 +144,11 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
           <DialogActions className="paymentDialogActions">
             <Button className="paymentCancelBtn" onClick={close}>Cancel</Button>
             <Button className="paymentDoneBtn" onClick={pay} disabled={paymentFlow.loading}>
-              {paymentFlow.loading ? <CircularProgress size={16} color="inherit" /> : "Pay with USDC"}
+              {paymentFlow.loading ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
+              )}
             </Button>
           </DialogActions>
         </>

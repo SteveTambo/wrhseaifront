@@ -191,4 +191,19 @@ describe("StoreProfileForm — areas", () => {
     expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
+
+  it("keeps the private link and QR available while a public application is pending", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "PENDING",
+      shareToken: "pending-share-token",
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/private store link/i);
+
+    expect(screen.getByDisplayValue(/\/store\/private\/pending-share-token/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /qr code/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /save changes/i })).not.toBeInTheDocument();
+  });
 });

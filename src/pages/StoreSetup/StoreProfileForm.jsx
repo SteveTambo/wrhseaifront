@@ -223,6 +223,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    if (reviewStateOf(store) === "pending") return;
 
     // MUI's Select doesn't enforce its own `required` prop (no native
     // <select>, no `name`) — without this, LOCAL + blank country only
@@ -298,6 +299,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     form.isPublic &&
     store?.isPublic === false &&
     reviewStateOf(store) !== "rejected";
+  const awaitingReview = reviewStateOf(store) === "pending";
+  const showPrivateAccess = Boolean(shareToken) && (!form.isPublic || awaitingReview);
   const visibilityHint = form.isPublic
     ? startsReview
       ? "Switching to public sends your store for review. It stays unlisted until it's approved."
@@ -544,7 +547,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           <FormHelperText>{visibilityHint}</FormHelperText>
         </FormControl>
 
-        {!form.isPublic && shareToken && (
+        {showPrivateAccess && (
           <TextField
             fullWidth
             margin="normal"
@@ -634,14 +637,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           </Alert>
         )}
 
-        <Button
-          type="submit"
-          variant="contained"
-          sx={{ mt: success || error ? 1 : 3 }}
-          disabled={saving}
-        >
-          {saving ? <CircularProgress size={22} /> : "Save changes"}
-        </Button>
+        {!awaitingReview && (
+          <Button
+            type="submit"
+            variant="contained"
+            sx={{ mt: success || error ? 1 : 3 }}
+            disabled={saving}
+          >
+            {saving ? <CircularProgress size={22} /> : "Save changes"}
+          </Button>
+        )}
       </form>
 
       <StorePublicationPaymentDialog

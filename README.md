@@ -35,6 +35,11 @@ funds never pass through an account WRHSE controls.
 The full flow is documented above `handlePayment` in
 `src/components/Cart/Cart.jsx`.
 
+Public store applications use a separate fixed 15 USDC payment intent. The
+merchant dashboard obtains that intent from wrhseapi, signs the buyer-paid
+transaction in the connected wallet, and only then submits the public-store
+profile change. The WRHSE IVANA tenant key is server-only in wrhseapi.
+
 Wallets are reached three ways: browser extensions on desktop, "Open in
 Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
 and **Solana Mobile Wallet Adapter** inside the Android app

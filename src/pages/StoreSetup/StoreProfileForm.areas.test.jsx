@@ -15,16 +15,22 @@ import StoreProfileForm from "./StoreProfileForm.jsx";
 const mocks = vi.hoisted(() => ({
   fetchAreas: vi.fn(),
   fetchMyStoreProfile: vi.fn(),
+  createStorePublicationFeeIntent: vi.fn(),
   setMyStoreProfile: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMyProducts: vi.fn(),
   createCategory: vi.fn(),
+  payIntent: vi.fn(),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
 vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: mocks.fetchMyStoreProfile,
+  createStorePublicationFeeIntent: mocks.createStorePublicationFeeIntent,
   setMyStoreProfile: mocks.setMyStoreProfile,
+}));
+vi.mock("../../hooks/useIntentPayment", () => ({
+  default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
 }));
 vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
@@ -166,6 +172,22 @@ describe("StoreProfileForm — areas", () => {
         name: /delete products before removing this area/i,
       }),
     ).toHaveTextContent(/1 product is filed under Fashion/i);
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+  });
+
+  it("gates a private-to-public save behind the 15 USDC payment dialog", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, isPublic: false });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    await user.click(screen.getByRole("combobox", { name: /store visibility/i }));
+    await user.click(screen.getByRole("option", { name: /public/i }));
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/one-time application fee of/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /pay 15 USDC/i })).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 });

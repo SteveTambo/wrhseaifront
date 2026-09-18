@@ -14,6 +14,7 @@ import {
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -24,6 +25,7 @@ import StoreProfileForm from "./StoreProfileForm";
 import CategoriesManager from "./CategoriesManager";
 import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import StoreReviewStatus, { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
 
@@ -212,8 +214,13 @@ const StoreSetupLayout = () => {
         acceptsDonations: myStore.acceptsDonations || false,
         donationReason: myStore.donationReason || "",
       });
-      if (saved?.isPublic !== false || saved?.status === "REJECTED") {
-        throw new Error("The store was not switched to private.");
+      if (saved?.isPublic !== false) {
+        throw new Error("The server did not save the store as private.");
+      }
+      if (saved?.status === "REJECTED") {
+        throw new Error(
+          "The store was made private, but its rejected review status was not restored. Please contact support.",
+        );
       }
       setMyStore(saved);
       window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
@@ -340,27 +347,34 @@ const StoreSetupLayout = () => {
           open={rejectedStore}
           disableEscapeKeyDown
           onClose={() => {}}
+          PaperProps={{ className: "reportModal rejectedStoreDialog" }}
           aria-labelledby="rejected-store-title"
         >
-          <DialogTitle id="rejected-store-title">Store not approved</DialogTitle>
-          <DialogContent>
+          <DialogTitle id="rejected-store-title" className="reportModalHeader">
+            <div className="reportModalTitle">
+              <span className="reportModalIcon">
+                <HighlightOffOutlinedIcon fontSize="small" />
+              </span>
+              <h3>Store not approved</h3>
+            </div>
+          </DialogTitle>
+          <DialogContent className="rejectedStoreDialogContent">
             <Typography paragraph>
               Your store was rejected and is not visible to buyers. You must switch it back to private before continuing.
             </Typography>
-            <Alert severity="error">
+            <div className="rejectedStoreReason">
               <strong>Reason from the review team</strong>
-              <br />
-              {myStore.reviewNote || "No reason was provided. Please contact support."}
-            </Alert>
+              <span>{myStore.reviewNote || "No reason was provided. Please contact support."}</span>
+            </div>
             {switchPrivateError && (
-              <Alert severity="error" sx={{ mt: 2 }}>
+              <Alert severity="error" className="rejectedStoreError" sx={{ mt: 2 }}>
                 {switchPrivateError}
               </Alert>
             )}
           </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 3 }}>
+          <DialogActions className="reportModalButtons rejectedStoreDialogActions">
             <Button
-              variant="contained"
+              className="rejectedStoreDialogButton"
               onClick={handleSwitchBackToPrivate}
               disabled={switchingPrivate}
               startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}

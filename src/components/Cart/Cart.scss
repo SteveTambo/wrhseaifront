@@ -510,6 +510,46 @@
   padding: 8px 20px 4px !important;
 }
 
+.paymentProcessing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 10px 0 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  background: #fff;
+  animation: paymentProcessingIn 0.25s ease both;
+
+  .MuiCircularProgress-root {
+    color: #111;
+    flex-shrink: 0;
+  }
+
+  .paymentProcessingTitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .paymentProcessingText {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #777;
+  }
+}
+
+@keyframes paymentProcessingIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .walletStatusRow {
   display: flex;
   align-items: center;

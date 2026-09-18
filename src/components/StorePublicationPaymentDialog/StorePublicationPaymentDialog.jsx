@@ -32,23 +32,31 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
   const [error, setError] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [idempotencyKey, setIdempotencyKey] = useState(null);
+  const [processingStep, setProcessingStep] = useState(null);
+  const [downloadingReceipt, setDownloadingReceipt] = useState(false);
+
+  const isProcessing = paymentFlow.loading || Boolean(processingStep);
 
   const close = () => {
-    if (paymentFlow.loading) return;
+    if (isProcessing) return;
     setStep("METHOD");
     setError(null);
     setReceipt(null);
     setIdempotencyKey(null);
     setPaymentMethod("USDC");
+    setProcessingStep(null);
+    setDownloadingReceipt(false);
     onClose();
   };
 
   const pay = async () => {
     setError(null);
+    setProcessingStep("preparing");
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
       const intent = await createStorePublicationFeeIntent(key);
+      setProcessingStep("wallet");
       const result = await paymentFlow.payIntent({
         intentId: intent.intentId,
         walletAddress: localStorage.getItem("walletAddress"),
@@ -56,6 +64,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       });
       if (!result?.success) return;
 
+      setProcessingStep("verifying");
       const customer = { name: "WRHSE merchant", email: "" };
       const completedReceipt = {
         orderId: intent.intentId,
@@ -72,16 +81,21 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       setStep("SUCCESS");
     } catch (paymentError) {
       setError(paymentError?.response?.data?.message || "Could not start the payment. Please try again.");
+    } finally {
+      setProcessingStep(null);
     }
   };
 
   const downloadReceipt = async () => {
-    if (!receipt) return;
+    if (!receipt || downloadingReceipt) return;
+    setDownloadingReceipt(true);
     try {
       const pdf = await buildReceiptPdf(receipt);
       await savePdf(pdf.doc, pdf.filename);
     } catch {
       setError("Could not create the receipt. Please try again.");
+    } finally {
+      setDownloadingReceipt(false);
     }
   };
 
@@ -108,6 +122,19 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               <span className="walletStatusValue">Public store listing</span>
             </Box>
             {(error || paymentFlow.error) && <Alert severity="error" sx={{ mb: 2 }}>{error || paymentFlow.error}</Alert>}
+            {isProcessing && (
+              <Box className="paymentProcessing" role="status" aria-live="polite">
+                <CircularProgress size={28} thickness={4} />
+                <Box>
+                  <Typography className="paymentProcessingTitle">
+                    {processingStep === "wallet" ? "Approve in your wallet" : processingStep === "verifying" ? "Verifying payment" : "Preparing payment"}
+                  </Typography>
+                  <Typography className="paymentProcessingText">
+                    {processingStep === "wallet" ? "Confirm the transaction to continue." : "Please keep this window open."}
+                  </Typography>
+                </Box>
+              </Box>
+            )}
             <Box className="orderSummaryCard">
               <div className="summaryRow">
                 <span>Public store application</span>
@@ -132,6 +159,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
                 label="Pay with"
                 value={paymentMethod}
                 onChange={(event) => setPaymentMethod(event.target.value)}
+                disabled={isProcessing}
               >
                 <MenuItem value="USDC">USDC</MenuItem>
                 {USDC_TO_HBX_RATE > 0 && <MenuItem value="HBX">$HBX</MenuItem>}
@@ -142,9 +170,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
             </Typography>
           </DialogContent>
           <DialogActions className="paymentDialogActions">
-            <Button className="paymentCancelBtn" onClick={close}>Cancel</Button>
-            <Button className="paymentDoneBtn" onClick={pay} disabled={paymentFlow.loading}>
-              {paymentFlow.loading ? (
+            <Button className="paymentCancelBtn" onClick={close} disabled={isProcessing}>Cancel</Button>
+            <Button className="paymentDoneBtn" onClick={pay} disabled={isProcessing}>
+              {isProcessing ? (
                 <CircularProgress size={16} color="inherit" />
               ) : (
                 `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
@@ -178,7 +206,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
             </Box>
           </DialogContent>
           <DialogActions className="paymentDialogActions paymentSuccessActions">
-            <Button className="paymentDoneBtn" onClick={downloadReceipt}>Download receipt copy</Button>
+            <Button className="paymentDoneBtn" onClick={downloadReceipt} disabled={downloadingReceipt}>
+              {downloadingReceipt ? <CircularProgress size={16} color="inherit" /> : "Download receipt copy"}
+            </Button>
             <Button className="paymentCancelBtn" onClick={close}>Done</Button>
           </DialogActions>
         </>

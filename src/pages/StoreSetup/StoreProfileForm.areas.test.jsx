@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import StoreProfileForm from "./StoreProfileForm.jsx";
 
 // A store can be listed in several areas. These pin what the form sends,
@@ -205,5 +206,27 @@ describe("StoreProfileForm — areas", () => {
     expect(screen.getByDisplayValue(/\/store\/private\/pending-share-token/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /qr code/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /save changes/i })).not.toBeInTheDocument();
+  });
+
+  it("gates a rejected public store's next save behind a new publication payment", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "REJECTED",
+      reviewNote: "Please add more product detail.",
+    });
+
+    render(
+      <MemoryRouter>
+        <StoreProfileForm />
+      </MemoryRouter>,
+    );
+    await screen.findByLabelText(/store name/i);
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 });

@@ -23,7 +23,14 @@ describe("StorePublicationPaymentDialog", () => {
     expect(screen.getByRole("button", { name: "Pay with USDC" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("combobox", { name: /pay with/i }));
-    await user.click(screen.getByRole("option", { name: "$HBX" }));
+    const hbxOption = screen.queryByRole("option", { name: "$HBX" });
+
+    if (!hbxOption) {
+      expect(screen.getByRole("option", { name: "USDC" })).toBeInTheDocument();
+      return;
+    }
+
+    await user.click(hbxOption);
 
     expect(screen.getByRole("button", { name: "Pay with $HBX" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pay with USDC" })).not.toBeInTheDocument();

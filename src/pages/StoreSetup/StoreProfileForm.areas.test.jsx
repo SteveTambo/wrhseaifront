@@ -186,8 +186,9 @@ describe("StoreProfileForm — areas", () => {
     await user.click(screen.getByRole("option", { name: /public/i }));
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/one-time application fee of/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /pay 15 USDC/i })).toBeInTheDocument();
+    expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/15\.00 USDC/)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 });

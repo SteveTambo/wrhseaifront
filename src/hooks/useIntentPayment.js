@@ -97,7 +97,7 @@ export default function useIntentPayment() {
         setError(verifyRes.data?.message || "Payment could not be verified. Please try again.");
         return false;
       }
-      return true;
+      return { success: true, signature };
     } catch (error) {
       console.error("Application fee payment error:", error);
       setError(getPaymentErrorMessage(error));

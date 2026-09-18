@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -20,7 +20,6 @@ import {
 import { fetchAreas } from "../../api/marketplaceApi";
 import {
   fetchMyStoreProfile,
-  createStorePublicationFeeIntent,
   setMyStoreProfile,
 } from "../../api/storeProfileApi";
 import {
@@ -40,7 +39,7 @@ import StoreReviewStatus, {
   reviewStateOf,
 } from "./StoreReviewStatus";
 import { useOptionalStoreSession } from "./StoreSessionContext";
-import useIntentPayment from "../../hooks/useIntentPayment";
+import StorePublicationPaymentDialog from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
 import "../../components/ReportModal/ReportModal.scss";
 
 // Only needed here for the "upload isn't configured" warning banner below
@@ -60,7 +59,6 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 // two don't stack redundantly.
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
-  const paymentFlow = useIntentPayment();
   const [areas, setAreas] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -98,8 +96,6 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [areaRemovalWarning, setAreaRemovalWarning] = useState(null);
   const [pendingSave, setPendingSave] = useState(null);
   const [feeDialogOpen, setFeeDialogOpen] = useState(false);
-  const [feeError, setFeeError] = useState(null);
-  const feeIdempotencyKeyRef = useRef(null);
 
   const publicSiteUrl = (
     import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
@@ -175,14 +171,15 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   const needsPublicationFee = form.isPublic && store?.isPublic === false;
 
-  const persistStore = async (areaSlugs, saveAreas, publicationFeeIntentId) => {
+  const persistStore = async (areaSlugs, saveAreas, publicationFee) => {
     if (saveAreas) setSavingAreas(true);
     else setSaving(true);
     try {
       const saved = await setMyStoreProfile({
         ...form,
         areaSlugs,
-        publicationFeeIntentId,
+        publicationFeeIntentId: publicationFee?.intentId,
+        publicationFeeTxSignature: publicationFee?.txSignature,
       });
       if (saveAreas) {
         setSavedAreaSlugs(areaSlugs);
@@ -245,7 +242,6 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     if (needsPublicationFee) {
       setPendingSave({ areaSlugs: savedAreaSlugs, saveAreas: false });
-      setFeeError(null);
       setFeeDialogOpen(true);
       return;
     }
@@ -280,36 +276,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     if (needsPublicationFee) {
       setPendingSave({ areaSlugs: form.areaSlugs, saveAreas: true });
-      setFeeError(null);
       setFeeDialogOpen(true);
       return;
     }
     await persistStore(form.areaSlugs, true, undefined);
   };
 
-  const payPublicationFee = async () => {
-    if (!pendingSave) return;
-    setFeeError(null);
-    try {
-      if (!feeIdempotencyKeyRef.current) {
-        feeIdempotencyKeyRef.current = crypto.randomUUID();
-      }
-      const intent = await createStorePublicationFeeIntent(feeIdempotencyKeyRef.current);
-      const paid = await paymentFlow.payIntent({
-        intentId: intent.intentId,
-        walletAddress: localStorage.getItem("walletAddress"),
-        paymentMethod: "USDC",
-      });
-      if (!paid) return;
-
-      const save = pendingSave;
-      setFeeDialogOpen(false);
-      setPendingSave(null);
-      feeIdempotencyKeyRef.current = null;
-      await persistStore(save.areaSlugs, save.saveAreas, intent.intentId);
-    } catch (err) {
-      setFeeError(err?.response?.data?.message || "Could not start the publication payment.");
-    }
+  const handlePublicationPaid = async (publicationFee) => {
+    const save = pendingSave;
+    setPendingSave(null);
+    if (save) await persistStore(save.areaSlugs, save.saveAreas, publicationFee);
   };
 
   if (loading) {
@@ -668,44 +644,11 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         </Button>
       </form>
 
-      <Dialog
+      <StorePublicationPaymentDialog
         open={feeDialogOpen}
-        onClose={() => {
-          if (!paymentFlow.loading) setFeeDialogOpen(false);
-        }}
-        aria-labelledby="public-store-fee-title"
-        PaperProps={{ className: "publicStoreFeeDialog" }}
-      >
-        <DialogTitle id="public-store-fee-title">
-          Public store application
-        </DialogTitle>
-        <DialogContent>
-          <p>
-            A one-time application fee of <strong>15 USDC</strong> is required
-            to submit your store for public review.
-          </p>
-          {(feeError || paymentFlow.error) && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {feeError || paymentFlow.error}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setFeeDialogOpen(false)}
-            disabled={paymentFlow.loading}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={payPublicationFee}
-            disabled={paymentFlow.loading}
-          >
-            {paymentFlow.loading ? <CircularProgress size={20} /> : "Pay 15 USDC"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        onClose={() => setFeeDialogOpen(false)}
+        onPaid={handlePublicationPaid}
+      />
 
       <Dialog
         open={qrDialogOpen}

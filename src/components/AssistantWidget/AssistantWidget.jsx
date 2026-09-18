@@ -352,6 +352,10 @@ const AssistantWidget = () => {
     }
 
     const question = { id: crypto.randomUUID(), role: "buyer", text };
+    const context = messages
+      .filter((item) => item.role === "buyer")
+      .slice(-6)
+      .map((item) => ({ role: "user", content: item.text }));
     setMessages((prev) => [...prev, question]);
     setDraft("");
     setError(null);
@@ -364,8 +368,8 @@ const AssistantWidget = () => {
       const { reply, products } =
         metricAnswer ||
         (merchantMode
-          ? await askMerchantAssistant(text)
-          : await askAssistant(text));
+          ? await askMerchantAssistant(text, context)
+          : await askAssistant(text, context));
       setMessages((prev) => [
         ...prev,
         { id: crypto.randomUUID(), role: "assistant", text: reply, products },

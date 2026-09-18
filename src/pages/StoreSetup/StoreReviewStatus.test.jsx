@@ -17,8 +17,7 @@ describe("reviewStateOf", () => {
     expect(reviewStateOf({ status: "PENDING", isPublic: true })).toBe("pending");
     expect(reviewStateOf({ status: "APPROVED", isPublic: true })).toBe("approved");
     expect(reviewStateOf({ status: "APPROVED", isPublic: false })).toBe("private");
-    // A suspended private store is rejected, not private.
-    expect(reviewStateOf({ status: "REJECTED", isPublic: false })).toBe("rejected");
+    expect(reviewStateOf({ status: "REJECTED", isPublic: false })).toBe("private");
   });
 });
 

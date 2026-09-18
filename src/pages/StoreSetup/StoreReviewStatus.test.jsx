@@ -17,7 +17,9 @@ describe("reviewStateOf", () => {
     expect(reviewStateOf({ status: "PENDING", isPublic: true })).toBe("pending");
     expect(reviewStateOf({ status: "APPROVED", isPublic: true })).toBe("approved");
     expect(reviewStateOf({ status: "APPROVED", isPublic: false })).toBe("private");
-    expect(reviewStateOf({ status: "REJECTED", isPublic: false })).toBe("private");
+    // An admin rejection must still block setup, even if the store was private
+    // when it was suspended. Recovery returns APPROVED/private instead.
+    expect(reviewStateOf({ status: "REJECTED", isPublic: false })).toBe("rejected");
   });
 });
 

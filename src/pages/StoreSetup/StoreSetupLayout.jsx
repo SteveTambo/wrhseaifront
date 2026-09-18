@@ -333,7 +333,7 @@ const StoreSetupLayout = () => {
   const storeDone = !!myStore;
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
-  const rejectedStore = myStore?.status === "REJECTED" && myStore.isPublic !== false;
+  const rejectedStore = myStore?.status === "REJECTED";
   // The Store Profile tab shows the full review card itself.
   const onProfileTab = location.pathname.startsWith("/account/store/profile");
 

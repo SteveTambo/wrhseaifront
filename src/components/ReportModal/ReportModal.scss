@@ -29,6 +29,9 @@
 }
 
 .rejectedStoreDialog {
+  border-radius: 16px !important;
+  overflow: hidden;
+
   .MuiDialogTitle-root {
     padding: 0;
   }

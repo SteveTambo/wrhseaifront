@@ -17,10 +17,10 @@ const Footer = () => {
         <div className="item">
           <h1>About</h1>
           <span>
-            WRHSE is an AI powered Web3 marketplace built and designed by Habix
-            Group. Anyone can pop-up a private or public storefront and sell
-            across areas such as Fashion, Merchandise, Accessories and Events.
-            Buyers pay in $USDC (or $HBX) directly from their own Solana wallet.
+            An AI-powered Web3 marketplace built on Solana payment rails,
+            serving merchant operations, event management, brands, and the
+            creative industry with payments settled instantly in stablecoins or
+            $HBX through native blockchain wallet integration.
           </span>
         </div>
         <div className="item">

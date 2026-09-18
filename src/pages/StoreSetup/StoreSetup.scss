@@ -1401,12 +1401,32 @@
     font-weight: 600;
     color: #555;
     cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+
+    &:active {
+      transform: scale(0.96);
+    }
 
     &.isActive {
       background: #000;
       border-color: #000;
       color: #fff;
     }
+  }
+}
+
+.storeSetupFilteredContent {
+  animation: storeSetupFilterIn 320ms ease both;
+}
+
+@keyframes storeSetupFilterIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

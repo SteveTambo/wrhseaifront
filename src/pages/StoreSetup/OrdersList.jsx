@@ -339,13 +339,16 @@ const OrdersList = () => {
         // `orders` null forever, which otherwise spins under the error.
         !error && <CircularProgress size={28} />
       ) : orders.length === 0 ? (
-        <p className="storeSetupEmpty">
+        <p className="storeSetupEmpty storeSetupFilteredContent">
           {search
             ? "No orders match that search."
             : "No orders yet. They'll show up here as soon as a buyer checks out."}
         </p>
       ) : (
-        <>
+        <div
+          key={`${filter}-${search}`}
+          className="storeSetupFilteredContent"
+        >
           <table className="storeSetupTable storeSetupOrdersTable">
             <thead>
               <tr>
@@ -422,7 +425,7 @@ const OrdersList = () => {
             noun="order"
             onChange={setPage}
           />
-        </>
+        </div>
       )}
 
       <ConfirmDialog

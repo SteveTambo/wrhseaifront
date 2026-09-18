@@ -139,6 +139,40 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const onStoreSaved = (event) => {
+      const saved = event.detail;
+      if (!saved) return;
+      const areaSlugs = (
+        saved.areas?.length
+          ? saved.areas
+          : saved.area
+            ? [saved.area]
+            : []
+      ).map((area) => area.slug);
+
+      setStore(saved);
+      setSavedAreaSlugs(areaSlugs);
+      setShareToken(saved.shareToken || null);
+      setForm((current) => ({
+        ...current,
+        name: saved.name || current.name,
+        description: saved.description || "",
+        logoUrl: saved.logoUrl || "",
+        bannerUrl: saved.bannerUrl || "",
+        areaSlugs,
+        shippingScope: saved.shippingScope || current.shippingScope,
+        country: saved.country || "",
+        isPublic: saved.isPublic !== false,
+        acceptsDonations: saved.acceptsDonations || false,
+        donationReason: saved.donationReason || "",
+      }));
+    };
+
+    window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
+    return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);
+  }, []);
+
   const setField = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
   const setValue = (field) => (value) =>

@@ -13,18 +13,14 @@ export const STORE_SAVED_EVENT = "wrhse:store-saved";
 
 // Where a store stands with review, from the merchant's side. Mirrors
 // wrhseapi's lib/storeReview.js: a public store is reviewed before it's
-// listed; a private one isn't listed at all, so it's approved on save; and a
-// rejection — at review, or a suspension later — holds until an admin lifts
-// it, whatever the merchant saves.
+// listed; a private one isn't listed at all, so it's approved on save; and an
+// admin rejection blocks setup until the merchant completes recovery or an
+// admin makes another decision.
 export function reviewStateOf(store) {
   if (!store?.status) return null;
-  // A rejected public listing becomes a private store when the merchant
-  // switches visibility off. Some API versions retain the historical review
-  // status, but private visibility means it must no longer block setup.
-  if (store.isPublic === false) return "private";
   if (store.status === "REJECTED") return "rejected";
   if (store.status === "PENDING") return "pending";
-  return "approved";
+  return store.isPublic === false ? "private" : "approved";
 }
 
 const formatDate = (value) =>

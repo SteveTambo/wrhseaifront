@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -9,6 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import StoreProfileForm from "./StoreProfileForm.jsx";
+import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 
 // A store can be listed in several areas. These pin what the form sends,
 // since the API takes the FIRST slug as the store's primary area.
@@ -228,5 +230,32 @@ describe("StoreProfileForm — areas", () => {
     expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+  });
+
+  it("rerenders as private when the store setup recovery save completes", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "REJECTED",
+      reviewNote: "Please add more product detail.",
+    });
+
+    render(
+      <MemoryRouter>
+        <StoreProfileForm />
+      </MemoryRouter>,
+    );
+    await screen.findByText("Not approved", { selector: "strong" });
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, {
+          detail: { ...store, status: "APPROVED", isPublic: false },
+        }),
+      );
+    });
+
+    expect(await screen.findByText("Private store", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.queryByText("Not approved", { selector: "strong" })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /store visibility/i })).toHaveTextContent(/private/i);
   });
 });

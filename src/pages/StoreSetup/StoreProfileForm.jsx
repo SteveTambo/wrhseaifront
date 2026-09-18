@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -20,6 +20,7 @@ import {
 import { fetchAreas } from "../../api/marketplaceApi";
 import {
   fetchMyStoreProfile,
+  createStorePublicationFeeIntent,
   setMyStoreProfile,
 } from "../../api/storeProfileApi";
 import {
@@ -39,6 +40,7 @@ import StoreReviewStatus, {
   reviewStateOf,
 } from "./StoreReviewStatus";
 import { useOptionalStoreSession } from "./StoreSessionContext";
+import useIntentPayment from "../../hooks/useIntentPayment";
 import "../../components/ReportModal/ReportModal.scss";
 
 // Only needed here for the "upload isn't configured" warning banner below
@@ -58,6 +60,7 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 // two don't stack redundantly.
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
+  const paymentFlow = useIntentPayment();
   const [areas, setAreas] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -93,6 +96,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [qrError, setQrError] = useState(null);
   const [qrGenerating, setQrGenerating] = useState(false);
   const [areaRemovalWarning, setAreaRemovalWarning] = useState(null);
+  const [pendingSave, setPendingSave] = useState(null);
+  const [feeDialogOpen, setFeeDialogOpen] = useState(false);
+  const [feeError, setFeeError] = useState(null);
+  const feeIdempotencyKeyRef = useRef(null);
 
   const publicSiteUrl = (
     import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
@@ -166,6 +173,55 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     }
   };
 
+  const needsPublicationFee = form.isPublic && store?.isPublic === false;
+
+  const persistStore = async (areaSlugs, saveAreas, publicationFeeIntentId) => {
+    if (saveAreas) setSavingAreas(true);
+    else setSaving(true);
+    try {
+      const saved = await setMyStoreProfile({
+        ...form,
+        areaSlugs,
+        publicationFeeIntentId,
+      });
+      if (saveAreas) {
+        setSavedAreaSlugs(areaSlugs);
+        const eventsArea = areas.find((area) => area.slug === "events");
+        if (eventsArea && areaSlugs.includes("events") && tenantSlug) {
+          const categories = await fetchMyCategories(tenantSlug);
+          const hasTicketsCategory = categories.some(
+            (category) =>
+              category.title.trim().toLowerCase() === "tickets" &&
+              Number(category.areaId) === Number(eventsArea.id),
+          );
+          if (!hasTicketsCategory) {
+            await createCategory(
+              { title: "Tickets", areaId: eventsArea.id },
+              crypto.randomUUID(),
+            );
+          }
+        }
+      }
+      const wasPending = reviewStateOf(store) === "pending";
+      setStore(saved);
+      setShareToken(saved.shareToken || null);
+      setSuccess(
+        reviewStateOf(saved) === "pending" && !wasPending
+          ? "Saved. Your store has been sent for review — its status is shown above."
+          : saveAreas
+            ? "Areas saved."
+            : "Store information saved.",
+      );
+      onSaved?.(saved);
+      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
+    } catch (err) {
+      setError(err?.response?.data?.message || (saveAreas ? "Could not save your areas." : "Could not save your store profile."));
+    } finally {
+      if (saveAreas) setSavingAreas(false);
+      else setSaving(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
@@ -187,31 +243,13 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       return;
     }
 
-    setSaving(true);
-    try {
-      const saved = await setMyStoreProfile({
-        ...form,
-        areaSlugs: savedAreaSlugs,
-      });
-      const wasPending = reviewStateOf(store) === "pending";
-      setStore(saved);
-      setShareToken(saved.shareToken || null);
-      setSuccess(
-        reviewStateOf(saved) === "pending" && !wasPending
-          ? "Saved. Your store has been sent for review — its status is shown above."
-          : "Store information saved.",
-      );
-      onSaved?.(saved);
-      window.dispatchEvent(
-        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
-      );
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not save your store profile.",
-      );
-    } finally {
-      setSaving(false);
+    if (needsPublicationFee) {
+      setPendingSave({ areaSlugs: savedAreaSlugs, saveAreas: false });
+      setFeeError(null);
+      setFeeDialogOpen(true);
+      return;
     }
+    await persistStore(savedAreaSlugs, false, undefined);
   };
 
   const handleSaveAreas = async () => {
@@ -240,44 +278,37 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       return;
     }
 
-    setSavingAreas(true);
+    if (needsPublicationFee) {
+      setPendingSave({ areaSlugs: form.areaSlugs, saveAreas: true });
+      setFeeError(null);
+      setFeeDialogOpen(true);
+      return;
+    }
+    await persistStore(form.areaSlugs, true, undefined);
+  };
+
+  const payPublicationFee = async () => {
+    if (!pendingSave) return;
+    setFeeError(null);
     try {
-      const saved = await setMyStoreProfile({
-        ...form,
-        areaSlugs: form.areaSlugs,
-      });
-      setSavedAreaSlugs(form.areaSlugs);
-      const eventsArea = areas.find((area) => area.slug === "events");
-      if (eventsArea && form.areaSlugs.includes("events") && tenantSlug) {
-        const categories = await fetchMyCategories(tenantSlug);
-        const hasTicketsCategory = categories.some(
-          (category) =>
-            category.title.trim().toLowerCase() === "tickets" &&
-            Number(category.areaId) === Number(eventsArea.id),
-        );
-        if (!hasTicketsCategory) {
-          await createCategory(
-            { title: "Tickets", areaId: eventsArea.id },
-            crypto.randomUUID(),
-          );
-        }
+      if (!feeIdempotencyKeyRef.current) {
+        feeIdempotencyKeyRef.current = crypto.randomUUID();
       }
-      const wasPending = reviewStateOf(store) === "pending";
-      setStore(saved);
-      setShareToken(saved.shareToken || null);
-      setSuccess(
-        reviewStateOf(saved) === "pending" && !wasPending
-          ? "Saved. Your store has been sent for review — its status is shown above."
-          : "Areas saved.",
-      );
-      onSaved?.(saved);
-      window.dispatchEvent(
-        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
-      );
+      const intent = await createStorePublicationFeeIntent(feeIdempotencyKeyRef.current);
+      const paid = await paymentFlow.payIntent({
+        intentId: intent.intentId,
+        walletAddress: localStorage.getItem("walletAddress"),
+        paymentMethod: "USDC",
+      });
+      if (!paid) return;
+
+      const save = pendingSave;
+      setFeeDialogOpen(false);
+      setPendingSave(null);
+      feeIdempotencyKeyRef.current = null;
+      await persistStore(save.areaSlugs, save.saveAreas, intent.intentId);
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not save your areas.");
-    } finally {
-      setSavingAreas(false);
+      setFeeError(err?.response?.data?.message || "Could not start the publication payment.");
     }
   };
 
@@ -636,6 +667,44 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           {saving ? <CircularProgress size={22} /> : "Save changes"}
         </Button>
       </form>
+
+      <Dialog
+        open={feeDialogOpen}
+        onClose={() => {
+          if (!paymentFlow.loading) setFeeDialogOpen(false);
+        }}
+        aria-labelledby="public-store-fee-title"
+      >
+        <DialogTitle id="public-store-fee-title">
+          Public store application
+        </DialogTitle>
+        <DialogContent>
+          <p>
+            A one-time application fee of <strong>15 USDC</strong> is required
+            to submit your store for public review.
+          </p>
+          {(feeError || paymentFlow.error) && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {feeError || paymentFlow.error}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setFeeDialogOpen(false)}
+            disabled={paymentFlow.loading}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={payPublicationFee}
+            disabled={paymentFlow.loading}
+          >
+            {paymentFlow.loading ? <CircularProgress size={20} /> : "Pay 15 USDC"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={qrDialogOpen}

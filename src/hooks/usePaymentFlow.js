@@ -7,8 +7,18 @@ import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
-import { getStoredWalletId, clearStoredWallet, ensureConnected } from "../walletProviders";
-import { netAmount, vatAmount, transactionFee, totalAmount, USDC_TO_HBX_RATE } from "../lib/orderTotals";
+import {
+  getStoredWalletId,
+  clearStoredWallet,
+  ensureConnected,
+} from "../walletProviders";
+import {
+  netAmount,
+  vatAmount,
+  transactionFee,
+  totalAmount,
+  USDC_TO_HBX_RATE,
+} from "../lib/orderTotals";
 
 // A built transaction's blockhash is only valid for ~150 slots (roughly
 // 60-90s), and the gap between building it and broadcasting it is bounded
@@ -31,7 +41,10 @@ const MAX_BLOCKHASH_RETRIES = 2;
 // were fixed server-side at build time and are re-verified server-side
 // against the on-chain result, so nothing here is trusted with anything but
 // getting the bytes to the cluster.
-const solanaConnection = new Connection(import.meta.env.VITE_SOLANA_RPC, "confirmed");
+const solanaConnection = new Connection(
+  import.meta.env.VITE_SOLANA_RPC,
+  "confirmed",
+);
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
 // typed one, so this matches on the message. Kept deliberately narrow: a
@@ -128,7 +141,12 @@ export default function usePaymentFlow() {
   // wallet address — check-aml-eligibility now takes ?intentId=...&wallet=...
   // and resolves the tenant from the intent. Returns the intentId on
   // success, or null (having already surfaced an error) on failure.
-  const ensureIntentAndEligibility = async ({ products, customer, detectedCountry, walletAddress }) => {
+  const ensureIntentAndEligibility = async ({
+    products,
+    customer,
+    detectedCountry,
+    walletAddress,
+  }) => {
     setEligibilityStatus("checking");
     try {
       let currentIntentId = intentId; // reuse an existing intent on retry
@@ -171,7 +189,9 @@ export default function usePaymentFlow() {
       setEligibilityStatus(eligible ? "approved" : "rejected");
 
       if (!eligible) {
-        setPaymentError("This wallet is not eligible to complete this transaction.");
+        setPaymentError(
+          "This wallet is not eligible to complete this transaction.",
+        );
         return null;
       }
 
@@ -211,7 +231,8 @@ export default function usePaymentFlow() {
           ? {
               ...prev,
               tickets: saved?.tickets?.length ? saved.tickets : prev.tickets,
-              collectionCode: saved?.collectionCode || prev.collectionCode || null,
+              collectionCode:
+                saved?.collectionCode || prev.collectionCode || null,
               store: saved?.store || prev.store || null,
             }
           : prev,
@@ -228,7 +249,15 @@ export default function usePaymentFlow() {
   // exposed for the success screen's "Retry saving order" action.
   const retrySaveOrder = () => saveCompletedOrder(completedOrder);
 
-  const pay = async ({ products, customer, detectedCountry, walletAddress, paymentMethod, validationError, onSuccess }) => {
+  const pay = async ({
+    products,
+    customer,
+    detectedCountry,
+    walletAddress,
+    paymentMethod,
+    validationError,
+    onSuccess,
+  }) => {
     setError(null);
 
     if (!walletAddress) {
@@ -259,7 +288,10 @@ export default function usePaymentFlow() {
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (err) {
-      if (err.message === "wallet_account_mismatch" || err.message === "wallet_not_installed") {
+      if (
+        err.message === "wallet_account_mismatch" ||
+        err.message === "wallet_not_installed"
+      ) {
         clearStoredWallet();
       }
       setPaymentError(
@@ -272,7 +304,12 @@ export default function usePaymentFlow() {
     }
 
     try {
-      const currentIntentId = await ensureIntentAndEligibility({ products, customer, detectedCountry, walletAddress });
+      const currentIntentId = await ensureIntentAndEligibility({
+        products,
+        customer,
+        detectedCountry,
+        walletAddress,
+      });
       if (!currentIntentId) {
         return;
       }
@@ -281,12 +318,15 @@ export default function usePaymentFlow() {
       // attempts, so the instructions the backend authored — and therefore
       // every amount and destination — are identical on a retry to what they
       // were on the first pass.
-      const buildRes = await makePaymentsRequest.post("/webthree/build-payment-transaction", {
-        intentId: currentIntentId,
-        walletAddress,
-        paymentMethod,
-        feeMode: "buyer",
-      });
+      const buildRes = await makePaymentsRequest.post(
+        "/webthree/build-payment-transaction",
+        {
+          intentId: currentIntentId,
+          walletAddress,
+          paymentMethod,
+          feeMode: "buyer",
+        },
+      );
       const { orderId, transaction: serializedTransaction } = buildRes.data;
       const currentOrderId = orderId;
 
@@ -295,10 +335,13 @@ export default function usePaymentFlow() {
         // Rehydrated from the original bytes each pass rather than mutating
         // the previous attempt's object, so a stale signature from a failed
         // attempt can't ride along on the next one.
-        const transaction = Transaction.from(Buffer.from(serializedTransaction, "base64"));
+        const transaction = Transaction.from(
+          Buffer.from(serializedTransaction, "base64"),
+        );
 
         if (attempt > 0) {
-          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          const { blockhash } =
+            await solanaConnection.getLatestBlockhash("confirmed");
           transaction.recentBlockhash = blockhash;
         }
 
@@ -309,20 +352,28 @@ export default function usePaymentFlow() {
           if (signErr.code === 4001) {
             setPaymentError("Transaction cancelled.");
           } else {
-            setPaymentError("Could not sign the transaction. Please try again.");
+            setPaymentError(
+              "Could not sign the transaction. Please try again.",
+            );
           }
           return;
         }
 
         try {
-          signature = await solanaConnection.sendRawTransaction(signedTransaction.serialize(), {
-            skipPreflight: false,
-            maxRetries: 3,
-          });
+          signature = await solanaConnection.sendRawTransaction(
+            signedTransaction.serialize(),
+            {
+              skipPreflight: false,
+              maxRetries: 3,
+            },
+          );
           await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
         } catch (sendErr) {
-          if (isBlockhashExpiredError(sendErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+          if (
+            isBlockhashExpiredError(sendErr) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
             // Not silent — the buyer is about to see their wallet's
             // approval screen again for the same purchase, which would
             // otherwise look like a bug rather than an automatic retry.
@@ -339,12 +390,15 @@ export default function usePaymentFlow() {
       // prompt. The backend's reconcile job independently sweeps intents
       // that were paid but never verified, so this is recoverable without
       // the buyer doing anything.
-      const verifyRes = await makePaymentsRequest.post("/webthree/verify-payment", {
-        intentId: currentIntentId,
-        signature,
-        walletAddress,
-        paymentMethod,
-      });
+      const verifyRes = await makePaymentsRequest.post(
+        "/webthree/verify-payment",
+        {
+          intentId: currentIntentId,
+          signature,
+          walletAddress,
+          paymentMethod,
+        },
+      );
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
@@ -381,22 +435,33 @@ export default function usePaymentFlow() {
         onSuccess?.();
       } else {
         setPaymentError(
-          verifyRes.data?.message || `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
+          verifyRes.data?.message ||
+            `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
         );
       }
     } catch (err) {
       console.error("Payment error:", err);
       if (err.response) {
-        console.error("Payment error response:", err.response.status, err.response.data);
+        console.error(
+          "Payment error response:",
+          err.response.status,
+          err.response.data,
+        );
       }
 
-      if (paymentMethod === "HBX" && err.response?.config?.url?.includes("build-payment-transaction")) {
+      if (
+        paymentMethod === "HBX" &&
+        err.response?.config?.url?.includes("build-payment-transaction")
+      ) {
         setPaymentError(getPaymentErrorMessage(err));
         return;
       }
 
       const code = err.response?.data?.error?.details?.code;
-      const serverMessage = err.response?.data?.error?.message || err.response?.data?.message || null;
+      const serverMessage =
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+        null;
 
       if (code === "INSUFFICIENT_SOL") {
         // Distinct from "not enough USDC" — the buyer has the money for the

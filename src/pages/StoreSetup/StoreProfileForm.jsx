@@ -183,6 +183,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         publicationFeeIntentId: publicationFee?.intentId,
         publicationFeeTxSignature: publicationFee?.txSignature,
       });
+      if (publicationFee && reviewStateOf(saved) === "rejected") {
+        setError(
+          "Payment was completed, but the store was not reopened for review. Please contact support with your transaction signature.",
+        );
+        return;
+      }
       if (saveAreas) {
         setSavedAreaSlugs(areaSlugs);
         const eventsArea = areas.find((area) => area.slug === "events");

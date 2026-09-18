@@ -189,19 +189,42 @@ export default defineConfig((configEnv) => {
       coverage: {
         provider: "v8",
         reporter: ["text", "text-summary", "html"],
-        // A floor, not a target: this locks in the coverage the suite
-        // already has (see src/lib and src/redux's *.test.js files) so a
-        // future PR can't silently delete or hollow out tests. It is not
-        // "80% is good code" — most components (pages/, most of
-        // components/) have no tests at all yet, which is exactly the gap
-        // `npm run test:coverage`'s HTML report is for. Raise these
-        // numbers as coverage grows; never lower them to make a red build
-        // pass.
+        // Measure this app's own source and nothing else.
+        //
+        // Without an explicit `include`, v8 + vitest's `all: true` default
+        // walks the whole repo, and the denominator quietly picked up 3,707
+        // statements that no unit test is meant to cover: android/ (2,808 —
+        // the Capacitor project's bundled JS), scripts/ (616 — build-time
+        // node scripts), server.js (120) and worker/ (127). That was ~20% of
+        // the total, and it is why the global floor below went underwater
+        // while all 185 tests still passed: the number was drifting on files
+        // nobody was testing on purpose.
+        include: ["src/**/*.{js,jsx}"],
+        exclude: ["src/test/**", "src/**/*.test.{js,jsx}"],
+        // Floors, not targets, and deliberately a few points under what the
+        // suite measures today so ordinary churn doesn't flap the build. The
+        // point is that a PR can't silently delete or hollow out tests.
+        // Raise them as coverage grows; never lower one to make a red build
+        // pass — if a number here is unreachable, the test is what's missing.
+        //
+        // Two layers. The bare numbers are the whole of `include` above —
+        // verified, not assumed: in vitest 2.1.9 a file covered by a glob key
+        // below still counts toward the global figure, it is not subtracted.
+        // The glob keys then hold a higher bar over the directories that
+        // actually have tests, so a regression there trips its own named
+        // threshold instead of being diluted by the ~1,500 statements of
+        // static JSX in WhatIsWrhse.jsx and Legal/ that have no logic to test.
         thresholds: {
-          statements: 25,
-          lines: 25,
-          functions: 35,
-          branches: 65,
+          statements: 26,
+          lines: 26,
+          branches: 69,
+          functions: 41,
+          // Pure, well-tested helpers — the highest bar in the repo.
+          "src/lib/**": { statements: 50, branches: 80, functions: 48, lines: 50 },
+          // The reducers. Small, fully exercised; keep them that way.
+          "src/redux/**": { statements: 80, branches: 90, functions: 85, lines: 80 },
+          // The merchant flows that do have component tests.
+          "src/pages/StoreSetup/**": { statements: 44, branches: 74, functions: 57, lines: 44 },
         },
       },
     },

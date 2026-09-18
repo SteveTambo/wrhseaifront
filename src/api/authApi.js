@@ -21,6 +21,11 @@ export async function signup({ username, email, password }) {
   return data;
 }
 
+export async function checkSignupAvailability({ username, email }) {
+  const { data } = await authClient.post("/auth/register/availability", { username, email });
+  return data;
+}
+
 // POST /api/auth/login — identifier can be username OR email. A correct
 // password no longer sets the auth cookie itself: it only triggers a
 // login-code email. Returns { message }; the caller should show an

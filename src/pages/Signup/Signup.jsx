@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -12,13 +12,15 @@ import {
 } from "@mui/material";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import { signup, confirmEmail } from "../../api/authApi";
+import { checkSignupAvailability, signup, confirmEmail } from "../../api/authApi";
 import "./Signup.scss";
 
 const Signup = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [availability, setAvailability] = useState({ username: null, email: null });
+  const [checkingAvailability, setCheckingAvailability] = useState({ username: false, email: false });
   // Login already has this — a typo in a password field is an easy
   // mistake to make on a phone keyboard and an annoying one to debug
   // blind, so hiding it by default with no way to check before
@@ -36,6 +38,47 @@ const Signup = () => {
   const [confirmed, setConfirmed] = useState(false);
   const [resent, setResent] = useState(false);
 
+  useEffect(() => {
+    const username = form.username.trim().toLowerCase();
+    const email = form.email.trim().toLowerCase();
+    const usernameReady = /^[a-zA-Z0-9_.]{3,30}$/.test(username);
+    const emailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    let cancelled = false;
+
+    setAvailability({ username: null, email: null });
+    setCheckingAvailability({ username: usernameReady, email: emailReady });
+
+    if (!usernameReady && !emailReady) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const [usernameResult, emailResult] = await Promise.all([
+          usernameReady ? checkSignupAvailability({ username }) : Promise.resolve({}),
+          emailReady ? checkSignupAvailability({ email }) : Promise.resolve({}),
+        ]);
+        if (!cancelled) {
+          setAvailability({
+            username: usernameReady ? usernameResult.usernameAvailable : null,
+            email: emailReady ? emailResult.emailAvailable : null,
+          });
+        }
+      } catch {
+        if (!cancelled) setAvailability({ username: null, email: null });
+      } finally {
+        if (!cancelled) setCheckingAvailability({ username: false, email: false });
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.username, form.email]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -43,6 +86,11 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    if (checkingAvailability.username || checkingAvailability.email) return;
+    if (availability.username === false || availability.email === false) {
+      setError("Choose a username and email that are not already used.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -188,6 +236,8 @@ const Signup = () => {
             name="username"
             value={form.username}
             onChange={handleChange}
+            error={availability.username === false}
+            helperText={availability.username === false ? "This username is already used." : " "}
             required
           />
           <TextField
@@ -198,6 +248,8 @@ const Signup = () => {
             type="email"
             value={form.email}
             onChange={handleChange}
+            error={availability.email === false}
+            helperText={availability.email === false ? "This email is already used." : " "}
             required
           />
           <TextField
@@ -235,7 +287,13 @@ const Signup = () => {
             type="submit"
             variant="contained"
             sx={{ mt: 2 }}
-            disabled={loading}
+            disabled={
+              loading ||
+              checkingAvailability.username ||
+              checkingAvailability.email ||
+              availability.username === false ||
+              availability.email === false
+            }
           >
             {loading ? <CircularProgress size={22} /> : "Sign up"}
           </Button>

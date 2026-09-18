@@ -33,9 +33,9 @@ const STATES = {
     icon: HourglassTopOutlinedIcon,
     title: "Under review",
     body: () =>
-      "Every public store is checked before it's listed. Keep setting up — add your products and categories now. Buyers can't see your store until it's approved.",
+      "Every public store is checked before it's listed. Keep setting up — add your products and categories now. It stays out of the marketplace, but people with your private link can still visit.",
     compactTitle: "Your store is under review",
-    compactBody: () => "Keep setting up — buyers will see your store once it's approved.",
+    compactBody: () => "It stays out of the marketplace until approved; your private link still works.",
   },
   approved: {
     icon: VerifiedOutlinedIcon,

@@ -527,13 +527,16 @@ const TicketsList = () => {
       {tickets === null ? (
         !error && <CircularProgress size={28} />
       ) : tickets.length === 0 ? (
-        <p className="storeSetupEmpty">
+        <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL" || eventFilter !== "ALL"
             ? "No tickets match this view."
             : "No tickets yet. They're created automatically when someone buys an event listing."}
         </p>
       ) : (
-        <>
+        <div
+          key={`${filter}-${eventFilter}-${search}`}
+          className="storeSetupFilteredContent"
+        >
           <table className="storeSetupTable storeSetupTicketsTable">
             <thead>
               <tr>
@@ -639,7 +642,7 @@ const TicketsList = () => {
             noun="ticket"
             onChange={setPage}
           />
-        </>
+        </div>
       )}
 
       <ConfirmDialog

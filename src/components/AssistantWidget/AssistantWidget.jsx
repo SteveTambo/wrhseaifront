@@ -36,9 +36,13 @@ const MERCHANT_GREETING = {
   id: "greeting",
   role: "assistant",
   text:
-    "Hey! Scan or paste a ticket or order code and I'll check its status, or ask things like " +
-    '"how many orders today" or "how many tickets sold for <event>". I can also answer the usual ' +
-    "payments/wallets/shipping/returns questions.",
+    "I can help with:\n" +
+    "- Ticket or order status\n" +
+    "- Orders today\n" +
+    "- Tickets sold by event\n" +
+    "- Payments and wallets\n" +
+    "- Shipping and returns\n\n" +
+    "Scan or paste a ticket or order code to check it.",
 };
 
 // ─── Live support ─────────────────────────────────────────────────────────

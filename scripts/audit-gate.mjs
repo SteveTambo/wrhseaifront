@@ -14,9 +14,10 @@ const SOLANA =
   "bigint-buffer has no patched release, and npm's only suggested fix is @solana/spl-token 0.1.8, a 2021 " +
   "version. Same accepted set as ivanaservertenant's CI.";
 const DEV_TOOLING =
-  "Advisories against the dev server and the test runner. Neither ships: users get the static build and " +
-  "the Worker. Clearing them is the vite 4 -> 8 / vitest 2 -> 5 major upgrade, which Dependabot will open " +
-  "as its own PR.";
+  "Advisories against the dev server and the test runner (and, transitively, the coverage provider, which " +
+  "npm reports separately though it is the same vitest advisory). None of them ship: users get the static " +
+  "build and the Worker. Clearing them is the vite 4 -> 8 / vitest 2 -> 5 major upgrade, which Dependabot " +
+  "will open as its own PR.";
 
 const ACCEPTED = {
   "@solana/spl-token": SOLANA,
@@ -24,6 +25,7 @@ const ACCEPTED = {
   "bigint-buffer": SOLANA,
   vite: DEV_TOOLING,
   vitest: DEV_TOOLING,
+  "@vitest/coverage-v8": DEV_TOOLING,
 };
 
 let raw;

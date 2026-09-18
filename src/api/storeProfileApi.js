@@ -35,6 +35,7 @@ export async function setMyStoreProfile({
   isPublic,
   acceptsDonations,
   donationReason,
+  publicationFeeIntentId,
 }) {
   const { data } = await client.put("/stores/me", {
     name,
@@ -50,6 +51,14 @@ export async function setMyStoreProfile({
     isPublic,
     acceptsDonations,
     donationReason,
+    publicationFeeIntentId,
   });
   return data.data;
+}
+
+export async function createStorePublicationFeeIntent(idempotencyKey) {
+  const { data } = await client.post("/webthree/create-store-publication-fee-intent", {
+    idempotencyKey,
+  });
+  return data;
 }

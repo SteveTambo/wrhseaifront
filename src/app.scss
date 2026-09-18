@@ -68,7 +68,19 @@ body {
 // screenful so the footer doesn't jump up to meet the navbar and then back
 // down again in the frame it takes to read the chunk.
 .routeFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
   min-height: 60dvh;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+
+  .MuiCircularProgress-root {
+    color: #111;
+  }
 }
 
 // ─── Touch behaviour ────────────────────────────────────────────────────

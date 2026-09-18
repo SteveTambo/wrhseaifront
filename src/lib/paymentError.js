@@ -6,6 +6,7 @@ const HBX_NOT_CONFIGURED_MESSAGE =
 const HBX_ATA_MESSAGE =
   "This wallet does not have an HBX token account yet. Create or fund the HBX token account, then try again.";
 
+/** @param {import("axios").AxiosError} error */
 function collectErrorText(error) {
   const data = error?.response?.data;
   const values = [
@@ -24,6 +25,7 @@ function collectErrorText(error) {
     .join(" ");
 }
 
+/** @param {import("axios").AxiosError} error */
 export function getPaymentErrorMessage(error) {
   const responseError = error?.response?.data?.error;
   const errorCode = typeof responseError === "object" ? responseError.code : undefined;

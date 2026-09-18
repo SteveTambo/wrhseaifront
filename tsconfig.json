@@ -28,6 +28,8 @@
     "src/lib/orderTotals.js",
     "src/lib/groupByArea.js",
     "src/lib/deliveryLocations.js",
+    "src/lib/apiError.js",
+    "src/lib/paymentError.js",
     "src/redux/cartReducer.js",
     "src/redux/authSlice.js"
   ]

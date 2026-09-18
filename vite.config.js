@@ -186,6 +186,10 @@ export default defineConfig((configEnv) => {
       // vi.resetModules(), so every hook pays a cold module-graph load. On a
       // busy machine that overran vitest's 10s default and failed the hook.
       hookTimeout: 30_000,
+      // A few component assertions wait on that same cold graph. Keep the
+      // individual test timeout aligned with the hook timeout so coverage
+      // runs do not fail before the coverage gate is evaluated.
+      testTimeout: 30_000,
       coverage: {
         provider: "v8",
         reporter: ["text", "text-summary", "html"],

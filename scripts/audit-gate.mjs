@@ -19,14 +19,14 @@ const DEV_TOOLING =
   "build and the Worker. Clearing them is the vite 4 -> 8 / vitest 2 -> 5 major upgrade, which Dependabot " +
   "will open as its own PR.";
 
-const ACCEPTED = {
-  "@solana/spl-token": SOLANA,
-  "@solana/buffer-layout-utils": SOLANA,
-  "bigint-buffer": SOLANA,
-  vite: DEV_TOOLING,
-  vitest: DEV_TOOLING,
-  "@vitest/coverage-v8": DEV_TOOLING,
-};
+// Pin exceptions to the advisory rather than the package. A future advisory
+// in an already-reviewed package must still stop the gate for review.
+const ACCEPTED = new Map([
+  ["GHSA-3gc7-fjrx-p6mg", SOLANA],
+  ["GHSA-c27g-q93r-2cwf", DEV_TOOLING],
+  ["GHSA-fx2h-pf6j-xcff", DEV_TOOLING],
+  ["GHSA-5xrq-8626-4rwp", DEV_TOOLING],
+]);
 
 let raw;
 try {
@@ -37,14 +37,31 @@ try {
 }
 
 const vulnerabilities = Object.values(JSON.parse(raw).vulnerabilities || {});
-const title = (v) => v.via.find((via) => typeof via === "object")?.title || `via ${v.via.join(", ")}`;
+const advisories = (v) => v.via.filter((via) => typeof via === "object");
+const title = (v) => advisories(v)[0]?.title || `via ${v.via.join(", ")}`;
+const isAccepted = (v, seen = new Set()) => {
+  if (seen.has(v.name)) return true;
+  seen.add(v.name);
+
+  const entries = advisories(v).filter((via) => ["high", "critical"].includes(via.severity));
+  if (entries.some((via) => !ACCEPTED.has(via.url?.split("/").pop()))) return false;
+
+  return v.via
+    .filter((via) => typeof via === "string")
+    .every((name) => {
+      const dependency = vulnerabilities.find((candidate) => candidate.name === name);
+      return !dependency || !["high", "critical"].includes(dependency.severity) || isAccepted(dependency, seen);
+    });
+};
 
 for (const v of vulnerabilities) {
-  const note = v.name in ACCEPTED ? " (accepted)" : "";
+  const note = isAccepted(v) ? " (accepted)" : "";
   console.log(`${v.severity.padEnd(9)} ${v.name}${note}: ${title(v)}`);
 }
 
-const blocking = vulnerabilities.filter((v) => ["high", "critical"].includes(v.severity) && !(v.name in ACCEPTED));
+const blocking = vulnerabilities.filter(
+  (v) => ["high", "critical"].includes(v.severity) && !isAccepted(v),
+);
 
 if (blocking.length) {
   console.error(`\n${blocking.length} high/critical advisor${blocking.length === 1 ? "y" : "ies"} outside the accepted list:`);

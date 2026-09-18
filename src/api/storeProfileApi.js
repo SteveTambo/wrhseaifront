@@ -36,6 +36,7 @@ export async function setMyStoreProfile({
   acceptsDonations,
   donationReason,
   publicationFeeIntentId,
+  publicationFeeTxSignature,
 }) {
   const { data } = await client.put("/stores/me", {
     name,
@@ -52,6 +53,7 @@ export async function setMyStoreProfile({
     acceptsDonations,
     donationReason,
     publicationFeeIntentId,
+    publicationFeeTxSignature,
   });
   return data.data;
 }

@@ -622,7 +622,7 @@ const PUBLIC_STORE_POINTS = [
   },
   {
     title: "The same checkout, the same fees",
-    body: "Going public doesn't change how payment works or what WRHSE charges. The 1.6% transaction fee applies the same way. The only difference is discoverability.",
+    body: "Going public keeps the same checkout and 1.6% transaction fee on sales, plus a one-time 15 USDC public store submission fee when you apply to be listed. The fee covers the public-facing review; the difference is discoverability.",
   },
 ];
 
@@ -633,7 +633,7 @@ const PRIVATE_STORE_POINTS = [
   },
   {
     title: "No review queue",
-    body: "Private stores are approved automatically. There's no wait — set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
+    body: "Private stores are approved automatically and have no 15 USDC public submission fee. There's no wait — set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
   },
   {
     title: "Switching to public starts a fresh review",
@@ -1474,11 +1474,12 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              WRHSE charges a flat 1.6% transaction fee on every sale. That is
-              the whole of what the platform takes — there is no listing fee, no
-              monthly subscription, no commission band that climbs as you sell
-              more, and nothing deducted for having a storefront sit open. Sell
-              nothing in a month and you are charged nothing.
+              WRHSE charges a flat 1.6% transaction fee on every sale. Public
+              store submissions also carry a one-time 15 USDC application fee
+              for the public-facing review. Private stores have no submission
+              fee, and there is no monthly subscription, commission band that
+              climbs as you sell more, or charge for leaving a storefront open.
+              Sell nothing in a month and you are charged nothing.
             </p>
           </Reveal>
         </div>

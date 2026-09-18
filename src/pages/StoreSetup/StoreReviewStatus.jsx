@@ -18,9 +18,13 @@ export const STORE_SAVED_EVENT = "wrhse:store-saved";
 // it, whatever the merchant saves.
 export function reviewStateOf(store) {
   if (!store?.status) return null;
+  // A rejected public listing becomes a private store when the merchant
+  // switches visibility off. Some API versions retain the historical review
+  // status, but private visibility means it must no longer block setup.
+  if (store.isPublic === false) return "private";
   if (store.status === "REJECTED") return "rejected";
   if (store.status === "PENDING") return "pending";
-  return store.isPublic === false ? "private" : "approved";
+  return "approved";
 }
 
 const formatDate = (value) =>

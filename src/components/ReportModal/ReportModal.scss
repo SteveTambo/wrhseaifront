@@ -44,6 +44,44 @@
 }
 
 .rejectedStoreDialogContent {
+  .rejectedStoreGraphic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin: 2px auto 18px;
+    border: 8px solid #fee2e2;
+    border-radius: 50%;
+    background: #fff;
+    color: #991b1b;
+    animation: reportPopIn 0.25s ease both;
+  }
+
+  .rejectedStoreGraphicStore {
+    font-size: 40px;
+  }
+
+  .rejectedStoreGraphicBadge {
+    position: absolute;
+    right: -8px;
+    bottom: -4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #fff;
+
+    svg {
+      font-size: 16px;
+    }
+  }
+
   .rejectedStoreReason {
     display: flex;
     flex-direction: column;

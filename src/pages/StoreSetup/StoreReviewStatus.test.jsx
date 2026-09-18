@@ -20,6 +20,7 @@ describe("reviewStateOf", () => {
     // An admin rejection must still block setup, even if the store was private
     // when it was suspended. Recovery returns APPROVED/private instead.
     expect(reviewStateOf({ status: "REJECTED", isPublic: false })).toBe("rejected");
+    expect(reviewStateOf({ status: "BLOCKED", isPublic: false })).toBe("blocked");
   });
 });
 
@@ -65,5 +66,12 @@ describe("StoreReviewStatus", () => {
   it("renders nothing before there is a store", () => {
     const { container } = renderStatus(null);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows a blocked store as blocked without a review tracker", () => {
+    renderStatus({ status: "BLOCKED", isPublic: false, reviewNote: "Policy breach." });
+    expect(screen.getByText("Store blocked", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText(/This store has been blocked by the WRHSE team/)).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });

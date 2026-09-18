@@ -5,6 +5,7 @@ import HourglassTopOutlinedIcon from "@mui/icons-material/HourglassTopOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 
 // Fired by StoreProfileForm after a save, so StoreSetupLayout's compact
@@ -19,6 +20,7 @@ export const STORE_SAVED_EVENT = "wrhse:store-saved";
 export function reviewStateOf(store) {
   if (!store?.status) return null;
   if (store.status === "REJECTED") return "rejected";
+  if (store.status === "BLOCKED") return "blocked";
   if (store.status === "PENDING") return "pending";
   return store.isPublic === false ? "private" : "approved";
 }
@@ -55,6 +57,13 @@ const STATES = {
     compactTitle: "Your store isn't listed",
     compactBody: (store) =>
       store.reviewNote || "Buyers can't see it. Contact support if you think this is a mistake.",
+  },
+  blocked: {
+    icon: BlockOutlinedIcon,
+    title: "Store blocked",
+    body: () => "This store has been blocked by the WRHSE team. Kindly contact support.",
+    compactTitle: "Your store is blocked",
+    compactBody: () => "Kindly contact support.",
   },
   private: {
     icon: LockOutlinedIcon,
@@ -127,7 +136,7 @@ export default function StoreReviewStatus({ store, compact = false }) {
     );
   }
 
-  const steps = state === "private" ? null : trackerSteps(state, store);
+  const steps = ["private", "blocked"].includes(state) ? null : trackerSteps(state, store);
 
   return (
     <section className={`storeReview storeReview--${state}`} aria-label="Store review status">

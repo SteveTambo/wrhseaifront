@@ -17,6 +17,7 @@ import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -334,6 +335,7 @@ const StoreSetupLayout = () => {
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
   const rejectedStore = myStore?.status === "REJECTED";
+  const blockedStore = myStore?.status === "BLOCKED";
   // The Store Profile tab shows the full review card itself.
   const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
@@ -341,18 +343,18 @@ const StoreSetupLayout = () => {
     <StoreSessionProvider value={session}>
       <div className="storeSetup">
         <Dialog
-          open={rejectedStore}
+          open={rejectedStore || blockedStore}
           disableEscapeKeyDown
           onClose={() => {}}
           PaperProps={{ className: "reportModal rejectedStoreDialog" }}
-          aria-labelledby="rejected-store-title"
+          aria-labelledby="store-enforcement-title"
         >
-          <DialogTitle id="rejected-store-title" className="reportModalHeader">
+          <DialogTitle id="store-enforcement-title" className="reportModalHeader">
             <div className="reportModalTitle">
               <span className="reportModalIcon">
-                <HighlightOffOutlinedIcon fontSize="small" />
+                {blockedStore ? <BlockOutlinedIcon fontSize="small" /> : <HighlightOffOutlinedIcon fontSize="small" />}
               </span>
-              <h3>Store not approved</h3>
+              <h3>{blockedStore ? "Store blocked" : "Store not approved"}</h3>
             </div>
           </DialogTitle>
           <DialogContent className="rejectedStoreDialogContent">
@@ -363,10 +365,12 @@ const StoreSetupLayout = () => {
               </span>
             </div>
             <Typography paragraph>
-              Your store was rejected and is not visible to buyers. You must switch it back to private before continuing.
+              {blockedStore
+                ? "This store has been blocked by the WRHSE team. Kindly contact support."
+                : "Your store was rejected and is not visible to buyers. You must switch it back to private before continuing."}
             </Typography>
             <div className="rejectedStoreReason">
-              <strong>Reason from the review team</strong>
+              <strong>{blockedStore ? "Reason from the WRHSE team" : "Reason from the review team"}</strong>
               <span>{myStore.reviewNote || "No reason was provided. Please contact support."}</span>
             </div>
             {switchPrivateError && (
@@ -375,16 +379,18 @@ const StoreSetupLayout = () => {
               </Alert>
             )}
           </DialogContent>
-          <DialogActions className="reportModalButtons rejectedStoreDialogActions">
-            <Button
-              className="rejectedStoreDialogButton"
-              onClick={handleSwitchBackToPrivate}
-              disabled={switchingPrivate}
-              startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}
-            >
-              Switch back to private
-            </Button>
-          </DialogActions>
+          {!blockedStore && (
+            <DialogActions className="reportModalButtons rejectedStoreDialogActions">
+              <Button
+                className="rejectedStoreDialogButton"
+                onClick={handleSwitchBackToPrivate}
+                disabled={switchingPrivate}
+                startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}
+              >
+                Switch back to private
+              </Button>
+            </DialogActions>
+          )}
         </Dialog>
         {/* No Lock button. It cleared the session so the merchant had to
             re-enter a key their account already stores — a way to lock

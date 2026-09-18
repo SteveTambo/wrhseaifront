@@ -674,6 +674,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           if (!paymentFlow.loading) setFeeDialogOpen(false);
         }}
         aria-labelledby="public-store-fee-title"
+        PaperProps={{ className: "publicStoreFeeDialog" }}
       >
         <DialogTitle id="public-store-fee-title">
           Public store application

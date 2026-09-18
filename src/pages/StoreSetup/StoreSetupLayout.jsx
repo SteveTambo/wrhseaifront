@@ -15,6 +15,8 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -217,11 +219,6 @@ const StoreSetupLayout = () => {
       if (saved?.isPublic !== false) {
         throw new Error("The server did not save the store as private.");
       }
-      if (saved?.status === "REJECTED") {
-        throw new Error(
-          "The store was made private, but its rejected review status was not restored. Please contact support.",
-        );
-      }
       setMyStore(saved);
       window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
     } catch (switchError) {
@@ -336,7 +333,7 @@ const StoreSetupLayout = () => {
   const storeDone = !!myStore;
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
-  const rejectedStore = myStore?.status === "REJECTED";
+  const rejectedStore = myStore?.status === "REJECTED" && myStore.isPublic !== false;
   // The Store Profile tab shows the full review card itself.
   const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
@@ -359,6 +356,12 @@ const StoreSetupLayout = () => {
             </div>
           </DialogTitle>
           <DialogContent className="rejectedStoreDialogContent">
+            <div className="rejectedStoreGraphic" aria-hidden="true">
+              <StorefrontOutlinedIcon className="rejectedStoreGraphicStore" />
+              <span className="rejectedStoreGraphicBadge">
+                <LockOutlinedIcon />
+              </span>
+            </div>
             <Typography paragraph>
               Your store was rejected and is not visible to buyers. You must switch it back to private before continuing.
             </Typography>

@@ -169,7 +169,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     }
   };
 
-  const needsPublicationFee = form.isPublic && store?.isPublic === false;
+  const reviewState = reviewStateOf(store);
+  const needsPublicationFee =
+    form.isPublic && (store?.isPublic === false || reviewState === "rejected");
 
   const persistStore = async (areaSlugs, saveAreas, publicationFee) => {
     if (saveAreas) setSavingAreas(true);
@@ -295,15 +297,15 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   // Public listing is what review is for, so say so where the choice is
   // made — and warn before a save that would start a fresh review.
-  const startsReview =
-    form.isPublic &&
-    store?.isPublic === false &&
-    reviewStateOf(store) !== "rejected";
-  const awaitingReview = reviewStateOf(store) === "pending";
+  const startsReview = form.isPublic && store?.isPublic === false && reviewState !== "rejected";
+  const reapplyingAfterRejection = form.isPublic && reviewState === "rejected";
+  const awaitingReview = reviewState === "pending";
   const showPrivateAccess = Boolean(shareToken) && (!form.isPublic || awaitingReview);
   const visibilityHint = form.isPublic
-    ? startsReview
-      ? "Switching to public sends your store for review. It stays unlisted until it's approved."
+    ? reapplyingAfterRejection
+      ? "Your store was not approved. Saving changes will submit a new paid review application."
+      : startsReview
+        ? "Switching to public sends your store for review. It stays unlisted until it's approved."
       : "Public stores are reviewed before they're listed in the marketplace."
     : "Private stores aren't listed anywhere, so they don't need review.";
 

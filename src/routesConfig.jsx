@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import CircularProgress from "@mui/material/CircularProgress";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
@@ -46,7 +47,14 @@ export const Layout = () => {
   return (
     <div className="app">
       <Navbar />
-      <Suspense fallback={<div className="routeFallback" />}>
+      <Suspense
+        fallback={(
+          <div className="routeFallback" role="status" aria-live="polite">
+            <CircularProgress size={28} thickness={4} />
+            <span>Loading page</span>
+          </div>
+        )}
+      >
         <Outlet />
       </Suspense>
       <Footer />

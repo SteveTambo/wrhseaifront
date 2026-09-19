@@ -18,7 +18,7 @@ const ITEMS = [
   { label: "Categories", to: "/account/store/categories", icon: CategoryOutlinedIcon },
   { label: "Store Profile", to: "/account/store/profile", icon: StorefrontOutlinedIcon },
   { label: "Analytics", to: "/account/store/analytics", icon: QueryStatsOutlinedIcon },
-  { label: "#here", to: "/account/store/messages", icon: ForumOutlinedIcon },
+  { label: "Messages", to: "/account/store/messages", icon: ForumOutlinedIcon },
 ];
 
 function MerchantSidebar() {

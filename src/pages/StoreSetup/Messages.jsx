@@ -85,7 +85,7 @@ function Messages() {
     <section className="merchantMessages merchantMessages--inbox">
       <div className="merchantMessagesHeader">
         <div>
-          <span className="merchantMessagesKicker">#here</span>
+          <span className="merchantMessagesKicker">Merchant inbox</span>
           <h2>Messages</h2>
         </div>
         <ForumOutlinedIcon aria-hidden="true" />

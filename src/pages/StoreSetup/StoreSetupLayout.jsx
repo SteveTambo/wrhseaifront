@@ -22,7 +22,10 @@ import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
 } from "../../api/storeApi";
-import { fetchMyStoreProfile, setMyStoreProfile } from "../../api/storeProfileApi";
+import {
+  fetchMyStoreProfile,
+  setMyStoreProfile,
+} from "../../api/storeProfileApi";
 import { StoreSessionProvider } from "./StoreSessionContext";
 import StoreProfileForm from "./StoreProfileForm";
 import CategoriesManager from "./CategoriesManager";
@@ -221,7 +224,9 @@ const StoreSetupLayout = () => {
         throw new Error("The server did not save the store as private.");
       }
       setMyStore(saved);
-      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+      );
     } catch (switchError) {
       setSwitchPrivateError(
         switchError?.response?.data?.message ||
@@ -349,10 +354,17 @@ const StoreSetupLayout = () => {
           PaperProps={{ className: "reportModal rejectedStoreDialog" }}
           aria-labelledby="store-enforcement-title"
         >
-          <DialogTitle id="store-enforcement-title" className="reportModalHeader">
+          <DialogTitle
+            id="store-enforcement-title"
+            className="reportModalHeader"
+          >
             <div className="reportModalTitle">
               <span className="reportModalIcon">
-                {blockedStore ? <BlockOutlinedIcon fontSize="small" /> : <HighlightOffOutlinedIcon fontSize="small" />}
+                {blockedStore ? (
+                  <BlockOutlinedIcon fontSize="small" />
+                ) : (
+                  <HighlightOffOutlinedIcon fontSize="small" />
+                )}
               </span>
               <h3>{blockedStore ? "Store blocked" : "Store not approved"}</h3>
             </div>
@@ -370,11 +382,22 @@ const StoreSetupLayout = () => {
                 : "Your store was rejected and is not visible to buyers. You must switch it back to private before continuing."}
             </Typography>
             <div className="rejectedStoreReason">
-              <strong>{blockedStore ? "Reason from the WRHSE team" : "Reason from the review team"}</strong>
-              <span>{myStore.reviewNote || "No reason was provided. Please contact support."}</span>
+              <strong>
+                {blockedStore
+                  ? "Reason from the WRHSE team"
+                  : "Reason from the review team"}
+              </strong>
+              <span>
+                {myStore.reviewNote ||
+                  "No reason was provided. Please contact support."}
+              </span>
             </div>
             {switchPrivateError && (
-              <Alert severity="error" className="rejectedStoreError" sx={{ mt: 2 }}>
+              <Alert
+                severity="error"
+                className="rejectedStoreError"
+                sx={{ mt: 2 }}
+              >
                 {switchPrivateError}
               </Alert>
             )}
@@ -385,7 +408,9 @@ const StoreSetupLayout = () => {
                 className="rejectedStoreDialogButton"
                 onClick={handleSwitchBackToPrivate}
                 disabled={switchingPrivate}
-                startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}
+                startIcon={
+                  switchingPrivate ? <CircularProgress size={16} /> : null
+                }
               >
                 Switch back to private
               </Button>
@@ -487,18 +512,18 @@ const StoreSetupLayout = () => {
                 <div>
                   <strong>Before you can take payments</strong>
                   <p>
-                    Sales settle straight to your treasury wallet on Solana —
+                    Sales settle straight to your treasury wallet on Solana.
                     WRHSE never holds your funds, so that wallet must be one you
-                    control and it must be set in the IVANA dashboard. Do not
-                    use a wallet you also buy from: paying yourself nets to zero
-                    and the order will be rejected.
+                    control and it must be set in the IVANA wallet
+                    configuration. Do not use a wallet you also buy from: paying
+                    yourself nets to zero and the order will be rejected.
                   </p>
                   <p>
-                    Your treasury needs no starting balance to receive. Buyers
-                    pay Solana&apos;s network fee themselves, so they need a
-                    small amount of SOL alongside enough USDC to cover the item,
-                    VAT and the 1.6% fee — a wallet holding USDC and no SOL
-                    cannot check out.
+                    Your treasury needs some USDC starting balance to receive
+                    (ATA account). Buyers pay Solana&apos;s network fee
+                    themselves, so they need a small amount of SOL alongside
+                    enough USDC to cover the item, VAT and the 1.6% fee — a
+                    wallet holding USDC and no SOL cannot check out.
                   </p>
                 </div>
               </div>

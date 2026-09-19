@@ -26,7 +26,7 @@ const Footer = () => {
         <div className="item">
           <h1>Contact</h1>
           <span>
-            A question about an order, a delivery, or selling on WRHSE?{" "}
+            A question about an order, delivery, or selling on WRHSE?{" "}
             {/* Was "click the contact link in the navigation bar above",
                 which asked the reader to go hunting for it — and on a phone
                 that link lives inside the collapsed menu, so it isn't
@@ -43,9 +43,7 @@ const Footer = () => {
         {!isNative() && (
           <div className="item">
             <h1>Get the app</h1>
-            <span>
-              Install WRHSE for a faster, app-like experience.
-            </span>
+            <span>Install WRHSE for a faster, app-like experience.</span>
             {/* iOS has no equivalent download — there is no App Store build
                 and no way for a page to install itself there — so this is
                 the "Add to Home Screen" walkthrough on an iPhone and a real
@@ -60,7 +58,11 @@ const Footer = () => {
                 until `platform` resolves after mount, this stays rendered,
                 so only iPhones lose it and no one sees it flicker in. */}
             {!platform?.ios && (
-              <a className="downloadApkButton" href="/downloads/wrhse.apk" download>
+              <a
+                className="downloadApkButton"
+                href="/downloads/wrhse.apk"
+                download
+              >
                 <AndroidIcon fontSize="small" />
                 Download for Android
               </a>

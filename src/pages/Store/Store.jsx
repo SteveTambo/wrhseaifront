@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
-import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import List from "../../components/List/List";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
@@ -33,6 +33,8 @@ const STORE_REPORT_REASONS = [
 // rather than navigating between category pages.
 const Store = () => {
   const { tenantSlug, shareToken } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [store, setStore] = useState(null);
   const [storeError, setStoreError] = useState(false);
@@ -47,9 +49,16 @@ const Store = () => {
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
   const [showReportModal, setShowReportModal] = useState(false);
-  const [showContact, setShowContact] = useState(false);
 
   const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  const handleMessageMerchant = () => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    navigate(`/messages?storeId=${store.id}`);
+  };
 
   const storePath = shareToken ? `/store/private/${shareToken}` : `/store/${tenantSlug}`;
 
@@ -134,21 +143,15 @@ const Store = () => {
           <div>
             <h1>{store?.name || "…"}</h1>
             {store?.description && <p>{store.description}</p>}
-            {store?.user?.email && (
-              showContact ? (
-                <a className="storeContact" href={`mailto:${store.user.email}`}>
-                  <MailOutlineIcon fontSize="inherit" /> {store.user.email}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="storeContact storeContactTrigger"
-                  onClick={() => setShowContact(true)}
-                >
-                  <MailOutlineIcon fontSize="inherit" /> View contact details
-                </button>
-              )
-            )}
+            <div className="storeContactActions">
+              <button
+                type="button"
+                className="storeContact storeContactTrigger"
+                onClick={handleMessageMerchant}
+              >
+                <MessageOutlinedIcon fontSize="inherit" /> Message merchant
+              </button>
+            </div>
           </div>
           <div className="storeBannerActions">
             {store?.id && store.acceptsDonations && (

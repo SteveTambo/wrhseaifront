@@ -94,4 +94,28 @@ describe("ProductsList", () => {
       await screen.findByText("No shared products yet. Share one from your products list."),
     ).toBeInTheDocument();
   });
+
+  it("accepts legacy team-members that only expose an id field when sharing", async () => {
+    mockFetchTeamMembers.mockResolvedValueOnce([
+      { id: "legacy-user-42", username: "legacy teammate" },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(mockFetchTeamMembers).toHaveBeenCalled());
+
+    const select = await screen.findByRole("combobox");
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole("option", { name: "legacy teammate" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    await waitFor(() =>
+      expect(mockShareProduct).toHaveBeenCalledWith(1, "legacy-user-42"),
+    );
+  });
 });

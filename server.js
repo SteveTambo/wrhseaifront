@@ -9,6 +9,7 @@ import {
 } from "./src/lib/storeManifest.js";
 import { securityHeadersMiddleware } from "./src/lib/securityHeaders.js";
 import { rateLimitMiddleware } from "./src/lib/rateLimit.js";
+import { injectRouteMetaIntoHtml } from "./src/lib/routeMeta.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const port = process.env.PORT || 5173;
@@ -109,11 +110,16 @@ async function createServer() {
       if (rendered.css) {
         html = html.replace("</head>", `${rendered.css}</head>`);
       }
-      res.status(200).set({ "Content-Type": "text/html" }).end(html);
+      const nextHtml = injectRouteMetaIntoHtml(html, fullUrl);
+      const urlPath = new URL(fullUrl).pathname;
+      if (/^\/((store\/private\/)|verify\/|collect\/)/.test(urlPath)) {
+        res.set("X-Robots-Tag", "noindex, nofollow");
+      }
+      res.status(rendered.status || 200).set({ "Content-Type": "text/html; charset=utf-8" }).end(nextHtml);
     } catch (e) {
       if (vite) vite.ssrFixStacktrace(e);
-      console.error(e.stack);
-      res.status(500).end(e.stack);
+      console.error(e.stack || e);
+      res.status(500).type("text/plain").send("Internal Server Error");
     }
   });
 

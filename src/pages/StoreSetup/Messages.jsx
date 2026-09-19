@@ -16,7 +16,37 @@ import {
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import "./Messages.scss";
+
+function StoreAvatar({ store, size = 40, className = "" }) {
+  const imageUrl = store?.logoUrl ? cloudinaryUrl(store.logoUrl, size * 2) : "";
+
+  if (imageUrl) {
+    return (
+      <img
+        className={`merchantStoreAvatar ${className}`.trim()}
+        src={imageUrl}
+        alt={store?.name || "Store"}
+        width={size}
+        height={size}
+        loading="lazy"
+      />
+    );
+  }
+
+  const fallback = (store?.name || "S").trim().charAt(0).toUpperCase() || "S";
+  return (
+    <span
+      className={`merchantStoreAvatar merchantStoreAvatar--fallback ${className}`.trim()}
+      aria-label={store?.name || "Store"}
+      title={store?.name || "Store"}
+      style={{ width: size, height: size, fontSize: `${Math.max(12, size * 0.4)}px` }}
+    >
+      {fallback}
+    </span>
+  );
+}
 
 function MessageGraphic() {
   return (
@@ -179,10 +209,12 @@ function Messages() {
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-    });
+    if (typeof messagesEndRef.current?.scrollIntoView === "function") {
+      messagesEndRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
   }, [selected?.id, selected?.messages?.length, sending]);
 
   const handleSubmit = async (event) => {
@@ -255,9 +287,18 @@ function Messages() {
                   className={`merchantConversation${selected?.id === conversation.id ? " isSelected" : ""}`}
                   onClick={() => selectConversation(conversation)}
                 >
-                  <strong>{other || "Conversation"}</strong>
-                  <span>
-                    {conversation.lastMessage?.text || "No messages yet"}
+                  <span className="merchantConversationContent">
+                    <StoreAvatar
+                      store={conversation.store}
+                      size={38}
+                      className="merchantConversationAvatar"
+                    />
+                    <span className="merchantConversationMeta">
+                      <strong>{other || "Conversation"}</strong>
+                      <span>
+                        {conversation.lastMessage?.text || "No messages yet"}
+                      </span>
+                    </span>
                   </span>
                 </button>
                 <button
@@ -318,8 +359,17 @@ function Messages() {
           ) : (
             <>
               <div className="merchantConversationTitle">
-                <strong>{selected.store.name}</strong>
-                <span>Conversation with {selected.buyer?.username}</span>
+                <div className="merchantConversationTitleRow">
+                  <StoreAvatar
+                    store={selected.store}
+                    size={36}
+                    className="merchantConversationHeaderAvatar"
+                  />
+                  <div className="merchantConversationTitleText">
+                    <strong>{selected.store.name}</strong>
+                    <span>Conversation with {selected.buyer?.username}</span>
+                  </div>
+                </div>
               </div>
               <div className="merchantConversationMessages">
                 {selected.messages.map((message) => (

@@ -1,0 +1,246 @@
+.merchantMessages {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  border: 1px solid #eeeeee;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+
+  h2 {
+    margin: 14px 0 8px;
+    font-weight: 800;
+  }
+
+  p {
+    max-width: 380px;
+    margin: 0;
+    color: #777;
+    line-height: 1.6;
+  }
+}
+
+.merchantMessagesIcon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 16px;
+  color: #0b4a5e;
+  background: #eaf7fb;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.merchantMessagesKicker {
+  margin-top: 20px;
+  color: #888;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.merchantMessages--inbox {
+  display: block;
+  min-height: 520px;
+  padding: 24px;
+  text-align: left;
+}
+
+.merchantMessagesHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #0b4a5e;
+
+  h2 {
+    margin: 4px 0 0;
+  }
+
+  > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.merchantMessagesError {
+  margin: 16px 0 0;
+  color: #a33a2b;
+  font-size: 13px;
+}
+
+.merchantMessagesLayout {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.6fr);
+  gap: 16px;
+  min-height: 390px;
+  margin-top: 22px;
+}
+
+.merchantConversationList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.merchantConversation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background: #fff;
+  color: #222;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &.isSelected {
+    border-color: #b9e5f0;
+    background: #f2fbfd;
+  }
+
+  strong,
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    font-size: 13px;
+  }
+
+  span {
+    width: 100%;
+    color: #888;
+    font-size: 12px;
+  }
+}
+
+.merchantConversationPanel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  background: #fafcfd;
+}
+
+.merchantConversationTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eeeeee;
+
+  span {
+    color: #888;
+    font-size: 12px;
+  }
+}
+
+.merchantConversationMessages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 18px;
+}
+
+.merchantMessageBubble {
+  align-self: flex-start;
+  max-width: 78%;
+  padding: 10px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  &.isMine {
+    align-self: flex-end;
+    border-radius: 12px 12px 3px 12px;
+    background: #dff6ff;
+    color: #0b4a5e;
+  }
+}
+
+.merchantMessageComposer {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #eeeeee;
+  background: #fff;
+
+  input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid #e4e4e4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 14px;
+
+    &:focus {
+      outline: 2px solid #b9e5f0;
+      outline-offset: 1px;
+    }
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    border: 0;
+    border-radius: 8px;
+    background: #0b4a5e;
+    color: #fff;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+}
+
+.merchantMessagesEmpty {
+  margin: auto;
+  color: #888;
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .merchantMessages--inbox {
+    padding: 18px 14px;
+  }
+
+  .merchantMessagesLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .merchantConversationList {
+    max-height: 180px;
+  }
+}

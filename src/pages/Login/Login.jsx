@@ -70,7 +70,13 @@ const Login = () => {
     try {
       const user = await verifyLoginOtp({ identifier: form.identifier, code });
       dispatch(setCredentials({ user }));
-      navigate(location.state?.from?.pathname || "/account/payments", { replace: true });
+      const destination = location.state?.from;
+      navigate(
+        destination
+          ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`
+          : "/account/payments",
+        { replace: true },
+      );
     } catch (err) {
       const message =
         err?.response?.data?.message ||

@@ -37,6 +37,7 @@ import {
 } from "../../walletProviders";
 import DonationDialog from "./DonationDialog";
 import { detectCountry } from "../../lib/detectCountry";
+import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -710,7 +711,7 @@ const Donate = ({ store }) => {
               </Typography>
               {txSignature && (
                 <Link
-                  href={`https://solscan.io/tx/${txSignature}`}
+                  href={buildSolscanTxUrl(txSignature)}
                   target="_blank"
                   rel="noopener"
                   sx={{ fontSize: 13, mt: 1 }}

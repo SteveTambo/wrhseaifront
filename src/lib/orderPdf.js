@@ -1,6 +1,7 @@
 import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
+import { buildSolscanTxUrl } from "./solanaCluster";
 
 // Where a scanned ticket QR should point.
 //
@@ -177,7 +178,7 @@ export async function buildReceiptPdf(order) {
     doc.setFontSize(9);
     doc.text(`Transaction signature: ${sig}`, left, y);
     y += 5;
-    doc.text(`https://solscan.io/tx/${sig}`, left, y);
+    doc.text(buildSolscanTxUrl(sig), left, y);
   }
 
   // The collection QR. This is now the only way an order the buyer

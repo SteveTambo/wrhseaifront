@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   Box,
   Button,
@@ -31,6 +31,7 @@ import StoreProfileForm from "./StoreProfileForm";
 import CategoriesManager from "./CategoriesManager";
 import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import StoreReviewStatus, { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import MerchantSidebar from "../../components/MerchantSidebar/MerchantSidebar";
 import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
@@ -555,22 +556,11 @@ const StoreSetupLayout = () => {
                 </div>
               </div>
             </div>
-
-            <nav className="storeSetupTabs">
-              <NavLink to="/account/store/products" end>
-                Products
-              </NavLink>
-              <NavLink to="/account/store/orders">Orders</NavLink>
-              {/* Next to Orders rather than at the end: for an events
-                  merchant this is the tab they live in on the night, and
-                  it's the same list of sales seen from the door. */}
-              <NavLink to="/account/store/tickets">Tickets</NavLink>
-              <NavLink to="/account/store/categories">Categories</NavLink>
-              <NavLink to="/account/store/profile">Store Profile</NavLink>
-              <NavLink to="/account/store/analytics">Analytics</NavLink>
-            </nav>
-            <div className="storeSetupContent">
-              <Outlet />
+            <div className="storeSetupWorkspace">
+              <MerchantSidebar />
+              <div className="storeSetupContent">
+                <Outlet />
+              </div>
             </div>
           </>
         )}

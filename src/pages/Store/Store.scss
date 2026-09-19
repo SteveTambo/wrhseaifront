@@ -129,6 +129,13 @@
     }
   }
 
+  .storeContactActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
   // Two-column body: a sticky filters box (CatalogFilters, imported by
   // Store.jsx — see components/CatalogFilters for the actual filter
   // control styling) on the left, the product feed on the right. Same

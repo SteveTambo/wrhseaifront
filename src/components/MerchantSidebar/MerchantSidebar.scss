@@ -114,6 +114,14 @@
     flex-basis: auto;
     position: static;
 
+    .merchantSidebarToggle {
+      display: none;
+    }
+
+    .merchantSidebarTop {
+      justify-content: flex-start;
+    }
+
     &.isCollapsed {
       width: 100%;
       flex-basis: auto;

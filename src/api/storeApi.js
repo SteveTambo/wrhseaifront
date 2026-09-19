@@ -22,6 +22,8 @@ import { attachApiErrorNormalizer } from "../lib/apiError";
 //     which still has to verify a key it's never seen before).
 const writeClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
+  timeout: 15000,
 });
 // Store setup's "Couldn't check whether you already have a payments key
 // saved" was this client meeting an expired session. See

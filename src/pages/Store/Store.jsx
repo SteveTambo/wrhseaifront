@@ -60,13 +60,17 @@ const Store = () => {
     navigate(`/messages?storeId=${store.id}`);
   };
 
-  const storePath = shareToken ? `/store/private/${shareToken}` : `/store/${tenantSlug}`;
+  const storePath = shareToken
+    ? `/store/private/${shareToken}`
+    : `/store/${tenantSlug}`;
 
   useDocumentMeta({
     title: store?.name,
     description:
       store?.description ||
-      (store?.name ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.` : undefined),
+      (store?.name
+        ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.`
+        : undefined),
     path: storePath,
   });
 
@@ -77,7 +81,11 @@ const Store = () => {
   // whose details haven't arrived yet.
   useAppManifest(
     store
-      ? storeManifestHref({ path: storePath, name: store.name, logoUrl: store.logoUrl })
+      ? storeManifestHref({
+          path: storePath,
+          name: store.name,
+          logoUrl: store.logoUrl,
+        })
       : null,
   );
 
@@ -105,18 +113,26 @@ const Store = () => {
     const loadStore = shareToken
       ? fetchPrivateStore(shareToken, { buyerCountry })
       : fetchStore(tenantSlug, { buyerCountry });
-    loadStore
-      .then(setStore)
-      .catch(() => setStoreError(true));
+    loadStore.then(setStore).catch(() => setStoreError(true));
   }, [tenantSlug, shareToken, buyerCountry]);
 
   const storeTenantSlug = store?.tenantSlug || tenantSlug;
 
-  const { data: categories } = useFetch("/categories", { tenantSlug: storeTenantSlug, sort: "title:asc" });
-  const { data: subCategories } = useFetch("/sub-categories", { tenantSlug: storeTenantSlug, sort: "title:asc" });
+  const { data: categories } = useFetch("/categories", {
+    tenantSlug: storeTenantSlug,
+    sort: "title:asc",
+  });
+  const { data: subCategories } = useFetch("/sub-categories", {
+    tenantSlug: storeTenantSlug,
+    sort: "title:asc",
+  });
 
   if (storeError) {
-    return <div className="storePage storeNotFound">This store couldn't be found.</div>;
+    return (
+      <div className="storePage storeNotFound">
+        This store couldn't be found.
+      </div>
+    );
   }
 
   return (
@@ -125,7 +141,9 @@ const Store = () => {
         className="storeBanner"
         style={
           store?.bannerUrl
-            ? { backgroundImage: `url(${cloudinaryUrl(store.bannerUrl, 1600)})` }
+            ? {
+                backgroundImage: `url(${cloudinaryUrl(store.bannerUrl, 1600)})`,
+              }
             : undefined
         }
       >

@@ -424,7 +424,7 @@ const StoreSetupLayout = () => {
             that the account login does not already protect. */}
         <div className="storeSetupHeader">
           <div>
-            <h1>Store setup</h1>
+            <h1>My Profile</h1>
             <span className="storeSetupTenant">
               Tenant: {session.tenantSlug}
             </span>

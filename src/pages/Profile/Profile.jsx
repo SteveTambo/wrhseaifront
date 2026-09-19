@@ -84,7 +84,10 @@ const Profile = () => {
 
   useEffect(() => {
     if (currentUser && !profileForm.username && !profileForm.email) {
-      setProfileForm({ username: currentUser.username, email: currentUser.email });
+      setProfileForm({
+        username: currentUser.username,
+        email: currentUser.email,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
@@ -104,7 +107,8 @@ const Profile = () => {
       setProfileSuccess("Profile updated.");
     } catch (err) {
       const message =
-        err?.response?.data?.message || "Could not update your profile. Please try again.";
+        err?.response?.data?.message ||
+        "Could not update your profile. Please try again.";
       setProfileError(message);
     } finally {
       setProfileLoading(false);
@@ -131,11 +135,18 @@ const Profile = () => {
         currentPassword: passwordForm.currentPassword,
         password: passwordForm.password,
       });
-      setPasswordSuccess("Password updated. You've been signed out on your other devices.");
-      setPasswordForm({ currentPassword: "", password: "", passwordConfirmation: "" });
+      setPasswordSuccess(
+        "Password updated. You've been signed out on your other devices.",
+      );
+      setPasswordForm({
+        currentPassword: "",
+        password: "",
+        passwordConfirmation: "",
+      });
     } catch (err) {
       const message =
-        err?.response?.data?.message || "Could not change your password. Please try again.";
+        err?.response?.data?.message ||
+        "Could not change your password. Please try again.";
       setPasswordError(message);
     } finally {
       setPasswordLoading(false);
@@ -179,14 +190,16 @@ const Profile = () => {
       dispatch(logout());
     } catch (err) {
       setDeleteError(
-        err?.response?.data?.message || "Could not delete your account. Please try again.",
+        err?.response?.data?.message ||
+          "Could not delete your account. Please try again.",
       );
       setDeleteLoading(false);
     }
   };
 
   const canConfirmDelete =
-    deletePassword.length > 0 && deleteConfirmWord.trim() === DELETE_CONFIRMATION_WORD;
+    deletePassword.length > 0 &&
+    deleteConfirmWord.trim() === DELETE_CONFIRMATION_WORD;
 
   return (
     <Box className="authPage">
@@ -230,7 +243,12 @@ const Profile = () => {
             <Button type="submit" variant="contained" disabled={profileLoading}>
               {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
             </Button>
-            <Button component={Link} to="/contact" state={emailChangeRequest} variant="outlined">
+            <Button
+              component={Link}
+              to="/contact"
+              state={emailChangeRequest}
+              variant="outlined"
+            >
               Request an email change
             </Button>
           </Box>
@@ -290,7 +308,11 @@ const Profile = () => {
             sx={{ mt: 2 }}
             disabled={passwordLoading}
           >
-            {passwordLoading ? <CircularProgress size={22} /> : "Update password"}
+            {passwordLoading ? (
+              <CircularProgress size={22} />
+            ) : (
+              "Update password"
+            )}
           </Button>
         </form>
 
@@ -300,9 +322,9 @@ const Profile = () => {
           Delete account
         </Typography>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-          Permanently deletes your login, your store profile and your saved payments
-          key. This can't be undone. Orders buyers have already placed are kept as
-          their purchase record.
+          Permanently deletes your login, your store profile and your saved
+          payments key. This can't be undone. Orders buyers have already placed
+          are kept as their purchase record.
         </Typography>
         <Button
           variant="outlined"
@@ -325,8 +347,8 @@ const Profile = () => {
         <DialogTitle>Delete your account?</DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ mb: 2 }}>
-            This removes your account, your store profile and your payments key for
-            good. There's no way to restore any of it.
+            This removes your account, your store profile and your payments key
+            for good. There's no way to restore any of it.
           </DialogContentText>
 
           {deleteError && (

@@ -10,7 +10,9 @@ import {
 } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
-import TicketScanner, { isScanSupported } from "../../components/TicketScanner/TicketScanner";
+import TicketScanner, {
+  isScanSupported,
+} from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ListPager from "./ListPager";
 
@@ -141,7 +143,10 @@ const OrdersList = () => {
 
     const code = normalise(raw);
     if (!code) {
-      setResult({ kind: "unknown", message: "That didn't look like a valid collection code." });
+      setResult({
+        kind: "unknown",
+        message: "That didn't look like a valid collection code.",
+      });
       return;
     }
 
@@ -159,12 +164,22 @@ const OrdersList = () => {
       const status = err?.response?.status;
       const data = err?.response?.data;
       if (status === 409) {
-        setResult({ kind: "already", message: data?.message, order: data?.data });
+        setResult({
+          kind: "already",
+          message: data?.message,
+          order: data?.data,
+        });
         load();
       } else if (status === 404) {
-        setResult({ kind: "unknown", message: data?.message || "Not a valid collection code." });
+        setResult({
+          kind: "unknown",
+          message: data?.message || "Not a valid collection code.",
+        });
       } else {
-        setResult({ kind: "error", message: data?.message || "Could not check that code." });
+        setResult({
+          kind: "error",
+          message: data?.message || "Could not check that code.",
+        });
       }
     } finally {
       setCollecting(false);
@@ -191,7 +206,9 @@ const OrdersList = () => {
       setPage(1);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not clear delivered orders.");
+      setError(
+        err?.response?.data?.message || "Could not clear delivered orders.",
+      );
     } finally {
       setArchiving(false);
       setConfirmingArchive(false);
@@ -205,7 +222,10 @@ const OrdersList = () => {
       await markOrderDelivered(confirmingDelivery.id);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not mark the order as delivered.");
+      setError(
+        err?.response?.data?.message ||
+          "Could not mark the order as delivered.",
+      );
     } finally {
       setMarkingDelivered(false);
       setConfirmingDelivery(null);
@@ -271,7 +291,10 @@ const OrdersList = () => {
       />
 
       {result && (
-        <div className={`ticketResult ticketResult--${resultTone[result.kind]}`} role="status">
+        <div
+          className={`ticketResult ticketResult--${resultTone[result.kind]}`}
+          role="status"
+        >
           <strong>
             {result.kind === "collected" && "Collected"}
             {result.kind === "already" && "Already collected"}
@@ -281,7 +304,9 @@ const OrdersList = () => {
           {result.order && (
             <span className="ticketResultMeta">
               {result.order.externalOrderId}
-              {result.order.customerName ? ` · ${result.order.customerName}` : ""}
+              {result.order.customerName
+                ? ` · ${result.order.customerName}`
+                : ""}
               {result.kind === "already" && result.order.deliveredAt
                 ? ` · first collected ${new Date(result.order.deliveredAt).toLocaleString()}`
                 : ""}
@@ -290,11 +315,15 @@ const OrdersList = () => {
           {result.order?.items?.length > 0 && (
             <span className="ticketResultMeta">
               {result.order.items
-                .map((it) => `${it.quantity}× ${it.title || `#${it.productId}`}`)
+                .map(
+                  (it) => `${it.quantity}× ${it.title || `#${it.productId}`}`,
+                )
                 .join(", ")}
             </span>
           )}
-          {result.message && <span className="ticketResultMeta">{result.message}</span>}
+          {result.message && (
+            <span className="ticketResultMeta">{result.message}</span>
+          )}
         </div>
       )}
 
@@ -345,10 +374,7 @@ const OrdersList = () => {
             : "No orders yet. They'll show up here as soon as a buyer checks out."}
         </p>
       ) : (
-        <div
-          key={`${filter}-${search}`}
-          className="storeSetupFilteredContent"
-        >
+        <div key={`${filter}-${search}`} className="storeSetupFilteredContent">
           <table className="storeSetupTable storeSetupOrdersTable">
             <thead>
               <tr>
@@ -368,7 +394,10 @@ const OrdersList = () => {
                     </div>
                     <div className="storeSetupOrderItems">
                       {(o.items || [])
-                        .map((it) => `${it.quantity}× ${it.title || `#${it.productId}`}`)
+                        .map(
+                          (it) =>
+                            `${it.quantity}× ${it.title || `#${it.productId}`}`,
+                        )
                         .join(", ")}
                     </div>
                     {o.txSignature && (
@@ -386,16 +415,24 @@ const OrdersList = () => {
                   </td>
                   <td className="storeSetupTitleCol" data-label="Customer">
                     <div>{o.customerName || "—"}</div>
-                    {o.customerEmail && <div className="storeSetupOrderMeta">{o.customerEmail}</div>}
+                    {o.customerEmail && (
+                      <div className="storeSetupOrderMeta">
+                        {o.customerEmail}
+                      </div>
+                    )}
                     {/* Orders placed before delivery details were collected have
                         no address at all — rendering the div regardless left an
                         empty line inside every such card. */}
                     {deliveryAddressOf(o) && (
-                      <div className="storeSetupOrderMeta">{deliveryAddressOf(o)}</div>
+                      <div className="storeSetupOrderMeta">
+                        {deliveryAddressOf(o)}
+                      </div>
                     )}
                   </td>
                   <td className="storeSetupPriceCol" data-label="Total">
-                    {o.totalAmount != null ? `$${Number(o.totalAmount).toFixed(2)}` : "—"}
+                    {o.totalAmount != null
+                      ? `$${Number(o.totalAmount).toFixed(2)}`
+                      : "—"}
                   </td>
                   <td className="storeSetupTypeCol" data-label="">
                     <span

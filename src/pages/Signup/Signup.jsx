@@ -12,15 +12,25 @@ import {
 } from "@mui/material";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import { checkSignupAvailability, signup, confirmEmail } from "../../api/authApi";
+import {
+  checkSignupAvailability,
+  signup,
+  confirmEmail,
+} from "../../api/authApi";
 import "./Signup.scss";
 
 const Signup = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [availability, setAvailability] = useState({ username: null, email: null });
-  const [checkingAvailability, setCheckingAvailability] = useState({ username: false, email: false });
+  const [availability, setAvailability] = useState({
+    username: null,
+    email: null,
+  });
+  const [checkingAvailability, setCheckingAvailability] = useState({
+    username: false,
+    email: false,
+  });
   // Login already has this — a typo in a password field is an easy
   // mistake to make on a phone keyboard and an annoying one to debug
   // blind, so hiding it by default with no way to check before
@@ -57,7 +67,9 @@ const Signup = () => {
     const timer = setTimeout(async () => {
       try {
         const [usernameResult, emailResult] = await Promise.all([
-          usernameReady ? checkSignupAvailability({ username }) : Promise.resolve({}),
+          usernameReady
+            ? checkSignupAvailability({ username })
+            : Promise.resolve({}),
           emailReady ? checkSignupAvailability({ email }) : Promise.resolve({}),
         ]);
         if (!cancelled) {
@@ -69,7 +81,8 @@ const Signup = () => {
       } catch {
         if (!cancelled) setAvailability({ username: null, email: null });
       } finally {
-        if (!cancelled) setCheckingAvailability({ username: false, email: false });
+        if (!cancelled)
+          setCheckingAvailability({ username: false, email: false });
       }
     }, 350);
 
@@ -132,7 +145,9 @@ const Signup = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      const message = err?.response?.data?.message || "Could not resend the code. Please try again.";
+      const message =
+        err?.response?.data?.message ||
+        "Could not resend the code. Please try again.";
       setCodeError(message);
     }
   };
@@ -180,7 +195,9 @@ const Signup = () => {
                   label="6-digit code"
                   name="code"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  onChange={(e) =>
+                    setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   slotProps={{ htmlInput: { maxLength: 6 } }}
@@ -218,8 +235,8 @@ const Signup = () => {
           Create your account
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-                Sign up first. You'll add your tenant payments API key once
-          you're logged in.
+          Sign up first. You'll add your tenant payments API key once you're
+          logged in.
         </Typography>
 
         {error && (
@@ -237,7 +254,11 @@ const Signup = () => {
             value={form.username}
             onChange={handleChange}
             error={availability.username === false}
-            helperText={availability.username === false ? "This username is already used." : " "}
+            helperText={
+              availability.username === false
+                ? "This username is already used."
+                : " "
+            }
             required
           />
           <TextField
@@ -249,7 +270,9 @@ const Signup = () => {
             value={form.email}
             onChange={handleChange}
             error={availability.email === false}
-            helperText={availability.email === false ? "This email is already used." : " "}
+            helperText={
+              availability.email === false ? "This email is already used." : " "
+            }
             required
           />
           <TextField
@@ -269,7 +292,9 @@ const Signup = () => {
                       onClick={() => setShowPassword((prev) => !prev)}
                       edge="end"
                       tabIndex={-1}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
                       {showPassword ? (
                         <VisibilityOffOutlinedIcon fontSize="small" />

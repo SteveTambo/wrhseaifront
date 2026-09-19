@@ -680,7 +680,7 @@ const Navbar = () => {
                         to="/account/store"
                         onClick={() => setAccountMenuOpen(false)}
                       >
-                        Store setup
+                        My Profile
                       </Link>
                       <button
                         className="accountMenuLogout"

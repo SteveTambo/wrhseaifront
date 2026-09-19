@@ -67,6 +67,14 @@ export async function fetchMySavedTenantApiKey() {
 
 // ─── Products ──────────────────────────────────────────────────────────
 
+function normalizeListResponse(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.products)) return data.products;
+  if (Array.isArray(data?.items)) return data.items;
+  return [];
+}
+
 // GET /products/mine — merchant-only, Store Setup's Products tab. Uses
 // the logged-in account's own cookie, same as fetchMyOrders/
 // fetchMyTickets — NOT the public GET /products (which only returns
@@ -74,12 +82,12 @@ export async function fetchMySavedTenantApiKey() {
 // would render as empty until an admin reviewed their store).
 export async function fetchMyProducts() {
   const { data } = await writeClient.get("/products/mine", withAccount);
-  return data.data;
+  return normalizeListResponse(data);
 }
 
 export async function fetchSharedProducts() {
   const { data } = await writeClient.get("/products/shared", withAccount);
-  return data.data;
+  return normalizeListResponse(data);
 }
 
 export async function shareProduct(productId, userId) {

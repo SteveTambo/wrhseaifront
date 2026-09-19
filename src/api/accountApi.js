@@ -42,14 +42,22 @@ export async function deleteAccount({ password }) {
   return data; // { message }
 }
 
+function normalizeMemberList(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.members)) return data.members;
+  if (Array.isArray(data?.teamMembers)) return data.teamMembers;
+  return [];
+}
+
 export async function fetchTeamMembers() {
   const { data } = await client.get("/account/team");
-  return data.data;
+  return normalizeMemberList(data);
 }
 
 export async function addTeamMember(username) {
   const { data } = await client.post("/account/team", { username });
-  return data.data;
+  return data.data ?? data;
 }
 
 export async function removeTeamMember(teamMemberId) {

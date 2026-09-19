@@ -41,6 +41,7 @@ const ProductForm = lazyRoute(() => import("./pages/StoreSetup/ProductForm"));
 const CategoriesManager = lazyRoute(() => import("./pages/StoreSetup/CategoriesManager"));
 const StoreProfileForm = lazyRoute(() => import("./pages/StoreSetup/StoreProfileForm"));
 const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
+const Messages = lazyRoute(() => import("./pages/StoreSetup/Messages"));
 
 
 export const Layout = () => {
@@ -111,6 +112,14 @@ const sharedChildren = [
     ),
   },
   {
+    path: "/messages",
+    element: (
+      <ProtectedRoute>
+        <Messages />
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: "/account/store",
     element: (
       <ProtectedRoute>
@@ -127,6 +136,7 @@ const sharedChildren = [
       { path: "categories", element: <CategoriesManager /> },
       { path: "profile", element: <StoreProfileForm /> },
       { path: "analytics", element: <Analytics /> },
+      { path: "messages", element: <Messages /> },
     ],
   },
   { path: "*", element: <RouteError /> },

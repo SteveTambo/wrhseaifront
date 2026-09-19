@@ -4,6 +4,28 @@
   padding: 40px 20px 80px;
 }
 
+.storeSetupWorkspace {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.storeSetupWorkspace .storeSetupContent {
+  min-width: 0;
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .storeSetupWorkspace {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .storeSetupWorkspace .storeSetupContent {
+    width: 100%;
+  }
+}
+
 .storeSetupHeader {
   display: flex;
   align-items: flex-start;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Box,
   Button,
@@ -41,6 +41,7 @@ const DELETE_CONFIRMATION_WORD = "DELETE";
 const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentUser = useSelector((state) => state.auth.user);
 
   const [profileForm, setProfileForm] = useState({ username: "", email: "" });
@@ -63,7 +64,9 @@ const Profile = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
 
-  const [activeTab, setActiveTab] = useState("account");
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") === "team" ? "team" : "account",
+  );
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamMemberUsername, setTeamMemberUsername] = useState("");
   const [teamLoading, setTeamLoading] = useState(false);
@@ -73,11 +76,19 @@ const Profile = () => {
   const loadTeamMembers = async () => {
     try {
       const members = await fetchTeamMembers();
-      setTeamMembers(members || []);
+      setTeamMembers(Array.isArray(members) ? members : []);
     } catch (err) {
       setTeamError(err?.response?.data?.message || "Could not load your team.");
     }
   };
+
+  useEffect(() => {
+    const requestedTab = searchParams.get("tab");
+    const nextTab = requestedTab === "team" ? "team" : "account";
+    if (activeTab !== nextTab) {
+      setActiveTab(nextTab);
+    }
+  }, [searchParams, activeTab]);
 
   useEffect(() => {
     if (activeTab === "team") {
@@ -275,7 +286,10 @@ const Profile = () => {
 
         <Tabs
           value={activeTab}
-          onChange={(_, value) => setActiveTab(value)}
+          onChange={(_, value) => {
+            setActiveTab(value);
+            setSearchParams({ tab: value }, { replace: true });
+          }}
           sx={{ mb: 3 }}
         >
           <Tab value="account" label="Account settings" />

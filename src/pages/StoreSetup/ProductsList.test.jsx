@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import ProductsList from "./ProductsList";
@@ -73,5 +74,24 @@ describe("ProductsList", () => {
     expect(
       screen.queryByRole("button", { name: "Delete" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the product list visible if team/shared fetches fail", async () => {
+    mockFetchSharedProducts.mockRejectedValueOnce(new Error("Request failed with status code 500"));
+    mockFetchTeamMembers.mockRejectedValueOnce(new Error("Request failed with status code 500"));
+
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Main product")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Shared products" }));
+
+    expect(
+      await screen.findByText("No shared products yet. Share one from your products list."),
+    ).toBeInTheDocument();
   });
 });

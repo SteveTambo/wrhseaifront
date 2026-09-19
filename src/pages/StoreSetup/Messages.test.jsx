@@ -19,7 +19,8 @@ vi.mock("../../api/merchantMessageApi", () => mocks);
 const makeStore = () =>
   configureStore({
     reducer: {
-      auth: (state = { user: { id: "merchant-1", username: "merchant" } }) => state,
+      auth: (state = { user: { id: "merchant-1", username: "merchant" } }) =>
+        state,
     },
   });
 
@@ -75,7 +76,9 @@ describe("Messages", () => {
       </Provider>,
     );
 
-    const avatars = await screen.findAllByRole("img", { name: /urban revolt/i });
+    const avatars = await screen.findAllByRole("img", {
+      name: /urban revolt/i,
+    });
 
     expect(avatars.length).toBeGreaterThan(0);
     expect(avatars[0]).toHaveAttribute(

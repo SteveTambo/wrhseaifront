@@ -26,7 +26,9 @@
 //
 import { config } from "dotenv";
 
-const mode = process.argv.includes("--mode=production") ? "production" : "development";
+const mode = process.argv.includes("--mode=production")
+  ? "production"
+  : "development";
 const envFile = mode === "production" ? ".env.production" : ".env";
 
 config({ path: envFile });
@@ -60,7 +62,9 @@ function isSet(key) {
 const missing = REQUIRED_VARS.filter((key) => !isSet(key));
 
 if (missing.length > 0) {
-  console.error(`\nenv validation failed (${envFile}): missing required variable(s):\n`);
+  console.error(
+    `\nenv validation failed (${envFile}): missing required variable(s):\n`,
+  );
   for (const key of missing) console.error(`  - ${key}`);
   console.error(`\nSee .env.example for what each one should be set to.\n`);
   process.exit(1);
@@ -68,10 +72,14 @@ if (missing.length > 0) {
 
 const unset = OPTIONAL_VARS.filter((key) => !isSet(key));
 if (unset.length > 0) {
-  console.log(`env validation (${envFile}): optional var(s) unset, feature disabled: ${unset.join(", ")}`);
+  console.log(
+    `env validation (${envFile}): optional var(s) unset, feature disabled: ${unset.join(", ")}`,
+  );
 }
 
-const cluster = String(process.env.VITE_SOLANA_CLUSTER || "").trim().toLowerCase();
+const cluster = String(process.env.VITE_SOLANA_CLUSTER || "")
+  .trim()
+  .toLowerCase();
 const rpc = String(process.env.VITE_SOLANA_RPC || "").trim();
 const mint = String(process.env.VITE_USDC_MINT_ADDRESS || "").trim();
 const devnetRpc = "https://api.devnet.solana.com";
@@ -80,25 +88,35 @@ const devnetMint = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const mainnetMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 if (!"devnet mainnet".split(" ").includes(cluster)) {
-  console.error(`env validation (${envFile}): VITE_SOLANA_CLUSTER must be either "devnet" or "mainnet".`);
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER must be either "devnet" or "mainnet".`,
+  );
   process.exit(1);
 }
 
 if (cluster === "devnet" && rpc !== devnetRpc) {
-  console.error(`env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires VITE_SOLANA_RPC=${devnetRpc}.`);
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires VITE_SOLANA_RPC=${devnetRpc}.`,
+  );
   process.exit(1);
 }
 if (cluster === "mainnet" && rpc !== mainnetRpc) {
-  console.error(`env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires VITE_SOLANA_RPC=${mainnetRpc}.`);
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires VITE_SOLANA_RPC=${mainnetRpc}.`,
+  );
   process.exit(1);
 }
 
 if (cluster === "devnet" && mint !== devnetMint) {
-  console.error(`env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires VITE_USDC_MINT_ADDRESS=${devnetMint}.`);
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires VITE_USDC_MINT_ADDRESS=${devnetMint}.`,
+  );
   process.exit(1);
 }
 if (cluster === "mainnet" && mint !== mainnetMint) {
-  console.error(`env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires VITE_USDC_MINT_ADDRESS=${mainnetMint}.`);
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires VITE_USDC_MINT_ADDRESS=${mainnetMint}.`,
+  );
   process.exit(1);
 }
 

@@ -25,7 +25,10 @@ export async function updateAccount({ username }) {
 }
 
 export async function changePassword({ currentPassword, password }) {
-  const { data } = await client.post("/account/change-password", { currentPassword, password });
+  const { data } = await client.post("/account/change-password", {
+    currentPassword,
+    password,
+  });
   return data; // { message }
 }
 

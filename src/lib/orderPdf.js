@@ -191,11 +191,14 @@ export async function buildReceiptPdf(order) {
   // camera resolves /collect/<code> to something actionable instead of
   // showing 22 characters of base64 and leaving the stall to type them.
   if (collectionCode && QRCode) {
-    const qr = await QRCode.toDataURL(`${PUBLIC_SITE_URL}/collect/${collectionCode}`, {
-      margin: 1,
-      width: 512,
-      errorCorrectionLevel: "M",
-    });
+    const qr = await QRCode.toDataURL(
+      `${PUBLIC_SITE_URL}/collect/${collectionCode}`,
+      {
+        margin: 1,
+        width: 512,
+        errorCorrectionLevel: "M",
+      },
+    );
 
     // The whole block, heading through QR, kept on one page — a QR
     // split across a page break scans as nothing.
@@ -220,7 +223,11 @@ export async function buildReceiptPdf(order) {
     doc.text("Collection code", left + qrSize + 8, y + 16);
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(9);
-    doc.text(doc.splitTextToSize(collectionCode, right - left - qrSize - 8), left + qrSize + 8, y + 22);
+    doc.text(
+      doc.splitTextToSize(collectionCode, right - left - qrSize - 8),
+      left + qrSize + 8,
+      y + 22,
+    );
   }
 
   return { doc, filename: `wrhse-receipt-${orderId}.pdf` };
@@ -345,7 +352,8 @@ export async function buildTicketsPdf(order) {
 
     doc.setFontSize(8);
     doc.setTextColor(110, 110, 110);
-    const ticketInfoY = ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
+    const ticketInfoY =
+      ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
     doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
     if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
     if (t.eventDate || matchingItem?.eventDate) {
@@ -355,7 +363,11 @@ export async function buildTicketsPdf(order) {
         ticketInfoY + 10,
       );
     }
-    doc.text(new Date(date).toLocaleString(), 10, ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10));
+    doc.text(
+      new Date(date).toLocaleString(),
+      10,
+      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
+    );
     doc.text(
       `Paid: ${paidAmountForOrder({ paymentMethod, totals }).toFixed(2)} ${paymentMethod}`,
       10,
@@ -368,7 +380,8 @@ export async function buildTicketsPdf(order) {
     // buyer's own name. The offsets are the original ones measured
     // from the old fixed header, so an unbranded ticket comes out
     // pixel-identical to before.
-    const qrTop = ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
+    const qrTop =
+      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
     const pageBottom = doc.internal.pageSize.getHeight() - 8;
     const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
     doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
@@ -379,11 +392,18 @@ export async function buildTicketsPdf(order) {
     // a bad print or a scanner that won't focus shouldn't stop someone
     // getting in, and the door can key it in by hand.
     doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
-    doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, { align: "center" });
-    doc.setFontSize(6.5);
-    doc.text("Valid for one admission. Scannable at the door.", W / 2, qrTop + qrSize + 18, {
+    doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, {
       align: "center",
     });
+    doc.setFontSize(6.5);
+    doc.text(
+      "Valid for one admission. Scannable at the door.",
+      W / 2,
+      qrTop + qrSize + 18,
+      {
+        align: "center",
+      },
+    );
   }
 
   return { doc, filename: `wrhse-tickets-${orderId}.pdf` };

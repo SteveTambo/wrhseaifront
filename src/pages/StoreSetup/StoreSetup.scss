@@ -8,11 +8,13 @@
   display: flex;
   align-items: flex-start;
   gap: 24px;
+  min-width: 0;
 }
 
 .storeSetupWorkspace .storeSetupContent {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
+  max-width: 100%;
 }
 
 @media (max-width: 760px) {

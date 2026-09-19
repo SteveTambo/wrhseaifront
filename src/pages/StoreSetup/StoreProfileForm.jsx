@@ -144,11 +144,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       const saved = event.detail;
       if (!saved) return;
       const areaSlugs = (
-        saved.areas?.length
-          ? saved.areas
-          : saved.area
-            ? [saved.area]
-            : []
+        saved.areas?.length ? saved.areas : saved.area ? [saved.area] : []
       ).map((area) => area.slug);
 
       setStore(saved);
@@ -252,9 +248,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             : "Store information saved.",
       );
       onSaved?.(saved);
-      window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+      );
     } catch (err) {
-      setError(err?.response?.data?.message || (saveAreas ? "Could not save your areas." : "Could not save your store profile."));
+      setError(
+        err?.response?.data?.message ||
+          (saveAreas
+            ? "Could not save your areas."
+            : "Could not save your store profile."),
+      );
     } finally {
       if (saveAreas) setSavingAreas(false);
       else setSaving(false);
@@ -306,7 +309,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     );
     const affectedProducts = products.filter((product) =>
       product.categories?.some((category) =>
-        removedAreas.some((area) => Number(category.areaId) === Number(area.id)),
+        removedAreas.some(
+          (area) => Number(category.areaId) === Number(area.id),
+        ),
       ),
     );
     if (affectedProducts.length > 0) {
@@ -328,7 +333,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const handlePublicationPaid = async (publicationFee) => {
     const save = pendingSave;
     setPendingSave(null);
-    if (save) await persistStore(save.areaSlugs, save.saveAreas, publicationFee);
+    if (save)
+      await persistStore(save.areaSlugs, save.saveAreas, publicationFee);
   };
 
   if (loading) {
@@ -337,16 +343,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   // Public listing is what review is for, so say so where the choice is
   // made — and warn before a save that would start a fresh review.
-  const startsReview = form.isPublic && store?.isPublic === false && reviewState !== "rejected";
+  const startsReview =
+    form.isPublic && store?.isPublic === false && reviewState !== "rejected";
   const reapplyingAfterRejection = form.isPublic && reviewState === "rejected";
   const awaitingReview = reviewState === "pending";
-  const showPrivateAccess = Boolean(shareToken) && (!form.isPublic || awaitingReview);
+  const showPrivateAccess =
+    Boolean(shareToken) && (!form.isPublic || awaitingReview);
   const visibilityHint = form.isPublic
     ? reapplyingAfterRejection
       ? "Your store was not approved. Saving changes will submit a new paid review application."
       : startsReview
         ? "Switching to public sends your store for review. It stays unlisted until it's approved."
-      : "Public stores are reviewed before they're listed in the marketplace."
+        : "Public stores are reviewed before they're listed in the marketplace."
     : "Private stores aren't listed anywhere, so they don't need review.";
 
   return (
@@ -365,7 +373,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-              missing). You can still paste image URLs directly below.
+          missing). You can still paste image URLs directly below.
         </Alert>
       )}
 
@@ -508,7 +516,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               <p>
                 {areaRemovalWarning.productCount} product
                 {areaRemovalWarning.productCount === 1 ? " is" : "s are"} filed
-                under {areaRemovalWarning.areas.map((area) => area.name).join(", ")}.
+                under{" "}
+                {areaRemovalWarning.areas.map((area) => area.name).join(", ")}.
                 You must delete those products first, then remove the area.
               </p>
               <div className="reportModalButtons">

@@ -31,30 +31,37 @@ import Eula from "./pages/Legal/Eula";
 // that inlining it costs nothing.
 import Verify from "./pages/Verify/Verify";
 
-const AccountPayments = lazyRoute(() => import("./pages/AccountPayments/AccountPayments"));
+const AccountPayments = lazyRoute(
+  () => import("./pages/AccountPayments/AccountPayments"),
+);
 const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
-const StoreSetupLayout = lazyRoute(() => import("./pages/StoreSetup/StoreSetupLayout"));
+const StoreSetupLayout = lazyRoute(
+  () => import("./pages/StoreSetup/StoreSetupLayout"),
+);
 const ProductsList = lazyRoute(() => import("./pages/StoreSetup/ProductsList"));
 const OrdersList = lazyRoute(() => import("./pages/StoreSetup/OrdersList"));
 const TicketsList = lazyRoute(() => import("./pages/StoreSetup/TicketsList"));
 const ProductForm = lazyRoute(() => import("./pages/StoreSetup/ProductForm"));
-const CategoriesManager = lazyRoute(() => import("./pages/StoreSetup/CategoriesManager"));
-const StoreProfileForm = lazyRoute(() => import("./pages/StoreSetup/StoreProfileForm"));
+const CategoriesManager = lazyRoute(
+  () => import("./pages/StoreSetup/CategoriesManager"),
+);
+const StoreProfileForm = lazyRoute(
+  () => import("./pages/StoreSetup/StoreProfileForm"),
+);
 const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
 const Messages = lazyRoute(() => import("./pages/StoreSetup/Messages"));
-
 
 export const Layout = () => {
   return (
     <div className="app">
       <Navbar />
       <Suspense
-        fallback={(
+        fallback={
           <div className="routeFallback" role="status" aria-live="polite">
             <CircularProgress size={28} thickness={4} />
             <span>Loading page</span>
           </div>
-        )}
+        }
       >
         <Outlet />
       </Suspense>

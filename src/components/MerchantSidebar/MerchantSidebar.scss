@@ -8,7 +8,9 @@
   border: 1px solid #ececec;
   border-radius: 14px;
   background: #fff;
-  transition: width 180ms ease, flex-basis 180ms ease;
+  transition:
+    width 180ms ease,
+    flex-basis 180ms ease;
 
   &.isCollapsed {
     width: 60px;

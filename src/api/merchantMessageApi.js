@@ -1,6 +1,9 @@
 import { makeRequest } from "../makeRequest";
 
-export async function fetchMerchantConversations({ page = 1, pageSize = 10 } = {}) {
+export async function fetchMerchantConversations({
+  page = 1,
+  pageSize = 10,
+} = {}) {
   const { data } = await makeRequest.get("/merchant-messages/conversations", {
     params: { page, pageSize },
   });
@@ -8,12 +11,16 @@ export async function fetchMerchantConversations({ page = 1, pageSize = 10 } = {
 }
 
 export async function createMerchantConversation(storeId) {
-  const { data } = await makeRequest.post("/merchant-messages/conversations", { storeId });
+  const { data } = await makeRequest.post("/merchant-messages/conversations", {
+    storeId,
+  });
   return data.conversation;
 }
 
 export async function fetchMerchantConversation(id) {
-  const { data } = await makeRequest.get(`/merchant-messages/conversations/${id}`);
+  const { data } = await makeRequest.get(
+    `/merchant-messages/conversations/${id}`,
+  );
   return data.conversation;
 }
 
@@ -26,5 +33,7 @@ export async function sendMerchantMessage(conversationId, text) {
 }
 
 export async function deleteMerchantConversation(conversationId) {
-  await makeRequest.delete(`/merchant-messages/conversations/${conversationId}`);
+  await makeRequest.delete(
+    `/merchant-messages/conversations/${conversationId}`,
+  );
 }

@@ -252,7 +252,7 @@ const Donate = ({ store }) => {
       setTxSignature(payload.txSignature);
       setPendingRecord(payload);
       setPaymentError(
-          "Your donation was paid, but we could not record it yet. Do not pay again. Use Retry recording donation.",
+        "Your donation was paid, but we could not record it yet. Do not pay again. Use Retry recording donation.",
       );
     } finally {
       setLoading(false);
@@ -456,7 +456,6 @@ const Donate = ({ store }) => {
                   onChange={(e) => setAmount(e.target.value)}
                 />
               </div>
-
             </DialogContent>
             <DialogActions className="paymentDialogActions">
               <Button className="paymentCancelBtn" onClick={handleClose}>
@@ -577,7 +576,10 @@ const Donate = ({ store }) => {
                         }
                       >
                         {provinces.map((province) => (
-                          <MenuItem key={province.isoCode} value={province.isoCode}>
+                          <MenuItem
+                            key={province.isoCode}
+                            value={province.isoCode}
+                          >
                             {province.name}
                           </MenuItem>
                         ))}

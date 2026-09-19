@@ -27,7 +27,11 @@ export function reviewStateOf(store) {
 
 const formatDate = (value) =>
   value
-    ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+    ? new Date(value).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
     : null;
 
 const STATES = {
@@ -37,7 +41,8 @@ const STATES = {
     body: () =>
       "Every public store is checked before it's listed. Keep setting up. Add your products and categories now. It stays out of the marketplace, but people with your private link can still visit.",
     compactTitle: "Your store is under review",
-    compactBody: () => "It stays out of the marketplace until approved; your private link still works.",
+    compactBody: () =>
+      "It stays out of the marketplace until approved; your private link still works.",
   },
   approved: {
     icon: VerifiedOutlinedIcon,
@@ -56,12 +61,14 @@ const STATES = {
       "Your store isn't visible to buyers. Sort out what the review team describes below, then contact support to be reviewed again. Saving changes doesn't reopen a review on its own.",
     compactTitle: "Your store isn't listed",
     compactBody: (store) =>
-      store.reviewNote || "Buyers can't see it. Contact support if you think this is a mistake.",
+      store.reviewNote ||
+      "Buyers can't see it. Contact support if you think this is a mistake.",
   },
   blocked: {
     icon: BlockOutlinedIcon,
     title: "Store blocked",
-    body: () => "This store has been blocked by the WRHSE team. Kindly contact support.",
+    body: () =>
+      "This store has been blocked by the WRHSE team. Kindly contact support.",
     compactTitle: "Your store is blocked",
     compactBody: () => "Kindly contact support.",
   },
@@ -80,7 +87,12 @@ const STATES = {
 function trackerSteps(state, store) {
   const reviewed = formatDate(store.reviewedAt);
   return [
-    { key: "applied", label: "Applied", icon: SendOutlinedIcon, status: "done" },
+    {
+      key: "applied",
+      label: "Applied",
+      icon: SendOutlinedIcon,
+      status: "done",
+    },
     {
       key: "review",
       label: "Under review",
@@ -88,7 +100,13 @@ function trackerSteps(state, store) {
       status: state === "pending" ? "current" : "done",
     },
     state === "rejected"
-      ? { key: "outcome", label: "Not approved", icon: HighlightOffOutlinedIcon, status: "failed", date: reviewed }
+      ? {
+          key: "outcome",
+          label: "Not approved",
+          icon: HighlightOffOutlinedIcon,
+          status: "failed",
+          date: reviewed,
+        }
       : {
           key: "outcome",
           label: "Live",
@@ -104,7 +122,10 @@ function trackerSteps(state, store) {
 function StatusGraphic({ state, size }) {
   const Badge = STATES[state].icon;
   return (
-    <span className={`storeReviewGraphic storeReviewGraphic--${size}`} aria-hidden="true">
+    <span
+      className={`storeReviewGraphic storeReviewGraphic--${size}`}
+      aria-hidden="true"
+    >
       <StorefrontOutlinedIcon className="storeReviewGraphicStore" />
       <span className="storeReviewGraphicBadge">
         <Badge />
@@ -123,7 +144,10 @@ export default function StoreReviewStatus({ store, compact = false }) {
 
   if (compact) {
     return (
-      <div className={`storeReview storeReview--${state} storeReview--compact`} role="status">
+      <div
+        className={`storeReview storeReview--${state} storeReview--compact`}
+        role="status"
+      >
         <StatusGraphic state={state} size="small" />
         <div className="storeReviewText">
           <strong>{copy.compactTitle}</strong>
@@ -136,10 +160,15 @@ export default function StoreReviewStatus({ store, compact = false }) {
     );
   }
 
-  const steps = ["private", "blocked"].includes(state) ? null : trackerSteps(state, store);
+  const steps = ["private", "blocked"].includes(state)
+    ? null
+    : trackerSteps(state, store);
 
   return (
-    <section className={`storeReview storeReview--${state}`} aria-label="Store review status">
+    <section
+      className={`storeReview storeReview--${state}`}
+      aria-label="Store review status"
+    >
       <div className="storeReviewHead">
         <StatusGraphic state={state} size="large" />
         <div className="storeReviewText">
@@ -163,7 +192,9 @@ export default function StoreReviewStatus({ store, compact = false }) {
                   <Icon fontSize="inherit" />
                 </span>
                 <span className="storeReviewStepLabel">{step.label}</span>
-                {step.date && <span className="storeReviewStepDate">{step.date}</span>}
+                {step.date && (
+                  <span className="storeReviewStepDate">{step.date}</span>
+                )}
               </li>
             );
           })}

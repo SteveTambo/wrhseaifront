@@ -65,7 +65,9 @@ const SUPPORT_SESSION_KEY = "wrhse.supportChat";
 
 function readSupportSession() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(SUPPORT_SESSION_KEY) || "null");
+    const saved = JSON.parse(
+      sessionStorage.getItem(SUPPORT_SESSION_KEY) || "null",
+    );
     return saved?.chatId && saved?.token ? saved : null;
   } catch {
     return null;
@@ -74,7 +76,8 @@ function readSupportSession() {
 
 function writeSupportSession(session) {
   try {
-    if (session) sessionStorage.setItem(SUPPORT_SESSION_KEY, JSON.stringify(session));
+    if (session)
+      sessionStorage.setItem(SUPPORT_SESSION_KEY, JSON.stringify(session));
     else sessionStorage.removeItem(SUPPORT_SESSION_KEY);
   } catch {
     // Private mode or blocked storage: the chat still works, it just won't
@@ -169,7 +172,9 @@ const AssistantWidget = () => {
   useEffect(() => {
     if (!merchantMode) return;
     setMessages((prev) =>
-      prev.length === 1 && prev[0].id === "greeting" ? [MERCHANT_GREETING] : prev,
+      prev.length === 1 && prev[0].id === "greeting"
+        ? [MERCHANT_GREETING]
+        : prev,
     );
   }, [merchantMode]);
 
@@ -184,12 +189,22 @@ const AssistantWidget = () => {
 
   // The panel covers most of a phone screen, so Android's back gesture has
   // to close it rather than navigate the page underneath it away.
-  useBackButton(open, useCallback(() => setOpen(false), []));
+  useBackButton(
+    open,
+    useCallback(() => setOpen(false), []),
+  );
 
   const applySupportMessages = useCallback((incoming) => {
     if (!incoming?.length) return;
-    lastSupportIdRef.current = Math.max(lastSupportIdRef.current, ...incoming.map((m) => m.id));
-    setSupport((prev) => (prev ? { ...prev, messages: mergeMessages(prev.messages, incoming) } : prev));
+    lastSupportIdRef.current = Math.max(
+      lastSupportIdRef.current,
+      ...incoming.map((m) => m.id),
+    );
+    setSupport((prev) =>
+      prev
+        ? { ...prev, messages: mergeMessages(prev.messages, incoming) }
+        : prev,
+    );
   }, []);
 
   // Back to the assistant, with a note in its conversation saying why.
@@ -200,7 +215,10 @@ const AssistantWidget = () => {
     setComposingSupport(false);
     setConfirmingEnd(false);
     if (notice) {
-      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", text: notice }]);
+      setMessages((prev) => [
+        ...prev,
+        { id: crypto.randomUUID(), role: "assistant", text: notice },
+      ]);
     }
   }, []);
 
@@ -243,7 +261,11 @@ const AssistantWidget = () => {
         );
         if (cancelled) return;
         setSupport((prev) => (prev ? { ...prev, status: chat.status } : prev));
-        if (hadHistory && !openRef.current && incoming.some((m) => m.sender !== "USER")) {
+        if (
+          hadHistory &&
+          !openRef.current &&
+          incoming.some((m) => m.sender !== "USER")
+        ) {
           setHasUnread(true);
         }
         applySupportMessages(incoming);
@@ -269,7 +291,13 @@ const AssistantWidget = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [supportChatId, supportToken, open, applySupportMessages, endSupportLocally]);
+  }, [
+    supportChatId,
+    supportToken,
+    open,
+    applySupportMessages,
+    endSupportLocally,
+  ]);
 
   // The key for a start or message that may need resending. One whose
   // response never arrived may still have landed; resent with the same
@@ -295,14 +323,25 @@ const AssistantWidget = () => {
     setIsSending(true);
     try {
       if (!support) {
-        const { chat, token, messages: initial } = await startSupportChat(text, key);
+        const {
+          chat,
+          token,
+          messages: initial,
+        } = await startSupportChat(text, key);
         writeSupportSession({ chatId: chat.id, token });
         lastSupportIdRef.current = 0;
-        setSupport({ chatId: chat.id, token, status: chat.status, messages: [] });
+        setSupport({
+          chatId: chat.id,
+          token,
+          status: chat.status,
+          messages: [],
+        });
         applySupportMessages(initial);
         setComposingSupport(false);
       } else {
-        applySupportMessages([await sendSupportMessage(support.chatId, support.token, text, key)]);
+        applySupportMessages([
+          await sendSupportMessage(support.chatId, support.token, text, key),
+        ]);
       }
       pendingSupportSendRef.current = null;
     } catch (err) {
@@ -313,7 +352,10 @@ const AssistantWidget = () => {
       }
       // Put their words back rather than make them type it all again.
       setDraft(text);
-      setError(err?.response?.data?.message || "Couldn't reach support. Try again shortly.");
+      setError(
+        err?.response?.data?.message ||
+          "Couldn't reach support. Try again shortly.",
+      );
     } finally {
       setIsSending(false);
     }
@@ -380,7 +422,8 @@ const AssistantWidget = () => {
       ]);
     } catch (err) {
       setError(
-        err?.response?.data?.message || "Couldn't reach the assistant. Try again shortly.",
+        err?.response?.data?.message ||
+          "Couldn't reach the assistant. Try again shortly.",
       );
     } finally {
       setIsSending(false);
@@ -474,7 +517,10 @@ const AssistantWidget = () => {
           <div className="assistantMessages">
             {support ? (
               support.messages.map((m) => (
-                <div className={`assistantBubble ${SUPPORT_BUBBLE[m.sender] || "assistant"}`} key={m.id}>
+                <div
+                  className={`assistantBubble ${SUPPORT_BUBBLE[m.sender] || "assistant"}`}
+                  key={m.id}
+                >
                   {m.body}
                 </div>
               ))
@@ -487,7 +533,10 @@ const AssistantWidget = () => {
                       <ul className="assistantProductLinks">
                         {m.products.map((p) => (
                           <li key={p.id}>
-                            <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
+                            <Link
+                              to={`/product/${p.id}`}
+                              onClick={() => setOpen(false)}
+                            >
                               {p.title || "Untitled product"}
                               {p.price != null && `, $${formatUsdc(p.price)}`}
                             </Link>
@@ -499,13 +548,15 @@ const AssistantWidget = () => {
                 ))}
                 {composingSupport && (
                   <div className="assistantBubble assistant">
-                    Tell us what you need help with and a support agent will pick it up here. The
-                    chat is deleted as soon as it ends.
+                    Tell us what you need help with and a support agent will
+                    pick it up here. The chat is deleted as soon as it ends.
                   </div>
                 )}
               </>
             )}
-            {isSending && <div className="assistantBubble assistant typing">…</div>}
+            {isSending && (
+              <div className="assistantBubble assistant typing">…</div>
+            )}
             {error && <div className="assistantBubble error">{error}</div>}
             <div ref={messageEndRef} />
           </div>
@@ -552,7 +603,11 @@ const AssistantWidget = () => {
               // up as a failed submit.
               maxLength={inSupport ? 2000 : 500}
             />
-            <button type="submit" disabled={isSending || !draft.trim()} aria-label="Send">
+            <button
+              type="submit"
+              disabled={isSending || !draft.trim()}
+              aria-label="Send"
+            >
               <SendIcon fontSize="small" />
             </button>
           </form>
@@ -570,11 +625,17 @@ const AssistantWidget = () => {
         className="assistantLauncher"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={
-          open ? "Close assistant" : hasUnread ? "Open assistant. New message from support" : "Open assistant"
+          open
+            ? "Close assistant"
+            : hasUnread
+              ? "Open assistant. New message from support"
+              : "Open assistant"
         }
       >
         {open ? <CloseIcon /> : <ChatBubbleOutlineOutlinedIcon />}
-        {hasUnread && !open && <span className="assistantUnread" aria-hidden="true" />}
+        {hasUnread && !open && (
+          <span className="assistantUnread" aria-hidden="true" />
+        )}
       </button>
     </div>
   );

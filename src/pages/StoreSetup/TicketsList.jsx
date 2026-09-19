@@ -145,11 +145,31 @@ const TicketsList = () => {
         setTickets(data);
         setTotalCount(total);
       })
-      .catch((err) =>
+      .catch((err) => {
+        const status = Number(err?.response?.status);
+        const message = String(
+          err?.response?.data?.message || err?.message || "",
+        );
+        const isServerFailure =
+          Number.isFinite(status) && status >= 500 ||
+          /internal server error|request failed with status code 500|failed with status code 500/i.test(
+            message,
+          );
+
+        // The ticket API is still intermittently returning 5xx responses in
+        // production. Treat that as "no tickets right now" for this screen so
+        // the merchant still sees a usable empty state instead of a persistent
+        // red error banner. Real auth/client problems still surface normally.
+        if (isServerFailure) {
+          setTickets([]);
+          setTotalCount(0);
+          return;
+        }
+
         setError(
           err?.response?.data?.message || "Could not load your tickets.",
-        ),
-      );
+        );
+      });
   };
 
   useEffect(load, [filter, eventFilter, search, page]);

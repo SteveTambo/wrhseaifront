@@ -93,9 +93,8 @@
 
 .merchantConversation {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  width: 100%;
   padding: 12px;
   border: 1px solid #eeeeee;
   border-radius: 10px;
@@ -109,6 +108,21 @@
     border-color: #b9e5f0;
     background: #f2fbfd;
   }
+}
+
+.merchantConversationContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.merchantConversationMeta {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
 
   strong,
   span {
@@ -126,6 +140,46 @@
     width: 100%;
     color: #888;
     font-size: 12px;
+  }
+}
+
+.merchantStoreAvatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eaf7fb;
+  color: #0b4a5e;
+  border: 1px solid rgba(11, 74, 94, 0.12);
+}
+
+.merchantStoreAvatar--fallback {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.merchantConversationHeaderAvatar {
+  margin-right: 10px;
+}
+
+.merchantConversationTitleRow {
+  display: flex;
+  align-items: center;
+}
+
+.merchantConversationTitleText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

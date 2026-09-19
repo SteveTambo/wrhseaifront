@@ -4,12 +4,11 @@ import LegalLayout from "./LegalLayout";
 const Privacy = () => (
   <LegalLayout title="Privacy Policy" updated="September 15, 2026">
     <p className="legalIntro">
-      This Privacy Policy explains what information WRHSE (operated by
-      Habix Group) collects when you use our website and app, why we
-      collect it, and who we share it with. We collect meaningfully less
-      than a typical e-commerce site. We never see your card or bank
-      details, since payment happens directly through your own connected
-      Solana wallet.
+      This Privacy Policy explains what information WRHSE (operated by Habix
+      Group) collects when you use our website and app, why we collect it, and
+      who we share it with. We collect meaningfully less than a typical
+      e-commerce site. We never see your card or bank details, since payment
+      happens directly through your own connected Solana wallet.
     </p>
 
     <section>
@@ -19,26 +18,25 @@ const Privacy = () => (
         hashed password when you sign up.
       </p>
       <p>
-        <strong>Order information:</strong> full name, email, phone number,
-        and delivery location, entered at checkout so a Store can fulfill
-        your order.
+        <strong>Order information:</strong> full name, email, phone number, and
+        delivery location, entered at checkout so a Store can fulfill your
+        order.
       </p>
       <p>
-        <strong>Wallet information:</strong> your public wallet address,
-        once you connect a Solana wallet. We never receive or store your
-        private keys or seed phrase. That's held entirely by your wallet
-        app (Phantom, Solflare, etc.).
+        <strong>Wallet information:</strong> your public wallet address, once
+        you connect a Solana wallet. We never receive or store your private keys
+        or seed phrase. That's held entirely by your wallet app (Phantom,
+        Solflare, etc.).
       </p>
       <p>
-        <strong>Approximate location:</strong> we look up your country from
-        your IP address (via a third-party lookup service) purely to show
-        the right flag in the navigation bar. This isn't stored against
-        your account.
+        <strong>Approximate location:</strong> we look up your country from your
+        IP address (via a third-party lookup service) purely to show the right
+        flag in the navigation bar. This isn't stored against your account.
       </p>
       <p>
-        <strong>Cart data:</strong> the contents of your shopping cart are
-        kept in your browser's local storage, not sent to our servers until
-        you check out.
+        <strong>Cart data:</strong> the contents of your shopping cart are kept
+        in your browser's local storage, not sent to our servers until you check
+        out.
       </p>
     </section>
 
@@ -58,38 +56,38 @@ const Privacy = () => (
     <section>
       <h2>3. Who we share it with</h2>
       <p>
-        We share the minimum necessary data with the services that make
-        WRHSE work:
+        We share the minimum necessary data with the services that make WRHSE
+        work:
       </p>
       <ul>
         <li>
-          <strong>The Store you're buying from</strong>. Your order details,
-          so they can fulfill it
+          <strong>The Store you're buying from</strong>. Your order details, so
+          they can fulfill it
         </li>
         <li>
-          <strong>Our payments processor</strong> (ivanaservertenant), to
-          build and verify the on-chain transaction for your order
+          <strong>Our payments processor</strong> (ivanaservertenant), to build
+          and verify the on-chain transaction for your order
         </li>
         <li>
-          <strong>Cloudinary</strong> hosts product images. No personal
-          data is sent here
+          <strong>Cloudinary</strong> hosts product images. No personal data is
+          sent here
         </li>
         <li>
-          <strong>Resend</strong> sends transactional emails (password
-          resets, order confirmations) on our behalf
+          <strong>Resend</strong> sends transactional emails (password resets,
+          order confirmations) on our behalf
         </li>
         <li>
           <strong>Sentry</strong> receives an automatic error report when
-          something breaks on the website, in the app or on our servers:
-          what failed, the page or request it happened on, and your browser
-          and device type. Login cookies, form contents, ticket and order
-          codes and link tokens are removed before a report is sent, and we
-          don&apos;t attach your name or contact details to it
+          something breaks on the website, in the app or on our servers: what
+          failed, the page or request it happened on, and your browser and
+          device type. Login cookies, form contents, ticket and order codes and
+          link tokens are removed before a report is sent, and we don&apos;t
+          attach your name or contact details to it
         </li>
         <li>
           <strong>Solana RPC providers</strong> (e.g. Alchemy) read your
-          wallet's public token balances so we can display them; this is
-          public on-chain data
+          wallet's public token balances so we can display them; this is public
+          on-chain data
         </li>
       </ul>
       <p>We don't sell your personal information to anyone.</p>
@@ -107,10 +105,9 @@ const Privacy = () => (
     <section>
       <h2>5. Data retention</h2>
       <p>
-        We keep account and order data for as long as your account is
-        active, or as needed to resolve disputes and comply with legal
-        obligations. You can request deletion of your account at any time.
-        see Section 6.
+        We keep account and order data for as long as your account is active, or
+        as needed to resolve disputes and comply with legal obligations. You can
+        request deletion of your account at any time. see Section 6.
       </p>
     </section>
 
@@ -119,15 +116,15 @@ const Privacy = () => (
       <p>
         You can delete your account yourself at any time, without asking us
         first: go to <strong>Account settings &rarr; Delete account</strong>.
-        This permanently removes your login, your store profile and your
-        saved payments key. Orders that buyers have already placed are kept,
-        because they are also the buyer&apos;s own record of a purchase.
+        This permanently removes your login, your store profile and your saved
+        payments key. Orders that buyers have already placed are kept, because
+        they are also the buyer&apos;s own record of a purchase.
       </p>
       <p>
-        You can also request a copy of the personal data we hold about you,
-        or ask us to correct it. Email{" "}
-        <a href="mailto:main@habixgroup.top">main@habixgroup.top</a> or use
-        the Contact link, and we&apos;ll action it.
+        You can also request a copy of the personal data we hold about you, or
+        ask us to correct it. Email{" "}
+        <a href="mailto:main@habixgroup.top">main@habixgroup.top</a> or use the
+        Contact link, and we&apos;ll action it.
       </p>
     </section>
 
@@ -142,8 +139,8 @@ const Privacy = () => (
     <section>
       <h2>8. Changes to this policy</h2>
       <p>
-        We'll update the "Last updated" date above whenever this policy
-        changes materially.
+        We'll update the "Last updated" date above whenever this policy changes
+        materially.
       </p>
     </section>
 

@@ -527,7 +527,7 @@ const ProductForm = () => {
         {!UPLOAD_PRESET && (
           <span className="warning">
             Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-                missing). You can still save a product without photos and add them
+            missing). You can still save a product without photos and add them
             later.
           </span>
         )}
@@ -698,7 +698,8 @@ const ProductForm = () => {
                           />
                           <span className="fieldHint">
                             Shown on each ticket and used to protect post-event
-                            admission records. Be sure once set, as changing it once published is not possible
+                            admission records. Be sure once set, as changing it
+                            once published is not possible
                           </span>
                         </div>
                         <div className="item">

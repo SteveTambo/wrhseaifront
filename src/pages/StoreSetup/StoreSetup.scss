@@ -672,7 +672,6 @@
     .storeSetupTypeCol {
       justify-content: flex-end;
     }
-
   }
 
   // Tickets need their own card for the same reason orders do: the ticket
@@ -1423,7 +1422,11 @@
     font-weight: 600;
     color: #555;
     cursor: pointer;
-    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
 
     &:active {
       transform: scale(0.96);

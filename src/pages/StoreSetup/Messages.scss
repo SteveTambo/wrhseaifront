@@ -361,9 +361,20 @@
   display: block;
   border-radius: 5px;
 
-  &--kicker { width: 96px; height: 12px; }
-  &--title { width: 126px; height: 28px; margin-top: 6px; }
-  &--conversationTitle { width: 150px; height: 16px; margin: 16px; }
+  &--kicker {
+    width: 96px;
+    height: 12px;
+  }
+  &--title {
+    width: 126px;
+    height: 28px;
+    margin-top: 6px;
+  }
+  &--conversationTitle {
+    width: 150px;
+    height: 16px;
+    margin: 16px;
+  }
 }
 
 .merchantSkeletonIcon {
@@ -387,11 +398,15 @@
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.7);
 
-    &:last-child { width: 90%; }
+    &:last-child {
+      width: 90%;
+    }
   }
 }
 
-.merchantConversationPanel--skeleton { display: block; }
+.merchantConversationPanel--skeleton {
+  display: block;
+}
 
 .merchantSkeletonBubbles {
   display: flex;
@@ -405,8 +420,13 @@
     height: 34px;
     border-radius: 12px;
 
-    &:nth-child(2) { align-self: flex-end; width: 60%; }
-    &:nth-child(3) { width: 38%; }
+    &:nth-child(2) {
+      align-self: flex-end;
+      width: 60%;
+    }
+    &:nth-child(3) {
+      width: 38%;
+    }
   }
 }
 
@@ -417,18 +437,38 @@
   border-radius: 8px;
 }
 
-@keyframes merchant-spin { to { transform: rotate(360deg); } }
+@keyframes merchant-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes merchant-skeleton {
-  0%, 100% { background-position: 100% 0; }
-  50% { background-position: 0 0; }
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
 }
 @keyframes merchant-message-enter {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes merchant-message-pending {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -438,7 +478,9 @@
   .merchantConversationSkeleton,
   .merchantSkeletonBubbles span,
   .merchantSkeletonComposer,
-  .merchantMessageBubble { animation: none; }
+  .merchantMessageBubble {
+    animation: none;
+  }
 }
 
 .merchantConversationRow {

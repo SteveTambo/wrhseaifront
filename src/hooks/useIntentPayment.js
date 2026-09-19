@@ -3,20 +3,33 @@ import { Connection, Transaction } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
-import { clearStoredWallet, ensureConnected, getStoredWalletId } from "../walletProviders";
+import {
+  clearStoredWallet,
+  ensureConnected,
+  getStoredWalletId,
+} from "../walletProviders";
 
 const MAX_BLOCKHASH_RETRIES = 2;
-const solanaConnection = new Connection(import.meta.env.VITE_SOLANA_RPC, "confirmed");
+const solanaConnection = new Connection(
+  import.meta.env.VITE_SOLANA_RPC,
+  "confirmed",
+);
 
 function isBlockhashExpiredError(error) {
-  return /blockhash not found|block height exceeded/i.test(error?.message || "");
+  return /blockhash not found|block height exceeded/i.test(
+    error?.message || "",
+  );
 }
 
 export default function useIntentPayment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const payIntent = async ({ intentId, walletAddress, paymentMethod = "USDC" }) => {
+  const payIntent = async ({
+    intentId,
+    walletAddress,
+    paymentMethod = "USDC",
+  }) => {
     setError(null);
     if (!intentId || !walletAddress) {
       setError("Please connect your wallet first.");
@@ -34,7 +47,10 @@ export default function useIntentPayment() {
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (error) {
-      if (error.message === "wallet_account_mismatch" || error.message === "wallet_not_installed") {
+      if (
+        error.message === "wallet_account_mismatch" ||
+        error.message === "wallet_not_installed"
+      ) {
         clearStoredWallet();
       }
       setError(
@@ -47,19 +63,25 @@ export default function useIntentPayment() {
     }
 
     try {
-      const buildRes = await makePaymentsRequest.post("/webthree/build-payment-transaction", {
-        intentId,
-        walletAddress,
-        paymentMethod,
-        feeMode: "buyer",
-      });
+      const buildRes = await makePaymentsRequest.post(
+        "/webthree/build-payment-transaction",
+        {
+          intentId,
+          walletAddress,
+          paymentMethod,
+          feeMode: "buyer",
+        },
+      );
       const { transaction: serializedTransaction } = buildRes.data;
       let signature;
 
       for (let attempt = 0; ; attempt++) {
-        const transaction = Transaction.from(Buffer.from(serializedTransaction, "base64"));
+        const transaction = Transaction.from(
+          Buffer.from(serializedTransaction, "base64"),
+        );
         if (attempt > 0) {
-          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          const { blockhash } =
+            await solanaConnection.getLatestBlockhash("confirmed");
           transaction.recentBlockhash = blockhash;
         }
 
@@ -67,19 +89,29 @@ export default function useIntentPayment() {
         try {
           signedTransaction = await provider.signTransaction(transaction);
         } catch (signError) {
-          setError(signError.code === 4001 ? "Transaction cancelled." : "Could not sign the transaction. Please try again.");
+          setError(
+            signError.code === 4001
+              ? "Transaction cancelled."
+              : "Could not sign the transaction. Please try again.",
+          );
           return false;
         }
 
         try {
-          signature = await solanaConnection.sendRawTransaction(signedTransaction.serialize(), {
-            skipPreflight: false,
-            maxRetries: 3,
-          });
+          signature = await solanaConnection.sendRawTransaction(
+            signedTransaction.serialize(),
+            {
+              skipPreflight: false,
+              maxRetries: 3,
+            },
+          );
           await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
         } catch (sendError) {
-          if (isBlockhashExpiredError(sendError) && attempt < MAX_BLOCKHASH_RETRIES) {
+          if (
+            isBlockhashExpiredError(sendError) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
             showToast("That approval took a little long. Retrying…", "info");
             continue;
           }
@@ -87,14 +119,20 @@ export default function useIntentPayment() {
         }
       }
 
-      const verifyRes = await makePaymentsRequest.post("/webthree/verify-payment", {
-        intentId,
-        signature,
-        walletAddress,
-        paymentMethod,
-      });
+      const verifyRes = await makePaymentsRequest.post(
+        "/webthree/verify-payment",
+        {
+          intentId,
+          signature,
+          walletAddress,
+          paymentMethod,
+        },
+      );
       if (!verifyRes.data?.success) {
-        setError(verifyRes.data?.message || "Payment could not be verified. Please try again.");
+        setError(
+          verifyRes.data?.message ||
+            "Payment could not be verified. Please try again.",
+        );
         return false;
       }
       return { success: true, signature };

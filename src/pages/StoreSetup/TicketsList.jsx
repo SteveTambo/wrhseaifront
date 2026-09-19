@@ -343,7 +343,9 @@ const TicketsList = () => {
       setPage(1);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not clear unused tickets.");
+      setError(
+        err?.response?.data?.message || "Could not clear unused tickets.",
+      );
     } finally {
       setArchiving(false);
       setConfirmingArchive(false);

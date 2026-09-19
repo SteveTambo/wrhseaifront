@@ -86,7 +86,10 @@ const InstallApp = () => {
       </button>
 
       {sheetOpen && (
-        <div className="installSheetOverlay" onClick={() => setSheetOpen(false)}>
+        <div
+          className="installSheetOverlay"
+          onClick={() => setSheetOpen(false)}
+        >
           <div
             className="installSheet"
             role="dialog"
@@ -150,7 +153,7 @@ const HomeScreenSteps = ({ browser }) => (
       <li>
         <span className="installStepNum">3</span>
         <span className="installStepText">
-            Tap <b>Add</b>. WRHSE lands on your Home Screen
+          Tap <b>Add</b>. WRHSE lands on your Home Screen
         </span>
       </li>
     </ol>
@@ -165,7 +168,7 @@ const InAppSteps = ({ app, onCopy }) => (
   <>
     <h3 className="installSheetTitle">Open WRHSE in Safari first</h3>
     <p className="installSheetLead">
-              {app}&apos;s built-in browser can&apos;t add apps to your Home Screen.
+      {app}&apos;s built-in browser can&apos;t add apps to your Home Screen.
       only a real browser can.
     </p>
     <ol className="installSteps">

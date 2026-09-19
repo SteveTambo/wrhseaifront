@@ -18,7 +18,12 @@ const EMPTY = { name: "", email: "", message: "" };
 function initialForm(state) {
   const prefill = state?.prefill || {};
   const pick = (key) => (typeof prefill[key] === "string" ? prefill[key] : "");
-  return { ...EMPTY, name: pick("name"), email: pick("email"), message: pick("message") };
+  return {
+    ...EMPTY,
+    name: pick("name"),
+    email: pick("email"),
+    message: pick("message"),
+  };
 }
 
 const Contact = () => {
@@ -66,7 +71,10 @@ const Contact = () => {
     setError("");
     setSending(true);
     try {
-      await sendContactMessage({ ...form, idempotencyKey: submitAttemptRef.current.key });
+      await sendContactMessage({
+        ...form,
+        idempotencyKey: submitAttemptRef.current.key,
+      });
       submitAttemptRef.current = null;
       setSent(true);
       setForm(EMPTY);
@@ -144,7 +152,9 @@ const Contact = () => {
               <label className="contactField">
                 <span>
                   Message
-                  <em className="contactCharCount">{form.message.length}/5000</em>
+                  <em className="contactCharCount">
+                    {form.message.length}/5000
+                  </em>
                 </span>
                 <textarea
                   name="message"

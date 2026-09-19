@@ -32,11 +32,8 @@ import {
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAccount } from "../../api/accountApi";
 import { fetchAreas } from "../../api/marketplaceApi";
-import { fetchMyOrders } from "../../api/storeApi";
-import { getLastSeenOrdersAt } from "../../lib/orderNotifications";
 import { detectCountry } from "../../lib/detectCountry";
 import { showToast } from "../../lib/toastStore";
-import { isSessionEnded } from "../../lib/sessionExpiry";
 import { openExternal, tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
 import {
@@ -93,7 +90,6 @@ const Navbar = () => {
   }, [isAuthenticated]);
   const [areas, setAreas] = useState([]);
   const [countryCode, setCountryCode] = useState("ke");
-  const [newOrdersCount, setNewOrdersCount] = useState(0);
 
   useEffect(() => {
     fetchAreas()
@@ -114,71 +110,6 @@ const Navbar = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
-
-  // Purple badge on the account icon: how many of this merchant's orders
-  // are still PLACED and newer than the last time they opened Store
-  // Setup's Orders tab (OrdersList.jsx clears this on load). Silently
-  // yields 0 for a buyer account with no tenant payments key registered
-  // (fetchMyOrders 403s) — this is a merchant-only nicety, not an error
-  // worth surfacing here. Re-checked on route change too, so the badge
-  // clears immediately on navigating back from Orders rather than
-  // waiting out the poll interval.
-  //
-  // Polled only while the tab is visible, every 10 minutes, and not at all
-  // once an account turns out not to be a merchant. Every check reaches
-  // the database, and Neon only suspends its compute after 5 quiet
-  // minutes: the old 60-second poll, from every signed-in tab (buyers'
-  // included, background tabs included), kept the database awake whenever
-  // anyone signed in had the site open anywhere. Coming back to the tab
-  // re-checks straight away, so a merchant still sees new orders promptly.
-  const notMerchantUserRef = useRef(null);
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setNewOrdersCount(0);
-      return undefined;
-    }
-
-    const NEW_ORDERS_POLL_MS = 10 * 60 * 1000;
-    let cancelled = false;
-    const checkForNewOrders = () => {
-      if (document.hidden || notMerchantUserRef.current === currentUser?.id)
-        return;
-      fetchMyOrders()
-        .then(({ orders }) => {
-          if (cancelled) return;
-          const lastSeen = getLastSeenOrdersAt(currentUser?.id);
-          const count = orders.filter(
-            (o) =>
-              o.status === "PLACED" &&
-              new Date(o.createdAt).getTime() > lastSeen,
-          ).length;
-          setNewOrdersCount(count);
-        })
-        .catch((err) => {
-          // 403: signed in, but no registered tenant — a buyer. Nothing to
-          // badge for this account, so stop asking. An expired token is
-          // also a 403, but that's an ended session (signed out by
-          // lib/sessionExpiry.js), not a buyer: marking it here used to
-          // keep the badge off for the rest of the visit, even after the
-          // merchant signed back in.
-          if (err?.response?.status === 403 && !isSessionEnded(err)) {
-            notMerchantUserRef.current = currentUser?.id;
-          }
-        });
-    };
-    const onVisibilityChange = () => {
-      if (!document.hidden) checkForNewOrders();
-    };
-
-    checkForNewOrders();
-    const interval = setInterval(checkForNewOrders, NEW_ORDERS_POLL_MS);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [isAuthenticated, currentUser?.id, location.pathname]);
 
   // The cart panel hangs off the bottom of the navbar, whose height moves
   // with the status-bar inset on the native build and with the breakpoint.
@@ -720,9 +651,6 @@ const Navbar = () => {
                 title={isAuthenticated ? currentUser?.username : "Account"}
               >
                 <PersonOutlineOutlinedIcon />
-                {newOrdersCount > 0 && (
-                  <span className="accountIconBadge">{newOrdersCount}</span>
-                )}
               </div>
               {accountMenuOpen && (
                 <div

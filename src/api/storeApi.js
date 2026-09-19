@@ -77,6 +77,20 @@ export async function fetchMyProducts() {
   return data.data;
 }
 
+export async function fetchSharedProducts() {
+  const { data } = await writeClient.get("/products/shared", withAccount);
+  return data.data;
+}
+
+export async function shareProduct(productId, userId) {
+  const { data } = await writeClient.post(
+    `/products/${productId}/share`,
+    { userId },
+    withAccount,
+  );
+  return data.data;
+}
+
 export async function fetchProduct(id, config = {}) {
   const { data } = await makeRequest.get(`/products/${id}`, config);
   return data.data;

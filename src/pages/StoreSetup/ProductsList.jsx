@@ -44,9 +44,13 @@ const ProductsList = () => {
       fetchTeamMembers(),
     ]);
 
-    const owned = ownedResult.status === "fulfilled" ? ownedResult.value ?? [] : [];
-    const shared = sharedResult.status === "fulfilled" ? sharedResult.value ?? [] : [];
-    const members = (teamResult.status === "fulfilled" ? teamResult.value ?? [] : [])
+    const owned =
+      ownedResult.status === "fulfilled" ? (ownedResult.value ?? []) : [];
+    const shared =
+      sharedResult.status === "fulfilled" ? (sharedResult.value ?? []) : [];
+    const members = (
+      teamResult.status === "fulfilled" ? (teamResult.value ?? []) : []
+    )
       .filter(Boolean)
       .map((member) => ({
         ...member,
@@ -185,19 +189,19 @@ const ProductsList = () => {
                         sx={{
                           minWidth: 150,
                           width: 150,
-                          '& .MuiOutlinedInput-notchedOutline': {
-                            borderColor: '#d7d7d7',
+                          "& .MuiOutlinedInput-notchedOutline": {
+                            borderColor: "#d7d7d7",
                           },
-                          '& .MuiOutlinedInput-root': {
-                            borderRadius: '10px',
-                            background: '#f3f3f3',
-                            fontSize: '13px',
-                            minHeight: '38px',
-                            color: '#1c1c1c',
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: "10px",
+                            background: "#f3f3f3",
+                            fontSize: "13px",
+                            minHeight: "38px",
+                            color: "#1c1c1c",
                           },
-                          '& .MuiSelect-select': {
-                            paddingTop: '8px',
-                            paddingBottom: '8px',
+                          "& .MuiSelect-select": {
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                           },
                         }}
                       >
@@ -254,7 +258,10 @@ const ProductsList = () => {
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
         <h2>Products</h2>
-        <Link to="/account/store/products/new" className="storeSetupAddProductLink">
+        <Link
+          to="/account/store/products/new"
+          className="storeSetupAddProductLink"
+        >
           <Button variant="contained" className="storeSetupAddProductBtn">
             Add product
           </Button>

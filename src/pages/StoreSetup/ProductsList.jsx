@@ -1,12 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Alert,
-  Button,
-  CircularProgress,
-  MenuItem,
-  Select,
-} from "@mui/material";
+import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
 import {
   fetchMyProducts,
   fetchSharedProducts,
@@ -16,13 +10,14 @@ import {
 import { fetchTeamMembers } from "../../api/accountApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { showToast } from "../../lib/toastStore";
+import "./ProductsList.scss";
 
 // Same toolbar/table language as OrdersList and TicketsList (search box,
 // .storeSetupTable's responsive column rules, the fade-in on tab/search
-// change) — this used to be its own one-off layout (a fixed 440px action
-// column with no small-screen handling at all, plus oversized black tab
-// buttons no other Store Setup page uses), which is what made it look and
-// behave differently from every tab next to it.
+// change), with the Products-only refinements — segmented view switch,
+// quiet row actions, grouped share control — living in ProductsList.scss
+// under .storeSetupProducts so the other Store Setup tabs are untouched.
 const ProductsList = () => {
   const [tab, setTab] = useState("owned");
   const [products, setProducts] = useState(null);
@@ -33,6 +28,7 @@ const ProductsList = () => {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [shareTarget, setShareTarget] = useState({});
   const [sharingId, setSharingId] = useState(null);
+  const [shareSuccessId, setShareSuccessId] = useState(null);
   const [search, setSearch] = useState("");
 
   const load = async () => {
@@ -92,14 +88,45 @@ const ProductsList = () => {
 
   const handleShare = async (productId) => {
     const userId = shareTarget[productId];
-    if (!userId) return;
+    if (!userId || sharingId !== null) return;
+
+    const product = (products || []).find((item) => item.id === productId);
+    const teammate = teamMembers.find((member) => member.userId === userId);
     setSharingId(productId);
+    setShareSuccessId(null);
+
     try {
       await shareProduct(productId, userId);
+      setError(null);
+
+      // The POST is the source of truth. Do not make a second GET request
+      // here: if the follow-up read fails, the old implementation reported
+      // an error even though the share had already been saved successfully.
+      if (product) {
+        setSharedProducts((prev) => {
+          const next = {
+            ...product,
+            sharedBy: "You",
+            isShared: true,
+          };
+          return [next, ...prev.filter((item) => item.id !== productId)];
+        });
+      }
+
       setShareTarget((prev) => ({ ...prev, [productId]: "" }));
-      await load();
+      setShareSuccessId(productId);
+      showToast(
+        teammate?.username
+          ? `“${product?.title || "Product"}” shared with ${teammate.username}.`
+          : "Product shared successfully.",
+        "success",
+      );
+      window.setTimeout(() => setShareSuccessId(null), 700);
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not share that product.");
+      const message =
+        err?.response?.data?.message || "Could not share that product.";
+      setError(message);
+      showToast(message, "error", 5000);
     } finally {
       setSharingId(null);
     }
@@ -123,29 +150,39 @@ const ProductsList = () => {
         <table className="storeSetupTable storeSetupProductsTable">
           <thead>
             <tr>
-              <th className="storeSetupThumbCol"></th>
+              <th className="storeSetupThumbCol">
+                <span className="storeSetupVisuallyHidden">Image</span>
+              </th>
               <th className="storeSetupTitleCol">Title</th>
               <th className="storeSetupPriceCol">Price (USDC)</th>
               <th className="storeSetupQtyCol">Quantity</th>
-              <th className="storeSetupTypeCol">Type</th>
-              {!shared && <th className="storeSetupActionsCol"></th>}
+              {!shared && (
+                <th className="storeSetupActionsCol">
+                  <span className="storeSetupVisuallyHidden">Actions</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {items.map((p) => (
-              <tr key={p.id}>
+              <tr key={p.id} className={shareSuccessId === p.id ? "storeSetupShareSuccess" : ""}>
                 <td className="storeSetupThumb" data-label="">
                   {p.img ? (
-                    <img src={p.img} alt="" />
+                    <img src={p.img} alt="" loading="lazy" />
                   ) : (
                     <span className="storeSetupThumbEmpty" />
                   )}
                 </td>
                 <td className="storeSetupTitleCol" data-label="">
-                  {p.title}
-                  {p.sharedBy && (
-                    <div className="storeSetupOrderMeta">
-                      Shared by {p.sharedBy}
+                  <span className="storeSetupProductTitle" title={p.title}>
+                    {p.title}
+                  </span>
+                  {(p.type === "featured" || p.sharedBy) && (
+                    <div className="storeSetupProductMeta">
+                      {p.type === "featured" && (
+                        <span className="storeSetupProductTag">Featured</span>
+                      )}
+                      {p.sharedBy && <span>Shared by {p.sharedBy}</span>}
                     </div>
                   )}
                 </td>
@@ -155,77 +192,62 @@ const ProductsList = () => {
                 <td className="storeSetupQtyCol" data-label="Qty">
                   {p.quantity ?? "—"}
                 </td>
-                <td className="storeSetupTypeCol" data-label="">
-                  <span className="storeSetupTypeBadge">
-                    {p.type || "normal"}
-                  </span>
-                </td>
                 {!shared && (
                   <td className="storeSetupActionsCol" data-label="">
-                    <div className="storeSetupRowActions storeSetupProductShareRow">
-                      <Link to={`/account/store/products/${p.id}/edit`}>
-                        Edit
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPendingDelete({ id: p.id, title: p.title })
-                        }
-                        disabled={deletingId === p.id}
-                      >
-                        {deletingId === p.id ? "Deleting…" : "Delete"}
-                      </button>
-                      <Select
-                        size="small"
-                        value={shareTarget[p.id] || ""}
-                        onChange={(event) =>
-                          setShareTarget((prev) => ({
-                            ...prev,
-                            [p.id]: event.target.value,
-                          }))
-                        }
-                        displayEmpty
-                        className="storeSetupProductSelect"
-                        sx={{
-                          minWidth: 150,
-                          width: 150,
-                          "& .MuiOutlinedInput-notchedOutline": {
-                            borderColor: "#d7d7d7",
-                          },
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: "10px",
-                            background: "#f3f3f3",
-                            fontSize: "13px",
-                            minHeight: "38px",
-                            color: "#1c1c1c",
-                          },
-                          "& .MuiSelect-select": {
-                            paddingTop: "8px",
-                            paddingBottom: "8px",
-                          },
-                        }}
-                      >
-                        <MenuItem value="">
-                          <em>Share with…</em>
-                        </MenuItem>
-                        {teamMembers.map((member) => (
-                          <MenuItem
-                            key={member.userId || member.id}
-                            value={member.userId || member.id}
-                          >
-                            {member.username}
+                    <div className="storeSetupProductActions">
+                      <div className="storeSetupRowActions">
+                        <Link to={`/account/store/products/${p.id}/edit`}>
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPendingDelete({ id: p.id, title: p.title })
+                          }
+                          disabled={deletingId === p.id}
+                        >
+                          {deletingId === p.id ? "Deleting…" : "Delete"}
+                        </button>
+                      </div>
+                      <div className="storeSetupProductShare">
+                        <Select
+                          size="small"
+                          value={shareTarget[p.id] || ""}
+                          onChange={(event) =>
+                            setShareTarget((prev) => ({
+                              ...prev,
+                              [p.id]: event.target.value,
+                            }))
+                          }
+                          displayEmpty
+                          className="storeSetupProductSelect"
+                          MenuProps={{
+                            PaperProps: { className: "storeSetupProductMenu" },
+                          }}
+                        >
+                          <MenuItem value="">
+                            <em>Share with…</em>
                           </MenuItem>
-                        ))}
-                      </Select>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        className="storeSetupProductShareBtn"
-                        disabled={!shareTarget[p.id] || sharingId === p.id}
-                        onClick={() => handleShare(p.id)}
-                      >
-                        {sharingId === p.id ? "Sharing…" : "Share"}
-                      </Button>
+                          {teamMembers.map((member) => (
+                            <MenuItem
+                              key={member.userId || member.id}
+                              value={member.userId || member.id}
+                            >
+                              {member.username}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                        <button
+                          type="button"
+                          className={`storeSetupProductShareBtn ${
+                            sharingId === p.id ? "isSharing" : ""
+                          }`}
+                          disabled={!shareTarget[p.id] || sharingId === p.id}
+                          onClick={() => handleShare(p.id)}
+                        >
+                          {sharingId === p.id ? "Sharing…" : "Share"}
+                        </button>
+                      </div>
                     </div>
                   </td>
                 )}
@@ -255,23 +277,40 @@ const ProductsList = () => {
   }, [sharedProducts, search]);
 
   return (
-    <div className="storeSetupPanel">
+    <div className="storeSetupPanel storeSetupProducts">
       <div className="storeSetupPanelHeader">
         <h2>Products</h2>
         <Link
           to="/account/store/products/new"
-          className="storeSetupAddProductLink"
+          className="storeSetupProductsAdd"
         >
-          <Button variant="contained" className="storeSetupAddProductBtn">
-            Add product
-          </Button>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M7 1.5v11M1.5 7h11"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+          Add product
         </Link>
       </div>
 
-      <div className="ticketFilters" aria-label="Product view">
+      <div
+        className="ticketFilters storeSetupSegmented"
+        aria-label="Product view"
+      >
         <button
           type="button"
           className={tab === "owned" ? "isActive" : ""}
+          aria-pressed={tab === "owned"}
           onClick={() => setTab("owned")}
         >
           Products
@@ -279,6 +318,7 @@ const ProductsList = () => {
         <button
           type="button"
           className={tab === "shared" ? "isActive" : ""}
+          aria-pressed={tab === "shared"}
           onClick={() => setTab("shared")}
         >
           Shared products
@@ -295,7 +335,7 @@ const ProductsList = () => {
         <div className="storeSetupListToolbar">
           <input
             type="search"
-            className="storeSetupSearch"
+            className="storeSetupSearch storeSetupSearch--soft"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product title"

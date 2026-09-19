@@ -1,0 +1,697 @@
+// Products tab of Store Setup.
+//
+// Everything here is scoped under .storeSetupProducts so the shared
+// .storeSetupTable / .ticketFilters / .storeSetupSearch rules that Orders
+// and Tickets still rely on are left exactly as they were. The look is a
+// quiet, Apple-style list: hairline dividers instead of boxes, one accent
+// (ink), generous rhythm, and controls that only get loud when they can act.
+
+$ink: #1d1d1f;
+$ink-2: #6e6e73;
+$ink-3: #86868b;
+$ink-4: #aeaeb2;
+$fill: #f5f5f7;
+$hairline: rgba(0, 0, 0, 0.08);
+$hairline-soft: rgba(0, 0, 0, 0.06);
+$danger: #d70015;
+$ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+.storeSetupPanel.storeSetupProducts {
+  color: $ink;
+  border-color: $hairline-soft;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.05);
+  -webkit-font-smoothing: antialiased;
+
+  @media (max-width: 680px) {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .storeSetupVisuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  // ── Header ────────────────────────────────────────────────────────────
+  .storeSetupPanelHeader {
+    margin-bottom: 24px;
+    gap: 16px;
+
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: $ink;
+
+      @media (max-width: 480px) {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .storeSetupProductsAdd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 16px 0 14px;
+    border-radius: 999px;
+    background: $ink;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 180ms $ease,
+      transform 180ms $ease;
+
+    @media (hover: hover) {
+      &:hover {
+        background: #3a3a3c;
+      }
+    }
+
+    &:active {
+      background: #000;
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $ink;
+      outline-offset: 3px;
+    }
+  }
+
+  // ── View switch (segmented control) ───────────────────────────────────
+  .storeSetupSegmented {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 2px;
+    padding: 2px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: rgba(118, 118, 128, 0.12);
+    // .ticketFilters scrolls sideways; that would clip the active pill's
+    // shadow and focus ring, and two labels always fit.
+    overflow: visible;
+
+    button {
+      min-height: 32px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: $ink;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition:
+        background-color 200ms $ease,
+        box-shadow 200ms $ease,
+        color 200ms $ease,
+        transform 180ms $ease;
+
+      &.isActive {
+        background: #fff;
+        color: $ink;
+        font-weight: 600;
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.12),
+          0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      }
+
+      &:not(.isActive) {
+        color: $ink-2;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $ink;
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  // ── Search ────────────────────────────────────────────────────────────
+  .storeSetupListToolbar {
+    margin-bottom: 8px;
+  }
+
+  .storeSetupSearch--soft {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 14px 0 40px;
+    border: 0;
+    border-radius: 10px;
+    background-color: $fill;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.6 10.6 3.4 3.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 16px 16px;
+    color: $ink;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 180ms $ease,
+      box-shadow 180ms $ease;
+
+    &::placeholder {
+      color: $ink-3;
+    }
+
+    &:focus {
+      outline: none;
+      background-color: #fff;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.16),
+        0 0 0 4px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (max-width: 680px) {
+      // 16px stops iOS zooming the page when the field is focused.
+      font-size: 16px;
+    }
+  }
+
+  // ── States ────────────────────────────────────────────────────────────
+  .storeSetupEmpty {
+    margin: 0;
+    padding: 56px 16px;
+    text-align: center;
+    color: $ink-3;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .MuiAlert-root {
+    border-radius: 12px;
+  }
+
+  .MuiCircularProgress-root {
+    color: $ink-3;
+  }
+
+  // ── Table (desktop) ───────────────────────────────────────────────────
+  .storeSetupTable {
+    th,
+    td {
+      box-sizing: border-box;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+
+    th {
+      padding-top: 12px;
+      padding-bottom: 12px;
+      color: $ink-3;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      border-bottom: 1px solid $hairline;
+    }
+
+    td {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid $hairline-soft;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    @media (hover: hover) {
+      tbody tr:hover {
+        background: rgba(0, 0, 0, 0.018);
+      }
+    }
+
+    .storeSetupThumbCol {
+      width: 60px;
+    }
+
+    .storeSetupPriceCol {
+      width: 108px;
+    }
+
+    .storeSetupQtyCol {
+      width: 84px;
+    }
+
+    .storeSetupActionsCol {
+      width: 196px;
+    }
+
+    .storeSetupPriceCol {
+      color: $ink;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .storeSetupQtyCol {
+      color: $ink-2;
+      font-size: 15px;
+    }
+
+    // Headers stay quiet: the cells' own weight/size must not leak up
+    // into them (the title cell is semibold), and "Price (USDC)" must not
+    // wrap onto two lines.
+    th.storeSetupTitleCol,
+    th.storeSetupPriceCol,
+    th.storeSetupQtyCol {
+      font-size: 12px;
+      font-weight: 500;
+      color: $ink-3;
+      white-space: nowrap;
+    }
+
+    // Title may take two lines before it is cut: a merchant tells products
+    // apart by name, and one line at this width hid most of it.
+    .storeSetupTitleCol {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      font-weight: 600;
+    }
+  }
+
+  .storeSetupThumb {
+    img,
+    .storeSetupThumbEmpty {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+    }
+
+    img {
+      // A 1px hairline inside the edge so white artwork doesn't bleed into
+      // the panel.
+      outline: 1px solid rgba(0, 0, 0, 0.06);
+      outline-offset: -1px;
+    }
+  }
+
+  .storeSetupThumbEmpty {
+    background: $fill;
+  }
+
+  .storeSetupProductTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: $ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.011em;
+  }
+
+  .storeSetupProductMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    color: $ink-3;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .storeSetupProductTag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: $fill;
+    color: $ink-2;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  // ── Row actions ───────────────────────────────────────────────────────
+  .storeSetupProductActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .storeSetupRowActions {
+    gap: 16px;
+
+    a,
+    button {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      transition: opacity 160ms $ease;
+    }
+
+    a {
+      color: $ink;
+
+      &:focus-visible {
+        outline: 2px solid $ink;
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+    }
+
+    button {
+      color: $danger;
+    }
+
+    @media (hover: hover) {
+      a:hover,
+      button:hover:not(:disabled) {
+        text-decoration: none;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  // Share = one grouped control (recipient + action) rather than a select
+  // and a button that look like two unrelated widgets.
+  .storeSetupProductShare {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    max-width: 196px;
+    height: 32px;
+    border-radius: 9px;
+    background: $fill;
+    box-shadow: inset 0 0 0 1px $hairline-soft;
+    overflow: hidden;
+    transition: box-shadow 180ms $ease;
+
+    &:focus-within {
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+        0 0 0 3px rgba(0, 0, 0, 0.06);
+    }
+  }
+
+  .storeSetupProductSelect.MuiInputBase-root {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border-radius: 0;
+    background: transparent;
+    color: $ink;
+    font-size: 13px;
+    letter-spacing: -0.005em;
+
+    .MuiSelect-select {
+      display: flex;
+      align-items: center;
+      min-height: 0;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 0 24px 0 10px;
+
+      // "Share with…" placeholder
+      em {
+        font-style: normal;
+        color: $ink-3;
+      }
+    }
+
+    .MuiSelect-icon {
+      right: 4px;
+      width: 18px;
+      color: $ink-3;
+    }
+
+    fieldset,
+    &:hover:not(.Mui-disabled) fieldset,
+    &.Mui-focused fieldset {
+      border: 0;
+    }
+  }
+
+.storeSetupShareSuccess {
+    animation: shareRowSuccess 700ms ease;
+  }
+
+  @keyframes shareRowSuccess {
+    0% {
+      background: rgba(22, 163, 74, 0.14);
+      transform: translateX(0);
+    }
+    45% {
+      background: rgba(22, 163, 74, 0.08);
+      transform: translateX(3px);
+    }
+    100% {
+      background: transparent;
+      transform: translateX(0);
+    }
+  }
+
+  .storeSetupProductShareBtn {
+    flex: 0 0 auto;
+    padding: 0 12px;
+    border: 0;
+    border-left: 1px solid $hairline;
+    background: transparent;
+    color: $ink;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    transition:
+      background-color 160ms $ease,
+      color 160ms $ease;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: rgba(0, 0, 0, 0.05);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: rgba(0, 0, 0, 0.09);
+    }
+
+    &:disabled {
+      color: $ink-4;
+      cursor: default;
+    }
+
+    &.isSharing {
+      animation: shareButtonPulse 900ms ease-in-out infinite;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $ink;
+      outline-offset: -2px;
+    }
+  }
+
+  // ── Mobile: each row becomes a small card ─────────────────────────────
+  //
+  //   [thumb]  Title                     $12
+  //            Featured                  62 in stock
+  //   [ Share with…  ▾ | Share ]         Edit   Delete
+  //
+  // The generic 680px rules in StoreSetup.scss turn every table into flex
+  // rows; a grid is used here instead so price/stock stay on the right of
+  // the title and the actions sit on their own line.
+  @media (max-width: 680px) {
+    .storeSetupTable {
+      th,
+      td {
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "thumb title price"
+          "thumb title qty"
+          "actions actions actions";
+        column-gap: 14px;
+        row-gap: 2px;
+        align-items: start;
+        padding: 16px 0;
+        border-bottom: 1px solid $hairline-soft;
+
+        &:last-child {
+          border-bottom: 0;
+        }
+      }
+
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      .storeSetupThumb {
+        grid-area: thumb;
+      }
+
+      .storeSetupTitleCol {
+        grid-area: title;
+        display: block;
+      }
+
+      .storeSetupPriceCol,
+      .storeSetupQtyCol,
+      .storeSetupActionsCol {
+        // Desktop column widths mean nothing to a grid item.
+        width: auto;
+      }
+
+      .storeSetupPriceCol {
+        grid-area: price;
+        display: block;
+        justify-self: end;
+        text-align: right;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+
+      .storeSetupQtyCol {
+        grid-area: qty;
+        display: block;
+        justify-self: end;
+        text-align: right;
+        font-size: 12px;
+        color: $ink-3;
+      }
+
+      .storeSetupActionsCol {
+        grid-area: actions;
+        margin-top: 12px;
+      }
+
+      // Price reads as a price on its own; only stock needs a label.
+      // [data-label] matches the specificity of the generic "Label: value"
+      // rule in StoreSetup.scss that this replaces.
+      td.storeSetupPriceCol[data-label]::before,
+      td.storeSetupQtyCol[data-label]::before {
+        content: none;
+      }
+
+      td.storeSetupQtyCol[data-label]::after {
+        content: " in stock";
+      }
+    }
+
+    .storeSetupProductActions {
+      width: 100%;
+      // Share group first (it grows), Edit/Delete pinned to the right —
+      // the generic mobile rules already give .storeSetupRowActions order 3.
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .storeSetupRowActions {
+      gap: 0;
+      margin: 0 -10px 0 0;
+    }
+
+    .storeSetupProductShare {
+      flex: 1 1 auto;
+      max-width: none;
+      height: 36px;
+    }
+  }
+
+  @keyframes shareButtonPulse {
+    0%,
+    100% {
+      opacity: 0.65;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .storeSetupFilteredContent {
+      animation: none;
+    }
+
+    * {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+// The select's menu renders in a portal, outside .storeSetupProducts.
+.storeSetupProductMenu.MuiPaper-root {
+  margin-top: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+
+  .MuiList-root {
+    padding: 6px;
+  }
+
+  .MuiMenuItem-root {
+    min-height: 34px;
+    border-radius: 7px;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+
+    em {
+      font-style: normal;
+      color: #86868b;
+    }
+
+    &.Mui-selected,
+    &.Mui-selected:hover {
+      background: rgba(0, 0, 0, 0.06);
+      font-weight: 600;
+    }
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+  }
+}

@@ -112,9 +112,7 @@ const Login = () => {
             across Fashion, Merchandise, Accessories and Events, and close it
             when you&apos;re done. Paid in USDC (or $HBX).
           </Typography>
-          <Typography className="loginBrandFootnote">
-            Powered by IVANA Engine
-          </Typography>
+          <Typography className="loginBrandFootnote">Powered by</Typography>
         </Box>
         <Box className="loginFormPanel">
           <Box className="authCard">
@@ -190,9 +188,7 @@ const Login = () => {
           across Fashion, Merchandise, Accessories and Events, and close it when
           you&apos;re done. Paid in USDC (or $HBX).
         </Typography>
-        <Typography className="loginBrandFootnote">
-          Powered by IVANA Engine
-        </Typography>
+        <Typography className="loginBrandFootnote">Powered by</Typography>
       </Box>
 
       <Box className="loginFormPanel">

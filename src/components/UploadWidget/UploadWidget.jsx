@@ -103,7 +103,7 @@ function UploadWidget({ uwConfig, onUpload, onUploadStateChange, hasUrlFallback 
       console.error(
         "[UploadWidget] Cloudinary widget script failed to load from " +
           script.src +
-          ". Likely an ad-blocker/privacy extension blocking this request — check the Network tab " +
+          ". Likely an ad-blocker/privacy extension is blocking this request. Check the Network tab " +
           "for a blocked/failed request to upload-widget.cloudinary.com.",
       ),
     );
@@ -140,7 +140,7 @@ function UploadWidget({ uwConfig, onUpload, onUploadStateChange, hasUrlFallback 
   if (!loaded && loadTimedOut) {
     return (
       <span className="uploadWidgetUnavailable">
-        Uploader unavailable — {hasUrlFallback ? "paste a URL above, or " : ""}
+            Uploader unavailable. {hasUrlFallback ? "Paste a URL above, or " : ""}
         <button
           type="button"
           className="uploadWidgetRetry"

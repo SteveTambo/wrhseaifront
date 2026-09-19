@@ -377,7 +377,7 @@ export default function usePaymentFlow() {
             // Not silent — the buyer is about to see their wallet's
             // approval screen again for the same purchase, which would
             // otherwise look like a bug rather than an automatic retry.
-            showToast("That approval took a little long — retrying…", "info");
+            showToast("That approval took a little long. Retrying…", "info");
             continue;
           }
           throw sendErr;

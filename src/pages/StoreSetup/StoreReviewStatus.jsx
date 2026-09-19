@@ -35,7 +35,7 @@ const STATES = {
     icon: HourglassTopOutlinedIcon,
     title: "Under review",
     body: () =>
-      "Every public store is checked before it's listed. Keep setting up — add your products and categories now. It stays out of the marketplace, but people with your private link can still visit.",
+      "Every public store is checked before it's listed. Keep setting up. Add your products and categories now. It stays out of the marketplace, but people with your private link can still visit.",
     compactTitle: "Your store is under review",
     compactBody: () => "It stays out of the marketplace until approved; your private link still works.",
   },
@@ -53,7 +53,7 @@ const STATES = {
     icon: HighlightOffOutlinedIcon,
     title: "Not approved",
     body: () =>
-      "Your store isn't visible to buyers. Sort out what the review team describes below, then contact support to be reviewed again — saving changes doesn't reopen a review on its own.",
+      "Your store isn't visible to buyers. Sort out what the review team describes below, then contact support to be reviewed again. Saving changes doesn't reopen a review on its own.",
     compactTitle: "Your store isn't listed",
     compactBody: (store) =>
       store.reviewNote || "Buyers can't see it. Contact support if you think this is a mistake.",

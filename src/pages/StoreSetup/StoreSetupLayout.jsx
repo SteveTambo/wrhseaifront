@@ -438,7 +438,7 @@ const StoreSetupLayout = () => {
               <StepCard
                 icon={STEPS[0].icon}
                 title="Set up your store"
-                description="This is how your store appears to buyers browsing the marketplace — pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
+                description="This is how your store appears to buyers browsing the marketplace. Pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
               >
                 <StoreProfileForm
                   hideIntro

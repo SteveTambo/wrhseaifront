@@ -383,11 +383,11 @@ const ProductForm = () => {
     // isn't rendered yet either, so nothing looked wrong: the listing sold
     // and then minted no tickets. Wait for the answer instead of guessing.
     if (isEventListing === null) {
-      setError("Still loading your store details — try again in a moment.");
+      setError("Still loading your store details. Try again in a moment.");
       return;
     }
     if (!isEditMode && storeLookupFailed) {
-      setError("Couldn’t load your store profile — reload before saving.");
+      setError("Couldn’t load your store profile. Reload before saving.");
       return;
     }
 
@@ -396,7 +396,7 @@ const ProductForm = () => {
     // saving the listing with no image and no indication the photo they
     // just chose never made it in.
     if (isUploadingImage) {
-      setError("Still uploading your photo — try again in a moment.");
+      setError("Still uploading your photo. Try again in a moment.");
       return;
     }
 
@@ -519,7 +519,7 @@ const ProductForm = () => {
           <h1>{isEditMode ? "Edit Product" : "Add Product"}</h1>
           <p className="formHeader__subtitle">
             {isEditMode
-              ? "Update the details below — changes go live as soon as you save."
+              ? "Update the details below. Changes go live as soon as you save."
               : "Add what shoppers need to know. Photos go on the right."}
           </p>
         </div>
@@ -527,7 +527,7 @@ const ProductForm = () => {
         {!UPLOAD_PRESET && (
           <span className="warning">
             Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-            missing) — you can still save a product without photos and add them
+                missing). You can still save a product without photos and add them
             later.
           </span>
         )}
@@ -677,7 +677,7 @@ const ProductForm = () => {
                         <p className="productFormWarning">
                           Couldn&apos;t load your store profile, so ticket
                           settings aren&apos;t available. If this is an events
-                          store, reload before saving — otherwise the listing
+                          store. Reload before saving. Otherwise the listing
                           will sell without issuing tickets.
                         </p>
                       </div>

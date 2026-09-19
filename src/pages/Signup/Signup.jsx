@@ -218,7 +218,7 @@ const Signup = () => {
           Create your account
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Sign up first — you'll add your tenant payments API key once
+                Sign up first. You'll add your tenant payments API key once
           you're logged in.
         </Typography>
 

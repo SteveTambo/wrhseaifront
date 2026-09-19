@@ -5,8 +5,8 @@ const Terms = () => (
   <LegalLayout title="Terms of Service" updated="September 7, 2026">
     <p className="legalIntro">
       These Terms of Service ("Terms") govern your access to and use of WRHSE
-      — the website, mobile app, and any related services (together, the
-      "Platform") — operated by Habix Group ("WRHSE", "we", "us"). By
+      The website, mobile app, and any related services (together, the
+      "Platform") are operated by Habix Group ("WRHSE", "we", "us"). By
       creating an account, connecting a wallet, or otherwise using the
       Platform, you agree to these Terms. If you don't agree, don't use the
       Platform.
@@ -19,7 +19,7 @@ const Terms = () => (
         merchants ("Stores") list and sell products directly to buyers.
         Items are paid for in USDC or $HBX via a connected Solana
         wallet. WRHSE provides the storefront, checkout, and payment
-        infrastructure — each Store is responsible for its own product
+        infrastructure. Each Store is responsible for its own product
         listings, descriptions, pricing, fulfillment, shipping, and customer
         service. WRHSE is not the seller of record for products listed by
         third-party Stores.
@@ -50,7 +50,7 @@ const Terms = () => (
         cannot reverse, cancel, or refund a transaction that has already
         settled on-chain. Network congestion, wallet errors, or sending to
         an incorrect address are risks you accept when using the Platform.
-        Prices shown at checkout — including VAT and any transaction fee —
+        Prices shown at checkout, including VAT and any transaction fee,
         reflect the total amount your wallet will be asked to approve.
       </p>
     </section>
@@ -61,7 +61,7 @@ const Terms = () => (
         Once you complete checkout, your order is placed directly with the
         Store(s) that listed the purchased item(s). Shipping timelines,
         return policies, and order fulfillment are set and handled by each
-        individual Store — not by WRHSE.
+        individual Store, not by WRHSE.
       </p>
       <p>
         <strong>WRHSE does not ship anything.</strong> We operate the
@@ -73,7 +73,7 @@ const Terms = () => (
         by that Store.
       </p>
       <p>
-        This means the Store — not WRHSE — is responsible for delivery
+        This means the Store, not WRHSE, is responsible for delivery
         costs, delivery times, customs and import charges, and for anything
         that is lost, delayed, or damaged in transit. If something has gone
         wrong with an order, contact us via the Contact link and we will
@@ -83,8 +83,8 @@ const Terms = () => (
       <p>
         If you're collecting an order in person rather than having it
         shipped, your receipt carries a one-time QR code. The Store scans it
-        when they hand the order over, and that scan — not the time you
-        paid — is what marks the order delivered. Keep your receipt until
+        when they hand the order over, and that scan, not the time you
+        paid, is what marks the order delivered. Keep your receipt until
         you've collected your order; if it's lost before then, contact the
         Store directly.
       </p>
@@ -107,21 +107,21 @@ const Terms = () => (
         no labels, no packaging, no tracking, no insurance, and no returns
         handling. When a buyer orders from you, you receive their delivery
         details in your dashboard and it is on you to get the goods to them
-        — choosing the courier, covering the cost unless you have charged
+        choosing the courier, covering the cost unless you have charged
         for it, meeting whatever timeline you advertised, and dealing with
         anything lost, delayed, damaged, or returned.
       </p>
       <p>
         You are also responsible for making your own delivery terms clear to
-        buyers before they pay — where you ship to, what it costs, and how
-        long it takes — since WRHSE cannot answer any of that on your behalf.
+        buyers before they pay: where you ship to, what it costs, and how
+        long it takes, since WRHSE cannot answer any of that on your behalf.
         Buyers who are let down on delivery will hold you responsible, and
         repeated failures are grounds for suspending a merchant account
         under these Terms.
       </p>
       <p>
         An order is marked delivered only by scanning the QR code on the
-        buyer's receipt as you hand it over — that scan is the record of
+        buyer's receipt as you hand it over. That scan is the record of
         when the order actually changed hands, and it protects you as much
         as the buyer. There is no way to mark an order delivered without
         it.

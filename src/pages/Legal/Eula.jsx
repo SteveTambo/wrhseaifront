@@ -25,8 +25,8 @@ const Eula = () => (
     <section>
       <h2>2. Ownership</h2>
       <p>
-        The App — its code, design, branding, and content (excluding
-        product listings and content supplied by individual Stores) — is
+        The App, including its code, design, branding, and content (excluding
+        product listings and content supplied by individual Stores), is
         owned by Habix Group and protected by intellectual property law.
         This EULA doesn't transfer any ownership rights to you.
       </p>
@@ -54,7 +54,7 @@ const Eula = () => (
     <section>
       <h2>4. Third-party components</h2>
       <p>
-        The App connects to third-party services to function — including
+        The App connects to third-party services to function, including
         Solana wallet apps (e.g. Phantom, Solflare) for payments, and image
         hosting via Cloudinary. Your use of those third-party services is
         also governed by their own terms.

@@ -24,10 +24,10 @@ const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 
 function validateTenantApiKey(key) {
   if (key.length < MIN_TENANT_API_KEY_LENGTH) {
-    return "That doesn't look like a full tenant API key — check you copied the whole thing.";
+    return "That doesn't look like a full tenant API key. Check that you copied the whole thing.";
   }
   if (!BASE64URL_RE.test(key)) {
-    return "That doesn't look like a tenant API key — it should only contain letters, numbers, - and _.";
+    return "That doesn't look like a tenant API key. It should only contain letters, numbers, - and _.";
   }
   return null;
 }
@@ -97,7 +97,7 @@ const AccountPayments = () => {
               Connect your store&apos;s payments
             </Typography>
             <Typography variant="body2" className="paymentsHeaderSubtitle">
-              Paste the IVANA API key you already use for your product catalog —
+              Paste the IVANA API key you already use for your product catalog.
               this registers it so your storefront can create payment intents
               under your own account.
             </Typography>

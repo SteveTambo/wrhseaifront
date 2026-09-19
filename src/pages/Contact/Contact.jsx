@@ -90,7 +90,7 @@ const Contact = () => {
           <div className="contactSuccess">
             <h1>Message sent</h1>
             <p>
-              Thanks for reaching out — we&apos;ll come back to you at the
+              Thanks for reaching out. We&apos;ll come back to you at the
               address you gave us.
             </p>
             <div className="contactSuccessActions">
@@ -112,7 +112,7 @@ const Contact = () => {
               <h1>Contact us</h1>
               <p>
                 A question about an order, a problem with a delivery, or you
-                want to sell on WRHSE — this reaches us either way.
+                want to sell on WRHSE. This reaches us either way.
               </p>
             </header>
 

@@ -29,6 +29,7 @@ import {
 } from "../../api/accountApi";
 import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
+import { showToast } from "../../lib/toastStore";
 
 // Typing the word is deliberate friction. This action destroys the
 // merchant's storefront along with the login, and a dialog whose only
@@ -250,12 +251,15 @@ const Profile = () => {
       const member = await addTeamMember(teamMemberUsername.trim());
       setTeamMembers((prev) => [...prev, member]);
       setTeamMemberUsername("");
-      setTeamSuccess(`${member.username} added to your team.`);
+      const message = `${member.username} added to your team.`;
+      setTeamSuccess(message);
+      showToast(message, "success");
       await loadTeamMembers();
     } catch (err) {
-      setTeamError(
-        err?.response?.data?.message || "Could not add that team member.",
-      );
+      const message =
+        err?.response?.data?.message || "Could not add that team member.";
+      setTeamError(message);
+      showToast(message, "error", 5000);
     } finally {
       setTeamLoading(false);
     }
@@ -269,11 +273,14 @@ const Profile = () => {
       setTeamMembers((prev) =>
         prev.filter((member) => member.id !== teamMemberId),
       );
-      setTeamSuccess("Team member removed.");
+      const message = "Team member removed.";
+      setTeamSuccess(message);
+      showToast(message, "success");
     } catch (err) {
-      setTeamError(
-        err?.response?.data?.message || "Could not remove that team member.",
-      );
+      const message =
+        err?.response?.data?.message || "Could not remove that team member.";
+      setTeamError(message);
+      showToast(message, "error", 5000);
     }
   };
 

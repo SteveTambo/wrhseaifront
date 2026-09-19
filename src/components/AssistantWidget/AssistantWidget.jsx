@@ -36,13 +36,9 @@ const MERCHANT_GREETING = {
   id: "greeting",
   role: "assistant",
   text:
-    "I can help with:\n" +
-    "- Ticket or order status\n" +
-    "- Orders today\n" +
-    "- Tickets sold by event\n" +
-    "- Payments and wallets\n" +
-    "- Shipping and returns\n\n" +
-    "Scan or paste a ticket or order code to check it.",
+    "Hey! Scan or paste a ticket or order code and I'll check its status, or ask things like " +
+    '"how many orders today" or "how many tickets sold for <event>". I can also answer the usual ' +
+    "payments/wallets/shipping/returns questions.",
 };
 
 // ─── Live support ─────────────────────────────────────────────────────────
@@ -510,7 +506,7 @@ const AssistantWidget = () => {
             <div className="assistantSupportStatus" role="status">
               {support.status === "ACTIVE"
                 ? "You're chatting with WRHSE support."
-                : "Waiting for a support agent. You can keep browsing."}
+                : "Waiting for a support agent — you can keep browsing."}
             </div>
           )}
 
@@ -538,7 +534,7 @@ const AssistantWidget = () => {
                               onClick={() => setOpen(false)}
                             >
                               {p.title || "Untitled product"}
-                              {p.price != null && `, $${formatUsdc(p.price)}`}
+                              {p.price != null && ` — $${formatUsdc(p.price)}`}
                             </Link>
                           </li>
                         ))}
@@ -628,7 +624,7 @@ const AssistantWidget = () => {
           open
             ? "Close assistant"
             : hasUnread
-              ? "Open assistant. New message from support"
+              ? "Open assistant — new message from support"
               : "Open assistant"
         }
       >

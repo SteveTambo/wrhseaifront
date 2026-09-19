@@ -5,14 +5,17 @@ import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import MarkChatUnreadOutlinedIcon from "@mui/icons-material/MarkChatUnreadOutlined";
+import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import {
   createMerchantConversation,
   fetchMerchantConversation,
   fetchMerchantConversations,
+  deleteMerchantConversation,
   sendMerchantMessage,
 } from "../../api/merchantMessageApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import "./Messages.scss";
 
 function MessageGraphic() {
@@ -54,25 +57,31 @@ function MessagesSkeleton() {
 }
 
 function Messages() {
+  const PAGE_SIZE = 10;
   const [searchParams] = useSearchParams();
   const currentUser = useSelector(selectCurrentUser);
   const [conversations, setConversations] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     markMerchantActivitySeen("messages", currentUser?.id);
     setLoading(true);
-    fetchMerchantConversations()
-      .then(async (items) => {
+    fetchMerchantConversations({ page, pageSize: PAGE_SIZE })
+      .then(async ({ conversations: items = [], totalCount: total = 0 }) => {
         if (cancelled) return;
         setConversations(items);
+        setTotalCount(total);
         const requestedStoreId = Number(searchParams.get("storeId"));
         const requested = items.find((item) => item.store.id === requestedStoreId);
         if (requested) {
@@ -89,7 +98,7 @@ function Messages() {
             updatedAt: created.updatedAt,
             lastMessage: created.messages?.[created.messages.length - 1] || null,
           }, ...current]);
-        } else if (items[0]) {
+        } else if (items[0] && page === 1) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(items[0].id));
         }
@@ -104,7 +113,31 @@ function Messages() {
         }
       });
     return () => { cancelled = true; };
-  }, [searchParams, currentUser?.id]);
+  }, [searchParams, currentUser?.id, page]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  const handleDeleteConversation = async () => {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteMerchantConversation(pendingDelete.id);
+      const remaining = conversations.filter((item) => item.id !== pendingDelete.id);
+      setConversations(remaining);
+      setTotalCount((count) => Math.max(0, count - 1));
+      if (selected?.id === pendingDelete.id) {
+        setSelected(null);
+        setDraft("");
+      }
+      setPendingDelete(null);
+      if (!remaining.length && page > 1) setPage((current) => current - 1);
+    } catch (deleteError) {
+      setError(deleteError?.response?.data?.error?.message || "Could not delete this conversation.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const selectConversation = async (conversation) => {
     setError(null);
@@ -164,17 +197,34 @@ function Messages() {
               ? conversation.store.name
               : conversation.buyer?.username;
             return (
-              <button
-                type="button"
-                className={`merchantConversation${selected?.id === conversation.id ? " isSelected" : ""}`}
-                key={conversation.id}
-                onClick={() => selectConversation(conversation)}
-              >
-                <strong>{other || "Conversation"}</strong>
-                <span>{conversation.lastMessage?.text || "No messages yet"}</span>
-              </button>
+              <div className="merchantConversationRow" key={conversation.id}>
+                <button
+                  type="button"
+                  className={`merchantConversation${selected?.id === conversation.id ? " isSelected" : ""}`}
+                  onClick={() => selectConversation(conversation)}
+                >
+                  <strong>{other || "Conversation"}</strong>
+                  <span>{conversation.lastMessage?.text || "No messages yet"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="merchantConversationDelete"
+                  aria-label={`Delete conversation with ${other || "this user"}`}
+                  title="Delete conversation"
+                  onClick={() => setPendingDelete(conversation)}
+                >
+                  <DeleteOutlineOutlinedIcon />
+                </button>
+              </div>
             );
           })}
+          {totalPages > 1 && (
+            <div className="merchantConversationPagination" aria-label="Conversation pages">
+              <button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)} aria-label="Previous page">Previous</button>
+              <span>Page {page} of {totalPages}</span>
+              <button type="button" disabled={page === totalPages} onClick={() => setPage((current) => current + 1)} aria-label="Next page">Next</button>
+            </div>
+          )}
         </div>
         <div className="merchantConversationPanel">
           {opening ? (
@@ -212,6 +262,15 @@ function Messages() {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete this conversation?"
+        message="This removes the conversation and its messages for both participants. This cannot be undone."
+        confirmLabel="Delete conversation"
+        busy={deleting}
+        onConfirm={handleDeleteConversation}
+        onClose={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

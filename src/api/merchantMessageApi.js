@@ -1,8 +1,10 @@
 import { makeRequest } from "../makeRequest";
 
-export async function fetchMerchantConversations() {
-  const { data } = await makeRequest.get("/merchant-messages/conversations");
-  return data.conversations || [];
+export async function fetchMerchantConversations({ page = 1, pageSize = 10 } = {}) {
+  const { data } = await makeRequest.get("/merchant-messages/conversations", {
+    params: { page, pageSize },
+  });
+  return data;
 }
 
 export async function createMerchantConversation(storeId) {
@@ -21,4 +23,8 @@ export async function sendMerchantMessage(conversationId, text) {
     { text, clientId: crypto.randomUUID() },
   );
   return data.message;
+}
+
+export async function deleteMerchantConversation(conversationId) {
+  await makeRequest.delete(`/merchant-messages/conversations/${conversationId}`);
 }

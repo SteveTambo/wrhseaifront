@@ -568,7 +568,7 @@ const Navbar = () => {
                     to="/account/store"
                     onClick={closeMobileMenu}
                   >
-                    My store
+                    My Profile
                   </Link>
                   <button
                     className="mobileMenuButton"

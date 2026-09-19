@@ -244,3 +244,199 @@
     max-height: 180px;
   }
 }
+
+.merchantMessagesError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #f0c7c0;
+  border-radius: 8px;
+  background: #fff7f5;
+
+  svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.merchantConversationLoading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #6f7d82;
+  font-size: 13px;
+}
+
+.merchantMessageBubble {
+  animation: merchant-message-enter 220ms ease-out both;
+
+  &--pending {
+    align-self: flex-end;
+    color: #6f7d82;
+    background: #eef7f9;
+    animation: merchant-message-pending 1.1s ease-in-out infinite;
+  }
+}
+
+.merchantMessagesEmpty {
+  display: flex;
+  max-width: 230px;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+
+  strong {
+    color: #3c4a4f;
+    font-size: 14px;
+  }
+
+  span:not(.merchantMessagesGraphicBack) {
+    line-height: 1.45;
+  }
+}
+
+.merchantMessagesGraphic {
+  position: relative;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  place-items: center;
+  border-radius: 18px;
+  color: #0b4a5e;
+  background: #eaf7fb;
+
+  svg {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.merchantMessagesGraphicBack {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.35;
+}
+
+.merchantSpinner {
+  display: block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: merchant-spin 700ms linear infinite;
+
+  &--large {
+    width: 26px;
+    height: 26px;
+    color: #0b4a5e;
+  }
+}
+
+.merchantSkeletonLine,
+.merchantSkeletonIcon,
+.merchantConversationSkeleton,
+.merchantSkeletonBubbles span,
+.merchantSkeletonComposer {
+  background: linear-gradient(100deg, #edf1f2 20%, #f8fafb 38%, #edf1f2 56%);
+  background-size: 220% 100%;
+  animation: merchant-skeleton 1.35s ease-in-out infinite;
+}
+
+.merchantSkeletonLine {
+  display: block;
+  border-radius: 5px;
+
+  &--kicker { width: 96px; height: 12px; }
+  &--title { width: 126px; height: 28px; margin-top: 6px; }
+  &--conversationTitle { width: 150px; height: 16px; margin: 16px; }
+}
+
+.merchantSkeletonIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.merchantConversationSkeleton {
+  display: flex;
+  height: 68px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 10px;
+
+  span {
+    display: block;
+    width: 65%;
+    height: 11px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.7);
+
+    &:last-child { width: 90%; }
+  }
+}
+
+.merchantConversationPanel--skeleton { display: block; }
+
+.merchantSkeletonBubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 18px;
+
+  span {
+    display: block;
+    width: 48%;
+    height: 34px;
+    border-radius: 12px;
+
+    &:nth-child(2) { align-self: flex-end; width: 60%; }
+    &:nth-child(3) { width: 38%; }
+  }
+}
+
+.merchantSkeletonComposer {
+  display: block;
+  height: 42px;
+  margin: 10px;
+  border-radius: 8px;
+}
+
+@keyframes merchant-spin { to { transform: rotate(360deg); } }
+@keyframes merchant-skeleton {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0 0; }
+}
+@keyframes merchant-message-enter {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes merchant-message-pending {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .merchantSpinner,
+  .merchantSkeletonLine,
+  .merchantSkeletonIcon,
+  .merchantConversationSkeleton,
+  .merchantSkeletonBubbles span,
+  .merchantSkeletonComposer,
+  .merchantMessageBubble { animation: none; }
+}

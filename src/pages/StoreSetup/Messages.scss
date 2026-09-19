@@ -440,3 +440,65 @@
   .merchantSkeletonComposer,
   .merchantMessageBubble { animation: none; }
 }
+
+.merchantConversationRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+
+  .merchantConversation {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.merchantConversationDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  flex: 0 0 34px;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background: #fff;
+  color: #8b8b8b;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: #efc4c4;
+    color: #b42318;
+    background: #fff7f7;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.merchantConversationPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 2px 0;
+  color: #777;
+  font-size: 12px;
+
+  button {
+    padding: 6px 8px;
+    border: 1px solid #e4e4e4;
+    border-radius: 7px;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+  }
+}

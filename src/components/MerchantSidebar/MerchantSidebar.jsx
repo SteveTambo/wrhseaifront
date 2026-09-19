@@ -41,12 +41,14 @@ function MerchantSidebar() {
       const [ordersResult, ticketsResult, messagesResult] = await Promise.allSettled([
         fetchMyOrders(),
         fetchMyTickets({ page: 1, pageSize: 100 }),
-        fetchMerchantConversations(),
+        fetchMerchantConversations({ page: 1, pageSize: 50 }),
       ]);
       if (cancelled) return;
       const orders = ordersResult.status === "fulfilled" ? ordersResult.value.orders || [] : [];
       const tickets = ticketsResult.status === "fulfilled" ? ticketsResult.value.tickets || [] : [];
-      const conversations = messagesResult.status === "fulfilled" ? messagesResult.value : [];
+      const conversations = messagesResult.status === "fulfilled"
+        ? messagesResult.value.conversations || []
+        : [];
       const userId = currentUser?.id;
       const orderSeen = getLastSeenOrdersAt(userId);
       const ticketSeen = getLastSeenMerchantActivity("tickets", userId);

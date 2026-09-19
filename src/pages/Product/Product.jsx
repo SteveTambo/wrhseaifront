@@ -266,7 +266,14 @@ const Product = () => {
                 )}
               </div>
               {store && (
-                <Link className="soldBy" to={`/store/${store.tenantSlug}`}>
+                <Link
+                  className="soldBy"
+                  to={
+                    shareToken
+                      ? `/store/private/${shareToken}`
+                      : `/store/${store.tenantSlug}`
+                  }
+                >
                   {store.name}
                 </Link>
               )}

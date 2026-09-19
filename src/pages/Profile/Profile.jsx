@@ -14,12 +14,18 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Tabs,
+  Tab,
+  Stack,
 } from "@mui/material";
 import {
   fetchAccount,
   updateAccount,
   changePassword,
   deleteAccount,
+  fetchTeamMembers,
+  addTeamMember,
+  removeTeamMember,
 } from "../../api/accountApi";
 import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
@@ -56,6 +62,28 @@ const Profile = () => {
   const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+
+  const [activeTab, setActiveTab] = useState("account");
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [teamMemberUsername, setTeamMemberUsername] = useState("");
+  const [teamLoading, setTeamLoading] = useState(false);
+  const [teamError, setTeamError] = useState(null);
+  const [teamSuccess, setTeamSuccess] = useState(null);
+
+  const loadTeamMembers = async () => {
+    try {
+      const members = await fetchTeamMembers();
+      setTeamMembers(members || []);
+    } catch (err) {
+      setTeamError(err?.response?.data?.message || "Could not load your team.");
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "team") {
+      loadTeamMembers();
+    }
+  }, [activeTab]);
 
   // Seed the form from the freshest copy of the account rather than
   // whatever's cached in redux from login time — the user may have
@@ -201,12 +229,58 @@ const Profile = () => {
     deletePassword.length > 0 &&
     deleteConfirmWord.trim() === DELETE_CONFIRMATION_WORD;
 
+  const handleAddTeamMember = async (e) => {
+    e.preventDefault();
+    if (!teamMemberUsername.trim()) return;
+    setTeamError(null);
+    setTeamSuccess(null);
+    setTeamLoading(true);
+    try {
+      const member = await addTeamMember(teamMemberUsername.trim());
+      setTeamMembers((prev) => [...prev, member]);
+      setTeamMemberUsername("");
+      setTeamSuccess(`${member.username} added to your team.`);
+      await loadTeamMembers();
+    } catch (err) {
+      setTeamError(
+        err?.response?.data?.message || "Could not add that team member.",
+      );
+    } finally {
+      setTeamLoading(false);
+    }
+  };
+
+  const handleRemoveTeamMember = async (teamMemberId) => {
+    setTeamError(null);
+    setTeamSuccess(null);
+    try {
+      await removeTeamMember(teamMemberId);
+      setTeamMembers((prev) =>
+        prev.filter((member) => member.id !== teamMemberId),
+      );
+      setTeamSuccess("Team member removed.");
+    } catch (err) {
+      setTeamError(
+        err?.response?.data?.message || "Could not remove that team member.",
+      );
+    }
+  };
+
   return (
     <Box className="authPage">
-      <Box className="authCard" sx={{ maxWidth: 480 }}>
+      <Box className="authCard" sx={{ maxWidth: 720 }}>
         <Typography variant="h5" gutterBottom>
           Account settings
         </Typography>
+
+        <Tabs
+          value={activeTab}
+          onChange={(_, value) => setActiveTab(value)}
+          sx={{ mb: 3 }}
+        >
+          <Tab value="account" label="Account settings" />
+          <Tab value="team" label="My Team" />
+        </Tabs>
 
         {profileError && (
           <Alert severity="error" sx={{ my: 2 }}>
@@ -219,120 +293,211 @@ const Profile = () => {
           </Alert>
         )}
 
-        <form onSubmit={handleProfileSubmit}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Username"
-            name="username"
-            value={profileForm.username}
-            onChange={handleProfileChange}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Email"
-            name="email"
-            type="email"
-            value={profileForm.email}
-            InputProps={{ readOnly: true }}
-            helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
-          />
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
-            <Button type="submit" variant="contained" disabled={profileLoading}>
-              {profileLoading ? <CircularProgress size={22} /> : "Save changes"}
-            </Button>
-            <Button
-              component={Link}
-              to="/contact"
-              state={emailChangeRequest}
-              variant="outlined"
-            >
-              Request an email change
-            </Button>
-          </Box>
-        </form>
+        {activeTab === "account" ? (
+          <>
+            <form onSubmit={handleProfileSubmit}>
+              <TextField
+                fullWidth
+                margin="normal"
+                label="Username"
+                name="username"
+                value={profileForm.username}
+                onChange={handleProfileChange}
+                required
+              />
+              <TextField
+                fullWidth
+                margin="normal"
+                label="Email"
+                name="email"
+                type="email"
+                value={profileForm.email}
+                InputProps={{ readOnly: true }}
+                helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
+              />
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={profileLoading}
+                >
+                  {profileLoading ? (
+                    <CircularProgress size={22} />
+                  ) : (
+                    "Save changes"
+                  )}
+                </Button>
+                <Button
+                  component={Link}
+                  to="/contact"
+                  state={emailChangeRequest}
+                  variant="outlined"
+                >
+                  Request an email change
+                </Button>
+              </Box>
+            </form>
 
-        <Divider sx={{ my: 4 }} />
+            <Divider sx={{ my: 4 }} />
 
-        <Typography variant="h6" gutterBottom>
-          Change password
-        </Typography>
+            <Typography variant="h6" gutterBottom>
+              Change password
+            </Typography>
 
-        {passwordError && (
-          <Alert severity="error" sx={{ my: 2 }}>
-            {passwordError}
-          </Alert>
-        )}
-        {passwordSuccess && (
-          <Alert severity="success" sx={{ my: 2 }}>
-            {passwordSuccess}
-          </Alert>
-        )}
-
-        <form onSubmit={handlePasswordSubmit}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Current password"
-            name="currentPassword"
-            type="password"
-            value={passwordForm.currentPassword}
-            onChange={handlePasswordChange}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label="New password"
-            name="password"
-            type="password"
-            value={passwordForm.password}
-            onChange={handlePasswordChange}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Confirm new password"
-            name="passwordConfirmation"
-            type="password"
-            value={passwordForm.passwordConfirmation}
-            onChange={handlePasswordChange}
-            required
-          />
-          <Button
-            type="submit"
-            variant="outlined"
-            sx={{ mt: 2 }}
-            disabled={passwordLoading}
-          >
-            {passwordLoading ? (
-              <CircularProgress size={22} />
-            ) : (
-              "Update password"
+            {passwordError && (
+              <Alert severity="error" sx={{ my: 2 }}>
+                {passwordError}
+              </Alert>
             )}
-          </Button>
-        </form>
+            {passwordSuccess && (
+              <Alert severity="success" sx={{ my: 2 }}>
+                {passwordSuccess}
+              </Alert>
+            )}
 
-        <Divider sx={{ my: 4 }} />
+            <form onSubmit={handlePasswordSubmit}>
+              <TextField
+                fullWidth
+                margin="normal"
+                label="Current password"
+                name="currentPassword"
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+              <TextField
+                fullWidth
+                margin="normal"
+                label="New password"
+                name="password"
+                type="password"
+                value={passwordForm.password}
+                onChange={handlePasswordChange}
+                required
+              />
+              <TextField
+                fullWidth
+                margin="normal"
+                label="Confirm new password"
+                name="passwordConfirmation"
+                type="password"
+                value={passwordForm.passwordConfirmation}
+                onChange={handlePasswordChange}
+                required
+              />
+              <Button
+                type="submit"
+                variant="outlined"
+                sx={{ mt: 2 }}
+                disabled={passwordLoading}
+              >
+                {passwordLoading ? (
+                  <CircularProgress size={22} />
+                ) : (
+                  "Update password"
+                )}
+              </Button>
+            </form>
 
-        <Typography variant="h6" gutterBottom>
-          Delete account
-        </Typography>
-        <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-          Permanently deletes your login, your store profile and your saved
-          payments key. This can't be undone. Orders buyers have already placed
-          are kept as their purchase record.
-        </Typography>
-        <Button
-          variant="outlined"
-          color="error"
-          onClick={() => setDeleteOpen(true)}
-        >
-          Delete my account
-        </Button>
+            <Divider sx={{ my: 4 }} />
+
+            <Typography variant="h6" gutterBottom>
+              Delete account
+            </Typography>
+            <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
+              Permanently deletes your login, your store profile and your saved
+              payments key. This can't be undone. Orders buyers have already
+              placed are kept as their purchase record.
+            </Typography>
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => setDeleteOpen(true)}
+            >
+              Delete my account
+            </Button>
+          </>
+        ) : (
+          <Stack spacing={3}>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              Add team members and share products so they can scan the event
+              list you assign them.
+            </Typography>
+
+            {teamError && <Alert severity="error">{teamError}</Alert>}
+            {teamSuccess && <Alert severity="success">{teamSuccess}</Alert>}
+
+            <Box
+              component="form"
+              onSubmit={handleAddTeamMember}
+              sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
+            >
+              <TextField
+                label="Username"
+                value={teamMemberUsername}
+                onChange={(e) => setTeamMemberUsername(e.target.value)}
+                size="small"
+                sx={{ flex: 1, minWidth: 220 }}
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={teamLoading || !teamMemberUsername.trim()}
+              >
+                {teamLoading ? <CircularProgress size={18} /> : "Add member"}
+              </Button>
+            </Box>
+
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                Team members
+              </Typography>
+              {teamMembers.length === 0 ? (
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  No team members yet.
+                </Typography>
+              ) : (
+                <Stack spacing={1}>
+                  {teamMembers.map((member) => (
+                    <Box
+                      key={member.id}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 1,
+                        p: 1.5,
+                      }}
+                    >
+                      <Box>
+                        <Typography variant="subtitle2">
+                          {member.username}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          sx={{ color: "text.secondary" }}
+                        >
+                          {member.email}
+                        </Typography>
+                      </Box>
+                      <Button
+                        color="error"
+                        variant="outlined"
+                        size="small"
+                        onClick={() => handleRemoveTeamMember(member.id)}
+                      >
+                        Remove
+                      </Button>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          </Stack>
+        )}
       </Box>
 
       {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,

@@ -467,7 +467,7 @@ const AssistantWidget = () => {
             <div className="assistantSupportStatus" role="status">
               {support.status === "ACTIVE"
                 ? "You're chatting with WRHSE support."
-                : "Waiting for a support agent — you can keep browsing."}
+                : "Waiting for a support agent. You can keep browsing."}
             </div>
           )}
 
@@ -489,7 +489,7 @@ const AssistantWidget = () => {
                           <li key={p.id}>
                             <Link to={`/product/${p.id}`} onClick={() => setOpen(false)}>
                               {p.title || "Untitled product"}
-                              {p.price != null && ` — $${formatUsdc(p.price)}`}
+                              {p.price != null && `, $${formatUsdc(p.price)}`}
                             </Link>
                           </li>
                         ))}
@@ -570,7 +570,7 @@ const AssistantWidget = () => {
         className="assistantLauncher"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={
-          open ? "Close assistant" : hasUnread ? "Open assistant — new message from support" : "Open assistant"
+          open ? "Close assistant" : hasUnread ? "Open assistant. New message from support" : "Open assistant"
         }
       >
         {open ? <CloseIcon /> : <ChatBubbleOutlineOutlinedIcon />}

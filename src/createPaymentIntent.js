@@ -89,7 +89,7 @@ export async function createPaymentIntent({ customer, lineItems, merchantReferen
   const url = import.meta.env.VITE_CREATE_INTENT_URL;
   if (!url) {
     throw new Error(
-      "VITE_CREATE_INTENT_URL is not set — point it at your apiwrhse deployment's /api/webthree/create-payment-intent route.",
+      "VITE_CREATE_INTENT_URL is not set. Point it at your apiwrhse deployment's /api/webthree/create-payment-intent route.",
     );
   }
 

@@ -61,7 +61,7 @@ const InstallApp = () => {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.origin);
-      showToast("Link copied — paste it into Safari", "success");
+      showToast("Link copied. Paste it into Safari", "success");
     } catch {
       // Clipboard access is refused outright in some embedded browsers.
       showToast("Long-press the address bar to copy the link.", "info", 5000);
@@ -150,7 +150,7 @@ const HomeScreenSteps = ({ browser }) => (
       <li>
         <span className="installStepNum">3</span>
         <span className="installStepText">
-          Tap <b>Add</b> — WRHSE lands on your Home Screen
+            Tap <b>Add</b>. WRHSE lands on your Home Screen
         </span>
       </li>
     </ol>
@@ -165,7 +165,7 @@ const InAppSteps = ({ app, onCopy }) => (
   <>
     <h3 className="installSheetTitle">Open WRHSE in Safari first</h3>
     <p className="installSheetLead">
-      {app}&apos;s built-in browser can&apos;t add apps to your Home Screen —
+              {app}&apos;s built-in browser can&apos;t add apps to your Home Screen.
       only a real browser can.
     </p>
     <ol className="installSteps">

@@ -61,7 +61,7 @@ const Area = () => {
   useDocumentMeta({
     title: area?.name,
     description: area?.name
-      ? `Browse ${area.name} storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.`
+      ? `Browse ${area.name} storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.`
       : undefined,
     path: `/area/${slug}`,
   });
@@ -181,7 +181,7 @@ const Area = () => {
               </div>
             </SkeletonTheme>
           ) : stores.length === 0 ? (
-            <p className="areaEmpty">No stores here yet — check back soon.</p>
+            <p className="areaEmpty">No stores here yet. Check back soon.</p>
           ) : (
             <div className="areaStoreScroller" ref={storeScrollerRef}>
               {stores.map((store) => (

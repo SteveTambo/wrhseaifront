@@ -7,7 +7,7 @@ const Privacy = () => (
       This Privacy Policy explains what information WRHSE (operated by
       Habix Group) collects when you use our website and app, why we
       collect it, and who we share it with. We collect meaningfully less
-      than a typical e-commerce site — we never see your card or bank
+      than a typical e-commerce site. We never see your card or bank
       details, since payment happens directly through your own connected
       Solana wallet.
     </p>
@@ -20,13 +20,13 @@ const Privacy = () => (
       </p>
       <p>
         <strong>Order information:</strong> full name, email, phone number,
-        and delivery location — entered at checkout so a Store can fulfill
+        and delivery location, entered at checkout so a Store can fulfill
         your order.
       </p>
       <p>
         <strong>Wallet information:</strong> your public wallet address,
         once you connect a Solana wallet. We never receive or store your
-        private keys or seed phrase — that's held entirely by your wallet
+        private keys or seed phrase. That's held entirely by your wallet
         app (Phantom, Solflare, etc.).
       </p>
       <p>
@@ -63,23 +63,23 @@ const Privacy = () => (
       </p>
       <ul>
         <li>
-          <strong>The Store you're buying from</strong> — your order details,
+          <strong>The Store you're buying from</strong>. Your order details,
           so they can fulfill it
         </li>
         <li>
-          <strong>Our payments processor</strong> (ivanaservertenant) — to
+          <strong>Our payments processor</strong> (ivanaservertenant), to
           build and verify the on-chain transaction for your order
         </li>
         <li>
-          <strong>Cloudinary</strong> — hosts product images; no personal
+          <strong>Cloudinary</strong> hosts product images. No personal
           data is sent here
         </li>
         <li>
-          <strong>Resend</strong> — sends transactional emails (password
+          <strong>Resend</strong> sends transactional emails (password
           resets, order confirmations) on our behalf
         </li>
         <li>
-          <strong>Sentry</strong> — receives an automatic error report when
+          <strong>Sentry</strong> receives an automatic error report when
           something breaks on the website, in the app or on our servers:
           what failed, the page or request it happened on, and your browser
           and device type. Login cookies, form contents, ticket and order
@@ -87,7 +87,7 @@ const Privacy = () => (
           don&apos;t attach your name or contact details to it
         </li>
         <li>
-          <strong>Solana RPC providers</strong> (e.g. Alchemy) — read your
+          <strong>Solana RPC providers</strong> (e.g. Alchemy) read your
           wallet's public token balances so we can display them; this is
           public on-chain data
         </li>
@@ -109,7 +109,7 @@ const Privacy = () => (
       <p>
         We keep account and order data for as long as your account is
         active, or as needed to resolve disputes and comply with legal
-        obligations. You can request deletion of your account at any time —
+        obligations. You can request deletion of your account at any time.
         see Section 6.
       </p>
     </section>

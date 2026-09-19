@@ -15,6 +15,7 @@ import TicketScanner, {
 } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ListPager from "./ListPager";
+import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 
 // Ten, not 25: an order card is tall on a phone, and 25 of them was a long
 // scroll before any page controls appeared at all.
@@ -404,7 +405,7 @@ const OrdersList = () => {
                       <div className="storeSetupOrderTx" title={o.txSignature}>
                         Tx:{" "}
                         <a
-                          href={`https://solscan.io/tx/${o.txSignature}`}
+                          href={buildSolscanTxUrl(o.txSignature)}
                           target="_blank"
                           rel="noopener noreferrer"
                         >

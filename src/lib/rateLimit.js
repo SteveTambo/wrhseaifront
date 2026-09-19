@@ -24,8 +24,16 @@
 export function createRateLimiter({ windowMs = 60_000, max = 300, maxKeys = 5000 } = {}) {
   const buckets = new Map();
 
+  const sweepExpired = (now) => {
+    for (const [key, bucket] of buckets.entries()) {
+      if (now >= bucket.resetAt) buckets.delete(key);
+    }
+  };
+
   return function check(key) {
     const now = Date.now();
+    sweepExpired(now);
+
     let bucket = buckets.get(key);
 
     if (!bucket || now >= bucket.resetAt) {

@@ -28,18 +28,31 @@ const ProductsList = () => {
   const [shareTarget, setShareTarget] = useState({});
   const [sharingId, setSharingId] = useState(null);
 
-  const load = () => {
+  const load = async () => {
     setError(null);
-    Promise.all([fetchMyProducts(), fetchSharedProducts(), fetchTeamMembers()])
-      .then(([owned, shared, members]) => {
-        setProducts(owned);
-        setSharedProducts(shared);
-        setTeamMembers(members || []);
-      })
-      .catch((err) => setError(err.message || "Could not load your products."));
+
+    const [ownedResult, sharedResult, teamResult] = await Promise.allSettled([
+      fetchMyProducts(),
+      fetchSharedProducts(),
+      fetchTeamMembers(),
+    ]);
+
+    const owned = ownedResult.status === "fulfilled" ? ownedResult.value ?? [] : [];
+    const shared = sharedResult.status === "fulfilled" ? sharedResult.value ?? [] : [];
+    const members = teamResult.status === "fulfilled" ? teamResult.value ?? [] : [];
+
+    setProducts(owned);
+    setSharedProducts(shared);
+    setTeamMembers(members);
+
+    if (ownedResult.status === "rejected") {
+      setError("Could not load your products.");
+    }
   };
 
-  useEffect(load, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   const handleDelete = async () => {
     if (!pendingDelete) return;

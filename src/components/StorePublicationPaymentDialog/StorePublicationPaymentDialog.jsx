@@ -74,14 +74,26 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
         txSignature: result.signature,
         walletAddress: localStorage.getItem("walletAddress"),
         customer,
-        items: [{ quantity: 1, title: "Public store application fee", unitPriceUsdc: 15 }],
+        items: [
+          {
+            quantity: 1,
+            title: "Public store application fee",
+            unitPriceUsdc: 15,
+          },
+        ],
         totals: { subtotal: 15, vat: 0, fee: 0, total: 15 },
       };
       setReceipt(completedReceipt);
-      await onPaid({ intentId: intent.intentId, txSignature: result.signature });
+      await onPaid({
+        intentId: intent.intentId,
+        txSignature: result.signature,
+      });
       setStep("SUCCESS");
     } catch (paymentError) {
-      setError(paymentError?.response?.data?.message || "Could not start the payment. Please try again.");
+      setError(
+        paymentError?.response?.data?.message ||
+          "Could not start the payment. Please try again.",
+      );
     } finally {
       setProcessingStep(null);
     }
@@ -113,7 +125,12 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
             <Typography variant="h6" className="paymentDialogTitle">
               WRHSE Payment Checkout
             </Typography>
-            <button type="button" className="paymentDialogClose" onClick={close} aria-label="Close">
+            <button
+              type="button"
+              className="paymentDialogClose"
+              onClick={close}
+              aria-label="Close"
+            >
               <CloseIcon fontSize="small" />
             </button>
           </div>
@@ -122,16 +139,30 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               <span className="walletStatusLabel">Application</span>
               <span className="walletStatusValue">Public store listing</span>
             </Box>
-            {(error || paymentFlow.error) && <Alert severity="error" sx={{ mb: 2 }}>{error || paymentFlow.error}</Alert>}
+            {(error || paymentFlow.error) && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {error || paymentFlow.error}
+              </Alert>
+            )}
             {isProcessing && (
-              <Box className="paymentProcessing" role="status" aria-live="polite">
+              <Box
+                className="paymentProcessing"
+                role="status"
+                aria-live="polite"
+              >
                 <CircularProgress size={28} thickness={4} />
                 <Box>
                   <Typography className="paymentProcessingTitle">
-                    {processingStep === "wallet" ? "Approve in your wallet" : processingStep === "verifying" ? "Verifying payment" : "Preparing payment"}
+                    {processingStep === "wallet"
+                      ? "Approve in your wallet"
+                      : processingStep === "verifying"
+                        ? "Verifying payment"
+                        : "Preparing payment"}
                   </Typography>
                   <Typography className="paymentProcessingText">
-                    {processingStep === "wallet" ? "Confirm the transaction to continue." : "Please keep this window open."}
+                    {processingStep === "wallet"
+                      ? "Confirm the transaction to continue."
+                      : "Please keep this window open."}
                   </Typography>
                 </Box>
               </Box>
@@ -154,7 +185,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               )}
             </Box>
             <FormControl fullWidth margin="dense" className="modernField">
-              <InputLabel id="publication-payment-method-label">Pay with</InputLabel>
+              <InputLabel id="publication-payment-method-label">
+                Pay with
+              </InputLabel>
               <Select
                 labelId="publication-payment-method-label"
                 label="Pay with"
@@ -167,12 +200,23 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               </Select>
             </FormControl>
             <Typography variant="body2" color="text.secondary">
-              Your payment is sent to WRHSE and your store is submitted for public review after the transaction is verified.
+              Your payment is sent to WRHSE and your store is submitted for
+              public review after the transaction is verified.
             </Typography>
           </DialogContent>
           <DialogActions className="paymentDialogActions">
-            <Button className="paymentCancelBtn" onClick={close} disabled={isProcessing}>Cancel</Button>
-            <Button className="paymentDoneBtn" onClick={pay} disabled={isProcessing}>
+            <Button
+              className="paymentCancelBtn"
+              onClick={close}
+              disabled={isProcessing}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="paymentDoneBtn"
+              onClick={pay}
+              disabled={isProcessing}
+            >
               {isProcessing ? (
                 <CircularProgress size={16} color="inherit" />
               ) : (
@@ -186,31 +230,68 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       {step === "SUCCESS" && (
         <>
           <div className="paymentDialogHeader paymentDialogHeader--minimal">
-            <button type="button" className="paymentDialogClose" onClick={close} aria-label="Close">
+            <button
+              type="button"
+              className="paymentDialogClose"
+              onClick={close}
+              aria-label="Close"
+            >
               <CloseIcon fontSize="small" />
             </button>
           </div>
           <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
-            <Box display="flex" flexDirection="column" alignItems="center" textAlign="center" py={1} gap={1.5}>
-              <CheckCircleOutlineIcon sx={{ fontSize: 56, color: "success.main" }} />
-              <Typography variant="h5" fontWeight={700}>Payment Successful!</Typography>
+            <Box
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              textAlign="center"
+              py={1}
+              gap={1.5}
+            >
+              <CheckCircleOutlineIcon
+                sx={{ fontSize: 56, color: "success.main" }}
+              />
+              <Typography variant="h5" fontWeight={700}>
+                Payment Successful!
+              </Typography>
               <Typography variant="body1" color="text.secondary">
-                Your {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
+                Your{" "}
+                {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
                   ? `${(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE).toFixed(6)} HBX`
-                  : "15 USDC"} application fee was confirmed. A receipt has been sent to your account email.
+                  : "15 USDC"}{" "}
+                application fee was confirmed. A receipt has been sent to your
+                account email.
               </Typography>
               {receipt?.txSignature && (
                 <Typography variant="caption" color="text.disabled">
-                  Tx: <Link href={buildSolscanTxUrl(receipt.txSignature)} target="_blank" rel="noopener noreferrer" underline="hover">{receipt.txSignature.slice(0, 16)}…</Link>
+                  Tx:{" "}
+                  <Link
+                    href={buildSolscanTxUrl(receipt.txSignature)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    underline="hover"
+                  >
+                    {receipt.txSignature.slice(0, 16)}…
+                  </Link>
                 </Typography>
               )}
             </Box>
           </DialogContent>
           <DialogActions className="paymentDialogActions paymentSuccessActions">
-            <Button className="paymentDoneBtn" onClick={downloadReceipt} disabled={downloadingReceipt}>
-              {downloadingReceipt ? <CircularProgress size={16} color="inherit" /> : "Download receipt copy"}
+            <Button
+              className="paymentDoneBtn"
+              onClick={downloadReceipt}
+              disabled={downloadingReceipt}
+            >
+              {downloadingReceipt ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                "Download receipt copy"
+              )}
             </Button>
-            <Button className="paymentCancelBtn" onClick={close}>Done</Button>
+            <Button className="paymentCancelBtn" onClick={close}>
+              Done
+            </Button>
           </DialogActions>
         </>
       )}

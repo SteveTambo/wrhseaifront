@@ -33,13 +33,16 @@ const manifestLimiter = createRateLimiter({ windowMs: 60_000, max: 120 });
 const ssrLimiter = createRateLimiter({ windowMs: 60_000, max: 300 });
 
 function tooManyRequests(retryAfterSeconds, request) {
-  return applySecurityHeaders(new Response("Too Many Requests", {
-    status: 429,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Retry-After": String(retryAfterSeconds),
-    },
-  }), { request });
+  return applySecurityHeaders(
+    new Response("Too Many Requests", {
+      status: 429,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Retry-After": String(retryAfterSeconds),
+      },
+    }),
+    { request },
+  );
 }
 
 export default {
@@ -57,7 +60,8 @@ export default {
       const url = new URL(request.url);
       if (url.pathname === STORE_MANIFEST_PATH) {
         const limit = manifestLimiter(clientIp);
-        if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds, request);
+        if (!limit.allowed)
+          return tooManyRequests(limit.retryAfterSeconds, request);
 
         const manifest = buildStoreManifest(url.searchParams);
         if (!manifest) {
@@ -66,7 +70,7 @@ export default {
               status: 404,
               headers: { "Content-Type": "text/plain; charset=utf-8" },
             }),
-            { request }
+            { request },
           );
         }
         return applySecurityHeaders(
@@ -76,28 +80,32 @@ export default {
               "Cache-Control": STORE_MANIFEST_CACHE_CONTROL,
             },
           }),
-          { request }
+          { request },
         );
       }
 
       // Everything past this point is a real SSR render — generous but
       // non-trivial cost per request, hence the limiter.
       const ssrLimit = ssrLimiter(clientIp);
-      if (!ssrLimit.allowed) return tooManyRequests(ssrLimit.retryAfterSeconds, request);
+      if (!ssrLimit.allowed)
+        return tooManyRequests(ssrLimit.retryAfterSeconds, request);
 
       const rendered = await render(request.url);
 
       if (rendered.response) {
         const location = rendered.response.headers.get("Location") || "/";
         return applySecurityHeaders(
-          Response.redirect(new URL(location, request.url), rendered.response.status),
-          { request }
+          Response.redirect(
+            new URL(location, request.url),
+            rendered.response.status,
+          ),
+          { request },
         );
       }
 
       let html = ssrTemplate.replace(
         '<div id="root"></div>',
-        `<div id="root">${rendered.html || ""}</div>`
+        `<div id="root">${rendered.html || ""}</div>`,
       );
       // Emotion's extracted styles belong in <head>; without this they'd be
       // inline <style> children next to each styled element, which the
@@ -108,7 +116,9 @@ export default {
 
       const routeMeta = injectRouteMetaIntoHtml(html, request.url);
       const meta = new URL(request.url).pathname;
-      const shouldNoindex = /^\/((store\/private\/)|verify\/|collect\/)/.test(meta);
+      const shouldNoindex = /^\/((store\/private\/)|verify\/|collect\/)/.test(
+        meta,
+      );
       const headers = { "Content-Type": "text/html; charset=utf-8" };
       if (shouldNoindex) headers["X-Robots-Tag"] = "noindex, nofollow";
 
@@ -121,7 +131,7 @@ export default {
           status: rendered.status || 200,
           headers,
         }),
-        { request }
+        { request },
       );
     } catch (err) {
       // Unlike server.js (a local dev server), don't leak the stack trace to
@@ -132,7 +142,7 @@ export default {
           status: 500,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         }),
-        { request }
+        { request },
       );
     }
   },

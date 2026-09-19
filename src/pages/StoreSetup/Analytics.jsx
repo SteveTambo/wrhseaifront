@@ -17,7 +17,14 @@ const SCOPE_OPTIONS = [
   { value: "GLOBAL", label: "Global" },
 ];
 
-const AREA_COLORS = ["#f05a47", "#f0a23b", "#168b68", "#2f6f91", "#7d5ca6", "#c25b83"];
+const AREA_COLORS = [
+  "#f05a47",
+  "#f0a23b",
+  "#168b68",
+  "#2f6f91",
+  "#7d5ca6",
+  "#c25b83",
+];
 
 function money(value) {
   return `$${formatUsdc(Number(value) || 0)}`;
@@ -85,7 +92,8 @@ function TrendChart({ timeline }) {
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
   const points = values.map((value, index) => {
-    const x = padding.left + (index / Math.max(values.length - 1, 1)) * plotWidth;
+    const x =
+      padding.left + (index / Math.max(values.length - 1, 1)) * plotWidth;
     const y = padding.top + plotHeight - (value / max) * plotHeight;
     return `${x},${y}`;
   });
@@ -94,19 +102,35 @@ function TrendChart({ timeline }) {
     ...points,
     `${padding.left + plotWidth},${height - padding.bottom}`,
   ].join(" ");
-  const labelIndexes = values.length <= 7
-    ? values.map((_, index) => index)
-    : [0, Math.floor((values.length - 1) / 2), values.length - 1];
+  const labelIndexes =
+    values.length <= 7
+      ? values.map((_, index) => index)
+      : [0, Math.floor((values.length - 1) / 2), values.length - 1];
 
   return (
     <div className="analyticsTrendChart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Sales trend">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Sales trend"
+      >
         {[0, 0.5, 1].map((ratio) => {
           const y = padding.top + plotHeight * ratio;
           return (
             <g key={ratio}>
-              <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="analyticsGridLine" />
-              <text x={padding.left - 9} y={y + 4} textAnchor="end" className="analyticsAxisLabel">
+              <line
+                x1={padding.left}
+                x2={width - padding.right}
+                y1={y}
+                y2={y}
+                className="analyticsGridLine"
+              />
+              <text
+                x={padding.left - 9}
+                y={y + 4}
+                textAnchor="end"
+                className="analyticsAxisLabel"
+              >
                 {money(max * (1 - ratio))}
               </text>
             </g>
@@ -117,7 +141,13 @@ function TrendChart({ timeline }) {
         {labelIndexes.map((index) => {
           const [x] = points[index].split(",");
           return (
-            <text key={index} x={x} y={height - 10} textAnchor="middle" className="analyticsAxisLabel">
+            <text
+              key={index}
+              x={x}
+              y={height - 10}
+              textAnchor="middle"
+              className="analyticsAxisLabel"
+            >
               {timeline[index].date.slice(5)}
             </text>
           );
@@ -169,7 +199,11 @@ const Analytics = () => {
   }, []);
 
   const areaTotal = useMemo(
-    () => (data?.areas || []).reduce((total, area) => total + Number(area.sales || 0), 0),
+    () =>
+      (data?.areas || []).reduce(
+        (total, area) => total + Number(area.sales || 0),
+        0,
+      ),
     [data],
   );
   const donut = useMemo(() => {
@@ -178,7 +212,12 @@ const Analytics = () => {
       const share = areaTotal ? (Number(area.sales || 0) / areaTotal) * 100 : 0;
       const slice = `${AREA_COLORS[index % AREA_COLORS.length]} ${cursor}% ${cursor + share}%`;
       cursor += share;
-      return { ...area, share, slice, color: AREA_COLORS[index % AREA_COLORS.length] };
+      return {
+        ...area,
+        share,
+        slice,
+        color: AREA_COLORS[index % AREA_COLORS.length],
+      };
     });
   }, [areaTotal, data]);
 
@@ -190,7 +229,11 @@ const Analytics = () => {
           <h2>Know what is moving.</h2>
           <p>See where your store is selling and how momentum is building.</p>
         </div>
-        <div className="analyticsRange" role="group" aria-label="Analytics date range">
+        <div
+          className="analyticsRange"
+          role="group"
+          aria-label="Analytics date range"
+        >
           {RANGE_OPTIONS.map((option) => (
             <button
               type="button"
@@ -202,7 +245,11 @@ const Analytics = () => {
             </button>
           ))}
         </div>
-        <div className="analyticsRange analyticsScopeRange" role="group" aria-label="Sales scope">
+        <div
+          className="analyticsRange analyticsScopeRange"
+          role="group"
+          aria-label="Sales scope"
+        >
           {SCOPE_OPTIONS.map((option) => (
             <button
               type="button"
@@ -218,7 +265,9 @@ const Analytics = () => {
 
       {error && <Alert severity="error">{error}</Alert>}
       {loading && !data ? (
-        <div className="analyticsLoading"><CircularProgress size={28} /></div>
+        <div className="analyticsLoading">
+          <CircularProgress size={28} />
+        </div>
       ) : (
         <div key={`${days}-${scope}`} className="analyticsFilteredContent">
           <StoreTimeline startedAt={storeStartedAt} />
@@ -243,56 +292,106 @@ const Analytics = () => {
           <div className="analyticsMainGrid">
             <div className="analyticsPanel analyticsPanel--trend">
               <div className="analyticsPanelHeading">
-                <div><span className="analyticsKicker">Daily pulse</span><h3>Sales over time</h3></div>
-                <span className="analyticsPeriod">{data?.range.from} to {data?.range.to}</span>
+                <div>
+                  <span className="analyticsKicker">Daily pulse</span>
+                  <h3>Sales over time</h3>
+                </div>
+                <span className="analyticsPeriod">
+                  {data?.range.from} to {data?.range.to}
+                </span>
               </div>
               <TrendChart timeline={data?.timeline || []} />
             </div>
 
             <div className="analyticsPanel analyticsPanel--mix">
               <div className="analyticsPanelHeading">
-                <div><span className="analyticsKicker">Marketplace mix</span><h3>Sales by marketplace area</h3></div>
+                <div>
+                  <span className="analyticsKicker">Marketplace mix</span>
+                  <h3>Sales by marketplace area</h3>
+                </div>
               </div>
               {donut.length ? (
                 <div className="analyticsDonutLayout">
-                  <div className="analyticsDonut" style={{ background: `conic-gradient(${donut.map((item) => item.slice).join(", ")})` }}>
-                    <div><strong>{money(areaTotal)}</strong><span>Total</span></div>
+                  <div
+                    className="analyticsDonut"
+                    style={{
+                      background: `conic-gradient(${donut.map((item) => item.slice).join(", ")})`,
+                    }}
+                  >
+                    <div>
+                      <strong>{money(areaTotal)}</strong>
+                      <span>Total</span>
+                    </div>
                   </div>
                   <div className="analyticsLegend">
                     {donut.map((item) => (
                       <div className="analyticsLegendItem" key={item.slug}>
-                        <span className="analyticsLegendDot" style={{ backgroundColor: item.color }} />
+                        <span
+                          className="analyticsLegendDot"
+                          style={{ backgroundColor: item.color }}
+                        />
                         <span>{item.name}</span>
                         <strong>{Math.round(item.share)}%</strong>
                       </div>
                     ))}
                   </div>
                 </div>
-              ) : <p className="analyticsEmpty">Marketplace-area sales will appear here after your first order.</p>}
+              ) : (
+                <p className="analyticsEmpty">
+                  Marketplace-area sales will appear here after your first
+                  order.
+                </p>
+              )}
             </div>
           </div>
 
           <div className="analyticsPanel analyticsPanel--bars">
             <div className="analyticsPanelHeading">
-              <div><span className="analyticsKicker">Ranked performance</span><h3>Marketplace-area leaderboard</h3></div>
+              <div>
+                <span className="analyticsKicker">Ranked performance</span>
+                <h3>Marketplace-area leaderboard</h3>
+              </div>
               <span className="analyticsPeriod">Sales share</span>
             </div>
-            {donut.length ? donut.map((area) => (
-              <div className="analyticsBarRow" key={area.slug}>
-                <div className="analyticsBarLabel"><span>{area.name}</span><strong>{money(area.sales)}</strong></div>
-                <div className="analyticsBarTrack"><span style={{ width: `${Math.max(area.share, 1)}%`, backgroundColor: area.color }} /></div>
-                <div className="analyticsBarMeta">{Math.round(area.units)} units · {area.orders} orders</div>
-              </div>
-            )) : <p className="analyticsEmpty">No marketplace-area sales to rank yet.</p>}
+            {donut.length ? (
+              donut.map((area) => (
+                <div className="analyticsBarRow" key={area.slug}>
+                  <div className="analyticsBarLabel">
+                    <span>{area.name}</span>
+                    <strong>{money(area.sales)}</strong>
+                  </div>
+                  <div className="analyticsBarTrack">
+                    <span
+                      style={{
+                        width: `${Math.max(area.share, 1)}%`,
+                        backgroundColor: area.color,
+                      }}
+                    />
+                  </div>
+                  <div className="analyticsBarMeta">
+                    {Math.round(area.units)} units · {area.orders} orders
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="analyticsEmpty">
+                No marketplace-area sales to rank yet.
+              </p>
+            )}
           </div>
 
           <div className="analyticsInsightGrid">
             <div className="analyticsPanel">
               <div className="analyticsPanelHeading">
-                <div><span className="analyticsKicker">Community support</span><h3>Donations received</h3></div>
+                <div>
+                  <span className="analyticsKicker">Community support</span>
+                  <h3>Donations received</h3>
+                </div>
                 <span className="analyticsPeriod">Store-wide</span>
               </div>
-              <strong className="analyticsInsightValue">{money(data?.donations?.amount)}</strong>
+              <strong className="analyticsInsightValue">
+                {money(data?.donations?.amount)}
+              </strong>
               <div className="analyticsInsightMeta">
                 <span>{data?.donations?.count || 0} donations</span>
                 <span>{money(data?.donations?.average)} average</span>
@@ -301,41 +400,79 @@ const Analytics = () => {
 
             <div className="analyticsPanel">
               <div className="analyticsPanelHeading">
-                <div><span className="analyticsKicker">Checkout preference</span><h3>Payment mix</h3></div>
+                <div>
+                  <span className="analyticsKicker">Checkout preference</span>
+                  <h3>Payment mix</h3>
+                </div>
                 <span className="analyticsPeriod">Sales only</span>
               </div>
               {(data?.payments || []).length ? (
                 <div className="analyticsCompactList">
                   {data.payments.map((payment) => (
                     <div key={payment.method} className="analyticsCompactRow">
-                      <span>{payment.method}</span><strong>{money(payment.sales)}</strong><small>{payment.orders} orders</small>
+                      <span>{payment.method}</span>
+                      <strong>{money(payment.sales)}</strong>
+                      <small>{payment.orders} orders</small>
                     </div>
                   ))}
                 </div>
-              ) : <p className="analyticsEmpty">Payment preferences will appear after your first sale.</p>}
+              ) : (
+                <p className="analyticsEmpty">
+                  Payment preferences will appear after your first sale.
+                </p>
+              )}
             </div>
           </div>
 
           <div className="analyticsPanel">
             <div className="analyticsPanelHeading">
-              <div><span className="analyticsKicker">Event operations</span><h3>Ticket performance</h3></div>
-              <span className="analyticsPeriod">Tickets sold in this period</span>
+              <div>
+                <span className="analyticsKicker">Event operations</span>
+                <h3>Ticket performance</h3>
+              </div>
+              <span className="analyticsPeriod">
+                Tickets sold in this period
+              </span>
             </div>
             {(data?.events || []).length ? (
               <div className="analyticsCompactList">
                 {data.events.map((event) => {
-                  const admittedRate = event.sold ? Math.round((event.redeemed / event.sold) * 100) : 0;
+                  const admittedRate = event.sold
+                    ? Math.round((event.redeemed / event.sold) * 100)
+                    : 0;
                   return (
                     <div key={event.productId} className="analyticsEventRow">
-                      <div><strong>{event.title || `Event #${event.productId}`}</strong><small>{event.eventDate ? formatDate(new Date(event.eventDate)) : "Date unavailable"}</small></div>
-                      <div><strong>{event.sold}</strong><small>sold</small></div>
-                      <div><strong>{event.redeemed}</strong><small>admitted · {admittedRate}%</small></div>
-                      <div><strong>{event.valid}</strong><small>valid</small></div>
+                      <div>
+                        <strong>
+                          {event.title || `Event #${event.productId}`}
+                        </strong>
+                        <small>
+                          {event.eventDate
+                            ? formatDate(new Date(event.eventDate))
+                            : "Date unavailable"}
+                        </small>
+                      </div>
+                      <div>
+                        <strong>{event.sold}</strong>
+                        <small>sold</small>
+                      </div>
+                      <div>
+                        <strong>{event.redeemed}</strong>
+                        <small>admitted · {admittedRate}%</small>
+                      </div>
+                      <div>
+                        <strong>{event.valid}</strong>
+                        <small>valid</small>
+                      </div>
                     </div>
                   );
                 })}
               </div>
-            ) : <p className="analyticsEmpty">Ticket performance will appear after tickets are sold.</p>}
+            ) : (
+              <p className="analyticsEmpty">
+                Ticket performance will appear after tickets are sold.
+              </p>
+            )}
           </div>
         </div>
       )}

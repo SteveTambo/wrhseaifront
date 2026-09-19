@@ -1184,28 +1184,28 @@
 .storeSetupNoticeCard {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px;
   border-radius: 12px;
   background: #f7f7f5;
   border: 1px solid #ececea;
 
   strong {
     display: block;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: #1a1a1a;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   p {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 12px;
+    line-height: 1.45;
     color: #666;
 
     + p {
-      margin-top: 8px;
+      margin-top: 6px;
     }
   }
 
@@ -1234,8 +1234,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #ecebe8;
   color: #555;

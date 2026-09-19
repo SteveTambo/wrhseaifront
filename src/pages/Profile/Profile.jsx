@@ -224,7 +224,7 @@ const Profile = () => {
             type="email"
             value={profileForm.email}
             InputProps={{ readOnly: true }}
-            helperText="Login codes are sent here. To change it, send us a request — we confirm with this address first, so nobody who gets into your account can move it."
+            helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
           />
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
             <Button type="submit" variant="contained" disabled={profileLoading}>

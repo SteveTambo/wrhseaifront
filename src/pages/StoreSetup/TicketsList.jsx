@@ -436,7 +436,7 @@ const TicketsList = () => {
         <p className="ticketCheckHint">
           {scanSupported
             ? "Tap Scan to use the camera, or type the code. A scanner gun pasting the whole link works too."
-            : "A scanner pastes the whole link — that works too."}
+            : "A scanner pastes the whole link. That works too."}
         </p>
       </form>
 
@@ -482,7 +482,7 @@ const TicketsList = () => {
               onClick={() => setConfirmingUndo(true)}
               disabled={undoing}
             >
-              {undoing ? "Undoing…" : "Undo — that was a mis-scan"}
+              {undoing ? "Undoing…" : "Undo. That was a mis-scan"}
             </button>
           )}
         </div>
@@ -648,7 +648,7 @@ const TicketsList = () => {
       <ConfirmDialog
         open={confirmingUndo}
         title="Undo this admission?"
-        message="This un-admits the guest — only do this if the scan really was a mistake."
+        message="This un-admits the guest. Only do this if the scan really was a mistake."
         confirmLabel="Undo"
         confirmColor="error"
         busy={undoing}
@@ -662,7 +662,7 @@ const TicketsList = () => {
         message={
           eventMismatch
             ? `This ticket is for "${eventMismatch.ticket?.productTitle}", not ` +
-              `"${selectedEventTitle}" — the event this door is currently checking. ` +
+              `"${selectedEventTitle}" is the event this door is currently checking. ` +
               `Admit it anyway?`
             : ""
         }

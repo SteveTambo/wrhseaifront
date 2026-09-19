@@ -9,7 +9,10 @@ import { fetchMyOrders, fetchMyTickets } from "./storeApi";
 // backend's product-search fallback found catalog matches (see
 // wrhseapi's controllers/assistant.controller.js).
 export async function askAssistant(message, context = []) {
-  const { data } = await makeRequest.post("/assistant/ask", { message, context });
+  const { data } = await makeRequest.post("/assistant/ask", {
+    message,
+    context,
+  });
   return data;
 }
 
@@ -21,7 +24,10 @@ export async function askAssistant(message, context = []) {
 // registered tenant — AssistantWidget treats that as "not a merchant"
 // and falls back to askAssistant instead of surfacing it as an error.
 export async function askMerchantAssistant(message, context = []) {
-  const { data } = await makeRequest.post("/assistant/merchant-ask", { message, context });
+  const { data } = await makeRequest.post("/assistant/merchant-ask", {
+    message,
+    context,
+  });
   return data;
 }
 
@@ -82,8 +88,12 @@ export async function answerTodayMerchantMetric(message) {
       first.totalCount,
       first.orders,
     );
-    const count = orders.filter((order) => isToday(order.deliveredAt, window)).length;
-    answers.push(`${count} ${count === 1 ? "order" : "orders"} collected today`);
+    const count = orders.filter((order) =>
+      isToday(order.deliveredAt, window),
+    ).length;
+    answers.push(
+      `${count} ${count === 1 ? "order" : "orders"} collected today`,
+    );
   }
 
   if (asksScannedTickets) {
@@ -100,8 +110,12 @@ export async function answerTodayMerchantMetric(message) {
       first.totalCount,
       first.tickets,
     );
-    const count = tickets.filter((ticket) => isToday(ticket.redeemedAt, window)).length;
-    answers.push(`${count} ${count === 1 ? "ticket" : "tickets"} scanned today`);
+    const count = tickets.filter((ticket) =>
+      isToday(ticket.redeemedAt, window),
+    ).length;
+    answers.push(
+      `${count} ${count === 1 ? "ticket" : "tickets"} scanned today`,
+    );
   }
 
   return { reply: answers.join(". ") + "." };

@@ -41,3 +41,18 @@ export async function deleteAccount({ password }) {
   const { data } = await client.delete("/account/me", { data: { password } });
   return data; // { message }
 }
+
+export async function fetchTeamMembers() {
+  const { data } = await client.get("/account/team");
+  return data.data;
+}
+
+export async function addTeamMember(username) {
+  const { data } = await client.post("/account/team", { username });
+  return data.data;
+}
+
+export async function removeTeamMember(teamMemberId) {
+  const { data } = await client.delete(`/account/team/${teamMemberId}`);
+  return data;
+}

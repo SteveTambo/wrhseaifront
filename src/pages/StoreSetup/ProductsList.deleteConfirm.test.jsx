@@ -15,12 +15,21 @@ import { MemoryRouter } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
   fetchMyProducts: vi.fn(),
+  fetchSharedProducts: vi.fn(),
   deleteProduct: vi.fn(),
+  shareProduct: vi.fn(),
+  fetchTeamMembers: vi.fn(),
 }));
 
 vi.mock("../../api/storeApi", () => ({
   fetchMyProducts: mocks.fetchMyProducts,
+  fetchSharedProducts: mocks.fetchSharedProducts,
   deleteProduct: mocks.deleteProduct,
+  shareProduct: mocks.shareProduct,
+}));
+
+vi.mock("../../api/accountApi", () => ({
+  fetchTeamMembers: mocks.fetchTeamMembers,
 }));
 
 vi.mock("./StoreSessionContext", () => ({
@@ -37,8 +46,16 @@ import ProductsList from "./ProductsList";
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchMyProducts.mockResolvedValue([
-    { id: 7, title: "Warehouse Session — Early Bird", price: "25", quantity: 100, type: null },
+    {
+      id: 7,
+      title: "Warehouse Session — Early Bird",
+      price: "25",
+      quantity: 100,
+      type: null,
+    },
   ]);
+  mocks.fetchSharedProducts.mockResolvedValue([]);
+  mocks.fetchTeamMembers.mockResolvedValue([]);
   mocks.deleteProduct.mockResolvedValue({});
 });
 
@@ -59,10 +76,14 @@ describe("ProductsList — delete confirmation", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Delete this product?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("Delete this product?"),
+    ).toBeInTheDocument();
     // Names the row, so the merchant can tell which listing they hit —
     // scoped to the dialog, since the table behind it shows the title too.
-    expect(within(dialog).getByText(/Warehouse Session — Early Bird/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Warehouse Session — Early Bird/),
+    ).toBeInTheDocument();
     expect(mocks.deleteProduct).not.toHaveBeenCalled();
   });
 
@@ -73,10 +94,14 @@ describe("ProductsList — delete confirmation", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
     expect(mocks.deleteProduct).not.toHaveBeenCalled();
     // The row survives a cancel.
-    expect(screen.getByText("Warehouse Session — Early Bird")).toBeInTheDocument();
+    expect(
+      screen.getByText("Warehouse Session — Early Bird"),
+    ).toBeInTheDocument();
   });
 
   it("deletes the row once confirmed, and drops it from the table", async () => {
@@ -84,12 +109,16 @@ describe("ProductsList — delete confirmation", () => {
     await renderList();
 
     await user.click(screen.getByRole("button", { name: "Delete" }));
-    await user.click(await screen.findByRole("button", { name: "Delete product" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Delete product" }),
+    );
 
     await waitFor(() => expect(mocks.deleteProduct).toHaveBeenCalledWith(7));
     expect(mocks.deleteProduct).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(screen.queryByText("Warehouse Session — Early Bird")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByText("Warehouse Session — Early Bird"),
+      ).not.toBeInTheDocument(),
     );
   });
 
@@ -101,13 +130,21 @@ describe("ProductsList — delete confirmation", () => {
     await renderList();
 
     await user.click(screen.getByRole("button", { name: "Delete" }));
-    await user.click(await screen.findByRole("button", { name: "Delete product" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Delete product" }),
+    );
 
     // The page-level Alert is what carries the message, so the dialog has
     // to get out of the way rather than sit on top of it.
-    expect(await screen.findByText("Product has open orders.")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(
+      await screen.findByText("Product has open orders."),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
     // Nothing was removed optimistically.
-    expect(screen.getByText("Warehouse Session — Early Bird")).toBeInTheDocument();
+    expect(
+      screen.getByText("Warehouse Session — Early Bird"),
+    ).toBeInTheDocument();
   });
 });

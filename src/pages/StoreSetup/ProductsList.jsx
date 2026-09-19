@@ -1,22 +1,41 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, CircularProgress } from "@mui/material";
-import { fetchMyProducts, deleteProduct } from "../../api/storeApi";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  MenuItem,
+  Select,
+} from "@mui/material";
+import {
+  fetchMyProducts,
+  fetchSharedProducts,
+  deleteProduct,
+  shareProduct,
+} from "../../api/storeApi";
+import { fetchTeamMembers } from "../../api/accountApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const ProductsList = () => {
-  const [products, setProducts] = useState(null); // null = still loading
+  const [tab, setTab] = useState("owned");
+  const [products, setProducts] = useState(null);
+  const [sharedProducts, setSharedProducts] = useState([]);
+  const [teamMembers, setTeamMembers] = useState([]);
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  // The row awaiting confirmation. Held separately from `deletingId` so the
-  // dialog stays open, with its button spinning, while the request runs.
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [shareTarget, setShareTarget] = useState({});
+  const [sharingId, setSharingId] = useState(null);
 
   const load = () => {
     setError(null);
-    fetchMyProducts()
-      .then(setProducts)
+    Promise.all([fetchMyProducts(), fetchSharedProducts(), fetchTeamMembers()])
+      .then(([owned, shared, members]) => {
+        setProducts(owned);
+        setSharedProducts(shared);
+        setTeamMembers(members || []);
+      })
       .catch((err) => setError(err.message || "Could not load your products."));
   };
 
@@ -31,13 +50,131 @@ const ProductsList = () => {
       setProducts((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not delete that product.");
-      // Close on failure too: the error lands in the page-level Alert
-      // above, which the open dialog would otherwise cover.
+      setError(
+        err?.response?.data?.message || "Could not delete that product.",
+      );
       setPendingDelete(null);
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleShare = async (productId) => {
+    const userId = shareTarget[productId];
+    if (!userId) return;
+    setSharingId(productId);
+    try {
+      await shareProduct(productId, userId);
+      setShareTarget((prev) => ({ ...prev, [productId]: "" }));
+      await load();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not share that product.");
+    } finally {
+      setSharingId(null);
+    }
+  };
+
+  const renderTable = (items, shared = false) => {
+    if (items === null || items.length === 0) {
+      return (
+        <p className="storeSetupEmpty">
+          {shared
+            ? "No shared products yet. Share one from your products list."
+            : "No products yet. Add your first one to start selling."}
+        </p>
+      );
+    }
+
+    return (
+      <table className="storeSetupTable">
+        <thead>
+          <tr>
+            <th className="storeSetupThumbCol"></th>
+            <th className="storeSetupTitleCol">Title</th>
+            <th className="storeSetupPriceCol">Price (USDC)</th>
+            <th className="storeSetupQtyCol">Quantity</th>
+            <th className="storeSetupTypeCol">Type</th>
+            {!shared && <th className="storeSetupActionsCol"></th>}
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((p) => (
+            <tr key={p.id}>
+              <td className="storeSetupThumb" data-label="">
+                {p.img ? (
+                  <img src={p.img} alt="" />
+                ) : (
+                  <span className="storeSetupThumbEmpty" />
+                )}
+              </td>
+              <td className="storeSetupTitleCol" data-label="">
+                {p.title}
+                {p.sharedBy && (
+                  <div style={{ fontSize: 12, color: "#666" }}>
+                    Shared by {p.sharedBy}
+                  </div>
+                )}
+              </td>
+              <td className="storeSetupPriceCol" data-label="Price">
+                ${formatUsdc(p.price)}
+              </td>
+              <td className="storeSetupQtyCol" data-label="Qty">
+                {p.quantity ?? "—"}
+              </td>
+              <td className="storeSetupTypeCol" data-label="">
+                <span className="storeSetupTypeBadge">
+                  {p.type || "normal"}
+                </span>
+              </td>
+              {!shared && (
+                <td className="storeSetupRowActions" data-label="">
+                  <Link to={`/account/store/products/${p.id}/edit`}>Edit</Link>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPendingDelete({ id: p.id, title: p.title })
+                    }
+                    disabled={deletingId === p.id}
+                  >
+                    {deletingId === p.id ? "Deleting…" : "Delete"}
+                  </button>
+                  <Select
+                    size="small"
+                    value={shareTarget[p.id] || ""}
+                    onChange={(event) =>
+                      setShareTarget((prev) => ({
+                        ...prev,
+                        [p.id]: event.target.value,
+                      }))
+                    }
+                    displayEmpty
+                    sx={{ minWidth: 140, ml: 1 }}
+                  >
+                    <MenuItem value="">
+                      <em>Share with…</em>
+                    </MenuItem>
+                    {teamMembers.map((member) => (
+                      <MenuItem key={member.userId} value={member.userId}>
+                        {member.username}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    sx={{ ml: 1 }}
+                    disabled={!shareTarget[p.id] || sharingId === p.id}
+                    onClick={() => handleShare(p.id)}
+                  >
+                    {sharingId === p.id ? "Sharing…" : "Share"}
+                  </Button>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
   };
 
   return (
@@ -49,67 +186,32 @@ const ProductsList = () => {
         </Link>
       </div>
 
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        <Button
+          variant={tab === "owned" ? "contained" : "outlined"}
+          onClick={() => setTab("owned")}
+        >
+          Products
+        </Button>
+        <Button
+          variant={tab === "shared" ? "contained" : "outlined"}
+          onClick={() => setTab("shared")}
+        >
+          Shared products
+        </Button>
+      </div>
+
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
         </Alert>
       )}
 
-      {products === null ? (
-        // Guarded against a failed initial load spinning forever — same
-        // fix as CategoriesManager's EntitySection, matching the pattern
-        // OrdersList/TicketsList already use for their own equivalent
-        // spinners.
-        !error && <CircularProgress size={28} />
-      ) : products.length === 0 ? (
-        <p className="storeSetupEmpty">
-          No products yet. Add your first one to start selling.
-        </p>
-      ) : (
-        <table className="storeSetupTable">
-          <thead>
-            <tr>
-              <th className="storeSetupThumbCol"></th>
-              <th className="storeSetupTitleCol">Title</th>
-              <th className="storeSetupPriceCol">Price (USDC)</th>
-              <th className="storeSetupQtyCol">Quantity</th>
-              <th className="storeSetupTypeCol">Type</th>
-              <th className="storeSetupActionsCol"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p) => (
-              <tr key={p.id}>
-                <td className="storeSetupThumb" data-label="">
-                  {p.img ? <img src={p.img} alt="" /> : <span className="storeSetupThumbEmpty" />}
-                </td>
-                <td className="storeSetupTitleCol" data-label="">
-                  {p.title}
-                </td>
-                <td className="storeSetupPriceCol" data-label="Price">
-                  ${formatUsdc(p.price)}
-                </td>
-                <td className="storeSetupQtyCol" data-label="Qty">
-                  {p.quantity ?? "—"}
-                </td>
-                <td className="storeSetupTypeCol" data-label="">
-                  <span className="storeSetupTypeBadge">{p.type || "normal"}</span>
-                </td>
-                <td className="storeSetupRowActions" data-label="">
-                  <Link to={`/account/store/products/${p.id}/edit`}>Edit</Link>
-                  <button
-                    type="button"
-                    onClick={() => setPendingDelete({ id: p.id, title: p.title })}
-                    disabled={deletingId === p.id}
-                  >
-                    {deletingId === p.id ? "Deleting…" : "Delete"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {products === null
+        ? !error && <CircularProgress size={28} />
+        : tab === "owned"
+          ? renderTable(products)
+          : renderTable(sharedProducts, true)}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

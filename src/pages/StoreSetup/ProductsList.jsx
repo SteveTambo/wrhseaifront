@@ -39,7 +39,14 @@ const ProductsList = () => {
 
     const owned = ownedResult.status === "fulfilled" ? ownedResult.value ?? [] : [];
     const shared = sharedResult.status === "fulfilled" ? sharedResult.value ?? [] : [];
-    const members = teamResult.status === "fulfilled" ? teamResult.value ?? [] : [];
+    const members = (teamResult.status === "fulfilled" ? teamResult.value ?? [] : [])
+      .filter(Boolean)
+      .map((member) => ({
+        ...member,
+        userId: member.userId ?? member.id ?? member.memberUserId ?? "",
+        username: member.username ?? member.name ?? "Unknown team member",
+      }))
+      .filter((member) => member.userId);
 
     setProducts(owned);
     setSharedProducts(shared);
@@ -167,7 +174,7 @@ const ProductsList = () => {
                       <em>Share with…</em>
                     </MenuItem>
                     {teamMembers.map((member) => (
-                      <MenuItem key={member.userId} value={member.userId}>
+                      <MenuItem key={member.userId || member.id} value={member.userId || member.id}>
                         {member.username}
                       </MenuItem>
                     ))}

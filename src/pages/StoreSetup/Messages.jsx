@@ -12,6 +12,7 @@ import {
   sendMerchantMessage,
 } from "../../api/merchantMessageApi";
 import { selectCurrentUser } from "../../redux/authSlice";
+import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import "./Messages.scss";
 
 function MessageGraphic() {
@@ -66,6 +67,7 @@ function Messages() {
 
   useEffect(() => {
     let cancelled = false;
+    markMerchantActivitySeen("messages", currentUser?.id);
     setLoading(true);
     fetchMerchantConversations()
       .then(async (items) => {
@@ -102,7 +104,7 @@ function Messages() {
         }
       });
     return () => { cancelled = true; };
-  }, [searchParams]);
+  }, [searchParams, currentUser?.id]);
 
   const selectConversation = async (conversation) => {
     setError(null);

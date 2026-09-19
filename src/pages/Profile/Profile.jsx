@@ -297,7 +297,32 @@ const Profile = () => {
             setActiveTab(value);
             setSearchParams({ tab: value }, { replace: true });
           }}
-          sx={{ mb: 3 }}
+          sx={{
+            mb: 3,
+            borderBottom: "1px solid rgba(0,0,0,0.06)",
+            minHeight: 0,
+            ".MuiTabs-flexContainer": {
+              gap: 1,
+            },
+            ".MuiTab-root": {
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              fontSize: "0.78rem",
+              minHeight: 42,
+              color: "rgba(17,17,17,0.56)",
+              padding: "10px 0 12px",
+              transition: "color 180ms ease",
+              "&.Mui-selected": {
+                color: "#d92d2d",
+              },
+            },
+            ".MuiTabs-indicator": {
+              backgroundColor: "#d92d2d",
+              height: 3,
+              borderRadius: "99px",
+            },
+          }}
         >
           <Tab value="account" label="Account settings" />
           <Tab value="team" label="My Team" />
@@ -440,8 +465,16 @@ const Profile = () => {
             </Button>
           </>
         ) : (
-          <Stack spacing={3}>
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          <Stack spacing={3} sx={{ position: "relative" }}>
+            <Typography
+              variant="body1"
+              sx={{
+                color: "rgba(17,17,17,0.82)",
+                fontSize: "1.1rem",
+                lineHeight: 1.55,
+                letterSpacing: "-0.02em",
+              }}
+            >
               Add team members and share products so they can scan the event
               list you assign them.
             </Typography>
@@ -452,26 +485,74 @@ const Profile = () => {
             <Box
               component="form"
               onSubmit={handleAddTeamMember}
-              sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
+              sx={{
+                display: "flex",
+                gap: 1.5,
+                flexWrap: "wrap",
+                alignItems: "stretch",
+              }}
             >
               <TextField
                 label="Username"
                 value={teamMemberUsername}
                 onChange={(e) => setTeamMemberUsername(e.target.value)}
                 size="small"
-                sx={{ flex: 1, minWidth: 220 }}
+                sx={{
+                  flex: 1,
+                  minWidth: 220,
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: 2.5,
+                    background: "rgba(255,255,255,0.5)",
+                    height: 62,
+                    fontSize: "1.1rem",
+                    transition: "all 180ms ease",
+                    "& fieldset": {
+                      borderColor: "rgba(17,17,17,0.18)",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "rgba(17,17,17,0.28)",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#d92d2d",
+                      borderWidth: 1.5,
+                      boxShadow: "0 0 0 4px rgba(217,45,45,0.08)",
+                    },
+                  },
+                  "& .MuiInputLabel-root.Mui-focused": {
+                    color: "#d92d2d",
+                  },
+                }}
               />
               <Button
                 type="submit"
                 variant="contained"
                 disabled={teamLoading || !teamMemberUsername.trim()}
+                sx={{
+                  minWidth: 180,
+                  borderRadius: "999px",
+                  px: 3,
+                  fontWeight: 700,
+                  textTransform: "none",
+                  fontSize: "1.05rem",
+                  background: "linear-gradient(180deg, #d9d9d9 0%, #c9c9c9 100%)",
+                  color: "rgba(17,17,17,0.92)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
+                  transition: "transform 160ms ease, filter 160ms ease",
+                  "&:hover": {
+                    background: "linear-gradient(180deg, #dcdcdc 0%, #c5c5c5 100%)",
+                    transform: "translateY(-1px)",
+                  },
+                  "&:active": {
+                    transform: "translateY(0)",
+                  },
+                }}
               >
                 {teamLoading ? <CircularProgress size={18} /> : "Add member"}
               </Button>
             </Box>
 
             <Box>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h5" gutterBottom sx={{ fontWeight: 800, letterSpacing: "-0.05em", mb: 2 }}>
                 Team members
               </Typography>
               {teamMembers.length === 0 ? (
@@ -479,7 +560,7 @@ const Profile = () => {
                   No team members yet.
                 </Typography>
               ) : (
-                <Stack spacing={1}>
+                <Stack spacing={1.5}>
                   {teamMembers.map((member) => (
                     <Box
                       key={member.id}
@@ -488,17 +569,33 @@ const Profile = () => {
                         justifyContent: "space-between",
                         alignItems: "center",
                         border: 1,
-                        borderColor: "divider",
-                        borderRadius: 1,
-                        p: 1.5,
+                        borderColor: "rgba(17,17,17,0.14)",
+                        borderRadius: 3,
+                        p: 1.8,
+                        background: "linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08))",
+                        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
+                        position: "relative",
+                        pl: 4,
+                        "&::before": {
+                          content: '""',
+                          position: "absolute",
+                          left: 16,
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          width: 10,
+                          height: 10,
+                          borderRadius: "50%",
+                          background: "linear-gradient(180deg, #f7d0d0, #d92d2d)",
+                          boxShadow: "0 0 0 6px rgba(217,45,45,0.08)",
+                        },
                       }}
                     >
                       <Box>
-                        <Typography variant="subtitle2">
+                        <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: "-0.03em" }}>
                           {member.username}
                         </Typography>
                         <Typography
-                          variant="caption"
+                          variant="body2"
                           sx={{ color: "text.secondary" }}
                         >
                           {member.email}
@@ -509,6 +606,19 @@ const Profile = () => {
                         variant="outlined"
                         size="small"
                         onClick={() => handleRemoveTeamMember(member.id)}
+                        sx={{
+                          borderRadius: "999px",
+                          minWidth: 140,
+                          borderColor: "rgba(17,17,17,0.8)",
+                          color: "rgba(17,17,17,0.9)",
+                          fontWeight: 600,
+                          textTransform: "none",
+                          background: "rgba(255,255,255,0.1)",
+                          "&:hover": {
+                            background: "rgba(17,17,17,0.02)",
+                            borderColor: "rgba(17,17,17,0.9)",
+                          },
+                        }}
                       >
                         Remove
                       </Button>

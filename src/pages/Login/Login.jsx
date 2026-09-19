@@ -102,7 +102,7 @@ const Login = () => {
           <Typography className="loginBrandTagline">
             A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
             across Fashion, Merchandise, Accessories and Events, and close it
-            when you&apos;re done — paid in USDC (or $HBX).
+              when you&apos;re done. Paid in USDC (or $HBX).
           </Typography>
           <Typography className="loginBrandFootnote">
             Powered by IVANA Engine
@@ -178,7 +178,7 @@ const Login = () => {
         <Typography className="loginBrandTagline">
           A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
           across Fashion, Merchandise, Accessories and Events, and close it
-          when you&apos;re done — paid in USDC (or $HBX).
+              when you&apos;re done. Paid in USDC (or $HBX).
         </Typography>
         <Typography className="loginBrandFootnote">
           Powered by IVANA Engine

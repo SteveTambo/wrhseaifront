@@ -55,7 +55,7 @@ const RouteError = () => {
             notFound
               ? "The link may be out of date, or the page may have moved."
               : chunkFailed
-                ? "Part of the app didn't load. This is usually a connection problem — try again."
+                ? "Part of the app didn't load. This is usually a connection problem. Try again."
                 : "That's on us. Reloading usually clears it."
           }
         >

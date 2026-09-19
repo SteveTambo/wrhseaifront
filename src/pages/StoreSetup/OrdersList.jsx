@@ -260,7 +260,7 @@ const OrdersList = () => {
         <p className="ticketCheckHint">
           {scanSupported
             ? "Tap Scan to read the QR on the buyer's receipt, or type the code. A scanner gun pasting the whole link works too."
-            : "The QR on the buyer's receipt, or the code printed under it. A scanner pastes the whole link — that works too."}
+            : "The QR on the buyer's receipt, or the code printed under it. A scanner pastes the whole link. That works too."}
         </p>
       </form>
 
@@ -431,7 +431,7 @@ const OrdersList = () => {
       <ConfirmDialog
         open={confirmingArchive}
         title="Clear delivered orders?"
-        message="Hides every delivered order from this list. Nothing is deleted — the records are still kept, just out of the way."
+        message="Hides every delivered order from this list. Nothing is deleted. The records are still kept, just out of the way."
         confirmLabel="Clear delivered"
         confirmColor="primary"
         busy={archiving}

@@ -80,7 +80,7 @@ export default function useIntentPayment() {
           break;
         } catch (sendError) {
           if (isBlockhashExpiredError(sendError) && attempt < MAX_BLOCKHASH_RETRIES) {
-            showToast("That approval took a little long — retrying…", "info");
+            showToast("That approval took a little long. Retrying…", "info");
             continue;
           }
           throw sendError;

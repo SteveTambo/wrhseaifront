@@ -39,7 +39,7 @@ class ErrorBoundary extends Component {
       return (
         <ErrorState
           title="Something went wrong"
-          message="Sorry about that — try reloading the page. If it keeps happening, let us know through the contact form."
+          message="Sorry about that. Try reloading the page. If it keeps happening, let us know through the contact form."
         >
           <button type="button" onClick={this.handleReload}>
             Reload

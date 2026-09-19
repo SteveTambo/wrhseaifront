@@ -252,7 +252,7 @@ const Donate = ({ store }) => {
       setTxSignature(payload.txSignature);
       setPendingRecord(payload);
       setPaymentError(
-        "Your donation was paid, but we could not record it yet. Do not pay again — use Retry recording donation.",
+          "Your donation was paid, but we could not record it yet. Do not pay again. Use Retry recording donation.",
       );
     } finally {
       setLoading(false);
@@ -348,7 +348,7 @@ const Donate = ({ store }) => {
             isBlockhashExpiredError(sendErr) &&
             attempt < MAX_BLOCKHASH_RETRIES
           ) {
-            showToast("That approval took a little long — retrying…", "info");
+            showToast("That approval took a little long. Retrying…", "info");
             continue;
           }
           throw sendErr;

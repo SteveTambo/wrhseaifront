@@ -246,7 +246,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setShareToken(saved.shareToken || null);
       setSuccess(
         reviewStateOf(saved) === "pending" && !wasPending
-          ? "Saved. Your store has been sent for review — its status is shown above."
+          ? "Saved. Your store has been sent for review. Its status is shown above."
           : saveAreas
             ? "Areas saved."
             : "Store information saved.",
@@ -365,7 +365,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-          missing) — you can still paste image URLs directly below.
+              missing). You can still paste image URLs directly below.
         </Alert>
       )}
 
@@ -543,9 +543,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             }
             required
           >
-            <MenuItem value="LOCAL">Local — one country only</MenuItem>
+            <MenuItem value="LOCAL">Local. One country only</MenuItem>
             <MenuItem value="GLOBAL">
-              Global — all {SUPPORTED_COUNTRIES.length} countries WRHSE serves
+              Global. All {SUPPORTED_COUNTRIES.length} countries WRHSE serves
             </MenuItem>
           </Select>
         </FormControl>
@@ -580,10 +580,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             }
           >
             <MenuItem value="public">
-              Public — show in marketplace areas
+              Public. Show in marketplace areas
             </MenuItem>
             <MenuItem value="private">
-              Private — only people with your link can view it
+              Private. Only people with your link can view it
             </MenuItem>
           </Select>
           <FormHelperText>{visibilityHint}</FormHelperText>

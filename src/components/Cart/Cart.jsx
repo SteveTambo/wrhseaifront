@@ -550,7 +550,7 @@ const Cart = ({ onClose }) => {
                   <Typography variant="caption" color="text.disabled">
                     {`Download your ticket${
                       completedOrder.tickets.length > 1 ? "s" : ""
-                    } to continue — this is the only chance to save them.`}
+                    } to continue. This is the only chance to save them.`}
                   </Typography>
                 )}
               </Box>
@@ -762,7 +762,7 @@ const Cart = ({ onClose }) => {
               )}
               {eligibilityStatus === "approved" && (
                 <Alert severity="success" sx={{ mb: 1 }}>
-                  Wallet verified — you're eligible to pay.
+                  Wallet verified. You're eligible to pay.
                 </Alert>
               )}
               {eligibilityStatus === "rejected" && (

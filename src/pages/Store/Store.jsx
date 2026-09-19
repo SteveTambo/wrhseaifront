@@ -57,7 +57,7 @@ const Store = () => {
     title: store?.name,
     description:
       store?.description ||
-      (store?.name ? `Shop ${store.name} on WRHSE — pay in USDC from your own Solana wallet.` : undefined),
+      (store?.name ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.` : undefined),
     path: storePath,
   });
 

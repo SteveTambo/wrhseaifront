@@ -466,7 +466,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       <EntitySection
         label="Categories"
         itemLabel="category"
-        description="How buyers browse your store — Sneakers, Hats, and so on. Each shows on the area page it's filed under."
+        description="How buyers browse your store, such as Sneakers and Hats. Each shows on the area page it's filed under."
         // Held back until the areas arrive too, so the list doesn't redraw
         // under headings a moment after appearing without them.
         items={areas === null ? null : categories}
@@ -485,7 +485,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       <EntitySection
         label="Sub-categories"
         itemLabel="sub-category"
-        description="Optional finer split within a category — e.g. Sneakers → High-tops."
+        description="Optional finer split within a category, such as Sneakers → High-tops."
         items={subCategories}
         error={error}
         onCreate={handleCreateSubCategory}

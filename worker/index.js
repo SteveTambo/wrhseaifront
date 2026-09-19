@@ -22,6 +22,7 @@ import {
 } from "../src/lib/storeManifest.js";
 import { applySecurityHeaders } from "../src/lib/securityHeaders.js";
 import { createRateLimiter } from "../src/lib/rateLimit.js";
+import { injectRouteMetaIntoHtml } from "../src/lib/routeMeta.js";
 
 // One limiter per isolate for each route class — see src/lib/rateLimit.js
 // for why this is best-effort rather than distributed, and why the limits
@@ -105,14 +106,20 @@ export default {
         html = html.replace("</head>", `${rendered.css}</head>`);
       }
 
+      const routeMeta = injectRouteMetaIntoHtml(html, request.url);
+      const meta = new URL(request.url).pathname;
+      const shouldNoindex = /^\/((store\/private\/)|verify\/|collect\/)/.test(meta);
+      const headers = { "Content-Type": "text/html; charset=utf-8" };
+      if (shouldNoindex) headers["X-Robots-Tag"] = "noindex, nofollow";
+
       // Not hardcoded 200: entry-server reports 404 when the request fell
       // through to the catch-all route, so an unknown URL is an actual 404
       // rather than a soft one. The body is still the rendered error page,
       // which is what a person should see.
       return applySecurityHeaders(
-        new Response(html, {
+        new Response(routeMeta, {
           status: rendered.status || 200,
-          headers: { "Content-Type": "text/html; charset=utf-8" },
+          headers,
         }),
         { request }
       );

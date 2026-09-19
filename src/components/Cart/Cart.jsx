@@ -62,6 +62,7 @@ import {
   totalSupplierAmount,
 } from "../../lib/orderTotals";
 import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
+import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 
 // Two-leg checkout: pick a payment method against the order summary first,
 // then collect delivery details right before the actual pay action — each
@@ -520,7 +521,7 @@ const Cart = ({ onClose }) => {
                   <Typography variant="caption" color="text.disabled">
                     Tx:{" "}
                     <Link
-                      href={`https://solscan.io/tx/${txSignature}`}
+                      href={buildSolscanTxUrl(txSignature)}
                       target="_blank"
                       rel="noopener noreferrer"
                       title={txSignature}

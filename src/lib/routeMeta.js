@@ -1,0 +1,92 @@
+export function getRouteMeta(url) {
+  const pathname = new URL(url, "https://www.wrhse.top").pathname;
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+
+  const meta = {
+    title: "WRHSE — Web3 Pop-Up Marketplace",
+    description: "WRHSE is a Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories and Events, and close it when they're done.",
+    canonical: "https://www.wrhse.top" + normalized,
+    robots: "index,follow",
+    noindex: false,
+  };
+
+  if (normalized === "/") {
+    return meta;
+  }
+
+  if (/^\/store\/private\//.test(normalized)) {
+    meta.title = "Private Store · WRHSE";
+    meta.description = "Private storefront on WRHSE — reachable only by the share link.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (/^\/store\//.test(normalized)) {
+    meta.title = "Store · WRHSE";
+    meta.description = "Browse this storefront on WRHSE and pay in USDC from your own Solana wallet.";
+    return meta;
+  }
+
+  if (/^\/product\//.test(normalized)) {
+    meta.title = "Product · WRHSE";
+    meta.description = "Shop this product on WRHSE and pay in USDC from your own Solana wallet.";
+    return meta;
+  }
+
+  if (/^\/verify\//.test(normalized) || /^\/collect\//.test(normalized)) {
+    meta.title = "Ticket & Order Check · WRHSE";
+    meta.description = "Verify a ticket or collect an order on WRHSE.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (normalized === "/what-is-wrhse") {
+    meta.title = "What is WRHSE · WRHSE";
+    meta.description = "Learn what WRHSE is and how pop-up stores work on Solana.";
+    return meta;
+  }
+
+  if (normalized === "/contact") {
+    meta.title = "Contact · WRHSE";
+    meta.description = "Get in touch with the WRHSE team.";
+    return meta;
+  }
+
+  if (normalized === "/terms" || normalized === "/privacy" || normalized === "/eula") {
+    meta.title = normalized === "/terms" ? "Terms of Service · WRHSE" : normalized === "/privacy" ? "Privacy Policy · WRHSE" : "EULA · WRHSE";
+    meta.description = "Legal information for using WRHSE.";
+    return meta;
+  }
+
+  if (normalized.startsWith("/account")) {
+    meta.title = "Account · WRHSE";
+    meta.description = "Manage your WRHSE account, payments and store settings.";
+    return meta;
+  }
+
+  meta.title = "Page not found · WRHSE";
+  meta.description = "The page you requested could not be found on WRHSE.";
+  return meta;
+}
+
+export function injectRouteMetaIntoHtml(html, url) {
+  const meta = getRouteMeta(url);
+
+  let nextHtml = html;
+  nextHtml = nextHtml.replace(/<title>.*?<\/title>/is, `<title>${meta.title}</title>`);
+  nextHtml = nextHtml.replace(/<meta\s+name="description"\s+content="[^"]*"/i, `<meta name="description" content="${meta.description}"`);
+  nextHtml = nextHtml.replace(/<link\s+rel="canonical"\s+href="[^"]*"/i, `<link rel="canonical" href="${meta.canonical}"`);
+  nextHtml = nextHtml.replace(/<meta\s+property="og:url"\s+content="[^"]*"/i, `<meta property="og:url" content="${meta.canonical}"`);
+  nextHtml = nextHtml.replace(/<meta\s+property="og:title"\s+content="[^"]*"/i, `<meta property="og:title" content="${meta.title}"`);
+  nextHtml = nextHtml.replace(/<meta\s+name="robots"\s+content="[^"]*"/i, `<meta name="robots" content="${meta.robots}"`);
+
+  if (meta.noindex) {
+    if (!/<meta\s+name="robots"/i.test(nextHtml)) {
+      nextHtml = nextHtml.replace(/<head>/i, `<head>\n  <meta name="robots" content="${meta.robots}">`);
+    }
+  }
+
+  return nextHtml;
+}

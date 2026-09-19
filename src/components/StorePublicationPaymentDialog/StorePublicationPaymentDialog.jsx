@@ -20,6 +20,7 @@ import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
 import useIntentPayment from "../../hooks/useIntentPayment";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
+import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import "../Cart/Cart.scss";
 
 const PUBLICATION_FEE_USDC = 15;
@@ -200,7 +201,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               </Typography>
               {receipt?.txSignature && (
                 <Typography variant="caption" color="text.disabled">
-                  Tx: <Link href={`https://solscan.io/tx/${receipt.txSignature}`} target="_blank" rel="noopener noreferrer" underline="hover">{receipt.txSignature.slice(0, 16)}…</Link>
+                  Tx: <Link href={buildSolscanTxUrl(receipt.txSignature)} target="_blank" rel="noopener noreferrer" underline="hover">{receipt.txSignature.slice(0, 16)}…</Link>
                 </Typography>
               )}
             </Box>

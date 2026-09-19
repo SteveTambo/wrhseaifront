@@ -46,8 +46,10 @@ import { attachApiErrorNormalizer } from "./lib/apiError";
 const client = axios.create({ timeout: 20000 });
 attachApiErrorNormalizer(client);
 
-const isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
-const isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+const isNonEmptyString = (value) =>
+  typeof value === "string" && value.trim() !== "";
+const isFiniteNumber = (value) =>
+  typeof value === "number" && Number.isFinite(value);
 
 // Returns a reason string if the response can't be trusted, or null if it can.
 //
@@ -69,23 +71,35 @@ function findResponseProblem(data) {
 
   const { breakdown } = data;
   if (breakdown === undefined) return null;
-  if (typeof breakdown !== "object" || breakdown === null) return "breakdown was not an object";
+  if (typeof breakdown !== "object" || breakdown === null)
+    return "breakdown was not an object";
 
   for (const field of ["netAmount", "vatAmount", "transactionFee", "total"]) {
     if (breakdown[field] !== undefined && !isFiniteNumber(breakdown[field])) {
       return `breakdown.${field} was not a finite number`;
     }
   }
-  if (breakdown.currency !== undefined && !isNonEmptyString(breakdown.currency)) {
+  if (
+    breakdown.currency !== undefined &&
+    !isNonEmptyString(breakdown.currency)
+  ) {
     return "breakdown.currency was blank";
   }
-  if (breakdown.supplierAmounts !== undefined && !Array.isArray(breakdown.supplierAmounts)) {
+  if (
+    breakdown.supplierAmounts !== undefined &&
+    !Array.isArray(breakdown.supplierAmounts)
+  ) {
     return "breakdown.supplierAmounts was not an array";
   }
   return null;
 }
 
-export async function createPaymentIntent({ customer, lineItems, merchantReference, idempotencyKey }) {
+export async function createPaymentIntent({
+  customer,
+  lineItems,
+  merchantReference,
+  idempotencyKey,
+}) {
   const url = import.meta.env.VITE_CREATE_INTENT_URL;
   if (!url) {
     throw new Error(

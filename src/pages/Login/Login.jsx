@@ -95,7 +95,9 @@ const Login = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      const message = err?.response?.data?.message || "Could not resend the code. Please try again.";
+      const message =
+        err?.response?.data?.message ||
+        "Could not resend the code. Please try again.";
       setCodeError(message);
     }
   };
@@ -108,7 +110,7 @@ const Login = () => {
           <Typography className="loginBrandTagline">
             A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
             across Fashion, Merchandise, Accessories and Events, and close it
-              when you&apos;re done. Paid in USDC (or $HBX).
+            when you&apos;re done. Paid in USDC (or $HBX).
           </Typography>
           <Typography className="loginBrandFootnote">
             Powered by IVANA Engine
@@ -142,7 +144,9 @@ const Login = () => {
                 label="6-digit code"
                 name="code"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                onChange={(e) =>
+                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 slotProps={{ htmlInput: { maxLength: 6 } }}
@@ -183,8 +187,8 @@ const Login = () => {
         <Typography className="loginBrandWordmark">WRHSE</Typography>
         <Typography className="loginBrandTagline">
           A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
-          across Fashion, Merchandise, Accessories and Events, and close it
-              when you&apos;re done. Paid in USDC (or $HBX).
+          across Fashion, Merchandise, Accessories and Events, and close it when
+          you&apos;re done. Paid in USDC (or $HBX).
         </Typography>
         <Typography className="loginBrandFootnote">
           Powered by IVANA Engine
@@ -230,7 +234,9 @@ const Login = () => {
                         onClick={() => setShowPassword((prev) => !prev)}
                         edge="end"
                         tabIndex={-1}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
                       >
                         {showPassword ? (
                           <VisibilityOffOutlinedIcon fontSize="small" />

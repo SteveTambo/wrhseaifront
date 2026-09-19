@@ -29,7 +29,12 @@ import "./UploadWidget.scss";
 // doesn't) — changes the copy in the timed-out state below so it never
 // tells a merchant to "paste a URL above" on a form with no such field
 // to paste into.
-function UploadWidget({ uwConfig, onUpload, onUploadStateChange, hasUrlFallback = true }) {
+function UploadWidget({
+  uwConfig,
+  onUpload,
+  onUploadStateChange,
+  hasUrlFallback = true,
+}) {
   const [loaded, setLoaded] = useState(false);
   // The script fetch itself has no built-in timeout — a slow network, an
   // ad-blocker silently dropping the request, or Cloudinary being briefly
@@ -140,7 +145,7 @@ function UploadWidget({ uwConfig, onUpload, onUploadStateChange, hasUrlFallback 
   if (!loaded && loadTimedOut) {
     return (
       <span className="uploadWidgetUnavailable">
-            Uploader unavailable. {hasUrlFallback ? "Paste a URL above, or " : ""}
+        Uploader unavailable. {hasUrlFallback ? "Paste a URL above, or " : ""}
         <button
           type="button"
           className="uploadWidgetRetry"

@@ -29,7 +29,10 @@ function MessageGraphic() {
 
 function MessagesSkeleton() {
   return (
-    <section className="merchantMessages merchantMessages--inbox" aria-label="Loading messages">
+    <section
+      className="merchantMessages merchantMessages--inbox"
+      aria-label="Loading messages"
+    >
       <div className="merchantMessagesHeader">
         <div>
           <span className="merchantSkeletonLine merchantSkeletonLine--kicker" />
@@ -48,7 +51,11 @@ function MessagesSkeleton() {
         </div>
         <div className="merchantConversationPanel merchantConversationPanel--skeleton">
           <span className="merchantSkeletonLine merchantSkeletonLine--conversationTitle" />
-          <div className="merchantSkeletonBubbles"><span /><span /><span /></div>
+          <div className="merchantSkeletonBubbles">
+            <span />
+            <span />
+            <span />
+          </div>
           <span className="merchantSkeletonComposer" />
         </div>
       </div>
@@ -83,7 +90,9 @@ function Messages() {
         setConversations(items);
         setTotalCount(total);
         const requestedStoreId = Number(searchParams.get("storeId"));
-        const requested = items.find((item) => item.store.id === requestedStoreId);
+        const requested = items.find(
+          (item) => item.store.id === requestedStoreId,
+        );
         if (requested) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(requested.id));
@@ -91,20 +100,28 @@ function Messages() {
           setOpening(true);
           const created = await createMerchantConversation(requestedStoreId);
           setSelected(created);
-          setConversations((current) => [{
-            id: created.id,
-            store: created.store,
-            buyer: created.buyer,
-            updatedAt: created.updatedAt,
-            lastMessage: created.messages?.[created.messages.length - 1] || null,
-          }, ...current]);
+          setConversations((current) => [
+            {
+              id: created.id,
+              store: created.store,
+              buyer: created.buyer,
+              updatedAt: created.updatedAt,
+              lastMessage:
+                created.messages?.[created.messages.length - 1] || null,
+            },
+            ...current,
+          ]);
         } else if (items[0] && page === 1) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(items[0].id));
         }
       })
       .catch((loadError) => {
-        if (!cancelled) setError(loadError?.response?.data?.error?.message || "Could not load messages.");
+        if (!cancelled)
+          setError(
+            loadError?.response?.data?.error?.message ||
+              "Could not load messages.",
+          );
       })
       .finally(() => {
         if (!cancelled) {
@@ -112,7 +129,9 @@ function Messages() {
           setOpening(false);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams, currentUser?.id, page]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -123,7 +142,9 @@ function Messages() {
     setError(null);
     try {
       await deleteMerchantConversation(pendingDelete.id);
-      const remaining = conversations.filter((item) => item.id !== pendingDelete.id);
+      const remaining = conversations.filter(
+        (item) => item.id !== pendingDelete.id,
+      );
       setConversations(remaining);
       setTotalCount((count) => Math.max(0, count - 1));
       if (selected?.id === pendingDelete.id) {
@@ -133,7 +154,10 @@ function Messages() {
       setPendingDelete(null);
       if (!remaining.length && page > 1) setPage((current) => current - 1);
     } catch (deleteError) {
-      setError(deleteError?.response?.data?.error?.message || "Could not delete this conversation.");
+      setError(
+        deleteError?.response?.data?.error?.message ||
+          "Could not delete this conversation.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -145,14 +169,20 @@ function Messages() {
     try {
       setSelected(await fetchMerchantConversation(conversation.id));
     } catch (loadError) {
-      setError(loadError?.response?.data?.error?.message || "Could not open this conversation.");
+      setError(
+        loadError?.response?.data?.error?.message ||
+          "Could not open this conversation.",
+      );
     } finally {
       setOpening(false);
     }
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
   }, [selected?.id, selected?.messages?.length, sending]);
 
   const handleSubmit = async (event) => {
@@ -166,12 +196,19 @@ function Messages() {
         ...conversation,
         messages: [...conversation.messages, message],
       }));
-      setConversations((items) => items.map((item) => (
-        item.id === selected.id ? { ...item, lastMessage: message, updatedAt: message.createdAt } : item
-      )));
+      setConversations((items) =>
+        items.map((item) =>
+          item.id === selected.id
+            ? { ...item, lastMessage: message, updatedAt: message.createdAt }
+            : item,
+        ),
+      );
       setDraft("");
     } catch (sendError) {
-      setError(sendError?.response?.data?.error?.message || "Could not send your message.");
+      setError(
+        sendError?.response?.data?.error?.message ||
+          "Could not send your message.",
+      );
     } finally {
       setSending(false);
     }
@@ -188,14 +225,29 @@ function Messages() {
         </div>
         <ForumOutlinedIcon aria-hidden="true" />
       </div>
-      {error && <div className="merchantMessagesError" role="alert"><ErrorOutlineOutlinedIcon /><span>{error}</span></div>}
+      {error && (
+        <div className="merchantMessagesError" role="alert">
+          <ErrorOutlineOutlinedIcon />
+          <span>{error}</span>
+        </div>
+      )}
       <div className="merchantMessagesLayout">
         <div className="merchantConversationList">
-          {!conversations.length && <div className="merchantMessagesEmpty"><MessageGraphic /><strong>No conversations yet</strong><span>When a buyer contacts your store, the conversation will appear here.</span></div>}
+          {!conversations.length && (
+            <div className="merchantMessagesEmpty">
+              <MessageGraphic />
+              <strong>No conversations yet</strong>
+              <span>
+                When a buyer contacts your store, the conversation will appear
+                here.
+              </span>
+            </div>
+          )}
           {conversations.map((conversation) => {
-            const other = conversation.buyer?.id === currentUser?.id
-              ? conversation.store.name
-              : conversation.buyer?.username;
+            const other =
+              conversation.buyer?.id === currentUser?.id
+                ? conversation.store.name
+                : conversation.buyer?.username;
             return (
               <div className="merchantConversationRow" key={conversation.id}>
                 <button
@@ -204,7 +256,9 @@ function Messages() {
                   onClick={() => selectConversation(conversation)}
                 >
                   <strong>{other || "Conversation"}</strong>
-                  <span>{conversation.lastMessage?.text || "No messages yet"}</span>
+                  <span>
+                    {conversation.lastMessage?.text || "No messages yet"}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -219,18 +273,48 @@ function Messages() {
             );
           })}
           {totalPages > 1 && (
-            <div className="merchantConversationPagination" aria-label="Conversation pages">
-              <button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)} aria-label="Previous page">Previous</button>
-              <span>Page {page} of {totalPages}</span>
-              <button type="button" disabled={page === totalPages} onClick={() => setPage((current) => current + 1)} aria-label="Next page">Next</button>
+            <div
+              className="merchantConversationPagination"
+              aria-label="Conversation pages"
+            >
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => setPage((current) => current - 1)}
+                aria-label="Previous page"
+              >
+                Previous
+              </button>
+              <span>
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page === totalPages}
+                onClick={() => setPage((current) => current + 1)}
+                aria-label="Next page"
+              >
+                Next
+              </button>
             </div>
           )}
         </div>
         <div className="merchantConversationPanel">
           {opening ? (
-            <div className="merchantConversationLoading" role="status" aria-live="polite"><span className="merchantSpinner merchantSpinner--large" /><span>Opening conversation...</span></div>
+            <div
+              className="merchantConversationLoading"
+              role="status"
+              aria-live="polite"
+            >
+              <span className="merchantSpinner merchantSpinner--large" />
+              <span>Opening conversation...</span>
+            </div>
           ) : !selected ? (
-            <div className="merchantMessagesEmpty"><MessageGraphic /><strong>Select a conversation</strong><span>Choose a thread from the list to read and reply.</span></div>
+            <div className="merchantMessagesEmpty">
+              <MessageGraphic />
+              <strong>Select a conversation</strong>
+              <span>Choose a thread from the list to read and reply.</span>
+            </div>
           ) : (
             <>
               <div className="merchantConversationTitle">
@@ -239,11 +323,18 @@ function Messages() {
               </div>
               <div className="merchantConversationMessages">
                 {selected.messages.map((message) => (
-                  <div className={`merchantMessageBubble${message.senderId === currentUser?.id ? " isMine" : ""}`} key={message.id}>
+                  <div
+                    className={`merchantMessageBubble${message.senderId === currentUser?.id ? " isMine" : ""}`}
+                    key={message.id}
+                  >
                     {message.text}
                   </div>
                 ))}
-                {sending && <div className="merchantMessageBubble merchantMessageBubble--pending">Sending...</div>}
+                {sending && (
+                  <div className="merchantMessageBubble merchantMessageBubble--pending">
+                    Sending...
+                  </div>
+                )}
                 <span ref={messagesEndRef} aria-hidden="true" />
               </div>
               <form className="merchantMessageComposer" onSubmit={handleSubmit}>
@@ -254,8 +345,17 @@ function Messages() {
                   maxLength={2000}
                   aria-label="Message"
                 />
-                <button type="submit" disabled={sending || !draft.trim()} aria-label={sending ? "Sending message" : "Send message"} title={sending ? "Sending message" : "Send message"}>
-                  {sending ? <span className="merchantSpinner" /> : <SendOutlinedIcon />}
+                <button
+                  type="submit"
+                  disabled={sending || !draft.trim()}
+                  aria-label={sending ? "Sending message" : "Send message"}
+                  title={sending ? "Sending message" : "Send message"}
+                >
+                  {sending ? (
+                    <span className="merchantSpinner" />
+                  ) : (
+                    <SendOutlinedIcon />
+                  )}
                 </button>
               </form>
             </>

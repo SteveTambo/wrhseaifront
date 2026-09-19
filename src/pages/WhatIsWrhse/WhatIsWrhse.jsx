@@ -157,15 +157,15 @@ const DISCOVERY = [
   },
   {
     title: "Tailors and workshops",
-    body: "Made-to-order and commissions belong here too. List what you offer, take the payment up front, and talk to the customer directly about the rest.",
+    body: "Made to order work and commissions belong here too. List what you offer, take the payment up front, and talk to the customer directly about the rest.",
   },
   {
     title: "Artists and creatives",
-    body: "Prints, one-offs, editions, merch. Whether you're selling a run of a hundred or a single original, it works the same way.",
+    body: "Prints, one of a kind pieces, editions, merch. Whether you're selling a run of a hundred or a single original, it works the same way.",
   },
   {
     title: "Events and ticketing",
-    body: "Event companies and promoters sell tickets through the Events area — gigs, listening parties, pop-ups — with early bird, advance and sold-out stages on each listing.",
+    body: "Event companies and promoters sell tickets through the Events area, including gigs, listening parties and pop ups, with early bird, advance and sold out stages on each listing.",
   },
 ];
 
@@ -178,15 +178,15 @@ const DISCOVERY = [
 const WALLET_HANDOFF = [
   {
     title: "The wallet app, not an extension",
-    body: "You need Phantom or Solflare installed on your phone: the link opens the wallet's own app, and without it there is nothing to open. What a phone doesn't have is the browser extension, and nothing injects a wallet into Safari or Chrome — so WRHSE can't detect a wallet even when the app is sitting right there. That is why the connect sheet offers to open WRHSE inside the wallet rather than showing it as already connected.",
+    body: "You need Phantom or Solflare installed on your phone: the link opens the wallet's own app, and without it there is nothing to open. What a phone doesn't have is the browser extension, and nothing injects a wallet into Safari or Chrome. WRHSE cannot detect a wallet even when the app is sitting right there. That is why the connect sheet offers to open WRHSE inside the wallet rather than showing it as already connected.",
   },
   {
     title: "A hand-off, not a redirect",
-    body: "The link carries the page you're standing on into the wallet's own browser, where WRHSE loads normally and the wallet is right there. There's no trip back out to finish in the browser you started in — which is the part that usually breaks, because on iOS an installed WRHSE and Safari don't share a session.",
+    body: "The link carries the page you're standing on into the wallet's own browser, where WRHSE loads normally and the wallet is right there. There's no trip back out to finish in the browser you started in. That is the part that usually breaks, because on iOS an installed WRHSE and Safari don't share a session.",
   },
   {
     title: "You finish inside the wallet",
-    body: "Your cart, delivery details and total come with you. Connect, approve the transfer, and the order confirms on the same screen — then the receipt and its Solscan link are waiting for you exactly as they would be on a laptop.",
+    body: "Your cart, delivery details and total come with you. Connect, approve the transfer, and the order confirms on the same screen. The receipt and its Solscan link are waiting for you exactly as they would be on a laptop.",
   },
 ];
 
@@ -536,11 +536,11 @@ function HomeScreenGraphic() {
 const PIN_STEPS = [
   {
     title: "Open the store you want",
-    body: "A public storefront you found on the marketplace, or a private one someone sent you a link to. Either works — a private store pins by its own link, and stays as unlisted afterwards as it was before.",
+    body: "A public storefront you found on the marketplace, or a private one someone sent you a link to. Either works. A private store pins by its own link and stays as unlisted afterwards as it was before.",
   },
   {
     title: "Add it to your home screen",
-    body: "On an iPhone that's the Share button, then Add to Home Screen. On Android the browser offers Install outright. There is no App Store listing to find and nothing to download — the button in the footer walks you through whichever one you're on.",
+    body: "On an iPhone that's the Share button, then Add to Home Screen. On Android the browser offers Install outright. There is no App Store listing to find and nothing to download. The button in the footer walks you through whichever one you're on.",
   },
   {
     title: "The icon is the store's own",
@@ -548,7 +548,7 @@ const PIN_STEPS = [
   },
   {
     title: "It opens straight into that store",
-    body: "Full screen, no address bar, on the store's own shelves rather than the marketplace front page. The rest of WRHSE is still one tap away — the cart, checkout and every other store stay inside the same window.",
+    body: "Full screen, no address bar, on the store's own shelves rather than the marketplace front page. The rest of WRHSE is still one tap away. The cart, checkout and every other store stay inside the same window.",
   },
 ];
 
@@ -558,11 +558,11 @@ const PIN_STEPS = [
 const DOOR_STEPS = [
   {
     title: "List the event",
-    body: "Open a storefront in the Events area and add the ticket like any other listing. Mark where the sale has got to — early bird, advance, or sold out — and change it as the night fills up.",
+    body: "Open a storefront in the Events area and add the ticket like any other listing. Mark where the sale has got to, whether early bird, advance, or sold out, and change it as the night fills up.",
   },
   {
     title: "Tickets mint themselves",
-    body: "When someone pays, the tickets are created server-side, one per seat: an order for four produces four separate codes, not one pass counted four times. Nothing is issued from the buyer's browser, so a request can't ask for free admissions.",
+    body: "When someone pays, the tickets are created on the server, one per seat: an order for four produces four separate codes, not one pass counted four times. Nothing is issued from the buyer's browser, so a request can't ask for free admissions.",
   },
   {
     title: "The buyer gets a printable pass",
@@ -570,7 +570,7 @@ const DOOR_STEPS = [
   },
   {
     title: "Your phone is the scanner",
-    body: "Open Tickets in your dashboard and scan the QR with any camera. If the print is poor or the light is bad, type the code instead — the same check runs either way.",
+    body: "Open Tickets in your dashboard and scan the QR with any camera. If the print is poor or the light is bad, type the code instead. The same check runs either way.",
   },
   {
     title: "One yes or no",
@@ -585,7 +585,7 @@ const DOOR_STEPS = [
 const COLLECT_STEPS = [
   {
     title: "Every order gets a collection code",
-    body: "Created with the order itself, on the server, the moment the payment settles. One per order, and the same 128 bits of randomness as an event ticket — because it does the same job.",
+    body: "Created with the order itself, on the server, the moment the payment settles. One per order, with the same 128 bits of randomness as an event ticket because it does the same job.",
   },
   {
     title: "It's on the buyer's receipt",
@@ -597,11 +597,11 @@ const COLLECT_STEPS = [
   },
   {
     title: "The scan is what marks it collected",
-    body: 'First scan hands it over and stamps the moment. A second scan of the same order says it\'s already been collected, and tells you exactly when — so "I never got it" is settled on the spot rather than argued about later.',
+    body: 'First scan hands it over and stamps the moment. A second scan of the same order says it\'s already been collected and tells you exactly when. That settles "I never got it" on the spot rather than leaving it to be argued about later.',
   },
   {
     title: "No scan, no handover",
-    body: "There's no button to mark an order collected by hand. The only way an order changes hands on WRHSE is a scan of the buyer's own code — so the record can't be filled in after the fact, by anyone.",
+    body: "There's no button to mark an order collected by hand. The only way an order changes hands on WRHSE is a scan of the buyer's own code. The record can't be filled in after the fact by anyone.",
   },
 ];
 
@@ -618,22 +618,22 @@ const PUBLIC_STORE_POINTS = [
   },
   {
     title: "Reviewed before it goes live",
-    body: "Because buyers pay merchants directly with no escrow to fall back on, every public store is vetted first. It stays invisible until that review clears — the only real protection a buyer has before money changes hands.",
+    body: "Because buyers pay merchants directly with no escrow to fall back on, every public store is vetted first. It stays invisible until that review clears. That is the only real protection a buyer has before money changes hands.",
   },
   {
     title: "The same checkout, the same fees",
-    body: "Going public keeps the same checkout and 1.6% transaction fee on sales, plus a one-time 15 USDC public store submission fee when you apply to be listed. The fee covers the public-facing review; the difference is discoverability.",
+    body: "Going public keeps the same checkout and 1.6% transaction fee on sales, plus a one time 15 USDC public store submission fee when you apply to be listed. The fee covers the review for public listings; the difference is discoverability.",
   },
 ];
 
 const PRIVATE_STORE_POINTS = [
   {
     title: "Only people with your link can see it",
-    body: "A private store is never shown in any area directory and never appears in search. It's reachable exclusively via the unique link WRHSE generates for it — share that, and whoever has it can browse and buy.",
+    body: "A private store is never shown in any area directory and never appears in search. It's reachable exclusively via the unique link WRHSE generates for it. Share that link and whoever has it can browse and buy.",
   },
   {
     title: "No review queue",
-    body: "Private stores are approved automatically and have no 15 USDC public submission fee. There's no wait — set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
+    body: "Private stores are approved automatically and have no 15 USDC public submission fee. There's no wait. Set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
   },
   {
     title: "Switching to public starts a fresh review",
@@ -648,11 +648,11 @@ const ASSISTANT_POINTS = [
   },
   {
     title: "It finds listings",
-    body: "Ask for something in the catalogue — a garment, a print, a ticket — and it comes back with the listings, each one a tap from its page.",
+    body: "Ask for something in the catalogue, such as a garment, a print, or a ticket, and it comes back with the listings, each one a tap from its page.",
   },
   {
     title: "No account needed",
-    body: "It's there before you sign in or connect anything — every question is answered on its own, with no history kept on either side.",
+    body: "It's there before you sign in or connect anything. Every question is answered on its own, with no history kept on either side.",
   },
 ];
 
@@ -663,7 +663,7 @@ const ASSISTANT_POINTS = [
 const MERCHANT_ASSISTANT_POINTS = [
   {
     title: "It checks tickets and orders",
-    body: "Scan a code or paste one in and it tells you whether it's been used or collected, and when — read straight from your store's own records, not a guess.",
+    body: "Scan a code or paste one in and it tells you whether it's been used or collected, and when. The answer comes straight from your store's own records, not a guess.",
   },
   {
     title: "It knows your numbers",
@@ -719,7 +719,7 @@ function WhatIsWrhse() {
               Habix Group. Anyone can pop up a private or public storefront and
               sell across areas such as Fashion, Merchandise, Accessories and
               Events. Buyers pay in $USDC (or $HBX) directly from their own
-              Solana wallet — and the money goes to the people who made or ran
+              Solana wallet, and the money goes to the people who made or ran
               the thing, not to anyone in between.
             </p>
           </Reveal>
@@ -805,7 +805,7 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              It&apos;s split into areas — Fashion, Merchandise, Accessories and
+              It&apos;s split into areas: Fashion, Merchandise, Accessories and
               Events. Each holds the storefronts trading in it, and each
               storefront is run by whoever is actually behind the work.
             </p>
@@ -840,7 +840,7 @@ function WhatIsWrhse() {
             </Reveal>
             <Reveal className="wiwLead" delay={220}>
               <p>
-                WRHSE never sees a card number, because there isn't one — and it
+                WRHSE never sees a card number, because there isn't one, and it
                 never holds your keys. Every order links out to its transaction
                 on Solscan, so the receipt isn't something you have to take our
                 word for.
@@ -878,7 +878,7 @@ function WhatIsWrhse() {
                 <div>
                   <strong>Pay in USDC</strong>
                   <p>
-                    Or $HBX. You approve the exact amount in your own wallet —
+                    Or $HBX. You approve the exact amount in your own wallet.
                     nothing is charged to you afterwards.
                   </p>
                 </div>
@@ -888,10 +888,10 @@ function WhatIsWrhse() {
                 <div>
                   <strong>Download your receipt</strong>
                   <p>
-                    A PDF with the order, the items, VAT and the total — and the
+                    A PDF with the order, the items, VAT and the total, plus the
                     Solana transaction signature that paid for it, with its
                     Solscan link. Proof of payment you can hand to an accountant
-                    or an auditor and have them verify on-chain themselves. It
+                    or an auditor and have them verify on chain themselves. It
                     also carries the QR you show to collect the order, so keep
                     it.
                   </p>
@@ -902,7 +902,7 @@ function WhatIsWrhse() {
                 <div>
                   <strong>They take it from there</strong>
                   <p>
-                    Your details go to the storefront you bought from — to ship
+                    Your details go to the storefront you bought from, to ship
                     it, fit it, or put you on the door. Collecting in person?
                     They scan the QR on your receipt as they hand it over, and
                     that&apos;s what closes the order.
@@ -931,7 +931,7 @@ function WhatIsWrhse() {
               <p>
                 Tapping <strong>Open in Phantom</strong> or{" "}
                 <strong>Open in Solflare</strong> follows that wallet&apos;s
-                deep link — a universal link that hands the app the exact WRHSE
+                deep link. A universal link hands the app the exact WRHSE
                 page you&apos;re on, and reopens it inside the wallet&apos;s own
                 browser. There the wallet is present, so connecting, approving
                 and confirming all happen in one place: you finish the purchase
@@ -1164,7 +1164,7 @@ function WhatIsWrhse() {
             <p>
               There&apos;s an assistant on every screen. Ask it how payment
               works, where a storefront ships to, or what happens if an order
-              arrives wrong, and it answers straight — or hands you the listings
+              arrives wrong, and it answers straight. It can also hand you the listings
               it found.
             </p>
           </Reveal>
@@ -1187,7 +1187,7 @@ function WhatIsWrhse() {
                 className="wiwBubble wiwChatStep"
                 style={{ "--wiw-step": "0.7s" }}
               >
-                In USDC from your own Solana wallet — you approve the transfer
+                In USDC from your own Solana wallet. You approve the transfer
                 yourself. $HBX works too.
               </div>
               <div
@@ -1200,7 +1200,7 @@ function WhatIsWrhse() {
                 className="wiwBubble wiwChatStep"
                 style={{ "--wiw-step": "1.95s" }}
               >
-                Kenya, Nigeria, South Africa, the UAE and the US — each
+                Kenya, Nigeria, South Africa, the UAE and the US. Each
                 storefront sets its own range within that.
                 <span className="wiwBubbleBtn">Browse storefronts &#8594;</span>
               </div>
@@ -1235,7 +1235,7 @@ function WhatIsWrhse() {
               <p>
                 Sign in as a seller and the same chat switches modes. Scan or
                 paste a code and it tells you, from your own data, whether
-                it&apos;s been used or collected — or ask it for the numbers.
+                it&apos;s been used or collected. You can also ask it for the numbers.
               </p>
             </Reveal>
           </div>
@@ -1259,7 +1259,7 @@ function WhatIsWrhse() {
                   className="wiwBubble wiwChatStep"
                   style={{ "--wiw-step": "0.7s" }}
                 >
-                  No — the ticket for &quot;Habix WRHSE Giveaway&quot;
+                  No. The ticket for &quot;Habix WRHSE Giveaway&quot;
                   hasn&apos;t been used yet. It&apos;s still valid.
                 </div>
                 <div
@@ -1336,7 +1336,7 @@ function WhatIsWrhse() {
             <p>
               Every storefront on WRHSE is either public or private. The choice
               is a single toggle in your store profile, and it controls whether
-              the marketplace can surface your store to strangers — or whether
+              the marketplace can surface your store to strangers or whether
               only the people you hand a link to can find it at all.
             </p>
           </Reveal>
@@ -1389,7 +1389,7 @@ function WhatIsWrhse() {
           <p>
             The toggle is in your store profile under{" "}
             <strong>Store visibility</strong>. Public stores default to private
-            while the review is in progress — they become visible the moment the
+            while the review is in progress. They become visible the moment the
             review clears, without any further action from you.
           </p>
         </Reveal>
@@ -1412,8 +1412,8 @@ function WhatIsWrhse() {
             <p>
               A storefront you come back to doesn&apos;t have to be a bookmark
               you go hunting for. Add it to your home screen and it sits there
-              like any other app — the store&apos;s own logo, the store&apos;s
-              own name — and opens straight into that store&apos;s shelves.
+              like any other app. It uses the store&apos;s own logo and the store&apos;s
+              own name, then opens straight into that store&apos;s shelves.
               Nothing to download, nothing to update, and no listing to wait for
               anyone&apos;s approval.
             </p>
@@ -1455,8 +1455,8 @@ function WhatIsWrhse() {
             For a merchant this is the closest thing to having your own app,
             without being one: no review queue, no store listing, no build to
             ship every time you change something. A customer who pins your
-            storefront is pinning the live page — so the moment you add a
-            product or close the pop-up, that&apos;s what their icon opens.
+            storefront is pinning the live page. The moment you add a
+            product or close the pop up, that&apos;s what their icon opens.
           </p>
         </Reveal>
       </section>
@@ -1475,8 +1475,8 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               WRHSE charges a flat 1.6% transaction fee on every sale. Public
-              store submissions also carry a one-time 15 USDC application fee
-              for the public-facing review. Private stores have no submission
+              store submissions also carry a one time 15 USDC application fee
+              for the review of public listings. Private stores have no submission
               fee, and there is no monthly subscription, commission band that
               climbs as you sell more, or charge for leaving a storefront open.
               Sell nothing in a month and you are charged nothing.
@@ -1498,7 +1498,7 @@ function WhatIsWrhse() {
             <span className="wiwFeeNum">1.6%</span>
             <h3>Goes to WRHSE</h3>
             <p>
-              What keeps the marketplace running — the storefronts, the
+              What keeps the marketplace running: the storefronts, the
               checkout, the order dashboard and the support behind them.
             </p>
           </Reveal>
@@ -1511,7 +1511,7 @@ function WhatIsWrhse() {
           <p>
             VAT of 16% is shown as its own line at checkout and is collected on
             top of the item price. It is remitted to the tax authority, not to
-            WRHSE — it is not part of the 1.6%, and it never comes out of your
+            WRHSE. It is not part of the 1.6%, and it never comes out of your
             98.4%.
           </p>
         </Reveal>
@@ -1534,7 +1534,7 @@ function WhatIsWrhse() {
               Throwing a small party and don&apos;t want the hassle of expensive
               admitting infrastructure? Even for big ones, this has you covered.
               No turnstiles, no scanner rental, no separate ticketing vendor and
-              no per-ticket booking fee on top of what you charge — the door is
+              no per ticket booking fee on top of what you charge. The door is
               whichever phone you happen to be holding.
             </p>
           </Reveal>
@@ -1545,7 +1545,7 @@ function WhatIsWrhse() {
               list that's just whoever bought a ticket), and it's worth
               saying that plainly rather than leaving it implied. */}
           <Reveal className="wiwDoorHighlight" delay={220}>
-            <strong>Running a listening party?</strong> This is built for it — a
+            <strong>Running a listening party?</strong> This is built for it: a
             small room, one door, and a guest list that&apos;s just whoever
             bought a ticket. Sell the tickets, scan them in, press play.
           </Reveal>
@@ -1583,11 +1583,11 @@ function WhatIsWrhse() {
 
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
-            Each code is 128 bits of randomness — the same bar as a login
+            Each code is 128 bits of randomness, the same bar as a login
             session, because the code <em>is</em> the admission. Two doors
             scanning the same ticket at once can&apos;t both let someone in: the
             database decides the winner, so the second gets &ldquo;already
-            used.&rdquo; And a mis-tap at a busy entrance is undoable while the
+            used.&rdquo; And a mistaken tap at a busy entrance is undoable while the
             guest is still standing there.
           </p>
         </Reveal>
@@ -1611,7 +1611,7 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               The same idea as the door, for everything that isn&apos;t a
-              ticket. Buyers at a pop-up, a studio or a market stall turn up
+              ticket. Buyers at a pop up, a studio or a market stall turn up
               with a QR on their receipt, you scan it, and that scan is what
               records the order as collected. Not a button you press afterwards
               from memory.
@@ -1654,8 +1654,8 @@ function WhatIsWrhse() {
           <p>
             This protects the person who paid as much as the person selling. An
             order can&apos;t be marked as handed over unless the buyer was
-            standing there with the code that came out of their own checkout —
-            so &ldquo;delivered&rdquo; means something, and the time it says is
+            standing there with the code that came out of their own checkout.
+            That means &ldquo;delivered&rdquo; means something, and the time it says is
             the time it actually happened.
           </p>
         </Reveal>

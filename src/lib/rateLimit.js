@@ -21,7 +21,11 @@
  * than owning any request/response shape, so the same logic works for
  * Express's (req, res) and the Worker's Fetch API Request.
  */
-export function createRateLimiter({ windowMs = 60_000, max = 300, maxKeys = 5000 } = {}) {
+export function createRateLimiter({
+  windowMs = 60_000,
+  max = 300,
+  maxKeys = 5000,
+} = {}) {
   const buckets = new Map();
 
   const sweepExpired = (now) => {
@@ -44,7 +48,11 @@ export function createRateLimiter({ windowMs = 60_000, max = 300, maxKeys = 5000
       // callers get the conservative (denied) answer until the window
       // rolls over and the map empties out again.
       if (buckets.size >= maxKeys && !buckets.has(key)) {
-        return { allowed: false, remaining: 0, retryAfterSeconds: Math.ceil(windowMs / 1000) };
+        return {
+          allowed: false,
+          remaining: 0,
+          retryAfterSeconds: Math.ceil(windowMs / 1000),
+        };
       }
       bucket = { count: 0, resetAt: now + windowMs };
       buckets.set(key, bucket);
@@ -61,10 +69,15 @@ export function createRateLimiter({ windowMs = 60_000, max = 300, maxKeys = 5000
 
 /** Express middleware factory. See worker/index.js for the Cloudflare
  * Worker equivalent, which calls createRateLimiter's check() directly. */
-export function rateLimitMiddleware({ windowMs = 60_000, max = 300, maxKeys = 5000 } = {}, keyFn) {
+export function rateLimitMiddleware(
+  { windowMs = 60_000, max = 300, maxKeys = 5000 } = {},
+  keyFn,
+) {
   const check = createRateLimiter({ windowMs, max, maxKeys });
   return function rateLimit(req, res, next) {
-    const key = keyFn ? keyFn(req) : req.ip || req.socket?.remoteAddress || "unknown";
+    const key = keyFn
+      ? keyFn(req)
+      : req.ip || req.socket?.remoteAddress || "unknown";
     const result = check(key);
     res.setHeader("X-RateLimit-Limit", String(max));
     res.setHeader("X-RateLimit-Remaining", String(result.remaining));

@@ -165,169 +165,48 @@
   }
 }
 
-.storeSetupProductTabs {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.storeSetupProductTab.MuiButton-root {
-  min-height: 54px;
-  border-radius: 14px;
-  border: 1px solid #1a1a1a;
-  background: transparent;
-  color: #1a1a1a;
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.02em;
-  text-transform: none;
-  padding: 12px 28px;
-  box-shadow: none;
-
-  &.isActive {
-    background: #1a1a1a;
-    color: #fff;
-  }
-}
-
-.storeSetupProductTable {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-
-  thead th {
-    padding: 10px 10px 12px;
-    text-align: left;
-    color: #7c7c7c;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e7e7e7;
-  }
-
-  tbody td {
-    padding: 14px 10px;
-    border-bottom: 1px solid #f0f0f0;
-    vertical-align: middle;
-  }
-
-  .storeSetupThumbCol {
-    width: 64px;
-  }
-
-  .storeSetupTitleCol {
-    width: auto;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .storeSetupPriceCol,
-  .storeSetupQtyCol {
-    width: 120px;
-    text-align: right;
-    font-weight: 600;
-    font-size: 17px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .storeSetupQtyCol {
-    width: 100px;
-  }
-
-  .storeSetupTypeCol {
-    width: 130px;
-  }
-
+// Products tab — reuses .storeSetupTable's column/hover/responsive rules
+// (see the comment on .storeSetupOrdersTable below) rather than the old
+// standalone .storeSetupProductTable, which had no small-screen handling
+// at all and a fixed 440px actions column that pushed Edit/Delete/Share
+// off-panel on anything narrower than a desktop.
+.storeSetupProductsTable {
   .storeSetupActionsCol {
-    width: 440px;
+    // Wider than the 120px shared default: this row carries a select and
+    // a button on top of Edit/Delete, which the other tables' actions
+    // column never has to fit.
+    width: 320px;
   }
 }
 
-.storeSetupProductTitleText {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.storeSetupProductSharedBy {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #666;
-}
-
-.storeSetupThumb {
-  img,
-  .storeSetupThumbEmpty {
-    width: 54px;
-    height: 54px;
-    border-radius: 10px;
-  }
-
-  img {
-    display: block;
-    object-fit: cover;
-  }
-}
-
-.storeSetupThumbEmpty {
-  display: block;
-  background: #efefef;
-}
-
-.storeSetupProductActions {
-  width: 100%;
-}
-
-.storeSetupProductActionRow {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-wrap: nowrap;
-}
-
-.storeSetupProductEdit {
-  color: #111;
-  font-weight: 700;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.storeSetupProductDelete {
-  background: none;
-  border: none;
-  color: #d95a5a;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+// .storeSetupRowActions itself is nowrap (fine for Categories' plain text
+// links/buttons), but this row also carries a MUI select and a button —
+// wide enough, together with Edit/Delete, to overflow even the 320px
+// actions column above on a narrow screen. Let it wrap onto a second line
+// instead of pushing Share off-panel the way the old fixed-width column did.
+.storeSetupProductShareRow {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 .storeSetupProductSelect {
   .MuiOutlinedInput-root {
-    border-radius: 12px;
+    border-radius: 10px;
     background: #f3f3f3;
-    min-height: 42px;
+    min-height: 38px;
   }
 }
 
 .storeSetupProductShareBtn.MuiButton-root {
-  min-height: 42px;
-  border-radius: 12px;
+  min-height: 38px;
+  border-radius: 10px;
   border: 1px solid #d7d7d7;
   background: #f3f3f3;
   color: #111;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   text-transform: none;
-  padding: 10px 18px;
+  padding: 8px 14px;
   box-shadow: none;
 
   &:hover {

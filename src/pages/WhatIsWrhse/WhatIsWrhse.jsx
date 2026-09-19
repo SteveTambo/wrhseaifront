@@ -931,8 +931,8 @@ function WhatIsWrhse() {
               <p>
                 Tapping <strong>Open in Phantom</strong> or{" "}
                 <strong>Open in Solflare</strong> follows that wallet&apos;s
-                deep link. A universal link hands the app the exact WRHSE
-                page you&apos;re on, and reopens it inside the wallet&apos;s own
+                deep link. A universal link hands the app the exact WRHSE page
+                you&apos;re on, and reopens it inside the wallet&apos;s own
                 browser. There the wallet is present, so connecting, approving
                 and confirming all happen in one place: you finish the purchase
                 inside Phantom or Solflare and never bounce back out to a
@@ -1164,8 +1164,8 @@ function WhatIsWrhse() {
             <p>
               There&apos;s an assistant on every screen. Ask it how payment
               works, where a storefront ships to, or what happens if an order
-              arrives wrong, and it answers straight. It can also hand you the listings
-              it found.
+              arrives wrong, and it answers straight. It can also hand you the
+              listings it found.
             </p>
           </Reveal>
         </div>
@@ -1235,7 +1235,8 @@ function WhatIsWrhse() {
               <p>
                 Sign in as a seller and the same chat switches modes. Scan or
                 paste a code and it tells you, from your own data, whether
-                it&apos;s been used or collected. You can also ask it for the numbers.
+                it&apos;s been used or collected. You can also ask it for the
+                numbers.
               </p>
             </Reveal>
           </div>
@@ -1412,10 +1413,10 @@ function WhatIsWrhse() {
             <p>
               A storefront you come back to doesn&apos;t have to be a bookmark
               you go hunting for. Add it to your home screen and it sits there
-              like any other app. It uses the store&apos;s own logo and the store&apos;s
-              own name, then opens straight into that store&apos;s shelves.
-              Nothing to download, nothing to update, and no listing to wait for
-              anyone&apos;s approval.
+              like any other app. It uses the store&apos;s own logo and the
+              store&apos;s own name, then opens straight into that store&apos;s
+              shelves. Nothing to download, nothing to update, and no listing to
+              wait for anyone&apos;s approval.
             </p>
           </Reveal>
         </div>
@@ -1455,8 +1456,8 @@ function WhatIsWrhse() {
             For a merchant this is the closest thing to having your own app,
             without being one: no review queue, no store listing, no build to
             ship every time you change something. A customer who pins your
-            storefront is pinning the live page. The moment you add a
-            product or close the pop up, that&apos;s what their icon opens.
+            storefront is pinning the live page. The moment you add a product or
+            close the pop up, that&apos;s what their icon opens.
           </p>
         </Reveal>
       </section>
@@ -1476,10 +1477,11 @@ function WhatIsWrhse() {
             <p>
               WRHSE charges a flat 1.6% transaction fee on every sale. Public
               store submissions also carry a one time 15 USDC application fee
-              for the review of public listings. Private stores have no submission
-              fee, and there is no monthly subscription, commission band that
-              climbs as you sell more, or charge for leaving a storefront open.
-              Sell nothing in a month and you are charged nothing.
+              for the review of public listings. Private stores have no
+              submission fee, and there is no monthly subscription, commission
+              band that climbs as you sell more, or charge for leaving a
+              storefront open. Sell nothing in a month and you are charged
+              nothing.
             </p>
           </Reveal>
         </div>
@@ -1498,8 +1500,8 @@ function WhatIsWrhse() {
             <span className="wiwFeeNum">1.6%</span>
             <h3>Goes to WRHSE</h3>
             <p>
-              What keeps the marketplace running: the storefronts, the
-              checkout, the order dashboard and the support behind them.
+              What keeps the marketplace running: the storefronts, the checkout,
+              the order dashboard and the support behind them.
             </p>
           </Reveal>
         </div>
@@ -1587,8 +1589,8 @@ function WhatIsWrhse() {
             session, because the code <em>is</em> the admission. Two doors
             scanning the same ticket at once can&apos;t both let someone in: the
             database decides the winner, so the second gets &ldquo;already
-            used.&rdquo; And a mistaken tap at a busy entrance is undoable while the
-            guest is still standing there.
+            used.&rdquo; And a mistaken tap at a busy entrance is undoable while
+            the guest is still standing there.
           </p>
         </Reveal>
       </section>
@@ -1655,8 +1657,8 @@ function WhatIsWrhse() {
             This protects the person who paid as much as the person selling. An
             order can&apos;t be marked as handed over unless the buyer was
             standing there with the code that came out of their own checkout.
-            That means &ldquo;delivered&rdquo; means something, and the time it says is
-            the time it actually happened.
+            That means &ldquo;delivered&rdquo; means something, and the time it
+            says is the time it actually happened.
           </p>
         </Reveal>
       </section>

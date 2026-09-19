@@ -97,9 +97,9 @@ const AccountPayments = () => {
               Connect your store&apos;s payments
             </Typography>
             <Typography variant="body2" className="paymentsHeaderSubtitle">
-              Paste the IVANA API key you already use for your product
-              catalog — this registers it so your storefront can create
-              payment intents under your own account.
+              Paste the IVANA API key you already use for your product catalog —
+              this registers it so your storefront can create payment intents
+              under your own account.
             </Typography>
           </div>
         </div>
@@ -114,12 +114,16 @@ const AccountPayments = () => {
             </Typography>
             <Typography variant="body2" className="paymentsInfoCardBody">
               Register your store at{" "}
-              <a href="https://ivanabeta.habixgroup.top" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://ivanabeta.habixgroup.top"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 ivanabeta.habixgroup.top
               </a>{" "}
               to get one. Before saving it here, make sure you've also
-              configured your treasury wallet in the IVANA dashboard —
-              payments can't settle without one.
+              configured your treasury wallet in the IVANA wallet config
+              section. Payments can't settle without one.
             </Typography>
           </div>
         </Box>
@@ -202,7 +206,11 @@ const AccountPayments = () => {
             className="paymentsSaveBtn"
             disabled={saving || !tenantApiKey.trim()}
           >
-            {saving ? <CircularProgress size={20} color="inherit" /> : "Save key"}
+            {saving ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Save key"
+            )}
           </button>
         </form>
       </Box>

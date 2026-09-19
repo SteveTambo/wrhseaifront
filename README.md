@@ -47,11 +47,11 @@ and **Solana Mobile Wallet Adapter** inside the Android app
 
 ## Architecture
 
-| Piece | Repo | Role |
-|---|---|---|
+| Piece                       | Repo           | Role                                                                                          |
+| --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
 | **wrhseclient** (this repo) | `wrhseaifront` | Storefront, checkout, merchant dashboard, ticket scanner. Cloudflare Workers at www.wrhse.top |
-| wrhseapi | `wrhseaiback` | Express + Prisma API: catalog, stores, orders, tickets, auth. Render at api.wrhse.top |
-| ivanaservertenant | — | Multitenant Solana payments service: intents, AML check, transaction build and verification |
+| wrhseapi                    | `wrhseaiback`  | Express + Prisma API: catalog, stores, orders, tickets, auth. Render at api.wrhse.top         |
+| ivanaservertenant           | —              | Multitenant Solana payments service: intents, AML check, transaction build and verification   |
 
 The site and API have to share a registrable domain (`wrhse.top`): auth is
 an httpOnly cookie, and on mobile Safari or the Android WebView a
@@ -97,14 +97,14 @@ Browsing works with just wrhseapi; checkout needs all three.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite dev server |
-| `npm test` | Vitest + Testing Library (`src/**/*.test.{js,jsx}`) |
-| `npm run lint` | ESLint over `src` |
-| `npm run build` | Client + SSR bundles, sitemap, and prerendered static pages into `dist/` |
-| `npm run serve` | Serve the production build through `server.js` |
-| `npm run cap:sync` | Build and copy web assets into the Android project |
+| Command            | What it does                                                             |
+| ------------------ | ------------------------------------------------------------------------ |
+| `npm run dev`      | Vite dev server                                                          |
+| `npm test`         | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                      |
+| `npm run lint`     | ESLint over `src`                                                        |
+| `npm run build`    | Client + SSR bundles, sitemap, and prerendered static pages into `dist/` |
+| `npm run serve`    | Serve the production build through `server.js`                           |
+| `npm run cap:sync` | Build and copy web assets into the Android project                       |
 
 ## Deployment
 

@@ -60,8 +60,11 @@ export async function setMyStoreProfile({
 }
 
 export async function createStorePublicationFeeIntent(idempotencyKey) {
-  const { data } = await client.post("/webthree/create-store-publication-fee-intent", {
-    idempotencyKey,
-  });
+  const { data } = await client.post(
+    "/webthree/create-store-publication-fee-intent",
+    {
+      idempotencyKey,
+    },
+  );
   return data;
 }

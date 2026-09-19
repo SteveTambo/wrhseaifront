@@ -18,12 +18,19 @@ attachApiErrorNormalizer(authClient);
 // address still has to be confirmed. Returns { message }; the caller
 // should show a "check your email" state, not treat this as logged in.
 export async function signup({ username, email, password }) {
-  const { data } = await authClient.post("/auth/register", { username, email, password });
+  const { data } = await authClient.post("/auth/register", {
+    username,
+    email,
+    password,
+  });
   return data;
 }
 
 export async function checkSignupAvailability({ username, email }) {
-  const { data } = await authClient.post("/auth/register/availability", { username, email });
+  const { data } = await authClient.post("/auth/register/availability", {
+    username,
+    email,
+  });
   return data;
 }
 
@@ -33,7 +40,10 @@ export async function checkSignupAvailability({ username, email }) {
 // inline "enter the code we emailed you" field, not navigate away — the
 // cookie is set later by verifyLoginOtp, once that code is submitted.
 export async function login({ identifier, password }) {
-  const { data } = await authClient.post("/auth/login", { identifier, password });
+  const { data } = await authClient.post("/auth/login", {
+    identifier,
+    password,
+  });
   return data;
 }
 
@@ -41,7 +51,10 @@ export async function login({ identifier, password }) {
 // confirmation email. Returns { message }. Does not log the user in —
 // route them to /login afterward.
 export async function confirmEmail({ email, code }) {
-  const { data } = await authClient.post("/auth/confirm-email", { email, code });
+  const { data } = await authClient.post("/auth/confirm-email", {
+    email,
+    code,
+  });
   return data;
 }
 
@@ -49,7 +62,10 @@ export async function confirmEmail({ email, code }) {
 // login email. This is the call that actually sets the auth cookie.
 // Returns { id, username, email, createdAt }.
 export async function verifyLoginOtp({ identifier, code }) {
-  const { data } = await authClient.post("/auth/verify-login", { identifier, code });
+  const { data } = await authClient.post("/auth/verify-login", {
+    identifier,
+    code,
+  });
   return data;
 }
 
@@ -72,6 +88,9 @@ export async function forgotPassword({ email }) {
 // for how that link gets built). Does NOT log the user in automatically
 // (unlike Strapi's built-in flow) — the caller should route to /login.
 export async function resetPassword({ token, password }) {
-  const { data } = await authClient.post("/auth/reset-password", { token, password });
+  const { data } = await authClient.post("/auth/reset-password", {
+    token,
+    password,
+  });
   return data;
 }

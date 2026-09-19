@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./WhatIsWrhse.scss";
 
-// The five markets checkout will actually accept a delivery address in —
-// read from the same module the delivery step uses, so this page can't
-// drift from what a buyer is really allowed to do. Anywhere else and the
-// Pay button never enables (see Cart.jsx's countryEligible).
+// The five markets checkout will actually accept a delivery address in
+// the same module the delivery step uses, so this page can't drift from
+// what a buyer is really allowed to do. Anywhere else, the Pay button
+// never enables (see Cart.jsx's countryEligible).
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -18,7 +18,7 @@ import useDocumentMeta from "../../hooks/useDocumentMeta";
 // whole page doesn't leave a pile of live observers behind.
 //
 // Resolves straight to visible when IntersectionObserver is missing, so an
-// old WebView shows a plain page rather than a permanently blank one —
+// old WebView shows a plain page instead of a permanently blank one.
 // minWebViewVersion is 80, but a stubbed-out or hardened WebView is not
 // worth a white screen over.
 function useReveal(options = {}) {
@@ -148,8 +148,8 @@ function CurrencyGraphic({ rate }) {
 // Deliberately names the trades rather than saying "independent brands"
 // and leaving everyone else to wonder whether they count. WRHSE was built
 // for local fashion houses, labels, tailors, studios, artists, creatives,
-// event companies and small businesses — copy that only talks about
-// clothing drops quietly tells four of those they're in the wrong place.
+// and event companies and small businesses. Copy that only talks about
+// clothing drops quietly tells four of those groups they are in the wrong place.
 const DISCOVERY = [
   {
     title: "Fashion houses and labels",
@@ -190,7 +190,7 @@ const WALLET_HANDOFF = [
   },
 ];
 
-// A decorative stand-in for a real QR, not an encodable one — it exists to
+// A decorative stand-in for a real QR, not an encodable one. It exists to
 // make the ticket read as a ticket at a glance. Deterministic (seeded, not
 // Math.random) so it stays identical across renders and between server and
 // client, and so the finder squares in three corners land where a scanner
@@ -209,7 +209,7 @@ function qrPattern() {
   for (let y = 0; y < QR_MODULES; y += 1) {
     for (let x = 0; x < QR_MODULES; x += 1) {
       if (inFinder(x, y)) continue;
-      // xorshift — cheap, deterministic, and visually noisy enough.
+      // xorshift keeps it cheap, deterministic, and visually noisy enough.
       seed ^= seed << 13;
       seed ^= seed >>> 17;
       seed ^= seed << 5;
@@ -288,7 +288,7 @@ function TicketGraphic() {
         9/6/2026, 1:37 PM
       </text>
 
-      {/* QR — 25 modules at 6px, centred */}
+      {/* QR code, 25 modules at 6px, centred */}
       <g transform="translate(75 176)">
         <rect x="-6" y="-6" width="162" height="162" fill="#fff" />
         <g transform="scale(6)">
@@ -341,7 +341,7 @@ function TicketGraphic() {
 // Mirrors what Cart.jsx's handleDownloadReceipt actually produces, in the
 // same order: order id, date and payment method; who it's billed to; the
 // items; subtotal, VAT, fee and total; the Solana signature; then the
-// collection block — heading, one line of instruction, the QR, and the
+// collection block: heading, one line of instruction, the QR, and the
 // code printed beside it.
 //
 // The type runs a little larger than true A4 scale. At 300px wide, a
@@ -518,7 +518,7 @@ function HomeScreenGraphic() {
       </div>
 
       {/* The dock. Only there so the screen reads as a home screen rather
-          than a grid of squares on a dark rectangle — a phone with nothing
+          than a grid of squares on a dark rectangle. A phone with nothing
           along the bottom edge doesn't look like anyone's. */}
       <div className="wiwHomeDock" aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => (
@@ -609,7 +609,7 @@ const COLLECT_STEPS = [
 // and StoreProfileForm.jsx implement: isPublic=true goes through the vetting
 // queue and appears in area directories; isPublic=false is auto-approved,
 // never listed, and reachable only via the shareToken URL. Both live
-// permanently on the same checkout infrastructure — the distinction is
+// permanently on the same checkout infrastructure. The distinction is
 // purely about who can discover the storefront.
 const PUBLIC_STORE_POINTS = [
   {
@@ -658,8 +658,8 @@ const ASSISTANT_POINTS = [
 
 // Mirrors merchantAssistant.js exactly: a code lookup answers from that
 // ticket/order's own row (describeTicket/describeOrder), and a count
-// question is a real Prisma aggregate scoped to the asking store — never
-// a guess, and never another store's numbers.
+// question is a real Prisma aggregate scoped to the asking store. It is
+// never a guess and never another store's numbers.
 const MERCHANT_ASSISTANT_POINTS = [
   {
     title: "It checks tickets and orders",
@@ -917,7 +917,7 @@ function WhatIsWrhse() {
         {/* The mobile hand-off. It earns its own block because it's the
             one part of checkout that looks different on a phone, and
             "Open in Phantom" is easy to read as being sent off somewhere
-            else — the point is the opposite: the page comes with you.
+            else. The point is the opposite: the page comes with you.
             Both mocks are HTML and CSS like the rest of the page, so
             neither can go stale against a wallet release the way a
             screenshot of Phantom would. */}
@@ -1398,7 +1398,7 @@ function WhatIsWrhse() {
 
       {/* ------------------------------------------------- Pin to home screen */}
       {/* The claim that the icon opens the STORE is only true because
-          Store.jsx swaps <link rel="manifest"> for a per-store one — see
+          Store.jsx swaps <link rel="manifest"> for a per-store one. See
           src/lib/storeManifest.js. With the site manifest in force, every
           pin would open "/" instead, whatever page it was added from,
           which is what both Safari and Chrome do with start_url. If that
@@ -1465,7 +1465,7 @@ function WhatIsWrhse() {
       {/* -------------------------------------------------------------- Fees */}
       {/* The numbers here are the two GLOBAL rates mirrored in Cart.jsx
           (TRANSACTION_FEE_RATE and VAT_RATE). If either moves, this copy
-          has to move with it — it's the public promise the checkout
+          has to move with it. It is the public promise the checkout
           breakdown is then read against. */}
       <section className="wiwSection wiwSection--fees">
         <div className="wiwSectionHead">
@@ -1542,7 +1542,7 @@ function WhatIsWrhse() {
           </Reveal>
 
           {/* Called out on its own rather than buried in the paragraph
-              above — listening parties are a near-perfect fit for exactly
+              above. Listening parties are a near-perfect fit for exactly
               what this section is selling (one room, one door, a guest
               list that's just whoever bought a ticket), and it's worth
               saying that plainly rather than leaving it implied. */}
@@ -1555,7 +1555,7 @@ function WhatIsWrhse() {
 
         <div className="wiwDoorGrid">
           {/* Sticky on desktop so the ticket stays in view while the steps
-              scroll past it — it's the thing all five steps are about. */}
+              scroll past it. It is the thing all five steps are about. */}
           <Reveal className="wiwTicketFigure" delay={200}>
             <TicketGraphic />
             <span className="wiwTicketCaption">

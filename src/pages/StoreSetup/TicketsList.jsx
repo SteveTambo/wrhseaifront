@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import {
@@ -18,6 +19,8 @@ import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useStoreSession } from "./StoreSessionContext";
 import ListPager from "./ListPager";
 import { ticketStageLabel } from "../../lib/eventStage";
+import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
+import { selectCurrentUser } from "../../redux/authSlice";
 
 // Which event a door is currently working, for tenants that run more
 // than one at once (see the eventFilter state below). Per-tenant like
@@ -45,6 +48,7 @@ const SEARCH_DEBOUNCE_MS = 350;
 // row that has to be found in a list.
 const TicketsList = () => {
   const { tenantSlug } = useStoreSession();
+  const currentUser = useSelector(selectCurrentUser);
 
   const [tickets, setTickets] = useState(null); // null = still loading
   const [totalCount, setTotalCount] = useState(0);
@@ -70,6 +74,10 @@ const TicketsList = () => {
   // Resolved once, not per render: the answer can't change mid-session and
   // it gates whether the Scan button exists at all.
   const [scanSupported] = useState(isScanSupported);
+
+  useEffect(() => {
+    markMerchantActivitySeen("tickets", currentUser?.id);
+  }, [currentUser?.id]);
 
   // Every distinct event this tenant has ever sold tickets for —
   // independent of the current page/filter/search, since it drives the

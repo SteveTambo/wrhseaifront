@@ -43,6 +43,8 @@ export function createAppStore({ preloadedState, persist = false } = {}) {
   });
 }
 
-export const store = createAppStore({ persist: true });
+const isBrowser = typeof window !== "undefined";
 
-export const persistor = persistStore(store);
+export const store = createAppStore({ persist: isBrowser });
+
+export const persistor = isBrowser ? persistStore(store) : null;

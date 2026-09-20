@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 // The app's own furniture redrawn at mock scale. Everything inside is HTML
 // and CSS rather than screenshots: it stays sharp at any density, costs
@@ -222,7 +222,13 @@ function TicketGraphic() {
 
       {/* QR code, 25 modules at 6px, centred */}
       <g transform="translate(75 176)">
-        <rect x="-6" y="-6" width="162" height="162" fill="var(--color-paper)" />
+        <rect
+          x="-6"
+          y="-6"
+          width="162"
+          height="162"
+          fill="var(--color-paper)"
+        />
         <g transform="scale(6)">
           <QrFinder x={0} y={0} />
           <QrFinder x={QR_MODULES - QR_FINDER} y={0} />
@@ -278,8 +284,20 @@ function TeamScanGraphic() {
       aria-label="A store owner sharing ticket-scanning access with two team members whose phones verify guests through WRHSE."
     >
       <rect width="560" height="300" rx="24" fill="var(--color-paper)" />
-      <path d="M160 142h240" stroke="var(--color-line)" strokeWidth="3" strokeDasharray="8 8" />
-      <path d="M386 132l18 10-18 10" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M160 142h240"
+        stroke="var(--color-line)"
+        strokeWidth="3"
+        strokeDasharray="8 8"
+      />
+      <path
+        d="M386 132l18 10-18 10"
+        fill="none"
+        stroke="var(--color-accent)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
 
       <g transform="translate(34 48)">
         <rect width="126" height="190" rx="18" fill="var(--color-ink)" />
@@ -287,32 +305,115 @@ function TeamScanGraphic() {
         <circle cx="63" cy="55" r="24" fill="var(--color-accent)" />
         <circle cx="55" cy="51" r="4" fill="var(--color-paper)" />
         <circle cx="72" cy="51" r="4" fill="var(--color-paper)" />
-        <path d="M49 64c8 8 20 8 28 0" fill="none" stroke="var(--color-paper)" strokeWidth="3" strokeLinecap="round" />
-        <text x="63" y="112" textAnchor="middle" fill="var(--color-ink)" fontSize="13" fontWeight="800">OWNER</text>
-        <text x="63" y="132" textAnchor="middle" fill="#777" fontSize="10">My Team</text>
-        <rect x="25" y="148" width="76" height="18" rx="9" fill="var(--color-accent)" />
-        <text x="63" y="161" textAnchor="middle" fill="var(--color-paper)" fontSize="9" fontWeight="700">ADD SCANNERS</text>
+        <path
+          d="M49 64c8 8 20 8 28 0"
+          fill="none"
+          stroke="var(--color-paper)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <text
+          x="63"
+          y="112"
+          textAnchor="middle"
+          fill="var(--color-ink)"
+          fontSize="13"
+          fontWeight="800"
+        >
+          OWNER
+        </text>
+        <text x="63" y="132" textAnchor="middle" fill="#777" fontSize="10">
+          My Team
+        </text>
+        <rect
+          x="25"
+          y="148"
+          width="76"
+          height="18"
+          rx="9"
+          fill="var(--color-accent)"
+        />
+        <text
+          x="63"
+          y="161"
+          textAnchor="middle"
+          fill="var(--color-paper)"
+          fontSize="9"
+          fontWeight="700"
+        >
+          ADD SCANNERS
+        </text>
       </g>
 
       <g transform="translate(214 76)">
         <rect width="112" height="166" rx="17" fill="var(--color-ink)" />
         <rect x="7" y="7" width="98" height="152" rx="11" fill="#e9f0ed" />
-        <rect x="24" y="28" width="64" height="64" rx="8" fill="var(--color-paper)" stroke="var(--color-accent)" strokeWidth="3" />
-        <path d="M39 44h13v13H39zm21 0h13v13H60zM39 65h13v13H39zm21 0h13v13H60z" fill="var(--color-ink)" />
-        <text x="56" y="116" textAnchor="middle" fill="var(--color-ink)" fontSize="11" fontWeight="800">SCAN</text>
-        <text x="56" y="133" textAnchor="middle" fill="#777" fontSize="9">Team member</text>
+        <rect
+          x="24"
+          y="28"
+          width="64"
+          height="64"
+          rx="8"
+          fill="var(--color-paper)"
+          stroke="var(--color-accent)"
+          strokeWidth="3"
+        />
+        <path
+          d="M39 44h13v13H39zm21 0h13v13H60zM39 65h13v13H39zm21 0h13v13H60z"
+          fill="var(--color-ink)"
+        />
+        <text
+          x="56"
+          y="116"
+          textAnchor="middle"
+          fill="var(--color-ink)"
+          fontSize="11"
+          fontWeight="800"
+        >
+          SCAN
+        </text>
+        <text x="56" y="133" textAnchor="middle" fill="#777" fontSize="9">
+          Team member
+        </text>
       </g>
 
       <g transform="translate(414 76)">
         <rect width="112" height="166" rx="17" fill="var(--color-ink)" />
         <rect x="7" y="7" width="98" height="152" rx="11" fill="#e9f0ed" />
         <circle cx="56" cy="58" r="28" fill="var(--color-accent)" />
-        <path d="M42 58l9 9 19-21" fill="none" stroke="var(--color-paper)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <text x="56" y="116" textAnchor="middle" fill="var(--color-ink)" fontSize="11" fontWeight="800">VERIFIED</text>
-        <text x="56" y="133" textAnchor="middle" fill="#777" fontSize="9">One ticket, one entry</text>
+        <path
+          d="M42 58l9 9 19-21"
+          fill="none"
+          stroke="var(--color-paper)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <text
+          x="56"
+          y="116"
+          textAnchor="middle"
+          fill="var(--color-ink)"
+          fontSize="11"
+          fontWeight="800"
+        >
+          VERIFIED
+        </text>
+        <text x="56" y="133" textAnchor="middle" fill="#777" fontSize="9">
+          One ticket, one entry
+        </text>
       </g>
 
-      <text x="280" y="34" textAnchor="middle" fill="var(--color-ink)" fontSize="15" fontWeight="900">A shared door team</text>
+      <text
+        x="280"
+        y="34"
+        textAnchor="middle"
+        fill="var(--color-ink)"
+        fontSize="15"
+        fontWeight="900"
+      >
+        A shared door team
+      </text>
     </svg>
   );
 }
@@ -655,4 +756,21 @@ const MERCHANT_ASSISTANT_POINTS = [
   },
 ];
 
-export { Phone, PIN_STEPS, DOOR_STEPS, COLLECT_STEPS, PUBLIC_STORE_POINTS, PRIVATE_STORE_POINTS, ASSISTANT_POINTS, MERCHANT_ASSISTANT_POINTS, TagGlyph, CurrencyGraphic, DISCOVERY, WALLET_HANDOFF, TicketGraphic, TeamScanGraphic, ReceiptGraphic, HomeScreenGraphic };
+export {
+  Phone,
+  PIN_STEPS,
+  DOOR_STEPS,
+  COLLECT_STEPS,
+  PUBLIC_STORE_POINTS,
+  PRIVATE_STORE_POINTS,
+  ASSISTANT_POINTS,
+  MERCHANT_ASSISTANT_POINTS,
+  TagGlyph,
+  CurrencyGraphic,
+  DISCOVERY,
+  WALLET_HANDOFF,
+  TicketGraphic,
+  TeamScanGraphic,
+  ReceiptGraphic,
+  HomeScreenGraphic,
+};

@@ -103,7 +103,7 @@ describe("Cart — delivery consent gate", () => {
     const consent = within(dialog).getByRole("checkbox");
     expect(consent).not.toBeChecked();
 
-    const payButton = within(dialog).getByRole("button", { name: /pay with/i });
+    const payButton = within(dialog).getByRole("button", { name: /pay & confirm/i });
     expect(payButton).toBeDisabled();
 
     await user.click(consent);
@@ -124,7 +124,7 @@ describe("Cart — delivery consent gate", () => {
     // control at all, which would make this pass without ever reaching the
     // button. Firing the event directly is the stricter check — it proves
     // no payment starts even if the click does land.
-    fireEvent.click(within(dialog).getByRole("button", { name: /pay with/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /pay & confirm/i }));
 
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
   }, 15000);

@@ -50,6 +50,18 @@ describe("marketplaceApi response contracts", () => {
     await expect(fetchProducts()).rejects.toThrow();
   });
 
+  it("accepts decimal strings returned by Postgres-backed API fields", async () => {
+    mocks.get.mockResolvedValue({
+      data: {
+        data: [{ id: 3, title: "Product", price: "12.50", quantity: "4" }],
+      },
+    });
+
+    await expect(fetchProducts()).resolves.toEqual([
+      expect.objectContaining({ price: 12.5, quantity: 4 }),
+    ]);
+  });
+
   it("supports nullable store responses and validates product details", async () => {
     mocks.get
       .mockResolvedValueOnce({ data: { data: null } })

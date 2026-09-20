@@ -285,13 +285,23 @@ export async function archiveDeliveredOrders() {
 export async function fetchMyTickets({
   status,
   productId,
+  eventStage,
+  admittedBy,
   search,
   page,
   pageSize,
 } = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
-    params: { status, productId, search: search || undefined, page, pageSize },
+    params: {
+      status,
+      productId,
+      eventStage,
+      admittedBy,
+      search: search || undefined,
+      page,
+      pageSize,
+    },
   });
   return {
     tickets: data.data,
@@ -307,6 +317,11 @@ export async function fetchMyTickets({
 // than whatever happens to be on the currently loaded page.
 export async function fetchTicketEvents() {
   const { data } = await writeClient.get("/tickets/events", withAccount);
+  return data.data;
+}
+
+export async function fetchTicketAdmitters() {
+  const { data } = await writeClient.get("/tickets/admitters", withAccount);
   return data.data;
 }
 

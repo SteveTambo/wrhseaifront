@@ -55,6 +55,18 @@ export async function fetchTeamMembers() {
   return normalizeMemberList(data);
 }
 
+export async function fetchTeamMembersPage({ page = 1, pageSize = 20, productId } = {}) {
+  const { data } = await client.get("/account/team", {
+    params: { page, pageSize, productId: productId || undefined },
+  });
+  return {
+    members: normalizeMemberList(data),
+    page: data.page || page,
+    pageSize: data.pageSize || pageSize,
+    totalCount: data.totalCount || 0,
+  };
+}
+
 export async function addTeamMember(username) {
   const { data } = await client.post("/account/team", { username });
   return data.data ?? data;

@@ -1343,6 +1343,42 @@
   }
 }
 
+.ticketFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+  }
+
+  select {
+    min-height: 38px;
+    min-width: 150px;
+    padding: 6px 10px;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ticketFilters {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+
+    select {
+      width: 100%;
+    }
+  }
+}
+
 // One loud banner, not a row to find in a list. Colour carries the answer
 // before the text is read, which is the whole job at a door.
 .ticketResult {

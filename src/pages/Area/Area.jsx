@@ -50,8 +50,8 @@ const Area = () => {
     };
   }, []);
 
-  // null = no cap — see Store.jsx's identical comment on this same
-  // pattern (List.jsx there; the raw useFetch call below here).
+  // null = no cap; nothing is sent to the products endpoint until a
+  // merchant-facing price filter is selected.
   const [maxPrice, setMaxPrice] = useState(null);
   const [sort, setSort] = useState("asc");
   const [activeCategoryId, setActiveCategoryId] = useState(null);

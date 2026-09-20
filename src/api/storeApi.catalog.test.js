@@ -1,24 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({
-  get: vi.fn(),
-  post: vi.fn(),
-  put: vi.fn(),
-  delete: vi.fn(),
-  patch: vi.fn(),
-}));
+const mocks = vi.hoisted(() => {
+  const mocks = {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+    patch: vi.fn(),
+  };
+  return {
+    ...mocks,
+    client: {
+      ...mocks,
+      interceptors: { response: { use: vi.fn() } },
+    },
+  };
+});
 
-const client = {
-  get: mocks.get,
-  post: mocks.post,
-  put: mocks.put,
-  delete: mocks.delete,
-  patch: mocks.patch,
-  interceptors: { response: { use: vi.fn() } },
-};
-
-vi.mock("axios", () => ({ default: { create: vi.fn(() => client) } }));
-vi.mock("../makeRequest", () => ({ makeRequest: client }));
+vi.mock("axios", () => ({ default: { create: vi.fn(() => mocks.client) } }));
+vi.mock("../makeRequest", () => ({ makeRequest: mocks.client }));
 vi.mock("../lib/sessionExpiry", () => ({ attachSessionExpiry: vi.fn() }));
 vi.mock("../lib/apiError", () => ({ attachApiErrorNormalizer: vi.fn() }));
 

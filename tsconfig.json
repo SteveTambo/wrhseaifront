@@ -30,6 +30,7 @@
     "src/lib/deliveryLocations.js",
     "src/lib/apiError.js",
     "src/lib/paymentError.js",
+    "src/components/Cart/CartDetailsStep.jsx",
     "src/redux/cartReducer.js",
     "src/redux/authSlice.js"
   ]

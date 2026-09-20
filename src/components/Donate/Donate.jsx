@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -23,18 +23,11 @@ import {
   ToggleButtonGroup,
   Autocomplete,
 } from "@mui/material";
-import { Connection, Transaction } from "@solana/web3.js";
-import { makePaymentsRequest } from "../../makePaymentsRequest";
-import { createPaymentIntent } from "../../createPaymentIntent";
-import { getPaymentErrorMessage } from "../../lib/paymentError";
-import { recordOrder } from "../../api/storeApi";
 import { showToast } from "../../lib/toastStore";
 import {
   getActiveProvider,
-  getStoredWalletId,
-  clearStoredWallet,
-  ensureConnected,
 } from "../../walletProviders";
+import useDonationPayment from "../../hooks/useDonationPayment";
 import DonationDialog from "./DonationDialog";
 import { detectCountry } from "../../lib/detectCountry";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -47,19 +40,7 @@ import {
 } from "../../lib/deliveryLocations";
 import "./Donate.scss";
 
-// Same on-chain client the Cart payment dialog uses — see Cart.jsx for why
-// this is the buyer's own connection, not the backend's.
-const solanaConnection = new Connection(
-  import.meta.env.VITE_SOLANA_RPC,
-  "confirmed",
-);
-const MAX_BLOCKHASH_RETRIES = 2;
-function isBlockhashExpiredError(err) {
-  return /blockhash not found|block height exceeded/i.test(err?.message || "");
-}
-
 const PRESET_AMOUNTS = [5, 10, 25, 50];
-const PAYMENT_METHOD = "USDC";
 
 const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
@@ -79,14 +60,6 @@ const Donate = ({ store }) => {
   const [step, setStep] = useState(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
   const [consentAccepted, setConsentAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [intentId, setIntentId] = useState(null);
-  const [txSignature, setTxSignature] = useState(null);
-  // A verified blockchain payment must never be sent through the payment
-  // flow a second time just because recording it in WRHSE failed. Keep the
-  // exact idempotent payload here so the buyer can retry the record only.
-  const [pendingRecord, setPendingRecord] = useState(null);
   const [customer, setCustomer] = useState({
     name: "",
     email: "",
@@ -98,7 +71,6 @@ const Donate = ({ store }) => {
   const [detectedCountry, setDetectedCountry] = useState(undefined);
   const [locationData, setLocationData] = useState(null);
   const [locationsFailed, setLocationsFailed] = useState(false);
-  const idempotencyKeyRef = useRef(null);
 
   const parsedAmount = Number(amount);
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
@@ -148,11 +120,6 @@ const Donate = ({ store }) => {
     };
   }, [open, locationData]);
 
-  const setPaymentError = (message) => {
-    setError(message);
-    showToast(message, "error");
-  };
-
   // Navbar writes this value after a wallet connection, but localStorage
   // does not trigger a React re-render in this component. Read it at the
   // moment an action occurs so a just-connected wallet works immediately.
@@ -170,10 +137,7 @@ const Donate = ({ store }) => {
     setOpen(false);
     setStep(STEP.AMOUNT);
     setAmount("10");
-    setError(null);
-    setIntentId(null);
-    setTxSignature(null);
-    setPendingRecord(null);
+    resetPayment();
     setConsentAccepted(false);
     setCustomer({
       name: "",
@@ -184,7 +148,6 @@ const Donate = ({ store }) => {
       address: "",
     });
     setDetectedCountry(undefined);
-    idempotencyKeyRef.current = null;
   };
 
   const validateForm = () => {
@@ -201,200 +164,25 @@ const Donate = ({ store }) => {
     return null;
   };
 
-  const ensureIntentAndEligibility = async (walletAddress) => {
-    try {
-      let currentIntentId = intentId;
-      if (!currentIntentId) {
-        if (!idempotencyKeyRef.current)
-          idempotencyKeyRef.current = crypto.randomUUID();
-        const intent = await createPaymentIntent({
-          customer: { ...customer, country: detectedCountry },
-          lineItems: [
-            {
-              type: "donation",
-              storeId: store.id,
-              title: `Donation to ${store.name}`,
-              unitPriceUsdc: parsedAmount,
-              quantity: 1,
-            },
-          ],
-          idempotencyKey: idempotencyKeyRef.current,
-        });
-        currentIntentId = intent.intentId;
-        setIntentId(currentIntentId);
-      }
-
-      const res = await makePaymentsRequest.get(
-        `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
-      );
-      if (!res.data?.eligible) {
-        setPaymentError(
-          "This wallet is not eligible to complete this transaction.",
-        );
-        return null;
-      }
-      return currentIntentId;
-    } catch (err) {
-      setPaymentError(getPaymentErrorMessage(err));
-      return null;
-    }
-  };
-
-  const recordDonation = async (payload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      await recordOrder(payload);
-      setTxSignature(payload.txSignature);
-      setPendingRecord(null);
-      setStep(STEP.SUCCESS);
-    } catch (recordErr) {
-      console.error("Could not record donation order:", recordErr);
-      setTxSignature(payload.txSignature);
-      setPendingRecord(payload);
-      setPaymentError(
-        "Your donation was paid, but we could not record it yet. Do not pay again. Use Retry recording donation.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    loading,
+    error,
+    txSignature,
+    pendingRecord,
+    pay,
+    recordDonation,
+    reset: resetPayment,
+  } = useDonationPayment({
+    store,
+    amount: parsedAmount,
+    customer,
+    detectedCountry,
+    validateForm: () => (!amountValid ? "Enter a valid donation amount." : validateForm()),
+  });
 
   const handlePayment = async () => {
-    const formError = validateForm();
-    if (!amountValid || formError) {
-      if (formError) setPaymentError(formError);
-      return;
-    }
-
-    const walletId = getStoredWalletId();
-    const walletAddress = getWalletAddress();
-    if (!walletId || !walletAddress) {
-      setPaymentError("Please connect your wallet first.");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    let provider;
-    try {
-      provider = await ensureConnected(walletId, walletAddress);
-    } catch (err) {
-      if (
-        err.message === "wallet_account_mismatch" ||
-        err.message === "wallet_not_installed"
-      ) {
-        clearStoredWallet();
-      }
-      setPaymentError(
-        err.message === "wallet_account_mismatch"
-          ? "Your wallet's active account has changed. Please reconnect and try again."
-          : "Please connect your wallet first.",
-      );
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const currentIntentId = await ensureIntentAndEligibility(walletAddress);
-      if (!currentIntentId) return;
-
-      const buildRes = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        {
-          intentId: currentIntentId,
-          walletAddress,
-          paymentMethod: PAYMENT_METHOD,
-          feeMode: "buyer",
-        },
-      );
-      const { orderId, transaction: serializedTransaction } = buildRes.data;
-
-      let signature;
-      for (let attempt = 0; ; attempt++) {
-        const transaction = Transaction.from(
-          Buffer.from(serializedTransaction, "base64"),
-        );
-        if (attempt > 0) {
-          const { blockhash } =
-            await solanaConnection.getLatestBlockhash("confirmed");
-          transaction.recentBlockhash = blockhash;
-        }
-
-        let signedTransaction;
-        try {
-          signedTransaction = await provider.signTransaction(transaction);
-        } catch (signErr) {
-          setPaymentError(
-            signErr.code === 4001
-              ? "Transaction cancelled."
-              : "Could not sign the transaction. Please try again.",
-          );
-          return;
-        }
-
-        try {
-          signature = await solanaConnection.sendRawTransaction(
-            signedTransaction.serialize(),
-            {
-              skipPreflight: false,
-              maxRetries: 3,
-            },
-          );
-          await solanaConnection.confirmTransaction(signature, "confirmed");
-          break;
-        } catch (sendErr) {
-          if (
-            isBlockhashExpiredError(sendErr) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            showToast("That approval took a little long. Retrying…", "info");
-            continue;
-          }
-          throw sendErr;
-        }
-      }
-
-      const verifyRes = await makePaymentsRequest.post(
-        "/webthree/verify-payment",
-        {
-          intentId: currentIntentId,
-          signature,
-          walletAddress,
-          paymentMethod: PAYMENT_METHOD,
-        },
-      );
-
-      if (verifyRes.data?.success) {
-        await recordDonation({
-          // This is the required idempotent field in orderCreateSchema.
-          // The former `id` field was discarded by validation, so paid
-          // donations were rejected before they could reach analytics.
-          externalOrderId: orderId,
-          type: "donation",
-          storeId: store.id,
-          amountUsdc: parsedAmount,
-          paymentMethod: PAYMENT_METHOD,
-          walletAddress,
-          txSignature: signature,
-          customer: { ...customer, country: detectedCountry },
-        });
-      } else {
-        setPaymentError(
-          "Payment could not be verified. Please contact support.",
-        );
-      }
-    } catch (err) {
-      console.error("Donation payment error:", err);
-      setPaymentError(
-        err.response?.data?.message ||
-          err.response?.data?.error?.message ||
-          "Payment failed. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    const paid = await pay(getWalletAddress());
+    if (paid) setStep(STEP.SUCCESS);
   };
 
   return (

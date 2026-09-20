@@ -17,7 +17,14 @@ import {
   Tabs,
   Tab,
   Stack,
+  Chip,
+  InputAdornment,
+  Tooltip,
 } from "@mui/material";
+import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
+import GroupsRounded from "@mui/icons-material/GroupsRounded";
+import PersonOutlineRounded from "@mui/icons-material/PersonOutlineRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import {
   fetchAccount,
   updateAccount,
@@ -29,7 +36,41 @@ import {
 } from "../../api/accountApi";
 import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
+import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
+
+// Deterministic per-member avatar colour so the same person always gets
+// the same gradient across sessions, instead of a random one on every
+// render — a stable visual anchor makes the list easier to scan.
+const AVATAR_GRADIENTS = [
+  ["#ff8a65", "#e64a19"],
+  ["#7c4dff", "#5e35b1"],
+  ["#26c6da", "#00838f"],
+  ["#66bb6a", "#2e7d32"],
+  ["#ffca28", "#f57c00"],
+  ["#ec407a", "#ad1457"],
+  ["#42a5f5", "#1565c0"],
+];
+
+const getAvatarGradient = (seed = "") => {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const [from, to] = AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
+  return `linear-gradient(135deg, ${from}, ${to})`;
+};
+
+const getInitials = (name = "") => {
+  const trimmed = name.trim();
+  if (!trimmed) return "?";
+  const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
+  const initials =
+    parts.length > 1
+      ? `${parts[0][0]}${parts[1][0]}`
+      : trimmed.slice(0, 2);
+  return initials.toUpperCase();
+};
 
 // Typing the word is deliberate friction. This action destroys the
 // merchant's storefront along with the login, and a dialog whose only
@@ -73,6 +114,10 @@ const Profile = () => {
   const [teamLoading, setTeamLoading] = useState(false);
   const [teamError, setTeamError] = useState(null);
   const [teamSuccess, setTeamSuccess] = useState(null);
+  // Id of the row currently playing its exit animation. Kept separate from
+  // teamMembers so the row can animate out before it's actually removed
+  // from the list, instead of just vanishing.
+  const [removingId, setRemovingId] = useState(null);
 
   const loadTeamMembers = async () => {
     try {
@@ -268,15 +313,23 @@ const Profile = () => {
   const handleRemoveTeamMember = async (teamMemberId) => {
     setTeamError(null);
     setTeamSuccess(null);
+    setRemovingId(teamMemberId);
     try {
       await removeTeamMember(teamMemberId);
-      setTeamMembers((prev) =>
-        prev.filter((member) => member.id !== teamMemberId),
-      );
       const message = "Team member removed.";
       setTeamSuccess(message);
       showToast(message, "success");
+      // Let the row's exit animation play before it actually leaves the
+      // list — removing it from state immediately would just make it pop
+      // out with no transition.
+      setTimeout(() => {
+        setTeamMembers((prev) =>
+          prev.filter((member) => member.id !== teamMemberId),
+        );
+        setRemovingId(null);
+      }, 220);
     } catch (err) {
+      setRemovingId(null);
       const message =
         err?.response?.data?.message || "Could not remove that team member.";
       setTeamError(message);
@@ -340,7 +393,7 @@ const Profile = () => {
         )}
 
         {activeTab === "account" ? (
-          <>
+          <Box className="teamPanel">
             <form onSubmit={handleProfileSubmit}>
               <TextField
                 fullWidth
@@ -463,21 +516,39 @@ const Profile = () => {
             >
               Delete my account
             </Button>
-          </>
+          </Box>
         ) : (
-          <Stack spacing={3} sx={{ position: "relative" }}>
-            <Typography
-              variant="body1"
-              sx={{
-                color: "rgba(17,17,17,0.82)",
-                fontSize: "1.1rem",
-                lineHeight: 1.55,
-                letterSpacing: "-0.02em",
-              }}
-            >
-              Add team members and share products so they can scan the event
-              list you assign them.
-            </Typography>
+          <Stack spacing={3} className="teamPanel" sx={{ position: "relative" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <Box
+                className="teamIntroIcon"
+                sx={{
+                  width: 52,
+                  height: 52,
+                  flexShrink: 0,
+                  borderRadius: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "linear-gradient(135deg, #2b2b2b, #000)",
+                  boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
+                }}
+              >
+                <GroupsRounded sx={{ color: "#fff", fontSize: 28 }} />
+              </Box>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: "rgba(17,17,17,0.72)",
+                  fontSize: "1.02rem",
+                  lineHeight: 1.5,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                Add team members and share products so they can scan the
+                event list you assign them.
+              </Typography>
+            </Box>
 
             {teamError && <Alert severity="error">{teamError}</Alert>}
             {teamSuccess && <Alert severity="success">{teamSuccess}</Alert>}
@@ -485,11 +556,17 @@ const Profile = () => {
             <Box
               component="form"
               onSubmit={handleAddTeamMember}
+              className="teamAddCard"
               sx={{
                 display: "flex",
                 gap: 1.5,
                 flexWrap: "wrap",
                 alignItems: "stretch",
+                p: 2,
+                borderRadius: 4,
+                border: "1px solid rgba(17,17,17,0.1)",
+                background:
+                  "linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0))",
               }}
             >
               <TextField
@@ -497,17 +574,24 @@ const Profile = () => {
                 value={teamMemberUsername}
                 onChange={(e) => setTeamMemberUsername(e.target.value)}
                 size="small"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineRounded sx={{ color: "rgba(17,17,17,0.4)" }} />
+                    </InputAdornment>
+                  ),
+                }}
                 sx={{
                   flex: 1,
                   minWidth: 220,
                   "& .MuiOutlinedInput-root": {
                     borderRadius: 2.5,
-                    background: "rgba(255,255,255,0.5)",
-                    height: 62,
-                    fontSize: "1.1rem",
+                    background: "#fff",
+                    height: 58,
+                    fontSize: "1.05rem",
                     transition: "all 180ms ease",
                     "& fieldset": {
-                      borderColor: "rgba(17,17,17,0.18)",
+                      borderColor: "rgba(17,17,17,0.16)",
                     },
                     "&:hover fieldset": {
                       borderColor: "rgba(17,17,17,0.28)",
@@ -526,107 +610,187 @@ const Profile = () => {
               <Button
                 type="submit"
                 variant="contained"
+                startIcon={
+                  teamLoading ? null : <PersonAddRounded sx={{ fontSize: 20 }} />
+                }
                 disabled={teamLoading || !teamMemberUsername.trim()}
                 sx={{
                   minWidth: 180,
+                  height: 58,
                   borderRadius: "999px",
                   px: 3,
                   fontWeight: 700,
                   textTransform: "none",
-                  fontSize: "1.05rem",
-                  background: "linear-gradient(180deg, #d9d9d9 0%, #c9c9c9 100%)",
-                  color: "rgba(17,17,17,0.92)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
-                  transition: "transform 160ms ease, filter 160ms ease",
-                  "&:hover": {
-                    background: "linear-gradient(180deg, #dcdcdc 0%, #c5c5c5 100%)",
-                    transform: "translateY(-1px)",
-                  },
-                  "&:active": {
-                    transform: "translateY(0)",
-                  },
+                  fontSize: "1.02rem",
                 }}
               >
-                {teamLoading ? <CircularProgress size={18} /> : "Add member"}
+                {teamLoading ? <CircularProgress size={18} sx={{ color: "#fff" }} /> : "Add member"}
               </Button>
             </Box>
 
             <Box>
-              <Typography variant="h5" gutterBottom sx={{ fontWeight: 800, letterSpacing: "-0.05em", mb: 2 }}>
-                Team members
-              </Typography>
-              {teamMembers.length === 0 ? (
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                  No team members yet.
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.2,
+                  mb: 2,
+                }}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: 800, letterSpacing: "-0.03em" }}
+                >
+                  Team members
                 </Typography>
+                <Chip
+                  label={teamMembers.length}
+                  size="small"
+                  sx={{
+                    fontWeight: 700,
+                    background: "rgba(17,17,17,0.06)",
+                    color: "rgba(17,17,17,0.75)",
+                  }}
+                />
+              </Box>
+
+              {teamMembers.length === 0 ? (
+                <Box
+                  className="teamEmptyState"
+                  sx={{
+                    textAlign: "center",
+                    py: 5,
+                    px: 3,
+                    borderRadius: 4,
+                    border: "1.5px dashed rgba(17,17,17,0.16)",
+                    background: "rgba(17,17,17,0.015)",
+                  }}
+                >
+                  <Box
+                    className="teamIntroIcon"
+                    sx={{
+                      width: 56,
+                      height: 56,
+                      mx: "auto",
+                      mb: 1.5,
+                      borderRadius: "50%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "rgba(17,17,17,0.06)",
+                    }}
+                  >
+                    <GroupsRounded sx={{ color: "rgba(17,17,17,0.4)", fontSize: 28 }} />
+                  </Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
+                    No team members yet
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    Add someone above to let them scan the event list you
+                    assign them.
+                  </Typography>
+                </Box>
               ) : (
                 <Stack spacing={1.5}>
-                  {teamMembers.map((member) => (
-                    <Box
-                      key={member.id}
-                      sx={{
-                        display: "flex",
-                        flexDirection: { xs: "column", sm: "row" },
-                        justifyContent: "space-between",
-                        alignItems: { xs: "flex-start", sm: "center" },
-                        gap: { xs: 1.5, sm: 0 },
-                        border: 1,
-                        borderColor: "rgba(17,17,17,0.14)",
-                        borderRadius: 3,
-                        p: 1.8,
-                        background: "linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08))",
-                        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
-                        position: "relative",
-                        pl: 4,
-                        "&::before": {
-                          content: '""',
-                          position: "absolute",
-                          left: 16,
-                          top: { xs: 22, sm: "50%" },
-                          transform: "translateY(-50%)",
-                          width: 10,
-                          height: 10,
-                          borderRadius: "50%",
-                          background: "linear-gradient(180deg, #f7d0d0, #d92d2d)",
-                          boxShadow: "0 0 0 6px rgba(217,45,45,0.08)",
-                        },
-                      }}
-                    >
-                      <Box sx={{ minWidth: 0, maxWidth: "100%" }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: "-0.03em" }}>
-                          {member.username}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ color: "text.secondary", overflowWrap: "anywhere" }}
-                        >
-                          {member.email}
-                        </Typography>
-                      </Box>
-                      <Button
-                        color="error"
-                        variant="outlined"
-                        size="small"
-                        onClick={() => handleRemoveTeamMember(member.id)}
+                  {teamMembers.map((member, index) => {
+                    const isRemoving = removingId === member.id;
+                    return (
+                      <Box
+                        key={member.id}
+                        className={`teamMemberRow${isRemoving ? " teamMemberRowLeaving" : ""}`}
                         sx={{
-                          borderRadius: "999px",
-                          width: { xs: "100%", sm: "auto" },
-                          minWidth: { xs: "auto", sm: 140 },
-                          borderColor: "rgba(17,17,17,0.8)",
-                          color: "rgba(17,17,17,0.9)",
-                          fontWeight: 600,
-                          textTransform: "none",
-                          background: "rgba(255,255,255,0.1)",
-                          "&:hover": {
-                            background: "rgba(17,17,17,0.02)",
-                            borderColor: "rgba(17,17,17,0.9)",
-                          },
+                          display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
+                          justifyContent: "space-between",
+                          alignItems: { xs: "flex-start", sm: "center" },
+                          gap: { xs: 1.5, sm: 2 },
+                          border: "1px solid rgba(17,17,17,0.1)",
+                          borderRadius: 3,
+                          p: 1.6,
+                          pr: { xs: 1.6, sm: 2 },
+                          background: "#fff",
+                          animationDelay: `${Math.min(index, 8) * 60}ms`,
                         }}
                       >
-                        Remove
-                      </Button>
-                    </Box>
-                  ))}
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1.6,
+                            minWidth: 0,
+                            maxWidth: "100%",
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              width: 44,
+                              height: 44,
+                              flexShrink: 0,
+                              borderRadius: "50%",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              background: getAvatarGradient(
+                                member.username || member.email,
+                              ),
+                              color: "#fff",
+                              fontWeight: 700,
+                              fontSize: "0.95rem",
+                              boxShadow: "0 4px 12px rgba(0,0,0,0.14)",
+                            }}
+                          >
+                            {getInitials(member.username)}
+                          </Box>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography
+                              variant="subtitle1"
+                              sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.25 }}
+                            >
+                              {member.username}
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: "text.secondary", overflowWrap: "anywhere" }}
+                            >
+                              {member.email}
+                            </Typography>
+                          </Box>
+                        </Box>
+                        <Tooltip title="Remove from team">
+                          <span style={{ width: "100%", maxWidth: 160 }}>
+                            <Button
+                              color="error"
+                              variant="outlined"
+                              size="small"
+                              startIcon={
+                                isRemoving ? null : <DeleteOutlineRounded sx={{ fontSize: 18 }} />
+                              }
+                              onClick={() => handleRemoveTeamMember(member.id)}
+                              disabled={isRemoving}
+                              sx={{
+                                borderRadius: "999px",
+                                width: { xs: "100%", sm: "auto" },
+                                minWidth: { xs: "auto", sm: 140 },
+                                fontWeight: 600,
+                                textTransform: "none",
+                                transition: "transform 150ms ease, background 150ms ease",
+                                "&:hover": {
+                                  background: "rgba(211,47,47,0.06)",
+                                  transform: "translateY(-1px)",
+                                },
+                              }}
+                            >
+                              {isRemoving ? (
+                                <CircularProgress size={16} color="error" />
+                              ) : (
+                                "Remove"
+                              )}
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      </Box>
+                    );
+                  })}
                 </Stack>
               )}
             </Box>

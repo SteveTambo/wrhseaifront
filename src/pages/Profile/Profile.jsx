@@ -859,6 +859,13 @@ const Profile = () => {
                 totalCount={teamTotalCount}
                 noun="team member"
                 onChange={setTeamPage}
+                className="teamMembersPager"
+                summaryIcon={
+                  <GroupsRounded
+                    aria-hidden="true"
+                    sx={{ fontSize: 18 }}
+                  />
+                }
               />
             </Box>
           </Stack>

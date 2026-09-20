@@ -116,9 +116,13 @@
 }
 
 .merchantSidebarBadge {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
   min-width: 19px;
   height: 19px;
-  margin-left: 8px;
+  box-sizing: border-box;
   padding: 0 5px;
   border-radius: 999px;
   background: #e4002b;
@@ -128,6 +132,17 @@
   line-height: 19px;
   text-align: center;
   flex-shrink: 0;
+}
+
+.merchantSidebar.isCollapsed .merchantSidebarBadge {
+  top: 5px;
+  right: 3px;
+  transform: none;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 17px;
 }
 
 @media (max-width: 760px) {
@@ -159,6 +174,8 @@
   }
 
   .merchantSidebarBadge {
+    position: static;
+    transform: none;
     margin-left: 6px;
   }
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { makeRequest } from "../makeRequest";
 
 const identifierSchema = z.union([z.string(), z.number()]);
+const finiteNumberSchema = z.coerce.number().finite();
 
 export const areaSchema = z
   .object({
@@ -27,8 +28,8 @@ export const productSchema = z
   .object({
     id: identifierSchema,
     title: z.string().min(1),
-    price: z.number().finite(),
-    quantity: z.number().finite().optional(),
+    price: finiteNumberSchema,
+    quantity: finiteNumberSchema.optional(),
   })
   .passthrough();
 

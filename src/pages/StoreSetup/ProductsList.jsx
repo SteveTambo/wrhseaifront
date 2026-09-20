@@ -4,6 +4,7 @@ import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
 import {
   fetchMyProducts,
   fetchSharedProducts,
+  fetchProductsSharedByMe,
   deleteProduct,
   shareProduct,
 } from "../../api/storeApi";
@@ -22,6 +23,7 @@ const ProductsList = () => {
   const [tab, setTab] = useState("owned");
   const [products, setProducts] = useState(null);
   const [sharedProducts, setSharedProducts] = useState([]);
+  const [productsSharedByMe, setProductsSharedByMe] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -34,16 +36,22 @@ const ProductsList = () => {
   const load = async () => {
     setError(null);
 
-    const [ownedResult, sharedResult, teamResult] = await Promise.allSettled([
-      fetchMyProducts(),
-      fetchSharedProducts(),
-      fetchTeamMembers(),
-    ]);
+    const [ownedResult, sharedResult, sharedByMeResult, teamResult] =
+      await Promise.allSettled([
+        fetchMyProducts(),
+        fetchSharedProducts(),
+        fetchProductsSharedByMe(),
+        fetchTeamMembers(),
+      ]);
 
     const owned =
       ownedResult.status === "fulfilled" ? (ownedResult.value ?? []) : [];
     const shared =
       sharedResult.status === "fulfilled" ? (sharedResult.value ?? []) : [];
+    const sharedByMe =
+      sharedByMeResult.status === "fulfilled"
+        ? (sharedByMeResult.value ?? [])
+        : [];
     const members = (
       teamResult.status === "fulfilled" ? (teamResult.value ?? []) : []
     )
@@ -57,6 +65,7 @@ const ProductsList = () => {
 
     setProducts(owned);
     setSharedProducts(shared);
+    setProductsSharedByMe(sharedByMe);
     setTeamMembers(members);
 
     if (ownedResult.status === "rejected") {
@@ -103,14 +112,16 @@ const ProductsList = () => {
       // here: if the follow-up read fails, the old implementation reported
       // an error even though the share had already been saved successfully.
       if (product) {
-        setSharedProducts((prev) => {
-          const next = {
-            ...product,
-            sharedBy: "You",
-            isShared: true,
-          };
-          return [next, ...prev.filter((item) => item.id !== productId)];
-        });
+        const outgoingShare = {
+          ...product,
+          sharedWith: teammate?.username || "A teammate",
+          isShared: true,
+        };
+
+        setProductsSharedByMe((prev) => [
+          outgoingShare,
+          ...prev.filter((item) => item.id !== productId),
+        ]);
       }
 
       setShareTarget((prev) => ({ ...prev, [productId]: "" }));
@@ -132,15 +143,20 @@ const ProductsList = () => {
     }
   };
 
-  const renderTable = (items, shared = false) => {
+  const renderTable = (items, mode = "owned") => {
+    const isSharedIncoming = mode === "shared";
+    const isSharedOutgoing = mode === "sharedByMe";
+
     if (items.length === 0) {
       return (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search
             ? "No products match that search."
-            : shared
-              ? "No shared products yet. Share one from your products list."
-              : "No products yet. Add your first one to start selling."}
+            : isSharedIncoming
+              ? "No products shared with you yet."
+              : isSharedOutgoing
+                ? "You haven’t shared any products yet."
+                : "No products yet. Add your first one to start selling."}
         </p>
       );
     }
@@ -156,7 +172,7 @@ const ProductsList = () => {
               <th className="storeSetupTitleCol">Title</th>
               <th className="storeSetupPriceCol">Price (USDC)</th>
               <th className="storeSetupQtyCol">Quantity</th>
-              {!shared && (
+              {!isSharedIncoming && !isSharedOutgoing && (
                 <th className="storeSetupActionsCol">
                   <span className="storeSetupVisuallyHidden">Actions</span>
                 </th>
@@ -183,6 +199,7 @@ const ProductsList = () => {
                         <span className="storeSetupProductTag">Featured</span>
                       )}
                       {p.sharedBy && <span>Shared by {p.sharedBy}</span>}
+                      {p.sharedWith && <span>Shared with {p.sharedWith}</span>}
                     </div>
                   )}
                 </td>
@@ -192,7 +209,7 @@ const ProductsList = () => {
                 <td className="storeSetupQtyCol" data-label="Qty">
                   {p.quantity ?? "—"}
                 </td>
-                {!shared && (
+                {!isSharedIncoming && !isSharedOutgoing && (
                   <td className="storeSetupActionsCol" data-label="">
                     <div className="storeSetupProductActions">
                       <div className="storeSetupRowActions">
@@ -276,6 +293,13 @@ const ProductsList = () => {
       : sharedProducts;
   }, [sharedProducts, search]);
 
+  const filteredSharedByMe = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q
+      ? productsSharedByMe.filter((p) => p.title?.toLowerCase().includes(q))
+      : productsSharedByMe;
+  }, [productsSharedByMe, search]);
+
   return (
     <div className="storeSetupPanel storeSetupProducts">
       <div className="storeSetupPanelHeader">
@@ -321,7 +345,15 @@ const ProductsList = () => {
           aria-pressed={tab === "shared"}
           onClick={() => setTab("shared")}
         >
-          Shared products
+          Shared with me
+        </button>
+        <button
+          type="button"
+          className={tab === "sharedByMe" ? "isActive" : ""}
+          aria-pressed={tab === "sharedByMe"}
+          onClick={() => setTab("sharedByMe")}
+        >
+          Products I shared
         </button>
       </div>
 
@@ -347,8 +379,10 @@ const ProductsList = () => {
       {products === null
         ? !error && <CircularProgress size={28} />
         : tab === "owned"
-          ? renderTable(filteredOwned)
-          : renderTable(filteredShared, true)}
+          ? renderTable(filteredOwned, "owned")
+          : tab === "shared"
+            ? renderTable(filteredShared, "shared")
+            : renderTable(filteredSharedByMe, "sharedByMe")}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

@@ -133,7 +133,6 @@ export function clearStoredWallet() {
   localStorage.removeItem("walletAddress");
 }
 
-
 // The function Cart.jsx (and Navbar's reconnect-on-mount) should call
 // instead of reading window.solana directly. Returns null if no
 // previously-connected provider is available/installed.
@@ -164,10 +163,7 @@ export async function ensureConnected(walletId, expectedAddress) {
     throw new Error("wallet_not_installed");
   }
 
-  if (
-    provider.publicKey &&
-    provider.publicKey.toString() === expectedAddress
-  ) {
+  if (provider.publicKey && provider.publicKey.toString() === expectedAddress) {
     return provider;
   }
 

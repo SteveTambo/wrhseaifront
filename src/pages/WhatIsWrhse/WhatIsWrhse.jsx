@@ -68,7 +68,7 @@ function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
   );
 }
 
-import { Phone, TagGlyph, CurrencyGraphic, DISCOVERY, WALLET_HANDOFF, TicketGraphic, ReceiptGraphic, HomeScreenGraphic, PIN_STEPS, DOOR_STEPS, COLLECT_STEPS, PUBLIC_STORE_POINTS, PRIVATE_STORE_POINTS, ASSISTANT_POINTS, MERCHANT_ASSISTANT_POINTS } from './WhatIsWrhseGraphics';
+import { Phone, TagGlyph, CurrencyGraphic, DISCOVERY, WALLET_HANDOFF, TicketGraphic, TeamScanGraphic, ReceiptGraphic, HomeScreenGraphic, PIN_STEPS, DOOR_STEPS, COLLECT_STEPS, PUBLIC_STORE_POINTS, PRIVATE_STORE_POINTS, ASSISTANT_POINTS, MERCHANT_ASSISTANT_POINTS } from './WhatIsWrhseGraphics';
 
 function WhatIsWrhse() {
   // The chat only starts playing once it's actually on screen. Otherwise
@@ -988,6 +988,29 @@ function WhatIsWrhse() {
             the guest is still standing there.
           </p>
         </Reveal>
+
+        <div className="wiwTeamGrid">
+          <Reveal className="wiwTeamFigure" delay={180}>
+            <TeamScanGraphic />
+            <span className="wiwTicketCaption">
+              One event, several phones, one admission record.
+            </span>
+          </Reveal>
+          <Reveal className="wiwTeamCopy" delay={260}>
+            <span className="wiwKicker">Teams at the door</span>
+            <h3>Share the queue, not the confusion.</h3>
+            <p>
+              Add trusted people to your team once, then let them scan from
+              their own signed-in dashboard. Everyone can help at the entrance
+              without passing one phone around or sharing a password.
+            </p>
+            <ul>
+              <li><strong>Add once:</strong> find a WRHSE user in My Team before the event.</li>
+              <li><strong>Scan anywhere:</strong> each teammate opens Tickets on their own phone.</li>
+              <li><strong>Stay in sync:</strong> the server accepts the first valid scan and rejects repeats as already used.</li>
+            </ul>
+          </Reveal>
+        </div>
       </section>
 
       {/* --------------------------------------------------- Collecting goods */}

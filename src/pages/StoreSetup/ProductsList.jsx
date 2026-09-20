@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
 import {
@@ -13,6 +13,50 @@ import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { showToast } from "../../lib/toastStore";
 import "./ProductsList.scss";
+
+// Small glyphs for the segmented control — same thin currentColor stroke
+// as the "+" on Add product, just enough to tell the three views apart
+// at a glance instead of relying on label text alone.
+const TAB_ICONS = {
+  owned: (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="7.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="1.5" y="7.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="7.5" y="7.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  ),
+  shared: (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path
+        d="M7 1.5v7M7 8.5 4 5.5M7 8.5l3-3"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  ),
+  sharedByMe: (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path
+        d="M7 8.5v-7M7 1.5 4 4.5M7 1.5l3 3"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  ),
+};
+
+const TABS = [
+  { key: "owned", label: "Products" },
+  { key: "shared", label: "Shared with me" },
+  { key: "sharedByMe", label: "Products I shared" },
+];
 
 // Same toolbar/table language as OrdersList and TicketsList (search box,
 // .storeSetupTable's responsive column rules, the fade-in on tab/search
@@ -32,6 +76,33 @@ const ProductsList = () => {
   const [sharingId, setSharingId] = useState(null);
   const [shareSuccessId, setShareSuccessId] = useState(null);
   const [search, setSearch] = useState("");
+
+  // Sliding pill behind the active segmented-control tab. Measured off the
+  // actual button DOM nodes rather than assumed widths, since label length
+  // ("Products" vs. "Products I shared") differs per tab.
+  const segmentedRef = useRef(null);
+  const tabRefs = useRef({});
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
+
+  useLayoutEffect(() => {
+    const btn = tabRefs.current[tab];
+    if (!btn) return;
+    setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    // Third tab can sit off-screen on a narrow phone until scrolled to —
+    // bring it fully into view whenever it becomes the active one.
+    btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab]);
+
+  useEffect(() => {
+    const measure = () => {
+      const btn = tabRefs.current[tab];
+      if (btn) {
+        setIndicator((prev) => ({ ...prev, left: btn.offsetLeft, width: btn.offsetWidth }));
+      }
+    };
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [tab]);
 
   const load = async () => {
     setError(null);
@@ -148,16 +219,34 @@ const ProductsList = () => {
     const isSharedOutgoing = mode === "sharedByMe";
 
     if (items.length === 0) {
+      const emptyCopy = search
+        ? "No products match that search."
+        : isSharedIncoming
+          ? "No products shared with you yet."
+          : isSharedOutgoing
+            ? "You haven’t shared any products yet."
+            : "No products yet. Add your first one to start selling.";
+
       return (
-        <p className="storeSetupEmpty storeSetupFilteredContent">
-          {search
-            ? "No products match that search."
-            : isSharedIncoming
-              ? "No products shared with you yet."
-              : isSharedOutgoing
-                ? "You haven’t shared any products yet."
-                : "No products yet. Add your first one to start selling."}
-        </p>
+        <div className="storeSetupEmptyState storeSetupFilteredContent">
+          <span className="storeSetupEmptyIcon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path
+                d="M4 7.2 11 3.5l7 3.7v8.6L11 19.5l-7-3.7V7.2Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path d="M4 7.2 11 11m0 0 7-3.8M11 11v8.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <p className="storeSetupEmpty">{emptyCopy}</p>
+          {!search && !isSharedIncoming && !isSharedOutgoing && (
+            <Link to="/account/store/products/new" className="storeSetupEmptyCta">
+              Add product
+            </Link>
+          )}
+        </div>
       );
     }
 
@@ -330,31 +419,32 @@ const ProductsList = () => {
       <div
         className="ticketFilters storeSetupSegmented"
         aria-label="Product view"
+        ref={segmentedRef}
       >
-        <button
-          type="button"
-          className={tab === "owned" ? "isActive" : ""}
-          aria-pressed={tab === "owned"}
-          onClick={() => setTab("owned")}
-        >
-          Products
-        </button>
-        <button
-          type="button"
-          className={tab === "shared" ? "isActive" : ""}
-          aria-pressed={tab === "shared"}
-          onClick={() => setTab("shared")}
-        >
-          Shared with me
-        </button>
-        <button
-          type="button"
-          className={tab === "sharedByMe" ? "isActive" : ""}
-          aria-pressed={tab === "sharedByMe"}
-          onClick={() => setTab("sharedByMe")}
-        >
-          Products I shared
-        </button>
+        <span
+          className="storeSetupSegmentedIndicator"
+          aria-hidden="true"
+          style={{
+            transform: `translateX(${indicator.left}px)`,
+            width: indicator.width,
+            opacity: indicator.ready ? 1 : 0,
+          }}
+        />
+        {TABS.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            ref={(el) => {
+              tabRefs.current[key] = el;
+            }}
+            className={tab === key ? "isActive" : ""}
+            aria-pressed={tab === key}
+            onClick={() => setTab(key)}
+          >
+            <span className="storeSetupSegmentedIcon">{TAB_ICONS[key]}</span>
+            {label}
+          </button>
+        ))}
       </div>
 
       {error && (

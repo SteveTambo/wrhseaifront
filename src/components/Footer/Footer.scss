@@ -36,8 +36,8 @@
         margin-top: 4px;
         padding: 12px 22px;
         min-height: 46px;
-        background-color: #000;
-        color: #fff;
+        background-color: var(--color-ink);
+        color: var(--color-paper);
         border-radius: 999px;
         font-size: 14px;
         font-weight: 700;
@@ -52,7 +52,7 @@
 
         @media (hover: hover) {
           &:hover {
-            background-color: #1a1a1a;
+            background-color: var(--color-ink);
             transform: translateY(-1px);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
           }
@@ -130,7 +130,7 @@
 
       @media (hover: hover) {
         &:hover {
-          color: #000;
+          color: var(--color-ink);
         }
       }
     }

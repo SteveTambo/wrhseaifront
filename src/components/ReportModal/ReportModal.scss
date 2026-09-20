@@ -10,7 +10,7 @@
 }
 
 .reportModal {
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 16px;
   padding: 28px;
   width: 100%;
@@ -57,7 +57,7 @@
     margin: 2px auto 18px;
     border: 8px solid #fee2e2;
     border-radius: 50%;
-    background: #fff;
+    background: var(--color-paper);
     color: #991b1b;
     animation: reportPopIn 0.25s ease both;
   }
@@ -75,10 +75,10 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    border: 3px solid #fff;
+    border: 3px solid var(--color-paper);
     border-radius: 50%;
     background: #ef4444;
-    color: #fff;
+    color: var(--color-paper);
 
     svg {
       font-size: 16px;
@@ -117,7 +117,7 @@
   padding: 10px 20px !important;
   border-radius: 10px !important;
   background: #ef4444 !important;
-  color: #fff !important;
+  color: var(--color-paper) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   text-transform: none !important;
@@ -151,7 +151,7 @@
 
     @media (hover: hover) {
       &:hover {
-        color: #000;
+        color: var(--color-ink);
       }
     }
   }
@@ -166,7 +166,7 @@
     margin: 0;
     font-size: 17px;
     font-weight: 700;
-    color: #111;
+    color: var(--color-ink);
   }
 }
 
@@ -190,7 +190,7 @@
 
 .reasonChip {
   border: 1.5px solid #e2e2e2;
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 999px;
   padding: 6px 14px;
   font-size: 12px;
@@ -241,7 +241,7 @@
     font-weight: 400;
     text-transform: none;
     letter-spacing: normal;
-    color: #111;
+    color: var(--color-ink);
     border: 1.5px solid #e2e2e2;
     border-radius: 10px;
     padding: 10px 12px;
@@ -299,7 +299,7 @@
 
 .reportSubmitBtn {
   background: #ef4444;
-  color: #fff;
+  color: var(--color-paper);
 
   @media (hover: hover) {
     &:hover:not(:disabled) {

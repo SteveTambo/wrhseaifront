@@ -14,7 +14,7 @@
 .verifyCard {
   width: 100%;
   max-width: 380px;
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
@@ -25,7 +25,7 @@
   align-items: center;
   justify-content: space-between;
   background: #0a0a0a;
-  color: #fff;
+  color: var(--color-paper);
   padding: 16px 20px;
 }
 
@@ -81,7 +81,7 @@
   border: 1px solid #ececec;
   border-radius: 10px;
   padding: 12px 14px;
-  color: #111;
+  color: var(--color-ink);
 }
 
 .verifyEventDate {
@@ -109,7 +109,7 @@
 
   &--primary {
     background: #0a0a0a;
-    color: #fff;
+    color: var(--color-paper);
 
     @media (hover: hover) {
       &:hover {

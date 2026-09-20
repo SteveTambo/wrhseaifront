@@ -12,6 +12,7 @@ import { fetchTeamMembers } from "../../api/accountApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { showToast } from "../../lib/toastStore";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import "./ProductsList.scss";
 
 // Small glyphs for the segmented control — same thin currentColor stroke
@@ -70,7 +71,6 @@ const ProductsList = () => {
   const [productsSharedByMe, setProductsSharedByMe] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
   const [error, setError] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [shareTarget, setShareTarget] = useState({});
   const [sharingId, setSharingId] = useState(null);
@@ -152,22 +152,24 @@ const ProductsList = () => {
     void load();
   }, []);
 
-  const handleDelete = async () => {
+  const [deleteProductAction, { loading: isDeleting }] =
+    useAsyncAction(
+      async (id) => {
+        await deleteProduct(id);
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        setPendingDelete(null);
+      },
+      {
+        onError: (_err, msg) => {
+          setError(msg);
+          setPendingDelete(null);
+        },
+      },
+    );
+
+  const handleDelete = () => {
     if (!pendingDelete) return;
-    const { id } = pendingDelete;
-    setDeletingId(id);
-    try {
-      await deleteProduct(id);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      setPendingDelete(null);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not delete that product.",
-      );
-      setPendingDelete(null);
-    } finally {
-      setDeletingId(null);
-    }
+    deleteProductAction(pendingDelete.id);
   };
 
   const handleShare = async (productId) => {
@@ -314,9 +316,9 @@ const ProductsList = () => {
                           onClick={() =>
                             setPendingDelete({ id: p.id, title: p.title })
                           }
-                          disabled={deletingId === p.id}
+                          disabled={isDeleting && pendingDelete?.id === p.id}
                         >
-                          {deletingId === p.id ? "Deleting…" : "Delete"}
+                          {isDeleting && pendingDelete?.id === p.id ? "Deleting…" : "Delete"}
                         </button>
                       </div>
                       <div className="storeSetupProductShare">
@@ -487,7 +489,7 @@ const ProductsList = () => {
             : "This product will be removed from your store. This can't be undone."
         }
         confirmLabel="Delete product"
-        busy={deletingId !== null}
+        busy={isDeleting}
         onConfirm={handleDelete}
         onClose={() => setPendingDelete(null)}
       />

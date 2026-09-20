@@ -25,8 +25,8 @@
     height: 56px;
     border-radius: 50%;
     border: none;
-    background: #000;
-    color: #fff;
+    background: var(--color-ink);
+    color: var(--color-paper);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -60,7 +60,7 @@
     // fallback for browsers that don't support dvh yet.
     max-height: calc(100vh - 140px);
     max-height: calc(100dvh - 140px);
-    background: #fff;
+    background: var(--color-paper);
     border-radius: 16px;
     box-shadow:
       0 2px 8px rgba(0, 0, 0, 0.06),
@@ -79,7 +79,7 @@
     border-bottom: 1px solid #f0f0f0;
     font-weight: 700;
     font-size: 14px;
-    color: #1a1a1a;
+    color: var(--color-ink);
 
     .assistantClose {
       display: flex;
@@ -97,7 +97,7 @@
       @media (hover: hover) {
         &:hover {
           background-color: #f2f2f2;
-          color: #000;
+          color: var(--color-ink);
         }
       }
     }
@@ -124,14 +124,14 @@
     &.assistant {
       align-self: flex-start;
       background: #f2f2f2;
-      color: #1a1a1a;
+      color: var(--color-ink);
       border-bottom-left-radius: 4px;
     }
 
     &.buyer {
       align-self: flex-end;
-      background: #000;
-      color: #fff;
+      background: var(--color-ink);
+      color: var(--color-paper);
       border-bottom-right-radius: 4px;
     }
 
@@ -160,15 +160,15 @@
         display: block;
         padding: 7px 10px;
         border-radius: 8px;
-        background: #fff;
+        background: var(--color-paper);
         border: 1px solid #ddd;
-        color: #000;
+        color: var(--color-ink);
         font-weight: 600;
         text-decoration: none;
 
         @media (hover: hover) {
           &:hover {
-            border-color: #000;
+            border-color: var(--color-ink);
           }
         }
       }
@@ -185,7 +185,7 @@
   .assistantEndBtn {
     border: 1px solid #e2e2e2;
     border-radius: 999px;
-    background: #fff;
+    background: var(--color-paper);
     color: #444;
     padding: 5px 10px;
     font-size: 12px;
@@ -232,8 +232,8 @@
     padding: 9px 12px;
     border: 1px solid #e2e2e2;
     border-radius: 999px;
-    background: #fff;
-    color: #000;
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -241,7 +241,7 @@
 
     @media (hover: hover) {
       &:hover {
-        border-color: #000;
+        border-color: var(--color-ink);
       }
     }
   }
@@ -259,7 +259,7 @@
     height: 12px;
     border-radius: 50%;
     background: #e11d48;
-    border: 2px solid #fff;
+    border: 2px solid var(--color-paper);
   }
 
   .assistantInputRow {
@@ -282,7 +282,7 @@
       transition: border-color 0.15s ease;
 
       &:focus {
-        border-color: #000;
+        border-color: var(--color-ink);
       }
 
       &:disabled {
@@ -298,8 +298,8 @@
       height: 38px;
       border-radius: 50%;
       border: none;
-      background: #000;
-      color: #fff;
+      background: var(--color-ink);
+      color: var(--color-paper);
       cursor: pointer;
       flex-shrink: 0;
       transition: opacity 0.15s ease;
@@ -313,8 +313,8 @@
     // Same size/shape as the send button, but visually secondary —
     // scanning isn't the primary action of this row, sending is.
     .assistantScanBtn {
-      background: #fff;
-      color: #000;
+      background: var(--color-paper);
+      color: var(--color-ink);
       border: 1px solid #e2e2e2;
     }
   }

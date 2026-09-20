@@ -51,7 +51,7 @@
 
 .storeSetupLock {
   background: none;
-  border: 1px solid #000;
+  border: 1px solid var(--color-ink);
   border-radius: 999px;
   padding: 6px 16px;
   font-weight: 600;
@@ -96,8 +96,8 @@
     border-bottom: 2px solid transparent;
 
     &.active {
-      color: #000;
-      border-bottom-color: #000;
+      color: var(--color-ink);
+      border-bottom-color: var(--color-ink);
     }
   }
 
@@ -113,7 +113,7 @@
 }
 
 .storeSetupPanel {
-  background: #fff;
+  background: var(--color-paper);
   border: 1px solid #f0f0f0;
   border-radius: 16px;
   padding: 28px;
@@ -174,7 +174,7 @@
   padding: 8px 14px;
   border: 1px solid #e2e2e2;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-paper);
   font-size: 14px;
 
   &::placeholder {
@@ -190,7 +190,7 @@
   min-height: 40px;
   border: 1px solid #e2e2e2;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-paper);
   font-size: 13px;
   font-weight: 600;
   color: #555;
@@ -327,7 +327,7 @@
   }
 
   a {
-    color: #000;
+    color: var(--color-ink);
     text-decoration: none;
 
     @media (hover: hover) {
@@ -360,7 +360,7 @@
   // override the red the plain "button" rule above assumes by default
   // (written for Delete, the only button this row originally had).
   .storeSetupEditImageBtn {
-    color: #000;
+    color: var(--color-ink);
   }
 }
 
@@ -433,7 +433,7 @@
   padding: 5px 9px;
   border: 1px solid #222;
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-paper);
   color: #222;
   font-size: 12px;
   cursor: pointer;
@@ -645,7 +645,7 @@
       margin-top: 2px;
       font-size: 15px;
       font-weight: 600;
-      color: #000;
+      color: var(--color-ink);
     }
 
     // Total and status share the footer line: the total pushed left, the
@@ -785,8 +785,8 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #000;
-      color: #fff;
+      background: var(--color-ink);
+      color: var(--color-paper);
       border: none;
       font-size: 13px;
       line-height: 1;
@@ -1080,17 +1080,17 @@
     }
 
     &.Mui-focused fieldset {
-      border-color: #000;
+      border-color: var(--color-ink);
       border-width: 1.5px;
     }
   }
 
   .MuiInputLabel-root.Mui-focused {
-    color: #000;
+    color: var(--color-ink);
   }
 
   .MuiButton-contained {
-    background-color: #000;
+    background-color: var(--color-ink);
     border-radius: 8px;
     font-weight: 700;
     text-transform: none;
@@ -1098,14 +1098,14 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: #1a1a1a;
+        background-color: var(--color-ink);
         box-shadow: none;
       }
     }
 
     &.Mui-disabled {
       background-color: #d8d8d8;
-      color: #fff;
+      color: var(--color-paper);
     }
   }
 
@@ -1118,7 +1118,7 @@
 
     @media (hover: hover) {
       &:hover {
-        border-color: #000;
+        border-color: var(--color-ink);
         background-color: #f7f7f7;
       }
     }
@@ -1195,7 +1195,7 @@
     display: block;
     font-size: 13px;
     font-weight: 700;
-    color: #1a1a1a;
+    color: var(--color-ink);
     margin-bottom: 4px;
   }
 
@@ -1216,7 +1216,7 @@
   // in the neutral default above: important to read, but nothing here
   // fails a transaction the way a wrong wallet does.
   &--warn {
-    background: #fffbf3;
+    background: var(--color-paper)bf3;
     border-color: #f0d9a8;
 
     .storeSetupNoticeIcon {
@@ -1260,7 +1260,7 @@
     outline: none;
 
     &:focus {
-      border-color: #000;
+      border-color: var(--color-ink);
     }
   }
 
@@ -1270,8 +1270,8 @@
     min-height: 48px;
     border: none;
     border-radius: 999px;
-    background: #000;
-    color: #fff;
+    background: var(--color-ink);
+    color: var(--color-paper);
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -1338,7 +1338,7 @@
     padding: 6px 10px;
     border: 1px solid #e2e2e2;
     border-radius: 8px;
-    background: #fff;
+    background: var(--color-paper);
     font-size: 14px;
   }
 }
@@ -1367,7 +1367,7 @@
   // real ticket, and the door's response (find out who came in on it) is
   // different from turning away a forgery.
   &--used {
-    background: #fff4e5;
+    background: var(--color-paper)4e5;
     color: #8a5300;
   }
 
@@ -1419,7 +1419,7 @@
     min-height: 40px;
     border: 1px solid #e2e2e2;
     border-radius: 999px;
-    background: #fff;
+    background: var(--color-paper);
     font-size: 13px;
     font-weight: 600;
     color: #555;
@@ -1435,9 +1435,9 @@
     }
 
     &.isActive {
-      background: #000;
-      border-color: #000;
-      color: #fff;
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
     }
   }
 }
@@ -1532,7 +1532,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fff4e5;
+  background: var(--color-paper)4e5;
   color: #8a5300;
   font-size: 13px;
   line-height: 1.5;
@@ -1548,7 +1548,7 @@
 // icons and rules, where small text would fall short on contrast.
 .storeReview {
   --review-bg: #f7f7f5;
-  --review-ink: #1a1a1a;
+  --review-ink: var(--color-ink);
   --review-accent: #555;
   --review-soft: #e4e4e0;
 
@@ -1559,7 +1559,7 @@
   color: var(--review-ink);
 
   &--pending {
-    --review-bg: #fff7eb;
+    --review-bg: var(--color-paper)7eb;
     --review-ink: #5c3a00;
     --review-accent: #d97706;
     --review-soft: #fde2b8;
@@ -1626,7 +1626,7 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-paper);
   color: var(--review-ink);
 
   &--large {
@@ -1660,7 +1660,7 @@
   height: 26px;
   border-radius: 50%;
   background: var(--review-accent);
-  color: #fff;
+  color: var(--color-paper);
   border: 2px solid var(--review-bg);
 
   svg {
@@ -1751,7 +1751,7 @@
   height: 32px;
   border-radius: 50%;
   border: 2px solid var(--review-soft);
-  background: #fff;
+  background: var(--color-paper);
   color: var(--review-accent);
   font-size: 17px;
 
@@ -1759,7 +1759,7 @@
   .storeReviewStep--failed & {
     border-color: var(--review-accent);
     background: var(--review-accent);
-    color: #fff;
+    color: var(--color-paper);
   }
 
   .storeReviewStep--current & {
@@ -1781,7 +1781,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--review-soft);
-  background: #fff;
+  background: var(--color-paper);
 
   strong {
     display: block;

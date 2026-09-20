@@ -1,0 +1,22 @@
+// ─── Brand colors and core UI primitives ────────────────────────────────────
+// These are the real brand colors found across the app, extracted here so
+// future styling passes have a single source of truth.
+
+:root {
+  // Brand
+  --color-primary: #d92d2d;
+  --color-primary-hover: rgba(217, 45, 45, 0.08);
+  --color-accent: #6c3ce9;
+
+  // Typography & UI
+  --color-ink: #111;
+  --color-ink-light: #333;
+  --color-ink-muted: #666;
+  --color-ink-faint: #888;
+  --color-ink-faintest: #999;
+  --color-paper: #fff;
+  
+  // Semantic
+  --color-error: #b3261e;
+  --color-success: #2e7d32;
+}

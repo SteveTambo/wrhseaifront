@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./FeaturedProducts.scss";
@@ -6,7 +7,7 @@ import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
 import ErrorState from "../ErrorState/ErrorState";
-import useFetch from "../../hooks/useFetch";
+import { fetchProducts } from "../../api/marketplaceApi";
 
 // How many placeholders stand in for an empty row. Enough to fill the
 // scroller at desktop width so the row doesn't look truncated.
@@ -28,7 +29,14 @@ const PLACEHOLDER_COUNT = 4;
 // arrows are the pointer-device equivalent and are hidden where there is
 // nothing to scroll to.
 const FeaturedProducts = ({ title, description, query }) => {
-  const { data, loading, error } = useFetch("/products", query);
+  const productsQuery = useQuery({
+    queryKey: ["products", query],
+    queryFn: () => fetchProducts(query),
+    retry: false,
+  });
+  const data = productsQuery.data;
+  const loading = productsQuery.isPending || productsQuery.isFetching;
+  const error = productsQuery.isError;
   const scrollerRef = useRef(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);

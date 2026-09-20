@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import List from "../../components/List/List";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
-import useFetch from "../../hooks/useFetch";
-import { fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
+import { fetchCatalog, fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
@@ -36,8 +36,6 @@ const Store = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [store, setStore] = useState(null);
-  const [storeError, setStoreError] = useState(false);
   // null = no cap (nothing sent to List.jsx's maxPrice param) — was
   // previously a large fixed number (100000) with no UI control at all,
   // silently sent on every request as a de facto "unlimited" stand-in.
@@ -106,26 +104,45 @@ const Store = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (buyerCountry === undefined) return;
-    setStore(null);
-    setStoreError(false);
-    const loadStore = shareToken
-      ? fetchPrivateStore(shareToken, { buyerCountry })
-      : fetchStore(tenantSlug, { buyerCountry });
-    loadStore.then(setStore).catch(() => setStoreError(true));
-  }, [tenantSlug, shareToken, buyerCountry]);
+  const storeQuery = useQuery({
+    queryKey: [
+      "store",
+      shareToken ? { shareToken, buyerCountry } : { tenantSlug, buyerCountry },
+    ],
+    queryFn: () =>
+      shareToken
+        ? fetchPrivateStore(shareToken, { buyerCountry })
+        : fetchStore(tenantSlug, { buyerCountry }),
+    enabled: buyerCountry !== undefined,
+    retry: false,
+  });
+  const store = storeQuery.data;
+  const storeError = storeQuery.isError;
 
   const storeTenantSlug = store?.tenantSlug || tenantSlug;
 
-  const { data: categories } = useFetch("/categories", {
-    tenantSlug: storeTenantSlug,
-    sort: "title:asc",
+  const categoriesQuery = useQuery({
+    queryKey: ["categories", { tenantSlug: storeTenantSlug }],
+    queryFn: () =>
+      fetchCatalog("/categories", {
+        tenantSlug: storeTenantSlug,
+        sort: "title:asc",
+      }),
+    enabled: !!storeTenantSlug,
+    retry: false,
   });
-  const { data: subCategories } = useFetch("/sub-categories", {
-    tenantSlug: storeTenantSlug,
-    sort: "title:asc",
+  const subCategoriesQuery = useQuery({
+    queryKey: ["subCategories", { tenantSlug: storeTenantSlug }],
+    queryFn: () =>
+      fetchCatalog("/sub-categories", {
+        tenantSlug: storeTenantSlug,
+        sort: "title:asc",
+      }),
+    enabled: !!storeTenantSlug,
+    retry: false,
   });
+  const categories = categoriesQuery.data;
+  const subCategories = subCategoriesQuery.data;
 
   if (storeError) {
     return (

@@ -16,6 +16,7 @@ import { MemoryRouter } from "react-router-dom";
 const mocks = vi.hoisted(() => ({
   fetchMyProducts: vi.fn(),
   fetchSharedProducts: vi.fn(),
+  fetchProductsSharedByMe: vi.fn(),
   deleteProduct: vi.fn(),
   shareProduct: vi.fn(),
   fetchTeamMembers: vi.fn(),
@@ -24,6 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../api/storeApi", () => ({
   fetchMyProducts: mocks.fetchMyProducts,
   fetchSharedProducts: mocks.fetchSharedProducts,
+  fetchProductsSharedByMe: mocks.fetchProductsSharedByMe,
   deleteProduct: mocks.deleteProduct,
   shareProduct: mocks.shareProduct,
 }));
@@ -55,6 +57,7 @@ beforeEach(() => {
     },
   ]);
   mocks.fetchSharedProducts.mockResolvedValue([]);
+  mocks.fetchProductsSharedByMe.mockResolvedValue([]);
   mocks.fetchTeamMembers.mockResolvedValue([]);
   mocks.deleteProduct.mockResolvedValue({});
 });

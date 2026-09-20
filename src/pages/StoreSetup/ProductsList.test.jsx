@@ -7,12 +7,14 @@ import ProductsList from "./ProductsList";
 
 const mockFetchMyProducts = vi.fn();
 const mockFetchSharedProducts = vi.fn();
+const mockFetchProductsSharedByMe = vi.fn();
 const mockFetchTeamMembers = vi.fn();
 const mockShareProduct = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
   fetchMyProducts: (...args) => mockFetchMyProducts(...args),
   fetchSharedProducts: (...args) => mockFetchSharedProducts(...args),
+  fetchProductsSharedByMe: (...args) => mockFetchProductsSharedByMe(...args),
   shareProduct: (...args) => mockShareProduct(...args),
   deleteProduct: vi.fn(),
 }));
@@ -46,6 +48,7 @@ describe("ProductsList", () => {
     mockFetchTeamMembers.mockResolvedValue([
       { id: "u-2", username: "teammate", email: "teammate@example.com" },
     ]);
+    mockFetchProductsSharedByMe.mockResolvedValue([]);
   });
 
   it("shows a shared products tab and hides edit/delete actions for shared rows", async () => {
@@ -59,12 +62,12 @@ describe("ProductsList", () => {
       await screen.findByRole("heading", { name: "Products" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Shared products" }),
+      screen.getByRole("button", { name: "Shared with me" }),
     ).toBeInTheDocument();
 
     await waitFor(() => expect(mockFetchSharedProducts).toHaveBeenCalled());
 
-    const button = screen.getByRole("button", { name: "Shared products" });
+    const button = screen.getByRole("button", { name: "Shared with me" });
     button.click();
 
     expect(await screen.findByText("Shared product")).toBeInTheDocument();
@@ -88,10 +91,10 @@ describe("ProductsList", () => {
 
     expect(await screen.findByText("Main product")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Shared products" }));
+    await userEvent.click(screen.getByRole("button", { name: "Shared with me" }));
 
     expect(
-      await screen.findByText("No shared products yet. Share one from your products list."),
+      await screen.findByText("No products shared with you yet."),
     ).toBeInTheDocument();
   });
 

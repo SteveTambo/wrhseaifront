@@ -27,10 +27,10 @@
       }
 
       &.Mui-focused {
-        background: #fff;
+        background: var(--color-paper);
 
         .MuiOutlinedInput-notchedOutline {
-          border-color: #000;
+          border-color: var(--color-ink);
           border-width: 1.5px;
         }
       }
@@ -43,14 +43,14 @@
       input:-webkit-autofill,
       input:-webkit-autofill:hover,
       input:-webkit-autofill:focus {
-        -webkit-text-fill-color: #1a1a1a;
+        -webkit-text-fill-color: var(--color-ink);
         box-shadow: 0 0 0 1000px #fafafa inset;
         transition: background-color 9999s ease-in-out 0s;
       }
     }
 
     label.Mui-focused {
-      color: #000;
+      color: var(--color-ink);
     }
   }
 
@@ -75,7 +75,7 @@
   // message, AccountPayments' Save key), no MUI blue, no elevation
   // shadow (the card itself already carries the shadow).
   .MuiButton-contained {
-    background-color: #000;
+    background-color: var(--color-ink);
     border-radius: 999px;
     padding: 13px;
     min-height: 48px;
@@ -88,7 +88,7 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: #1a1a1a;
+        background-color: var(--color-ink);
         box-shadow: none;
         transform: translateY(-1px);
       }
@@ -100,14 +100,14 @@
 
     &.Mui-disabled {
       background-color: #d8d8d8;
-      color: #fff;
+      color: var(--color-paper);
     }
   }
 
   // Secondary action (e.g. AccountPayments' "Check status") — outlined black.
   .MuiButton-outlined {
-    border-color: #000;
-    color: #000;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
     border-radius: 999px;
     padding: 13px;
     min-height: 48px;
@@ -117,14 +117,14 @@
     @media (hover: hover) {
       &:hover {
         background-color: #f5f5f5;
-        border-color: #000;
+        border-color: var(--color-ink);
       }
     }
   }
 
   a {
     position: relative;
-    color: #000;
+    color: var(--color-ink);
     font-weight: 700;
     text-decoration: none;
 
@@ -151,7 +151,7 @@
   width: 100%;
   max-width: 440px;
   padding: 44px 40px;
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 16px;
   border: 1px solid #f0f0f0;
   box-shadow:

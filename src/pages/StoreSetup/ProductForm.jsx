@@ -905,7 +905,7 @@ const ProductForm = () => {
         PaperProps={{ className: "productSubmitDialog" }}
         aria-labelledby="product-submit-dialog-title"
       >
-        <CircularProgress size={36} thickness={4} sx={{ color: "#000" }} />
+        <CircularProgress size={36} thickness={4} sx={{ color: "var(--color-ink)" }} />
         <p id="product-submit-dialog-title">
           {isEditMode ? "Saving product…" : "Adding product…"}
         </p>

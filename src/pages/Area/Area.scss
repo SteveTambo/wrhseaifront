@@ -10,7 +10,7 @@
     overflow: hidden;
     padding: 36px 50px 28px;
     margin-bottom: 40px;
-    color: #fff;
+    color: var(--color-paper);
     // Flat red-black tint — no radial blobs, just a plain two-stop
     // gradient standing in for a solid tint color.
     background: linear-gradient(135deg, #1a0a0a 0%, #2a0d0d 100%);
@@ -24,8 +24,8 @@
     text-transform: uppercase;
     font-weight: 800;
     letter-spacing: -0.01em;
-    color: #000;
-    background: #fff;
+    color: var(--color-ink);
+    background: var(--color-paper);
     padding: 28px 50px 20px;
     margin: 0;
   }
@@ -104,15 +104,15 @@
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: transparent;
-      color: #fff;
+      color: var(--color-paper);
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
-          background: #fff;
-          border-color: #fff;
-          color: #000;
+          background: var(--color-paper);
+          border-color: var(--color-paper);
+          color: var(--color-ink);
         }
       }
     }
@@ -203,7 +203,7 @@
 
     .areaStoreCardPlaceholder {
       background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+      color: var(--color-paper);
     }
 
     @media (hover: hover) {

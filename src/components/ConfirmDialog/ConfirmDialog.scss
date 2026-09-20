@@ -13,7 +13,7 @@
 }
 
 .confirmDialogPanel {
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 16px;
   padding: 28px;
   width: 100%;
@@ -32,7 +32,7 @@
   margin: 0 0 10px;
   font-size: 17px;
   font-weight: 700;
-  color: #111;
+  color: var(--color-ink);
 }
 
 .confirmDialogMessage {
@@ -83,7 +83,7 @@
 }
 
 .confirmDialogConfirmBtn {
-  color: #fff;
+  color: var(--color-paper);
 
   &:disabled {
     opacity: 0.7;
@@ -102,7 +102,7 @@
   }
 
   &--primary {
-    background: #000;
+    background: var(--color-ink);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
@@ -114,7 +114,7 @@
 
   &--warning {
     background: #f59e0b;
-    color: #1a1a1a;
+    color: var(--color-ink);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {

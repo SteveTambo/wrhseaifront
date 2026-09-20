@@ -7,7 +7,7 @@
   padding: 40px 24px;
   border: 1px solid #eeeeee;
   border-radius: 16px;
-  background: #fff;
+  background: var(--color-paper);
   text-align: center;
 
   h2 {
@@ -98,7 +98,7 @@
   padding: 12px;
   border: 1px solid #eeeeee;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-paper);
   color: #222;
   text-align: left;
   cursor: pointer;
@@ -220,7 +220,7 @@
   max-width: 78%;
   padding: 10px 13px;
   border-radius: 12px 12px 12px 3px;
-  background: #fff;
+  background: var(--color-paper);
   color: #333;
   font-size: 14px;
   line-height: 1.45;
@@ -239,7 +239,7 @@
   gap: 8px;
   padding: 10px;
   border-top: 1px solid #eeeeee;
-  background: #fff;
+  background: var(--color-paper);
 
   input {
     min-width: 0;
@@ -264,7 +264,7 @@
     border: 0;
     border-radius: 8px;
     background: #0b4a5e;
-    color: #fff;
+    color: var(--color-paper);
     cursor: pointer;
 
     &:disabled {
@@ -306,7 +306,7 @@
   padding: 10px 12px;
   border: 1px solid #f0c7c0;
   border-radius: 8px;
-  background: #fff7f5;
+  background: var(--color-paper)7f5;
 
   svg {
     flex: 0 0 18px;
@@ -557,7 +557,7 @@
   flex: 0 0 34px;
   border: 1px solid #eeeeee;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-paper);
   color: #8b8b8b;
   cursor: pointer;
 
@@ -565,7 +565,7 @@
   &:focus-visible {
     border-color: #efc4c4;
     color: #b42318;
-    background: #fff7f7;
+    background: var(--color-paper)7f7;
   }
 
   svg {
@@ -587,7 +587,7 @@
     padding: 6px 8px;
     border: 1px solid #e4e4e4;
     border-radius: 7px;
-    background: #fff;
+    background: var(--color-paper);
     color: #333;
     font: inherit;
     cursor: pointer;

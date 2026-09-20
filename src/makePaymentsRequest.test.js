@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -19,6 +19,17 @@ describe("makePaymentsRequest", () => {
     vi.resetModules();
     vi.clearAllMocks();
     mocks.create.mockReturnValue({});
+    // Stubbed explicitly, like the sibling clients' tests (see
+    // createPaymentIntent.test.js, solanaCluster.test.js) do for their own
+    // VITE_ vars. Without this the test's expectation only holds when
+    // VITE_PAYMENTS_API_URL happens to already be "http://localhost:1338/api"
+    // in whatever process runs it — true from the local, git-ignored `.env`,
+    // but not guaranteed (and not true) in CI, where that file doesn't exist.
+    vi.stubEnv("VITE_PAYMENTS_API_URL", "http://localhost:1338/api");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("creates the payments client with its bounded base configuration", async () => {

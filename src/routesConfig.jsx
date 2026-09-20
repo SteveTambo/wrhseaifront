@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
-import CircularProgress from "@mui/material/CircularProgress";
+import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
@@ -16,6 +16,21 @@ import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
+
+const RouteSkeleton = () => (
+  <div className="routeFallback routeSkeleton" role="status" aria-live="polite">
+    <div className="routeSkeletonCard" aria-busy="true">
+      <Skeleton width="180px" height={24} />
+      <Skeleton width="220px" height={18} />
+      <Skeleton height={50} />
+      <Skeleton height={50} />
+      <div className="routeSkeletonActions">
+        <Skeleton width="128px" height={42} />
+        <Skeleton width="176px" height={42} />
+      </div>
+    </div>
+  </div>
+);
 
 import WhatIsWrhse from "./pages/WhatIsWrhse/WhatIsWrhse";
 import Contact from "./pages/Contact/Contact";
@@ -56,12 +71,7 @@ export const Layout = () => {
     <div className="app">
       <Navbar />
       <Suspense
-        fallback={
-          <div className="routeFallback" role="status" aria-live="polite">
-            <CircularProgress size={28} thickness={4} />
-            <span>Loading page</span>
-          </div>
-        }
+        fallback={<RouteSkeleton />}
       >
         <Outlet />
       </Suspense>

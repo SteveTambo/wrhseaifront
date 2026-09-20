@@ -40,7 +40,8 @@ vi.mock("./StoreSessionContext", () => ({
 const makeStore = () =>
   configureStore({
     reducer: {
-      auth: (state = { user: { id: "merchant-1", username: "merchant" } }) => state,
+      auth: (state = { user: { id: "merchant-1", username: "merchant" } }) =>
+        state,
     },
   });
 
@@ -67,12 +68,16 @@ describe("TicketsList", () => {
       </Provider>,
     );
 
-    expect(await screen.findByRole("heading", { name: "Tickets" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Tickets" }),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/No tickets yet/i)).toBeInTheDocument();
     });
 
-    expect(screen.queryByText(/Could not load your tickets/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Could not load your tickets/i),
+    ).not.toBeInTheDocument();
   });
 });

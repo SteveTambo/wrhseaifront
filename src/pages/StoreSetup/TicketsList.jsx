@@ -58,6 +58,13 @@ const TicketsList = () => {
   const [stageFilter, setStageFilter] = useState("ALL");
   const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
   const [admitters, setAdmitters] = useState([]);
+  const [filterRequest, setFilterRequest] = useState(0);
+  const [appliedFilters, setAppliedFilters] = useState({
+    filter: "ALL",
+    eventFilter: "ALL",
+    stageFilter: "ALL",
+    admittedByFilter: "ALL",
+  });
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -142,10 +149,19 @@ const TicketsList = () => {
   const load = () => {
     setError(null);
     fetchMyTickets({
-      status: filter === "ALL" ? undefined : filter,
-      productId: eventFilter === "ALL" ? undefined : eventFilter,
-      eventStage: stageFilter === "ALL" ? undefined : stageFilter,
-      admittedBy: admittedByFilter === "ALL" ? undefined : admittedByFilter,
+      status: appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
+      productId:
+        appliedFilters.eventFilter === "ALL"
+          ? undefined
+          : appliedFilters.eventFilter,
+      eventStage:
+        appliedFilters.stageFilter === "ALL"
+          ? undefined
+          : appliedFilters.stageFilter,
+      admittedBy:
+        appliedFilters.admittedByFilter === "ALL"
+          ? undefined
+          : appliedFilters.admittedByFilter,
       search,
       page,
       pageSize: PAGE_SIZE,
@@ -181,7 +197,7 @@ const TicketsList = () => {
       });
   };
 
-  useEffect(load, [filter, eventFilter, stageFilter, admittedByFilter, search, page]);
+  useEffect(load, [appliedFilters, filterRequest, search, page]);
 
   // Arriving from /verify/:code — the merchant scanned a ticket with their
   // phone's own camera app, landed on the public page and tapped through to
@@ -394,7 +410,6 @@ const TicketsList = () => {
 
   const handleEventFilterChange = (value) => {
     setEventFilter(value);
-    setPage(1);
     try {
       localStorage.setItem(eventFilterKey(tenantSlug), value);
     } catch {
@@ -405,7 +420,12 @@ const TicketsList = () => {
 
   const handleFilterChange = (value) => {
     setFilter(value);
+  };
+
+  const applyFilters = () => {
+    setAppliedFilters({ filter, eventFilter, stageFilter, admittedByFilter });
     setPage(1);
+    setFilterRequest((value) => value + 1);
   };
 
   return (
@@ -420,36 +440,30 @@ const TicketsList = () => {
         </Alert>
       )}
 
-      {/* Only shown once there are actually two or more events to mix
-          up — a tenant selling one event's tickets gets no picker and
-          no behaviour change at all. Doubles as the list filter and the
-          door's own event check (see checkCode above). */}
-      {events.length > 1 && (
-        <div className="ticketEventFilter">
-          <label htmlFor="ticketEventFilter">Event</label>
-          <select
-            id="ticketEventFilter"
-            value={eventFilter}
-            onChange={(e) => handleEventFilterChange(e.target.value)}
-          >
-            <option value="ALL">All events</option>
-            {events.map((e) => (
-              <option key={e.productId} value={e.productId}>
-                {e.productTitle}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
       <div className="ticketFilters">
+        {events.length > 1 && (
+          <>
+            <label htmlFor="ticketEventFilter">Event</label>
+            <select
+              id="ticketEventFilter"
+              value={eventFilter}
+              onChange={(e) => handleEventFilterChange(e.target.value)}
+            >
+              <option value="ALL">All events</option>
+              {events.map((e) => (
+                <option key={e.productId} value={e.productId}>
+                  {e.productTitle}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <label htmlFor="ticketAdmittedByFilter">Admitted by</label>
         <select
           id="ticketAdmittedByFilter"
           value={admittedByFilter}
           onChange={(e) => {
             setAdmittedByFilter(e.target.value);
-            setPage(1);
           }}
         >
           <option value="ALL">Anyone</option>
@@ -464,7 +478,6 @@ const TicketsList = () => {
           value={stageFilter}
           onChange={(e) => {
             setStageFilter(e.target.value);
-            setPage(1);
           }}
         >
           <option value="ALL">All stages</option>
@@ -472,6 +485,9 @@ const TicketsList = () => {
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
+        <button type="button" className="ticketFilterGo" onClick={applyFilters}>
+          Go
+        </button>
       </div>
 
       <form className="ticketCheck" onSubmit={handleCheck}>

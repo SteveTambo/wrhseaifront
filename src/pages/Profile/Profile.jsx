@@ -894,10 +894,7 @@ const Profile = () => {
                 onChange={setTeamPage}
                 className="teamMembersPager"
                 summaryIcon={
-                  <GroupsRounded
-                    aria-hidden="true"
-                    sx={{ fontSize: 18 }}
-                  />
+                  <GroupsRounded aria-hidden="true" sx={{ fontSize: 18 }} />
                 }
               />
             </Box>

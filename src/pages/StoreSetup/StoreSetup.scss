@@ -218,7 +218,10 @@
 
   .storeSetupInlineForm {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(145px, 0.75fr) auto;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(
+        145px,
+        0.75fr
+      ) auto;
     align-items: start;
     gap: 10px;
     padding-top: 4px;

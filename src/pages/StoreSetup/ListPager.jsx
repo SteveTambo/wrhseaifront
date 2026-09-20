@@ -29,7 +29,10 @@ export default function ListPager({
     // The controls sit at the bottom of the list, so without this a phone
     // lands on the new page already scrolled to its end. The list is the
     // element just before this footer.
-    rootRef.current?.previousElementSibling?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    rootRef.current?.previousElementSibling?.scrollIntoView?.({
+      block: "start",
+      behavior: "smooth",
+    });
   };
 
   return (
@@ -39,7 +42,12 @@ export default function ListPager({
         {pageCount > 1 ? `Showing ${first}–${last} of ${label}` : label}
       </p>
       {pageCount > 1 && (
-        <Pagination count={pageCount} page={page} onChange={goTo} size="small" />
+        <Pagination
+          count={pageCount}
+          page={page}
+          onChange={goTo}
+          size="small"
+        />
       )}
     </div>
   );

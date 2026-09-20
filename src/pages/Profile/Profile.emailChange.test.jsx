@@ -15,9 +15,15 @@ const mocks = vi.hoisted(() => ({
   updateAccount: vi.fn(),
   changePassword: vi.fn(),
   deleteAccount: vi.fn(),
+  fetchTeamMembersPage: vi.fn(),
+  addTeamMember: vi.fn(),
+  removeTeamMember: vi.fn(),
 }));
 
 vi.mock("../../api/accountApi", () => mocks);
+
+const productMocks = vi.hoisted(() => ({ fetchMyProducts: vi.fn() }));
+vi.mock("../../api/storeApi", () => productMocks);
 
 import authReducer from "../../redux/authSlice";
 import Profile from "./Profile";
@@ -45,6 +51,8 @@ const renderProfile = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchAccount.mockResolvedValue(USER);
+  mocks.fetchTeamMembersPage.mockResolvedValue({ members: [], totalCount: 0 });
+  productMocks.fetchMyProducts.mockResolvedValue([]);
 });
 
 describe("Profile — email", () => {
@@ -84,5 +92,55 @@ describe("Profile — email", () => {
     await screen.findByDisplayValue("alice@example.com");
     expect(screen.queryByRole("button", { name: /change email/i })).toBeNull();
     expect(screen.queryByLabelText(/new email/i)).toBeNull();
+  });
+});
+
+describe("Profile — team members", () => {
+  it("renders the aligned member count footer when the team has members", async () => {
+    mocks.fetchTeamMembersPage.mockResolvedValue({
+      members: [
+        { id: "m1", username: "scanner", email: "scanner@example.com" },
+        { id: "m2", username: "helper", email: "helper@example.com" },
+      ],
+      totalCount: 2,
+    });
+
+    render(
+      <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
+        <MemoryRouter initialEntries={["/account/profile?tab=team"]}>
+          <Routes><Route path="/account/profile" element={<Profile />} /></Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    expect(await screen.findByText("2 team members")).toBeInTheDocument();
+    expect(screen.getAllByTestId("GroupsRoundedIcon")).toHaveLength(2);
+  });
+
+  it("adds a team member and refreshes the list", async () => {
+    const user = userEvent.setup();
+    mocks.addTeamMember.mockResolvedValue({ username: "scanner" });
+    mocks.fetchTeamMembersPage
+      .mockResolvedValueOnce({ members: [], totalCount: 0 })
+      .mockResolvedValueOnce({
+        members: [{ id: "m1", username: "scanner", email: "scanner@example.com" }],
+        totalCount: 1,
+      });
+
+    render(
+      <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
+        <MemoryRouter initialEntries={["/account/profile?tab=team"]}>
+          <Routes><Route path="/account/profile" element={<Profile />} /></Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const username = await screen.findByLabelText("Username");
+    await user.type(username, "scanner");
+    await user.click(screen.getByRole("button", { name: "Add member" }));
+
+    await waitFor(() => expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner"));
+    expect(await screen.findByText("scanner@example.com")).toBeInTheDocument();
+    expect(screen.getByText("1 team member")).toBeInTheDocument();
   });
 });

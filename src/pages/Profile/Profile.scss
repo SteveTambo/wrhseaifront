@@ -141,6 +141,49 @@
   .teamMemberRow {
     box-shadow: 0 2px 8px rgba(17, 17, 17, 0.035);
   }
+
+  .teamMembersPager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 42px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(17, 17, 17, 0.08);
+    border-radius: 0 0 10px 10px;
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.015), rgba(17, 17, 17, 0.04));
+
+    .storeSetupListSummary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: rgba(17, 17, 17, 0.62);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .storeSetupListSummary svg {
+      color: #d92d2d;
+    }
+
+    .MuiPagination-root {
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .teamMembersPager {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 6px;
+
+      .MuiPagination-root {
+        margin-left: 0;
+      }
+    }
+  }
 }
 
 // The little rounded-square/circle icons (form header, empty state) get a

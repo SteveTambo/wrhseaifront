@@ -6,7 +6,15 @@ import { Pagination } from "@mui/material";
 // more than one page. The count shows even on a single page, so a short
 // list still says it's complete instead of leaving a merchant to wonder
 // whether there's more below.
-export default function ListPager({ page, pageSize, totalCount, noun, onChange }) {
+export default function ListPager({
+  page,
+  pageSize,
+  totalCount,
+  noun,
+  onChange,
+  summaryIcon = null,
+  className = "",
+}) {
   const rootRef = useRef(null);
 
   if (totalCount === 0) return null;
@@ -25,8 +33,9 @@ export default function ListPager({ page, pageSize, totalCount, noun, onChange }
   };
 
   return (
-    <div className="storeSetupPagination" ref={rootRef}>
+    <div className={`storeSetupPagination ${className}`.trim()} ref={rootRef}>
       <p className="storeSetupListSummary">
+        {summaryIcon}
         {pageCount > 1 ? `Showing ${first}–${last} of ${label}` : label}
       </p>
       {pageCount > 1 && (

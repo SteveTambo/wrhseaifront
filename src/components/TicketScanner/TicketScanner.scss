@@ -14,7 +14,7 @@
 .ticketScanner {
   width: 100%;
   max-width: 420px;
-  background: #fff;
+  background: var(--color-paper);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -44,7 +44,7 @@
 
 .ticketScannerStage {
   position: relative;
-  background: #000;
+  background: var(--color-ink);
   // Square: a QR is square, and a 16:9 letterbox wastes the height the
   // scanner needs to get close enough to focus.
   aspect-ratio: 1 / 1;

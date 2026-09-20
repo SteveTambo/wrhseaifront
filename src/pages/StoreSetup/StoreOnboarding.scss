@@ -1,7 +1,7 @@
 // Guided first-time setup wizard (Store Details -> Categories -> unlock
 // Products). WRHSE's own black-primary brand system throughout — see
 // .storeSetupPanel/.authCard in StoreSetup.scss/Signup.scss for the
-// source of these exact tokens (#000 primary, #f0f0f0 borders, the same
+// source of these exact tokens (var(--color-ink) primary, #f0f0f0 borders, the same
 // card shadow), not a different app's colors.
 
 .onboardingWizard {
@@ -36,7 +36,7 @@
   justify-content: center;
   border: 1.5px solid #e2e2e2;
   color: #bbb;
-  background: #fff;
+  background: var(--color-paper);
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -52,24 +52,24 @@
 
 .onboardingStepperNode.current {
   .onboardingStepperCircle {
-    border-color: #000;
-    color: #000;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
 
   .onboardingStepperLabel {
-    color: #000;
+    color: var(--color-ink);
   }
 }
 
 .onboardingStepperNode.complete {
   .onboardingStepperCircle {
-    background: #000;
-    border-color: #000;
-    color: #fff;
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .onboardingStepperLabel {
-    color: #000;
+    color: var(--color-ink);
   }
 }
 
@@ -81,14 +81,14 @@
   transition: background 0.2s ease;
 
   &.filled {
-    background: #000;
+    background: var(--color-ink);
   }
 }
 
 // ─── Step card ────────────────────────────────────────────────────────
 
 .onboardingCard {
-  background: #fff;
+  background: var(--color-paper);
   border: 1px solid #f0f0f0;
   border-radius: 16px;
   box-shadow:
@@ -106,8 +106,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #000;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-paper);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,7 +177,7 @@
 
   @media (hover: hover) {
     &:hover {
-      color: #000;
+      color: var(--color-ink);
     }
   }
 }
@@ -206,46 +206,46 @@
     border-radius: 8px;
 
     &.Mui-focused .MuiOutlinedInput-notchedOutline {
-      border-color: #000;
+      border-color: var(--color-ink);
       border-width: 1.5px;
     }
   }
 
   .MuiInputLabel-root.Mui-focused {
-    color: #000;
+    color: var(--color-ink);
   }
 
   .MuiButton-contained {
-    background-color: #000;
+    background-color: var(--color-ink);
     box-shadow: none;
 
     @media (hover: hover) {
       &:hover {
-        background-color: #1a1a1a;
+        background-color: var(--color-ink);
         box-shadow: none;
       }
     }
 
     &.Mui-disabled {
       background-color: #d8d8d8;
-      color: #fff;
+      color: var(--color-paper);
     }
   }
 
   .MuiButton-outlined {
-    border-color: #000;
-    color: #000;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
 
     @media (hover: hover) {
       &:hover {
         background-color: #f5f5f5;
-        border-color: #000;
+        border-color: var(--color-ink);
       }
     }
   }
 
   .MuiCheckbox-root.Mui-checked,
   .MuiRadio-root.Mui-checked {
-    color: #000;
+    color: var(--color-ink);
   }
 }

@@ -1,5 +1,5 @@
 .legalPage {
-  background: #fff;
+  background: var(--color-paper);
   animation: pageFadeIn 0.4s ease;
 
   .legalContainer {
@@ -19,7 +19,7 @@
 
     @media (hover: hover) {
       &:hover {
-        color: #000;
+        color: var(--color-ink);
       }
     }
   }
@@ -53,7 +53,7 @@
       font-size: 1.05rem;
       font-weight: 700;
       margin-bottom: 10px;
-      color: #111;
+      color: var(--color-ink);
     }
 
     p {
@@ -76,7 +76,7 @@
     }
 
     a {
-      color: #000;
+      color: var(--color-ink);
       font-weight: 600;
     }
   }

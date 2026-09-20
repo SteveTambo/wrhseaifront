@@ -9,36 +9,19 @@ import PropTypes from "prop-types";
 import useBackButton from "../../hooks/useBackButton";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import "./Cart.scss";
+import CartMethodStep from "./CartMethodStep";
+import CartDetailsStep from "./CartDetailsStep";
+import CartSuccessStep from "./CartSuccessStep";
 import { formatUsdc } from "../../lib/money";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Button,
-  CircularProgress,
-  Alert,
-  Box,
-  Typography,
-  Link,
-  FormControl,
-  FormControlLabel,
-  Checkbox,
-  InputLabel,
-  Select,
-  MenuItem,
-  Autocomplete,
-} from "@mui/material";
+import { Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 
 import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
@@ -47,7 +30,6 @@ import { detectCountry } from "../../lib/detectCountry";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import {
   SUPPORTED_COUNTRIES,
-  getCountryName,
   getStatesOfCountry,
   getCitiesOfState,
   loadDeliveryLocations,
@@ -57,12 +39,10 @@ import {
   vatAmount,
   transactionFee,
   totalAmount,
-  hbxAmount,
   isConsignmentOrder,
   totalSupplierAmount,
 } from "../../lib/orderTotals";
 import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
-import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 
 // Two-leg checkout: pick a payment method against the order summary first,
 // then collect delivery details right before the actual pay action — each
@@ -473,531 +453,50 @@ const Cart = ({ onClose }) => {
         onClose={handleClose}
         PaperProps={{ className: "paymentDialogPaper" }}
       >
-        {/* SUCCESS SCREEN */}
         {step === STEP.SUCCESS && (
-          <>
-            {/* No close affordance while the order is still being recorded
-                (recordOrder is what mints the admissions, so there is a
-                window — short, but real on a slow connection — where the
-                ticket download does not exist yet), and none again once it
-                does until the buyer has actually triggered that download.
-                Closing either window drops completedOrder and the buyer
-                loses the only chance they get to save the PDF; the codes
-                are never handed to the client again. */}
-            <div className="paymentDialogHeader paymentDialogHeader--minimal">
-              {!recordingOrder && !mustDownloadFirst && (
-                <button
-                  type="button"
-                  className="paymentDialogClose"
-                  onClick={handleClose}
-                  aria-label="Close"
-                >
-                  <CloseIcon fontSize="small" />
-                </button>
-              )}
-            </div>
-            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
-              <Box
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                textAlign="center"
-                py={1}
-                gap={1.5}
-              >
-                <CheckCircleOutlineIcon
-                  sx={{ fontSize: 56, color: "success.main" }}
-                />
-                <Typography variant="h5" fontWeight={700}>
-                  Payment Successful!
-                </Typography>
-                <Typography variant="body1" color="text.secondary">
-                  {recordingOrder
-                    ? "Your payment is confirmed. We are sending your receipt to "
-                    : "Your order has been confirmed. Your receipt was sent to "}
-                  <strong>{customer.email}.</strong>
-                </Typography>
-                {txSignature && (
-                  <Typography variant="caption" color="text.disabled">
-                    Tx:{" "}
-                    <Link
-                      href={buildSolscanTxUrl(txSignature)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={txSignature}
-                      underline="hover"
-                      sx={{
-                        fontWeight: 600,
-                        color: "primary.main",
-                        "&:hover": { color: "primary.dark" },
-                      }}
-                    >
-                      {txSignature.slice(0, 16)}…
-                    </Link>
-                  </Typography>
-                )}
-                {orderRecordFailed && (
-                  <Alert severity="warning" sx={{ mt: 2, textAlign: "left" }}>
-                    Your payment went through, but we couldn&apos;t save the
-                    order record. If this purchase included event tickets, email{" "}
-                    <strong>main@habixgroup.top</strong> with your transaction
-                    signature and we&apos;ll issue them.
-                    <Button
-                      size="small"
-                      sx={{ mt: 1, display: "block" }}
-                      onClick={paymentFlow.retrySaveOrder}
-                    >
-                      Retry saving order
-                    </Button>
-                  </Alert>
-                )}
-                {/* Ticket codes are only handed to the client on this screen,
-                    so make the required download state explicit. */}
-                {mustDownloadFirst && (
-                  <Typography variant="caption" color="text.disabled">
-                    {`Download your ticket${
-                      completedOrder.tickets.length > 1 ? "s" : ""
-                    } to continue. This is the only chance to save them.`}
-                  </Typography>
-                )}
-              </Box>
-            </DialogContent>
-            {/* Stacked full-width rather than a row: side by side in an
-                xs dialog these wrapped mid-label ("Download / ticket"),
-                and the download is the one thing the buyer must not miss
-                on this screen. */}
-            <DialogActions className="paymentDialogActions paymentSuccessActions">
-              {hasTickets && (
-                <Button
-                  className="paymentDoneBtn"
-                  onClick={handleDownloadTickets}
-                >
-                  {completedOrder.tickets.length > 1
-                    ? `Download ${completedOrder.tickets.length} tickets`
-                    : "Download ticket"}
-                </Button>
-              )}
-              {hasProducts && (
-                <Button
-                  className="paymentCancelBtn"
-                  onClick={handleDownloadReceipt}
-                >
-                  Download receipt copy
-                </Button>
-              )}
-              {/* Disabled, not hidden, for the same windows the × is: the
-                  screen would otherwise have no button at all and read as
-                  frozen. The label says what it is waiting for. */}
-              <Button
-                className={
-                  hasTickets || completedOrder
-                    ? "paymentCancelBtn"
-                    : "paymentDoneBtn"
-                }
-                onClick={handleClose}
-                disabled={recordingOrder || mustDownloadFirst}
-              >
-                {recordingOrder
-                  ? "Finalising…"
-                  : mustDownloadFirst
-                    ? "Download to continue"
-                    : "Done"}
-              </Button>
-            </DialogActions>
-          </>
+          <CartSuccessStep
+            recordingOrder={recordingOrder}
+            mustDownloadFirst={mustDownloadFirst}
+            handleClose={handleClose}
+            customer={customer}
+            txSignature={txSignature}
+            orderRecordFailed={orderRecordFailed}
+            retrySaveOrder={paymentFlow.retrySaveOrder}
+            completedOrder={completedOrder}
+            hasTickets={hasTickets}
+            hasProducts={hasProducts}
+            handleDownloadTickets={handleDownloadTickets}
+            handleDownloadReceipt={handleDownloadReceipt}
+          />
         )}
-
-        {/* STEP 1 — payment method, against the order summary */}
         {step === STEP.METHOD && (
-          <>
-            <div className="paymentDialogHeader">
-              <Typography variant="h6" className="paymentDialogTitle">
-                WRHSE Payment Checkout
-              </Typography>
-              <button
-                type="button"
-                className="paymentDialogClose"
-                onClick={handleClose}
-                aria-label="Close"
-              >
-                <CloseIcon fontSize="small" />
-              </button>
-            </div>
-            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
-              <Box className="walletStatusRow">
-                <span className="walletStatusLabel">Wallet</span>
-                <span className="walletStatusValue">
-                  {walletAddress
-                    ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-                    : "Not connected"}
-                </span>
-              </Box>
-
-              {error && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                  {error}
-                </Alert>
-              )}
-
-              <Box className="orderSummaryCard">
-                {products.map((item) =>
-                  EVENT_STAGE_LABELS[item.eventStage] ? (
-                    <div className="summaryRow ticketSummaryRow" key={item.id}>
-                      <span>{item.title}</span>
-                      <strong>
-                        Ticket stage: {EVENT_STAGE_LABELS[item.eventStage]}
-                      </strong>
-                    </div>
-                  ) : null,
-                )}
-                <div className="summaryRow">
-                  <span>Subtotal</span>
-                  <span>{netAmount(products).toFixed(2)} USDC</span>
-                </div>
-                <div className="summaryRow">
-                  <span>VAT (16%)</span>
-                  <span>{vatAmount(products).toFixed(2)} USDC</span>
-                </div>
-                <div className="summaryRow">
-                  <span>Transaction fee (1.6%)</span>
-                  <span>{transactionFee(products).toFixed(2)} USDC</span>
-                </div>
-                {isConsignmentOrder(products) && (
-                  <div className="summaryRow">
-                    <span>Supplier settlement (est.)</span>
-                    <span>{totalSupplierAmount(products).toFixed(2)} USDC</span>
-                  </div>
-                )}
-                <div className="summaryRow summaryTotal">
-                  <span>Total to pay</span>
-                  <span>{totalAmount(products).toFixed(2)} USDC</span>
-                </div>
-                {paymentMethod === "HBX" && hbxAmount(products) !== null && (
-                  <div className="summaryNote">
-                    Pay {hbxAmount(products).toFixed(6)} HBX
-                    <br />
-                    USDC equivalent: {totalAmount(products).toFixed(2)} USDC
-                  </div>
-                )}
-              </Box>
-
-              <FormControl
-                fullWidth
-                margin="dense"
-                size="small"
-                className="modernField"
-              >
-                <InputLabel id="payment-method-label">Pay with</InputLabel>
-                <Select
-                  labelId="payment-method-label"
-                  label="Pay with"
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                >
-                  <MenuItem value="USDC">USDC</MenuItem>
-                  <MenuItem value="HBX">$HBX</MenuItem>
-                </Select>
-              </FormControl>
-            </DialogContent>
-
-            <DialogActions className="paymentDialogActions">
-              <Button className="paymentCancelBtn" onClick={handleClose}>
-                Cancel
-              </Button>
-              <Button
-                className="paymentDoneBtn"
-                disabled={!walletAddress}
-                onClick={handleNext}
-              >
-                Next
-              </Button>
-            </DialogActions>
-          </>
+          <CartMethodStep
+            walletAddress={walletAddress}
+            products={products}
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
+            error={error}
+            handleClose={handleClose}
+            handleNext={handleNext}
+          />
         )}
-
-        {/* STEP 2 — delivery details, right before the actual pay action */}
         {step === STEP.DETAILS && (
-          <>
-            <div className="paymentDialogHeader">
-              <button
-                type="button"
-                className="paymentDialogBack"
-                onClick={() => setStep(STEP.METHOD)}
-                disabled={loading}
-                aria-label="Back"
-              >
-                <ArrowBackIcon fontSize="small" />
-              </button>
-              <Typography variant="h6" className="paymentDialogTitle">
-                Delivery Details
-              </Typography>
-              <button
-                type="button"
-                className="paymentDialogClose"
-                onClick={handleClose}
-                disabled={loading}
-                aria-label="Close"
-              >
-                <CloseIcon fontSize="small" />
-              </button>
-            </div>
-            <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
-              <Box className="orderSummaryCard orderSummaryCard--compact">
-                <div className="summaryRow summaryTotal">
-                  <span>Total to pay</span>
-                  <span>
-                    {paymentMethod === "HBX" && hbxAmount(products) !== null
-                      ? `${hbxAmount(products).toFixed(6)} HBX`
-                      : `${totalAmount(products).toFixed(2)} USDC`}
-                  </span>
-                </div>
-                {paymentMethod === "HBX" && hbxAmount(products) !== null && (
-                  <div className="summaryNote">
-                    USDC equivalent: {totalAmount(products).toFixed(2)} USDC
-                  </div>
-                )}
-              </Box>
-
-              {eligibilityStatus === "checking" && (
-                <Alert
-                  severity="info"
-                  icon={<CircularProgress size={16} />}
-                  sx={{ mb: 1 }}
-                >
-                  Verifying wallet eligibility…
-                </Alert>
-              )}
-              {eligibilityStatus === "approved" && (
-                <Alert severity="success" sx={{ mb: 1 }}>
-                  Wallet verified. You're eligible to pay.
-                </Alert>
-              )}
-              {eligibilityStatus === "rejected" && (
-                <Alert severity="error" sx={{ mb: 1 }}>
-                  This wallet is not eligible to complete a transaction. Connect
-                  a different wallet or contact{" "}
-                  <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
-                </Alert>
-              )}
-
-              {error && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                  {error}
-                </Alert>
-              )}
-
-              {/* Country is never a field the buyer fills in — it's
-                  detected (see detectedCountry above) and gates this whole
-                  step. Not one of SUPPORTED_COUNTRIES means no delivery
-                  fields and no working Pay button (see its disabled prop
-                  below), full stop — not a country picker that would let
-                  an order get placed WRHSE can't actually fulfill. */}
-              {countryEligible === null ? (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-                  <CircularProgress size={24} />
-                </Box>
-              ) : countryEligible === false ? (
-                <Alert severity="error" sx={{ mb: 1 }}>
-                  WRHSE doesn't currently deliver to your location. We ship to{" "}
-                  {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
-                </Alert>
-              ) : (
-                <>
-                  {locationsFailed && (
-                    <Alert severity="error" sx={{ mb: 1 }}>
-                      Couldn&apos;t load the delivery location list. Check your
-                      connection and reopen the cart — you can&apos;t complete
-                      an order without picking a province and city.
-                    </Alert>
-                  )}
-
-                  {/* Two-column grid (one column on narrow phones, see
-                      Cart.scss). The fields were previously six full-width
-                      rows stacked at rows={3} for the address, which ran
-                      past the fold on a laptop — the buyer had to scroll a
-                      dialog to find the Pay button. Pairing the short
-                      fields and dropping the address to two rows fits the
-                      whole step, consent included, without scrolling. */}
-                  <div className="deliveryFormGrid">
-                    <TextField
-                      className="modernField"
-                      size="small"
-                      label="Full Name"
-                      fullWidth
-                      value={customer.name}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, name: e.target.value })
-                      }
-                      disabled={loading}
-                    />
-                    <TextField
-                      className="modernField"
-                      size="small"
-                      label="Phone Number"
-                      fullWidth
-                      value={customer.phone}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, phone: e.target.value })
-                      }
-                      disabled={loading}
-                    />
-
-                    {/* Full width — an email is the one field here that
-                        routinely outruns half a dialog. */}
-                    <TextField
-                      className="modernField deliveryFormGrid__wide"
-                      size="small"
-                      label="Email Address"
-                      type="email"
-                      fullWidth
-                      value={customer.email}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, email: e.target.value })
-                      }
-                      disabled={loading}
-                    />
-
-                    <FormControl
-                      fullWidth
-                      size="small"
-                      className="modernField"
-                      disabled={loading}
-                    >
-                      <InputLabel id="province-label">
-                        Province / State
-                      </InputLabel>
-                      <Select
-                        labelId="province-label"
-                        label="Province / State"
-                        value={customer.province}
-                        onChange={(e) =>
-                          setCustomer((c) => ({
-                            ...c,
-                            province: e.target.value,
-                            city: "",
-                          }))
-                        }
-                      >
-                        {provinces.map((p) => (
-                          <MenuItem key={p.isoCode} value={p.isoCode}>
-                            {p.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-
-                    {/* Autocomplete (searchable), not a plain Select — a few
-                        of these states have well over a thousand cities
-                        (Texas alone has 1,277 in this dataset), which is
-                        unusable as a plain scrolling dropdown. */}
-                    <Autocomplete
-                      className="modernField"
-                      size="small"
-                      options={cities}
-                      value={customer.city || null}
-                      onChange={(_e, newValue) =>
-                        setCustomer((c) => ({ ...c, city: newValue || "" }))
-                      }
-                      disabled={loading || !customer.province}
-                      renderInput={(params) => (
-                        <TextField {...params} label="City / Town" fullWidth />
-                      )}
-                    />
-
-                    {/* The old helperText below the box cost a whole line;
-                        as a placeholder it says the same thing in the space
-                        the field already occupies. */}
-                    <TextField
-                      className="modernField deliveryFormGrid__wide"
-                      size="small"
-                      label="Street Address"
-                      placeholder="Street, building/complex, unit number"
-                      fullWidth
-                      multiline
-                      rows={2}
-                      value={customer.address}
-                      onChange={(e) =>
-                        setCustomer((c) => ({ ...c, address: e.target.value }))
-                      }
-                      disabled={loading}
-                    />
-                  </div>
-
-                  {/* Payment here is an on-chain transfer: there is no
-                      chargeback path and no way for WRHSE to claw a
-                      transaction back once it confirms, and the goods come
-                      from an independent pop-up store rather than from
-                      WRHSE. The buyer has to actively acknowledge both
-                      before the Pay button unlocks — see validateForm. */}
-                  <FormControlLabel
-                    className="deliveryConsent"
-                    disabled={loading}
-                    control={
-                      <Checkbox
-                        size="small"
-                        checked={consentAccepted}
-                        onChange={(e) => setConsentAccepted(e.target.checked)}
-                      />
-                    }
-                    label={
-                      <span>
-                        I understand this is a crypto payment that is{" "}
-                        <strong>
-                          final and cannot be reversed, cancelled or refunded
-                        </strong>{" "}
-                        once confirmed on-chain, that the item is sold by an
-                        independent store trading on WRHSE, and I accept the{" "}
-                        <Link href="/terms" target="_blank" rel="noopener">
-                          Terms of Service
-                        </Link>{" "}
-                        and{" "}
-                        <Link href="/privacy" target="_blank" rel="noopener">
-                          Privacy Policy
-                        </Link>
-                        .
-                      </span>
-                    }
-                  />
-                </>
-              )}
-            </DialogContent>
-
-            <DialogActions className="paymentDialogActions">
-              <Button
-                className="paymentCancelBtn"
-                onClick={() => setStep(STEP.METHOD)}
-                disabled={loading}
-              >
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                className="hbx-pay-btn"
-                disabled={
-                  !walletAddress ||
-                  loading ||
-                  !countryEligible ||
-                  !consentAccepted
-                }
-                onClick={handlePayment}
-                startIcon={
-                  loading ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <img
-                      src="/img/newivanalogo.png"
-                      alt=""
-                      className="hbx-pay-btn__logo"
-                    />
-                  )
-                }
-              >
-                {loading
-                  ? "Processing…"
-                  : `Pay with ${paymentMethod === "USDC" ? "USDC" : "$HBX"}`}
-              </Button>
-            </DialogActions>
-          </>
+          <CartDetailsStep
+            customer={customer}
+            setCustomer={setCustomer}
+            countryEligible={countryEligible}
+            locationsFailed={locationsFailed}
+            loading={loading}
+            provinces={provinces}
+            cities={cities}
+            consentAccepted={consentAccepted}
+            setConsentAccepted={setConsentAccepted}
+            handleClose={handleClose}
+            handleBack={() => setStep(STEP.METHOD)}
+            handlePayment={handlePayment}
+            error={error}
+            eligibilityStatus={eligibilityStatus}
+          />
         )}
       </Dialog>
     </>

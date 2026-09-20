@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+}));
+
+vi.mock("../makeRequest", () => ({
+  makeRequest: { get: mocks.get },
+}));
+
+import {
+  fetchAreas,
+  fetchProduct,
+  fetchProducts,
+  fetchStore,
+  fetchStores,
+} from "./marketplaceApi";
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("marketplaceApi response contracts", () => {
+  it("validates areas and preserves backend fields", async () => {
+    mocks.get.mockResolvedValue({
+      data: {
+        data: [{ id: 1, slug: "fashion", name: "Fashion", futureField: true }],
+      },
+    });
+
+    await expect(fetchAreas()).resolves.toEqual([
+      expect.objectContaining({ slug: "fashion", futureField: true }),
+    ]);
+  });
+
+  it("validates stores and passes country filters", async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: [{ id: 2, tenantSlug: "shop", name: "Shop" }] },
+    });
+
+    await fetchStores({ areaSlug: "fashion", buyerCountry: "KE" });
+    expect(mocks.get).toHaveBeenCalledWith("/stores", {
+      params: { areaSlug: "fashion", buyerCountry: "KE" },
+    });
+  });
+
+  it("rejects malformed product responses", async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: [{ id: 3, title: "Missing price" }] },
+    });
+
+    await expect(fetchProducts()).rejects.toThrow();
+  });
+
+  it("supports nullable store responses and validates product details", async () => {
+    mocks.get
+      .mockResolvedValueOnce({ data: { data: null } })
+      .mockResolvedValueOnce({
+        data: { data: { id: 3, title: "Product", price: 12.5 } },
+      });
+
+    await expect(fetchStore("shop")).resolves.toBeNull();
+    await expect(fetchProduct(3)).resolves.toEqual(
+      expect.objectContaining({ title: "Product", price: 12.5 }),
+    );
+  });
+});

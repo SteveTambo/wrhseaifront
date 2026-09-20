@@ -18,15 +18,20 @@
 const DEFAULT_RETRIES = 2;
 const DEFAULT_RETRY_DELAY_MS = 400;
 
+/** @typedef {{ response?: { status?: number }, config?: { method?: string, _retryCount?: number } }} RetryError */
+
+/** @param {{ response?: { status?: number }, config?: { method?: string, _retryCount?: number } }} error */
 function isRetryableError(error) {
   // No response at all: network error, timeout, DNS failure, CORS
   // rejection — worth a retry. A 5xx means the server itself failed on an
   // otherwise-valid GET. A 4xx means the request was rejected as-is;
   // retrying the exact same GET won't change that.
   if (!error.response) return true;
-  return error.response.status >= 500 && error.response.status < 600;
+  const status = error.response.status || 0;
+  return status >= 500 && status < 600;
 }
 
+/** @param {number} ms */
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -34,9 +39,12 @@ function delay(ms) {
 /**
  * Attaches a response interceptor that retries failed GET requests with
  * linear backoff. Never retries POST/PUT/PATCH/DELETE — see module comment.
+ * @param {((config: any) => Promise<any>) & { interceptors: { response: { use: Function } } }} client
+ * @param {{ retries?: number, retryDelayMs?: number }} [options]
  */
 export function attachIdempotentRetry(client, { retries = DEFAULT_RETRIES, retryDelayMs = DEFAULT_RETRY_DELAY_MS } = {}) {
-  client.interceptors.response.use(undefined, async (error) => {
+  /** @type {(error: RetryError) => Promise<unknown>} */
+  const retry = async (error) => {
     const config = error.config;
     const method = (config?.method || "get").toLowerCase();
 
@@ -51,6 +59,7 @@ export function attachIdempotentRetry(client, { retries = DEFAULT_RETRIES, retry
 
     await delay(retryDelayMs * config._retryCount);
     return client(config);
-  });
+  };
+  client.interceptors.response.use(undefined, retry);
   return client;
 }

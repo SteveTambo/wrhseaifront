@@ -24,11 +24,13 @@ export const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
 export const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** @param {number|string} value */
 function toMinorUnits(value) {
   const amount = Number(value);
   return Number.isFinite(amount) ? Math.round(amount * 100) : 0;
 }
 
+/** @param {number} value */
 function fromMinorUnits(value) {
   return value / 100;
 }

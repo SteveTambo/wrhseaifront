@@ -125,6 +125,16 @@ const TABS = [
   { key: "sharedByMe", label: "Products I shared" },
 ];
 
+const getShareInitials = (username = "?") =>
+  username
+    .trim()
+    .split(/[\s._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "?";
+
 // Same toolbar/table language as OrdersList and TicketsList (search box,
 // .storeSetupTable's responsive column rules, the fade-in on tab/search
 // change), with the Products-only refinements — segmented view switch,
@@ -275,7 +285,14 @@ const ProductsList = () => {
       if (product) {
         const outgoingShare = {
           ...product,
-          sharedWith: teammate?.username || "A teammate",
+          sharedWith: [
+            ...(productsSharedByMe.find((item) => item.id === productId)
+              ?.sharedWith || []),
+            {
+              id: teammate?.userId || userId,
+              username: teammate?.username || "A teammate",
+            },
+          ],
           isShared: true,
         };
 
@@ -470,6 +487,79 @@ const ProductsList = () => {
     );
   };
 
+  const renderSharedByMe = (items) => {
+    if (items.length === 0) {
+      return renderTable(items, "sharedByMe");
+    }
+
+    return (
+      <div className="storeSetupSharedProducts" key={`${tab}-${search}`}>
+        <div className="storeSetupSharedProductsIntro">
+          <span className="storeSetupSharedProductsIntroGraphic" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+              <rect x="3" y="9" width="15" height="18" rx="3" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M7 14h7M7 18h7M7 22h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="24.5" cy="10" r="4.5" fill="var(--color-paper)" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="27" cy="24" r="4.5" fill="var(--color-paper)" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m18 13 3-1.5M18 23l4.5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </span>
+          <div>
+            <strong>Shared access</strong>
+            <span>Each product is shown once with everyone who can scan it.</span>
+          </div>
+        </div>
+        <div className="storeSetupSharedProductGrid">
+          {items.map((product) => {
+            const recipients = Array.isArray(product.sharedWith)
+              ? product.sharedWith
+              : product.sharedWith
+                ? [{ username: product.sharedWith }]
+                : [];
+            return (
+              <article className="storeSetupSharedProductCard" key={product.id}>
+                <div className="storeSetupSharedProductVisual">
+                  {product.img ? (
+                    <img src={product.img} alt="" loading="lazy" />
+                  ) : (
+                    <span className="storeSetupThumbEmpty" aria-hidden="true" />
+                  )}
+                  <span className="storeSetupSharedProductLinkGraphic" aria-hidden="true">
+                    <svg width="42" height="24" viewBox="0 0 42 24" fill="none">
+                      <path d="M2 12h35M30 5l7 7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </div>
+                <div className="storeSetupSharedProductDetails">
+                  <div className="storeSetupSharedProductHeading">
+                    <div>
+                      <h3 title={product.title}>{product.title}</h3>
+                      <p>${formatUsdc(product.price)} · {product.quantity ?? "—"} available</p>
+                    </div>
+                    <span className="storeSetupSharedProductBadge">{recipients.length}</span>
+                  </div>
+                  <div className="storeSetupSharedRecipients">
+                    <span className="storeSetupSharedRecipientsLabel">Shared with</span>
+                    <ul>
+                      {recipients.map((recipient, index) => (
+                        <li key={recipient.id || `${recipient.username}-${index}`}>
+                          <span className={`storeSetupSharedAvatar storeSetupSharedAvatar--${index % 4}`} aria-hidden="true">
+                            {getShareInitials(recipient.username)}
+                          </span>
+                          <span>{recipient.username}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   // Client-side only: fetchMyProducts/fetchSharedProducts already return a
   // merchant's whole catalogue in one shot (no page/pageSize on the API),
   // so there's nothing to ask the server for — this just matches the
@@ -577,7 +667,7 @@ const ProductsList = () => {
           ? renderTable(filteredOwned, "owned")
           : tab === "shared"
             ? renderTable(filteredShared, "shared")
-            : renderTable(filteredSharedByMe, "sharedByMe")}
+            : renderSharedByMe(filteredSharedByMe)}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

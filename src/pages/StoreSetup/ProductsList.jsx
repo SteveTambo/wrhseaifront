@@ -156,8 +156,16 @@ const ProductsList = () => {
 
   useLayoutEffect(() => {
     const btn = tabRefs.current[tab];
-    if (!btn) return;
-    setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    const container = segmentedRef.current;
+    if (!btn || !container) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const buttonRect = btn.getBoundingClientRect();
+    setIndicator({
+      left: buttonRect.left - containerRect.left + container.scrollLeft,
+      width: buttonRect.width,
+      ready: true,
+    });
     // Third tab can sit off-screen on a narrow phone until scrolled to —
     // bring it fully into view whenever it becomes the active one. Some test
     // environments provide a mock button without the browser DOM API, so guard
@@ -170,11 +178,14 @@ const ProductsList = () => {
   useEffect(() => {
     const measure = () => {
       const btn = tabRefs.current[tab];
-      if (btn) {
+      const container = segmentedRef.current;
+      if (btn && container) {
+        const containerRect = container.getBoundingClientRect();
+        const buttonRect = btn.getBoundingClientRect();
         setIndicator((prev) => ({
           ...prev,
-          left: btn.offsetLeft,
-          width: btn.offsetWidth,
+          left: buttonRect.left - containerRect.left + container.scrollLeft,
+          width: buttonRect.width,
         }));
       }
     };

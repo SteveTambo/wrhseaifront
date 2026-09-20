@@ -84,6 +84,32 @@ describe("ProductsList", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows each shared product once with a recipient list", async () => {
+    mockFetchProductsSharedByMe.mockResolvedValue([
+      {
+        id: 7,
+        title: "Event scanner pass",
+        price: "3.00",
+        quantity: 97,
+        img: "https://example.com/pass.jpg",
+        sharedWith: [
+          { id: "u-2", username: "stevetambo" },
+          { id: "u-3", username: "ivana" },
+        ],
+        isShared: true,
+      },
+    ]);
+
+    render(<MemoryRouter><ProductsList /></MemoryRouter>);
+    await userEvent.click(await screen.findByRole("button", { name: "Products I shared" }));
+
+    expect(await screen.findByRole("heading", { name: "Event scanner pass" })).toBeInTheDocument();
+    expect(screen.getByText("stevetambo")).toBeInTheDocument();
+    expect(screen.getByText("ivana")).toBeInTheDocument();
+    expect(screen.getByText("Shared access")).toBeInTheDocument();
+    expect(screen.queryAllByText("Event scanner pass")).toHaveLength(1);
+  });
+
   it("keeps the product list visible if team/shared fetches fail", async () => {
     mockFetchSharedProducts.mockRejectedValueOnce(
       new Error("Request failed with status code 500"),

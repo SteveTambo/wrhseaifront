@@ -12,6 +12,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 // Navbar (and everything it statically imports) is mounted on every
 // route via App.jsx's Layout — so a top-level `import Cart from
@@ -31,8 +32,8 @@ import {
 } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAccount } from "../../api/accountApi";
-import { fetchAreas } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
+import { fetchAreas } from "../../api/marketplaceApi";
 import { tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
 import useWalletConnection from "../../hooks/useWalletConnection";
@@ -90,14 +91,12 @@ const Navbar = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, persistedStateReady]);
-  const [areas, setAreas] = useState([]);
+  const { data: areas = [] } = useQuery({
+    queryKey: ["areas"],
+    queryFn: fetchAreas,
+    staleTime: 5 * 60 * 1000,
+  });
   const [countryCode, setCountryCode] = useState("ke");
-
-  useEffect(() => {
-    fetchAreas()
-      .then(setAreas)
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -48,6 +48,14 @@ const renderProfile = () =>
     </Provider>,
   );
 
+const deferred = () => {
+  let resolve;
+  const promise = new Promise((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchAccount.mockResolvedValue(USER);
@@ -56,6 +64,18 @@ beforeEach(() => {
 });
 
 describe("Profile — email", () => {
+  it("shows a profile skeleton while the account is loading", async () => {
+    const account = deferred();
+    mocks.fetchAccount.mockReturnValue(account.promise);
+    renderProfile();
+
+    expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^username/i)).not.toBeInTheDocument();
+
+    account.resolve(USER);
+    expect(await screen.findByLabelText(/^username/i)).toBeInTheDocument();
+  });
+
   it("saving the profile sends the username and never the email", async () => {
     const user = userEvent.setup();
     mocks.updateAccount.mockResolvedValue({ ...USER, username: "alice2" });

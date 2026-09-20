@@ -8,6 +8,7 @@ import TicketsList from "./TicketsList";
 
 const mockFetchMyTickets = vi.fn();
 const mockFetchTicketEvents = vi.fn();
+const mockFetchTicketAdmitters = vi.fn();
 const mockFetchTicketHistory = vi.fn();
 const mockRedeemTicket = vi.fn();
 const mockUnredeemTicket = vi.fn();
@@ -21,6 +22,7 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyTickets: (...args) => mockFetchMyTickets(...args),
   fetchTicketByCode: (...args) => mockFetchTicketByCode(...args),
   fetchTicketEvents: (...args) => mockFetchTicketEvents(...args),
+  fetchTicketAdmitters: (...args) => mockFetchTicketAdmitters(...args),
   fetchTicketHistory: (...args) => mockFetchTicketHistory(...args),
   redeemTicket: (...args) => mockRedeemTicket(...args),
   unredeemTicket: (...args) => mockUnredeemTicket(...args),
@@ -46,6 +48,7 @@ describe("TicketsList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetchTicketEvents.mockResolvedValue([]);
+    mockFetchTicketAdmitters.mockResolvedValue([]);
     mockFetchMyTickets.mockRejectedValue({
       response: {
         status: 500,

@@ -8,6 +8,7 @@ import {
   fetchMyTickets,
   fetchTicketByCode,
   fetchTicketEvents,
+  fetchTicketAdmitters,
   fetchTicketHistory,
   redeemTicket,
   unredeemTicket,
@@ -18,7 +19,7 @@ import TicketScanner, {
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useStoreSession } from "./StoreSessionContext";
 import ListPager from "./ListPager";
-import { ticketStageLabel } from "../../lib/eventStage";
+import { EVENT_STAGE_LABELS, ticketStageLabel } from "../../lib/eventStage";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import { selectCurrentUser } from "../../redux/authSlice";
 
@@ -54,6 +55,9 @@ const TicketsList = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState("ALL");
+  const [stageFilter, setStageFilter] = useState("ALL");
+  const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
+  const [admitters, setAdmitters] = useState([]);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -90,6 +94,9 @@ const TicketsList = () => {
     fetchTicketEvents()
       .then(setEvents)
       .catch(() => {});
+    Promise.resolve(fetchTicketAdmitters?.())
+      .then(setAdmitters)
+      .catch(() => setAdmitters([]));
   }, []);
 
   // "ALL" (the default) never blocks anything and shows every event —
@@ -137,6 +144,8 @@ const TicketsList = () => {
     fetchMyTickets({
       status: filter === "ALL" ? undefined : filter,
       productId: eventFilter === "ALL" ? undefined : eventFilter,
+      eventStage: stageFilter === "ALL" ? undefined : stageFilter,
+      admittedBy: admittedByFilter === "ALL" ? undefined : admittedByFilter,
       search,
       page,
       pageSize: PAGE_SIZE,
@@ -172,7 +181,7 @@ const TicketsList = () => {
       });
   };
 
-  useEffect(load, [filter, eventFilter, search, page]);
+  useEffect(load, [filter, eventFilter, stageFilter, admittedByFilter, search, page]);
 
   // Arriving from /verify/:code — the merchant scanned a ticket with their
   // phone's own camera app, landed on the public page and tapped through to
@@ -432,6 +441,38 @@ const TicketsList = () => {
           </select>
         </div>
       )}
+
+      <div className="ticketFilters">
+        <label htmlFor="ticketAdmittedByFilter">Admitted by</label>
+        <select
+          id="ticketAdmittedByFilter"
+          value={admittedByFilter}
+          onChange={(e) => {
+            setAdmittedByFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="ALL">Anyone</option>
+          {admitters.map((user) => (
+            <option key={user.id} value={user.id}>{user.username}</option>
+          ))}
+        </select>
+
+        <label htmlFor="ticketStageFilter">Ticket stage</label>
+        <select
+          id="ticketStageFilter"
+          value={stageFilter}
+          onChange={(e) => {
+            setStageFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="ALL">All stages</option>
+          {Object.entries(EVENT_STAGE_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </div>
 
       <form className="ticketCheck" onSubmit={handleCheck}>
         <label htmlFor="ticketCode">Check a ticket</label>

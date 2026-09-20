@@ -32,6 +32,8 @@
     "src/lib/paymentError.js",
     "src/components/Cart/CartDetailsStep.jsx",
     "src/redux/cartReducer.js",
-    "src/redux/authSlice.js"
+    "src/redux/authSlice.js",
+    "src/config.js",
+    "src/createPaymentIntent.ts"
   ]
 }

@@ -1395,6 +1395,7 @@
   }
 
   .ticketFilterGo {
+    margin-left: auto;
     min-width: 64px;
     border-color: var(--color-ink);
     background: var(--color-ink);
@@ -1404,6 +1405,77 @@
       background: #333;
       color: var(--color-paper);
     }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+  }
+}
+
+.ticketFilterProgress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 2px 14px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  animation: ticketFilterStatusIn 180ms ease both;
+}
+
+.ticketFilterProgressTrack {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9e9e9;
+
+  span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34%;
+    border-radius: inherit;
+    background: var(--color-ink);
+    animation: ticketFilterProgress 1s ease-in-out infinite;
+  }
+}
+
+@keyframes ticketFilterProgress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(330%);
+  }
+}
+
+@keyframes ticketFilterStatusIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.storeSetupFilteredContent {
+  animation: ticketResultsIn 220ms ease both;
+}
+
+@keyframes ticketResultsIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -1414,6 +1486,12 @@
 
     select {
       width: 100%;
+    }
+
+    .ticketFilterGo {
+      grid-column: 2;
+      justify-self: end;
+      margin-left: 0;
     }
   }
 }

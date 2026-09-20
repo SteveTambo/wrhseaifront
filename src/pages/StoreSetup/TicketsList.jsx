@@ -59,6 +59,7 @@ const TicketsList = () => {
   const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
   const [admitters, setAdmitters] = useState([]);
   const [filterRequest, setFilterRequest] = useState(0);
+  const [isFiltering, setIsFiltering] = useState(false);
   const [appliedFilters, setAppliedFilters] = useState({
     filter: "ALL",
     eventFilter: "ALL",
@@ -148,6 +149,7 @@ const TicketsList = () => {
 
   const load = () => {
     setError(null);
+    setIsFiltering(true);
     fetchMyTickets({
       status: appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
       productId:
@@ -194,6 +196,9 @@ const TicketsList = () => {
         setError(
           err?.response?.data?.message || "Could not load your tickets.",
         );
+      })
+      .finally(() => {
+        setIsFiltering(false);
       });
   };
 
@@ -485,10 +490,25 @@ const TicketsList = () => {
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <button type="button" className="ticketFilterGo" onClick={applyFilters}>
-          Go
+        <button
+          type="button"
+          className="ticketFilterGo"
+          onClick={applyFilters}
+          disabled={isFiltering}
+          aria-busy={isFiltering}
+        >
+          {isFiltering ? "Filtering…" : "Go"}
         </button>
       </div>
+
+      {isFiltering && (
+        <div className="ticketFilterProgress" role="status" aria-live="polite">
+          <span>Updating tickets</span>
+          <div className="ticketFilterProgressTrack" aria-hidden="true">
+            <span />
+          </div>
+        </div>
+      )}
 
       <form className="ticketCheck" onSubmit={handleCheck}>
         <label htmlFor="ticketCode">Check a ticket</label>
@@ -621,7 +641,7 @@ const TicketsList = () => {
         </p>
       ) : (
         <div
-          key={`${filter}-${eventFilter}-${search}`}
+          key={`${appliedFilters.filter}-${appliedFilters.eventFilter}-${appliedFilters.stageFilter}-${appliedFilters.admittedByFilter}-${search}`}
           className="storeSetupFilteredContent"
         >
           <table className="storeSetupTable storeSetupTicketsTable">

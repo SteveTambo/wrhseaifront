@@ -161,7 +161,8 @@ export default function useDonationPayment({
           feeMode: "buyer",
         },
       );
-      const { orderId, transaction: serializedTransaction } = buildResponse.data;
+      const { orderId, transaction: serializedTransaction } =
+        buildResponse.data;
 
       let signature;
       for (let attempt = 0; ; attempt += 1) {
@@ -169,7 +170,8 @@ export default function useDonationPayment({
           Buffer.from(serializedTransaction, "base64"),
         );
         if (attempt > 0) {
-          const { blockhash } = await solanaConnection.getLatestBlockhash("confirmed");
+          const { blockhash } =
+            await solanaConnection.getLatestBlockhash("confirmed");
           transaction.recentBlockhash = blockhash;
         }
 
@@ -193,7 +195,10 @@ export default function useDonationPayment({
           await solanaConnection.confirmTransaction(signature, "confirmed");
           break;
         } catch (sendErr) {
-          if (isBlockhashExpiredError(sendErr) && attempt < MAX_BLOCKHASH_RETRIES) {
+          if (
+            isBlockhashExpiredError(sendErr) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
             showToast("That approval took a little long. Retrying…", "info");
             continue;
           }
@@ -239,5 +244,13 @@ export default function useDonationPayment({
     }
   };
 
-  return { loading, error, txSignature, pendingRecord, pay, recordDonation, reset };
+  return {
+    loading,
+    error,
+    txSignature,
+    pendingRecord,
+    pay,
+    recordDonation,
+    reset,
+  };
 }

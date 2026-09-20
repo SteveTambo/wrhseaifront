@@ -1,6 +1,12 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  within,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -37,7 +43,9 @@ vi.mock("../../api/storeApi", () => ({ recordOrder: vi.fn() }));
 
 // Kenya is the app's own fallback country and is in SUPPORTED_COUNTRIES,
 // so the delivery fields render rather than the "we don't ship here" alert.
-vi.mock("../../lib/detectCountry", () => ({ detectCountry: mocks.detectCountry }));
+vi.mock("../../lib/detectCountry", () => ({
+  detectCountry: mocks.detectCountry,
+}));
 
 // Constructing a Connection would open a real RPC socket.
 vi.mock("@solana/web3.js", () => ({
@@ -64,7 +72,13 @@ const makeStore = () =>
     preloadedState: {
       cart: {
         products: [
-          { id: 14, title: "Habix WRHSE Giveaway", price: 3, quantity: 1, img: null },
+          {
+            id: 14,
+            title: "Habix WRHSE Giveaway",
+            price: 3,
+            quantity: 1,
+            img: null,
+          },
         ],
       },
     },
@@ -72,7 +86,10 @@ const makeStore = () =>
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  localStorage.setItem("walletAddress", "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6");
+  localStorage.setItem(
+    "walletAddress",
+    "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6",
+  );
   mocks.getActiveProvider.mockReturnValue({ name: "phantom" });
   mocks.detectCountry.mockResolvedValue("KE");
 });
@@ -87,34 +104,36 @@ const openDeliveryStep = async (user) => {
     </Provider>,
   );
 
-  await user.click(await screen.findByRole("button", { name: /proceed to checkout/i }));
+  await user.click(
+    await screen.findByRole("button", { name: /proceed to checkout/i }),
+  );
   const dialog = await screen.findByRole("dialog");
-  await user.click(within(dialog).getByRole("button", { name: /continue|next/i }));
+  await user.click(
+    within(dialog).getByRole("button", { name: /continue|next/i }),
+  );
   return screen.findByRole("dialog");
 };
 
 describe("Cart — delivery consent gate", () => {
-  it(
-    "keeps the Pay button disabled until the risk acknowledgement is ticked",
-    async () => {
-      const user = userEvent.setup();
-      const dialog = await openDeliveryStep(user);
+  it("keeps the Pay button disabled until the risk acknowledgement is ticked", async () => {
+    const user = userEvent.setup();
+    const dialog = await openDeliveryStep(user);
 
     const consent = within(dialog).getByRole("checkbox");
     expect(consent).not.toBeChecked();
 
-    const payButton = within(dialog).getByRole("button", { name: /pay & confirm/i });
+    const payButton = within(dialog).getByRole("button", {
+      name: /pay & confirm/i,
+    });
     expect(payButton).toBeDisabled();
 
     await user.click(consent);
     await waitFor(() => expect(payButton).toBeEnabled());
 
     // And back off again — unticking must re-lock it, not latch open.
-      await user.click(consent);
-      await waitFor(() => expect(payButton).toBeDisabled());
-    },
-    15000,
-  );
+    await user.click(consent);
+    await waitFor(() => expect(payButton).toBeDisabled());
+  }, 15000);
 
   it("never starts a payment while the box is unticked", async () => {
     const user = userEvent.setup();
@@ -124,7 +143,9 @@ describe("Cart — delivery consent gate", () => {
     // control at all, which would make this pass without ever reaching the
     // button. Firing the event directly is the stricter check — it proves
     // no payment starts even if the click does land.
-    fireEvent.click(within(dialog).getByRole("button", { name: /pay & confirm/i }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /pay & confirm/i }),
+    );
 
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
   }, 15000);
@@ -135,13 +156,14 @@ describe("Cart — delivery consent gate", () => {
     const label = within(dialog).getByRole("checkbox").closest("label");
 
     // Irreversibility is the whole point of the acknowledgement.
-    expect(label).toHaveTextContent(/cannot be reversed, cancelled or refunded/i);
+    expect(label).toHaveTextContent(
+      /cannot be reversed, cancelled or refunded/i,
+    );
     // WRHSE is the venue, not the seller.
     expect(label).toHaveTextContent(/sold by an independent store/i);
     // And the terms are linked, not just named.
-    expect(within(label).getByRole("link", { name: /terms of service/i })).toHaveAttribute(
-      "href",
-      "/terms",
-    );
+    expect(
+      within(label).getByRole("link", { name: /terms of service/i }),
+    ).toHaveAttribute("href", "/terms");
   }, 15000);
 });

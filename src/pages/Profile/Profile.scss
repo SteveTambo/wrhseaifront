@@ -57,6 +57,24 @@
   animation: tabPanelIn 0.35s ease;
 }
 
+.profilePage {
+  .authCard {
+    max-width: 720px;
+  }
+
+  .teamPanel {
+    color: var(--color-ink);
+  }
+
+  .teamAddCard {
+    box-shadow: 0 6px 18px rgba(17, 17, 17, 0.04);
+  }
+
+  .teamMemberRow {
+    box-shadow: 0 2px 8px rgba(17, 17, 17, 0.035);
+  }
+}
+
 // The little rounded-square/circle icons (form header, empty state) get a
 // slow idle float so the panel doesn't feel static even before the user
 // does anything.

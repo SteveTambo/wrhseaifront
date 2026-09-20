@@ -1,7 +1,27 @@
 import React from "react";
-import { DialogContent, DialogActions, Button, Typography, Box, Alert, FormControl, FormControlLabel, Checkbox, Link, InputLabel, Select, MenuItem, Autocomplete, TextField, CircularProgress } from "@mui/material";
+import {
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+  Box,
+  Alert,
+  FormControl,
+  FormControlLabel,
+  Checkbox,
+  Link,
+  InputLabel,
+  Select,
+  MenuItem,
+  Autocomplete,
+  TextField,
+  CircularProgress,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
+import {
+  SUPPORTED_COUNTRIES,
+  getCountryName,
+} from "../../lib/deliveryLocations";
 
 /** @typedef {{ name: string, phone: string, email: string, province: string, city: string, address: string }} Customer */
 /** @typedef {{ isoCode: string, name: string }} Province */
@@ -22,22 +42,24 @@ import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations
  * eligibilityStatus: string|null
  * }} CartDetailsStepProps */
 
-export default function CartDetailsStep(/** @type {CartDetailsStepProps} */ {
-  customer,
-  setCustomer,
-  countryEligible,
-  locationsFailed,
-  loading,
-  provinces,
-  cities,
-  consentAccepted,
-  setConsentAccepted,
-  handleClose,
-  handleBack,
-  handlePayment,
-  error,
-  eligibilityStatus,
-}) {
+export default function CartDetailsStep(
+  /** @type {CartDetailsStepProps} */ {
+    customer,
+    setCustomer,
+    countryEligible,
+    locationsFailed,
+    loading,
+    provinces,
+    cities,
+    consentAccepted,
+    setConsentAccepted,
+    handleClose,
+    handleBack,
+    handlePayment,
+    error,
+    eligibilityStatus,
+  },
+) {
   return (
     <>
       <div className="paymentDialogHeader">
@@ -63,8 +85,8 @@ export default function CartDetailsStep(/** @type {CartDetailsStepProps} */ {
         )}
         {eligibilityStatus === "not_eligible" && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Your wallet address doesn&apos;t meet the AML/compliance requirements
-            for this transaction.
+            Your wallet address doesn&apos;t meet the AML/compliance
+            requirements for this transaction.
           </Alert>
         )}
         {eligibilityStatus === "error" && (
@@ -88,8 +110,8 @@ export default function CartDetailsStep(/** @type {CartDetailsStepProps} */ {
             {locationsFailed && (
               <Alert severity="error" sx={{ mb: 1 }}>
                 Couldn&apos;t load the delivery location list. Check your
-                connection and reopen the cart — you can&apos;t complete
-                an order without picking a province and city.
+                connection and reopen the cart — you can&apos;t complete an
+                order without picking a province and city.
               </Alert>
             )}
 
@@ -136,9 +158,7 @@ export default function CartDetailsStep(/** @type {CartDetailsStepProps} */ {
                 className="modernField"
                 disabled={loading}
               >
-                <InputLabel id="province-label">
-                  Province / State
-                </InputLabel>
+                <InputLabel id="province-label">Province / State</InputLabel>
                 <Select
                   labelId="province-label"
                   label="Province / State"

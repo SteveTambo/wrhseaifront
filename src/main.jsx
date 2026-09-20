@@ -14,10 +14,13 @@ import { logout } from "./redux/authSlice";
 import { showToast } from "./lib/toastStore";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
+import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
 
 globalThis.Buffer = Buffer;
 globalThis.process = process;
+
+validateConfig();
 
 // Safe-area insets, status bar, splash teardown, the Android back button
 // and external-link routing. A no-op in a browser tab; see lib/native.js.

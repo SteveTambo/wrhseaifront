@@ -859,7 +859,9 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     // ever visually spilling out past the rounded corners the way the
     // recipient-count badge used to.
     overflow: hidden;
-    transition: transform 180ms $ease, box-shadow 180ms $ease;
+    transition:
+      transform 180ms $ease,
+      box-shadow 180ms $ease;
 
     @media (hover: hover) {
       &:hover {
@@ -999,10 +1001,18 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     font-size: 9px;
     font-weight: 800;
 
-    &--0 { background: #d92d69; }
-    &--1 { background: #2878c8; }
-    &--2 { background: #168575; }
-    &--3 { background: #9b5b16; }
+    &--0 {
+      background: #d92d69;
+    }
+    &--1 {
+      background: #2878c8;
+    }
+    &--2 {
+      background: #168575;
+    }
+    &--3 {
+      background: #9b5b16;
+    }
   }
 
   @media (max-width: 560px) {

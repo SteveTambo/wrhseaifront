@@ -208,9 +208,7 @@ function EntitySection({
   );
 
   return (
-    <div
-      className="storeSetupPanel storeSetupEntityPanel"
-    >
+    <div className="storeSetupPanel storeSetupEntityPanel">
       <div className="storeSetupPanelHeader">
         <div>
           <h2>{label}</h2>

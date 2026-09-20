@@ -90,6 +90,11 @@ export async function fetchSharedProducts() {
   return normalizeListResponse(data);
 }
 
+export async function fetchProductsSharedByMe() {
+  const { data } = await writeClient.get("/products/shared-by-me", withAccount);
+  return normalizeListResponse(data);
+}
+
 export async function shareProduct(productId, userId) {
   const { data } = await writeClient.post(
     `/products/${productId}/share`,

@@ -38,7 +38,12 @@ const ContactStub = () => {
 
 const renderProfile = () =>
   render(
-    <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
+    <Provider
+      store={configureStore({
+        reducer: { auth: authReducer },
+        preloadedState: { auth: { user: USER } },
+      })}
+    >
       <MemoryRouter initialEntries={["/account/profile"]}>
         <Routes>
           <Route path="/account/profile" element={<Profile />} />
@@ -100,7 +105,9 @@ describe("Profile — email", () => {
     renderProfile();
     await screen.findByDisplayValue("alice@example.com");
 
-    await user.click(screen.getByRole("link", { name: "Request an email change" }));
+    await user.click(
+      screen.getByRole("link", { name: "Request an email change" }),
+    );
 
     const prefill = await screen.findByTestId("contact-prefill");
     expect(prefill).toHaveTextContent("alice@example.com");
@@ -126,9 +133,16 @@ describe("Profile — team members", () => {
     });
 
     render(
-      <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
+      <Provider
+        store={configureStore({
+          reducer: { auth: authReducer },
+          preloadedState: { auth: { user: USER } },
+        })}
+      >
         <MemoryRouter initialEntries={["/account/profile?tab=team"]}>
-          <Routes><Route path="/account/profile" element={<Profile />} /></Routes>
+          <Routes>
+            <Route path="/account/profile" element={<Profile />} />
+          </Routes>
         </MemoryRouter>
       </Provider>,
     );
@@ -143,14 +157,23 @@ describe("Profile — team members", () => {
     mocks.fetchTeamMembersPage
       .mockResolvedValueOnce({ members: [], totalCount: 0 })
       .mockResolvedValueOnce({
-        members: [{ id: "m1", username: "scanner", email: "scanner@example.com" }],
+        members: [
+          { id: "m1", username: "scanner", email: "scanner@example.com" },
+        ],
         totalCount: 1,
       });
 
     render(
-      <Provider store={configureStore({ reducer: { auth: authReducer }, preloadedState: { auth: { user: USER } } })}>
+      <Provider
+        store={configureStore({
+          reducer: { auth: authReducer },
+          preloadedState: { auth: { user: USER } },
+        })}
+      >
         <MemoryRouter initialEntries={["/account/profile?tab=team"]}>
-          <Routes><Route path="/account/profile" element={<Profile />} /></Routes>
+          <Routes>
+            <Route path="/account/profile" element={<Profile />} />
+          </Routes>
         </MemoryRouter>
       </Provider>,
     );
@@ -159,7 +182,9 @@ describe("Profile — team members", () => {
     await user.type(username, "scanner");
     await user.click(screen.getByRole("button", { name: "Add member" }));
 
-    await waitFor(() => expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner"));
+    await waitFor(() =>
+      expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner"),
+    );
     expect(await screen.findByText("scanner@example.com")).toBeInTheDocument();
     expect(screen.getByText("1 team member")).toBeInTheDocument();
   });

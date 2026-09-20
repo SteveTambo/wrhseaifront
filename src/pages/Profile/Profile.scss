@@ -197,7 +197,11 @@
     padding: 8px 12px;
     border-top: 1px solid rgba(17, 17, 17, 0.08);
     border-radius: 0 0 10px 10px;
-    background: linear-gradient(180deg, rgba(17, 17, 17, 0.015), rgba(17, 17, 17, 0.04));
+    background: linear-gradient(
+      180deg,
+      rgba(17, 17, 17, 0.015),
+      rgba(17, 17, 17, 0.04)
+    );
 
     .storeSetupListSummary {
       display: inline-flex;

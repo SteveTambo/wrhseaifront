@@ -7,6 +7,7 @@ import createEmotionServer from "@emotion/server/create-instance";
 import { createAppStore } from "./redux/store";
 import { serverRoutes } from "./routesConfig";
 import { createEmotionCache } from "./lib/emotionCache";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export async function render(url) {
   const handler = createStaticHandler(serverRoutes);
@@ -38,6 +39,7 @@ export async function render(url) {
   const status = matched?.route?.path === "*" ? 404 : context.statusCode || 200;
 
   const store = createAppStore();
+  const queryClient = new QueryClient();
 
   // A fresh cache per render: the extraction below reflects only the styles
   // registered during THIS render, and a cache reused across renders would
@@ -48,6 +50,7 @@ export async function render(url) {
   const html = renderToString(
     <CacheProvider value={cache}>
       <Provider store={store}>
+        <QueryClientProvider client={queryClient}>
         {/* This bare <div> mirrors the one App.jsx wraps its RouterProvider
             in. The client mounts <App />, so its tree is #root > div >
             div.app; without this the server's would be #root > div.app —
@@ -63,6 +66,7 @@ export async function render(url) {
               first render never produces — a mismatch on every page. */}
           <StaticRouterProvider router={router} context={context} hydrate={false} />
         </div>
+        </QueryClientProvider>
       </Provider>
     </CacheProvider>
   );

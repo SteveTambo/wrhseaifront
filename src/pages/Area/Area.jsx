@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
@@ -30,7 +31,6 @@ const STORE_SCROLL_STEP = 400;
 const Area = () => {
   const { slug } = useParams();
 
-  const [area, setArea] = useState(null);
   const [stores, setStores] = useState(null);
   const storeScrollerRef = useRef(null);
 
@@ -73,17 +73,12 @@ const Area = () => {
     });
   };
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchAreas()
-      .then((areas) => {
-        if (!cancelled) setArea(areas.find((a) => a.slug === slug) || null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
+  const { data: areas = [] } = useQuery({
+    queryKey: ["areas"],
+    queryFn: fetchAreas,
+    staleTime: 5 * 60 * 1000,
+  });
+  const area = areas.find((candidate) => candidate.slug === slug) || null;
 
   useEffect(() => {
     if (buyerCountry === undefined) return;

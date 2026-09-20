@@ -59,7 +59,9 @@ export function netAmount(products) {
  * @returns {number}
  */
 export function vatAmount(products) {
-  return fromMinorUnits(Math.round(toMinorUnits(netAmount(products)) * VAT_RATE));
+  return fromMinorUnits(
+    Math.round(toMinorUnits(netAmount(products)) * VAT_RATE),
+  );
 }
 
 /**

@@ -1,5 +1,9 @@
 import { renderToString } from "react-dom/server";
-import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router";
+import {
+  StaticRouterProvider,
+  createStaticHandler,
+  createStaticRouter,
+} from "react-router";
 import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
 import createEmotionServer from "@emotion/server/create-instance";
@@ -45,30 +49,35 @@ export async function render(url) {
   // registered during THIS render, and a cache reused across renders would
   // stop re-emitting a rule once an earlier render had already inserted it.
   const cache = createEmotionCache();
-  const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(cache);
+  const { extractCriticalToChunks, constructStyleTagsFromChunks } =
+    createEmotionServer(cache);
 
   const html = renderToString(
     <CacheProvider value={cache}>
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
-        {/* This bare <div> mirrors the one App.jsx wraps its RouterProvider
+          {/* This bare <div> mirrors the one App.jsx wraps its RouterProvider
             in. The client mounts <App />, so its tree is #root > div >
             div.app; without this the server's would be #root > div.app —
             misaligned at the very top, which cascades into a mismatch at
             every element below. App.jsx can't be rendered here directly
             because it builds a createBrowserRouter, which needs a DOM. If
             that wrapper changes there, it has to change here too. */}
-        <div>
-          {/* The client's createBrowserRouter(routes) in App.jsx never reads
+          <div>
+            {/* The client's createBrowserRouter(routes) in App.jsx never reads
               window.__staticRouterHydrationData (no hydrationData option, and
               no route has a loader), so the default hydrate=true here would
               embed a <script> as a real child of #root that the client's
               first render never produces — a mismatch on every page. */}
-          <StaticRouterProvider router={router} context={context} hydrate={false} />
-        </div>
+            <StaticRouterProvider
+              router={router}
+              context={context}
+              hydrate={false}
+            />
+          </div>
         </QueryClientProvider>
       </Provider>
-    </CacheProvider>
+    </CacheProvider>,
   );
 
   // Callers must place this in <head>. It replaces the inline <style>

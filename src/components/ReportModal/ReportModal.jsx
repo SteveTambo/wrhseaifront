@@ -3,6 +3,7 @@ import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { showToast } from "../../lib/toastStore";
 import { reportTarget } from "../../api/reportApi";
 import useBackButton from "../../hooks/useBackButton";
+import useFocusTrap from "../../hooks/useFocusTrap";
 import "./ReportModal.scss";
 
 const REASON_MAX_LENGTH = 300;
@@ -32,6 +33,7 @@ const ReportModal = ({
   // return below so the hook order stays stable across renders -- passing
   // `open` is what makes it inactive while the modal is closed.
   useBackButton(open && !submitting, onClose);
+  useFocusTrap(dialogRef, open);
 
   React.useEffect(() => {
     if (!open) return undefined;

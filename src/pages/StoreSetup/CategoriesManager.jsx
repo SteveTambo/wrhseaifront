@@ -15,6 +15,7 @@ import { useStoreSession } from "./StoreSessionContext";
 import ImageField from "../../components/ImageField/ImageField";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { groupByArea } from "../../lib/groupByArea";
+import { queryClient } from "../../lib/queryClient";
 
 // Inline editor for an existing category's image — the create-time form
 // below only takes a plain pasted URL, with no way back into a category
@@ -347,6 +348,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       await createCategory(fields, idempotencyKey);
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
       await loadCategories();
     } catch (err) {
       setError(err?.response?.data?.message || "Could not add that category.");
@@ -368,6 +370,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       const updated = await updateCategory(id, { img: img || "" });
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
       setCategories((prev) =>
         prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)),
       );
@@ -390,6 +393,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       const updated = await updateCategory(id, { areaId });
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
       setCategories((prev) =>
         prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)),
       );
@@ -406,6 +410,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setDeletingCategoryId(id);
     try {
       await deleteCategory(id);
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
       setCategories((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
       setError(
@@ -424,6 +429,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setError(null);
     try {
       await createSubCategory(fields, idempotencyKey);
+      await queryClient.invalidateQueries({ queryKey: ["subCategories"] });
       await loadSubCategories();
     } catch (err) {
       setError(
@@ -441,6 +447,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     setDeletingSubCategoryId(id);
     try {
       await deleteSubCategory(id);
+      await queryClient.invalidateQueries({ queryKey: ["subCategories"] });
       setSubCategories((prev) => prev.filter((s) => s.id !== id));
     } catch (err) {
       setError(

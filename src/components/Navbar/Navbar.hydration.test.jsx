@@ -1,0 +1,76 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import cartReducer from "../../redux/cartReducer";
+import authReducer from "../../redux/authSlice";
+import walletReducer from "../../redux/walletSlice";
+import Navbar from "./Navbar";
+
+vi.mock("../../api/marketplaceApi", () => ({
+  fetchAreas: vi.fn().mockResolvedValue([]),
+}));
+vi.mock("../../api/accountApi", () => ({
+  fetchAccount: vi.fn().mockResolvedValue({
+    id: 1,
+    username: "saved-user",
+    email: "saved@example.com",
+  }),
+}));
+vi.mock("../../lib/detectCountry", () => ({
+  detectCountry: vi.fn().mockResolvedValue("ke"),
+}));
+vi.mock("../../hooks/useWalletConnection", () => ({
+  default: () => ({
+    walletAddress: null,
+    usdcBalance: null,
+    connectWallet: vi.fn(),
+    disconnectWallet: vi.fn(),
+  }),
+}));
+vi.mock("../../walletProviders", () => ({
+  listWalletProviders: () => [],
+}));
+vi.mock("../../hooks/useBackButton", () => ({ default: () => {} }));
+vi.mock("../Cart/Cart", () => ({ default: () => null }));
+
+vi.stubGlobal("ResizeObserver", class {
+  observe() {}
+  disconnect() {}
+});
+
+function renderNavbar() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const store = configureStore({
+    reducer: { cart: cartReducer, auth: authReducer, wallet: walletReducer },
+    preloadedState: {
+      cart: { products: [{ id: 1, title: "Saved", price: 5, quantity: 1 }] },
+      auth: { user: { id: 1, username: "saved-user", email: "saved@example.com" } },
+      wallet: { address: null },
+    },
+  });
+  return render(
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <Navbar />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </Provider>,
+  );
+}
+
+describe("Navbar persisted-state hydration", () => {
+  it("reveals persisted auth/cart values after mount", async () => {
+    renderNavbar();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cart (1)" })).toBeInTheDocument();
+      expect(screen.getByText("saved-user")).toBeInTheDocument();
+    });
+  });
+});

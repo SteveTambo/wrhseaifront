@@ -36,6 +36,7 @@ import { detectCountry } from "../../lib/detectCountry";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
+import useFocusTrap from "../../hooks/useFocusTrap";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import { listWalletProviders } from "../../walletProviders";
 import "./Navbar.scss";
@@ -48,6 +49,7 @@ const Navbar = () => {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef(null);
+  const walletModalRef = useRef(null);
   // Drives the logout exit animation (see navAccountMenuOut in
   // Navbar.scss) -- true for the animation's duration, during which the
   // menu stays mounted showing "Logging out..." instead of vanishing
@@ -61,6 +63,7 @@ const Navbar = () => {
   const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
     useWalletConnection();
   const dispatch = useDispatch();
+  useFocusTrap(walletModalRef, walletModalOpen);
 
   useEffect(() => {
     setPersistedStateReady(true);
@@ -579,9 +582,17 @@ const Navbar = () => {
           className="walletModalOverlay"
           onClick={() => setWalletModalOpen(false)}
         >
-          <div className="walletModal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={walletModalRef}
+            className="walletModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="walletModalTitle"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="walletModalHeader">
-              <span>Connect a wallet</span>
+              <span id="walletModalTitle">Connect a wallet</span>
               <button
                 className="walletModalClose"
                 onClick={() => setWalletModalOpen(false)}

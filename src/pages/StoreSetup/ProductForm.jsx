@@ -13,6 +13,7 @@ import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import CategoryPicker from "./CategoryPicker";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
+import { queryClient } from "../../lib/queryClient";
 import "./ProductForm.scss";
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -460,6 +461,8 @@ const ProductForm = () => {
       } else {
         await createProduct(fields, idempotencyKey);
       }
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
+      await queryClient.invalidateQueries({ queryKey: ["product", id] });
       navigate("/account/store/products");
     } catch (err) {
       setError(

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import useBackButton from "../../hooks/useBackButton";
+import useFocusTrap from "../../hooks/useFocusTrap";
 import "./TicketScanner.scss";
 
 // Camera QR scanning for the door.
@@ -64,6 +65,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   const [error, setError] = useState(null);
 
   useBackButton(open, onClose);
+  useFocusTrap(dialogRef, open);
 
   useEffect(() => {
     if (!open) return undefined;

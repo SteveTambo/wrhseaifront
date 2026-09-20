@@ -43,13 +43,13 @@ import authReducer from "../redux/authSlice";
 import usePaymentFlow from "./usePaymentFlow";
 
 const walletAddress = "wallet-address";
-const products = [
-  { id: 7, title: "Ticket", price: 10, quantity: 1 },
-];
+const products = [{ id: 7, title: "Ticket", price: 10, quantity: 1 }];
 const customer = { name: "Buyer", email: "buyer@example.com" };
 
 function makeWrapper() {
-  const store = configureStore({ reducer: { cart: cartReducer, auth: authReducer } });
+  const store = configureStore({
+    reducer: { cart: cartReducer, auth: authReducer },
+  });
   return function Wrapper({ children }) {
     return <Provider store={store}>{children}</Provider>;
   };
@@ -59,7 +59,9 @@ function settlePayment() {
   mocks.createPaymentIntent.mockResolvedValue({ intentId: "intent-1" });
   mocks.get.mockResolvedValue({ data: { eligible: true } });
   mocks.post
-    .mockResolvedValueOnce({ data: { orderId: "order-1", transaction: "dHhy" } })
+    .mockResolvedValueOnce({
+      data: { orderId: "order-1", transaction: "dHhy" },
+    })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.recordOrder.mockResolvedValue({});
   mocks.getStoredWalletId.mockReturnValue("phantom");

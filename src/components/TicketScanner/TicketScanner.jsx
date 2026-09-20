@@ -22,7 +22,9 @@ export function isScanSupported() {
   // LAN address, which is why testing from a phone against the dev server
   // shows no button: localhost and https are secure contexts, 192.168.x.x
   // is not.
-  return typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  return (
+    typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia
+  );
 }
 
 function hasNativeDetector() {

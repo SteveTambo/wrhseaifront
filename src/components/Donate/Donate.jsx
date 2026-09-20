@@ -495,8 +495,8 @@ const Donate = ({ store }) => {
                 variant="body2"
                 sx={{ opacity: 0.75, textAlign: "center" }}
               >
-                Your {formatUsdc(parsedAmount)} USDC donation to {store?.name} is
-                on its way.
+                Your {formatUsdc(parsedAmount)} USDC donation to {store?.name}{" "}
+                is on its way.
               </Typography>
               {txSignature && (
                 <Link

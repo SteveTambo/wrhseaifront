@@ -14,7 +14,14 @@ const REASON_MAX_LENGTH = 300;
 // person a buyer can mutually block, and hiding it from just this browser
 // isn't a feature that's been asked for — this is purely "flag it, for the
 // record," matching what a report is on Cradle too.
-const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) => {
+const ReportModal = ({
+  open,
+  onClose,
+  targetType,
+  targetId,
+  title,
+  reasons,
+}) => {
   const [reason, setReason] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const dialogRef = React.useRef(null);
@@ -58,15 +65,21 @@ const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) =>
       // a real new submission, telling the buyer their report was
       // recorded when nothing new actually happened.
       const response = await reportTarget({ targetType, targetId, reason });
-      const alreadyReported = response?.message === "You've already reported this.";
+      const alreadyReported =
+        response?.message === "You've already reported this.";
       showToast(
-        alreadyReported ? "You've already reported this." : "Report submitted successfully!",
+        alreadyReported
+          ? "You've already reported this."
+          : "Report submitted successfully!",
         alreadyReported ? "info" : "success",
       );
       setReason("");
       onClose();
     } catch (err) {
-      showToast(err.response?.data?.message || "Failed to submit report.", "error");
+      showToast(
+        err.response?.data?.message || "Failed to submit report.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -95,8 +108,8 @@ const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) =>
           </button>
         </div>
         <p>
-          Help us understand what's wrong. Pick a reason below or describe
-          it in your own words.
+          Help us understand what's wrong. Pick a reason below or describe it in
+          your own words.
         </p>
         <form onSubmit={handleSubmit}>
           <div className="reasonChips" role="group" aria-label="Common reasons">
@@ -117,7 +130,9 @@ const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) =>
             <textarea
               id="reportReasonInput"
               value={reason}
-              onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX_LENGTH))}
+              onChange={(e) =>
+                setReason(e.target.value.slice(0, REASON_MAX_LENGTH))
+              }
               placeholder="Tell us what's wrong..."
               disabled={submitting}
               maxLength={REASON_MAX_LENGTH}

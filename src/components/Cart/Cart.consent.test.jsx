@@ -59,6 +59,7 @@ vi.mock("@solana/web3.js", () => ({
 
 import cartReducer from "../../redux/cartReducer";
 import authReducer from "../../redux/authSlice";
+import walletReducer from "../../redux/walletSlice";
 // A plain import (the vi.mock calls above are hoisted over it), not an
 // import() in beforeEach: Cart's module graph is heavy, and loaded inside
 // the hook it counted against the 10s hook timeout, which a cold load on a
@@ -68,7 +69,7 @@ import Cart from "./Cart";
 
 const makeStore = () =>
   configureStore({
-    reducer: { cart: cartReducer, auth: authReducer },
+    reducer: { cart: cartReducer, auth: authReducer, wallet: walletReducer },
     preloadedState: {
       cart: {
         products: [
@@ -80,6 +81,9 @@ const makeStore = () =>
             img: null,
           },
         ],
+      },
+      wallet: {
+        address: "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6",
       },
     },
   });

@@ -33,23 +33,16 @@ import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAccount } from "../../api/accountApi";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
-import { showToast } from "../../lib/toastStore";
-import { openExternal, tapFeedback } from "../../lib/native";
+import { tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
-import {
-  listWalletProviders,
-  setStoredWalletId,
-  getStoredWalletId,
-  clearStoredWallet,
-  WALLET_PROVIDERS,
-} from "../../walletProviders";
+import useWalletConnection from "../../hooks/useWalletConnection";
+import { listWalletProviders } from "../../walletProviders";
 import "./Navbar.scss";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [persistedStateReady, setPersistedStateReady] = useState(false);
   const [open, setOpen] = useState(false);
-  const [walletAddress, setWalletAddress] = useState(null);
-  const [usdcBalance, setUsdcBalance] = useState(null);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
@@ -60,9 +53,17 @@ const Navbar = () => {
   // instantly the moment isAuthenticated flips.
   const [loggingOut, setLoggingOut] = useState(false);
   const products = useSelector((state) => state.cart.products);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
-  const currentUser = useSelector(selectCurrentUser);
+  const persistedIsAuthenticated = useSelector(selectIsAuthenticated);
+  const persistedCurrentUser = useSelector(selectCurrentUser);
+  const isAuthenticated = persistedStateReady && persistedIsAuthenticated;
+  const currentUser = persistedStateReady ? persistedCurrentUser : null;
+  const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
+    useWalletConnection();
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    setPersistedStateReady(true);
+  }, [dispatch]);
 
   // Refresh the cached account once per load.
   //
@@ -76,6 +77,7 @@ const Navbar = () => {
   // check, and logging someone out over a flaky request would be a much
   // worse outcome than a slightly stale menu.
   useEffect(() => {
+    if (!persistedStateReady) return;
     if (!isAuthenticated) return;
     let cancelled = false;
     fetchAccount()
@@ -87,7 +89,7 @@ const Navbar = () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [isAuthenticated, persistedStateReady]);
   const [areas, setAreas] = useState([]);
   const [countryCode, setCountryCode] = useState("ke");
 
@@ -238,175 +240,6 @@ const Navbar = () => {
     }
   };
 
-  const connectWallet = async (walletId) => {
-    const walletConfig = WALLET_PROVIDERS[walletId];
-    const provider = walletConfig?.getProvider();
-
-    if (!provider) {
-      // Mobile browser (iOS Safari, an installed PWA, Android Chrome): the
-      // wallet can't inject here at all, so an install page is the wrong
-      // answer. Reopen this page inside the wallet's own browser, where it
-      // does inject -- see phantomBrowseUrl() in walletProviders.js.
-      const openInAppUrl = walletConfig?.openInAppUrl?.();
-      if (openInAppUrl) {
-        // A universal link either opens the app or, when it is not
-        // installed, lands on the wallet's website -- and nothing tells
-        // the page which happened. Said up front, that second outcome
-        // reads as the answer to a question rather than a dead end.
-        showToast(
-          `Opening ${walletConfig.name}. Without the app installed you'll land on their site instead.`,
-          "info",
-          6000,
-        );
-        openExternal(openInAppUrl);
-        return;
-      }
-
-      // MWA is the only provider with no downloadUrl (nothing for WRHSE to
-      // link to -- connecting is what surfaces the OS's picker of the wallet
-      // apps already on the phone), so a missing provider there means
-      // something else went wrong.
-      if (!walletConfig?.downloadUrl) {
-        showToast("That wallet isn't available on this device", "error");
-        return;
-      }
-      // openExternal, not window.open: inside the WebView a plain
-      // window.open hands the wallet's install page to the system browser
-      // and drops the user out of WRHSE entirely.
-      openExternal(walletConfig.downloadUrl);
-      return;
-    }
-
-    try {
-      const response = await provider.connect();
-      // Some providers (notably Solflare) don't reliably return
-      // { publicKey } from the resolved connect() value — they set
-      // provider.publicKey as a side-effect instead. Fall back to that.
-      const publicKey = response?.publicKey ?? provider.publicKey;
-
-      if (!publicKey) {
-        throw new Error(`${walletId} connected but returned no publicKey`);
-      }
-
-      const address = publicKey.toString();
-
-      setWalletAddress(address);
-      setStoredWalletId(walletId);
-      localStorage.setItem("walletAddress", address);
-
-      getUsdcBalance(publicKey);
-      setWalletModalOpen(false);
-      tapFeedback();
-    } catch (error) {
-      console.error(error);
-      // On the Android build this is the *only* signal the user gets. MWA
-      // failures are routine and specific -- no wallet app installed, the
-      // approval screen dismissed, an auth token the wallet has since
-      // revoked -- and a console message alone leaves the picker sitting open
-      // as if the tap did nothing at all.
-      showToast(
-        error?.message?.includes("wallet app")
-          ? error.message
-          : "Couldn't connect to that wallet. Please try again.",
-        "error",
-      );
-    }
-  };
-
-  const disconnectWallet = async () => {
-    const walletId = getStoredWalletId();
-    const provider = walletId
-      ? WALLET_PROVIDERS[walletId]?.getProvider()
-      : null;
-
-    try {
-      if (provider?.disconnect) await provider.disconnect();
-    } catch (error) {
-      console.error(error);
-    }
-
-    clearStoredWallet();
-    setWalletAddress(null);
-    setUsdcBalance(null);
-  };
-
-  // USDC is WRHSE's primary currency (see the wallet button below) — HBX
-  // is still a supported payment method at checkout (see Cart.jsx), just
-  // not what's shown at a glance in the navbar.
-  //
-  // Takes a base58 address string OR an already-constructed PublicKey
-  // (the wallet provider's own connect() response hands back the latter)
-  // — accepting both means this can dynamically import @solana/web3.js
-  // itself rather than requiring every caller to have already loaded it,
-  // which is what keeps the whole package off the eager bundle every
-  // other route pays for (see the Cart lazy-import above for the same
-  // reasoning).
-  const getUsdcBalance = async (addressOrPublicKey) => {
-    try {
-      const { Connection, PublicKey } = await import("@solana/web3.js");
-      const owner =
-        typeof addressOrPublicKey === "string"
-          ? new PublicKey(addressOrPublicKey)
-          : addressOrPublicKey;
-      const connection = new Connection(import.meta.env.VITE_SOLANA_RPC);
-
-      const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
-        mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
-      });
-
-      if (accounts.value.length > 0) {
-        const balance =
-          accounts.value[0].account.data.parsed.info.tokenAmount.uiAmount;
-
-        setUsdcBalance(balance);
-      } else {
-        setUsdcBalance(0);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  // Auto-reconnect on mount if a wallet address was previously saved,
-  // using whichever provider the user connected with last time.
-  useEffect(() => {
-    const savedAddress = localStorage.getItem("walletAddress");
-    if (!savedAddress) return;
-
-    const savedWalletId = getStoredWalletId();
-
-    // MWA has no silent "only if already trusted" reconnect mode — unlike
-    // Phantom/Solflare below, connect() always surfaces the OS wallet
-    // picker, which would pop up on every single app launch if verified
-    // live here the same way. Trust the cached address instead; Cart.jsx's
-    // ensureConnected() does the real, live reconnect right before it's
-    // actually needed (checkout), not on every page load.
-    if (savedWalletId === "mwa") {
-      setWalletAddress(savedAddress);
-      getUsdcBalance(savedAddress);
-      return;
-    }
-
-    const walletConfig = savedWalletId ? WALLET_PROVIDERS[savedWalletId] : null;
-    const provider = walletConfig?.getProvider();
-
-    if (provider) {
-      provider
-        .connect({ onlyIfTrusted: true })
-        .then((response) => {
-          const publicKey = response?.publicKey ?? provider.publicKey;
-          if (!publicKey) return;
-
-          const address = publicKey.toString();
-          setWalletAddress(address);
-          getUsdcBalance(publicKey);
-        })
-        .catch(() => {
-          // Not trusted / not previously approved — ignore silently
-        });
-    }
-  }, []);
-
   const formatBalance = (balance) => {
     if (balance === null || balance === undefined) return "...";
 
@@ -538,7 +371,7 @@ const Navbar = () => {
               }}
             >
               <ShoppingCartOutlinedIcon fontSize="small" />
-              Cart ({products.length})
+              Cart ({persistedStateReady ? products.length : 0})
             </button>
           </div>
 
@@ -715,10 +548,10 @@ const Navbar = () => {
               type="button"
               className="cartIcon"
               onClick={() => setOpen((prev) => !prev)}
-              aria-label={`Cart (${products.length} items)`}
+              aria-label={`Cart (${persistedStateReady ? products.length : 0} items)`}
             >
               <ShoppingCartOutlinedIcon />
-              <span>{products.length}</span>
+              <span>{persistedStateReady ? products.length : 0}</span>
             </button>
           </div>
           <button
@@ -763,7 +596,9 @@ const Navbar = () => {
                 <button
                   key={w.id}
                   className="walletModalOption"
-                  onClick={() => connectWallet(w.id)}
+                  onClick={async () => {
+                    if (await connectWallet(w.id)) setWalletModalOpen(false);
+                  }}
                 >
                   <img src={w.icon} alt={w.name} className="walletIcon" />
                   <span>{w.name}</span>

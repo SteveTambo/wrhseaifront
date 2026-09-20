@@ -16,6 +16,7 @@ import TicketScanner, {
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ListPager from "./ListPager";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { formatUsdc } from "../../lib/money";
 
 // Ten, not 25: an order card is tall on a phone, and 25 of them was a long
 // scroll before any page controls appeared at all.
@@ -432,7 +433,7 @@ const OrdersList = () => {
                   </td>
                   <td className="storeSetupPriceCol" data-label="Total">
                     {o.totalAmount != null
-                      ? `$${Number(o.totalAmount).toFixed(2)}`
+                      ? `$${formatUsdc(o.totalAmount)}`
                       : "—"}
                   </td>
                   <td className="storeSetupTypeCol" data-label="">

@@ -4,9 +4,7 @@ import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
 import createEmotionServer from "@emotion/server/create-instance";
 
-import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import cartReducer from "./redux/cartReducer";
-import authReducer from "./redux/authSlice";
+import { createAppStore } from "./redux/store";
 import { serverRoutes } from "./routesConfig";
 import { createEmotionCache } from "./lib/emotionCache";
 
@@ -39,14 +37,7 @@ export async function render(url) {
   const matched = context.matches?.[context.matches.length - 1];
   const status = matched?.route?.path === "*" ? 404 : context.statusCode || 200;
 
-  const rootReducer = combineReducers({
-    cart: cartReducer,
-    auth: authReducer,
-  });
-
-  const store = configureStore({
-    reducer: rootReducer,
-  });
+  const store = createAppStore();
 
   // A fresh cache per render: the extraction below reflects only the styles
   // registered during THIS render, and a cache reused across renders would

@@ -57,9 +57,25 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   // synchronously before any await, so the very next tick's check
   // reliably sees it.
   const decodingRef = useRef(false);
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
   const [error, setError] = useState(null);
 
   useBackButton(open, onClose);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open, onClose]);
 
   // Releasing the camera matters more than usual here: a stream left open
   // keeps the phone's camera light on and locks the device out of any other
@@ -190,9 +206,17 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
 
   return (
     <div className="ticketScannerOverlay" onClick={onClose}>
-      <div className="ticketScanner" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className="ticketScanner"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ticketScannerTitle"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="ticketScannerHeader">
-          <h3>Scan a ticket</h3>
+          <h3 id="ticketScannerTitle">Scan a ticket</h3>
           <button type="button" onClick={onClose} aria-label="Close scanner">
             ×
           </button>

@@ -31,3 +31,13 @@ export function formatUsdc(value) {
   const fixed = n.toFixed(2);
   return fixed.endsWith(".00") ? fixed.slice(0, -3) : fixed;
 }
+
+/**
+ * @param {number|string|null|undefined} value
+ * @returns {string}
+ */
+export function formatHbx(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toFixed(6) : "—";
+}

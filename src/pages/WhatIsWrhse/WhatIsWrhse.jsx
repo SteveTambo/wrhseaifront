@@ -11,6 +11,7 @@ import {
   getCountryName,
 } from "../../lib/deliveryLocations";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import { formatHbx } from "../../lib/money";
 
 // Reveals run off IntersectionObserver rather than a scroll handler: one
 // callback as an element crosses into view, nothing executing per frame of
@@ -552,7 +553,7 @@ function WhatIsWrhse() {
             <strong>
               1 USDC ={" "}
               {usdcToHbxRate > 0
-                ? usdcToHbxRate.toFixed(6)
+                ? formatHbx(usdcToHbxRate)
                 : "the store's configured rate"}{" "}
               HBX
             </strong>

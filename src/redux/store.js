@@ -1,5 +1,6 @@
 import cartReducer from "./cartReducer";
 import authReducer from "./authSlice";
+import walletReducer from "./walletSlice";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import {
   persistStore,
@@ -19,21 +20,27 @@ const persistConfig = {
   storage,
 };
 
-const rootReducer = combineReducers({
+export const rootReducer = combineReducers({
   cart: cartReducer,
   auth: authReducer,
+  wallet: walletReducer,
 });
 
-const persistedReducer = persistReducer(persistConfig, rootReducer);
+export function createAppStore({ preloadedState, persist = false } = {}) {
+  const reducer = persist ? persistReducer(persistConfig, rootReducer) : rootReducer;
 
-export const store = configureStore({
-  reducer: persistedReducer,
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }),
-});
+  return configureStore({
+    reducer,
+    preloadedState,
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware({
+        serializableCheck: {
+          ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+        },
+      }),
+  });
+}
 
-export let persistor = persistStore(store);
+export const store = createAppStore({ persist: true });
+
+export const persistor = persistStore(store);

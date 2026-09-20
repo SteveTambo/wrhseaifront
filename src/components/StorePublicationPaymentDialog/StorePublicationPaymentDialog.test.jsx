@@ -1,8 +1,11 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
 import userEvent from "@testing-library/user-event";
 import StorePublicationPaymentDialog from "./StorePublicationPaymentDialog";
+import walletReducer from "../../redux/walletSlice";
 
 vi.mock("../../api/storeProfileApi", () => ({
   createStorePublicationFeeIntent: vi.fn(),
@@ -19,7 +22,13 @@ describe("StorePublicationPaymentDialog", () => {
   it("labels the payment action with the selected currency", async () => {
     const user = userEvent.setup();
     render(
-      <StorePublicationPaymentDialog open onClose={vi.fn()} onPaid={vi.fn()} />,
+      <Provider store={configureStore({ reducer: { wallet: walletReducer } })}>
+        <StorePublicationPaymentDialog
+          open
+          onClose={vi.fn()}
+          onPaid={vi.fn()}
+        />
+      </Provider>,
     );
 
     expect(

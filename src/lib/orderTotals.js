@@ -22,6 +22,15 @@ export const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
 export const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
 
+function toMinorUnits(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? Math.round(amount * 100) : 0;
+}
+
+function fromMinorUnits(value) {
+  return value / 100;
+}
+
 /**
  * @typedef {Object} CartProduct
  * @property {number|string} id
@@ -38,9 +47,11 @@ export const SUPPLIER_PAYOUT_RATE = 0.7;
  * @returns {number}
  */
 export function netAmount(products) {
-  let total = 0;
-  products.forEach((item) => (total += item.quantity * item.price));
-  return total;
+  let totalMinorUnits = 0;
+  products.forEach((item) => {
+    totalMinorUnits += toMinorUnits(item.price) * item.quantity;
+  });
+  return fromMinorUnits(totalMinorUnits);
 }
 
 /** VAT — 16% of the net subtotal, remitted to the government wallet.
@@ -48,7 +59,7 @@ export function netAmount(products) {
  * @returns {number}
  */
 export function vatAmount(products) {
-  return netAmount(products) * VAT_RATE;
+  return fromMinorUnits(Math.round(toMinorUnits(netAmount(products)) * VAT_RATE));
 }
 
 /**
@@ -58,7 +69,9 @@ export function vatAmount(products) {
  * @returns {number}
  */
 export function transactionFee(products) {
-  return netAmount(products) * TRANSACTION_FEE_RATE;
+  return fromMinorUnits(
+    Math.round(toMinorUnits(netAmount(products)) * TRANSACTION_FEE_RATE),
+  );
 }
 
 /** Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
@@ -104,7 +117,7 @@ export function isConsignmentOrder(products) {
 export function supplierBreakdown(products) {
   const map = new Map();
   consignmentItems(products).forEach((p) => {
-    const itemNet = p.quantity * p.price;
+    const itemNet = fromMinorUnits(toMinorUnits(p.price) * p.quantity);
     map.set(p.supplierWallet, (map.get(p.supplierWallet) || 0) + itemNet);
   });
   return map;
@@ -120,7 +133,9 @@ export function supplierBreakdown(products) {
 export function totalSupplierAmount(products) {
   let total = 0;
   supplierBreakdown(products).forEach((net) => {
-    total += net * SUPPLIER_PAYOUT_RATE;
+    total += fromMinorUnits(
+      Math.round(toMinorUnits(net) * SUPPLIER_PAYOUT_RATE),
+    );
   });
   return total;
 }

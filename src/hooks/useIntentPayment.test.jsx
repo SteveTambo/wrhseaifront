@@ -1,0 +1,97 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  post: vi.fn(),
+  ensureConnected: vi.fn(),
+  getStoredWalletId: vi.fn(),
+  showToast: vi.fn(),
+  transaction: vi.fn(),
+  connection: {
+    getLatestBlockhash: vi.fn(),
+    sendRawTransaction: vi.fn(),
+    confirmTransaction: vi.fn(),
+  },
+}));
+
+vi.mock("../makePaymentsRequest", () => ({
+  makePaymentsRequest: { post: mocks.post },
+}));
+vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../walletProviders", () => ({
+  ensureConnected: mocks.ensureConnected,
+  getStoredWalletId: mocks.getStoredWalletId,
+  clearStoredWallet: vi.fn(),
+}));
+vi.mock("@solana/web3.js", () => ({
+  Connection: vi.fn(() => mocks.connection),
+  Transaction: { from: mocks.transaction },
+}));
+
+import useIntentPayment from "./useIntentPayment";
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  mocks.getStoredWalletId.mockReturnValue("phantom");
+  mocks.ensureConnected.mockResolvedValue({
+    signTransaction: vi.fn(async (transaction) => transaction),
+  });
+  mocks.post
+    .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
+    .mockResolvedValueOnce({ data: { success: true } });
+  mocks.transaction.mockImplementation(() => ({
+    serialize: () => new Uint8Array([1, 2, 3]),
+  }));
+  mocks.connection.sendRawTransaction.mockResolvedValue("intent-signature");
+  mocks.connection.confirmTransaction.mockResolvedValue({});
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("useIntentPayment", () => {
+  it("builds, broadcasts, and verifies an intent payment", async () => {
+    const { result } = renderHook(() => useIntentPayment());
+
+    let payment;
+    await act(async () => {
+      payment = await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+        paymentMethod: "USDC",
+      });
+    });
+
+    expect(payment).toEqual({ success: true, signature: "intent-signature" });
+    expect(mocks.post).toHaveBeenNthCalledWith(
+      1,
+      "/webthree/build-payment-transaction",
+      expect.objectContaining({ intentId: "intent-1", feeMode: "buyer" }),
+    );
+    expect(mocks.post).toHaveBeenNthCalledWith(
+      2,
+      "/webthree/verify-payment",
+      expect.objectContaining({ signature: "intent-signature" }),
+    );
+  });
+
+  it("does not retry a non-blockhash transaction rejection", async () => {
+    mocks.connection.sendRawTransaction.mockRejectedValue(
+      new Error("insufficient funds"),
+    );
+    const { result } = renderHook(() => useIntentPayment());
+
+    let payment;
+    await act(async () => {
+      payment = await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+      });
+    });
+
+    expect(payment).toBe(false);
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.connection.getLatestBlockhash).not.toHaveBeenCalled();
+    expect(result.current.error).toBeTruthy();
+  });
+});

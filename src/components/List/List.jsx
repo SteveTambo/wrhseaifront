@@ -1,9 +1,10 @@
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import "./List.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import ErrorState from "../ErrorState/ErrorState";
-import useFetch from "../../hooks/useFetch";
+import { fetchProducts } from "../../api/marketplaceApi";
 
 // tenantSlug scopes the product feed to one store's page. categories/
 // subCats are arrays of selected filter-chip ids (any-match, "OR" within
@@ -19,7 +20,7 @@ const List = ({
   maxPrice,
   sort,
 }) => {
-  const { data, loading, error } = useFetch("/products", {
+  const productParams = {
     ...(tenantSlug && { tenantSlug }),
     ...(shareToken && { shareToken }),
     ...(areaSlug && { areaSlug }),
@@ -27,7 +28,15 @@ const List = ({
     ...(subCats.length > 0 && { subCategoryIds: subCats.join(",") }),
     ...(maxPrice && { maxPrice }),
     ...(sort && { sort: `price:${sort}` }),
+  };
+  const productsQuery = useQuery({
+    queryKey: ["products", productParams],
+    queryFn: () => fetchProducts(productParams),
+    retry: false,
   });
+  const data = productsQuery.data;
+  const loading = productsQuery.isPending || productsQuery.isFetching;
+  const error = productsQuery.isError;
 
   return (
     <div className="list">

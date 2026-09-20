@@ -104,6 +104,40 @@
     box-shadow: 0 6px 18px rgba(17, 17, 17, 0.04);
   }
 
+  .teamFilterBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: rgba(17, 17, 17, 0.62);
+    font-size: 12px;
+    font-weight: 700;
+
+    select {
+      min-width: 220px;
+      max-width: 100%;
+      height: 38px;
+      padding: 0 32px 0 10px;
+      border: 1px solid rgba(17, 17, 17, 0.14);
+      border-radius: 8px;
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font: inherit;
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .teamFilterBar {
+      align-items: stretch;
+      flex-direction: column;
+
+      select {
+        width: 100%;
+      }
+    }
+  }
+
   .teamMemberRow {
     box-shadow: 0 2px 8px rgba(17, 17, 17, 0.035);
   }

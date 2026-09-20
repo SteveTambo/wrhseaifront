@@ -145,6 +145,109 @@
   }
 }
 
+.storeSetupEntityPanel {
+  padding: 30px;
+  border-color: #e8edf1;
+  box-shadow: 0 8px 24px rgba(28, 42, 56, 0.07);
+
+  .storeSetupPanelHeader {
+    padding-bottom: 22px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #edf0f2;
+  }
+
+  .storeSetupPanelHeader h2 {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .storeSetupPanelDescription {
+    max-width: 680px;
+    color: #687681;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .storeSetupAreaGroupHeading {
+    margin-top: 24px;
+    color: #65727d;
+  }
+
+  .storeSetupList {
+    margin-bottom: 20px;
+
+    li {
+      padding: 14px 12px;
+      border: 1px solid #edf0f2;
+      border-radius: 12px;
+      background: #fff;
+
+      & + li {
+        margin-top: 8px;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: #d7e1e8;
+          background: #fbfcfd;
+          box-shadow: 0 4px 12px rgba(28, 42, 56, 0.05);
+        }
+      }
+    }
+  }
+
+  .storeSetupListItemThumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .storeSetupListItemMain {
+    gap: 14px;
+
+    span:not(.storeSetupListItemThumb) {
+      color: #17212b;
+      font-size: 15px;
+      font-weight: 650;
+    }
+  }
+
+  .storeSetupRowActions {
+    gap: 14px;
+  }
+
+  .storeSetupInlineForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(145px, 0.75fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 680px) {
+  .storeSetupEntityPanel {
+    padding: 22px 16px;
+
+    .storeSetupPanelHeader {
+      padding-bottom: 18px;
+    }
+
+    .storeSetupPanelHeader h2 {
+      font-size: 23px;
+    }
+
+    .storeSetupListItemRow {
+      gap: 10px;
+    }
+
+    .storeSetupInlineForm {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+}
+
 .storeSetupPanelDescription {
   margin: 4px 0 0;
   font-size: 13px;
@@ -1216,7 +1319,7 @@
   // in the neutral default above: important to read, but nothing here
   // fails a transaction the way a wrong wallet does.
   &--warn {
-    background: var(--color-paper)bf3;
+    background: var(--color-paper) bf3;
     border-color: #f0d9a8;
 
     .storeSetupNoticeIcon {
@@ -1520,7 +1623,7 @@
   // real ticket, and the door's response (find out who came in on it) is
   // different from turning away a forgery.
   &--used {
-    background: var(--color-paper)4e5;
+    background: var(--color-paper) 4e5;
     color: #8a5300;
   }
 
@@ -1685,7 +1788,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--color-paper)4e5;
+  background: var(--color-paper) 4e5;
   color: #8a5300;
   font-size: 13px;
   line-height: 1.5;
@@ -1712,7 +1815,7 @@
   color: var(--review-ink);
 
   &--pending {
-    --review-bg: var(--color-paper)7eb;
+    --review-bg: var(--color-paper) 7eb;
     --review-ink: #5c3a00;
     --review-accent: #d97706;
     --review-soft: #fde2b8;

@@ -10,6 +10,7 @@ const mockFetchSharedProducts = vi.fn();
 const mockFetchProductsSharedByMe = vi.fn();
 const mockFetchTeamMembers = vi.fn();
 const mockShareProduct = vi.fn();
+const mockShowToast = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
   fetchMyProducts: (...args) => mockFetchMyProducts(...args),
@@ -21,6 +22,10 @@ vi.mock("../../api/storeApi", () => ({
 
 vi.mock("../../api/accountApi", () => ({
   fetchTeamMembers: (...args) => mockFetchTeamMembers(...args),
+}));
+
+vi.mock("../../lib/toastStore", () => ({
+  showToast: (...args) => mockShowToast(...args),
 }));
 
 describe("ProductsList", () => {
@@ -119,6 +124,33 @@ describe("ProductsList", () => {
 
     await waitFor(() =>
       expect(mockShareProduct).toHaveBeenCalledWith(1, "legacy-user-42"),
+    );
+  });
+
+  it("shows the duplicate-share error returned by the API", async () => {
+    mockShareProduct.mockRejectedValueOnce({
+      response: {
+        data: { message: "This user is already added to your team" },
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    const select = await screen.findByRole("combobox");
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole("option", { name: "teammate" }));
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    await waitFor(() =>
+      expect(mockShowToast).toHaveBeenCalledWith(
+        "This user is already added to your team",
+        "error",
+        5000,
+      ),
     );
   });
 });

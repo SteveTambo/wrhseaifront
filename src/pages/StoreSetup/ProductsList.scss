@@ -99,18 +99,28 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   // ── View switch (segmented control) ───────────────────────────────────
   .storeSetupSegmented {
-    display: inline-flex;
+    display: flex;
     max-width: 100%;
     gap: 2px;
-    padding: 2px;
+    padding: 3px;
     margin-bottom: 20px;
     border-radius: 10px;
     background: rgba(118, 118, 128, 0.12);
-    // .ticketFilters scrolls sideways; that would clip the active pill's
-    // shadow and focus ring, and two labels always fit.
-    overflow: visible;
+    // Three tabs ("Products" / "Shared with me" / "Products I shared")
+    // don't always fit on a narrow phone screen, so scroll sideways
+    // instead of overflowing the panel. The extra 1px of padding (vs.
+    // .ticketFilters' none) keeps the active pill's shadow/focus ring
+    // from getting clipped by the scroll container.
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     button {
+      flex: 0 0 auto;
       min-height: 32px;
       padding: 0 16px;
       border: 0;
@@ -120,6 +130,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       font-size: 13px;
       font-weight: 500;
       letter-spacing: -0.01em;
+      white-space: nowrap;
       transition:
         background-color 200ms $ease,
         box-shadow 200ms $ease,

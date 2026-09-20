@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -30,10 +30,12 @@ import {
   updateAccount,
   changePassword,
   deleteAccount,
-  fetchTeamMembers,
+  fetchTeamMembersPage,
   addTeamMember,
   removeTeamMember,
 } from "../../api/accountApi";
+import { fetchMyProducts } from "../../api/storeApi";
+import ListPager from "../StoreSetup/ListPager";
 import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import "./Profile.scss";
@@ -148,6 +150,10 @@ const Profile = () => {
     searchParams.get("tab") === "team" ? "team" : "account",
   );
   const [teamMembers, setTeamMembers] = useState([]);
+  const [teamTotalCount, setTeamTotalCount] = useState(0);
+  const [teamPage, setTeamPage] = useState(1);
+  const [teamProductId, setTeamProductId] = useState("ALL");
+  const [teamProducts, setTeamProducts] = useState([]);
   const [teamMemberUsername, setTeamMemberUsername] = useState("");
   const [teamError, setTeamError] = useState(null);
   const [teamSuccess, setTeamSuccess] = useState(null);
@@ -156,20 +162,25 @@ const Profile = () => {
   // from the list, instead of just vanishing.
   const [removingId, setRemovingId] = useState(null);
 
-  const loadTeamMembers = async () => {
+  const loadTeamMembers = useCallback(async () => {
     try {
-      const members = await fetchTeamMembers();
-      setTeamMembers(Array.isArray(members) ? members : []);
+      const result = await fetchTeamMembersPage({
+        page: teamPage,
+        pageSize: 20,
+        productId: teamProductId === "ALL" ? undefined : teamProductId,
+      });
+      setTeamMembers(result.members);
+      setTeamTotalCount(result.totalCount);
     } catch (err) {
       setTeamError(err?.response?.data?.message || "Could not load your team.");
     }
-  };
+  }, [teamPage, teamProductId]);
 
   const [runAddTeamMember, { loading: teamLoading }] = useAsyncAction(
     async (username) => {
       const member = await addTeamMember(username);
-      setTeamMembers((prev) => [...prev, member]);
       setTeamMemberUsername("");
+      setTeamPage(1);
       await loadTeamMembers();
       return `${member.username} added to your team.`;
     },
@@ -199,8 +210,9 @@ const Profile = () => {
   useEffect(() => {
     if (activeTab === "team") {
       loadTeamMembers();
+      fetchMyProducts().then(setTeamProducts).catch(() => setTeamProducts([]));
     }
-  }, [activeTab]);
+  }, [activeTab, loadTeamMembers]);
 
   // Seed the form from the freshest copy of the account rather than
   // whatever's cached in redux from login time — the user may have
@@ -557,6 +569,24 @@ const Profile = () => {
                   "linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0))",
               }}
             >
+              <Box className="teamFilterBar">
+                <label htmlFor="teamProductFilter">Product access</label>
+                <select
+                  id="teamProductFilter"
+                  value={teamProductId}
+                  onChange={(e) => {
+                    setTeamProductId(e.target.value);
+                    setTeamPage(1);
+                  }}
+                >
+                  <option value="ALL">All products</option>
+                  {teamProducts.map((product) => (
+                    <option key={product.id} value={product.id}>
+                      {product.title || `Product ${product.id}`}
+                    </option>
+                  ))}
+                </select>
+              </Box>
               <TextField
                 label="Username"
                 value={teamMemberUsername}
@@ -781,6 +811,13 @@ const Profile = () => {
                   })}
                 </Stack>
               )}
+              <ListPager
+                page={teamPage}
+                pageSize={20}
+                totalCount={teamTotalCount}
+                noun="team member"
+                onChange={setTeamPage}
+              />
             </Box>
           </Stack>
         )}

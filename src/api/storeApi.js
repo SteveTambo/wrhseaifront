@@ -3,6 +3,12 @@ import { attachSessionExpiry } from "../lib/sessionExpiry";
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
 import { attachApiErrorNormalizer } from "../lib/apiError";
+import {
+  merchantCategorySchema,
+  merchantProductSchema,
+  merchantSubCategorySchema,
+  parseList,
+} from "./storeCatalogSchemas";
 
 // Store Setup — lets a logged-in merchant manage their own product catalog
 // directly. Two trust levels here:
@@ -67,14 +73,6 @@ export async function fetchMySavedTenantApiKey() {
 
 // ─── Products ──────────────────────────────────────────────────────────
 
-function normalizeListResponse(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.products)) return data.products;
-  if (Array.isArray(data?.items)) return data.items;
-  return [];
-}
-
 // GET /products/mine — merchant-only, Store Setup's Products tab. Uses
 // the logged-in account's own cookie, same as fetchMyOrders/
 // fetchMyTickets — NOT the public GET /products (which only returns
@@ -82,17 +80,17 @@ function normalizeListResponse(data) {
 // would render as empty until an admin reviewed their store).
 export async function fetchMyProducts() {
   const { data } = await writeClient.get("/products/mine", withAccount);
-  return normalizeListResponse(data);
+  return parseList(data, merchantProductSchema);
 }
 
 export async function fetchSharedProducts() {
   const { data } = await writeClient.get("/products/shared", withAccount);
-  return normalizeListResponse(data);
+  return parseList(data, merchantProductSchema);
 }
 
 export async function fetchProductsSharedByMe() {
   const { data } = await writeClient.get("/products/shared-by-me", withAccount);
-  return normalizeListResponse(data);
+  return parseList(data, merchantProductSchema);
 }
 
 export async function shareProduct(productId, userId) {
@@ -137,7 +135,7 @@ export async function fetchMyCategories(tenantSlug) {
   const { data } = await makeRequest.get("/categories", {
     params: { tenantSlug, sort: "title:asc", pageSize: 100 },
   });
-  return data.data;
+  return parseList(data.data, merchantCategorySchema);
 }
 
 export async function createCategory(fields, idempotencyKey) {
@@ -168,7 +166,7 @@ export async function fetchMySubCategories(tenantSlug) {
   const { data } = await makeRequest.get("/sub-categories", {
     params: { tenantSlug, sort: "title:asc", pageSize: 100 },
   });
-  return data.data;
+  return parseList(data.data, merchantSubCategorySchema);
 }
 
 export async function createSubCategory(fields, idempotencyKey) {

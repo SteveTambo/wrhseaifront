@@ -28,6 +28,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Build client
+        run: npm run build:client
+
       # Runs with coverage so vite.config.js's thresholds gate the build;
       # a PR that deletes or guts tests fails here, not months later.
       - name: Run unit tests

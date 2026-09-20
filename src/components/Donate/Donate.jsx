@@ -25,10 +25,13 @@ import {
 } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 import { getActiveProvider } from "../../walletProviders";
+import { useSelector } from "react-redux";
+import { selectWalletAddress } from "../../redux/walletSlice";
 import useDonationPayment from "../../hooks/useDonationPayment";
 import DonationDialog from "./DonationDialog";
 import { detectCountry } from "../../lib/detectCountry";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { formatUsdc } from "../../lib/money";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -54,6 +57,7 @@ const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 // donation branches of its webthree.controller.js createPaymentIntent and
 // order.controller.js POST /orders.
 const Donate = ({ store }) => {
+  const walletAddress = useSelector(selectWalletAddress);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
@@ -121,10 +125,8 @@ const Donate = ({ store }) => {
   // Navbar writes this value after a wallet connection, but localStorage
   // does not trigger a React re-render in this component. Read it at the
   // moment an action occurs so a just-connected wallet works immediately.
-  const getWalletAddress = () => localStorage.getItem("walletAddress");
-
   const handleOpen = () => {
-    if (!getActiveProvider() || !getWalletAddress()) {
+    if (!getActiveProvider() || !walletAddress) {
       showToast("Please connect your wallet first.", "error");
       return;
     }
@@ -180,7 +182,7 @@ const Donate = ({ store }) => {
   });
 
   const handlePayment = async () => {
-    const paid = await pay(getWalletAddress());
+    const paid = await pay(walletAddress);
     if (paid) setStep(STEP.SUCCESS);
   };
 
@@ -286,7 +288,7 @@ const Donate = ({ store }) => {
               <Box className="orderSummaryCard">
                 <div className="summaryRow summaryTotal">
                   <span>Donation amount</span>
-                  <span>{parsedAmount.toFixed(2)} USDC</span>
+                  <span>{formatUsdc(parsedAmount)} USDC</span>
                 </div>
               </Box>
 
@@ -468,7 +470,7 @@ const Donate = ({ store }) => {
                   ? "Processing…"
                   : pendingRecord
                     ? "Donation paid"
-                    : `Donate ${parsedAmount.toFixed(2)} USDC`}
+                    : `Donate ${formatUsdc(parsedAmount)} USDC`}
               </Button>
               {pendingRecord && (
                 <Button
@@ -493,7 +495,7 @@ const Donate = ({ store }) => {
                 variant="body2"
                 sx={{ opacity: 0.75, textAlign: "center" }}
               >
-                Your {parsedAmount.toFixed(2)} USDC donation to {store?.name} is
+                Your {formatUsdc(parsedAmount)} USDC donation to {store?.name} is
                 on its way.
               </Typography>
               {txSignature && (

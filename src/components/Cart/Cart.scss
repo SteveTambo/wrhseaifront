@@ -26,7 +26,7 @@
   max-height: calc(100dvh - var(--navTotalH, 100px) - 30px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: #fff;
+  background-color: var(--color-paper);
   border-radius: 16px;
   padding: 22px;
   box-shadow:
@@ -41,7 +41,7 @@
     margin-bottom: 18px;
 
     h1 {
-      color: #1a1a1a;
+      color: var(--color-ink);
       font-weight: 700;
       font-size: 17px;
       margin: 0;
@@ -65,7 +65,7 @@
       @media (hover: hover) {
         &:hover {
           background-color: #f2f2f2;
-          color: #000;
+          color: var(--color-ink);
         }
       }
     }
@@ -132,7 +132,7 @@
         font-size: 14px;
         font-weight: 600;
         margin: 0;
-        color: #1a1a1a;
+        color: var(--color-ink);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -158,7 +158,7 @@
           justify-content: center;
           border: 1px solid #e2e2e2;
           border-radius: 6px;
-          background: #fff;
+          background: var(--color-paper);
           color: #444;
           cursor: pointer;
           font-size: 11px;
@@ -184,7 +184,7 @@
       .price {
         font-size: 13px;
         font-weight: 700;
-        color: #000;
+        color: var(--color-ink);
         margin-top: 2px;
       }
     }
@@ -236,7 +236,7 @@
         padding-top: 10px;
         font-size: 16px;
         font-weight: 700;
-        color: #000;
+        color: var(--color-ink);
       }
     }
   }
@@ -250,8 +250,8 @@
     cursor: pointer;
     border: none;
     border-radius: 10px;
-    background-color: #000;
-    color: #fff;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
     font-weight: 600;
     font-size: 14px;
     letter-spacing: 0.02em;
@@ -306,8 +306,8 @@
 // Top-level (not nested in .cart) since the payment dialog renders via a
 // MUI portal outside the .cart element.
 .hbx-pay-btn {
-  background: #000 !important;
-  color: #ffffff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-paper)fff !important;
   text-transform: none !important;
   font-weight: 600 !important;
   font-size: 15px !important;
@@ -325,7 +325,7 @@
 
   @media (hover: hover) {
     &:hover {
-      background: #000 !important;
+      background: var(--color-ink) !important;
       opacity: 0.85;
       box-shadow:
         0 4px 8px rgba(60, 66, 87, 0.2),
@@ -445,7 +445,7 @@
 .paymentDialogTitle {
   font-weight: 700 !important;
   font-size: 16px !important;
-  color: #111 !important;
+  color: var(--color-ink) !important;
 }
 
 .paymentDialogClose {
@@ -467,7 +467,7 @@
   @media (hover: hover) {
     &:hover:not(:disabled) {
       background-color: #f2f2f2;
-      color: #000;
+      color: var(--color-ink);
     }
   }
 
@@ -496,7 +496,7 @@
   @media (hover: hover) {
     &:hover:not(:disabled) {
       background-color: #f2f2f2;
-      color: #000;
+      color: var(--color-ink);
     }
   }
 
@@ -518,18 +518,18 @@
   margin: 10px 0 12px;
   border: 1px solid #e6e6e6;
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-paper);
   animation: paymentProcessingIn 0.25s ease both;
 
   .MuiCircularProgress-root {
-    color: #111;
+    color: var(--color-ink);
     flex-shrink: 0;
   }
 
   .paymentProcessingTitle {
     font-size: 13px;
     font-weight: 700;
-    color: #111;
+    color: var(--color-ink);
   }
 
   .paymentProcessingText {
@@ -570,7 +570,7 @@
   .walletStatusValue {
     font-size: 12px;
     font-weight: 700;
-    color: #111;
+    color: var(--color-ink);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -607,7 +607,7 @@
     span {
       font-size: 14px;
       font-weight: 700;
-      color: #000;
+      color: var(--color-ink);
     }
   }
 
@@ -656,7 +656,7 @@
     }
 
     &.Mui-focused fieldset {
-      border-color: #000 !important;
+      border-color: var(--color-ink) !important;
       border-width: 1.5px;
     }
 
@@ -671,14 +671,14 @@
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
-      -webkit-text-fill-color: #111;
-      box-shadow: 0 0 0 1000px #fff inset;
+      -webkit-text-fill-color: var(--color-ink);
+      box-shadow: 0 0 0 1000px var(--color-paper) inset;
       transition: background-color 9999s ease-in-out 0s;
     }
   }
 
   .MuiInputLabel-root.Mui-focused {
-    color: #000;
+    color: var(--color-ink);
   }
 }
 
@@ -710,8 +710,8 @@
 }
 
 .paymentDoneBtn {
-  background: #000 !important;
-  color: #fff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-paper) !important;
   border-radius: 10px !important;
   text-transform: none !important;
   font-weight: 600 !important;
@@ -722,7 +722,7 @@
 
   @media (hover: hover) {
     &:hover {
-      background: #000 !important;
+      background: var(--color-ink) !important;
       opacity: 0.85;
     }
   }
@@ -790,7 +790,7 @@
     padding: 2px 8px 0;
 
     &.Mui-checked {
-      color: #000;
+      color: var(--color-ink);
     }
   }
 
@@ -800,12 +800,12 @@
     color: #555;
 
     strong {
-      color: #111;
+      color: var(--color-ink);
       font-weight: 700;
     }
 
     a {
-      color: #111;
+      color: var(--color-ink);
       text-decoration: underline;
     }
   }

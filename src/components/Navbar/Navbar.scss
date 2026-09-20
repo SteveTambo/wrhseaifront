@@ -19,7 +19,7 @@
   // floats on top of the cart's dimmed backdrop and stays tappable behind
   // the open menu.
   z-index: 1000;
-  background: #fff;
+  background: var(--color-paper);
 
   // The navbar's own background fills the status-bar strip, rather than
   // .app padding the whole page down and leaving a bare band above it.
@@ -129,7 +129,7 @@
         padding: 3px 6px;
         border-radius: 3px;
         background: #f28c28;
-        color: #fff;
+        color: var(--color-paper);
         font-size: 8px;
         font-weight: 800;
         letter-spacing: 0.08em;
@@ -155,8 +155,8 @@
         flex-shrink: 0;
 
         .walletBtn {
-          background-color: #000;
-          color: #fff;
+          background-color: var(--color-ink);
+          color: var(--color-paper);
           border: none;
           padding: 8px 14px;
           border-radius: 4px;
@@ -248,7 +248,7 @@
             position: absolute;
             top: 42px;
             right: 0;
-            background: #fff;
+            background: var(--color-paper);
             border: 1px solid #eee;
             border-radius: 10px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
@@ -277,7 +277,7 @@
 
               @media (hover: hover) {
                 &:hover {
-                  color: #000;
+                  color: var(--color-ink);
                 }
               }
             }
@@ -305,7 +305,7 @@
 
               @media (hover: hover) {
                 &:hover {
-                  color: #000;
+                  color: var(--color-ink);
                 }
               }
 
@@ -398,7 +398,7 @@
     position: absolute;
     top: 34px;
     left: 0;
-    background: #fff;
+    background: var(--color-paper);
     border: 1px solid #eee;
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
@@ -424,14 +424,14 @@
     @media (hover: hover) {
       &:hover {
         background-color: #f5f5f5;
-        color: #000;
+        color: var(--color-ink);
       }
     }
   }
 
   // Which wing of the marketplace you are currently in.
   .areasMenuLinkActive {
-    color: #000;
+    color: var(--color-ink);
     font-weight: 600;
     background-color: #f5f5f5;
   }
@@ -484,7 +484,7 @@
   }
 
   .walletModal {
-    background: #fff;
+    background: var(--color-paper);
     width: 340px;
     max-width: calc(100vw - 40px);
     border-radius: 8px;
@@ -500,7 +500,7 @@
     border-bottom: 1px solid #eee;
     font-size: 16px;
     font-weight: 600;
-    color: #000;
+    color: var(--color-ink);
   }
 
   .walletModalClose {
@@ -514,7 +514,7 @@
 
     @media (hover: hover) {
       &:hover {
-        color: #000;
+        color: var(--color-ink);
       }
     }
   }
@@ -536,7 +536,7 @@
     padding: 12px;
     font-size: 15px;
     font-weight: 500;
-    color: #000;
+    color: var(--color-ink);
     cursor: pointer;
     text-align: left;
 
@@ -827,7 +827,7 @@
       background: none;
       border: none;
       font-size: 18px;
-      color: #1a1a1a;
+      color: var(--color-ink);
       cursor: pointer;
       padding: 0;
       transition: opacity 0.15s ease;
@@ -851,8 +851,8 @@
       }
 
       .walletBtn {
-        background-color: #000;
-        color: #fff;
+        background-color: var(--color-ink);
+        color: var(--color-paper);
         border: none;
         padding: 10px 18px;
         border-radius: 4px;

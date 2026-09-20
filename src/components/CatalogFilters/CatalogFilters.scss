@@ -47,7 +47,7 @@
       border: 0;
 
       &:focus-visible + label {
-        outline: 2px solid #000;
+        outline: 2px solid var(--color-ink);
         outline-offset: 2px;
       }
     }
@@ -58,7 +58,7 @@
       font-size: 0.86rem;
       font-weight: 500;
       color: #333;
-      background: #fff;
+      background: var(--color-paper);
       border: 1.5px solid #e2e2e2;
       border-radius: 999px;
       padding: 9px 16px;
@@ -81,9 +81,9 @@
     }
 
     input:checked + label {
-      background: #000;
-      border-color: #000;
-      color: #fff;
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
 
       &::before {
         content: "✓";
@@ -106,7 +106,7 @@
   .priceFilterValue {
     font-size: 0.86rem;
     font-weight: 600;
-    color: #111;
+    color: var(--color-ink);
   }
 
   // Custom range thumb/track — the native control reads as dated
@@ -128,9 +128,9 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: #000;
-      border: 3px solid #fff;
-      box-shadow: 0 0 0 1px #000;
+      background: var(--color-ink);
+      border: 3px solid var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-ink);
       cursor: pointer;
       transition: transform 0.15s ease;
     }
@@ -139,9 +139,9 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: #000;
-      border: 3px solid #fff;
-      box-shadow: 0 0 0 1px #000;
+      background: var(--color-ink);
+      border: 3px solid var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-ink);
       cursor: pointer;
       transition: transform 0.15s ease;
     }

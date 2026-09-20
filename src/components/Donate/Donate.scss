@@ -4,10 +4,10 @@
   gap: 4px;
   flex-shrink: 0;
   padding: 6px 14px;
-  background: #000;
+  background: var(--color-ink);
   border: none;
   border-radius: 999px;
-  color: #fff;
+  color: var(--color-paper);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -21,8 +21,8 @@
 }
 
 .donate-pay-btn {
-  background: #000 !important;
-  color: #fff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-paper) !important;
   border-radius: 10px !important;
   text-transform: none !important;
   font-weight: 600 !important;
@@ -32,7 +32,7 @@
   box-shadow: none !important;
 
   &:hover {
-    background: #000 !important;
+    background: var(--color-ink) !important;
     opacity: 0.85;
   }
 
@@ -58,12 +58,12 @@
     color: #555;
 
     &.Mui-selected {
-      background: #000;
-      color: #fff;
-      border-color: #000 !important;
+      background: var(--color-ink);
+      color: var(--color-paper);
+      border-color: var(--color-ink) !important;
 
       &:hover {
-        background: #000;
+        background: var(--color-ink);
       }
     }
   }

@@ -1,3 +1,5 @@
+@use "./styles/tokens";
+
 // ─── Safe-area inset variables ──────────────────────────────────────────
 // Every stylesheet in the app reads var(--sat) / --sar / --sab / --sal
 // rather than env(safe-area-inset-*) directly, because `env()` alone
@@ -39,7 +41,7 @@ html {
 body {
   // Without this the WebView paints its default background in the moment
   // between the splash tearing down and React's first paint.
-  background: #fff;
+  background: var(--color-paper);
 }
 
 .app {
@@ -74,12 +76,12 @@ body {
   flex-direction: column;
   gap: 10px;
   min-height: 60dvh;
-  color: #111;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 600;
 
   .MuiCircularProgress-root {
-    color: #111;
+    color: var(--color-ink);
   }
 }
 

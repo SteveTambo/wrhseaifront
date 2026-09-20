@@ -38,6 +38,7 @@ import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 
 // Deterministic per-member avatar colour so the same person always gets
 // the same gradient across sessions, instead of a random one on every
@@ -86,32 +87,68 @@ const Profile = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentUser = useSelector((state) => state.auth.user);
 
+  // ── Profile form ─────────────────────────────────────────────────────────
+
   const [profileForm, setProfileForm] = useState({ username: "", email: "" });
-  const [profileLoading, setProfileLoading] = useState(false);
-  const [profileError, setProfileError] = useState(null);
-  const [profileSuccess, setProfileSuccess] = useState(null);
+  const [runProfileUpdate, profileAction] = useAsyncAction(
+    async ({ username }) => {
+      const updated = await updateAccount({ username });
+      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
+      return "Profile updated.";
+    },
+    { fallback: "Could not update your profile. Please try again." },
+  );
+
+  // ── Password form ─────────────────────────────────────────────────────────
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
     password: "",
     passwordConfirmation: "",
   });
-  const [passwordLoading, setPasswordLoading] = useState(false);
-  const [passwordError, setPasswordError] = useState(null);
-  const [passwordSuccess, setPasswordSuccess] = useState(null);
+  const [runPasswordChange, passwordAction] = useAsyncAction(
+    async (form) => {
+      if (form.password !== form.passwordConfirmation) {
+        // Throw a plain Error so the hook's err.message extraction picks it
+        // up — no server round-trip needed for a client-side check.
+        throw new Error("New password and confirmation don't match.");
+      }
+      await changePassword({
+        currentPassword: form.currentPassword,
+        password: form.password,
+      });
+      setPasswordForm({ currentPassword: "", password: "", passwordConfirmation: "" });
+      return "Password updated. You've been signed out on your other devices.";
+    },
+    { fallback: "Could not change your password. Please try again." },
+  );
+
+  // ── Delete account dialog ─────────────────────────────────────────────────
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [deleteError, setDeleteError] = useState(null);
+  const [runDeleteAccount, deleteAction] = useAsyncAction(
+    async ({ password }) => {
+      await deleteAccount({ password });
+      // The server has already cleared the auth cookie, so there's no
+      // logoutRequest() to make — only the client's own copy of the
+      // session is left to drop. Navigate before clearing, or
+      // ProtectedRoute unmounts this component mid-update and the redirect
+      // never runs.
+      navigate("/", { replace: true });
+      dispatch(logout());
+    },
+    { fallback: "Could not delete your account. Please try again." },
+  );
+
+  // ── Team tab ──────────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState(
     searchParams.get("tab") === "team" ? "team" : "account",
   );
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamMemberUsername, setTeamMemberUsername] = useState("");
-  const [teamLoading, setTeamLoading] = useState(false);
   const [teamError, setTeamError] = useState(null);
   const [teamSuccess, setTeamSuccess] = useState(null);
   // Id of the row currently playing its exit animation. Kept separate from
@@ -127,6 +164,29 @@ const Profile = () => {
       setTeamError(err?.response?.data?.message || "Could not load your team.");
     }
   };
+
+  const [runAddTeamMember, { loading: teamLoading }] = useAsyncAction(
+    async (username) => {
+      const member = await addTeamMember(username);
+      setTeamMembers((prev) => [...prev, member]);
+      setTeamMemberUsername("");
+      await loadTeamMembers();
+      return `${member.username} added to your team.`;
+    },
+    {
+      fallback: "Could not add that team member.",
+      onSuccess: (message) => {
+        setTeamSuccess(message);
+        showToast(message, "success");
+      },
+      onError: (_, message) => {
+        setTeamError(message);
+        showToast(message, "error", 5000);
+      },
+    },
+  );
+
+  // ── Effects ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
@@ -177,65 +237,24 @@ const Profile = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
+  // ── Handlers ──────────────────────────────────────────────────────────────
+
   const handleProfileChange = (e) => {
     setProfileForm({ ...profileForm, [e.target.name]: e.target.value });
   };
 
-  const handleProfileSubmit = async (e) => {
+  const handleProfileSubmit = (e) => {
     e.preventDefault();
-    setProfileError(null);
-    setProfileSuccess(null);
-    setProfileLoading(true);
-    try {
-      const updated = await updateAccount({ username: profileForm.username });
-      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
-      setProfileSuccess("Profile updated.");
-    } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not update your profile. Please try again.";
-      setProfileError(message);
-    } finally {
-      setProfileLoading(false);
-    }
+    runProfileUpdate({ username: profileForm.username });
   };
 
   const handlePasswordChange = (e) => {
     setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
   };
 
-  const handlePasswordSubmit = async (e) => {
+  const handlePasswordSubmit = (e) => {
     e.preventDefault();
-    setPasswordError(null);
-    setPasswordSuccess(null);
-
-    if (passwordForm.password !== passwordForm.passwordConfirmation) {
-      setPasswordError("New password and confirmation don't match.");
-      return;
-    }
-
-    setPasswordLoading(true);
-    try {
-      await changePassword({
-        currentPassword: passwordForm.currentPassword,
-        password: passwordForm.password,
-      });
-      setPasswordSuccess(
-        "Password updated. You've been signed out on your other devices.",
-      );
-      setPasswordForm({
-        currentPassword: "",
-        password: "",
-        passwordConfirmation: "",
-      });
-    } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not change your password. Please try again.";
-      setPasswordError(message);
-    } finally {
-      setPasswordLoading(false);
-    }
+    runPasswordChange(passwordForm);
   };
 
   // An account can't change its own email: every login code goes there, so
@@ -254,60 +273,27 @@ const Profile = () => {
   };
 
   const closeDeleteDialog = () => {
-    if (deleteLoading) return; // mid-request: the account may already be gone
+    if (deleteAction.loading) return; // mid-request: the account may already be gone
     setDeleteOpen(false);
     setDeletePassword("");
     setDeleteConfirmWord("");
-    setDeleteError(null);
+    deleteAction.reset(); // clear any lingering error so it's gone if dialog reopens
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleteError(null);
-    setDeleteLoading(true);
-    try {
-      await deleteAccount({ password: deletePassword });
-      // The server has already cleared the auth cookie, so there's no
-      // logoutRequest() to make — only the client's own copy of the
-      // session is left to drop. Navigate before clearing, or
-      // ProtectedRoute unmounts this component mid-update and the redirect
-      // never runs.
-      navigate("/", { replace: true });
-      dispatch(logout());
-    } catch (err) {
-      setDeleteError(
-        err?.response?.data?.message ||
-          "Could not delete your account. Please try again.",
-      );
-      setDeleteLoading(false);
-    }
+  const handleDeleteAccount = () => {
+    runDeleteAccount({ password: deletePassword });
   };
 
   const canConfirmDelete =
     deletePassword.length > 0 &&
     deleteConfirmWord.trim() === DELETE_CONFIRMATION_WORD;
 
-  const handleAddTeamMember = async (e) => {
+  const handleAddTeamMember = (e) => {
     e.preventDefault();
     if (!teamMemberUsername.trim()) return;
     setTeamError(null);
     setTeamSuccess(null);
-    setTeamLoading(true);
-    try {
-      const member = await addTeamMember(teamMemberUsername.trim());
-      setTeamMembers((prev) => [...prev, member]);
-      setTeamMemberUsername("");
-      const message = `${member.username} added to your team.`;
-      setTeamSuccess(message);
-      showToast(message, "success");
-      await loadTeamMembers();
-    } catch (err) {
-      const message =
-        err?.response?.data?.message || "Could not add that team member.";
-      setTeamError(message);
-      showToast(message, "error", 5000);
-    } finally {
-      setTeamLoading(false);
-    }
+    runAddTeamMember(teamMemberUsername.trim());
   };
 
   const handleRemoveTeamMember = async (teamMemberId) => {
@@ -336,6 +322,8 @@ const Profile = () => {
       showToast(message, "error", 5000);
     }
   };
+
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <Box className="authPage">
@@ -381,14 +369,14 @@ const Profile = () => {
           <Tab value="team" label="My Team" />
         </Tabs>
 
-        {profileError && (
+        {profileAction.error && (
           <Alert severity="error" sx={{ my: 2 }}>
-            {profileError}
+            {profileAction.error}
           </Alert>
         )}
-        {profileSuccess && (
+        {profileAction.success && (
           <Alert severity="success" sx={{ my: 2 }}>
-            {profileSuccess}
+            {profileAction.success}
           </Alert>
         )}
 
@@ -418,9 +406,9 @@ const Profile = () => {
                 <Button
                   type="submit"
                   variant="contained"
-                  disabled={profileLoading}
+                  disabled={profileAction.loading}
                 >
-                  {profileLoading ? (
+                  {profileAction.loading ? (
                     <CircularProgress size={22} />
                   ) : (
                     "Save changes"
@@ -443,14 +431,14 @@ const Profile = () => {
               Change password
             </Typography>
 
-            {passwordError && (
+            {passwordAction.error && (
               <Alert severity="error" sx={{ my: 2 }}>
-                {passwordError}
+                {passwordAction.error}
               </Alert>
             )}
-            {passwordSuccess && (
+            {passwordAction.success && (
               <Alert severity="success" sx={{ my: 2 }}>
-                {passwordSuccess}
+                {passwordAction.success}
               </Alert>
             )}
 
@@ -489,9 +477,9 @@ const Profile = () => {
                 type="submit"
                 variant="outlined"
                 sx={{ mt: 2 }}
-                disabled={passwordLoading}
+                disabled={passwordAction.loading}
               >
-                {passwordLoading ? (
+                {passwordAction.loading ? (
                   <CircularProgress size={22} />
                 ) : (
                   "Update password"
@@ -530,11 +518,11 @@ const Profile = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  background: "linear-gradient(135deg, #2b2b2b, #000)",
+                  background: "linear-gradient(135deg, #2b2b2b, var(--color-ink))",
                   boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
                 }}
               >
-                <GroupsRounded sx={{ color: "#fff", fontSize: 28 }} />
+                <GroupsRounded sx={{ color: "var(--color-paper)", fontSize: 28 }} />
               </Box>
               <Typography
                 variant="body1"
@@ -586,7 +574,7 @@ const Profile = () => {
                   minWidth: 220,
                   "& .MuiOutlinedInput-root": {
                     borderRadius: 2.5,
-                    background: "#fff",
+                    background: "var(--color-paper)",
                     height: 58,
                     fontSize: "1.05rem",
                     transition: "all 180ms ease",
@@ -624,7 +612,7 @@ const Profile = () => {
                   fontSize: "1.02rem",
                 }}
               >
-                {teamLoading ? <CircularProgress size={18} sx={{ color: "#fff" }} /> : "Add member"}
+                {teamLoading ? <CircularProgress size={18} sx={{ color: "var(--color-paper)" }} /> : "Add member"}
               </Button>
             </Box>
 
@@ -708,7 +696,7 @@ const Profile = () => {
                           borderRadius: 3,
                           p: 1.6,
                           pr: { xs: 1.6, sm: 2 },
-                          background: "#fff",
+                          background: "var(--color-paper)",
                           animationDelay: `${Math.min(index, 8) * 60}ms`,
                         }}
                       >
@@ -733,7 +721,7 @@ const Profile = () => {
                               background: getAvatarGradient(
                                 member.username || member.email,
                               ),
-                              color: "#fff",
+                              color: "var(--color-paper)",
                               fontWeight: 700,
                               fontSize: "0.95rem",
                               boxShadow: "0 4px 12px rgba(0,0,0,0.14)",
@@ -814,9 +802,9 @@ const Profile = () => {
             for good. There's no way to restore any of it.
           </DialogContentText>
 
-          {deleteError && (
+          {deleteAction.error && (
             <Alert severity="error" sx={{ mb: 2 }}>
-              {deleteError}
+              {deleteAction.error}
             </Alert>
           )}
 
@@ -838,16 +826,16 @@ const Profile = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDeleteDialog} disabled={deleteLoading}>
+          <Button onClick={closeDeleteDialog} disabled={deleteAction.loading}>
             Cancel
           </Button>
           <Button
             color="error"
             variant="contained"
             onClick={handleDeleteAccount}
-            disabled={!canConfirmDelete || deleteLoading}
+            disabled={!canConfirmDelete || deleteAction.loading}
           >
-            {deleteLoading ? <CircularProgress size={22} /> : "Delete account"}
+            {deleteAction.loading ? <CircularProgress size={22} /> : "Delete account"}
           </Button>
         </DialogActions>
       </Dialog>

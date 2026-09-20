@@ -38,7 +38,7 @@
 
         &.active {
           opacity: 1;
-          border-color: #000;
+          border-color: var(--color-ink);
         }
       }
     }
@@ -68,7 +68,7 @@
       font-weight: 800;
       letter-spacing: -0.01em;
       margin: 0;
-      color: #111;
+      color: var(--color-ink);
     }
 
     .titleRow {
@@ -124,7 +124,7 @@
 
       @media (hover: hover) {
         &:hover {
-          color: #000;
+          color: var(--color-ink);
         }
       }
     }
@@ -138,8 +138,8 @@
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: #000;
-      color: #fff;
+      background: var(--color-ink);
+      color: var(--color-paper);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -168,7 +168,7 @@
 
     .price {
       font-size: 32px;
-      color: #000;
+      color: var(--color-ink);
       font-weight: 800;
     }
 
@@ -206,7 +206,7 @@
         border: none;
         background: none;
         border-radius: 8px;
-        color: #1a1a1a;
+        color: var(--color-ink);
         cursor: pointer;
         font-size: 16px;
         transition: background-color 0.15s ease;
@@ -351,7 +351,7 @@
       right: 0;
       bottom: 0;
       z-index: 800;
-      background: #fff;
+      background: var(--color-paper);
       border-top: 1px solid #eee;
       padding: 12px 20px calc(12px + var(--sab));
       margin: 0;

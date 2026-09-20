@@ -24,8 +24,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #000;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-paper);
 
   svg {
     font-size: 22px;
@@ -193,8 +193,8 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
   &:focus-within {
-    background: #fff;
-    border-color: #000;
+    background: var(--color-paper);
+    border-color: var(--color-ink);
   }
 }
 
@@ -209,7 +209,7 @@
   // reachable on mobile.
   font-size: 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #111;
+  color: var(--color-ink);
   outline: none;
 
   &::placeholder {
@@ -235,7 +235,7 @@
   @media (hover: hover) {
     &:hover {
       background: #eee;
-      color: #000;
+      color: var(--color-ink);
     }
   }
 }
@@ -248,8 +248,8 @@
   margin-top: 14px;
   border: none;
   border-radius: 8px;
-  background: #000;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-paper);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -258,13 +258,13 @@
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background: #1a1a1a;
+      background: var(--color-ink);
     }
   }
 
   &:disabled {
     background: #d8d8d8;
-    color: #fff;
+    color: var(--color-paper);
     cursor: not-allowed;
   }
 }

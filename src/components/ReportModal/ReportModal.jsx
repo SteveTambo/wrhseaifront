@@ -17,12 +17,28 @@ const REASON_MAX_LENGTH = 300;
 const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) => {
   const [reason, setReason] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
+  const dialogRef = React.useRef(null);
+  const previousFocusRef = React.useRef(null);
 
   // Android's back gesture dismisses the modal instead of navigating away
   // from the product/store page behind it. Declared before the early
   // return below so the hook order stays stable across renders -- passing
   // `open` is what makes it inactive while the modal is closed.
   useBackButton(open && !submitting, onClose);
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && !submitting) onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open, onClose, submitting]);
 
   if (!open) return null;
 
@@ -58,13 +74,21 @@ const ReportModal = ({ open, onClose, targetType, targetId, title, reasons }) =>
 
   return (
     <div className="reportModalOverlay" onClick={onClose}>
-      <div className="reportModal" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className="reportModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reportModalTitle"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="reportModalHeader">
           <div className="reportModalTitle">
             <span className="reportModalIcon">
               <FlagOutlinedIcon fontSize="small" />
             </span>
-            <h3>{title}</h3>
+            <h3 id="reportModalTitle">{title}</h3>
           </div>
           <button type="button" onClick={onClose} aria-label="Close">
             ×

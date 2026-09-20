@@ -40,6 +40,7 @@ export default function useDonationPayment({
   const [txSignature, setTxSignature] = useState(null);
   const [pendingRecord, setPendingRecord] = useState(null);
   const idempotencyKeyRef = useRef(null);
+  const submissionRef = useRef(false);
 
   const showError = (message) => {
     setError(message);
@@ -126,6 +127,9 @@ export default function useDonationPayment({
       return false;
     }
 
+    if (submissionRef.current) return false;
+    submissionRef.current = true;
+
     setLoading(true);
     setError(null);
 
@@ -145,6 +149,7 @@ export default function useDonationPayment({
           : "Please connect your wallet first.",
       );
       setLoading(false);
+      submissionRef.current = false;
       return false;
     }
 
@@ -241,6 +246,7 @@ export default function useDonationPayment({
       return false;
     } finally {
       setLoading(false);
+      submissionRef.current = false;
     }
   };
 

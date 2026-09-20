@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatUsdc } from "./money";
+import { formatHbx, formatUsdc } from "./money";
 
 describe("formatUsdc", () => {
   // The bug this was written for: Card.jsx builds a struck-through "was"
@@ -51,5 +51,16 @@ describe("formatUsdc", () => {
     expect(formatUsdc("  12.5  ")).toBe("12.50");
     expect(formatUsdc(-3.5)).toBe("-3.50");
     expect(formatUsdc(1e-9)).toBe("0");
+  });
+});
+
+describe("formatHbx", () => {
+  it("keeps six decimal places for token amounts", () => {
+    expect(formatHbx(12.5)).toBe("12.500000");
+  });
+
+  it("returns a dash for missing or invalid amounts", () => {
+    expect(formatHbx(null)).toBe("—");
+    expect(formatHbx("invalid")).toBe("—");
   });
 });

@@ -1,0 +1,173 @@
+import React from "react";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  createPaymentIntent: vi.fn(),
+  get: vi.fn(),
+  post: vi.fn(),
+  recordOrder: vi.fn(),
+  ensureConnected: vi.fn(),
+  getStoredWalletId: vi.fn(),
+  showToast: vi.fn(),
+  transaction: vi.fn(),
+  connection: {
+    getLatestBlockhash: vi.fn(),
+    sendRawTransaction: vi.fn(),
+    confirmTransaction: vi.fn(),
+  },
+}));
+
+vi.mock("../makePaymentsRequest", () => ({
+  makePaymentsRequest: { get: mocks.get, post: mocks.post },
+}));
+vi.mock("../createPaymentIntent", () => ({
+  createPaymentIntent: mocks.createPaymentIntent,
+}));
+vi.mock("../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
+vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../walletProviders", () => ({
+  ensureConnected: mocks.ensureConnected,
+  getStoredWalletId: mocks.getStoredWalletId,
+  clearStoredWallet: vi.fn(),
+}));
+vi.mock("@solana/web3.js", () => ({
+  Connection: vi.fn(() => mocks.connection),
+  Transaction: { from: mocks.transaction },
+}));
+
+import cartReducer from "../redux/cartReducer";
+import authReducer from "../redux/authSlice";
+import usePaymentFlow from "./usePaymentFlow";
+
+const walletAddress = "wallet-address";
+const products = [
+  { id: 7, title: "Ticket", price: 10, quantity: 1 },
+];
+const customer = { name: "Buyer", email: "buyer@example.com" };
+
+function makeWrapper() {
+  const store = configureStore({ reducer: { cart: cartReducer, auth: authReducer } });
+  return function Wrapper({ children }) {
+    return <Provider store={store}>{children}</Provider>;
+  };
+}
+
+function settlePayment() {
+  mocks.createPaymentIntent.mockResolvedValue({ intentId: "intent-1" });
+  mocks.get.mockResolvedValue({ data: { eligible: true } });
+  mocks.post
+    .mockResolvedValueOnce({ data: { orderId: "order-1", transaction: "dHhy" } })
+    .mockResolvedValueOnce({ data: { success: true } });
+  mocks.recordOrder.mockResolvedValue({});
+  mocks.getStoredWalletId.mockReturnValue("phantom");
+  mocks.ensureConnected.mockResolvedValue({
+    signTransaction: vi.fn(async (transaction) => transaction),
+  });
+  mocks.transaction.mockImplementation(() => ({
+    serialize: () => new Uint8Array([1, 2, 3]),
+  }));
+  mocks.connection.getLatestBlockhash.mockResolvedValue({ blockhash: "fresh" });
+  mocks.connection.confirmTransaction.mockResolvedValue({});
+}
+
+function payArgs() {
+  return {
+    products,
+    customer,
+    detectedCountry: "KE",
+    walletAddress,
+    paymentMethod: "USDC",
+    validationError: null,
+  };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  settlePayment();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("usePaymentFlow", () => {
+  it("rebuilds the blockhash locally after an expired blockhash", async () => {
+    mocks.connection.sendRawTransaction
+      .mockRejectedValueOnce(new Error("blockhash not found"))
+      .mockResolvedValueOnce("signature-1");
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(2);
+    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/webthree/verify-payment",
+      expect.objectContaining({ signature: "signature-1" }),
+    );
+  });
+
+  it("does not retry a real on-chain rejection", async () => {
+    mocks.connection.sendRawTransaction.mockRejectedValue(
+      new Error("insufficient funds"),
+    );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.connection.getLatestBlockhash).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/Payment failed: insufficient funds/);
+  });
+
+  it("ignores a second submit while the first is in flight", async () => {
+    let releaseConnection;
+    mocks.ensureConnected.mockReturnValue(
+      new Promise((resolve) => {
+        releaseConnection = resolve;
+      }),
+    );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    let firstPayment;
+    act(() => {
+      firstPayment = result.current.pay(payArgs());
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await result.current.pay(payArgs());
+    });
+
+    expect(mocks.ensureConnected).toHaveBeenCalledTimes(1);
+    releaseConnection({
+      signTransaction: vi.fn(async (transaction) => transaction),
+    });
+    await act(async () => firstPayment);
+  });
+
+  it("keeps the successful payment visible when recording the order fails", async () => {
+    mocks.connection.sendRawTransaction.mockResolvedValue("signature-2");
+    mocks.recordOrder.mockRejectedValue(new Error("order API unavailable"));
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+    await waitFor(() => expect(result.current.orderRecordFailed).toBe(true));
+
+    expect(result.current.txSignature).toBe("signature-2");
+    expect(result.current.completedOrder).toEqual(
+      expect.objectContaining({ txSignature: "signature-2" }),
+    );
+  });
+});

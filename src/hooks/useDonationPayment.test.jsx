@@ -1,0 +1,144 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  createPaymentIntent: vi.fn(),
+  get: vi.fn(),
+  post: vi.fn(),
+  recordOrder: vi.fn(),
+  ensureConnected: vi.fn(),
+  getStoredWalletId: vi.fn(),
+  showToast: vi.fn(),
+  transaction: vi.fn(),
+  connection: {
+    getLatestBlockhash: vi.fn(),
+    sendRawTransaction: vi.fn(),
+    confirmTransaction: vi.fn(),
+  },
+}));
+
+vi.mock("../makePaymentsRequest", () => ({
+  makePaymentsRequest: { get: mocks.get, post: mocks.post },
+}));
+vi.mock("../createPaymentIntent", () => ({
+  createPaymentIntent: mocks.createPaymentIntent,
+}));
+vi.mock("../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
+vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../walletProviders", () => ({
+  ensureConnected: mocks.ensureConnected,
+  getStoredWalletId: mocks.getStoredWalletId,
+  clearStoredWallet: vi.fn(),
+}));
+vi.mock("@solana/web3.js", () => ({
+  Connection: vi.fn(() => mocks.connection),
+  Transaction: { from: mocks.transaction },
+}));
+
+import useDonationPayment from "./useDonationPayment";
+
+const walletAddress = "donor-wallet";
+const store = { id: 4, name: "Community Store" };
+const customer = { name: "Donor", email: "donor@example.com" };
+
+function setupPayment() {
+  mocks.createPaymentIntent.mockResolvedValue({ intentId: "donation-intent" });
+  mocks.get.mockResolvedValue({ data: { eligible: true } });
+  mocks.post
+    .mockResolvedValueOnce({ data: { orderId: "donation-order", transaction: "dHhy" } })
+    .mockResolvedValueOnce({ data: { success: true } });
+  mocks.recordOrder.mockResolvedValue({});
+  mocks.getStoredWalletId.mockReturnValue("phantom");
+  mocks.ensureConnected.mockResolvedValue({
+    signTransaction: vi.fn(async (transaction) => transaction),
+  });
+  mocks.transaction.mockImplementation(() => ({
+    serialize: () => new Uint8Array([1, 2, 3]),
+  }));
+  mocks.connection.sendRawTransaction.mockResolvedValue("donation-signature");
+  mocks.connection.confirmTransaction.mockResolvedValue({});
+}
+
+function makeProps(validateForm = () => null) {
+  return {
+    store,
+    amount: 12.5,
+    customer,
+    detectedCountry: "KE",
+    validateForm,
+  };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  setupPayment();
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("useDonationPayment", () => {
+  it("creates, verifies, and records a donation payment", async () => {
+    const { result } = renderHook(() => useDonationPayment(makeProps()));
+
+    let success;
+    await act(async () => {
+      success = await result.current.pay(walletAddress);
+    });
+
+    expect(success).toBe(true);
+    expect(mocks.createPaymentIntent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lineItems: [
+          expect.objectContaining({
+            type: "donation",
+            storeId: store.id,
+            unitPriceUsdc: 12.5,
+          }),
+        ],
+      }),
+    );
+    expect(mocks.post).toHaveBeenNthCalledWith(
+      2,
+      "/webthree/verify-payment",
+      expect.objectContaining({ signature: "donation-signature" }),
+    );
+    expect(mocks.recordOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "donation",
+        amountUsdc: 12.5,
+        txSignature: "donation-signature",
+      }),
+    );
+    expect(result.current.txSignature).toBe("donation-signature");
+  });
+
+  it("preserves a paid donation for retry when recording fails", async () => {
+    mocks.recordOrder.mockRejectedValue(new Error("recording unavailable"));
+    const { result } = renderHook(() => useDonationPayment(makeProps()));
+
+    await act(async () => result.current.pay(walletAddress));
+    await waitFor(() => expect(result.current.pendingRecord).not.toBeNull());
+
+    expect(result.current.txSignature).toBe("donation-signature");
+    expect(result.current.error).toMatch(/paid, but we could not record/i);
+    expect(result.current.pendingRecord).toEqual(
+      expect.objectContaining({ txSignature: "donation-signature" }),
+    );
+  });
+
+  it("does not start payment when validation fails", async () => {
+    const { result } = renderHook(() =>
+      useDonationPayment(makeProps(() => "Donation details are incomplete.")),
+    );
+
+    let success;
+    await act(async () => {
+      success = await result.current.pay(walletAddress);
+    });
+
+    expect(success).toBe(false);
+    expect(result.current.error).toBe("Donation details are incomplete.");
+    expect(mocks.ensureConnected).not.toHaveBeenCalled();
+  });
+});

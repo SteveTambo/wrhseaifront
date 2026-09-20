@@ -20,6 +20,7 @@ import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
+import { selectWalletAddress } from "../../redux/walletSlice";
 
 import { Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
@@ -54,7 +55,7 @@ const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
   const dispatch = useDispatch();
 
-  const walletAddress = localStorage.getItem("walletAddress");
+  const walletAddress = useSelector(selectWalletAddress);
 
   // Payment/blockchain execution (intent creation, AML eligibility,
   // build+sign+broadcast, verification, order recording) lives in this
@@ -414,25 +415,25 @@ const Cart = ({ onClose }) => {
             <div className="totals">
               <div className="total">
                 <span>Subtotal</span>
-                <span>${netAmount(products).toFixed(2)} USDC</span>
+                <span>${formatUsdc(netAmount(products))} USDC</span>
               </div>
               <div className="total">
                 <span>VAT (16%)</span>
-                <span>${vatAmount(products).toFixed(2)} USDC</span>
+                <span>${formatUsdc(vatAmount(products))} USDC</span>
               </div>
               <div className="total">
                 <span>Transaction fee (1.6%)</span>
-                <span>${transactionFee(products).toFixed(2)} USDC</span>
+                <span>${formatUsdc(transactionFee(products))} USDC</span>
               </div>
               {isConsignmentOrder(products) && (
                 <div className="total">
                   <span>Supplier settlement (est.)</span>
-                  <span>${totalSupplierAmount(products).toFixed(2)} USDC</span>
+                  <span>${formatUsdc(totalSupplierAmount(products))} USDC</span>
                 </div>
               )}
               <div className="total grandTotal">
                 <span>Total</span>
-                <span>${totalAmount(products).toFixed(2)} USDC</span>
+                <span>${formatUsdc(totalAmount(products))} USDC</span>
               </div>
             </div>
 

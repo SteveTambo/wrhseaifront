@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Connection, Transaction } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
@@ -24,6 +24,7 @@ function isBlockhashExpiredError(error) {
 export default function useIntentPayment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const submissionRef = useRef(false);
 
   const payIntent = async ({
     intentId,
@@ -42,6 +43,9 @@ export default function useIntentPayment() {
       return false;
     }
 
+    if (submissionRef.current) return false;
+    submissionRef.current = true;
+
     setLoading(true);
     let provider;
     try {
@@ -59,6 +63,7 @@ export default function useIntentPayment() {
           : "Please connect your wallet first.",
       );
       setLoading(false);
+      submissionRef.current = false;
       return false;
     }
 
@@ -142,6 +147,7 @@ export default function useIntentPayment() {
       return false;
     } finally {
       setLoading(false);
+      submissionRef.current = false;
     }
   };
 

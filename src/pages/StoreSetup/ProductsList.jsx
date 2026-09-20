@@ -89,8 +89,12 @@ const ProductsList = () => {
     if (!btn) return;
     setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
     // Third tab can sit off-screen on a narrow phone until scrolled to —
-    // bring it fully into view whenever it becomes the active one.
-    btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // bring it fully into view whenever it becomes the active one. Some test
+    // environments provide a mock button without the browser DOM API, so guard
+    // the call instead of assuming scrollIntoView always exists.
+    if (typeof btn.scrollIntoView === "function") {
+      btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }, [tab]);
 
   useEffect(() => {

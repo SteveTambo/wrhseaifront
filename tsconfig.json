@@ -34,6 +34,7 @@
     "src/redux/cartReducer.js",
     "src/redux/authSlice.js",
     "src/config.js",
-    "src/createPaymentIntent.ts"
+    "src/createPaymentIntent.ts",
+    "src/api/marketplaceApi.ts"
   ]
 }

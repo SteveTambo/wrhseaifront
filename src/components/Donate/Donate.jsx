@@ -24,9 +24,7 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
-import {
-  getActiveProvider,
-} from "../../walletProviders";
+import { getActiveProvider } from "../../walletProviders";
 import useDonationPayment from "../../hooks/useDonationPayment";
 import DonationDialog from "./DonationDialog";
 import { detectCountry } from "../../lib/detectCountry";
@@ -177,7 +175,8 @@ const Donate = ({ store }) => {
     amount: parsedAmount,
     customer,
     detectedCountry,
-    validateForm: () => (!amountValid ? "Enter a valid donation amount." : validateForm()),
+    validateForm: () =>
+      !amountValid ? "Enter a valid donation amount." : validateForm(),
   });
 
   const handlePayment = async () => {

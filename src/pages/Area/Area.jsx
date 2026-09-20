@@ -10,7 +10,7 @@ import CardSkeleton from "../../components/Card/CardSkeleton";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
-import useFetch from "../../hooks/useFetch";
+import { makeRequest } from "../../makeRequest";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -31,7 +31,6 @@ const STORE_SCROLL_STEP = 400;
 const Area = () => {
   const { slug } = useParams();
 
-  const [stores, setStores] = useState(null);
   const storeScrollerRef = useRef(null);
 
   // Gates which stores (and their products) are even visible here — a
@@ -80,20 +79,13 @@ const Area = () => {
   });
   const area = areas.find((candidate) => candidate.slug === slug) || null;
 
-  useEffect(() => {
-    if (buyerCountry === undefined) return;
-    let cancelled = false;
-    fetchStores({ areaSlug: slug, buyerCountry })
-      .then((data) => {
-        if (!cancelled) setStores(data);
-      })
-      .catch(() => {
-        if (!cancelled) setStores([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, buyerCountry]);
+  const storesQuery = useQuery({
+    queryKey: ["stores", { areaSlug: slug, buyerCountry }],
+    queryFn: () => fetchStores({ areaSlug: slug, buyerCountry }),
+    enabled: buyerCountry !== undefined,
+    retry: false,
+  });
+  const stores = useMemo(() => storesQuery.data || [], [storesQuery.data]);
 
   // Reset the category/sub-category selection on area change — a
   // category id selected while browsing one area has no meaning in
@@ -111,29 +103,53 @@ const Area = () => {
     return map;
   }, [stores]);
 
-  const { data: categories } = useFetch("/categories", {
-    areaSlug: slug,
-    sort: "title:asc",
+  const categoriesQuery = useQuery({
+    queryKey: ["categories", { areaSlug: slug }],
+    queryFn: async () => {
+      const { data } = await makeRequest.get("/categories", {
+        params: { areaSlug: slug, sort: "title:asc" },
+      });
+      return data.data;
+    },
+    retry: false,
   });
-  const { data: subCategories } = useFetch("/sub-categories", {
-    areaSlug: slug,
-    sort: "title:asc",
+  const subCategoriesQuery = useQuery({
+    queryKey: ["subCategories", { areaSlug: slug }],
+    queryFn: async () => {
+      const { data } = await makeRequest.get("/sub-categories", {
+        params: { areaSlug: slug, sort: "title:asc" },
+      });
+      return data.data;
+    },
+    retry: false,
   });
 
-  const {
-    data: products,
-    loading: productsLoading,
-    error: productsError,
-  } = useFetch("/products", {
+  const productParams = {
     areaSlug: slug,
-    ...(buyerCountry && { buyerCountry }),
+    buyerCountry,
     ...(activeCategoryId !== null && { categoryIds: activeCategoryId }),
     ...(selectedSubCats.length > 0 && {
       subCategoryIds: selectedSubCats.join(","),
     }),
     ...(maxPrice && { maxPrice }),
     sort: `price:${sort}`,
+  };
+  const productsQuery = useQuery({
+    queryKey: ["products", productParams],
+    queryFn: async () => {
+      const { data } = await makeRequest.get("/products", {
+        params: productParams,
+      });
+      return data.data;
+    },
+    enabled: buyerCountry !== undefined,
+    retry: false,
   });
+  const categories = categoriesQuery.data;
+  const subCategories = subCategoriesQuery.data;
+  const products = productsQuery.data;
+  const productsLoading = productsQuery.isPending || productsQuery.isFetching;
+  const productsError = productsQuery.isError;
 
   return (
     <div className="areaPage">
@@ -162,7 +178,7 @@ const Area = () => {
               </div>
             )}
           </div>
-          {stores === null ? (
+          {buyerCountry === undefined || storesQuery.isPending ? (
             // Darker base/highlight — the default light skeleton shimmer
             // reads as a glow against .areaHero's own dark red-black bg.
             <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">

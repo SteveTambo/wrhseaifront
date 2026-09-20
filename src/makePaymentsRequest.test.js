@@ -29,11 +29,7 @@ describe("makePaymentsRequest", () => {
       baseURL: "http://localhost:1338/api",
       timeout: 20000,
     });
-    expect(mocks.attachRetry).toHaveBeenCalledWith(
-      makePaymentsRequest,
-    );
-    expect(mocks.attachNormalizer).toHaveBeenCalledWith(
-      makePaymentsRequest,
-    );
+    expect(mocks.attachRetry).toHaveBeenCalledWith(makePaymentsRequest);
+    expect(mocks.attachNormalizer).toHaveBeenCalledWith(makePaymentsRequest);
   });
 });

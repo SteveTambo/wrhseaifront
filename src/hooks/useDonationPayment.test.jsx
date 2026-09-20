@@ -45,7 +45,9 @@ function setupPayment() {
   mocks.createPaymentIntent.mockResolvedValue({ intentId: "donation-intent" });
   mocks.get.mockResolvedValue({ data: { eligible: true } });
   mocks.post
-    .mockResolvedValueOnce({ data: { orderId: "donation-order", transaction: "dHhy" } })
+    .mockResolvedValueOnce({
+      data: { orderId: "donation-order", transaction: "dHhy" },
+    })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.recordOrder.mockResolvedValue({});
   mocks.getStoredWalletId.mockReturnValue("phantom");

@@ -27,7 +27,9 @@ export const rootReducer = combineReducers({
 });
 
 export function createAppStore({ preloadedState, persist = false } = {}) {
-  const reducer = persist ? persistReducer(persistConfig, rootReducer) : rootReducer;
+  const reducer = persist
+    ? persistReducer(persistConfig, rootReducer)
+    : rootReducer;
 
   return configureStore({
     reducer,

@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+export const catalogIdentifierSchema = z.union([z.string(), z.number()]);
+export const catalogNumberSchema = z.coerce.number().finite();
+
+export const merchantProductSchema = z
+  .object({
+    id: catalogIdentifierSchema,
+    title: z.string().optional(),
+    description: z.string().nullable().optional(),
+    price: catalogNumberSchema.optional(),
+    quantity: catalogNumberSchema.optional(),
+    tenantSlug: z.string().optional(),
+    categories: z.array(z.record(z.string(), z.unknown())).optional(),
+    subCategories: z.array(z.record(z.string(), z.unknown())).optional(),
+  })
+  .passthrough();
+
+export const merchantCategorySchema = z
+  .object({
+    id: catalogIdentifierSchema,
+    title: z.string().optional(),
+    areaId: catalogIdentifierSchema.nullable().optional(),
+    img: z.string().nullable().optional(),
+  })
+  .passthrough();
+
+export const merchantSubCategorySchema = z
+  .object({
+    id: catalogIdentifierSchema,
+    title: z.string().optional(),
+    categoryId: catalogIdentifierSchema.nullable().optional(),
+  })
+  .passthrough();
+
+export type MerchantProduct = z.infer<typeof merchantProductSchema>;
+export type MerchantCategory = z.infer<typeof merchantCategorySchema>;
+export type MerchantSubCategory = z.infer<typeof merchantSubCategorySchema>;
+
+export function parseList<T>(
+  data: unknown,
+  schema: z.ZodType<T>,
+): T[] {
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray((data as { data?: unknown })?.data)
+      ? (data as { data: unknown[] }).data
+      : Array.isArray((data as { products?: unknown })?.products)
+        ? (data as { products: unknown[] }).products
+        : Array.isArray((data as { items?: unknown })?.items)
+          ? (data as { items: unknown[] }).items
+          : [];
+  return z.array(schema).parse(list);
+}

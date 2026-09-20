@@ -566,8 +566,10 @@ const Profile = () => {
                       key={member.id}
                       sx={{
                         display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
                         justifyContent: "space-between",
-                        alignItems: "center",
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        gap: { xs: 1.5, sm: 0 },
                         border: 1,
                         borderColor: "rgba(17,17,17,0.14)",
                         borderRadius: 3,
@@ -580,7 +582,7 @@ const Profile = () => {
                           content: '""',
                           position: "absolute",
                           left: 16,
-                          top: "50%",
+                          top: { xs: 22, sm: "50%" },
                           transform: "translateY(-50%)",
                           width: 10,
                           height: 10,
@@ -590,13 +592,13 @@ const Profile = () => {
                         },
                       }}
                     >
-                      <Box>
+                      <Box sx={{ minWidth: 0, maxWidth: "100%" }}>
                         <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: "-0.03em" }}>
                           {member.username}
                         </Typography>
                         <Typography
                           variant="body2"
-                          sx={{ color: "text.secondary" }}
+                          sx={{ color: "text.secondary", overflowWrap: "anywhere" }}
                         >
                           {member.email}
                         </Typography>
@@ -608,7 +610,8 @@ const Profile = () => {
                         onClick={() => handleRemoveTeamMember(member.id)}
                         sx={{
                           borderRadius: "999px",
-                          minWidth: 140,
+                          width: { xs: "100%", sm: "auto" },
+                          minWidth: { xs: "auto", sm: 140 },
                           borderColor: "rgba(17,17,17,0.8)",
                           color: "rgba(17,17,17,0.9)",
                           fontWeight: 600,

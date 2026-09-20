@@ -1,9 +1,28 @@
 import React from "react";
-import { DialogContent, DialogActions, Button, Typography, Box, Alert, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import {
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+  Box,
+  Alert,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { formatHbx, formatUsdc } from "../../lib/money";
-import { netAmount, vatAmount, transactionFee, totalAmount, hbxAmount, isConsignmentOrder, totalSupplierAmount } from "../../lib/orderTotals";
+import {
+  netAmount,
+  vatAmount,
+  transactionFee,
+  totalAmount,
+  hbxAmount,
+  isConsignmentOrder,
+  totalSupplierAmount,
+} from "../../lib/orderTotals";
 
 export default function CartMethodStep({
   walletAddress,

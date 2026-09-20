@@ -1,5 +1,6 @@
 import axios from "axios";
 import { attachApiErrorNormalizer } from "./lib/apiError";
+import { getCreateIntentUrl } from "./config";
 
 // ─── createPaymentIntent ───────────────────────────────────────────────────
 // The multitenant payments backend (ivanatenant) requires every order to
@@ -100,7 +101,7 @@ export async function createPaymentIntent({
   merchantReference,
   idempotencyKey,
 }) {
-  const url = import.meta.env.VITE_CREATE_INTENT_URL;
+  const url = getCreateIntentUrl();
   if (!url) {
     throw new Error(
       "VITE_CREATE_INTENT_URL is not set. Point it at your apiwrhse deployment's /api/webthree/create-payment-intent route.",

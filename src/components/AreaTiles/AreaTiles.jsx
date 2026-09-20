@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import "./AreaTiles.scss";
 import { fetchAreas } from "../../api/marketplaceApi";
 
@@ -9,13 +10,11 @@ import { fetchAreas } from "../../api/marketplaceApi";
 // change. Replaces the old hardcoded Categories.jsx tiles, which linked
 // to specific category ids from the pre-multitenant single-tenant data.
 const AreaTiles = () => {
-  const [areas, setAreas] = useState(null);
-
-  useEffect(() => {
-    fetchAreas()
-      .then(setAreas)
-      .catch(() => setAreas([]));
-  }, []);
+  const { data: areas } = useQuery({
+    queryKey: ["areas"],
+    queryFn: fetchAreas,
+    staleTime: 5 * 60 * 1000,
+  });
 
   if (!areas || areas.length === 0) return null;
 

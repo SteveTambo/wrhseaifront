@@ -1,5 +1,9 @@
 import { scanIds } from "../lib/scanIds";
 import { writeClient, withAccount } from "./storeApiClient";
+import {
+  paginatedTicketsSchema,
+  parseScanResponse,
+} from "./storeOperationsSchemas";
 
 export async function fetchMyTickets({
   status,
@@ -22,12 +26,12 @@ export async function fetchMyTickets({
       pageSize,
     },
   });
-  return {
+  return paginatedTicketsSchema.parse({
     tickets: data.data,
     page: data.page,
     pageSize: data.pageSize,
     totalCount: data.totalCount,
-  };
+  });
 }
 
 export async function fetchTicketEvents() {
@@ -46,7 +50,7 @@ export async function archiveUsedTickets() {
     {},
     withAccount,
   );
-  return data.archivedCount;
+  return parseScanResponse(data).archivedCount;
 }
 
 export async function archiveUnusedTickets() {
@@ -55,7 +59,7 @@ export async function archiveUnusedTickets() {
     {},
     withAccount,
   );
-  return data.archivedCount;
+  return parseScanResponse(data).archivedCount;
 }
 
 export async function fetchTicketByCode(code) {
@@ -84,7 +88,7 @@ export async function markTicketAdmitted(code) {
     {},
     withAccount,
   );
-  return data;
+  return parseScanResponse(data);
 }
 
 export async function unredeemTicket(code) {
@@ -93,7 +97,7 @@ export async function unredeemTicket(code) {
     {},
     withAccount,
   );
-  return data;
+  return parseScanResponse(data);
 }
 
 async function postScan(kind, code, path) {
@@ -102,7 +106,7 @@ async function postScan(kind, code, path) {
   try {
     const { data } = await writeClient.post(path, { scanId }, withAccount);
     scanIds.settle(key);
-    return data;
+    return parseScanResponse(data);
   } catch (error) {
     if (error?.response) scanIds.settle(key);
     throw error;

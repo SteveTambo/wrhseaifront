@@ -37,6 +37,7 @@
     "src/createPaymentIntent.ts",
     "src/api/marketplaceApi.ts",
     "src/api/storeProfileApi.ts",
-    "src/api/storeCatalogSchemas.ts"
+    "src/api/storeCatalogSchemas.ts",
+    "src/api/storeOperationsSchemas.ts"
   ]
 }

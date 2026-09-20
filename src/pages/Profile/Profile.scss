@@ -1,0 +1,103 @@
+// Animations and flourishes for the Account settings page, layered on top
+// of the shared .authCard/.authPage rules in Signup.scss. Scoped to this
+// page only — nothing here is reused elsewhere, unlike authControls.
+
+@keyframes tabPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes teamRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes teamRowOut {
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateX(6px);
+  }
+}
+
+@keyframes teamIconFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+@keyframes teamGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 45, 45, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(217, 45, 45, 0.06);
+  }
+}
+
+// Switching between "Account settings" and "My team" fades/slides the new
+// panel in instead of just snapping to it.
+.teamPanel {
+  animation: tabPanelIn 0.35s ease;
+}
+
+// The little rounded-square/circle icons (form header, empty state) get a
+// slow idle float so the panel doesn't feel static even before the user
+// does anything.
+.teamIntroIcon {
+  animation: teamIconFloat 4.5s ease-in-out infinite;
+}
+
+// The add-member form gently pulses its border while a field inside it is
+// focused, echoing the red focus ring on the input itself.
+.teamAddCard {
+  &:focus-within {
+    animation: teamGlow 2.2s ease-in-out infinite;
+  }
+}
+
+// Each member row animates in on mount (staggered via inline
+// animation-delay set per-row in the component) and lifts slightly on
+// hover so the list feels tactile rather than flat.
+.teamMemberRow {
+  animation: teamRowIn 0.35s ease backwards;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(17, 17, 17, 0.08);
+      border-color: rgba(17, 17, 17, 0.2);
+    }
+  }
+
+  // Applied for ~220ms while a member is being removed, timed to match the
+  // setTimeout in Profile.jsx that actually drops the row from state.
+  &.teamMemberRowLeaving {
+    animation: teamRowOut 0.22s ease forwards;
+    pointer-events: none;
+  }
+}
+
+.teamEmptyState {
+  animation: tabPanelIn 0.4s ease;
+}

@@ -35,6 +35,7 @@
     "src/redux/authSlice.js",
     "src/config.js",
     "src/createPaymentIntent.ts",
-    "src/api/marketplaceApi.ts"
+    "src/api/marketplaceApi.ts",
+    "src/api/storeProfileApi.ts"
   ]
 }

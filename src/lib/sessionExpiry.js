@@ -21,23 +21,29 @@
 
 export const SESSION_ENDED = "SESSION_ENDED";
 
+/** @type {(() => void)|null} */
 let handler = null;
 
 // Registered once, from main.jsx, which is the only place that holds the
 // persisted store. Server rendering never registers one.
+/** @param {() => void} fn */
 export function onSessionEnded(fn) {
   handler = fn;
 }
 
+/** @param {{ response?: { data?: { code?: string } } }} error */
 export function isSessionEnded(error) {
   return error?.response?.data?.code === SESSION_ENDED;
 }
 
+/** @param {{ interceptors: { response: { use: Function } } }} client */
 export function attachSessionExpiry(client) {
-  client.interceptors.response.use(undefined, (error) => {
+  /** @type {(error: { response?: { data?: { code?: string } } }) => Promise<never>} */
+  const handleError = (error) => {
     if (isSessionEnded(error) && handler) handler();
     // The caller still gets the rejection, so its own loading state ends.
     return Promise.reject(error);
-  });
+  };
+  client.interceptors.response.use(undefined, handleError);
   return client;
 }

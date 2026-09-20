@@ -33,3 +33,13 @@ export async function fetchPrivateStore(shareToken, { buyerCountry } = {}) {
   const { data } = await makeRequest.get(`/stores/private/${shareToken}`, { params: { buyerCountry } });
   return data.data;
 }
+
+export async function fetchProducts(params = {}) {
+  const { data } = await makeRequest.get("/products", { params });
+  return data.data;
+}
+
+export async function fetchCatalog(path, params = {}) {
+  const { data } = await makeRequest.get(path, { params });
+  return data.data;
+}

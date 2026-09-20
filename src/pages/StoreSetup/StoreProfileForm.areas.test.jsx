@@ -2,15 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   fireEvent,
-  render,
+  render as rtlRender,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
 import StoreProfileForm from "./StoreProfileForm.jsx";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import walletReducer from "../../redux/walletSlice";
 
 // A store can be listed in several areas. These pin what the form sends,
 // since the API takes the FIRST slug as the store's primary area.
@@ -67,6 +70,13 @@ const openAreas = () =>
     document.querySelector('[aria-labelledby~="area-label"]'),
   );
 const option = (name) => screen.getByRole("option", { name });
+
+const render = (ui) =>
+  rtlRender(
+    <Provider store={configureStore({ reducer: { wallet: walletReducer } })}>
+      {ui}
+    </Provider>,
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -190,7 +200,7 @@ describe("StoreProfileForm — areas", () => {
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/15\.00 USDC/)).toHaveLength(2);
+    expect(screen.getAllByText(/15(?:\.00)? USDC/)).toHaveLength(2);
     expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });

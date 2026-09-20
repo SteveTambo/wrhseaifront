@@ -53,4 +53,3 @@ function getServerSnapshot() {
 export function useToasts() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
-

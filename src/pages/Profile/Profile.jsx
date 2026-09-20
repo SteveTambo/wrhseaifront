@@ -326,9 +326,9 @@ const Profile = () => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <Box className="authPage">
+    <Box className="authPage profilePage">
       <Box className="authCard" sx={{ maxWidth: 720 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography variant="h5" gutterBottom sx={{ fontSize: "1.25rem" }}>
           Account settings
         </Typography>
 
@@ -506,15 +506,15 @@ const Profile = () => {
             </Button>
           </Box>
         ) : (
-          <Stack spacing={3} className="teamPanel" sx={{ position: "relative" }}>
+          <Stack spacing={2} className="teamPanel" sx={{ position: "relative" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
               <Box
                 className="teamIntroIcon"
                 sx={{
-                  width: 52,
-                  height: 52,
+                  width: 44,
+                  height: 44,
                   flexShrink: 0,
-                  borderRadius: "16px",
+                  borderRadius: "12px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -522,13 +522,13 @@ const Profile = () => {
                   boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
                 }}
               >
-                <GroupsRounded sx={{ color: "var(--color-paper)", fontSize: 28 }} />
+                <GroupsRounded sx={{ color: "var(--color-paper)", fontSize: 24 }} />
               </Box>
               <Typography
                 variant="body1"
                 sx={{
                   color: "rgba(17,17,17,0.72)",
-                  fontSize: "1.02rem",
+                  fontSize: "0.9rem",
                   lineHeight: 1.5,
                   letterSpacing: "-0.01em",
                 }}
@@ -550,8 +550,8 @@ const Profile = () => {
                 gap: 1.5,
                 flexWrap: "wrap",
                 alignItems: "stretch",
-                p: 2,
-                borderRadius: 4,
+                p: 1.5,
+                borderRadius: 1.5,
                 border: "1px solid rgba(17,17,17,0.1)",
                 background:
                   "linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0))",
@@ -575,8 +575,8 @@ const Profile = () => {
                   "& .MuiOutlinedInput-root": {
                     borderRadius: 2.5,
                     background: "var(--color-paper)",
-                    height: 58,
-                    fontSize: "1.05rem",
+                    height: 48,
+                    fontSize: "0.9rem",
                     transition: "all 180ms ease",
                     "& fieldset": {
                       borderColor: "rgba(17,17,17,0.16)",
@@ -603,13 +603,13 @@ const Profile = () => {
                 }
                 disabled={teamLoading || !teamMemberUsername.trim()}
                 sx={{
-                  minWidth: 180,
-                  height: 58,
-                  borderRadius: "999px",
-                  px: 3,
+                  minWidth: 150,
+                  height: 48,
+                  borderRadius: "10px",
+                  px: 2,
                   fontWeight: 700,
                   textTransform: "none",
-                  fontSize: "1.02rem",
+                  fontSize: "0.9rem",
                 }}
               >
                 {teamLoading ? <CircularProgress size={18} sx={{ color: "var(--color-paper)" }} /> : "Add member"}
@@ -627,7 +627,7 @@ const Profile = () => {
               >
                 <Typography
                   variant="h5"
-                  sx={{ fontWeight: 800, letterSpacing: "-0.03em" }}
+                  sx={{ fontWeight: 800, letterSpacing: "-0.03em", fontSize: "1.25rem" }}
                 >
                   Team members
                 </Typography>
@@ -647,9 +647,9 @@ const Profile = () => {
                   className="teamEmptyState"
                   sx={{
                     textAlign: "center",
-                    py: 5,
+                    py: 4,
                     px: 3,
-                    borderRadius: 4,
+                    borderRadius: 1.5,
                     border: "1.5px dashed rgba(17,17,17,0.16)",
                     background: "rgba(17,17,17,0.015)",
                   }}
@@ -657,8 +657,8 @@ const Profile = () => {
                   <Box
                     className="teamIntroIcon"
                     sx={{
-                      width: 56,
-                      height: 56,
+                      width: 48,
+                      height: 48,
                       mx: "auto",
                       mb: 1.5,
                       borderRadius: "50%",
@@ -668,9 +668,9 @@ const Profile = () => {
                       background: "rgba(17,17,17,0.06)",
                     }}
                   >
-                    <GroupsRounded sx={{ color: "rgba(17,17,17,0.4)", fontSize: 28 }} />
+                      <GroupsRounded sx={{ color: "rgba(17,17,17,0.4)", fontSize: 24 }} />
                   </Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}>
                     No team members yet
                   </Typography>
                   <Typography variant="body2" sx={{ color: "text.secondary" }}>
@@ -679,7 +679,7 @@ const Profile = () => {
                   </Typography>
                 </Box>
               ) : (
-                <Stack spacing={1.5}>
+                <Stack spacing={1}>
                   {teamMembers.map((member, index) => {
                     const isRemoving = removingId === member.id;
                     return (
@@ -693,9 +693,9 @@ const Profile = () => {
                           alignItems: { xs: "flex-start", sm: "center" },
                           gap: { xs: 1.5, sm: 2 },
                           border: "1px solid rgba(17,17,17,0.1)",
-                          borderRadius: 3,
-                          p: 1.6,
-                          pr: { xs: 1.6, sm: 2 },
+                          borderRadius: 1.5,
+                          p: 1.25,
+                          pr: { xs: 1.25, sm: 1.5 },
                           background: "var(--color-paper)",
                           animationDelay: `${Math.min(index, 8) * 60}ms`,
                         }}
@@ -711,8 +711,8 @@ const Profile = () => {
                         >
                           <Box
                             sx={{
-                              width: 44,
-                              height: 44,
+                              width: 40,
+                              height: 40,
                               flexShrink: 0,
                               borderRadius: "50%",
                               display: "flex",
@@ -723,7 +723,7 @@ const Profile = () => {
                               ),
                               color: "var(--color-paper)",
                               fontWeight: 700,
-                              fontSize: "0.95rem",
+                              fontSize: "0.8rem",
                               boxShadow: "0 4px 12px rgba(0,0,0,0.14)",
                             }}
                           >
@@ -732,7 +732,7 @@ const Profile = () => {
                           <Box sx={{ minWidth: 0 }}>
                             <Typography
                               variant="subtitle1"
-                              sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.25 }}
+                              sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.25, fontSize: "0.9rem" }}
                             >
                               {member.username}
                             </Typography>
@@ -756,7 +756,7 @@ const Profile = () => {
                               onClick={() => handleRemoveTeamMember(member.id)}
                               disabled={isRemoving}
                               sx={{
-                                borderRadius: "999px",
+                                borderRadius: "8px",
                                 width: { xs: "100%", sm: "auto" },
                                 minWidth: { xs: "auto", sm: 140 },
                                 fontWeight: 600,

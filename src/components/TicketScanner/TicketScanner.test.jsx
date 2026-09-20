@@ -21,16 +21,16 @@ describe("TicketScanner", () => {
     // Reset mocks
     mockTrackStop = vi.fn();
     mockGetUserMedia = vi.fn().mockResolvedValue({
-      getTracks: () => [{ stop: mockTrackStop }]
+      getTracks: () => [{ stop: mockTrackStop }],
     });
 
     // Stub navigator.mediaDevices
     Object.defineProperty(global.navigator, "mediaDevices", {
       value: {
-        getUserMedia: mockGetUserMedia
+        getUserMedia: mockGetUserMedia,
       },
       writable: true,
-      configurable: true
+      configurable: true,
     });
 
     // Mock HTMLVideoElement.play
@@ -55,7 +55,7 @@ describe("TicketScanner", () => {
       Object.defineProperty(global.navigator, "mediaDevices", {
         value: undefined,
         writable: true,
-        configurable: true
+        configurable: true,
       });
       expect(isScanSupported()).toBe(false);
     });
@@ -68,12 +68,14 @@ describe("TicketScanner", () => {
     });
 
     it("requests camera access when opened", async () => {
-      render(<TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />);
-      
+      render(
+        <TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />,
+      );
+
       expect(mockGetUserMedia).toHaveBeenCalledWith({
-        video: { facingMode: { ideal: "environment" } }
+        video: { facingMode: { ideal: "environment" } },
       });
-      
+
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1);
       });
@@ -85,7 +87,9 @@ describe("TicketScanner", () => {
       error.name = "NotAllowedError";
       mockGetUserMedia.mockRejectedValueOnce(error);
 
-      render(<TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />);
+      render(
+        <TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />,
+      );
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1);
@@ -97,7 +101,9 @@ describe("TicketScanner", () => {
     it("shows generic error if camera fails for other reasons", async () => {
       mockGetUserMedia.mockRejectedValueOnce(new Error("Unknown error"));
 
-      render(<TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />);
+      render(
+        <TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />,
+      );
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1);
@@ -109,9 +115,9 @@ describe("TicketScanner", () => {
   describe("decoding logic", () => {
     const triggerDetectionInterval = async (videoReadyState = 2) => {
       // Fake video readyState so the interval proceeds
-      Object.defineProperty(window.HTMLMediaElement.prototype, 'readyState', {
+      Object.defineProperty(window.HTMLMediaElement.prototype, "readyState", {
         get: () => videoReadyState,
-        configurable: true
+        configurable: true,
       });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
@@ -121,11 +127,13 @@ describe("TicketScanner", () => {
     it("uses BarcodeDetector if available natively", async () => {
       const mockDetect = vi.fn().mockResolvedValue([{ rawValue: "QR_123" }]);
       global.BarcodeDetector = vi.fn().mockImplementation(() => ({
-        detect: mockDetect
+        detect: mockDetect,
       }));
 
       const onDetected = vi.fn();
-      render(<TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />);
+      render(
+        <TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />,
+      );
 
       // Wait for camera to initialize
       await act(async () => {
@@ -135,7 +143,9 @@ describe("TicketScanner", () => {
 
       await triggerDetectionInterval();
 
-      expect(global.BarcodeDetector).toHaveBeenCalledWith({ formats: ["qr_code"] });
+      expect(global.BarcodeDetector).toHaveBeenCalledWith({
+        formats: ["qr_code"],
+      });
       expect(mockDetect).toHaveBeenCalled();
       expect(onDetected).toHaveBeenCalledWith("QR_123");
       expect(mockTrackStop).toHaveBeenCalled(); // Stops camera after detection
@@ -155,11 +165,19 @@ describe("TicketScanner", () => {
       });
 
       // Provide non-zero dimensions to pass the 0-check
-      Object.defineProperty(window.HTMLVideoElement.prototype, 'videoWidth', { value: 640, configurable: true });
-      Object.defineProperty(window.HTMLVideoElement.prototype, 'videoHeight', { value: 480, configurable: true });
+      Object.defineProperty(window.HTMLVideoElement.prototype, "videoWidth", {
+        value: 640,
+        configurable: true,
+      });
+      Object.defineProperty(window.HTMLVideoElement.prototype, "videoHeight", {
+        value: 480,
+        configurable: true,
+      });
 
       const onDetected = vi.fn();
-      render(<TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />);
+      render(
+        <TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />,
+      );
 
       // Wait for camera initialization (which includes the async dynamic import)
       await act(async () => {
@@ -175,16 +193,18 @@ describe("TicketScanner", () => {
     });
 
     it("stops stream tracks on unmount", async () => {
-      const { unmount } = render(<TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />);
-      
+      const { unmount } = render(
+        <TicketScanner open={true} onDetected={vi.fn()} onClose={vi.fn()} />,
+      );
+
       // Wait for camera to initialize
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1);
       });
       expect(mockPlay).toHaveBeenCalled();
-      
+
       unmount();
-      
+
       expect(mockTrackStop).toHaveBeenCalled();
     });
 
@@ -196,11 +216,13 @@ describe("TicketScanner", () => {
         });
       });
       global.BarcodeDetector = vi.fn().mockImplementation(() => ({
-        detect: mockDetect
+        detect: mockDetect,
       }));
 
       const onDetected = vi.fn();
-      render(<TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />);
+      render(
+        <TicketScanner open={true} onDetected={onDetected} onClose={vi.fn()} />,
+      );
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1);
@@ -209,12 +231,12 @@ describe("TicketScanner", () => {
 
       // Advance by 250ms -> starts first decode
       await triggerDetectionInterval();
-      
+
       // Advance by another 250ms -> interval fires again but should skip because decodingRef is true
       await triggerDetectionInterval();
-      
+
       // Advance past the 500ms mark to resolve the first decode
-      await vi.advanceTimersByTimeAsync(300); 
+      await vi.advanceTimersByTimeAsync(300);
 
       expect(mockDetect).toHaveBeenCalledTimes(1);
       expect(onDetected).toHaveBeenCalledWith("SLOW_QR");

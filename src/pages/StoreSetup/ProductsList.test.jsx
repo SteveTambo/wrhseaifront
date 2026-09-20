@@ -85,8 +85,12 @@ describe("ProductsList", () => {
   });
 
   it("keeps the product list visible if team/shared fetches fail", async () => {
-    mockFetchSharedProducts.mockRejectedValueOnce(new Error("Request failed with status code 500"));
-    mockFetchTeamMembers.mockRejectedValueOnce(new Error("Request failed with status code 500"));
+    mockFetchSharedProducts.mockRejectedValueOnce(
+      new Error("Request failed with status code 500"),
+    );
+    mockFetchTeamMembers.mockRejectedValueOnce(
+      new Error("Request failed with status code 500"),
+    );
 
     render(
       <MemoryRouter>
@@ -96,7 +100,9 @@ describe("ProductsList", () => {
 
     expect(await screen.findByText("Main product")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Shared with me" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Shared with me" }),
+    );
 
     expect(
       await screen.findByText("No products shared with you yet."),
@@ -118,7 +124,9 @@ describe("ProductsList", () => {
 
     const select = await screen.findByRole("combobox");
     await userEvent.click(select);
-    await userEvent.click(screen.getByRole("option", { name: "legacy teammate" }));
+    await userEvent.click(
+      screen.getByRole("option", { name: "legacy teammate" }),
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Share" }));
 

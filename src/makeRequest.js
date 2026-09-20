@@ -2,6 +2,7 @@ import axios from "axios";
 import { attachSessionExpiry } from "./lib/sessionExpiry";
 import { attachIdempotentRetry } from "./lib/httpRetry";
 import { attachApiErrorNormalizer } from "./lib/apiError";
+import { config } from "./config";
 
 // withCredentials: true sends the httpOnly `token` cookie set by
 // /auth/login and /auth/register on every request — that's what
@@ -18,7 +19,7 @@ import { attachApiErrorNormalizer } from "./lib/apiError";
 // marketplace-wide homepage feed passes neither. Callers pass whatever
 // scoping they need directly as params.
 export const makeRequest = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: config.apiUrl,
   withCredentials: true,
   // Hardening: bound how long a hung request can block a caller's loading
   // state. Every route on this client is an ordinary request/response API

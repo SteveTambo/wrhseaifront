@@ -3,6 +3,7 @@ import { Connection, Transaction } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
+import { config } from "../config";
 import {
   clearStoredWallet,
   ensureConnected,
@@ -11,7 +12,7 @@ import {
 
 const MAX_BLOCKHASH_RETRIES = 2;
 const solanaConnection = new Connection(
-  import.meta.env.VITE_SOLANA_RPC,
+  config.solanaRpc,
   "confirmed",
 );
 

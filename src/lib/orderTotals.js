@@ -1,3 +1,5 @@
+import { config } from "../config";
+
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
 // GLOBAL on ivanaservertenant (GOVERNMENT_WALLET_ADDRESS/
@@ -14,7 +16,7 @@
 // itself.
 export const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
 export const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
-export const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
+export const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
 // Client-side ESTIMATE only, for display before checkout — the actual split
 // used on-chain is computed by build-payment-transaction from the tenant's
 // own configured rate, and may differ from this if a merchant has set a

@@ -12,7 +12,8 @@ import { initErrorTracking } from "./lib/errorTracking";
 import { onSessionEnded } from "./lib/sessionExpiry";
 import { logout } from "./redux/authSlice";
 import { showToast } from "./lib/toastStore";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
 import "react-loading-skeleton/dist/skeleton.css";
 
 globalThis.Buffer = Buffer;
@@ -64,7 +65,6 @@ if (!isNative() && "serviceWorker" in navigator) {
 // tag entry-server.jsx extracted into <head> as already inserted rather than
 // regenerating it — see lib/emotionCache.js.
 const clientEmotionCache = createEmotionCache();
-const queryClient = new QueryClient();
 
 const rootElement = document.getElementById("root");
 const appElement = (

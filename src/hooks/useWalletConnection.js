@@ -6,6 +6,7 @@ import {
   setWalletAddress,
 } from "../redux/walletSlice";
 import { showToast } from "../lib/toastStore";
+import { config } from "../config";
 import { openExternal, tapFeedback } from "../lib/native";
 import {
   clearStoredWallet,
@@ -26,9 +27,9 @@ export default function useWalletConnection() {
         typeof addressOrPublicKey === "string"
           ? new PublicKey(addressOrPublicKey)
           : addressOrPublicKey;
-      const connection = new Connection(import.meta.env.VITE_SOLANA_RPC);
+      const connection = new Connection(config.solanaRpc);
       const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
-        mint: new PublicKey(import.meta.env.VITE_USDC_MINT_ADDRESS),
+        mint: new PublicKey(config.usdcMintAddress),
       });
       setUsdcBalance(
         accounts.value.length > 0

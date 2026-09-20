@@ -55,7 +55,11 @@ export async function fetchTeamMembers() {
   return normalizeMemberList(data);
 }
 
-export async function fetchTeamMembersPage({ page = 1, pageSize = 20, productId } = {}) {
+export async function fetchTeamMembersPage({
+  page = 1,
+  pageSize = 20,
+  productId,
+} = {}) {
   const { data } = await client.get("/account/team", {
     params: { page, pageSize, productId: productId || undefined },
   });

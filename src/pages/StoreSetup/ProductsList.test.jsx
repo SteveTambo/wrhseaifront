@@ -100,10 +100,18 @@ describe("ProductsList", () => {
       },
     ]);
 
-    render(<MemoryRouter><ProductsList /></MemoryRouter>);
-    await userEvent.click(await screen.findByRole("button", { name: "Products I shared" }));
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Products I shared" }),
+    );
 
-    expect(await screen.findByRole("heading", { name: "Event scanner pass" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Event scanner pass" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("stevetambo")).toBeInTheDocument();
     expect(screen.getByText("ivana")).toBeInTheDocument();
     expect(screen.getByText("Shared access")).toBeInTheDocument();

@@ -495,18 +495,55 @@ const ProductsList = () => {
     return (
       <div className="storeSetupSharedProducts" key={`${tab}-${search}`}>
         <div className="storeSetupSharedProductsIntro">
-          <span className="storeSetupSharedProductsIntroGraphic" aria-hidden="true">
+          <span
+            className="storeSetupSharedProductsIntroGraphic"
+            aria-hidden="true"
+          >
             <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
-              <rect x="3" y="9" width="15" height="18" rx="3" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M7 14h7M7 18h7M7 22h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="24.5" cy="10" r="4.5" fill="var(--color-paper)" stroke="currentColor" strokeWidth="1.8" />
-              <circle cx="27" cy="24" r="4.5" fill="var(--color-paper)" stroke="currentColor" strokeWidth="1.8" />
-              <path d="m18 13 3-1.5M18 23l4.5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <rect
+                x="3"
+                y="9"
+                width="15"
+                height="18"
+                rx="3"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M7 14h7M7 18h7M7 22h4"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="24.5"
+                cy="10"
+                r="4.5"
+                fill="var(--color-paper)"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <circle
+                cx="27"
+                cy="24"
+                r="4.5"
+                fill="var(--color-paper)"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="m18 13 3-1.5M18 23l4.5.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
             </svg>
           </span>
           <div>
             <strong>Shared access</strong>
-            <span>Each product is shown once with everyone who can scan it.</span>
+            <span>
+              Each product is shown once with everyone who can scan it.
+            </span>
           </div>
         </div>
         <div className="storeSetupSharedProductGrid">
@@ -524,9 +561,18 @@ const ProductsList = () => {
                   ) : (
                     <span className="storeSetupThumbEmpty" aria-hidden="true" />
                   )}
-                  <span className="storeSetupSharedProductLinkGraphic" aria-hidden="true">
+                  <span
+                    className="storeSetupSharedProductLinkGraphic"
+                    aria-hidden="true"
+                  >
                     <svg width="42" height="24" viewBox="0 0 42 24" fill="none">
-                      <path d="M2 12h35M30 5l7 7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M2 12h35M30 5l7 7-7 7"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </span>
                 </div>
@@ -534,16 +580,28 @@ const ProductsList = () => {
                   <div className="storeSetupSharedProductHeading">
                     <div className="storeSetupSharedProductTitleWrap">
                       <h3 title={product.title}>{product.title}</h3>
-                      <p>${formatUsdc(product.price)} · {product.quantity ?? "—"} available</p>
+                      <p>
+                        ${formatUsdc(product.price)} · {product.quantity ?? "—"}{" "}
+                        available
+                      </p>
                     </div>
-                    <span className="storeSetupSharedProductBadge">{recipients.length}</span>
+                    <span className="storeSetupSharedProductBadge">
+                      {recipients.length}
+                    </span>
                   </div>
                   <div className="storeSetupSharedRecipients">
-                    <span className="storeSetupSharedRecipientsLabel">Shared with</span>
+                    <span className="storeSetupSharedRecipientsLabel">
+                      Shared with
+                    </span>
                     <ul>
                       {recipients.map((recipient, index) => (
-                        <li key={recipient.id || `${recipient.username}-${index}`}>
-                          <span className={`storeSetupSharedAvatar storeSetupSharedAvatar--${index % 4}`} aria-hidden="true">
+                        <li
+                          key={recipient.id || `${recipient.username}-${index}`}
+                        >
+                          <span
+                            className={`storeSetupSharedAvatar storeSetupSharedAvatar--${index % 4}`}
+                            aria-hidden="true"
+                          >
                             {getShareInitials(recipient.username)}
                           </span>
                           <span>{recipient.username}</span>

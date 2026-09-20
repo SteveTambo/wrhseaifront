@@ -17,6 +17,7 @@ import {
 import { fetchTeamMembers } from "../../api/accountApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import "./ProductsList.scss";
@@ -250,6 +251,7 @@ const ProductsList = () => {
   const [deleteProductAction, { loading: isDeleting }] = useAsyncAction(
     async (id) => {
       await deleteProduct(id);
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
       setProducts((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     },

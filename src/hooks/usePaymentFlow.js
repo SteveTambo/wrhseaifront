@@ -7,6 +7,7 @@ import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
+import { config } from "../config";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -42,7 +43,7 @@ const MAX_BLOCKHASH_RETRIES = 2;
 // against the on-chain result, so nothing here is trusted with anything but
 // getting the bytes to the cluster.
 const solanaConnection = new Connection(
-  import.meta.env.VITE_SOLANA_RPC,
+  config.solanaRpc,
   "confirmed",
 );
 

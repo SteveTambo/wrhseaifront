@@ -5,6 +5,7 @@ import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
+import { config } from "../config";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -12,7 +13,7 @@ import {
 } from "../walletProviders";
 
 const solanaConnection = new Connection(
-  import.meta.env.VITE_SOLANA_RPC,
+  config.solanaRpc,
   "confirmed",
 );
 const MAX_BLOCKHASH_RETRIES = 2;

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { attachIdempotentRetry } from "./lib/httpRetry";
 import { attachApiErrorNormalizer } from "./lib/apiError";
+import { config } from "./config";
 
 // Points at the multitenant Solana payments service (ivanatenant) — the
 // replacement for the old single-tenant wrhse-payments Strapi deployment.
@@ -25,7 +26,7 @@ import { attachApiErrorNormalizer } from "./lib/apiError";
 // Env vars:
 //   VITE_PAYMENTS_API_URL   e.g. https://ivanaservertenant.onrender.com/api
 export const makePaymentsRequest = axios.create({
-  baseURL: import.meta.env.VITE_PAYMENTS_API_URL,
+  baseURL: config.paymentsApiUrl,
   // Hardening: bound how long a hung request can block the checkout UI.
   // Deliberately generous — on-chain confirmation and wallet-approval waits
   // already have their own timing in usePaymentFlow.js/Donate.jsx; this is

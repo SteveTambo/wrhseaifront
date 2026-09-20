@@ -43,3 +43,8 @@ export async function fetchCatalog(path, params = {}) {
   const { data } = await makeRequest.get(path, { params });
   return data.data;
 }
+
+export async function fetchProduct(id, params = {}) {
+  const { data } = await makeRequest.get(`/products/${id}`, { params });
+  return data.data;
+}

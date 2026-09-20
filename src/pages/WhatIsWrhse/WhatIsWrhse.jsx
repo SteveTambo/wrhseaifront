@@ -68,7 +68,24 @@ function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
   );
 }
 
-import { Phone, TagGlyph, CurrencyGraphic, DISCOVERY, WALLET_HANDOFF, TicketGraphic, TeamScanGraphic, ReceiptGraphic, HomeScreenGraphic, PIN_STEPS, DOOR_STEPS, COLLECT_STEPS, PUBLIC_STORE_POINTS, PRIVATE_STORE_POINTS, ASSISTANT_POINTS, MERCHANT_ASSISTANT_POINTS } from './WhatIsWrhseGraphics';
+import {
+  Phone,
+  TagGlyph,
+  CurrencyGraphic,
+  DISCOVERY,
+  WALLET_HANDOFF,
+  TicketGraphic,
+  TeamScanGraphic,
+  ReceiptGraphic,
+  HomeScreenGraphic,
+  PIN_STEPS,
+  DOOR_STEPS,
+  COLLECT_STEPS,
+  PUBLIC_STORE_POINTS,
+  PRIVATE_STORE_POINTS,
+  ASSISTANT_POINTS,
+  MERCHANT_ASSISTANT_POINTS,
+} from "./WhatIsWrhseGraphics";
 
 function WhatIsWrhse() {
   // The chat only starts playing once it's actually on screen. Otherwise
@@ -1005,9 +1022,18 @@ function WhatIsWrhse() {
               without passing one phone around or sharing a password.
             </p>
             <ul>
-              <li><strong>Add once:</strong> find a WRHSE user in My Team before the event.</li>
-              <li><strong>Scan anywhere:</strong> each teammate opens Tickets on their own phone.</li>
-              <li><strong>Stay in sync:</strong> the server accepts the first valid scan and rejects repeats as already used.</li>
+              <li>
+                <strong>Add once:</strong> find a WRHSE user in My Team before
+                the event.
+              </li>
+              <li>
+                <strong>Scan anywhere:</strong> each teammate opens Tickets on
+                their own phone.
+              </li>
+              <li>
+                <strong>Stay in sync:</strong> the server accepts the first
+                valid scan and rejects repeats as already used.
+              </li>
             </ul>
           </Reveal>
         </div>

@@ -151,7 +151,8 @@ const TicketsList = () => {
     setError(null);
     setIsFiltering(true);
     fetchMyTickets({
-      status: appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
+      status:
+        appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
       productId:
         appliedFilters.eventFilter === "ALL"
           ? undefined
@@ -178,7 +179,7 @@ const TicketsList = () => {
           err?.response?.data?.message || err?.message || "",
         );
         const isServerFailure =
-          Number.isFinite(status) && status >= 500 ||
+          (Number.isFinite(status) && status >= 500) ||
           /internal server error|request failed with status code 500|failed with status code 500/i.test(
             message,
           );
@@ -473,7 +474,9 @@ const TicketsList = () => {
         >
           <option value="ALL">Anyone</option>
           {admitters.map((user) => (
-            <option key={user.id} value={user.id}>{user.username}</option>
+            <option key={user.id} value={user.id}>
+              {user.username}
+            </option>
           ))}
         </select>
 
@@ -487,7 +490,9 @@ const TicketsList = () => {
         >
           <option value="ALL">All stages</option>
           {Object.entries(EVENT_STAGE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
+            <option key={value} value={value}>
+              {label}
+            </option>
           ))}
         </select>
         <button

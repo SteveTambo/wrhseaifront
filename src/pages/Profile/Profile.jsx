@@ -69,9 +69,7 @@ const getInitials = (name = "") => {
   if (!trimmed) return "?";
   const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
   const initials =
-    parts.length > 1
-      ? `${parts[0][0]}${parts[1][0]}`
-      : trimmed.slice(0, 2);
+    parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : trimmed.slice(0, 2);
   return initials.toUpperCase();
 };
 
@@ -119,7 +117,11 @@ const Profile = () => {
         currentPassword: form.currentPassword,
         password: form.password,
       });
-      setPasswordForm({ currentPassword: "", password: "", passwordConfirmation: "" });
+      setPasswordForm({
+        currentPassword: "",
+        password: "",
+        passwordConfirmation: "",
+      });
       return "Password updated. You've been signed out on your other devices.";
     },
     { fallback: "Could not change your password. Please try again." },
@@ -210,7 +212,9 @@ const Profile = () => {
   useEffect(() => {
     if (activeTab === "team") {
       loadTeamMembers();
-      fetchMyProducts().then(setTeamProducts).catch(() => setTeamProducts([]));
+      fetchMyProducts()
+        .then(setTeamProducts)
+        .catch(() => setTeamProducts([]));
     }
   }, [activeTab, loadTeamMembers]);
 
@@ -518,7 +522,11 @@ const Profile = () => {
             </Button>
           </Box>
         ) : (
-          <Stack spacing={2} className="teamPanel" sx={{ position: "relative" }}>
+          <Stack
+            spacing={2}
+            className="teamPanel"
+            sx={{ position: "relative" }}
+          >
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
               <Box
                 className="teamIntroIcon"
@@ -530,11 +538,14 @@ const Profile = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  background: "linear-gradient(135deg, #2b2b2b, var(--color-ink))",
+                  background:
+                    "linear-gradient(135deg, #2b2b2b, var(--color-ink))",
                   boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
                 }}
               >
-                <GroupsRounded sx={{ color: "var(--color-paper)", fontSize: 24 }} />
+                <GroupsRounded
+                  sx={{ color: "var(--color-paper)", fontSize: 24 }}
+                />
               </Box>
               <Typography
                 variant="body1"
@@ -545,8 +556,8 @@ const Profile = () => {
                   letterSpacing: "-0.01em",
                 }}
               >
-                Add team members and share products so they can scan the
-                event list you assign them.
+                Add team members and share products so they can scan the event
+                list you assign them.
               </Typography>
             </Box>
 
@@ -595,7 +606,9 @@ const Profile = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <PersonOutlineRounded sx={{ color: "rgba(17,17,17,0.4)" }} />
+                      <PersonOutlineRounded
+                        sx={{ color: "rgba(17,17,17,0.4)" }}
+                      />
                     </InputAdornment>
                   ),
                 }}
@@ -629,7 +642,9 @@ const Profile = () => {
                 type="submit"
                 variant="contained"
                 startIcon={
-                  teamLoading ? null : <PersonAddRounded sx={{ fontSize: 20 }} />
+                  teamLoading ? null : (
+                    <PersonAddRounded sx={{ fontSize: 20 }} />
+                  )
                 }
                 disabled={teamLoading || !teamMemberUsername.trim()}
                 sx={{
@@ -642,7 +657,14 @@ const Profile = () => {
                   fontSize: "0.9rem",
                 }}
               >
-                {teamLoading ? <CircularProgress size={18} sx={{ color: "var(--color-paper)" }} /> : "Add member"}
+                {teamLoading ? (
+                  <CircularProgress
+                    size={18}
+                    sx={{ color: "var(--color-paper)" }}
+                  />
+                ) : (
+                  "Add member"
+                )}
               </Button>
             </Box>
 
@@ -657,7 +679,11 @@ const Profile = () => {
               >
                 <Typography
                   variant="h5"
-                  sx={{ fontWeight: 800, letterSpacing: "-0.03em", fontSize: "1.25rem" }}
+                  sx={{
+                    fontWeight: 800,
+                    letterSpacing: "-0.03em",
+                    fontSize: "1.25rem",
+                  }}
                 >
                   Team members
                 </Typography>
@@ -698,14 +724,19 @@ const Profile = () => {
                       background: "rgba(17,17,17,0.06)",
                     }}
                   >
-                      <GroupsRounded sx={{ color: "rgba(17,17,17,0.4)", fontSize: 24 }} />
+                    <GroupsRounded
+                      sx={{ color: "rgba(17,17,17,0.4)", fontSize: 24 }}
+                    />
                   </Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}
+                  >
                     No team members yet
                   </Typography>
                   <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    Add someone above to let them scan the event list you
-                    assign them.
+                    Add someone above to let them scan the event list you assign
+                    them.
                   </Typography>
                 </Box>
               ) : (
@@ -762,13 +793,21 @@ const Profile = () => {
                           <Box sx={{ minWidth: 0 }}>
                             <Typography
                               variant="subtitle1"
-                              sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.25, fontSize: "0.9rem" }}
+                              sx={{
+                                fontWeight: 700,
+                                letterSpacing: "-0.02em",
+                                lineHeight: 1.25,
+                                fontSize: "0.9rem",
+                              }}
                             >
                               {member.username}
                             </Typography>
                             <Typography
                               variant="body2"
-                              sx={{ color: "text.secondary", overflowWrap: "anywhere" }}
+                              sx={{
+                                color: "text.secondary",
+                                overflowWrap: "anywhere",
+                              }}
                             >
                               {member.email}
                             </Typography>
@@ -781,7 +820,9 @@ const Profile = () => {
                               variant="outlined"
                               size="small"
                               startIcon={
-                                isRemoving ? null : <DeleteOutlineRounded sx={{ fontSize: 18 }} />
+                                isRemoving ? null : (
+                                  <DeleteOutlineRounded sx={{ fontSize: 18 }} />
+                                )
                               }
                               onClick={() => handleRemoveTeamMember(member.id)}
                               disabled={isRemoving}
@@ -791,7 +832,8 @@ const Profile = () => {
                                 minWidth: { xs: "auto", sm: 140 },
                                 fontWeight: 600,
                                 textTransform: "none",
-                                transition: "transform 150ms ease, background 150ms ease",
+                                transition:
+                                  "transform 150ms ease, background 150ms ease",
                                 "&:hover": {
                                   background: "rgba(211,47,47,0.06)",
                                   transform: "translateY(-1px)",
@@ -872,7 +914,11 @@ const Profile = () => {
             onClick={handleDeleteAccount}
             disabled={!canConfirmDelete || deleteAction.loading}
           >
-            {deleteAction.loading ? <CircularProgress size={22} /> : "Delete account"}
+            {deleteAction.loading ? (
+              <CircularProgress size={22} />
+            ) : (
+              "Delete account"
+            )}
           </Button>
         </DialogActions>
       </Dialog>

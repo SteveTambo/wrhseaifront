@@ -112,6 +112,9 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   .storeSetupSegmented {
     position: relative;
     display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
     max-width: 100%;
     gap: 2px;
     padding: 3px;

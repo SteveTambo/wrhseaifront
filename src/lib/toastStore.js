@@ -24,8 +24,17 @@ function getSnapshot() {
 }
 
 export function showToast(message, type = "success", duration = 3500) {
+  const normalizedMessage = String(message ?? "");
+  const duplicate = toasts.find(
+    (toast) => toast.message === normalizedMessage && toast.type === type,
+  );
+
+  if (duplicate) {
+    hideToast(duplicate.id);
+  }
+
   const id = nextId++;
-  toasts = [...toasts, { id, message, type }];
+  toasts = [...toasts, { id, message: normalizedMessage, type }];
   emitChange();
   setTimeout(() => hideToast(id), duration);
   return id;

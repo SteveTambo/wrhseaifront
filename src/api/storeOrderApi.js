@@ -1,6 +1,7 @@
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
 import { writeClient, withAccount } from "./storeApiClient";
+import { paginatedOrdersSchema, parseScanResponse } from "./storeOperationsSchemas";
 
 export async function recordOrder(fields) {
   const { data } = await makeRequest.post("/orders", fields);
@@ -12,12 +13,12 @@ export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
     ...withAccount,
     params: { status, page, pageSize, search: search || undefined },
   });
-  return {
+  return paginatedOrdersSchema.parse({
     orders: data.data,
     page: data.page,
     pageSize: data.pageSize,
     totalCount: data.totalCount,
-  };
+  });
 }
 
 export async function collectOrder(code) {
@@ -30,7 +31,7 @@ export async function markOrderDelivered(id) {
     {},
     withAccount,
   );
-  return data;
+  return parseScanResponse(data);
 }
 
 export async function archiveDeliveredOrders() {
@@ -39,7 +40,7 @@ export async function archiveDeliveredOrders() {
     {},
     withAccount,
   );
-  return data.archivedCount;
+  return parseScanResponse(data).archivedCount;
 }
 
 async function postScan(kind, code, path) {
@@ -48,7 +49,7 @@ async function postScan(kind, code, path) {
   try {
     const { data } = await writeClient.post(path, { scanId }, withAccount);
     scanIds.settle(key);
-    return data;
+    return parseScanResponse(data);
   } catch (error) {
     if (error?.response) scanIds.settle(key);
     throw error;

@@ -78,11 +78,22 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     white-space: nowrap;
     transition:
       background-color 180ms $ease,
-      transform 180ms $ease;
+      transform 180ms $ease,
+      box-shadow 180ms $ease;
+
+    svg {
+      transition: transform 220ms $ease;
+    }
 
     @media (hover: hover) {
       &:hover {
         background: #3a3a3c;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        transform: translateY(-1px);
+
+        svg {
+          transform: rotate(90deg);
+        }
       }
     }
 
@@ -99,6 +110,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   // ── View switch (segmented control) ───────────────────────────────────
   .storeSetupSegmented {
+    position: relative;
     display: flex;
     max-width: 100%;
     gap: 2px;
@@ -119,7 +131,32 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       display: none;
     }
 
+    // The white pill that slides under whichever tab is active, sized and
+    // positioned in JS off the real button widths (label lengths differ a
+    // lot between "Products" and "Products I shared").
+    .storeSetupSegmentedIndicator {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: 32px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.12),
+        0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      transition:
+        transform 280ms $ease,
+        width 280ms $ease,
+        opacity 180ms $ease;
+      pointer-events: none;
+    }
+
     button {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       flex: 0 0 auto;
       min-height: 32px;
       padding: 0 16px;
@@ -128,26 +165,34 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       background: transparent;
       color: $ink;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       letter-spacing: -0.01em;
       white-space: nowrap;
       transition:
-        background-color 200ms $ease,
-        box-shadow 200ms $ease,
         color 200ms $ease,
         transform 180ms $ease;
 
+      .storeSetupSegmentedIcon {
+        display: inline-flex;
+        opacity: 0.55;
+        transition: opacity 200ms $ease;
+      }
+
       &.isActive {
-        background: #fff;
         color: $ink;
-        font-weight: 600;
-        box-shadow:
-          0 1px 3px rgba(0, 0, 0, 0.12),
-          0 0 0 0.5px rgba(0, 0, 0, 0.04);
+        font-weight: 700;
+
+        .storeSetupSegmentedIcon {
+          opacity: 1;
+        }
       }
 
       &:not(.isActive) {
         color: $ink-2;
+      }
+
+      &:active {
+        transform: scale(0.97);
       }
 
       &:focus-visible {
@@ -201,13 +246,70 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   }
 
   // ── States ────────────────────────────────────────────────────────────
-  .storeSetupEmpty {
-    margin: 0;
+  .storeSetupEmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     padding: 56px 16px;
     text-align: center;
+    border-radius: 16px;
+    background: $fill;
+  }
+
+  .storeSetupEmptyIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    color: $ink-4;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    animation: storeSetupEmptyFloat 4.5s ease-in-out infinite;
+  }
+
+  .storeSetupEmpty {
+    margin: 0;
     color: $ink-3;
     font-size: 15px;
     line-height: 1.5;
+    max-width: 320px;
+  }
+
+  .storeSetupEmptyCta {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 16px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: $ink;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 180ms $ease,
+      transform 180ms $ease;
+
+    @media (hover: hover) {
+      &:hover {
+        background: #3a3a3c;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  @keyframes storeSetupEmptyFloat {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
   }
 
   .MuiAlert-root {
@@ -326,6 +428,13 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       // the panel.
       outline: 1px solid rgba(0, 0, 0, 0.06);
       outline-offset: -1px;
+      transition: transform 220ms $ease;
+    }
+
+    @media (hover: hover) {
+      tr:hover & img {
+        transform: scale(1.05);
+      }
     }
   }
 
@@ -543,6 +652,10 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   // rows; a grid is used here instead so price/stock stay on the right of
   // the title and the actions sit on their own line.
   @media (max-width: 680px) {
+    .storeSetupEmptyState {
+      padding: 40px 16px;
+    }
+
     .storeSetupTable {
       th,
       td {
@@ -661,6 +774,14 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   @media (prefers-reduced-motion: reduce) {
     .storeSetupFilteredContent {
       animation: none;
+    }
+
+    .storeSetupEmptyIcon {
+      animation: none;
+    }
+
+    .storeSetupSegmentedIndicator {
+      transition: opacity 180ms ease;
     }
 
     * {

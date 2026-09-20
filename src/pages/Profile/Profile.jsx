@@ -381,11 +381,11 @@ const Profile = () => {
         )}
 
         {activeTab === "account" ? (
-          <Box className="teamPanel">
+          <Box className="teamPanel accountPanel">
             <form onSubmit={handleProfileSubmit}>
               <TextField
                 fullWidth
-                margin="normal"
+                margin="dense"
                 label="Username"
                 name="username"
                 value={profileForm.username}
@@ -394,7 +394,7 @@ const Profile = () => {
               />
               <TextField
                 fullWidth
-                margin="normal"
+                margin="dense"
                 label="Email"
                 name="email"
                 type="email"
@@ -402,7 +402,7 @@ const Profile = () => {
                 InputProps={{ readOnly: true }}
                 helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
               />
-              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 2 }}>
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
                 <Button
                   type="submit"
                   variant="contained"
@@ -425,9 +425,9 @@ const Profile = () => {
               </Box>
             </form>
 
-            <Divider sx={{ my: 4 }} />
+            <Divider sx={{ my: 3 }} />
 
-            <Typography variant="h6" gutterBottom>
+            <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
               Change password
             </Typography>
 
@@ -487,9 +487,9 @@ const Profile = () => {
               </Button>
             </form>
 
-            <Divider sx={{ my: 4 }} />
+            <Divider sx={{ my: 3 }} />
 
-            <Typography variant="h6" gutterBottom>
+            <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
               Delete account
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>

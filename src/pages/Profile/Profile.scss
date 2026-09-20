@@ -62,6 +62,40 @@
     max-width: 720px;
   }
 
+  .accountPanel {
+    max-width: 600px;
+
+    .MuiTextField-root {
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .MuiInputBase-input {
+      font-size: 14px;
+    }
+
+    .MuiInputLabel-root {
+      font-size: 14px;
+    }
+
+    .MuiFormHelperText-root {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .MuiButton-root {
+      min-height: 44px;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+
+    .MuiCircularProgress-root {
+      width: 18px !important;
+      height: 18px !important;
+    }
+  }
+
   .teamPanel {
     color: var(--color-ink);
   }

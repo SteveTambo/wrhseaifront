@@ -70,19 +70,34 @@ body {
 // screenful so the footer doesn't jump up to meet the navbar and then back
 // down again in the frame it takes to read the chunk.
 .routeFallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 10px;
   min-height: 60dvh;
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 600;
+}
 
-  .MuiCircularProgress-root {
-    color: var(--color-ink);
-  }
+.routeSkeleton {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.routeSkeletonCard {
+  display: grid;
+  gap: 16px;
+  width: min(720px, 100%);
+  min-height: 360px;
+  padding: 32px;
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.routeSkeletonCard .react-loading-skeleton {
+  display: block;
+  border-radius: 8px;
+}
+
+.routeSkeletonActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 // ─── Touch behaviour ────────────────────────────────────────────────────

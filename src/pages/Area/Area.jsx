@@ -57,14 +57,6 @@ const Area = () => {
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
 
-  useDocumentMeta({
-    title: area?.name,
-    description: area?.name
-      ? `Browse ${area.name} storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.`
-      : undefined,
-    path: `/area/${slug}`,
-  });
-
   const scrollStores = (direction) => {
     storeScrollerRef.current?.scrollBy({
       left: direction * STORE_SCROLL_STEP,
@@ -78,6 +70,14 @@ const Area = () => {
     staleTime: 5 * 60 * 1000,
   });
   const area = areas.find((candidate) => candidate.slug === slug) || null;
+
+  useDocumentMeta({
+    title: area?.name,
+    description: area?.name
+      ? `Browse ${area.name} storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.`
+      : undefined,
+    path: `/area/${slug}`,
+  });
 
   const storesQuery = useQuery({
     queryKey: ["stores", { areaSlug: slug, buyerCountry }],

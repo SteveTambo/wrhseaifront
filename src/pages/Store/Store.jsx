@@ -62,31 +62,6 @@ const Store = () => {
     ? `/store/private/${shareToken}`
     : `/store/${tenantSlug}`;
 
-  useDocumentMeta({
-    title: store?.name,
-    description:
-      store?.description ||
-      (store?.name
-        ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.`
-        : undefined),
-    path: storePath,
-  });
-
-  // Adding this page to a home screen should pin this store, under this
-  // store's name and logo — which only happens if the manifest in force at
-  // that moment describes the store rather than the marketplace. Waits for
-  // `store`, so an install can't be offered a manifest naming a store
-  // whose details haven't arrived yet.
-  useAppManifest(
-    store
-      ? storeManifestHref({
-          path: storePath,
-          name: store.name,
-          logoUrl: store.logoUrl,
-        })
-      : null,
-  );
-
   // A LOCAL store outside the buyer's own country 404s here exactly like
   // a nonexistent one (store.controller.js's findOne, deliberately — see
   // its comment) — the existing storeError branch below already covers
@@ -118,6 +93,26 @@ const Store = () => {
   });
   const store = storeQuery.data;
   const storeError = storeQuery.isError;
+
+  useDocumentMeta({
+    title: store?.name,
+    description:
+      store?.description ||
+      (store?.name
+        ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.`
+        : undefined),
+    path: storePath,
+  });
+
+  useAppManifest(
+    store
+      ? storeManifestHref({
+          path: storePath,
+          name: store.name,
+          logoUrl: store.logoUrl,
+        })
+      : null,
+  );
 
   const storeTenantSlug = store?.tenantSlug || tenantSlug;
 

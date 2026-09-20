@@ -62,7 +62,8 @@
     "react-router-dom": "^7.11.0",
     "redux-persist": "^6.0.0",
     "sirv": "^3.0.1",
-    "vite-plugin-node-polyfills": "^0.28.0"
+    "vite-plugin-node-polyfills": "^0.28.0",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

@@ -7,14 +7,18 @@ import RemoveIcon from "@mui/icons-material/Remove";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
-import useFetch from "../../hooks/useFetch";
 import { useParams, Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, resetCart } from "../../redux/cartReducer";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
 import { showToast } from "../../lib/toastStore";
-import { fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
+import {
+  fetchPrivateStore,
+  fetchProduct,
+  fetchStore,
+} from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import "../../components/ReportModal/ReportModal.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -33,7 +37,6 @@ const Product = () => {
   const [searchParams] = useSearchParams();
   const shareToken = searchParams.get("store");
   const [selectedImg, setSelectedImg] = React.useState("img");
-  const [store, setStore] = React.useState(null);
   const [qty, setQty] = React.useState(1);
   const [showReportModal, setShowReportModal] = React.useState(false);
   const [pendingCartProduct, setPendingCartProduct] = React.useState(null);
@@ -41,12 +44,29 @@ const Product = () => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const cartProducts = useSelector((state) => state.cart.products);
-  const { data, loading } = useFetch(
-    `/products/${id}`,
+  const storeQuery = useQuery({
+    queryKey: [
+      "store",
+      shareToken ? { shareToken } : { tenantSlug: undefined },
+    ],
+    queryFn: () =>
+      shareToken ? fetchPrivateStore(shareToken) : Promise.resolve(null),
+    enabled: !!shareToken,
+    retry: false,
+  });
+  const store = storeQuery.data;
+  const productParams =
     shareToken && store?.tenantSlug
       ? { tenantSlug: store.tenantSlug, shareToken }
-      : undefined,
-  );
+      : {};
+  const productQuery = useQuery({
+    queryKey: ["product", id, productParams],
+    queryFn: () => fetchProduct(id, productParams),
+    enabled: !!id && (!shareToken || !!store?.tenantSlug),
+    retry: false,
+  });
+  const data = productQuery.data;
+  const loading = productQuery.isPending || productQuery.isFetching;
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -145,23 +165,15 @@ const Product = () => {
   const decrementQty = () => setQty((q) => Math.max(1, q - 1));
   const incrementQty = () => setQty((q) => Math.min(maxQty, q + 1));
 
-  // "Sold by" link — resolved from the product's own tenantSlug once it
-  // loads, not fetched eagerly, since we don't know the tenant until then.
-  // Fails silently (store stays null) if this tenant hasn't set up a
-  // Store profile yet — the product itself is still viewable either way.
-  React.useEffect(() => {
-    if (shareToken) {
-      fetchPrivateStore(shareToken)
-        .then(setStore)
-        .catch(() => setStore(null));
-      return;
-    }
-    if (data?.tenantSlug) {
-      fetchStore(data.tenantSlug)
-        .then(setStore)
-        .catch(() => setStore(null));
-    }
-  }, [data?.tenantSlug, shareToken]);
+  // "Sold by" is resolved from the product's tenant after the product loads
+  // for public links. Private links already resolved their store above.
+  const publicStoreQuery = useQuery({
+    queryKey: ["store", { tenantSlug: data?.tenantSlug }],
+    queryFn: () => fetchStore(data.tenantSlug),
+    enabled: !shareToken && !!data?.tenantSlug,
+    retry: false,
+  });
+  const resolvedStore = shareToken ? store : publicStoreQuery.data;
 
   const cartProductPayload = () => ({
     id: data.id,
@@ -265,16 +277,16 @@ const Product = () => {
                   </button>
                 )}
               </div>
-              {store && (
+              {resolvedStore && (
                 <Link
                   className="soldBy"
                   to={
                     shareToken
                       ? `/store/private/${shareToken}`
-                      : `/store/${store.tenantSlug}`
+                      : `/store/${resolvedStore.tenantSlug}`
                   }
                 >
-                  {store.name}
+                  {resolvedStore.name}
                 </Link>
               )}
               {EVENT_STAGE_LABELS[data?.eventStage] && (

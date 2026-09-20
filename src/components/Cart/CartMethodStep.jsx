@@ -2,6 +2,7 @@ import React from "react";
 import { DialogContent, DialogActions, Button, Typography, Box, Alert, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
+import { formatHbx, formatUsdc } from "../../lib/money";
 import { netAmount, vatAmount, transactionFee, totalAmount, hbxAmount, isConsignmentOrder, totalSupplierAmount } from "../../lib/orderTotals";
 
 export default function CartMethodStep({
@@ -57,31 +58,31 @@ export default function CartMethodStep({
           )}
           <div className="summaryRow">
             <span>Subtotal</span>
-            <span>{netAmount(products).toFixed(2)} USDC</span>
+            <span>{formatUsdc(netAmount(products))} USDC</span>
           </div>
           <div className="summaryRow">
             <span>VAT (16%)</span>
-            <span>{vatAmount(products).toFixed(2)} USDC</span>
+            <span>{formatUsdc(vatAmount(products))} USDC</span>
           </div>
           <div className="summaryRow">
             <span>Transaction fee (1.6%)</span>
-            <span>{transactionFee(products).toFixed(2)} USDC</span>
+            <span>{formatUsdc(transactionFee(products))} USDC</span>
           </div>
           {isConsignmentOrder(products) && (
             <div className="summaryRow">
               <span>Supplier settlement (est.)</span>
-              <span>{totalSupplierAmount(products).toFixed(2)} USDC</span>
+              <span>{formatUsdc(totalSupplierAmount(products))} USDC</span>
             </div>
           )}
           <div className="summaryRow summaryTotal">
             <span>Total to pay</span>
-            <span>{totalAmount(products).toFixed(2)} USDC</span>
+            <span>{formatUsdc(totalAmount(products))} USDC</span>
           </div>
           {paymentMethod === "HBX" && hbxAmount(products) !== null && (
             <div className="summaryNote">
-              Pay {hbxAmount(products).toFixed(6)} HBX
+              Pay {formatHbx(hbxAmount(products))} HBX
               <br />
-              USDC equivalent: {totalAmount(products).toFixed(2)} USDC
+              USDC equivalent: {formatUsdc(totalAmount(products))} USDC
             </div>
           )}
         </Box>

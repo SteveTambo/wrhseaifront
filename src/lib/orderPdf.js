@@ -1,6 +1,7 @@
 import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
+import { formatUsdc } from "./money";
 import { buildSolscanTxUrl } from "./solanaCluster";
 
 // Where a scanned ticket QR should point.
@@ -147,7 +148,7 @@ export async function buildReceiptPdf(order) {
   items.forEach((item) => {
     ensureRoom(6);
     doc.text(`${item.quantity}x ${item.title}`, left, y);
-    doc.text(`$${(item.quantity * item.unitPriceUsdc).toFixed(2)}`, right, y, {
+    doc.text(`$${formatUsdc(item.quantity * item.unitPriceUsdc)}`, right, y, {
       align: "right",
     });
     y += 6;
@@ -166,11 +167,11 @@ export async function buildReceiptPdf(order) {
     doc.text(value, right, y, { align: "right" });
     y += big ? 8 : 6;
   };
-  row("Subtotal", `$${totals.subtotal.toFixed(2)}`);
-  row("VAT (16%)", `$${totals.vat.toFixed(2)}`);
-  row("Transaction fee (1.6%)", `$${totals.fee.toFixed(2)}`);
-  row("Total", `$${totals.total.toFixed(2)} USDC`, true);
-  row("Total paid", `${paidAmountForOrder(order).toFixed(2)} ${method}`, true);
+  row("Subtotal", `$${formatUsdc(totals.subtotal)}`);
+  row("VAT (16%)", `$${formatUsdc(totals.vat)}`);
+  row("Transaction fee (1.6%)", `$${formatUsdc(totals.fee)}`);
+  row("Total", `$${formatUsdc(totals.total)} USDC`, true);
+  row("Total paid", `${formatUsdc(paidAmountForOrder(order))} ${method}`, true);
 
   if (sig) {
     ensureRoom(16);
@@ -369,7 +370,7 @@ export async function buildTicketsPdf(order) {
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
     );
     doc.text(
-      `Paid: ${paidAmountForOrder({ paymentMethod, totals }).toFixed(2)} ${paymentMethod}`,
+      `Paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals }))} ${paymentMethod}`,
       10,
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
     );

@@ -70,9 +70,7 @@ export const Layout = () => {
   return (
     <div className="app">
       <Navbar />
-      <Suspense
-        fallback={<RouteSkeleton />}
-      >
+      <Suspense fallback={<RouteSkeleton />}>
         <Outlet />
       </Suspense>
       <Footer />

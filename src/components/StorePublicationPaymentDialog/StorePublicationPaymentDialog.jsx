@@ -16,11 +16,14 @@ import {
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloseIcon from "@mui/icons-material/Close";
+import { useSelector } from "react-redux";
 import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
+import { selectWalletAddress } from "../../redux/walletSlice";
 import useIntentPayment from "../../hooks/useIntentPayment";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { formatHbx, formatUsdc } from "../../lib/money";
 import "../Cart/Cart.scss";
 
 const PUBLICATION_FEE_USDC = 15;
@@ -28,6 +31,7 @@ const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
 
 const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
   const paymentFlow = useIntentPayment();
+  const walletAddress = useSelector(selectWalletAddress);
   const [step, setStep] = useState("METHOD");
   const [paymentMethod, setPaymentMethod] = useState("USDC");
   const [error, setError] = useState(null);
@@ -60,7 +64,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
       setProcessingStep("wallet");
       const result = await paymentFlow.payIntent({
         intentId: intent.intentId,
-        walletAddress: localStorage.getItem("walletAddress"),
+        walletAddress,
         paymentMethod,
       });
       if (!result?.success) return;
@@ -72,7 +76,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
         date: new Date(),
         paymentMethod,
         txSignature: result.signature,
-        walletAddress: localStorage.getItem("walletAddress"),
+        walletAddress,
         customer,
         items: [
           {
@@ -170,18 +174,20 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
             <Box className="orderSummaryCard">
               <div className="summaryRow">
                 <span>Public store application</span>
-                <span>15.00 USDC</span>
+                <span>{formatUsdc(PUBLICATION_FEE_USDC)} USDC</span>
               </div>
               <div className="summaryRow summaryTotal">
                 <span>Total to pay</span>
                 <span>
                   {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
-                    ? `${(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE).toFixed(6)} HBX`
-                    : "15.00 USDC"}
+                    ? `${formatHbx(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE)} HBX`
+                    : `${formatUsdc(PUBLICATION_FEE_USDC)} USDC`}
                 </span>
               </div>
               {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
-                <div className="summaryNote">USDC equivalent: 15.00 USDC</div>
+                <div className="summaryNote">
+                  USDC equivalent: {formatUsdc(PUBLICATION_FEE_USDC)} USDC
+                </div>
               )}
             </Box>
             <FormControl fullWidth margin="dense" className="modernField">
@@ -257,8 +263,8 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               <Typography variant="body1" color="text.secondary">
                 Your{" "}
                 {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
-                  ? `${(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE).toFixed(6)} HBX`
-                  : "15 USDC"}{" "}
+                  ? `${formatHbx(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE)} HBX`
+                  : `${formatUsdc(PUBLICATION_FEE_USDC)} USDC`}{" "}
                 application fee was confirmed. A receipt has been sent to your
                 account email.
               </Typography>

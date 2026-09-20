@@ -130,6 +130,7 @@ export default function usePaymentFlow() {
   // one order if the retry never saw intentId get set the first time — a
   // ref, not state, since it doesn't need to trigger a re-render.
   const idempotencyKeyRef = useRef(null);
+  const submissionRef = useRef(false);
 
   const setPaymentError = (message) => {
     setError(message);
@@ -275,6 +276,9 @@ export default function usePaymentFlow() {
       return;
     }
 
+    if (submissionRef.current) return;
+    submissionRef.current = true;
+
     setLoading(true);
 
     // Re-verifies (and, if needed, silently or actively reconnects) the
@@ -300,6 +304,7 @@ export default function usePaymentFlow() {
           : "Please connect your wallet first.",
       );
       setLoading(false);
+      submissionRef.current = false;
       return;
     }
 
@@ -485,6 +490,7 @@ export default function usePaymentFlow() {
       }
     } finally {
       setLoading(false);
+      submissionRef.current = false;
     }
   };
 

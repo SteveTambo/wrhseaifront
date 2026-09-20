@@ -1,4 +1,5 @@
 import React from "react";
+import { formatHbx } from "../../lib/money";
 
 // The app's own furniture redrawn at mock scale. Everything inside is HTML
 // and CSS rather than screenshots: it stays sharp at any density, costs
@@ -43,7 +44,7 @@ function TagGlyph({ className = "" }) {
 
 function CurrencyGraphic({ rate }) {
   const rateLabel =
-    rate > 0 ? `1 USDC = ${rate.toFixed(6)} HBX` : "Rate set at checkout";
+    rate > 0 ? `1 USDC = ${formatHbx(rate)} HBX` : "Rate set at checkout";
 
   return (
     <div

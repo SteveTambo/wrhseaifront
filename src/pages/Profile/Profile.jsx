@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import Skeleton from "react-loading-skeleton";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -78,6 +79,32 @@ const getInitials = (name = "") => {
 // control is a red button is one mis-tap away from doing that.
 const DELETE_CONFIRMATION_WORD = "DELETE";
 
+const ProfileSkeleton = () => (
+  <Box className="authPage profilePage profilePageLoading" aria-busy="true">
+    <Box className="authCard" sx={{ maxWidth: 720 }}>
+      <Skeleton className="profileSkeletonTitle" width="180px" height={24} />
+      <div className="profileSkeletonTabs">
+        <Skeleton width="122px" height={18} />
+        <Skeleton width="72px" height={18} />
+      </div>
+      <div className="profileSkeletonPanel">
+        <Skeleton height={50} />
+        <Skeleton height={50} />
+        <div className="profileSkeletonActions">
+          <Skeleton width="128px" height={42} />
+          <Skeleton width="176px" height={42} />
+        </div>
+        <Skeleton className="profileSkeletonDivider" height={1} />
+        <Skeleton width="142px" height={20} />
+        <Skeleton height={50} />
+        <Skeleton height={50} />
+        <Skeleton height={50} />
+        <Skeleton width="148px" height={42} />
+      </div>
+    </Box>
+  </Box>
+);
+
 // General account settings — username and password; the email is shown but
 // changes only on request. Distinct from AccountPayments, which is only
 // about the ivanaservertenant tenant payments API key.
@@ -90,6 +117,7 @@ const Profile = () => {
   // ── Profile form ─────────────────────────────────────────────────────────
 
   const [profileForm, setProfileForm] = useState({ username: "", email: "" });
+  const [profileLoading, setProfileLoading] = useState(true);
   const [runProfileUpdate, profileAction] = useAsyncAction(
     async ({ username }) => {
       const updated = await updateAccount({ username });
@@ -236,6 +264,9 @@ const Profile = () => {
       .catch(() => {
         // Fall back silently to whatever redux already has (set below via
         // currentUser) — nothing actionable to show the user here.
+      })
+      .finally(() => {
+        if (!cancelled) setProfileLoading(false);
       });
     return () => {
       cancelled = true;
@@ -340,6 +371,8 @@ const Profile = () => {
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
+
+  if (profileLoading) return <ProfileSkeleton />;
 
   return (
     <Box className="authPage profilePage">

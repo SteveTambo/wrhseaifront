@@ -532,7 +532,7 @@ const ProductsList = () => {
                 </div>
                 <div className="storeSetupSharedProductDetails">
                   <div className="storeSetupSharedProductHeading">
-                    <div>
+                    <div className="storeSetupSharedProductTitleWrap">
                       <h3 title={product.title}>{product.title}</h3>
                       <p>${formatUsdc(product.price)} · {product.quantity ?? "—"} available</p>
                     </div>

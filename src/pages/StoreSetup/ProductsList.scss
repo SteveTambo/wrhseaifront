@@ -853,6 +853,12 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     border-radius: 16px;
     background: var(--color-paper);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+    // Belt-and-braces: the title column is now sized so its text never
+    // needs to escape the card (see .storeSetupSharedProductTitleWrap
+    // below), but this keeps any future long, unbreakable content from
+    // ever visually spilling out past the rounded corners the way the
+    // recipient-count badge used to.
+    overflow: hidden;
     transition: transform 180ms $ease, box-shadow 180ms $ease;
 
     @media (hover: hover) {
@@ -906,6 +912,19 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  // The title/price column is a flex child of .storeSetupSharedProductHeading.
+  // Without an explicit min-width, a flex item won't shrink past its content's
+  // natural width — and since the title's white-space: nowrap keeps that
+  // natural width equal to the FULL untruncated string, a long product title
+  // was stretching this whole row wider than the card and shoving the
+  // recipient-count badge out past the card's right edge (visible as the
+  // pink circle hanging off the corner, or fully hidden behind the next
+  // card). min-width: 0 lets this column actually shrink to the space
+  // available so the h3's own overflow/ellipsis rules can do their job.
+  .storeSetupSharedProductTitleWrap {
+    min-width: 0;
 
     h3 {
       margin: 0;

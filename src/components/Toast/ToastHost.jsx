@@ -12,7 +12,8 @@ function ToastHost() {
       sx={{
         position: "fixed",
         right: 20,
-        bottom: 20,
+        top: 20,
+        bottom: "auto",
         zIndex: 2000,
         width: { xs: "calc(100% - 32px)", sm: 320 },
       }}

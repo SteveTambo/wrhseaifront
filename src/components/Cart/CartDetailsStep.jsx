@@ -3,7 +3,26 @@ import { DialogContent, DialogActions, Button, Typography, Box, Alert, FormContr
 import CloseIcon from "@mui/icons-material/Close";
 import { SUPPORTED_COUNTRIES, getCountryName } from "../../lib/deliveryLocations";
 
-export default function CartDetailsStep({
+/** @typedef {{ name: string, phone: string, email: string, province: string, city: string, address: string }} Customer */
+/** @typedef {{ isoCode: string, name: string }} Province */
+/** @typedef {{
+ * customer: Customer,
+ * setCustomer: (value: Customer | ((current: Customer) => Customer)) => void,
+ * countryEligible: boolean|null,
+ * locationsFailed: boolean,
+ * loading: boolean,
+ * provinces: Province[],
+ * cities: string[],
+ * consentAccepted: boolean,
+ * setConsentAccepted: (value: boolean) => void,
+ * handleClose: () => void,
+ * handleBack: () => void,
+ * handlePayment: () => void,
+ * error: string|null,
+ * eligibilityStatus: string|null
+ * }} CartDetailsStepProps */
+
+export default function CartDetailsStep(/** @type {CartDetailsStepProps} */ {
   customer,
   setCustomer,
   countryEligible,
@@ -213,7 +232,7 @@ export default function CartDetailsStep({
         </Button>
         <Button
           className="paymentDoneBtn"
-          disabled={loading || countryEligible !== true}
+          disabled={loading || countryEligible !== true || !consentAccepted}
           onClick={handlePayment}
         >
           {loading ? (

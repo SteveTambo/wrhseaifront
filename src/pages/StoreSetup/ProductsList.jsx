@@ -1,4 +1,10 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
 import {
@@ -20,15 +26,59 @@ import "./ProductsList.scss";
 // at a glance instead of relying on label text alone.
 const TAB_ICONS = {
   owned: (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="7.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="1.5" y="7.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="7.5" y="7.5" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="1.5"
+        y="1.5"
+        width="5"
+        height="5"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="7.5"
+        y="1.5"
+        width="5"
+        height="5"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="1.5"
+        y="7.5"
+        width="5"
+        height="5"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="7.5"
+        y="7.5"
+        width="5"
+        height="5"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   ),
   shared: (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M7 1.5v7M7 8.5 4 5.5M7 8.5l3-3"
         stroke="currentColor"
@@ -36,11 +86,22 @@ const TAB_ICONS = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   ),
   sharedByMe: (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M7 8.5v-7M7 1.5 4 4.5M7 1.5l3 3"
         stroke="currentColor"
@@ -48,7 +109,12 @@ const TAB_ICONS = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   ),
 };
@@ -82,7 +148,11 @@ const ProductsList = () => {
   // ("Products" vs. "Products I shared") differs per tab.
   const segmentedRef = useRef(null);
   const tabRefs = useRef({});
-  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
+  const [indicator, setIndicator] = useState({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
 
   useLayoutEffect(() => {
     const btn = tabRefs.current[tab];
@@ -101,7 +171,11 @@ const ProductsList = () => {
     const measure = () => {
       const btn = tabRefs.current[tab];
       if (btn) {
-        setIndicator((prev) => ({ ...prev, left: btn.offsetLeft, width: btn.offsetWidth }));
+        setIndicator((prev) => ({
+          ...prev,
+          left: btn.offsetLeft,
+          width: btn.offsetWidth,
+        }));
       }
     };
     window.addEventListener("resize", measure);
@@ -152,20 +226,19 @@ const ProductsList = () => {
     void load();
   }, []);
 
-  const [deleteProductAction, { loading: isDeleting }] =
-    useAsyncAction(
-      async (id) => {
-        await deleteProduct(id);
-        setProducts((prev) => prev.filter((p) => p.id !== id));
+  const [deleteProductAction, { loading: isDeleting }] = useAsyncAction(
+    async (id) => {
+      await deleteProduct(id);
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      setPendingDelete(null);
+    },
+    {
+      onError: (_err, msg) => {
+        setError(msg);
         setPendingDelete(null);
       },
-      {
-        onError: (_err, msg) => {
-          setError(msg);
-          setPendingDelete(null);
-        },
-      },
-    );
+    },
+  );
 
   const handleDelete = () => {
     if (!pendingDelete) return;
@@ -243,12 +316,20 @@ const ProductsList = () => {
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
-              <path d="M4 7.2 11 11m0 0 7-3.8M11 11v8.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path
+                d="M4 7.2 11 11m0 0 7-3.8M11 11v8.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
             </svg>
           </span>
           <p className="storeSetupEmpty">{emptyCopy}</p>
           {!search && !isSharedIncoming && !isSharedOutgoing && (
-            <Link to="/account/store/products/new" className="storeSetupEmptyCta">
+            <Link
+              to="/account/store/products/new"
+              className="storeSetupEmptyCta"
+            >
               Add product
             </Link>
           )}
@@ -276,7 +357,12 @@ const ProductsList = () => {
           </thead>
           <tbody>
             {items.map((p) => (
-              <tr key={p.id} className={shareSuccessId === p.id ? "storeSetupShareSuccess" : ""}>
+              <tr
+                key={p.id}
+                className={
+                  shareSuccessId === p.id ? "storeSetupShareSuccess" : ""
+                }
+              >
                 <td className="storeSetupThumb" data-label="">
                   {p.img ? (
                     <img src={p.img} alt="" loading="lazy" />
@@ -318,7 +404,9 @@ const ProductsList = () => {
                           }
                           disabled={isDeleting && pendingDelete?.id === p.id}
                         >
-                          {isDeleting && pendingDelete?.id === p.id ? "Deleting…" : "Delete"}
+                          {isDeleting && pendingDelete?.id === p.id
+                            ? "Deleting…"
+                            : "Delete"}
                         </button>
                       </div>
                       <div className="storeSetupProductShare">

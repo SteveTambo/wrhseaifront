@@ -57,6 +57,51 @@
   animation: tabPanelIn 0.35s ease;
 }
 
+.profilePageLoading {
+  .authCard {
+    min-height: 520px;
+  }
+
+  .profileSkeletonTitle,
+  .profileSkeletonTabs,
+  .profileSkeletonPanel {
+    display: block;
+  }
+
+  .profileSkeletonTitle {
+    margin-bottom: 24px;
+  }
+
+  .profileSkeletonTabs {
+    display: flex;
+    gap: 18px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.07);
+  }
+
+  .profileSkeletonPanel {
+    display: grid;
+    gap: 16px;
+    max-width: 600px;
+    padding-top: 8px;
+  }
+
+  .profileSkeletonPanel .react-loading-skeleton {
+    display: block;
+    border-radius: 8px;
+  }
+
+  .profileSkeletonActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .profileSkeletonDivider {
+    margin: 8px 0;
+  }
+}
+
 .profilePage {
   .authCard {
     max-width: 720px;

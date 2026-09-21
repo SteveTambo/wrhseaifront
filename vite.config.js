@@ -188,7 +188,11 @@ export default defineConfig((configEnv) => {
       setupFiles: ["./src/test/setup.js"],
       // Only our own tests. Without this vitest walks node_modules and
       // tries to run the test files shipped inside dependencies.
-      include: ["src/**/*.test.{js,jsx,ts,tsx}"],
+      include: [
+        "src/**/*.test.{js,jsx,ts,tsx}",
+        "server.test.js",
+        "worker/**/*.test.js",
+      ],
       // The ProductForm tests re-import the component in beforeEach after
       // vi.resetModules(), so every hook pays a cold module-graph load. On a
       // busy machine that overran vitest's 10s default and failed the hook.
@@ -210,7 +214,7 @@ export default defineConfig((configEnv) => {
         // the total, and it is why the global floor below went underwater
         // while all 185 tests still passed: the number was drifting on files
         // nobody was testing on purpose.
-        include: ["src/**/*.{js,jsx,ts,tsx}"],
+        include: ["src/**/*.{js,jsx,ts,tsx}", "server.js", "worker/index.js"],
         exclude: [
           "src/**/*.typecheck.ts",
           "src/test/**",
@@ -230,23 +234,23 @@ export default defineConfig((configEnv) => {
         // threshold instead of being diluted by the ~1,500 statements of
         // static JSX in WhatIsWrhse.jsx and Legal/ that have no logic to test.
         thresholds: {
-          statements: 40,
-          lines: 40,
-          branches: 66,
-          functions: 43,
+          statements: 42,
+          lines: 42,
+          branches: 68,
+          functions: 46,
           // Pure, well-tested helpers — the highest bar in the repo.
           "src/lib/**": {
-            statements: 50,
-            branches: 80,
-            functions: 48,
-            lines: 50,
+            statements: 55,
+            branches: 82,
+            functions: 52,
+            lines: 55,
           },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {
-            statements: 80,
-            branches: 90,
-            functions: 85,
-            lines: 80,
+            statements: 85,
+            branches: 92,
+            functions: 88,
+            lines: 85,
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {

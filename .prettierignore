@@ -1,0 +1,9 @@
+dist
+dist-ssr
+coverage
+node_modules
+android
+public
+package-lock.json
+stylelint-baseline.json
+*.log

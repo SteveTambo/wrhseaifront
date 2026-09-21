@@ -40,6 +40,7 @@ import WalletDialog from "./WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
 
 import "./Navbar.scss";
+import { activateOnKey } from "../../lib/a11y";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,20 +80,16 @@ const Navbar = () => {
   // Failures are ignored on purpose: this is a refresh, not an auth
   // check, and logging someone out over a flaky request would be a much
   // worse outcome than a slightly stale menu.
+  const accountQuery = useQuery({
+    queryKey: ["account-profile"],
+    queryFn: fetchAccount,
+    enabled: persistedStateReady && isAuthenticated,
+    retry: false,
+  });
   useEffect(() => {
-    if (!persistedStateReady) return;
-    if (!isAuthenticated) return;
-    let cancelled = false;
-    fetchAccount()
-      .then((user) => {
-        if (!cancelled) dispatch(setCredentials({ user }));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, persistedStateReady]);
+    if (accountQuery.data)
+      dispatch(setCredentials({ user: accountQuery.data }));
+  }, [accountQuery.data, dispatch]);
   const { data: areas = [] } = useQuery({
     queryKey: ["areas"],
     queryFn: fetchAreas,
@@ -477,7 +474,13 @@ const Navbar = () => {
             <div className="accountIconWrapper">
               <div
                 className="accountIcon"
+                role="button"
+                tabIndex={0}
+                aria-label={isAuthenticated ? "Account menu" : "Account"}
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
                 onClick={handleAccountIconClick}
+                onKeyDown={activateOnKey(handleAccountIconClick)}
                 title={isAuthenticated ? currentUser?.username : "Account"}
               >
                 <PersonOutlineOutlinedIcon />

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import "./Slider.scss";
+import { activateOnKey } from "../../lib/a11y";
 
 // The homepage hero.
 //
@@ -59,10 +60,24 @@ const Slider = () => {
         ))}
       </div>
       <div className="icons">
-        <div className="icon" onClick={prevSlide}>
+        <div
+          className="icon"
+          role="button"
+          tabIndex={0}
+          aria-label="Previous slide"
+          onClick={prevSlide}
+          onKeyDown={activateOnKey(prevSlide)}
+        >
           <WestOutlinedIcon />
         </div>
-        <div className="icon" onClick={nextSlide}>
+        <div
+          className="icon"
+          role="button"
+          tabIndex={0}
+          aria-label="Next slide"
+          onClick={nextSlide}
+          onKeyDown={activateOnKey(nextSlide)}
+        >
           <EastOutlinedIcon />
         </div>
       </div>

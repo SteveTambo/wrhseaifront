@@ -64,7 +64,9 @@ vi.mock("../../components/List/List", () => ({
     <div data-testid="list">
       <span data-testid="list-tenant">{props.tenantSlug}</span>
       <span data-testid="list-share">{props.shareToken || ""}</span>
-      <span data-testid="list-categories">{JSON.stringify(props.categories)}</span>
+      <span data-testid="list-categories">
+        {JSON.stringify(props.categories)}
+      </span>
       <span data-testid="list-subcats">{JSON.stringify(props.subCats)}</span>
       <span data-testid="list-max">{String(props.maxPrice)}</span>
       <span data-testid="list-sort">{props.sort}</span>
@@ -96,7 +98,9 @@ vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
   }) => (
     <div data-testid="filters">
       <span data-testid="filter-subcats">{JSON.stringify(subCategories)}</span>
-      <span data-testid="selected-subcats">{JSON.stringify(selectedSubCats)}</span>
+      <span data-testid="selected-subcats">
+        {JSON.stringify(selectedSubCats)}
+      </span>
       <span data-testid="filter-max">{String(maxPrice)}</span>
       <span data-testid="filter-sort">{sort}</span>
       <button type="button" onClick={() => setSelectedSubCats(["sub-2"])}>
@@ -166,7 +170,10 @@ describe("Store", () => {
     mocks.fetchCatalog.mockImplementation((path) =>
       Promise.resolve(
         path === "/categories"
-          ? [{ id: 1, title: "Food" }, { id: 7, title: "Events" }]
+          ? [
+              { id: 1, title: "Food" },
+              { id: 7, title: "Events" },
+            ]
           : [{ id: "sub-2", title: "Tickets" }],
       ),
     );
@@ -258,9 +265,7 @@ describe("Store", () => {
       screen.getByRole("button", { name: "Message merchant" }),
     );
 
-    expect(mocks.navigate).toHaveBeenCalledWith(
-      "/messages?storeId=store-1",
-    );
+    expect(mocks.navigate).toHaveBeenCalledWith("/messages?storeId=store-1");
   });
 
   it("shows donation and report actions only when their conditions are met", async () => {
@@ -273,7 +278,9 @@ describe("Store", () => {
     expect(screen.getByRole("button", { name: "Report" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Report" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Report Store store-1");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Report Store store-1",
+    );
     expect(screen.getByText("Support the shop")).toBeInTheDocument();
   });
 
@@ -281,7 +288,9 @@ describe("Store", () => {
     renderStore("/store/acme", false);
 
     await screen.findByRole("heading", { name: "Acme Market" });
-    expect(screen.queryByRole("button", { name: "Report" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Report" }),
+    ).not.toBeInTheDocument();
   });
 
   it("passes category and filter selections through to the product list", async () => {
@@ -293,10 +302,18 @@ describe("Store", () => {
     expect(screen.getByTestId("list-max")).toHaveTextContent("null");
     expect(screen.getByTestId("list-sort")).toHaveTextContent("asc");
 
-    await userEvent.click(screen.getByRole("button", { name: "Select category 7" }));
-    await userEvent.click(screen.getByRole("button", { name: "Select subcategory" }));
-    await userEvent.click(screen.getByRole("button", { name: "Set max price" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sort descending" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Select category 7" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Select subcategory" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Set max price" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sort descending" }),
+    );
 
     expect(screen.getByTestId("list-categories")).toHaveTextContent("[7]");
     expect(screen.getByTestId("list-subcats")).toHaveTextContent('["sub-2"]');

@@ -1,0 +1,228 @@
+import React from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import OrdersList from "./OrdersList";
+
+const mocks = vi.hoisted(() => ({
+  fetchMyOrders: vi.fn(),
+  collectOrder: vi.fn(),
+  archiveDeliveredOrders: vi.fn(),
+  markOrderDelivered: vi.fn(),
+  markOrdersSeen: vi.fn(),
+  selectCurrentUser: vi.fn(),
+  setSearchParams: vi.fn(),
+  isScanSupported: true,
+}));
+
+vi.mock("../../api/storeApi", () => ({
+  fetchMyOrders: mocks.fetchMyOrders,
+  collectOrder: mocks.collectOrder,
+  archiveDeliveredOrders: mocks.archiveDeliveredOrders,
+  markOrderDelivered: mocks.markOrderDelivered,
+}));
+
+vi.mock("../../lib/orderNotifications", () => ({
+  markOrdersSeen: mocks.markOrdersSeen,
+}));
+
+vi.mock("../../redux/authSlice", () => ({
+  selectCurrentUser: mocks.selectCurrentUser,
+}));
+
+vi.mock("../../components/TicketScanner/TicketScanner", () => ({
+  default: ({ open, onDetected, onClose }) =>
+    open ? (
+      <div role="dialog" aria-label="Scanner">
+        <button onClick={() => onDetected("scanned-code")}>
+          Use scanned code
+        </button>
+        <button onClick={onClose}>Close scanner</button>
+      </div>
+    ) : null,
+  isScanSupported: mocks.isScanSupported,
+}));
+
+vi.mock("../../components/ConfirmDialog/ConfirmDialog", () => ({
+  default: ({ open, title, confirmLabel, onConfirm, onClose, busy }) =>
+    open ? (
+      <div role="dialog" aria-label={title}>
+        <p>{title}</p>
+        <button onClick={onConfirm} disabled={busy}>
+          {confirmLabel}
+        </button>
+        <button onClick={onClose}>Cancel</button>
+      </div>
+    ) : null,
+}));
+
+vi.mock("./ListPager", () => ({
+  default: ({ page, totalCount, onChange }) => (
+    <div>
+      <span>
+        Page {page} of {totalCount}
+      </span>
+      <button onClick={() => onChange(page + 1)}>Next page</button>
+    </div>
+  ),
+}));
+
+vi.mock("react-redux", () => ({
+  useSelector: () => mocks.selectCurrentUser(),
+}));
+
+vi.mock("react-router-dom", () => ({
+  useSearchParams: () => [new URLSearchParams(), mocks.setSearchParams],
+}));
+
+const orders = [
+  {
+    id: "order-1",
+    externalOrderId: "ORD-1001",
+    createdAt: "2026-09-20T10:00:00.000Z",
+    status: "PLACED",
+    customerName: "Amina",
+    customerEmail: "amina@example.com",
+    deliveryAddress: "1 Main St",
+    deliveryCity: "Nairobi",
+    deliveryProvince: "Nairobi",
+    deliveryCountry: "KE",
+    totalAmount: 12.5,
+    txSignature: "5".repeat(70),
+    items: [{ quantity: 2, title: "Pass", productId: 7 }],
+  },
+];
+
+describe("OrdersList", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.selectCurrentUser.mockReturnValue({ id: "merchant-1" });
+    mocks.fetchMyOrders.mockResolvedValue({ orders, totalCount: 1 });
+    mocks.collectOrder.mockResolvedValue({
+      externalOrderId: "ORD-1001",
+      customerName: "Amina",
+      items: orders[0].items,
+    });
+    mocks.archiveDeliveredOrders.mockResolvedValue({});
+    mocks.markOrderDelivered.mockResolvedValue({});
+  });
+
+  it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
+    render(<OrdersList />);
+    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
+    expect(screen.getByText("Amina")).toBeInTheDocument();
+    expect(screen.getByText("2× Pass")).toBeInTheDocument();
+    expect(screen.getByText("$12.50")).toBeInTheDocument();
+
+    expect(mocks.fetchMyOrders).toHaveBeenCalledWith({
+      status: undefined,
+      page: 1,
+      pageSize: 10,
+      search: "",
+    });
+    expect(mocks.markOrdersSeen).toHaveBeenCalledWith("merchant-1");
+  });
+
+  it("collects a typed order code and shows the result", async () => {
+    const user = userEvent.setup();
+    render(<OrdersList />);
+
+    const input = await screen.findByLabelText("Collect an order");
+    await user.type(input, "receipt-code");
+    await user.click(screen.getByRole("button", { name: "Collect" }));
+
+    await waitFor(() =>
+      expect(mocks.collectOrder).toHaveBeenCalledWith("receipt-code"),
+    );
+    expect(await screen.findByText("Collected")).toBeInTheDocument();
+    expect(screen.getByText("ORD-1001")).toBeInTheDocument();
+  });
+
+  it("handles already-collected and invalid collection codes", async () => {
+    const user = userEvent.setup();
+    mocks.collectOrder.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: { message: "Already collected", data: orders[0] },
+      },
+    });
+    render(<OrdersList />);
+
+    const input = await screen.findByLabelText("Collect an order");
+    await user.type(input, "old-code");
+    await user.click(screen.getByRole("button", { name: "Collect" }));
+    expect(await screen.findByText("Already collected")).toBeInTheDocument();
+
+    mocks.collectOrder.mockRejectedValueOnce({
+      response: {
+        status: 404,
+        data: { message: "Not a valid collection code." },
+      },
+    });
+    await user.clear(input);
+    await user.type(input, "bad-code");
+    await user.click(screen.getByRole("button", { name: "Collect" }));
+    expect(await screen.findByText("Not valid")).toBeInTheDocument();
+  });
+
+  it("opens the scanner and uses its detected code", async () => {
+    const user = userEvent.setup();
+    render(<OrdersList />);
+    await screen.findByText("ORD-1001");
+
+    await user.click(screen.getByRole("button", { name: "Scan" }));
+    expect(screen.getByRole("dialog", { name: "Scanner" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Use scanned code" }));
+
+    await waitFor(() =>
+      expect(mocks.collectOrder).toHaveBeenCalledWith("scanned-code"),
+    );
+  });
+
+  it("clears delivered orders only after confirmation", async () => {
+    const user = userEvent.setup();
+    render(<OrdersList />);
+    await screen.findByText("ORD-1001");
+
+    await user.click(screen.getByRole("button", { name: "Clear delivered" }));
+    expect(
+      screen.getByRole("dialog", { name: "Clear delivered orders?" }),
+    ).toBeInTheDocument();
+    expect(mocks.archiveDeliveredOrders).not.toHaveBeenCalled();
+
+    await user.click(
+      screen
+        .getByRole("dialog", { name: "Clear delivered orders?" })
+        .getByRole("button", { name: "Clear delivered" }),
+    );
+    await waitFor(() =>
+      expect(mocks.archiveDeliveredOrders).toHaveBeenCalledTimes(1),
+    );
+  });
+
+  it("marks a placed order delivered after confirmation", async () => {
+    const user = userEvent.setup();
+    render(<OrdersList />);
+    await screen.findByText("ORD-1001");
+
+    await user.click(screen.getByRole("button", { name: "Mark delivered" }));
+    expect(
+      screen.getByRole("dialog", { name: "Mark order as delivered?" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Yes, mark delivered" }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.markOrderDelivered).toHaveBeenCalledWith("order-1"),
+    );
+    expect(mocks.fetchMyOrders).toHaveBeenCalledTimes(2);
+  });
+
+  it("surfaces load failures instead of leaving an endless spinner", async () => {
+    mocks.fetchMyOrders.mockRejectedValueOnce(new Error("Orders unavailable"));
+    render(<OrdersList />);
+    expect(await screen.findByText("Orders unavailable")).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+});

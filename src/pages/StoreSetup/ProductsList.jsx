@@ -7,19 +7,13 @@ import React, {
 } from "react";
 import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
-import {
-  fetchMyProducts,
-  fetchSharedProducts,
-  fetchProductsSharedByMe,
-  deleteProduct,
-  shareProduct,
-} from "../../api/storeApi";
-import { fetchTeamMembers } from "../../api/accountApi";
+import { deleteProduct, shareProduct } from "../../api/storeApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { useProductsListData } from "./hooks/useProductsListData";
 import "./ProductsList.scss";
 
 // Small glyphs for the segmented control — same thin currentColor stroke
@@ -204,49 +198,17 @@ const ProductsList = () => {
     return () => window.removeEventListener("resize", measure);
   }, [tab]);
 
-  const load = async () => {
-    setError(null);
-
-    const [ownedResult, sharedResult, sharedByMeResult, teamResult] =
-      await Promise.allSettled([
-        fetchMyProducts(),
-        fetchSharedProducts(),
-        fetchProductsSharedByMe(),
-        fetchTeamMembers(),
-      ]);
-
-    const owned =
-      ownedResult.status === "fulfilled" ? (ownedResult.value ?? []) : [];
-    const shared =
-      sharedResult.status === "fulfilled" ? (sharedResult.value ?? []) : [];
-    const sharedByMe =
-      sharedByMeResult.status === "fulfilled"
-        ? (sharedByMeResult.value ?? [])
-        : [];
-    const members = (
-      teamResult.status === "fulfilled" ? (teamResult.value ?? []) : []
-    )
-      .filter(Boolean)
-      .map((member) => ({
-        ...member,
-        userId: member.userId ?? member.id ?? member.memberUserId ?? "",
-        username: member.username ?? member.name ?? "Unknown team member",
-      }))
-      .filter((member) => member.userId);
-
-    setProducts(owned);
-    setSharedProducts(shared);
-    setProductsSharedByMe(sharedByMe);
-    setTeamMembers(members);
-
-    if (ownedResult.status === "rejected") {
-      setError("Could not load your products.");
-    }
-  };
+  const productsDataQuery = useProductsListData();
 
   useEffect(() => {
-    void load();
-  }, []);
+    if (!productsDataQuery.data) return;
+    const data = productsDataQuery.data;
+    setProducts(data.products);
+    setSharedProducts(data.sharedProducts);
+    setProductsSharedByMe(data.productsSharedByMe);
+    setTeamMembers(data.teamMembers);
+    setError(data.ownedFailed ? "Could not load your products." : null);
+  }, [productsDataQuery.data]);
 
   const [deleteProductAction, { loading: isDeleting }] = useAsyncAction(
     async (id) => {

@@ -23,7 +23,7 @@
   .warning {
     display: block;
     color: #92400e;
-    background: var(--color-paper)beb;
+    background: var(--color-paper) beb;
     border: 1px solid #fde68a;
     border-radius: 10px;
     padding: 10px 14px;
@@ -82,7 +82,11 @@
       width: 240px;
       height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(228, 0, 43, 0.08), transparent 70%);
+      background: radial-gradient(
+        circle,
+        rgba(228, 0, 43, 0.08),
+        transparent 70%
+      );
       pointer-events: none;
       animation: blobFloat 11s ease-in-out infinite;
     }
@@ -181,7 +185,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, rgba(228, 0, 43, 0.12), rgba(228, 0, 43, 0.04));
+            background: linear-gradient(
+              135deg,
+              rgba(228, 0, 43, 0.12),
+              rgba(228, 0, 43, 0.04)
+            );
             color: #e4002b;
 
             svg {
@@ -227,7 +235,8 @@
             max-width: none;
           }
 
-          label {
+          label,
+          .groupLabel {
             font-size: 13px;
             font-weight: 600;
             color: #555;
@@ -260,7 +269,9 @@
             background: #fafafa;
             font-size: 15px;
             font-family: inherit;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            transition:
+              border-color 0.2s ease,
+              background 0.2s ease;
 
             @media (max-width: 768px) {
               font-size: 16px;
@@ -472,7 +483,11 @@
       top: -40px;
       left: -40px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(228, 0, 43, 0.09), transparent 70%);
+      background: radial-gradient(
+        circle,
+        rgba(228, 0, 43, 0.09),
+        transparent 70%
+      );
       pointer-events: none;
       animation: blobFloat 12s ease-in-out infinite;
     }
@@ -550,7 +565,9 @@
         border-radius: 8px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         display: block;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
       }
 
       @media (hover: hover) {
@@ -573,7 +590,9 @@
         font-size: 14px;
         line-height: 1;
         cursor: pointer;
-        transition: background 0.15s ease, transform 0.15s ease;
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease;
 
         @media (hover: hover) {
           &:hover {

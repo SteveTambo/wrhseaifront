@@ -170,6 +170,29 @@ describe("ProductsList", () => {
     );
   });
 
+  it("can share with a teammate beyond the first 20 members", async () => {
+    mockFetchTeamMembers.mockResolvedValueOnce(
+      Array.from({ length: 21 }, (_, index) => ({
+        id: `membership-${index + 1}`,
+        userId: `user-${index + 1}`,
+        username: `Teammate ${index + 1}`,
+      })),
+    );
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(await screen.findByRole("combobox"));
+    await userEvent.click(screen.getByRole("option", { name: "Teammate 21" }));
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    await waitFor(() =>
+      expect(mockShareProduct).toHaveBeenCalledWith(1, "user-21"),
+    );
+  });
+
   it("shows the duplicate-share error returned by the API", async () => {
     mockShareProduct.mockRejectedValueOnce({
       response: {

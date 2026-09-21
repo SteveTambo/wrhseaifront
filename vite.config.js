@@ -250,10 +250,10 @@ export default defineConfig((configEnv) => {
         // threshold instead of being diluted by the ~1,500 statements of
         // static JSX in WhatIsWrhse.jsx and Legal/ that have no logic to test.
         thresholds: {
-          statements: 42,
-          lines: 42,
-          branches: 68,
-          functions: 46,
+          statements: 50,
+          lines: 50,
+          branches: 70,
+          functions: 48,
           // Pure, well-tested helpers — the highest bar in the repo.
           "src/lib/**": {
             statements: 55,

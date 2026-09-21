@@ -28,6 +28,22 @@ test("browse → cart → pay smoke", async ({ page }) => {
     window.phantom = { solana: provider };
   }, WALLET);
 
+  await page.route("**/delivery-locations/ke.json", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        states: [
+          {
+            isoCode: "30",
+            name: "Nairobi County",
+            cities: ["Nairobi"],
+          },
+        ],
+      }),
+    }),
+  );
+
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
@@ -61,6 +77,24 @@ test("browse → cart → pay smoke", async ({ page }) => {
         contentType: "application/json",
         body: JSON.stringify({
           data: [{ id: 7, title: "Smoke Test Pass", price: 5, quantity: 10 }],
+        }),
+      });
+    }
+
+    if (path.endsWith("/products/7")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: {
+            id: 7,
+            title: "Smoke Test Pass",
+            description: "A purchasable E2E fixture.",
+            price: 5,
+            quantity: 10,
+            tenantSlug: "acme",
+            categories: [],
+          },
         }),
       });
     }
@@ -135,15 +169,15 @@ test("browse → cart → pay smoke", async ({ page }) => {
   });
 
   await page.goto("/store/acme");
-  await expect(page.getByRole("heading", { name: "Acme Market" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Smoke Test Pass" })).toBeVisible();
-
-  await page
-    .getByRole("heading", { name: "Smoke Test Pass" })
-    .click();
   await expect(
-    page.getByRole("button", { name: /Add to cart/ }),
+    page.getByRole("heading", { name: "Acme Market" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Smoke Test Pass" }),
+  ).toBeVisible();
+
+  await page.goto("/product/7");
+  await expect(page.getByRole("button", { name: /Add to cart/ })).toBeVisible();
   await page.getByRole("button", { name: /Add to cart/ }).click();
 
   const cartButton = page.getByRole("button", {
@@ -152,26 +186,34 @@ test("browse → cart → pay smoke", async ({ page }) => {
   await expect(cartButton).toBeVisible();
   await cartButton.click();
 
+  await page.getByRole("button", { name: "Close cart" }).click();
   await page.getByRole("button", { name: "Connect Wallet" }).click();
   await expect(page.getByText("Phantom")).toBeVisible();
   await page.getByRole("button", { name: /Phantom/ }).click();
 
-  await page.getByRole("button", { name: /Continue|Next/ }).click();
+  await cartButton.click();
+  await page.getByRole("button", { name: /Proceed to checkout/i }).click();
+  const checkout = page.getByRole("dialog");
+  await checkout.getByRole("button", { name: /Continue|Next/ }).click();
 
-  await expect(page.getByLabelText(/Full name/i)).toBeVisible();
-  await page.getByLabelText(/Full name/i).fill("E2E Buyer");
-  await page.getByLabelText(/Email/i).fill("e2e@example.com");
-  await page.getByLabelText(/Phone/i).fill("0712345678");
+  await expect(page.getByLabel(/Full name/i)).toBeVisible();
+  await page.getByLabel(/Full name/i).fill("E2E Buyer");
+  await page.getByLabel(/Email/i).fill("e2e@example.com");
+  await page.getByLabel(/Phone/i).fill("0712345678");
 
-  const province = page.getByLabelText(/Province|State/i);
-  await province.selectOption({ index: 1 });
-  const city = page.getByLabelText(/City/i);
-  await city.selectOption({ index: 1 });
-  await page.getByLabelText(/Street address/i).fill("1 Test Street");
+  await page.getByLabel(/Province|State/i).click();
+  await page.getByRole("option", { name: "Nairobi County" }).click();
+  await page.getByLabel(/City/i).fill("Nairobi");
+  await page.getByRole("option", { name: "Nairobi", exact: true }).click();
+  await page.getByLabel(/Street address/i).fill("1 Test Street");
   await page.getByRole("checkbox").check();
 
-  await expect(page.getByRole("button", { name: /Pay & confirm/i })).toBeEnabled();
-  await page.getByRole("button", { name: /Pay & confirm/i }).click();
+  await expect(
+    checkout.getByRole("button", { name: /Pay & confirm/i }),
+  ).toBeEnabled();
+  await checkout.getByRole("button", { name: /Pay & confirm/i }).click();
 
-  await expect(page.getByText(/Payment/i).last()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Payment/i).last()).toBeVisible({
+    timeout: 30_000,
+  });
 });

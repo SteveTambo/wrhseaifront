@@ -15,8 +15,21 @@ export default defineConfig({
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // The smoke test intercepts every API/payment request. Supplying a
+    // complete, local configuration makes it hermetic: CI needs neither
+    // deployment secrets nor a reachable live backend to exercise checkout.
+    env: {
+      VITE_API_URL: "http://127.0.0.1:1337/api",
+      VITE_CREATE_INTENT_URL:
+        "http://127.0.0.1:1337/api/webthree/create-payment-intent",
+      VITE_PAYMENTS_API_URL: "http://127.0.0.1:1338/api",
+      VITE_SOLANA_CLUSTER: "devnet",
+      VITE_SOLANA_RPC: "https://api.devnet.solana.com",
+      VITE_USDC_MINT_ADDRESS: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      VITE_PUBLIC_SITE_URL: "http://127.0.0.1:4173",
+      VITE_CLOUDINARY_CLOUD_NAME: "e2e",
+      VITE_CLOUDINARY_UPLOAD_PRESET: "e2e",
+    },
   },
-  projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-  ],
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

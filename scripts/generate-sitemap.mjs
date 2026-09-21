@@ -14,6 +14,7 @@
 // rather than failing the whole site build over a sitemap.
 import { writeFileSync, existsSync } from "node:fs";
 import { config } from "dotenv";
+import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
 
 config({ path: ".env.production" });
 
@@ -49,7 +50,9 @@ function urlEntry({ loc, changefreq, priority, lastmod }) {
   return [
     "  <url>",
     `    <loc>${xmlEscape(SITE_URL + loc)}</loc>`,
-    lastmod ? `    <lastmod>${new Date(lastmod).toISOString()}</lastmod>` : null,
+    lastmod
+      ? `    <lastmod>${new Date(lastmod).toISOString()}</lastmod>`
+      : null,
     changefreq ? `    <changefreq>${changefreq}</changefreq>` : null,
     priority ? `    <priority>${priority}</priority>` : null,
     "  </url>",
@@ -66,7 +69,9 @@ async function fetchJson(path) {
 
 async function main() {
   if (!existsSync("dist")) {
-    console.warn("generate-sitemap: no dist/ directory -- run this after `vite build`. Skipping.");
+    console.warn(
+      "generate-sitemap: no dist/ directory -- run this after `vite build`. Skipping.",
+    );
     return;
   }
 
@@ -110,6 +115,10 @@ async function main() {
     "\n</urlset>\n";
 
   writeFileSync("dist/sitemap.xml", xml);
+  recordCatalogGeneration("sitemap", {
+    stores: stores.length,
+    products: products.length,
+  });
   console.log(
     `generate-sitemap: wrote dist/sitemap.xml with ${STATIC_URLS.length} static + ` +
       `${stores.length} store + ${products.length} product URLs.`,

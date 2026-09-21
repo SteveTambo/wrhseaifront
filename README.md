@@ -106,6 +106,7 @@ Browsing works with just wrhseapi; checkout needs all three.
 | `npm run dev`                    | Vite dev server                                                              |
 | `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                          |
 | `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                  |
+| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)   |
 | `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)   |
 | `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)   |
 | `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                      |
@@ -118,7 +119,9 @@ Browsing works with just wrhseapi; checkout needs all three.
 | `npm run cap:sync`               | Build and copy web assets into the Android project                           |
 
 `npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
-bundle check, then `wrangler deploy` (pinned in devDependencies).
+bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests
+run as a required GitHub Actions check before merge; the Cloudflare publish build
+does not install a browser runtime.
 
 ## Conventions
 

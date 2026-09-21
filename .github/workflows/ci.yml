@@ -70,14 +70,11 @@ jobs:
       # Fails only on a high/critical advisory outside scripts/audit-gate.mjs's
       # accepted list (the Solana token-library chain, and vite/vitest dev
       # tooling pending their major upgrade). Everything is still printed.
-      - name: Install Playwright test runner
-        run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.63.0
-
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: npm run test:e2e:install -- --with-deps
 
-      - name: Run Playwright smoke test
-        run: npx playwright test
+      - name: Run browser E2E tests
+        run: npm run test:e2e
 
       - name: Audit dependencies
         run: npm run audit:ci

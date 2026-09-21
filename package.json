@@ -22,13 +22,15 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "cap:sync": "vite build && node scripts/strip-native-downloads.mjs && cap sync android",
-    "deploy": "npm run lint && npm run typecheck && npm run lint:styles && npm test && npm run build && npm run check:security-headers && npm run check:bundle && npx wrangler deploy",
+    "check:catalog-generation": "node scripts/check-catalog-generation.mjs",
+    "deploy": "npm run lint && npm run typecheck && npm run lint:styles && npm test && npm run build && npm run check:catalog-generation && npm run check:security-headers && npm run check:bundle && npx wrangler deploy",
     "audit:ci": "node scripts/audit-gate.mjs",
     "lint:styles": "node scripts/lint-styles.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "test:e2e": "npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.63.0 && npx playwright install chromium && playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -73,6 +75,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@playwright/test": "1.63.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",

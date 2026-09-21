@@ -192,7 +192,9 @@ const Login = () => {
           across fashion, merchandise, accessories and events, publicly or
           privately. Get paid directly in USDC.
         </Typography>
-        <Typography className="loginBrandFootnote">Powered by</Typography>
+        <Typography className="loginBrandFootnote">
+          Powered by IVANA Engine
+        </Typography>
       </Box>
 
       <Box className="loginFormPanel">

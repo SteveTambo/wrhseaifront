@@ -83,6 +83,23 @@
   color: var(--color-paper);
 }
 
+.analyticsExport {
+  flex-shrink: 0;
+  border: 1px solid var(--color-ink);
+  border-radius: 8px;
+  padding: 10px 13px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+}
+
 @keyframes analyticsFilterIn {
   from {
     opacity: 0;
@@ -108,7 +125,7 @@
   overflow: hidden;
   border: 1px solid #e5ded5;
   border-radius: 10px;
-  background: var(--color-paper)af4;
+  background: var(--color-paper);
 }
 
 .analyticsTimeline::after {
@@ -179,7 +196,7 @@
   top: 6px;
   width: 20px;
   height: 20px;
-  border: 5px solid var(--color-paper)af4;
+  border: 5px solid var(--color-paper);
   border-radius: 50%;
   box-shadow: 0 0 0 2px #e45442;
 }
@@ -570,6 +587,10 @@
 
   .analyticsScopeRange {
     margin-top: -10px;
+  }
+
+  .analyticsExport {
+    width: 100%;
   }
 
   .analyticsRange button {

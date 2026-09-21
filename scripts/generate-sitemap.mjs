@@ -62,7 +62,9 @@ function urlEntry({ loc, changefreq, priority, lastmod }) {
 }
 
 async function fetchJson(path) {
-  const res = await fetch(`${API_URL}${path}`);
+  const res = await fetch(`${API_URL}${path}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!res.ok) throw new Error(`${path} -> ${res.status}`);
   return res.json();
 }

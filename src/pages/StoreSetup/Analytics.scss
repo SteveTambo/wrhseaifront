@@ -22,6 +22,11 @@
   border-radius: 12px;
 }
 
+.analyticsHeroText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .analyticsEyebrow,
 .analyticsKicker {
   display: block;
@@ -45,6 +50,13 @@
   font-size: 14px;
 }
 
+.analyticsControls {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .analyticsRange {
   display: flex;
   flex-shrink: 0;
@@ -53,10 +65,6 @@
   background: var(--color-paper);
   border: 1px solid #ded8d0;
   border-radius: 9px;
-}
-
-.analyticsScopeRange {
-  margin-top: 8px;
 }
 
 .analyticsRange button {
@@ -352,6 +360,7 @@
 
 .analyticsDonutLayout {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 24px;
   min-height: 205px;
@@ -399,8 +408,8 @@
 }
 
 .analyticsLegend {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 160px;
+  min-width: 160px;
 }
 
 .analyticsLegendItem {
@@ -581,12 +590,12 @@
     gap: 8px;
   }
 
-  .analyticsRange {
+  .analyticsControls {
     width: 100%;
   }
 
-  .analyticsScopeRange {
-    margin-top: -10px;
+  .analyticsRange {
+    width: 100%;
   }
 
   .analyticsExport {

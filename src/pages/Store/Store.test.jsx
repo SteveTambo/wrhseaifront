@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mocks = vi.hoisted(() => ({
@@ -148,7 +148,10 @@ const renderStore = (path = "/store/acme", authenticated = false) => {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
-        <Store />
+        <Routes>
+          <Route path="/store/private/:shareToken" element={<Store />} />
+          <Route path="/store/:tenantSlug" element={<Store />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );

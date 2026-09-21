@@ -7,14 +7,14 @@ export const orderSchema = z
   id: identifierSchema.optional(),
   totalAmount: z.coerce.number().finite().optional(),
   })
-  .passthrough();
+  .loose();
 
 export const ticketSchema = z
   .object({
   id: identifierSchema.optional(),
   code: z.string().optional(),
   })
-  .passthrough();
+  .loose();
 
 export const scanResponseSchema = z.record(z.string(), z.unknown());
 export const analyticsSummarySchema = z.record(z.string(), z.unknown());

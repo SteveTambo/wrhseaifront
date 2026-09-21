@@ -16,8 +16,8 @@ const SOLANA =
 const DEV_TOOLING =
   "Advisories against the dev server and the test runner (and, transitively, the coverage provider, which " +
   "npm reports separately though it is the same vitest advisory). None of them ship: users get the static " +
-  "build and the Worker. Clearing them is the vite 4 -> 8 / vitest 2 -> 5 major upgrade, which Dependabot " +
-  "will open as its own PR.";
+  "build and the Worker. Clearing them means moving to a newer vite / vitest major (currently vite 6 / vitest 2), " +
+  "which Dependabot will open as its own PR.";
 
 // Pin exceptions to the advisory rather than the package. A future advisory
 // in an already-reviewed package must still stop the gate for review.

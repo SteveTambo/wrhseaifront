@@ -1,6 +1,14 @@
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { ticketStageLabel } from "../../lib/eventStage";
+/**
+ * @param {{
+ *   ticket: { id: string | number, productTitle?: string, code: string, status: string, eventStage?: string | null, eventDate?: string | null, customerName?: string | null, customerEmail?: string | null, redeemedAt?: string | null },
+ *   toggleHistory: (code: string) => void,
+ *   openHistoryCode?: string | null,
+ *   historyState?: { loading?: boolean, error?: string, events?: { id: string, type: "REDEEMED" | "UNREDEEMED", createdAt: string, actorName?: string | null }[] }
+ * }} props
+ */
 export default function TicketRow({
   ticket: t,
   toggleHistory,

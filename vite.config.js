@@ -106,7 +106,6 @@ export default defineConfig((configEnv) => {
             // resolve against.
             navigateFallback: null,
             globIgnores: [
-              "**/deliveryLocationsData-*.js",
               "**/jsQR-*.js",
               "**/jspdf*",
               "**/html2canvas*",

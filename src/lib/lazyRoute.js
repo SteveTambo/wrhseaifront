@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { sessionStore } from "./safeStorage";
 
 // lazy(), but survives a deploy landing under an open tab.
 //
@@ -19,31 +20,16 @@ import { lazy } from "react";
 // boundary rather than reloading forever.
 const RELOAD_KEY = "wrhse_chunk_reload";
 
-// sessionStorage throws outright in some privacy modes, so every access
-// is guarded: a browser that won't let us remember the attempt should
-// still show the error rather than crash on the way to reporting it.
 function readFlag() {
-  try {
-    return sessionStorage.getItem(RELOAD_KEY) === "1";
-  } catch {
-    return true; // can't track attempts, so never auto-reload
-  }
+  return sessionStore.get(RELOAD_KEY, null) === "1";
 }
 
 function writeFlag() {
-  try {
-    sessionStorage.setItem(RELOAD_KEY, "1");
-  } catch {
-    /* ignore */
-  }
+  return sessionStore.set(RELOAD_KEY, "1");
 }
 
 function clearFlag() {
-  try {
-    sessionStorage.removeItem(RELOAD_KEY);
-  } catch {
-    /* ignore */
-  }
+  sessionStore.remove(RELOAD_KEY);
 }
 
 export function lazyRoute(factory) {
@@ -57,7 +43,9 @@ export function lazyRoute(factory) {
       if (typeof window === "undefined") throw err;
       if (readFlag()) throw err;
 
-      writeFlag();
+      // Do not reload if private mode rejected the write: there would be no
+      // marker to stop the next failed route load from looping forever.
+      if (!writeFlag()) throw err;
       window.location.reload();
 
       // Deliberately never settles. The reload is already underway, and
@@ -65,6 +53,5 @@ export function lazyRoute(factory) {
       // the frames before the page goes away.
       return new Promise(() => {});
     }
-
   });
 }

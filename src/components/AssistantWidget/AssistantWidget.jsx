@@ -25,6 +25,7 @@ import useBackButton from "../../hooks/useBackButton";
 import TicketScanner, { isScanSupported } from "../TicketScanner/TicketScanner";
 import "./assistantWidget.scss";
 import { formatUsdc } from "../../lib/money";
+import { sessionStore } from "../../lib/safeStorage";
 
 const GREETING = {
   id: "greeting",
@@ -61,9 +62,7 @@ const SUPPORT_SESSION_KEY = "wrhse.supportChat";
 
 function readSupportSession() {
   try {
-    const saved = JSON.parse(
-      sessionStorage.getItem(SUPPORT_SESSION_KEY) || "null",
-    );
+    const saved = JSON.parse(sessionStore.get(SUPPORT_SESSION_KEY, "null"));
     return saved?.chatId && saved?.token ? saved : null;
   } catch {
     return null;
@@ -71,14 +70,8 @@ function readSupportSession() {
 }
 
 function writeSupportSession(session) {
-  try {
-    if (session)
-      sessionStorage.setItem(SUPPORT_SESSION_KEY, JSON.stringify(session));
-    else sessionStorage.removeItem(SUPPORT_SESSION_KEY);
-  } catch {
-    // Private mode or blocked storage: the chat still works, it just won't
-    // survive a reload.
-  }
+  if (session) sessionStore.set(SUPPORT_SESSION_KEY, JSON.stringify(session));
+  else sessionStore.remove(SUPPORT_SESSION_KEY);
 }
 
 function mergeMessages(prev, incoming) {

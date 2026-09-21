@@ -32,6 +32,7 @@ import CategoriesManager from "./CategoriesManager";
 import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import StoreReviewStatus, { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import MerchantSidebar from "../../components/MerchantSidebar/MerchantSidebar";
+import { localStore } from "../../lib/safeStorage";
 import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
@@ -158,15 +159,10 @@ const StoreSetupLayout = () => {
           // step forever even after every category is later deleted
           // again, which is exactly the case this file's own comment
           // above claims is handled correctly.
-          try {
-            localStorage.removeItem(skipKey(session.tenantSlug));
-          } catch {
-            // Best-effort only.
-          }
+          localStore.remove(skipKey(session.tenantSlug));
           setCategoriesDone(true);
         } else {
-          const skipped =
-            localStorage.getItem(skipKey(session.tenantSlug)) === "1";
+          const skipped = localStore.get(skipKey(session.tenantSlug)) === "1";
           setCategoriesDone(skipped);
         }
       })
@@ -191,11 +187,7 @@ const StoreSetupLayout = () => {
   useEffect(loadOnboardingState, [session]);
 
   const handleSkipCategories = () => {
-    try {
-      localStorage.setItem(skipKey(session.tenantSlug), "1");
-    } catch {
-      // The wizard can still advance when browser storage is unavailable.
-    }
+    localStore.set(skipKey(session.tenantSlug), "1");
     setCategoriesDone(true);
   };
 

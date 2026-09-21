@@ -1,0 +1,80 @@
+import React from "react";
+import { CircularProgress } from "@mui/material";
+import { ticketStageLabel } from "../../lib/eventStage";
+export default function TicketRow({
+  ticket: t,
+  toggleHistory,
+  openHistoryCode,
+  historyState,
+}) {
+  return (
+    <React.Fragment>
+      <tr>
+        <td className="storeSetupTitleCol" data-label="">
+          <div className="ticketTitle">{t.productTitle}</div>
+          {t.eventDate && (
+            <div className="storeSetupOrderMeta">
+              Event ends: {new Date(t.eventDate).toLocaleDateString()}
+            </div>
+          )}
+          <div className="storeSetupOrderMeta ticketStage">
+            Ticket stage: {ticketStageLabel(t)}
+          </div>
+          {t.customerName && (
+            <div className="storeSetupOrderMeta">{t.customerName}</div>
+          )}
+          {t.customerEmail && (
+            <div className="storeSetupOrderMeta">{t.customerEmail}</div>
+          )}
+          <div className="ticketCode">{t.code}</div>
+        </td>
+        <td className="storeSetupTypeCol" data-label="">
+          <span
+            className={`storeSetupTypeBadge storeSetupStatusBadge--${t.status.toLowerCase()}`}
+          >
+            {t.status === "REDEEMED" ? "Used" : "Unused"}
+          </span>
+          {t.redeemedAt && (
+            <div className="storeSetupOrderMeta">
+              {new Date(t.redeemedAt).toLocaleString()}
+            </div>
+          )}
+          <button
+            type="button"
+            className="ticketHistoryToggle"
+            onClick={() => toggleHistory(t.code)}
+          >
+            {openHistoryCode === t.code ? "Hide history" : "History"}
+          </button>
+        </td>
+      </tr>
+      {openHistoryCode === t.code && (
+        <tr className="ticketHistoryRow">
+          <td colSpan={2}>
+            {historyState?.loading && <CircularProgress size={16} />}
+            {historyState?.error && (
+              <span className="ticketHistoryError">{historyState.error}</span>
+            )}
+            {historyState?.events && historyState.events.length === 0 && (
+              <span className="ticketHistoryEmpty">Never scanned.</span>
+            )}
+            {historyState?.events && historyState.events.length > 0 && (
+              <ul className="ticketHistoryList">
+                {historyState.events.map((ev) => (
+                  <li key={ev.id}>
+                    <strong>
+                      {ev.type === "REDEEMED" ? "Admitted" : "Undone"}
+                    </strong>
+                    {" — "}
+                    {new Date(ev.createdAt).toLocaleString()}
+                    {ev.actorName ? ` by ${ev.actorName}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </td>
+        </tr>
+      )}
+    </React.Fragment>
+  );
+}

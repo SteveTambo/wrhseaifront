@@ -1,0 +1,81 @@
+/** Wire inputs mirror wrhseapi/lib/schemas.js; update fields are deliberately narrower. */
+export type Identifier = string | number;
+export type NumericInput = string | number;
+export type EventStage = "upcoming" | "early_bird" | "advance" | "sold_out";
+export interface ProductCreateInput {
+  title: string;
+  price: NumericInput;
+  description?: string | null;
+  img?: string | null;
+  img2?: string | null;
+  quantity?: NumericInput | null;
+  isNew?: boolean | null;
+  type?: "normal" | "featured" | "trending" | null;
+  eventStage?: EventStage | null;
+  eventDate?: string | null;
+  vendor?: string | null;
+  supplierWallet?: string | null;
+  isConsignment?: boolean | null;
+  categories?: Identifier[];
+  subCategories?: Identifier[];
+}
+export type ProductUpdateInput = Pick<
+  ProductCreateInput,
+  "price" | "quantity" | "img" | "img2"
+>;
+export interface CategoryCreateInput {
+  title: string;
+  description?: string;
+  img?: string;
+  subCategories?: Identifier[];
+  areaId?: Identifier;
+}
+export interface SubCategoryCreateInput {
+  title: string;
+  categories?: Identifier[];
+}
+export interface PageQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+}
+export interface OrderQuery extends PageQuery {
+  status?: "PLACED" | "DELIVERED";
+}
+export interface TicketQuery extends PageQuery {
+  status?: "VALID" | "REDEEMED";
+  productId?: Identifier;
+  eventStage?: EventStage | "";
+  admittedBy?: string;
+}
+interface OrderBase {
+  externalOrderId: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    province?: string;
+    country?: string;
+  };
+  paymentMethod?: "HBX" | "USDC" | "USDT";
+  hbxRate?: NumericInput;
+  walletAddress?: string;
+  txSignature?: string;
+}
+export type OrderCreateInput = OrderBase &
+  (
+    | {
+        type?: "purchase";
+        productIds: Identifier[];
+        items: {
+          productId: Identifier;
+          title?: string;
+          quantity: NumericInput;
+          unitPriceUsdc?: NumericInput;
+        }[];
+        totalAmount?: NumericInput;
+      }
+    | { type: "donation"; storeId: Identifier; amountUsdc: NumericInput }
+  );

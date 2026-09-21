@@ -1,3 +1,4 @@
+import { countryResponse } from "./country.js";
 // Cloudflare Worker entry point for SSR.
 //
 // The Cloudflare equivalent of server.js's production branch, which is what
@@ -58,6 +59,8 @@ export default {
       // answers with JSON, not a page — and it never reaches dist/, so
       // wrangler's asset handler passes it through to here.
       const url = new URL(request.url);
+      if (url.pathname === "/api/country")
+        return applySecurityHeaders(countryResponse(request), { request });
       if (url.pathname === STORE_MANIFEST_PATH) {
         const limit = manifestLimiter(clientIp);
         if (!limit.allowed)

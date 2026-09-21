@@ -1,0 +1,54 @@
+import React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import TicketRow from "./TicketRow";
+
+const ticket = {
+  id: "ticket-1",
+  productTitle: "Friday entry",
+  code: "ticket-code",
+  status: "VALID",
+  eventStage: "advance",
+  eventDate: "2026-10-01T00:00:00.000Z",
+  customerName: "Amina",
+  customerEmail: "amina@example.com",
+};
+
+function renderRow(props = {}) {
+  return render(
+    <table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} {...props} /></tbody></table>,
+  );
+}
+
+describe("TicketRow", () => {
+  it("shows ticket metadata and asks the parent to load its history", async () => {
+    const user = userEvent.setup();
+    const toggleHistory = vi.fn();
+    renderRow({ toggleHistory });
+
+    expect(screen.getByText("Friday entry")).toBeInTheDocument();
+    expect(screen.getByText("Ticket stage: Advance")).toBeInTheDocument();
+    expect(screen.getByText("Unused")).toBeInTheDocument();
+    expect(screen.getByText("amina@example.com")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "History" }));
+    expect(toggleHistory).toHaveBeenCalledWith("ticket-code");
+  });
+
+  it("renders loading, empty, error and event history states", () => {
+    const { rerender } = renderRow({ openHistoryCode: "ticket-code", historyState: { loading: true } });
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+
+    rerender(<table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ events: [] }} /></tbody></table>);
+    expect(screen.getByText("Never scanned.")).toBeInTheDocument();
+
+    rerender(<table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ error: "Could not load history." }} /></tbody></table>);
+    expect(screen.getByText("Could not load history.")).toBeInTheDocument();
+
+    rerender(<table><tbody><TicketRow ticket={{ ...ticket, status: "REDEEMED", redeemedAt: "2026-10-02T12:00:00.000Z" }} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ events: [{ id: "event-1", type: "REDEEMED", createdAt: "2026-10-02T12:00:00.000Z", actorName: "Sam" }, { id: "event-2", type: "UNREDEEMED", createdAt: "2026-10-03T12:00:00.000Z", actorName: null }] }} /></tbody></table>);
+    expect(screen.getByText("Used")).toBeInTheDocument();
+    expect(screen.getByText(/Admitted/)).toBeInTheDocument();
+    expect(screen.getByText(/by Sam/)).toBeInTheDocument();
+    expect(screen.getByText(/Undone/)).toBeInTheDocument();
+  });
+});

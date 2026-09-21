@@ -6,6 +6,7 @@ import {
   setWalletAddress,
 } from "../redux/walletSlice";
 import { showToast } from "../lib/toastStore";
+import { localStore } from "../lib/safeStorage";
 import { config } from "../config";
 import { openExternal, tapFeedback } from "../lib/native";
 import {
@@ -72,7 +73,7 @@ export default function useWalletConnection() {
         const address = publicKey.toString();
         dispatch(setWalletAddress(address));
         setStoredWalletId(walletId);
-        localStorage.setItem("walletAddress", address);
+        localStore.set("walletAddress", address);
         getUsdcBalance(publicKey);
         tapFeedback();
         return true;
@@ -106,7 +107,7 @@ export default function useWalletConnection() {
   }, [dispatch]);
 
   useEffect(() => {
-    const savedAddress = localStorage.getItem("walletAddress");
+    const savedAddress = localStore.get("walletAddress");
     if (!savedAddress) return undefined;
     const savedWalletId = getStoredWalletId();
     if (savedWalletId === "mwa") {

@@ -1,5 +1,5 @@
-// Regenerates src/lib/deliveryLocationsData.json — the province/city data
-// checkout's delivery step reads.
+// Regenerates public/delivery-locations/<country>.json — the province/city
+// data checkout reads on demand for the buyer's detected country.
 //
 // This exists because the previous version of this dataset was generated
 // once, by hand, from a script that was never committed (see the file's own
@@ -15,7 +15,7 @@
 // repos share no package, so that step is manual and is the one thing that
 // silently breaks this change — a country the client offers but the API
 // doesn't serve fails validation at order time, not at checkout.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pkg from "country-state-city";
@@ -84,9 +84,19 @@ for (const code of SERVED_COUNTRIES) {
   data[code] = { name: country.name, states };
 }
 
-const libDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "lib");
-const outPath = path.join(libDir, "deliveryLocationsData.json");
+const libDir = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "src",
+  "lib",
+);
 const countriesPath = path.join(libDir, "deliveryCountries.json");
+const locationsDir = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "public",
+  "delivery-locations",
+);
 
 // Two files on purpose.
 //
@@ -97,13 +107,22 @@ const countriesPath = path.join(libDir, "deliveryCountries.json");
 // One combined file meant all three parsed the whole thing on load, inside
 // an Android WebView, on every cold start.
 //
-// So: names here (a couple of KB, imported statically), states and cities
-// there (dynamically imported when the buyer actually reaches the delivery
-// step, which most sessions never do).
-writeFileSync(outPath, JSON.stringify(data));
+// So: names here (a couple of KB, imported statically), and one standalone
+// JSON document per country. Vite copies public/ unchanged, which keeps the
+// 900KB dataset out of JavaScript and lets checkout fetch only one market.
+rmSync(locationsDir, { recursive: true, force: true });
+mkdirSync(locationsDir, { recursive: true });
+for (const [code, location] of Object.entries(data)) {
+  writeFileSync(
+    path.join(locationsDir, `${code.toLowerCase()}.json`),
+    JSON.stringify({ states: location.states }),
+  );
+}
 writeFileSync(
   countriesPath,
-  JSON.stringify(Object.fromEntries(SERVED_COUNTRIES.map((code) => [code, data[code].name]))),
+  JSON.stringify(
+    Object.fromEntries(SERVED_COUNTRIES.map((code) => [code, data[code].name])),
+  ),
 );
 
 const totals = Object.entries(data).map(([code, c]) => {
@@ -111,7 +130,7 @@ const totals = Object.entries(data).map(([code, c]) => {
   return { code, name: c.name, states: c.states.length, cities };
 });
 
-console.log(`Wrote ${outPath}`);
+console.log(`Wrote ${locationsDir}`);
 console.log(`Wrote ${countriesPath}`);
 console.log(
   `${totals.length} countries, ` +
@@ -119,5 +138,7 @@ console.log(
     `${totals.reduce((n, t) => n + t.cities, 0)} cities`,
 );
 for (const t of totals) {
-  console.log(`  ${t.code}  ${t.name} — ${t.states} states, ${t.cities} cities`);
+  console.log(
+    `  ${t.code}  ${t.name} — ${t.states} states, ${t.cities} cities`,
+  );
 }

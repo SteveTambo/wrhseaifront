@@ -1,10 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
   getStatesOfCountry,
   getCitiesOfState,
-  loadDeliveryLocations,
 } from "./deliveryLocations";
 
 describe("deliveryLocations — names (static import, no chunk load)", () => {
@@ -21,18 +20,49 @@ describe("deliveryLocations — names (static import, no chunk load)", () => {
   });
 });
 
-describe("deliveryLocations — states and cities (loaded chunk)", () => {
-  it("loads the same dataset object on repeated calls (module-scope cache)", async () => {
+async function freshLocations() {
+  vi.resetModules();
+  return import("./deliveryLocations");
+}
+
+describe("deliveryLocations — states and cities (on-demand country JSON)", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  it("loads the same country once and caches the result", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          states: [{ name: "Nairobi", isoCode: "110", cities: ["Nairobi"] }],
+        }),
+      }),
+    );
+    const { loadDeliveryLocations } = await freshLocations();
     const [first, second] = await Promise.all([
-      loadDeliveryLocations(),
-      loadDeliveryLocations(),
+      loadDeliveryLocations("KE"),
+      loadDeliveryLocations("KE"),
     ]);
     expect(first).toBe(second);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/delivery-locations\/ke\.json$/),
+    );
   });
 
   it("returns states stripped of their cities", async () => {
-    const data = await loadDeliveryLocations();
-    const states = getStatesOfCountry(data, "AE");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          states: [{ name: "Dubai", isoCode: "DU", cities: ["Dubai"] }],
+        }),
+      }),
+    );
+    const { loadDeliveryLocations } = await freshLocations();
+    const data = await loadDeliveryLocations("AE");
+    const states = getStatesOfCountry(data);
     expect(states.length).toBeGreaterThan(0);
     expect(states[0]).toHaveProperty("name");
     expect(states[0]).toHaveProperty("isoCode");
@@ -40,20 +70,25 @@ describe("deliveryLocations — states and cities (loaded chunk)", () => {
   });
 
   it("returns an empty list for a country with no delivery data", async () => {
-    const data = await loadDeliveryLocations();
-    expect(getStatesOfCountry(data, "ZZ")).toEqual([]);
+    expect(getStatesOfCountry(undefined)).toEqual([]);
   });
 
   it("returns the cities of one named state", async () => {
-    const data = await loadDeliveryLocations();
-    const [state] = getStatesOfCountry(data, "AE");
-    const cities = getCitiesOfState(data, "AE", state.isoCode);
-    expect(cities.length).toBeGreaterThan(0);
-    expect(typeof cities[0]).toBe("string");
+    const data = {
+      states: [{ name: "Dubai", isoCode: "DU", cities: ["Dubai"] }],
+    };
+    expect(getCitiesOfState(data, "AE", "DU")).toEqual(["Dubai"]);
   });
 
   it("returns an empty list for a state that doesn't exist in that country", async () => {
-    const data = await loadDeliveryLocations();
+    const data = { states: [] };
     expect(getCitiesOfState(data, "AE", "NOPE")).toEqual([]);
+  });
+
+  it("rejects unsupported countries before making a request", async () => {
+    const { loadDeliveryLocations } = await freshLocations();
+    await expect(loadDeliveryLocations("ZZ")).rejects.toThrow(
+      "Unsupported delivery country",
+    );
   });
 });

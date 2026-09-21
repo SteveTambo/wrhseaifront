@@ -1,4 +1,5 @@
 import { config } from "../config";
+import { localStore } from "./safeStorage";
 const CACHE_KEY = "wrhse_country";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h — a visitor's country rarely changes mid-session
 const FALLBACK_COUNTRY = "ke";
@@ -12,21 +13,19 @@ const FALLBACK_COUNTRY = "ke";
 let inFlight = null;
 
 export async function detectCountry() {
-  if (typeof localStorage !== "undefined") {
-    try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (
-        cached &&
-        /^[a-z]{2}$/.test(cached.country) &&
-        Number.isFinite(cached.at) &&
-        Date.now() >= cached.at &&
-        Date.now() - cached.at < CACHE_TTL_MS
-      ) {
-        return cached.country;
-      }
-    } catch {
-      // Corrupt/unexpected cache shape — fall through and re-fetch.
+  try {
+    const cached = JSON.parse(localStore.get(CACHE_KEY, "null"));
+    if (
+      cached &&
+      /^[a-z]{2}$/.test(cached.country) &&
+      Number.isFinite(cached.at) &&
+      Date.now() >= cached.at &&
+      Date.now() - cached.at < CACHE_TTL_MS
+    ) {
+      return cached.country;
     }
+  } catch {
+    // Corrupt/unexpected cache shape — fall through and re-fetch.
   }
 
   if (typeof window === "undefined") {
@@ -52,12 +51,7 @@ export async function detectCountry() {
         throw new Error("Unknown country");
       const country = data.country_code.toLowerCase();
 
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem(
-          CACHE_KEY,
-          JSON.stringify({ country, at: Date.now() }),
-        );
-      }
+      localStore.set(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
       return country;
     } catch {
       // Worker unavailable/offline — the flag is cosmetic, never

@@ -107,10 +107,10 @@ const Donate = ({ store }) => {
   }, [step, detectedCountry]);
 
   useEffect(() => {
-    if (!open || locationData) return undefined;
+    if (!open || !countryEligible || locationData) return undefined;
     let alive = true;
     setLocationsFailed(false);
-    loadDeliveryLocations()
+    loadDeliveryLocations(detectedCountry)
       .then((data) => {
         if (alive) setLocationData(data);
       })
@@ -120,7 +120,7 @@ const Donate = ({ store }) => {
     return () => {
       alive = false;
     };
-  }, [open, locationData]);
+  }, [open, countryEligible, detectedCountry, locationData]);
 
   // Navbar writes this value after a wallet connection, but localStorage
   // does not trigger a React re-render in this component. Read it at the

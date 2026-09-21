@@ -9,12 +9,16 @@ import {
 } from "./src/lib/storeManifest.js";
 import { securityHeadersMiddleware } from "./src/lib/securityHeaders.js";
 import { rateLimitMiddleware } from "./src/lib/rateLimit.js";
-import { injectRouteMetaIntoHtml } from "./src/lib/routeMeta.js";
+import { renderSsrDocument } from "./src/lib/ssrResponse.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const port = process.env.PORT || 5173;
 
-async function createServer() {
+export async function createServer({
+  production = isProd,
+  start = true,
+  port: listenPort = port,
+} = {}) {
   const app = express();
 
   // This server almost always sits behind a proxy/load balancer (Render,
@@ -27,10 +31,10 @@ async function createServer() {
   // CSP is scoped the way it is, and why this is not the payment trust
   // boundary. Registered before every route so it applies to the manifest
   // endpoint and the SSR catch-all alike.
-  app.use(securityHeadersMiddleware({ isProd }));
+  app.use(securityHeadersMiddleware({ isProd: production }));
 
   let vite;
-  if (!isProd) {
+  if (!production) {
     const { createServer: createViteServer } = await import("vite");
     vite = await createViteServer({
       server: { middlewareMode: true },
@@ -90,7 +94,7 @@ async function createServer() {
         let template;
         let render;
 
-        if (!isProd) {
+        if (!production) {
           template = fs.readFileSync(path.resolve("index.html"), "utf-8");
           template = await vite.transformIndexHtml(url, template);
           render = (await vite.ssrLoadModule("/src/entry-server.jsx")).render;
@@ -106,33 +110,20 @@ async function createServer() {
         }
 
         const fullUrl = `${req.protocol}://${req.get("host")}${url}`;
-        const rendered = await render(fullUrl);
+        const document = await renderSsrDocument({
+          url: fullUrl,
+          template,
+          render,
+        });
 
-        if (rendered.response) {
+        if (document.redirect) {
           return res.redirect(
-            rendered.response.status,
-            rendered.response.headers.get("Location"),
+            document.redirect.status,
+            document.redirect.location,
           );
         }
 
-        let html = template.replace(
-          '<div id="root"></div>',
-          `<div id="root">${rendered.html || ""}</div>`,
-        );
-        // See src/lib/emotionCache.js — these belong in <head>, not as inline
-        // <style> children the client never renders.
-        if (rendered.css) {
-          html = html.replace("</head>", `${rendered.css}</head>`);
-        }
-        const nextHtml = injectRouteMetaIntoHtml(html, fullUrl);
-        const urlPath = new URL(fullUrl).pathname;
-        if (/^\/((store\/private\/)|verify\/|collect\/)/.test(urlPath)) {
-          res.set("X-Robots-Tag", "noindex, nofollow");
-        }
-        res
-          .status(rendered.status || 200)
-          .set({ "Content-Type": "text/html; charset=utf-8" })
-          .end(nextHtml);
+        res.status(document.status).set(document.headers).end(document.html);
       } catch (e) {
         if (vite) vite.ssrFixStacktrace(e);
         console.error(e.stack || e);
@@ -141,9 +132,14 @@ async function createServer() {
     },
   );
 
-  app.listen(port, () => {
-    console.log(`SSR server running at http://localhost:${port}`);
+  if (!start) return { app, server: null };
+
+  const server = app.listen(listenPort, () => {
+    console.log(`SSR server running at http://localhost:${listenPort}`);
   });
+  return { app, server };
 }
 
-createServer();
+if (process.env.NODE_ENV !== "test") {
+  createServer();
+}

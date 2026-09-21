@@ -19,16 +19,8 @@ import {
   Select,
   TextField,
 } from "@mui/material";
-import { fetchAreas } from "../../api/marketplaceApi";
-import {
-  fetchMyStoreProfile,
-  setMyStoreProfile,
-} from "../../api/storeProfileApi";
-import {
-  createCategory,
-  fetchMyCategories,
-  fetchMyProducts,
-} from "../../api/storeApi";
+import { setMyStoreProfile } from "../../api/storeProfileApi";
+import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import ImageField from "../../components/ImageField/ImageField";
 import {
   SUPPORTED_COUNTRIES,
@@ -42,6 +34,7 @@ import StoreReviewStatus, {
 } from "./StoreReviewStatus";
 import { useOptionalStoreSession } from "./StoreSessionContext";
 import StorePublicationPaymentDialog from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
+import { useStoreProfileData } from "./hooks/useStoreProfileData";
 import "../../components/ReportModal/ReportModal.scss";
 
 // Only needed here for the "upload isn't configured" warning banner below
@@ -106,40 +99,48 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     ? `${publicSiteUrl}/store/private/${shareToken}`
     : null;
 
+  const profileDataQuery = useStoreProfileData();
+
   useEffect(() => {
-    Promise.all([fetchAreas(), fetchMyStoreProfile(), fetchMyProducts()])
-      .then(([areaList, myStore, productList]) => {
-        setAreas(areaList);
-        setProducts(productList || []);
-        if (myStore) {
-          const areaSlugs = (
-            myStore.areas?.length
-              ? myStore.areas
-              : myStore.area
-                ? [myStore.area]
-                : []
-          ).map((a) => a.slug);
-          setStore(myStore);
-          setSavedAreaSlugs(areaSlugs);
-          setShareToken(myStore.shareToken || null);
-          setForm({
-            name: myStore.name || "",
-            description: myStore.description || "",
-            logoUrl: myStore.logoUrl || "",
-            bannerUrl: myStore.bannerUrl || "",
-            // `area` alone is an API still on single-area stores (mid-deploy).
-            areaSlugs,
-            shippingScope: myStore.shippingScope || "LOCAL",
-            country: myStore.country || "",
-            isPublic: myStore.isPublic !== false,
-            acceptsDonations: myStore.acceptsDonations || false,
-            donationReason: myStore.donationReason || "",
-          });
-        }
-      })
-      .catch(() => setError("Could not load your store profile."))
-      .finally(() => setLoading(false));
-  }, []);
+    if (profileDataQuery.isError) {
+      setError("Could not load your store profile.");
+      setLoading(false);
+      return;
+    }
+    if (!profileDataQuery.data) return;
+    const {
+      areas: areaList,
+      store: myStore,
+      products: productList,
+    } = profileDataQuery.data;
+    setAreas(areaList);
+    setProducts(productList);
+    if (myStore) {
+      const areaSlugs = (
+        myStore.areas?.length
+          ? myStore.areas
+          : myStore.area
+            ? [myStore.area]
+            : []
+      ).map((a) => a.slug);
+      setStore(myStore);
+      setSavedAreaSlugs(areaSlugs);
+      setShareToken(myStore.shareToken || null);
+      setForm({
+        name: myStore.name || "",
+        description: myStore.description || "",
+        logoUrl: myStore.logoUrl || "",
+        bannerUrl: myStore.bannerUrl || "",
+        areaSlugs,
+        shippingScope: myStore.shippingScope || "LOCAL",
+        country: myStore.country || "",
+        isPublic: myStore.isPublic !== false,
+        acceptsDonations: myStore.acceptsDonations || false,
+        donationReason: myStore.donationReason || "",
+      });
+    }
+    setLoading(false);
+  }, [profileDataQuery.data, profileDataQuery.isError]);
 
   useEffect(() => {
     const onStoreSaved = (event) => {

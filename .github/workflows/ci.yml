@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The format check below diffs against the PR's base branch.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -22,6 +25,22 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      # Changed files only: the repo predates Prettier, so a whole-repo
+      # check would fail on files nobody touched. The pre-commit hook
+      # (husky + lint-staged) formats files as they are edited.
+      - name: Check formatting of changed files
+        if: github.event_name == 'pull_request'
+        run: |
+          files=$(git diff --name-only --diff-filter=ACMR \
+            "origin/${{ github.base_ref }}...HEAD" \
+            -- '*.js' '*.jsx' '*.mjs' '*.ts' '*.scss' '*.md' '*.yml' \
+            || true)
+          if [ -n "$files" ]; then
+            echo "$files" | xargs npx prettier --check
+          else
+            echo "No formattable files changed."
+          fi
 
       - name: Lint new style colors
         run: npm run lint:styles
@@ -51,5 +70,14 @@ jobs:
       # Fails only on a high/critical advisory outside scripts/audit-gate.mjs's
       # accepted list (the Solana token-library chain, and vite/vitest dev
       # tooling pending their major upgrade). Everything is still printed.
+      - name: Install Playwright test runner
+        run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.63.0
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright smoke test
+        run: npx playwright test
+
       - name: Audit dependencies
         run: npm run audit:ci

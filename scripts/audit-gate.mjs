@@ -30,7 +30,10 @@ const ACCEPTED = new Map([
 
 let raw;
 try {
-  raw = execSync("npm audit --json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  raw = execSync("npm audit --json", {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
 } catch (err) {
   // npm audit exits non-zero whenever it finds anything; the JSON is still on stdout.
   raw = err.stdout;
@@ -43,14 +46,23 @@ const isAccepted = (v, seen = new Set()) => {
   if (seen.has(v.name)) return true;
   seen.add(v.name);
 
-  const entries = advisories(v).filter((via) => ["high", "critical"].includes(via.severity));
-  if (entries.some((via) => !ACCEPTED.has(via.url?.split("/").pop()))) return false;
+  const entries = advisories(v).filter((via) =>
+    ["high", "critical"].includes(via.severity),
+  );
+  if (entries.some((via) => !ACCEPTED.has(via.url?.split("/").pop())))
+    return false;
 
   return v.via
     .filter((via) => typeof via === "string")
     .every((name) => {
-      const dependency = vulnerabilities.find((candidate) => candidate.name === name);
-      return !dependency || !["high", "critical"].includes(dependency.severity) || isAccepted(dependency, seen);
+      const dependency = vulnerabilities.find(
+        (candidate) => candidate.name === name,
+      );
+      return (
+        !dependency ||
+        !["high", "critical"].includes(dependency.severity) ||
+        isAccepted(dependency, seen)
+      );
     });
 };
 
@@ -64,9 +76,13 @@ const blocking = vulnerabilities.filter(
 );
 
 if (blocking.length) {
-  console.error(`\n${blocking.length} high/critical advisor${blocking.length === 1 ? "y" : "ies"} outside the accepted list:`);
+  console.error(
+    `\n${blocking.length} high/critical advisor${blocking.length === 1 ? "y" : "ies"} outside the accepted list:`,
+  );
   for (const v of blocking) console.error(`  ${v.severity}: ${v.name}`);
   process.exit(1);
 }
 
-console.log(`\n${vulnerabilities.length} advisories in total; none high or critical outside the accepted list.`);
+console.log(
+  `\n${vulnerabilities.length} advisories in total; none high or critical outside the accepted list.`,
+);

@@ -1,16 +1,8 @@
-import { config } from "../config";
-import axios from "axios";
-import { attachSessionExpiry } from "../lib/sessionExpiry";
-import { attachApiErrorNormalizer } from "../lib/apiError";
+import { http } from "./httpClient";
 
-export const writeClient = axios.create({
-  baseURL: config.apiUrl,
-  withCredentials: true,
-  timeout: 15000,
-});
-
-attachSessionExpiry(writeClient);
-attachApiErrorNormalizer(writeClient);
+// Alias of the shared API client (see ./httpClient.ts). Historically a
+// second axios instance with its own interceptor order.
+export const writeClient = http;
 
 export const withAccount = { withCredentials: true };
 

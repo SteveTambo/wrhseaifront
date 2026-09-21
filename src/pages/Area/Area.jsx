@@ -10,8 +10,12 @@ import CardSkeleton from "../../components/Card/CardSkeleton";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
-import { makeRequest } from "../../makeRequest";
-import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
+import {
+  fetchAreas,
+  fetchCatalog,
+  fetchProducts,
+  fetchStores,
+} from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
@@ -105,22 +109,14 @@ const Area = () => {
 
   const categoriesQuery = useQuery({
     queryKey: ["categories", { areaSlug: slug }],
-    queryFn: async () => {
-      const { data } = await makeRequest.get("/categories", {
-        params: { areaSlug: slug, sort: "title:asc" },
-      });
-      return data.data;
-    },
+    queryFn: () =>
+      fetchCatalog("/categories", { areaSlug: slug, sort: "title:asc" }),
     retry: false,
   });
   const subCategoriesQuery = useQuery({
     queryKey: ["subCategories", { areaSlug: slug }],
-    queryFn: async () => {
-      const { data } = await makeRequest.get("/sub-categories", {
-        params: { areaSlug: slug, sort: "title:asc" },
-      });
-      return data.data;
-    },
+    queryFn: () =>
+      fetchCatalog("/sub-categories", { areaSlug: slug, sort: "title:asc" }),
     retry: false,
   });
 
@@ -136,12 +132,7 @@ const Area = () => {
   };
   const productsQuery = useQuery({
     queryKey: ["products", productParams],
-    queryFn: async () => {
-      const { data } = await makeRequest.get("/products", {
-        params: productParams,
-      });
-      return data.data;
-    },
+    queryFn: () => fetchProducts(productParams),
     enabled: buyerCountry !== undefined,
     retry: false,
   });

@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const render = vi.fn();
+const template = '<html><head></head><body><div id="root"></div></body></html>';
+const countryResponse = vi.fn(() => new Response("KE"));
+const buildStoreManifest = vi.fn();
+const applySecurityHeaders = vi.fn((response) => response);
+const injectRouteMetaIntoHtml = vi.fn((html) => html);
+
+vi.mock("./country.js", () => ({ countryResponse }));
+vi.mock("../dist/server/entry-server.js", () => ({ render }), {
+  virtual: true,
+});
+vi.mock("../dist/ssr-template.html", () => ({ default: template }), {
+  virtual: true,
+});
+vi.mock("../src/lib/storeManifest.js", () => ({
+  STORE_MANIFEST_CACHE_CONTROL: "public, max-age=60",
+  STORE_MANIFEST_CONTENT_TYPE: "application/manifest+json",
+  STORE_MANIFEST_PATH: "/app.webmanifest",
+  buildStoreManifest,
+}));
+vi.mock("../src/lib/securityHeaders.js", () => ({
+  applySecurityHeaders,
+}));
+vi.mock("../src/lib/rateLimit.js", () => ({
+  createRateLimiter: () => () => ({ allowed: true, retryAfterSeconds: 0 }),
+}));
+vi.mock("../src/lib/routeMeta.js", () => ({ injectRouteMetaIntoHtml }));
+
+describe("Cloudflare worker", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    buildStoreManifest.mockReturnValue({ name: "Acme" });
+    render.mockResolvedValue({
+      status: 200,
+      html: "<main>hello</main>",
+      css: "",
+    });
+  });
+
+  it("serves country and manifest endpoints before SSR", async () => {
+    const { default: worker } = await import("./index.js");
+
+    const country = await worker.fetch(
+      new Request("https://example.com/api/country"),
+    );
+    expect(country.status).toBe(200);
+    expect(countryResponse).toHaveBeenCalled();
+
+    const manifest = await worker.fetch(
+      new Request("https://example.com/app.webmanifest?start=%2Fstore%2Facme"),
+    );
+    expect(manifest.status).toBe(200);
+    expect(await manifest.json()).toEqual({ name: "Acme" });
+    expect(render).not.toHaveBeenCalled();
+  });
+
+  it("renders dynamic SSR pages and returns route status", async () => {
+    const { default: worker } = await import("./index.js");
+
+    const response = await worker.fetch(
+      new Request("https://example.com/store/new-shop"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<main>hello</main>");
+    expect(render).toHaveBeenCalledWith("https://example.com/store/new-shop");
+    expect(injectRouteMetaIntoHtml).toHaveBeenCalled();
+  });
+
+  it("returns 404 SSR responses and noindex for verification routes", async () => {
+    render.mockResolvedValueOnce({
+      status: 404,
+      html: "<main>not found</main>",
+      css: "",
+    });
+    const { default: worker } = await import("./index.js");
+
+    const response = await worker.fetch(
+      new Request("https://example.com/verify/code-1"),
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+
+  it("turns unexpected SSR failures into a safe 500 response", async () => {
+    render.mockRejectedValueOnce(new Error("secret stack"));
+    const { default: worker } = await import("./index.js");
+
+    const response = await worker.fetch(
+      new Request("https://example.com/store/broken"),
+    );
+
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("Internal Server Error");
+  });
+});

@@ -16,6 +16,26 @@
       flex-direction: column;
       gap: 12px;
 
+      // Each thumbnail is a real <button> so it is reachable and operable
+      // from the keyboard; reset the UA button chrome so it looks exactly
+      // like the bare image it replaced.
+      .thumb {
+        display: flex;
+        flex-shrink: 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        border-radius: 12px;
+
+        &:focus-visible {
+          outline: 2px solid var(--color-ink);
+          outline-offset: 2px;
+        }
+      }
+
       img {
         width: 100%;
         height: 150px;

@@ -23,7 +23,7 @@ import {
 } from "../src/lib/storeManifest.js";
 import { applySecurityHeaders } from "../src/lib/securityHeaders.js";
 import { createRateLimiter } from "../src/lib/rateLimit.js";
-import { injectRouteMetaIntoHtml } from "../src/lib/routeMeta.js";
+import { renderSsrDocument } from "../src/lib/ssrResponse.js";
 
 // One limiter per isolate for each route class — see src/lib/rateLimit.js
 // for why this is best-effort rather than distributed, and why the limits
@@ -93,46 +93,26 @@ export default {
       if (!ssrLimit.allowed)
         return tooManyRequests(ssrLimit.retryAfterSeconds, request);
 
-      const rendered = await render(request.url);
+      const document = await renderSsrDocument({
+        url: request.url,
+        template: ssrTemplate,
+        render,
+      });
 
-      if (rendered.response) {
-        const location = rendered.response.headers.get("Location") || "/";
+      if (document.redirect) {
         return applySecurityHeaders(
           Response.redirect(
-            new URL(location, request.url),
-            rendered.response.status,
+            new URL(document.redirect.location, request.url),
+            document.redirect.status,
           ),
           { request },
         );
       }
 
-      let html = ssrTemplate.replace(
-        '<div id="root"></div>',
-        `<div id="root">${rendered.html || ""}</div>`,
-      );
-      // Emotion's extracted styles belong in <head>; without this they'd be
-      // inline <style> children next to each styled element, which the
-      // client never renders. See src/lib/emotionCache.js.
-      if (rendered.css) {
-        html = html.replace("</head>", `${rendered.css}</head>`);
-      }
-
-      const routeMeta = injectRouteMetaIntoHtml(html, request.url);
-      const meta = new URL(request.url).pathname;
-      const shouldNoindex = /^\/((store\/private\/)|verify\/|collect\/)/.test(
-        meta,
-      );
-      const headers = { "Content-Type": "text/html; charset=utf-8" };
-      if (shouldNoindex) headers["X-Robots-Tag"] = "noindex, nofollow";
-
-      // Not hardcoded 200: entry-server reports 404 when the request fell
-      // through to the catch-all route, so an unknown URL is an actual 404
-      // rather than a soft one. The body is still the rendered error page,
-      // which is what a person should see.
       return applySecurityHeaders(
-        new Response(routeMeta, {
-          status: rendered.status || 200,
-          headers,
+        new Response(document.html, {
+          status: document.status,
+          headers: document.headers,
         }),
         { request },
       );

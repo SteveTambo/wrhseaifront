@@ -5,7 +5,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import PropTypes from "prop-types";
 import useBackButton from "../../hooks/useBackButton";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import "./Cart.scss";
@@ -51,6 +50,7 @@ import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
 // dialog with everything stacked at once.
 const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
+/** @param {{ onClose: () => void }} props */
 const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
   const dispatch = useDispatch();
@@ -502,10 +502,6 @@ const Cart = ({ onClose }) => {
       </Dialog>
     </>
   );
-};
-
-Cart.propTypes = {
-  onClose: PropTypes.func.isRequired,
 };
 
 export default Cart;

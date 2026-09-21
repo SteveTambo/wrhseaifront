@@ -1,7 +1,14 @@
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
-import PropTypes from "prop-types";
 import "./ErrorState.scss";
 
+/**
+ * @param {{
+ *   title?: string,
+ *   message?: string,
+ *   compact?: boolean,
+ *   children?: import("react").ReactNode,
+ * }} props
+ */
 const ErrorState = ({
   title = "Something went wrong",
   message,
@@ -18,12 +25,5 @@ const ErrorState = ({
     {children && <div className="errorStateActions">{children}</div>}
   </div>
 );
-
-ErrorState.propTypes = {
-  title: PropTypes.string,
-  message: PropTypes.string,
-  compact: PropTypes.bool,
-  children: PropTypes.node,
-};
 
 export default ErrorState;

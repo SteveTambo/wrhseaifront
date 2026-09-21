@@ -279,42 +279,44 @@ const Analytics = () => {
   return (
     <section className="analyticsDashboard">
       <div className="analyticsHero">
-        <div>
+        <div className="analyticsHeroText">
           <span className="analyticsEyebrow">Sales intelligence</span>
           <h2>Know what is moving.</h2>
           <p>See where your store is selling and how momentum is building.</p>
         </div>
-        <div
-          className="analyticsRange"
-          role="group"
-          aria-label="Analytics date range"
-        >
-          {RANGE_OPTIONS.map((option) => (
-            <button
-              type="button"
-              key={option.days}
-              className={days === option.days ? "is-active" : ""}
-              onClick={() => setDays(option.days)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-        <div
-          className="analyticsRange analyticsScopeRange"
-          role="group"
-          aria-label="Sales scope"
-        >
-          {SCOPE_OPTIONS.map((option) => (
-            <button
-              type="button"
-              key={option.value}
-              className={scope === option.value ? "is-active" : ""}
-              onClick={() => setScope(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
+        <div className="analyticsControls">
+          <div
+            className="analyticsRange"
+            role="group"
+            aria-label="Analytics date range"
+          >
+            {RANGE_OPTIONS.map((option) => (
+              <button
+                type="button"
+                key={option.days}
+                className={days === option.days ? "is-active" : ""}
+                onClick={() => setDays(option.days)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <div
+            className="analyticsRange analyticsScopeRange"
+            role="group"
+            aria-label="Sales scope"
+          >
+            {SCOPE_OPTIONS.map((option) => (
+              <button
+                type="button"
+                key={option.value}
+                className={scope === option.value ? "is-active" : ""}
+                onClick={() => setScope(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
         <button
           type="button"

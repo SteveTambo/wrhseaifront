@@ -21,13 +21,13 @@ export const storeProfileSchema = z
     acceptsDonations: z.boolean().optional(),
     donationReason: nullableString,
   })
-  .passthrough();
+  .loose();
 
 const publicationIntentSchema = z
   .object({
     intentId: z.string().trim().min(1),
   })
-  .passthrough();
+  .loose();
 
 const client = axios.create({
   baseURL: config.apiUrl,

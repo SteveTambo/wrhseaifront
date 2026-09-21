@@ -14,14 +14,14 @@ const lineItemSchema = z
     unitPriceUsdc: z.number().finite().optional(),
     quantity: z.number().finite().optional(),
   })
-  .passthrough();
+  .loose();
 
 const supplierAmountSchema = z
   .object({
     supplierWallet: z.string().optional(),
     amount: z.number().finite().optional(),
   })
-  .passthrough();
+  .loose();
 
 const breakdownSchema = z
   .object({
@@ -32,14 +32,14 @@ const breakdownSchema = z
     currency: z.string().min(1).optional(),
     supplierAmounts: z.array(supplierAmountSchema).optional(),
   })
-  .passthrough();
+  .loose();
 
 export const paymentIntentResponseSchema = z
   .object({
     intentId: z.string().trim().min(1),
     breakdown: breakdownSchema.optional(),
   })
-  .passthrough();
+  .loose();
 
 export type PaymentIntentResponse = z.infer<
   typeof paymentIntentResponseSchema

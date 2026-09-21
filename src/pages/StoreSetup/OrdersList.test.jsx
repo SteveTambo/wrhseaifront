@@ -1,6 +1,6 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OrdersList from "./OrdersList";
 
@@ -151,7 +151,9 @@ describe("OrdersList", () => {
     const input = await screen.findByLabelText("Collect an order");
     await user.type(input, "old-code");
     await user.click(screen.getByRole("button", { name: "Collect" }));
-    expect(await screen.findByText("Already collected")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Already collected", { selector: "strong" }),
+    ).toBeInTheDocument();
 
     mocks.collectOrder.mockRejectedValueOnce({
       response: {
@@ -191,9 +193,9 @@ describe("OrdersList", () => {
     expect(mocks.archiveDeliveredOrders).not.toHaveBeenCalled();
 
     await user.click(
-      screen
-        .getByRole("dialog", { name: "Clear delivered orders?" })
-        .getByRole("button", { name: "Clear delivered" }),
+      within(
+        screen.getByRole("dialog", { name: "Clear delivered orders?" }),
+      ).getByRole("button", { name: "Clear delivered" }),
     );
     await waitFor(() =>
       expect(mocks.archiveDeliveredOrders).toHaveBeenCalledTimes(1),

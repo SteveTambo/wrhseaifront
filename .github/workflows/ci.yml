@@ -34,6 +34,12 @@ jobs:
       - name: Build client
         run: npm run build:client
 
+      - name: Build SSR bundle
+        run: npm run build:server
+
+      - name: Check security header synchronization
+        run: npm run check:security-headers
+
       - name: Check bundle size
         run: npm run check:bundle
 

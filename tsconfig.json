@@ -33,6 +33,8 @@
     "src/api/storeProfileApi.ts",
     "src/api/storeCatalogSchemas.ts",
     "src/api/storeOperationsSchemas.ts",
-    "src/api/*.ts"
+    "src/api/*.ts",
+    "src/pages/Verify/Verify.jsx",
+    "src/pages/StoreSetup/TicketRow.jsx"
   ]
 }

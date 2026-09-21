@@ -32,6 +32,7 @@ const COPY = {
     lead: "Show this screen, or the QR on your downloaded ticket, at the door.",
     codeLabel: "Ticket code",
     action: "Admit this ticket",
+    /** @param {string} code */
     href: (code) => `/account/store/tickets?code=${encodeURIComponent(code)}`,
     note: "Admitting is for the event's organiser and needs their login. Each ticket admits one person, once.",
   },
@@ -41,11 +42,13 @@ const COPY = {
     lead: "Show this screen, or the QR on your receipt, when you pick your order up.",
     codeLabel: "Collection code",
     action: "Mark this order collected",
+    /** @param {string} code */
     href: (code) => `/account/store/orders?code=${encodeURIComponent(code)}`,
     note: "Marking an order collected is for the seller and needs their login. It can only be done once.",
   },
 };
 
+/** @param {{ variant?: "ticket" | "order" }} props */
 const Verify = ({ variant = "ticket" }) => {
   const { code } = useParams();
   const location = useLocation();

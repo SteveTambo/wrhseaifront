@@ -59,6 +59,52 @@ export function getRouteMeta(url) {
     return meta;
   }
 
+  if (normalized === "/login") {
+    meta.title = "Log in · WRHSE";
+    meta.description = "Log in to your WRHSE account.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (normalized === "/signup") {
+    meta.title = "Sign up · WRHSE";
+    meta.description = "Create a WRHSE account.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (normalized === "/forgot-password") {
+    meta.title = "Forgot Password · WRHSE";
+    meta.description = "Reset your WRHSE account password.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (normalized === "/reset-password") {
+    meta.title = "Reset Password · WRHSE";
+    meta.description = "Set a new password for your WRHSE account.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (normalized === "/messages") {
+    meta.title = "Messages · WRHSE";
+    meta.description = "Your WRHSE messages.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
+    return meta;
+  }
+
+  if (/^\/area\//.test(normalized)) {
+    meta.title = "Area · WRHSE";
+    meta.description = "Browse stores in this area on WRHSE.";
+    return meta;
+  }
+
   if (
     normalized === "/terms" ||
     normalized === "/privacy" ||

@@ -90,7 +90,9 @@ const STATIC_ROUTES = [
 ];
 
 async function fetchJson(endpoint) {
-  const res = await fetch(`${API_URL}${endpoint}`);
+  const res = await fetch(`${API_URL}${endpoint}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!res.ok) throw new Error(`${endpoint} -> ${res.status}`);
   return res.json();
 }

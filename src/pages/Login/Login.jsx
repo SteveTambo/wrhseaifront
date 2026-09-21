@@ -108,9 +108,9 @@ const Login = () => {
         <Box className="loginBrandPanel">
           <Typography className="loginBrandWordmark">WRHSE</Typography>
           <Typography className="loginBrandTagline">
-            A Web3 pop-up marketplace built on Solana. Open a store, sell across
-            Fashion, Merchandise, Accessories and Events, publicly or privately
-            &apos; and get paid directly in USDC.
+            A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
+            across fashion, merchandise, accessories and events, publicly or
+            privately. Get paid directly in USDC.
           </Typography>
           <Typography className="loginBrandFootnote">
             Powered by IVANA Engine
@@ -189,8 +189,8 @@ const Login = () => {
         <Typography className="loginBrandWordmark">WRHSE</Typography>
         <Typography className="loginBrandTagline">
           A Web3 pop-up marketplace built on Solana. Open a pop-up store, sell
-          across Fashion, Merchandise, Accessories and Events, and close it when
-          you&apos;re done. Paid in USDC (or $HBX).
+          across fashion, merchandise, accessories and events, publicly or
+          privately. Get paid directly in USDC.
         </Typography>
         <Typography className="loginBrandFootnote">Powered by</Typography>
       </Box>

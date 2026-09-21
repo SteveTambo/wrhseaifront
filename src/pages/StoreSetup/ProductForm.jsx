@@ -1,3 +1,14 @@
+import ProductFlags from "./ProductFlags";
+import {
+  IconSparkle,
+  IconTag,
+  IconInfo,
+  IconAlignLeft,
+  IconGrid,
+  IconBox,
+  IconArrowRight,
+} from "./ProductFormIcons";
+import { config } from "../../config";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Dialog from "@mui/material/Dialog";
@@ -16,8 +27,8 @@ import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import { queryClient } from "../../lib/queryClient";
 import "./ProductForm.scss";
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+const CLOUD_NAME = config.cloudinaryCloudName;
+const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 // Which area's stores sell events. The stage selector below replaces the
 // listing-type one for these, because "Featured" and "Trending" say
@@ -38,112 +49,6 @@ const EVENT_STAGES = [
 // Cradle's newPostPage.jsx icon set, redrawn here so this file has no
 // dependency on Cradle's component. Kept local since this is the only
 // place in WRHSE that needs this exact set.
-const IconSparkle = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />
-  </svg>
-);
-const IconTag = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M11.5 3.5H5a1.5 1.5 0 0 0-1.5 1.5v6.5a1.5 1.5 0 0 0 .44 1.06l8.5 8.5a1.5 1.5 0 0 0 2.12 0l6.5-6.5a1.5 1.5 0 0 0 0-2.12l-8.5-8.5a1.5 1.5 0 0 0-1.06-.44Z" />
-    <circle cx="8.5" cy="8.5" r="1.4" />
-  </svg>
-);
-const IconInfo = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 10.5v5M12 7.5h.01" />
-  </svg>
-);
-const IconAlignLeft = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M4 6h16M4 12h11M4 18h14" />
-  </svg>
-);
-const IconGrid = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect x="4" y="4" width="7" height="7" rx="1.5" />
-    <rect x="13" y="4" width="7" height="7" rx="1.5" />
-    <rect x="4" y="13" width="7" height="7" rx="1.5" />
-    <rect x="13" y="13" width="7" height="7" rx="1.5" />
-  </svg>
-);
-const IconFlag = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M5 21V4" />
-    <path d="M5 5c2-1.5 4-1.5 6 0s4 1.5 6 0v9c-2 1.5-4 1.5-6 0s-4-1.5-6 0Z" />
-  </svg>
-);
-const IconBox = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m3.5 8 8.5-4.5L20.5 8 12 12.5 3.5 8Z" />
-    <path d="M3.5 8v8l8.5 4.5 8.5-4.5V8" />
-    <path d="M12 12.5V21" />
-  </svg>
-);
-const IconArrowRight = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
 const emptyForm = {
   title: "",
   description: "",
@@ -816,64 +721,11 @@ const ProductForm = () => {
                   </div>
                 )}
 
-                <div className="formSection">
-                  <div className="formSection__header">
-                    <span className="formSection__icon">
-                      <IconFlag />
-                    </span>
-                    <span>
-                      <span className="formSection__title">
-                        Flags &amp; consignment
-                      </span>
-                      <span className="formSection__caption">
-                        Extra listing details
-                      </span>
-                    </span>
-                  </div>
-                  <div className="formSection__grid">
-                    <div className="item checkboxGroup">
-                      <label>Flags</label>
-                      <div className="checkboxList">
-                        <label className="checkboxItem">
-                          <input
-                            type="checkbox"
-                            checked={form.isNew}
-                            onChange={setChecked("isNew")}
-                          />
-                          Mark as new
-                        </label>
-                        <label className="checkboxItem">
-                          <input
-                            type="checkbox"
-                            checked={form.isConsignment}
-                            onChange={setChecked("isConsignment")}
-                          />
-                          Consignment item (sold on behalf of a supplier)
-                        </label>
-                      </div>
-                    </div>
-
-                    {form.isConsignment && (
-                      <div className="item">
-                        <label htmlFor="supplierWallet">
-                          Supplier wallet address{" "}
-                          <span className="required">*</span>
-                        </label>
-                        <input
-                          id="supplierWallet"
-                          type="text"
-                          value={form.supplierWallet}
-                          onChange={setField("supplierWallet")}
-                          required
-                        />
-                        <span className="fieldHint">
-                          Must be different from your own treasury wallet and
-                          every other settlement wallet.
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <ProductFlags
+                  form={form}
+                  setChecked={setChecked}
+                  setField={setField}
+                />
               </>
             )}
 
@@ -908,7 +760,11 @@ const ProductForm = () => {
         PaperProps={{ className: "productSubmitDialog" }}
         aria-labelledby="product-submit-dialog-title"
       >
-        <CircularProgress size={36} thickness={4} sx={{ color: "var(--color-ink)" }} />
+        <CircularProgress
+          size={36}
+          thickness={4}
+          sx={{ color: "var(--color-ink)" }}
+        />
         <p id="product-submit-dialog-title">
           {isEditMode ? "Saving product…" : "Adding product…"}
         </p>

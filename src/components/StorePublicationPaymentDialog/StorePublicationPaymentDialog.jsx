@@ -1,3 +1,4 @@
+import { config } from "../../config";
 import React, { useState } from "react";
 import {
   Alert,
@@ -27,7 +28,7 @@ import { formatHbx, formatUsdc } from "../../lib/money";
 import "../Cart/Cart.scss";
 
 const PUBLICATION_FEE_USDC = 15;
-const USDC_TO_HBX_RATE = Number(import.meta.env.VITE_USDC_TO_HBX_RATE);
+const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
 
 const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
   const paymentFlow = useIntentPayment();

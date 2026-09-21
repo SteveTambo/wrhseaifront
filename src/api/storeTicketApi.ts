@@ -1,6 +1,9 @@
+import type { Ticket } from "./storeOperationsSchemas";
+import type { TicketQuery } from "./requestTypes";
 import { scanIds } from "../lib/scanIds";
 import { writeClient, withAccount } from "./storeApiClient";
 import {
+  ticketSchema,
   paginatedTicketsSchema,
   parseScanResponse,
 } from "./storeOperationsSchemas";
@@ -13,7 +16,7 @@ export async function fetchMyTickets({
   search,
   page,
   pageSize,
-} = {}) {
+}: TicketQuery = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
     params: {
@@ -35,12 +38,16 @@ export async function fetchMyTickets({
 }
 
 export async function fetchTicketEvents() {
-  const { data } = await writeClient.get("/tickets/events", withAccount);
+  const { data } = await writeClient.get<{
+    data: { productId: number | null; productTitle: string }[];
+  }>("/tickets/events", withAccount);
   return data.data;
 }
 
 export async function fetchTicketAdmitters() {
-  const { data } = await writeClient.get("/tickets/admitters", withAccount);
+  const { data } = await writeClient.get<{
+    data: { id: string; username: string }[];
+  }>("/tickets/admitters", withAccount);
   return data.data;
 }
 
@@ -62,27 +69,35 @@ export async function archiveUnusedTickets() {
   return parseScanResponse(data).archivedCount;
 }
 
-export async function fetchTicketByCode(code) {
-  const { data } = await writeClient.get(
+export async function fetchTicketByCode(code: string) {
+  const { data } = await writeClient.get<{ data: Ticket }>(
     `/tickets/${encodeURIComponent(code)}`,
     withAccount,
   );
+  return ticketSchema.parse(data.data);
+}
+
+export async function fetchTicketHistory(code: string) {
+  const { data } = await writeClient.get<{
+    data: {
+      id: string;
+      type: "REDEEMED" | "UNREDEEMED";
+      createdAt: string;
+      actorName: string | null;
+    }[];
+  }>(`/tickets/${encodeURIComponent(code)}/history`, withAccount);
   return data.data;
 }
 
-export async function fetchTicketHistory(code) {
-  const { data } = await writeClient.get(
-    `/tickets/${encodeURIComponent(code)}/history`,
-    withAccount,
+export async function redeemTicket(code: string) {
+  return postScan(
+    "redeem",
+    code,
+    `/tickets/${encodeURIComponent(code)}/redeem`,
   );
-  return data.data;
 }
 
-export async function redeemTicket(code) {
-  return postScan("redeem", code, `/tickets/${encodeURIComponent(code)}/redeem`);
-}
-
-export async function markTicketAdmitted(code) {
+export async function markTicketAdmitted(code: string) {
   const { data } = await writeClient.patch(
     `/tickets/${encodeURIComponent(code)}/admit`,
     {},
@@ -91,7 +106,7 @@ export async function markTicketAdmitted(code) {
   return parseScanResponse(data);
 }
 
-export async function unredeemTicket(code) {
+export async function unredeemTicket(code: string) {
   const { data } = await writeClient.post(
     `/tickets/${encodeURIComponent(code)}/unredeem`,
     {},
@@ -100,7 +115,7 @@ export async function unredeemTicket(code) {
   return parseScanResponse(data);
 }
 
-async function postScan(kind, code, path) {
+async function postScan(kind: string, code: string, path: string) {
   const key = `${kind}:${code}`;
   const scanId = scanIds.begin(key);
   try {
@@ -108,7 +123,13 @@ async function postScan(kind, code, path) {
     scanIds.settle(key);
     return parseScanResponse(data);
   } catch (error) {
-    if (error?.response) scanIds.settle(key);
+    if (
+      error &&
+      typeof error === "object" &&
+      "response" in error &&
+      error.response
+    )
+      scanIds.settle(key);
     throw error;
   }
 }

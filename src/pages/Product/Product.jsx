@@ -1,3 +1,4 @@
+import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import React from "react";
 import "./Product.scss";
 import { formatUsdc } from "../../lib/money";
@@ -370,54 +371,48 @@ const Product = () => {
         )}
       </div>
       {pendingCartProduct && (
-        <div
-          className="reportModalOverlay"
-          onClick={() => setPendingCartProduct(null)}
+        <SharedDialog
+          open
+          onClose={() => setPendingCartProduct(null)}
+          aria-labelledby="new-store-cart-title"
+          slotProps={{ paper: { className: "reportModal" } }}
         >
-          <div
-            className="reportModal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="new-store-cart-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="reportModalHeader">
-              <div className="reportModalTitle">
-                <span className="reportModalIcon">
-                  <AddShoppingCartIcon fontSize="small" />
-                </span>
-                <h3 id="new-store-cart-title">Start a new cart?</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPendingCartProduct(null)}
-                aria-label="Close"
-              >
-                ×
-              </button>
+          <div className="reportModalHeader">
+            <div className="reportModalTitle">
+              <span className="reportModalIcon">
+                <AddShoppingCartIcon fontSize="small" />
+              </span>
+              <h3 id="new-store-cart-title">Start a new cart?</h3>
             </div>
-            <p>
-              You can only check out from one store and one area at a time.
-              Starting a new cart will remove the items currently in your cart.
-            </p>
-            <div className="reportModalButtons">
-              <button
-                type="button"
-                className="reportCancelBtn"
-                onClick={() => setPendingCartProduct(null)}
-              >
-                Keep current cart
-              </button>
-              <button
-                type="button"
-                className="reportSubmitBtn"
-                onClick={handleStartNewCart}
-              >
-                Start new cart
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setPendingCartProduct(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
           </div>
-        </div>
+          <p>
+            You can only check out from one store and one area at a time.
+            Starting a new cart will remove the items currently in your cart.
+          </p>
+          <div className="reportModalButtons">
+            <button
+              type="button"
+              className="reportCancelBtn"
+              onClick={() => setPendingCartProduct(null)}
+            >
+              Keep current cart
+            </button>
+            <button
+              type="button"
+              className="reportSubmitBtn"
+              onClick={handleStartNewCart}
+            >
+              Start new cart
+            </button>
+          </div>
+        </SharedDialog>
       )}
     </>
   );

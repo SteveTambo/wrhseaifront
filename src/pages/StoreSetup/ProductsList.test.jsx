@@ -73,7 +73,7 @@ describe("ProductsList", () => {
     await waitFor(() => expect(mockFetchSharedProducts).toHaveBeenCalled());
 
     const button = screen.getByRole("button", { name: "Shared with me" });
-    button.click();
+    await userEvent.click(button);
 
     expect(await screen.findByText("Shared product")).toBeInTheDocument();
     expect(

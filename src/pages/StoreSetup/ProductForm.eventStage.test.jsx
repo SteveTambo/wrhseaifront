@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 
@@ -170,8 +170,9 @@ describe("ProductForm — event stage", () => {
     // stopped guarding, a keyboard Enter or a programmatic submit would
     // still post eventStage: null and mint a listing that admits nobody.
     // Asserting on what reaches the API keeps that hole closed.
-    form.requestSubmit();
-    await new Promise((r) => setTimeout(r, 50));
+    await act(async () => {
+      form.requestSubmit();
+    });
     expect(mocks.createProduct).not.toHaveBeenCalled();
 
     await user.click(submit);
@@ -179,7 +180,9 @@ describe("ProductForm — event stage", () => {
     expect(submit).toBeDisabled();
 
     // Once the answer arrives the form becomes usable and carries the stage.
-    resolveProfile(eventsStore);
+    await act(async () => {
+      resolveProfile(eventsStore);
+    });
     await screen.findByLabelText(/ticket stage/i);
     const resolvedEventDate = screen.getByLabelText(/event end date/i);
     await user.clear(resolvedEventDate);
@@ -243,9 +246,7 @@ describe("ProductForm — event stage", () => {
     );
 
     const title = await screen.findByLabelText(/title/i);
-    expect(title).toHaveValue(
-      "Habix WRHSE Giveaway",
-    );
+    expect(title).toHaveValue("Habix WRHSE Giveaway");
     expect(title).toHaveAttribute("readonly");
     expect(
       screen.getByText(/only price and quantity can change/i),
@@ -258,10 +259,17 @@ describe("ProductForm — event stage", () => {
     await userEvent
       .setup()
       .click(screen.getAllByRole("button", { name: /remove image/i })[0]);
-    document.querySelector("form").requestSubmit();
+    await act(async () => {
+      document.querySelector("form").requestSubmit();
+    });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(Object.keys(sent).sort()).toEqual([
+      "img",
+      "img2",
+      "price",
+      "quantity",
+    ]);
     expect(sent.img).toBe("https://example.com/old-back.jpg");
     expect(sent.img2).toBe(null);
   });
@@ -362,10 +370,17 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
 
-    document.querySelector("form").requestSubmit();
+    await act(async () => {
+      document.querySelector("form").requestSubmit();
+    });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(Object.keys(sent).sort()).toEqual([
+      "img",
+      "img2",
+      "price",
+      "quantity",
+    ]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
     expect(sent).not.toHaveProperty("eventDate");
@@ -420,7 +435,12 @@ describe("ProductForm — event stage in a store with Events and other areas", (
 
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual(["img", "img2", "price", "quantity"]);
+    expect(Object.keys(sent).sort()).toEqual([
+      "img",
+      "img2",
+      "price",
+      "quantity",
+    ]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
     expect(sent).not.toHaveProperty("eventDate");

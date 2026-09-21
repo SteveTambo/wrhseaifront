@@ -1,3 +1,4 @@
+import { config } from "../config";
 import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
@@ -16,7 +17,7 @@ import { buildSolscanTxUrl } from "./solanaCluster";
 // Falls back to the current origin only so a preview build with no env set
 // still produces a QR rather than "undefined/verify/...".
 export const PUBLIC_SITE_URL = (
-  import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+  config.publicSiteUrl || window.location.origin
 ).replace(/\/+$/, "");
 
 // The store's logo, as something jsPDF's addImage will take.

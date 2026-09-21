@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import SharedDialog from "../SharedDialog/SharedDialog";
+import React, { useState } from "react";
 import AddToHomeScreenIcon from "@mui/icons-material/AddToHomeScreen";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -31,21 +32,6 @@ const InstallApp = () => {
   const canPrompt = useCanPromptInstall();
   const platform = useInstallPlatform();
   const [sheetOpen, setSheetOpen] = useState(false);
-
-  // Escape closes the sheet. Only bound while it's open, so it can't
-  // swallow the key from anything else on the page.
-  useEffect(() => {
-    if (!sheetOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setSheetOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sheetOpen]);
-
-  // No useBackButton here, unlike the app's other overlays: this sheet only
-  // ever opens on iOS, and the hardware back button it guards against is
-  // Android's.
 
   const handlePrompt = async () => {
     const outcome = await promptInstall();
@@ -86,33 +72,28 @@ const InstallApp = () => {
       </button>
 
       {sheetOpen && (
-        <div
-          className="installSheetOverlay"
-          onClick={() => setSheetOpen(false)}
+        <SharedDialog
+          open
+          onClose={() => setSheetOpen(false)}
+          aria-label="Add WRHSE to your home screen"
+          sx={{ "& .MuiDialog-container": { alignItems: "flex-end" } }}
+          slotProps={{ paper: { className: "installSheet" } }}
         >
-          <div
-            className="installSheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Add WRHSE to your home screen"
-            onClick={(event) => event.stopPropagation()}
+          <button
+            type="button"
+            className="installSheetClose"
+            aria-label="Close"
+            onClick={() => setSheetOpen(false)}
           >
-            <button
-              type="button"
-              className="installSheetClose"
-              aria-label="Close"
-              onClick={() => setSheetOpen(false)}
-            >
-              <CloseIcon fontSize="small" />
-            </button>
+            <CloseIcon fontSize="small" />
+          </button>
 
-            {platform.inApp ? (
-              <InAppSteps app={platform.inApp} onCopy={copyLink} />
-            ) : (
-              <HomeScreenSteps browser={platform.browser} />
-            )}
-          </div>
-        </div>
+          {platform.inApp ? (
+            <InAppSteps app={platform.inApp} onCopy={copyLink} />
+          ) : (
+            <HomeScreenSteps browser={platform.browser} />
+          )}
+        </SharedDialog>
       )}
     </>
   );

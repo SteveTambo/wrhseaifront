@@ -1,3 +1,10 @@
+export interface TenantPaymentConfig {
+  tenantSlug: string;
+  configured: boolean;
+  keyPreview: string | null;
+  updatedAt: string | null;
+}
+import { config } from "../config";
 import axios from "axios";
 import { attachSessionExpiry } from "../lib/sessionExpiry";
 import { attachApiErrorNormalizer } from "../lib/apiError";
@@ -12,15 +19,19 @@ import { attachApiErrorNormalizer } from "../lib/apiError";
 // localStorage/redux) — it's only ever held in the form's local state
 // for the duration of the request, same trust level as a password.
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: config.apiUrl,
   withCredentials: true,
   timeout: 15000,
 });
 attachSessionExpiry(client);
 attachApiErrorNormalizer(client);
 
-export async function setTenantPaymentConfig({ tenantApiKey }) {
-  const { data } = await client.put(
+export async function setTenantPaymentConfig({
+  tenantApiKey,
+}: {
+  tenantApiKey: string;
+}) {
+  const { data } = await client.put<TenantPaymentConfig>(
     "/webthree/tenant-payment-config/me",
     {},
     { headers: { "x-tenant-api-key": tenantApiKey } },

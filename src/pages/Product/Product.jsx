@@ -232,24 +232,38 @@ const Product = () => {
           <>
             <div className="left">
               <div className="images">
-                <img
-                  className={selectedImg === "img" ? "active" : ""}
-                  src={cloudinaryUrl(data?.img || "", 300)}
-                  alt={data?.title || ""}
-                  loading="lazy"
-                  width={150}
-                  height={150}
+                <button
+                  type="button"
+                  className="thumb"
+                  aria-label="Show first image"
+                  aria-pressed={selectedImg === "img"}
                   onClick={() => setSelectedImg("img")}
-                />
-                <img
-                  className={selectedImg === "img2" ? "active" : ""}
-                  src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
-                  alt={data?.title || ""}
-                  loading="lazy"
-                  width={150}
-                  height={150}
+                >
+                  <img
+                    className={selectedImg === "img" ? "active" : ""}
+                    src={cloudinaryUrl(data?.img || "", 300)}
+                    alt={data?.title || ""}
+                    loading="lazy"
+                    width={150}
+                    height={150}
+                  />
+                </button>
+                <button
+                  type="button"
+                  className="thumb"
+                  aria-label="Show second image"
+                  aria-pressed={selectedImg === "img2"}
                   onClick={() => setSelectedImg("img2")}
-                />
+                >
+                  <img
+                    className={selectedImg === "img2" ? "active" : ""}
+                    src={cloudinaryUrl(data?.img2 || data?.img || "", 300)}
+                    alt={data?.title || ""}
+                    loading="lazy"
+                    width={150}
+                    height={150}
+                  />
+                </button>
               </div>
 
               <div className="mainImg">

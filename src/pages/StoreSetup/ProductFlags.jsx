@@ -13,8 +13,14 @@ export default function ProductFlags({ form, setChecked, setField }) {
         </span>
       </div>
       <div className="formSection__grid">
-        <div className="item checkboxGroup">
-          <label>Flags</label>
+        <div
+          className="item checkboxGroup"
+          role="group"
+          aria-labelledby="productFlagsLabel"
+        >
+          <span className="groupLabel" id="productFlagsLabel">
+            Flags
+          </span>
           <div className="checkboxList">
             <label className="checkboxItem">
               <input

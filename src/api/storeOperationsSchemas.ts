@@ -4,15 +4,15 @@ const identifierSchema = z.union([z.string(), z.number()]);
 
 export const orderSchema = z
   .object({
-  id: identifierSchema.optional(),
-  totalAmount: z.coerce.number().finite().optional(),
+    id: identifierSchema.optional(),
+    totalAmount: z.coerce.number().finite().optional(),
   })
   .loose();
 
 export const ticketSchema = z
   .object({
-  id: identifierSchema.optional(),
-  code: z.string().optional(),
+    id: identifierSchema.optional(),
+    code: z.string().optional(),
   })
   .loose();
 

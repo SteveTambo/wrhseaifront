@@ -63,7 +63,8 @@ third-party cookie is blocked.
 src/
   pages/            routes (Home, Area, Store, Product, Verify, StoreSetup/…)
   components/       Cart (checkout), Navbar (wallet connect), TicketScanner, …
-  api/              thin wrappers over wrhseapi endpoints
+  api/              thin wrappers over wrhseapi endpoints; httpClient.ts is the one
+                    axios client they all share
   lib/              money, ticket PDFs, scan-id parsing, native/MWA bridges
   redux/            cart + auth state (redux-persist)
   entry-server.jsx  SSR render() used by the Worker, server.js and prerender
@@ -77,7 +78,7 @@ store-assets/       Solana dApp Store listing screenshots and banners
 
 ## Running locally
 
-Requires Node 20+.
+Requires Node 22+ (Capacitor 8's CLI needs it; `.nvmrc` pins 22).
 
 ```bash
 npm install
@@ -91,20 +92,46 @@ cp .env.example .env
 npm run dev
 ```
 
+`npm install` also installs a Git pre-commit hook (husky + lint-staged) that
+lints and formats only the files you staged.
+
 The dev server runs at http://localhost:5173. It expects wrhseapi on
 `:1337` and the payments service on `:1338`, as set in `.env.example`.
 Browsing works with just wrhseapi; checkout needs all three.
 
 ## Scripts
 
-| Command            | What it does                                                             |
-| ------------------ | ------------------------------------------------------------------------ |
-| `npm run dev`      | Vite dev server                                                          |
-| `npm test`         | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                      |
-| `npm run lint`     | ESLint over `src`                                                        |
-| `npm run build`    | Client + SSR bundles, sitemap, and prerendered static pages into `dist/` |
-| `npm run serve`    | Serve the production build through `server.js`                           |
-| `npm run cap:sync` | Build and copy web assets into the Android project                       |
+| Command                          | What it does                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                    | Vite dev server                                                              |
+| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                          |
+| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                  |
+| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)   |
+| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)   |
+| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                      |
+| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                 |
+| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`     |
+| `npm run check:bundle`           | Fails if JS/CSS totals or the largest chunk exceed the limits                |
+| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted       |
+| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list |
+| `npm run serve`                  | Serve the production build through `server.js`                               |
+| `npm run cap:sync`               | Build and copy web assets into the Android project                           |
+
+`npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
+bundle check, then `wrangler deploy` (pinned in devDependencies).
+
+## Conventions
+
+- **HTTP:** call the API through the wrappers in `src/api/`, never with axios
+  directly. They all use the single client in `src/api/httpClient.ts`
+  (`makeRequest` and `writeClient` are aliases of it). Its interceptor order is
+  load-bearing: the error normalizer must run before session-expiry detection.
+  `src/api/httpClient.test.js` guards this.
+- **Formatting:** Prettier, applied to staged files by the pre-commit hook. The
+  repo predates it, so many files are not yet formatted; touching a file
+  formats it. CI checks changed files only.
+- **Accessibility:** clickable non-button elements need `role`, `tabIndex` and a
+  key handler (`lib/a11y.js`), but prefer a real `<button>`.
 
 ## Deployment
 

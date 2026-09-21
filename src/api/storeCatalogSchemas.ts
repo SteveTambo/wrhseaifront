@@ -37,10 +37,7 @@ export type MerchantProduct = z.infer<typeof merchantProductSchema>;
 export type MerchantCategory = z.infer<typeof merchantCategorySchema>;
 export type MerchantSubCategory = z.infer<typeof merchantSubCategorySchema>;
 
-export function parseList<T>(
-  data: unknown,
-  schema: z.ZodType<T>,
-): T[] {
+export function parseList<T>(data: unknown, schema: z.ZodType<T>): T[] {
   const list = Array.isArray(data)
     ? data
     : Array.isArray((data as { data?: unknown })?.data)

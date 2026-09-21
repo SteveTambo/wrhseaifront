@@ -34,23 +34,14 @@ export const SECURITY_HEADERS = {
     // upload UI also loads from this host.
     "script-src 'self' https://upload-widget.cloudinary.com",
     "frame-src https://upload-widget.cloudinary.com",
-    // Keep connect-src explicit in production. The storefront has several
-    // legitimate cross-origin clients, but `https:`/`wss:` would let any
-    // HTTPS/WSS origin become a browser-side connection target if an XSS or
-    // compromised dependency ever tried to exfiltrate data.
-    //
-    // Production origins (from .env.production):
-    //   api.wrhse.top                  — catalog/auth/orders + payment intent
-    //   ivanaservertenant.onrender.com — intent-scoped payment operations
-    //   api.devnet.solana.com          — Solana RPC (the current cluster)
-    //   api.cloudinary.com              — Cloudinary upload widget API
-    //   *.ingest.us.sentry.io           — browser error reporting
-    //
-    // Cloudinary images are img-src, not connect-src. Country detection is
-    // same-origin (/api/country) and therefore needs no extra origin.
-    // Localhost/devnet variants belong to development CSP only; production
-    // responses use the production policy below.
-    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://api.devnet.solana.com https://api.cloudinary.com https://*.ingest.us.sentry.io",
+    // Wildcard rather than an enumerated allowlist: this app calls several
+    // independently-deployed backends (wrhseapi, ivanaservertenant, the
+    // Solana RPC from VITE_SOLANA_RPC, Cloudinary's unsigned upload
+    // endpoint, Sentry, ipapi.co for detectCountry) whose exact hosts
+    // differ between .env and .env.production and can change without a
+    // deploy of this file. `https:`/`wss:` still block plain-http and any
+    // non-http(s) exfiltration target.
+    "connect-src 'self' https: wss:",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

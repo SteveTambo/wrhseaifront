@@ -110,7 +110,6 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
         // Pick a decoder once, not per frame.
         let decode;
         if (hasNativeDetector()) {
-          // eslint-disable-next-line no-undef
           const detector = new BarcodeDetector({ formats: ["qr_code"] });
           decode = async (video) => {
             const codes = await detector.detect(video);

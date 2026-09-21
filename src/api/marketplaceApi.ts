@@ -11,7 +11,7 @@ export const areaSchema = z
     name: z.string().min(1),
     imageUrl: z.string().nullable().optional(),
   })
-  .passthrough();
+  .loose();
 
 export const storeSchema = z
   .object({
@@ -22,7 +22,7 @@ export const storeSchema = z
     logoUrl: z.string().nullable().optional(),
     bannerUrl: z.string().nullable().optional(),
   })
-  .passthrough();
+  .loose();
 
 export const productSchema = z
   .object({
@@ -31,7 +31,7 @@ export const productSchema = z
     price: finiteNumberSchema,
     quantity: finiteNumberSchema.optional(),
   })
-  .passthrough();
+  .loose();
 
 const catalogItemSchema = z.record(z.string(), z.unknown());
 

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
@@ -183,6 +184,22 @@ export default defineConfig((configEnv) => {
     },
 
     test: {
+      // Deploy runs tests before build. Resolve generated SSR imports to
+      // fixtures only in tests, including on clean checkouts without dist/.
+      alias: [
+        {
+          find: /^(?:\.\.?\/)+dist\/server\/entry-server\.js$/,
+          replacement: fileURLToPath(
+            new URL("./src/test/fixtures/ssr-entry.js", import.meta.url),
+          ),
+        },
+        {
+          find: /^(?:\.\.?\/)+dist\/ssr-template\.html$/,
+          replacement: fileURLToPath(
+            new URL("./src/test/fixtures/ssr-template.js", import.meta.url),
+          ),
+        },
+      ],
       environment: "jsdom",
       globals: true,
       setupFiles: ["./src/test/setup.js"],

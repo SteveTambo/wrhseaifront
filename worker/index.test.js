@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const render = vi.fn();
@@ -8,12 +9,8 @@ const applySecurityHeaders = vi.fn((response) => response);
 const injectRouteMetaIntoHtml = vi.fn((html) => html);
 
 vi.mock("./country.js", () => ({ countryResponse }));
-vi.mock("../dist/server/entry-server.js", () => ({ render }), {
-  virtual: true,
-});
-vi.mock("../dist/ssr-template.html", () => ({ default: template }), {
-  virtual: true,
-});
+vi.mock("../dist/server/entry-server.js", () => ({ render }));
+vi.mock("../dist/ssr-template.html", () => ({ default: template }));
 vi.mock("../src/lib/storeManifest.js", () => ({
   STORE_MANIFEST_CACHE_CONTROL: "public, max-age=60",
   STORE_MANIFEST_CONTENT_TYPE: "application/manifest+json",

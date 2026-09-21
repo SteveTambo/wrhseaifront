@@ -1,8 +1,8 @@
+import { renderWithQueryClient as rtlRender } from "../../test/renderWithQueryClient";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   fireEvent,
-  render as rtlRender,
   screen,
   waitFor,
   within,
@@ -195,13 +195,19 @@ describe("StoreProfileForm — areas", () => {
     render(<StoreProfileForm />);
     await screen.findByLabelText(/store name/i);
 
-    await user.click(screen.getByRole("combobox", { name: /store visibility/i }));
+    await user.click(
+      screen.getByRole("combobox", { name: /store visibility/i }),
+    );
     await user.click(screen.getByRole("option", { name: /public/i }));
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/public store listing/i),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/15(?:\.00)? USDC/)).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /pay with usdc/i }),
+    ).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
@@ -215,9 +221,15 @@ describe("StoreProfileForm — areas", () => {
     render(<StoreProfileForm />);
     await screen.findByLabelText(/private store link/i);
 
-    expect(screen.getByDisplayValue(/\/store\/private\/pending-share-token/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /qr code/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /save changes/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByDisplayValue(/\/store\/private\/pending-share-token/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /qr code/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /save changes/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("gates a rejected public store's next save behind a new publication payment", async () => {
@@ -237,8 +249,12 @@ describe("StoreProfileForm — areas", () => {
 
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/public store listing/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /pay with usdc/i })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/public store listing/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /pay with usdc/i }),
+    ).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
@@ -264,8 +280,14 @@ describe("StoreProfileForm — areas", () => {
       );
     });
 
-    expect(await screen.findByText("Private store", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.queryByText("Not approved", { selector: "strong" })).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /store visibility/i })).toHaveTextContent(/private/i);
+    expect(
+      await screen.findByText("Private store", { selector: "strong" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Not approved", { selector: "strong" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: /store visibility/i }),
+    ).toHaveTextContent(/private/i);
   });
 });

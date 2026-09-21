@@ -149,6 +149,8 @@ const Login = () => {
                 autoComplete="one-time-code"
                 slotProps={{ htmlInput: { maxLength: 6 } }}
                 required
+                // Focus deliberately moves to the code field when this step appears.
+                // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
               />
               <Button

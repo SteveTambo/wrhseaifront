@@ -686,8 +686,17 @@ const ProductForm = () => {
                     </div>
                     <div className="formSection__grid">
                       {categories.length > 0 && (
-                        <div className="item checkboxGroup">
-                          <label>Categories</label>
+                        <div
+                          className="item checkboxGroup"
+                          role="group"
+                          aria-labelledby="productCategoriesLabel"
+                        >
+                          <span
+                            className="groupLabel"
+                            id="productCategoriesLabel"
+                          >
+                            Categories
+                          </span>
                           <CategoryPicker
                             categories={categories}
                             areas={storeAreas}
@@ -698,8 +707,17 @@ const ProductForm = () => {
                       )}
 
                       {subCategories.length > 0 && (
-                        <div className="item checkboxGroup">
-                          <label>Sub-categories</label>
+                        <div
+                          className="item checkboxGroup"
+                          role="group"
+                          aria-labelledby="productSubCategoriesLabel"
+                        >
+                          <span
+                            className="groupLabel"
+                            id="productSubCategoriesLabel"
+                          >
+                            Sub-categories
+                          </span>
                           <div className="checkboxList">
                             {subCategories.map((s) => (
                               <label className="checkboxItem" key={s.id}>

@@ -1,0 +1,98 @@
+import React from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import AccountPayments from "./AccountPayments";
+
+const setTenantPaymentConfig = vi.fn();
+
+vi.mock("../../api/tenantConfigApi", () => ({
+  setTenantPaymentConfig: (...args) => setTenantPaymentConfig(...args),
+}));
+
+describe("AccountPayments", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("renders the payment connection form and hides the key by default", () => {
+    render(<AccountPayments />);
+    const input = screen.getByLabelText("Tenant API key");
+    expect(input).toHaveAttribute("type", "password");
+    expect(
+      screen.getByRole("button", { name: "Show key" }),
+    ).toBeInTheDocument();
+  });
+
+  it("rejects short and invalid API keys before making a request", async () => {
+    const user = userEvent.setup();
+    render(<AccountPayments />);
+    const input = screen.getByLabelText("Tenant API key");
+
+    await user.type(input, "too-short");
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+    expect(await screen.findByText(/full tenant API key/)).toBeInTheDocument();
+    expect(setTenantPaymentConfig).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, `${"a".repeat(40)}!`);
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+    expect(await screen.findByText(/only contain letters/)).toBeInTheDocument();
+    expect(setTenantPaymentConfig).not.toHaveBeenCalled();
+  });
+
+  it("trims a valid key, saves it, and shows the masked result", async () => {
+    const user = userEvent.setup();
+    setTenantPaymentConfig.mockResolvedValueOnce({
+      tenantSlug: "acme",
+      configured: true,
+      keyPreview: "abcd…wxyz",
+      updatedAt: "2026-09-20T10:00:00.000Z",
+    });
+    render(<AccountPayments />);
+
+    const input = screen.getByLabelText("Tenant API key");
+    await user.type(input, `  ${"A".repeat(43)}  `);
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+
+    await waitFor(() =>
+      expect(setTenantPaymentConfig).toHaveBeenCalledWith({
+        tenantApiKey: "A".repeat(43),
+      }),
+    );
+    expect(await screen.findByText("Payments connected")).toBeInTheDocument();
+    expect(screen.getByText("abcd…wxyz")).toBeInTheDocument();
+    expect(
+      screen.getByText("Tenant payments API key saved."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Rotate to a new key")).toBeInTheDocument();
+  });
+
+  it("toggles visibility without changing the entered key", async () => {
+    const user = userEvent.setup();
+    render(<AccountPayments />);
+    const input = screen.getByLabelText("Tenant API key");
+    await user.type(input, "A".repeat(43));
+    await user.click(screen.getByRole("button", { name: "Show key" }));
+    expect(input).toHaveAttribute("type", "text");
+    expect(
+      screen.getByRole("button", { name: "Hide key" }),
+    ).toBeInTheDocument();
+    expect(input).toHaveValue("A".repeat(43));
+  });
+
+  it("shows the API error and re-enables the form after a failed save", async () => {
+    const user = userEvent.setup();
+    setTenantPaymentConfig.mockRejectedValueOnce({
+      response: { data: { message: "Tenant rejected the key." } },
+    });
+    render(<AccountPayments />);
+
+    const input = screen.getByLabelText("Tenant API key");
+    await user.type(input, "A".repeat(43));
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+
+    expect(
+      await screen.findByText("Tenant rejected the key."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save key" })).not.toBeDisabled();
+  });
+});

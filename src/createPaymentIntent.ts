@@ -41,9 +41,7 @@ export const paymentIntentResponseSchema = z
   })
   .loose();
 
-export type PaymentIntentResponse = z.infer<
-  typeof paymentIntentResponseSchema
->;
+export type PaymentIntentResponse = z.infer<typeof paymentIntentResponseSchema>;
 
 export interface CreatePaymentIntentInput {
   customer: Record<string, unknown>;

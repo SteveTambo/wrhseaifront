@@ -1,0 +1,410 @@
+import React from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+
+const mocks = vi.hoisted(() => ({
+  fetchPrivateStore: vi.fn(),
+  fetchProduct: vi.fn(),
+  fetchStore: vi.fn(),
+  useQuery: vi.fn(),
+  useDispatch: vi.fn(),
+  useSelector: vi.fn(),
+  addToCart: vi.fn((product) => ({ type: "cart/addToCart", payload: product })),
+  resetCart: vi.fn(() => ({ type: "cart/resetCart" })),
+  showToast: vi.fn(),
+  useDocumentMeta: vi.fn(),
+  useJsonLd: vi.fn(),
+}));
+
+vi.mock("../../api/marketplaceApi", () => ({
+  fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
+  fetchProduct: (...args) => mocks.fetchProduct(...args),
+  fetchStore: (...args) => mocks.fetchStore(...args),
+}));
+
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: (...args) => mocks.useQuery(...args),
+}));
+
+vi.mock("react-redux", () => ({
+  useDispatch: (...args) => mocks.useDispatch(...args),
+  useSelector: (...args) => mocks.useSelector(...args),
+}));
+
+vi.mock("../../redux/cartReducer", () => ({
+  addToCart: (...args) => mocks.addToCart(...args),
+  resetCart: (...args) => mocks.resetCart(...args),
+}));
+
+vi.mock("../../redux/authSlice", () => ({
+  selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
+}));
+
+vi.mock("../../lib/toastStore", () => ({
+  showToast: (...args) => mocks.showToast(...args),
+}));
+
+vi.mock("../../lib/money", () => ({
+  formatUsdc: (value) => (value == null ? "—" : String(value)),
+}));
+
+vi.mock("../../lib/cloudinaryImage", () => ({
+  cloudinaryUrl: (url, width) => `cloudinary:${url}:${width}`,
+}));
+
+vi.mock("../../hooks/useDocumentMeta", () => ({
+  default: (...args) => mocks.useDocumentMeta(...args),
+}));
+
+vi.mock("../../hooks/useJsonLd", () => ({
+  default: (...args) => mocks.useJsonLd(...args),
+}));
+
+vi.mock("./ProductSkeleton", () => ({
+  default: () => <div data-testid="product-skeleton">Loading product</div>,
+}));
+
+vi.mock("../../components/ReportModal/ReportModal", () => ({
+  default: ({ open, title, targetId }) =>
+    open ? <div role="dialog">{title} {targetId}</div> : null,
+}));
+
+vi.mock("../../components/SharedDialog/SharedDialog", () => ({
+  default: ({ open, children }) => (open ? <div role="dialog">{children}</div> : null),
+}));
+
+import Product from "./Product";
+
+const PRODUCT = {
+  id: 42,
+  title: "Concert Pass",
+  description: "Front-row access",
+  price: 12.5,
+  img: "main.jpg",
+  img2: "alt.jpg",
+  quantity: 3,
+  eventStage: "upcoming",
+  eventDate: "2099-10-20T00:00:00.000Z",
+  tenantSlug: "acme",
+  vendor: "Acme Events",
+  categories: [{ id: 1, title: "Events", areaId: "area-1" }],
+  isConsignment: true,
+  supplierWallet: "supplier-wallet",
+};
+
+const STORE = { id: "store-1", name: "Acme Market", tenantSlug: "acme" };
+
+let productResult;
+let privateStoreResult;
+let publicStoreResult;
+let cartProducts;
+let authenticated;
+
+const renderProduct = (path = "/product/42") => {
+  mocks.useDispatch.mockReturnValue(mocks.dispatch);
+  mocks.useSelector.mockImplementation((selector) =>
+    selector({
+      auth: { user: authenticated ? { id: "u1" } : null },
+      cart: { products: cartProducts },
+    }),
+  );
+
+  mocks.useQuery.mockImplementation(({ queryKey, queryFn }) => {
+    const key = queryKey[0];
+    if (key === "product") {
+      return {
+        data: productResult,
+        isPending: false,
+        isFetching: false,
+      };
+    }
+    if (key === "store") {
+      const isPrivate = Boolean(queryKey[1]?.shareToken);
+      return {
+        data: isPrivate ? privateStoreResult : null,
+        isPending: false,
+        isFetching: false,
+        isError: false,
+      };
+    }
+    return {
+      data: publicStoreResult,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+    };
+  });
+
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Product />
+    </MemoryRouter>,
+  );
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  productResult = { ...PRODUCT };
+  privateStoreResult = STORE;
+  publicStoreResult = STORE;
+  cartProducts = [];
+  authenticated = false;
+  mocks.dispatch = vi.fn();
+  global.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+});
+
+afterEach(() => {
+  delete global.ResizeObserver;
+  document.body.classList.remove("hasBottomBar");
+  document.documentElement.style.removeProperty("--bottomBarH");
+});
+
+describe("Product", () => {
+  it("renders product details, seller, event metadata and schema data", async () => {
+    renderProduct();
+
+    expect(await screen.findByRole("heading", { name: "Concert Pass" })).toBeInTheDocument();
+    expect(screen.getByText("Acme Market")).toHaveAttribute("href", "/store/acme");
+    expect(screen.getByText("$12.5 USDC")).toBeInTheDocument();
+    expect(screen.getByText("Front-row access")).toBeInTheDocument();
+    expect(screen.getByText("Upcoming")).toBeInTheDocument();
+    expect(screen.getByText(/Event ends/)).toBeInTheDocument();
+    expect(screen.getByText("Vendor")).toBeInTheDocument();
+    expect(screen.getByText("Acme Events")).toBeInTheDocument();
+    expect(screen.getByText("Events")).toBeInTheDocument();
+
+    expect(mocks.useJsonLd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        "@type": "Product",
+        name: "Concert Pass",
+        sku: "42",
+        offers: expect.objectContaining({
+          priceCurrency: "USD",
+          price: 12.5,
+        }),
+      }),
+    );
+  });
+
+  it("shows a skeleton while the product query is pending", () => {
+    mocks.useQuery.mockImplementation(({ queryKey }) => {
+      if (queryKey[0] === "product") {
+        return { data: undefined, isPending: true, isFetching: true };
+      }
+      return { data: null, isPending: false, isFetching: false, isError: false };
+    });
+
+    renderProduct();
+    expect(screen.getByTestId("product-skeleton")).toBeInTheDocument();
+  });
+
+  it("adds the selected quantity to the cart and resets the picker", async () => {
+    const user = userEvent.setup();
+    renderProduct();
+
+    const increase = screen.getByRole("button", { name: "Increase quantity" });
+    await user.click(increase);
+    await user.click(increase);
+    expect(screen.getByText("3", { selector: ".qtyStepper span" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add to cart" }));
+
+    expect(mocks.addToCart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 42,
+        title: "Concert Pass",
+        quantity: 3,
+        tenantSlug: "acme",
+        areaIds: ["area-1"],
+        isConsignment: true,
+        supplierWallet: "supplier-wallet",
+      }),
+    );
+    expect(mocks.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "cart/addToCart" }),
+    );
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "3 × Concert Pass added to cart!",
+      "success",
+    );
+    expect(screen.getByText("1", { selector: ".qtyStepper span" })).toBeInTheDocument();
+  });
+
+  it("never lets the quantity stepper exceed stock or fall below one", async () => {
+    const user = userEvent.setup();
+    renderProduct();
+
+    const increase = screen.getByRole("button", { name: "Increase quantity" });
+    const decrease = screen.getByRole("button", { name: "Decrease quantity" });
+
+    expect(decrease).toBeDisabled();
+    await user.click(increase);
+    await user.click(increase);
+    await user.click(increase);
+    expect(screen.getByText("3", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(increase).toBeDisabled();
+
+    await user.click(decrease);
+    expect(screen.getByText("2", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(decrease).not.toBeDisabled();
+  });
+
+  it("starts a new cart when adding an item from another store", async () => {
+    const user = userEvent.setup();
+    cartProducts = [{ id: 9, title: "Other", tenantSlug: "other", quantity: 1 }];
+    renderProduct();
+
+    await user.click(screen.getByRole("button", { name: "Add to cart" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Start a new cart?");
+    expect(mocks.addToCart).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Start new cart" }));
+
+    expect(mocks.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "cart/reset" }),
+    );
+    expect(mocks.addToCart).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 42, tenantSlug: "acme" }),
+    );
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "Concert Pass added to cart!",
+      "success",
+    );
+  });
+
+  it("allows keeping the current cart when the product belongs to another store", async () => {
+    const user = userEvent.setup();
+    cartProducts = [{ id: 9, title: "Other", tenantSlug: "other", quantity: 1 }];
+    renderProduct();
+
+    await user.click(screen.getByRole("button", { name: "Add to cart" }));
+    await user.click(screen.getByRole("button", { name: "Keep current cart" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mocks.resetCart).not.toHaveBeenCalled();
+    expect(mocks.addToCart).not.toHaveBeenCalled();
+  });
+
+  it("uses the private store link and private product request when a share token is present", async () => {
+    renderProduct("/product/42?store=secret-token");
+
+    await screen.findByRole("heading", { name: "Concert Pass" });
+    expect(screen.getByText("Acme Market")).toHaveAttribute(
+      "href",
+      "/store/private/secret-token",
+    );
+
+    const privateStoreQuery = mocks.useQuery.mock.calls.find(
+      ([options]) =>
+        options.queryKey[0] === "store" &&
+        options.queryKey[1]?.shareToken === "secret-token",
+    )?.[0];
+    expect(privateStoreQuery.queryFn).toBeTypeOf("function");
+    await privateStoreQuery.queryFn();
+    expect(mocks.fetchPrivateStore).toHaveBeenCalledWith("secret-token");
+
+    const productQuery = mocks.useQuery.mock.calls.find(
+      ([options]) => options.queryKey[0] === "product",
+    )?.[0];
+    expect(productQuery.queryKey).toEqual([
+      "product",
+      "42",
+      { tenantSlug: "acme", shareToken: "secret-token" },
+    ]);
+    await productQuery.queryFn();
+    expect(mocks.fetchProduct).toHaveBeenCalledWith("42", {
+      tenantSlug: "acme",
+      shareToken: "secret-token",
+    });
+  });
+
+  it("uses the public store lookup for a normal product", async () => {
+    renderProduct();
+
+    await screen.findByRole("heading", { name: "Concert Pass" });
+    expect(screen.getByText("Acme Market")).toHaveAttribute(
+      "href",
+      "/store/acme",
+    );
+    expect(mocks.fetchStore).not.toHaveBeenCalled();
+
+    const storeQuery = mocks.useQuery.mock.calls.find(
+      ([options]) =>
+        options.queryKey[0] === "store" &&
+        options.queryKey[1]?.tenantSlug === "acme",
+    )?.[0];
+    expect(storeQuery.queryFn).toBeTypeOf("function");
+    await storeQuery.queryFn();
+    expect(mocks.fetchStore).toHaveBeenCalledWith("acme");
+  });
+
+  it("shows sold-out, ended, and unavailable states instead of the cart action", () => {
+    productResult = { ...PRODUCT, eventStage: "sold_out", quantity: 5 };
+    const { rerender } = renderProduct();
+    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
+
+    productResult = {
+      ...PRODUCT,
+      eventStage: "upcoming",
+      eventDate: "2000-01-01T00:00:00.000Z",
+      quantity: 5,
+    };
+    rerender(
+      <MemoryRouter initialEntries={["/product/42"]}>
+        <Product />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Event ended")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
+
+    productResult = { ...PRODUCT, eventStage: null, quantity: 0 };
+    rerender(
+      <MemoryRouter initialEntries={["/product/42"]}>
+        <Product />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("No units available")).toBeInTheDocument();
+  });
+
+  it("shows the report action for authenticated users and opens the listing report", async () => {
+    const user = userEvent.setup();
+    authenticated = true;
+    renderProduct();
+
+    await screen.findByRole("heading", { name: "Concert Pass" });
+    const report = screen.getByRole("button", { name: "Report" });
+    expect(report).toBeInTheDocument();
+
+    await user.click(report);
+    expect(screen.getByRole("dialog")).toHaveTextContent("Report Listing 42");
+  });
+
+  it("does not show report controls to unauthenticated users", async () => {
+    renderProduct();
+    await screen.findByRole("heading", { name: "Concert Pass" });
+    expect(screen.queryByRole("button", { name: "Report" })).not.toBeInTheDocument();
+  });
+
+  it("cleans up the mobile action-bar body state when the product stops being actionable", async () => {
+    const { rerender } = renderProduct();
+    expect(document.body).toHaveClass("hasBottomBar");
+
+    productResult = { ...PRODUCT, eventStage: "sold_out", quantity: 0 };
+    rerender(
+      <MemoryRouter initialEntries={["/product/42"]}>
+        <Product />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(document.body).not.toHaveClass("hasBottomBar");
+      expect(document.documentElement.style.getPropertyValue("--bottomBarH")).toBe("");
+    });
+  });
+});

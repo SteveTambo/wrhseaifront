@@ -1,0 +1,327 @@
+import React from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const mocks = vi.hoisted(() => ({
+  fetchCatalog: vi.fn(),
+  fetchPrivateStore: vi.fn(),
+  fetchStore: vi.fn(),
+  detectCountry: vi.fn(),
+  navigate: vi.fn(),
+  useSelector: vi.fn(),
+  useDocumentMeta: vi.fn(),
+  useAppManifest: vi.fn(),
+  storeManifestHref: vi.fn(),
+}));
+
+vi.mock("../../api/marketplaceApi", () => ({
+  fetchCatalog: (...args) => mocks.fetchCatalog(...args),
+  fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
+  fetchStore: (...args) => mocks.fetchStore(...args),
+}));
+
+vi.mock("../../lib/detectCountry", () => ({
+  detectCountry: (...args) => mocks.detectCountry(...args),
+}));
+
+vi.mock("../../lib/cloudinaryImage", () => ({
+  cloudinaryUrl: (url, width) => `cloudinary:${url}:${width}`,
+}));
+
+vi.mock("../../redux/authSlice", () => ({
+  selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
+}));
+
+vi.mock("react-redux", () => ({
+  useSelector: (...args) => mocks.useSelector(...args),
+}));
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => mocks.navigate,
+  };
+});
+
+vi.mock("../../hooks/useDocumentMeta", () => ({
+  default: (...args) => mocks.useDocumentMeta(...args),
+}));
+
+vi.mock("../../hooks/useAppManifest", () => ({
+  default: (...args) => mocks.useAppManifest(...args),
+}));
+
+vi.mock("../../lib/storeManifest", () => ({
+  storeManifestHref: (...args) => mocks.storeManifestHref(...args),
+}));
+
+vi.mock("../../components/List/List", () => ({
+  default: (props) => (
+    <div data-testid="list">
+      <span data-testid="list-tenant">{props.tenantSlug}</span>
+      <span data-testid="list-share">{props.shareToken || ""}</span>
+      <span data-testid="list-categories">{JSON.stringify(props.categories)}</span>
+      <span data-testid="list-subcats">{JSON.stringify(props.subCats)}</span>
+      <span data-testid="list-max">{String(props.maxPrice)}</span>
+      <span data-testid="list-sort">{props.sort}</span>
+    </div>
+  ),
+}));
+
+vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
+  default: ({ categories, activeId, onSelect }) => (
+    <div data-testid="categories">
+      <span data-testid="active-category">{String(activeId)}</span>
+      <span>{categories?.map((c) => c.title).join(",")}</span>
+      <button type="button" onClick={() => onSelect(7)}>
+        Select category 7
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
+  default: ({
+    subCategories,
+    selectedSubCats,
+    setSelectedSubCats,
+    maxPrice,
+    setMaxPrice,
+    sort,
+    setSort,
+  }) => (
+    <div data-testid="filters">
+      <span data-testid="filter-subcats">{JSON.stringify(subCategories)}</span>
+      <span data-testid="selected-subcats">{JSON.stringify(selectedSubCats)}</span>
+      <span data-testid="filter-max">{String(maxPrice)}</span>
+      <span data-testid="filter-sort">{sort}</span>
+      <button type="button" onClick={() => setSelectedSubCats(["sub-2"])}>
+        Select subcategory
+      </button>
+      <button type="button" onClick={() => setMaxPrice("25")}>
+        Set max price
+      </button>
+      <button type="button" onClick={() => setSort("desc")}>
+        Sort descending
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock("../../components/Donate/Donate", () => ({
+  default: ({ store }) => <button type="button">Donate to {store.name}</button>,
+}));
+
+vi.mock("../../components/ReportModal/ReportModal", () => ({
+  default: ({ open, title, targetId }) =>
+    open ? (
+      <div role="dialog">
+        {title} {targetId}
+      </div>
+    ) : null,
+}));
+
+import Store from "./Store";
+
+const STORE = {
+  id: "store-1",
+  tenantSlug: "acme",
+  name: "Acme Market",
+  description: "A test store",
+  logoUrl: "logo.jpg",
+  bannerUrl: "banner.jpg",
+  acceptsDonations: true,
+  donationReason: "Support the shop",
+};
+
+const renderStore = (path = "/store/acme", authenticated = false) => {
+  mocks.useSelector.mockImplementation((selector) =>
+    selector({ auth: { user: authenticated ? { id: "u1" } : null } }),
+  );
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <Store />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+};
+
+describe("Store", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.detectCountry.mockResolvedValue("ke");
+    mocks.fetchStore.mockResolvedValue(STORE);
+    mocks.fetchPrivateStore.mockResolvedValue(STORE);
+    mocks.fetchCatalog.mockImplementation((path) =>
+      Promise.resolve(
+        path === "/categories"
+          ? [{ id: 1, title: "Food" }, { id: 7, title: "Events" }]
+          : [{ id: "sub-2", title: "Tickets" }],
+      ),
+    );
+    mocks.storeManifestHref.mockReturnValue("/store-manifest.json");
+  });
+
+  it("loads a public store only after country detection and renders its catalog context", async () => {
+    renderStore();
+
+    expect(screen.getByRole("heading", { name: "…" })).toBeInTheDocument();
+    expect(mocks.fetchStore).not.toHaveBeenCalled();
+
+    expect(
+      await screen.findByRole("heading", { name: "Acme Market" }),
+    ).toBeInTheDocument();
+
+    expect(mocks.fetchStore).toHaveBeenCalledWith("acme", {
+      buyerCountry: "KE",
+    });
+    expect(mocks.fetchPrivateStore).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(mocks.fetchCatalog).toHaveBeenCalledTimes(2));
+    expect(mocks.fetchCatalog).toHaveBeenCalledWith("/categories", {
+      tenantSlug: "acme",
+      sort: "title:asc",
+    });
+    expect(mocks.fetchCatalog).toHaveBeenCalledWith("/sub-categories", {
+      tenantSlug: "acme",
+      sort: "title:asc",
+    });
+    expect(screen.getByTestId("list-tenant")).toHaveTextContent("acme");
+    expect(screen.getByTestId("list-share")).toHaveTextContent("");
+  });
+
+  it("uses the private-store API and the returned tenant slug for a shared link", async () => {
+    const privateStore = { ...STORE, tenantSlug: "private-acme" };
+    mocks.fetchPrivateStore.mockResolvedValueOnce(privateStore);
+
+    renderStore("/store/private/secret-token");
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(mocks.fetchPrivateStore).toHaveBeenCalledWith("secret-token", {
+      buyerCountry: "KE",
+    });
+    expect(mocks.fetchStore).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(mocks.fetchCatalog).toHaveBeenCalledWith("/categories", {
+        tenantSlug: "private-acme",
+        sort: "title:asc",
+      }),
+    );
+    expect(screen.getByTestId("list-tenant")).toHaveTextContent("private-acme");
+    expect(screen.getByTestId("list-share")).toHaveTextContent("secret-token");
+  });
+
+  it("shows the not-found state when the store request fails", async () => {
+    mocks.fetchStore.mockRejectedValueOnce(new Error("404"));
+    renderStore();
+
+    expect(
+      await screen.findByText("This store couldn't be found."),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("list")).not.toBeInTheDocument();
+  });
+
+  it("redirects unauthenticated buyers to login with the current location", async () => {
+    renderStore("/store/acme", false);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Message merchant" }),
+    );
+
+    expect(mocks.navigate).toHaveBeenCalledTimes(1);
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      "/login",
+      expect.objectContaining({ state: expect.any(Object) }),
+    );
+    const state = mocks.navigate.mock.calls[0][1].state;
+    expect(state.from).toBeTruthy();
+  });
+
+  it("navigates authenticated buyers to the merchant conversation", async () => {
+    renderStore("/store/acme", true);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Message merchant" }),
+    );
+
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      "/messages?storeId=store-1",
+    );
+  });
+
+  it("shows donation and report actions only when their conditions are met", async () => {
+    renderStore("/store/acme", true);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(
+      screen.getByRole("button", { name: "Donate to Acme Market" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Report" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Report" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Report Store store-1");
+    expect(screen.getByText("Support the shop")).toBeInTheDocument();
+  });
+
+  it("hides the report action from unauthenticated buyers", async () => {
+    renderStore("/store/acme", false);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(screen.queryByRole("button", { name: "Report" })).not.toBeInTheDocument();
+  });
+
+  it("passes category and filter selections through to the product list", async () => {
+    renderStore();
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(screen.getByTestId("list-categories")).toHaveTextContent("[]");
+    expect(screen.getByTestId("list-subcats")).toHaveTextContent("[]");
+    expect(screen.getByTestId("list-max")).toHaveTextContent("null");
+    expect(screen.getByTestId("list-sort")).toHaveTextContent("asc");
+
+    await userEvent.click(screen.getByRole("button", { name: "Select category 7" }));
+    await userEvent.click(screen.getByRole("button", { name: "Select subcategory" }));
+    await userEvent.click(screen.getByRole("button", { name: "Set max price" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sort descending" }));
+
+    expect(screen.getByTestId("list-categories")).toHaveTextContent("[7]");
+    expect(screen.getByTestId("list-subcats")).toHaveTextContent('["sub-2"]');
+    expect(screen.getByTestId("list-max")).toHaveTextContent("25");
+    expect(screen.getByTestId("list-sort")).toHaveTextContent("desc");
+    expect(screen.getByTestId("active-category")).toHaveTextContent("7");
+  });
+
+  it("publishes document metadata and a store manifest once the store exists", async () => {
+    renderStore();
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(mocks.useDocumentMeta).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Acme Market",
+        description: "A test store",
+        path: "/store/acme",
+      }),
+    );
+    expect(mocks.storeManifestHref).toHaveBeenCalledWith({
+      path: "/store/acme",
+      name: "Acme Market",
+      logoUrl: "logo.jpg",
+    });
+    expect(mocks.useAppManifest).toHaveBeenCalledWith("/store-manifest.json");
+    expect(screen.getByAltText("Acme Market")).toHaveAttribute(
+      "src",
+      "cloudinary:logo.jpg:128",
+    );
+  });
+});

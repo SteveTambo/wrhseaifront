@@ -17,6 +17,7 @@
 
 import { registerPlugin, Capacitor } from "@capacitor/core";
 import { Buffer } from "buffer";
+import { localStore } from "./safeStorage";
 
 const Mwa = registerPlugin("Mwa");
 
@@ -24,18 +25,14 @@ const Mwa = registerPlugin("Mwa");
 // adapter instance for the current app process; never revive a token saved by
 // an older build, which may be for Devnet or Testnet.
 function clearLegacyAuthTokens() {
-  if (typeof localStorage === "undefined") return;
-  localStorage.removeItem("mwaAuthToken");
-  localStorage.removeItem("mwaAuthCluster");
+  localStore.remove("mwaAuthToken");
+  localStore.remove("mwaAuthCluster");
 }
-
 
 // True only on an actual Android device/emulator running the Capacitor
 // build — never in a regular browser tab, even on an Android phone's Chrome.
 export function isMwaAvailable() {
-  return (
-    Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
-  );
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 }
 
 // A singleton object shaped like the Phantom/Solflare provider so it can

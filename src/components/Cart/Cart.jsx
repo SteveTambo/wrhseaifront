@@ -136,19 +136,16 @@ const Cart = ({ onClose }) => {
   // small, hand-curated set, not the full country-state-city dataset), so
   // there's no "no data for this one" case to handle here — that's what
   // countryEligible above is for.
-  // The states/cities dataset is ~900KB across 21 markets, so it is NOT in
-  // the main bundle — it arrives as its own chunk the first time a buyer
-  // opens the dialog. Fetched on `open` rather than on reaching the delivery
-  // step so it is already in hand by the time the fields render; most
-  // sessions never open the cart at all and pay nothing for it.
+  // States and cities are standalone JSON per country. Fetch only after the
+  // delivery country is known, so a buyer downloads one market, not all 21.
   const [locationData, setLocationData] = useState(null);
   const [locationsFailed, setLocationsFailed] = useState(false);
 
   useEffect(() => {
-    if (!open || locationData) return undefined;
+    if (!open || !countryEligible || locationData) return undefined;
     let alive = true;
     setLocationsFailed(false);
-    loadDeliveryLocations()
+    loadDeliveryLocations(detectedCountry)
       .then((data) => {
         if (alive) setLocationData(data);
       })
@@ -163,7 +160,7 @@ const Cart = ({ onClose }) => {
     return () => {
       alive = false;
     };
-  }, [open, locationData]);
+  }, [open, countryEligible, detectedCountry, locationData]);
 
   const provinces = useMemo(
     () =>

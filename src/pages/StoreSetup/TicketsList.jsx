@@ -23,6 +23,7 @@ import ListPager from "./ListPager";
 import { EVENT_STAGE_LABELS, ticketStageLabel } from "../../lib/eventStage";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import { selectCurrentUser } from "../../redux/authSlice";
+import { localStore } from "../../lib/safeStorage";
 
 // Which event a door is currently working, for tenants that run more
 // than one at once (see the eventFilter state below). Per-tenant like
@@ -112,13 +113,9 @@ const TicketsList = () => {
   // only a tenant that deliberately narrows this to one event gets the
   // list filtered to it and the mismatch check below, so a single-event
   // tenant sees zero change in behaviour.
-  const [eventFilter, setEventFilter] = useState(() => {
-    try {
-      return localStorage.getItem(eventFilterKey(tenantSlug)) || "ALL";
-    } catch {
-      return "ALL";
-    }
-  });
+  const [eventFilter, setEventFilter] = useState(() =>
+    localStore.get(eventFilterKey(tenantSlug), "ALL"),
+  );
   // A code that resolved to a DIFFERENT event than the one selected
   // above. Set before redeeming, not after — the whole point is to
   // catch it before the ticket gets consumed.
@@ -417,12 +414,7 @@ const TicketsList = () => {
 
   const handleEventFilterChange = (value) => {
     setEventFilter(value);
-    try {
-      localStorage.setItem(eventFilterKey(tenantSlug), value);
-    } catch {
-      // Best-effort only — a private window or full storage just means
-      // the choice doesn't survive a reload, not a broken door.
-    }
+    localStore.set(eventFilterKey(tenantSlug), value);
   };
 
   const handleFilterChange = (value) => {

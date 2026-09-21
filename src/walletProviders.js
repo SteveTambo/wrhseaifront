@@ -9,6 +9,7 @@
 // add an entry here — no changes needed elsewhere.
 
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
+import { localStore } from "./lib/safeStorage";
 
 // True for a phone or tablet browser, including an installed home-screen
 // PWA -- NOT the native Android build, which talks to wallets through MWA.
@@ -118,19 +119,16 @@ export function listWalletProviders() {
 // Persist which wallet the user picked, so a page refresh (or Cart.jsx,
 // in a different component) knows which injected provider to talk to.
 export function setStoredWalletId(id) {
-  if (typeof localStorage === "undefined") return;
-  localStorage.setItem("walletProviderId", id);
+  localStore.set("walletProviderId", id);
 }
 
 export function getStoredWalletId() {
-  if (typeof localStorage === "undefined") return null;
-  return localStorage.getItem("walletProviderId");
+  return localStore.get("walletProviderId");
 }
 
 export function clearStoredWallet() {
-  if (typeof localStorage === "undefined") return;
-  localStorage.removeItem("walletProviderId");
-  localStorage.removeItem("walletAddress");
+  localStore.remove("walletProviderId");
+  localStore.remove("walletAddress");
 }
 
 // The function Cart.jsx (and Navbar's reconnect-on-mount) should call

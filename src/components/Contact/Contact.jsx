@@ -47,7 +47,7 @@ const Contact = () => {
       setFormData({
         email: "",
       });
-    } catch (error) {
+    } catch {
       showToast("Submission failed. Please try again.", "error");
     }
   };

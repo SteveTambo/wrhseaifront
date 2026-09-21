@@ -14,7 +14,7 @@ export const merchantProductSchema = z
     categories: z.array(z.record(z.string(), z.unknown())).optional(),
     subCategories: z.array(z.record(z.string(), z.unknown())).optional(),
   })
-  .passthrough();
+  .loose();
 
 export const merchantCategorySchema = z
   .object({
@@ -23,7 +23,7 @@ export const merchantCategorySchema = z
     areaId: catalogIdentifierSchema.nullable().optional(),
     img: z.string().nullable().optional(),
   })
-  .passthrough();
+  .loose();
 
 export const merchantSubCategorySchema = z
   .object({
@@ -31,7 +31,7 @@ export const merchantSubCategorySchema = z
     title: z.string().optional(),
     categoryId: catalogIdentifierSchema.nullable().optional(),
   })
-  .passthrough();
+  .loose();
 
 export type MerchantProduct = z.infer<typeof merchantProductSchema>;
 export type MerchantCategory = z.infer<typeof merchantCategorySchema>;

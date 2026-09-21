@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
   fetchPrivateStore: vi.fn(),
@@ -102,6 +102,12 @@ let publicStoreResult;
 let cartProducts;
 let authenticated;
 
+const ProductRoute = () => (
+  <Routes>
+    <Route path="/product/:id" element={<Product />} />
+  </Routes>
+);
+
 const renderProduct = (path = "/product/42") => {
   mocks.useDispatch.mockReturnValue(mocks.dispatch);
   mocks.useSelector.mockImplementation((selector) =>
@@ -111,7 +117,16 @@ const renderProduct = (path = "/product/42") => {
     }),
   );
 
-  mocks.useQuery.mockImplementation(({ queryKey, queryFn }) => {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <ProductRoute />
+    </MemoryRouter>,
+  );
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.useQuery.mockImplementation(({ queryKey }) => {
     const key = queryKey[0];
     if (key === "product") {
       return {
@@ -123,29 +138,24 @@ const renderProduct = (path = "/product/42") => {
     if (key === "store") {
       const isPrivate = Boolean(queryKey[1]?.shareToken);
       return {
-        data: isPrivate ? privateStoreResult : null,
+        data: isPrivate
+          ? privateStoreResult
+          : queryKey[1]?.tenantSlug
+            ? publicStoreResult
+            : null,
         isPending: false,
         isFetching: false,
         isError: false,
       };
     }
     return {
-      data: publicStoreResult,
+      data: null,
       isPending: false,
       isFetching: false,
       isError: false,
     };
   });
 
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Product />
-    </MemoryRouter>,
-  );
-};
-
-beforeEach(() => {
-  vi.clearAllMocks();
   productResult = { ...PRODUCT };
   privateStoreResult = STORE;
   publicStoreResult = STORE;
@@ -266,7 +276,7 @@ describe("Product", () => {
     await user.click(screen.getByRole("button", { name: "Start new cart" }));
 
     expect(mocks.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "cart/reset" }),
+      expect.objectContaining({ type: "cart/resetCart" }),
     );
     expect(mocks.addToCart).toHaveBeenCalledWith(
       expect.objectContaining({ id: 42, tenantSlug: "acme" }),
@@ -346,7 +356,7 @@ describe("Product", () => {
   it("shows sold-out, ended, and unavailable states instead of the cart action", () => {
     productResult = { ...PRODUCT, eventStage: "sold_out", quantity: 5 };
     const { rerender } = renderProduct();
-    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.getByText("Sold out", { selector: ".out-of-stock" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
 
     productResult = {
@@ -357,7 +367,7 @@ describe("Product", () => {
     };
     rerender(
       <MemoryRouter initialEntries={["/product/42"]}>
-        <Product />
+        <ProductRoute />
       </MemoryRouter>,
     );
     expect(screen.getByText("Event ended")).toBeInTheDocument();
@@ -366,7 +376,7 @@ describe("Product", () => {
     productResult = { ...PRODUCT, eventStage: null, quantity: 0 };
     rerender(
       <MemoryRouter initialEntries={["/product/42"]}>
-        <Product />
+        <ProductRoute />
       </MemoryRouter>,
     );
     expect(screen.getByText("No units available")).toBeInTheDocument();
@@ -398,7 +408,7 @@ describe("Product", () => {
     productResult = { ...PRODUCT, eventStage: "sold_out", quantity: 0 };
     rerender(
       <MemoryRouter initialEntries={["/product/42"]}>
-        <Product />
+        <ProductRoute />
       </MemoryRouter>,
     );
 

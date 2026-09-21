@@ -40,24 +40,12 @@
 #
 # Keep this block's values in sync with SECURITY_HEADERS in
 # src/lib/securityHeaders.js by hand — this is a static Cloudflare config
-# file, not JS, so it can't import that module directly.
-#
-# `style-src 'unsafe-inline'` is intentionally still present. MUI/Emotion
-# generate runtime <style> elements during SSR/client rendering, and the SSR
-# path extracts those styles into <head>. Removing the exception requires a
-# nonce/hash-based CSP design carried consistently through static prerendered
-# HTML and Worker-generated HTML; it is not safe to remove it by just changing
-# this header. The remaining inline style in index.html is another reason the
-# exception cannot be dropped independently.
-#
-# `connect-src` is intentionally NOT broad: production cross-origin API/RPC/
-# telemetry endpoints are enumerated below. Add a host here and in
-# SECURITY_HEADERS when a new browser-side connection is introduced. If you change one,
+# file, not JS, so it can't import that module directly. If you change one,
 # change both.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), geolocation=(), microphone=(), payment=(self)
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://upload-widget.cloudinary.com; frame-src https://upload-widget.cloudinary.com; connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://api.devnet.solana.com https://api.cloudinary.com https://*.ingest.us.sentry.io; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://upload-widget.cloudinary.com; frame-src https://upload-widget.cloudinary.com; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
   Strict-Transport-Security: max-age=15552000; includeSubDomains

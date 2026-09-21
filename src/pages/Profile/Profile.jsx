@@ -1,5 +1,7 @@
+import DeleteAccountDialog from "./DeleteAccountDialog";
 import React, { useCallback, useEffect, useState } from "react";
-import Skeleton from "react-loading-skeleton";
+import ProfileSkeleton from "./ProfileSkeleton";
+import { getAvatarGradient, getInitials } from "./profileAvatar";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -10,11 +12,6 @@ import {
   Alert,
   CircularProgress,
   Divider,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
   Tabs,
   Tab,
   Stack,
@@ -46,68 +43,8 @@ import { useAsyncAction } from "../../hooks/useAsyncAction";
 // Deterministic per-member avatar colour so the same person always gets
 // the same gradient across sessions, instead of a random one on every
 // render — a stable visual anchor makes the list easier to scan.
-const AVATAR_GRADIENTS = [
-  ["#ff8a65", "#e64a19"],
-  ["#7c4dff", "#5e35b1"],
-  ["#26c6da", "#00838f"],
-  ["#66bb6a", "#2e7d32"],
-  ["#ffca28", "#f57c00"],
-  ["#ec407a", "#ad1457"],
-  ["#42a5f5", "#1565c0"],
-];
-
-const getAvatarGradient = (seed = "") => {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const [from, to] = AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
-  return `linear-gradient(135deg, ${from}, ${to})`;
-};
-
-const getInitials = (name = "") => {
-  const trimmed = name.trim();
-  if (!trimmed) return "?";
-  const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
-  const initials =
-    parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : trimmed.slice(0, 2);
-  return initials.toUpperCase();
-};
-
-// Typing the word is deliberate friction. This action destroys the
-// merchant's storefront along with the login, and a dialog whose only
-// control is a red button is one mis-tap away from doing that.
 const DELETE_CONFIRMATION_WORD = "DELETE";
 
-const ProfileSkeleton = () => (
-  <Box className="authPage profilePage profilePageLoading" aria-busy="true">
-    <Box className="authCard" sx={{ maxWidth: 720 }}>
-      <Skeleton className="profileSkeletonTitle" width="180px" height={24} />
-      <div className="profileSkeletonTabs">
-        <Skeleton width="122px" height={18} />
-        <Skeleton width="72px" height={18} />
-      </div>
-      <div className="profileSkeletonPanel">
-        <Skeleton height={50} />
-        <Skeleton height={50} />
-        <div className="profileSkeletonActions">
-          <Skeleton width="128px" height={42} />
-          <Skeleton width="176px" height={42} />
-        </div>
-        <Skeleton className="profileSkeletonDivider" height={1} />
-        <Skeleton width="142px" height={20} />
-        <Skeleton height={50} />
-        <Skeleton height={50} />
-        <Skeleton height={50} />
-        <Skeleton width="148px" height={42} />
-      </div>
-    </Box>
-  </Box>
-);
-
-// General account settings — username and password; the email is shown but
-// changes only on request. Distinct from AccountPayments, which is only
-// about the ivanaservertenant tenant payments API key.
 const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -904,61 +841,17 @@ const Profile = () => {
 
       {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
           outside .authCard, so it needs the card's styles applied itself. */}
-      <Dialog
-        open={deleteOpen}
-        onClose={closeDeleteDialog}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ className: "accountDialog" }}
-      >
-        <DialogTitle>Delete your account?</DialogTitle>
-        <DialogContent>
-          <DialogContentText sx={{ mb: 2 }}>
-            This removes your account, your store profile and your payments key
-            for good. There's no way to restore any of it.
-          </DialogContentText>
-
-          {deleteAction.error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {deleteAction.error}
-            </Alert>
-          )}
-
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Your password"
-            type="password"
-            value={deletePassword}
-            onChange={(e) => setDeletePassword(e.target.value)}
-            autoComplete="current-password"
-          />
-          <TextField
-            fullWidth
-            margin="dense"
-            label={`Type ${DELETE_CONFIRMATION_WORD} to confirm`}
-            value={deleteConfirmWord}
-            onChange={(e) => setDeleteConfirmWord(e.target.value)}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={closeDeleteDialog} disabled={deleteAction.loading}>
-            Cancel
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleDeleteAccount}
-            disabled={!canConfirmDelete || deleteAction.loading}
-          >
-            {deleteAction.loading ? (
-              <CircularProgress size={22} />
-            ) : (
-              "Delete account"
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteAccountDialog
+        deleteOpen={deleteOpen}
+        closeDeleteDialog={closeDeleteDialog}
+        deleteAction={deleteAction}
+        deletePassword={deletePassword}
+        setDeletePassword={setDeletePassword}
+        deleteConfirmWord={deleteConfirmWord}
+        setDeleteConfirmWord={setDeleteConfirmWord}
+        canConfirmDelete={canConfirmDelete}
+        handleDeleteAccount={handleDeleteAccount}
+      />
     </Box>
   );
 };

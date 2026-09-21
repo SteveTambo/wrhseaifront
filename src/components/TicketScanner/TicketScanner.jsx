@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import useBackButton from "../../hooks/useBackButton";
-import useFocusTrap from "../../hooks/useFocusTrap";
+import SharedDialog from "../SharedDialog/SharedDialog";
 import "./TicketScanner.scss";
 
 // Camera QR scanning for the door.
@@ -60,26 +59,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   // synchronously before any await, so the very next tick's check
   // reliably sees it.
   const decodingRef = useRef(false);
-  const dialogRef = useRef(null);
-  const previousFocusRef = useRef(null);
   const [error, setError] = useState(null);
-
-  useBackButton(open, onClose);
-  useFocusTrap(dialogRef, open);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    previousFocusRef.current = document.activeElement;
-    dialogRef.current?.focus();
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [open, onClose]);
 
   // Releasing the camera matters more than usual here: a stream left open
   // keeps the phone's camera light on and locks the device out of any other
@@ -209,43 +189,38 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   if (!open) return null;
 
   return (
-    <div className="ticketScannerOverlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className="ticketScanner"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ticketScannerTitle"
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="ticketScannerHeader">
-          <h3 id="ticketScannerTitle">Scan a ticket</h3>
-          <button type="button" onClick={onClose} aria-label="Close scanner">
-            ×
-          </button>
-        </div>
+    <SharedDialog
+      open={open}
+      onClose={onClose}
+      aria-labelledby="ticketScannerTitle"
+      slotProps={{ paper: { className: "ticketScanner" } }}
+    >
+      <div className="ticketScannerHeader">
+        <h3 id="ticketScannerTitle">Scan a ticket</h3>
+        <button type="button" onClick={onClose} aria-label="Close scanner">
+          ×
+        </button>
+      </div>
 
-        {error ? (
-          <p className="ticketScannerError">{error}</p>
-        ) : (
-          <div className="ticketScannerStage">
-            {/* playsInline is what stops iOS taking the video fullscreen and
+      {error ? (
+        <p className="ticketScannerError">{error}</p>
+      ) : (
+        <div className="ticketScannerStage">
+          {/* playsInline is what stops iOS taking the video fullscreen and
                 hiding the whole dialog behind it. */}
-            <video ref={videoRef} muted playsInline />
-            {/* Only used by the jsQR path, which needs pixel data. Hidden
+          <video ref={videoRef} muted playsInline />
+          {/* Only used by the jsQR path, which needs pixel data. Hidden
                 rather than conditionally rendered so the ref is always
                 attached by the time the decode loop starts. */}
-            <canvas ref={canvasRef} hidden />
-            <div className="ticketScannerReticle" aria-hidden="true" />
-          </div>
-        )}
+          <canvas ref={canvasRef} hidden />
+          <div className="ticketScannerReticle" aria-hidden="true" />
+        </div>
+      )}
 
-        <p className="ticketScannerHint">
-          {error ? "" : "Point the camera at the QR on the ticket."}
-        </p>
-      </div>
-    </div>
+      <p className="ticketScannerHint">
+        {error ? "" : "Point the camera at the QR on the ticket."}
+      </p>
+    </SharedDialog>
   );
 };
 

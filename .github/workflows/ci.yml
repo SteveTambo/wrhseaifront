@@ -23,6 +23,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Lint new style colors
+        run: npm run lint:styles
+
       # Scoped to the files listed in tsconfig.json's `include` — see that
       # file's comment for why this isn't the whole (untyped) src tree yet.
       - name: Typecheck

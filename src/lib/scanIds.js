@@ -20,6 +20,7 @@ export function createScanIds({
 
   return {
     // The id to send for this attempt at `key` (kind + code).
+    /** @param {string} key */
     begin(key) {
       const held = pending.get(key);
       if (held && now() - held.startedAt <= reuseMs) return held.id;
@@ -29,6 +30,7 @@ export function createScanIds({
     },
     // The server answered, whichever way: the next scan of this code is a
     // new one.
+    /** @param {string} key */
     settle(key) {
       pending.delete(key);
     },

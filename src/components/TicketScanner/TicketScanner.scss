@@ -11,7 +11,8 @@
   padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab));
 }
 
-.ticketScanner {
+.ticketScanner,
+.ticketScanner.MuiDialog-paper {
   width: 100%;
   max-width: 420px;
   background: var(--color-paper);

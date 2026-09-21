@@ -1,6 +1,5 @@
-const DEFAULT_CLUSTER = (
-  import.meta.env?.VITE_SOLANA_CLUSTER || "devnet"
-).toLowerCase();
+import { config } from "../config";
+const DEFAULT_CLUSTER = (config.solanaCluster || "devnet").toLowerCase();
 
 export const SOLANA_CLUSTER = ["devnet", "mainnet"].includes(DEFAULT_CLUSTER)
   ? DEFAULT_CLUSTER
@@ -20,10 +19,9 @@ export function getSolanaClusterConfig() {
   return {
     cluster: SOLANA_CLUSTER,
     label: SOLANA_CLUSTER_LABEL,
-    rpc: import.meta.env?.VITE_SOLANA_RPC || "https://api.devnet.solana.com",
+    rpc: config.solanaRpc || "https://api.devnet.solana.com",
     usdcMint:
-      import.meta.env?.VITE_USDC_MINT_ADDRESS ||
-      "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      config.usdcMintAddress || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
     explorerBase:
       SOLANA_CLUSTER === "mainnet"
         ? "https://solscan.io"

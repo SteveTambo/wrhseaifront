@@ -1,3 +1,4 @@
+import { config } from "../config";
 // Browser error reporting (Sentry). Off unless the build has
 // VITE_SENTRY_DSN. A DSN is public by design: it only lets a client send
 // events, so shipping it in the bundle is expected.
@@ -12,7 +13,7 @@
 // user sees as the "Something went wrong" screen) and, through the SDK's
 // defaults, uncaught errors and unhandled promise rejections.
 
-const DSN = import.meta.env.VITE_SENTRY_DSN;
+const DSN = config.sentryDsn;
 
 let sentry = null;
 
@@ -25,7 +26,13 @@ let sentry = null;
 // too; the digit spares long route names like check-aml-eligibility. Only
 // the path is touched, never the host; query strings and fragments are
 // dropped outright. Same rule as wrhseapi's lib/errorTracking.js.
-const CREDENTIAL_PARENTS = new Set(["verify", "collect", "private", "tickets", "payment-intents"]);
+const CREDENTIAL_PARENTS = new Set([
+  "verify",
+  "collect",
+  "private",
+  "tickets",
+  "payment-intents",
+]);
 const LONG_ID = /^(?=.*\d)[A-Za-z0-9_-]{20,}$/;
 
 export function scrubUrl(url) {
@@ -38,7 +45,11 @@ export function scrubUrl(url) {
     origin +
     segments
       .map((seg, i) =>
-        seg && (LONG_ID.test(seg) || (i > 0 && CREDENTIAL_PARENTS.has(segments[i - 1]))) ? "[redacted]" : seg,
+        seg &&
+        (LONG_ID.test(seg) ||
+          (i > 0 && CREDENTIAL_PARENTS.has(segments[i - 1])))
+          ? "[redacted]"
+          : seg,
       )
       .join("/")
   );
@@ -71,7 +82,7 @@ export function initErrorTracking() {
     .then((Sentry) => {
       Sentry.init({
         dsn: DSN,
-        environment: import.meta.env.MODE,
+        environment: config.mode,
         sendDefaultPii: false,
         // Errors only. Tracing and replays spend quota and record more of
         // the user's session than a crash report needs.
@@ -87,6 +98,9 @@ export function initErrorTracking() {
 export function captureError(error, { componentStack } = {}) {
   if (!sentry) return;
   sentry.then((Sentry) => {
-    Sentry?.captureException(error, componentStack ? { contexts: { react: { componentStack } } } : undefined);
+    Sentry?.captureException(
+      error,
+      componentStack ? { contexts: { react: { componentStack } } } : undefined,
+    );
   });
 }

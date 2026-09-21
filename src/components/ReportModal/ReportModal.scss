@@ -9,7 +9,8 @@
   animation: reportFadeIn 0.15s ease;
 }
 
-.reportModal {
+.reportModal,
+.reportModal.MuiDialog-paper {
   background: var(--color-paper);
   border-radius: 16px;
   padding: 28px;

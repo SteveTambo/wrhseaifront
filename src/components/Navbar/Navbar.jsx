@@ -36,9 +36,9 @@ import { detectCountry } from "../../lib/detectCountry";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
-import useFocusTrap from "../../hooks/useFocusTrap";
+import WalletDialog from "./WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
-import { listWalletProviders } from "../../walletProviders";
+
 import "./Navbar.scss";
 
 const Navbar = () => {
@@ -49,7 +49,7 @@ const Navbar = () => {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef(null);
-  const walletModalRef = useRef(null);
+
   // Drives the logout exit animation (see navAccountMenuOut in
   // Navbar.scss) -- true for the animation's duration, during which the
   // menu stays mounted showing "Logging out..." instead of vanishing
@@ -63,7 +63,6 @@ const Navbar = () => {
   const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
     useWalletConnection();
   const dispatch = useDispatch();
-  useFocusTrap(walletModalRef, walletModalOpen);
 
   useEffect(() => {
     setPersistedStateReady(true);
@@ -200,10 +199,6 @@ const Navbar = () => {
   useBackButton(
     accountMenuOpen,
     useCallback(() => setAccountMenuOpen(false), []),
-  );
-  useBackButton(
-    walletModalOpen,
-    useCallback(() => setWalletModalOpen(false), []),
   );
   useBackButton(
     areasMenuOpen,
@@ -577,63 +572,11 @@ const Navbar = () => {
         </Suspense>
       )}
 
-      {walletModalOpen && (
-        <div
-          className="walletModalOverlay"
-          onClick={() => setWalletModalOpen(false)}
-        >
-          <div
-            ref={walletModalRef}
-            className="walletModal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="walletModalTitle"
-            tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="walletModalHeader">
-              <span id="walletModalTitle">Connect a wallet</span>
-              <button
-                className="walletModalClose"
-                onClick={() => setWalletModalOpen(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-            <div className="walletModalList">
-              {listWalletProviders().map((w) => (
-                <button
-                  key={w.id}
-                  className="walletModalOption"
-                  onClick={async () => {
-                    if (await connectWallet(w.id)) setWalletModalOpen(false);
-                  }}
-                >
-                  <img src={w.icon} alt={w.name} className="walletIcon" />
-                  <span>{w.name}</span>
-                  <span
-                    className={`walletStatus ${w.installed ? "installed" : ""}`}
-                  >
-                    {w.installed
-                      ? "Detected"
-                      : w.canOpenInApp
-                        ? `Open in ${w.name}`
-                        : "Install"}
-                    {/* The one requirement this path has, said before the
-                        tap rather than discovered afterwards: the link
-                        opens the wallet's app, and there is no way for a
-                        page to know whether it is there. */}
-                    {w.canOpenInApp && (
-                      <span className="walletStatusHint">needs the app</span>
-                    )}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      <WalletDialog
+        open={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+        connectWallet={connectWallet}
+      />
     </div>
   );
 };

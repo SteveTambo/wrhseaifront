@@ -1,3 +1,5 @@
+import SharedDialog from "../../components/SharedDialog/SharedDialog";
+import { config } from "../../config";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -44,7 +46,7 @@ import "../../components/ReportModal/ReportModal.scss";
 
 // Only needed here for the "upload isn't configured" warning banner below
 // — ImageField itself reads this internally too.
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 // Sets the tenant's public marketplace profile — which Areas it appears
 // under (Fashion Merch / Accessories / ..., any number), display name, description,
@@ -98,7 +100,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [feeDialogOpen, setFeeDialogOpen] = useState(false);
 
   const publicSiteUrl = (
-    import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+    config.publicSiteUrl || window.location.origin
   ).replace(/\/+$/, "");
   const privateStoreUrl = shareToken
     ? `${publicSiteUrl}/store/private/${shareToken}`
@@ -487,50 +489,44 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         </FormControl>
 
         {areaRemovalWarning && (
-          <div
-            className="reportModalOverlay"
-            onClick={() => setAreaRemovalWarning(null)}
+          <SharedDialog
+            open
+            onClose={() => setAreaRemovalWarning(null)}
+            aria-labelledby="area-removal-warning-title"
+            slotProps={{ paper: { className: "reportModal" } }}
           >
-            <div
-              className="reportModal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="area-removal-warning-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="reportModalHeader">
-                <div className="reportModalTitle">
-                  <span className="reportModalIcon">!</span>
-                  <h3 id="area-removal-warning-title">
-                    Delete products before removing this area
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAreaRemovalWarning(null)}
-                  aria-label="Close"
-                >
-                  ×
-                </button>
+            <div className="reportModalHeader">
+              <div className="reportModalTitle">
+                <span className="reportModalIcon">!</span>
+                <h3 id="area-removal-warning-title">
+                  Delete products before removing this area
+                </h3>
               </div>
-              <p>
-                {areaRemovalWarning.productCount} product
-                {areaRemovalWarning.productCount === 1 ? " is" : "s are"} filed
-                under{" "}
-                {areaRemovalWarning.areas.map((area) => area.name).join(", ")}.
-                You must delete those products first, then remove the area.
-              </p>
-              <div className="reportModalButtons">
-                <button
-                  type="button"
-                  className="reportCancelBtn"
-                  onClick={() => setAreaRemovalWarning(null)}
-                >
-                  Close
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setAreaRemovalWarning(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
             </div>
-          </div>
+            <p>
+              {areaRemovalWarning.productCount} product
+              {areaRemovalWarning.productCount === 1 ? " is" : "s are"} filed
+              under{" "}
+              {areaRemovalWarning.areas.map((area) => area.name).join(", ")}.
+              You must delete those products first, then remove the area.
+            </p>
+            <div className="reportModalButtons">
+              <button
+                type="button"
+                className="reportCancelBtn"
+                onClick={() => setAreaRemovalWarning(null)}
+              >
+                Close
+              </button>
+            </div>
+          </SharedDialog>
         )}
 
         <FormControl fullWidth margin="normal">

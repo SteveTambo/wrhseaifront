@@ -23,6 +23,8 @@ vi.mock("../lib/sessionExpiry", () => ({ attachSessionExpiry: vi.fn() }));
 vi.mock("../lib/apiError", () => ({ attachApiErrorNormalizer: vi.fn() }));
 
 import {
+  createProduct,
+  updateProduct,
   fetchMyCategories,
   fetchMyProducts,
   fetchMySubCategories,
@@ -31,9 +33,40 @@ import {
 beforeEach(() => vi.clearAllMocks());
 
 describe("storeApi catalog contracts", () => {
+  it("preserves create idempotency and parses the returned decimal fields", async () => {
+    mocks.post.mockResolvedValue({ data: { data: { id: 4, price: "12.50" } } });
+    await expect(
+      createProduct({ title: "Shirt", price: 12.5 }, "attempt-1"),
+    ).resolves.toMatchObject({ price: 12.5 });
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/products",
+      {
+        data: { title: "Shirt", price: 12.5 },
+        idempotencyKey: "attempt-1",
+      },
+      { withCredentials: true },
+    );
+  });
+
+  it("keeps image-only metadata with live price updates", async () => {
+    mocks.put.mockResolvedValue({
+      data: { data: { id: 4, price: "15", img: null } },
+    });
+    await expect(
+      updateProduct(4, { price: 15, img: null }),
+    ).resolves.toMatchObject({ price: 15, img: null });
+    expect(mocks.put).toHaveBeenCalledWith(
+      "/products/4",
+      { data: { price: 15, img: null } },
+      { withCredentials: true },
+    );
+  });
+
   it("normalizes merchant product decimal strings", async () => {
     mocks.get.mockResolvedValue({
-      data: { products: [{ id: 1, title: "Product", price: "10.00", quantity: "3" }] },
+      data: {
+        products: [{ id: 1, title: "Product", price: "10.00", quantity: "3" }],
+      },
     });
 
     await expect(fetchMyProducts()).resolves.toEqual([

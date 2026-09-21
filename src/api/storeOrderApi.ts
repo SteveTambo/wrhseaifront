@@ -1,14 +1,25 @@
+import type { Order } from "./storeOperationsSchemas";
+import type { Identifier, OrderCreateInput, OrderQuery } from "./requestTypes";
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
 import { writeClient, withAccount } from "./storeApiClient";
-import { paginatedOrdersSchema, parseScanResponse } from "./storeOperationsSchemas";
+import {
+  orderSchema,
+  paginatedOrdersSchema,
+  parseScanResponse,
+} from "./storeOperationsSchemas";
 
-export async function recordOrder(fields) {
-  const { data } = await makeRequest.post("/orders", fields);
-  return data.data;
+export async function recordOrder(fields: OrderCreateInput) {
+  const { data } = await makeRequest.post<{ data: Order }>("/orders", fields);
+  return orderSchema.parse(data.data);
 }
 
-export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
+export async function fetchMyOrders({
+  status,
+  page,
+  pageSize,
+  search,
+}: OrderQuery = {}) {
   const { data } = await writeClient.get("/orders", {
     ...withAccount,
     params: { status, page, pageSize, search: search || undefined },
@@ -21,11 +32,15 @@ export async function fetchMyOrders({ status, page, pageSize, search } = {}) {
   });
 }
 
-export async function collectOrder(code) {
-  return postScan("collect", code, `/orders/collect/${encodeURIComponent(code)}`);
+export async function collectOrder(code: string) {
+  return postScan(
+    "collect",
+    code,
+    `/orders/collect/${encodeURIComponent(code)}`,
+  );
 }
 
-export async function markOrderDelivered(id) {
+export async function markOrderDelivered(id: Identifier) {
   const { data } = await writeClient.patch(
     `/orders/${id}/deliver`,
     {},
@@ -43,7 +58,7 @@ export async function archiveDeliveredOrders() {
   return parseScanResponse(data).archivedCount;
 }
 
-async function postScan(kind, code, path) {
+async function postScan(kind: string, code: string, path: string) {
   const key = `${kind}:${code}`;
   const scanId = scanIds.begin(key);
   try {
@@ -51,7 +66,13 @@ async function postScan(kind, code, path) {
     scanIds.settle(key);
     return parseScanResponse(data);
   } catch (error) {
-    if (error?.response) scanIds.settle(key);
+    if (
+      error &&
+      typeof error === "object" &&
+      "response" in error &&
+      error.response
+    )
+      scanIds.settle(key);
     throw error;
   }
 }

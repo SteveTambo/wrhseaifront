@@ -1,8 +1,9 @@
+import { config } from "../../config";
 import { TextField } from "@mui/material";
 import UploadWidget from "../UploadWidget/UploadWidget";
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+const CLOUD_NAME = config.cloudinaryCloudName;
+const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 // A URL field a merchant can either paste into directly (if the image is
 // already hosted somewhere) or fill via the Cloudinary upload button —
@@ -18,7 +19,11 @@ function ImageField({ label, helperText, value, onChange, folder }) {
       {value && (
         <div className="storeImageFieldPreview">
           <img src={value} alt="" />
-          <button type="button" onClick={() => onChange("")} aria-label={`Remove ${label || "image"}`}>
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            aria-label={`Remove ${label || "image"}`}
+          >
             ×
           </button>
         </div>

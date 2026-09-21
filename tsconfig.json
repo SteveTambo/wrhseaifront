@@ -1,11 +1,5 @@
 {
-  // Type-checks plain JS via JSDoc annotations — no build-step change, no
-  // file renames. `include` below is deliberately a short, named list
-  // rather than "src/**/*": the codebase is untyped JS, so checking
-  // everything on day one would surface hundreds of pre-existing
-  // `any`-shaped issues unrelated to any real bug. Add a file to `include`
-  // once it has JSDoc types worth enforcing; that's the intended way this
-  // list grows over time; the app's runtime build is untouched.
+  // Strict TypeScript API contracts plus incrementally checked JS modules.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
@@ -38,6 +32,7 @@
     "src/api/marketplaceApi.ts",
     "src/api/storeProfileApi.ts",
     "src/api/storeCatalogSchemas.ts",
-    "src/api/storeOperationsSchemas.ts"
+    "src/api/storeOperationsSchemas.ts",
+    "src/api/*.ts"
   ]
 }

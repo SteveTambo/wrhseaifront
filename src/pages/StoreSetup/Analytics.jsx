@@ -42,6 +42,57 @@ function formatDate(value) {
   }).format(value);
 }
 
+function changeLabel(current, previous) {
+  const currentValue = Number(current) || 0;
+  const previousValue = Number(previous) || 0;
+  if (!previousValue) {
+    return currentValue ? "New in this period" : "No activity yet";
+  }
+  const percent = Math.round(
+    ((currentValue - previousValue) / previousValue) * 100,
+  );
+  if (!percent) return "Even with prior period";
+  return `${percent > 0 ? "+" : ""}${percent}% vs prior period`;
+}
+
+function downloadCsv(data, days, scope) {
+  const rows = [
+    ["WRHSE analytics export"],
+    ["Period", `${data.range.from} to ${data.range.to}`],
+    ["Scope", scope],
+    ["Days", days],
+    [],
+    ["Metric", "Current period", "Prior period"],
+    ["Sales (USDC)", data.summary.sales, data.comparison?.previous?.sales || 0],
+    ["Orders", data.summary.orders, data.comparison?.previous?.orders || 0],
+    ["Units", data.summary.units, data.comparison?.previous?.units || 0],
+    [],
+    ["Top products", "Sales (USDC)", "Units", "Orders"],
+    ...(data.products || []).map((product) => [
+      product.title,
+      product.sales,
+      product.units,
+      product.orders,
+    ]),
+    [],
+    ["Daily sales", "Sales (USDC)", "Orders"],
+    ...(data.timeline || []).map((day) => [day.date, day.sales, day.orders]),
+  ];
+  const csv = rows
+    .map((row) =>
+      row
+        .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
+        .join(","),
+    )
+    .join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `wrhse-analytics-${data.range.from}-to-${data.range.to}.csv`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 function StoreTimeline({ startedAt }) {
   const now = new Date();
   const start = startedAt ? new Date(startedAt) : null;
@@ -220,6 +271,10 @@ const Analytics = () => {
       };
     });
   }, [areaTotal, data]);
+  const comparison = data?.comparison?.previous || {};
+  const averageOrderValue = data?.summary?.orders
+    ? Number(data.summary.sales || 0) / Number(data.summary.orders)
+    : 0;
 
   return (
     <section className="analyticsDashboard">
@@ -261,6 +316,14 @@ const Analytics = () => {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="analyticsExport"
+          disabled={!data}
+          onClick={() => downloadCsv(data, days, scope)}
+        >
+          Export CSV
+        </button>
       </div>
 
       {error && <Alert severity="error">{error}</Alert>}
@@ -275,17 +338,23 @@ const Analytics = () => {
             <div className="analyticsStat analyticsStat--accent">
               <span>Sales</span>
               <strong>{money(data?.summary.sales)}</strong>
-              <small>Across the selected period</small>
+              <small>
+                {changeLabel(data?.summary.sales, comparison.sales)}
+              </small>
             </div>
             <div className="analyticsStat">
               <span>Orders</span>
               <strong>{data?.summary.orders || 0}</strong>
-              <small>Completed checkouts</small>
+              <small>
+                {changeLabel(data?.summary.orders, comparison.orders)}
+              </small>
             </div>
             <div className="analyticsStat">
               <span>Units moved</span>
               <strong>{Math.round(data?.summary.units || 0)}</strong>
-              <small>Items sold</small>
+              <small>
+                {changeLabel(data?.summary.units, comparison.units)}
+              </small>
             </div>
           </div>
 
@@ -378,6 +447,52 @@ const Analytics = () => {
                 No marketplace-area sales to rank yet.
               </p>
             )}
+          </div>
+
+          <div className="analyticsInsightGrid">
+            <div className="analyticsPanel">
+              <div className="analyticsPanelHeading">
+                <div>
+                  <span className="analyticsKicker">Basket health</span>
+                  <h3>Average order value</h3>
+                </div>
+                <span className="analyticsPeriod">Selected period</span>
+              </div>
+              <strong className="analyticsInsightValue">
+                {money(averageOrderValue)}
+              </strong>
+              <div className="analyticsInsightMeta">
+                <span>{data?.summary.orders || 0} completed orders</span>
+              </div>
+            </div>
+
+            <div className="analyticsPanel">
+              <div className="analyticsPanelHeading">
+                <div>
+                  <span className="analyticsKicker">Best sellers</span>
+                  <h3>Top products</h3>
+                </div>
+                <span className="analyticsPeriod">By sales</span>
+              </div>
+              {(data?.products || []).length ? (
+                <div className="analyticsCompactList">
+                  {data.products.map((product) => (
+                    <div
+                      key={product.productId || product.title}
+                      className="analyticsCompactRow"
+                    >
+                      <span>{product.title}</span>
+                      <strong>{money(product.sales)}</strong>
+                      <small>{Math.round(product.units)} units</small>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="analyticsEmpty">
+                  Top products will appear after your first sale.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="analyticsInsightGrid">

@@ -75,8 +75,18 @@ function normalizeMemberList(data: TeamPayload) {
 }
 
 export async function fetchTeamMembers() {
-  const { data } = await client.get<TeamPayload>("/account/team");
-  return normalizeMemberList(data);
+  const members: TeamMember[] = [];
+  // Sharing needs the complete team, while the profile uses explicit pages.
+  for (let page = 1; ; page += 1) {
+    const result = await fetchTeamMembersPage({ page, pageSize: 100 });
+    members.push(...result.members);
+    if (
+      result.members.length === 0 ||
+      page * result.pageSize >= result.totalCount
+    ) {
+      return members;
+    }
+  }
 }
 
 export async function fetchTeamMembersPage({

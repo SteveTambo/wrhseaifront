@@ -1,3 +1,4 @@
+import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
 // Regression coverage for a "Products I shared" layout bug: the title/price
 // block inside .storeSetupSharedProductHeading had no min-width, so a flex
 // child with a white-space: nowrap title refuses to shrink below the full,
@@ -20,7 +21,7 @@ import React from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";

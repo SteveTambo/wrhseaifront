@@ -23,6 +23,8 @@ import {
 import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import PersonOutlineRounded from "@mui/icons-material/PersonOutlineRounded";
+import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
+import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import {
   fetchAccount,
@@ -318,12 +320,29 @@ const Profile = () => {
 
   return (
     <Box className="authPage profilePage">
-      <Box className="authCard" sx={{ maxWidth: 720 }}>
-        <Typography variant="h5" gutterBottom sx={{ fontSize: "1.25rem" }}>
-          Account settings
-        </Typography>
+      <Box className="authCard profileGlassCard" sx={{ maxWidth: 720 }}>
+        <Box className="profileHero">
+          <Box className="profileHeroGlow profileHeroGlowOne" />
+          <Box className="profileHeroGlow profileHeroGlowTwo" />
+          <Box className="profileAvatarOrb" aria-hidden="true">
+            {getInitials(profileForm.username || currentUser?.username || "WR")}
+          </Box>
+          <Box className="profileHeroCopy">
+            <Typography className="profileEyebrow">WRHSE ACCOUNT</Typography>
+            <Typography variant="h5" className="profileHeroTitle">
+              {profileForm.username || currentUser?.username || "Your account"}
+            </Typography>
+            <Typography className="profileHeroSubtitle">
+              Manage your identity, team access and HBX rewards from one place.
+            </Typography>
+          </Box>
+          <Box className="profileHeroMark" aria-hidden="true">
+            W
+          </Box>
+        </Box>
 
         <Tabs
+          className="profileTabs"
           value={activeTab}
           onChange={(_, value) => {
             setActiveTab(value);
@@ -356,9 +375,24 @@ const Profile = () => {
             },
           }}
         >
-          <Tab value="account" label="Account settings" />
-          <Tab value="team" label="My Team" />
-          <Tab value="wallet" label="Wallet" />
+          <Tab
+            value="account"
+            icon={<ManageAccountsRounded />}
+            iconPosition="start"
+            label="Account"
+          />
+          <Tab
+            value="team"
+            icon={<GroupsRounded />}
+            iconPosition="start"
+            label="My Team"
+          />
+          <Tab
+            value="wallet"
+            icon={<AccountBalanceWalletRounded />}
+            iconPosition="start"
+            label="Wallet"
+          />
         </Tabs>
 
         {profileAction.error && (

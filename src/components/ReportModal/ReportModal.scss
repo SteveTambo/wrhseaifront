@@ -6,7 +6,8 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  animation: reportFadeIn 0.15s ease;
+  animation: reportFadeIn var(--motion-duration-fast)
+    var(--motion-ease-standard);
 }
 
 .reportModal,
@@ -19,7 +20,7 @@
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-  animation: reportPopIn 0.2s ease;
+  animation: reportPopIn 180ms var(--motion-ease-out);
 
   p {
     font-size: 13px;
@@ -60,7 +61,8 @@
     border-radius: 50%;
     background: var(--color-paper);
     color: #991b1b;
-    animation: reportPopIn 0.25s ease both;
+    animation: reportPopIn var(--motion-duration-base) var(--motion-ease-out)
+      both;
   }
 
   .rejectedStoreGraphicStore {

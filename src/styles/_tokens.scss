@@ -24,6 +24,15 @@
   // Overlays — translucent chips/scrims over a solid or image background,
   // not a standalone color on their own.
   --color-chip-overlay: rgba(255, 255, 255, 0.12);
+
+  // Navbar surfaces and interaction states.
+  --color-nav-surface: rgb(255 255 255 / 90%);
+  --color-nav-border: rgb(17 17 17 / 8%);
+  --color-nav-hover: rgb(17 17 17 / 5%);
+  --color-nav-hover-border: rgb(17 17 17 / 10%);
+  --color-nav-shadow: rgb(17 17 17 / 14%);
+  --color-nav-shadow-soft: rgb(17 17 17 / 5%);
+  --color-nav-shadow-strong: rgb(17 17 17 / 20%);
 }
 
 :root {

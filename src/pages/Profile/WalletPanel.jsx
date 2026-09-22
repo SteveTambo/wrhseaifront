@@ -24,6 +24,7 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
   const [claiming, setClaiming] = useState(false);
   const [claimStep, setClaimStep] = useState(0);
   const [lastClaim, setLastClaim] = useState(null);
+  const [emptyClaimPulse, setEmptyClaimPulse] = useState(false);
   const {
     walletAddress,
     hbxBalance,
@@ -145,12 +146,23 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
         )}
 
         <Button
-          className="claimRewardsButton"
+          className={`claimRewardsButton${emptyClaimPulse ? " claimRewardsButtonPulse" : ""}`}
           variant="contained"
           startIcon={<CardGiftcardRounded />}
-          disabled={!walletAddress || rewardPoints <= 0 || claiming}
+          disabled={claiming}
+          aria-disabled={!walletAddress || rewardPoints <= 0}
           onClick={async () => {
-            if (!walletAddress || claiming) return;
+            if (claiming) return;
+            if (!walletAddress) {
+              showToast("Connect a wallet before claiming rewards.", "info");
+              return;
+            }
+            if (rewardPoints <= 0) {
+              setEmptyClaimPulse(true);
+              setTimeout(() => setEmptyClaimPulse(false), 500);
+              showToast("You have no rewards available to claim yet.", "info");
+              return;
+            }
             setClaiming(true);
             setLastClaim(null);
             setClaimStep(1);

@@ -113,7 +113,9 @@ describe("usePaymentFlow", () => {
     await act(async () => result.current.pay(payArgs()));
 
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(2);
-    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
+    // Once per attempt now — attempt 0's hash is fetched fresh too, not
+    // just the retry's.
+    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(2);
     expect(mocks.post).toHaveBeenCalledWith(
       "/webthree/verify-payment",
       expect.objectContaining({ signature: "signature-1" }),
@@ -131,8 +133,50 @@ describe("usePaymentFlow", () => {
     await act(async () => result.current.pay(payArgs()));
 
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
-    expect(mocks.connection.getLatestBlockhash).not.toHaveBeenCalled();
+    // Still fetched once, for the single (non-retried) attempt.
+    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
     expect(result.current.error).toMatch(/Payment failed: insufficient funds/);
+  });
+
+  it("retries with a fresh blockhash when the wallet fails to simulate before signing", async () => {
+    const signTransaction = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new Error("Failed to simulate the results of this request."),
+      )
+      .mockImplementationOnce(async (transaction) => transaction);
+    mocks.ensureConnected.mockResolvedValue({ signTransaction });
+    mocks.connection.sendRawTransaction.mockResolvedValue("signature-3");
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(signTransaction).toHaveBeenCalledTimes(2);
+    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(2);
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.stringMatching(/took a little long/i),
+      "info",
+    );
+    expect(result.current.txSignature).toBe("signature-3");
+  });
+
+  it("gives up on a genuine sign rejection without retrying", async () => {
+    const signTransaction = vi.fn().mockRejectedValue({ code: 4001 });
+    mocks.ensureConnected.mockResolvedValue({ signTransaction });
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(signTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/Transaction cancelled/);
   });
 
   it("ignores a second submit while the first is in flight", async () => {

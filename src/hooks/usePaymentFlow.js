@@ -35,14 +35,31 @@ import {
 // one into the SAME instructions and re-signing. The buyer still has to
 // approve again, but the retry costs no server round trip and can't fail
 // on a rebuild.
+//
+// The blockhash is refreshed before EVERY sign attempt, including the
+// first — not just retries. build-payment-transaction's own round trip
+// (AML check, several RPC calls, then getLatestBlockhash server-side) plus
+// network transit back to the browser already spends part of the ~60-90s
+// validity window before the buyer ever sees the approval screen, and a
+// wallet simulates the transaction as part of showing that screen — so a
+// hash that was stale on arrival can fail there, before
+// sendRawTransaction ever runs. Fetching fresh right before every signing
+// attempt removes that server-round-trip cost from the equation instead of
+// only reacting to it after the fact.
 const MAX_BLOCKHASH_RETRIES = 2;
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
-// typed one, so this matches on the message. Kept deliberately narrow: a
-// genuine on-chain rejection must NOT be retried, or the buyer gets sent
-// back to their wallet for a payment that will never succeed.
+// typed one, so this matches on the message. Also matches the wording
+// wallets use for a failed pre-approval simulation (e.g. Phantom's "Failed
+// to simulate the results of this request") — the most common real cause of
+// that message here is the same stale blockhash, just caught one step
+// earlier, at sign time instead of send time. Kept deliberately narrow
+// otherwise: a genuine on-chain rejection must NOT be retried, or the buyer
+// gets sent back to their wallet for a payment that will never succeed.
 function isBlockhashExpiredError(err) {
-  return /blockhash not found|block height exceeded/i.test(err?.message || "");
+  return /blockhash not found|block height exceeded|failed to simulate|simulation failed/i.test(
+    err?.message || "",
+  );
 }
 
 /**
@@ -347,11 +364,11 @@ export default function usePaymentFlow() {
           Buffer.from(serializedTransaction, "base64"),
         );
 
-        if (attempt > 0) {
-          const { blockhash } =
-            await solanaConnection.getLatestBlockhash("confirmed");
-          transaction.recentBlockhash = blockhash;
-        }
+        // Always refreshed — see MAX_BLOCKHASH_RETRIES's comment above for
+        // why this now runs on attempt 0 too, not only on a retry.
+        const { blockhash } =
+          await solanaConnection.getLatestBlockhash("confirmed");
+        transaction.recentBlockhash = blockhash;
 
         let signedTransaction;
         try {
@@ -359,11 +376,22 @@ export default function usePaymentFlow() {
         } catch (signErr) {
           if (signErr.code === 4001) {
             setPaymentError("Transaction cancelled.");
-          } else {
-            setPaymentError(
-              "Could not sign the transaction. Please try again.",
-            );
+            return;
           }
+          // A wallet simulates before showing its approval screen, so a
+          // blockhash that was already stale on arrival fails HERE, not at
+          // sendRawTransaction below — same underlying cause as that retry,
+          // just caught a step earlier. Retry with a freshly-fetched
+          // blockhash instead of giving up on something a fresh hash would
+          // likely have fixed.
+          if (
+            isBlockhashExpiredError(signErr) &&
+            attempt < MAX_BLOCKHASH_RETRIES
+          ) {
+            showToast("That approval took a little long. Retrying…", "info");
+            continue;
+          }
+          setPaymentError("Could not sign the transaction. Please try again.");
           return;
         }
 

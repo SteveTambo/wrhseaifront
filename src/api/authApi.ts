@@ -8,21 +8,15 @@ export interface Account {
 export interface MessageResponse {
   message: string;
 }
-import { config } from "../config";
-import axios from "axios";
-import { attachSessionExpiry } from "../lib/sessionExpiry";
-import { attachApiErrorNormalizer } from "../lib/apiError";
+import { http as authClient } from "./httpClient";
 
-// withCredentials: true so the httpOnly `token` cookie login/register set
-// gets sent back on every later request (account/webthree calls) — see
-// makeRequest.js's comment for why there's no client-held JWT anymore.
-const authClient = axios.create({
-  baseURL: config.apiUrl,
-  withCredentials: true,
-  timeout: 15000,
-});
-attachSessionExpiry(authClient); // see lib/sessionExpiry.js
-attachApiErrorNormalizer(authClient);
+// Uses the shared wrhseapi client (see ./httpClient.ts) — same baseURL,
+// withCredentials, and interceptor stack (retry/normalize/session-expiry)
+// as every other authenticated call. withCredentials is what makes the
+// httpOnly `token` cookie login/register set get sent back on every later
+// request (account/webthree calls) — see makeRequest.js's comment for why
+// there's no client-held JWT anymore. Kept as a local `authClient` alias
+// so the calls below don't need renaming.
 
 // POST /api/auth/register — creates the account (hashed password, stored
 // in wrhseapi's own User table) but does NOT set the auth cookie — the

@@ -217,6 +217,7 @@ const Login = () => {
               name="identifier"
               value={form.identifier}
               onChange={handleChange}
+              slotProps={{ inputLabel: { shrink: true } }}
               required
             />
             <TextField
@@ -229,6 +230,7 @@ const Login = () => {
               onChange={handleChange}
               required
               slotProps={{
+                inputLabel: { shrink: true },
                 input: {
                   endAdornment: (
                     <InputAdornment position="end">

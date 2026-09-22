@@ -16,7 +16,9 @@ describe("normalizeApiError", () => {
     };
 
     await expect(normalizeApiError(error)).rejects.toBe(error);
-    expect(error.response.data.message).toBe("This ticket has already been used.");
+    expect(error.response.data.message).toBe(
+      "This ticket has already been used.",
+    );
     expect(error.response.data.code).toBe("TICKET_ALREADY_REDEEMED");
     expect(error.response.data.data).toEqual({ id: 42 });
     expect(error.response.data.error).toEqual({
@@ -31,5 +33,26 @@ describe("normalizeApiError", () => {
 
     await expect(normalizeApiError(error)).rejects.toBe(error);
     expect(error.response.data).toEqual({ message: "Legacy response" });
+  });
+
+  it("keeps canonical fields when error details contain conflicting keys", async () => {
+    const error = {
+      response: {
+        data: {
+          error: {
+            code: "SESSION_ENDED",
+            message: "Please sign in again.",
+            details: {
+              code: "STALE_DETAILS",
+              message: "Untrusted nested message",
+            },
+          },
+        },
+      },
+    };
+
+    await expect(normalizeApiError(error)).rejects.toBe(error);
+    expect(error.response.data.code).toBe("SESSION_ENDED");
+    expect(error.response.data.message).toBe("Please sign in again.");
   });
 });

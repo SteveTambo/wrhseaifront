@@ -9,9 +9,11 @@ export function normalizeApiError(error) {
   if (apiError && typeof apiError === "object" && error.response) {
     error.response.data = {
       ...payload,
+      ...(apiError.details && typeof apiError.details === "object"
+        ? apiError.details
+        : {}),
       message: apiError.message,
       code: apiError.code,
-      ...(apiError.details && typeof apiError.details === "object" ? apiError.details : {}),
     };
   }
 

@@ -259,7 +259,7 @@ export default function CartDetailsStep(
               <CircularProgress size={20} color="inherit" />
             ) : (
               <img
-                src="/img/newivanalogo.png"
+                src="/img/ivana-mark.png"
                 alt="IVANA"
                 className="paymentDoneBtn__ivanaLogo"
               />

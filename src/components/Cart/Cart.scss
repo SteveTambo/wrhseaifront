@@ -732,18 +732,22 @@
 // its mark visible beside the action label, as it was before the checkout
 // dialog was split into separate method/details components.
 .paymentDoneBtn--ivana {
+  // Logo sits flush on the button, same treatment as a GPay/Mastercard
+  // mark on a dark pay button: no chip, no padding, no border-radius —
+  // just the mark at roughly cap-height, inline with the label.
   .MuiButton-startIcon {
-    margin-right: 8px;
+    margin-right: 10px;
   }
 
   .paymentDoneBtn__ivanaLogo {
-    height: 28px;
+    height: 16px;
     width: auto;
     object-fit: contain;
     flex-shrink: 0;
-    padding: 3px 5px;
-    border-radius: 6px;
-    background: var(--color-chip-overlay);
+    display: block;
+    background: none;
+    padding: 0;
+    border-radius: 0;
   }
 }
 

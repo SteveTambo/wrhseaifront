@@ -249,3 +249,10 @@
     color: var(--color-ink);
   }
 }
+
+// Keep the CTA label explicit. MUI v7 can otherwise inherit the surrounding
+// auth-page foreground when this gate renders outside an onboarding card,
+// leaving dark text on the dark contained-button surface.
+.storeSetupAddKeyButton.MuiButton-contained {
+  color: var(--color-paper) !important;
+}

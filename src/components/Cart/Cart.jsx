@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import useBackButton from "../../hooks/useBackButton";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import "./Cart.scss";
@@ -329,7 +330,7 @@ const Cart = ({ onClose }) => {
   // their collection QR, are sent by recordOrder to the buyer's email.
   const mustDownloadFirst = hasTickets && !ticketsDownloaded;
 
-  return (
+  return createPortal(
     <>
       <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
       <div className="cart">
@@ -497,7 +498,8 @@ const Cart = ({ onClose }) => {
           />
         )}
       </Dialog>
-    </>
+    </>,
+    document.body,
   );
 };
 

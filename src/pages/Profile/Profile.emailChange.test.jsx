@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   changePassword: vi.fn(),
   deleteAccount: vi.fn(),
   fetchTeamMembersPage: vi.fn(),
+  requestTeamMemberOtp: vi.fn(),
   addTeamMember: vi.fn(),
   removeTeamMember: vi.fn(),
 }));
@@ -65,6 +66,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchAccount.mockResolvedValue(USER);
   mocks.fetchTeamMembersPage.mockResolvedValue({ members: [], totalCount: 0 });
+  mocks.requestTeamMemberOtp.mockResolvedValue({ message: "Code sent" });
   productMocks.fetchMyProducts.mockResolvedValue([]);
 });
 
@@ -184,7 +186,19 @@ describe("Profile — team members", () => {
     await user.click(screen.getByRole("button", { name: "Add member" }));
 
     await waitFor(() =>
-      expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner"),
+      expect(mocks.requestTeamMemberOtp).toHaveBeenCalledWith("scanner"),
+    );
+    expect(
+      screen.getByRole("heading", { name: "Verify team member" }),
+    ).toBeInTheDocument();
+    await user.type(
+      screen.getByRole("textbox", { name: "6-digit code" }),
+      "123456",
+    );
+    await user.click(screen.getByRole("button", { name: "Verify and add" }));
+
+    await waitFor(() =>
+      expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner", "123456"),
     );
     expect(await screen.findByText("scanner@example.com")).toBeInTheDocument();
     expect(screen.getByText("1 team member")).toBeInTheDocument();

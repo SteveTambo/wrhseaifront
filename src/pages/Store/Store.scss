@@ -1,5 +1,5 @@
 .storePage {
-  animation: pageFadeIn 0.4s ease;
+  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   &.storeNotFound {
     padding: 60px;

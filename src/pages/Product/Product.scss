@@ -2,7 +2,7 @@
   padding: 30px 50px 60px;
   display: flex;
   gap: 50px;
-  animation: pageFadeIn 0.4s ease;
+  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   .left {
     flex: 1;

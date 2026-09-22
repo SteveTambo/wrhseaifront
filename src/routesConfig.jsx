@@ -1,5 +1,5 @@
-import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Suspense, useLayoutEffect, useRef } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
@@ -60,22 +60,58 @@ const StoreProfileForm = lazyRoute(
 const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
 const Messages = lazyRoute(() => import("./pages/StoreSetup/Messages"));
 
-export const Layout = () => {
-  return (
-    <div className="app">
-      <Navbar />
-      <Suspense fallback={<RouteSkeleton />}>
+const LayoutShell = ({ routeViewRef }) => (
+  <div className="app">
+    <Navbar />
+    <Suspense fallback={<RouteSkeleton />}>
+      <div className="routeView" ref={routeViewRef}>
         <Outlet />
-      </Suspense>
-      <Footer />
-      <AssistantWidget />
-      <Toast />
-    </div>
-  );
+      </div>
+    </Suspense>
+    <Footer />
+    <AssistantWidget />
+    <Toast />
+  </div>
+);
+
+export const Layout = () => {
+  const location = useLocation();
+  const routeViewRef = useRef(null);
+  const previousLocationKeyRef = useRef(location.key);
+
+  // Animate the shared outlet instead of keying it by location. Keying the
+  // tree would remount persistent layouts and discard in-progress form state.
+  // The server uses LayoutShell directly, so this browser-only layout effect
+  // never enters the SSR render path.
+  useLayoutEffect(() => {
+    if (previousLocationKeyRef.current === location.key) return undefined;
+    previousLocationKeyRef.current = location.key;
+
+    const routeView = routeViewRef.current;
+    if (
+      !routeView ||
+      typeof routeView.animate !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return undefined;
+
+    const animation = routeView.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+      duration: 180,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "both",
+    });
+
+    return () => animation.cancel();
+  }, [location.key]);
+
+  return <LayoutShell routeViewRef={routeViewRef} />;
 };
 
-// Keep the server's Suspense markers identical to the browser's first render.
-export const ServerLayout = Layout;
+// Keep the server's Suspense markers identical to the browser's first render
+// without running browser-only motion effects during SSR.
+export const ServerLayout = () => {
+  return <LayoutShell />;
+};
 
 const sharedChildren = [
   { path: "/", element: <Home /> },

@@ -151,6 +151,20 @@
   --color-profile-tone-76: #8d1025;
   --color-profile-tone-77: rgba(0, 0, 0, 0.2);
 
+  // Account page chrome (tabs skeleton, team list, filter bar) — lighter,
+  // low-alpha ink tones for hairlines and muted text, plus the add-member
+  // form's focus glow. Distinct from the profile-tone-* set above, which is
+  // for the hero/tab/wallet "visual refresh" surfaces specifically.
+  --color-profile-shadow-faint: rgb(17 17 17 / 1.5%);
+  --color-profile-shadow-soft: rgb(17 17 17 / 4%);
+  --color-profile-shadow-subtle: rgb(17 17 17 / 3.5%);
+  --color-profile-divider: rgb(17 17 17 / 7%);
+  --color-profile-border: rgb(17 17 17 / 14%);
+  --color-profile-line-soft: rgb(17 17 17 / 8%);
+  --color-profile-border-strong: rgb(17 17 17 / 20%);
+  --color-profile-text-muted: rgb(17 17 17 / 62%);
+  --color-primary-glow: rgb(217 45 45 / 6%);
+
   // Store tiles displayed over the dark area hero.
   --shadow-area-store:
     0 8px 20px rgb(0 0 0 / 35%), 0 0 0 1px rgb(255 255 255 / 4%);

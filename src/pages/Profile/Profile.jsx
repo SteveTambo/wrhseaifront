@@ -365,11 +365,11 @@ const Profile = () => {
               padding: "10px 0 12px",
               transition: "color 180ms ease",
               "&.Mui-selected": {
-                color: "#d92d2d",
+                color: "var(--color-primary)",
               },
             },
             ".MuiTabs-indicator": {
-              backgroundColor: "#d92d2d",
+              backgroundColor: "var(--color-primary)",
               height: 3,
               borderRadius: "99px",
             },
@@ -649,13 +649,13 @@ const Profile = () => {
                       borderColor: "rgba(17,17,17,0.28)",
                     },
                     "&.Mui-focused fieldset": {
-                      borderColor: "#d92d2d",
+                      borderColor: "var(--color-primary)",
                       borderWidth: 1.5,
-                      boxShadow: "0 0 0 4px rgba(217,45,45,0.08)",
+                      boxShadow: "0 0 0 4px var(--color-primary-hover)",
                     },
                   },
                   "& .MuiInputLabel-root.Mui-focused": {
-                    color: "#d92d2d",
+                    color: "var(--color-primary)",
                   },
                 }}
               />

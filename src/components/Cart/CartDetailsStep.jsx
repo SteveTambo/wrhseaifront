@@ -251,15 +251,22 @@ export default function CartDetailsStep(
           Back
         </Button>
         <Button
-          className="paymentDoneBtn"
+          className="paymentDoneBtn paymentDoneBtn--ivana"
           disabled={loading || countryEligible !== true || !consentAccepted}
           onClick={handlePayment}
+          startIcon={
+            loading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              <img
+                src="/img/newivanalogo.png"
+                alt="IVANA"
+                className="paymentDoneBtn__ivanaLogo"
+              />
+            )
+          }
         >
-          {loading ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            "Pay & confirm"
-          )}
+          {loading ? "Processing…" : "Pay & confirm"}
         </Button>
       </DialogActions>
     </>

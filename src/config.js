@@ -19,6 +19,7 @@ export const config = Object.freeze({
   solanaCluster: env.VITE_SOLANA_CLUSTER || "",
   solanaRpc: env.VITE_SOLANA_RPC || "",
   usdcMintAddress: env.VITE_USDC_MINT_ADDRESS || "",
+  hbxMintAddress: env.VITE_HBX_MINT_ADDRESS || "",
   publicSiteUrl: env.VITE_PUBLIC_SITE_URL || "",
   cloudinaryCloudName: env.VITE_CLOUDINARY_CLOUD_NAME || "",
   cloudinaryUploadPreset: env.VITE_CLOUDINARY_UPLOAD_PRESET || "",

@@ -3,6 +3,7 @@ export interface Account {
   username: string;
   email: string;
   createdAt: string;
+  rewardPoints?: number;
   isAdmin?: boolean;
 }
 export interface MessageResponse {

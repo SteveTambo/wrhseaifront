@@ -1,4 +1,5 @@
 import DeleteAccountDialog from "./DeleteAccountDialog";
+import WalletPanel from "./WalletPanel";
 import React, { useCallback, useEffect, useState } from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
 import { getAvatarGradient, getInitials } from "./profileAvatar";
@@ -114,7 +115,9 @@ const Profile = () => {
   // ── Team tab ──────────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState(
-    searchParams.get("tab") === "team" ? "team" : "account",
+    ["team", "wallet"].includes(searchParams.get("tab"))
+      ? searchParams.get("tab")
+      : "account",
   );
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamTotalCount, setTeamTotalCount] = useState(0);
@@ -168,7 +171,9 @@ const Profile = () => {
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
-    const nextTab = requestedTab === "team" ? "team" : "account";
+    const nextTab = ["team", "wallet"].includes(requestedTab)
+      ? requestedTab
+      : "account";
     if (activeTab !== nextTab) {
       setActiveTab(nextTab);
     }
@@ -353,6 +358,7 @@ const Profile = () => {
         >
           <Tab value="account" label="Account settings" />
           <Tab value="team" label="My Team" />
+          <Tab value="wallet" label="Wallet" />
         </Tabs>
 
         {profileAction.error && (
@@ -491,6 +497,17 @@ const Profile = () => {
               Delete my account
             </Button>
           </Box>
+        ) : activeTab === "wallet" ? (
+          <WalletPanel
+            rewardPoints={currentUser?.rewardPoints ?? 0}
+            onRewardsClaimed={(result) =>
+              dispatch(
+                setCredentials({
+                  user: { ...currentUser, rewardPoints: result.rewardPoints },
+                }),
+              )
+            }
+          />
         ) : (
           <Stack
             spacing={2}

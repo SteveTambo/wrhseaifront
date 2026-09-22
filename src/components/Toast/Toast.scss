@@ -57,7 +57,7 @@
     background: linear-gradient(
       120deg,
       transparent,
-      rgba(255, 255, 255, 0.5),
+      var(--color-toast-sheen),
       transparent
     );
     transform: rotate(20deg);
@@ -108,8 +108,8 @@
   &--error {
     background: linear-gradient(
       135deg,
-      rgba(228, 0, 43, 0.88),
-      rgba(153, 0, 29, 0.65)
+      var(--color-toast-error-start),
+      var(--color-toast-error-end)
     );
     box-shadow:
       0 8px 24px rgba(228, 0, 43, 0.35),
@@ -119,8 +119,8 @@
   &--success {
     background: linear-gradient(
       135deg,
-      rgba(22, 163, 74, 0.85),
-      rgba(15, 118, 55, 0.6)
+      var(--color-toast-success-start),
+      var(--color-toast-success-end)
     );
     box-shadow:
       0 8px 24px rgba(22, 163, 74, 0.3),
@@ -130,8 +130,8 @@
   &--info {
     background: linear-gradient(
       135deg,
-      rgba(26, 26, 26, 0.92),
-      rgba(58, 58, 58, 0.72)
+      var(--color-toast-info-start),
+      var(--color-toast-info-end)
     );
     box-shadow:
       0 8px 24px rgba(0, 0, 0, 0.28),

@@ -202,9 +202,7 @@
     img,
     .areaStoreCardPlaceholder {
       border-color: rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.35),
-        0 0 0 1px rgba(255, 255, 255, 0.04);
+      box-shadow: var(--shadow-area-store);
     }
 
     .areaStoreCardPlaceholder {
@@ -215,9 +213,7 @@
     @media (hover: hover) {
       &:hover img,
       &:hover .areaStoreCardPlaceholder {
-        box-shadow:
-          0 12px 26px rgba(0, 0, 0, 0.45),
-          0 0 0 1px rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow-area-store-hover);
       }
     }
   }

@@ -32,7 +32,7 @@
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.06),
     0 20px 48px rgba(0, 0, 0, 0.16);
-  animation: cartPopIn 0.18s ease;
+  animation: cartPopIn 180ms var(--motion-ease-out);
 
   .cartHeader {
     display: flex;
@@ -375,7 +375,7 @@
     // Clears the gesture bar, so the "Reset cart" row isn't sitting on top
     // of the system's own home affordance.
     padding: 20px 18px calc(20px + var(--sab));
-    animation: cartSheetIn 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    animation: cartSheetIn 220ms var(--motion-ease-out);
     box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
   }
 
@@ -519,7 +519,8 @@
   border: 1px solid #e6e6e6;
   border-radius: 12px;
   background: var(--color-paper);
-  animation: paymentProcessingIn 0.25s ease both;
+  animation: paymentProcessingIn var(--motion-duration-base)
+    var(--motion-ease-out) both;
 
   .MuiCircularProgress-root {
     color: var(--color-ink);

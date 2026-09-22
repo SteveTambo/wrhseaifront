@@ -335,7 +335,8 @@
             gap: 2px;
             min-width: 254px;
             z-index: 10;
-            animation: navAccountMenuIn 0.15s ease;
+            animation: navAccountMenuIn var(--motion-duration-fast)
+              var(--motion-ease-out);
 
             &::before {
               content: "";
@@ -356,7 +357,8 @@
             // isAuthenticated flips. `forwards` holds the faded-out end
             // state for the brief moment before React unmounts it.
             &.accountMenuClosing {
-              animation: navAccountMenuOut 0.2s ease forwards;
+              animation: navAccountMenuOut var(--motion-duration-fast)
+                var(--motion-ease-standard) forwards;
             }
 
             .link {
@@ -517,7 +519,8 @@
     flex-direction: column;
     min-width: 190px;
     z-index: 10;
-    animation: navAccountMenuIn 0.15s ease;
+    animation: navAccountMenuIn var(--motion-duration-fast)
+      var(--motion-ease-out);
   }
 
   .areasMenuLink {
@@ -706,7 +709,7 @@
       padding: 18px 0 calc(22px + var(--sab));
 
       transform: translateY(-200%);
-      transition: transform 0.3s ease;
+      transition: transform 240ms var(--motion-ease-out);
 
       z-index: 999;
     }
@@ -728,7 +731,8 @@
       z-index: 998;
       border: none;
       padding: 0;
-      animation: navScrimIn 0.2s ease;
+      animation: navScrimIn var(--motion-duration-fast)
+        var(--motion-ease-standard);
     }
 
     .mobileMenu a,

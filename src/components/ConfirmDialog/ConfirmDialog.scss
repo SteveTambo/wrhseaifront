@@ -10,7 +10,7 @@
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-dialog);
-  animation: confirmDialogPopIn 0.2s ease;
+  animation: confirmDialogPopIn 180ms var(--motion-ease-out);
 
   @include bp.down(sm) {
     padding: 22px;

@@ -84,7 +84,9 @@
     text-transform: none;
     letter-spacing: 0.01em;
     box-shadow: none;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
 
     @media (hover: hover) {
       &:hover {
@@ -290,7 +292,7 @@
   padding: 72px 20px;
   min-height: 70vh;
   background: #fafafa;
-  animation: pageFadeIn 0.4s ease;
+  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   @media (max-width: 480px) {
     padding: 32px 16px;

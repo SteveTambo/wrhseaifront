@@ -1,8 +1,5 @@
-import axios from "axios";
 import { z } from "zod";
-import { attachSessionExpiry } from "../lib/sessionExpiry";
-import { attachApiErrorNormalizer } from "../lib/apiError";
-import { config } from "../config";
+import { http as client } from "./httpClient";
 
 const identifierSchema = z.union([z.string(), z.number()]);
 const nullableString = z.string().nullable().optional();
@@ -28,14 +25,6 @@ const publicationIntentSchema = z
     intentId: z.string().trim().min(1),
   })
   .loose();
-
-const client = axios.create({
-  baseURL: config.apiUrl,
-  withCredentials: true,
-  timeout: 15000,
-});
-attachSessionExpiry(client);
-attachApiErrorNormalizer(client);
 
 export type StoreProfile = z.infer<typeof storeProfileSchema>;
 export type StoreProfileInput = {

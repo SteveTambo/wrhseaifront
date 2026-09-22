@@ -124,7 +124,13 @@
     }
   }
 
-  a {
+  // Excludes MUI buttons rendered as a Link (e.g. Signup's "Log in" CTA
+  // after confirmation): a plain `a` selector here is two classes deep
+  // (.authCard a / .accountDialog a) and beats MUI's own single-class
+  // .MuiButton-containedPrimary rule, silently overwriting the button's
+  // white contrastText with this dark link color — invisible dark text
+  // on the dark contained-button surface. Real links still get it.
+  a:not(.MuiButtonBase-root) {
     position: relative;
     color: var(--color-ink);
     font-weight: 700;
@@ -284,6 +290,13 @@
       align-items: stretch;
     }
   }
+}
+
+// Belt-and-braces alongside the a:not(.MuiButtonBase-root) fix above —
+// keeps this CTA's text explicitly white even if another rule elsewhere
+// ever wins the specificity fight again.
+.signupLoginButton.MuiButton-contained {
+  color: var(--color-paper) !important;
 }
 
 .authPage {

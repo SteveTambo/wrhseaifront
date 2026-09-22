@@ -34,6 +34,21 @@
   --color-nav-shadow-soft: rgb(17 17 17 / 5%);
   --color-nav-shadow-strong: rgb(17 17 17 / 20%);
 
+  // Toast surfaces.
+  --color-toast-sheen: rgb(255 255 255 / 50%);
+  --color-toast-error-start: rgb(228 0 43 / 88%);
+  --color-toast-error-end: rgb(153 0 29 / 65%);
+  --color-toast-success-start: rgb(22 163 74 / 85%);
+  --color-toast-success-end: rgb(15 118 55 / 60%);
+  --color-toast-info-start: rgb(26 26 26 / 92%);
+  --color-toast-info-end: rgb(58 58 58 / 72%);
+
+  // Store tiles displayed over the dark area hero.
+  --shadow-area-store:
+    0 8px 20px rgb(0 0 0 / 35%), 0 0 0 1px rgb(255 255 255 / 4%);
+  --shadow-area-store-hover:
+    0 12px 26px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%);
+
   // Brand orange -- the same swatch as the navbar's DEVNET badge
   // (Navbar.scss), reused here as a proper token instead of a second
   // hard-coded hex, for accents that want to read as "on brand" rather

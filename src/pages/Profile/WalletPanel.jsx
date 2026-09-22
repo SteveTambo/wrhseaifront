@@ -1,7 +1,14 @@
 import React, { useState } from "react";
-import { Alert, Box, Button, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
+} from "@mui/material";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import CardGiftcardRounded from "@mui/icons-material/CardGiftcardRounded";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import WalletDialog from "../../components/Navbar/WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import { showToast } from "../../lib/toastStore";
@@ -15,6 +22,8 @@ const formatAmount = (value) =>
 export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
+  const [claimStep, setClaimStep] = useState(0);
+  const [lastClaim, setLastClaim] = useState(null);
   const {
     walletAddress,
     hbxBalance,
@@ -27,16 +36,25 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
     <Box className="walletPanel teamPanel">
       <Box className="walletCard">
         <Box className="walletHero">
-          <Box className="hbxCoin" aria-hidden="true">
-            H
+          <Box className="hbxCoinWrap" aria-hidden="true">
+            <Box className="hbxCoin">H</Box>
+            <span className="walletPulse" />
           </Box>
-          <Box>
+          <Box className="walletIdentity">
             <Typography className="walletTitle">HBX Wallet</Typography>
             <Typography className="walletSubtitle">
               Habix ecosystem rewards
             </Typography>
+            {walletAddress && (
+              <span className="walletLiveBadge">
+                <i /> Connected
+              </span>
+            )}
           </Box>
           <Box className="walletBalance">
+            <Typography className="walletBalanceLabel">
+              Available now
+            </Typography>
             <Typography className="walletBalanceValue">
               {walletAddress && hbxBalance !== null
                 ? formatAmount(hbxBalance)
@@ -47,9 +65,12 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
         </Box>
 
         <Box className="walletBreakdown">
-          <Typography className="walletSectionTitle">
-            Balance Breakdown
-          </Typography>
+          <Box className="walletBreakdownHead">
+            <Typography className="walletSectionTitle">
+              Your balances
+            </Typography>
+            <span className="walletRate">1 point = 1 HBX</span>
+          </Box>
           <Box className="walletRow">
             <span>Built-in Wallet</span>
             <strong>
@@ -59,8 +80,12 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             </strong>
           </Box>
           <Box className="walletRow">
-            <span>Rewards Balance</span>
-            <strong>{formatAmount(rewardPoints)} points</strong>
+            <span className="walletRewardLabel">
+              <CardGiftcardRounded aria-hidden="true" /> Rewards ready
+            </span>
+            <strong className="walletRewardAmount">
+              {formatAmount(rewardPoints)} points
+            </strong>
           </Box>
         </Box>
 
@@ -76,12 +101,46 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
           </Box>
         ) : (
           <Box className="walletConnectedState">
-            <Typography className="walletAddressText" title={walletAddress}>
-              {walletAddress.slice(0, 6)}…{walletAddress.slice(-6)}
-            </Typography>
+            <Box>
+              <Typography className="walletConnectionLabel">
+                Sending to
+              </Typography>
+              <Typography className="walletAddressText" title={walletAddress}>
+                {walletAddress.slice(0, 6)}…{walletAddress.slice(-6)}
+              </Typography>
+            </Box>
             <Button variant="outlined" onClick={disconnectWallet}>
               Disconnect
             </Button>
+          </Box>
+        )}
+
+        {(claiming || lastClaim) && (
+          <Box
+            className={`claimProgress ${lastClaim ? "claimProgressComplete" : ""}`}
+            aria-live="polite"
+          >
+            <Box className="claimProgressHeader">
+              {lastClaim ? <CheckRounded /> : <CircularProgress size={16} />}
+              <span>
+                {lastClaim
+                  ? `${formatAmount(lastClaim)} HBX is on its way`
+                  : "Securing your reward claim"}
+              </span>
+            </Box>
+            <Box className="claimSteps">
+              {["Preparing", "Settling", "Refreshing"].map((label, index) => (
+                <Box
+                  className={`claimStep ${claimStep > index ? "isComplete" : ""} ${claimStep === index + 1 && claiming ? "isActive" : ""}`}
+                  key={label}
+                >
+                  <span>
+                    {claimStep > index ? <CheckRounded /> : index + 1}
+                  </span>
+                  <small>{label}</small>
+                </Box>
+              ))}
+            </Box>
           </Box>
         )}
 
@@ -93,18 +152,24 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
           onClick={async () => {
             if (!walletAddress || claiming) return;
             setClaiming(true);
+            setLastClaim(null);
+            setClaimStep(1);
             try {
               const result = await claimRewards(walletAddress);
               // The token-account query ran when the wallet connected. Fetch
               // it again after IVANA settles the transfer so this screen does
               // not keep showing the pre-claim HBX balance.
+              setClaimStep(2);
               await refreshHbxBalance(walletAddress);
+              setClaimStep(3);
+              setLastClaim(result.hbxAmount);
               showToast(
                 `${formatAmount(result.hbxAmount)} HBX claimed successfully.`,
                 "success",
               );
               onRewardsClaimed?.(result);
             } catch (err) {
+              setClaimStep(0);
               showToast(
                 err?.response?.data?.message ||
                   err?.response?.data?.error ||
@@ -117,11 +182,17 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             }
           }}
         >
-          {claiming ? "Claiming…" : "Claim rewards"}
+          {claiming ? (
+            <>
+              <CircularProgress size={18} color="inherit" /> Claiming rewards…
+            </>
+          ) : (
+            "Claim rewards"
+          )}
         </Button>
         <Typography className="claimHint">
-          Convert your available reward points to HBX and send them directly to
-          your connected wallet.
+          Rewards are sent to your connected wallet. Your HBX balance refreshes
+          automatically once settlement is confirmed.
         </Typography>
       </Box>
       <WalletDialog

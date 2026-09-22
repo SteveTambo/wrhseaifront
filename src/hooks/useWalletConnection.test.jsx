@@ -1,0 +1,224 @@
+import React from "react";
+import { Connection } from "@solana/web3.js";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { configureStore } from "@reduxjs/toolkit";
+import { Provider } from "react-redux";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import walletReducer from "../redux/walletSlice";
+
+const mocks = vi.hoisted(() => ({
+  provider: {
+    connect: vi.fn(),
+    on: vi.fn(),
+    removeListener: vi.fn(),
+    off: vi.fn(),
+  },
+  getStoredWalletId: vi.fn(() => "phantom"),
+  setStoredWalletId: vi.fn(),
+  clearStoredWallet: vi.fn(),
+  localStore: {
+    get: vi.fn(() => null),
+    set: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
+
+vi.mock("../config", () => ({
+  config: {
+    solanaRpc: "https://rpc.example",
+    usdcMintAddress: "11111111111111111111111111111111",
+    hbxMintAddress: "11111111111111111111111111111111",
+  },
+}));
+vi.mock("../lib/native", () => ({
+  openExternal: vi.fn(),
+  tapFeedback: vi.fn(),
+}));
+vi.mock("../lib/safeStorage", () => ({ localStore: mocks.localStore }));
+vi.mock("../walletProviders", () => ({
+  WALLET_PROVIDERS: {
+    phantom: { getProvider: () => mocks.provider },
+  },
+  clearStoredWallet: mocks.clearStoredWallet,
+  getStoredWalletId: mocks.getStoredWalletId,
+  setStoredWalletId: mocks.setStoredWalletId,
+}));
+
+import useWalletConnection from "./useWalletConnection";
+
+const addressA = "wallet-a";
+const addressB = "wallet-b";
+
+function makeTokenAccounts(amount) {
+  const amounts = Array.isArray(amount) ? amount : [amount];
+  return {
+    value: amounts.map((value) => ({
+      account: {
+        data: {
+          parsed: { info: { tokenAmount: { uiAmount: value } } },
+        },
+      },
+    })),
+  };
+}
+
+function makeFailingConnection() {
+  return vi
+    .spyOn(Connection.prototype, "getParsedTokenAccountsByOwner")
+    .mockRejectedValue(new Error("RPC unavailable"));
+}
+
+function makeConnectionWithAccounts(accounts) {
+  return vi
+    .spyOn(Connection.prototype, "getParsedTokenAccountsByOwner")
+    .mockImplementation(async () => accounts);
+}
+
+function makeWrapper() {
+  const store = configureStore({ reducer: { wallet: walletReducer } });
+  return function Wrapper({ children }) {
+    return <Provider store={store}>{children}</Provider>;
+  };
+}
+
+describe("useWalletConnection balance refresh", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+    mocks.localStore.get.mockReturnValue(null);
+    mocks.provider.connect.mockResolvedValue({
+      publicKey: { toString: () => addressA },
+    });
+  });
+
+  it("loads the newly selected wallet", async () => {
+    vi.spyOn(
+      Connection.prototype,
+      "getParsedTokenAccountsByOwner",
+    ).mockImplementation(async (owner) =>
+      makeTokenAccounts(owner.toString() === addressA ? 10 : 20),
+    );
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+    await waitFor(() => expect(result.current.hbxBalance).toBe(10));
+
+    mocks.provider.connect.mockResolvedValueOnce({
+      publicKey: { toString: () => addressB },
+    });
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+
+    await waitFor(() => expect(result.current.hbxBalance).toBe(20));
+  });
+
+  it("sums every token account returned for the wallet", async () => {
+    makeConnectionWithAccounts(makeTokenAccounts([10, 4]));
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+
+    await waitFor(() => {
+      expect(result.current.usdcBalance).toBe(14);
+      expect(result.current.hbxBalance).toBe(14);
+    });
+  });
+
+  it("exposes an unavailable state when the HBX fetch fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    makeFailingConnection();
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+
+    await waitFor(() => {
+      expect(result.current.hbxBalance).toBeNull();
+      expect(result.current.hbxBalanceLoading).toBe(false);
+      expect(result.current.hbxBalanceError).toBe(
+        "Could not load the HBX balance.",
+      );
+    });
+  });
+
+  it("ignores a late balance response from the previous wallet", async () => {
+    const resolvers = new Map();
+    vi.spyOn(
+      Connection.prototype,
+      "getParsedTokenAccountsByOwner",
+    ).mockImplementation(
+      (owner) =>
+        new Promise((resolve) => {
+          resolvers.set(owner.toString(), resolve);
+        }),
+    );
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+    await waitFor(() => expect(resolvers.has(addressA)).toBe(true));
+
+    mocks.provider.connect.mockResolvedValueOnce({
+      publicKey: { toString: () => addressB },
+    });
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+    await waitFor(() => expect(resolvers.has(addressB)).toBe(true));
+
+    await act(async () => {
+      resolvers.get(addressA)(makeTokenAccounts(99));
+    });
+    expect(result.current.hbxBalance).toBeNull();
+
+    await act(async () => {
+      resolvers.get(addressB)(makeTokenAccounts(20));
+    });
+    await waitFor(() => expect(result.current.hbxBalance).toBe(20));
+  });
+
+  it("refreshes when the provider changes accounts directly", async () => {
+    vi.spyOn(
+      Connection.prototype,
+      "getParsedTokenAccountsByOwner",
+    ).mockImplementation(async (owner) =>
+      makeTokenAccounts(owner.toString() === addressA ? 10 : 20),
+    );
+    const { result } = renderHook(() => useWalletConnection(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => {
+      await result.current.connectWallet("phantom");
+    });
+    await waitFor(() => expect(result.current.hbxBalance).toBe(10));
+    let accountChanged;
+    await waitFor(() => {
+      accountChanged = mocks.provider.on.mock.calls.find(
+        ([eventName]) => eventName === "accountChanged",
+      )?.[1];
+      expect(accountChanged).toEqual(expect.any(Function));
+    });
+
+    await act(async () => {
+      accountChanged({ toString: () => addressB });
+    });
+
+    await waitFor(() => expect(result.current.hbxBalance).toBe(20));
+  });
+});

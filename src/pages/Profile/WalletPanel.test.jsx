@@ -1,6 +1,6 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
@@ -57,6 +57,30 @@ describe("WalletPanel rewards", () => {
     );
     expect(mocks.refreshHbxBalance).toHaveBeenCalledWith(
       "5F4eA1exampleWalletAddress123456789",
+    );
+  });
+
+  it("keeps a successful claim separate from a delayed balance refresh", async () => {
+    const user = userEvent.setup();
+    mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
+    mocks.refreshHbxBalance.mockResolvedValue(null);
+
+    render(<WalletPanel rewardPoints={1} />);
+    await user.click(screen.getByRole("button", { name: "Claim rewards" }));
+
+    await waitFor(
+      () => {
+        expect(mocks.claimRewards).toHaveBeenCalledTimes(1);
+        expect(mocks.showToast).toHaveBeenCalledWith(
+          "1 HBX claimed successfully.",
+          "success",
+        );
+        expect(mocks.showToast).toHaveBeenCalledWith(
+          "Your claim succeeded. The HBX balance will update shortly.",
+          "info",
+        );
+      },
+      { timeout: 2500 },
     );
   });
 });

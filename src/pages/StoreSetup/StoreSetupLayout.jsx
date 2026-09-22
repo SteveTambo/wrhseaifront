@@ -382,7 +382,7 @@ const StoreSetupLayout = () => {
                   : "Reason from the review team"}
               </strong>
               <span>
-                {myStore.reviewNote ||
+                {myStore?.reviewNote ||
                   "No reason was provided. Please contact support."}
               </span>
             </div>

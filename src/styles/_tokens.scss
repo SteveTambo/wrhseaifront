@@ -19,6 +19,10 @@
   // Semantic
   --color-error: #b3261e;
   --color-success: #2e7d32;
+
+  // Overlays — translucent chips/scrims over a solid or image background,
+  // not a standalone color on their own.
+  --color-chip-overlay: rgba(255, 255, 255, 0.12);
 }
 
 :root {

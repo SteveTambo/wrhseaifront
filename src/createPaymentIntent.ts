@@ -37,6 +37,7 @@ const breakdownSchema = z
 export const paymentIntentResponseSchema = z
   .object({
     intentId: z.string().trim().min(1),
+    checkoutToken: z.string().min(1).optional(),
     breakdown: breakdownSchema.optional(),
   })
   .loose();
@@ -67,6 +68,7 @@ export async function createPaymentIntent({
   }
 
   const request = {
+    checkoutProtocol: 1,
     customer: customerSchema.parse(customer),
     lineItems: z.array(lineItemSchema).parse(lineItems),
     merchantReference,

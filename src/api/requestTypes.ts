@@ -49,6 +49,7 @@ export interface TicketQuery extends PageQuery {
   admittedBy?: string;
 }
 interface OrderBase {
+  checkoutToken: string;
   externalOrderId: string;
   customer?: {
     name?: string;

@@ -54,7 +54,7 @@
 // Switching between "Account settings" and "My team" fades/slides the new
 // panel in instead of just snapping to it.
 .teamPanel {
-  animation: tabPanelIn 0.35s ease;
+  animation: tabPanelIn var(--motion-duration-base) var(--motion-ease-out);
 }
 
 .profilePageLoading {
@@ -133,6 +133,18 @@
       min-height: 44px;
       padding: 0 18px;
       font-size: 14px;
+      transition:
+        transform var(--motion-duration-fast) var(--motion-ease-standard),
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard);
+
+      &:not(.Mui-disabled):hover {
+        transform: translateY(-1px);
+      }
+
+      &:not(.Mui-disabled):active {
+        transform: translateY(0) scale(0.98);
+      }
     }
 
     .MuiCircularProgress-root {
@@ -254,11 +266,12 @@
 // animation-delay set per-row in the component) and lifts slightly on
 // hover so the list feels tactile rather than flat.
 .teamMemberRow {
-  animation: teamRowIn 0.35s ease backwards;
+  animation: teamRowIn var(--motion-duration-fast) var(--motion-ease-out)
+    backwards;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    transform var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard);
 
   @media (hover: hover) {
     &:hover {
@@ -277,7 +290,7 @@
 }
 
 .teamEmptyState {
-  animation: tabPanelIn 0.4s ease;
+  animation: tabPanelIn var(--motion-duration-base) var(--motion-ease-out);
 }
 
 .walletPanel {
@@ -865,7 +878,11 @@
       color: var(--color-profile-tone-30) !important;
       font-size: 0.72rem !important;
       letter-spacing: 0.055em !important;
-      transition: all 180ms ease !important;
+      transition:
+        background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        color var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard),
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard) !important;
     }
     .MuiTab-icon {
       margin-right: 7px !important;
@@ -910,8 +927,9 @@
         var(--color-profile-tone-42)
       );
       transition:
-        box-shadow 180ms ease,
-        transform 180ms ease;
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+        transform var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard);
       &.Mui-focused {
         box-shadow:
           0 0 0 4px var(--color-profile-tone-43),

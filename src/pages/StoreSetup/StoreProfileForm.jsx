@@ -65,7 +65,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // buyer-side filtering this setting drives.
     shippingScope: "LOCAL",
     country: "",
-    isPublic: true,
+    // New stores start private (see the initial-setup lock on the
+    // Store visibility field below, and wrhseapi's setMe, which now
+    // enforces this server-side too regardless of what a client sends).
+    isPublic: false,
     acceptsDonations: false,
     donationReason: "",
   });
@@ -269,10 +272,17 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSuccess(null);
     if (reviewStateOf(store) === "pending") return;
 
-    // MUI's Select doesn't enforce its own `required` prop (no native
-    // <select>, no `name`) — without this, LOCAL + blank country only
-    // surfaces as a 400 from the server after a round trip.
-    if (savedAreaSlugs.length === 0) {
+    // A brand-new store (this is its very first save) has no separate
+    // "Save areas" step to have gone through first — that step exists
+    // to warn about products losing categorisation when an EXISTING
+    // store's areas change, which can't happen before the store (and
+    // therefore its products) exist. So here, unlike below, validate
+    // and persist whatever is currently picked in the field — not
+    // savedAreaSlugs, which for a first save is always still empty and
+    // previously rejected a visibly-selected area with a misleading
+    // "Please choose at least one area."
+    const areaSlugsToSave = store ? savedAreaSlugs : form.areaSlugs;
+    if (areaSlugsToSave.length === 0) {
       setError("Please choose at least one area.");
       return;
     }
@@ -286,11 +296,11 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     }
 
     if (needsPublicationFee) {
-      setPendingSave({ areaSlugs: savedAreaSlugs, saveAreas: false });
+      setPendingSave({ areaSlugs: areaSlugsToSave, saveAreas: false });
       setFeeDialogOpen(true);
       return;
     }
-    await persistStore(savedAreaSlugs, false, undefined);
+    await persistStore(areaSlugsToSave, false, undefined);
   };
 
   const handleSaveAreas = async () => {
@@ -473,16 +483,22 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               </MenuItem>
             ))}
           </Select>
-          <FormHelperText>Pick every area your store sells in.</FormHelperText>
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={handleSaveAreas}
-            disabled={savingAreas || saving}
-            sx={{ mt: 1, alignSelf: "flex-start" }}
-          >
-            {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
-          </Button>
+          <FormHelperText>
+            {store
+              ? "Pick every area your store sells in."
+              : "Pick every area your store sells in. Saved along with the rest of this form below."}
+          </FormHelperText>
+          {store && (
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={handleSaveAreas}
+              disabled={savingAreas || saving}
+              sx={{ mt: 1, alignSelf: "flex-start" }}
+            >
+              {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
+            </Button>
+          )}
         </FormControl>
 
         {areaRemovalWarning && (
@@ -577,6 +593,13 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             labelId="store-visibility-label"
             label="Store visibility"
             value={form.isPublic ? "public" : "private"}
+            // Locked during initial setup (no store saved yet) — a store
+            // has to exist, privately, before the public journey (review
+            // + publication fee once it's already public) makes sense.
+            // wrhseapi's setMe enforces this server-side too, so this
+            // isn't the only thing standing between a new store and
+            // skipping straight to public.
+            disabled={!store}
             onChange={(e) =>
               setForm((f) => ({ ...f, isPublic: e.target.value === "public" }))
             }
@@ -588,7 +611,11 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               Private. Only people with your link can view it
             </MenuItem>
           </Select>
-          <FormHelperText>{visibilityHint}</FormHelperText>
+          <FormHelperText>
+            {store
+              ? visibilityHint
+              : "New stores start private. You can switch to public once your initial setup is saved."}
+          </FormHelperText>
         </FormControl>
 
         {showPrivateAccess && (

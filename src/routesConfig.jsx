@@ -37,13 +37,7 @@ import Contact from "./pages/Contact/Contact";
 import Terms from "./pages/Legal/Terms";
 import Privacy from "./pages/Legal/Privacy";
 import Eula from "./pages/Legal/Eula";
-// Not lazy: ServerLayout renders with no <Suspense> boundary (so SSR emits
-// full content instead of a fallback), and this is a public, unauthenticated
-// route reached directly from ticket/receipt QR codes — exactly the case
-// SSR exists for. A lazy() component suspending with nothing to catch it
-// throws "component suspended while responding to synchronous input" out of
-// renderToString, which server.js turns into a raw 500. It's small enough
-// that inlining it costs nothing.
+// Keep public QR destinations eager so SSR emits their full page content.
 import Verify from "./pages/Verify/Verify";
 
 const AccountPayments = lazyRoute(
@@ -80,18 +74,8 @@ export const Layout = () => {
   );
 };
 
-// SSR layout — no Suspense so renderToString emits full page content
-export const ServerLayout = () => {
-  return (
-    <div className="app">
-      <Navbar />
-      <Outlet />
-      <Footer />
-      <AssistantWidget />
-      <Toast />
-    </div>
-  );
-};
+// Keep the server's Suspense markers identical to the browser's first render.
+export const ServerLayout = Layout;
 
 const sharedChildren = [
   { path: "/", element: <Home /> },

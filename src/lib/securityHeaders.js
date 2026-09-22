@@ -22,7 +22,8 @@ export const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(self), geolocation=(), microphone=(), payment=(self)",
+  "Permissions-Policy":
+    "camera=(self), geolocation=(), microphone=(), payment=(self)",
   "Content-Security-Policy": [
     "default-src 'self'",
     "img-src 'self' data: https:",
@@ -32,7 +33,7 @@ export const SECURITY_HEADERS = {
     // this exact script tag at runtime for the merchant product-image
     // upload widget — see that component's comment. The widget's own
     // upload UI also loads from this host.
-    "script-src 'self' https://upload-widget.cloudinary.com",
+    "script-src 'self' https://upload-widget.cloudinary.com https://static.cloudflareinsights.com",
     "frame-src https://upload-widget.cloudinary.com",
     // Wildcard rather than an enumerated allowlist: this app calls several
     // independently-deployed backends (wrhseapi, ivanaservertenant, the
@@ -65,7 +66,10 @@ export function securityHeadersMiddleware({ isProd = true } = {}) {
     // HTTPS — sending it locally over http://localhost would get the
     // browser to remember it and break the next plain-http dev visit.
     if (isProd && req.secure) {
-      res.setHeader("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=15552000; includeSubDomains",
+      );
     }
     next();
   };
@@ -82,7 +86,10 @@ export function applySecurityHeaders(response, { request } = {}) {
   }
   const isHttps = !request || new URL(request.url).protocol === "https:";
   if (isHttps) {
-    response.headers.set("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=15552000; includeSubDomains",
+    );
   }
   return response;
 }

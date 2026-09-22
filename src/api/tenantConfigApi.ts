@@ -4,10 +4,7 @@ export interface TenantPaymentConfig {
   keyPreview: string | null;
   updatedAt: string | null;
 }
-import { config } from "../config";
-import axios from "axios";
-import { attachSessionExpiry } from "../lib/sessionExpiry";
-import { attachApiErrorNormalizer } from "../lib/apiError";
+import { http as client } from "./httpClient";
 
 // PUT /api/webthree/tenant-payment-config/me requires BOTH:
 //   1. The httpOnly auth cookie — proves a signed-up, logged-in account
@@ -18,14 +15,6 @@ import { attachApiErrorNormalizer } from "../lib/apiError";
 // The tenant API key is never persisted in the browser (no
 // localStorage/redux) — it's only ever held in the form's local state
 // for the duration of the request, same trust level as a password.
-const client = axios.create({
-  baseURL: config.apiUrl,
-  withCredentials: true,
-  timeout: 15000,
-});
-attachSessionExpiry(client);
-attachApiErrorNormalizer(client);
-
 export async function setTenantPaymentConfig({
   tenantApiKey,
 }: {

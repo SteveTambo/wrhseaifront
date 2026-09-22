@@ -2,19 +2,19 @@
   position: fixed;
   inset: 0;
   background: transparent;
-  z-index: 998;
+  z-index: 1098;
 }
 
 .cart {
-  position: absolute;
+  position: fixed;
   right: 20px;
   // Anchored below the navbar rather than at a fixed 70px. The cart renders
   // inside .navbar, and an absolutely positioned child is placed against
   // its containing block's *padding* box -- which starts at the very top of
   // the screen, since the navbar carries the status-bar inset as padding.
   // top: 100% tracks that with no constant to keep in sync.
-  top: calc(100% + 10px);
-  z-index: 999;
+  top: calc(var(--navTotalH, 80px) + 10px);
+  z-index: 1099;
   width: 360px;
   max-width: calc(100vw - 40px);
   // dvh tracks the actual visible viewport on mobile browsers (100vh
@@ -307,7 +307,7 @@
 // MUI portal outside the .cart element.
 .hbx-pay-btn {
   background: var(--color-ink) !important;
-  color: var(--color-paper) fff !important;
+  color: var(--color-paper) !important;
   text-transform: none !important;
   font-weight: 600 !important;
   font-size: 15px !important;

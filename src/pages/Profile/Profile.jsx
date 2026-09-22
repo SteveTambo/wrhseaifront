@@ -32,6 +32,7 @@ import {
   changePassword,
   deleteAccount,
   fetchTeamMembersPage,
+  requestTeamMemberOtp,
   addTeamMember,
   removeTeamMember,
 } from "../../api/accountApi";
@@ -42,6 +43,8 @@ import "../Signup/Signup.scss";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
+import SharedDialog from "../../components/SharedDialog/SharedDialog";
+import "../../components/ReportModal/ReportModal.scss";
 
 // Deterministic per-member avatar colour so the same person always gets
 // the same gradient across sessions, instead of a random one on every
@@ -129,6 +132,10 @@ const Profile = () => {
   const [teamMemberUsername, setTeamMemberUsername] = useState("");
   const [teamError, setTeamError] = useState(null);
   const [teamSuccess, setTeamSuccess] = useState(null);
+  const [teamOtpOpen, setTeamOtpOpen] = useState(false);
+  const [teamOtpUsername, setTeamOtpUsername] = useState("");
+  const [teamOtpCode, setTeamOtpCode] = useState("");
+  const [teamOtpSending, setTeamOtpSending] = useState(false);
   // Id of the row currently playing its exit animation. Kept separate from
   // teamMembers so the row can animate out before it's actually removed
   // from the list, instead of just vanishing.
@@ -148,9 +155,9 @@ const Profile = () => {
     }
   }, [teamPage, teamProductId]);
 
-  const [runAddTeamMember, { loading: teamLoading }] = useAsyncAction(
-    async (username) => {
-      const member = await addTeamMember(username);
+  const [runAddTeamMember, teamAddAction] = useAsyncAction(
+    async ({ username, code }) => {
+      const member = await addTeamMember(username, code);
       setTeamMemberUsername("");
       setTeamPage(1);
       await loadTeamMembers();
@@ -159,6 +166,8 @@ const Profile = () => {
     {
       fallback: "Could not add that team member.",
       onSuccess: (message) => {
+        setTeamOtpOpen(false);
+        setTeamOtpCode("");
         setTeamSuccess(message);
         showToast(message, "success");
       },
@@ -168,6 +177,7 @@ const Profile = () => {
       },
     },
   );
+  const { loading: teamLoading } = teamAddAction;
 
   // ── Effects ───────────────────────────────────────────────────────────────
 
@@ -281,10 +291,54 @@ const Profile = () => {
 
   const handleAddTeamMember = (e) => {
     e.preventDefault();
-    if (!teamMemberUsername.trim()) return;
+    const username = teamMemberUsername.trim();
+    if (!username || teamOtpSending) return;
     setTeamError(null);
     setTeamSuccess(null);
-    runAddTeamMember(teamMemberUsername.trim());
+    teamAddAction.reset();
+    setTeamOtpSending(true);
+    requestTeamMemberOtp(username)
+      .then(() => {
+        setTeamOtpUsername(username);
+        setTeamOtpCode("");
+        setTeamOtpOpen(true);
+      })
+      .catch((err) => {
+        const message =
+          err?.response?.data?.message ||
+          "Could not send the verification code. Please try again.";
+        setTeamError(message);
+        showToast(message, "error", 5000);
+      })
+      .finally(() => setTeamOtpSending(false));
+  };
+
+  const closeTeamOtpDialog = () => {
+    if (teamLoading || teamOtpSending) return;
+    setTeamOtpOpen(false);
+    setTeamOtpCode("");
+    teamAddAction.reset();
+  };
+
+  const handleVerifyTeamMemberOtp = (e) => {
+    e.preventDefault();
+    if (teamOtpCode.length !== 6) return;
+    runAddTeamMember({ username: teamOtpUsername, code: teamOtpCode });
+  };
+
+  const handleResendTeamMemberOtp = () => {
+    if (teamOtpSending) return;
+    teamAddAction.reset();
+    setTeamOtpSending(true);
+    requestTeamMemberOtp(teamOtpUsername)
+      .catch((err) => {
+        const message =
+          err?.response?.data?.message ||
+          "Could not resend the verification code. Please try again.";
+        setTeamError(message);
+        showToast(message, "error", 5000);
+      })
+      .finally(() => setTeamOtpSending(false));
   };
 
   const handleRemoveTeamMember = async (teamMemberId) => {
@@ -667,7 +721,9 @@ const Profile = () => {
                     <PersonAddRounded sx={{ fontSize: 20 }} />
                   )
                 }
-                disabled={teamLoading || !teamMemberUsername.trim()}
+                disabled={
+                  teamLoading || teamOtpSending || !teamMemberUsername.trim()
+                }
                 sx={{
                   minWidth: 150,
                   height: 48,
@@ -678,7 +734,7 @@ const Profile = () => {
                   fontSize: "0.9rem",
                 }}
               >
-                {teamLoading ? (
+                {teamLoading || teamOtpSending ? (
                   <CircularProgress
                     size={18}
                     sx={{ color: "var(--color-paper)" }}
@@ -889,6 +945,86 @@ const Profile = () => {
           </Stack>
         )}
       </Box>
+
+      <SharedDialog
+        open={teamOtpOpen}
+        busy={teamLoading || teamOtpSending}
+        onClose={closeTeamOtpDialog}
+        aria-labelledby="teamMemberOtpTitle"
+        slotProps={{ paper: { className: "reportModal" } }}
+      >
+        <div className="reportModalHeader">
+          <div className="reportModalTitle">
+            <span className="reportModalIcon reportModalIcon--neutral">
+              <PersonAddRounded fontSize="small" />
+            </span>
+            <h3 id="teamMemberOtpTitle">Verify team member</h3>
+          </div>
+          <button
+            type="button"
+            onClick={closeTeamOtpDialog}
+            disabled={teamLoading || teamOtpSending}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <p>
+          Enter the 6-digit code sent to your email to add {teamOtpUsername}.
+        </p>
+        {teamAddAction.error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {teamAddAction.error}
+          </Alert>
+        )}
+        <form onSubmit={handleVerifyTeamMemberOtp}>
+          <TextField
+            fullWidth
+            className="authCodeInput"
+            label="6-digit code"
+            value={teamOtpCode}
+            onChange={(e) =>
+              setTeamOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            slotProps={{ htmlInput: { maxLength: 6 } }}
+            required
+            // Focus deliberately moves to the code field when the dialog appears.
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+          />
+          <div className="reportModalButtons">
+            <button
+              type="button"
+              className="reportCancelBtn"
+              onClick={closeTeamOtpDialog}
+              disabled={teamLoading || teamOtpSending}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="reportSubmitBtn"
+              disabled={teamLoading || teamOtpCode.length !== 6}
+            >
+              {teamLoading ? "Verifying..." : "Verify and add"}
+            </button>
+          </div>
+        </form>
+        <Typography variant="body2" sx={{ mt: 2 }}>
+          Didn't get a code?{" "}
+          <Link
+            to="#"
+            onClick={(e) => {
+              e.preventDefault();
+              handleResendTeamMemberOtp();
+            }}
+          >
+            Resend code
+          </Link>
+        </Typography>
+      </SharedDialog>
 
       {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
           outside .authCard, so it needs the card's styles applied itself. */}

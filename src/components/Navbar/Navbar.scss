@@ -19,7 +19,10 @@
   // floats on top of the cart's dimmed backdrop and stays tappable behind
   // the open menu.
   z-index: 1000;
-  background: var(--color-paper);
+  background: var(--color-nav-surface);
+  border-bottom: 1px solid var(--color-nav-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 
   // The navbar's own background fills the status-bar strip, rather than
   // .app padding the whole page down and leaving a bare band above it.
@@ -40,7 +43,7 @@
   }
 
   .wrapper {
-    padding: 10px 30px;
+    padding: 10px clamp(20px, 3vw, 48px);
     height: var(--navH);
     display: flex;
     justify-content: space-between;
@@ -49,7 +52,9 @@
     .item {
       display: flex;
       align-items: center;
-      font-size: 18px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-ink-muted);
 
       // Flag image is a fixed-aspect icon, not free-flowing content —
       // pin its box so it can't get stretched/squashed.
@@ -99,14 +104,14 @@
     .left {
       display: flex;
       align-items: center;
-      gap: 25px;
+      gap: 18px;
       flex: 1 1 0;
       min-width: 0;
     }
 
     .center {
-      font-size: 30px;
-      letter-spacing: 2px;
+      font-size: 28px;
+      letter-spacing: 0.16em;
       // Sized by its content; the two flexible side groups either side do
       // the centring.
       flex: 0 0 auto;
@@ -119,7 +124,8 @@
       }
 
       .link {
-        font-weight: bold;
+        font-weight: 800;
+        color: var(--color-ink);
       }
 
       .devnetBadge {
@@ -144,25 +150,31 @@
       justify-content: flex-end;
       flex: 1 1 0;
       min-width: 0;
-      gap: 25px;
+      gap: 18px;
 
       .icons {
         display: flex;
         align-items: center;
-        color: #666;
-        cursor: pointer;
-        gap: 15px;
+        color: var(--color-ink-muted);
+        gap: 8px;
         flex-shrink: 0;
 
         .walletBtn {
           background-color: var(--color-ink);
           color: var(--color-paper);
           border: none;
-          padding: 8px 14px;
-          border-radius: 4px;
+          min-height: 44px;
+          padding: 0 18px;
+          border-radius: 12px;
           cursor: pointer;
           font-weight: 600;
           font-size: 14px;
+          letter-spacing: 0.01em;
+          box-shadow: 0 6px 14px var(--color-nav-shadow);
+          transition:
+            transform 0.18s ease,
+            box-shadow 0.18s ease,
+            background-color 0.18s ease;
 
           white-space: nowrap;
           min-width: fit-content;
@@ -172,8 +184,20 @@
 
         @media (hover: hover) {
           .walletBtn:hover {
-            opacity: 0.9;
+            background-color: var(--color-ink-light);
+            transform: translateY(-1px);
+            box-shadow: 0 9px 18px var(--color-nav-shadow-strong);
           }
+        }
+
+        .walletBtn:active {
+          transform: translateY(0);
+          box-shadow: 0 4px 10px var(--color-nav-shadow);
+        }
+
+        .walletBtn:focus-visible {
+          outline: 3px solid var(--color-accent);
+          outline-offset: 3px;
         }
 
         .cartIcon {
@@ -184,25 +208,60 @@
           display: flex;
           align-items: center;
           justify-content: center;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
           background: none;
           border: none;
           padding: 0;
           color: inherit;
           cursor: pointer;
+          transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            transform 0.18s ease;
+
+          svg {
+            font-size: 25px;
+          }
+
+          @media (hover: hover) {
+            &:hover {
+              background-color: var(--color-nav-hover);
+              transform: translateY(-1px);
+            }
+          }
+
+          &:focus-visible {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 2px;
+          }
 
           span {
-            font-size: 14px;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 3px;
+            border-radius: 999px;
             background-color: rgb(185, 4, 4);
             color: white;
             position: absolute;
-            right: -10px;
-            top: -10px;
+            // Matches .accountIconBadge's offset (right/top: -2px) rather
+            // than the old -10px. The cart button sits flush against the
+            // navbar's own top edge (44px tall inside a wrapper whose
+            // content box is only 40px, centered with no headroom above
+            // it), and the navbar is sticky at the very top of the page
+            // with nothing above it to give a -10px badge room to sit in
+            // -- it rendered half off the top of the viewport instead of
+            // "floating" over the icon's corner.
+            right: -2px;
+            top: -2px;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-sizing: border-box;
+            border: 2px solid var(--color-paper);
           }
         }
 
@@ -215,15 +274,31 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 34px;
-            height: 34px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            transition: background-color 0.15s ease;
+            color: var(--color-ink);
+            border: 1px solid transparent;
+            transition:
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              transform 0.18s ease;
+
+            svg {
+              font-size: 24px;
+            }
 
             @media (hover: hover) {
               &:hover {
-                background-color: #f2f2f2;
+                background-color: var(--color-nav-hover);
+                border-color: var(--color-nav-hover-border);
+                transform: translateY(-1px);
               }
+            }
+
+            &:focus-visible {
+              outline: 3px solid var(--color-accent);
+              outline-offset: 2px;
             }
           }
 
@@ -246,19 +321,34 @@
 
           .accountMenu {
             position: absolute;
-            top: 42px;
+            top: 52px;
             right: 0;
             background: var(--color-paper);
-            border: 1px solid #eee;
-            border-radius: 10px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-            padding: 12px 16px;
+            border: 1px solid var(--color-nav-border);
+            border-radius: 16px;
+            box-shadow:
+              0 18px 45px var(--color-nav-shadow),
+              0 3px 10px var(--color-nav-shadow-soft);
+            padding: 8px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            min-width: 170px;
+            gap: 2px;
+            min-width: 254px;
             z-index: 10;
             animation: navAccountMenuIn 0.15s ease;
+
+            &::before {
+              content: "";
+              position: absolute;
+              top: -6px;
+              right: 18px;
+              width: 11px;
+              height: 11px;
+              background: var(--color-paper);
+              border-top: 1px solid var(--color-nav-border);
+              border-left: 1px solid var(--color-nav-border);
+              transform: rotate(45deg);
+            }
 
             // Plays while Navbar.jsx's `loggingOut` is true -- the menu
             // stays mounted (still showing the logged-in content) for the
@@ -270,42 +360,62 @@
             }
 
             .link {
-              font-size: 14px;
-              color: #333;
+              display: flex;
+              align-items: center;
+              min-height: 42px;
+              padding: 0 12px;
+              border-radius: 10px;
+              font-size: 15px;
+              font-weight: 500;
+              color: var(--color-ink-light);
               white-space: nowrap;
-              transition: color 0.15s ease;
+              transition:
+                color 0.15s ease,
+                background-color 0.15s ease,
+                transform 0.15s ease;
 
               @media (hover: hover) {
                 &:hover {
                   color: var(--color-ink);
+                  background-color: var(--color-nav-hover);
+                  transform: translateX(2px);
                 }
               }
             }
 
             .accountMenuLabel {
-              font-size: 12px;
-              font-weight: 600;
-              color: #999;
-              border-bottom: 1px solid #eee;
-              padding-bottom: 8px;
-              margin-bottom: 2px;
+              display: block;
+              overflow: hidden;
+              font-size: 11px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-overflow: ellipsis;
+              text-transform: uppercase;
+              color: var(--color-ink-faint);
+              border-bottom: 1px solid var(--color-nav-border);
+              padding: 8px 12px 12px;
+              margin-bottom: 4px;
             }
 
             .accountMenuLogout {
               background: none;
               border: none;
-              padding: 0;
+              min-height: 42px;
+              padding: 0 12px;
+              border-radius: 10px;
               text-align: left;
-              font-size: 14px;
-              color: #333;
+              font-size: 15px;
+              font-weight: 500;
+              color: var(--color-ink-light);
               cursor: pointer;
               transition:
                 color 0.15s ease,
-                opacity 0.15s ease;
+                background-color 0.15s ease;
 
               @media (hover: hover) {
                 &:hover {
                   color: var(--color-ink);
+                  background-color: var(--color-nav-hover);
                 }
               }
 

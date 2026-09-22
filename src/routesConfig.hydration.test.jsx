@@ -10,6 +10,12 @@ import {
   StaticRouterProvider,
 } from "react-router";
 
+// Layout hydration must work without payment configuration, including in CI.
+vi.mock("./config", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, config: { ...actual.config, solanaRpc: "" } };
+});
+
 vi.mock("./components/Navbar/Navbar", () => ({
   default: () => <nav>Navigation</nav>,
 }));

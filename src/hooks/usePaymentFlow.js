@@ -37,13 +37,6 @@ import {
 // on a rebuild.
 const MAX_BLOCKHASH_RETRIES = 2;
 
-// The buyer's own RPC endpoint, used to broadcast and confirm. Note this is
-// the buyer's connection, not the backend's — the amounts and destinations
-// were fixed server-side at build time and are re-verified server-side
-// against the on-chain result, so nothing here is trusted with anything but
-// getting the bytes to the cluster.
-const solanaConnection = new Connection(config.solanaRpc, "confirmed");
-
 // web3.js surfaces an expired blockhash as a plain send error rather than a
 // typed one, so this matches on the message. Kept deliberately narrow: a
 // genuine on-chain rejection must NOT be retried, or the buyer gets sent
@@ -316,6 +309,9 @@ export default function usePaymentFlow() {
     }
 
     try {
+      // Create only when paying, before requesting a payable intent.
+      // This RPC broadcasts/confirms; amounts are verified server-side.
+      const solanaConnection = new Connection(config.solanaRpc, "confirmed");
       const currentIntentId = await ensureIntentAndEligibility({
         products,
         customer,

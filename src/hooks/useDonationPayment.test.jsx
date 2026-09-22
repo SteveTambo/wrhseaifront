@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { Connection } from "@solana/web3.js";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -76,6 +77,7 @@ function makeProps(validateForm = () => null) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  Connection.mockImplementation(() => mocks.connection);
   vi.spyOn(console, "error").mockImplementation(() => {});
   setupPayment();
 });

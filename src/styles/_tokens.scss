@@ -33,6 +33,15 @@
   --color-nav-shadow: rgb(17 17 17 / 14%);
   --color-nav-shadow-soft: rgb(17 17 17 / 5%);
   --color-nav-shadow-strong: rgb(17 17 17 / 20%);
+
+  // Brand orange -- the same swatch as the navbar's DEVNET badge
+  // (Navbar.scss), reused here as a proper token instead of a second
+  // hard-coded hex, for accents that want to read as "on brand" rather
+  // than a generic UI color (e.g. active nav states, small brand marks).
+  --color-brand-orange: #f28c28;
+  --color-brand-orange-hover: #d9791d;
+  --color-brand-orange-soft: rgb(242 140 40 / 14%);
+  --color-brand-orange-softer: rgb(242 140 40 / 7%);
 }
 
 :root {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearWalletAddress,
@@ -21,6 +21,22 @@ export default function useWalletConnection() {
   const walletAddress = useSelector(selectWalletAddress);
   const [usdcBalance, setUsdcBalance] = useState(null);
   const [hbxBalance, setHbxBalance] = useState(null);
+  const activeAddressRef = useRef(walletAddress);
+
+  const setActiveAddress = useCallback(
+    (address) => {
+      activeAddressRef.current = address;
+      dispatch(setWalletAddress(address));
+      if (address) {
+        localStore.set("walletAddress", address);
+      } else {
+        localStore.remove("walletAddress");
+        setUsdcBalance(null);
+        setHbxBalance(null);
+      }
+    },
+    [dispatch],
+  );
 
   const getUsdcBalance = useCallback(async (addressOrPublicKey) => {
     try {
@@ -33,6 +49,7 @@ export default function useWalletConnection() {
       const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
         mint: new PublicKey(config.usdcMintAddress),
       });
+      if (owner.toString() !== activeAddressRef.current) return;
       setUsdcBalance(
         accounts.value.length > 0
           ? accounts.value[0].account.data.parsed.info.tokenAmount.uiAmount
@@ -45,6 +62,7 @@ export default function useWalletConnection() {
 
   const getHbxBalance = useCallback(async (addressOrPublicKey) => {
     if (!config.hbxMintAddress) return;
+    const ownerAddress = addressOrPublicKey?.toString?.();
     try {
       const { Connection, PublicKey } = await import("@solana/web3.js");
       const owner =
@@ -60,10 +78,13 @@ export default function useWalletConnection() {
           sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
         0,
       );
+      if (owner.toString() !== activeAddressRef.current) return;
       setHbxBalance(total);
     } catch (error) {
       console.error(error);
-      setHbxBalance(null);
+      if (ownerAddress === activeAddressRef.current) {
+        setHbxBalance(null);
+      }
     }
   }, []);
 
@@ -96,9 +117,8 @@ export default function useWalletConnection() {
         if (!publicKey)
           throw new Error(`${walletId} connected but returned no publicKey`);
         const address = publicKey.toString();
-        dispatch(setWalletAddress(address));
+        setActiveAddress(address);
         setStoredWalletId(walletId);
-        localStore.set("walletAddress", address);
         getUsdcBalance(publicKey);
         getHbxBalance(publicKey);
         tapFeedback();
@@ -114,7 +134,7 @@ export default function useWalletConnection() {
         return false;
       }
     },
-    [dispatch, getHbxBalance, getUsdcBalance],
+    [getHbxBalance, getUsdcBalance, setActiveAddress],
   );
 
   const disconnectWallet = useCallback(async () => {
@@ -128,6 +148,7 @@ export default function useWalletConnection() {
       console.error(error);
     }
     clearStoredWallet();
+    activeAddressRef.current = null;
     dispatch(clearWalletAddress());
     setUsdcBalance(null);
     setHbxBalance(null);
@@ -138,6 +159,7 @@ export default function useWalletConnection() {
     if (!savedAddress) return undefined;
     const savedWalletId = getStoredWalletId();
     if (savedWalletId === "mwa") {
+      activeAddressRef.current = savedAddress;
       dispatch(setWalletAddress(savedAddress));
       getUsdcBalance(savedAddress);
       getHbxBalance(savedAddress);
@@ -152,14 +174,51 @@ export default function useWalletConnection() {
         .then((response) => {
           const publicKey = response?.publicKey ?? provider.publicKey;
           if (!publicKey) return;
-          dispatch(setWalletAddress(publicKey.toString()));
+          const address = publicKey.toString();
+          activeAddressRef.current = address;
+          dispatch(setWalletAddress(address));
           getUsdcBalance(publicKey);
           getHbxBalance(publicKey);
         })
         .catch(() => {});
     }
     return undefined;
-  }, [dispatch, getHbxBalance, getUsdcBalance]);
+  }, [dispatch, getHbxBalance, getUsdcBalance, setActiveAddress]);
+
+  useEffect(() => {
+    if (!walletAddress) return undefined;
+    const walletId = getStoredWalletId();
+    const provider = walletId
+      ? WALLET_PROVIDERS[walletId]?.getProvider()
+      : null;
+    if (!provider?.on) return undefined;
+
+    const handleAccountChanged = (publicKey) => {
+      const address = publicKey?.toString?.() || null;
+      if (!address) {
+        clearStoredWallet();
+        activeAddressRef.current = null;
+        dispatch(clearWalletAddress());
+        setUsdcBalance(null);
+        setHbxBalance(null);
+        return;
+      }
+      setActiveAddress(address);
+      getUsdcBalance(publicKey);
+      getHbxBalance(publicKey);
+    };
+    provider.on("accountChanged", handleAccountChanged);
+    return () => {
+      provider.removeListener?.("accountChanged", handleAccountChanged);
+      provider.off?.("accountChanged", handleAccountChanged);
+    };
+  }, [
+    dispatch,
+    getHbxBalance,
+    getUsdcBalance,
+    setActiveAddress,
+    walletAddress,
+  ]);
 
   return {
     walletAddress,

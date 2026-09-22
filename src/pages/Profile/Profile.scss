@@ -479,6 +479,12 @@
   box-shadow: 0 10px 22px var(--color-wallet-button-shadow) !important;
   transform: translateY(-2px);
 }
+.claimRewardsButton:not(.Mui-disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+.claimRewardsButtonPulse {
+  animation: claimButtonPulse 0.5s ease;
+}
 .claimRewardsButton.Mui-disabled {
   background: var(--color-wallet-disabled-surface) !important;
   color: var(--color-wallet-disabled-text) !important;
@@ -590,6 +596,15 @@
     box-shadow: 0 0 0 5px var(--color-wallet-step-glow);
   }
 }
+@keyframes claimButtonPulse {
+  25%,
+  75% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .walletCard,
   .walletPulse,
@@ -599,6 +614,9 @@
   }
   .claimRewardsButton {
     transition: none !important;
+  }
+  .claimRewardsButtonPulse {
+    animation: none;
   }
 }
 @media (max-width: 560px) {
@@ -1089,6 +1107,21 @@
     .claimRewardsButton {
       width: calc(100% - 36px);
       margin-inline: 18px !important;
+    }
+    .accountPanel .MuiButton-root,
+    .teamPanel .MuiButton-root,
+    .walletPanel .MuiButton-root {
+      min-height: 38px;
+      padding-inline: 13px;
+      font-size: 0.82rem;
+    }
+    .accountPanel .MuiOutlinedInput-root,
+    .teamPanel .MuiOutlinedInput-root {
+      min-height: 44px;
+    }
+    .accountPanel .MuiInputBase-input,
+    .teamPanel .MuiInputBase-input {
+      padding: 10px 12px;
     }
   }
 }

@@ -130,7 +130,10 @@ function MerchantSidebar() {
   return (
     <aside className={`merchantSidebar${collapsed ? " isCollapsed" : ""}`}>
       <div className="merchantSidebarTop">
-        <span className="merchantSidebarLabel">Workspace</span>
+        <span className="merchantSidebarBrand">
+          <span className="merchantSidebarMark" aria-hidden="true" />
+          <span className="merchantSidebarLabel">Workspace</span>
+        </span>
         <button
           type="button"
           className="merchantSidebarToggle"

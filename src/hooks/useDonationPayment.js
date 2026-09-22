@@ -12,7 +12,6 @@ import {
   ensureConnected,
 } from "../walletProviders";
 
-const solanaConnection = new Connection(config.solanaRpc, "confirmed");
 const MAX_BLOCKHASH_RETRIES = 2;
 const PAYMENT_METHOD = "USDC";
 
@@ -161,6 +160,8 @@ export default function useDonationPayment({
     }
 
     try {
+      // Route imports and SSR do not need a payment RPC connection.
+      const solanaConnection = new Connection(config.solanaRpc, "confirmed");
       const currentIntentId = await ensureIntentAndEligibility(walletAddress);
       if (!currentIntentId) return false;
 

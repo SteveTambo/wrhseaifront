@@ -74,6 +74,11 @@
   --shadow-sm: 0 1px 4px rgb(0 0 0 / 10%);
   --shadow-md: 0 8px 24px rgb(0 0 0 / 15%);
   --shadow-dialog: 0 24px 60px rgb(0 0 0 / 25%);
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 320ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --z-dropdown: 1000;
   --z-sticky: 1100;
   --z-drawer: 1200;

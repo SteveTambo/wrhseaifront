@@ -148,7 +148,8 @@ describe("Profile — team members", () => {
     );
 
     expect(await screen.findByText("2 team members")).toBeInTheDocument();
-    expect(screen.getAllByTestId("GroupsRoundedIcon")).toHaveLength(2);
+    expect(screen.getByText("scanner@example.com")).toBeInTheDocument();
+    expect(screen.getByText("helper@example.com")).toBeInTheDocument();
   });
 
   it("adds a team member and refreshes the list", async () => {

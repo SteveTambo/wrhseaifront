@@ -1,4 +1,5 @@
 import React from "react";
+import { Connection } from "@solana/web3.js";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -91,6 +92,7 @@ function payArgs() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  Connection.mockImplementation(() => mocks.connection);
   vi.spyOn(console, "error").mockImplementation(() => {});
   settlePayment();
 });

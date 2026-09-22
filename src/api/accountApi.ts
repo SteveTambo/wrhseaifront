@@ -124,3 +124,14 @@ export async function removeTeamMember(teamMemberId: Identifier) {
   );
   return data;
 }
+
+export async function claimRewards(walletAddress: string) {
+  const { data } = await client.post<{
+    claimId: string;
+    points: number;
+    hbxAmount: number;
+    signature: string;
+    rewardPoints: number;
+  }>("/account/rewards/claim", { walletAddress }, { timeout: 30000 });
+  return data;
+}

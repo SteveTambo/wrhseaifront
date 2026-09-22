@@ -20,6 +20,7 @@ export default function useWalletConnection() {
   const dispatch = useDispatch();
   const walletAddress = useSelector(selectWalletAddress);
   const [usdcBalance, setUsdcBalance] = useState(null);
+  const [hbxBalance, setHbxBalance] = useState(null);
 
   const getUsdcBalance = useCallback(async (addressOrPublicKey) => {
     try {
@@ -39,6 +40,30 @@ export default function useWalletConnection() {
       );
     } catch (error) {
       console.error(error);
+    }
+  }, []);
+
+  const getHbxBalance = useCallback(async (addressOrPublicKey) => {
+    if (!config.hbxMintAddress) return;
+    try {
+      const { Connection, PublicKey } = await import("@solana/web3.js");
+      const owner =
+        typeof addressOrPublicKey === "string"
+          ? new PublicKey(addressOrPublicKey)
+          : addressOrPublicKey;
+      const connection = new Connection(config.solanaRpc);
+      const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
+        mint: new PublicKey(config.hbxMintAddress),
+      });
+      const total = accounts.value.reduce(
+        (sum, item) =>
+          sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
+        0,
+      );
+      setHbxBalance(total);
+    } catch (error) {
+      console.error(error);
+      setHbxBalance(null);
     }
   }, []);
 
@@ -75,6 +100,7 @@ export default function useWalletConnection() {
         setStoredWalletId(walletId);
         localStore.set("walletAddress", address);
         getUsdcBalance(publicKey);
+        getHbxBalance(publicKey);
         tapFeedback();
         return true;
       } catch (error) {
@@ -88,7 +114,7 @@ export default function useWalletConnection() {
         return false;
       }
     },
-    [dispatch, getUsdcBalance],
+    [dispatch, getHbxBalance, getUsdcBalance],
   );
 
   const disconnectWallet = useCallback(async () => {
@@ -104,6 +130,7 @@ export default function useWalletConnection() {
     clearStoredWallet();
     dispatch(clearWalletAddress());
     setUsdcBalance(null);
+    setHbxBalance(null);
   }, [dispatch]);
 
   useEffect(() => {
@@ -113,6 +140,7 @@ export default function useWalletConnection() {
     if (savedWalletId === "mwa") {
       dispatch(setWalletAddress(savedAddress));
       getUsdcBalance(savedAddress);
+      getHbxBalance(savedAddress);
       return undefined;
     }
     const provider = savedWalletId
@@ -126,11 +154,19 @@ export default function useWalletConnection() {
           if (!publicKey) return;
           dispatch(setWalletAddress(publicKey.toString()));
           getUsdcBalance(publicKey);
+          getHbxBalance(publicKey);
         })
         .catch(() => {});
     }
     return undefined;
-  }, [dispatch, getUsdcBalance]);
+  }, [dispatch, getHbxBalance, getUsdcBalance]);
 
-  return { walletAddress, usdcBalance, connectWallet, disconnectWallet };
+  return {
+    walletAddress,
+    usdcBalance,
+    hbxBalance,
+    connectWallet,
+    disconnectWallet,
+    refreshHbxBalance: getHbxBalance,
+  };
 }

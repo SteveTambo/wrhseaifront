@@ -42,10 +42,7 @@ const MAX_BLOCKHASH_RETRIES = 2;
 // were fixed server-side at build time and are re-verified server-side
 // against the on-chain result, so nothing here is trusted with anything but
 // getting the bytes to the cluster.
-const solanaConnection = new Connection(
-  config.solanaRpc,
-  "confirmed",
-);
+const solanaConnection = new Connection(config.solanaRpc, "confirmed");
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
 // typed one, so this matches on the message. Kept deliberately narrow: a
@@ -131,6 +128,7 @@ export default function usePaymentFlow() {
   // one order if the retry never saw intentId get set the first time — a
   // ref, not state, since it doesn't need to trigger a re-render.
   const idempotencyKeyRef = useRef(null);
+  const checkoutTokenRef = useRef(null);
   const submissionRef = useRef(false);
 
   const setPaymentError = (message) => {
@@ -178,6 +176,11 @@ export default function usePaymentFlow() {
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
+        if (!intent.checkoutToken)
+          throw new Error(
+            "Checkout access was not returned. Refresh the app before paying.",
+          );
+        checkoutTokenRef.current = intent.checkoutToken;
         setIntentId(currentIntentId);
       }
 
@@ -218,6 +221,7 @@ export default function usePaymentFlow() {
     setOrderRecordFailed(false);
     try {
       const saved = await recordOrder({
+        checkoutToken: order.checkoutToken,
         productIds: order.items.map((item) => item.productId),
         items: order.items,
         customer: order.customer,
@@ -240,7 +244,9 @@ export default function usePaymentFlow() {
           : prev,
       );
     } catch (err) {
-      console.error("Could not record order:", err);
+      console.error("Could not record order:", {
+        status: err.response?.status,
+      });
       setOrderRecordFailed(true);
     } finally {
       setRecordingOrder(false);
@@ -420,6 +426,7 @@ export default function usePaymentFlow() {
         // Snapshot for the receipt PDF — taken now because
         // dispatch(resetCart()) below wipes the redux cart.
         const orderSnapshot = {
+          checkoutToken: checkoutTokenRef.current,
           orderId: currentOrderId,
           date: new Date(),
           paymentMethod,
@@ -504,6 +511,7 @@ export default function usePaymentFlow() {
     setOrderRecordFailed(false);
     setRecordingOrder(false);
     idempotencyKeyRef.current = null;
+    checkoutTokenRef.current = null;
   };
 
   return {

@@ -42,7 +42,10 @@ const store = { id: 4, name: "Community Store" };
 const customer = { name: "Donor", email: "donor@example.com" };
 
 function setupPayment() {
-  mocks.createPaymentIntent.mockResolvedValue({ intentId: "donation-intent" });
+  mocks.createPaymentIntent.mockResolvedValue({
+    intentId: "donation-intent",
+    checkoutToken: "private-checkout-token",
+  });
   mocks.get.mockResolvedValue({ data: { eligible: true } });
   mocks.post
     .mockResolvedValueOnce({
@@ -125,7 +128,10 @@ describe("useDonationPayment", () => {
     expect(result.current.txSignature).toBe("donation-signature");
     expect(result.current.error).toMatch(/paid, but we could not record/i);
     expect(result.current.pendingRecord).toEqual(
-      expect.objectContaining({ txSignature: "donation-signature" }),
+      expect.objectContaining({
+        txSignature: "donation-signature",
+        checkoutToken: "private-checkout-token",
+      }),
     );
   });
 
@@ -142,5 +148,13 @@ describe("useDonationPayment", () => {
     expect(success).toBe(false);
     expect(result.current.error).toBe("Donation details are incomplete.");
     expect(mocks.ensureConnected).not.toHaveBeenCalled();
+  });
+
+  it("stops before payment when checkout access is missing", async () => {
+    mocks.createPaymentIntent.mockResolvedValue({ intentId: "legacy-intent" });
+    const { result } = renderHook(() => useDonationPayment(makeProps()));
+    await act(async () => result.current.pay(walletAddress));
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 });

@@ -139,26 +139,11 @@
       }
     </script>
 
-    <!-- Loaded as a non-blocking preload rather than a plain stylesheet
-         link: PageSpeed measured this request alone as ~750ms sitting in
-         the render-blocking path, on top of the handshake the preconnect
-         above already pays for. The swap in the URL means unstyled text
-         was never hidden while this loads, so deferring it costs nothing
-         visually and the onload flip is what actually applies the font
-         once it's in. noscript covers the (rare) case of JS disabled,
-         where the onload swap never fires. -->
+    <!-- A stylesheet works with the strict CSP and with JavaScript disabled. -->
     <link
-      rel="preload"
-      as="style"
+      rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"
-      />
-    </noscript>
     <style>
       * {
         font-family: "Open Sans", sans-serif;

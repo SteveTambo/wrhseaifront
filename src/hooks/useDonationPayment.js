@@ -12,10 +12,7 @@ import {
   ensureConnected,
 } from "../walletProviders";
 
-const solanaConnection = new Connection(
-  config.solanaRpc,
-  "confirmed",
-);
+const solanaConnection = new Connection(config.solanaRpc, "confirmed");
 const MAX_BLOCKHASH_RETRIES = 2;
 const PAYMENT_METHOD = "USDC";
 
@@ -41,6 +38,7 @@ export default function useDonationPayment({
   const [txSignature, setTxSignature] = useState(null);
   const [pendingRecord, setPendingRecord] = useState(null);
   const idempotencyKeyRef = useRef(null);
+  const checkoutTokenRef = useRef(null);
   const submissionRef = useRef(false);
 
   const showError = (message) => {
@@ -54,6 +52,7 @@ export default function useDonationPayment({
     setTxSignature(null);
     setPendingRecord(null);
     idempotencyKeyRef.current = null;
+    checkoutTokenRef.current = null;
   };
 
   const ensureIntentAndEligibility = async (walletAddress) => {
@@ -77,6 +76,11 @@ export default function useDonationPayment({
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
+        if (!intent.checkoutToken)
+          throw new Error(
+            "Checkout access was not returned. Refresh the app before paying.",
+          );
+        checkoutTokenRef.current = intent.checkoutToken;
         setIntentId(currentIntentId);
       }
 
@@ -103,7 +107,9 @@ export default function useDonationPayment({
       setPendingRecord(null);
       return true;
     } catch (recordErr) {
-      console.error("Could not record donation order:", recordErr);
+      console.error("Could not record donation order:", {
+        status: recordErr.response?.status,
+      });
       setTxSignature(payload.txSignature);
       setPendingRecord(payload);
       showError(
@@ -227,6 +233,7 @@ export default function useDonationPayment({
       }
 
       await recordDonation({
+        checkoutToken: checkoutTokenRef.current,
         externalOrderId: orderId,
         type: "donation",
         storeId: store.id,

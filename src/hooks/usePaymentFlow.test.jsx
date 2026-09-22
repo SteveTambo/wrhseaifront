@@ -56,7 +56,10 @@ function makeWrapper() {
 }
 
 function settlePayment() {
-  mocks.createPaymentIntent.mockResolvedValue({ intentId: "intent-1" });
+  mocks.createPaymentIntent.mockResolvedValue({
+    intentId: "intent-1",
+    checkoutToken: "private-checkout-token",
+  });
   mocks.get.mockResolvedValue({ data: { eligible: true } });
   mocks.post
     .mockResolvedValueOnce({
@@ -169,7 +172,25 @@ describe("usePaymentFlow", () => {
 
     expect(result.current.txSignature).toBe("signature-2");
     expect(result.current.completedOrder).toEqual(
-      expect.objectContaining({ txSignature: "signature-2" }),
+      expect.objectContaining({
+        txSignature: "signature-2",
+        checkoutToken: "private-checkout-token",
+      }),
     );
+    await act(async () => result.current.retrySaveOrder());
+    expect(mocks.recordOrder).toHaveBeenLastCalledWith(
+      expect.objectContaining({ checkoutToken: "private-checkout-token" }),
+    );
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops before payment when the API does not provide checkout access", async () => {
+    mocks.createPaymentIntent.mockResolvedValue({ intentId: "legacy-intent" });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.pay(payArgs()));
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 });

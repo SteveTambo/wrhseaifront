@@ -355,7 +355,7 @@
     flex-shrink: 0;
     padding: 3px 5px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--color-chip-overlay);
   }
 }
 
@@ -743,7 +743,7 @@
     flex-shrink: 0;
     padding: 3px 5px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--color-chip-overlay);
   }
 }
 

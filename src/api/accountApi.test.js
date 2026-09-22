@@ -7,9 +7,34 @@ import {
   claimRewards,
   fetchTeamMembers,
   fetchTeamMembersPage,
+  requestTeamMemberOtp,
+  addTeamMember,
 } from "./accountApi";
 
 beforeEach(() => vi.resetAllMocks());
+
+describe("team member verification", () => {
+  it("requests an OTP for the selected username", async () => {
+    mocks.post.mockResolvedValue({ data: { message: "Code sent" } });
+
+    await expect(requestTeamMemberOtp("scanner")).resolves.toEqual({
+      message: "Code sent",
+    });
+    expect(mocks.post).toHaveBeenCalledWith("/account/team/otp", {
+      username: "scanner",
+    });
+  });
+
+  it("sends the OTP with the final add request", async () => {
+    mocks.post.mockResolvedValue({ data: { username: "scanner" } });
+
+    await addTeamMember("scanner", "123456");
+    expect(mocks.post).toHaveBeenCalledWith("/account/team", {
+      username: "scanner",
+      code: "123456",
+    });
+  });
+});
 
 describe("complete team list for product sharing", () => {
   it.each([20, 100])(

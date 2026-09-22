@@ -143,10 +143,17 @@ export async function fetchTeamMembersPage({
   };
 }
 
-export async function addTeamMember(username: string) {
+export async function requestTeamMemberOtp(username: string) {
+  const { data } = await client.post<{ message: string }>("/account/team/otp", {
+    username,
+  });
+  return data;
+}
+
+export async function addTeamMember(username: string, code: string) {
   const { data } = await client.post<{ data: TeamMember } | TeamMember>(
     "/account/team",
-    { username },
+    { username, code },
   );
   return "data" in data ? data.data : data;
 }

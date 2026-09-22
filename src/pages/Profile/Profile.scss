@@ -279,3 +279,138 @@
 .teamEmptyState {
   animation: tabPanelIn 0.4s ease;
 }
+
+.walletPanel {
+  max-width: 620px;
+}
+.walletCard {
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: 18px;
+  background: #101010;
+  color: #f7f7f7;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.16);
+}
+.walletHero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 22px 20px;
+}
+.hbxCoin {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d92d2d, #7f1111);
+  color: #fff;
+  font-size: 25px;
+  font-weight: 900;
+}
+.walletTitle {
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+}
+.walletSubtitle,
+.walletBalanceTicker {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 0.78rem !important;
+}
+.walletBalance {
+  text-align: right;
+}
+.walletBalanceValue {
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+}
+.walletBreakdown {
+  padding: 18px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.walletSectionTitle {
+  margin-bottom: 12px !important;
+  font-weight: 800 !important;
+}
+.walletRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  color: rgba(255, 255, 255, 0.78);
+}
+.walletRow strong {
+  color: #fff;
+  text-align: right;
+}
+.walletConnectState,
+.walletConnectedState {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 8px;
+}
+.walletConnectState {
+  flex-wrap: wrap;
+}
+.walletConnectIcon {
+  font-size: 34px !important;
+  color: rgba(255, 255, 255, 0.5);
+}
+.walletInfoBadge {
+  flex: 1;
+  min-width: 240px;
+  background: rgba(41, 121, 255, 0.12) !important;
+  color: #eaf2ff !important;
+}
+.walletAddressText {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: monospace !important;
+}
+.claimRewardsButton {
+  width: calc(100% - 40px);
+  margin: 14px 20px 8px !important;
+  min-height: 52px;
+  background: #f4f4f4 !important;
+  color: #111 !important;
+  font-weight: 800 !important;
+}
+.claimRewardsButton.Mui-disabled {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.34) !important;
+}
+.claimHint {
+  padding: 0 20px 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.76rem !important;
+  line-height: 1.5 !important;
+}
+@media (max-width: 560px) {
+  .walletHero {
+    grid-template-columns: auto 1fr;
+  }
+  .walletBalance {
+    grid-column: 1/-1;
+    text-align: left;
+    padding-left: 66px;
+  }
+  .walletRow {
+    font-size: 0.9rem;
+  }
+  .walletConnectState {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .walletInfoBadge {
+    min-width: 0;
+  }
+  .walletConnectIcon {
+    align-self: center;
+  }
+  .walletConnectedState {
+    flex-wrap: wrap;
+  }
+}

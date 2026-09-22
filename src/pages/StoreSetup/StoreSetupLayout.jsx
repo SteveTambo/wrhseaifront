@@ -288,6 +288,7 @@ const StoreSetupLayout = () => {
             component={Link}
             to="/account/payments"
             variant="contained"
+            className="storeSetupAddKeyButton"
             sx={{ mt: 1 }}
           >
             Add Key

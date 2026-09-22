@@ -373,8 +373,8 @@
 // account actions don't fall back to stock MUI controls.
 .deleteAccountModal {
   .deleteAccountModalIcon {
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--color-profile-tone-75);
+    color: var(--color-primary);
   }
 }
 
@@ -395,7 +395,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #999;
+    color: var(--color-ink-faintest);
   }
 
   input {
@@ -403,7 +403,7 @@
     box-sizing: border-box;
     min-height: 46px;
     padding: 10px 12px;
-    border: 1.5px solid #e2e2e2;
+    border: 1.5px solid var(--color-border);
     border-radius: 10px;
     background: var(--color-paper);
     color: var(--color-ink);
@@ -414,17 +414,17 @@
       box-shadow 0.15s ease;
 
     &::placeholder {
-      color: #aaa;
+      color: var(--color-ink-faint);
     }
 
     &:focus {
       outline: none;
-      border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-glow);
     }
 
     &:disabled {
-      background: #f7f7f7;
+      background: var(--color-wallet-text);
       cursor: not-allowed;
     }
   }
@@ -443,16 +443,16 @@
 
 .deleteAccountError {
   margin-bottom: 14px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--color-profile-tone-60);
+  border: 1px solid var(--color-profile-tone-49);
+  color: var(--color-primary-deep);
 }
 
 .deleteAccountWarning {
   margin-bottom: 18px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #9a3412;
+  background: var(--color-brand-orange-softer);
+  border: 1px solid var(--color-brand-orange-soft);
+  color: var(--color-brand-orange-hover);
 
   svg {
     flex: 0 0 auto;
@@ -461,12 +461,12 @@
 }
 
 .deleteAccountSubmitBtn {
-  background: #dc2626;
+  background: var(--color-primary);
   color: var(--color-paper);
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background: #b91c1c;
+      background: var(--color-primary-deep);
     }
   }
 

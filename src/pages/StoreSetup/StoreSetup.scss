@@ -1321,7 +1321,7 @@
   // in the neutral default above: important to read, but nothing here
   // fails a transaction the way a wrong wallet does.
   &--warn {
-    background: #fff8e7;
+    background: var(--color-brand-orange-softer);
     border-color: #f0d9a8;
 
     .storeSetupNoticeIcon {
@@ -1625,7 +1625,7 @@
   // real ticket, and the door's response (find out who came in on it) is
   // different from turning away a forgery.
   &--used {
-    background: #fff4e5;
+    background: var(--color-brand-orange-softer);
     color: #8a5300;
   }
 
@@ -1790,7 +1790,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fff4e5;
+  background: var(--color-brand-orange-softer);
   color: #8a5300;
   font-size: 13px;
   line-height: 1.5;
@@ -1817,7 +1817,7 @@
   color: var(--review-ink);
 
   &--pending {
-    --review-bg: #fff7eb;
+    --review-bg: var(--color-brand-orange-softer);
     --review-ink: #5c3a00;
     --review-accent: #d97706;
     --review-soft: #fde2b8;

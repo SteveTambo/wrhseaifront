@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -19,19 +19,42 @@ const formatAmount = (value) =>
     value || 0,
   );
 
+const wait = (duration) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, duration);
+  });
+
 export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [claimStep, setClaimStep] = useState(0);
   const [lastClaim, setLastClaim] = useState(null);
   const [emptyClaimPulse, setEmptyClaimPulse] = useState(false);
+  const emptyClaimPulseTimer = useRef(null);
   const {
     walletAddress,
     hbxBalance,
+    hbxBalanceLoading,
+    hbxBalanceError,
     connectWallet,
     disconnectWallet,
     refreshHbxBalance,
   } = useWalletConnection();
+
+  useEffect(() => {
+    setLastClaim(null);
+    setClaimStep(0);
+    setEmptyClaimPulse(false);
+  }, [walletAddress]);
+
+  useEffect(
+    () => () => {
+      if (emptyClaimPulseTimer.current) {
+        clearTimeout(emptyClaimPulseTimer.current);
+      }
+    },
+    [],
+  );
 
   return (
     <Box className="walletPanel teamPanel">
@@ -57,11 +80,20 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
               Available now
             </Typography>
             <Typography className="walletBalanceValue">
-              {walletAddress && hbxBalance !== null
-                ? formatAmount(hbxBalance)
-                : "—"}
+              {hbxBalanceLoading
+                ? "Loading…"
+                : walletAddress && hbxBalance !== null
+                  ? formatAmount(hbxBalance)
+                  : hbxBalanceError
+                    ? "Unavailable"
+                    : "—"}
             </Typography>
             <Typography className="walletBalanceTicker">HBX</Typography>
+            {hbxBalanceError && (
+              <Typography className="walletBalanceError" role="status">
+                {hbxBalanceError}
+              </Typography>
+            )}
           </Box>
         </Box>
 
@@ -158,8 +190,14 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
               return;
             }
             if (rewardPoints <= 0) {
+              if (emptyClaimPulseTimer.current) {
+                clearTimeout(emptyClaimPulseTimer.current);
+              }
               setEmptyClaimPulse(true);
-              setTimeout(() => setEmptyClaimPulse(false), 500);
+              emptyClaimPulseTimer.current = setTimeout(
+                () => setEmptyClaimPulse(false),
+                500,
+              );
               showToast("You have no rewards available to claim yet.", "info");
               return;
             }
@@ -168,17 +206,25 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             setClaimStep(1);
             try {
               const result = await claimRewards(walletAddress);
-              // The token-account query ran when the wallet connected. Fetch
-              // it again after IVANA settles the transfer so this screen does
-              // not keep showing the pre-claim HBX balance.
               setClaimStep(2);
-              await refreshHbxBalance(walletAddress);
+              let refreshedBalance = null;
+              for (let attempt = 0; attempt < 3; attempt += 1) {
+                if (attempt > 0) await wait(700);
+                refreshedBalance = await refreshHbxBalance(walletAddress);
+                if (refreshedBalance !== null) break;
+              }
               setClaimStep(3);
               setLastClaim(result.hbxAmount);
               showToast(
                 `${formatAmount(result.hbxAmount)} HBX claimed successfully.`,
                 "success",
               );
+              if (refreshedBalance === null) {
+                showToast(
+                  "Your claim succeeded. The HBX balance will update shortly.",
+                  "info",
+                );
+              }
               onRewardsClaimed?.(result);
             } catch (err) {
               setClaimStep(0);

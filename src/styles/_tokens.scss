@@ -43,6 +43,22 @@
   --color-toast-info-start: rgb(26 26 26 / 92%);
   --color-toast-info-end: rgb(58 58 58 / 72%);
 
+  // HBX wallet panel.
+  --color-wallet-surface: #101010;
+  --color-wallet-text: #f7f7f7;
+  --color-wallet-border: rgb(17 17 17 / 12%);
+  --color-wallet-shadow: rgb(0 0 0 / 16%);
+  --color-primary-deep: #7f1111;
+  --color-wallet-muted: rgb(255 255 255 / 56%);
+  --color-wallet-divider: rgb(255 255 255 / 10%);
+  --color-wallet-row: rgb(255 255 255 / 78%);
+  --color-wallet-icon: rgb(255 255 255 / 50%);
+  --color-wallet-info-surface: rgb(41 121 255 / 12%);
+  --color-wallet-info-text: #eaf2ff;
+  --color-wallet-address: rgb(255 255 255 / 70%);
+  --color-wallet-disabled-surface: rgb(255 255 255 / 12%);
+  --color-wallet-disabled-text: rgb(255 255 255 / 34%);
+
   // Store tiles displayed over the dark area hero.
   --shadow-area-store:
     0 8px 20px rgb(0 0 0 / 35%), 0 0 0 1px rgb(255 255 255 / 4%);

@@ -15,8 +15,13 @@ const formatAmount = (value) =>
 export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
-  const { walletAddress, hbxBalance, connectWallet, disconnectWallet } =
-    useWalletConnection();
+  const {
+    walletAddress,
+    hbxBalance,
+    connectWallet,
+    disconnectWallet,
+    refreshHbxBalance,
+  } = useWalletConnection();
 
   return (
     <Box className="walletPanel teamPanel">
@@ -90,6 +95,10 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             setClaiming(true);
             try {
               const result = await claimRewards(walletAddress);
+              // The token-account query ran when the wallet connected. Fetch
+              // it again after IVANA settles the transfer so this screen does
+              // not keep showing the pre-claim HBX balance.
+              await refreshHbxBalance(walletAddress);
               showToast(
                 `${formatAmount(result.hbxAmount)} HBX claimed successfully.`,
                 "success",

@@ -36,12 +36,25 @@ html {
   // small for the viewport, which silently breaks any layout tuned in px.
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+
+  // Keep the document scrollable while hiding only the viewport edge bar.
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
   // Without this the WebView paints its default background in the moment
   // between the splash tearing down and React's first paint.
   background: var(--color-paper);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .app {

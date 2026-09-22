@@ -1,15 +1,8 @@
 import React from "react";
-import {
-  Button,
-  TextField,
-  Alert,
-  CircularProgress,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-} from "@mui/material";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import CircularProgress from "@mui/material/CircularProgress";
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
+
 export default function DeleteAccountDialog({
   deleteOpen,
   closeDeleteDialog,
@@ -26,57 +19,97 @@ export default function DeleteAccountDialog({
       open={deleteOpen}
       busy={deleteAction.loading}
       onClose={closeDeleteDialog}
-      fullWidth
-      maxWidth="xs"
-      PaperProps={{ className: "accountDialog" }}
+      aria-labelledby="deleteAccountDialogTitle"
+      slotProps={{ paper: { className: "reportModal deleteAccountModal" } }}
     >
-      <DialogTitle>Delete your account?</DialogTitle>
-      <DialogContent>
-        <DialogContentText sx={{ mb: 2 }}>
-          This removes your account, your store profile and your payments key
-          for good. There's no way to restore any of it.
-        </DialogContentText>
+      <div className="reportModalHeader">
+        <div className="reportModalTitle">
+          <span className="reportModalIcon deleteAccountModalIcon">
+            <DeleteOutlineRounded fontSize="small" />
+          </span>
+          <h3 id="deleteAccountDialogTitle">Delete your account?</h3>
+        </div>
+        <button
+          type="button"
+          onClick={closeDeleteDialog}
+          disabled={deleteAction.loading}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
 
-        {deleteAction.error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {deleteAction.error}
-          </Alert>
-        )}
+      <p>
+        This permanently removes your account, store profile and payments key.
+        This action cannot be undone.
+      </p>
 
-        <TextField
-          fullWidth
-          margin="dense"
-          label="Your password"
-          type="password"
-          value={deletePassword}
-          onChange={(e) => setDeletePassword(e.target.value)}
-          autoComplete="current-password"
-        />
-        <TextField
-          fullWidth
-          margin="dense"
-          label={`Type ${"DELETE"} to confirm`}
-          value={deleteConfirmWord}
-          onChange={(e) => setDeleteConfirmWord(e.target.value)}
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={closeDeleteDialog} disabled={deleteAction.loading}>
+      {deleteAction.error && (
+        <div className="deleteAccountError" role="alert">
+          {deleteAction.error}
+        </div>
+      )}
+
+      <div className="deleteAccountFields">
+        <label className="deleteAccountField" htmlFor="deleteAccountPassword">
+          <span>Password</span>
+          <input
+            id="deleteAccountPassword"
+            type="password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            disabled={deleteAction.loading}
+          />
+        </label>
+
+        <label className="deleteAccountField" htmlFor="deleteAccountConfirm">
+          <span>Confirmation</span>
+          <input
+            id="deleteAccountConfirm"
+            type="text"
+            value={deleteConfirmWord}
+            onChange={(e) => setDeleteConfirmWord(e.target.value)}
+            placeholder="Type DELETE to confirm"
+            autoComplete="off"
+            disabled={deleteAction.loading}
+          />
+        </label>
+      </div>
+
+      <div className="deleteAccountWarning">
+        <DeleteOutlineRounded fontSize="small" />
+        <span>
+          All store and account data linked to this profile will be removed.
+        </span>
+      </div>
+
+      <div className="reportModalButtons deleteAccountModalButtons">
+        <button
+          type="button"
+          className="reportCancelBtn"
+          onClick={closeDeleteDialog}
+          disabled={deleteAction.loading}
+        >
           Cancel
-        </Button>
-        <Button
-          color="error"
-          variant="contained"
+        </button>
+        <button
+          type="button"
+          className="reportSubmitBtn deleteAccountSubmitBtn"
           onClick={handleDeleteAccount}
           disabled={!canConfirmDelete || deleteAction.loading}
         >
           {deleteAction.loading ? (
-            <CircularProgress size={22} />
+            <span className="deleteAccountLoading">
+              <CircularProgress size={16} color="inherit" />
+              Deleting...
+            </span>
           ) : (
             "Delete account"
           )}
-        </Button>
-      </DialogActions>
+        </button>
+      </div>
     </SharedDialog>
   );
 }

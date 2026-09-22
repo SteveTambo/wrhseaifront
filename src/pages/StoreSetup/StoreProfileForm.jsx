@@ -7,10 +7,6 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControl,
   FormHelperText,
   InputLabel,
@@ -703,15 +699,29 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         onPaid={handlePublicationPaid}
       />
 
-      <Dialog
+      <SharedDialog
         open={qrDialogOpen}
         onClose={() => setQrDialogOpen(false)}
         aria-labelledby="private-store-qr-title"
+        slotProps={{ paper: { className: "reportModal" } }}
       >
-        <DialogTitle id="private-store-qr-title">
-          Private store QR code
-        </DialogTitle>
-        <DialogContent sx={{ textAlign: "center" }}>
+        <div className="reportModalHeader">
+          <div className="reportModalTitle">
+            <span className="reportModalIcon reportModalIcon--neutral">
+              <QrCode2OutlinedIcon fontSize="small" />
+            </span>
+            <h3 id="private-store-qr-title">Private store QR code</h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setQrDialogOpen(false)}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <p>Scan this code to open your private store link on another device.</p>
+        <div className="qrModalBody">
           {qrGenerating && <CircularProgress aria-label="Generating QR code" />}
           {qrError && <Alert severity="error">{qrError}</Alert>}
           {!qrGenerating && qrCodeUrl && (
@@ -720,19 +730,20 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               alt="QR code for your private store link"
               width="320"
               height="320"
-              style={{
-                display: "block",
-                maxWidth: "100%",
-                height: "auto",
-                margin: "0 auto",
-              }}
+              className="qrModalImage"
             />
           )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setQrDialogOpen(false)}>Close</Button>
-        </DialogActions>
-      </Dialog>
+        </div>
+        <div className="reportModalButtons">
+          <button
+            type="button"
+            className="reportCancelBtn"
+            onClick={() => setQrDialogOpen(false)}
+          >
+            Close
+          </button>
+        </div>
+      </SharedDialog>
     </div>
   );
 };

@@ -165,9 +165,11 @@ const Signup = () => {
               <Alert severity="success" sx={{ my: 2 }}>
                 Email confirmed. You can now log in.
               </Alert>
-              <Typography variant="body2" sx={{ mt: 2 }}>
-                <Link to="/login">Log in</Link>
-              </Typography>
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+                <Button component={Link} to="/login" variant="contained">
+                  Log in
+                </Button>
+              </Box>
             </>
           ) : (
             <>

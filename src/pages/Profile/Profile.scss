@@ -284,19 +284,50 @@
   max-width: 620px;
 }
 .walletCard {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--color-wallet-border);
   border-radius: 18px;
   background: var(--color-wallet-surface);
   color: var(--color-wallet-text);
   box-shadow: 0 14px 38px var(--color-wallet-shadow);
+  animation: walletCardIn 0.55s var(--motion-ease-out) both;
+}
+.walletCard::before {
+  position: absolute;
+  top: -180px;
+  right: -100px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(
+    circle,
+    var(--color-wallet-glow),
+    transparent 68%
+  );
+  content: "";
+  opacity: 0.8;
+  pointer-events: none;
 }
 .walletHero {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 14px;
   align-items: center;
-  padding: 22px 20px;
+  position: relative;
+  padding: 26px 24px;
+}
+.hbxCoinWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.walletPulse {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-wallet-pulse);
+  border-radius: 50%;
+  animation: walletPulse 2.5s ease-out infinite;
 }
 .hbxCoin {
   width: 52px;
@@ -312,6 +343,11 @@
   color: var(--color-paper);
   font-size: 25px;
   font-weight: 900;
+  box-shadow: 0 10px 22px var(--color-wallet-coin-shadow);
+  z-index: 1;
+}
+.walletIdentity {
+  min-width: 0;
 }
 .walletTitle {
   font-size: 1.35rem !important;
@@ -322,21 +358,62 @@
   color: var(--color-wallet-muted);
   font-size: 0.78rem !important;
 }
+.walletLiveBadge,
+.walletRate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  border: 1px solid var(--color-wallet-pill-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-wallet-pill-surface);
+  color: var(--color-wallet-row);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.03em;
+  padding: 4px 8px;
+}
+.walletLiveBadge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-wallet-success-glow);
+}
 .walletBalance {
   text-align: right;
 }
+.walletBalanceLabel,
+.walletConnectionLabel {
+  color: var(--color-wallet-muted);
+  font-size: 0.68rem !important;
+  font-weight: var(--font-weight-semibold) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .walletBalanceValue {
-  font-size: 1.35rem !important;
+  font-size: clamp(1.35rem, 4vw, 1.9rem) !important;
   font-weight: 800 !important;
 }
 .walletBreakdown {
-  padding: 18px 20px;
+  position: relative;
+  padding: 20px 24px;
   border-top: 1px solid var(--color-wallet-divider);
   border-bottom: 1px solid var(--color-wallet-divider);
+}
+.walletBreakdownHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 .walletSectionTitle {
   margin-bottom: 12px !important;
   font-weight: 800 !important;
+}
+.walletRate {
+  margin-top: 0;
+  color: var(--color-wallet-text);
 }
 .walletRow {
   display: flex;
@@ -344,6 +421,18 @@
   gap: 16px;
   padding: 10px 0;
   color: var(--color-wallet-row);
+}
+.walletRewardLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.walletRewardLabel svg {
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+.walletRewardAmount {
+  color: var(--color-wallet-reward) !important;
 }
 .walletRow strong {
   color: var(--color-paper);
@@ -354,7 +443,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 18px 20px 8px;
+  justify-content: space-between;
+  padding: 18px 24px 8px;
 }
 .walletConnectState {
   flex-wrap: wrap;
@@ -370,27 +460,146 @@
   color: var(--color-wallet-info-text) !important;
 }
 .walletAddressText {
-  flex: 1;
   color: var(--color-wallet-address);
   font-family: monospace !important;
+  font-weight: var(--font-weight-semibold) !important;
 }
 .claimRewardsButton {
-  width: calc(100% - 40px);
-  margin: 14px 20px 8px !important;
+  width: calc(100% - 48px);
+  margin: 16px 24px 10px !important;
   min-height: 52px;
   background: var(--color-paper) !important;
   color: var(--color-ink) !important;
   font-weight: 800 !important;
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard) !important;
+}
+.claimRewardsButton:not(.Mui-disabled):hover {
+  box-shadow: 0 10px 22px var(--color-wallet-button-shadow) !important;
+  transform: translateY(-2px);
 }
 .claimRewardsButton.Mui-disabled {
   background: var(--color-wallet-disabled-surface) !important;
   color: var(--color-wallet-disabled-text) !important;
 }
+.claimProgress {
+  margin: 16px 24px 2px;
+  border: 1px solid var(--color-wallet-progress-border);
+  border-radius: var(--radius-md);
+  background: var(--color-wallet-progress-surface);
+  padding: 12px 14px;
+  animation: claimProgressIn var(--motion-duration-base) var(--motion-ease-out)
+    both;
+}
+.claimProgressComplete {
+  border-color: var(--color-wallet-success-border);
+}
+.claimProgressHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-wallet-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.claimProgressHeader svg {
+  color: var(--color-success);
+}
+.claimSteps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.claimStep {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  color: var(--color-wallet-muted);
+}
+.claimStep > span {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid var(--color-wallet-step-border);
+  border-radius: 50%;
+  font-size: 0.65rem;
+}
+.claimStep small {
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-semibold);
+}
+.claimStep.isActive {
+  color: var(--color-paper);
+}
+.claimStep.isActive > span {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  animation: claimStepPulse 1.1s ease-in-out infinite;
+}
+.claimStep.isComplete {
+  color: var(--color-wallet-text);
+}
+.claimStep.isComplete > span {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-paper);
+}
 .claimHint {
-  padding: 0 20px 20px;
+  padding: 0 24px 22px;
   color: var(--color-wallet-icon);
   font-size: 0.76rem !important;
   line-height: 1.5 !important;
+}
+@keyframes walletCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes walletPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes claimProgressIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes claimStepPulse {
+  50% {
+    box-shadow: 0 0 0 5px var(--color-wallet-step-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walletCard,
+  .walletPulse,
+  .claimProgress,
+  .claimStep.isActive > span {
+    animation: none;
+  }
+  .claimRewardsButton {
+    transition: none !important;
+  }
 }
 @media (max-width: 560px) {
   .walletHero {
@@ -400,6 +609,13 @@
     grid-column: 1/-1;
     text-align: left;
     padding-left: 66px;
+  }
+  .walletBreakdownHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .claimSteps {
+    grid-template-columns: 1fr;
   }
   .walletRow {
     font-size: 0.9rem;

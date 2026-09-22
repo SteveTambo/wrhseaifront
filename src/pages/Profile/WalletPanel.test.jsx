@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -27,6 +27,23 @@ vi.mock("../../components/Navbar/WalletDialog", () => ({
 import WalletPanel from "./WalletPanel";
 
 describe("WalletPanel rewards", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("explains when there are no rewards to claim", async () => {
+    const user = userEvent.setup();
+
+    render(<WalletPanel rewardPoints={0} />);
+    await user.click(screen.getByRole("button", { name: "Claim rewards" }));
+
+    expect(mocks.claimRewards).not.toHaveBeenCalled();
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "You have no rewards available to claim yet.",
+      "info",
+    );
+  });
+
   it("refreshes the displayed token balance after a successful claim", async () => {
     const user = userEvent.setup();
     mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });

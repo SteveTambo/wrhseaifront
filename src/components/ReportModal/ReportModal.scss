@@ -368,3 +368,129 @@
     max-width: calc(100vw - 32px);
   }
 }
+
+// Delete Account shares the Report dialog visual language so destructive
+// account actions don't fall back to stock MUI controls.
+.deleteAccountModal {
+  .deleteAccountModalIcon {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+}
+
+.deleteAccountFields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.deleteAccountField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > span {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #999;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1.5px solid #e2e2e2;
+    border-radius: 10px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 16px;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: #aaa;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+
+    &:disabled {
+      background: #f7f7f7;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.deleteAccountError,
+.deleteAccountWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.deleteAccountError {
+  margin-bottom: 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.deleteAccountWarning {
+  margin-bottom: 18px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+
+  svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+  }
+}
+
+.deleteAccountSubmitBtn {
+  background: #dc2626;
+  color: var(--color-paper);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.deleteAccountLoading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .deleteAccountModalButtons {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+}

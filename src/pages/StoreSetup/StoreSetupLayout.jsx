@@ -290,7 +290,7 @@ const StoreSetupLayout = () => {
             variant="contained"
             sx={{ mt: 1 }}
           >
-            Go to Payments setup
+            Add Key
           </Button>
         </Box>
       </Box>

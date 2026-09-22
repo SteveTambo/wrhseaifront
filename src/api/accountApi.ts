@@ -1,5 +1,4 @@
 import type { Account, MessageResponse } from "./authApi";
-import { config } from "../config";
 type TeamMember = {
   id: string;
   userId: string;
@@ -11,19 +10,10 @@ type TeamPayload =
   | TeamMember[]
   | { data?: TeamMember[]; members?: TeamMember[]; teamMembers?: TeamMember[] };
 import type { Identifier } from "./requestTypes";
-import axios from "axios";
-import { attachSessionExpiry } from "../lib/sessionExpiry";
-import { attachApiErrorNormalizer } from "../lib/apiError";
+import { PublicKey } from "@solana/web3.js";
+import { http as client } from "./httpClient";
 
-// withCredentials: true — the httpOnly token cookie authenticates these
-// calls, not a header this code has to attach.
-const client = axios.create({
-  baseURL: config.apiUrl,
-  withCredentials: true,
-  timeout: 15000,
-});
-attachSessionExpiry(client);
-attachApiErrorNormalizer(client);
+const MAX_TEAM_PAGES = 1000;
 
 export async function fetchAccount() {
   const { data } = await client.get<Account>("/account/me");
@@ -78,12 +68,17 @@ export async function fetchTeamMembers() {
   const members: TeamMember[] = [];
   // Sharing needs the complete team, while the profile uses explicit pages.
   for (let page = 1; ; page += 1) {
+    if (page > MAX_TEAM_PAGES) {
+      throw new Error("Team member pagination exceeded the safety limit.");
+    }
     const result = await fetchTeamMembersPage({ page, pageSize: 100 });
     members.push(...result.members);
-    if (
-      result.members.length === 0 ||
-      page * result.pageSize >= result.totalCount
-    ) {
+    if (result.members.length === 0) {
+      return members;
+    }
+    if (result.hasPaginationMetadata && result.totalCount !== undefined) {
+      if (page * result.pageSize >= result.totalCount) return members;
+    } else if (result.members.length < result.pageSize) {
       return members;
     }
   }
@@ -94,19 +89,57 @@ export async function fetchTeamMembersPage({
   pageSize = 20,
   productId,
 }: { page?: number; pageSize?: number; productId?: Identifier } = {}) {
-  const { data } = await client.get<{
-    data: TeamMember[];
-    page?: number;
-    pageSize?: number;
-    totalCount?: number;
-  }>("/account/team", {
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(pageSize) ||
+    pageSize < 1
+  ) {
+    throw new Error("Invalid team pagination metadata.");
+  }
+  const { data } = await client.get<
+    TeamPayload & {
+      page?: number;
+      pageSize?: number;
+      totalCount?: number;
+    }
+  >("/account/team", {
     params: { page, pageSize, productId: productId || undefined },
   });
+  if (!data || (typeof data !== "object" && !Array.isArray(data))) {
+    throw new Error("Invalid team response.");
+  }
+  const members = normalizeMemberList(data);
+  const responsePage = Array.isArray(data) ? undefined : data.page;
+  const responsePageSize = Array.isArray(data) ? undefined : data.pageSize;
+  const responseTotalCount = Array.isArray(data) ? undefined : data.totalCount;
+  if (
+    responsePage !== undefined &&
+    (!Number.isInteger(responsePage) || responsePage < 1)
+  ) {
+    throw new Error("Invalid team pagination metadata.");
+  }
+  if (
+    responsePageSize !== undefined &&
+    (!Number.isInteger(responsePageSize) || responsePageSize <= 0)
+  ) {
+    throw new Error("Invalid team pagination metadata.");
+  }
+  if (
+    responseTotalCount !== undefined &&
+    (!Number.isInteger(responseTotalCount) || responseTotalCount < 0)
+  ) {
+    throw new Error("Invalid team pagination metadata.");
+  }
   return {
-    members: normalizeMemberList(data),
-    page: data.page || page,
-    pageSize: data.pageSize || pageSize,
-    totalCount: data.totalCount || 0,
+    members,
+    page: responsePage || page,
+    pageSize: responsePageSize || pageSize,
+    totalCount: responseTotalCount,
+    hasPaginationMetadata:
+      responsePage !== undefined ||
+      responsePageSize !== undefined ||
+      responseTotalCount !== undefined,
   };
 }
 
@@ -125,13 +158,25 @@ export async function removeTeamMember(teamMemberId: Identifier) {
   return data;
 }
 
-export async function claimRewards(walletAddress: string) {
+export async function claimRewards(
+  walletAddress: string,
+  idempotencyKey = crypto.randomUUID(),
+) {
+  try {
+    new PublicKey(walletAddress);
+  } catch {
+    throw new Error("Invalid wallet address.");
+  }
   const { data } = await client.post<{
     claimId: string;
     points: number;
     hbxAmount: number;
     signature: string;
     rewardPoints: number;
-  }>("/account/rewards/claim", { walletAddress }, { timeout: 30000 });
+  }>(
+    "/account/rewards/claim",
+    { walletAddress, idempotencyKey },
+    { timeout: 30000 },
+  );
   return data;
 }

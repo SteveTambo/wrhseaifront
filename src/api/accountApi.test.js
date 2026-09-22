@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("axios", () => ({ default: { create: () => mocks } }));
-vi.mock("../lib/sessionExpiry", () => ({ attachSessionExpiry: vi.fn() }));
-vi.mock("../lib/apiError", () => ({ attachApiErrorNormalizer: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock("./httpClient", () => ({ http: mocks }));
 
-import { fetchTeamMembers, fetchTeamMembersPage } from "./accountApi";
+import {
+  claimRewards,
+  fetchTeamMembers,
+  fetchTeamMembersPage,
+} from "./accountApi";
 
 beforeEach(() => vi.resetAllMocks());
 
@@ -79,5 +81,79 @@ describe("complete team list for product sharing", () => {
     expect(mocks.get).toHaveBeenCalledWith("/account/team", {
       params: { page: 2, pageSize: 20, productId: 7 },
     });
+  });
+
+  it("continues through full pages when totalCount is omitted", async () => {
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({
+      userId: `u${index}`,
+    }));
+    mocks.get
+      .mockResolvedValueOnce({
+        data: { data: firstPage },
+      })
+      .mockResolvedValueOnce({
+        data: { data: [] },
+      });
+
+    await expect(fetchTeamMembers()).resolves.toEqual(firstPage);
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects invalid pagination metadata", async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: [{ userId: "u1" }], pageSize: 0, totalCount: 1 },
+    });
+
+    await expect(fetchTeamMembersPage()).rejects.toThrow(
+      "Invalid team pagination metadata.",
+    );
+  });
+
+  it("rejects invalid requested pagination values", async () => {
+    await expect(fetchTeamMembersPage({ page: 0 })).rejects.toThrow(
+      "Invalid team pagination metadata.",
+    );
+    expect(mocks.get).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed team responses", async () => {
+    mocks.get.mockResolvedValue({ data: null });
+
+    await expect(fetchTeamMembersPage()).rejects.toThrow(
+      "Invalid team response.",
+    );
+  });
+
+  it("stops runaway pagination at the safety limit", async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: Array.from({ length: 100 }, () => ({ userId: "u1" })) },
+    });
+
+    await expect(fetchTeamMembers()).rejects.toThrow(
+      "Team member pagination exceeded the safety limit.",
+    );
+    expect(mocks.get).toHaveBeenCalledTimes(1000);
+  });
+
+  it("validates the wallet and sends an idempotency key for reward claims", async () => {
+    mocks.post.mockResolvedValue({ data: { claimId: "claim-1" } });
+
+    await claimRewards("11111111111111111111111111111111", "claim-attempt-1");
+
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/account/rewards/claim",
+      {
+        walletAddress: "11111111111111111111111111111111",
+        idempotencyKey: "claim-attempt-1",
+      },
+      { timeout: 30000 },
+    );
+  });
+
+  it("rejects an invalid wallet before making a claim request", async () => {
+    await expect(
+      claimRewards("not-a-wallet", "claim-attempt-2"),
+    ).rejects.toThrow("Invalid wallet address.");
+    expect(mocks.post).not.toHaveBeenCalled();
   });
 });

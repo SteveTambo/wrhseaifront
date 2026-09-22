@@ -307,7 +307,7 @@
 // MUI portal outside the .cart element.
 .hbx-pay-btn {
   background: var(--color-ink) !important;
-  color: var(--color-paper)fff !important;
+  color: var(--color-paper) fff !important;
   text-transform: none !important;
   font-weight: 600 !important;
   font-size: 15px !important;
@@ -725,6 +725,25 @@
       background: var(--color-ink) !important;
       opacity: 0.85;
     }
+  }
+}
+
+// The final checkout action is handled by the IVANA payments engine. Keep
+// its mark visible beside the action label, as it was before the checkout
+// dialog was split into separate method/details components.
+.paymentDoneBtn--ivana {
+  .MuiButton-startIcon {
+    margin-right: 8px;
+  }
+
+  .paymentDoneBtn__ivanaLogo {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    padding: 3px 5px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
   }
 }
 

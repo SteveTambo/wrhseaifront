@@ -166,7 +166,12 @@ const Signup = () => {
                 Email confirmed. You can now log in.
               </Alert>
               <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-                <Button component={Link} to="/login" variant="contained">
+                <Button
+                  component={Link}
+                  to="/login"
+                  variant="contained"
+                  className="signupLoginButton"
+                >
                   Log in
                 </Button>
               </Box>

@@ -52,6 +52,18 @@ function StoreAvatar({ store, size = 40, className = "" }) {
   );
 }
 
+function formatMessageTimestamp(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
 function MessageGraphic() {
   return (
     <div className="merchantMessagesGraphic" aria-hidden="true">
@@ -376,17 +388,32 @@ function Messages() {
                 </div>
               </div>
               <div className="merchantConversationMessages">
-                {selected.messages.map((message) => (
-                  <div
-                    className={`merchantMessageBubble${message.senderId === currentUser?.id ? " isMine" : ""}`}
-                    key={message.id}
-                  >
-                    {message.text}
-                  </div>
-                ))}
+                {selected.messages.map((message) => {
+                  const isMine = message.senderId === currentUser?.id;
+                  const timestamp = formatMessageTimestamp(message.createdAt);
+
+                  return (
+                    <div
+                      className={`merchantMessage${isMine ? " isMine" : ""}`}
+                      key={message.id}
+                    >
+                      <div className="merchantMessageBubble">
+                        {message.text}
+                      </div>
+                      {timestamp && (
+                        <time
+                          className="merchantMessageTimestamp"
+                          dateTime={message.createdAt}
+                        >
+                          {timestamp}
+                        </time>
+                      )}
+                    </div>
+                  );
+                })}
                 {sending && (
-                  <div className="merchantMessageBubble merchantMessageBubble--pending">
-                    Sending...
+                  <div className="merchantMessage merchantMessage--pending isMine">
+                    <div className="merchantMessageBubble">Sending...</div>
                   </div>
                 )}
                 <span ref={messagesEndRef} aria-hidden="true" />

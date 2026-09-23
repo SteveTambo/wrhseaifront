@@ -1,0 +1,47 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import CategoryCarousel from "./CategoryCarousel";
+
+describe("CategoryCarousel", () => {
+  it("fills the ribbon with add-category placeholders when fewer than four categories exist", async () => {
+    const onSelect = vi.fn();
+    const onAddCategory = vi.fn();
+
+    render(
+      <CategoryCarousel
+        categories={[{ id: "cat-1", title: "Shirts" }]}
+        activeId={null}
+        onSelect={onSelect}
+        onAddCategory={onAddCategory}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("button", { name: /add category/i }),
+    ).toHaveLength(3);
+
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /add category/i })[0],
+    );
+    expect(onAddCategory).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses area-specific coming-soon placeholders that stay disabled and fill the ribbon", () => {
+    render(
+      <CategoryCarousel
+        variant="area"
+        categories={[{ id: "cat-1", title: "Shirts" }]}
+        activeId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    const placeholders = screen.getAllByRole("button", {
+      name: /coming soon/i,
+    });
+    expect(placeholders).toHaveLength(3);
+    expect(placeholders[0]).toBeDisabled();
+  });
+});

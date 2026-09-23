@@ -38,6 +38,7 @@ vi.mock("../../lib/cloudinaryImage", () => ({
 
 vi.mock("../../redux/authSlice", () => ({
   selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
+  selectCurrentUser: (state) => state?.auth?.user ?? null,
 }));
 
 vi.mock("react-redux", () => ({

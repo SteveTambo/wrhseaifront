@@ -15,6 +15,18 @@ export function buildSolscanTxUrl(signature) {
   return url.toString();
 }
 
+export function getSolanaWsEndpoint(rpcUrl) {
+  const url = new URL(rpcUrl);
+  if (url.hostname.endsWith(".g.alchemy.com")) {
+    url.hostname = url.hostname.replace(
+      /\.g\.alchemy\.com$/,
+      ".streaming.alchemy.com",
+    );
+  }
+  url.protocol = "wss:";
+  return url.toString();
+}
+
 export function getSolanaClusterConfig() {
   return {
     cluster: SOLANA_CLUSTER,

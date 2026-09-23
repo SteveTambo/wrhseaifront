@@ -1,0 +1,20 @@
+import React from "react";
+import { useSelector } from "react-redux";
+import { selectCurrentUser, selectIsAuthenticated } from "../redux/authSlice";
+
+// The server cannot read redux-persist's browser storage. Keep auth-dependent
+// markup signed out until the first client commit so hydration starts from the
+// same tree on both sides, then reveal the restored session.
+export default function useHydratedAuth() {
+  const user = useSelector(selectCurrentUser);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const [hydrated, setHydrated] = React.useState(false);
+
+  React.useEffect(() => setHydrated(true), []);
+
+  return {
+    hydrated,
+    user: hydrated ? user : null,
+    isAuthenticated: hydrated && isAuthenticated,
+  };
+}

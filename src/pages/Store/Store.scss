@@ -4,7 +4,7 @@
   &.storeNotFound {
     padding: 60px;
     text-align: center;
-    color: gray;
+    color: var(--color-ink-muted);
   }
 
   .storeBanner {
@@ -21,16 +21,16 @@
       align-items: center;
       gap: 16px;
       padding: 20px 50px;
-      background: rgba(0, 0, 0, 0.45);
+      background: color-mix(in srgb, var(--color-ink) 45%, transparent);
       width: 100%;
-      color: white;
+      color: var(--color-paper);
 
       .storeLogo {
         width: 64px;
         height: 64px;
         border-radius: 50%;
         object-fit: cover;
-        background: white;
+        background: var(--color-paper);
       }
 
       h1 {
@@ -50,7 +50,7 @@
         gap: 6px;
         margin-top: 8px;
         font-size: 0.85rem;
-        color: white;
+        color: var(--color-paper);
         opacity: 0.85;
         text-decoration: none;
         width: fit-content;
@@ -97,7 +97,7 @@
           max-width: 190px;
           padding: 3px 8px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.16);
+          background: color-mix(in srgb, var(--color-paper) 16%, transparent);
           font-size: 0.7rem;
           line-height: 1.25;
           text-align: center;
@@ -110,8 +110,9 @@
         gap: 4px;
         flex-shrink: 0;
         padding: 6px 12px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: color-mix(in srgb, var(--color-paper) 12%, transparent);
+        border: 1px solid
+          color-mix(in srgb, var(--color-paper) 30%, transparent);
         border-radius: 999px;
         color: var(--color-paper);
         font-size: 12px;
@@ -123,8 +124,8 @@
 
         @media (hover: hover) {
           &:hover {
-            background: rgba(239, 68, 68, 0.85);
-            border-color: #ef4444;
+            background: var(--color-brand-orange);
+            border-color: var(--color-brand-orange-hover);
           }
         }
       }
@@ -149,15 +150,15 @@
   .storeBody {
     padding: 0 50px 30px;
     display: flex;
-    gap: 30px;
+    gap: 32px;
 
     .left {
       flex: 1;
       position: sticky;
       height: fit-content;
       top: 50px;
-      background-color: #fafafa;
-      border: 1px solid #f0f0f0;
+      background-color: var(--color-chat-surface);
+      border: 1px solid var(--color-border);
       border-radius: 16px;
       padding: 26px 24px;
     }
@@ -165,6 +166,7 @@
     .right {
       flex: 3;
       min-width: 0;
+      padding-top: 8px;
     }
   }
 

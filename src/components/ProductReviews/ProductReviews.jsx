@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { selectCurrentUser } from "../../redux/authSlice";
+import useHydratedAuth from "../../hooks/useHydratedAuth";
 import {
   fetchMyProductReview,
   fetchProductReviews,
@@ -58,7 +57,7 @@ function Stars({ value, interactive = false, onChange }) {
 }
 
 export default function ProductReviews({ productId }) {
-  const user = useSelector(selectCurrentUser);
+  const { hydrated, user } = useHydratedAuth();
   const [reviewList, setReviewList] = React.useState({
     reviews: [],
     averageRating: null,
@@ -78,6 +77,7 @@ export default function ProductReviews({ productId }) {
   const [deleteError, setDeleteError] = React.useState("");
 
   React.useEffect(() => {
+    if (!hydrated) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -103,7 +103,7 @@ export default function ProductReviews({ productId }) {
     return () => {
       active = false;
     };
-  }, [productId, user, reloadKey]);
+  }, [hydrated, productId, user, reloadKey]);
 
   const submit = async (event) => {
     event.preventDefault();

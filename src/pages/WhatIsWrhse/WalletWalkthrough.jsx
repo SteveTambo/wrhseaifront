@@ -14,7 +14,7 @@ export default function WalletWalkthrough({ countries }) {
             <p>
               Checkout is a transfer you sign yourself. Connect Phantom or
               Solflare on the web, or your Mobile Wallet on Android, approve the
-              payment, and it settles on Solana devnet in a couple of seconds.
+              payment, and it settles on Solana mainnet in a couple of seconds.
             </p>
           </Reveal>
           <Reveal className="wiwLead" delay={220}>
@@ -238,7 +238,7 @@ export default function WalletWalkthrough({ countries }) {
               </span>
               <span className="wiwHandoffPayRow">
                 <em>Network</em>
-                <i>Solana devnet</i>
+                <i>Solana mainnet</i>
               </span>
               <span className="wiwHandoffPayRow">
                 <em>Network fee</em>

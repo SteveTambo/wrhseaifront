@@ -214,6 +214,7 @@ const Area = () => {
       </div>
 
       <CategoryCarousel
+        variant="area"
         categories={categories}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}

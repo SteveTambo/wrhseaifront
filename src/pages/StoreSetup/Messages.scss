@@ -4,53 +4,26 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 24px;
-  border: 1px solid #eeeeee;
-  border-radius: 16px;
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-chat-border);
+  border-radius: var(--radius-lg);
   background: var(--color-paper);
+  color: var(--color-ink);
   text-align: center;
+  box-shadow: 0 10px 30px var(--color-chat-shadow);
 
   h2 {
-    margin: 14px 0 8px;
-    font-weight: 800;
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.02em;
   }
-
-  p {
-    max-width: 380px;
-    margin: 0;
-    color: #777;
-    line-height: 1.6;
-  }
-}
-
-.merchantMessagesIcon {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border-radius: 16px;
-  color: #0b4a5e;
-  background: #eaf7fb;
-
-  svg {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-.merchantMessagesKicker {
-  margin-top: 20px;
-  color: #888;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .merchantMessages--inbox {
   display: block;
   min-height: 520px;
-  padding: 24px;
+  padding: var(--space-6);
   text-align: left;
 }
 
@@ -58,71 +31,124 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #0b4a5e;
-
-  h2 {
-    margin: 4px 0 0;
-  }
 
   > svg {
     width: 28px;
     height: 28px;
+    padding: var(--space-2);
+    box-sizing: content-box;
+    border-radius: var(--radius-md);
+    color: var(--color-brand-orange);
+    background: var(--color-brand-orange-soft);
   }
 }
 
+.merchantMessagesKicker {
+  color: var(--color-ink-faint);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .merchantMessagesError {
-  margin: 16px 0 0;
-  color: #a33a2b;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-chat-error-border);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  background: var(--color-chat-error-surface);
   font-size: 13px;
+
+  svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .merchantMessagesLayout {
   display: grid;
-  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.6fr);
-  gap: 16px;
-  min-height: 390px;
-  margin-top: 22px;
+  grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.6fr);
+  gap: var(--space-4);
+  min-height: 410px;
+  margin-top: var(--space-5);
 }
 
 .merchantConversationList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   overflow-y: auto;
+  padding: 2px;
+}
+
+.merchantConversationRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+
+  .merchantConversation {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .merchantConversation {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 12px;
-  border: 1px solid #eeeeee;
-  border-radius: 10px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-chat-border);
+  border-radius: var(--radius-md);
   background: var(--color-paper);
-  color: #222;
+  color: var(--color-ink-light);
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
 
-  &:hover,
+  &:hover {
+    border-color: var(--color-chat-border-strong);
+    background: var(--color-chat-hover);
+  }
+
   &.isSelected {
-    border-color: #b9e5f0;
-    background: #f2fbfd;
+    border-color: var(--color-brand-orange-soft);
+    background: var(--color-chat-active);
+    box-shadow: inset 3px 0 0 var(--color-brand-orange);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-brand-orange-soft);
+    outline-offset: 2px;
   }
 }
 
-.merchantConversationContent {
+.merchantConversationContent,
+.merchantConversationTitleRow {
   display: flex;
   align-items: center;
+}
+
+.merchantConversationContent {
   gap: 10px;
   width: 100%;
 }
 
-.merchantConversationMeta {
+.merchantConversationMeta,
+.merchantConversationTitleText {
   display: flex;
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 
   strong,
   span {
@@ -133,13 +159,14 @@
   }
 
   strong {
+    color: var(--color-ink);
     font-size: 13px;
+    font-weight: var(--font-weight-semibold);
   }
 
   span {
-    width: 100%;
-    color: #888;
-    font-size: 12px;
+    color: var(--color-ink-faint);
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -148,15 +175,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid var(--color-chat-border);
   border-radius: 50%;
   object-fit: cover;
-  background: #eaf7fb;
-  color: #0b4a5e;
-  border: 1px solid rgba(11, 74, 94, 0.12);
+  background: var(--color-chat-active);
+  color: var(--color-brand-orange);
+  box-shadow: var(--shadow-sm);
 }
 
 .merchantStoreAvatar--fallback {
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.04em;
 }
 
@@ -164,95 +192,123 @@
   margin-right: 10px;
 }
 
-.merchantConversationTitleRow {
-  display: flex;
-  align-items: center;
-}
-
-.merchantConversationTitleText {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-
-  strong,
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
 .merchantConversationPanel {
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #eeeeee;
-  border-radius: 12px;
-  background: #fafcfd;
+  border: 1px solid var(--color-chat-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-chat-surface);
+  box-shadow: 0 8px 24px var(--color-chat-shadow);
 }
 
 .merchantConversationTitle {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 14px 16px;
-  border-bottom: 1px solid #eeeeee;
-
-  span {
-    color: #888;
-    font-size: 12px;
-  }
+  padding: 14px var(--space-4);
+  border-bottom: 1px solid var(--color-chat-border);
+  background: var(--color-paper);
+  backdrop-filter: blur(12px);
 }
 
 .merchantConversationMessages {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
   overflow-y: auto;
-  padding: 18px;
+  padding: var(--space-5);
+  background:
+    radial-gradient(
+      circle at 90% 8%,
+      var(--color-chat-active),
+      transparent 30%
+    ),
+    var(--color-chat-surface);
 }
 
-.merchantMessageBubble {
-  align-self: flex-start;
+.merchantMessage {
+  display: flex;
   max-width: 78%;
-  padding: 10px 13px;
-  border-radius: 12px 12px 12px 3px;
-  background: var(--color-paper);
-  color: #333;
-  font-size: 14px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  align-self: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  animation: merchant-message-enter var(--motion-duration-base)
+    var(--motion-ease-out) both;
 
   &.isMine {
     align-self: flex-end;
-    border-radius: 12px 12px 3px 12px;
-    background: #dff6ff;
-    color: #0b4a5e;
+    align-items: flex-end;
   }
+
+  &--pending {
+    opacity: 0.7;
+    animation: merchant-message-pending 1.1s ease-in-out infinite;
+  }
+}
+
+.merchantMessageBubble {
+  padding: 10px 13px;
+  border: 1px solid var(--color-chat-border);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink-light);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 10px var(--color-chat-shadow);
+
+  .isMine & {
+    border-color: var(--color-chat-mine);
+    border-radius: var(--radius-lg) 4px var(--radius-lg) var(--radius-lg);
+    background: var(--color-chat-mine);
+    color: var(--color-chat-mine-text);
+    box-shadow: 0 5px 14px var(--color-brand-orange-soft);
+  }
+}
+
+.merchantMessageTimestamp {
+  padding: 0 var(--space-1);
+  color: var(--color-chat-timestamp);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
 }
 
 .merchantMessageComposer {
   display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-top: 1px solid #eeeeee;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-chat-border);
   background: var(--color-paper);
 
   input {
     min-width: 0;
     flex: 1;
-    border: 1px solid #e4e4e4;
-    border-radius: 8px;
-    padding: 10px 12px;
+    padding: 11px var(--space-3);
+    border: 1px solid var(--color-chat-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-chat-surface-soft);
+    color: var(--color-ink);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
+    transition:
+      border-color var(--motion-duration-fast) var(--motion-ease-standard),
+      box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+      background var(--motion-duration-fast) var(--motion-ease-standard);
+
+    &::placeholder {
+      color: var(--color-ink-faint);
+    }
 
     &:focus {
-      outline: 2px solid #b9e5f0;
-      outline-offset: 1px;
+      border-color: var(--color-brand-orange);
+      outline: none;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 3px var(--color-brand-orange-soft);
     }
   }
 
@@ -260,12 +316,25 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
+    width: 44px;
+    flex: 0 0 44px;
     border: 0;
-    border-radius: 8px;
-    background: #0b4a5e;
+    border-radius: var(--radius-md);
+    background: var(--color-brand-orange);
     color: var(--color-paper);
     cursor: pointer;
+    transition:
+      transform var(--motion-duration-fast) var(--motion-ease-standard),
+      opacity var(--motion-duration-fast) var(--motion-ease-standard);
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand-orange-soft);
+      outline-offset: 2px;
+    }
 
     &:disabled {
       cursor: not-allowed;
@@ -280,74 +349,19 @@
 }
 
 .merchantMessagesEmpty {
-  margin: auto;
-  color: #888;
-  font-size: 13px;
-}
-
-@media (max-width: 680px) {
-  .merchantMessages--inbox {
-    padding: 18px 14px;
-  }
-
-  .merchantMessagesLayout {
-    grid-template-columns: 1fr;
-  }
-
-  .merchantConversationList {
-    max-height: 180px;
-  }
-}
-
-.merchantMessagesError {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid #f0c7c0;
-  border-radius: 8px;
-  background: var(--color-paper)7f5;
-
-  svg {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.merchantConversationLoading {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #6f7d82;
-  font-size: 13px;
-}
-
-.merchantMessageBubble {
-  animation: merchant-message-enter 220ms ease-out both;
-
-  &--pending {
-    align-self: flex-end;
-    color: #6f7d82;
-    background: #eef7f9;
-    animation: merchant-message-pending 1.1s ease-in-out infinite;
-  }
-}
-
-.merchantMessagesEmpty {
   display: flex;
   max-width: 230px;
+  margin: auto;
   flex-direction: column;
   align-items: center;
   gap: 7px;
+  color: var(--color-ink-faint);
+  font-size: 13px;
   text-align: center;
 
   strong {
-    color: #3c4a4f;
-    font-size: 14px;
+    color: var(--color-ink-light);
+    font-size: var(--font-size-sm);
   }
 
   span:not(.merchantMessagesGraphicBack) {
@@ -360,11 +374,11 @@
   display: grid;
   width: 58px;
   height: 58px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   place-items: center;
-  border-radius: 18px;
-  color: #0b4a5e;
-  background: #eaf7fb;
+  border-radius: var(--radius-lg);
+  color: var(--color-brand-orange);
+  background: var(--color-brand-orange-soft);
 
   svg {
     position: relative;
@@ -381,8 +395,19 @@
   width: 10px;
   height: 10px;
   border: 2px solid currentColor;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   opacity: 0.35;
+}
+
+.merchantConversationLoading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: 13px;
 }
 
 .merchantSpinner {
@@ -397,7 +422,57 @@
   &--large {
     width: 26px;
     height: 26px;
-    color: #0b4a5e;
+    color: var(--color-brand-orange);
+  }
+}
+
+.merchantConversationDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  flex: 0 0 34px;
+  border: 1px solid var(--color-chat-border);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink-faint);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-chat-error-border);
+    color: var(--color-error);
+    background: var(--color-chat-error-surface);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.merchantConversationPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 2px 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+
+  button {
+    padding: 6px var(--space-2);
+    border: 1px solid var(--color-chat-border-strong);
+    border-radius: 7px;
+    background: var(--color-paper);
+    color: var(--color-ink-light);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
   }
 }
 
@@ -406,7 +481,12 @@
 .merchantConversationSkeleton,
 .merchantSkeletonBubbles span,
 .merchantSkeletonComposer {
-  background: linear-gradient(100deg, #edf1f2 20%, #f8fafb 38%, #edf1f2 56%);
+  background: linear-gradient(
+    100deg,
+    var(--color-chat-surface-soft) 20%,
+    var(--color-paper) 38%,
+    var(--color-chat-surface-soft) 56%
+  );
   background-size: 220% 100%;
   animation: merchant-skeleton 1.35s ease-in-out infinite;
 }
@@ -419,15 +499,17 @@
     width: 96px;
     height: 12px;
   }
+
   &--title {
     width: 126px;
     height: 28px;
     margin-top: 6px;
   }
+
   &--conversationTitle {
     width: 150px;
     height: 16px;
-    margin: 16px;
+    margin: var(--space-4);
   }
 }
 
@@ -441,16 +523,16 @@
   display: flex;
   height: 68px;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 12px;
-  border-radius: 10px;
+  gap: var(--space-2);
+  padding: 14px var(--space-3);
+  border-radius: var(--radius-md);
 
   span {
     display: block;
     width: 65%;
     height: 11px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
 
     &:last-child {
       width: 90%;
@@ -465,19 +547,20 @@
 .merchantSkeletonBubbles {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 28px 18px;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5);
 
   span {
     display: block;
     width: 48%;
     height: 34px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
 
     &:nth-child(2) {
       align-self: flex-end;
       width: 60%;
     }
+
     &:nth-child(3) {
       width: 38%;
     }
@@ -488,7 +571,7 @@
   display: block;
   height: 42px;
   margin: 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 @keyframes merchant-spin {
@@ -496,32 +579,64 @@
     transform: rotate(360deg);
   }
 }
+
 @keyframes merchant-skeleton {
   0%,
   100% {
     background-position: 100% 0;
   }
+
   50% {
     background-position: 0 0;
   }
 }
+
 @keyframes merchant-message-enter {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
+
 @keyframes merchant-message-pending {
   0%,
   100% {
     opacity: 0.55;
   }
+
   50% {
     opacity: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .merchantMessages--inbox {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .merchantMessagesLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .merchantConversationList {
+    max-height: 190px;
+  }
+
+  .merchantConversationPanel {
+    min-height: 430px;
+  }
+
+  .merchantConversationMessages {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .merchantMessage {
+    max-width: 86%;
   }
 }
 
@@ -532,69 +647,7 @@
   .merchantConversationSkeleton,
   .merchantSkeletonBubbles span,
   .merchantSkeletonComposer,
-  .merchantMessageBubble {
+  .merchantMessage {
     animation: none;
-  }
-}
-
-.merchantConversationRow {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-
-  .merchantConversation {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.merchantConversationDelete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  flex: 0 0 34px;
-  border: 1px solid #eeeeee;
-  border-radius: 10px;
-  background: var(--color-paper);
-  color: #8b8b8b;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    border-color: #efc4c4;
-    color: #b42318;
-    background: var(--color-paper)7f7;
-  }
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.merchantConversationPagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 2px 0;
-  color: #777;
-  font-size: 12px;
-
-  button {
-    padding: 6px 8px;
-    border: 1px solid #e4e4e4;
-    border-radius: 7px;
-    background: var(--color-paper);
-    color: #333;
-    font: inherit;
-    cursor: pointer;
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.45;
-    }
   }
 }

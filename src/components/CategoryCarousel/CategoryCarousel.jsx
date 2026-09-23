@@ -16,30 +16,59 @@ import "./CategoryCarousel.scss";
 // here so Area.jsx can reuse it for an area's cross-store categories
 // without duplicating the carousel/tile markup.
 const CATEGORY_SCROLL_STEP = 340;
+const MIN_CATEGORY_SLOT_COUNT = 4;
 
-const CategoryCarousel = ({ categories, activeId, onSelect }) => {
+const CategoryCarousel = ({
+  categories,
+  activeId,
+  onSelect,
+  onAddCategory,
+  variant = "store",
+}) => {
   const scrollerRef = useRef(null);
-
-  if (!categories || categories.length === 0) return null;
+  const visibleCategories = categories || [];
+  const maxFilledSlots = Math.max(
+    MIN_CATEGORY_SLOT_COUNT,
+    visibleCategories.length,
+  );
+  const isAreaVariant = variant === "area";
+  const displayCategories = [
+    ...visibleCategories,
+    ...Array.from(
+      { length: Math.max(0, maxFilledSlots - visibleCategories.length) },
+      (_, index) => ({
+        id: isAreaVariant
+          ? `area-category-placeholder-${index}`
+          : `add-category-placeholder-${index}`,
+        title: isAreaVariant ? "Coming Soon" : "Add Category",
+        isPlaceholder: true,
+      }),
+    ),
+  ];
 
   const scroll = (direction) => {
-    scrollerRef.current?.scrollBy({ left: direction * CATEGORY_SCROLL_STEP, behavior: "smooth" });
+    scrollerRef.current?.scrollBy({
+      left: direction * CATEGORY_SCROLL_STEP,
+      behavior: "smooth",
+    });
   };
 
   return (
-    <div className="categoryCarousel">
-      {categories.length > 3 && (
-        <button
-          type="button"
-          className="categoryCarouselNav categoryCarouselNav--prev"
-          aria-label="Scroll categories left"
-          onClick={() => scroll(-1)}
-        >
-          <WestOutlinedIcon fontSize="inherit" />
-        </button>
-      )}
-
+    <div
+      className={`categoryCarousel ${isAreaVariant ? "categoryCarousel--area" : ""}`}
+    >
       <div className="categoryCarouselTiles" ref={scrollerRef}>
+        {displayCategories.length > 3 && (
+          <button
+            type="button"
+            className="categoryCarouselNav categoryCarouselNav--prev"
+            aria-label="Scroll categories left"
+            onClick={() => scroll(-1)}
+          >
+            <WestOutlinedIcon fontSize="inherit" />
+          </button>
+        )}
+
         <button
           type="button"
           className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
@@ -47,33 +76,68 @@ const CategoryCarousel = ({ categories, activeId, onSelect }) => {
         >
           <span className="categoryTileLabel">All</span>
         </button>
-        {categories.map((item) => (
+        {displayCategories.map((item) => {
+          if (item.isPlaceholder) {
+            const isAddPlaceholder = !isAreaVariant;
+            return (
+              <button
+                type="button"
+                key={item.id}
+                className={`categoryTile categoryTile--placeholder ${
+                  isAreaVariant
+                    ? "categoryTile--placeholder-area"
+                    : "categoryTile--placeholder-add"
+                }`}
+                onClick={isAddPlaceholder ? onAddCategory : undefined}
+                disabled={isAreaVariant}
+                aria-label={item.title}
+              >
+                <span
+                  className={`categoryTilePlaceholder ${
+                    isAddPlaceholder
+                      ? "categoryTilePlaceholder--add"
+                      : "categoryTilePlaceholder--coming-soon"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {isAddPlaceholder ? "+" : "Coming Soon"}
+                </span>
+                {!isAreaVariant && (
+                  <span className="categoryTileLabel">{item.title}</span>
+                )}
+              </button>
+            );
+          }
+
+          return (
+            <button
+              type="button"
+              key={item.id}
+              className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
+              onClick={() => onSelect(activeId === item.id ? null : item.id)}
+            >
+              {item.img ? (
+                <img src={item.img} alt="" />
+              ) : (
+                <span className="categoryTilePlaceholder">
+                  {item.title?.[0]}
+                </span>
+              )}
+              <span className="categoryTileLabel">{item.title}</span>
+            </button>
+          );
+        })}
+        {displayCategories.length > 3 && (
           <button
             type="button"
-            key={item.id}
-            className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
-            onClick={() => onSelect(activeId === item.id ? null : item.id)}
+            className="categoryCarouselNav categoryCarouselNav--next"
+            aria-label="Scroll categories right"
+            onClick={() => scroll(1)}
           >
-            {item.img ? (
-              <img src={item.img} alt="" />
-            ) : (
-              <span className="categoryTilePlaceholder">{item.title?.[0]}</span>
-            )}
-            <span className="categoryTileLabel">{item.title}</span>
+            <EastOutlinedIcon fontSize="inherit" />
           </button>
-        ))}
+        )}
       </div>
-
-      {categories.length > 3 && (
-        <button
-          type="button"
-          className="categoryCarouselNav categoryCarouselNav--next"
-          aria-label="Scroll categories right"
-          onClick={() => scroll(1)}
-        >
-          <EastOutlinedIcon fontSize="inherit" />
-        </button>
-      )}
     </div>
   );
 };

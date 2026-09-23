@@ -62,6 +62,7 @@ describe("Messages", () => {
           id: "message-1",
           senderId: "buyer-1",
           text: "Hi there",
+          createdAt: "2025-01-01T10:30:00.000Z",
         },
       ],
     });
@@ -85,5 +86,20 @@ describe("Messages", () => {
       "src",
       expect.stringContaining("res.cloudinary.com"),
     );
+  });
+  it("renders a timestamp below each dated message", async () => {
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const timestamp = await screen.findByText(
+      /10:30|1:30|12:30|11:30|9:30|8:30|7:30|6:30|5:30|4:30|3:30|2:30/,
+    );
+    expect(timestamp.tagName).toBe("TIME");
+    expect(timestamp).toHaveAttribute("datetime", "2025-01-01T10:30:00.000Z");
   });
 });

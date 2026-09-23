@@ -23,9 +23,11 @@ export default defineConfig({
       VITE_CREATE_INTENT_URL:
         "http://127.0.0.1:1337/api/webthree/create-payment-intent",
       VITE_PAYMENTS_API_URL: "http://127.0.0.1:1338/api",
-      VITE_SOLANA_CLUSTER: "devnet",
-      VITE_SOLANA_RPC: "https://api.devnet.solana.com",
-      VITE_USDC_MINT_ADDRESS: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      VITE_SOLANA_CLUSTER: "mainnet",
+      VITE_SOLANA_RPC:
+        "https://solana-mainnet.g.alchemy.com/v2/alch_A4zjtlnuzF3aMUYIyKxvb",
+      VITE_USDC_MINT_ADDRESS: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      VITE_HBX_MINT_ADDRESS: "HUYpjVt3CLaLzU7vonS4mRCP3RQ312c6SigjdESHpaJP",
       VITE_PUBLIC_SITE_URL: "http://127.0.0.1:4173",
       VITE_CLOUDINARY_CLOUD_NAME: "e2e",
       VITE_CLOUDINARY_UPLOAD_PRESET: "e2e",

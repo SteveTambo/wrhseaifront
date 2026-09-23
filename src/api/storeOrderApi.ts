@@ -14,14 +14,13 @@ export async function recordOrder(fields: OrderCreateInput) {
   return orderSchema.parse(data.data);
 }
 
-export async function fetchMyOrders({
-  status,
-  page,
-  pageSize,
-  search,
-}: OrderQuery = {}) {
+export async function fetchMyOrders(
+  { status, page, pageSize, search }: OrderQuery = {},
+  { signal }: { signal?: AbortSignal } = {},
+) {
   const { data } = await writeClient.get("/orders", {
     ...withAccount,
+    signal,
     params: { status, page, pageSize, search: search || undefined },
   });
   return paginatedOrdersSchema.parse({

@@ -3,6 +3,13 @@ import { http as client } from "./httpClient";
 
 const identifierSchema = z.union([z.string(), z.number()]);
 const nullableString = z.string().nullable().optional();
+const areaReferenceSchema = z
+  .object({
+    id: identifierSchema.optional(),
+    slug: z.string().optional(),
+    name: z.string().optional(),
+  })
+  .loose();
 
 export const storeProfileSchema = z
   .object({
@@ -12,6 +19,8 @@ export const storeProfileSchema = z
     logoUrl: nullableString,
     bannerUrl: nullableString,
     tenantSlug: z.string().optional(),
+    area: areaReferenceSchema.nullable().optional(),
+    areas: z.array(areaReferenceSchema).optional(),
     shippingScope: z.string().optional(),
     country: nullableString,
     isPublic: z.boolean().optional(),

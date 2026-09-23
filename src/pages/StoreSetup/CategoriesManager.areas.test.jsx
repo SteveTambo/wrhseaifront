@@ -94,9 +94,7 @@ describe("CategoriesManager — areas", () => {
       within(panel).getByLabelText("Area"),
       String(FASHION.id),
     );
-    await user.click(
-      within(panel).getByRole("button", { name: "Add" }),
-    );
+    await user.click(within(panel).getByRole("button", { name: "Add" }));
 
     await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
     expect(mocks.createCategory.mock.calls[0][0]).toEqual({
@@ -118,6 +116,32 @@ describe("CategoriesManager — areas", () => {
     expect(mocks.updateCategory).toHaveBeenCalledWith(11, {
       areaId: EVENTS.id,
     });
+    await waitFor(() =>
+      expect(within(group("Events")).getByText("Hoodies")).toBeInTheDocument(),
+    );
+  });
+
+  it("shows progress while moving a category between areas", async () => {
+    const user = userEvent.setup();
+    let resolveMove;
+    mocks.updateCategory.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveMove = () => resolve({ id: 11, areaId: EVENTS.id });
+        }),
+    );
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+
+    await user.selectOptions(
+      screen.getByLabelText('Area for "Hoodies"'),
+      String(EVENTS.id),
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Saving area...");
+    expect(screen.getByLabelText('Area for "Hoodies"')).toBeDisabled();
+
+    resolveMove();
     await waitFor(() =>
       expect(within(group("Events")).getByText("Hoodies")).toBeInTheDocument(),
     );

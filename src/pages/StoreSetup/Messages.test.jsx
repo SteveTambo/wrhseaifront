@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -9,6 +9,7 @@ import Messages from "./Messages";
 const mocks = vi.hoisted(() => ({
   fetchMerchantConversations: vi.fn(),
   createMerchantConversation: vi.fn(),
+  createMerchantConversationForUser: vi.fn(),
   fetchMerchantConversation: vi.fn(),
   deleteMerchantConversation: vi.fn(),
   sendMerchantMessage: vi.fn(),
@@ -101,5 +102,61 @@ describe("Messages", () => {
     );
     expect(timestamp.tagName).toBe("TIME");
     expect(timestamp).toHaveAttribute("datetime", "2025-01-01T10:30:00.000Z");
+  });
+
+  it("hides the 'New message' button outside the merchant route", async () => {
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/messages"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    await screen.findAllByRole("img", { name: /urban revolt/i });
+    expect(
+      screen.queryByRole("button", { name: /message a buyer/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets a merchant start a conversation with a buyer by username", async () => {
+    mocks.createMerchantConversationForUser.mockResolvedValue({
+      id: "conversation-2",
+      store: {
+        id: "store-1",
+        name: "Urban Revolt",
+        logoUrl: "https://res.cloudinary.com/example/upload/v123/logo.png",
+      },
+      buyer: { id: "buyer-2", username: "newbuyer" },
+      messages: [],
+    });
+
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/account/store/messages"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const newMessageBtn = await screen.findByRole("button", {
+      name: /message a buyer/i,
+    });
+    fireEvent.click(newMessageBtn);
+
+    const usernameInput = await screen.findByLabelText(/username/i);
+    fireEvent.change(usernameInput, { target: { value: "newbuyer" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: /start conversation/i }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.createMerchantConversationForUser).toHaveBeenCalledWith(
+        "newbuyer",
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: /message a buyer/i }),
+    ).toBeInTheDocument();
   });
 });

@@ -17,6 +17,13 @@ export async function createMerchantConversation(storeId) {
   return data.conversation;
 }
 
+export async function createMerchantConversationForUser(username) {
+  const { data } = await makeRequest.post("/merchant-messages/conversations", {
+    username,
+  });
+  return data.conversation;
+}
+
 export async function fetchMerchantConversation(id) {
   const { data } = await makeRequest.get(
     `/merchant-messages/conversations/${id}`,

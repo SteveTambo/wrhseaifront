@@ -41,6 +41,7 @@ vi.mock("@solana/web3.js", () => ({
 
 import cartReducer from "../redux/cartReducer";
 import authReducer from "../redux/authSlice";
+import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
 import usePaymentFlow from "./usePaymentFlow";
 
 const walletAddress = "wallet-address";
@@ -102,6 +103,19 @@ afterEach(() => {
 });
 
 describe("usePaymentFlow", () => {
+  it("requests a wallet balance refresh after payment verification", async () => {
+    const refreshListener = vi.fn();
+    window.addEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(refreshListener).toHaveBeenCalledTimes(1);
+    window.removeEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
+  });
+
   it("rebuilds the blockhash locally after an expired blockhash", async () => {
     mocks.connection.sendRawTransaction
       .mockRejectedValueOnce(new Error("blockhash not found"))

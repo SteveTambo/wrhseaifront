@@ -86,6 +86,7 @@ const ProductForm = () => {
   // while unknown, so the selector doesn't flip from one kind to the other
   // after the profile arrives.
   const [isEventsStore, setIsEventsStore] = useState(null);
+  const [isPublicStore, setIsPublicStore] = useState(null);
   const [storeLookupFailed, setStoreLookupFailed] = useState(false);
   // The store's areas, from the same profile lookup: a store in several
   // picks categories through a toggle per area (CategoryPicker.jsx).
@@ -154,6 +155,7 @@ const ProductForm = () => {
         const areas = store?.areas ?? (store?.area ? [store.area] : []);
         setStoreAreas(areas);
         setIsEventsStore(areas.some((a) => a.slug === EVENTS_AREA_SLUG));
+        setIsPublicStore(store?.isPublic === true);
       })
       // A merchant who hasn't set a profile yet legitimately has no area,
       // so falling back to "not an events store" is right for them. But a
@@ -347,7 +349,11 @@ const ProductForm = () => {
           // every write (rather than one being omitted) so a product that
           // stops being an event (its Events category unticked, or its store
           // leaving Events) has its stale stage cleared, not left behind.
-          type: isEventListing ? "normal" : form.type,
+          type: isEventListing
+            ? "normal"
+            : isPublicStore === true
+              ? form.type
+              : "normal",
           eventStage: isEventListing ? form.eventStage : null,
           eventDate: isEventListing ? form.eventDate : null,
           vendor: form.vendor,
@@ -636,11 +642,17 @@ const ProductForm = () => {
                           id="type"
                           value={form.type}
                           onChange={setField("type")}
+                          disabled={isPublicStore !== true}
                         >
                           <option value="normal">Normal</option>
                           <option value="featured">Featured</option>
                           <option value="trending">Trending</option>
                         </select>
+                        {isPublicStore !== true && (
+                          <span className="fieldHint">
+                            Private stores use Normal listings.
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>

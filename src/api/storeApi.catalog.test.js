@@ -28,6 +28,7 @@ import {
   fetchMyCategories,
   fetchMyProducts,
   fetchMySubCategories,
+  unshareProduct,
 } from "./storeApi";
 
 beforeEach(() => vi.clearAllMocks());
@@ -72,6 +73,14 @@ describe("storeApi catalog contracts", () => {
     await expect(fetchMyProducts()).resolves.toEqual([
       expect.objectContaining({ price: 10, quantity: 3 }),
     ]);
+  });
+
+  it("unshares one recipient through the authenticated product-share endpoint", async () => {
+    await unshareProduct(42, "user/with-space ");
+    expect(mocks.delete).toHaveBeenCalledWith(
+      "/products/42/share/user%2Fwith-space%20",
+      { withCredentials: true },
+    );
   });
 
   it("validates category and subcategory lists", async () => {

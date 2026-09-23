@@ -5,6 +5,7 @@ import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
+import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { config } from "../config";
 import {
   getStoredWalletId,
@@ -232,6 +233,8 @@ export default function useDonationPayment({
         showError("Payment could not be verified. Please contact support.");
         return false;
       }
+
+      requestWalletBalanceRefresh();
 
       await recordDonation({
         checkoutToken: checkoutTokenRef.current,

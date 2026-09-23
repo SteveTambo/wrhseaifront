@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import MarkChatUnreadOutlinedIcon from "@mui/icons-material/MarkChatUnreadOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import {
   createMerchantConversation,
+  createMerchantConversationForUser,
   fetchMerchantConversation,
   fetchMerchantConversations,
   deleteMerchantConversation,
@@ -16,6 +18,7 @@ import {
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import "./Messages.scss";
 
@@ -111,6 +114,11 @@ function MessagesSkeleton() {
 
 function Messages() {
   const PAGE_SIZE = 10;
+  const location = useLocation();
+  // Only the merchant-mounted route (/account/store/messages) can start a
+  // conversation with a buyer by username — the top-level /messages route
+  // is where a buyer messages a store, via the storeId flow instead.
+  const isMerchantView = location.pathname.startsWith("/account/store");
   const [searchParams] = useSearchParams();
   const currentUser = useSelector(selectCurrentUser);
   const [conversations, setConversations] = useState([]);
@@ -124,7 +132,16 @@ function Messages() {
   const [error, setError] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeUsername, setComposeUsername] = useState("");
+  const [composing, setComposing] = useState(false);
+  const [composeError, setComposeError] = useState(null);
   const messagesEndRef = useRef(null);
+  const composeUsernameRef = useRef(null);
+
+  useEffect(() => {
+    if (composeOpen) composeUsernameRef.current?.focus();
+  }, [composeOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -136,15 +153,38 @@ function Messages() {
         setConversations(items);
         setTotalCount(total);
         const requestedStoreId = Number(searchParams.get("storeId"));
+        const requestedUsername = searchParams.get("username");
         const requested = items.find(
           (item) => item.store.id === requestedStoreId,
+        );
+        const requestedByUsername = items.find(
+          (item) => item.buyer?.username === requestedUsername,
         );
         if (requested) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(requested.id));
+        } else if (requestedUsername && requestedByUsername) {
+          setOpening(true);
+          setSelected(await fetchMerchantConversation(requestedByUsername.id));
         } else if (requestedStoreId > 0) {
           setOpening(true);
           const created = await createMerchantConversation(requestedStoreId);
+          setSelected(created);
+          setConversations((current) => [
+            {
+              id: created.id,
+              store: created.store,
+              buyer: created.buyer,
+              updatedAt: created.updatedAt,
+              lastMessage:
+                created.messages?.[created.messages.length - 1] || null,
+            },
+            ...current,
+          ]);
+        } else if (requestedUsername) {
+          setOpening(true);
+          const created =
+            await createMerchantConversationForUser(requestedUsername);
           setSelected(created);
           setConversations((current) => [
             {
@@ -224,6 +264,44 @@ function Messages() {
     }
   };
 
+  const closeCompose = () => {
+    if (composing) return;
+    setComposeOpen(false);
+    setComposeUsername("");
+    setComposeError(null);
+  };
+
+  const handleCompose = async (event) => {
+    event.preventDefault();
+    const username = composeUsername.trim();
+    if (!username || composing) return;
+    setComposing(true);
+    setComposeError(null);
+    try {
+      const created = await createMerchantConversationForUser(username);
+      setSelected(created);
+      setConversations((current) => [
+        {
+          id: created.id,
+          store: created.store,
+          buyer: created.buyer,
+          updatedAt: created.updatedAt,
+          lastMessage: created.messages?.[created.messages.length - 1] || null,
+        },
+        ...current.filter((item) => item.id !== created.id),
+      ]);
+      setComposeOpen(false);
+      setComposeUsername("");
+    } catch (composeRequestError) {
+      setComposeError(
+        composeRequestError?.response?.data?.error?.message ||
+          "Could not start a conversation with that user.",
+      );
+    } finally {
+      setComposing(false);
+    }
+  };
+
   useEffect(() => {
     if (typeof messagesEndRef.current?.scrollIntoView === "function") {
       messagesEndRef.current.scrollIntoView({
@@ -271,7 +349,20 @@ function Messages() {
           <span className="merchantMessagesKicker">Merchant inbox</span>
           <h2>Messages</h2>
         </div>
-        <ForumOutlinedIcon aria-hidden="true" />
+        <div className="merchantMessagesHeaderActions">
+          {isMerchantView && (
+            <button
+              type="button"
+              className="merchantNewMessageBtn"
+              onClick={() => setComposeOpen(true)}
+              aria-label="Message a buyer"
+              title="Message a buyer"
+            >
+              <PersonAddAltOutlinedIcon fontSize="inherit" /> New message
+            </button>
+          )}
+          <ForumOutlinedIcon aria-hidden="true" />
+        </div>
       </div>
       {error && (
         <div className="merchantMessagesError" role="alert">
@@ -452,6 +543,55 @@ function Messages() {
         onConfirm={handleDeleteConversation}
         onClose={() => setPendingDelete(null)}
       />
+      {isMerchantView && composeOpen && (
+        <SharedDialog
+          open={composeOpen}
+          busy={composing}
+          onClose={closeCompose}
+          aria-label="Message a buyer"
+          slotProps={{ paper: { className: "merchantComposeDialog" } }}
+        >
+          <form className="merchantComposeForm" onSubmit={handleCompose}>
+            <h3>Message a buyer</h3>
+            <p>Enter their username to start a conversation.</p>
+            <input
+              ref={composeUsernameRef}
+              value={composeUsername}
+              onChange={(event) => setComposeUsername(event.target.value)}
+              placeholder="Username"
+              maxLength={100}
+              aria-label="Username"
+              disabled={composing}
+            />
+            {composeError && (
+              <div className="merchantComposeError" role="alert">
+                {composeError}
+              </div>
+            )}
+            <div className="merchantComposeButtons">
+              <button
+                type="button"
+                className="merchantComposeCancelBtn"
+                onClick={closeCompose}
+                disabled={composing}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="merchantComposeSubmitBtn"
+                disabled={composing || !composeUsername.trim()}
+              >
+                {composing ? (
+                  <span className="merchantSpinner" />
+                ) : (
+                  "Start conversation"
+                )}
+              </button>
+            </div>
+          </form>
+        </SharedDialog>
+      )}
     </section>
   );
 }

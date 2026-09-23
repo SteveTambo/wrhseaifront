@@ -25,6 +25,7 @@ vi.mock("../../components/Navbar/WalletDialog", () => ({
 }));
 
 import WalletPanel from "./WalletPanel";
+import { WALLET_BALANCE_REFRESH_EVENT } from "../../lib/walletBalanceEvents";
 
 describe("WalletPanel rewards", () => {
   beforeEach(() => {
@@ -46,6 +47,8 @@ describe("WalletPanel rewards", () => {
 
   it("refreshes the displayed token balance after a successful claim", async () => {
     const user = userEvent.setup();
+    const refreshListener = vi.fn();
+    window.addEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
     mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
     mocks.refreshHbxBalance.mockResolvedValue(undefined);
 
@@ -58,6 +61,8 @@ describe("WalletPanel rewards", () => {
     expect(mocks.refreshHbxBalance).toHaveBeenCalledWith(
       "5F4eA1exampleWalletAddress123456789",
     );
+    expect(refreshListener).toHaveBeenCalledTimes(1);
+    window.removeEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
   });
 
   it("keeps a successful claim separate from a delayed balance refresh", async () => {

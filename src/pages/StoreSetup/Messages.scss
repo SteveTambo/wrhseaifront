@@ -31,6 +31,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.merchantMessagesHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 
   > svg {
     width: 28px;
@@ -39,6 +45,35 @@
     box-sizing: content-box;
     border-radius: var(--radius-md);
     color: var(--color-brand-orange);
+    background: var(--color-brand-orange-soft);
+  }
+}
+
+.merchantNewMessageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px var(--space-3);
+  border: 1px solid var(--color-chat-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink-light);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-brand-orange);
     background: var(--color-brand-orange-soft);
   }
 }
@@ -572,6 +607,96 @@
   height: 42px;
   margin: 10px;
   border-radius: var(--radius-md);
+}
+
+.merchantComposeDialog {
+  width: 100%;
+  max-width: 360px;
+}
+
+.merchantComposeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+
+  h3 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-ink);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-ink-faint);
+    font-size: var(--font-size-sm);
+  }
+
+  input {
+    padding: 11px var(--space-3);
+    border: 1px solid var(--color-chat-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-chat-surface-soft);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--font-size-sm);
+
+    &::placeholder {
+      color: var(--color-ink-faint);
+    }
+
+    &:focus {
+      border-color: var(--color-brand-orange);
+      outline: none;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 3px var(--color-brand-orange-soft);
+    }
+  }
+}
+
+.merchantComposeError {
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-chat-error-border);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  background: var(--color-chat-error-surface);
+  font-size: 13px;
+}
+
+.merchantComposeButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+
+  button {
+    padding: 9px var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.merchantComposeCancelBtn {
+  background: var(--color-chat-surface-soft);
+  color: var(--color-ink-light);
+}
+
+.merchantComposeSubmitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 130px;
+  background: var(--color-brand-orange);
+  color: var(--color-paper);
 }
 
 @keyframes merchant-spin {

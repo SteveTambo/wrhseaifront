@@ -17,6 +17,20 @@
   --color-paper: #fff;
   --color-border: #e2e2e2;
 
+  // Merchant messaging surfaces.
+  --color-chat-surface: #fafafa;
+  --color-chat-surface-soft: #f6f6f6;
+  --color-chat-border: rgb(17 17 17 / 9%);
+  --color-chat-border-strong: rgb(17 17 17 / 14%);
+  --color-chat-hover: rgb(242 140 40 / 5%);
+  --color-chat-active: rgb(242 140 40 / 8%);
+  --color-chat-mine: #f28c28;
+  --color-chat-mine-text: #fff;
+  --color-chat-timestamp: rgb(17 17 17 / 52%);
+  --color-chat-shadow: rgb(17 17 17 / 6%);
+  --color-chat-error-surface: rgb(179 38 30 / 6%);
+  --color-chat-error-border: rgb(179 38 30 / 20%);
+
   // Semantic
   --color-error: #b3261e;
   --color-success: #2e7d32;

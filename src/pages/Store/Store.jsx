@@ -7,7 +7,11 @@ import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import List from "../../components/List/List";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
-import { fetchCatalog, fetchPrivateStore, fetchStore } from "../../api/marketplaceApi";
+import {
+  fetchCatalog,
+  fetchPrivateStore,
+  fetchStore,
+} from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
@@ -218,6 +222,7 @@ const Store = () => {
         categories={categories}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
+        onAddCategory={() => navigate("/account/store/categories")}
       />
 
       <div className="storeBody">

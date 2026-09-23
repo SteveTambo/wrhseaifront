@@ -611,7 +611,7 @@
 
 .merchantComposeDialog {
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   overflow: hidden;
   border: 1px solid var(--color-chat-border);
   border-radius: 22px !important;
@@ -623,8 +623,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-4);
+  padding: 28px;
   background:
     radial-gradient(
       circle at 100% 0,
@@ -647,9 +647,23 @@
 
 .merchantComposeIntro {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-1);
+  align-items: flex-start;
+  gap: var(--space-4);
+
+  h3 {
+    margin: 2px 0 4px;
+    font-size: clamp(1.25rem, 2vw, 1.45rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-ink-faint);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
 }
 
 .merchantComposeGraphic {
@@ -692,38 +706,41 @@
     height: 4px;
     animation-delay: 640ms;
   }
+}
 
-  h3 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-ink);
-  }
+.merchantComposeField {
+  display: grid;
+  gap: 7px;
 
-  p {
-    margin: 0;
-    color: var(--color-ink-faint);
-    font-size: var(--font-size-sm);
+  label {
+    color: var(--color-ink-light);
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
   }
 
   input {
     box-sizing: border-box;
     width: 100%;
-    padding: 11px var(--space-3);
+    min-height: 48px;
+    padding: 12px 14px;
     border: 1px solid var(--color-chat-border-strong);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--color-chat-surface-soft);
     color: var(--color-ink);
     font: inherit;
-    font-size: var(--font-size-sm);
+    font-size: 16px;
+    line-height: 1.4;
     transition:
       border-color var(--motion-duration-fast) var(--motion-ease-standard),
       box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
-      transform var(--motion-duration-fast) var(--motion-ease-standard),
       background var(--motion-duration-fast) var(--motion-ease-standard);
 
     &::placeholder {
       color: var(--color-ink-faint);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-ink-faint);
     }
 
     &:focus {
@@ -731,8 +748,13 @@
       outline: none;
       background: var(--color-paper);
       box-shadow: 0 0 0 3px var(--color-brand-orange-soft);
-      transform: translateY(-1px);
     }
+  }
+
+  span {
+    color: var(--color-ink-faint);
+    font-size: 12px;
+    line-height: 1.4;
   }
 }
 
@@ -749,6 +771,7 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
+  padding-top: var(--space-1);
 
   button {
     min-height: 44px;
@@ -770,6 +793,11 @@
 .merchantComposeCancelBtn {
   background: var(--color-chat-surface-soft);
   color: var(--color-ink-light);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--color-chat-border);
+  }
 }
 
 .merchantComposeSubmitBtn {

@@ -564,15 +564,23 @@ function Messages() {
                 <p>Enter their username to start a conversation.</p>
               </div>
             </div>
-            <input
-              ref={composeUsernameRef}
-              value={composeUsername}
-              onChange={(event) => setComposeUsername(event.target.value)}
-              placeholder="Username"
-              maxLength={100}
-              aria-label="Username"
-              disabled={composing}
-            />
+            <div className="merchantComposeField">
+              <label htmlFor="merchant-compose-username">Buyer username</label>
+              <input
+                id="merchant-compose-username"
+                ref={composeUsernameRef}
+                value={composeUsername}
+                onChange={(event) => setComposeUsername(event.target.value)}
+                placeholder="e.g. alex.morgan"
+                maxLength={100}
+                autoComplete="username"
+                aria-describedby="merchant-compose-hint"
+                disabled={composing}
+              />
+              <span id="merchant-compose-hint">
+                Use the username shown on the buyer&apos;s account.
+              </span>
+            </div>
             {composeError && (
               <div className="merchantComposeError" role="alert">
                 {composeError}

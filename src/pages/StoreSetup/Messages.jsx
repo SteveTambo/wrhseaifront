@@ -552,8 +552,18 @@ function Messages() {
           slotProps={{ paper: { className: "merchantComposeDialog" } }}
         >
           <form className="merchantComposeForm" onSubmit={handleCompose}>
-            <h3>Message a buyer</h3>
-            <p>Enter their username to start a conversation.</p>
+            <div className="merchantComposeIntro">
+              <div className="merchantComposeGraphic" aria-hidden="true">
+                <MessageGraphic />
+                <span className="merchantComposePulse merchantComposePulse--one" />
+                <span className="merchantComposePulse merchantComposePulse--two" />
+                <span className="merchantComposePulse merchantComposePulse--three" />
+              </div>
+              <div>
+                <h3>Message a buyer</h3>
+                <p>Enter their username to start a conversation.</p>
+              </div>
+            </div>
             <input
               ref={composeUsernameRef}
               value={composeUsername}
@@ -583,7 +593,10 @@ function Messages() {
                 disabled={composing || !composeUsername.trim()}
               >
                 {composing ? (
-                  <span className="merchantSpinner" />
+                  <>
+                    <span className="merchantSpinner" />
+                    <span>Starting...</span>
+                  </>
                 ) : (
                   "Start conversation"
                 )}

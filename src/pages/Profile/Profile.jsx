@@ -977,9 +977,10 @@ const Profile = () => {
             {teamAddAction.error}
           </Alert>
         )}
-        <form onSubmit={handleVerifyTeamMemberOtp}>
+        <form onSubmit={handleVerifyTeamMemberOtp} className="teamOtpForm">
           <TextField
             fullWidth
+            margin="normal"
             className="authCodeInput"
             label="6-digit code"
             value={teamOtpCode}
@@ -1012,7 +1013,7 @@ const Profile = () => {
             </button>
           </div>
         </form>
-        <Typography variant="body2" sx={{ mt: 2 }}>
+        <Typography variant="body2" className="teamOtpResendRow">
           Didn't get a code?{" "}
           <Link
             to="#"

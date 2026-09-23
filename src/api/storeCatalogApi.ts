@@ -42,6 +42,13 @@ export async function shareProduct(productId: Identifier, userId: string) {
   return data.data;
 }
 
+export async function unshareProduct(productId: Identifier, userId: string) {
+  await writeClient.delete(
+    `/products/${productId}/share/${encodeURIComponent(userId)}`,
+    withAccount,
+  );
+}
+
 export async function fetchProduct(
   id: Identifier,
   config: AxiosRequestConfig = {},

@@ -31,12 +31,14 @@ const mockFetchMyProducts = vi.fn();
 const mockFetchSharedProducts = vi.fn();
 const mockFetchProductsSharedByMe = vi.fn();
 const mockFetchTeamMembers = vi.fn();
+const mockUnshareProduct = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
   fetchMyProducts: (...args) => mockFetchMyProducts(...args),
   fetchSharedProducts: (...args) => mockFetchSharedProducts(...args),
   fetchProductsSharedByMe: (...args) => mockFetchProductsSharedByMe(...args),
   shareProduct: vi.fn(),
+  unshareProduct: (...args) => mockUnshareProduct(...args),
   deleteProduct: vi.fn(),
 }));
 
@@ -56,6 +58,7 @@ const LONG_TITLE =
 describe("ProductsList — 'Products I shared' title/badge layout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUnshareProduct.mockResolvedValue(undefined);
     mockFetchMyProducts.mockResolvedValue([]);
     mockFetchSharedProducts.mockResolvedValue([]);
     mockFetchTeamMembers.mockResolvedValue([]);
@@ -137,6 +140,35 @@ describe("ProductsList — 'Products I shared' title/badge layout", () => {
     const badge = within(heading).getByText("1");
     expect(badge).toHaveClass("storeSetupSharedProductBadge");
     expect(badge).toBeVisible();
+  });
+
+  it("removes only the selected recipient from a shared product", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Products I shared" }),
+    );
+    await user.click(
+      await screen.findByRole("button", {
+        name: `Remove ivanadevtest from ${LONG_TITLE}`,
+      }),
+    );
+
+    expect(mockUnshareProduct).toHaveBeenCalledWith(501, "u-1");
+    expect(screen.queryByText("ivanadevtest")).not.toBeInTheDocument();
+    expect(screen.getAllByText("stevetambo")).toHaveLength(2);
+    const remainingProduct = screen.getByRole("heading", { name: LONG_TITLE });
+    expect(remainingProduct).toBeInTheDocument();
+    expect(
+      remainingProduct
+        .closest(".storeSetupSharedProductCard")
+        .querySelector(".storeSetupSharedProductBadge"),
+    ).toHaveTextContent("1");
   });
 });
 

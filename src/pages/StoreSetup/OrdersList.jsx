@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import {
   archiveDeliveredOrders,
   collectOrder,
-  fetchMyOrders,
   markOrderDelivered,
 } from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
@@ -17,6 +17,7 @@ import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ListPager from "./ListPager";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import { formatUsdc } from "../../lib/money";
+import { useOrdersPageData } from "./hooks/useOrdersData";
 
 // Ten, not 25: an order card is tall on a phone, and 25 of them was a long
 // scroll before any page controls appeared at all.
@@ -52,9 +53,8 @@ const deliveryAddressOf = (o) =>
 // button to mark an order delivered by hand.
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
-  const [orders, setOrders] = useState(null); // null = still loading
-  const [totalCount, setTotalCount] = useState(0);
-  const [error, setError] = useState(null);
+  const queryClient = useQueryClient();
+  const [actionError, setActionError] = useState(null);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -89,28 +89,31 @@ const OrdersList = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = () => {
-    setError(null);
-    fetchMyOrders({
+  const orderParams = useMemo(
+    () => ({
       status: filter === "ALL" ? undefined : filter,
       page,
       pageSize: PAGE_SIZE,
       search,
-    })
-      .then(({ orders: data, totalCount: total }) => {
-        setOrders(data);
-        setTotalCount(total);
-        // Viewing this list is what clears the account icon's badge —
-        // see lib/orderNotifications.js.
-        markOrdersSeen(currentUser?.id);
-      })
-      .catch((err) => setError(err.message || "Could not load your orders."));
-  };
+    }),
+    [filter, page, search],
+  );
+  const ordersQuery = useOrdersPageData(orderParams);
+  const orders = ordersQuery.data?.orders ?? null;
+  const totalCount = ordersQuery.data?.totalCount ?? 0;
+  const error =
+    actionError ||
+    (ordersQuery.error?.message ? ordersQuery.error.message : null);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, [filter, page, search]);
+  useEffect(() => {
+    if (ordersQuery.data) markOrdersSeen(currentUser?.id);
+  }, [ordersQuery.data, currentUser?.id]);
+
+  const reloadOrders = () =>
+    queryClient.invalidateQueries({ queryKey: ["merchant-orders"] });
 
   const handleFilterChange = (value) => {
+    setActionError(null);
     setFilter(value);
     setPage(1);
   };
@@ -161,7 +164,7 @@ const OrdersList = () => {
       // Reloads rather than patching locally: the order may not be on
       // the current page at all (the stall usually scans without
       // searching first), so there may be nothing here to patch.
-      load();
+      reloadOrders();
     } catch (err) {
       const status = err?.response?.status;
       const data = err?.response?.data;
@@ -171,7 +174,7 @@ const OrdersList = () => {
           message: data?.message,
           order: data?.data,
         });
-        load();
+        reloadOrders();
       } else if (status === 404) {
         setResult({
           kind: "unknown",
@@ -206,9 +209,9 @@ const OrdersList = () => {
       // safest to land back on page 1 rather than end up on a page
       // that no longer exists.
       setPage(1);
-      load();
+      reloadOrders();
     } catch (err) {
-      setError(
+      setActionError(
         err?.response?.data?.message || "Could not clear delivered orders.",
       );
     } finally {
@@ -222,9 +225,9 @@ const OrdersList = () => {
     setMarkingDelivered(true);
     try {
       await markOrderDelivered(confirmingDelivery.id);
-      load();
+      reloadOrders();
     } catch (err) {
-      setError(
+      setActionError(
         err?.response?.data?.message ||
           "Could not mark the order as delivered.",
       );
@@ -368,7 +371,7 @@ const OrdersList = () => {
       {orders === null ? (
         // Only still loading if nothing has failed — a failed load leaves
         // `orders` null forever, which otherwise spins under the error.
-        !error && <CircularProgress size={28} />
+        ordersQuery.isPending && !error && <CircularProgress size={28} />
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search

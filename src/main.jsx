@@ -13,7 +13,7 @@ import { onSessionEnded } from "./lib/sessionExpiry";
 import { logout } from "./redux/authSlice";
 import { showToast } from "./lib/toastStore";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "./lib/queryClient";
+import { queryClient, configureQueryRuntime } from "./lib/queryClient";
 import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -28,6 +28,8 @@ validateConfig();
 // already in flight while React mounts; the splash screen covers whatever
 // is left of that gap, and it hides itself once this has finished.
 initNative();
+
+configureQueryRuntime();
 
 // Error reporting. A no-op unless this build has VITE_SENTRY_DSN, and
 // otherwise loads the SDK in the background; see lib/errorTracking.js.

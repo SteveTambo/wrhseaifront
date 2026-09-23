@@ -19,6 +19,7 @@ import {
   getLastSeenMerchantActivity,
   markMerchantActivitySeen,
 } from "../../lib/merchantNotifications";
+import { prefetchRoute } from "../../lib/routePrefetch";
 import "./MerchantSidebar.scss";
 
 const ITEMS = [
@@ -158,6 +159,9 @@ function MerchantSidebar() {
             end={end}
             className="merchantSidebarLink"
             onClick={() => handleNavigation(kind)}
+            onMouseEnter={() => prefetchRoute(to)}
+            onFocus={() => prefetchRoute(to)}
+            onTouchStart={() => prefetchRoute(to)}
             title={collapsed ? label : undefined}
           >
             <Icon aria-hidden="true" />

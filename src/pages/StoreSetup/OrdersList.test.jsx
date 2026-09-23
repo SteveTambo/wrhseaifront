@@ -1,6 +1,7 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 import userEvent from "@testing-library/user-event";
 import OrdersList from "./OrdersList";
 
@@ -108,24 +109,22 @@ describe("OrdersList", () => {
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
     expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
     expect(screen.getByText("Amina")).toBeInTheDocument();
     expect(screen.getByText("2× Pass")).toBeInTheDocument();
     expect(screen.getByText("$12.50")).toBeInTheDocument();
 
-    expect(mocks.fetchMyOrders).toHaveBeenCalledWith({
-      status: undefined,
-      page: 1,
-      pageSize: 10,
-      search: "",
-    });
+    expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
+      { status: undefined, page: 1, pageSize: 10, search: "" },
+      expect.objectContaining({ signal: expect.anything() }),
+    );
     expect(mocks.markOrdersSeen).toHaveBeenCalledWith("merchant-1");
   });
 
   it("collects a typed order code and shows the result", async () => {
     const user = userEvent.setup();
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
 
     const input = await screen.findByLabelText("Collect an order");
     await user.type(input, "receipt-code");
@@ -146,7 +145,7 @@ describe("OrdersList", () => {
         data: { message: "Already collected", data: orders[0] },
       },
     });
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
 
     const input = await screen.findByLabelText("Collect an order");
     await user.type(input, "old-code");
@@ -169,7 +168,7 @@ describe("OrdersList", () => {
 
   it("opens the scanner and uses its detected code", async () => {
     const user = userEvent.setup();
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
     await screen.findByText("ORD-1001");
 
     await user.click(screen.getByRole("button", { name: "Scan" }));
@@ -183,7 +182,7 @@ describe("OrdersList", () => {
 
   it("clears delivered orders only after confirmation", async () => {
     const user = userEvent.setup();
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
     await screen.findByText("ORD-1001");
 
     await user.click(screen.getByRole("button", { name: "Clear delivered" }));
@@ -204,7 +203,7 @@ describe("OrdersList", () => {
 
   it("marks a placed order delivered after confirmation", async () => {
     const user = userEvent.setup();
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
     await screen.findByText("ORD-1001");
 
     await user.click(screen.getByRole("button", { name: "Mark delivered" }));
@@ -223,7 +222,7 @@ describe("OrdersList", () => {
 
   it("surfaces load failures instead of leaving an endless spinner", async () => {
     mocks.fetchMyOrders.mockRejectedValueOnce(new Error("Orders unavailable"));
-    render(<OrdersList />);
+    renderWithQueryClient(<OrdersList />);
     expect(await screen.findByText("Orders unavailable")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });

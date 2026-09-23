@@ -94,29 +94,20 @@ copied, which during development is rarely what you meant.
 ### The APK's config comes from `.env.production`, not `.env`
 
 Vite inlines `import.meta.env.*` at build time, and `.env` is the LOCAL
-dev config - localhost API, Solana devnet. `.env.production` (repo root)
-overrides it for a production build and is what makes the APK point at
-mainnet and the live API. Do not delete it, and do not assume `.env` is
-harmless: without the override the APK fails three ways at once, none of
-them with an obvious error.
+config with localhost API endpoints. `.env.production` (repo root)
+overrides them for a production build so the APK points at the live API.
+Both configs use Solana mainnet. Do not delete the production override.
 
 - The API is unreachable. `AndroidManifest.xml` sets
   `usesCleartextTraffic="false"`, so plain `http://localhost` is blocked
   outright and the app can't even load a catalog.
-- The navbar reads a USDC balance off the devnet mint, which a real
-  wallet has no account for, so it shows nothing.
-- `Cart.jsx` broadcasts to devnet a transaction meant for mainnet.
-  `MwaPlugin.kt` authorizes on `Solana.Mainnet`, so the wallet and the
-  web layer end up on different clusters and checkout cannot succeed.
-
 To confirm a build picked the right config up, grep the output before
-handing it to Gradle. The first command looks for the two values only
-`.env` carries - the local API and the devnet USDC mint - and should
-print nothing. The second looks for the mainnet USDC mint and should
-list at least one file:
+handing it to Gradle. The first command checks for the local API URL and
+should print nothing. The second checks for the mainnet USDC mint and
+should list at least one file:
 
 ```bash
-grep -l "localhost:1337\|4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" dist/assets/*.js
+grep -l "localhost:1337" dist/assets/*.js
 ```
 
 ```bash

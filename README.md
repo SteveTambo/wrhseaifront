@@ -145,7 +145,7 @@ does not install a browser runtime.
   served straight from `dist/`. Only the remaining dynamic routes, such as new
   products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
-- **Build config:** `.env.production` holds the live devnet values this app is intentionally built on, plus the live API endpoints.
+- **Build config:** `.env.production` holds the mainnet Solana values and live API endpoints used by production builds.
   Every value in it is public, and its comments explain each one.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.

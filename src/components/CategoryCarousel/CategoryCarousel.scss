@@ -66,18 +66,33 @@
   }
 }
 
+// The nav buttons live here (outside the scrolling track below) so their
+// left/right offsets are always measured against this fixed-size box.
+// Previously they were children of the scrolling element itself, which
+// meant "right: 12px" was only ever flush with the *end of the scrollable
+// content* — at any other scroll position (including the very first paint,
+// once the track overflows) whatever tile happened to be near the visible
+// edge would sit under the arrow instead of the arrow sitting cleanly at
+// the ribbon's true edge.
 .categoryCarouselTiles {
   position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow: 0 8px 24px var(--color-chat-shadow);
+}
+
+.categoryCarouselTrack {
   display: flex;
   flex: 1;
   gap: 16px;
   min-width: 0;
   padding: 12px 58px;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 18px;
-  background: var(--color-paper);
-  box-shadow: 0 8px 24px var(--color-chat-shadow);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -133,6 +148,26 @@
       .categoryTileLabel {
         background: var(--color-profile-tone-22);
         color: var(--color-paper);
+      }
+    }
+
+    // .categoryTile's own align-items: flex-end (needed for the image+label
+    // tiles above) otherwise bottom-anchors this placeholder's text instead
+    // of centering it. Center both axes explicitly rather than relying on
+    // the tile's default alignment.
+    &-area {
+      align-items: center;
+      justify-content: center;
+
+      // With no real categories yet these are the only tiles in the strip,
+      // so let them share the ribbon's width instead of sitting fixed-width
+      // with dead space left over after the last card.
+      flex: 1 1 0;
+      width: auto;
+      min-width: 140px;
+
+      @media (max-width: 768px) {
+        min-width: 100px;
       }
     }
   }

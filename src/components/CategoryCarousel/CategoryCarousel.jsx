@@ -57,7 +57,7 @@ const CategoryCarousel = ({
     <div
       className={`categoryCarousel ${isAreaVariant ? "categoryCarousel--area" : ""}`}
     >
-      <div className="categoryCarouselTiles" ref={scrollerRef}>
+      <div className="categoryCarouselTiles">
         {displayCategories.length > 3 && (
           <button
             type="button"
@@ -69,64 +69,66 @@ const CategoryCarousel = ({
           </button>
         )}
 
-        <button
-          type="button"
-          className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
-          onClick={() => onSelect(null)}
-        >
-          <span className="categoryTileLabel">All</span>
-        </button>
-        {displayCategories.map((item) => {
-          if (item.isPlaceholder) {
-            const isAddPlaceholder = !isAreaVariant;
+        <div className="categoryCarouselTrack" ref={scrollerRef}>
+          <button
+            type="button"
+            className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
+            onClick={() => onSelect(null)}
+          >
+            <span className="categoryTileLabel">All</span>
+          </button>
+          {displayCategories.map((item) => {
+            if (item.isPlaceholder) {
+              const isAddPlaceholder = !isAreaVariant;
+              return (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={`categoryTile categoryTile--placeholder ${
+                    isAreaVariant
+                      ? "categoryTile--placeholder-area"
+                      : "categoryTile--placeholder-add"
+                  }`}
+                  onClick={isAddPlaceholder ? onAddCategory : undefined}
+                  disabled={isAreaVariant}
+                  aria-label={item.title}
+                >
+                  <span
+                    className={`categoryTilePlaceholder ${
+                      isAddPlaceholder
+                        ? "categoryTilePlaceholder--add"
+                        : "categoryTilePlaceholder--coming-soon"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {isAddPlaceholder ? "+" : "Coming Soon"}
+                  </span>
+                  {!isAreaVariant && (
+                    <span className="categoryTileLabel">{item.title}</span>
+                  )}
+                </button>
+              );
+            }
+
             return (
               <button
                 type="button"
                 key={item.id}
-                className={`categoryTile categoryTile--placeholder ${
-                  isAreaVariant
-                    ? "categoryTile--placeholder-area"
-                    : "categoryTile--placeholder-add"
-                }`}
-                onClick={isAddPlaceholder ? onAddCategory : undefined}
-                disabled={isAreaVariant}
-                aria-label={item.title}
+                className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
+                onClick={() => onSelect(activeId === item.id ? null : item.id)}
               >
-                <span
-                  className={`categoryTilePlaceholder ${
-                    isAddPlaceholder
-                      ? "categoryTilePlaceholder--add"
-                      : "categoryTilePlaceholder--coming-soon"
-                  }`}
-                  aria-hidden="true"
-                >
-                  {isAddPlaceholder ? "+" : "Coming Soon"}
-                </span>
-                {!isAreaVariant && (
-                  <span className="categoryTileLabel">{item.title}</span>
+                {item.img ? (
+                  <img src={item.img} alt="" />
+                ) : (
+                  <span className="categoryTilePlaceholder">
+                    {item.title?.[0]}
+                  </span>
                 )}
+                <span className="categoryTileLabel">{item.title}</span>
               </button>
             );
-          }
-
-          return (
-            <button
-              type="button"
-              key={item.id}
-              className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
-              onClick={() => onSelect(activeId === item.id ? null : item.id)}
-            >
-              {item.img ? (
-                <img src={item.img} alt="" />
-              ) : (
-                <span className="categoryTilePlaceholder">
-                  {item.title?.[0]}
-                </span>
-              )}
-              <span className="categoryTileLabel">{item.title}</span>
-            </button>
-          );
-        })}
+          })}
+        </div>
         {displayCategories.length > 3 && (
           <button
             type="button"

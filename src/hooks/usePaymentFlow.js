@@ -9,6 +9,7 @@ import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { config } from "../config";
+import { getSolanaWsEndpoint } from "../lib/solanaCluster";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -329,7 +330,10 @@ export default function usePaymentFlow() {
     try {
       // Create only when paying, before requesting a payable intent.
       // This RPC broadcasts/confirms; amounts are verified server-side.
-      const solanaConnection = new Connection(config.solanaRpc, "confirmed");
+      const solanaConnection = new Connection(config.solanaRpc, {
+        commitment: "confirmed",
+        wsEndpoint: getSolanaWsEndpoint(config.solanaRpc),
+      });
       const currentIntentId = await ensureIntentAndEligibility({
         products,
         customer,

@@ -612,13 +612,86 @@
 .merchantComposeDialog {
   width: 100%;
   max-width: 360px;
+  overflow: hidden;
+  border: 1px solid var(--color-chat-border);
+  border-radius: 22px !important;
+  box-shadow: 0 24px 70px var(--color-chat-shadow);
+  animation: merchant-compose-enter 320ms var(--motion-ease-out) both;
 }
 
 .merchantComposeForm {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      var(--color-brand-orange-soft),
+      transparent 35%
+    ),
+    var(--color-paper);
+
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 28px;
+    left: 28px;
+    height: 3px;
+    border-radius: 0 0 99px 99px;
+    background: var(--color-brand-orange);
+    content: "";
+  }
+}
+
+.merchantComposeIntro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.merchantComposeGraphic {
+  position: relative;
+  flex: 0 0 58px;
+
+  .merchantMessagesGraphic {
+    width: 58px;
+    height: 58px;
+    margin: 0;
+    animation: merchant-compose-float 3.2s ease-in-out infinite;
+  }
+}
+
+.merchantComposePulse {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-brand-orange);
+  animation: merchant-compose-pulse 2.4s ease-in-out infinite;
+
+  &--one {
+    top: 3px;
+    right: 1px;
+  }
+
+  &--two {
+    top: 18px;
+    right: -7px;
+    width: 4px;
+    height: 4px;
+    animation-delay: 320ms;
+  }
+
+  &--three {
+    right: 9px;
+    bottom: 1px;
+    width: 4px;
+    height: 4px;
+    animation-delay: 640ms;
+  }
 
   h3 {
     margin: 0;
@@ -634,13 +707,20 @@
   }
 
   input {
+    box-sizing: border-box;
+    width: 100%;
     padding: 11px var(--space-3);
     border: 1px solid var(--color-chat-border-strong);
-    border-radius: var(--radius-md);
+    border-radius: 14px;
     background: var(--color-chat-surface-soft);
     color: var(--color-ink);
     font: inherit;
     font-size: var(--font-size-sm);
+    transition:
+      border-color var(--motion-duration-fast) var(--motion-ease-standard),
+      box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+      transform var(--motion-duration-fast) var(--motion-ease-standard),
+      background var(--motion-duration-fast) var(--motion-ease-standard);
 
     &::placeholder {
       color: var(--color-ink-faint);
@@ -651,6 +731,7 @@
       outline: none;
       background: var(--color-paper);
       box-shadow: 0 0 0 3px var(--color-brand-orange-soft);
+      transform: translateY(-1px);
     }
   }
 }
@@ -670,9 +751,10 @@
   gap: var(--space-2);
 
   button {
+    min-height: 44px;
     padding: 9px var(--space-4);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: 13px;
     font: inherit;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
@@ -694,9 +776,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-width: 130px;
   background: var(--color-brand-orange);
   color: var(--color-paper);
+  box-shadow: 0 8px 16px var(--color-brand-orange-soft);
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 22px var(--color-brand-orange-soft);
+  }
 }
 
 @keyframes merchant-spin {
@@ -739,6 +833,42 @@
   }
 }
 
+@keyframes merchant-compose-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes merchant-compose-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes merchant-compose-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
 @media (max-width: 680px) {
   .merchantMessages--inbox {
     padding: var(--space-5) var(--space-3);
@@ -773,6 +903,12 @@
   .merchantSkeletonBubbles span,
   .merchantSkeletonComposer,
   .merchantMessage {
+    animation: none;
+  }
+
+  .merchantComposeDialog,
+  .merchantComposeGraphic .merchantMessagesGraphic,
+  .merchantComposePulse {
     animation: none;
   }
 }

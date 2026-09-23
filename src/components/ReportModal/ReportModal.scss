@@ -342,6 +342,40 @@
   }
 }
 
+// Team-member OTP verification (Profile.jsx). Reuses .reportModal's shell
+// but the field + button row need the auth-code dialog's own rhythm
+// (Login/Signup/email-change all give their TextField `margin="normal"` —
+// this one didn't, so the code field, the button row, and "Resend code"
+// below all sat flush against each other with no breathing room).
+// Scoped to .teamOtpForm rather than .reportModalButtons directly so the
+// other confirmation dialogs sharing that class (ReportModal.jsx,
+// StoreProfileForm.jsx) are untouched.
+.teamOtpForm {
+  .authCodeInput {
+    width: 100%;
+
+    input {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5em;
+      // Compensates the last character's own trailing letter-spacing so
+      // the whole run of digits still looks centred instead of drifting
+      // half a step right — same treatment as Login/Signup's OTP field.
+      text-indent: 0.5em;
+    }
+  }
+
+  .reportModalButtons {
+    margin-top: 6px;
+  }
+}
+
+.teamOtpResendRow {
+  margin-top: 18px;
+  text-align: center;
+}
+
 @keyframes reportFadeIn {
   from {
     opacity: 0;

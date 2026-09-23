@@ -6,8 +6,10 @@ import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
-import { config } from "../config";
-import { getSolanaWsEndpoint } from "../lib/solanaCluster";
+import {
+  getSolanaClusterConfig,
+  getSolanaWsEndpoint,
+} from "../lib/solanaCluster";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -163,9 +165,10 @@ export default function useDonationPayment({
 
     try {
       // Route imports and SSR do not need a payment RPC connection.
-      const solanaConnection = new Connection(config.solanaRpc, {
+      const solanaRpc = getSolanaClusterConfig().rpc;
+      const solanaConnection = new Connection(solanaRpc, {
         commitment: "confirmed",
-        wsEndpoint: getSolanaWsEndpoint(config.solanaRpc),
+        wsEndpoint: getSolanaWsEndpoint(solanaRpc),
       });
       const currentIntentId = await ensureIntentAndEligibility(walletAddress);
       if (!currentIntentId) return false;

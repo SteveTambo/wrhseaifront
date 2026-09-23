@@ -4,8 +4,10 @@ import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
-import { config } from "../config";
-import { getSolanaWsEndpoint } from "../lib/solanaCluster";
+import {
+  getSolanaClusterConfig,
+  getSolanaWsEndpoint,
+} from "../lib/solanaCluster";
 import {
   clearStoredWallet,
   ensureConnected,
@@ -13,9 +15,10 @@ import {
 } from "../walletProviders";
 
 const MAX_BLOCKHASH_RETRIES = 2;
-const solanaConnection = new Connection(config.solanaRpc, {
+const solanaRpc = getSolanaClusterConfig().rpc;
+const solanaConnection = new Connection(solanaRpc, {
   commitment: "confirmed",
-  wsEndpoint: getSolanaWsEndpoint(config.solanaRpc),
+  wsEndpoint: getSolanaWsEndpoint(solanaRpc),
 });
 
 function isBlockhashExpiredError(error) {

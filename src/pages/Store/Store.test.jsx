@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   fetchCatalog: vi.fn(),
   fetchPrivateStore: vi.fn(),
   fetchStore: vi.fn(),
+  fetchMyStoreProfile: vi.fn(),
   detectCountry: vi.fn(),
   navigate: vi.fn(),
   useSelector: vi.fn(),
@@ -21,6 +22,10 @@ vi.mock("../../api/marketplaceApi", () => ({
   fetchCatalog: (...args) => mocks.fetchCatalog(...args),
   fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
   fetchStore: (...args) => mocks.fetchStore(...args),
+}));
+
+vi.mock("../../api/storeProfileApi", () => ({
+  fetchMyStoreProfile: (...args) => mocks.fetchMyStoreProfile(...args),
 }));
 
 vi.mock("../../lib/detectCountry", () => ({
@@ -75,9 +80,10 @@ vi.mock("../../components/List/List", () => ({
 }));
 
 vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
-  default: ({ categories, activeId, onSelect }) => (
+  default: ({ categories, activeId, onSelect, canAddCategory }) => (
     <div data-testid="categories">
       <span data-testid="active-category">{String(activeId)}</span>
+      <span data-testid="can-add-category">{String(canAddCategory)}</span>
       <span>{categories?.map((c) => c.title).join(",")}</span>
       <button type="button" onClick={() => onSelect(7)}>
         Select category 7
@@ -167,6 +173,7 @@ describe("Store", () => {
     mocks.detectCountry.mockResolvedValue("ke");
     mocks.fetchStore.mockResolvedValue(STORE);
     mocks.fetchPrivateStore.mockResolvedValue(STORE);
+    mocks.fetchMyStoreProfile.mockResolvedValue(null);
     mocks.fetchCatalog.mockImplementation((path) =>
       Promise.resolve(
         path === "/categories"
@@ -291,6 +298,26 @@ describe("Store", () => {
     expect(
       screen.queryByRole("button", { name: "Report" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("only enables the add-category card on the authenticated owner's store", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "acme" });
+    renderStore("/store/acme", true);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    await waitFor(() =>
+      expect(screen.getByTestId("can-add-category")).toHaveTextContent("true"),
+    );
+
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      tenantSlug: "my-other-store",
+    });
+    renderStore("/store/acme", true);
+
+    await screen.findAllByRole("heading", { name: "Acme Market" });
+    expect(screen.getAllByTestId("can-add-category").at(-1)).toHaveTextContent(
+      "false",
+    );
   });
 
   it("passes category and filter selections through to the product list", async () => {

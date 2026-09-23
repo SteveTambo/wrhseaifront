@@ -13,6 +13,7 @@ import WalletDialog from "../../components/Navbar/WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import { showToast } from "../../lib/toastStore";
 import { claimRewards } from "../../api/accountApi";
+import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 
 const formatAmount = (value) =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(
@@ -206,6 +207,7 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             setClaimStep(1);
             try {
               const result = await claimRewards(walletAddress);
+              requestWalletBalanceRefresh();
               setClaimStep(2);
               let refreshedBalance = null;
               for (let attempt = 0; attempt < 3; attempt += 1) {

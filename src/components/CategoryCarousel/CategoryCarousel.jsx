@@ -24,6 +24,7 @@ const CategoryCarousel = ({
   onSelect,
   onAddCategory,
   variant = "store",
+  canAddCategory = true,
 }) => {
   const scrollerRef = useRef(null);
   const visibleCategories = categories || [];
@@ -32,6 +33,7 @@ const CategoryCarousel = ({
     visibleCategories.length,
   );
   const isAreaVariant = variant === "area";
+  const showAddPlaceholder = !isAreaVariant && canAddCategory;
   const displayCategories = [
     ...visibleCategories,
     ...Array.from(
@@ -40,7 +42,7 @@ const CategoryCarousel = ({
         id: isAreaVariant
           ? `area-category-placeholder-${index}`
           : `add-category-placeholder-${index}`,
-        title: isAreaVariant ? "Coming Soon" : "Add Category",
+        title: showAddPlaceholder ? "Add Category" : "Coming Soon",
         isPlaceholder: true,
       }),
     ),
@@ -79,18 +81,18 @@ const CategoryCarousel = ({
           </button>
           {displayCategories.map((item) => {
             if (item.isPlaceholder) {
-              const isAddPlaceholder = !isAreaVariant;
+              const isAddPlaceholder = showAddPlaceholder;
               return (
                 <button
                   type="button"
                   key={item.id}
                   className={`categoryTile categoryTile--placeholder ${
-                    isAreaVariant
-                      ? "categoryTile--placeholder-area"
-                      : "categoryTile--placeholder-add"
+                    isAddPlaceholder
+                      ? "categoryTile--placeholder-add"
+                      : "categoryTile--placeholder-area"
                   }`}
                   onClick={isAddPlaceholder ? onAddCategory : undefined}
-                  disabled={isAreaVariant}
+                  disabled={!isAddPlaceholder}
                   aria-label={item.title}
                 >
                   <span

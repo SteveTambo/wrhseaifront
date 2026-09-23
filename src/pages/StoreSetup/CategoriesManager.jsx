@@ -75,6 +75,7 @@ function EntitySection({
   areas,
   onMoveArea,
   movingId,
+  recentlyMovedId,
 }) {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
@@ -136,7 +137,13 @@ function EntitySection({
   };
 
   const renderItem = (item) => (
-    <li key={item.id}>
+    <li
+      key={item.id}
+      className={
+        recentlyMovedId === item.id ? "storeSetupListItem--moved" : undefined
+      }
+      aria-busy={movingId === item.id}
+    >
       <div className="storeSetupListItemRow">
         <div className="storeSetupListItemMain">
           {withImage &&
@@ -154,27 +161,35 @@ function EntitySection({
               second area, or an unfiled category that needs a home. */}
           {areaList.length > 0 &&
             (pickArea || !knownAreaIds.has(item.areaId)) && (
-              <TextField
-                select
-                size="small"
-                className="storeSetupAreaSelect"
-                SelectProps={{ native: true }}
-                inputProps={{ "aria-label": `Area for "${item.title}"` }}
-                value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
-                onChange={(e) => onMoveArea(item.id, Number(e.target.value))}
-                disabled={movingId === item.id}
-              >
-                {!knownAreaIds.has(item.areaId) && (
-                  <option value="" disabled>
-                    Choose an area
-                  </option>
+              <>
+                <TextField
+                  select
+                  size="small"
+                  className="storeSetupAreaSelect"
+                  SelectProps={{ native: true }}
+                  inputProps={{ "aria-label": `Area for "${item.title}"` }}
+                  value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
+                  onChange={(e) => onMoveArea(item.id, Number(e.target.value))}
+                  disabled={movingId === item.id}
+                >
+                  {!knownAreaIds.has(item.areaId) && (
+                    <option value="" disabled>
+                      Choose an area
+                    </option>
+                  )}
+                  {areaList.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </TextField>
+                {movingId === item.id && (
+                  <span className="storeSetupAreaSaving" role="status">
+                    <CircularProgress size={16} aria-label="Saving area" />
+                    <span>Saving area...</span>
+                  </span>
                 )}
-                {areaList.map((area) => (
-                  <option key={area.id} value={area.id}>
-                    {area.name}
-                  </option>
-                ))}
-              </TextField>
+              </>
             )}
           {withImage && (
             <button
@@ -315,6 +330,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
   const [deletingSubCategoryId, setDeletingSubCategoryId] = useState(null);
   const [updatingCategoryImageId, setUpdatingCategoryImageId] = useState(null);
   const [movingCategoryId, setMovingCategoryId] = useState(null);
+  const [recentlyMovedCategoryId, setRecentlyMovedCategoryId] = useState(null);
   // One dialog serves both sections; `kind` says which list the pending row
   // came from, and so which delete the confirm button should run.
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -397,6 +413,8 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       setCategories((prev) =>
         prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)),
       );
+      setRecentlyMovedCategoryId(id);
+      window.setTimeout(() => setRecentlyMovedCategoryId(null), 520);
     } catch (err) {
       setError(err?.response?.data?.message || "Could not move that category.");
     } finally {
@@ -484,6 +502,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         areas={areas}
         onMoveArea={handleMoveCategoryArea}
         movingId={movingCategoryId}
+        recentlyMovedId={recentlyMovedCategoryId}
       />
       <EntitySection
         label="Sub-categories"

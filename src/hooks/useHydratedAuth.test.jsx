@@ -2,9 +2,14 @@ import React from "react";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
-import { Provider } from "react-redux";
-import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ user: null }));
+
+vi.mock("react-redux", () => ({
+  useSelector: (selector) => selector({ auth: { user: mocks.user } }),
+}));
+
 import useHydratedAuth from "./useHydratedAuth";
 
 function AuthMarkup() {
@@ -12,34 +17,20 @@ function AuthMarkup() {
   return <div>{user ? `Welcome ${user.username}` : "Sign in"}</div>;
 }
 
-function storeWithUser(user) {
-  return configureStore({
-    reducer: (state = { auth: { user } }) => state,
-  });
-}
-
 describe("useHydratedAuth", () => {
   it("keeps the server's signed-out markup through hydration before restoring the user", async () => {
     const container = document.createElement("div");
-    container.innerHTML = renderToString(
-      <Provider store={storeWithUser(null)}>
-        <AuthMarkup />
-      </Provider>,
-    );
+    mocks.user = null;
+    container.innerHTML = renderToString(<AuthMarkup />);
     document.body.appendChild(container);
 
     const originalMarkup = container.firstElementChild;
     const onRecoverableError = vi.fn();
     let root;
     try {
+      mocks.user = { username: "bryvvn" };
       await act(async () => {
-        root = hydrateRoot(
-          container,
-          <Provider store={storeWithUser({ username: "bryvvn" })}>
-            <AuthMarkup />
-          </Provider>,
-          { onRecoverableError },
-        );
+        root = hydrateRoot(container, <AuthMarkup />, { onRecoverableError });
       });
 
       expect(onRecoverableError).not.toHaveBeenCalled();
@@ -48,6 +39,7 @@ describe("useHydratedAuth", () => {
     } finally {
       await act(async () => root?.unmount());
       container.remove();
+      mocks.user = null;
     }
   });
 });

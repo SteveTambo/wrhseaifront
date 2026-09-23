@@ -9,25 +9,28 @@ describe("solanaCluster", () => {
     vi.unstubAllEnvs();
   });
 
-  it("defaults to devnet when VITE_SOLANA_CLUSTER is not set", async () => {
+  it("defaults to mainnet when VITE_SOLANA_CLUSTER is not set", async () => {
     vi.stubEnv("VITE_SOLANA_CLUSTER", "");
-    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } = await import("./solanaCluster.js");
-    expect(SOLANA_CLUSTER).toBe("devnet");
-    expect(SOLANA_CLUSTER_LABEL).toBe("Devnet");
-  });
-
-  it("uses mainnet when VITE_SOLANA_CLUSTER is mainnet", async () => {
-    vi.stubEnv("VITE_SOLANA_CLUSTER", "mainnet");
-    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } = await import("./solanaCluster.js");
+    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } =
+      await import("./solanaCluster.js");
     expect(SOLANA_CLUSTER).toBe("mainnet");
     expect(SOLANA_CLUSTER_LABEL).toBe("Mainnet");
   });
 
-  it("falls back to devnet if VITE_SOLANA_CLUSTER is invalid", async () => {
+  it("uses mainnet when VITE_SOLANA_CLUSTER is mainnet", async () => {
+    vi.stubEnv("VITE_SOLANA_CLUSTER", "mainnet");
+    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } =
+      await import("./solanaCluster.js");
+    expect(SOLANA_CLUSTER).toBe("mainnet");
+    expect(SOLANA_CLUSTER_LABEL).toBe("Mainnet");
+  });
+
+  it("falls back to mainnet if VITE_SOLANA_CLUSTER is invalid", async () => {
     vi.stubEnv("VITE_SOLANA_CLUSTER", "testnet");
-    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } = await import("./solanaCluster.js");
-    expect(SOLANA_CLUSTER).toBe("devnet");
-    expect(SOLANA_CLUSTER_LABEL).toBe("Devnet");
+    const { SOLANA_CLUSTER, SOLANA_CLUSTER_LABEL } =
+      await import("./solanaCluster.js");
+    expect(SOLANA_CLUSTER).toBe("mainnet");
+    expect(SOLANA_CLUSTER_LABEL).toBe("Mainnet");
   });
 
   it("buildSolscanTxUrl appends ?cluster=devnet on devnet", async () => {
@@ -54,7 +57,9 @@ describe("solanaCluster", () => {
     expect(config.cluster).toBe("devnet");
     expect(config.label).toBe("Devnet");
     expect(config.rpc).toBe("https://api.devnet.solana.com");
-    expect(config.usdcMint).toBe("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
+    expect(config.usdcMint).toBe(
+      "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    );
     expect(config.explorerBase).toBe("https://solscan.io?cluster=devnet");
   });
 

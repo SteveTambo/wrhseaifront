@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => ({
   fetchPrivateStore: vi.fn(),
   fetchProduct: vi.fn(),
   fetchStore: vi.fn(),
+  fetchProductReviews: vi.fn(),
+  fetchMyProductReview: vi.fn(),
+  saveProductReview: vi.fn(),
   useQuery: vi.fn(),
   useDispatch: vi.fn(),
   useSelector: vi.fn(),
@@ -22,6 +25,18 @@ vi.mock("../../api/marketplaceApi", () => ({
   fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
   fetchProduct: (...args) => mocks.fetchProduct(...args),
   fetchStore: (...args) => mocks.fetchStore(...args),
+}));
+
+vi.mock("../../api/productReviewsApi", () => ({
+  fetchProductReviews: (...args) => mocks.fetchProductReviews(...args),
+  fetchMyProductReview: (...args) => mocks.fetchMyProductReview(...args),
+  saveProductReview: (...args) => mocks.saveProductReview(...args),
+}));
+
+vi.mock("../../components/ProductReviews/ProductReviews", () => ({
+  default: ({ productId }) => (
+    <section data-testid="product-reviews">Reviews for {productId}</section>
+  ),
 }));
 
 vi.mock("@tanstack/react-query", () => ({
@@ -40,6 +55,7 @@ vi.mock("../../redux/cartReducer", () => ({
 
 vi.mock("../../redux/authSlice", () => ({
   selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
+  selectCurrentUser: (state) => state?.auth?.user ?? null,
 }));
 
 vi.mock("../../lib/toastStore", () => ({
@@ -68,11 +84,16 @@ vi.mock("./ProductSkeleton", () => ({
 
 vi.mock("../../components/ReportModal/ReportModal", () => ({
   default: ({ open, title, targetId }) =>
-    open ? <div role="dialog">{title} {targetId}</div> : null,
+    open ? (
+      <div role="dialog">
+        {title} {targetId}
+      </div>
+    ) : null,
 }));
 
 vi.mock("../../components/SharedDialog/SharedDialog", () => ({
-  default: ({ open, children }) => (open ? <div role="dialog">{children}</div> : null),
+  default: ({ open, children }) =>
+    open ? <div role="dialog">{children}</div> : null,
 }));
 
 import Product from "./Product";
@@ -126,6 +147,12 @@ const renderProduct = (path = "/product/42") => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.fetchProductReviews.mockResolvedValue({
+    reviews: [],
+    averageRating: null,
+    totalCount: 0,
+  });
+  mocks.fetchMyProductReview.mockResolvedValue(null);
   mocks.useQuery.mockImplementation(({ queryKey }) => {
     const key = queryKey[0];
     if (key === "product") {
@@ -178,8 +205,13 @@ describe("Product", () => {
   it("renders product details, seller, event metadata and schema data", async () => {
     renderProduct();
 
-    expect(await screen.findByRole("heading", { name: "Concert Pass" })).toBeInTheDocument();
-    expect(screen.getByText("Acme Market")).toHaveAttribute("href", "/store/acme");
+    expect(
+      await screen.findByRole("heading", { name: "Concert Pass" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Acme Market")).toHaveAttribute(
+      "href",
+      "/store/acme",
+    );
     expect(screen.getByText("$12.5 USDC")).toBeInTheDocument();
     expect(screen.getByText("Front-row access")).toBeInTheDocument();
     expect(screen.getByText("Upcoming")).toBeInTheDocument();
@@ -187,6 +219,7 @@ describe("Product", () => {
     expect(screen.getByText("Vendor")).toBeInTheDocument();
     expect(screen.getByText("Acme Events")).toBeInTheDocument();
     expect(screen.getByText("Events")).toBeInTheDocument();
+    expect(screen.getByTestId("product-reviews")).toHaveTextContent("42");
 
     expect(mocks.useJsonLd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -206,7 +239,12 @@ describe("Product", () => {
       if (queryKey[0] === "product") {
         return { data: undefined, isPending: true, isFetching: true };
       }
-      return { data: null, isPending: false, isFetching: false, isError: false };
+      return {
+        data: null,
+        isPending: false,
+        isFetching: false,
+        isError: false,
+      };
     });
 
     renderProduct();
@@ -220,7 +258,9 @@ describe("Product", () => {
     const increase = screen.getByRole("button", { name: "Increase quantity" });
     await user.click(increase);
     await user.click(increase);
-    expect(screen.getByText("3", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(
+      screen.getByText("3", { selector: ".qtyStepper span" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Add to cart" }));
 
@@ -242,7 +282,9 @@ describe("Product", () => {
       "3 × Concert Pass added to cart!",
       "success",
     );
-    expect(screen.getByText("1", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(
+      screen.getByText("1", { selector: ".qtyStepper span" }),
+    ).toBeInTheDocument();
   });
 
   it("never lets the quantity stepper exceed stock or fall below one", async () => {
@@ -256,17 +298,23 @@ describe("Product", () => {
     await user.click(increase);
     await user.click(increase);
     await user.click(increase);
-    expect(screen.getByText("3", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(
+      screen.getByText("3", { selector: ".qtyStepper span" }),
+    ).toBeInTheDocument();
     expect(increase).toBeDisabled();
 
     await user.click(decrease);
-    expect(screen.getByText("2", { selector: ".qtyStepper span" })).toBeInTheDocument();
+    expect(
+      screen.getByText("2", { selector: ".qtyStepper span" }),
+    ).toBeInTheDocument();
     expect(decrease).not.toBeDisabled();
   });
 
   it("starts a new cart when adding an item from another store", async () => {
     const user = userEvent.setup();
-    cartProducts = [{ id: 9, title: "Other", tenantSlug: "other", quantity: 1 }];
+    cartProducts = [
+      { id: 9, title: "Other", tenantSlug: "other", quantity: 1 },
+    ];
     renderProduct();
 
     await user.click(screen.getByRole("button", { name: "Add to cart" }));
@@ -289,7 +337,9 @@ describe("Product", () => {
 
   it("allows keeping the current cart when the product belongs to another store", async () => {
     const user = userEvent.setup();
-    cartProducts = [{ id: 9, title: "Other", tenantSlug: "other", quantity: 1 }];
+    cartProducts = [
+      { id: 9, title: "Other", tenantSlug: "other", quantity: 1 },
+    ];
     renderProduct();
 
     await user.click(screen.getByRole("button", { name: "Add to cart" }));
@@ -356,8 +406,12 @@ describe("Product", () => {
   it("shows sold-out, ended, and unavailable states instead of the cart action", () => {
     productResult = { ...PRODUCT, eventStage: "sold_out", quantity: 5 };
     const { rerender } = renderProduct();
-    expect(screen.getByText("Sold out", { selector: ".out-of-stock" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Sold out", { selector: ".out-of-stock" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to cart" }),
+    ).not.toBeInTheDocument();
 
     productResult = {
       ...PRODUCT,
@@ -371,7 +425,9 @@ describe("Product", () => {
       </MemoryRouter>,
     );
     expect(screen.getByText("Event ended")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to cart" }),
+    ).not.toBeInTheDocument();
 
     productResult = { ...PRODUCT, eventStage: null, quantity: 0 };
     rerender(
@@ -398,7 +454,9 @@ describe("Product", () => {
   it("does not show report controls to unauthenticated users", async () => {
     renderProduct();
     await screen.findByRole("heading", { name: "Concert Pass" });
-    expect(screen.queryByRole("button", { name: "Report" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Report" }),
+    ).not.toBeInTheDocument();
   });
 
   it("cleans up the mobile action-bar body state when the product stops being actionable", async () => {
@@ -414,7 +472,9 @@ describe("Product", () => {
 
     await waitFor(() => {
       expect(document.body).not.toHaveClass("hasBottomBar");
-      expect(document.documentElement.style.getPropertyValue("--bottomBarH")).toBe("");
+      expect(
+        document.documentElement.style.getPropertyValue("--bottomBarH"),
+      ).toBe("");
     });
   });
 });

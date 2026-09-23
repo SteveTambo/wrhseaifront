@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addToCart, resetCart } from "../../redux/cartReducer";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import ProductSkeleton from "./ProductSkeleton";
+import ProductReviews from "../../components/ProductReviews/ProductReviews";
 import { showToast } from "../../lib/toastStore";
 import {
   fetchPrivateStore,
@@ -369,6 +370,9 @@ const Product = () => {
                   </div>
                 )}
               </div>
+              {!shareToken && data?.id && (
+                <ProductReviews productId={data.id} />
+              )}
             </div>
           </>
         )}

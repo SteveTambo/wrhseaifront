@@ -447,8 +447,8 @@ const Navbar = () => {
             <Link className="link" to="/">
               WRHSE
             </Link>
-            <span className="devnetBadge" title="Solana Devnet">
-              DEVNET
+            <span className="devnetBadge" title="WRHSE BETA">
+              BETA
             </span>
           </div>
         </div>

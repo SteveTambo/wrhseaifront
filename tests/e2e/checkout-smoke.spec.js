@@ -145,7 +145,7 @@ test("browse → cart → pay smoke", async ({ page }) => {
     return route.continue();
   });
 
-  await page.route("https://api.devnet.solana.com/**", async (route) => {
+  await page.route("https://solana-mainnet.g.alchemy.com/**", async (route) => {
     const body = route.request().postDataJSON?.() || {};
     let result = null;
     if (body.method === "sendTransaction") result = "e2e-signature";

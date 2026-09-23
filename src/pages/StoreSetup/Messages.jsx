@@ -574,6 +574,9 @@ function Messages() {
                 placeholder="e.g. alex.morgan"
                 maxLength={100}
                 autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 aria-describedby="merchant-compose-hint"
                 disabled={composing}
               />

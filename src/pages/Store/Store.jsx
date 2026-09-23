@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
@@ -15,7 +14,7 @@ import {
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
-import { selectIsAuthenticated } from "../../redux/authSlice";
+import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import Donate from "../../components/Donate/Donate";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
@@ -53,7 +52,7 @@ const Store = () => {
   const [selectedSubCats, setSelectedSubCats] = useState([]);
   const [showReportModal, setShowReportModal] = useState(false);
 
-  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const { isAuthenticated } = useHydratedAuth();
 
   const handleMessageMerchant = () => {
     if (!isAuthenticated) {

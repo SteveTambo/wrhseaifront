@@ -12,7 +12,7 @@ import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, resetCart } from "../../redux/cartReducer";
-import { selectIsAuthenticated } from "../../redux/authSlice";
+import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ProductSkeleton from "./ProductSkeleton";
 import ProductReviews from "../../components/ProductReviews/ProductReviews";
 import { showToast } from "../../lib/toastStore";
@@ -44,7 +44,7 @@ const Product = () => {
   const [pendingCartProduct, setPendingCartProduct] = React.useState(null);
 
   const dispatch = useDispatch();
-  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const { isAuthenticated } = useHydratedAuth();
   const cartProducts = useSelector((state) => state.cart.products);
   const storeQuery = useQuery({
     queryKey: [

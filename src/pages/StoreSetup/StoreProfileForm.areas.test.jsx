@@ -132,6 +132,32 @@ describe("StoreProfileForm — areas", () => {
     );
   });
 
+  it("keeps the selected areas when the save response only includes the primary area", async () => {
+    const user = userEvent.setup();
+    mocks.setMyStoreProfile.mockResolvedValue({
+      ...store,
+      area: AREAS[0],
+      areas: undefined,
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    openAreas();
+    await user.click(option(/accessories/i));
+    await user.click(option(/events/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/Areas saved/i)).toBeInTheDocument(),
+    );
+    openAreas();
+    expect(within(option(/events/i)).getByRole("checkbox")).toBeChecked();
+    expect(within(option(/fashion/i)).getByRole("checkbox")).toBeChecked();
+    expect(within(option(/accessories/i)).getByRole("checkbox")).toBeChecked();
+  });
+
   it("refuses to save with no area ticked", async () => {
     const user = userEvent.setup();
     render(<StoreProfileForm />);

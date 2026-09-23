@@ -240,7 +240,17 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         }
       }
       const wasPending = reviewStateOf(store) === "pending";
-      setStore(saved);
+      // Some API deployments still return only the primary `area` after a
+      // multi-area write. Keep the just-confirmed selection in local state
+      // until the next profile read can provide the full area list.
+      const savedWithAreas =
+        saveAreas && !saved.areas?.length
+          ? {
+              ...saved,
+              areas: areas.filter((area) => areaSlugs.includes(area.slug)),
+            }
+          : saved;
+      setStore(savedWithAreas);
       setShareToken(saved.shareToken || null);
       setSuccess(
         reviewStateOf(saved) === "pending" && !wasPending
@@ -249,9 +259,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             ? "Areas saved."
             : "Store information saved.",
       );
-      onSaved?.(saved);
+      onSaved?.(savedWithAreas);
       window.dispatchEvent(
-        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+        new CustomEvent(STORE_SAVED_EVENT, { detail: savedWithAreas }),
       );
     } catch (err) {
       setError(

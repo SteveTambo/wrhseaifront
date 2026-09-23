@@ -9,6 +9,7 @@ import { showToast } from "../lib/toastStore";
 import { localStore } from "../lib/safeStorage";
 import { config } from "../config";
 import { openExternal, tapFeedback } from "../lib/native";
+import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
 import {
   clearStoredWallet,
   getStoredWalletId,
@@ -52,10 +53,14 @@ export default function useWalletConnection() {
         typeof addressOrPublicKey === "string"
           ? new PublicKey(addressOrPublicKey)
           : addressOrPublicKey;
-      const connection = new Connection(config.solanaRpc);
-      const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
-        mint: new PublicKey(config.usdcMintAddress),
-      });
+      const connection = new Connection(config.solanaRpc, "confirmed");
+      const accounts = await connection.getParsedTokenAccountsByOwner(
+        owner,
+        {
+          mint: new PublicKey(config.usdcMintAddress),
+        },
+        "confirmed",
+      );
       if (owner.toString() !== activeAddressRef.current) return;
       const total = accounts.value.reduce(
         (sum, item) =>
@@ -89,10 +94,14 @@ export default function useWalletConnection() {
         typeof addressOrPublicKey === "string"
           ? new PublicKey(addressOrPublicKey)
           : addressOrPublicKey;
-      const connection = new Connection(config.solanaRpc);
-      const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
-        mint: new PublicKey(config.hbxMintAddress),
-      });
+      const connection = new Connection(config.solanaRpc, "confirmed");
+      const accounts = await connection.getParsedTokenAccountsByOwner(
+        owner,
+        {
+          mint: new PublicKey(config.hbxMintAddress),
+        },
+        "confirmed",
+      );
       const total = accounts.value.reduce(
         (sum, item) =>
           sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
@@ -250,6 +259,19 @@ export default function useWalletConnection() {
       provider.off?.("accountChanged", handleAccountChanged);
     };
   }, [dispatch, refreshBalances, setActiveAddress, walletAddress]);
+
+  useEffect(() => {
+    if (!walletAddress) return undefined;
+    const handleBalanceRefresh = () => {
+      refreshBalances(activeAddressRef.current);
+    };
+    window.addEventListener(WALLET_BALANCE_REFRESH_EVENT, handleBalanceRefresh);
+    return () =>
+      window.removeEventListener(
+        WALLET_BALANCE_REFRESH_EVENT,
+        handleBalanceRefresh,
+      );
+  }, [refreshBalances, walletAddress]);
 
   return {
     walletAddress,

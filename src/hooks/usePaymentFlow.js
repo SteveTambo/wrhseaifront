@@ -7,6 +7,7 @@ import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
+import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { config } from "../config";
 import {
   getStoredWalletId,
@@ -438,6 +439,7 @@ export default function usePaymentFlow() {
 
       if (verifyRes.data?.success) {
         setTxSignature(signature);
+        requestWalletBalanceRefresh();
 
         const items = products.map((p) => ({
           productId: p.id,

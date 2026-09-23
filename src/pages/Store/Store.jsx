@@ -12,6 +12,7 @@ import {
   fetchPrivateStore,
   fetchStore,
 } from "../../api/marketplaceApi";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { selectIsAuthenticated } from "../../redux/authSlice";
@@ -98,6 +99,13 @@ const Store = () => {
   const store = storeQuery.data;
   const storeError = storeQuery.isError;
 
+  const ownStoreQuery = useQuery({
+    queryKey: ["my-store-profile-for-store-owner-check"],
+    queryFn: fetchMyStoreProfile,
+    enabled: Boolean(isAuthenticated && store?.tenantSlug),
+    retry: false,
+  });
+
   useDocumentMeta({
     title: store?.name,
     description:
@@ -119,6 +127,8 @@ const Store = () => {
   );
 
   const storeTenantSlug = store?.tenantSlug || tenantSlug;
+  const canAddCategory =
+    isAuthenticated && ownStoreQuery.data?.tenantSlug === storeTenantSlug;
 
   const categoriesQuery = useQuery({
     queryKey: ["categories", { tenantSlug: storeTenantSlug }],
@@ -223,6 +233,7 @@ const Store = () => {
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
         onAddCategory={() => navigate("/account/store/categories")}
+        canAddCategory={canAddCategory}
       />
 
       <div className="storeBody">

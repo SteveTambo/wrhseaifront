@@ -109,8 +109,13 @@ const eventsStore = {
 };
 const fashionStore = {
   tenantSlug: "habix-test-2",
+  isPublic: false,
   area: { slug: "fashion" },
   areas: [{ slug: "fashion" }],
+};
+const publicFashionStore = {
+  ...fashionStore,
+  isPublic: true,
 };
 
 describe("ProductForm — event stage", () => {
@@ -145,6 +150,29 @@ describe("ProductForm — event stage", () => {
 
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
+  });
+
+  it("locks private stores to normal listings", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue(fashionStore);
+    renderForm();
+
+    const listingType = await screen.findByLabelText(/listing type/i);
+    expect(listingType).toHaveValue("normal");
+    expect(listingType).toBeDisabled();
+    expect(
+      screen.getByText(/private stores use normal listings/i),
+    ).toBeInTheDocument();
+  });
+
+  it("lets public stores choose a listing type", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue(publicFashionStore);
+    renderForm();
+
+    const listingType = await screen.findByLabelText(/listing type/i);
+    expect(listingType).toBeEnabled();
+    await user.selectOptions(listingType, "featured");
+    expect(listingType).toHaveValue("featured");
   });
 
   // THE REGRESSION. Before the fix this submitted happily and posted

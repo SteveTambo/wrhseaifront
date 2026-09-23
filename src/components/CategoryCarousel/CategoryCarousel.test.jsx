@@ -44,4 +44,25 @@ describe("CategoryCarousel", () => {
     expect(placeholders).toHaveLength(3);
     expect(placeholders[0]).toBeDisabled();
   });
+
+  it("shows disabled placeholders instead of add-category actions for visitors", () => {
+    render(
+      <CategoryCarousel
+        canAddCategory={false}
+        categories={[{ id: "cat-1", title: "Shirts" }]}
+        activeId={null}
+        onSelect={vi.fn()}
+        onAddCategory={vi.fn()}
+      />,
+    );
+
+    const placeholders = screen.getAllByRole("button", {
+      name: /coming soon/i,
+    });
+    expect(placeholders).toHaveLength(3);
+    expect(placeholders[0]).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: /add category/i }),
+    ).not.toBeInTheDocument();
+  });
 });

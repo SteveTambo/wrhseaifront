@@ -7,7 +7,11 @@ import React, {
 } from "react";
 import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
-import { deleteProduct, shareProduct } from "../../api/storeApi";
+import {
+  deleteProduct,
+  shareProduct,
+  unshareProduct,
+} from "../../api/storeApi";
 import { formatUsdc } from "../../lib/money";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { queryClient } from "../../lib/queryClient";
@@ -145,6 +149,7 @@ const ProductsList = () => {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [shareTarget, setShareTarget] = useState({});
   const [sharingId, setSharingId] = useState(null);
+  const [unsharingKeys, setUnsharingKeys] = useState([]);
   const [shareSuccessId, setShareSuccessId] = useState(null);
   const [search, setSearch] = useState("");
 
@@ -282,6 +287,46 @@ const ProductsList = () => {
       showToast(message, "error", 5000);
     } finally {
       setSharingId(null);
+    }
+  };
+
+  const handleUnshare = async (product, recipient) => {
+    if (!recipient.id) return;
+    const key = `${product.id}:${recipient.id}`;
+    setUnsharingKeys((prev) => [...prev, key]);
+
+    try {
+      await unshareProduct(product.id, recipient.id);
+      setProductsSharedByMe((prev) =>
+        prev
+          .map((item) =>
+            item.id === product.id
+              ? {
+                  ...item,
+                  sharedWith: (item.sharedWith || []).filter(
+                    (sharedUser) =>
+                      String(sharedUser.id) !== String(recipient.id),
+                  ),
+                }
+              : item,
+          )
+          .filter((item) => item.sharedWith?.length),
+      );
+      setError(null);
+      showToast(
+        `Sharing “${product.title || "Product"}” with ${recipient.username} was removed.`,
+        "success",
+      );
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
+    } catch (err) {
+      const message =
+        err?.response?.data?.message || "Could not remove product sharing.";
+      setError(message);
+      showToast(message, "error", 5000);
+    } finally {
+      setUnsharingKeys((prev) => prev.filter((item) => item !== key));
     }
   };
 
@@ -569,6 +614,43 @@ const ProductsList = () => {
                             {getShareInitials(recipient.username)}
                           </span>
                           <span>{recipient.username}</span>
+                          <button
+                            type="button"
+                            className="storeSetupSharedRecipientRemove"
+                            aria-label={`Remove ${recipient.username} from ${product.title}`}
+                            title={`Remove ${recipient.username}`}
+                            disabled={
+                              !recipient.id ||
+                              unsharingKeys.includes(
+                                `${product.id}:${recipient.id}`,
+                              )
+                            }
+                            onClick={() => handleUnshare(product, recipient)}
+                          >
+                            {unsharingKeys.includes(
+                              `${product.id}:${recipient.id}`,
+                            ) ? (
+                              <CircularProgress
+                                size={11}
+                                aria-label="Removing share"
+                              />
+                            ) : (
+                              <svg
+                                width="12"
+                                height="12"
+                                viewBox="0 0 12 12"
+                                fill="none"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="m3 3 6 6m0-6L3 9"
+                                  stroke="currentColor"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            )}
+                          </button>
                         </li>
                       ))}
                     </ul>

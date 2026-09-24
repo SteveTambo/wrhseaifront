@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  connectionCreated: vi.fn(),
   confirmTransaction: vi.fn(),
   createAtaInstruction: vi.fn(),
   ensureConnected: vi.fn(),
@@ -17,9 +18,13 @@ vi.mock("../walletProviders", () => ({
 }));
 vi.mock("./solanaCluster", () => ({
   getSolanaClusterConfig: () => ({ rpc: "https://solana.test" }),
+  getSolanaWsEndpoint: () => "wss://solana.test/streaming",
 }));
 vi.mock("@solana/web3.js", () => ({
   Connection: class {
+    constructor(...args) {
+      mocks.connectionCreated(...args);
+    }
     getLatestBlockhash = mocks.getLatestBlockhash;
     sendRawTransaction = mocks.sendRawTransaction;
     confirmTransaction = mocks.confirmTransaction;
@@ -78,6 +83,13 @@ describe("createHbxTokenAccount", () => {
     expect(mocks.ensureConnected).toHaveBeenCalledWith(
       "phantom",
       "wallet-address",
+    );
+    expect(mocks.connectionCreated).toHaveBeenCalledWith(
+      "https://solana.test",
+      {
+        commitment: "confirmed",
+        wsEndpoint: "wss://solana.test/streaming",
+      },
     );
     expect(mocks.createAtaInstruction).toHaveBeenCalledWith(
       expect.objectContaining({ value: "wallet-address" }),

@@ -1,4 +1,4 @@
-import { getSolanaClusterConfig } from "./solanaCluster";
+import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
 import { ensureConnected, getStoredWalletId } from "../walletProviders";
 
 // The connected wallet pays its own ATA rent and signs this transaction.
@@ -25,7 +25,11 @@ export async function createHbxTokenAccount(walletAddress, mintAddress) {
   } = splToken;
   const owner = new PublicKey(walletAddress);
   const mint = new PublicKey(mintAddress);
-  const connection = new Connection(getSolanaClusterConfig().rpc, "confirmed");
+  const rpc = getSolanaClusterConfig().rpc;
+  const connection = new Connection(rpc, {
+    commitment: "confirmed",
+    wsEndpoint: getSolanaWsEndpoint(rpc),
+  });
   const ata = await getAssociatedTokenAddress(mint, owner);
   const transaction = new Transaction().add(
     createAssociatedTokenAccountIdempotentInstruction(owner, ata, owner, mint),

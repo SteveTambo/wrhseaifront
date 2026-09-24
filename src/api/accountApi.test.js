@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock("./httpClient", () => ({ http: mocks }));
 
 import {
+  checkRewardClaimRequirements,
   claimRewards,
   fetchTeamMembers,
   fetchTeamMembersPage,
@@ -33,6 +34,29 @@ describe("team member verification", () => {
       username: "scanner",
       code: "123456",
     });
+  });
+});
+
+describe("reward claim requirements", () => {
+  it("checks backend SOL and ATA readiness before claiming", async () => {
+    const requirements = {
+      walletAddress: "11111111111111111111111111111111",
+      mintAddress: "hbx-mint-address",
+      requiredSol: "0.00203928",
+      ataExists: false,
+      ataMessage: "Approve ATA creation.",
+      ready: true,
+    };
+    mocks.post.mockResolvedValue({ data: requirements });
+
+    await expect(
+      checkRewardClaimRequirements(requirements.walletAddress),
+    ).resolves.toEqual(requirements);
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/account/rewards/check",
+      { walletAddress: requirements.walletAddress },
+      { timeout: 30000 },
+    );
   });
 });
 

@@ -4,12 +4,20 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
+  checkRewardClaimRequirements: vi.fn(),
   claimRewards: vi.fn(),
+  createHbxTokenAccount: vi.fn(),
   refreshHbxBalance: vi.fn(),
   showToast: vi.fn(),
 }));
 
-vi.mock("../../api/accountApi", () => ({ claimRewards: mocks.claimRewards }));
+vi.mock("../../api/accountApi", () => ({
+  checkRewardClaimRequirements: mocks.checkRewardClaimRequirements,
+  claimRewards: mocks.claimRewards,
+}));
+vi.mock("../../lib/rewardsAta", () => ({
+  createHbxTokenAccount: mocks.createHbxTokenAccount,
+}));
 vi.mock("../../hooks/useWalletConnection", () => ({
   default: () => ({
     walletAddress: "5F4eA1exampleWalletAddress123456789",
@@ -49,6 +57,7 @@ describe("WalletPanel rewards", () => {
     const user = userEvent.setup();
     const refreshListener = vi.fn();
     window.addEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
+    mocks.checkRewardClaimRequirements.mockResolvedValue({ ataExists: true });
     mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
     mocks.refreshHbxBalance.mockResolvedValue(undefined);
 
@@ -67,6 +76,7 @@ describe("WalletPanel rewards", () => {
 
   it("keeps a successful claim separate from a delayed balance refresh", async () => {
     const user = userEvent.setup();
+    mocks.checkRewardClaimRequirements.mockResolvedValue({ ataExists: true });
     mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
     mocks.refreshHbxBalance.mockResolvedValue(null);
 
@@ -87,5 +97,49 @@ describe("WalletPanel rewards", () => {
       },
       { timeout: 2500 },
     );
+  });
+
+  it("shows a backend SOL requirement and does not start the claim", async () => {
+    const user = userEvent.setup();
+    const backendMessage =
+      "You need 0.00203928 SOL to finish claiming your tokens.";
+    mocks.checkRewardClaimRequirements.mockRejectedValue({
+      response: { data: { error: backendMessage } },
+    });
+
+    render(<WalletPanel rewardPoints={1} />);
+    await user.click(screen.getByRole("button", { name: "Claim rewards" }));
+
+    await waitFor(() =>
+      expect(mocks.showToast).toHaveBeenCalledWith(backendMessage, "error"),
+    );
+    expect(mocks.claimRewards).not.toHaveBeenCalled();
+  });
+
+  it("has the user create the missing HBX account before claiming", async () => {
+    const user = userEvent.setup();
+    mocks.checkRewardClaimRequirements.mockResolvedValue({
+      ataExists: false,
+      mintAddress: "hbx-mint-address",
+      ataMessage: "Approve creation of your HBX token account.",
+    });
+    mocks.createHbxTokenAccount.mockResolvedValue("ata-signature");
+    mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
+    mocks.refreshHbxBalance.mockResolvedValue(1);
+
+    render(<WalletPanel rewardPoints={1} />);
+    await user.click(screen.getByRole("button", { name: "Claim rewards" }));
+
+    await waitFor(() => expect(mocks.claimRewards).toHaveBeenCalledTimes(1));
+    expect(mocks.createHbxTokenAccount).toHaveBeenCalledWith(
+      "5F4eA1exampleWalletAddress123456789",
+      "hbx-mint-address",
+    );
+    expect(
+      mocks.checkRewardClaimRequirements.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.createHbxTokenAccount.mock.invocationCallOrder[0]);
+    expect(
+      mocks.createHbxTokenAccount.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.claimRewards.mock.invocationCallOrder[0]);
   });
 });

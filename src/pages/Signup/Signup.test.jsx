@@ -39,10 +39,18 @@ describe("Signup", () => {
     );
 
     await user.type(screen.getByLabelText(/username/i), "newmerchant");
-    await user.type(screen.getByRole("textbox", { name: /email/i }), "used@example.com");
-    await user.type(document.querySelector('input[name="password"]'), "password123");
+    await user.type(
+      screen.getByRole("textbox", { name: /email/i }),
+      "used@example.com",
+    );
+    await user.type(
+      document.querySelector('input[name="password"]'),
+      "password123",
+    );
 
-    expect(await screen.findByText("This email is already used.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("This email is already used."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign up/i })).toBeDisabled();
     expect(mocks.signup).not.toHaveBeenCalled();
   });
@@ -56,8 +64,14 @@ describe("Signup", () => {
     );
 
     await user.type(screen.getByLabelText(/username/i), "newmerchant");
-    await user.type(screen.getByRole("textbox", { name: /email/i }), "new@example.com");
-    await user.type(document.querySelector('input[name="password"]'), "password123");
+    await user.type(
+      screen.getByRole("textbox", { name: /email/i }),
+      "new@example.com",
+    );
+    await user.type(
+      document.querySelector('input[name="password"]'),
+      "password123",
+    );
 
     const submit = screen.getByRole("button", { name: /sign up/i });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -70,5 +84,48 @@ describe("Signup", () => {
         password: "password123",
       }),
     );
+  });
+
+  it("shows the API's temporary confirmation error instead of blaming the OTP", async () => {
+    const user = userEvent.setup();
+    mocks.confirmEmail.mockRejectedValue({
+      response: {
+        data: {
+          code: "SIGNUP_UNAVAILABLE",
+          message:
+            "Email confirmation is temporarily unavailable. Please try again later.",
+        },
+      },
+    });
+    render(
+      <MemoryRouter>
+        <Signup />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText(/username/i), "newmerchant");
+    await user.type(
+      screen.getByRole("textbox", { name: /email/i }),
+      "new@example.com",
+    );
+    await user.type(
+      document.querySelector('input[name="password"]'),
+      "password123",
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /sign up/i })).toBeEnabled(),
+    );
+    await user.click(screen.getByRole("button", { name: /sign up/i }));
+    await user.type(await screen.findByLabelText(/6-digit code/i), "123456");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+    expect(
+      await screen.findByText(
+        "Email confirmation is temporarily unavailable. Please try again later.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/code is invalid or has expired/i),
+    ).not.toBeInTheDocument();
   });
 });

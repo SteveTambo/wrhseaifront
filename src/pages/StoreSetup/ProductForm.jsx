@@ -25,6 +25,7 @@ import CategoryPicker from "./CategoryPicker";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import { queryClient } from "../../lib/queryClient";
+import { updateProductPriceAndQuantityCaches } from "../../lib/productCache";
 import "./ProductForm.scss";
 
 const CLOUD_NAME = config.cloudinaryCloudName;
@@ -368,11 +369,18 @@ const ProductForm = () => {
 
     try {
       if (isEditMode) {
-        await updateProduct(id, fields);
+        const savedProduct = (await updateProduct(id, fields)) || {};
+        await updateProductPriceAndQuantityCaches(queryClient, id, {
+          price: savedProduct.price ?? fields.price,
+          quantity: savedProduct.quantity ?? fields.quantity,
+        });
       } else {
         await createProduct(fields, idempotencyKey);
       }
       await queryClient.invalidateQueries({ queryKey: ["products"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
       await queryClient.invalidateQueries({ queryKey: ["product", id] });
       navigate("/account/store/products");
     } catch (err) {

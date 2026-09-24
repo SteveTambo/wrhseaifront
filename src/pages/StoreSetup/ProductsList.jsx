@@ -9,6 +9,9 @@ import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
 import {
   deleteProduct,
+  fetchMyProducts,
+  fetchSharedProducts,
+  fetchProductsSharedByMe,
   shareProduct,
   unshareProduct,
 } from "../../api/storeApi";
@@ -17,7 +20,10 @@ import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
-import { useProductsListData } from "./hooks/useProductsListData";
+import {
+  PRODUCTS_PAGE_SIZE,
+  useProductsListData,
+} from "./hooks/useProductsListData";
 import "./ProductsList.scss";
 
 // Small glyphs for the segmented control — same thin currentColor stroke
@@ -152,6 +158,26 @@ const ProductsList = () => {
   const [unsharingKeys, setUnsharingKeys] = useState([]);
   const [shareSuccessId, setShareSuccessId] = useState(null);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const searchRef = useRef("");
+  const [hasMore, setHasMore] = useState({
+    owned: false,
+    shared: false,
+    sharedByMe: false,
+  });
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(
+      () => setDebouncedSearch(search.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [search]);
+
+  useEffect(() => {
+    searchRef.current = debouncedSearch;
+  }, [debouncedSearch]);
 
   // Sliding pill behind the active segmented-control tab. Measured off the
   // actual button DOM nodes rather than assumed widths, since label length
@@ -203,7 +229,7 @@ const ProductsList = () => {
     return () => window.removeEventListener("resize", measure);
   }, [tab]);
 
-  const productsDataQuery = useProductsListData();
+  const productsDataQuery = useProductsListData(debouncedSearch);
 
   useEffect(() => {
     if (!productsDataQuery.data) return;
@@ -212,13 +238,91 @@ const ProductsList = () => {
     setSharedProducts(data.sharedProducts);
     setProductsSharedByMe(data.productsSharedByMe);
     setTeamMembers(data.teamMembers);
-    setError(data.ownedFailed ? "Could not load your products." : null);
+    setHasMore({
+      owned: data.products.length === PRODUCTS_PAGE_SIZE,
+      shared: data.sharedProducts.length === PRODUCTS_PAGE_SIZE,
+      sharedByMe: data.productsSharedByMe.length === PRODUCTS_PAGE_SIZE,
+    });
   }, [productsDataQuery.data]);
+
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore[tab]) return;
+    const list =
+      tab === "owned"
+        ? products
+        : tab === "shared"
+          ? sharedProducts
+          : productsSharedByMe;
+    const last = list?.at(-1);
+    const cursor = tab === "shared" ? last?.shareCursor : last?.id;
+    if (!cursor) return;
+    const requestedSearch = debouncedSearch;
+    setLoadingMore(true);
+    try {
+      const params = {
+        pageSize: PRODUCTS_PAGE_SIZE,
+        cursor,
+        search: requestedSearch,
+      };
+      const next = await (tab === "owned"
+        ? fetchMyProducts(params)
+        : tab === "shared"
+          ? fetchSharedProducts(params)
+          : fetchProductsSharedByMe(params));
+      if (searchRef.current !== requestedSearch) return;
+      setError(null);
+      const append = (previous) => {
+        const seen = new Set(previous.map((item) => item.id));
+        return [...previous, ...next.filter((item) => !seen.has(item.id))];
+      };
+      if (tab === "owned") setProducts(append);
+      else if (tab === "shared") setSharedProducts(append);
+      else setProductsSharedByMe(append);
+      setHasMore((current) => ({
+        ...current,
+        [tab]: next.length === PRODUCTS_PAGE_SIZE,
+      }));
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not load more products.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const failedTab =
+    (tab === "owned" && productsDataQuery.data?.ownedFailed) ||
+    (tab === "shared" && productsDataQuery.data?.sharedFailed) ||
+    (tab === "sharedByMe" && productsDataQuery.data?.sharedByMeFailed);
+  const loadError = failedTab
+    ? tab === "owned"
+      ? "Could not load your products."
+      : tab === "shared"
+        ? "Could not load products shared with you."
+        : "Could not load products you shared."
+    : tab === "owned" && productsDataQuery.data?.teamFailed
+      ? "Could not load team members. Sharing is unavailable right now."
+      : null;
 
   const [deleteProductAction, { loading: isDeleting }] = useAsyncAction(
     async (id) => {
       await deleteProduct(id);
+      queryClient.setQueriesData(
+        { queryKey: ["merchant-products-overview"] },
+        (overview) =>
+          overview
+            ? {
+                ...overview,
+                products: overview.products.filter((p) => p.id !== id),
+                productsSharedByMe: overview.productsSharedByMe.filter(
+                  (p) => p.id !== id,
+                ),
+              }
+            : overview,
+      );
       await queryClient.invalidateQueries({ queryKey: ["products"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
       setProducts((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     },
@@ -269,7 +373,32 @@ const ProductsList = () => {
           outgoingShare,
           ...prev.filter((item) => item.id !== productId),
         ]);
+        queryClient
+          .getQueryCache()
+          .findAll({ queryKey: ["merchant-products-overview"] })
+          .forEach(({ queryKey }) => {
+            const term = String(queryKey[1] || "").toLowerCase();
+            if (term && !outgoingShare.title?.toLowerCase().includes(term))
+              return;
+            queryClient.setQueryData(queryKey, (overview) =>
+              overview
+                ? {
+                    ...overview,
+                    productsSharedByMe: [
+                      outgoingShare,
+                      ...overview.productsSharedByMe.filter(
+                        (item) => item.id !== productId,
+                      ),
+                    ],
+                  }
+                : overview,
+            );
+          });
       }
+
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
 
       setShareTarget((prev) => ({ ...prev, [productId]: "" }));
       setShareSuccessId(productId);
@@ -297,6 +426,28 @@ const ProductsList = () => {
 
     try {
       await unshareProduct(product.id, recipient.id);
+      queryClient.setQueriesData(
+        { queryKey: ["merchant-products-overview"] },
+        (overview) =>
+          overview
+            ? {
+                ...overview,
+                productsSharedByMe: overview.productsSharedByMe
+                  .map((item) =>
+                    item.id === product.id
+                      ? {
+                          ...item,
+                          sharedWith: (item.sharedWith || []).filter(
+                            (sharedUser) =>
+                              String(sharedUser.id) !== String(recipient.id),
+                          ),
+                        }
+                      : item,
+                  )
+                  .filter((item) => item.sharedWith?.length),
+              }
+            : overview,
+      );
       setProductsSharedByMe((prev) =>
         prev
           .map((item) =>
@@ -664,10 +815,8 @@ const ProductsList = () => {
     );
   };
 
-  // Client-side only: fetchMyProducts/fetchSharedProducts already return a
-  // merchant's whole catalogue in one shot (no page/pageSize on the API),
-  // so there's nothing to ask the server for — this just matches the
-  // search box every other Store Setup list has.
+  // Filter the visible page immediately while the debounced server search
+  // loads matching results from the rest of the catalogue.
   const filteredOwned = useMemo(() => {
     const list = products || [];
     const q = search.trim().toLowerCase();
@@ -746,9 +895,18 @@ const ProductsList = () => {
         ))}
       </div>
 
-      {error && (
+      {(error || loadError) && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {error || loadError}{" "}
+          {loadError && (
+            <button
+              type="button"
+              onClick={() => productsDataQuery.refetch()}
+              disabled={productsDataQuery.isFetching}
+            >
+              {productsDataQuery.isFetching ? "Retrying…" : "Retry"}
+            </button>
+          )}
         </Alert>
       )}
 
@@ -765,13 +923,26 @@ const ProductsList = () => {
         </div>
       )}
 
-      {products === null
-        ? !error && <CircularProgress size={28} />
-        : tab === "owned"
-          ? renderTable(filteredOwned, "owned")
-          : tab === "shared"
-            ? renderTable(filteredShared, "shared")
-            : renderSharedByMe(filteredSharedByMe)}
+      {failedTab
+        ? null
+        : products === null
+          ? !error && <CircularProgress size={28} />
+          : tab === "owned"
+            ? renderTable(filteredOwned, "owned")
+            : tab === "shared"
+              ? renderTable(filteredShared, "shared")
+              : renderSharedByMe(filteredSharedByMe)}
+
+      {!failedTab && products !== null && hasMore[tab] && (
+        <button
+          type="button"
+          className="storeSetupLoadMore"
+          onClick={handleLoadMore}
+          disabled={loadingMore}
+        >
+          {loadingMore ? "Loading…" : "Load more products"}
+        </button>
+      )}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

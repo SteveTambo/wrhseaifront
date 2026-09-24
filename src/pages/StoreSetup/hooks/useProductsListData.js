@@ -6,15 +6,20 @@ import {
   fetchProductsSharedByMe,
 } from "../../../api/storeApi";
 
-export function useProductsListData() {
+export const PRODUCTS_PAGE_SIZE = 30;
+
+export function useProductsListData(search = "") {
   return useQuery({
-    queryKey: ["merchant-products-overview"],
+    queryKey: search
+      ? ["merchant-products-overview", search]
+      : ["merchant-products-overview"],
     queryFn: async () => {
+      const params = { pageSize: PRODUCTS_PAGE_SIZE, search };
       const [ownedResult, sharedResult, sharedByMeResult, teamResult] =
         await Promise.allSettled([
-          fetchMyProducts(),
-          fetchSharedProducts(),
-          fetchProductsSharedByMe(),
+          fetchMyProducts(params),
+          fetchSharedProducts(params),
+          fetchProductsSharedByMe(params),
           fetchTeamMembers(),
         ]);
       const members = (
@@ -38,6 +43,9 @@ export function useProductsListData() {
             : [],
         teamMembers: members,
         ownedFailed: ownedResult.status === "rejected",
+        sharedFailed: sharedResult.status === "rejected",
+        sharedByMeFailed: sharedByMeResult.status === "rejected",
+        teamFailed: teamResult.status === "rejected",
       };
     },
     retry: false,

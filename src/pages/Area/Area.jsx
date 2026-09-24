@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
@@ -130,17 +130,26 @@ const Area = () => {
     ...(maxPrice && { maxPrice }),
     sort: `price:${sort}`,
   };
-  const productsQuery = useQuery({
-    queryKey: ["products", productParams],
-    queryFn: () => fetchProducts(productParams),
+  const productPageSize = 24;
+  const productsQuery = useInfiniteQuery({
+    queryKey: ["products", "infinite", productParams],
+    queryFn: ({ pageParam }) =>
+      fetchProducts({
+        ...productParams,
+        pageSize: productPageSize,
+        ...(pageParam && { cursor: pageParam }),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) =>
+      lastPage.length === productPageSize ? lastPage.at(-1)?.id : undefined,
     enabled: buyerCountry !== undefined,
     retry: false,
   });
   const categories = categoriesQuery.data;
   const subCategories = subCategoriesQuery.data;
-  const products = productsQuery.data;
-  const productsLoading = productsQuery.isPending || productsQuery.isFetching;
-  const productsError = productsQuery.isError;
+  const products = productsQuery.data?.pages.flat();
+  const productsLoading = productsQuery.isPending;
+  const productsError = productsQuery.isError && !products;
 
   return (
     <div className="areaPage">
@@ -247,15 +256,30 @@ const Area = () => {
             ) : products?.length === 0 ? (
               <p className="areaEmpty">No products match those filters.</p>
             ) : (
-              <div className="areaProductGrid">
-                {products?.map((item) => (
-                  <Card
-                    item={item}
-                    storeName={storeNameByTenant[item.tenantSlug]}
-                    key={item.id}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="areaProductGrid">
+                  {products?.map((item) => (
+                    <Card
+                      item={item}
+                      storeName={storeNameByTenant[item.tenantSlug]}
+                      key={item.id}
+                    />
+                  ))}
+                </div>
+                {(productsQuery.hasNextPage ||
+                  productsQuery.isFetchNextPageError) && (
+                  <button
+                    type="button"
+                    className="areaProductLoadMore"
+                    onClick={() => productsQuery.fetchNextPage()}
+                    disabled={productsQuery.isFetchingNextPage}
+                  >
+                    {productsQuery.isFetchingNextPage
+                      ? "Loading…"
+                      : "Load more products"}
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>

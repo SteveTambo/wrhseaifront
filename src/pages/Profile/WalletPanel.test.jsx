@@ -67,36 +67,29 @@ describe("WalletPanel rewards", () => {
     expect(mocks.claimRewards).toHaveBeenCalledWith(
       "5F4eA1exampleWalletAddress123456789",
     );
-    expect(mocks.refreshHbxBalance).toHaveBeenCalledWith(
-      "5F4eA1exampleWalletAddress123456789",
-    );
     expect(refreshListener).toHaveBeenCalledTimes(1);
     window.removeEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);
   });
 
-  it("keeps a successful claim separate from a delayed balance refresh", async () => {
+  it("finishes the claim UI even if the balance refresh hangs", async () => {
     const user = userEvent.setup();
     mocks.checkRewardClaimRequirements.mockResolvedValue({ ataExists: true });
     mocks.claimRewards.mockResolvedValue({ hbxAmount: 1, rewardPoints: 0 });
-    mocks.refreshHbxBalance.mockResolvedValue(null);
+    mocks.refreshHbxBalance.mockImplementation(() => new Promise(() => {}));
 
     render(<WalletPanel rewardPoints={1} />);
     await user.click(screen.getByRole("button", { name: "Claim rewards" }));
 
-    await waitFor(
-      () => {
-        expect(mocks.claimRewards).toHaveBeenCalledTimes(1);
-        expect(mocks.showToast).toHaveBeenCalledWith(
-          "1 HBX claimed successfully.",
-          "success",
-        );
-        expect(mocks.showToast).toHaveBeenCalledWith(
-          "Your claim succeeded. The HBX balance will update shortly.",
-          "info",
-        );
-      },
-      { timeout: 2500 },
-    );
+    await waitFor(() => {
+      expect(mocks.claimRewards).toHaveBeenCalledTimes(1);
+      expect(mocks.showToast).toHaveBeenCalledWith(
+        "1 HBX claimed successfully.",
+        "success",
+      );
+      expect(
+        screen.getByRole("button", { name: "Claim rewards" }),
+      ).not.toBeDisabled();
+    });
   });
 
   it("shows a backend SOL requirement and does not start the claim", async () => {

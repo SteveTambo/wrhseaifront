@@ -20,18 +20,33 @@ import {
 } from "./storeCatalogSchemas";
 import { writeClient, withAccount } from "./storeApiClient";
 
-export async function fetchMyProducts() {
-  const { data } = await writeClient.get("/products/mine", withAccount);
+interface ProductPageParams {
+  pageSize?: number;
+  cursor?: string | number;
+  search?: string;
+}
+
+export async function fetchMyProducts(params?: ProductPageParams) {
+  const { data } = await writeClient.get(
+    "/products/mine",
+    params ? { ...withAccount, params } : withAccount,
+  );
   return parseList(data, merchantProductSchema);
 }
 
-export async function fetchSharedProducts() {
-  const { data } = await writeClient.get("/products/shared", withAccount);
+export async function fetchSharedProducts(params?: ProductPageParams) {
+  const { data } = await writeClient.get(
+    "/products/shared",
+    params ? { ...withAccount, params } : withAccount,
+  );
   return parseList(data, merchantProductSchema);
 }
 
-export async function fetchProductsSharedByMe() {
-  const { data } = await writeClient.get("/products/shared-by-me", withAccount);
+export async function fetchProductsSharedByMe(params?: ProductPageParams) {
+  const { data } = await writeClient.get(
+    "/products/shared-by-me",
+    params ? { ...withAccount, params } : withAccount,
+  );
   return parseList(data, merchantProductSchema);
 }
 

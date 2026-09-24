@@ -30,12 +30,12 @@ const PLACEHOLDER_COUNT = 4;
 // nothing to scroll to.
 const FeaturedProducts = ({ title, description, query }) => {
   const productsQuery = useQuery({
-    queryKey: ["products", query],
-    queryFn: () => fetchProducts(query),
+    queryKey: ["products", "featured", query],
+    queryFn: () => fetchProducts({ ...query, pageSize: 12 }),
     retry: false,
   });
   const data = productsQuery.data;
-  const loading = productsQuery.isPending || productsQuery.isFetching;
+  const loading = productsQuery.isPending;
   const error = productsQuery.isError;
   const scrollerRef = useRef(null);
   const [atStart, setAtStart] = useState(true);

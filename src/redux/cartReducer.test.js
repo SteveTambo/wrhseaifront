@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import cartReducer, {
   addToCart,
   updateQuantity,
+  repriceCart,
   removeItem,
   resetCart,
 } from "./cartReducer";
@@ -57,6 +58,19 @@ describe("cartReducer", () => {
     let state = cartReducer(undefined, addToCart(baseItem));
     state = cartReducer(state, updateQuantity({ id: "p1", quantity: 4 }));
     expect(state.products[0].quantity).toBe(4);
+  });
+
+  it("uses the trusted checkout quote to refresh a persisted item's price", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(
+      state,
+      repriceCart([{ productId: "p1", unitPriceUsdc: 12, title: "New chair" }]),
+    );
+    expect(state.products[0]).toMatchObject({
+      price: 12,
+      title: "New chair",
+      quantity: 1,
+    });
   });
 
   it("updateQuantity to zero or below removes the item, rather than leaving a 0-quantity row", () => {

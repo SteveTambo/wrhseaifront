@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import "./List.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
@@ -20,6 +20,7 @@ const List = ({
   maxPrice,
   sort,
 }) => {
+  const pageSize = 24;
   const productParams = {
     ...(tenantSlug && { tenantSlug }),
     ...(shareToken && { shareToken }),
@@ -29,14 +30,22 @@ const List = ({
     ...(maxPrice && { maxPrice }),
     ...(sort && { sort: `price:${sort}` }),
   };
-  const productsQuery = useQuery({
-    queryKey: ["products", productParams],
-    queryFn: () => fetchProducts(productParams),
+  const productsQuery = useInfiniteQuery({
+    queryKey: ["products", "infinite", productParams],
+    queryFn: ({ pageParam }) =>
+      fetchProducts({
+        ...productParams,
+        pageSize,
+        ...(pageParam && { cursor: pageParam }),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) =>
+      lastPage.length === pageSize ? lastPage.at(-1)?.id : undefined,
     retry: false,
   });
-  const data = productsQuery.data;
-  const loading = productsQuery.isPending || productsQuery.isFetching;
-  const error = productsQuery.isError;
+  const data = productsQuery.data?.pages.flat();
+  const loading = productsQuery.isPending;
+  const error = productsQuery.isError && !data;
 
   return (
     <div className="list">
@@ -47,9 +56,24 @@ const List = ({
       ) : data?.length === 0 ? (
         <p>No products match those filters.</p>
       ) : (
-        data?.map((item) => (
-          <Card item={item} shareToken={shareToken} key={item.id} />
-        ))
+        <>
+          {data?.map((item) => (
+            <Card item={item} shareToken={shareToken} key={item.id} />
+          ))}
+          {(productsQuery.hasNextPage ||
+            productsQuery.isFetchNextPageError) && (
+            <button
+              type="button"
+              className="listLoadMore"
+              onClick={() => productsQuery.fetchNextPage()}
+              disabled={productsQuery.isFetchingNextPage}
+            >
+              {productsQuery.isFetchingNextPage
+                ? "Loading…"
+                : "Load more products"}
+            </button>
+          )}
+        </>
       )}
     </div>
   );

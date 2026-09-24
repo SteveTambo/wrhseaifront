@@ -68,7 +68,7 @@ const Product = () => {
     retry: false,
   });
   const data = productQuery.data;
-  const loading = productQuery.isPending || productQuery.isFetching;
+  const loading = productQuery.isPending;
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -77,6 +77,9 @@ const Product = () => {
   }, [data?.id]);
 
   const maxQty = data?.quantity > 0 ? data.quantity : 1;
+  React.useEffect(() => {
+    setQty((current) => Math.min(current, maxQty));
+  }, [maxQty]);
 
   useDocumentMeta({
     title: data?.title,
@@ -191,7 +194,7 @@ const Product = () => {
     areaIds: data.categories?.length
       ? data.categories.map((category) => category.areaId).filter(Boolean)
       : ["unassigned"],
-    quantity: qty,
+    quantity: Math.min(qty, maxQty),
   });
 
   const addProductToCart = (product) => {

@@ -34,11 +34,19 @@ const breakdownSchema = z
   })
   .loose();
 
+const catalogItemSchema = z.object({
+  productId: z.union([z.string(), z.number()]),
+  title: z.string().optional(),
+  quantity: z.number().int().positive(),
+  unitPriceUsdc: z.number().finite().nonnegative(),
+});
+
 export const paymentIntentResponseSchema = z
   .object({
     intentId: z.string().trim().min(1),
     checkoutToken: z.string().min(1).optional(),
     breakdown: breakdownSchema.optional(),
+    catalogItems: z.array(catalogItemSchema).optional(),
   })
   .loose();
 

@@ -252,6 +252,7 @@ const Cart = ({ onClose }) => {
       paymentMethod,
       validationError,
       onSuccess: () => setStep(STEP.SUCCESS),
+      onQuoteChanged: () => setStep(STEP.METHOD),
     });
   };
 
@@ -472,6 +473,7 @@ const Cart = ({ onClose }) => {
           <CartMethodStep
             walletAddress={walletAddress}
             products={products}
+            checkoutQuote={paymentFlow.checkoutQuote}
             paymentMethod={paymentMethod}
             setPaymentMethod={setPaymentMethod}
             error={error}

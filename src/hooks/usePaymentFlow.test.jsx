@@ -39,7 +39,7 @@ vi.mock("@solana/web3.js", () => ({
   Transaction: { from: mocks.transaction },
 }));
 
-import cartReducer from "../redux/cartReducer";
+import cartReducer, { addToCart } from "../redux/cartReducer";
 import authReducer from "../redux/authSlice";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
 import usePaymentFlow from "./usePaymentFlow";
@@ -48,10 +48,11 @@ const walletAddress = "wallet-address";
 const products = [{ id: 7, title: "Ticket", price: 10, quantity: 1 }];
 const customer = { name: "Buyer", email: "buyer@example.com" };
 
-function makeWrapper() {
-  const store = configureStore({
+function makeWrapper(
+  store = configureStore({
     reducer: { cart: cartReducer, auth: authReducer },
-  });
+  }),
+) {
   return function Wrapper({ children }) {
     return <Provider store={store}>{children}</Provider>;
   };
@@ -103,6 +104,73 @@ afterEach(() => {
 });
 
 describe("usePaymentFlow", () => {
+  it("creates a new intent if the cart changes before a retry", async () => {
+    mocks.get.mockResolvedValue({ data: { eligible: false } });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+    await act(async () =>
+      result.current.pay({
+        ...payArgs(),
+        products: [{ ...products[0], quantity: 2 }],
+      }),
+    );
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    expect(mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey).not.toBe(
+      mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
+    );
+    expect(
+      mocks.createPaymentIntent.mock.calls[1][0].lineItems[0].quantity,
+    ).toBe(2);
+  });
+
+  it("returns to the quote before wallet approval when catalog prices change", async () => {
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-new-price",
+      checkoutToken: "new-checkout-token",
+      catalogItems: [
+        { productId: 7, title: "Ticket", quantity: 1, unitPriceUsdc: 12 },
+      ],
+      breakdown: {
+        netAmount: 12,
+        vatAmount: 1.92,
+        transactionFee: 0.19,
+        total: 14.11,
+      },
+    });
+    const store = configureStore({
+      reducer: { cart: cartReducer, auth: authReducer },
+    });
+    store.dispatch(addToCart(products[0]));
+    const onQuoteChanged = vi.fn();
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(store),
+    });
+
+    await act(async () => result.current.pay({ ...payArgs(), onQuoteChanged }));
+
+    expect(onQuoteChanged).toHaveBeenCalledOnce();
+    expect(store.getState().cart.products[0].price).toBe(12);
+    expect(result.current.checkoutQuote.total).toBe(14.11);
+    expect(result.current.error).toMatch(/Review the updated total/);
+    expect(mocks.get).not.toHaveBeenCalled();
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+
+    await act(async () =>
+      result.current.pay({
+        ...payArgs(),
+        products: [{ ...products[0], price: 12 }],
+        onQuoteChanged,
+      }),
+    );
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+  });
+
   it("requests a wallet balance refresh after payment verification", async () => {
     const refreshListener = vi.fn();
     window.addEventListener(WALLET_BALANCE_REFRESH_EVENT, refreshListener);

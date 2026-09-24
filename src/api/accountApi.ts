@@ -165,6 +165,23 @@ export async function removeTeamMember(teamMemberId: Identifier) {
   return data;
 }
 
+export async function checkRewardClaimRequirements(walletAddress: string) {
+  try {
+    new PublicKey(walletAddress);
+  } catch {
+    throw new Error("Invalid wallet address.");
+  }
+  const { data } = await client.post<{
+    walletAddress: string;
+    mintAddress: string;
+    requiredSol: string;
+    ataExists: boolean;
+    ataMessage?: string;
+    ready: true;
+  }>("/account/rewards/check", { walletAddress }, { timeout: 30000 });
+  return data;
+}
+
 export async function claimRewards(
   walletAddress: string,
   idempotencyKey = crypto.randomUUID(),

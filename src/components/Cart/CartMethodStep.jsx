@@ -19,20 +19,26 @@ import {
   vatAmount,
   transactionFee,
   totalAmount,
-  hbxAmount,
   isConsignmentOrder,
   totalSupplierAmount,
+  USDC_TO_HBX_RATE,
 } from "../../lib/orderTotals";
 
 export default function CartMethodStep({
   walletAddress,
   products,
+  checkoutQuote,
   paymentMethod,
   setPaymentMethod,
   error,
   handleClose,
   handleNext,
 }) {
+  const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
+  const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
+  const fee = checkoutQuote?.transactionFee ?? transactionFee(products);
+  const total = checkoutQuote?.total ?? totalAmount(products);
+  const hbxTotal = USDC_TO_HBX_RATE > 0 ? total * USDC_TO_HBX_RATE : null;
   return (
     <>
       <div className="paymentDialogHeader">
@@ -77,15 +83,15 @@ export default function CartMethodStep({
           )}
           <div className="summaryRow">
             <span>Subtotal</span>
-            <span>{formatUsdc(netAmount(products))} USDC</span>
+            <span>{formatUsdc(subtotal)} USDC</span>
           </div>
           <div className="summaryRow">
             <span>VAT (16%)</span>
-            <span>{formatUsdc(vatAmount(products))} USDC</span>
+            <span>{formatUsdc(vat)} USDC</span>
           </div>
           <div className="summaryRow">
             <span>Transaction fee (1.6%)</span>
-            <span>{formatUsdc(transactionFee(products))} USDC</span>
+            <span>{formatUsdc(fee)} USDC</span>
           </div>
           {isConsignmentOrder(products) && (
             <div className="summaryRow">
@@ -95,13 +101,13 @@ export default function CartMethodStep({
           )}
           <div className="summaryRow summaryTotal">
             <span>Total to pay</span>
-            <span>{formatUsdc(totalAmount(products))} USDC</span>
+            <span>{formatUsdc(total)} USDC</span>
           </div>
-          {paymentMethod === "HBX" && hbxAmount(products) !== null && (
+          {paymentMethod === "HBX" && hbxTotal !== null && (
             <div className="summaryNote">
-              Pay {formatHbx(hbxAmount(products))} HBX
+              Pay {formatHbx(hbxTotal)} HBX
               <br />
-              USDC equivalent: {formatUsdc(totalAmount(products))} USDC
+              USDC equivalent: {formatUsdc(total)} USDC
             </div>
           )}
         </Box>

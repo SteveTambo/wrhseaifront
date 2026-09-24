@@ -140,8 +140,40 @@ describe("ProductsList", () => {
     );
 
     expect(
-      await screen.findByText("No products shared with you yet."),
+      await screen.findByText("Could not load products shared with you."),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText("No products shared with you yet."),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Shared product")).toBeInTheDocument();
+  });
+
+  it("loads another merchant page without dropping the first one", async () => {
+    mockFetchMyProducts.mockImplementation(async (params) =>
+      params?.cursor
+        ? [{ id: 31, title: "Product 31", price: 3, quantity: 1 }]
+        : Array.from({ length: 30 }, (_, index) => ({
+            id: index + 1,
+            title: `Product ${index + 1}`,
+            price: 3,
+            quantity: 1,
+          })),
+    );
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Load more products" }),
+    );
+    expect(await screen.findByText("Product 31")).toBeInTheDocument();
+    expect(screen.getByText("Product 1")).toBeInTheDocument();
+    expect(mockFetchMyProducts).toHaveBeenCalledWith(
+      expect.objectContaining({ cursor: 30, pageSize: 30 }),
+    );
   });
 
   it("accepts legacy team-members that only expose an id field when sharing", async () => {

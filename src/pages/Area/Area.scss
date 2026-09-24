@@ -225,6 +225,23 @@
     gap: 24px;
   }
 
+  .areaProductLoadMore {
+    display: block;
+    margin: 24px auto 0;
+    padding: 12px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
   @media (max-width: 768px) {
     .areaPageTitle {
       padding: 20px 20px 16px;

@@ -85,6 +85,17 @@ export const cartSlice = createSlice({
       const existing = state.products.find((item) => item.id === id);
       if (existing) existing.quantity = quantity;
     },
+    repriceCart: (state, action) => {
+      const quoted = new Map(
+        action.payload.map((item) => [String(item.productId), item]),
+      );
+      for (const item of state.products) {
+        const current = quoted.get(String(item.id));
+        if (!current) continue;
+        item.price = current.unitPriceUsdc;
+        if (current.title) item.title = current.title;
+      }
+    },
     removeItem: (state, action) => {
       state.products = state.products.filter(
         (item) => item.id !== action.payload,
@@ -96,7 +107,7 @@ export const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, updateQuantity, removeItem, resetCart } =
+export const { addToCart, updateQuantity, repriceCart, removeItem, resetCart } =
   cartSlice.actions;
 
 export default cartSlice.reducer;

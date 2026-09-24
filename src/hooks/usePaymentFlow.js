@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Connection, Transaction } from "@solana/web3.js";
-import { resetCart } from "../redux/cartReducer";
+import { repriceCart, resetCart } from "../redux/cartReducer";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
@@ -51,6 +51,20 @@ import {
 // attempt removes that server-round-trip cost from the equation instead of
 // only reacting to it after the fact.
 const MAX_BLOCKHASH_RETRIES = 2;
+
+const cents = (amount) => Math.round(Number(amount) * 100);
+const checkoutFingerprint = (products, customer, country) =>
+  JSON.stringify({
+    items: products
+      .map(({ id, title, quantity, price }) => ({
+        id: String(id),
+        title,
+        quantity,
+        price: cents(price),
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+    customer: { ...customer, country },
+  });
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
 // typed one, so this matches on the message. Also matches the wording
@@ -133,6 +147,7 @@ export default function usePaymentFlow() {
   // customer/product data, per the multitenant backend's payment-intent
   // model.
   const [intentId, setIntentId] = useState(null);
+  const [checkoutQuote, setCheckoutQuote] = useState(null);
   // True from just before recordOrder until it settles.
   const [recordingOrder, setRecordingOrder] = useState(false);
   // Minted once per checkout attempt (lazily, on the first
@@ -143,6 +158,7 @@ export default function usePaymentFlow() {
   // ref, not state, since it doesn't need to trigger a re-render.
   const idempotencyKeyRef = useRef(null);
   const checkoutTokenRef = useRef(null);
+  const checkoutFingerprintRef = useRef(null);
   const submissionRef = useRef(false);
 
   const setPaymentError = (message) => {
@@ -160,10 +176,28 @@ export default function usePaymentFlow() {
     customer,
     detectedCountry,
     walletAddress,
+    onQuoteChanged,
   }) => {
     setEligibilityStatus("checking");
     try {
       let currentIntentId = intentId; // reuse an existing intent on retry
+      const currentFingerprint = checkoutFingerprint(
+        products,
+        customer,
+        detectedCountry,
+      );
+      if (
+        currentIntentId &&
+        checkoutFingerprintRef.current !== currentFingerprint
+      ) {
+        // A changed cart or customer must never pay an earlier intent.
+        currentIntentId = null;
+        setIntentId(null);
+        setCheckoutQuote(null);
+        checkoutTokenRef.current = null;
+        idempotencyKeyRef.current = null;
+        checkoutFingerprintRef.current = null;
+      }
 
       if (!currentIntentId) {
         const lineItems = products.map((p) => ({
@@ -195,7 +229,70 @@ export default function usePaymentFlow() {
             "Checkout access was not returned. Refresh the app before paying.",
           );
         checkoutTokenRef.current = intent.checkoutToken;
+        checkoutFingerprintRef.current = currentFingerprint;
         setIntentId(currentIntentId);
+        setCheckoutQuote(intent.breakdown || null);
+
+        const catalogItems = intent.catalogItems;
+        const currentById = new Map(
+          products.map((item) => [String(item.id), item]),
+        );
+        if (catalogItems) {
+          if (
+            catalogItems.length !== products.length ||
+            catalogItems.some(
+              (item) =>
+                !currentById.has(String(item.productId)) ||
+                currentById.get(String(item.productId)).quantity !==
+                  item.quantity,
+            )
+          ) {
+            setPaymentError(
+              "Your cart changed during checkout. Close this checkout and review your cart before paying.",
+            );
+            setIntentId(null);
+            idempotencyKeyRef.current = null;
+            checkoutTokenRef.current = null;
+            checkoutFingerprintRef.current = null;
+            setCheckoutQuote(null);
+            return null;
+          }
+        }
+        const pricesChanged =
+          catalogItems?.some(
+            (item) =>
+              cents(currentById.get(String(item.productId))?.price) !==
+              cents(item.unitPriceUsdc),
+          ) ?? false;
+        const totalChanged =
+          Number.isFinite(intent.breakdown?.total) &&
+          cents(intent.breakdown.total) !== cents(totalAmount(products));
+        if (pricesChanged || totalChanged) {
+          if (pricesChanged) {
+            dispatch(repriceCart(catalogItems));
+            const quotedById = new Map(
+              catalogItems.map((item) => [String(item.productId), item]),
+            );
+            checkoutFingerprintRef.current = checkoutFingerprint(
+              products.map((item) => {
+                const quoted = quotedById.get(String(item.id));
+                return {
+                  ...item,
+                  title: quoted?.title ?? item.title,
+                  price: quoted?.unitPriceUsdc ?? item.price,
+                };
+              }),
+              customer,
+              detectedCountry,
+            );
+          }
+          setEligibilityStatus(null);
+          setPaymentError(
+            "Prices or fees changed. Review the updated total before continuing.",
+          );
+          onQuoteChanged?.();
+          return null;
+        }
       }
 
       // Always re-run the eligibility check itself, even when reusing an
@@ -279,6 +376,7 @@ export default function usePaymentFlow() {
     paymentMethod,
     validationError,
     onSuccess,
+    onQuoteChanged,
   }) => {
     setError(null);
 
@@ -342,6 +440,7 @@ export default function usePaymentFlow() {
         customer,
         detectedCountry,
         walletAddress,
+        onQuoteChanged,
       });
       if (!currentIntentId) {
         return;
@@ -468,10 +567,10 @@ export default function usePaymentFlow() {
           customer: { ...customer, country: detectedCountry },
           items,
           totals: {
-            subtotal: netAmount(products),
-            vat: vatAmount(products),
-            fee: transactionFee(products),
-            total: totalAmount(products),
+            subtotal: checkoutQuote?.netAmount ?? netAmount(products),
+            vat: checkoutQuote?.vatAmount ?? vatAmount(products),
+            fee: checkoutQuote?.transactionFee ?? transactionFee(products),
+            total: checkoutQuote?.total ?? totalAmount(products),
           },
         };
         setCompletedOrder(orderSnapshot);
@@ -540,17 +639,20 @@ export default function usePaymentFlow() {
     setTxSignature(null);
     setEligibilityStatus(null);
     setIntentId(null);
+    setCheckoutQuote(null);
     setCompletedOrder(null);
     setOrderRecordFailed(false);
     setRecordingOrder(false);
     idempotencyKeyRef.current = null;
     checkoutTokenRef.current = null;
+    checkoutFingerprintRef.current = null;
   };
 
   return {
     loading,
     error,
     eligibilityStatus,
+    checkoutQuote,
     txSignature,
     completedOrder,
     orderRecordFailed,

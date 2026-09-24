@@ -24,11 +24,6 @@ const formatAmount = (value) =>
     value || 0,
   );
 
-const wait = (duration) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, duration);
-  });
-
 export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -43,7 +38,6 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
     hbxBalanceError,
     connectWallet,
     disconnectWallet,
-    refreshHbxBalance,
   } = useWalletConnection();
 
   useEffect(() => {
@@ -235,26 +229,14 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
               }
               setClaimStep(3);
               const result = await claimRewards(walletAddress);
-              requestWalletBalanceRefresh();
               setClaimStep(4);
-              let refreshedBalance = null;
-              for (let attempt = 0; attempt < 3; attempt += 1) {
-                if (attempt > 0) await wait(700);
-                refreshedBalance = await refreshHbxBalance(walletAddress);
-                if (refreshedBalance !== null) break;
-              }
-              setClaimStep(3);
               setLastClaim(result.hbxAmount);
               showToast(
                 `${formatAmount(result.hbxAmount)} HBX claimed successfully.`,
                 "success",
               );
-              if (refreshedBalance === null) {
-                showToast(
-                  "Your claim succeeded. The HBX balance will update shortly.",
-                  "info",
-                );
-              }
+              // Keep balance polling out of the claim's critical path.
+              requestWalletBalanceRefresh();
               onRewardsClaimed?.(result);
             } catch (err) {
               setClaimStep(0);

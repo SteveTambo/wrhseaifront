@@ -12,8 +12,12 @@ import CheckRounded from "@mui/icons-material/CheckRounded";
 import WalletDialog from "../../components/Navbar/WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import { showToast } from "../../lib/toastStore";
-import { claimRewards } from "../../api/accountApi";
+import {
+  checkRewardClaimRequirements,
+  claimRewards,
+} from "../../api/accountApi";
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
+import { createHbxTokenAccount } from "../../lib/rewardsAta";
 
 const formatAmount = (value) =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(
@@ -159,21 +163,29 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
               <span>
                 {lastClaim
                   ? `${formatAmount(lastClaim)} HBX is on its way`
-                  : "Securing your reward claim"}
+                  : claimStep === 1
+                    ? "Checking SOL balance"
+                    : claimStep === 2
+                      ? "Creating your HBX token account"
+                      : claimStep === 3
+                        ? "Sending your rewards"
+                        : "Refreshing your balance"}
               </span>
             </Box>
             <Box className="claimSteps">
-              {["Preparing", "Settling", "Refreshing"].map((label, index) => (
-                <Box
-                  className={`claimStep ${claimStep > index ? "isComplete" : ""} ${claimStep === index + 1 && claiming ? "isActive" : ""}`}
-                  key={label}
-                >
-                  <span>
-                    {claimStep > index ? <CheckRounded /> : index + 1}
-                  </span>
-                  <small>{label}</small>
-                </Box>
-              ))}
+              {["Checking SOL", "HBX account", "Settling", "Refreshing"].map(
+                (label, index) => (
+                  <Box
+                    className={`claimStep ${claimStep > index ? "isComplete" : ""} ${claimStep === index + 1 && claiming ? "isActive" : ""}`}
+                    key={label}
+                  >
+                    <span>
+                      {claimStep > index ? <CheckRounded /> : index + 1}
+                    </span>
+                    <small>{label}</small>
+                  </Box>
+                ),
+              )}
             </Box>
           </Box>
         )}
@@ -206,9 +218,25 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             setLastClaim(null);
             setClaimStep(1);
             try {
+              const requirements =
+                await checkRewardClaimRequirements(walletAddress);
+              if (!requirements.ataExists) {
+                setClaimStep(2);
+                showToast(
+                  requirements.ataMessage ||
+                    "Approve creation of your HBX token account in your wallet.",
+                  "info",
+                  7000,
+                );
+                await createHbxTokenAccount(
+                  walletAddress,
+                  requirements.mintAddress,
+                );
+              }
+              setClaimStep(3);
               const result = await claimRewards(walletAddress);
               requestWalletBalanceRefresh();
-              setClaimStep(2);
+              setClaimStep(4);
               let refreshedBalance = null;
               for (let attempt = 0; attempt < 3; attempt += 1) {
                 if (attempt > 0) await wait(700);

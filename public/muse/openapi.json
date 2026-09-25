@@ -1,0 +1,157 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WRHSE Marketplace Connector",
+    "version": "1.0.0",
+    "summary": "Browse public WRHSE products, shops, and market areas.",
+    "description": "Read-only access to WRHSE's public marketplace catalog. Use product and store URLs in results to continue on WRHSE. Checkout and wallet signing always happen on the WRHSE website or app; this connector cannot place orders or move funds."
+  },
+  "servers": [
+    {
+      "url": "https://www.wrhse.top/muse/v1",
+      "description": "WRHSE public catalog connector"
+    }
+  ],
+  "tags": [
+    { "name": "Marketplace", "description": "Public marketplace discovery" },
+    { "name": "Stores", "description": "Public store profiles" },
+    { "name": "Products", "description": "Public product listings" }
+  ],
+  "paths": {
+    "/areas": {
+      "get": {
+        "operationId": "listAreas",
+        "tags": ["Marketplace"],
+        "summary": "List marketplace areas",
+        "description": "Returns the available marketplace areas, such as Fashion, Merchandise, Accessories, and Events. Use an area's slug to filter stores or products.",
+        "responses": {
+          "200": {
+            "description": "Area list",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AreasResponse" } } }
+          },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/stores": {
+      "get": {
+        "operationId": "listStores",
+        "tags": ["Stores"],
+        "summary": "Find public stores",
+        "description": "Lists public stores, optionally filtered by marketplace area or buyer country. Private store records are not returned.",
+        "parameters": [
+          { "name": "areaSlug", "in": "query", "description": "Area slug returned by listAreas.", "schema": { "type": "string" } },
+          { "name": "buyerCountry", "in": "query", "description": "Two-letter country code used to filter stores by shipping availability, for example KE.", "schema": { "type": "string", "minLength": 2, "maxLength": 2 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public store list",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoresResponse" } } }
+          },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/stores/{tenantSlug}": {
+      "get": {
+        "operationId": "getStore",
+        "tags": ["Stores"],
+        "summary": "Get a public store",
+        "description": "Returns a public store profile by its tenant slug.",
+        "parameters": [
+          { "name": "tenantSlug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "buyerCountry", "in": "query", "description": "Two-letter country code used to evaluate shipping availability.", "schema": { "type": "string", "minLength": 2, "maxLength": 2 } }
+        ],
+        "responses": {
+          "200": { "description": "Store profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoreResponse" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "listProducts",
+        "tags": ["Products"],
+        "summary": "Browse products",
+        "description": "Browse public products across WRHSE or narrow results to a store or area. Category ID filters accept comma-separated IDs. Results use cursor pagination. Prices are returned in US dollars unless a listing says otherwise. Follow the product URL to view details and checkout on WRHSE.",
+        "parameters": [
+          { "name": "areaSlug", "in": "query", "schema": { "type": "string" }, "description": "Area slug, for example fashion or events." },
+          { "name": "tenantSlug", "in": "query", "schema": { "type": "string" }, "description": "Limit results to a public store's tenant slug." },
+          { "name": "buyerCountry", "in": "query", "schema": { "type": "string", "minLength": 2, "maxLength": 2 }, "description": "Two-letter country code for shipping-aware results." },
+          { "name": "categoryIds", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated category IDs." },
+          { "name": "subCategoryIds", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated subcategory IDs." },
+          { "name": "maxPrice", "in": "query", "schema": { "type": "number", "minimum": 0 }, "description": "Maximum listing price." },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["price:asc", "price:desc"] }, "description": "Sort by price." },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 24 }, "description": "Maximum number of results to return." },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" }, "description": "ID of the final product from the previous page." }
+        ],
+        "responses": {
+          "200": { "description": "Product list", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductsResponse" } } } },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "getProduct",
+        "tags": ["Products"],
+        "summary": "Get a product",
+        "description": "Returns a public product listing and its public categories. Use the returned URL to see the listing and buy through WRHSE.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "buyerCountry", "in": "query", "schema": { "type": "string", "minLength": 2, "maxLength": 2 }, "description": "Two-letter country code for shipping-aware details." },
+          { "name": "tenantSlug", "in": "query", "schema": { "type": "string" }, "description": "Optional store scope for the listing." }
+        ],
+        "responses": {
+          "200": { "description": "Product listing", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductResponse" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Area": {
+        "type": "object",
+        "properties": { "id": { "type": ["integer", "string"] }, "slug": { "type": "string" }, "name": { "type": "string" }, "imageUrl": { "type": ["string", "null"] } },
+        "additionalProperties": false
+      },
+      "Store": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "string"] }, "tenantSlug": { "type": "string" }, "name": { "type": "string" }, "description": { "type": ["string", "null"] },
+          "logoUrl": { "type": ["string", "null"] }, "bannerUrl": { "type": ["string", "null"] }, "shippingScope": { "type": ["string", "null"] }, "country": { "type": ["string", "null"] },
+          "area": { "$ref": "#/components/schemas/Area" }, "areas": { "type": "array", "items": { "$ref": "#/components/schemas/Area" } }, "url": { "type": "string", "format": "uri" }
+        },
+        "additionalProperties": false
+      },
+      "Category": {
+        "type": "object",
+        "properties": { "id": { "type": ["integer", "string"] }, "title": { "type": "string" }, "description": { "type": ["string", "null"] }, "img": { "type": ["string", "null"] }, "areaId": { "type": ["integer", "null"] }, "categoryId": { "type": ["integer", "null"] } },
+        "additionalProperties": false
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "string"] }, "tenantSlug": { "type": "string" }, "title": { "type": "string" }, "description": { "type": ["string", "null"] },
+          "img": { "type": ["string", "null"] }, "img2": { "type": ["string", "null"] }, "price": { "type": ["number", "string"] }, "isNew": { "type": "boolean" }, "type": { "type": ["string", "null"] },
+          "eventStage": { "type": ["string", "null"] }, "eventDate": { "type": ["string", "null"], "format": "date-time" }, "vendor": { "type": ["string", "null"] }, "quantity": { "type": ["integer", "null"] },
+          "categories": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } }, "subCategories": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } }, "url": { "type": "string", "format": "uri" }
+        },
+        "additionalProperties": false
+      },
+      "AreasResponse": { "type": "object", "required": ["data"], "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Area" } } } },
+      "StoresResponse": { "type": "object", "required": ["data"], "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Store" } } } },
+      "StoreResponse": { "type": "object", "required": ["data"], "properties": { "data": { "oneOf": [{ "$ref": "#/components/schemas/Store" }, { "type": "null" }] } } },
+      "ProductsResponse": { "type": "object", "required": ["data"], "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Product" } } } },
+      "ProductResponse": { "type": "object", "required": ["data"], "properties": { "data": { "oneOf": [{ "$ref": "#/components/schemas/Product" }, { "type": "null" }] } } },
+      "Error": { "type": "object", "properties": { "error": { "type": "string" } }, "required": ["error"] }
+    },
+    "responses": {
+      "NotFound": { "description": "The public listing was not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "RateLimited": { "description": "Too many requests; retry later", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  }
+}

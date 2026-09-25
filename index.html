@@ -82,34 +82,25 @@
       property="og:description"
       content="A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories and Events, and close it when they're done — paid in USDC (or $HBX)."
     />
-    <!-- NOT /img/logo.png. That file is the marketing lockup: a palette PNG
-         that is 77% transparent, with #373737 ink. Every scraper flattens a
-         transparent image onto its own background, and on a dark chat UI
-         (Instagram, WhatsApp, Discord) dark-grey ink on near-black came out
-         effectively invisible - the shared card looked blank. This is the
-         same lockup pre-flattened onto opaque white at the 1.91:1 ratio
-         scrapers crop to, so what they receive is already the finished
-         image. Same reason the touch icons below don't use it either.
-
-         The dimensions are declared because Facebook/LinkedIn reserve the
-         card's space from these before the image itself finishes loading;
-         without them the preview can collapse to a small thumbnail. -->
-    <meta property="og:image" content="https://www.wrhse.top/og/wrhse-og.png" />
-    <meta property="og:image:secure_url" content="https://www.wrhse.top/og/wrhse-og.png" />
+    <!-- Use the official square WRHSE icon distributed with the store
+         assets. This is also copied to /public/icons/icon-512.png so link
+         preview crawlers can fetch it from the deployed site. -->
+    <meta property="og:image" content="https://www.wrhse.top/icons/icon-512.png" />
+    <meta property="og:image:secure_url" content="https://www.wrhse.top/icons/icon-512.png" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="WRHSE - innovative fashion, est 2025, Nairobi City" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Official WRHSE icon" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="WRHSE — Web3 Pop-Up Marketplace" />
     <meta
       name="twitter:description"
       content="A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories and Events, and close it when they're done — paid in USDC (or $HBX)."
     />
-    <meta name="twitter:image" content="https://www.wrhse.top/og/wrhse-og.png" />
-    <meta name="twitter:image:alt" content="WRHSE - innovative fashion, est 2025, Nairobi City" />
+    <meta name="twitter:image" content="https://www.wrhse.top/icons/icon-512.png" />
+    <meta name="twitter:image:alt" content="Official WRHSE icon" />
 
     <!-- Structured data. Two separate objects rather than one @graph, so
          either can be dropped or changed without touching the other.
@@ -122,7 +113,7 @@
         "@type": "Organization",
         "name": "WRHSE",
         "url": "https://www.wrhse.top/",
-        "logo": "https://www.wrhse.top/og/wrhse-og.png",
+        "logo": "https://www.wrhse.top/icons/icon-512.png",
         "parentOrganization": {
           "@type": "Organization",
           "name": "Habix Technologies",

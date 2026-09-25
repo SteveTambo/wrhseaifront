@@ -24,6 +24,7 @@ import {
 import { applySecurityHeaders } from "../src/lib/securityHeaders.js";
 import { createRateLimiter } from "../src/lib/rateLimit.js";
 import { renderSsrDocument } from "../src/lib/ssrResponse.js";
+import { handleMuseConnector } from "./museConnector.js";
 
 // One limiter per isolate for each route class — see src/lib/rateLimit.js
 // for why this is best-effort rather than distributed, and why the limits
@@ -32,6 +33,7 @@ import { renderSsrDocument } from "../src/lib/ssrResponse.js";
 // isolate instead of resetting every call.
 const manifestLimiter = createRateLimiter({ windowMs: 60_000, max: 120 });
 const ssrLimiter = createRateLimiter({ windowMs: 60_000, max: 300 });
+const museLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
 
 function tooManyRequests(retryAfterSeconds, request) {
   return applySecurityHeaders(
@@ -59,6 +61,12 @@ export default {
       // answers with JSON, not a page — and it never reaches dist/, so
       // wrangler's asset handler passes it through to here.
       const url = new URL(request.url);
+      if (url.pathname.startsWith("/muse/v1/")) {
+        return applySecurityHeaders(
+          await handleMuseConnector(request, museLimiter(clientIp)),
+          { request },
+        );
+      }
       if (url.pathname === "/api/country")
         return applySecurityHeaders(countryResponse(request), { request });
       if (url.pathname === STORE_MANIFEST_PATH) {

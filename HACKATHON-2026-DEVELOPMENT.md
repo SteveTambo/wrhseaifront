@@ -25,15 +25,15 @@ earlier development. Some contest-period features extend these existing flows.
 
 ## Work committed during the contest, through September 26
 
-| Date (EAT) | Development on the existing stack                                                                                                                                                                                  | Representative commits                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Sep 14     | Extended store profiles to support multiple marketplace areas and organized categories within those areas.                                                                                                         | API `f2fd897`, `e9b165e`; client `8ac8774`, `2a9eb91`                                        |
-| Sep 15     | Made checkout pricing derive from the API catalog and tied order creation to stock decrement; added live buyer-to-admin support chat and safer retry/idempotency behavior.                                         | API `9293d3c`, `519d2ac`, `535412f`; client `39ac100`, `ae70aa0`                             |
-| Sep 16–17  | Added merchant sales analytics and extended the existing ticket experience with event dates, stages and filtering; hardened checkout, payment verification, and client/API validation.                             | API `0b87ed6`, `7e1251c`, `45ebda8`; client `14af2c1`, `fdcd875`, `cbd126e`                  |
-| Sep 18     | Added paid public-store publication on top of the existing payment system, including fixed-fee intents in IVANA and the client payment dialog.                                                                     | API `4526bf4`; IVANA `f6d3042`; client `b7d2864`, `26775ea`                                  |
-| Sep 19–20  | Added merchant messaging, team membership/shared products, and team-scoped ticket admission and filters.                                                                                                           | API `bac4324`, `5f73ef6`, `15d85b4`; client `2151a47`, `0df0af6`, `856b012`                  |
-| Sep 21–24  | Expanded checkout and service hardening; added HBX reward-claim functionality and strengthened payment idempotency/reconciliation. These are extensions to the pre-existing Solana payment core, not its creation. | API `c2da4ef`, `941ab9b`; IVANA `9d2db66`, `0b10f0e`, `71b5648`; client `e6f80ec`, `4983e87` |
-| Sep 25–26  | Follow-up fixes, including client wallet-connect behavior and payment-service idle polling. These are maintenance of the above work.                                                                               | client `cb14c86`; IVANA `6e0e7ad`; API `20fbc9b`                                             |
+| Date (EAT) | Development on the existing stack                                                                                                                                                                                                                                                                                                               | Representative commits                                                                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sep 14     | Extended store profiles to support multiple marketplace areas and organized categories within those areas; added phone share-sheet exports for tickets and receipts.                                                                                                                                                                            | API `f2fd897`, `e9b165e`; client `8ac8774`, `2a9eb91`, `53c665e`                                                                                               |
+| Sep 15     | Made checkout pricing derive from the API catalog and tied order creation to stock decrement; added buyer-to-admin support chat, merchant review-status UI, paginated order/ticket lists, verified email changes, and safer retry/session handling; introduced Sentry error reporting and CI/dependency deploy gates.                           | API `9293d3c`, `519d2ac`, `535412f`; client `39ac100`, `ae70aa0`, `2354468`, `f74a81e`, `b21ce6b`, `9cec2ed`, `3a1673a`                                        |
+| Sep 16–17  | Added merchant sales analytics and expanded ticket flows with event dates/stages, archives/filters, and sold-out/expired purchase guards; added merchant delivery actions and downloadable mixed-order receipts; restricted edits to live products; hardened checkout, payment verification, and mixed-area/store handling.                     | API `0b87ed6`, `7e1251c`, `45ebda8`; client `14af2c1`, `fdcd875`, `cbd126e`, `0c552de`, `66349de`, `e093f15`, `fe2e4e7`                                        |
+| Sep 18     | Added paid public-store publication on top of the existing payment system, including fixed-fee intents in IVANA and the client payment dialog; added store-review gates and rejected-store recovery/reapplication flows.                                                                                                                        | API `4526bf4`; IVANA `f6d3042`; client `b7d2864`, `26775ea`, `62119f3`, `576fe69`, `8c27b51`                                                                   |
+| Sep 19–20  | Added merchant messaging with pagination and deletion, team membership/shared products, and team-scoped ticket admission and filters.                                                                                                                                                                                                           | API `bac4324`, `5f73ef6`, `15d85b4`; client `2151a47`, `81bedd5`, `0df0af6`, `856b012`                                                                         |
+| Sep 20–24  | Expanded checkout/service hardening and runtime validation, including typed/Zod-validated client API boundaries, security headers, SSR/hydration fixes, and stronger CI audit, coverage, and bundle-size gates; added HBX reward claims and strengthened payment idempotency/reconciliation. These extend the pre-existing Solana payment core. | API `c2da4ef`, `941ab9b`; IVANA `9d2db66`, `0b10f0e`, `71b5648`; client `2c4b73b`, `8c23a04`, `a487e07`, `85aac74`, `9c8e77a`, `6756415`, `e6f80ec`, `4983e87` |
+| Sep 25–26  | Added a read-only Muse connector for public areas, stores, and products; refreshed social-preview metadata; added merchant controls to pin products to a storefront; and fixed client wallet-connect behavior.                                                                                                                                  | client `b12a425`, `60c6842`, `3d1bcc0`, `4160a06`, `cb14c86`; IVANA `6e0e7ad`; API `20fbc9b`                                                                   |
 
 Commit IDs evidence changes in the four local Git histories, not production
 deployment, customer adoption, or the identity of a particular team member.
@@ -42,32 +42,6 @@ The contest-period commits inspected for this record show the Git author name
 disclose any other contributor or contractor work. Work after September 26 is
 not covered yet.
 
-## Suggested submission-form disclosure
+## Other repository work
 
-> WRHSE was already an operating Solana pop-up marketplace before the Crypto
-> World's Fair began on September 14, 2026. Its storefront/Android app,
-> merchant catalog, USDC/HBX buyer-paid checkout, QR ticketing, API and
-> separate IVANA payments service predate the contest; we are not claiming
-> those foundations as new hackathon work. During the contest we extended the
-> product with multi-area merchant stores, catalog-priced checkout and stock
-> handling, merchant analytics, paid public-store publication, merchant/team
-> collaboration, HBX reward claims, and stronger payment reconciliation and
-> verification. The linked repository histories and this dated record
-> distinguish these changes from earlier work. IVANA is a separate
-> multi-tenant service that also serves other clients.
-
-Before using that text, the team should confirm that it accurately describes
-their contribution, the relationship and ownership of IVANA, and whether any
-uncommitted or third-party work needs separate disclosure. Update the portal's
-pre-existing-work answer itself; adding this file does not update an already
-submitted form.
-
-To reproduce the time boundary in each repository:
-
-```bash
-git log -1 --before=2026-09-14T13:00:00Z --oneline
-git log --since=2026-09-14T13:00:00Z --oneline
-```
-
-Colosseum's [hackathon FAQ](https://colosseum.com/hackathon) explains its
-pre-existing-work disclosure and judging expectations.
+Contest-period commits also updated the investor seed deck, financial model and memo, and other business materials, and added the hackathon rules PDF. These were submission/company materials rather than new application features. Examples: `3dd90bb`, `d75a12a`, `5e211f3`, `3d1bcc0`.

@@ -30,6 +30,7 @@ export const productSchema = z
     title: z.string().min(1),
     price: finiteNumberSchema,
     quantity: finiteNumberSchema.optional(),
+    acceptedPaymentMethods: z.array(z.enum(["HBX", "USDC"])).optional(),
   })
   .loose();
 

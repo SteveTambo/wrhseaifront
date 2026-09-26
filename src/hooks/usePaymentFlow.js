@@ -53,7 +53,7 @@ import {
 const MAX_BLOCKHASH_RETRIES = 2;
 
 const cents = (amount) => Math.round(Number(amount) * 100);
-const checkoutFingerprint = (products, customer, country) =>
+const checkoutFingerprint = (products, customer, country, paymentMethod) =>
   JSON.stringify({
     items: products
       .map(({ id, title, quantity, price }) => ({
@@ -64,6 +64,7 @@ const checkoutFingerprint = (products, customer, country) =>
       }))
       .sort((a, b) => a.id.localeCompare(b.id)),
     customer: { ...customer, country },
+    paymentMethod,
   });
 
 // web3.js surfaces an expired blockhash as a plain send error rather than a
@@ -176,6 +177,7 @@ export default function usePaymentFlow() {
     customer,
     detectedCountry,
     walletAddress,
+    paymentMethod,
     onQuoteChanged,
   }) => {
     setEligibilityStatus("checking");
@@ -185,6 +187,7 @@ export default function usePaymentFlow() {
         products,
         customer,
         detectedCountry,
+        paymentMethod,
       );
       if (
         currentIntentId &&
@@ -221,6 +224,7 @@ export default function usePaymentFlow() {
         const intent = await createPaymentIntent({
           customer: { ...customer, country: detectedCountry },
           lineItems,
+          paymentMethod,
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
@@ -284,6 +288,7 @@ export default function usePaymentFlow() {
               }),
               customer,
               detectedCountry,
+              paymentMethod,
             );
           }
           setEligibilityStatus(null);
@@ -440,6 +445,7 @@ export default function usePaymentFlow() {
         customer,
         detectedCountry,
         walletAddress,
+        paymentMethod,
         onQuoteChanged,
       });
       if (!currentIntentId) {

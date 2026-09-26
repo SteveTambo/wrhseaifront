@@ -2,6 +2,8 @@
 export type Identifier = string | number;
 export type NumericInput = string | number;
 export type EventStage = "upcoming" | "early_bird" | "advance" | "sold_out";
+export type ProductPaymentMethod = "HBX" | "USDC";
+
 export interface ProductCreateInput {
   title: string;
   price: NumericInput;
@@ -9,6 +11,7 @@ export interface ProductCreateInput {
   img?: string | null;
   img2?: string | null;
   quantity?: NumericInput | null;
+  acceptedPaymentMethods?: ProductPaymentMethod[];
   isNew?: boolean | null;
   type?: "normal" | "featured" | "trending" | null;
   eventStage?: EventStage | null;
@@ -21,7 +24,7 @@ export interface ProductCreateInput {
 }
 export type ProductUpdateInput = Pick<
   ProductCreateInput,
-  "price" | "quantity" | "img" | "img2"
+  "price" | "quantity" | "img" | "img2" | "acceptedPaymentMethods"
 >;
 export interface ProductPinInput {
   isPinned: boolean;

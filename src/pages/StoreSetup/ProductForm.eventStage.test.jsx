@@ -125,7 +125,9 @@ describe("ProductForm — event stage", () => {
     renderForm();
 
     expect(
-      screen.getByText(/after publishing, only price and quantity can change/i),
+      screen.getByText(
+        /after publishing, price, quantity, photos, and accepted payment methods can change/i,
+      ),
     ).toBeInTheDocument();
     await screen.findByLabelText(/ticket stage/i);
     await fillRequired(user);
@@ -277,7 +279,9 @@ describe("ProductForm — event stage", () => {
     expect(title).toHaveValue("Habix WRHSE Giveaway");
     expect(title).toHaveAttribute("readonly");
     expect(
-      screen.getByText(/only price and quantity can change/i),
+      screen.getByText(
+        /price, quantity, photos, and accepted payment methods can change/i,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/quantity/i)).toBeInTheDocument();
@@ -293,11 +297,13 @@ describe("ProductForm — event stage", () => {
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
     expect(Object.keys(sent).sort()).toEqual([
+      "acceptedPaymentMethods",
       "img",
       "img2",
       "price",
       "quantity",
     ]);
+    expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent.img).toBe("https://example.com/old-back.jpg");
     expect(sent.img2).toBe(null);
   });
@@ -404,11 +410,13 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
     expect(Object.keys(sent).sort()).toEqual([
+      "acceptedPaymentMethods",
       "img",
       "img2",
       "price",
       "quantity",
     ]);
+    expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
     expect(sent).not.toHaveProperty("eventDate");
@@ -464,11 +472,13 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
     expect(Object.keys(sent).sort()).toEqual([
+      "acceptedPaymentMethods",
       "img",
       "img2",
       "price",
       "quantity",
     ]);
+    expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
     expect(sent).not.toHaveProperty("eventDate");

@@ -9,7 +9,8 @@ const DonationDialog = ({ open, onClose, children }) => (
     onClose={onClose}
     maxWidth="xs"
     fullWidth
-    PaperProps={{ className: "paymentDialogPaper" }}
+    className="donationDialog"
+    PaperProps={{ className: "paymentDialogPaper donationDialogPaper" }}
   >
     {children}
   </Dialog>

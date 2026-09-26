@@ -11,6 +11,7 @@ const mockFetchSharedProducts = vi.fn();
 const mockFetchProductsSharedByMe = vi.fn();
 const mockFetchTeamMembers = vi.fn();
 const mockShareProduct = vi.fn();
+const mockSetProductPinned = vi.fn();
 const mockShowToast = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
@@ -18,6 +19,7 @@ vi.mock("../../api/storeApi", () => ({
   fetchSharedProducts: (...args) => mockFetchSharedProducts(...args),
   fetchProductsSharedByMe: (...args) => mockFetchProductsSharedByMe(...args),
   shareProduct: (...args) => mockShareProduct(...args),
+  setProductPinned: (...args) => mockSetProductPinned(...args),
   deleteProduct: vi.fn(),
 }));
 
@@ -55,6 +57,34 @@ describe("ProductsList", () => {
       { id: "u-2", username: "teammate", email: "teammate@example.com" },
     ]);
     mockFetchProductsSharedByMe.mockResolvedValue([]);
+    mockSetProductPinned.mockImplementation(async (id, input) => ({
+      id,
+      ...input,
+    }));
+  });
+
+  it("pins an owned product from the desktop product row", async () => {
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    const pinButton = await screen.findByRole("switch", {
+      name: "Pin Main product to storefront",
+    });
+    await userEvent.click(pinButton);
+
+    await waitFor(() =>
+      expect(mockSetProductPinned).toHaveBeenCalledWith(1, {
+        isPinned: true,
+      }),
+    );
+    expect(
+      await screen.findByRole("switch", {
+        name: "Unpin Main product to storefront",
+      }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 
   it("shows a shared products tab and hides edit/delete actions for shared rows", async () => {

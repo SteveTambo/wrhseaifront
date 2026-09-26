@@ -23,6 +23,9 @@ export type ProductUpdateInput = Pick<
   ProductCreateInput,
   "price" | "quantity" | "img" | "img2"
 >;
+export interface ProductPinInput {
+  isPinned: boolean;
+}
 export interface CategoryCreateInput {
   title: string;
   description?: string;

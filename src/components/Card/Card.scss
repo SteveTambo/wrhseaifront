@@ -7,41 +7,192 @@
   transition: transform 0.2s ease;
 
   @media (hover: hover) {
-    &:hover { transform: translateY(-4px); .image img.mainImg { transform: scale(1.04); } }
+    &:hover {
+      transform: translateY(-4px);
+      .image img.mainImg {
+        transform: scale(1.04);
+      }
+    }
   }
 
   .image {
-    width: 100%; height: 400px; overflow: hidden; border-radius: 10px; position: relative;
-    @media (hover: hover) { &:hover .secondImg { z-index: 2; } }
-    img { width: 100%; height: 100%; object-fit: cover; position: absolute; transition: transform .3s ease; }
-    .mainImg { z-index: 1; }
-    &.image--poster { background: var(--color-ink); img { object-fit: contain; } }
-    span { position: absolute; top: 5px; left: 5px; background: var(--color-paper); color: teal; padding: 3px 5px; z-index: 3; font-weight: 500; font-size: 12px; }
-    .stageBadge { background: var(--color-ink); color: var(--color-paper); border-radius: 4px; padding: 4px 8px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; font-size: 10px; }
-    .stageBadge--early_bird { background: #1a9c4d; }
-    .stageBadge--sold_out { background: rgba(0, 0, 0, .55); color: rgba(255, 255, 255, .9); }
-    .cardSkeletonImage { display: block; width: 100%; height: 100%; line-height: 1; }
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+    border-radius: 10px;
+    position: relative;
+    @media (hover: hover) {
+      &:hover .secondImg {
+        z-index: 2;
+      }
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      transition: transform 0.3s ease;
+    }
+    .mainImg {
+      z-index: 1;
+    }
+    &.image--poster {
+      background: var(--color-ink);
+      img {
+        object-fit: contain;
+      }
+    }
+    span {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: var(--color-paper);
+      color: teal;
+      padding: 3px 5px;
+      z-index: 3;
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .pinBadge {
+      top: 8px;
+      right: 8px;
+      left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--color-paper);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .stageBadge {
+      background: var(--color-ink);
+      color: var(--color-paper);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+    .stageBadge--early_bird {
+      background: #1a9c4d;
+    }
+    .stageBadge--sold_out {
+      background: rgba(0, 0, 0, 0.55);
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .cardSkeletonImage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      line-height: 1;
+    }
   }
 
-  .storeLabel { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: teal; font-weight: 600; }
-  h2 { font-size: 16px; font-weight: 400; }
-  .prices { display: flex; align-items: baseline; gap: 20px; h3 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1; } }
+  .storeLabel {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: teal;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .prices {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+    }
+  }
 }
 
+@media (max-width: 680px) {
+  .card .image .pinBadge {
+    display: none;
+  }
+}
 // Simple, monochrome empty states for rows without products.
 .cardPlaceholder {
   cursor: default;
 
   .cardPlaceholderImage {
-    width: 100%; height: 400px; border-radius: 10px; position: relative; overflow: hidden;
-    color: var(--color-paper); background: #090909; border: 1px solid #090909; display: flex; align-items: center; justify-content: center;
+    width: 100%;
+    height: 400px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    color: var(--color-paper);
+    background: #090909;
+    border: 1px solid #090909;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .cardPlaceholderMark, .cardPlaceholderNumber { position: absolute; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #a7a7a7; }
-  .cardPlaceholderMark { top: 14px; left: 14px; }
-  .cardPlaceholderNumber { right: 14px; bottom: 14px; }
-  .cardPlaceholderCenter { display: grid; gap: 10px; text-align: center; font-weight: 700; letter-spacing: .12em; font-size: 14px; }
-  .cardPlaceholderCenter small { color: #999; font-size: 9px; letter-spacing: .2em; }
-  .storeLabel { color: var(--color-ink); }
-  h2 { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--color-ink); margin: 0; }
-  .cardPlaceholderMeta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; span { font-size: 11px; color: #6b6b6b; } span:last-child { color: var(--color-ink); font-size: 9px; font-weight: 700; letter-spacing: .1em; } }
+  .cardPlaceholderMark,
+  .cardPlaceholderNumber {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #a7a7a7;
+  }
+  .cardPlaceholderMark {
+    top: 14px;
+    left: 14px;
+  }
+  .cardPlaceholderNumber {
+    right: 14px;
+    bottom: 14px;
+  }
+  .cardPlaceholderCenter {
+    display: grid;
+    gap: 10px;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 14px;
+  }
+  .cardPlaceholderCenter small {
+    color: #999;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+  .storeLabel {
+    color: var(--color-ink);
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .cardPlaceholderMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    span {
+      font-size: 11px;
+      color: #6b6b6b;
+    }
+    span:last-child {
+      color: var(--color-ink);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+  }
 }

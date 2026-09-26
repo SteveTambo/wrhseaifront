@@ -651,6 +651,59 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   //            Featured                  62 in stock
   //   [ Share with…  ▾ | Share ]         Edit   Delete
   //
+  .storeSetupProductThumb {
+    position: relative;
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+  }
+
+  .storeSetupPinnedBadge {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--color-paper);
+    border-radius: 50%;
+    background: $ink;
+    color: var(--color-paper);
+    font-size: 13px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .storeSetupRowActions .storeSetupPinToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    color: $ink-2;
+    cursor: pointer;
+
+    svg {
+      font-size: 16px;
+    }
+
+    &.isPinned {
+      color: $ink;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $ink;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+
   // The generic 680px rules in StoreSetup.scss turn every table into flex
   // rows; a grid is used here instead so price/stock stay on the right of
   // the title and the actions sit on their own line.
@@ -759,6 +812,13 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       flex: 1 1 auto;
       max-width: none;
       height: 36px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .storeSetupRowActions .storeSetupPinToggle,
+    .storeSetupPinnedBadge {
+      display: none;
     }
   }
 

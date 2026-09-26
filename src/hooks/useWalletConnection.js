@@ -231,6 +231,17 @@ export default function useWalletConnection() {
   }, [dispatch, refreshBalances, setActiveAddress]);
 
   useEffect(() => {
+    if (!walletAddress || walletAddress.length < 32) return undefined;
+    // More than one component can use this hook at the same time (the
+    // navbar owns the USDC label while the profile owns the HBX panel).
+    // The wallet address is shared through Redux, but balances are local to
+    // each hook instance. Refresh when another instance establishes the
+    // connection so every mounted balance display catches up immediately.
+    refreshBalances(walletAddress);
+    return undefined;
+  }, [refreshBalances, walletAddress]);
+
+  useEffect(() => {
     if (!walletAddress) return undefined;
     const walletId = getStoredWalletId();
     const provider = walletId

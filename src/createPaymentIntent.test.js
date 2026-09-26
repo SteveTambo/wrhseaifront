@@ -67,6 +67,7 @@ describe("createPaymentIntent", () => {
       checkoutProtocol: 1,
       customer: ORDER.customer,
       lineItems: ORDER.lineItems,
+      paymentMethod: "USDC",
       merchantReference: undefined,
       idempotencyKey: "k-1",
     });

@@ -11,6 +11,7 @@ import { createSlice } from "@reduxjs/toolkit";
  * @property {boolean} isConsignment
  * @property {string|null} supplierWallet
  * @property {number} quantity
+ * @property {string[]} [acceptedPaymentMethods]
  * @property {string|null} tenantSlug
  * @property {(string|number)[]} areaIds
  */
@@ -44,6 +45,7 @@ export const cartSlice = createSlice({
         isConsignment = false,
         supplierWallet = null,
         quantity = 1,
+        acceptedPaymentMethods,
         tenantSlug = null,
         areaIds = [],
       } = action.payload;
@@ -60,6 +62,9 @@ export const cartSlice = createSlice({
         existing.eventStage = eventStage;
         existing.tenantSlug = tenantSlug;
         existing.areaIds = areaIds;
+        if (Array.isArray(acceptedPaymentMethods)) {
+          existing.acceptedPaymentMethods = acceptedPaymentMethods;
+        }
       } else {
         state.products.push({
           id,
@@ -71,6 +76,7 @@ export const cartSlice = createSlice({
           isConsignment,
           supplierWallet,
           quantity,
+          ...(acceptedPaymentMethods ? { acceptedPaymentMethods } : {}),
           tenantSlug,
           areaIds,
         });

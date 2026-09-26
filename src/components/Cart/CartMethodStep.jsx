@@ -28,6 +28,7 @@ export default function CartMethodStep({
   walletAddress,
   products,
   checkoutQuote,
+  canPayWithHbx,
   paymentMethod,
   setPaymentMethod,
   error,
@@ -126,7 +127,7 @@ export default function CartMethodStep({
             onChange={(e) => setPaymentMethod(e.target.value)}
           >
             <MenuItem value="USDC">USDC</MenuItem>
-            <MenuItem value="HBX">$HBX</MenuItem>
+            {canPayWithHbx && <MenuItem value="HBX">$HBX</MenuItem>}
           </Select>
         </FormControl>
       </DialogContent>

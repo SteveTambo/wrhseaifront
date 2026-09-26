@@ -76,6 +76,17 @@ const Cart = ({ onClose }) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
+  const canPayWithHbx =
+    products.length > 0 &&
+    products.every((product) =>
+      product.acceptedPaymentMethods?.includes("HBX"),
+    );
+
+  useEffect(() => {
+    if (paymentMethod === "HBX" && !canPayWithHbx) {
+      setPaymentMethod("USDC");
+    }
+  }, [canPayWithHbx, paymentMethod]);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -474,6 +485,7 @@ const Cart = ({ onClose }) => {
             walletAddress={walletAddress}
             products={products}
             checkoutQuote={paymentFlow.checkoutQuote}
+            canPayWithHbx={canPayWithHbx}
             paymentMethod={paymentMethod}
             setPaymentMethod={setPaymentMethod}
             error={error}

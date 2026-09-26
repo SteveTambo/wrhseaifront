@@ -55,6 +55,7 @@ export type PaymentIntentResponse = z.infer<typeof paymentIntentResponseSchema>;
 export interface CreatePaymentIntentInput {
   customer: Record<string, unknown>;
   lineItems: Array<Record<string, unknown>>;
+  paymentMethod?: "HBX" | "USDC";
   merchantReference?: string;
   idempotencyKey?: string;
 }
@@ -65,6 +66,7 @@ attachApiErrorNormalizer(client);
 export async function createPaymentIntent({
   customer,
   lineItems,
+  paymentMethod = "USDC",
   merchantReference,
   idempotencyKey,
 }: CreatePaymentIntentInput): Promise<PaymentIntentResponse> {
@@ -79,6 +81,7 @@ export async function createPaymentIntent({
     checkoutProtocol: 1,
     customer: customerSchema.parse(customer),
     lineItems: z.array(lineItemSchema).parse(lineItems),
+    paymentMethod,
     merchantReference,
     idempotencyKey,
   };

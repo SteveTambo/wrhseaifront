@@ -87,6 +87,40 @@ describe("ProductsList", () => {
     ).toHaveAttribute("aria-checked", "true");
   });
 
+  it("moves a product to the top when it is pinned", async () => {
+    mockFetchMyProducts.mockResolvedValueOnce([
+      {
+        id: 1,
+        title: "First product",
+        price: "10.00",
+        quantity: 4,
+      },
+      {
+        id: 2,
+        title: "Pinned later",
+        price: "12.00",
+        quantity: 2,
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <ProductsList />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("switch", {
+        name: "Pin Pinned later to storefront",
+      }),
+    );
+
+    await waitFor(() => {
+      const rows = screen.getAllByRole("row").slice(1);
+      expect(rows[0]).toHaveTextContent("Pinned later");
+      expect(rows[1]).toHaveTextContent("First product");
+    });
+  });
   it("shows a shared products tab and hides edit/delete actions for shared rows", async () => {
     render(
       <MemoryRouter>

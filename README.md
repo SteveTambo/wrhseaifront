@@ -12,6 +12,10 @@ This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
 Android with Capacitor.
 
+For the Crypto World's Fair submission, see the
+[dated development disclosure](HACKATHON-2026-DEVELOPMENT.md), which separates
+pre-existing WRHSE/IVANA work from contest-period changes.
+
 ## How a payment works
 
 WRHSE is **non-custodial**: no platform key signs a buyer's payment, and

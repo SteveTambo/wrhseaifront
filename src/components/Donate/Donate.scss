@@ -20,6 +20,77 @@
   }
 }
 
+// The donation flow has a little more warmth than the generic checkout
+// dialog. Keep this scoped to the donation paper so cart and publication
+// payment surfaces retain their existing visual language.
+.donationDialog {
+  .MuiBackdrop-root {
+    background: var(--color-donation-backdrop);
+    backdrop-filter: blur(3px);
+  }
+}
+
+.donationDialogPaper {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-nav-border) !important;
+  background: linear-gradient(
+    180deg,
+    var(--color-paper) 0%,
+    var(--color-paper) 72%,
+    var(--color-chat-surface-soft) 100%
+  );
+  box-shadow: var(--shadow-dialog), var(--shadow-sm) !important;
+
+  &::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary),
+      var(--color-brand-orange)
+    );
+    content: "";
+  }
+
+  .paymentDialogHeader {
+    padding: 26px 28px 10px;
+  }
+
+  .paymentDialogTitle {
+    font-size: 21px !important;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .paymentDialogClose {
+    width: 34px;
+    height: 34px;
+    margin-right: -4px;
+    border: 1px solid var(--color-border);
+    background: #fafafa;
+    color: var(--color-ink-faint);
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        border-color: var(--color-ink);
+        background: var(--color-ink);
+        color: var(--color-paper);
+      }
+    }
+  }
+
+  .paymentDialogContent {
+    padding: 12px 28px 8px !important;
+  }
+
+  .paymentDialogActions {
+    padding: 14px 28px 26px !important;
+    gap: 12px;
+  }
+}
+
 .donate-pay-btn {
   background: var(--color-ink) !important;
   color: var(--color-paper) !important;
@@ -28,58 +99,169 @@
   font-weight: 600 !important;
   font-size: 14px !important;
   min-height: 38px;
-  padding: 0 24px !important;
+  min-width: 120px;
+  padding: 0 26px !important;
   box-shadow: none !important;
+  transition:
+    background-color var(--motion-duration-fast) ease,
+    box-shadow var(--motion-duration-fast) ease,
+    transform var(--motion-duration-fast) ease !important;
 
-  &:hover {
+  &:hover:not(.Mui-disabled) {
     background: var(--color-ink) !important;
-    opacity: 0.85;
+    box-shadow: var(--shadow-sm) !important;
+    transform: translateY(-1px);
   }
 
   &.Mui-disabled {
     background: #ddd !important;
     color: rgba(255, 255, 255, 0.75) !important;
+    cursor: not-allowed;
   }
 }
 
 .donateAmountPresets {
   display: flex;
   width: 100%;
-  gap: 8px;
-  margin: 12px 0 14px;
+  gap: 10px;
+  margin: 4px 0 16px;
 
   .MuiToggleButton-root {
     flex: 1;
-    min-height: 44px;
-    border: 1px solid #dedede !important;
-    border-radius: 10px !important;
+    min-height: 56px;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 12px !important;
+    background: var(--color-paper);
     text-transform: none;
-    font-weight: 600;
-    color: #555;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    transition:
+      border-color var(--motion-duration-fast) ease,
+      background-color var(--motion-duration-fast) ease,
+      box-shadow var(--motion-duration-fast) ease,
+      color var(--motion-duration-fast) ease,
+      transform var(--motion-duration-fast) ease;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-ink-faint) !important;
+        background: var(--color-chat-surface);
+        color: var(--color-ink);
+        transform: translateY(-1px);
+      }
+    }
 
     &.Mui-selected {
-      background: var(--color-ink);
+      background: var(--color-ink) !important;
       color: var(--color-paper);
       border-color: var(--color-ink) !important;
+      box-shadow: var(--shadow-md);
 
       &:hover {
         background: var(--color-ink);
+        color: var(--color-paper);
       }
     }
   }
 }
 
 .donateCustomAmount {
-  padding: 12px;
-  border: 1px solid #ededed;
-  border-radius: 12px;
-  background: #fafafa;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    var(--color-chat-surface) 0%,
+    var(--color-chat-surface-soft) 100%
+  );
+  box-shadow: inset 0 1px 0 var(--color-paper);
 }
 
 .donateCustomAmountLabel {
   display: block;
-  margin-bottom: 6px;
-  color: #666;
-  font-size: 12px;
-  font-weight: 600;
+  margin-bottom: 9px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  &::after {
+    margin-left: 6px;
+    color: var(--color-ink-faint);
+    content: "· enter any amount";
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}
+
+.donationDialogPaper .donateCustomAmount .modernField {
+  .MuiOutlinedInput-root {
+    min-height: 50px;
+    border-radius: 11px;
+    background: var(--color-paper);
+
+    .MuiOutlinedInput-input {
+      font-size: 17px;
+      font-weight: 600;
+    }
+  }
+}
+
+.donationDialogPaper .paymentCancelBtn {
+  height: 42px;
+  padding: 0 22px !important;
+  border: 1px solid var(--color-border);
+  background: var(--color-chat-surface) !important;
+  transition:
+    background-color var(--motion-duration-fast) ease,
+    border-color var(--motion-duration-fast) ease,
+    transform var(--motion-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: var(--color-border);
+      background: var(--color-chat-surface-soft) !important;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .donationDialogPaper {
+    .paymentDialogHeader {
+      padding: 22px 20px 8px;
+    }
+
+    .paymentDialogTitle {
+      font-size: 18px !important;
+    }
+
+    .paymentDialogContent {
+      padding: 10px 20px 6px !important;
+    }
+
+    .paymentDialogActions {
+      padding: 12px 20px 20px !important;
+    }
+  }
+
+  .donateAmountPresets {
+    gap: 7px;
+
+    .MuiToggleButton-root {
+      min-height: 50px;
+      font-size: 14px;
+    }
+  }
+
+  .donateCustomAmount {
+    padding: 13px;
+  }
+
+  .donateCustomAmountLabel::after {
+    display: block;
+    margin: 2px 0 0;
+  }
 }

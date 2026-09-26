@@ -193,6 +193,10 @@
   --color-brand-orange-hover: #d9791d;
   --color-brand-orange-soft: rgb(242 140 40 / 14%);
   --color-brand-orange-softer: rgb(242 140 40 / 7%);
+
+  // Donation dialog overlay, kept here so its backdrop remains consistent
+  // with the rest of the tokenized modal surfaces.
+  --color-donation-backdrop: rgb(17 17 17 / 58%);
 }
 
 :root {

@@ -195,6 +195,7 @@ const Product = () => {
       ? data.categories.map((category) => category.areaId).filter(Boolean)
       : ["unassigned"],
     quantity: Math.min(qty, maxQty),
+    acceptedPaymentMethods: data.acceptedPaymentMethods,
   });
 
   const addProductToCart = (product) => {

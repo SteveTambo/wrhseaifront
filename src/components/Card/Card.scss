@@ -47,7 +47,7 @@
       top: 5px;
       left: 5px;
       background: var(--color-paper);
-      color: teal;
+      color: var(--color-success);
       padding: 3px 5px;
       z-index: 3;
       font-weight: 500;
@@ -79,11 +79,11 @@
       font-size: 10px;
     }
     .stageBadge--early_bird {
-      background: #1a9c4d;
+      background: var(--color-success);
     }
     .stageBadge--sold_out {
-      background: rgba(0, 0, 0, 0.55);
-      color: rgba(255, 255, 255, 0.9);
+      background: var(--color-ink);
+      color: var(--color-paper);
     }
     .cardSkeletonImage {
       display: block;
@@ -97,7 +97,7 @@
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: teal;
+    color: var(--color-success);
     font-weight: 600;
   }
   h2 {
@@ -133,8 +133,8 @@
     position: relative;
     overflow: hidden;
     color: var(--color-paper);
-    background: #090909;
-    border: 1px solid #090909;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -145,7 +145,7 @@
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    color: #a7a7a7;
+    color: var(--color-ink-faint);
   }
   .cardPlaceholderMark {
     top: 14px;
@@ -164,7 +164,7 @@
     font-size: 14px;
   }
   .cardPlaceholderCenter small {
-    color: #999;
+    color: var(--color-ink-faintest);
     font-size: 9px;
     letter-spacing: 0.2em;
   }
@@ -186,7 +186,7 @@
     margin-top: 2px;
     span {
       font-size: 11px;
-      color: #6b6b6b;
+      color: var(--color-ink-muted);
     }
     span:last-child {
       color: var(--color-ink);

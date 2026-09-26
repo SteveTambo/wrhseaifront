@@ -6,8 +6,9 @@ export function renderWithQueryClient(ui, options) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
-  return render(
+  const rendered = render(
     <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
     options,
   );
+  return { ...rendered, queryClient: client };
 }

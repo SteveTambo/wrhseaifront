@@ -46,6 +46,11 @@ const EVENT_STAGES = [
   { value: "sold_out", label: "Sold out" },
 ];
 
+const ACCEPTED_PAYMENT_METHODS = [
+  { value: "USDC", label: "USDC", hint: "USD-pegged checkout" },
+  { value: "HBX", label: "$HBX", hint: "WRHSE token checkout" },
+];
+
 // Small inline line-icons for the form's section headers — same idea as
 // Cradle's newPostPage.jsx icon set, redrawn here so this file has no
 // dependency on Cradle's component. Kept local since this is the only
@@ -55,6 +60,7 @@ const emptyForm = {
   description: "",
   price: "",
   quantity: "",
+  acceptedPaymentMethods: ["USDC"],
   type: "normal",
   eventStage: "upcoming",
   eventDate: "",
@@ -236,6 +242,9 @@ const ProductForm = () => {
           description: product.description || "",
           price: product.price ?? "",
           quantity: product.quantity ?? "",
+          acceptedPaymentMethods: product.acceptedPaymentMethods?.length
+            ? product.acceptedPaymentMethods
+            : ["USDC"],
           type: product.type || "normal",
           eventStage: product.eventStage || "upcoming",
           eventDate: dateInputValue(product.eventDate),
@@ -326,6 +335,10 @@ const ProductForm = () => {
       setError("A supplier wallet is required for a consignment item.");
       return;
     }
+    if (!form.acceptedPaymentMethods.length) {
+      setError("Choose at least one accepted payment method.");
+      return;
+    }
 
     setIsSubmitting(true);
     setError("");
@@ -334,6 +347,7 @@ const ProductForm = () => {
       ? {
           price: form.price === "" ? null : Number(form.price),
           quantity: form.quantity === "" ? null : Number(form.quantity),
+          acceptedPaymentMethods: form.acceptedPaymentMethods,
           img: images[0] || null,
           img2: images[1] || null,
         }
@@ -345,6 +359,7 @@ const ProductForm = () => {
           // 5 with no warning to the merchant. Sending the real value lets
           // the server's own quantity.int() reject it properly instead.
           quantity: form.quantity === "" ? null : Number(form.quantity),
+          acceptedPaymentMethods: form.acceptedPaymentMethods,
           // An event listing sets a stage and leaves the listing type at its
           // default; every other listing does the reverse. Both are sent on
           // every write (rather than one being omitted) so a product that
@@ -457,8 +472,8 @@ const ProductForm = () => {
         <div className="productEditNotice" role="note">
           <IconInfo />
           <span>
-            After publishing, only price and quantity can change. Delete and
-            recreate to change anything else.
+            After publishing, price, quantity, photos, and accepted payment
+            methods can change. Delete and recreate to change anything else.
           </span>
         </div>
 
@@ -473,7 +488,8 @@ const ProductForm = () => {
                   <span>
                     <span className="formSection__title">Update product</span>
                     <span className="formSection__caption">
-                      You can change the price, quantity, and photos.
+                      You can change the price, quantity, photos, and accepted
+                      payment methods.
                     </span>
                   </span>
                 </div>
@@ -520,6 +536,47 @@ const ProductForm = () => {
                       onChange={setField("quantity")}
                       required
                     />
+                  </div>
+
+                  <div
+                    className="item checkboxGroup acceptedPaymentMethods"
+                    role="group"
+                    aria-labelledby="acceptedPaymentMethodsLabel"
+                  >
+                    <span
+                      className="groupLabel"
+                      id="acceptedPaymentMethodsLabel"
+                    >
+                      Accepted payment currencies{" "}
+                      <span className="required">*</span>
+                    </span>
+                    <div className="checkboxList">
+                      {ACCEPTED_PAYMENT_METHODS.map((method) => (
+                        <label
+                          className="checkboxItem"
+                          htmlFor={`accepted-payment-${method.value}`}
+                          aria-label={method.label}
+                          key={method.value}
+                        >
+                          <input
+                            id={`accepted-payment-${method.value}`}
+                            type="checkbox"
+                            value={method.value}
+                            checked={form.acceptedPaymentMethods.includes(
+                              method.value,
+                            )}
+                            onChange={toggleId("acceptedPaymentMethods")}
+                          />
+                          <span>
+                            <strong>{method.label}</strong>
+                            <small>{method.hint}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <span className="fieldHint">
+                      HBX appears at checkout only when this listing accepts it.
+                    </span>
                   </div>
                 </div>
               </div>
@@ -592,6 +649,48 @@ const ProductForm = () => {
                         value={form.vendor}
                         onChange={setField("vendor")}
                       />
+                    </div>
+
+                    <div
+                      className="item checkboxGroup acceptedPaymentMethods"
+                      role="group"
+                      aria-labelledby="acceptedPaymentMethodsLabel"
+                    >
+                      <span
+                        className="groupLabel"
+                        id="acceptedPaymentMethodsLabel"
+                      >
+                        Accepted payment currencies{" "}
+                        <span className="required">*</span>
+                      </span>
+                      <div className="checkboxList">
+                        {ACCEPTED_PAYMENT_METHODS.map((method) => (
+                          <label
+                            className="checkboxItem"
+                            htmlFor={`accepted-payment-${method.value}`}
+                            aria-label={method.label}
+                            key={method.value}
+                          >
+                            <input
+                              id={`accepted-payment-${method.value}`}
+                              type="checkbox"
+                              value={method.value}
+                              checked={form.acceptedPaymentMethods.includes(
+                                method.value,
+                              )}
+                              onChange={toggleId("acceptedPaymentMethods")}
+                            />
+                            <span>
+                              <strong>{method.label}</strong>
+                              <small>{method.hint}</small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                      <span className="fieldHint">
+                        HBX appears at checkout only when this listing accepts
+                        it.
+                      </span>
                     </div>
 
                     {storeLookupFailed && (

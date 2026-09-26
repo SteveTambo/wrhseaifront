@@ -10,6 +10,7 @@ export const merchantProductSchema = z
     description: z.string().nullable().optional(),
     price: catalogNumberSchema.optional(),
     quantity: catalogNumberSchema.optional(),
+    acceptedPaymentMethods: z.array(z.enum(["HBX", "USDC"])).optional(),
     tenantSlug: z.string().optional(),
     categories: z.array(z.record(z.string(), z.unknown())).optional(),
     subCategories: z.array(z.record(z.string(), z.unknown())).optional(),

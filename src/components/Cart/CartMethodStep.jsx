@@ -28,7 +28,7 @@ export default function CartMethodStep({
   walletAddress,
   products,
   checkoutQuote,
-  canPayWithHbx,
+  availablePaymentMethods,
   paymentMethod,
   setPaymentMethod,
   error,
@@ -68,6 +68,12 @@ export default function CartMethodStep({
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {error}
+          </Alert>
+        )}
+        {!availablePaymentMethods.length && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            These products do not share an accepted payment currency. Remove one
+            product before checkout.
           </Alert>
         )}
 
@@ -113,23 +119,28 @@ export default function CartMethodStep({
           )}
         </Box>
 
-        <FormControl
-          fullWidth
-          margin="dense"
-          size="small"
-          className="modernField"
-        >
-          <InputLabel id="payment-method-label">Pay with</InputLabel>
-          <Select
-            labelId="payment-method-label"
-            label="Pay with"
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value)}
+        {availablePaymentMethods.length > 0 && (
+          <FormControl
+            fullWidth
+            margin="dense"
+            size="small"
+            className="modernField"
           >
-            <MenuItem value="USDC">USDC</MenuItem>
-            {canPayWithHbx && <MenuItem value="HBX">$HBX</MenuItem>}
-          </Select>
-        </FormControl>
+            <InputLabel id="payment-method-label">Pay with</InputLabel>
+            <Select
+              labelId="payment-method-label"
+              label="Pay with"
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            >
+              {availablePaymentMethods.map((method) => (
+                <MenuItem value={method} key={method}>
+                  {method === "HBX" ? "$HBX" : "USDC"}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
       </DialogContent>
 
       <DialogActions className="paymentDialogActions">
@@ -138,7 +149,7 @@ export default function CartMethodStep({
         </Button>
         <Button
           className="paymentDoneBtn"
-          disabled={!walletAddress}
+          disabled={!walletAddress || !availablePaymentMethods.length}
           onClick={handleNext}
         >
           Next

@@ -50,6 +50,13 @@ import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
 // screen only shows what's relevant to that decision, instead of one long
 // dialog with everything stacked at once.
 const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
+const CART_PAYMENT_METHODS = ["USDC", "HBX"];
+
+const acceptedMethodsForProduct = (product) =>
+  Array.isArray(product.acceptedPaymentMethods) &&
+  product.acceptedPaymentMethods.length > 0
+    ? product.acceptedPaymentMethods
+    : ["USDC"];
 
 /** @param {{ onClose: () => void }} props */
 const Cart = ({ onClose }) => {
@@ -76,17 +83,19 @@ const Cart = ({ onClose }) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
-  const canPayWithHbx =
-    products.length > 0 &&
-    products.every((product) =>
-      product.acceptedPaymentMethods?.includes("HBX"),
-    );
+  const availablePaymentMethods = products.reduce(
+    (common, product) =>
+      common.filter((method) =>
+        acceptedMethodsForProduct(product).includes(method),
+      ),
+    CART_PAYMENT_METHODS,
+  );
 
   useEffect(() => {
-    if (paymentMethod === "HBX" && !canPayWithHbx) {
-      setPaymentMethod("USDC");
+    if (!availablePaymentMethods.includes(paymentMethod)) {
+      setPaymentMethod(availablePaymentMethods[0] || "USDC");
     }
-  }, [canPayWithHbx, paymentMethod]);
+  }, [availablePaymentMethods, paymentMethod]);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -240,6 +249,12 @@ const Cart = ({ onClose }) => {
   useBackButton(open, handleClose);
 
   const handleNext = () => {
+    if (!availablePaymentMethods.length) {
+      paymentFlow.showError(
+        "These products do not share an accepted payment currency. Remove one product before checkout.",
+      );
+      return;
+    }
     if (!walletAddress) {
       paymentFlow.showError("Please connect your wallet first.");
       return;
@@ -485,7 +500,7 @@ const Cart = ({ onClose }) => {
             walletAddress={walletAddress}
             products={products}
             checkoutQuote={paymentFlow.checkoutQuote}
-            canPayWithHbx={canPayWithHbx}
+            availablePaymentMethods={availablePaymentMethods}
             paymentMethod={paymentMethod}
             setPaymentMethod={setPaymentMethod}
             error={error}

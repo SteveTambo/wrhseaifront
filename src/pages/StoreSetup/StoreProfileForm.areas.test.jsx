@@ -96,6 +96,31 @@ beforeEach(() => {
 });
 
 describe("StoreProfileForm — areas", () => {
+  it("updates the cached profile after the first store setup save", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue(null);
+
+    const { queryClient } = render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    await user.type(screen.getByLabelText(/store name/i), "First Store");
+
+    openAreas();
+    await user.click(option(/events/i));
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("combobox", { name: /shipping/i }));
+    await user.click(screen.getByRole("option", { name: /global/i }));
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await screen.findByText(/store information saved/i);
+
+    expect(queryClient.getQueryData(["merchant-store-profile-data"])).toEqual({
+      areas: AREAS,
+      store: expect.objectContaining({ name: "First Store" }),
+      products: [],
+    });
+  });
+
   it("offers every area as a checkbox, with the store's current areas ticked", async () => {
     render(<StoreProfileForm />);
     await screen.findByLabelText(/store name/i);

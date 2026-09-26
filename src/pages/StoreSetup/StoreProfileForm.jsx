@@ -1,6 +1,7 @@
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { config } from "../../config";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Button,
@@ -99,6 +100,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     : null;
 
   const profileDataQuery = useStoreProfileData();
+  const queryClient = useQueryClient();
+
+  const updateProfileCache = useCallback(
+    (saved) => {
+      queryClient.setQueryData(["merchant-store-profile-data"], (current) => ({
+        areas: current?.areas ?? areas,
+        store: saved,
+        products: current?.products ?? products,
+      }));
+    },
+    [areas, products, queryClient],
+  );
 
   useEffect(() => {
     if (profileDataQuery.isError) {
@@ -145,6 +158,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     const onStoreSaved = (event) => {
       const saved = event.detail;
       if (!saved) return;
+      updateProfileCache(saved);
       const areaSlugs = (
         saved.areas?.length ? saved.areas : saved.area ? [saved.area] : []
       ).map((area) => area.slug);
@@ -169,7 +183,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
     window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
     return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);
-  }, []);
+  }, [updateProfileCache]);
 
   const setField = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -250,6 +264,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
               areas: areas.filter((area) => areaSlugs.includes(area.slug)),
             }
           : saved;
+      updateProfileCache(savedWithAreas);
       setStore(savedWithAreas);
       setShareToken(saved.shareToken || null);
       setSuccess(

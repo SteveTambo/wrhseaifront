@@ -1,6 +1,6 @@
 # Crypto World's Fair 2026: development disclosure
 
-This historical record for the WRHSE submission was prepared on September 26, 2026. It distinguishes the product foundation that preceded the hackathon from
+This historical record for the WRHSE submission was prepared on September 27, 2026. It distinguishes the product foundation that preceded the hackathon from
 the features and improvements committed during the contest, and complements
 the pre-existing-work disclosure in the Colosseum submission form.
 
@@ -39,7 +39,7 @@ store publication and review gates, team product sharing, payment
 reconciliation, reward claims, security and session hardening, and database and
 deployment reliability improvements.
 
-## Work committed during the contest, through September 26
+## Work committed during the contest, through September 27
 
 | Date (EAT) | Development on the existing stack                                                                                                                                                                                                                                                                                                               | Representative commits                                                                                                                                         |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,10 +51,12 @@ deployment reliability improvements.
 | Sep 20–24  | Expanded checkout/service hardening and runtime validation, including typed/Zod-validated client API boundaries, security headers, SSR/hydration fixes, and stronger CI audit, coverage, and bundle-size gates; added HBX reward claims and strengthened payment idempotency/reconciliation. These extend the pre-existing Solana payment core. | API `c2da4ef`, `941ab9b`; IVANA `9d2db66`, `0b10f0e`, `71b5648`; client `2c4b73b`, `8c23a04`, `a487e07`, `85aac74`, `9c8e77a`, `6756415`, `e6f80ec`, `4983e87` |
 | Sep 25–26  | Added a read-only Muse connector for public areas, stores, and products; refreshed social-preview metadata; added merchant controls to pin products to a storefront; and fixed client wallet-connect behavior. The backend added the corresponding profile-pinning support and keep-alive reliability fixes.                                    | client `b12a425`, `60c6842`, `3d1bcc0`, `4160a06`, `cb14c86`; IVANA `6e0e7ad`; API `4a95b43`, `b5aa205`, `559c546`, `8cf9d20`                                  |
 
+| Sep 27 | Hardened mixed-cart checkout by computing the payment currencies shared by every product, keeping the payment selector aligned with that intersection, and blocking incompatible carts with a clear warning. | client `d0ae729` |
+
 Commit IDs provide traceability for the repository changes listed here. They do
 not by themselves establish production deployment or customer adoption; team
 and contributor attribution follows the submission records. Work after
-September 26 is not covered yet.
+September 27 is not covered yet.
 
 ## Other repository work
 

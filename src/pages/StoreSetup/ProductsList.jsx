@@ -147,6 +147,12 @@ const getShareInitials = (username = "?") =>
 // change), with the Products-only refinements — segmented view switch,
 // quiet row actions, grouped share control — living in ProductsList.scss
 // under .storeSetupProducts so the other Store Setup tabs are untouched.
+const pinnedFirst = (items = []) =>
+  [...items].sort(
+    (left, right) =>
+      Number(right?.isPinned === true) - Number(left?.isPinned === true),
+  );
+
 const ProductsList = () => {
   const [tab, setTab] = useState("owned");
   const [products, setProducts] = useState(null);
@@ -237,9 +243,9 @@ const ProductsList = () => {
   useEffect(() => {
     if (!productsDataQuery.data) return;
     const data = productsDataQuery.data;
-    setProducts(data.products);
-    setSharedProducts(data.sharedProducts);
-    setProductsSharedByMe(data.productsSharedByMe);
+    setProducts(pinnedFirst(data.products));
+    setSharedProducts(pinnedFirst(data.sharedProducts));
+    setProductsSharedByMe(pinnedFirst(data.productsSharedByMe));
     setTeamMembers(data.teamMembers);
     setHasMore({
       owned: data.products.length === PRODUCTS_PAGE_SIZE,
@@ -276,7 +282,10 @@ const ProductsList = () => {
       setError(null);
       const append = (previous) => {
         const seen = new Set(previous.map((item) => item.id));
-        return [...previous, ...next.filter((item) => !seen.has(item.id))];
+        return pinnedFirst([
+          ...previous,
+          ...next.filter((item) => !seen.has(item.id)),
+        ]);
       };
       if (tab === "owned") setProducts(append);
       else if (tab === "shared") setSharedProducts(append);
@@ -347,8 +356,10 @@ const ProductsList = () => {
 
     const nextIsPinned = product.isPinned !== true;
     const replacePinnedState = (items, isPinned) =>
-      (items || []).map((item) =>
-        item.id === product.id ? { ...item, isPinned } : item,
+      pinnedFirst(
+        (items || []).map((item) =>
+          item.id === product.id ? { ...item, isPinned } : item,
+        ),
       );
     const updateVisibleLists = (isPinned) => {
       setProducts((current) => replacePinnedState(current, isPinned));

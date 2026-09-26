@@ -4,6 +4,7 @@ import { formatUsdc } from "../../lib/money";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { Link } from "react-router-dom";
+import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 
 // The card renders at 200x400 CSS px (Card.scss) — 2x that for a crisp
 // result on high-DPI screens without shipping the full uploaded photo.
@@ -15,7 +16,10 @@ const Card = ({ item, storeName, shareToken }) => {
   const stageLabel = EVENT_STAGE_LABELS[item?.eventStage];
 
   return (
-    <Link className="link" to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}>
+    <Link
+      className="link"
+      to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}
+    >
       <div className="card">
         {/* A ticket's image is an event poster — its lettering runs to the
             edges, so it's letterboxed rather than cropped to fill. */}
@@ -29,6 +33,15 @@ const Card = ({ item, storeName, shareToken }) => {
             </span>
           ) : (
             item.isNew && <span>New Season</span>
+          )}
+          {item.isPinned === true && (
+            <span
+              className="pinBadge"
+              title="Pinned to storefront"
+              aria-label="Pinned to storefront"
+            >
+              <PushPinOutlinedIcon fontSize="inherit" />
+            </span>
           )}
           <img
             src={cloudinaryUrl(mainImage, CARD_IMAGE_WIDTH)}

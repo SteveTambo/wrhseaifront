@@ -7,11 +7,13 @@ import React, {
 } from "react";
 import { Link } from "react-router-dom";
 import { Alert, CircularProgress, MenuItem, Select } from "@mui/material";
+import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import {
   deleteProduct,
   fetchMyProducts,
   fetchSharedProducts,
   fetchProductsSharedByMe,
+  setProductPinned,
   shareProduct,
   unshareProduct,
 } from "../../api/storeApi";
@@ -157,6 +159,7 @@ const ProductsList = () => {
   const [sharingId, setSharingId] = useState(null);
   const [unsharingKeys, setUnsharingKeys] = useState([]);
   const [shareSuccessId, setShareSuccessId] = useState(null);
+  const [pinningId, setPinningId] = useState(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const searchRef = useRef("");
@@ -339,6 +342,71 @@ const ProductsList = () => {
     deleteProductAction(pendingDelete.id);
   };
 
+  const handleTogglePin = async (product) => {
+    if (pinningId !== null) return;
+
+    const nextIsPinned = product.isPinned !== true;
+    const replacePinnedState = (items, isPinned) =>
+      (items || []).map((item) =>
+        item.id === product.id ? { ...item, isPinned } : item,
+      );
+    const updateVisibleLists = (isPinned) => {
+      setProducts((current) => replacePinnedState(current, isPinned));
+      setSharedProducts((current) => replacePinnedState(current, isPinned));
+      setProductsSharedByMe((current) => replacePinnedState(current, isPinned));
+      queryClient.setQueriesData(
+        { queryKey: ["merchant-products-overview"] },
+        (overview) =>
+          overview
+            ? {
+                ...overview,
+                products: replacePinnedState(overview.products, isPinned),
+                sharedProducts: replacePinnedState(
+                  overview.sharedProducts,
+                  isPinned,
+                ),
+                productsSharedByMe: replacePinnedState(
+                  overview.productsSharedByMe,
+                  isPinned,
+                ),
+              }
+            : overview,
+      );
+    };
+
+    setPinningId(product.id);
+    updateVisibleLists(nextIsPinned);
+
+    try {
+      const savedProduct = await setProductPinned(product.id, {
+        isPinned: nextIsPinned,
+      });
+      const savedIsPinned = savedProduct?.isPinned ?? nextIsPinned;
+      updateVisibleLists(savedIsPinned);
+      setError(null);
+      showToast(
+        savedIsPinned
+          ? '"' + (product.title || "Product") + '" pinned to your storefront.'
+          : '"' +
+              (product.title || "Product") +
+              '" removed from your storefront pins.',
+        "success",
+      );
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
+    } catch (err) {
+      updateVisibleLists(!nextIsPinned);
+      const message =
+        err?.response?.data?.message || "Could not update the storefront pin.";
+      setError(message);
+      showToast(message, "error", 5000);
+    } finally {
+      setPinningId(null);
+    }
+  };
+
   const handleShare = async (productId) => {
     const userId = shareTarget[productId];
     if (!userId || sharingId !== null) return;
@@ -404,7 +472,11 @@ const ProductsList = () => {
       setShareSuccessId(productId);
       showToast(
         teammate?.username
-          ? `“${product?.title || "Product"}” shared with ${teammate.username}.`
+          ? '"' +
+              (product?.title || "Product") +
+              '" shared with ' +
+              teammate.username +
+              "."
           : "Product shared successfully.",
         "success",
       );
@@ -465,7 +537,11 @@ const ProductsList = () => {
       );
       setError(null);
       showToast(
-        `Sharing “${product.title || "Product"}” with ${recipient.username} was removed.`,
+        'Sharing "' +
+          (product.title || "Product") +
+          '" with ' +
+          recipient.username +
+          " was removed.",
         "success",
       );
       await queryClient.invalidateQueries({
@@ -552,11 +628,22 @@ const ProductsList = () => {
                 }
               >
                 <td className="storeSetupThumb" data-label="">
-                  {p.img ? (
-                    <img src={p.img} alt="" loading="lazy" />
-                  ) : (
-                    <span className="storeSetupThumbEmpty" />
-                  )}
+                  <span className="storeSetupProductThumb">
+                    {p.img ? (
+                      <img src={p.img} alt="" loading="lazy" />
+                    ) : (
+                      <span className="storeSetupThumbEmpty" />
+                    )}
+                    {p.isPinned === true && (
+                      <span
+                        className="storeSetupPinnedBadge"
+                        title="Pinned to storefront"
+                        aria-label="Pinned to storefront"
+                      >
+                        <PushPinOutlinedIcon fontSize="inherit" />
+                      </span>
+                    )}
+                  </span>
                 </td>
                 <td className="storeSetupTitleCol" data-label="">
                   <span className="storeSetupProductTitle" title={p.title}>
@@ -582,6 +669,24 @@ const ProductsList = () => {
                   <td className="storeSetupActionsCol" data-label="">
                     <div className="storeSetupProductActions">
                       <div className="storeSetupRowActions">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={p.isPinned === true}
+                          aria-label={`${p.isPinned === true ? "Unpin" : "Pin"} ${p.title || "product"} to storefront`}
+                          className={`storeSetupPinToggle${p.isPinned === true ? " isPinned" : ""}`}
+                          disabled={pinningId === p.id}
+                          onClick={() => handleTogglePin(p)}
+                        >
+                          <PushPinOutlinedIcon fontSize="small" />
+                          <span>
+                            {pinningId === p.id
+                              ? "Saving..."
+                              : p.isPinned === true
+                                ? "Pinned"
+                                : "Pin to storefront"}
+                          </span>
+                        </button>
                         <Link to={`/account/store/products/${p.id}/edit`}>
                           Edit
                         </Link>

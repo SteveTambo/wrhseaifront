@@ -8,6 +8,7 @@ import type {
   Identifier,
   ProductCreateInput,
   ProductUpdateInput,
+  ProductPinInput,
   CategoryCreateInput,
   SubCategoryCreateInput,
 } from "./requestTypes";
@@ -94,6 +95,15 @@ export async function updateProduct(
   const { data } = await writeClient.put<{ data: MerchantProduct }>(
     `/products/${id}`,
     { data: fields },
+    withAccount,
+  );
+  return merchantProductSchema.parse(data.data);
+}
+
+export async function setProductPinned(id: Identifier, input: ProductPinInput) {
+  const { data } = await writeClient.put<{ data: MerchantProduct }>(
+    `/products/${id}/pin`,
+    { data: input },
     withAccount,
   );
   return merchantProductSchema.parse(data.data);

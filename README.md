@@ -2,11 +2,7 @@
 
 **Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
 
-WRHSE lets anyone open a pop-up store — fashion houses, brands, tailors,
-artists, creatives, event companies — sell across Fashion, Merchandise,
-Accessories and Events, and close it when they're done. Buyers pay in USDC
-(or $HBX) straight from their own Solana wallet. Event purchases issue QR
-tickets that the merchant scans at the door.
+WRHSE is a next-generation, AI-powered Web3 marketplace built on Solana rails aiming to transform e-commerce retail operations from a blockchain-first perspective. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for

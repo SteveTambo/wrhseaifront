@@ -23,6 +23,8 @@ export const storeProfileSchema = z
     areas: z.array(areaReferenceSchema).optional(),
     shippingScope: z.string().optional(),
     country: nullableString,
+    locationCountry: nullableString,
+    locationCity: nullableString,
     isPublic: z.boolean().optional(),
     acceptsDonations: z.boolean().optional(),
     donationReason: nullableString,
@@ -44,6 +46,8 @@ export type StoreProfileInput = {
   areaSlugs?: string[];
   shippingScope?: string;
   country?: string;
+  locationCountry?: string;
+  locationCity?: string;
   isPublic?: boolean;
   acceptsDonations?: boolean;
   donationReason?: string;

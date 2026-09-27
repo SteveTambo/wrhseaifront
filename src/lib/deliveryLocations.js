@@ -48,6 +48,37 @@ export function getCountryName(code) {
 
 /** @type {Map<string, Promise<DeliveryLocationsData>>} */
 const dataPromises = new Map();
+const cityMapPointPromises = new Map();
+
+/** @param {string} countryCode @returns {Promise<{name: string, latitude: number, longitude: number}[]>} */
+export function loadCityMapPoints(countryCode) {
+  const code = String(countryCode || "").toUpperCase();
+  if (!SUPPORTED_COUNTRIES.includes(code)) {
+    return Promise.reject(new Error(`Unsupported map country: ${code}`));
+  }
+  if (!cityMapPointPromises.has(code)) {
+    const base = import.meta.env.BASE_URL || "/";
+    const path = `${base.replace(/\/$/, "")}/city-map-points/${code.toLowerCase()}.json`;
+    const url = new URL(
+      path,
+      typeof window === "undefined"
+        ? "http://localhost"
+        : window.location.origin,
+    ).toString();
+    const promise = fetch(url)
+      .then((response) => {
+        if (!response.ok)
+          throw new Error(`City map points responded ${response.status}`);
+        return response.json();
+      })
+      .catch((err) => {
+        cityMapPointPromises.delete(code);
+        throw err;
+      });
+    cityMapPointPromises.set(code, promise);
+  }
+  return cityMapPointPromises.get(code);
+}
 
 /** @param {string} countryCode @returns {Promise<DeliveryLocationsData>} */
 export function loadDeliveryLocations(countryCode) {

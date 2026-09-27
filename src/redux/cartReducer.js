@@ -14,6 +14,7 @@ import { createSlice } from "@reduxjs/toolkit";
  * @property {string[]} [acceptedPaymentMethods]
  * @property {string|null} tenantSlug
  * @property {(string|number)[]} areaIds
+ * @property {string[]} [areaSlugs]
  */
 
 /** @typedef {Object} CartState
@@ -23,6 +24,18 @@ import { createSlice } from "@reduxjs/toolkit";
 /** @type {CartState} */
 const initialState = {
   products: [],
+};
+
+const isFoodItem = (item, foodAreaId) => {
+  const areaSlugs = Array.isArray(item.areaSlugs) ? item.areaSlugs : [];
+  const areaIds = Array.isArray(item.areaIds) ? item.areaIds : [];
+  if (areaSlugs.some((slug) => String(slug).toLowerCase() === "food")) {
+    return true;
+  }
+  return (
+    foodAreaId != null &&
+    areaIds.some((areaId) => String(areaId) === String(foodAreaId))
+  );
 };
 
 export const cartSlice = createSlice({
@@ -48,7 +61,20 @@ export const cartSlice = createSlice({
         acceptedPaymentMethods,
         tenantSlug = null,
         areaIds = [],
+        areaSlugs = [],
+        foodAreaId = null,
       } = action.payload;
+
+      const safeAreaIds = Array.isArray(areaIds) ? areaIds : [];
+      const safeAreaSlugs = Array.isArray(areaSlugs) ? areaSlugs : [];
+      const incomingIsFood = isFoodItem(
+        { areaIds: safeAreaIds, areaSlugs: safeAreaSlugs },
+        foodAreaId,
+      );
+      const changesFoodArea = state.products.some(
+        (item) => isFoodItem(item, foodAreaId) !== incomingIsFood,
+      );
+      if (changesFoodArea) state.products = [];
 
       const existing = state.products.find((item) => item.id === id);
       if (existing) {
@@ -61,7 +87,8 @@ export const cartSlice = createSlice({
         existing.supplierWallet = supplierWallet;
         existing.eventStage = eventStage;
         existing.tenantSlug = tenantSlug;
-        existing.areaIds = areaIds;
+        existing.areaIds = safeAreaIds;
+        if (safeAreaSlugs.length) existing.areaSlugs = safeAreaSlugs;
         if (Array.isArray(acceptedPaymentMethods)) {
           existing.acceptedPaymentMethods = acceptedPaymentMethods;
         }
@@ -78,7 +105,8 @@ export const cartSlice = createSlice({
           quantity,
           ...(acceptedPaymentMethods ? { acceptedPaymentMethods } : {}),
           tenantSlug,
-          areaIds,
+          areaIds: safeAreaIds,
+          ...(safeAreaSlugs.length ? { areaSlugs: safeAreaSlugs } : {}),
         });
       }
     },

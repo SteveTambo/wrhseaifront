@@ -17,6 +17,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import ProductReviews from "../../components/ProductReviews/ProductReviews";
 import { showToast } from "../../lib/toastStore";
 import {
+  fetchAreas,
   fetchPrivateStore,
   fetchProduct,
   fetchStore,
@@ -69,6 +70,31 @@ const Product = () => {
   });
   const data = productQuery.data;
   const loading = productQuery.isPending;
+  const areasQuery = useQuery({
+    queryKey: ["areas"],
+    queryFn: fetchAreas,
+    staleTime: 5 * 60 * 1000,
+  });
+  const areas = Array.isArray(areasQuery.data) ? areasQuery.data : [];
+  const foodAreaId = areas.find((area) => area.slug === "food")?.id ?? null;
+  const productAreaSlugs = (data?.categories ?? [])
+    .map((category) => {
+      if (category.areaSlug || category.area?.slug) {
+        return category.areaSlug || category.area.slug;
+      }
+      return areas.find((area) => String(area.id) === String(category.areaId))
+        ?.slug;
+    })
+    .filter(Boolean);
+  const areaMetadataReady =
+    Array.isArray(areasQuery.data) &&
+    (data?.categories ?? []).every(
+      (category) =>
+        !category.areaId ||
+        category.areaSlug ||
+        category.area?.slug ||
+        areas.some((area) => String(area.id) === String(category.areaId)),
+    );
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -194,22 +220,46 @@ const Product = () => {
     areaIds: data.categories?.length
       ? data.categories.map((category) => category.areaId).filter(Boolean)
       : ["unassigned"],
+    areaSlugs: [...new Set(productAreaSlugs)],
+    foodAreaId,
     quantity: Math.min(qty, maxQty),
     acceptedPaymentMethods: data.acceptedPaymentMethods,
   });
 
-  const addProductToCart = (product) => {
+  const addProductToCart = (product, { resetForFood = false } = {}) => {
     dispatch(addToCart(product));
 
     showToast(
-      `${product.quantity > 1 ? `${product.quantity} × ` : ""}${product.title} added to cart!`,
-      "success",
+      resetForFood
+        ? `Cart reset to keep Food orders separate. ${product.title} was added.`
+        : `${product.quantity > 1 ? `${product.quantity} \u00d7 ` : ""}${product.title} added to cart!`,
+      resetForFood ? "info" : "success",
     );
     setQty(1);
   };
 
   const handleAddToCart = () => {
+    if (!areaMetadataReady) {
+      showToast(
+        "Product area details are still loading. Try again shortly.",
+        "error",
+      );
+      return;
+    }
+
     const product = cartProductPayload();
+    const isFoodItem = (item) =>
+      item.areaSlugs?.some((slug) => String(slug).toLowerCase() === "food") ||
+      (foodAreaId != null &&
+        item.areaIds?.some((areaId) => String(areaId) === String(foodAreaId)));
+    const foodAreaConflict = cartProducts.some(
+      (item) => isFoodItem(item) !== isFoodItem(product),
+    );
+    if (foodAreaConflict) {
+      addProductToCart(product, { resetForFood: true });
+      return;
+    }
+
     const belongsToAnotherStore =
       cartProducts.length > 0 &&
       cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
@@ -344,7 +394,11 @@ const Product = () => {
                       <AddIcon fontSize="inherit" />
                     </button>
                   </div>
-                  <button className="add" onClick={handleAddToCart}>
+                  <button
+                    className="add"
+                    onClick={handleAddToCart}
+                    disabled={!areaMetadataReady}
+                  >
                     <AddShoppingCartIcon fontSize="small" /> Add to cart
                   </button>
                 </div>

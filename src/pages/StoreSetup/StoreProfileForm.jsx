@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  Autocomplete,
   Button,
   Checkbox,
   Chip,
@@ -22,6 +23,7 @@ import ImageField from "../../components/ImageField/ImageField";
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
+  loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
@@ -52,6 +54,8 @@ const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const [areas, setAreas] = useState([]);
+  const [locationCities, setLocationCities] = useState([]);
+  const [profileTab, setProfileTab] = useState("details");
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -66,6 +70,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // buyer-side filtering this setting drives.
     shippingScope: "LOCAL",
     country: "",
+    locationCountry: "",
+    locationCity: "",
     // New stores start private (see the initial-setup lock on the
     // Store visibility field below, and wrhseapi's setMe, which now
     // enforces this server-side too regardless of what a client sends).
@@ -146,6 +152,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         areaSlugs,
         shippingScope: myStore.shippingScope || "LOCAL",
         country: myStore.country || "",
+        locationCountry: myStore.locationCountry || "",
+        locationCity: myStore.locationCity || "",
         isPublic: myStore.isPublic !== false,
         acceptsDonations: myStore.acceptsDonations || false,
         donationReason: myStore.donationReason || "",
@@ -175,6 +183,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         areaSlugs,
         shippingScope: saved.shippingScope || current.shippingScope,
         country: saved.country || "",
+        locationCountry: saved.locationCountry || "",
+        locationCity: saved.locationCity || "",
         isPublic: saved.isPublic !== false,
         acceptsDonations: saved.acceptsDonations || false,
         donationReason: saved.donationReason || "",
@@ -184,6 +194,30 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
     return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);
   }, [updateProfileCache]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!form.locationCountry) {
+      setLocationCities([]);
+      return undefined;
+    }
+    loadDeliveryLocations(form.locationCountry)
+      .then((data) => {
+        if (!cancelled) {
+          setLocationCities(
+            [
+              ...new Set(data.states.flatMap((state) => state.cities || [])),
+            ].sort((a, b) => a.localeCompare(b)),
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLocationCities([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.locationCountry]);
 
   const setField = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -307,12 +341,22 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // previously rejected a visibly-selected area with a misleading
     // "Please choose at least one area."
     const areaSlugsToSave = store ? savedAreaSlugs : form.areaSlugs;
+    if (!form.name.trim()) {
+      setError("Please enter a store name.");
+      setProfileTab("details");
+      return;
+    }
     if (areaSlugsToSave.length === 0) {
       setError("Please choose at least one area.");
       return;
     }
     if (form.shippingScope === "LOCAL" && !form.country) {
       setError("Please select a country for local shipping.");
+      return;
+    }
+    if (Boolean(form.locationCountry) !== Boolean(form.locationCity.trim())) {
+      setError("Choose both a location country and city, or leave both blank.");
+      setProfileTab("areas");
       return;
     }
     if (form.acceptsDonations && !form.donationReason) {
@@ -333,6 +377,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSuccess(null);
     if (form.areaSlugs.length === 0) {
       setError("Please choose at least one area.");
+      return;
+    }
+    if (Boolean(form.locationCountry) !== Boolean(form.locationCity.trim())) {
+      setError("Choose both a location country and city, or leave both blank.");
       return;
     }
 
@@ -411,120 +459,219 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit} className="storeSetupForm">
-        <TextField
-          fullWidth
-          margin="normal"
-          label="Store name"
-          value={form.name}
-          onChange={setField("name")}
-          required
-        />
-        <TextField
-          fullWidth
-          margin="normal"
-          label="Description"
-          value={form.description}
-          onChange={setField("description")}
-          multiline
-          minRows={3}
-        />
+      <div
+        className="storeSetupSegmented storeProfileTabs"
+        role="tablist"
+        aria-label="Store profile sections"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="store-profile-details-tab"
+          aria-selected={profileTab === "details"}
+          aria-controls="store-profile-details"
+          className={profileTab === "details" ? "isActive" : ""}
+          onClick={() => setProfileTab("details")}
+        >
+          Store details
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="store-profile-areas-tab"
+          aria-selected={profileTab === "areas"}
+          aria-controls="store-profile-areas"
+          className={profileTab === "areas" ? "isActive" : ""}
+          onClick={() => setProfileTab("areas")}
+        >
+          Areas
+        </button>
+      </div>
 
-        <ImageField
-          label="Logo"
-          helperText="A square image works best."
-          value={form.logoUrl}
-          onChange={setValue("logoUrl")}
-          folder="wrhse-stores/logos"
-        />
-        <ImageField
-          label="Banner"
-          helperText="A wide image shown at the top of your store page."
-          value={form.bannerUrl}
-          onChange={setValue("bannerUrl")}
-          folder="wrhse-stores/banners"
-        />
+      <form onSubmit={handleSubmit} className="storeSetupForm" noValidate>
+        <section
+          role="tabpanel"
+          id="store-profile-details"
+          aria-labelledby="store-profile-details-tab"
+          hidden={profileTab !== "details"}
+        >
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Store name"
+            value={form.name}
+            onChange={setField("name")}
+            required
+          />
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Description"
+            value={form.description}
+            onChange={setField("description")}
+            multiline
+            minRows={3}
+          />
 
-        <FormControl fullWidth margin="normal" className="storeSetupAreasField">
-          <InputLabel id="area-label">Areas</InputLabel>
-          <Select
-            labelId="area-label"
-            label="Areas"
-            multiple
-            MenuProps={{
-              PaperProps: { className: "storeSetupAreaMenu" },
-              MenuListProps: { className: "storeSetupAreaMenuList" },
-            }}
-            value={form.areaSlugs}
-            onChange={(e) => {
-              // A string only when the browser autofills the field.
-              const picked =
-                typeof e.target.value === "string"
-                  ? e.target.value.split(",")
-                  : e.target.value;
-              // Kept in the list's own order rather than click order, so
-              // the primary area (the first) doesn't depend on click order.
-              setForm((f) => ({
-                ...f,
-                areaSlugs: areas
-                  .map((a) => a.slug)
-                  .filter((slug) => picked.includes(slug)),
-              }));
-            }}
-            renderValue={(selected) => {
-              const selectedAreas = areas.filter((a) =>
-                selected.includes(a.slug),
-              );
-              return (
-                <span className="storeSetupAreaValue">
-                  {selectedAreas.length > 0 ? (
-                    selectedAreas.map((area) => (
-                      <Chip key={area.slug} label={area.name} size="small" />
-                    ))
-                  ) : (
-                    <span className="storeSetupAreaPlaceholder">
-                      Choose areas
-                    </span>
-                  )}
-                </span>
-              );
-            }}
-          >
-            <div className="storeSetupAreaMenuHeading">
-              <strong>Where do you sell?</strong>
-              <span>{form.areaSlugs.length} selected</span>
-            </div>
-            {areas.map((area) => (
-              <MenuItem
-                key={area.id}
-                value={area.slug}
-                className="storeSetupAreaMenuItem"
-              >
-                <Checkbox
-                  size="small"
-                  checked={form.areaSlugs.includes(area.slug)}
-                />
-                <ListItemText primary={area.name} />
-              </MenuItem>
-            ))}
-          </Select>
-          <FormHelperText>
-            {store
-              ? "Pick every area your store sells in."
-              : "Pick every area your store sells in. Saved along with the rest of this form below."}
-          </FormHelperText>
-          {store && (
-            <Button
-              type="button"
-              variant="outlined"
-              onClick={handleSaveAreas}
-              disabled={savingAreas || saving}
-              sx={{ mt: 1, alignSelf: "flex-start" }}
+          <ImageField
+            label="Logo"
+            helperText="A square image works best."
+            value={form.logoUrl}
+            onChange={setValue("logoUrl")}
+            folder="wrhse-stores/logos"
+          />
+          <ImageField
+            label="Banner"
+            helperText="A wide image shown at the top of your store page."
+            value={form.bannerUrl}
+            onChange={setValue("bannerUrl")}
+            folder="wrhse-stores/banners"
+          />
+        </section>
+
+        <section
+          role="tabpanel"
+          id="store-profile-areas"
+          aria-labelledby="store-profile-areas-tab"
+          hidden={profileTab !== "areas"}
+        >
+          <h3 className="storeProfileSectionHeading">Store location</h3>
+          <p className="storeProfileSectionDescription">
+            Choose the country and city where your store is based. Buyers see
+            your city as one grouped map location.
+          </p>
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="store-location-country-label">
+              Location country
+            </InputLabel>
+            <Select
+              labelId="store-location-country-label"
+              label="Location country"
+              value={form.locationCountry}
+              onChange={(e) =>
+                setForm((current) => ({
+                  ...current,
+                  locationCountry: e.target.value,
+                  locationCity: "",
+                }))
+              }
             >
-              {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
-            </Button>
-          )}
-        </FormControl>
+              {SUPPORTED_COUNTRIES.map((code) => (
+                <MenuItem key={code} value={code}>
+                  {getCountryName(code)}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Autocomplete
+            options={[
+              ...new Set(
+                [...locationCities, form.locationCity].filter(Boolean),
+              ),
+            ]}
+            value={form.locationCity}
+            onChange={(_, value) =>
+              setForm((current) => ({ ...current, locationCity: value || "" }))
+            }
+            onInputChange={(_, value) =>
+              setForm((current) => ({ ...current, locationCity: value }))
+            }
+            disabled={!form.locationCountry}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="City"
+                margin="normal"
+                helperText="City only. Your exact address is never shown on the map."
+              />
+            )}
+          />
+
+          <FormControl
+            fullWidth
+            margin="normal"
+            className="storeSetupAreasField"
+          >
+            <InputLabel id="area-label">Areas</InputLabel>
+            <Select
+              labelId="area-label"
+              label="Areas"
+              multiple
+              MenuProps={{
+                PaperProps: { className: "storeSetupAreaMenu" },
+                MenuListProps: { className: "storeSetupAreaMenuList" },
+              }}
+              value={form.areaSlugs}
+              onChange={(e) => {
+                // A string only when the browser autofills the field.
+                const picked =
+                  typeof e.target.value === "string"
+                    ? e.target.value.split(",")
+                    : e.target.value;
+                // Kept in the list's own order rather than click order, so
+                // the primary area (the first) doesn't depend on click order.
+                setForm((f) => ({
+                  ...f,
+                  areaSlugs: areas
+                    .map((a) => a.slug)
+                    .filter((slug) => picked.includes(slug)),
+                }));
+              }}
+              renderValue={(selected) => {
+                const selectedAreas = areas.filter((a) =>
+                  selected.includes(a.slug),
+                );
+                return (
+                  <span className="storeSetupAreaValue">
+                    {selectedAreas.length > 0 ? (
+                      selectedAreas.map((area) => (
+                        <Chip key={area.slug} label={area.name} size="small" />
+                      ))
+                    ) : (
+                      <span className="storeSetupAreaPlaceholder">
+                        Choose areas
+                      </span>
+                    )}
+                  </span>
+                );
+              }}
+            >
+              <div className="storeSetupAreaMenuHeading">
+                <strong>Where do you sell?</strong>
+                <span>{form.areaSlugs.length} selected</span>
+              </div>
+              {areas.map((area) => (
+                <MenuItem
+                  key={area.id}
+                  value={area.slug}
+                  className="storeSetupAreaMenuItem"
+                >
+                  <Checkbox
+                    size="small"
+                    checked={form.areaSlugs.includes(area.slug)}
+                  />
+                  <ListItemText primary={area.name} />
+                </MenuItem>
+              ))}
+            </Select>
+            <FormHelperText>
+              {store
+                ? "Pick every area your store sells in."
+                : "Pick every area your store sells in. Saved along with the rest of this form below."}
+            </FormHelperText>
+            {store && (
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={handleSaveAreas}
+                disabled={savingAreas || saving}
+                sx={{ mt: 1, alignSelf: "flex-start" }}
+              >
+                {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
+              </Button>
+            )}
+          </FormControl>
+        </section>
 
         {areaRemovalWarning && (
           <SharedDialog
@@ -567,160 +714,172 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           </SharedDialog>
         )}
 
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="shipping-scope-label">Shipping</InputLabel>
-          <Select
-            labelId="shipping-scope-label"
-            label="Shipping"
-            value={form.shippingScope}
-            onChange={(e) =>
-              setForm((f) => ({
-                ...f,
-                shippingScope: e.target.value,
-                // country only means anything for LOCAL — drop it the
-                // moment the merchant switches to GLOBAL rather than
-                // leaving a stale value they'd have to notice and clear
-                // themselves.
-                country: e.target.value === "GLOBAL" ? "" : f.country,
-              }))
-            }
-            required
-          >
-            <MenuItem value="LOCAL">Local. One country only</MenuItem>
-            <MenuItem value="GLOBAL">
-              Global. All {SUPPORTED_COUNTRIES.length} countries WRHSE serves
-            </MenuItem>
-          </Select>
-        </FormControl>
-
-        {form.shippingScope === "LOCAL" && (
+        <div
+          className="storeProfileDetailsSettings"
+          hidden={profileTab !== "details"}
+        >
           <FormControl fullWidth margin="normal">
-            <InputLabel id="shipping-country-label">Country</InputLabel>
+            <InputLabel id="shipping-scope-label">Shipping</InputLabel>
             <Select
-              labelId="shipping-country-label"
-              label="Country"
-              value={form.country}
-              onChange={setField("country")}
+              labelId="shipping-scope-label"
+              label="Shipping"
+              value={form.shippingScope}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  shippingScope: e.target.value,
+                  // country only means anything for LOCAL — drop it the
+                  // moment the merchant switches to GLOBAL rather than
+                  // leaving a stale value they'd have to notice and clear
+                  // themselves.
+                  country: e.target.value === "GLOBAL" ? "" : f.country,
+                }))
+              }
               required
             >
-              {SUPPORTED_COUNTRIES.map((code) => (
-                <MenuItem key={code} value={code}>
-                  {getCountryName(code)}
-                </MenuItem>
-              ))}
+              <MenuItem value="LOCAL">Local. One country only</MenuItem>
+              <MenuItem value="GLOBAL">
+                Global. All {SUPPORTED_COUNTRIES.length} countries WRHSE serves
+              </MenuItem>
             </Select>
           </FormControl>
-        )}
 
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="store-visibility-label">Store visibility</InputLabel>
-          <Select
-            labelId="store-visibility-label"
-            label="Store visibility"
-            value={form.isPublic ? "public" : "private"}
-            // Locked during initial setup (no store saved yet) — a store
-            // has to exist, privately, before the public journey (review
-            // + publication fee once it's already public) makes sense.
-            // wrhseapi's setMe enforces this server-side too, so this
-            // isn't the only thing standing between a new store and
-            // skipping straight to public.
-            disabled={!store}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, isPublic: e.target.value === "public" }))
-            }
-          >
-            <MenuItem value="public">
-              Public. Show in marketplace areas
-            </MenuItem>
-            <MenuItem value="private">
-              Private. Only people with your link can view it
-            </MenuItem>
-          </Select>
-          <FormHelperText>
-            {store
-              ? visibilityHint
-              : "New stores start private. You can switch to public once your initial setup is saved."}
-          </FormHelperText>
-        </FormControl>
+          {form.shippingScope === "LOCAL" && (
+            <FormControl fullWidth margin="normal">
+              <InputLabel id="shipping-country-label">Country</InputLabel>
+              <Select
+                labelId="shipping-country-label"
+                label="Country"
+                value={form.country}
+                onChange={setField("country")}
+                required
+              >
+                {SUPPORTED_COUNTRIES.map((code) => (
+                  <MenuItem key={code} value={code}>
+                    {getCountryName(code)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
 
-        {showPrivateAccess && (
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Private store link"
-            value={privateStoreUrl}
-            helperText="Share this unique link with people you want to visit your store."
-            InputProps={{
-              readOnly: true,
-              endAdornment: (
-                <>
-                  <Button
-                    size="small"
-                    startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
-                    onClick={() =>
-                      navigator.clipboard?.writeText(privateStoreUrl)
-                    }
-                  >
-                    Copy
-                  </Button>
-                  <Button
-                    size="small"
-                    startIcon={<QrCode2OutlinedIcon fontSize="small" />}
-                    onClick={showQrCode}
-                  >
-                    QR code
-                  </Button>
-                </>
-              ),
-            }}
-          />
-        )}
-
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="donations-enabled-label">Donations</InputLabel>
-          <Select
-            labelId="donations-enabled-label"
-            label="Donations"
-            value={form.acceptsDonations ? "enabled" : "disabled"}
-            onChange={(e) =>
-              setForm((f) => ({
-                ...f,
-                acceptsDonations: e.target.value === "enabled",
-                donationReason:
-                  e.target.value === "enabled" ? f.donationReason : "",
-              }))
-            }
-          >
-            <MenuItem value="disabled">Donations off</MenuItem>
-            <MenuItem value="enabled">Accept donations</MenuItem>
-          </Select>
-        </FormControl>
-
-        {form.acceptsDonations && (
-          <FormControl fullWidth margin="normal" required>
-            <InputLabel id="donation-reason-label">Donation reason</InputLabel>
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="store-visibility-label">
+              Store visibility
+            </InputLabel>
             <Select
-              labelId="donation-reason-label"
-              label="Donation reason"
-              value={form.donationReason}
-              onChange={setField("donationReason")}
+              labelId="store-visibility-label"
+              label="Store visibility"
+              value={form.isPublic ? "public" : "private"}
+              // Locked during initial setup (no store saved yet) — a store
+              // has to exist, privately, before the public journey (review
+              // + publication fee once it's already public) makes sense.
+              // wrhseapi's setMe enforces this server-side too, so this
+              // isn't the only thing standing between a new store and
+              // skipping straight to public.
+              disabled={!store}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  isPublic: e.target.value === "public",
+                }))
+              }
             >
-              <MenuItem value="Community support">Community support</MenuItem>
-              <MenuItem value="Keep our small business growing">
-                Keep our small business growing
+              <MenuItem value="public">
+                Public. Show in marketplace areas
               </MenuItem>
-              <MenuItem value="Fund a creative project">
-                Fund a creative project
-              </MenuItem>
-              <MenuItem value="Support a charitable cause">
-                Support a charitable cause
-              </MenuItem>
-              <MenuItem value="Help with emergency recovery">
-                Help with emergency recovery
+              <MenuItem value="private">
+                Private. Only people with your link can view it
               </MenuItem>
             </Select>
+            <FormHelperText>
+              {store
+                ? visibilityHint
+                : "New stores start private. You can switch to public once your initial setup is saved."}
+            </FormHelperText>
           </FormControl>
-        )}
+
+          {showPrivateAccess && (
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Private store link"
+              value={privateStoreUrl}
+              helperText="Share this unique link with people you want to visit your store."
+              InputProps={{
+                readOnly: true,
+                endAdornment: (
+                  <>
+                    <Button
+                      size="small"
+                      startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
+                      onClick={() =>
+                        navigator.clipboard?.writeText(privateStoreUrl)
+                      }
+                    >
+                      Copy
+                    </Button>
+                    <Button
+                      size="small"
+                      startIcon={<QrCode2OutlinedIcon fontSize="small" />}
+                      onClick={showQrCode}
+                    >
+                      QR code
+                    </Button>
+                  </>
+                ),
+              }}
+            />
+          )}
+
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="donations-enabled-label">Donations</InputLabel>
+            <Select
+              labelId="donations-enabled-label"
+              label="Donations"
+              value={form.acceptsDonations ? "enabled" : "disabled"}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  acceptsDonations: e.target.value === "enabled",
+                  donationReason:
+                    e.target.value === "enabled" ? f.donationReason : "",
+                }))
+              }
+            >
+              <MenuItem value="disabled">Donations off</MenuItem>
+              <MenuItem value="enabled">Accept donations</MenuItem>
+            </Select>
+          </FormControl>
+
+          {form.acceptsDonations && (
+            <FormControl fullWidth margin="normal" required>
+              <InputLabel id="donation-reason-label">
+                Donation reason
+              </InputLabel>
+              <Select
+                labelId="donation-reason-label"
+                label="Donation reason"
+                value={form.donationReason}
+                onChange={setField("donationReason")}
+              >
+                <MenuItem value="Community support">Community support</MenuItem>
+                <MenuItem value="Keep our small business growing">
+                  Keep our small business growing
+                </MenuItem>
+                <MenuItem value="Fund a creative project">
+                  Fund a creative project
+                </MenuItem>
+                <MenuItem value="Support a charitable cause">
+                  Support a charitable cause
+                </MenuItem>
+                <MenuItem value="Help with emergency recovery">
+                  Help with emergency recovery
+                </MenuItem>
+              </Select>
+            </FormControl>
+          )}
+        </div>
 
         {error && (
           <Alert severity="error" sx={{ mt: 3, mb: 1 }}>

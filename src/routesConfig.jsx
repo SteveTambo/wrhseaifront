@@ -4,6 +4,7 @@ import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
+import StoreMap from "./components/StoreMap/StoreMap";
 import Toast from "./components/Toast/Toast";
 import Home from "./pages/Home/Home";
 import Area from "./pages/Area/Area";
@@ -70,6 +71,7 @@ const LayoutShell = ({ routeViewRef }) => (
     </Suspense>
     <Footer />
     <AssistantWidget />
+    <StoreMap />
     <Toast />
   </div>
 );

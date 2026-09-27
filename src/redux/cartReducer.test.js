@@ -10,6 +10,56 @@ import cartReducer, {
 const baseItem = { id: "p1", title: "Chair", price: 10 };
 
 describe("cartReducer", () => {
+  it("keeps Food items together and replaces a non-food cart when Food is added", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({
+        ...baseItem,
+        areaIds: ["fashion-area"],
+        areaSlugs: ["fashion"],
+        foodAreaId: "food-area",
+      }),
+    );
+
+    state = cartReducer(
+      state,
+      addToCart({
+        ...baseItem,
+        id: "food-1",
+        areaIds: ["food-area"],
+        areaSlugs: ["food"],
+        foodAreaId: "food-area",
+      }),
+    );
+
+    expect(state.products.map((item) => item.id)).toEqual(["food-1"]);
+  });
+
+  it("replaces a Food cart when a non-food item is added", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({
+        ...baseItem,
+        areaIds: ["food-area"],
+        areaSlugs: ["food"],
+        foodAreaId: "food-area",
+      }),
+    );
+
+    state = cartReducer(
+      state,
+      addToCart({
+        ...baseItem,
+        id: "fashion-1",
+        areaIds: ["fashion-area"],
+        areaSlugs: ["fashion"],
+        foodAreaId: "food-area",
+      }),
+    );
+
+    expect(state.products.map((item) => item.id)).toEqual(["fashion-1"]);
+  });
+
   it("adds a new item with safe defaults for the optional fields", () => {
     const state = cartReducer(undefined, addToCart(baseItem));
     expect(state.products).toEqual([

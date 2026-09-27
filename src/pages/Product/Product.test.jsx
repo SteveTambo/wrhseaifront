@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
+  fetchAreas: vi.fn(),
   fetchPrivateStore: vi.fn(),
   fetchProduct: vi.fn(),
   fetchStore: vi.fn(),
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({
+  fetchAreas: (...args) => mocks.fetchAreas(...args),
   fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
   fetchProduct: (...args) => mocks.fetchProduct(...args),
   fetchStore: (...args) => mocks.fetchStore(...args),
@@ -116,6 +118,11 @@ const PRODUCT = {
 };
 
 const STORE = { id: "store-1", name: "Acme Market", tenantSlug: "acme" };
+const AREAS = [
+  { id: "area-1", slug: "events", name: "Events" },
+  { id: "area-2", slug: "fashion", name: "Fashion" },
+  { id: "food-area", slug: "food", name: "Food" },
+];
 
 let productResult;
 let privateStoreResult;
@@ -155,6 +162,14 @@ beforeEach(() => {
   mocks.fetchMyProductReview.mockResolvedValue(null);
   mocks.useQuery.mockImplementation(({ queryKey }) => {
     const key = queryKey[0];
+    if (key === "areas") {
+      return {
+        data: AREAS,
+        isPending: false,
+        isFetching: false,
+        isError: false,
+      };
+    }
     if (key === "product") {
       return {
         data: productResult,
@@ -310,6 +325,43 @@ describe("Product", () => {
     expect(
       screen.getByText("1", { selector: ".qtyStepper span" }),
     ).toBeInTheDocument();
+  });
+
+  it("resets a non-food cart when a Food item is added", async () => {
+    const user = userEvent.setup();
+    productResult = {
+      ...PRODUCT,
+      title: "Lunch bowl",
+      categories: [{ id: 3, title: "Prepared Food", areaId: "food-area" }],
+    };
+    cartProducts = [
+      {
+        id: "fashion-item",
+        title: "Shirt",
+        tenantSlug: "other-shop",
+        areaIds: ["area-2"],
+      },
+    ];
+
+    renderProduct();
+    await user.click(
+      await screen.findByRole("button", { name: "Add to cart" }),
+    );
+
+    expect(mocks.addToCart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Lunch bowl",
+        areaSlugs: ["food"],
+        foodAreaId: "food-area",
+      }),
+    );
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "Cart reset to keep Food orders separate. Lunch bowl was added.",
+      "info",
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Start a new cart?" }),
+    ).toBeNull();
   });
 
   it("never lets the quantity stepper exceed stock or fall below one", async () => {

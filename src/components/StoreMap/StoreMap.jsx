@@ -11,7 +11,9 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import {
@@ -45,8 +47,8 @@ function mapPosition(point, bounds) {
   );
   const verticalSpan = Math.max(bounds.maxLatitude - bounds.minLatitude, 0.15);
   return {
-    left: `${8 + ((point.longitude - bounds.minLongitude) / horizontalSpan) * 84}%`,
-    top: `${90 - ((point.latitude - bounds.minLatitude) / verticalSpan) * 80}%`,
+    left: `${7 + ((point.longitude - bounds.minLongitude) / horizontalSpan) * 86}%`,
+    top: `${9 + (1 - (point.latitude - bounds.minLatitude) / verticalSpan) * 82}%`,
   };
 }
 
@@ -66,21 +68,44 @@ export default function StoreMap() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    Promise.all([detectCountry(), fetchAreas()])
-      .then(async ([detectedCountry, areaList]) => {
-        if (cancelled) return;
-        const countryCode = String(detectedCountry || "ke").toUpperCase();
-        setCountry(countryCode);
-        setAreas(areaList);
-        const [publicStores, cities] = await Promise.all([
-          fetchStores({
-            ...(areaSlug !== "all" ? { areaSlug } : {}),
-            buyerCountry: countryCode,
-          }),
-          SUPPORTED_COUNTRIES.includes(countryCode)
-            ? loadCityMapPoints(countryCode)
-            : Promise.resolve([]),
-        ]);
+    setCountry("");
+
+    fetchAreas()
+      .then((areaList) => {
+        if (!cancelled) setAreas(areaList);
+      })
+      .catch(() => {
+        // Area filtering is optional; keep store discovery working if this
+        // independent request is unavailable.
+        if (!cancelled) setAreas([]);
+      });
+
+    detectCountry().then((detectedCountry) => {
+      if (!cancelled) setCountry(String(detectedCountry || "ke").toUpperCase());
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !country) return undefined;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+
+    const citiesPromise = SUPPORTED_COUNTRIES.includes(country)
+      ? loadCityMapPoints(country).catch(() => [])
+      : Promise.resolve([]);
+    Promise.all([
+      fetchStores({
+        ...(areaSlug !== "all" ? { areaSlug } : {}),
+        buyerCountry: country,
+      }),
+      citiesPromise,
+    ])
+      .then(([publicStores, cities]) => {
         if (cancelled) return;
         setCityPoints(cities);
         setStores(
@@ -90,7 +115,7 @@ export default function StoreMap() {
               (!store.status || store.status === "APPROVED") &&
               String(
                 store.locationCountry || store.country || "",
-              ).toUpperCase() === countryCode &&
+              ).toUpperCase() === country &&
               Boolean(store.locationCity || store.city),
           ),
         );
@@ -102,10 +127,11 @@ export default function StoreMap() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
-  }, [open, areaSlug]);
+  }, [areaSlug, country, open]);
 
   const cityGroups = useMemo(() => {
     const grouped = new Map();
@@ -125,6 +151,7 @@ export default function StoreMap() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [cityPoints, stores]);
 
+  const activeGroup = cityGroups.find(({ name }) => name === selectedCity);
   const bounds = useMemo(() => {
     const located = cityGroups.map(({ point }) => point).filter(Boolean);
     if (!located.length) return null;
@@ -135,8 +162,6 @@ export default function StoreMap() {
       maxLongitude: Math.max(...located.map((point) => point.longitude)) + 0.08,
     };
   }, [cityGroups]);
-
-  const activeGroup = cityGroups.find(({ name }) => name === selectedCity);
 
   const openMap = () => {
     setAreaSlug("all");
@@ -191,6 +216,10 @@ export default function StoreMap() {
               labelId="store-map-area-label"
               label="Area"
               value={areaSlug}
+              MenuProps={{
+                PaperProps: { className: "storeMapAreaMenu" },
+                MenuListProps: { className: "storeMapAreaMenuList" },
+              }}
               onChange={(event) => {
                 setAreaSlug(event.target.value);
                 setSelectedCity("");
@@ -205,7 +234,7 @@ export default function StoreMap() {
             </Select>
           </FormControl>
           <span className="storeMapResultCount">
-            {cityGroups.length} {cityGroups.length === 1 ? "city" : "cities"} ?{" "}
+            {cityGroups.length} {cityGroups.length === 1 ? "city" : "cities"} ·{" "}
             {stores.length} {stores.length === 1 ? "store" : "stores"}
           </span>
         </div>
@@ -224,29 +253,62 @@ export default function StoreMap() {
               <span>{country ? getCountryName(country) : "Marketplace"}</span>
               <span>City-level locations</span>
             </div>
-            <div className="storeMapGrid" aria-hidden="true" />
+            <div className="storeMapRoadArt" aria-hidden="true">
+              <svg viewBox="0 0 1000 620" preserveAspectRatio="none">
+                <path
+                  className="storeMapPark"
+                  d="M28 86 178 45l81 88-64 102-155-14z"
+                />
+                <path
+                  className="storeMapPark"
+                  d="m768 54 189 21-28 147-133 29-72-91z"
+                />
+                <path
+                  className="storeMapPark"
+                  d="m80 442 112-62 118 43 18 143-176 18z"
+                />
+                <path
+                  className="storeMapRiver"
+                  d="M-40 374c148-71 184-24 294-75s175-151 306-126 178 108 263 58 130-96 230-103"
+                />
+                <g className="storeMapMinorRoads">
+                  <path d="M96-30c22 112 5 183 63 282s44 194 5 398" />
+                  <path d="M237-30c-32 98 50 189 64 280s-7 194 53 400" />
+                  <path d="M393-30c58 107-7 179 37 270s109 182 78 410" />
+                  <path d="M567-30c-48 103-4 194 31 275s-14 208 37 405" />
+                  <path d="M735-30c-30 108 37 197 42 294s-62 191-26 386" />
+                  <path d="M908-30c-60 120 7 196-12 286s48 186 68 394" />
+                  <path d="M-30 125c170 42 289-33 422 18s281 22 640-31" />
+                  <path d="M-30 260c143-28 248 41 374 7s326-24 682 48" />
+                  <path d="M-30 512c157-63 265 29 402-19s291-39 658 32" />
+                </g>
+                <g className="storeMapMajorRoadCasing">
+                  <path d="M-30 580c151-102 226-184 355-256S570 210 706 136 865 64 1030 4" />
+                  <path d="M-30 58c132 68 255 95 397 101s291-8 663 116" />
+                </g>
+                <g className="storeMapMajorRoads">
+                  <path d="M-30 580c151-102 226-184 355-256S570 210 706 136 865 64 1030 4" />
+                  <path d="M-30 58c132 68 255 95 397 101s291-8 663 116" />
+                </g>
+              </svg>
+            </div>
             {loading && (
-              <div className="storeMapLoading">
-                <CircularProgress size={30} />
+              <div className="storeMapLoading" role="status">
+                <CircularProgress size={16} />
                 <span>Finding local stores</span>
               </div>
             )}
             {!loading && !error && cityGroups.length === 0 && (
               <div className="storeMapEmpty">
                 <MapOutlinedIcon />
-                <strong>No mapped stores yet</strong>
-                <span>
-                  Public stores with a city location will appear here.
-                </span>
+                <span>No public stores are listed in this area yet.</span>
               </div>
             )}
             {!loading &&
               bounds &&
               cityGroups.map((group, index) => {
-                const position = group.point
-                  ? mapPosition(group.point, bounds)
-                  : null;
-                if (!position) return null;
+                if (!group.point) return null;
+                const position = mapPosition(group.point, bounds);
                 return (
                   <button
                     type="button"
@@ -254,7 +316,7 @@ export default function StoreMap() {
                     className={`storeMapMarker${selectedCity === group.name ? " isSelected" : ""}`}
                     style={{ ...position, "--marker-order": index }}
                     onClick={() => setSelectedCity(group.name)}
-                    aria-label={`${group.name}, ${group.stores.length} stores`}
+                    aria-label={`${group.name}, ${group.stores.length} public stores`}
                     aria-pressed={selectedCity === group.name}
                   >
                     <span className="storeMapMarkerCount">
@@ -279,7 +341,10 @@ export default function StoreMap() {
                   className="storeMapBack"
                   onClick={() => setSelectedCity("")}
                 >
-                  ? All cities
+                  <>
+                    <ArrowBackIcon fontSize="small" />
+                    <span>All cities</span>
+                  </>
                 </button>
                 <h3>{activeGroup.name}</h3>
                 <p>
@@ -305,7 +370,7 @@ export default function StoreMap() {
                         <strong>{store.name}</strong>
                         <small>{store.description || "View store"}</small>
                       </span>
-                      <span aria-hidden="true">?</span>
+                      <ChevronRightIcon aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
@@ -329,7 +394,7 @@ export default function StoreMap() {
                           {group.stores.length === 1 ? "store" : "stores"}
                         </small>
                       </span>
-                      <span aria-hidden="true">?</span>
+                      <ChevronRightIcon aria-hidden="true" />
                     </button>
                   ))}
                 </div>

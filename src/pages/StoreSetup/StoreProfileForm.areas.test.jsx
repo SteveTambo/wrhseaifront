@@ -54,6 +54,8 @@ const AREAS = [
   { id: 1, slug: "events", name: "Events" },
   { id: 2, slug: "fashion", name: "Fashion" },
   { id: 3, slug: "accessories", name: "Accessories" },
+  { id: 4, slug: "beauty", name: "Beauty" },
+  { id: 5, slug: "food", name: "Food" },
 ];
 
 const store = {
@@ -131,6 +133,28 @@ describe("StoreProfileForm — areas", () => {
     expect(
       within(option(/accessories/i)).getByRole("checkbox"),
     ).not.toBeChecked();
+    expect(within(option(/beauty/i)).getByRole("checkbox")).not.toBeChecked();
+    expect(within(option(/food/i)).getByRole("checkbox")).not.toBeChecked();
+  });
+
+  it("saves Beauty and Food from the store profile area picker", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    openAreas();
+    await user.click(option(/fashion/i));
+    await user.click(option(/food/i));
+    await user.click(option(/beauty/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
+    expect(mocks.setMyStoreProfile.mock.calls[0][0].areaSlugs).toEqual([
+      "beauty",
+      "food",
+    ]);
+    expect(mocks.createCategory).not.toHaveBeenCalled();
   });
 
   it("saves several areas, in the list's order rather than click order", async () => {

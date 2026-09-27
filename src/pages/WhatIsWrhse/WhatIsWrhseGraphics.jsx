@@ -696,7 +696,7 @@ const COLLECT_STEPS = [
 const PUBLIC_STORE_POINTS = [
   {
     title: "Listed in marketplace areas",
-    body: "A public store appears in Fashion, Merchandise, Accessories or Events alongside every other approved storefront. Buyers browsing the marketplace can find it without a direct link.",
+    body: "A public store appears in Fashion, Merchandise, Accessories, Beauty, Food or Events alongside every other approved storefront. Buyers browsing the marketplace can find it without a direct link.",
   },
   {
     title: "Reviewed before it goes live",

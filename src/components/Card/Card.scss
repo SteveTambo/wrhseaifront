@@ -196,3 +196,268 @@
     }
   }
 }
+
+.cardPlaceholder--beauty {
+  .cardPlaceholderImage {
+    border-color: var(--color-profile-tone-49);
+    background: radial-gradient(
+      circle at 50% 46%,
+      var(--color-paper) 0,
+      var(--color-profile-tone-42) 42%,
+      var(--color-profile-tone-75) 100%
+    );
+  }
+
+  .cardPlaceholderMark,
+  .cardPlaceholderNumber {
+    z-index: 1;
+    color: var(--color-profile-tone-65);
+  }
+
+  .storeLabel,
+  .cardPlaceholderMeta span:last-child {
+    color: var(--color-accent);
+  }
+
+  .cardPlaceholderArt {
+    --art-outline: var(--color-profile-tone-65);
+    --art-highlight: var(--color-paper);
+    --art-label: var(--color-profile-tone-75);
+    --art-ink: var(--color-profile-tone-65);
+    --art-accent: var(--color-profile-tone-69);
+    --art-soft: var(--color-profile-tone-18);
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    .artHalo {
+      fill: var(--color-profile-tone-62);
+    }
+
+    .artShadow {
+      fill: var(--color-profile-tone-10);
+    }
+
+    .artSparkle {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-linecap: round;
+      stroke-width: 2;
+    }
+
+    .artBubble {
+      fill: var(--color-paper);
+      stroke: var(--color-profile-tone-18);
+      stroke-width: 2;
+    }
+
+    .beautyCap,
+    .beautyNeck {
+      fill: var(--art-accent);
+      stroke: var(--art-outline);
+      stroke-width: 2;
+    }
+
+    .beautyBottle,
+    .beautyJar {
+      fill: var(--art-highlight);
+      stroke: var(--art-outline);
+      stroke-width: 3;
+    }
+
+    .beautyDropper {
+      fill: none;
+      stroke: var(--art-outline);
+      stroke-linecap: round;
+      stroke-width: 5;
+    }
+
+    .beautyLabel {
+      fill: var(--art-label);
+      stroke: var(--art-soft);
+      stroke-width: 1;
+    }
+
+    .lipstickCase {
+      fill: var(--art-outline);
+    }
+
+    .lipstickColor,
+    .lipstickBullet {
+      fill: var(--art-accent);
+      stroke: var(--art-outline);
+      stroke-width: 2;
+    }
+
+    .artLabel,
+    .artSubLabel {
+      fill: var(--art-ink);
+      font-family: inherit;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .artLabel {
+      font-size: 9px;
+      letter-spacing: 1.3px;
+    }
+
+    .artSubLabel {
+      font-size: 6px;
+      letter-spacing: 1px;
+    }
+  }
+}
+
+.cardPlaceholder--food {
+  .cardPlaceholderImage {
+    border-color: var(--color-wallet-success-border);
+    background: radial-gradient(
+      circle at 50% 44%,
+      var(--color-chat-surface) 0,
+      var(--color-wallet-success-glow) 52%,
+      var(--color-chat-active) 100%
+    );
+  }
+
+  .cardPlaceholderMark,
+  .cardPlaceholderNumber {
+    z-index: 1;
+    color: var(--color-success);
+  }
+
+  .storeLabel,
+  .cardPlaceholderMeta span:last-child {
+    color: var(--color-success);
+  }
+
+  .cardPlaceholderArt {
+    --food-bread: var(--color-wallet-reward);
+    --food-leaf: var(--color-success);
+    --food-ink: var(--color-ink);
+    --food-accent: var(--color-chat-mine);
+    --food-paper: var(--color-paper);
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    .artHalo {
+      fill: var(--color-wallet-success-glow);
+    }
+
+    .artShadow {
+      fill: var(--color-profile-shadow-subtle);
+    }
+
+    .artSparkle {
+      fill: none;
+      stroke: var(--color-success);
+      stroke-linecap: round;
+      stroke-width: 3;
+    }
+
+    .artBubble {
+      fill: var(--color-paper);
+      stroke: var(--color-wallet-success-border);
+      stroke-width: 2;
+    }
+
+    .foodBread,
+    .foodSeed {
+      fill: var(--food-bread);
+      stroke: var(--food-ink);
+      stroke-width: 3;
+    }
+
+    .foodSeed {
+      stroke: none;
+      fill: var(--food-paper);
+    }
+
+    .foodLettuce,
+    .drinkLeaf {
+      fill: var(--food-leaf);
+      stroke: var(--food-ink);
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .foodPatty,
+    .wrapTomato {
+      fill: var(--food-accent);
+      stroke: var(--food-ink);
+      stroke-width: 3;
+    }
+
+    .foodFilling {
+      fill: var(--food-paper);
+      stroke: var(--food-ink);
+      stroke-width: 2;
+    }
+
+    .drinkStraw {
+      stroke: var(--food-accent);
+      stroke-linecap: round;
+      stroke-width: 9;
+    }
+
+    .drinkCup {
+      fill: var(--food-paper);
+      stroke: var(--food-ink);
+      stroke-linejoin: round;
+      stroke-width: 4;
+    }
+
+    .drinkLid,
+    .friesBox {
+      fill: var(--food-accent);
+      stroke: var(--food-ink);
+      stroke-width: 3;
+    }
+
+    .drinkBadge,
+    .drinkLeaf {
+      fill: var(--food-leaf);
+    }
+
+    .drinkLeaf {
+      stroke: var(--food-paper);
+      stroke-width: 2;
+    }
+
+    .fry {
+      fill: var(--food-bread);
+      stroke: var(--food-ink);
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .friesStripe {
+      fill: var(--food-paper);
+    }
+
+    .wrapPaper {
+      fill: var(--food-paper);
+      stroke: var(--food-ink);
+      stroke-linejoin: round;
+      stroke-width: 3;
+    }
+
+    .wrapFilling {
+      fill: var(--color-wallet-success-glow);
+      stroke: var(--food-ink);
+      stroke-width: 2;
+    }
+
+    .wrapFold {
+      fill: var(--color-profile-tone-75);
+      stroke: var(--food-ink);
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+  }
+}

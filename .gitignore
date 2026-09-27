@@ -39,3 +39,6 @@ payment-hardening-assessment.md
 # Playwright artifacts
 playwright-report/
 test-results/
+
+# Temporary business document probes and generated inspection files
+/BusinessDocs/.work/

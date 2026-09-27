@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
@@ -8,6 +9,7 @@ import cartReducer from "../../redux/cartReducer";
 import authReducer from "../../redux/authSlice";
 import walletReducer from "../../redux/walletSlice";
 import Navbar from "./Navbar";
+import { fetchAreas } from "../../api/marketplaceApi";
 
 vi.mock("../../api/marketplaceApi", () => ({
   fetchAreas: vi.fn().mockResolvedValue([]),
@@ -36,10 +38,13 @@ vi.mock("../../walletProviders", () => ({
 vi.mock("../../hooks/useBackButton", () => ({ default: () => {} }));
 vi.mock("../Cart/Cart", () => ({ default: () => null }));
 
-vi.stubGlobal("ResizeObserver", class {
-  observe() {}
-  disconnect() {}
-});
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 function renderNavbar() {
   const queryClient = new QueryClient({
@@ -49,7 +54,9 @@ function renderNavbar() {
     reducer: { cart: cartReducer, auth: authReducer, wallet: walletReducer },
     preloadedState: {
       cart: { products: [{ id: 1, title: "Saved", price: 5, quantity: 1 }] },
-      auth: { user: { id: 1, username: "saved-user", email: "saved@example.com" } },
+      auth: {
+        user: { id: 1, username: "saved-user", email: "saved@example.com" },
+      },
       wallet: { address: null },
     },
   });
@@ -64,12 +71,42 @@ function renderNavbar() {
   );
 }
 
-describe("Navbar persisted-state hydration", () => {
+describe("Navbar", () => {
+  it("links Beauty and Food in the desktop Shop menu and mobile menu", async () => {
+    fetchAreas.mockResolvedValueOnce([
+      { id: 1, slug: "fashion", name: "Fashion" },
+      { id: 2, slug: "beauty", name: "Beauty" },
+      { id: 3, slug: "food", name: "Food" },
+    ]);
+    const user = userEvent.setup();
+    renderNavbar();
+
+    await user.click(await screen.findByRole("button", { name: "Shop" }));
+    const desktopMenu = document.querySelector(".areasMenu");
+    expect(
+      within(desktopMenu).getByRole("link", { name: "Beauty" }),
+    ).toHaveAttribute("href", "/area/beauty");
+    expect(
+      within(desktopMenu).getByRole("link", { name: "Food" }),
+    ).toHaveAttribute("href", "/area/food");
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const mobileMenu = document.querySelector(".mobileMenu");
+    expect(
+      within(mobileMenu).getByRole("link", { name: "Beauty" }),
+    ).toHaveAttribute("href", "/area/beauty");
+    expect(
+      within(mobileMenu).getByRole("link", { name: "Food" }),
+    ).toHaveAttribute("href", "/area/food");
+  });
+
   it("reveals persisted auth/cart values after mount", async () => {
     renderNavbar();
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Cart (1)" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Cart (1)" }),
+      ).toBeInTheDocument();
       expect(screen.getByText("saved-user")).toBeInTheDocument();
     });
   });

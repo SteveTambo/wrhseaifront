@@ -3,6 +3,7 @@ import AreaTiles from "../../components/AreaTiles/AreaTiles";
 import Contact from "../../components/Contact/Contact";
 import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts";
 import Slider from "../../components/Slider/Slider";
+import { HOME_AREA_SPOTLIGHTS } from "../../lib/homeAreaSpotlights";
 import "./Home.scss";
 
 // "in association with ... brands we have partnered with" described a
@@ -26,6 +27,18 @@ const Home = () => {
         description={MERCH_BLURB}
         query={{ type: "trending" }}
       />
+      {HOME_AREA_SPOTLIGHTS.map((area) => (
+        <FeaturedProducts
+          className={`featuredProducts--spotlight featuredProducts--${area.slug}`}
+          eyebrow={area.eyebrow}
+          title={area.name}
+          description={area.description}
+          query={{ areaSlug: area.slug }}
+          browseHref={`/area/${area.slug}`}
+          browseLabel={area.browseLabel}
+          key={area.slug}
+        />
+      ))}
       {/*
         Driven by eventStage rather than by the Events area, even though
         /products can filter on areaSlug too. An area filter would sweep up

@@ -23,7 +23,7 @@
         "operationId": "listAreas",
         "tags": ["Marketplace"],
         "summary": "List marketplace areas",
-        "description": "Returns the available marketplace areas, such as Fashion, Merchandise, Accessories, and Events. Use an area's slug to filter stores or products.",
+        "description": "Returns the available marketplace areas, such as Fashion, Merchandise, Accessories, Beauty, Food, and Events. Use an area's slug to filter stores or products.",
         "responses": {
           "200": {
             "description": "Area list",

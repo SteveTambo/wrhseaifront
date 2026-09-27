@@ -26,10 +26,16 @@ const mocks = vi.hoisted(() => ({
   fetchMyCategories: vi.fn(),
   fetchMyProducts: vi.fn(),
   createCategory: vi.fn(),
+  loadDeliveryLocations: vi.fn(),
   payIntent: vi.fn(),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
+vi.mock("../../lib/deliveryLocations", () => ({
+  SUPPORTED_COUNTRIES: ["KE"],
+  getCountryName: (code) => (code === "KE" ? "Kenya" : code),
+  loadDeliveryLocations: (...args) => mocks.loadDeliveryLocations(...args),
+}));
 vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: mocks.fetchMyStoreProfile,
   createStorePublicationFeeIntent: mocks.createStorePublicationFeeIntent,
@@ -67,10 +73,13 @@ const store = {
   areas: [AREAS[1]],
 };
 
-const openAreas = () =>
+const openAreas = () => {
+  fireEvent.click(screen.getByRole("tab", { name: "Areas" }));
   fireEvent.mouseDown(
     document.querySelector('[aria-labelledby~="area-label"]'),
   );
+};
+
 const option = (name) => screen.getByRole("option", { name });
 
 const render = (ui) =>
@@ -88,6 +97,9 @@ beforeEach(() => {
     ...store,
     ...form,
   }));
+  mocks.loadDeliveryLocations.mockResolvedValue({
+    states: [{ name: "Nairobi County", isoCode: "KE-30", cities: ["Nairobi"] }],
+  });
   mocks.fetchMyCategories.mockResolvedValue([]);
   mocks.fetchMyProducts.mockResolvedValue([]);
   mocks.createCategory.mockResolvedValue({
@@ -109,6 +121,7 @@ describe("StoreProfileForm — areas", () => {
     openAreas();
     await user.click(option(/events/i));
     await user.keyboard("{Escape}");
+    fireEvent.click(screen.getByRole("tab", { name: "Store details" }));
 
     await user.click(screen.getByRole("combobox", { name: /shipping/i }));
     await user.click(screen.getByRole("option", { name: /global/i }));
@@ -135,6 +148,34 @@ describe("StoreProfileForm — areas", () => {
     ).not.toBeChecked();
     expect(within(option(/beauty/i)).getByRole("checkbox")).not.toBeChecked();
     expect(within(option(/food/i)).getByRole("checkbox")).not.toBeChecked();
+  });
+
+  it("saves the store city and country with its area profile", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    await user.click(screen.getByRole("tab", { name: "Areas" }));
+
+    await user.click(
+      screen.getByRole("combobox", { name: "Location country" }),
+    );
+    await user.click(await screen.findByRole("option", { name: "Kenya" }));
+    await waitFor(() =>
+      expect(mocks.loadDeliveryLocations).toHaveBeenCalledWith("KE"),
+    );
+
+    const cityInput = screen.getByRole("combobox", { name: "City" });
+    await user.type(cityInput, "Nai");
+    await user.click(await screen.findByRole("option", { name: "Nairobi" }));
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
+    expect(mocks.setMyStoreProfile.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        locationCountry: "KE",
+        locationCity: "Nairobi",
+      }),
+    );
   });
 
   it("saves Beauty and Food from the store profile area picker", async () => {

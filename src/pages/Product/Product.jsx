@@ -249,9 +249,13 @@ const Product = () => {
 
     const product = cartProductPayload();
     const isFoodItem = (item) =>
-      item.areaSlugs?.some((slug) => String(slug).toLowerCase() === "food") ||
-      (foodAreaId != null &&
-        item.areaIds?.some((areaId) => String(areaId) === String(foodAreaId)));
+      Boolean(
+        item.areaSlugs?.some((slug) => String(slug).toLowerCase() === "food") ||
+        (foodAreaId != null &&
+          item.areaIds?.some(
+            (areaId) => String(areaId) === String(foodAreaId),
+          )),
+      );
     const foodAreaConflict = cartProducts.some(
       (item) => isFoodItem(item) !== isFoodItem(product),
     );

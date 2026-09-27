@@ -202,6 +202,31 @@ afterEach(() => {
 });
 
 describe("Product", () => {
+  it.each([
+    { area: "Beauty", title: "Daily Face Serum" },
+    { area: "Food", title: "Lunch Box" },
+  ])(
+    "renders a $area listing as a standard product, not a ticket",
+    ({ area, title }) => {
+      productResult = {
+        ...PRODUCT,
+        title,
+        eventStage: null,
+        eventDate: null,
+        categories: [{ id: 2, title: area, areaId: "area-2" }],
+      };
+
+      renderProduct();
+
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+      expect(screen.queryByText("Upcoming")).not.toBeInTheDocument();
+      expect(screen.queryByText(/event ends/i)).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /add to cart/i }),
+      ).toBeInTheDocument();
+    },
+  );
+
   it("renders product details, seller, event metadata and schema data", async () => {
     renderProduct();
 

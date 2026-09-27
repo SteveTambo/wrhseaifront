@@ -22,12 +22,18 @@ describe("marketplaceApi response contracts", () => {
   it("validates areas and preserves backend fields", async () => {
     mocks.get.mockResolvedValue({
       data: {
-        data: [{ id: 1, slug: "fashion", name: "Fashion", futureField: true }],
+        data: [
+          { id: 1, slug: "fashion", name: "Fashion", futureField: true },
+          { id: 2, slug: "beauty", name: "Beauty" },
+          { id: 3, slug: "food", name: "Food" },
+        ],
       },
     });
 
     await expect(fetchAreas()).resolves.toEqual([
       expect.objectContaining({ slug: "fashion", futureField: true }),
+      expect.objectContaining({ slug: "beauty", name: "Beauty" }),
+      expect.objectContaining({ slug: "food", name: "Food" }),
     ]);
   });
 

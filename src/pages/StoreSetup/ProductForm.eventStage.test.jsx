@@ -154,6 +154,29 @@ describe("ProductForm — event stage", () => {
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
   });
 
+  it.each(["beauty", "food"])(
+    "keeps %s listings on the standard non-ticket product flow",
+    async (slug) => {
+      const user = userEvent.setup();
+      const area = { id: 22, slug, name: slug };
+      mocks.fetchMyStoreProfile.mockResolvedValue({
+        tenantSlug: "wrhse-stall",
+        area,
+        areas: [area],
+      });
+      renderForm();
+
+      await waitFor(() => expect(mocks.fetchMyStoreProfile).toHaveBeenCalled());
+      expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+
+      await fillRequired(user);
+      await user.click(screen.getByRole("button", { name: /add product/i }));
+
+      await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
+      expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
+    },
+  );
+
   it("locks private stores to normal listings", async () => {
     mocks.fetchMyStoreProfile.mockResolvedValue(fashionStore);
     renderForm();

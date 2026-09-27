@@ -46,13 +46,13 @@ vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
 
 import Area from "./Area";
 
-const renderArea = () => {
+const renderArea = (slug = "westlands") => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={["/area/westlands"]}>
+      <MemoryRouter initialEntries={[`/area/${slug}`]}>
         <Routes>
           <Route path="/area/:slug" element={<Area />} />
         </Routes>
@@ -104,6 +104,31 @@ describe("Area", () => {
     await waitFor(() =>
       expect(screen.getByTestId("categories")).toHaveTextContent("Food"),
     );
+  });
+
+  it.each([
+    ["beauty", "Beauty"],
+    ["food", "Food"],
+  ])("loads the %s shop area by its slug", async (slug, name) => {
+    mocks.fetchAreas.mockResolvedValue([{ id: 9, slug, name }]);
+    renderArea(slug);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mocks.fetchProducts).toHaveBeenCalledWith(
+        expect.objectContaining({ areaSlug: slug, buyerCountry: "KE" }),
+      ),
+    );
+    expect(mocks.fetchStores).toHaveBeenCalledWith({
+      areaSlug: slug,
+      buyerCountry: "KE",
+    });
+    expect(mocks.fetchCatalog).toHaveBeenCalledWith("/categories", {
+      areaSlug: slug,
+      sort: "title:asc",
+    });
   });
 
   it("waits for country detection before fetching products", async () => {

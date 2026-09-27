@@ -5,7 +5,7 @@ export function getRouteMeta(url) {
   const meta = {
     title: "WRHSE — Web3 Pop-Up Marketplace",
     description:
-      "WRHSE is a Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories and Events, and close it when they're done.",
+      "WRHSE is a Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories, Beauty, Food and Events, and close it when they're done.",
     canonical: "https://www.wrhse.top" + normalized,
     robots: "index,follow",
     noindex: false,

@@ -34,6 +34,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wrhse.top/area/beauty</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wrhse.top/area/food</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wrhse.top/area/events</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>

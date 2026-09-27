@@ -8,6 +8,7 @@ import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
+import { Link } from "react-router-dom";
 
 // How many placeholders stand in for an empty row. Enough to fill the
 // scroller at desktop width so the row doesn't look truncated.
@@ -28,7 +29,15 @@ const PLACEHOLDER_COUNT = 4;
 // scroll the way a JS drag implementation does on a touch screen. The
 // arrows are the pointer-device equivalent and are hidden where there is
 // nothing to scroll to.
-const FeaturedProducts = ({ title, description, query }) => {
+const FeaturedProducts = ({
+  title,
+  description,
+  query,
+  className = "",
+  eyebrow,
+  browseHref,
+  browseLabel,
+}) => {
   const productsQuery = useQuery({
     queryKey: ["products", "featured", query],
     queryFn: () => fetchProducts({ ...query, pageSize: 12 }),
@@ -80,10 +89,19 @@ const FeaturedProducts = ({ title, description, query }) => {
   const scrollable = !(atStart && atEnd);
 
   return (
-    <div className="featuredProducts">
+    <div className={`featuredProducts${className ? ` ${className}` : ""}`}>
       <div className="top">
-        <h1>{title}</h1>
+        <div className="featuredHeading">
+          {eyebrow && <span className="featuredEyebrow">{eyebrow}</span>}
+          <h1>{title}</h1>
+        </div>
         <p>{description}</p>
+        {browseHref && (
+          <Link className="featuredBrowse" to={browseHref}>
+            {browseLabel || `Explore ${title}`}{" "}
+            <span aria-hidden="true">↗</span>
+          </Link>
+        )}
         {scrollable && (
           <div className="carouselNav">
             <button
@@ -119,7 +137,12 @@ const FeaturedProducts = ({ title, description, query }) => {
               ))
             : isEmpty
               ? Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
-                  <CardPlaceholder key={i} index={i} category={title} />
+                  <CardPlaceholder
+                    key={i}
+                    index={i}
+                    category={title}
+                    theme={query.areaSlug}
+                  />
                 ))
               : data?.map((item) => <Card item={item} key={item.id} />)}
         </div>

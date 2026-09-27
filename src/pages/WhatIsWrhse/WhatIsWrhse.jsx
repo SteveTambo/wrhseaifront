@@ -54,7 +54,7 @@ function WhatIsWrhse() {
   useDocumentMeta({
     title: "What is WRHSE",
     description:
-      "WRHSE is an AI powered Web3 marketplace built by Habix Group. Pop up a private or public storefront across Fashion, Merchandise, Accessories and Events. Buyers pay in USDC or $HBX from their own Solana wallet.",
+      "WRHSE is an AI powered Web3 marketplace built by Habix Group. Pop up a private or public storefront across Fashion, Merchandise, Accessories, Beauty, Food and Events. Buyers pay in USDC or $HBX from their own Solana wallet.",
     path: "/what-is-wrhse",
   });
 
@@ -84,10 +84,10 @@ function WhatIsWrhse() {
             <p>
               WRHSE is an AI powered Web3 marketplace built and designed by
               Habix Group. Anyone can pop up a private or public storefront and
-              sell across areas such as Fashion, Merchandise, Accessories and
-              Events. Buyers pay in $USDC (or $HBX) directly from their own
-              Solana wallet, and the money goes to the people who made or ran
-              the thing, not to anyone in between.
+              sell across areas such as Fashion, Merchandise, Accessories,
+              Beauty, Food and Events. Buyers pay in $USDC (or $HBX) directly
+              from their own Solana wallet, and the money goes to the people who
+              made or ran the thing, not to anyone in between.
             </p>
           </Reveal>
 
@@ -172,9 +172,9 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              It&apos;s split into areas: Fashion, Merchandise, Accessories and
-              Events. Each holds the storefronts trading in it, and each
-              storefront is run by whoever is actually behind the work.
+              It&apos;s split into areas: Fashion, Merchandise, Accessories,
+              Beauty, Food and Events. Each holds the storefronts trading in it,
+              and each storefront is run by whoever is actually behind the work.
             </p>
           </Reveal>
         </div>
@@ -395,12 +395,12 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Whether you run a label, a workshop, a studio or an events
-              company: create a storefront, list what you sell, and take payment
-              straight to your own wallet. Orders arrive in your dashboard with
-              the buyer&apos;s details and the transaction that paid for them,
-              and you close each one by scanning the QR on their receipt as you
-              hand it over.
+              Whether you run a label, a workshop, a beauty brand, a food stall,
+              a studio or an events company: create a storefront, list what you
+              sell, and take payment straight to your own wallet. Orders arrive
+              in your dashboard with the buyer&apos;s details and the
+              transaction that paid for them, and you close each one by scanning
+              the QR on their receipt as you hand it over.
             </p>
           </Reveal>
           <Reveal className="wiwSellerActions" delay={240}>

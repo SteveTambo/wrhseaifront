@@ -59,6 +59,18 @@ const STATIC_ROUTES = [
       "Browse Accessories storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
+    path: "/area/beauty",
+    title: "Beauty ? WRHSE",
+    description:
+      "Browse Beauty storefronts on WRHSE ? pay in USDC (or $HBX) straight from your own Solana wallet.",
+  },
+  {
+    path: "/area/food",
+    title: "Food ? WRHSE",
+    description:
+      "Browse Food storefronts on WRHSE ? pay in USDC (or $HBX) straight from your own Solana wallet.",
+  },
+  {
     path: "/area/events",
     title: "Events · WRHSE",
     description:

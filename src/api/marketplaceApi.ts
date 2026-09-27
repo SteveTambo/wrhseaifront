@@ -21,6 +21,8 @@ export const storeSchema = z
     description: z.string().nullable().optional(),
     logoUrl: z.string().nullable().optional(),
     bannerUrl: z.string().nullable().optional(),
+    locationCountry: z.string().nullable().optional(),
+    locationCity: z.string().nullable().optional(),
   })
   .loose();
 

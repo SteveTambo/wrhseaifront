@@ -197,6 +197,12 @@
   // Donation dialog overlay, kept here so its backdrop remains consistent
   // with the rest of the tokenized modal surfaces.
   --color-donation-backdrop: rgb(17 17 17 / 58%);
+
+  // Glass overlays and road highlights in the store map illustration.
+  --color-store-map-glass-border: rgb(255 255 255 / 78%);
+  --color-store-map-glass-surface: rgb(255 255 255 / 82%);
+  --color-store-map-road-glow: rgb(255 255 255 / 72%);
+  --color-store-map-label-border: rgb(255 255 255 / 90%);
 }
 
 :root {

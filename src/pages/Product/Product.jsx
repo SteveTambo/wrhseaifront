@@ -20,6 +20,7 @@ import {
   fetchAreas,
   fetchPrivateStore,
   fetchProduct,
+  fetchProducts,
   fetchStore,
 } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
@@ -64,7 +65,23 @@ const Product = () => {
       : {};
   const productQuery = useQuery({
     queryKey: ["product", id, productParams],
-    queryFn: () => fetchProduct(id, productParams),
+    queryFn: async () => {
+      try {
+        return await fetchProduct(id, productParams);
+      } catch (error) {
+        // The private catalog endpoint returns live quantity even when a
+        // deployment rejects the equivalent single-product request with 404.
+        // Without this fallback, the page presents that failed read as zero stock.
+        if (!shareToken || error?.response?.status !== 404) throw error;
+
+        const products = await fetchProducts(productParams);
+        const privateProduct = products.find(
+          (product) => String(product.id) === String(id),
+        );
+        if (!privateProduct) throw error;
+        return privateProduct;
+      }
+    },
     enabled: !!id && (!shareToken || !!store?.tenantSlug),
     retry: false,
   });
@@ -408,11 +425,13 @@ const Product = () => {
                 </div>
               ) : (
                 <span className="out-of-stock">
-                  {eventHasPassed
-                    ? "Event ended"
-                    : isSoldOut
-                      ? "Sold out"
-                      : "No units available"}
+                  {productQuery.isError
+                    ? "Product unavailable"
+                    : eventHasPassed
+                      ? "Event ended"
+                      : isSoldOut
+                        ? "Sold out"
+                        : "No units available"}
                 </span>
               )}
 

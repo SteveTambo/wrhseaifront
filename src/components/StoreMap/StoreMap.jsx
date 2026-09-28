@@ -196,11 +196,6 @@ export default function StoreMap() {
               WRHSE MARKETPLACE
             </span>
             <h2 id="store-map-title">Find stores around you</h2>
-            <p>
-              Public stores in{" "}
-              {country ? getCountryName(country) : "your country"}, grouped by
-              city.
-            </p>
           </div>
           <button
             type="button"

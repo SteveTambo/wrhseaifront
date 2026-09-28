@@ -12,7 +12,6 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
@@ -178,7 +177,7 @@ export default function StoreMap() {
         title="Explore stores by city"
         onClick={openMap}
       >
-        <ArrowForwardIcon />
+        <MapOutlinedIcon />
         <span>Explore map</span>
       </button>
 
@@ -247,7 +246,10 @@ export default function StoreMap() {
         <div className="storeMapBody">
           <div
             className="storeMapCanvas"
-            aria-label={`${cityGroups.length} city groups on the map`}
+            role="region"
+            aria-label={`Map of ${cityGroups.length} ${
+              cityGroups.length === 1 ? "city" : "cities"
+            }`}
           >
             <div className="storeMapCanvasMeta">
               <span>{country ? getCountryName(country) : "Marketplace"}</span>

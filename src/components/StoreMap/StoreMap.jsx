@@ -191,7 +191,10 @@ export default function StoreMap() {
       >
         <div className="storeMapHeader">
           <div>
-            <span className="storeMapEyebrow">WRHSE MARKETPLACE</span>
+            <span className="storeMapEyebrow">
+              <span className="storeMapStatusDot" aria-hidden="true" />
+              WRHSE MARKETPLACE
+            </span>
             <h2 id="store-map-title">Find stores around you</h2>
             <p>
               Public stores in{" "}
@@ -233,6 +236,7 @@ export default function StoreMap() {
             </Select>
           </FormControl>
           <span className="storeMapResultCount">
+            <span className="storeMapStatusDot" aria-hidden="true" />
             {cityGroups.length} {cityGroups.length === 1 ? "city" : "cities"} ·{" "}
             {stores.length} {stores.length === 1 ? "store" : "stores"}
           </span>
@@ -252,8 +256,10 @@ export default function StoreMap() {
             }`}
           >
             <div className="storeMapCanvasMeta">
-              <span>{country ? getCountryName(country) : "Marketplace"}</span>
-              <span>City-level locations</span>
+              <span className="storeMapCanvasTag">
+                {country ? getCountryName(country) : "Marketplace"}
+              </span>
+              <span className="storeMapCanvasTag">City-level locations</span>
             </div>
             <div className="storeMapRoadArt" aria-hidden="true">
               <svg viewBox="0 0 1000 620" preserveAspectRatio="none">
@@ -292,8 +298,23 @@ export default function StoreMap() {
                   <path d="M-30 580c151-102 226-184 355-256S570 210 706 136 865 64 1030 4" />
                   <path d="M-30 58c132 68 255 95 397 101s291-8 663 116" />
                 </g>
+                <path
+                  className="storeMapMarketRoute"
+                  d="M75 504c140-86 232-154 370-214s230-80 363-142"
+                />
+                <g className="storeMapRouteStops">
+                  <circle cx="213" cy="422" r="5" />
+                  <circle cx="444" cy="303" r="5" />
+                  <circle cx="653" cy="218" r="5" />
+                </g>
               </svg>
             </div>
+            {cityGroups.length > 0 && (
+              <div className="storeMapCanvasCaption" aria-hidden="true">
+                <MapOutlinedIcon />
+                <span>Local stores, mapped</span>
+              </div>
+            )}
             {loading && (
               <div className="storeMapLoading" role="status">
                 <CircularProgress size={16} />
@@ -354,12 +375,13 @@ export default function StoreMap() {
                   {activeGroup.stores.length === 1 ? "store" : "stores"}
                 </p>
                 <div className="storeMapStoreList">
-                  {activeGroup.stores.map((store) => (
+                  {activeGroup.stores.map((store, index) => (
                     <Link
                       key={store.id}
                       to={`/store/${store.tenantSlug}`}
                       onClick={() => setOpen(false)}
                       className="storeMapStoreLink"
+                      style={{ "--store-order": index }}
                     >
                       {store.logoUrl ? (
                         <img src={store.logoUrl} alt="" />
@@ -383,10 +405,11 @@ export default function StoreMap() {
                 <h3>Browse by city</h3>
                 <p>Select a map marker or city to see local stores.</p>
                 <div className="storeMapCityList">
-                  {cityGroups.map((group) => (
+                  {cityGroups.map((group, index) => (
                     <button
                       type="button"
                       key={group.name}
+                      style={{ "--city-order": index }}
                       onClick={() => setSelectedCity(group.name)}
                     >
                       <span>

@@ -3,6 +3,10 @@
 }
 
 .storeMapDialog {
+  --store-map-accent: #0b9a72;
+  --store-map-accent-deep: #08785d;
+  --store-map-accent-soft: #e5f7ef;
+
   max-width: 1240px !important;
   width: calc(100vw - 64px);
   height: min(880px, calc(100vh - 56px));
@@ -15,9 +19,13 @@
   min-height: 0;
   padding: 28px;
   overflow: hidden !important;
-  border-radius: 22px !important;
-  background: var(--color-chat-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--store-map-accent) 12%, white);
+  border-radius: 26px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, #e9f8f1 0, transparent 32%),
+    linear-gradient(145deg, #fff 0%, #fcfffd 58%, #f7fcf9 100%) !important;
   color: var(--color-ink);
+  box-shadow: 0 34px 100px rgb(7 25 20 / 28%);
 }
 
 // Keep touch, wheel, and keyboard scrolling available without exposing
@@ -43,20 +51,21 @@
   justify-content: space-between;
   flex: 0 0 auto;
   gap: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 21px;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--store-map-accent) 12%, var(--color-border));
 
   h2 {
-    margin: 5px 0 6px;
-    font-size: clamp(24px, 2vw, 32px);
+    margin: 8px 0 7px;
+    font-size: clamp(27px, 2.5vw, 38px);
     line-height: 1.1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.045em;
   }
 
   p {
     margin: 0;
     color: var(--color-ink-muted);
-    font-size: 14px;
+    font-size: 15px;
   }
 
   > button {
@@ -78,8 +87,8 @@
 
     &:hover {
       transform: rotate(90deg);
-      border-color: var(--color-ink);
-      background: var(--color-ink);
+      border-color: var(--store-map-accent-deep);
+      background: var(--store-map-accent-deep);
       color: var(--color-paper);
     }
 
@@ -92,10 +101,35 @@
 
 .storeMapEyebrow,
 .storeMapDirectoryEyebrow {
-  color: var(--color-ink-muted);
+  color: color-mix(
+    in srgb,
+    var(--store-map-accent-deep) 70%,
+    var(--color-ink-muted)
+  );
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
+}
+
+.storeMapEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--store-map-accent) 18%, white);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--store-map-accent-soft) 78%, white);
+}
+
+.storeMapStatusDot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--store-map-accent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--store-map-accent) 13%, transparent);
 }
 
 .storeMapToolbar {
@@ -104,7 +138,7 @@
   justify-content: space-between;
   flex: 0 0 auto;
   gap: 16px;
-  padding: 15px 0 17px;
+  padding: 17px 0 19px;
 }
 
 .storeMapAreaFilter {
@@ -112,7 +146,7 @@
   background: var(--color-paper);
 
   .MuiOutlinedInput-root {
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--color-paper);
     transition: box-shadow 160ms ease;
 
@@ -121,11 +155,12 @@
     }
 
     &.Mui-focused {
-      box-shadow: 0 0 0 3px var(--color-chat-hover);
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--store-map-accent) 15%, transparent);
 
       .MuiOutlinedInput-notchedOutline {
         border-width: 1px;
-        border-color: var(--color-ink);
+        border-color: var(--store-map-accent);
       }
     }
   }
@@ -172,12 +207,16 @@
 }
 
 .storeMapResultCount {
-  padding: 8px 11px;
-  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border: 1px solid color-mix(in srgb, var(--store-map-accent) 18%, white);
   border-radius: 999px;
-  color: var(--color-ink-muted);
+  background: linear-gradient(135deg, #f1fbf6, #fff);
+  color: var(--store-map-accent-deep);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 750;
   white-space: nowrap;
 }
 
@@ -193,10 +232,11 @@
   min-height: 0;
   max-height: none;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  background: var(--color-paper);
-  box-shadow: 0 12px 34px var(--color-nav-shadow-soft);
+  border: 1px solid
+    color-mix(in srgb, var(--store-map-accent) 14%, var(--color-border));
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgb(22 71 54 / 10%);
 }
 
 .storeMapCanvas {
@@ -207,16 +247,41 @@
   isolation: isolate;
   background:
     radial-gradient(
-      ellipse at 48% 50%,
-      var(--color-chat-hover),
-      transparent 64%
+      ellipse at 72% 28%,
+      rgb(134 207 194 / 28%),
+      transparent 35%
     ),
-    linear-gradient(
-      145deg,
-      var(--color-chat-surface-soft),
-      var(--color-chat-surface-soft) 58%,
-      var(--color-chat-surface-soft)
+    radial-gradient(
+      ellipse at 12% 88%,
+      rgb(253 198 145 / 25%),
+      transparent 28%
+    ),
+    linear-gradient(145deg, #edf7f3 0%, #f8fbf9 46%, #e8f3f1 100%);
+
+  &::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background-image: radial-gradient(
+      rgb(35 112 93 / 11%) 0.8px,
+      transparent 0.8px
     );
+    background-size: 22px 22px;
+    content: "";
+    -webkit-mask-image: linear-gradient(
+      120deg,
+      transparent 4%,
+      black 52%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      120deg,
+      transparent 4%,
+      black 52%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
 }
 
 .storeMapCanvasMeta {
@@ -236,12 +301,20 @@
   pointer-events: none;
 
   > span {
-    padding: 7px 10px;
-    border: 1px solid color-mix(in srgb, var(--color-paper) 76%, transparent);
+    padding: 8px 12px;
+    border: 1px solid rgb(255 255 255 / 76%);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
-    box-shadow: 0 3px 12px var(--color-nav-shadow-soft);
-    backdrop-filter: blur(10px);
+    background: rgb(255 255 255 / 82%);
+    box-shadow: 0 5px 20px rgb(24 74 60 / 12%);
+    backdrop-filter: blur(14px);
+  }
+
+  > span:first-child {
+    color: var(--store-map-accent-deep);
+  }
+
+  > span:last-child {
+    color: #526c65;
   }
 }
 
@@ -251,41 +324,42 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 48% 50%, var(--color-paper), transparent 68%),
-    linear-gradient(
-      145deg,
-      var(--color-chat-surface-soft),
-      var(--color-chat-hover)
-    );
+    radial-gradient(
+      ellipse at 48% 50%,
+      rgb(255 255 255 / 72%),
+      transparent 68%
+    ),
+    linear-gradient(145deg, #eff8f3, #e6f3ef 54%, #f8eee2);
+  animation: storeMapArtDrift 32s ease-in-out infinite alternate;
 
   svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.84;
+    opacity: 0.96;
   }
 }
 
 .storeMapPark {
-  fill: color-mix(in srgb, var(--color-success) 12%, var(--color-paper));
-  stroke: color-mix(in srgb, var(--color-success) 20%, var(--color-paper));
+  fill: #d8eddf;
+  stroke: #c5e1d0;
   stroke-width: 2;
 }
 
 .storeMapRiver {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-success) 10%, var(--color-paper));
-  stroke-width: 42;
+  stroke: #d4eae3;
+  stroke-width: 52;
   stroke-linecap: round;
 }
 
 .storeMapMinorRoads {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-border) 42%, var(--color-paper));
-  stroke-width: 6;
+  stroke: #fff;
+  stroke-width: 8;
   stroke-linecap: round;
-  opacity: 0.96;
+  opacity: 0.68;
 }
 
 .storeMapMajorRoadCasing {
@@ -297,10 +371,51 @@
 
 .storeMapMajorRoads {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-success) 24%, var(--color-paper));
-  stroke-width: 13;
+  stroke: #bddfce;
+  stroke-width: 15;
   stroke-linecap: round;
-  opacity: 0.9;
+  opacity: 0.95;
+}
+
+.storeMapMarketRoute {
+  fill: none;
+  stroke: #14a47a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 13;
+  opacity: 0.82;
+  animation: storeMapRouteFlow 22s linear infinite;
+}
+
+.storeMapRouteStops {
+  fill: #fff;
+  stroke: #0b9a72;
+  stroke-width: 3;
+}
+
+.storeMapCanvasCaption {
+  position: absolute;
+  z-index: 2;
+  bottom: 17px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 6px 20px rgb(24 74 60 / 12%);
+  color: #365c50;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+
+  svg {
+    color: var(--store-map-accent);
+    font-size: 17px;
+  }
 }
 
 .storeMapMarker {
@@ -320,6 +435,21 @@
   animation: storeMapMarkerIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--marker-order, 0) * 35ms);
 
+  &::before {
+    position: absolute;
+    z-index: -1;
+    top: -8px;
+    left: 50%;
+    width: 64px;
+    height: 64px;
+    border: 1px solid rgb(11 154 114 / 38%);
+    border-radius: 50%;
+    background: rgb(11 154 114 / 11%);
+    content: "";
+    transform: translateX(-50%) scale(0.66);
+    animation: storeMapMarkerPulse 2.6s ease-out infinite;
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-success);
     outline-offset: 5px;
@@ -328,11 +458,11 @@
 
   &:hover .storeMapMarkerCount,
   &.isSelected .storeMapMarkerCount {
-    border-color: var(--color-paper);
-    background: var(--color-ink);
+    border-color: #fff;
+    background: var(--store-map-accent-deep);
     box-shadow:
       0 8px 24px var(--color-nav-shadow-strong),
-      0 0 0 5px color-mix(in srgb, var(--color-success) 20%, transparent);
+      0 0 0 5px rgb(11 154 114 / 20%);
     transform: translateY(-3px) scale(1.08);
   }
 
@@ -347,15 +477,15 @@
 .storeMapMarkerCount {
   display: grid;
   place-items: center;
-  min-width: 48px;
-  height: 48px;
+  min-width: 54px;
+  height: 54px;
   padding: 0 9px;
   border: 4px solid var(--color-paper);
   border-radius: 50%;
-  background: var(--color-success);
-  box-shadow: 0 7px 22px var(--color-nav-shadow-strong);
+  background: linear-gradient(145deg, #20b983, #087b5b);
+  box-shadow: 0 9px 25px rgb(8 93 68 / 28%);
   color: var(--color-paper);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   transition: 180ms ease;
 }
@@ -364,10 +494,10 @@
   max-width: 150px;
   overflow: hidden;
   padding: 6px 11px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
+  border: 1px solid rgb(255 255 255 / 90%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-paper) 94%, transparent);
-  box-shadow: 0 2px 8px var(--color-nav-shadow-soft);
+  box-shadow: 0 4px 14px rgb(24 74 60 / 14%);
   color: var(--color-ink-light);
   font-size: 11px;
   font-weight: 750;
@@ -447,15 +577,17 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 22px 18px;
-  border-left: 1px solid var(--color-border);
+  padding: 25px 24px 20px;
+  border-left: 1px solid #e6eeea;
+  background:
+    radial-gradient(ellipse at 100% 0%, #f1faf5, transparent 50%), #fff;
   overflow-y: auto;
   overscroll-behavior: contain;
 
   h3 {
     margin: 7px 0 5px;
     color: var(--color-ink);
-    font-size: 21px;
+    font-size: 24px;
     letter-spacing: -0.035em;
   }
 
@@ -471,7 +603,8 @@
 .storeMapStoreList {
   display: flex;
   flex-direction: column;
-  margin-top: 18px;
+  margin-top: 20px;
+  gap: 7px;
 }
 
 .storeMapCityList button {
@@ -479,17 +612,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  background: transparent;
+  padding: 13px 12px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: #f8fbf9;
   color: var(--color-ink-light);
   text-align: left;
   cursor: pointer;
+  animation: storeMapListIn 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--city-order, 0) * 45ms);
   transition:
-    padding 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease;
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 160ms ease;
 
   > span:first-child {
     display: grid;
@@ -505,9 +641,18 @@
     font-size: 11px;
   }
 
-  > span:last-child {
-    color: var(--color-success);
-    font-size: 17px;
+  > svg {
+    display: grid;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    border-radius: 10px;
+    background: #edf7f2;
+    color: var(--store-map-accent-deep);
+    transition:
+      transform 180ms ease,
+      background 180ms ease;
   }
 
   &:hover strong {
@@ -515,8 +660,14 @@
   }
 
   &:hover {
-    padding-right: 4px;
-    padding-left: 6px;
+    border-color: #d9eee4;
+    background: #f1faf5;
+    transform: translateY(-1px);
+
+    > svg {
+      background: #dcf3e7;
+      transform: translateX(2px);
+    }
   }
 
   &:focus-visible {
@@ -556,13 +707,18 @@
   align-items: center;
   gap: 11px;
   min-width: 0;
-  padding: 13px 4px 13px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 11px;
+  border: 1px solid #eaf0ec;
+  border-radius: 14px;
+  background: #fbfdfc;
   color: inherit;
   text-decoration: none;
   transition:
-    padding 160ms ease,
-    background 160ms ease;
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+  animation: storeMapListIn 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--store-order, 0) * 45ms);
 
   > img,
   .storeMapStoreInitial {
@@ -605,7 +761,7 @@
     -webkit-line-clamp: 2;
   }
 
-  > span:last-child {
+  > svg {
     color: var(--color-ink-muted);
     transition:
       color 160ms ease,
@@ -613,11 +769,12 @@
   }
 
   &:hover {
-    padding-right: 0;
-    padding-left: 6px;
-    background: var(--color-chat-surface-soft);
+    border-color: #cce8d9;
+    background: #f3faf6;
+    box-shadow: 0 8px 22px rgb(19 95 69 / 9%);
+    transform: translateY(-1px);
 
-    > span:last-child {
+    > svg {
       color: var(--color-success);
       transform: translateX(2px);
     }
@@ -767,7 +924,7 @@
   .storeMapResultCount {
     padding: 8px 9px;
     border-radius: 10px;
-    background: var(--color-chat-surface-soft);
+    background: linear-gradient(135deg, #effaf4, #fff);
     font-size: 11px;
     white-space: nowrap;
   }
@@ -775,7 +932,10 @@
   .storeMapBody {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(290px, 1.35fr) minmax(120px, 0.65fr);
+    grid-template-rows: minmax(250px, clamp(260px, 38dvh, 360px)) minmax(
+        180px,
+        1fr
+      );
     flex: 1 1 auto;
     min-height: 0;
     max-height: none;
@@ -787,11 +947,10 @@
   }
 
   .storeMapCanvas {
-    min-height: 290px;
-    border: 1px solid var(--color-border);
-    border-radius: 18px;
-    background-color: var(--color-paper);
-    box-shadow: 0 4px 16px var(--color-nav-shadow-soft);
+    min-height: 250px;
+    border: 1px solid #dcebe3;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgb(22 71 54 / 9%);
   }
 
   .storeMapCanvasMeta {
@@ -807,10 +966,10 @@
     max-height: none;
     min-height: 0;
     padding: 16px 16px 12px;
-    border: 1px solid var(--color-border);
-    border-radius: 18px;
-    background: var(--color-paper);
-    box-shadow: 0 4px 16px var(--color-nav-shadow-soft);
+    border: 1px solid #e1ede6;
+    border-radius: 20px;
+    background: linear-gradient(140deg, #fff, #f8fcf9);
+    box-shadow: 0 8px 24px rgb(22 71 54 / 7%);
 
     h3 {
       font-size: 19px;
@@ -831,7 +990,91 @@
 
   .storeMapStoreLink {
     gap: 10px;
-    padding: 10px 0;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .storeMapDialog {
+    width: calc(100vw - 16px) !important;
+    height: calc(100vh - 16px) !important;
+    height: calc(100dvh - 16px) !important;
+    max-height: calc(100vh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+    margin: 8px;
+    padding-right: 12px;
+    padding-left: 12px;
+    border-radius: 20px !important;
+  }
+
+  .storeMapToolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .storeMapResultCount {
+    justify-self: start;
+  }
+
+  .storeMapCanvasTag {
+    padding: 7px 9px !important;
+    font-size: 8px;
+  }
+
+  .storeMapCanvasCaption {
+    bottom: 12px;
+    left: 12px;
+  }
+}
+
+@keyframes storeMapMarkerIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes storeMapMarkerPulse {
+  0% {
+    opacity: 0.62;
+    transform: translateX(-50%) scale(0.66);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.34);
+  }
+}
+
+@keyframes storeMapListIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes storeMapArtDrift {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes storeMapRouteFlow {
+  to {
+    stroke-dashoffset: -90;
   }
 }
 
@@ -845,13 +1088,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .storeMapMarker,
+  .storeMapMarker::before,
   .storeMapMarkerCount,
+  .storeMapRoadArt,
+  .storeMapMarketRoute,
   .storeMapLauncher,
   .storeMapHeader > button,
   .storeMapCityList button,
+  .storeMapCityList button > svg,
   .storeMapBack,
   .storeMapStoreLink,
-  .storeMapStoreLink > span:last-child {
+  .storeMapStoreLink > svg {
     animation: none !important;
     transition: none !important;
   }

@@ -79,6 +79,16 @@ body {
   }
 }
 
+@media (max-width: 768px) {
+  body.hideFloatingControlsOnScroll .storeMapLauncher,
+  body.hideFloatingControlsOnScroll .assistantWidget .assistantLauncher {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(calc(100% + 16px));
+  }
+}
+
 // Placeholder for App.jsx's lazily-loaded routes. Reserves roughly a
 // screenful so the footer doesn't jump up to meet the navbar and then back
 // down again in the frame it takes to read the chunk.

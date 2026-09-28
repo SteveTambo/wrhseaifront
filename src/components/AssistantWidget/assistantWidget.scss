@@ -34,7 +34,10 @@
     // No drop shadow: a solid black circle already stands out on the light
     // pages it floats over, and the soft 28px halo it used to carry read as
     // a grey smudge around the button rather than as depth.
-    transition: transform 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      opacity 0.18s ease,
+      visibility 0.18s ease;
 
     @media (hover: hover) {
       &:hover {
@@ -92,7 +95,9 @@
       background: none;
       color: #666;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 
       @media (hover: hover) {
         &:hover {
@@ -191,7 +196,10 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     // The second tap deletes the conversation — make it look like it.
     &.confirming {

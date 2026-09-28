@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
@@ -80,6 +80,57 @@ export const Layout = () => {
   const location = useLocation();
   const routeViewRef = useRef(null);
   const previousLocationKeyRef = useRef(location.key);
+
+  // Hide the floating discovery controls while the shopper scrolls down,
+  // and bring them back as soon as they scroll up. This keeps the viewport
+  // clear while browsing without making either control hard to find again.
+  useEffect(() => {
+    const body = document.body;
+    const hiddenClass = "hideFloatingControlsOnScroll";
+    let previousY = window.scrollY;
+    let accumulatedDelta = 0;
+    let frame = 0;
+
+    body.classList.remove(hiddenClass);
+
+    const updateScrollDirection = () => {
+      frame = 0;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - previousY;
+      previousY = currentY;
+
+      if (currentY <= 24) {
+        accumulatedDelta = 0;
+        body.classList.remove(hiddenClass);
+        return;
+      }
+
+      accumulatedDelta =
+        delta > 0
+          ? Math.max(0, accumulatedDelta) + delta
+          : Math.min(0, accumulatedDelta) + delta;
+
+      if (accumulatedDelta >= 12) {
+        body.classList.add(hiddenClass);
+        accumulatedDelta = 0;
+      } else if (accumulatedDelta <= -12) {
+        body.classList.remove(hiddenClass);
+        accumulatedDelta = 0;
+      }
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateScrollDirection);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      body.classList.remove(hiddenClass);
+    };
+  }, [location.key]);
 
   // Animate the shared outlet instead of keying it by location. Keying the
   // tree would remount persistent layouts and discard in-progress form state.

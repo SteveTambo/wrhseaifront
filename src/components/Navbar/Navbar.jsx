@@ -64,6 +64,10 @@ const Navbar = () => {
   const currentUser = persistedStateReady ? persistedCurrentUser : null;
   const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
     useWalletConnection();
+  // The wallet is persisted too, and redux-persist can rehydrate it in the
+  // middle of hydration; rendering it before then mismatches the prerendered
+  // "Connect Wallet" and makes React discard the whole server render.
+  const shownWalletAddress = persistedStateReady ? walletAddress : null;
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -354,7 +358,7 @@ const Navbar = () => {
 
           <div className="mobileMenuSection mobileMenuActions">
             <button className="walletBtn" onClick={handleWalletButtonClick}>
-              {walletAddress
+              {shownWalletAddress
                 ? `${formatBalance(usdcBalance)} USDC`
                 : "Connect Wallet"}
             </button>
@@ -468,7 +472,7 @@ const Navbar = () => {
 
           <div className="icons">
             <button className="walletBtn" onClick={handleWalletButtonClick}>
-              {walletAddress
+              {shownWalletAddress
                 ? `${formatBalance(usdcBalance)} USDC`
                 : "Connect Wallet"}
             </button>

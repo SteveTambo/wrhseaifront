@@ -172,10 +172,15 @@ export default function useWalletConnection() {
         return true;
       } catch (error) {
         console.error(error);
+        const securityError =
+          error?.name === "SecurityError" ||
+          /operation is insecure/i.test(error?.message || "");
         showToast(
-          error?.message?.includes("wallet app")
-            ? error.message
-            : "Couldn't connect to that wallet. Please try again.",
+          securityError
+            ? "Your browser blocked secure wallet access. Open WRHSE over HTTPS in the wallet's browser and allow site data, then try again."
+            : error?.message?.includes("wallet app")
+              ? error.message
+              : "Couldn't connect to that wallet. Please try again.",
           "error",
         );
         return false;

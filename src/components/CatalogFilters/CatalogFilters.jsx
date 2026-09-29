@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import "./CatalogFilters.scss";
 
@@ -21,7 +22,9 @@ const CatalogFilters = ({
   const toggleSubCat = (e) => {
     const { value, checked } = e.target;
     setSelectedSubCats(
-      checked ? [...selectedSubCats, value] : selectedSubCats.filter((v) => v !== value),
+      checked
+        ? [...selectedSubCats, value]
+        : selectedSubCats.filter((v) => v !== value),
     );
   };
 

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
 const DEFAULT_CLUSTER = (config.solanaCluster || "mainnet").toLowerCase();
 

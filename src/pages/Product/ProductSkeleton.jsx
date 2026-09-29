@@ -9,7 +9,7 @@ const ProductSkeleton = () => (
   <>
     <div className="left">
       <div className="images">
-        <Skeleton height={150} style={{ marginBottom: 10 }} />
+        <Skeleton height={150} className="productThumbnailSkeleton" />
         <Skeleton height={150} />
       </div>
       <div className="mainImg">

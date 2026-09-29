@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // storeManifest.js
 //
 // Per-store web app manifests, so that pinning a storefront pins the
@@ -41,9 +42,24 @@ const MAX_SHORT_NAME = 12;
 // a store has no usable logo, so the pin still gets a real icon instead of
 // the browser's screenshot-of-the-page fallback.
 const DEFAULT_ICONS = [
-  { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-  { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-  { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  {
+    src: "/icons/icon-192.png",
+    sizes: "192x192",
+    type: "image/png",
+    purpose: "any",
+  },
+  {
+    src: "/icons/icon-512.png",
+    sizes: "512x512",
+    type: "image/png",
+    purpose: "any",
+  },
+  {
+    src: "/icons/maskable-512.png",
+    sizes: "512x512",
+    type: "image/png",
+    purpose: "maskable",
+  },
 ];
 
 // c_pad rather than a crop: a store logo is usually wordmark-shaped, and
@@ -60,10 +76,25 @@ function storeIcons(icon) {
   if (!icon || !icon.startsWith(CLOUDINARY_PREFIX)) return DEFAULT_ICONS;
   if (!icon.includes(CLOUDINARY_UPLOAD_MARKER)) return DEFAULT_ICONS;
   return [
-    { src: squareIcon(icon, 192), sizes: "192x192", type: "image/png", purpose: "any" },
-    { src: squareIcon(icon, 512), sizes: "512x512", type: "image/png", purpose: "any" },
+    {
+      src: squareIcon(icon, 192),
+      sizes: "192x192",
+      type: "image/png",
+      purpose: "any",
+    },
+    {
+      src: squareIcon(icon, 512),
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "any",
+    },
     // The padding above leaves margin for a launcher's mask to eat.
-    { src: squareIcon(icon, 512), sizes: "512x512", type: "image/png", purpose: "maskable" },
+    {
+      src: squareIcon(icon, 512),
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "maskable",
+    },
   ];
 }
 
@@ -73,9 +104,14 @@ function cleanName(value) {
   // invisible formatting ones, including the bidi overrides that can make
   // a name render as something other than what it says. An install prompt
   // is the last place to render either.
-  const stripped = value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+  const stripped = value
+    .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!stripped) return null;
-  return stripped.length > MAX_NAME ? stripped.slice(0, MAX_NAME).trim() : stripped;
+  return stripped.length > MAX_NAME
+    ? stripped.slice(0, MAX_NAME).trim()
+    : stripped;
 }
 
 function shortName(name) {
@@ -133,7 +169,8 @@ export function buildStoreManifest(params) {
 }
 
 // One place for the response shape the three servers share.
-export const STORE_MANIFEST_CONTENT_TYPE = "application/manifest+json; charset=utf-8";
+export const STORE_MANIFEST_CONTENT_TYPE =
+  "application/manifest+json; charset=utf-8";
 // Short: a merchant renaming their store or changing their logo should not
 // be pinned to the old one for long. The manifest is only fetched when a
 // browser is considering an install, so this costs almost nothing.

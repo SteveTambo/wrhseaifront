@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -39,16 +40,14 @@ function StoreAvatar({ store, size = 40, className = "" }) {
   }
 
   const fallback = (store?.name || "S").trim().charAt(0).toUpperCase() || "S";
+  const avatarSizeClass = [36, 38].includes(size)
+    ? `merchantStoreAvatar--size-${size}`
+    : "";
   return (
     <span
-      className={`merchantStoreAvatar merchantStoreAvatar--fallback ${className}`.trim()}
+      className={`merchantStoreAvatar merchantStoreAvatar--fallback ${avatarSizeClass} ${className}`.trim()}
       aria-label={store?.name || "Store"}
       title={store?.name || "Store"}
-      style={{
-        width: size,
-        height: size,
-        fontSize: `${Math.max(12, size * 0.4)}px`,
-      }}
     >
       {fallback}
     </span>

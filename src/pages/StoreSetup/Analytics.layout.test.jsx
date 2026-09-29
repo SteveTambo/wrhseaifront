@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Regression coverage for two desktop layout bugs on the Analytics page:
 //
 // 1. Hero controls squeezing the title ("Know / what is / moving." wrapping

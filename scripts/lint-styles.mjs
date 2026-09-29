@@ -3,7 +3,9 @@ import path from "node:path";
 import stylelint from "stylelint";
 
 // Existing declarations are grandfathered by content and occurrence count,
-// not line number: adding another copy of a legacy color still fails.
+// not line number: adding another copy of a legacy color still fails. Partial
+// files share their entry stylesheet's baseline namespace so splitting a
+// stylesheet doesn't multiply accepted-debt records.
 const baselinePath = new URL("../stylelint-baseline.json", import.meta.url);
 const result = await stylelint.lint({
   files: "src/**/*.scss",
@@ -15,9 +17,18 @@ for (const file of result.results) {
   const relative = path
     .relative(process.cwd(), file.source)
     .replaceAll("\\", "/");
+  const baselineSource = relative
+    .replace(
+      /^src\/pages\/StoreSetup\/styles\/.+$/,
+      "src/pages/StoreSetup/StoreSetup.scss",
+    )
+    .replace(
+      /^src\/pages\/WhatIsWrhse\/styles\/.+$/,
+      "src/pages/WhatIsWrhse/WhatIsWrhse.scss",
+    );
   const lines = (await fs.readFile(file.source, "utf8")).split(/\r?\n/);
   for (const warning of file.warnings) {
-    const key = `${relative}|${warning.rule}|${warning.text}|${lines
+    const key = `${baselineSource}|${warning.rule}|${warning.text}|${lines
       .slice(warning.line - 1, warning.endLine || warning.line)
       .join(" ")
       .trim()}`;

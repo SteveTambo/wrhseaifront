@@ -1,0 +1,456 @@
+.whatIsWrhse {
+  color: var(--color-marketing-ink);
+  background: var(--color-paper);
+  // Children are inset individually below; this is the only place a
+  // full-bleed section could otherwise leak a horizontal scrollbar.
+  overflow-x: clip;
+  // ---------------------------------------------------------------- Reveal
+  .wiwReveal {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0ms;
+
+    @for $step from 1 through 70 {
+      &[data-reveal-delay="#{$step * 10}"] {
+        transition-delay: #{$step * 10}ms;
+      }
+    }
+
+    &.isVisible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  // ----------------------------------------------------------- Shared type
+  .wiwTitle {
+    // clamp() rather than breakpoint steps: the headline is the loudest
+    // thing on the page and should scale continuously between a 320px
+    // phone and a wide desktop, not jump at 768.
+    font-size: clamp(30px, 7vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0;
+
+    span {
+      display: block;
+      color: var(--color-accent);
+    }
+
+    &--cta {
+      max-width: 16ch;
+      margin: 0 auto;
+    }
+
+    // A sub-heading inside a section that already has its own h2 (the
+    // merchant half of the assistant block below the buyer one) — same
+    // family, quieter volume.
+    &--sub {
+      font-size: clamp(22px, 4vw, 32px);
+    }
+  }
+
+  .wiwKicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-marketing-muted);
+    margin-bottom: 18px;
+
+    &--assistant {
+      color: var(--color-accent);
+    }
+  }
+
+  .wiwLead p {
+    margin: 0;
+    font-size: clamp(15.5px, 1.9vw, 19px);
+    line-height: 1.65;
+    color: #4a4a4a;
+    max-width: 62ch;
+  }
+
+  .wiwLead + .wiwLead {
+    margin-top: 16px;
+  }
+
+  .wiwBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    // A comfortable thumb target on the smallest phone this ships to.
+    min-height: 50px;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.2s ease;
+
+    &--primary {
+      background: var(--color-marketing-ink);
+      color: var(--color-paper);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    &--ghost {
+      border: 1px solid #d8d8d8;
+      color: var(--color-marketing-ink);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      &--primary:hover {
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      &--ghost:hover {
+        border-color: var(--color-marketing-ink);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ Hero
+  .wiwHero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 48px;
+    padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 80px)
+      clamp(72px, 9vw, 120px);
+    background:
+      radial-gradient(
+        120% 90% at 85% 0%,
+        rgba(108, 60, 233, 0.09),
+        transparent 60%
+      ),
+      var(--color-paper);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .wiwEyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-marketing-muted);
+    margin-bottom: 22px;
+  }
+
+  .wiwEyebrowIcon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .wiwHeroTitle {
+    margin: 0;
+    font-size: clamp(38px, 8.4vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+
+    .wiwLine {
+      display: block;
+    }
+
+    .wiwLine--accent {
+      color: var(--color-accent);
+    }
+  }
+
+  .wiwHeroLead {
+    margin-top: 22px;
+
+    p {
+      margin: 0;
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.6;
+      color: #4a4a4a;
+      max-width: 46ch;
+    }
+  }
+
+  .wiwHeroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .wiwHeroStage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .wiwScrollHint {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 34px;
+    border: 1px solid #d5d5d5;
+    border-radius: 999px;
+
+    span {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 3px;
+      height: 7px;
+      margin-left: -1.5px;
+      border-radius: 999px;
+      background: #bdbdbd;
+      animation: wiwScroll 1.8s ease-in-out infinite;
+    }
+  }
+
+  // ----------------------------------------------------------- Phone mock
+  .wiwPhone {
+    position: relative;
+    width: min(300px, 78vw);
+    aspect-ratio: 300 / 610;
+    padding: 10px;
+    border-radius: 40px;
+    background: #0a0a0a;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.12),
+      0 30px 70px rgba(0, 0, 0, 0.26);
+  }
+
+  .wiwPhoneScreen {
+    position: relative;
+    height: 100%;
+    border-radius: 31px;
+    background: var(--color-paper);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wiwPhoneBar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 14px 5px;
+
+    span {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      background: #d0d0d0;
+
+      &:last-child {
+        width: 16px;
+      }
+    }
+  }
+
+  .wiwMockTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 14px 10px;
+    border-bottom: 1px solid #f2f2f2;
+  }
+
+  .wiwMockFlag {
+    width: 15px;
+    height: 10px;
+    border-radius: 2px;
+    // The Kenya flag the navbar shows, at mock scale — a solid swatch
+    // would read as a missing asset rather than a deliberate stand-in.
+    background: linear-gradient(
+      var(--color-ink) 0 33%,
+      #b00 33% 66%,
+      #060 66% 100%
+    );
+  }
+
+  .wiwMockWordmark {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .wiwMockBurger {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+
+    i {
+      width: 13px;
+      height: 1.6px;
+      border-radius: 2px;
+      background: var(--color-ink);
+    }
+  }
+
+  // WRHSE's own campaign photography, not a grey gradient. The mock is the
+  // first thing read on this page, so a placeholder there makes the whole
+  // product look unfinished. Cropped and re-encoded into img/mock/ rather
+  // than pointing at the originals in img/, which are 2-6MB each.
+  .wiwMockHero {
+    position: relative;
+    margin: 10px 12px 0;
+    border-radius: 12px;
+    aspect-ratio: 1 / 1;
+    background: var(--color-ink) url("/img/mock/wiw-hero.jpg") center / cover
+      no-repeat;
+  }
+
+  .wiwMockBadge {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--color-paper);
+    color: #1a7f5a;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+
+  .wiwMockBody {
+    padding: 11px 14px 0;
+
+    strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    em {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-style: normal;
+      color: #8a8a8a;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  .wiwMockBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding: 10px 12px 14px;
+    border-top: 1px solid #f2f2f2;
+  }
+
+  .wiwMockQty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border: 1px solid #e4e4e4;
+    border-radius: 999px;
+    font-size: 10px;
+    color: #666;
+
+    b {
+      font-size: 10.5px;
+      color: var(--color-ink);
+    }
+  }
+
+  .wiwMockCta {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-paper);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  // Two product cards drifting beside the phone, so the hero reads as a
+  // marketplace rather than a single product page.
+  // Inset within the screen, never overhanging it. These are children of
+  // .wiwPhoneScreen, which is overflow: hidden so the mock keeps its
+  // rounded corners - so a negative offset here doesn't float the cards
+  // beside the phone, it just slices them off at the bezel.
+  .wiwMockCards {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 74px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wiwMockCard {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--color-paper);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+
+    strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    em {
+      display: block;
+      font-size: 10px;
+      font-style: normal;
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+  }
+
+  .wiwMockThumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--color-ink) url("/img/mock/wiw-1.jpg") center / cover
+      no-repeat;
+    flex-shrink: 0;
+
+    &--alt {
+      background-image: url("/img/mock/wiw-2.jpg");
+    }
+  }
+
+  .wiwFloat {
+    animation: wiwFloat 5.5s ease-in-out infinite;
+  }
+
+  .wiwFloat--first {
+    animation-delay: 0s;
+  }
+
+  .wiwFloat--second {
+    animation-delay: 1.4s;
+  }
+}

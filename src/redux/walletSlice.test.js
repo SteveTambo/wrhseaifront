@@ -10,6 +10,7 @@ describe("walletSlice", () => {
     const connected = reducer(undefined, setWalletAddress("wallet-1"));
     expect(connected.address).toBe("wallet-1");
     expect(reducer(connected, clearWalletAddress()).address).toBeNull();
+    expect(reducer(undefined, setWalletAddress("")).address).toBeNull();
   });
 
   it("keeps selector reads safe for stores without wallet state", () => {

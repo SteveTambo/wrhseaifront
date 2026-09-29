@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useSyncExternalStore } from "react";
 
 // Minimal dependency-free toast queue — no state library needed for

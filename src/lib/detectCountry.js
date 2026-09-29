@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
 import { localStore } from "./safeStorage";
 const CACHE_KEY = "wrhse_country";

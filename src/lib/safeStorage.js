@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // A small, non-throwing boundary around Web Storage. Browsers can expose
 // storage but reject access in private mode; SSR has no storage at all, and
 // Capacitor can lose its WebView backing store between launches.

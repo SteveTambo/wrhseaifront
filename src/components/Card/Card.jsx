@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import "./Card.scss";
 import { formatUsdc } from "../../lib/money";

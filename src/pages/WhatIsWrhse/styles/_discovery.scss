@@ -1,0 +1,175 @@
+.whatIsWrhse {
+  // -------------------------------------------------------------- Sections
+  .wiwSection {
+    padding: clamp(64px, 9vw, 116px) clamp(20px, 6vw, 80px);
+  }
+
+  .wiwSectionHead {
+    max-width: 760px;
+    margin: 0 auto clamp(36px, 5vw, 56px);
+    text-align: center;
+
+    &--left {
+      margin: 0;
+      text-align: left;
+    }
+  }
+
+  .wiwSectionHead--left .wiwLead p {
+    margin-left: 0;
+  }
+
+  .wiwSectionHead:not(.wiwSectionHead--left) .wiwLead p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  // ------------------------------------------------------------- Discovery
+  .wiwSection--discover {
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // auto-fit rather than a fixed count: the card list names the trades
+  // WRHSE is for, so it should be able to grow or shrink as that list
+  // changes without the layout needing a matching edit.
+  .wiwFeatureGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwCard {
+    padding: 28px 26px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 18px;
+    background: var(--color-paper);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- Solana
+  .wiwSection--solana {
+    background: #fafafa;
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .wiwSolanaGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(36px, 6vw, 72px);
+    align-items: start;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwWalletRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 26px;
+  }
+
+  .wiwWalletChip {
+    padding: 8px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #444;
+  }
+
+  .wiwFlow {
+    position: relative;
+  }
+
+  .wiwFlowList {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .wiwFlowStep {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    padding-left: 2px;
+
+    strong {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+  }
+
+  .wiwFlowDot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    border: 2.5px solid var(--color-accent);
+  }
+
+  // The rail behind the dots. Inset top and bottom so it starts and ends
+  // at the first and last dot rather than floating past them.
+  .wiwFlowLine {
+    position: absolute;
+    left: 6px;
+    top: 11px;
+    bottom: 11px;
+    width: 1.5px;
+    background: linear-gradient(var(--color-accent), rgba(108, 60, 233, 0.15));
+  }
+
+  // ------------------------------------------------ Mobile wallet hand-off
+  // The deeplink explainer under the flow: two mock phones with the link
+  // drawn between them — WRHSE in a phone browser on the left, the same
+  // page reopened inside the wallet on the right. Both are HTML and CSS
+  // like every other mock here, so neither ages against a wallet release.
+  //
+  // Rule that holds the diagram together: anything belonging to the wallet
+  // is in the wallet's colours (Phantom's lilac, Solflare's orange), and
+  // anything belonging to WRHSE stays in the page palette. That contrast
+  // is doing the explaining — it's what makes "you're inside Phantom now"
+  // legible without a caption.
+}

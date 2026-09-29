@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect } from "vitest";
 import {
   netAmount,
@@ -26,7 +27,10 @@ const product = (overrides) => ({
 
 describe("netAmount", () => {
   it("sums quantity × price across all items", () => {
-    const products = [product({ price: 10, quantity: 2 }), product({ id: 2, price: 5, quantity: 3 })];
+    const products = [
+      product({ price: 10, quantity: 2 }),
+      product({ id: 2, price: 5, quantity: 3 }),
+    ];
     expect(netAmount(products)).toBe(35);
   });
 
@@ -108,13 +112,19 @@ describe("consignment helpers", () => {
       isConsignment: true,
       supplierWallet: "walletB",
     });
-    const breakdown = supplierBreakdown([consigned, secondForSameSupplier, otherSupplier]);
+    const breakdown = supplierBreakdown([
+      consigned,
+      secondForSameSupplier,
+      otherSupplier,
+    ]);
     expect(breakdown.get("walletA")).toBe(40 + 10); // 2*20 + 1*10
     expect(breakdown.get("walletB")).toBe(100);
   });
 
   it("totalSupplierAmount applies SUPPLIER_PAYOUT_RATE to the summed net", () => {
-    expect(totalSupplierAmount([consigned])).toBeCloseTo(40 * SUPPLIER_PAYOUT_RATE);
+    expect(totalSupplierAmount([consigned])).toBeCloseTo(
+      40 * SUPPLIER_PAYOUT_RATE,
+    );
   });
 
   it("totalSupplierAmount is 0 for a cart with no consignment items", () => {
@@ -124,12 +134,16 @@ describe("consignment helpers", () => {
 
 describe("paidAmountForOrder", () => {
   it("returns the USDC total as-is when paid in USDC", () => {
-    expect(paidAmountForOrder({ paymentMethod: "USDC", totals: { total: 42 } })).toBe(42);
+    expect(
+      paidAmountForOrder({ paymentMethod: "USDC", totals: { total: 42 } }),
+    ).toBe(42);
   });
 
   it("falls back to the USDC total when no HBX rate is configured, even if paymentMethod is HBX", () => {
     if (!(USDC_TO_HBX_RATE > 0)) {
-      expect(paidAmountForOrder({ paymentMethod: "HBX", totals: { total: 42 } })).toBe(42);
+      expect(
+        paidAmountForOrder({ paymentMethod: "HBX", totals: { total: 42 } }),
+      ).toBe(42);
     }
   });
 

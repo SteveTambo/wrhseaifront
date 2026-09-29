@@ -5,14 +5,18 @@
   overflow: hidden;
 
   .container {
-    // Width is set inline from the slide count in Slider.jsx — it was
-    // hardcoded to 300vw here while five slides were rendered, which is
-    // half of why the last two were unreachable.
+    width: 500vw;
     height: 100%;
     display: flex;
     // Was `all`, which invites the browser to watch every animatable
     // property on a full-viewport element. Only the transform moves.
     transition: transform 1s ease;
+
+    @for $slide from 0 through 4 {
+      &.container--slide-#{$slide} {
+        transform: translateX(-#{$slide * 100}vw);
+      }
+    }
 
     picture {
       display: contents;

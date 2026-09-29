@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // deliveryLocations.js
 //
 // Province/city data for checkout's delivery-details step — scoped to only

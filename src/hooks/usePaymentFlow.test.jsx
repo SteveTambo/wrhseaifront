@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { Connection } from "@solana/web3.js";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
     getLatestBlockhash: vi.fn(),
     sendRawTransaction: vi.fn(),
     confirmTransaction: vi.fn(),
+    getSignatureStatuses: vi.fn(),
   },
 }));
 
@@ -78,7 +80,9 @@ function settlePayment() {
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
   mocks.connection.getLatestBlockhash.mockResolvedValue({ blockhash: "fresh" });
-  mocks.connection.confirmTransaction.mockResolvedValue({});
+  mocks.connection.confirmTransaction.mockResolvedValue({
+    value: { err: null },
+  });
 }
 
 function payArgs() {
@@ -94,6 +98,7 @@ function payArgs() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  sessionStorage.clear();
   Connection.mockImplementation(() => mocks.connection);
   vi.spyOn(console, "error").mockImplementation(() => {});
   settlePayment();
@@ -218,6 +223,42 @@ describe("usePaymentFlow", () => {
     // Still fetched once, for the single (non-retried) attempt.
     expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
     expect(result.current.error).toMatch(/Payment failed: insufficient funds/);
+  });
+
+  it("keeps a timed-out payment pending and prevents a second send", async () => {
+    mocks.connection.sendRawTransaction.mockResolvedValue("signature-unknown");
+    mocks.connection.confirmTransaction.mockRejectedValue(
+      new Error(
+        "Transaction was not confirmed: unknown if succeeded or failed",
+      ),
+    );
+    mocks.connection.getSignatureStatuses.mockResolvedValue({ value: [null] });
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-1", transaction: "dHhy" },
+      })
+      .mockResolvedValueOnce({ data: { success: false } });
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(result.current.error).toMatch(/may have been sent/i);
+    expect(
+      JSON.parse(sessionStorage.getItem("wrhse.pending-payment.checkout")),
+    ).toMatchObject({
+      intentId: "intent-1",
+      signature: "signature-unknown",
+      checkoutToken: "private-checkout-token",
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toMatch(/still being checked/i);
   });
 
   it("retries with a fresh blockhash when the wallet fails to simulate before signing", async () => {

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import AreaTiles from "../../components/AreaTiles/AreaTiles";
 import Contact from "../../components/Contact/Contact";

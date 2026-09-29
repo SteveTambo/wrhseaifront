@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Product/store images are uploaded straight to Cloudinary as plain URL
 // strings (see UploadWidget.jsx) and, until now, rendered with that raw
 // secure_url everywhere — a photo uploaded at, say, 3000px wide was sent

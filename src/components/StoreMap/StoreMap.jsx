@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -324,15 +325,19 @@ export default function StoreMap() {
             )}
             {!loading &&
               bounds &&
-              cityGroups.map((group, index) => {
+              cityGroups.map((group) => {
                 if (!group.point) return null;
                 const position = mapPosition(group.point, bounds);
+                // Live coordinates determine both percentages. Keep this
+                // single style exception until map markers are rendered
+                // through the same scalable SVG coordinate system as the
+                // road layer.
                 return (
                   <button
                     type="button"
                     key={group.name}
                     className={`storeMapMarker${selectedCity === group.name ? " isSelected" : ""}`}
-                    style={{ ...position, "--marker-order": index }}
+                    style={position}
                     onClick={() => setSelectedCity(group.name)}
                     aria-label={`${group.name}, ${group.stores.length} public stores`}
                     aria-pressed={selectedCity === group.name}
@@ -370,13 +375,12 @@ export default function StoreMap() {
                   {activeGroup.stores.length === 1 ? "store" : "stores"}
                 </p>
                 <div className="storeMapStoreList">
-                  {activeGroup.stores.map((store, index) => (
+                  {activeGroup.stores.map((store) => (
                     <Link
                       key={store.id}
                       to={`/store/${store.tenantSlug}`}
                       onClick={() => setOpen(false)}
                       className="storeMapStoreLink"
-                      style={{ "--store-order": index }}
                     >
                       {store.logoUrl ? (
                         <img src={store.logoUrl} alt="" />
@@ -400,11 +404,10 @@ export default function StoreMap() {
                 <h3>Browse by city</h3>
                 <p>Select a map marker or city to see local stores.</p>
                 <div className="storeMapCityList">
-                  {cityGroups.map((group, index) => (
+                  {cityGroups.map((group) => (
                     <button
                       type="button"
                       key={group.name}
-                      style={{ "--city-order": index }}
                       onClick={() => setSelectedCity(group.name)}
                     >
                       <span>

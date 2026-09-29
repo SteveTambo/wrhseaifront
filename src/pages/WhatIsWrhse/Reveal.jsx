@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useRef, useState } from "react";
 export function useReveal(options = {}) {
   const ref = useRef(null);
@@ -39,7 +40,7 @@ function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
     <Tag
       ref={ref}
       className={`wiwReveal ${shown ? "isVisible" : ""} ${className}`.trim()}
-      style={delay ? { "--wiw-delay": `${delay}ms` } : undefined}
+      data-reveal-delay={delay}
     >
       {children}
     </Tag>

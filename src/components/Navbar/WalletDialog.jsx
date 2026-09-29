@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import "./WalletDialog.scss";
 import React from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import React from "react";
 import "./Product.scss";

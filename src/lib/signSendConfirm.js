@@ -87,17 +87,15 @@ export async function signSendConfirm(
   connection,
   provider,
   serializedTransaction,
-  { onSignature, onRetry, initialBlockhash } = {},
+  { onSignature, onRetry } = {},
 ) {
   for (let attempt = 0; ; attempt += 1) {
     const transaction = Transaction.from(
       Buffer.from(serializedTransaction, "base64"),
     );
-    // Reuse the builder's blockhash for the first approval; retries fetch fresh.
-    const latestBlockhash =
-      attempt === 0 && initialBlockhash
-        ? initialBlockhash
-        : await connection.getLatestBlockhash("confirmed");
+    // The builder can use a different RPC node. Fetch from the broadcaster
+    // just before wallet approval so preflight sees the same recent blockhash.
+    const latestBlockhash = await connection.getLatestBlockhash("confirmed");
     transaction.recentBlockhash = latestBlockhash.blockhash;
 
     let signedTransaction;
@@ -117,7 +115,9 @@ export async function signSendConfirm(
     try {
       signature = await connection.sendRawTransaction(
         signedTransaction.serialize(),
-        { skipPreflight: false, maxRetries: 3 },
+        // Let the RPC rebroadcast until this blockhash expires. Three retries
+        // can return a signature for a transaction that never reaches a leader.
+        { skipPreflight: false, preflightCommitment: "confirmed" },
       );
     } catch (error) {
       if (isBlockhashExpiredError(error) && attempt < MAX_BLOCKHASH_RETRIES) {
@@ -128,7 +128,7 @@ export async function signSendConfirm(
       throw error;
     }
 
-    onSignature?.(signature);
+    onSignature?.(signature, latestBlockhash);
     const result = await confirmSentSignature(
       connection,
       signature,

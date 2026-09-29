@@ -12,21 +12,21 @@
   );
   --color-success: var(--color-primary);
 
-  max-width: 1240px !important;
-  width: calc(100vw - 64px);
-  height: min(880px, calc(100vh - 56px));
-  height: min(880px, calc(100dvh - 56px));
-  max-height: min(880px, calc(100vh - 56px));
-  max-height: min(880px, calc(100dvh - 56px));
+  max-width: 540px !important;
+  width: min(540px, calc(100vw - 48px));
+  height: min(320px, calc(100vh - 48px));
+  height: min(320px, calc(100dvh - 48px));
+  max-height: min(320px, calc(100vh - 48px));
+  max-height: min(320px, calc(100dvh - 48px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 28px;
+  padding: 14px;
   overflow: hidden !important;
   border: 1px solid
     color-mix(in srgb, var(--store-map-accent) 12%, var(--color-paper));
-  border-radius: 26px !important;
+  border-radius: 20px !important;
   background:
     radial-gradient(
       ellipse at 100% 0%,
@@ -65,14 +65,14 @@
   align-items: flex-start;
   justify-content: space-between;
   flex: 0 0 auto;
-  gap: 24px;
-  padding-bottom: 21px;
+  gap: 16px;
+  padding-bottom: 13px;
   border-bottom: 1px solid
     color-mix(in srgb, var(--store-map-accent) 12%, var(--color-border));
 
   h2 {
-    margin: 8px 0 7px;
-    font-size: clamp(27px, 2.5vw, 38px);
+    margin: 6px 0 4px;
+    font-size: clamp(23px, 2vw, 30px);
     line-height: 1.1;
     letter-spacing: -0.045em;
   }
@@ -158,14 +158,14 @@
   justify-content: space-between;
   flex: 0 0 auto;
   gap: 16px;
-  padding: 17px 0 19px;
+  padding: 11px 0 13px;
 }
 
 .storeMapAreaFilter {
-  min-width: min(285px, 100%) !important;
+  min-width: min(240px, 100%) !important;
 
   .MuiOutlinedInput-root {
-    min-height: 58px;
+    min-height: 48px;
     overflow: hidden;
     border-radius: 999px;
     background:
@@ -192,18 +192,18 @@
       transform 180ms ease;
 
     .MuiSelect-select {
-      min-height: 58px;
+      min-height: 48px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      padding: 20px 48px 8px 20px;
-      font-size: 16px;
+      padding: 17px 42px 6px 16px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--color-ink);
     }
 
     .MuiSelect-icon {
-      right: 17px;
+      right: 13px;
       color: var(--store-map-accent-deep);
       transition: transform 180ms ease;
     }
@@ -327,7 +327,7 @@
 
 .storeMapBody {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(164px, 0.85fr);
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
@@ -696,7 +696,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 25px 24px 20px;
+  padding: 12px 10px 10px;
   border-left: 1px solid
     color-mix(in srgb, var(--store-map-accent) 8%, var(--color-border));
   background:
@@ -712,7 +712,7 @@
   h3 {
     margin: 7px 0 5px;
     color: var(--color-ink);
-    font-size: 24px;
+    font-size: 17px;
     letter-spacing: -0.035em;
   }
 
@@ -728,7 +728,7 @@
 .storeMapStoreList {
   display: flex;
   flex-direction: column;
-  margin-top: 20px;
+  margin-top: 10px;
   gap: 7px;
 }
 

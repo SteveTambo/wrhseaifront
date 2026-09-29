@@ -39,21 +39,18 @@ const MERCHANT_GREETING = {
     "payments/wallets/shipping/returns questions.",
 };
 
-// ─── Live support ─────────────────────────────────────────────────────────
-// Polled rather than pushed (see wrhseapi's support.controller.js): quickly
-// while the panel is open, slowly while it's closed so a reply can still
-// light up the launcher, and barely at all in a background tab.
+// Live support is polled (see wrhseapi's support.controller.js): fast while
+// open, slower while closed so replies still badge the launcher, and
+// rarely in a background tab.
 const SUPPORT_POLL_OPEN_MS = 4000;
 const SUPPORT_POLL_CLOSED_MS = 15000;
 const SUPPORT_POLL_HIDDEN_MS = 30000;
 const AVAILABILITY_POLL_MS = 30000;
 
-// Which bubble style each sender gets — the visitor's own messages look
-// like their questions to the bot, support's replies like its answers.
+// Visitor messages use the question style, support replies the answer style.
 
-// The open chat's id and token, so a reload (or a new page on the
-// Android build) picks it back up. sessionStorage, not localStorage: the
-// chat is meant to be disposable, and this is the key to it.
+// Lets a reload resume the open chat. sessionStorage because chats are
+// meant to be short-lived.
 const SUPPORT_SESSION_KEY = "wrhse.supportChat";
 
 function readSupportSession() {
@@ -76,30 +73,11 @@ function mergeMessages(prev, incoming) {
   return added.length ? [...prev, ...added].sort((a, b) => a.id - b.id) : prev;
 }
 
-// A self-contained chat widget, mounted once in App.jsx's Layout, so it's
-// on every page for every visitor — buyer or merchant alike.
-//
-// Two backends behind one UI: a browsing buyer's questions go to the
-// public FAQ/product-search endpoint (see wrhseapi's
-// lib/knowledgeMatch.js / lib/productSearch.js). Once a signed-in
-// account is confirmed to be a merchant with a registered tenant (the
-// same check StoreSetupLayout does), questions instead go to the
-// tenant-scoped merchant endpoint (lib/merchantAssistant.js), which adds
-// ticket/order lookups and store count/revenue questions on top of the
-// same FAQ base — plus a Scan button that only appears in that mode.
-//
-// Both are stateless, one question at a time. Live support is the
-// exception: while an admin is online, "Talk to a person" turns the panel
-// into a chat with them. That chat is disposable — ending it from either
-// side deletes it.
-//
-// Future: the plan is to answer the questions the matcher misses with an
-// LLM grounded by retrieval (RAG) — see the roadmap in wrhseapi's
-// controllers/assistant.controller.js. That happens server-side, behind
-// the same { reply, products } response, so this widget shouldn't need to
-// change for it. Follow-up questions would need the last few turns sent
-// with each request, and streaming the reply would be an addition here.
-// Neither exists yet.
+// Chat widget on every page. Buyers get the public FAQ and product search;
+// confirmed merchants get the tenant-scoped assistant (ticket/order
+// lookups, store stats) and a Scan button. Both answer one question at a
+// time. When an admin is online, "Talk to a person" switches to a live
+// chat, which is deleted when either side ends it.
 const AssistantWidget = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const [merchantMode, setMerchantMode] = useState(false);
@@ -110,8 +88,7 @@ const AssistantWidget = () => {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
-  // Resolved once, not per render — gates whether the Scan button can
-  // ever appear, same idiom as TicketsList.jsx.
+  // Can't change mid-session; decides whether Scan is offered.
   const [scanSupported] = useState(isScanSupported);
   const messageEndRef = useRef(null);
 
@@ -130,9 +107,7 @@ const AssistantWidget = () => {
 
   const inSupport = Boolean(support) || composingSupport;
 
-  // Silent, best-effort: a buyer account (or a logged-out visitor) 403s/
-  // errors here and just stays in buyer mode — this is never surfaced as
-  // an assistant error, since not being a merchant isn't a failure.
+  // Non-merchants get an error here and simply stay in buyer mode.
   useEffect(() => {
     if (!isAuthenticated) {
       setMerchantMode(false);
@@ -151,9 +126,7 @@ const AssistantWidget = () => {
     };
   }, [isAuthenticated]);
 
-  // Swaps in the merchant-aware greeting once merchant mode resolves —
-  // but only while the conversation is still untouched (just the default
-  // greeting), so this can never clobber messages already sent.
+  // Switch to the merchant greeting only if nothing has been sent yet.
   useEffect(() => {
     if (!merchantMode) return;
     setMessages((prev) =>
@@ -172,8 +145,7 @@ const AssistantWidget = () => {
     if (open) messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, support?.messages, composingSupport, open]);
 
-  // The panel covers most of a phone screen, so Android's back gesture has
-  // to close it rather than navigate the page underneath it away.
+  // Android back closes the panel instead of navigating the page.
   useBackButton(
     open,
     useCallback(() => setOpen(false), []),
@@ -227,8 +199,8 @@ const AssistantWidget = () => {
     };
   }, [open, support]);
 
-  // Polls the open chat. Restarts when the panel opens or closes, so
-  // opening it fetches straight away rather than after a slow tick.
+  // Poll the open chat, restarting when the panel opens or closes so it
+  // fetches immediately.
   const supportChatId = support?.chatId;
   const supportToken = support?.token;
   useEffect(() => {
@@ -260,7 +232,7 @@ const AssistantWidget = () => {
           endSupportLocally("Support closed this chat, and it's been deleted.");
           return;
         }
-        // Anything else is transient — keep polling.
+        // Anything else is transient; keep polling.
       }
       if (cancelled) return;
       const delay = document.hidden
@@ -284,11 +256,9 @@ const AssistantWidget = () => {
     endSupportLocally,
   ]);
 
-  // The key for a start or message that may need resending. One whose
-  // response never arrived may still have landed; resent with the same
-  // key, the server recognises it instead of opening a second chat or
-  // posting the message twice. Reused only for the same text and the same
-  // kind of send — an edited message is a new one.
+  // Idempotency key for a send that may need retrying, so a lost response
+  // doesn't create a second chat or duplicate message. Reused only for the
+  // same text and kind of send.
   const pendingSupportSendRef = useRef(null); // { mode, text, key }
 
   const sendSupportText = async (text) => {
@@ -346,8 +316,7 @@ const AssistantWidget = () => {
     }
   };
 
-  // Two taps: ending deletes the whole conversation for both sides, and
-  // there's no getting it back.
+  // Confirm first: ending deletes the chat for both sides.
   const handleEndChat = async () => {
     if (!support) return;
     if (!confirmingEnd) {
@@ -371,9 +340,7 @@ const AssistantWidget = () => {
     }
   };
 
-  // Shared by the typed-and-submitted path and the Scan button below, so
-  // a scanned code answers through the exact same pipeline as a typed
-  // question rather than a second copy that could drift.
+  // Used by typed questions and the Scan button.
   const sendText = async (raw) => {
     const text = raw.trim();
     if (!text || isSending) return;
@@ -426,11 +393,8 @@ const AssistantWidget = () => {
     }
   };
 
-  // The scanner hands back whatever the QR encoded — a ticket's full
-  // verify URL — same as TicketScanner's other consumer, TicketsList.jsx.
-  // Composed into a real question and sent immediately: the whole point
-  // of scanning from the assistant is a one-tap answer, not a second tap
-  // to actually send it.
+  // The scanner returns the verify URL. Ask about it straight away so a
+  // scan is one tap.
   const handleScanned = (value) => {
     setScannerOpen(false);
     const match = value.trim().match(/\/verify\/([^/?#\s]+)/);

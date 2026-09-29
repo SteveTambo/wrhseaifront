@@ -23,9 +23,7 @@ import { ProductsTable } from "./ProductsListViews";
 import { SharedProductsByMe } from "./SharedProductsByMe";
 import "./ProductsList.scss";
 
-// Small glyphs for the segmented control — same thin currentColor stroke
-// as the "+" on Add product, just enough to tell the three views apart
-// at a glance instead of relying on label text alone.
+// Icons for the three view tabs.
 const TAB_ICONS = {
   owned: (
     <svg
@@ -127,11 +125,8 @@ const TABS = [
   { key: "sharedByMe", label: "Products I shared" },
 ];
 
-// Same toolbar/table language as OrdersList and TicketsList (search box,
-// .storeSetupTable's responsive column rules, the fade-in on tab/search
-// change), with the Products-only refinements — segmented view switch,
-// quiet row actions, grouped share control — living in ProductsList.scss
-// under .storeSetupProducts so the other Store Setup tabs are untouched.
+// Same toolbar and table as Orders and Tickets; Products-only styling is
+// in ProductsList.scss under .storeSetupProducts.
 const pinnedFirst = (items = []) =>
   [...items].sort(
     (left, right) =>

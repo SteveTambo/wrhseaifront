@@ -40,9 +40,7 @@ import "./StoreOnboarding.scss";
 
 const skipKey = (tenantSlug) => `wrhse_categories_skipped_${tenantSlug}`;
 
-// A step's content card — icon badge, heading, short description, then
-// whatever the step actually needs (a form, a manager, etc), optionally
-// a footer (used by the Categories step for its Continue/Skip actions).
+// Step card: icon, heading, description, content and optional footer.
 const StepCard = ({ icon: Icon, title, description, children, footer }) => (
   <div className="onboardingCard">
     <div className="onboardingCardIcon">
@@ -55,61 +53,37 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
   </div>
 );
 
-// Gate: nothing under /account/store renders until a tenant API key is
-// on file. Most merchants reach here having already saved one via
-// AccountPayments, so this checks for that automatically on load
-// (fetchMySavedTenantApiKey, keyed off the apiwrhse login — no re-typing
-// needed) before ever falling back to asking for one manually. That
-// check only ever needs a yes/no + the tenantSlug, never the key's
-// plaintext (nothing under Store Setup calls ivanaservertenant
-// directly — every write here goes through wrhseapi's own cookie-scoped
-// routes), so only tenantSlug is resolved and provided to every nested
-// page via context (see StoreSessionContext).
+// Store setup needs a saved tenant key, so this first checks the account
+// for one. Only the tenantSlug is passed down (StoreSessionContext); the
+// key itself is never needed here.
 //
-// Past that gate, a SECOND gate runs: a guided, ordered setup wizard —
-// Store Details, then Categories, then Products — enforced regardless of
-// which /account/store/* URL is actually visited (a merchant typing
-// /account/store/products/new directly still sees whichever onboarding
-// step they haven't finished, not the product form). Products creation
-// works fine technically without a store profile or categories (the
-// backend doesn't require either), but a product created that way is
-// effectively unreachable in the marketplace — no Area page or Store
-// page would ever surface it — so this wizard exists purely to stop a
-// merchant from unknowingly creating orphaned, undiscoverable listings.
-// Re-evaluated fresh from the backend every time this layout mounts, not
-// a one-time flag — if a merchant later removes their only category,
-// they're correctly shown the Categories step again next visit.
+// It then enforces the setup order (details, categories, products) on
+// every /account/store/* route. The API would accept a product without
+// them, but it would never show up in the marketplace. Re-checked on
+// every mount, so removing the last category brings the step back.
 const StoreSetupLayout = () => {
   const location = useLocation();
   const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
-  // Distinct from `error` below (a leftover field never actually set —
-  // kept as the dialog's own error slot). This one specifically means
-  // "the saved-key check itself failed," so the signpost can say so
-  // instead of unconditionally implying no key has ever been saved.
+  // The saved-key check itself failed, as opposed to no key being saved.
   const [checkSavedFailed, setCheckSavedFailed] = useState(false);
   const [error] = useState(null);
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
-  // null | "error" — a failed onboarding-state check used to fail open
-  // (pretend the merchant was fully set up) rather than surface a real
-  // error, which let a merchant hit Products/Orders/etc with no store
-  // profile and no category at all, and no way back into the wizard.
+  // null | "error". Fails closed so a new merchant can't skip the setup
+  // steps on a dropped request.
   const [onboardingError, setOnboardingError] = useState(null);
   const [myStore, setMyStore] = useState(null);
-  // categoriesDone gates the wizard (only flips on an explicit Continue/
-  // Skip click, or on the backend actually reporting a category);
-  // hasCategories just tracks whether the Continue button should be
-  // enabled. Keeping them separate means adding a category doesn't yank
-  // the merchant out of this step before they're ready.
+  // categoriesDone moves past the step (Continue/Skip or categories from
+  // the API); hasCategories only enables Continue. Kept separate so adding
+  // a category doesn't jump ahead.
   const [categoriesDone, setCategoriesDone] = useState(false);
   const [hasCategories, setHasCategories] = useState(false);
   const [switchingPrivate, setSwitchingPrivate] = useState(false);
   const [switchPrivateError, setSwitchPrivateError] = useState(null);
 
-  // The Store Profile tab saves through its own form, below the Outlet.
-  // Listening for its save keeps the review status above the tabs current —
-  // switching to public starts a review — without refetching on every tab.
+  // Refresh the review status when the profile form saves, instead of
+  // refetching on every tab.
   useEffect(() => {
     const onStoreSaved = (event) => setMyStore(event.detail);
     window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
@@ -128,10 +102,7 @@ const StoreSetupLayout = () => {
         }
       })
       .catch(() => {
-        // Previously failed open into the signpost below with no
-        // indication anything had gone wrong, which read as "you never
-        // saved a key" to a merchant who actually has one — a transient
-        // failure of this one lookup, not a real "not configured" state.
+        // Say the check failed rather than implying no key was saved.
         if (!cancelled) setCheckSavedFailed(true);
       })
       .finally(() => {
@@ -155,11 +126,7 @@ const StoreSetupLayout = () => {
         setMyStore(store);
         setHasCategories(categories.length > 0);
         if (categories.length > 0) {
-          // A real category now exists, so any earlier "skip for now"
-          // flag is stale — leaving it set would keep satisfying this
-          // step forever even after every category is later deleted
-          // again, which is exactly the case this file's own comment
-          // above claims is handled correctly.
+          // A real category exists, so clear any stale "skip" flag.
           localStore.remove(skipKey(session.tenantSlug));
           setCategoriesDone(true);
         } else {
@@ -168,13 +135,7 @@ const StoreSetupLayout = () => {
         }
       })
       .catch(() => {
-        // Used to fail open (pretend fully onboarded) so a genuinely
-        // set-up merchant wouldn't get trapped behind a broken loading
-        // state — but that let a BRAND NEW merchant with no store and no
-        // categories sail straight past the entire wizard on a single
-        // dropped request, landing on Products with nothing set up and
-        // no indication anything was wrong. A real, retriable error
-        // state is the honest middle ground.
+        // Show a retryable error rather than assuming setup is complete.
         if (!cancelled) setOnboardingError("Could not check your store setup.");
       })
       .finally(() => {
@@ -240,13 +201,7 @@ const StoreSetupLayout = () => {
     );
   }
 
-  // No key on the account. This used to be a "paste your tenant API key"
-  // form with a matching lock button in the header, which asked a merchant
-  // to re-enter a credential their own account already stores, every visit,
-  // and let them lock themselves back out by accident. Nothing downstream
-  // ever used the key either — every consumer of useStoreSession reads only
-  // tenantSlug — so the form existed purely to obtain something the saved
-  // key already provides. It is a signpost now, not a gate.
+  // No key saved: point the merchant to where to add one.
   if (!session) {
     return (
       <Box className="authPage">
@@ -256,10 +211,7 @@ const StoreSetupLayout = () => {
           </Typography>
 
           {checkSavedFailed ? (
-            // Distinct from "you haven't saved a key yet" below — this
-            // means the check itself failed, which previously showed the
-            // exact same "save your key" signpost to a merchant who
-            // already has one on file.
+            // The check failed; different from having no key.
             <Alert severity="warning" sx={{ my: 2 }}>
               Couldn't check whether you already have a payments key saved.{" "}
               <button
@@ -412,10 +364,6 @@ const StoreSetupLayout = () => {
             </DialogActions>
           )}
         </Dialog>
-        {/* No Lock button. It cleared the session so the merchant had to
-            re-enter a key their account already stores — a way to lock
-            yourself out of your own catalogue mid-task, protecting nothing
-            that the account login does not already protect. */}
         <div className="storeSetupHeader">
           <div>
             <h1>My Profile</h1>
@@ -477,26 +425,14 @@ const StoreSetupLayout = () => {
           </div>
         ) : (
           <>
-            {/* Where the store stands with review, on every tab: waiting,
-                live, private or not approved. A merchant still waiting can
-                set everything up — saying so is the difference between "my
-                products aren't showing, the app is broken" and a known state
-                with a reason attached. */}
+            {/* Review status on every tab, so hidden products have a visible
+                reason. */}
             {!onProfileTab && <StoreReviewStatus store={myStore} compact />}
 
-            {/* Above the tabs, not inside one, because both are conditions
-                on every sale rather than on any single screen. Two
-                separate cards, not one block under a single heading — the
-                delivery paragraph isn't really about "before you can take
-                payments" at all, and burying it under that heading was as
-                much a clarity problem as a visual one. */}
+            {/* Above the tabs because both apply to every sale. */}
             <div className="storeSetupNoticeGrid">
-              {/* Kept to what the payment path actually enforces:
-                  buildPaymentTransaction rejects a buyer with too little
-                  USDC or too little SOL, and verifyPayment rejects an
-                  order whose treasury did not receive its share — which
-                  is what makes the "not a wallet you buy from" line a
-                  real requirement and not advice. */}
+              {/* Matches what the payment path enforces: the buyer needs enough
+                  USDC and SOL, and the treasury must receive its share. */}
               <div
                 className="storeSetupNoticeCard storeSetupNoticeCard--warn"
                 role="note"
@@ -523,11 +459,7 @@ const StoreSetupLayout = () => {
                 </div>
               </div>
 
-              {/* Stated here rather than only in the Terms because it is the
-                  single most expensive thing for a merchant to assume
-                  wrongly: someone who lists a product believing WRHSE ships
-                  it has already sold something they have no plan to
-                  deliver. */}
+              {/* Stated up front: merchants deliver their own orders. */}
               <div className="storeSetupNoticeCard" role="note">
                 <span className="storeSetupNoticeIcon">
                   <LocalShippingOutlinedIcon fontSize="small" />

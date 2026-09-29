@@ -6,42 +6,25 @@ import { paidAmountForOrder } from "./orderTotals";
 import { formatUsdc } from "./money";
 import { buildSolscanTxUrl } from "./solanaCluster";
 
-// Where a scanned ticket QR should point.
-//
-// This used to be window.location.origin, which is wrong everywhere the
-// ticket actually matters: in dev it bakes http://localhost:5173 into the
-// PDF, and inside the Android WebView the origin is https://localhost —
-// neither resolves to anything on the phone at the door, and the PDF
-// outlives the session that produced it. It has to be the public site,
-// which the running page has no way to know, so it is configured.
-//
-// Falls back to the current origin only so a preview build with no env set
-// still produces a QR rather than "undefined/verify/...".
+// Public site for ticket QR links. window.location.origin would be
+// localhost in dev and https://localhost in the Android app, neither of
+// which works on a phone at the door. Falls back to the origin only so a
+// build without the env var still produces a usable QR.
 export const PUBLIC_SITE_URL = (
   config.publicSiteUrl || window.location.origin
 ).replace(/\/+$/, "");
 
-// The store's logo, as something jsPDF's addImage will take.
-//
-// Goes through a canvas rather than handing the URL straight to jsPDF
-// for two reasons: jsPDF needs the raw bytes and won't fetch for us, and
-// Cloudinary's f_auto can serve webp/avif, which it can't decode. Drawing
-// to a canvas and re-exporting PNG sidesteps both.
-//
-// Deliberately best-effort and never rethrows: a CORS refusal, a broken
-// URL or a store that simply never set a logo all end the same way, with
-// the plain unbranded ticket that every ticket looked like before this.
-// A missing logo must not cost the buyer their admission PDF.
+// Store logo as a PNG data URL for jsPDF. Drawn through a canvas because
+// jsPDF needs raw bytes and can't decode Cloudinary's webp/avif.
+// Best-effort: any failure returns null and the ticket prints unbranded.
 export async function loadLogoDataUrl(url) {
   if (!url) return null;
   try {
-    // Capped small — a ticket header is ~14mm tall, and pulling a 3000px
-    // original into a PDF the buyer downloads on mobile data is waste.
+    // A ticket header is ~14mm tall; no need for the full-size original.
     const src = cloudinaryUrl(url, 240);
     const img = await new Promise((resolve, reject) => {
       const el = new Image();
-      // Required for the canvas below to stay untainted; Cloudinary
-      // serves delivery URLs with a permissive CORS header.
+      // Keeps the canvas untainted; Cloudinary sends a permissive CORS header.
       el.crossOrigin = "anonymous";
       el.onload = () => resolve(el);
       el.onerror = () => reject(new Error("logo failed to load"));
@@ -61,11 +44,8 @@ export async function loadLogoDataUrl(url) {
 }
 
 /**
- * Builds a plain, one-page PDF receipt from the completedOrder snapshot
- * taken the moment payment succeeded (see usePaymentFlow). Pure
- * client-side — no server round trip, no stored copy; if the buyer needs
- * another one, wrhseapi's own Order row (see recordOrder) is the durable
- * record.
+ * One-page PDF receipt built client-side from the completedOrder snapshot.
+ * The API's Order row is the durable record.
  * @param {object} order
  * @returns {Promise<{ doc: import("jspdf").jsPDF, filename: string }>}
  */
@@ -81,14 +61,8 @@ export async function buildReceiptPdf(order) {
     collectionCode,
   } = order;
 
-  // Dynamically imported (not a top-level import) so jsPDF and its
-  // html2canvas/DOMPurify dependencies only ever load for a buyer who
-  // actually clicks this button, instead of bloating the main bundle
-  // Navbar/Cart already ship on every page.
-  //
-  // qrcode only loads when there's actually a code to draw — an order
-  // recorded before collection codes existed, or one whose recordOrder
-  // call failed, still gets its receipt.
+  // Loaded on demand to keep jsPDF out of the main bundle. qrcode is skipped
+  // when there is no collection code.
   const [{ default: jsPDF }, QRCode] = await Promise.all([
     import("jspdf"),
     collectionCode ? import("qrcode") : Promise.resolve(null),
@@ -98,11 +72,8 @@ export async function buildReceiptPdf(order) {
   const right = 190;
   let y = 20;
 
-  // This receipt was written assuming one page, which held right up
-  // until it started carrying the collection QR: a long enough item
-  // list pushed the QR — the one thing on here that the buyer needs to
-  // actually receive their order — clean off the bottom of the page,
-  // silently. Anything that needs vertical room asks for it first.
+  // Anything that needs vertical room reserves it first, so a long item
+  // list can't push the collection QR off the page.
   const PAGE_BOTTOM = doc.internal.pageSize.getHeight() - 20;
   const ensureRoom = (mm) => {
     if (y + mm <= PAGE_BOTTOM) return;
@@ -156,8 +127,7 @@ export async function buildReceiptPdf(order) {
     y += 6;
   });
 
-  // The totals block and the divider above it belong together — a page
-  // break between them reads as a receipt with no total.
+  // Keep the divider and totals on the same page.
   ensureRoom(34);
   y += 2;
   doc.line(left, y, right, y);
@@ -184,15 +154,8 @@ export async function buildReceiptPdf(order) {
     doc.text(buildSolscanTxUrl(sig), left, y);
   }
 
-  // The collection QR. This is now the only way an order the buyer
-  // picks up in person gets marked delivered — the merchant scans it
-  // at the stall — which protects the buyer as much as the seller:
-  // nothing can be recorded as handed over unless the buyer was
-  // standing there with this.
-  //
-  // Same URL-not-bare-code reasoning as the ticket QR: a phone's stock
-  // camera resolves /collect/<code> to something actionable instead of
-  // showing 22 characters of base64 and leaving the stall to type them.
+  // Collection QR. The merchant scans it at the stall to mark the order
+  // delivered. It encodes a /collect URL so a phone camera can open it.
   if (collectionCode && QRCode) {
     const qr = await QRCode.toDataURL(
       `${PUBLIC_SITE_URL}/collect/${collectionCode}`,
@@ -203,8 +166,7 @@ export async function buildReceiptPdf(order) {
       },
     );
 
-    // The whole block, heading through QR, kept on one page — a QR
-    // split across a page break scans as nothing.
+    // Keep the heading and QR together; a split QR won't scan.
     ensureRoom(66);
     y += 14;
     doc.setFontSize(12);
@@ -219,9 +181,7 @@ export async function buildReceiptPdf(order) {
     const qrSize = 42;
     doc.addImage(qr, "PNG", left, y, qrSize, qrSize);
 
-    // Printed beside the QR for the same reason it's printed under the
-    // ticket QR: a cracked screen or a scanner that won't focus
-    // shouldn't stop someone collecting what they paid for.
+    // Printed as text too, in case the QR won't scan.
     doc.setFontSize(8);
     doc.text("Collection code", left + qrSize + 8, y + 16);
     doc.setTextColor(0, 0, 0);
@@ -237,13 +197,8 @@ export async function buildReceiptPdf(order) {
 }
 
 /**
- * Builds one A6-ish page per admission ticket, each carrying its own QR.
- *
- * One page per ticket rather than one sheet listing all of them: each
- * code is redeemed separately at the door, so a group arriving apart
- * needs to be able to send each other a single page. jsPDF is imported
- * lazily here for the same reason as the receipt — neither library
- * should be in the bundle for buyers who never check out.
+ * One page per admission ticket, each with its own QR, so a group can
+ * share tickets individually.
  * @param {object} order
  * @returns {Promise<{ doc: import("jspdf").jsPDF, filename: string }>}
  */
@@ -258,11 +213,8 @@ export async function buildTicketsPdf(order) {
     paymentMethod,
     totals,
   } = order;
-  // The logo is fetched alongside the libraries rather than after them
-  // — it's a network round trip either way, and a buyer standing on a
-  // success screen shouldn't wait for them in sequence. Resolves to
-  // null on any failure (see loadLogoDataUrl) and the ticket falls back
-  // to the plain wordmark header.
+  // Fetch the logo in parallel with the libraries. null on failure, which
+  // gives the plain wordmark header.
   const [{ default: jsPDF }, QRCode, logo] = await Promise.all([
     import("jspdf"),
     import("qrcode"),
@@ -281,10 +233,8 @@ export async function buildTicketsPdf(order) {
       eventStage: t.eventStage || matchingItem?.eventStage,
     });
 
-    // The QR carries a verify URL rather than the bare code, so a
-    // phone's stock camera resolves it to something actionable instead
-    // of showing 22 characters of base64 and leaving the door to type
-    // them. The merchant's scanner reads the code back out of the path.
+    // A verify URL rather than the bare code, so a phone camera can open it.
+    // The merchant's scanner reads the code from the path.
     const verifyUrl = `${PUBLIC_SITE_URL}/verify/${t.code}?date=${encodeURIComponent(t.eventDate || matchingItem?.eventDate || "")}`;
     const qr = await QRCode.toDataURL(verifyUrl, {
       margin: 1,
@@ -302,21 +252,15 @@ export async function buildTicketsPdf(order) {
 
     doc.setTextColor(0, 0, 0);
 
-    // The seller's own mark, under the WRHSE band. A ticket is the one
-    // thing from this whole flow the buyer keeps and shows to someone
-    // else, so it's worth it carrying whose event it actually is —
-    // WRHSE is the platform, not the promoter.
-    //
-    // Height-constrained, width derived from the real aspect ratio: a
-    // wordmark logo and a square one are both common, and forcing
-    // either into a fixed box would squash it.
+    // Organiser's logo under the WRHSE band. Height is fixed and width follows
+    // the aspect ratio so wide and square logos both fit.
     let headerBottom = 24;
     if (logo) {
       const logoH = 10;
       const logoW = Math.min(logoH * logo.ratio, W - 20);
       doc.addImage(logo.dataUrl, "PNG", 10, headerBottom, logoW, logoH);
-      // The name sits beside the logo when there's room for it, since
-      // a logo alone often isn't legible at 10mm.
+      // Show the name next to the logo when there's room; small logos are
+      // often illegible.
       if (store?.name && W - 20 - logoW > 24) {
         doc.setFontSize(8);
         doc.setTextColor(110, 110, 110);
@@ -331,8 +275,7 @@ export async function buildTicketsPdf(order) {
       doc.setTextColor(0, 0, 0);
       headerBottom += 7;
     } else {
-      // No branding at all — keep the original spacing exactly, so a
-      // store without a logo gets the ticket it always got.
+      // No logo: keep the original spacing.
       headerBottom = 22;
     }
 
@@ -377,12 +320,8 @@ export async function buildTicketsPdf(order) {
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
     );
 
-    // Everything below flows from headerBottom rather than fixed page
-    // coordinates — a store with a logo pushes the whole ticket down,
-    // and a hardcoded QR position would have landed on top of the
-    // buyer's own name. The offsets are the original ones measured
-    // from the old fixed header, so an unbranded ticket comes out
-    // pixel-identical to before.
+    // Lay out from headerBottom so a logo pushes everything down instead of
+    // overlapping. Unbranded tickets keep the original positions.
     const qrTop =
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
     const pageBottom = doc.internal.pageSize.getHeight() - 8;
@@ -391,9 +330,7 @@ export async function buildTicketsPdf(order) {
 
     doc.setFontSize(7);
     doc.setTextColor(140, 140, 140);
-    // The code is printed under the QR as a fallback: a cracked screen,
-    // a bad print or a scanner that won't focus shouldn't stop someone
-    // getting in, and the door can key it in by hand.
+    // Printed under the QR so the door can type it if scanning fails.
     doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
     doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, {
       align: "center",

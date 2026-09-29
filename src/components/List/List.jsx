@@ -7,11 +7,9 @@ import CardSkeleton from "../Card/CardSkeleton";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
 
-// tenantSlug scopes the product feed to one store's page. categories/
-// subCats are arrays of selected filter-chip ids (any-match, "OR" within
-// each) — omit either to mean "no filter on that dimension." areaSlug is
-// the alternative scope (a cross-store Area feed) — pass at most one of
-// tenantSlug/areaSlug.
+// Scope with either tenantSlug (one store) or areaSlug (an area), not
+// both. categories/subCats are selected ids, matched with OR; omit for no
+// filter.
 const List = ({
   tenantSlug,
   shareToken,

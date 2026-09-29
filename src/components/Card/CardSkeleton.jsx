@@ -2,9 +2,7 @@ import React from "react";
 import Skeleton from "react-loading-skeleton";
 import "./Card.scss";
 
-// Placeholder for one Card while its list is loading — reuses Card's own
-// classes (.card/.image/.storeLabel/.prices) so it matches real cards'
-// size/spacing exactly with zero skeleton-specific CSS of its own.
+// Loading placeholder that reuses Card's classes so sizes match.
 const CardSkeleton = () => (
   <div className="card">
     <div className="image">

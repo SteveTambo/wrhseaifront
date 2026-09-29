@@ -21,16 +21,10 @@ export async function createServer({
 } = {}) {
   const app = express();
 
-  // This server almost always sits behind a proxy/load balancer (Render,
-  // Cloudflare, etc.) in any real deployment — without this, req.ip is the
-  // proxy's own address, and the rate limiter below would bucket every
-  // visitor together under one "IP". Harmless for local `npm run serve`.
+  // Behind a proxy in production, so use its client IP for rate limiting.
   app.set("trust proxy", true);
 
-  // Storefront hardening only — see src/lib/securityHeaders.js for why the
-  // CSP is scoped the way it is, and why this is not the payment trust
-  // boundary. Registered before every route so it applies to the manifest
-  // endpoint and the SSR catch-all alike.
+  // Before every route, so the manifest endpoint and SSR both get headers.
   app.use(securityHeadersMiddleware({ isProd: production }));
 
   let vite;
@@ -55,10 +49,8 @@ export async function createServer({
     );
   }
 
-  // Per-store manifests, so a pinned storefront opens that storefront
-  // rather than the marketplace front page — see src/lib/storeManifest.js.
-  // Registered before the SSR catch-all below, which would otherwise
-  // answer it with HTML.
+  // Per-store manifests (src/lib/storeManifest.js). Before the SSR
+  // catch-all, which would answer with HTML.
   app.get(
     STORE_MANIFEST_PATH,
     // Modest limit: a pinned storefront (PWA/Android shell) re-fetches its
@@ -82,10 +74,8 @@ export async function createServer({
   // includes `/` itself as well as every nested frontend route.
   app.use(
     "/{*splat}",
-    // Generous limit: this gates every page navigation a shopper makes
-    // (each one triggers a real SSR render), plus SEO/crawler traffic —
-    // not just abuse. Static assets never reach this: sirv (prod) or
-    // Vite's own middleware (dev) answers those first.
+    // Generous: every navigation and crawler hit is an SSR render. Static
+    // assets are served before this.
     rateLimitMiddleware({ windowMs: 60_000, max: 300 }),
     async (req, res) => {
       const url = req.originalUrl;

@@ -114,9 +114,8 @@ function MessagesSkeleton() {
 function Messages() {
   const PAGE_SIZE = 10;
   const location = useLocation();
-  // Only the merchant-mounted route (/account/store/messages) can start a
-  // conversation with a buyer by username — the top-level /messages route
-  // is where a buyer messages a store, via the storeId flow instead.
+  // Merchants can start a conversation by username; buyers message a store
+  // through /messages with a storeId.
   const isMerchantView = location.pathname.startsWith("/account/store");
   const [searchParams] = useSearchParams();
   const currentUser = useSelector(selectCurrentUser);

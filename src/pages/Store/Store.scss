@@ -149,14 +149,8 @@
     gap: 8px;
   }
 
-  // Two-column body: a sticky filters box (CatalogFilters, imported by
-  // Store.jsx — see components/CatalogFilters for the actual filter
-  // control styling) on the left, the product feed on the right. Same
-  // wrapper Area.scss uses for its own products section — kept as
-  // page-local layout chrome rather than a shared component since the
-  // two pages' surrounding sections (a banner here, a hero above there)
-  // differ enough that a shared wrapper would need its own escape
-  // hatches anyway.
+  // Sticky filters on the left, product feed on the right (same layout as
+  // Area.scss).
   .storeBody {
     padding: 0 50px 30px;
     display: flex;

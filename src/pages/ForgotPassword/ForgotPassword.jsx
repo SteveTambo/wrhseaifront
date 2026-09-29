@@ -16,9 +16,7 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  // The backend always responds { ok: true } regardless of whether the
-  // email belongs to an account (anti-enumeration) — this page shows the
-  // exact same message either way, never branching on the actual result.
+  // Same message whether or not the email has an account.
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -29,8 +27,7 @@ const ForgotPassword = () => {
       await forgotPassword({ email });
       setSubmitted(true);
     } catch (err) {
-      // A genuine network/server failure — distinct from "no account with
-      // that email", which never reaches this branch.
+      // A network or server failure; unknown emails don't land here.
       const message =
         err?.response?.data?.message ||
         "Something went wrong. Please try again.";

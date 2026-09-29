@@ -15,19 +15,12 @@ import {
 import "./InstallApp.scss";
 
 /**
- * "Get the app" for a site that doesn't have one to download.
+ * "Get the app" button. On Chromium it triggers the real install prompt;
+ * on iOS, which has no install API, it opens instructions for Share > Add
+ * to Home Screen (see lib/installApp.js).
  *
- * Two completely different mechanisms behind one button, because the
- * platforms don't agree on whether installing is something a page may ask
- * for. Chromium hands the page a real prompt and the button installs.
- * iOS has no such thing — no beforeinstallprompt, no API — so the only
- * honest button there opens a sheet showing where Share -> Add to Home
- * Screen is. Anything labelled "Download for iOS" would be promising an
- * App Store listing and then delivering a how-to; see lib/installApp.js.
- *
- * Renders nothing at all when there's nothing to offer: inside the APK,
- * inside an already-installed home-screen app, or on a browser with no
- * install path (Firefox/Android, Safari on a Mac).
+ * Renders nothing inside the APK, in an installed app, or where there's no
+ * install path (Firefox on Android, Safari on Mac).
  */
 const InstallApp = () => {
   const canPrompt = useCanPromptInstall();
@@ -56,9 +49,7 @@ const InstallApp = () => {
   };
 
   if (!platform || platform.installed) return null;
-  // Not iOS and no captured prompt means no install path exists here at all
-  // — Firefox on Android, Safari on a Mac — so the button would be a dead
-  // end rather than a shortcut.
+  // No install path here (e.g. Firefox on Android, Safari on Mac).
   if (!platform.ios && !canPrompt) return null;
 
   return (
@@ -100,10 +91,7 @@ const InstallApp = () => {
   );
 };
 
-// Where the Share control actually is. Naming the wrong one is how these
-// sheets lose people, and the answer differs per browser — Safari puts it
-// in the toolbar (bottom on iPhone, top-right on iPad), the Chromium ports
-// put it by the address bar, Firefox buries it in its own menu.
+// Where each iOS browser puts its Share button.
 const SHARE_HINTS = {
   safari: "Tap the Share button in Safari's toolbar",
   chrome: "Tap the Share icon beside the address bar",
@@ -142,10 +130,8 @@ const HomeScreenSteps = ({ browser }) => (
   </>
 );
 
-// The in-app-browser dead end. Instagram, TikTok, Facebook and the wallet
-// browsers render pages in an embedded WebView with no Share -> Add to Home
-// Screen menu at all, so the steps above describe a menu that isn't there.
-// The only way forward is out of the app first.
+// In-app browsers (Instagram, TikTok, Facebook, wallets) have no Add to
+// Home Screen, so the user needs to open the page in a real browser first.
 const InAppSteps = ({ app, onCopy }) => (
   <>
     <h3 className="installSheetTitle">Open WRHSE in Safari first</h3>

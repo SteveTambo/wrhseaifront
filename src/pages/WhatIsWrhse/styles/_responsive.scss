@@ -87,20 +87,15 @@
     }
   }
 
-  // ------------------------------------------------ Wallet hand-off stack
-  // Its own breakpoint rather than a share of the 980px one: two phones
-  // plus the link between them are about 530px wide, and they keep fitting
-  // well past the point where the two-column grids above have given up.
+  // Wallet hand-off stacks at its own breakpoint; the two phones and link
+  // need about 530px.
   @media (max-width: 760px) {
     .wiwHandoffStage {
       flex-direction: column;
     }
 
-    // The link runs top-to-bottom once the phones are stacked, so the rail
-    // and its arrowhead turn with it. Rotating the whole row keeps the
-    // gradient pointing at the destination phone either way.
-    // Stacked, each phone has the column to itself â€” 38vw was sized for
-    // two of them side by side and leaves a mock too small to read here.
+    // Stacked, the link runs top to bottom, so the rail rotates. Each phone
+    // gets the full column; 38vw was for side by side.
     .wiwHandoffPhone {
       width: min(238px, 70vw);
     }

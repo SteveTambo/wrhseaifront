@@ -30,25 +30,17 @@ const STORE_REPORT_REASONS = [
   "Inappropriate content",
 ];
 
-// A single store's own page within the shared marketplace — the "walk
-// into this store" step of the mall analogy. Category/sub-category
-// filtering here is entirely in-page state (same idiom List.jsx already
-// used for maxPrice/sort), not separate routes: a buyer picks a category
-// tile (single-select, like a tab) or a sub-category chip (multi-select)
-// rather than navigating between category pages.
+// A store's page. Category and sub-category filters are page state, not
+// routes: category tiles are single-select, sub-category chips multi-select.
 const Store = () => {
   const { tenantSlug, shareToken } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // null = no cap (nothing sent to List.jsx's maxPrice param) — was
-  // previously a large fixed number (100000) with no UI control at all,
-  // silently sent on every request as a de facto "unlimited" stand-in.
+  // null means no price cap.
   const [maxPrice, setMaxPrice] = useState(null);
   const [sort, setSort] = useState("asc");
-  // Category is single-select (tiles read as tabs — "All" or exactly one
-  // category), unlike sub-categories below, which stay multi-select
-  // checkboxes since there's no tile UI replacing those.
+  // Single category (tiles act as tabs); sub-categories stay multi-select.
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -67,11 +59,9 @@ const Store = () => {
     ? `/store/private/${shareToken}`
     : `/store/${tenantSlug}`;
 
-  // A LOCAL store outside the buyer's own country 404s here exactly like
-  // a nonexistent one (store.controller.js's findOne, deliberately — see
-  // its comment) — the existing storeError branch below already covers
-  // this with no extra UI needed, so this is only about not fetching
-  // before the buyer's country is actually known.
+  // A local store outside the buyer's country returns 404 like a missing
+  // one, which the error branch already handles. Wait for the country before
+  // fetching.
   const [buyerCountry, setBuyerCountry] = useState(undefined);
 
   useEffect(() => {

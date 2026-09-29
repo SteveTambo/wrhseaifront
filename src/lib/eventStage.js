@@ -11,9 +11,8 @@ export const EVENT_STAGE_LABELS = {
 const stageValueOf = (value) =>
   typeof value === "string" ? value.trim().toLowerCase() : "";
 
-// Ticket responses have used both a flattened shape and a nested product
-// shape over time. Keep the label mandatory at the display boundary so a
-// valid ticket cannot silently lose its type when either shape is returned.
+// Tickets arrive flat or with a nested product, so read the stage from
+// either shape.
 /**
  * @param {{ eventStage?: unknown, ticketType?: unknown, product?: { eventStage?: unknown, ticketType?: unknown }, item?: { eventStage?: unknown, ticketType?: unknown } } | null | undefined} ticket
  */

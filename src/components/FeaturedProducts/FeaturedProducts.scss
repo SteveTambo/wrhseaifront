@@ -49,10 +49,8 @@
       scroll-snap-align: start;
     }
 
-    // Only when there is actually something to scroll. `justify-content:
-    // center` on an overflowing flex row makes the leading overflow
-    // unreachable -- you cannot scroll back to the first card -- so it is
-    // applied only in the case where nothing overflows.
+    // Center only when nothing overflows; centering an overflowing row makes
+    // the first cards unreachable.
     &:not(.bottomScrollable) {
       justify-content: center;
     }

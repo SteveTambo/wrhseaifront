@@ -2,29 +2,13 @@ import React from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import "./Verify.scss";
 
-// Where a ticket QR points, and — via the "order" variant on /collect/:code
-// — where a receipt's collection QR points too (see Cart.jsx's
-// PUBLIC_SITE_URL).
+// Landing page for ticket QRs (/verify/:code) and collection QRs
+// (/collect/:code).
 //
-// Deliberately does NOT redeem or collect, and deliberately does not report
-// whether the code is valid. Two reasons, both about who reaches this page:
-//
-//   - The buyer is the most likely visitor. They scan their own ticket out
-//     of curiosity on the way to the venue, and a page that admitted on
-//     load would burn the ticket before they reached the door.
-//   - It is a public URL with the code already in it. Anyone who
-//     photographs a ticket over someone's shoulder can open it, so telling
-//     it whether a code is real would turn this into an oracle for testing
-//     guessed codes — and the redeem/collect endpoints are merchant-only
-//     for exactly that reason.
-//
-// So it stays a dumb carrier: it shows the code, and hands the merchant a
-// deliberate tap through to the authenticated screen where the state
-// change actually happens.
-//
-// One component for both because the page's whole job — show a code, link
-// through — is identical; only the words differ. Two near-identical pages
-// would have drifted the first time one of them was touched.
+// It never redeems and never says whether a code is valid. Buyers often
+// scan their own ticket, which must not use it up, and the URL is public,
+// so validating here would let anyone test guessed codes. It just shows
+// the code and links the merchant to the logged-in screen that acts on it.
 const COPY = {
   ticket: {
     stamp: "ADMIT ONE",
@@ -77,11 +61,12 @@ const Verify = ({ variant = "ticket" }) => {
           )}
 
           <div className="verifyActions">
-            {/* The merchant's route in. Requires a login, so a buyer who
-                taps it lands on the login screen rather than anything that
-                could change their order's state. The code rides along so
-                the stall doesn't retype 22 characters. */}
-            <Link to={copy.href(code || "")} className="verifyBtn verifyBtn--primary">
+            {/* Merchant link; requires login. Carries the code so it doesn't need
+                retyping. */}
+            <Link
+              to={copy.href(code || "")}
+              className="verifyBtn verifyBtn--primary"
+            >
               {copy.action}
             </Link>
             <Link to="/" className="verifyBtn verifyBtn--ghost">

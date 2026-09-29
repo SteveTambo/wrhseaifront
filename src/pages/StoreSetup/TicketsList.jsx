@@ -26,30 +26,17 @@ import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { localStore } from "../../lib/safeStorage";
 
-// Which event a door is currently working, for tenants that run more
-// than one at once (see the eventFilter state below). Per-tenant like
-// StoreSetupLayout's category-skip flag, and for the same reason: it's a
-// standing choice about how THIS merchant's door behaves, not per-visit
-// scratch state.
+// The event this door is working, for tenants running several at once.
+// Stored per tenant because it's a standing setting.
 const eventFilterKey = (tenantSlug) =>
   `wrhse_ticket_event_filter_${tenantSlug}`;
 
-// Ten, not 25: on a phone 25 ticket cards was a long scroll before any page
-// controls appeared at all. The door's own check doesn't depend on this —
-// it looks the scanned code up directly.
+// 10 keeps the list short on a phone. Scanning looks codes up directly.
 const PAGE_SIZE = 10;
-// Waits for a pause in typing before actually querying — a fetch on
-// every keystroke would fire a request per character for no benefit.
 const SEARCH_DEBOUNCE_MS = 350;
 
-// The door list for an event, and the control that admits someone.
-//
-// Built around the one thing that actually happens at a door: a code
-// arrives — scanned off a phone, or typed off a printed ticket when the
-// scan won't focus — and the person holding it needs a yes or a no in
-// under a second. So the check box is the first thing on the page and
-// stays focused, and the answer is a single large banner rather than a
-// row that has to be found in a list.
+// Door list and admission control. The check box stays focused and the
+// result is one large banner, so a scan gets a yes or no at a glance.
 const TicketsList = () => {
   const { tenantSlug } = useStoreSession();
   const currentUser = useSelector(selectCurrentUser);
@@ -57,8 +44,7 @@ const TicketsList = () => {
   const [tickets, setTickets] = useState(null); // null = still loading
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
-  // Kept apart from `error` (used by the archive actions) so its Retry
-  // button only ever means "reload the list".
+  // Separate from `error` (archive actions) so Retry only reloads the list.
   const [loadError, setLoadError] = useState(null);
   const [filter, setFilter] = useState("ALL");
   const [stageFilter, setStageFilter] = useState("ALL");
@@ -82,27 +68,18 @@ const TicketsList = () => {
   // { kind: "admitted" | "used" | "unknown" | "error", message, ticket }
   const [result, setResult] = useState(null);
   const [undoing, setUndoing] = useState(false);
-  // A stray tap on Undo immediately un-admits a real guest with zero
-  // recovery — redeem is deliberately unforgiving (see redeemTicket's
-  // comment), so undoing it by accident is not a small mistake at a
-  // real door. Confirmed before it runs, same as OrdersList's
-  // mark-delivered.
+  // Undo un-admits a guest immediately, so confirm first.
   const [confirmingUndo, setConfirmingUndo] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
-  // Resolved once, not per render: the answer can't change mid-session and
-  // it gates whether the Scan button exists at all.
+  // Can't change mid-session.
   const [scanSupported] = useState(isScanSupported);
 
   useEffect(() => {
     markMerchantActivitySeen("tickets", currentUser?.id);
   }, [currentUser?.id]);
 
-  // Every distinct event this tenant has ever sold tickets for —
-  // independent of the current page/filter/search, since it drives the
-  // picker's own options rather than being derived from whatever page
-  // happens to be loaded. Fetched once; a brand new event won't appear
-  // here until the page is reloaded, which is an acceptable gap for a
-  // back-office screen.
+  // Every event this tenant has sold tickets for, independent of the
+  // current page. Loaded once; new events appear after a reload.
   const [events, setEvents] = useState([]);
   useEffect(() => {
     fetchTicketEvents()
@@ -113,16 +90,11 @@ const TicketsList = () => {
       .catch(() => setAdmitters([]));
   }, []);
 
-  // "ALL" (the default) never blocks anything and shows every event —
-  // only a tenant that deliberately narrows this to one event gets the
-  // list filtered to it and the mismatch check below, so a single-event
-  // tenant sees zero change in behaviour.
+  // "ALL" (default) shows everything and skips the event mismatch check.
   const [eventFilter, setEventFilter] = useState(() =>
     localStore.get(eventFilterKey(tenantSlug), "ALL"),
   );
-  // A code that resolved to a DIFFERENT event than the one selected
-  // above. Set before redeeming, not after — the whole point is to
-  // catch it before the ticket gets consumed.
+  // Set before redeeming so a ticket for the wrong event is caught first.
   // { code, ticket } | null
   const [eventMismatch, setEventMismatch] = useState(null);
   const [admittingAnyway, setAdmittingAnyway] = useState(false);
@@ -130,17 +102,13 @@ const TicketsList = () => {
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
 
-  // Which ticket's history panel is open, and what it holds once loaded.
-  // One at a time, fetched on demand — most tickets are never opened, so
-  // there's no reason to pull every ticket's events on page load.
+  // History for one ticket at a time, loaded on demand.
   const [openHistoryCode, setOpenHistoryCode] = useState(null);
   const [historyState, setHistoryState] = useState(null); // { loading, events, error }
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Debounce the typed search into the value that actually drives the
-  // fetch below, and drop back to page 1 — staying on page 4 of a new,
-  // much shorter result set would just show an empty page.
+  // Debounce the search and go back to page 1.
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -149,9 +117,8 @@ const TicketsList = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Only the newest request may update the list. Typing a search or paging
-  // quickly overlaps requests, and an older, slower response landing last
-  // would otherwise show a different search or page than the one on screen.
+  // Only the newest request may update the list, so a slow earlier
+  // response can't overwrite a newer search or page.
   const loadRequestRef = useRef(0);
 
   const load = () => {
@@ -187,9 +154,8 @@ const TicketsList = () => {
       .catch((err) => {
         if (!isCurrent()) return;
         const status = Number(err?.response?.status);
-        // Never show a server failure as "no tickets": at the door that
-        // reads as "this person has no ticket". Keep whatever list is
-        // already on screen and say plainly that it couldn't refresh.
+        // Don't show a server failure as an empty list: at the door that reads
+        // as "no ticket". Keep the current list and show an error.
         if (!err?.response || (Number.isFinite(status) && status >= 500)) {
           setLoadError(
             "Tickets couldn't be loaded right now. Nothing has changed on your tickets — try again in a moment.",
@@ -207,13 +173,9 @@ const TicketsList = () => {
 
   useEffect(load, [appliedFilters, filterRequest, search, page]);
 
-  // Arriving from /verify/:code — the merchant scanned a ticket with their
-  // phone's own camera app, landed on the public page and tapped through to
-  // admit it. Prefill rather than auto-admit: admitting is irreversible
-  // enough to want a deliberate tap, and a link can be opened by accident.
-  //
-  // The param is cleared immediately so a refresh, or a back-navigation
-  // later in the shift, doesn't silently repopulate a stale code.
+  // Arrived from /verify/:code via the phone's camera app. Prefill instead
+  // of admitting, since admission can't be undone casually. The param is
+  // cleared so a refresh doesn't bring the code back.
   useEffect(() => {
     const fromLink = searchParams.get("code");
     if (!fromLink) return;
@@ -221,22 +183,15 @@ const TicketsList = () => {
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // A scanner that reads the QR gives back the whole verify URL, and
-  // someone reading a printed ticket types just the code. Accept either
-  // rather than making the person at the door work out which is wanted.
+  // Accept a scanned verify URL or a typed code.
   const normalise = (raw) => {
     const value = raw.trim();
     const match = value.match(/\/verify\/([^/?#\s]+)/);
     return match ? match[1] : value;
   };
 
-  // The actual admission call — split out of checkCode so the "wrong
-  // event, admit anyway?" confirmation path can call the exact same
-  // logic as a clean scan, rather than a second copy that could drift.
-  // Reloads the current page afterward rather than patching `tickets`
-  // locally: status/event/search are now applied server-side, so a
-  // ticket that just changed status may need to move onto or off of the
-  // page entirely — something a local splice can't do correctly.
+  // Shared by a normal check and the "wrong event, admit anyway" path.
+  // Reloads the page afterwards because filters are applied server-side.
   const admit = async (code) => {
     setChecking(true);
     setResult(null);
@@ -267,18 +222,12 @@ const TicketsList = () => {
     }
   };
 
-  // Split out of the submit handler so the camera can drive the exact same
-  // path as a typed code — one place decides what admitting means, so the
-  // two entry points can't drift into behaving differently.
+  // Used by both the typed code and the camera.
   const checkCode = async (raw) => {
     if (checking) return;
 
     const code = normalise(raw);
     if (!code) {
-      // A scanned QR that decodes to an empty/unparseable value used to
-      // hit this same guard and silently do nothing — the scanner
-      // dialog had already closed, so the merchant was left looking at
-      // the plain form with zero feedback about what just happened.
       setResult({
         kind: "unknown",
         message: "That didn't look like a valid ticket code.",
@@ -286,11 +235,8 @@ const TicketsList = () => {
       return;
     }
 
-    // Only a tenant that has actually picked an event runs this check —
-    // "ALL" is the default and behaves exactly as before. A failed
-    // lookup here (404, network) doesn't block anything: it just falls
-    // through to admit(), which surfaces the real error through the
-    // one path that already handles it.
+    // Only when an event is selected. A failed lookup falls through to
+    // admit(), which reports the real error.
     if (eventFilter !== "ALL") {
       setChecking(true);
       try {
@@ -345,17 +291,13 @@ const TicketsList = () => {
       );
   };
 
-  // The scanner hands back whatever the QR encoded — a full verify URL —
-  // and normalise() inside checkCode pulls the code out of it, exactly as
-  // it already does for a scanner gun that types the link into the box.
+  // The scanner returns the verify URL; normalise() extracts the code.
   const handleScanned = (value) => {
     setScannerOpen(false);
     checkCode(value);
   };
 
-  // Undo is offered only straight after an admission, while the person is
-  // still at the door — that's when a mis-scan is recoverable and anyone
-  // remembers what happened.
+  // Offered only right after an admission.
   const handleUndo = async () => {
     if (!result?.ticket?.code || undoing) return;
     setUndoing(true);
@@ -539,9 +481,7 @@ const TicketsList = () => {
             autoCorrect="off"
             spellCheck="false"
           />
-          {/* Only where the platform can actually decode a QR — offering a
-              Scan button that opens a camera and then never reads anything
-              is worse than not offering one. */}
+          {/* Only where the device can decode QR codes. */}
           {scanSupported && (
             <button
               type="button"

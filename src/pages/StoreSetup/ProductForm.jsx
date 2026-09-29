@@ -28,16 +28,10 @@ import "./ProductForm.scss";
 const CLOUD_NAME = config.cloudinaryCloudName;
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
-// Which area's stores sell events. The stage selector below replaces the
-// listing-type one for these, because "Featured" and "Trending" say
-// nothing useful about a ticket - what a buyer needs to know is where the
-// sale has got to.
+// Event listings get a ticket-stage selector instead of the listing type,
+// since "Featured" or "Trending" means nothing for a ticket.
 const EVENTS_AREA_SLUG = "events";
 
-// Small inline line-icons for the form's section headers — same idea as
-// Cradle's newPostPage.jsx icon set, redrawn here so this file has no
-// dependency on Cradle's component. Kept local since this is the only
-// place in WRHSE that needs this exact set.
 const emptyForm = {
   title: "",
   description: "",
@@ -76,11 +70,8 @@ function productFormReducer(state, action) {
 const dateInputValue = (value) =>
   value ? new Date(value).toISOString().slice(0, 10) : "";
 
-// One-page create/edit form, laid out like Cradle's newPostPage.jsx:
-// a scrollable form card on the left, an image side panel on the right.
-// Native-input validation (form.reportValidity()) handles every plain
-// field; images are checked separately since UploadWidget's state lives
-// outside the native form.
+// Create/edit form: form card on the left, image panel on the right.
+// Images are validated separately because UploadWidget keeps its own state.
 const ProductForm = () => {
   const { tenantSlug } = useStoreSession();
   const navigate = useNavigate();
@@ -88,52 +79,35 @@ const ProductForm = () => {
   const isEditMode = Boolean(id);
 
   const [form, dispatchForm] = useReducer(productFormReducer, emptyForm);
-  // Whether the store is in the Events area at all, from its own profile.
-  // The product itself has no area; whether IT is an event listing also
-  // depends on its ticked categories -- see isEventListing below. null
-  // while unknown, so the selector doesn't flip from one kind to the other
-  // after the profile arrives.
+  // Whether the store is in the Events area. null until the profile loads,
+  // so the stage selector doesn't flicker.
   const [isEventsStore, setIsEventsStore] = useState(null);
   const [isPublicStore, setIsPublicStore] = useState(null);
   const [storeLookupFailed, setStoreLookupFailed] = useState(false);
-  // The store's areas, from the same profile lookup: a store in several
-  // picks categories through a toggle per area (CategoryPicker.jsx).
+  // Multi-area stores pick categories per area (CategoryPicker.jsx).
   const [storeAreas, setStoreAreas] = useState([]);
-  const [images, setImages] = useState([]); // [img, img2] — Cloudinary secure_urls
+  const [images, setImages] = useState([]); // Cloudinary secure_urls
   const [categories, setCategories] = useState([]);
-  // Which area each category is filed under is what decides whether a
-  // multi-area store's product is an event listing (see isEventListing).
+  // Needed to tell whether a multi-area store's product is an event listing.
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
-  // Edit mode: whether the product was already an event listing when
-  // loaded. Keeps an uncategorised ticket a ticket (see isEventListing),
-  // rather than an unrelated edit silently clearing its stage.
+  // Keeps an already-ticketed product a ticket, so an unrelated edit can't
+  // clear its stage.
   const [wasEventListing, setWasEventListing] = useState(false);
   const [subCategories, setSubCategories] = useState([]);
   const [isLoadingProduct, setIsLoadingProduct] = useState(isEditMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  // True between UploadWidget's "upload-added" and "success"/"close"
-  // events — without this, nothing stopped Add Product from being
-  // clicked while a photo was still mid-upload, saving the listing with
-  // no image and silently dropping whatever the merchant had just
-  // picked. See UploadWidget.jsx's own comment for why "close" (fires
-  // no matter how the widget session ends) is what makes this safe
-  // rather than a way to get the form permanently stuck.
+  // Set from UploadWidget's upload-added until success/close, so the form
+  // can't be saved while a photo is still uploading.
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Regenerated (not just generated once) — see handleSubmit's catch
-  // block for why. See wrhseapi's lib/idempotentCreate.js for how this
-  // is used. Only relevant in create mode; updateProduct isn't a
-  // create, so it's never sent there.
+  // Create mode only. Regenerated after a failed submit; see handleSubmit.
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
   );
 
-  // Safety net, not the primary mechanism — Cloudinary's "close" event
-  // should always clear isUploadingImage on its own (see UploadWidget's
-  // comment). This just guarantees the submit button can never be stuck
-  // disabled forever if that event is ever missed for some reason this
-  // wasn't tested against.
+  // Fallback in case Cloudinary's close event is missed, so the submit
+  // button can't stay disabled.
   useEffect(() => {
     if (!isUploadingImage) return;
     const timeoutId = setTimeout(() => setIsUploadingImage(false), 90000);
@@ -150,9 +124,8 @@ const ProductForm = () => {
         setSubCategories(subs);
         setCategoriesLoaded(true);
       })
-      // Not marked loaded on failure: for a store in Events and other areas
-      // that leaves isEventListing unknown, and submit blocked, rather than
-      // guessing "not a ticket" for what might be one.
+      // Leave categories unloaded on failure: submit stays blocked rather than
+      // guessing the product isn't a ticket.
       .catch((err) => setError(err.message || "Could not load categories."));
   }, [tenantSlug]);
 
@@ -165,36 +138,26 @@ const ProductForm = () => {
         setIsEventsStore(areas.some((a) => a.slug === EVENTS_AREA_SLUG));
         setIsPublicStore(store?.isPublic === true);
       })
-      // A merchant who hasn't set a profile yet legitimately has no area,
-      // so falling back to "not an events store" is right for them. But a
-      // network failure lands here too, and for an events merchant that
-      // would silently save a listing with no ticket stage — which sells
-      // fine and then admits nobody. Flagged so the form can say so rather
-      // than quietly producing a broken listing.
+      // No profile yet means no area, which is fine. A network failure also
+      // lands here, so flag it: an events listing saved without a stage would
+      // sell but mint no tickets.
       .catch(() => {
         setStoreLookupFailed(true);
         setIsEventsStore(false);
       });
   }, []);
 
-  // Whether this product is an event listing. That decides the ticket
-  // stage, and so whether a sale mints tickets. Every listing of an
-  // Events-only store is one, as before. A store in Events and other areas
-  // lists a ticket when one of its ticked categories is filed under
-  // Events: a ticket stage on its Hoodies would be misleading, and saving
-  // one would mint tickets for them. With no category ticked at all, a new
-  // product isn't a ticket, but one that already was stays one: it shows
-  // on the Events page regardless, and an unrelated edit clearing its stage
-  // would leave it selling without minting tickets. null while that can't
-  // be told yet (profile or categories still loading); submit waits on it.
+  // Decides the ticket stage, and so whether a sale mints tickets.
+  // - Events-only store: always an event listing.
+  // - Multi-area store: only when a ticked category is under Events.
+  // - No categories ticked: keeps whatever it was before.
+  // null while the profile or categories are loading; submit waits.
   let isEventListing;
   if (isEventsStore === null) {
     isEventListing = null;
   } else if (!isEventsStore) {
-    // A failed profile lookup lands here too (see its catch above). For a
-    // product that was already a ticket, "not an events store" is a guess,
-    // and saving on it cleared the stage -- the ticket then sold without
-    // minting tickets. Keep what it was instead.
+    // The profile lookup failed, so keep the previous answer rather than
+    // clearing an existing ticket's stage.
     isEventListing = storeLookupFailed ? wasEventListing : false;
   } else if (storeAreas.length <= 1) {
     isEventListing = true;
@@ -216,15 +179,9 @@ const ProductForm = () => {
   useEffect(() => {
     if (!isEditMode) return;
     const controller = new AbortController();
-    // React Router doesn't remount this component just because :id
-    // changes between two matches of the same route (e.g. SPA
-    // back/forward between /products/1/edit and /products/2/edit) — so
-    // without resetting this here, the OLD product's fields stayed
-    // rendered and editable (isLoadingProduct was already false from the
-    // previous id) during the window before the new fetch resolved. A
-    // submit in that window sent the previous product's field values
-    // against the new id. Setting this back to true re-shows the
-    // skeleton below until the new product has actually loaded.
+    // The route doesn't remount when :id changes, so show the skeleton again
+    // until the new product loads. Otherwise a submit could send the previous
+    // product's fields against the new id.
     setIsLoadingProduct(true);
     setError("");
     fetchMyProducts()
@@ -293,12 +250,8 @@ const ProductForm = () => {
       return;
     }
 
-    // isEventListing is null until the store profile (and, for a store in
-    // Events and other areas, the categories) arrive, and the fields below
-    // read it as a plain boolean — so submitting during that window saved
-    // eventStage: null on what should have been a ticket. The selector
-    // isn't rendered yet either, so nothing looked wrong: the listing sold
-    // and then minted no tickets. Wait for the answer instead of guessing.
+    // Don't save until we know whether this is an event listing, or a
+    // ticket could be saved with no stage.
     if (isEventListing === null) {
       setError("Still loading your store details. Try again in a moment.");
       return;
@@ -308,28 +261,18 @@ const ProductForm = () => {
       return;
     }
 
-    // Nothing previously blocked this: a merchant could pick a photo and
-    // click Add Product before Cloudinary's upload actually finished,
-    // saving the listing with no image and no indication the photo they
-    // just chose never made it in.
     if (isUploadingImage) {
       setError("Still uploading your photo. Try again in a moment.");
       return;
     }
 
-    // HTML's native `required` doesn't trim whitespace, so a title of
-    // "   " passes reportValidity() above — the server catches it, but
-    // only after a full round trip and an "Adding…" spinner for what
-    // looked like valid input.
+    // `required` accepts whitespace-only input.
     if (!form.title.trim()) {
       setError("Title is required.");
       return;
     }
 
-    // Same reasoning: the supplier wallet field's `required` only
-    // renders/applies when isConsignment is checked, but a single space
-    // still satisfies it. A consignment item with no real wallet is a
-    // listing flagged for a payout that has nowhere to go.
+    // Same for the supplier wallet: a consignment payout needs a real address.
     if (form.isConsignment && !form.supplierWallet.trim()) {
       setError("A supplier wallet is required for a consignment item.");
       return;
@@ -354,16 +297,12 @@ const ProductForm = () => {
           title: form.title,
           description: form.description,
           price: form.price === "" ? null : Number(form.price),
-          // Number(), not parseInt() — parseInt silently truncates "5.5" to
-          // 5 with no warning to the merchant. Sending the real value lets
-          // the server's own quantity.int() reject it properly instead.
+          // Number() rather than parseInt(), so "5.5" reaches the server and is
+          // rejected instead of silently becoming 5.
           quantity: form.quantity === "" ? null : Number(form.quantity),
           acceptedPaymentMethods: form.acceptedPaymentMethods,
-          // An event listing sets a stage and leaves the listing type at its
-          // default; every other listing does the reverse. Both are sent on
-          // every write (rather than one being omitted) so a product that
-          // stops being an event (its Events category unticked, or its store
-          // leaving Events) has its stale stage cleared, not left behind.
+          // Send both fields on every write so a product that stops being an event
+          // has its old stage cleared.
           type: isEventListing
             ? "normal"
             : isPublicStore === true
@@ -402,19 +341,9 @@ const ProductForm = () => {
         err?.response?.data?.message ||
           `Could not ${isEditMode ? "update" : "create"} this product.`,
       );
-      // Create only: a "failed" request might have actually succeeded
-      // server-side (the response just never made it back — a network
-      // drop, not a rejection) under the OLD idempotencyKey. If the
-      // merchant then edits a field and resubmits while still reusing
-      // that key, wrhseapi's idempotentCreate finds the first attempt's
-      // row and returns IT unchanged with a 200 — silently discarding
-      // the edit, with no error shown, since ProductForm never inspects
-      // the response body. A fresh key on any failure means a retry is
-      // always treated as a new attempt: this trades a rare duplicate
-      // product (only possible if the first attempt truly did succeed
-      // AND the merchant resubmits with no edits at all) for the much
-      // worse failure mode of silently losing a correction with no sign
-      // anything went wrong.
+      // The failed request may still have succeeded server-side. Reusing its
+      // key would make a corrected resubmit return the original product and
+      // drop the edit, so start a new attempt. The cost is a rare duplicate.
       if (!isEditMode) setIdempotencyKey(crypto.randomUUID());
     } finally {
       setIsSubmitting(false);
@@ -569,10 +498,7 @@ const ProductForm = () => {
             }}
             onUpload={(url) => setImages((prev) => [...prev, url])}
             onUploadStateChange={setIsUploadingImage}
-            // Unlike ImageField's pairing of a URL TextField + this
-            // widget, this image section has no URL input at all — the
-            // widget's default "paste a URL above" fallback text would
-            // point at a field that doesn't exist here.
+            // No URL field here, so hide the widget's "paste a URL above" hint.
             hasUrlFallback={false}
           />
         )}

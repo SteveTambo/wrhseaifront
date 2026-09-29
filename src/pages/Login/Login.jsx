@@ -30,11 +30,8 @@ const Login = () => {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // A correct password no longer logs the user in directly — it only
-  // triggers a login-code email. This flips the card to an inline
-  // "enter the code" field; the cookie is set only once that code is
-  // verified below. Deliberately NOT a separate page reached via an
-  // emailed link: that meant leaving the app on every single login.
+  // A correct password sends a login code; the cookie is set once it's
+  // verified. The code is entered inline so login stays in the app.
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(null);
@@ -152,7 +149,7 @@ const Login = () => {
                 autoComplete="one-time-code"
                 slotProps={{ htmlInput: { maxLength: 6 } }}
                 required
-                // Focus deliberately moves to the code field when this step appears.
+                // Move focus to the code field when this step appears.
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
               />

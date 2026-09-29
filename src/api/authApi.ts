@@ -11,18 +11,11 @@ export interface MessageResponse {
 }
 import { http as authClient } from "./httpClient";
 
-// Uses the shared wrhseapi client (see ./httpClient.ts) — same baseURL,
-// withCredentials, and interceptor stack (retry/normalize/session-expiry)
-// as every other authenticated call. withCredentials is what makes the
-// httpOnly `token` cookie login/register set get sent back on every later
-// request (account/webthree calls) — see makeRequest.js's comment for why
-// there's no client-held JWT anymore. Kept as a local `authClient` alias
-// so the calls below don't need renaming.
+// Shared wrhseapi client (httpClient.ts). withCredentials sends the
+// httpOnly auth cookie.
 
-// POST /api/auth/register — creates the account (hashed password, stored
-// in wrhseapi's own User table) but does NOT set the auth cookie — the
-// address still has to be confirmed. Returns { message }; the caller
-// should show a "check your email" state, not treat this as logged in.
+// POST /api/auth/register. Doesn't log in: the email must be confirmed
+// first. Returns { message }.
 export async function signup({
   username,
   email,
@@ -57,11 +50,8 @@ export async function checkSignupAvailability({
   return data;
 }
 
-// POST /api/auth/login — identifier can be username OR email. A correct
-// password no longer sets the auth cookie itself: it only triggers a
-// login-code email. Returns { message }; the caller should show an
-// inline "enter the code we emailed you" field, not navigate away — the
-// cookie is set later by verifyLoginOtp, once that code is submitted.
+// POST /api/auth/login with a username or email. A correct password sends
+// a login code; verifyLoginOtp sets the cookie. Returns { message }.
 export async function login({
   identifier,
   password,
@@ -76,9 +66,8 @@ export async function login({
   return data;
 }
 
-// POST /api/auth/confirm-email — `code` is the 6-digit code from the
-// confirmation email. Returns { message }. Does not log the user in —
-// route them to /login afterward.
+// POST /api/auth/confirm-email with the 6-digit code. Doesn't log in;
+// send the user to /login.
 export async function confirmEmail({
   email,
   code,
@@ -96,9 +85,8 @@ export async function confirmEmail({
   return data;
 }
 
-// POST /api/auth/verify-login — `code` is the 6-digit code from the
-// login email. This is the call that actually sets the auth cookie.
-// Returns { id, username, email, createdAt }.
+// POST /api/auth/verify-login with the emailed code. Sets the auth cookie
+// and returns { id, username, email, createdAt }.
 export async function verifyLoginOtp({
   identifier,
   code,
@@ -118,10 +106,8 @@ export async function logout() {
   return data;
 }
 
-// POST /api/auth/forgot-password — always resolves { message } regardless
-// of whether the email belongs to an account (anti-enumeration) — the
-// caller should show the same message either way rather than branching
-// on the response.
+// POST /api/auth/forgot-password. Always returns the same { message } to
+// avoid revealing which emails have accounts.
 export async function forgotPassword({ email }: { email: string }) {
   const { data } = await authClient.post<MessageResponse>(
     "/auth/forgot-password",
@@ -130,10 +116,8 @@ export async function forgotPassword({ email }: { email: string }) {
   return data;
 }
 
-// POST /api/auth/reset-password — `token` is from the emailed link's
-// ?token= query param (see wrhseapi/lib/clientUrl.js + auth.controller.js
-// for how that link gets built). Does NOT log the user in automatically
-// (unlike Strapi's built-in flow) — the caller should route to /login.
+// POST /api/auth/reset-password with the ?token= from the emailed link.
+// Doesn't log in; send the user to /login.
 export async function resetPassword({
   token,
   password,

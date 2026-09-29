@@ -1,20 +1,11 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// Product/store images are uploaded straight to Cloudinary as plain URL
-// strings (see UploadWidget.jsx) and, until now, rendered with that raw
-// secure_url everywhere — a photo uploaded at, say, 3000px wide was sent
-// to a 200px-wide product card at full resolution, on every card, on
-// every page load. Cloudinary can resize/reformat on the fly by URL, so
-// this inserts that transform rather than requiring a re-upload.
-//
-// A merchant can also paste an arbitrary image URL instead of using the
-// widget (UploadWidget's "paste a URL above" fallback) — those aren't
-// Cloudinary URLs and can't take a transform segment, so this has to
-// leave anything that isn't recognizably a Cloudinary upload URL alone.
+// Adds a resize transform to Cloudinary URLs so a 3000px upload isn't sent
+// to a 200px card. Non-Cloudinary URLs (pasted by merchants) are returned
+// unchanged.
 const CLOUDINARY_UPLOAD_MARKER = "/upload/";
 
-// width: the image's actual rendered CSS width — pass 2x that for a
-// crisp result on high-DPI screens, since Cloudinary's `w_` is a hard
-// pixel cap, not a CSS size.
+// width: the rendered CSS width, doubled for high-DPI screens. Cloudinary's
+// w_ is a pixel cap.
 export function cloudinaryUrl(url, width) {
   if (!url || !width) return url;
 

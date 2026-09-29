@@ -10,8 +10,7 @@
   }
 
   h2 {
-    flex: 0 0 100%; // Own full-width row — otherwise it's just the
-    // first flex item and shares a line with the first chip below.
+    flex: 0 0 100%; // Own row, not sharing a line with the first chip.
     font-weight: 700;
     font-size: 0.78rem;
     text-transform: uppercase;
@@ -20,12 +19,8 @@
     margin-bottom: 16px;
   }
 
-  // Native checkboxes/radios read as dated browser chrome — traded for
-  // pill "chip" toggles instead: the raw input stays in the DOM (still
-  // keyboard/screen-reader operable, still what actually holds checked
-  // state) but is visually hidden, and its sibling <label> becomes the
-  // clickable chip. `input:checked + label` drives the filled/active
-  // look.
+  // Chip toggles: the input is visually hidden but still holds the state
+  // and stays accessible; `input:checked + label` styles the chip.
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -64,13 +59,18 @@
       padding: 9px 16px;
       cursor: pointer;
       user-select: none;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease;
 
       &::before {
         content: "";
         width: 0;
         opacity: 0;
-        transition: width 0.16s ease, opacity 0.16s ease;
+        transition:
+          width 0.16s ease,
+          opacity 0.16s ease;
       }
 
       @media (hover: hover) {
@@ -109,9 +109,7 @@
     color: var(--color-ink);
   }
 
-  // Custom range thumb/track — the native control reads as dated
-  // browser chrome here just like checkboxes/radios did above, so it
-  // gets the same black-accent treatment as the chip toggles.
+  // Custom slider to match the chips.
   .priceFilterSlider {
     -webkit-appearance: none;
     appearance: none;

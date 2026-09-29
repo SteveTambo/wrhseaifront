@@ -9,15 +9,12 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 
-// Fired by StoreProfileForm after a save, so StoreSetupLayout's compact
-// status — loaded once, above the tabs — changes without a reload.
+// Dispatched after a profile save so StoreSetupLayout's status updates.
 export const STORE_SAVED_EVENT = "wrhse:store-saved";
 
-// Where a store stands with review, from the merchant's side. Mirrors
-// wrhseapi's lib/storeReview.js: a public store is reviewed before it's
-// listed; a private one isn't listed at all, so it's approved on save; and an
-// admin rejection blocks setup until the merchant completes recovery or an
-// admin makes another decision.
+// A store's review state (mirrors wrhseapi's lib/storeReview.js). Public
+// stores are reviewed before listing, private ones are approved on save,
+// and a rejection blocks setup until recovery or a new admin decision.
 export function reviewStateOf(store) {
   if (!store?.status) return null;
   if (store.status === "REJECTED") return "rejected";
@@ -118,8 +115,7 @@ function trackerSteps(state, store) {
   ];
 }
 
-// A storefront in a tinted disc, with the state's own icon as a badge on
-// its corner — recognisable at a glance before any text is read.
+// Storefront icon in a tinted disc with the state's badge.
 function StatusGraphic({ state, size }) {
   const Badge = STATES[state].icon;
   return (

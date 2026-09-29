@@ -339,9 +339,10 @@
       // replaced by, and buried the content the question was about - the
       // product being asked about should stay visible behind it.
       //
-      // 58dvh still shows several exchanges before scrolling; min-height
-      // keeps it usable on a short/landscape screen where 58% is tiny.
-      height: 58dvh;
+      // Keep the page visible behind the chat and avoid a large empty
+      // message area before the conversation starts. Messages scroll as
+      // the exchange grows.
+      height: 46dvh;
       // Kept low deliberately: min-height beats max-height in the CSS
       // cascade, so a floor set too high would win against the clamp below
       // and push the panel back off the top of a short (landscape) screen -

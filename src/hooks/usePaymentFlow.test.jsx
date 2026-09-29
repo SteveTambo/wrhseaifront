@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
     sendRawTransaction: vi.fn(),
     confirmTransaction: vi.fn(),
     getSignatureStatuses: vi.fn(),
+    getBlockHeight: vi.fn(),
+    getTransaction: vi.fn(),
   },
 }));
 
@@ -79,7 +81,10 @@ function settlePayment() {
   mocks.transaction.mockImplementation(() => ({
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
-  mocks.connection.getLatestBlockhash.mockResolvedValue({ blockhash: "fresh" });
+  mocks.connection.getLatestBlockhash.mockResolvedValue({
+    blockhash: "fresh",
+    lastValidBlockHeight: 100,
+  });
   mocks.connection.confirmTransaction.mockResolvedValue({
     value: { err: null },
   });
@@ -265,12 +270,61 @@ describe("usePaymentFlow", () => {
       intentId: "intent-1",
       signature: "signature-unknown",
       checkoutToken: "private-checkout-token",
+      lastValidBlockHeight: 100,
     });
 
     await act(async () => result.current.pay(payArgs()));
 
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     expect(result.current.error).toMatch(/still being checked/i);
+  });
+
+  it("releases an expired payment before a new checkout attempt", async () => {
+    mocks.get.mockResolvedValue({ data: { status: "created" } });
+    mocks.connection.getSignatureStatuses.mockResolvedValue({ value: [null] });
+    mocks.connection.getBlockHeight.mockResolvedValue(200);
+    mocks.connection.getTransaction.mockResolvedValue(null);
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    sessionStorage.setItem(
+      "wrhse.pending-payment.checkout",
+      JSON.stringify({
+        intentId: "old-intent",
+        signature: "old-signature",
+        lastValidBlockHeight: 100,
+        savedAt: Date.now(),
+      }),
+    );
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(result.current.error).toMatch(/did not complete/i);
+    expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledOnce();
+  });
+
+  it("notices a completed pending payment when checkout remounts", async () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.checkout",
+      JSON.stringify({ intentId: "paid-intent", signature: "paid-signature" }),
+    );
+    mocks.get.mockResolvedValue({ data: { status: "completed" } });
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await waitFor(() =>
+      expect(result.current.error).toMatch(/payment completed/i),
+    );
+    expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 
   it("retries with a fresh blockhash when the wallet fails to simulate before signing", async () => {
@@ -362,6 +416,8 @@ describe("usePaymentFlow", () => {
     expect(mocks.recordOrder).toHaveBeenLastCalledWith(
       expect.objectContaining({ checkoutToken: "private-checkout-token" }),
     );
+    expect(mocks.recordOrder).toHaveBeenCalledTimes(2);
+    expect(mocks.post).toHaveBeenCalledTimes(2);
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
   });
 

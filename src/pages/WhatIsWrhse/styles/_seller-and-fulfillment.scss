@@ -1,0 +1,464 @@
+.whatIsWrhse {
+  .wiwSection--sellers {
+    background: #fafafa;
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .wiwSellerActions {
+    margin-top: 28px;
+  }
+
+  // -------------------------------------------- Store visibility (public/private)
+  // Sits between --sellers and --fees. Grey background so it alternates
+  // with the white --sellers block above it, matching the existing
+  // --solana/#fafafa / --assistant/white / --sellers/#fafafa rhythm.
+  .wiwSection--storeVisibility {
+    background: #fafafa;
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // Two columns — Public | divider | Private — at normal width; stacks
+  // to one column on phones where the cards already reflow via auto-fit.
+  .wiwStoreVisGrid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wiwStoreVisSide {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  // "Public store" / "Private store" heading label above each column.
+  // Uses the kicker type treatment: same family, same caps, just the
+  // colour distinguishes the two.
+  .wiwStoreVisLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+
+    &--private {
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  // A 1px vertical rule between the two halves. Transparent at the ends
+  // so it fades rather than hard-stopping at the card edges.
+  .wiwStoreVisDivider {
+    align-self: stretch;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-marketing-border) 15%,
+      var(--color-marketing-border) 85%,
+      transparent
+    );
+  }
+
+  // The card grid inside each side. Locks to a single column so cards
+  // stack vertically rather than running side-by-side within the half —
+  // the outer grid already provides the two-up comparison layout.
+  .wiwFeatureGrid--vis {
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+
+  // ------------------------------------------------------------------ Fees
+  // White, so it separates from the grey --sellers section directly above
+  // it rather than reading as more of the same block.
+  .wiwSection--fees {
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // Two cards, not the auto-fit .wiwFeatureGrid — this is a deliberate
+  // 99/1 pair and should stay a pair at every width rather than reflowing
+  // into a row of four or collapsing the comparison.
+  .wiwFeeSplit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .wiwFeeCard {
+    padding: 30px 28px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 18px;
+    background: var(--color-paper);
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+
+    // The seller's share is the headline of the section, so it carries the
+    // accent and the platform's 1.6% is deliberately the quieter of the two.
+    &--you {
+      border-color: rgba(108, 60, 233, 0.28);
+      background:
+        radial-gradient(
+          120% 140% at 0% 0%,
+          rgba(108, 60, 233, 0.07),
+          transparent 60%
+        ),
+        var(--color-paper);
+
+      .wiwFeeNum {
+        color: var(--color-accent);
+      }
+    }
+
+    &--us .wiwFeeNum {
+      color: var(--color-marketing-ink);
+    }
+  }
+
+  .wiwFeeNum {
+    display: block;
+    margin-bottom: 6px;
+    font-size: clamp(38px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wiwFeeNote {
+    max-width: 820px;
+    margin: 22px auto 0;
+
+    p {
+      margin: 0;
+      padding: 16px 18px;
+      border: 1px dashed var(--color-marketing-border);
+      border-radius: 14px;
+      background: #fafafa;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  // ------------------------------------------------------ Events / the door
+  // Grey, so it separates from the white --fees section directly above it.
+  .wiwSection--door {
+    background: #fafafa;
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // Solid accent fill rather than the quiet left-border treatment
+  // .wiwNote uses elsewhere — this one line is meant to be the loudest
+  // thing in the section, not a footnote to it.
+  .wiwDoorHighlight {
+    display: block;
+    max-width: 62ch;
+    margin: 22px auto 0;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: var(--color-accent);
+    color: var(--color-paper);
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-weight: 600;
+
+    strong {
+      font-weight: 800;
+    }
+  }
+
+  // Ticket on the left, steps on the right. Below the tablet breakpoint
+  // this collapses to one column (see the 980px block).
+  .wiwDoorGrid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .wiwTicketFigure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    // Holds the ticket in view while the five steps scroll past it — every
+    // one of them is about this object.
+    position: sticky;
+    top: 90px;
+  }
+
+  .wiwTicketSvg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    // A ticket is a physical thing; the lift is what stops it reading as a
+    // flat diagram sitting on the section background.
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.13);
+  }
+
+  .wiwTicketCaption {
+    font-size: 12px;
+    color: var(--color-marketing-muted);
+    text-align: center;
+  }
+
+  .wiwTeamGrid {
+    display: grid;
+    grid-template-columns: minmax(280px, 520px) minmax(260px, 1fr);
+    gap: clamp(28px, 5vw, 70px);
+    align-items: center;
+    max-width: 1000px;
+    margin: 64px auto 0;
+    padding: 28px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 22px;
+    background: var(--color-paper);
+  }
+
+  .wiwTeamFigure {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .wiwTeamScanSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.11);
+  }
+
+  .wiwTeamCopy {
+    h3 {
+      margin: 8px 0 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--color-marketing-muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    ul {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--color-marketing-muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+
+    strong {
+      color: var(--color-marketing-ink);
+    }
+  }
+
+  // ------------------------------------------------ Pinned-to-home mock
+  // Reuses the .wiwPhone shell and the door section's grid, so the pin
+  // steps sit beside their picture exactly like the ticket ones do.
+
+  // A wallpaper rather than the white app background the other mocks use:
+  // this is the phone's home screen, not a page of WRHSE, and grey tiles
+  // on white would have nothing to read against.
+  .wiwPhone--home .wiwPhoneScreen {
+    background: linear-gradient(160deg, #2a2340 0%, #120f1e 60%, #0a0a0a 100%);
+  }
+
+  .wiwHomeGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px 12px;
+    padding: 16px 16px 0;
+  }
+
+  .wiwHomeCell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wiwHomeIcon {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    // Frosted, not solid: the placeholders are meant to read as "some
+    // other apps" at a glance and then be ignored.
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  // The stand-in for an app's name under its icon. A bar, not lorem text —
+  // anything readable here would pull the eye off the one tile that
+  // matters.
+  .wiwHomeLabel {
+    width: 74%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .wiwHomeCell--pinned {
+    .wiwHomeIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-paper);
+      // The one lit tile on the screen. Tinted with the page's own accent
+      // so it reads as belonging to WRHSE without printing the wordmark.
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.9),
+        0 10px 22px rgba(108, 60, 233, 0.55);
+    }
+  }
+
+  .wiwHomeGlyph {
+    width: 56%;
+    height: 56%;
+    color: var(--color-accent);
+  }
+
+  .wiwHomeName {
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-paper);
+  }
+
+  // `margin-top: auto` against .wiwPhoneScreen's column flex: the dock sits
+  // on the bottom edge whatever the grid above it comes to.
+  .wiwHomeDock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: auto 12px 14px;
+    padding: 10px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  // A single column: these are sequential steps, and side-by-side cards
+  // would stop reading as an order of operations.
+  .wiwDoorSteps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wiwDoorStep {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 18px 0;
+
+    & + .wiwDoorStep {
+      border-top: 1px solid var(--color-marketing-border);
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #5a5a5a;
+    }
+  }
+
+  .wiwDoorNum {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-marketing-ink);
+    color: var(--color-paper);
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ------------------------------------------------- Collecting an order
+  // White, so it separates from the grey --door section directly above it.
+  // Reuses the door section's own grid, figure and step classes — it is
+  // the same layout telling the same kind of story, and a parallel set of
+  // near-identical rules would have drifted the first time one was
+  // touched.
+  .wiwSection--collect {
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // ------------------------------------------------------------------- CTA
+  .wiwCta {
+    text-align: center;
+    background:
+      radial-gradient(
+        90% 120% at 50% 0%,
+        rgba(108, 60, 233, 0.08),
+        transparent 65%
+      ),
+      var(--color-paper);
+  }
+
+  .wiwCtaActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+  }
+}

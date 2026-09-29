@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {

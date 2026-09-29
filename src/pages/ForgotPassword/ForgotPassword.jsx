@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -30,7 +31,9 @@ const ForgotPassword = () => {
     } catch (err) {
       // A genuine network/server failure — distinct from "no account with
       // that email", which never reaches this branch.
-      const message = err?.response?.data?.message || "Something went wrong. Please try again.";
+      const message =
+        err?.response?.data?.message ||
+        "Something went wrong. Please try again.";
       setError(message);
     } finally {
       setLoading(false);
@@ -44,8 +47,7 @@ const ForgotPassword = () => {
           Forgot your password?
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Enter the email on your account and we'll send you a link to reset
-          it.
+          Enter the email on your account and we'll send you a link to reset it.
         </Typography>
 
         {submitted ? (

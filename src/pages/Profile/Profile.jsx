@@ -1,31 +1,16 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import WalletPanel from "./WalletPanel";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useReducer, useState } from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
-import { getAvatarGradient, getInitials } from "./profileAvatar";
+import { getInitials } from "./profileAvatar";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  Alert,
-  CircularProgress,
-  Divider,
-  Tabs,
-  Tab,
-  Stack,
-  Chip,
-  InputAdornment,
-  Tooltip,
-} from "@mui/material";
-import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
+import { Box, TextField, Typography, Alert, Tabs, Tab } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
-import PersonOutlineRounded from "@mui/icons-material/PersonOutlineRounded";
+import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
-import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import {
   fetchAccount,
   updateAccount,
@@ -37,9 +22,9 @@ import {
   removeTeamMember,
 } from "../../api/accountApi";
 import { fetchMyProducts } from "../../api/storeApi";
-import ListPager from "../StoreSetup/ListPager";
 import { setCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
+import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
@@ -51,6 +36,36 @@ import "../../components/ReportModal/ReportModal.scss";
 // render — a stable visual anchor makes the list easier to scan.
 const DELETE_CONFIRMATION_WORD = "DELETE";
 
+const initialAccountForms = {
+  profile: { username: "", email: "" },
+  password: {
+    currentPassword: "",
+    password: "",
+    passwordConfirmation: "",
+  },
+};
+
+function accountFormsReducer(state, action) {
+  switch (action.type) {
+    case "profile-replace":
+      return { ...state, profile: action.form };
+    case "profile-field":
+      return {
+        ...state,
+        profile: { ...state.profile, [action.field]: action.value },
+      };
+    case "password-field":
+      return {
+        ...state,
+        password: { ...state.password, [action.field]: action.value },
+      };
+    case "password-reset":
+      return { ...state, password: initialAccountForms.password };
+    default:
+      return state;
+  }
+}
+
 const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -59,7 +74,11 @@ const Profile = () => {
 
   // ── Profile form ─────────────────────────────────────────────────────────
 
-  const [profileForm, setProfileForm] = useState({ username: "", email: "" });
+  const [accountForms, dispatchAccountForms] = useReducer(
+    accountFormsReducer,
+    initialAccountForms,
+  );
+  const { profile: profileForm, password: passwordForm } = accountForms;
   const [profileLoading, setProfileLoading] = useState(true);
   const [runProfileUpdate, profileAction] = useAsyncAction(
     async ({ username }) => {
@@ -72,11 +91,6 @@ const Profile = () => {
 
   // ── Password form ─────────────────────────────────────────────────────────
 
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: "",
-    password: "",
-    passwordConfirmation: "",
-  });
   const [runPasswordChange, passwordAction] = useAsyncAction(
     async (form) => {
       if (form.password !== form.passwordConfirmation) {
@@ -88,11 +102,7 @@ const Profile = () => {
         currentPassword: form.currentPassword,
         password: form.password,
       });
-      setPasswordForm({
-        currentPassword: "",
-        password: "",
-        passwordConfirmation: "",
-      });
+      dispatchAccountForms({ type: "password-reset" });
       return "Password updated. You've been signed out on your other devices.";
     },
     { fallback: "Could not change your password. Please try again." },
@@ -208,7 +218,10 @@ const Profile = () => {
     fetchAccount()
       .then((data) => {
         if (cancelled) return;
-        setProfileForm({ username: data.username, email: data.email });
+        dispatchAccountForms({
+          type: "profile-replace",
+          form: { username: data.username, email: data.email },
+        });
         // Refresh the cached copy too. redux-persist holds whatever shape
         // the user had at their last login, so a field added since then
         // (isAdmin, which decides whether the Store review nav appears)
@@ -230,9 +243,9 @@ const Profile = () => {
 
   useEffect(() => {
     if (currentUser && !profileForm.username && !profileForm.email) {
-      setProfileForm({
-        username: currentUser.username,
-        email: currentUser.email,
+      dispatchAccountForms({
+        type: "profile-replace",
+        form: { username: currentUser.username, email: currentUser.email },
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -241,7 +254,11 @@ const Profile = () => {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleProfileChange = (e) => {
-    setProfileForm({ ...profileForm, [e.target.name]: e.target.value });
+    dispatchAccountForms({
+      type: "profile-field",
+      field: e.target.name,
+      value: e.target.value,
+    });
   };
 
   const handleProfileSubmit = (e) => {
@@ -250,7 +267,11 @@ const Profile = () => {
   };
 
   const handlePasswordChange = (e) => {
-    setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
+    dispatchAccountForms({
+      type: "password-field",
+      field: e.target.name,
+      value: e.target.value,
+    });
   };
 
   const handlePasswordSubmit = (e) => {
@@ -461,130 +482,18 @@ const Profile = () => {
         )}
 
         {activeTab === "account" ? (
-          <Box className="teamPanel accountPanel">
-            <form onSubmit={handleProfileSubmit}>
-              <TextField
-                fullWidth
-                margin="dense"
-                label="Username"
-                name="username"
-                value={profileForm.username}
-                onChange={handleProfileChange}
-                required
-              />
-              <TextField
-                fullWidth
-                margin="dense"
-                label="Email"
-                name="email"
-                type="email"
-                value={profileForm.email}
-                InputProps={{ readOnly: true }}
-                helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
-              />
-              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={profileAction.loading}
-                >
-                  {profileAction.loading ? (
-                    <CircularProgress size={22} />
-                  ) : (
-                    "Save changes"
-                  )}
-                </Button>
-                <Button
-                  component={Link}
-                  to="/contact"
-                  state={emailChangeRequest}
-                  variant="outlined"
-                >
-                  Request an email change
-                </Button>
-              </Box>
-            </form>
-
-            <Divider sx={{ my: 3 }} />
-
-            <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
-              Change password
-            </Typography>
-
-            {passwordAction.error && (
-              <Alert severity="error" sx={{ my: 2 }}>
-                {passwordAction.error}
-              </Alert>
-            )}
-            {passwordAction.success && (
-              <Alert severity="success" sx={{ my: 2 }}>
-                {passwordAction.success}
-              </Alert>
-            )}
-
-            <form onSubmit={handlePasswordSubmit}>
-              <TextField
-                fullWidth
-                margin="normal"
-                label="Current password"
-                name="currentPassword"
-                type="password"
-                value={passwordForm.currentPassword}
-                onChange={handlePasswordChange}
-                required
-              />
-              <TextField
-                fullWidth
-                margin="normal"
-                label="New password"
-                name="password"
-                type="password"
-                value={passwordForm.password}
-                onChange={handlePasswordChange}
-                required
-              />
-              <TextField
-                fullWidth
-                margin="normal"
-                label="Confirm new password"
-                name="passwordConfirmation"
-                type="password"
-                value={passwordForm.passwordConfirmation}
-                onChange={handlePasswordChange}
-                required
-              />
-              <Button
-                type="submit"
-                variant="outlined"
-                sx={{ mt: 2 }}
-                disabled={passwordAction.loading}
-              >
-                {passwordAction.loading ? (
-                  <CircularProgress size={22} />
-                ) : (
-                  "Update password"
-                )}
-              </Button>
-            </form>
-
-            <Divider sx={{ my: 3 }} />
-
-            <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
-              Delete account
-            </Typography>
-            <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-              Permanently deletes your login, your store profile and your saved
-              payments key. This can't be undone. Orders buyers have already
-              placed are kept as their purchase record.
-            </Typography>
-            <Button
-              variant="outlined"
-              color="error"
-              onClick={() => setDeleteOpen(true)}
-            >
-              Delete my account
-            </Button>
-          </Box>
+          <AccountSettingsTab
+            profileForm={profileForm}
+            handleProfileSubmit={handleProfileSubmit}
+            handleProfileChange={handleProfileChange}
+            emailChangeRequest={emailChangeRequest}
+            profileAction={profileAction}
+            passwordAction={passwordAction}
+            passwordForm={passwordForm}
+            handlePasswordSubmit={handlePasswordSubmit}
+            handlePasswordChange={handlePasswordChange}
+            setDeleteOpen={setDeleteOpen}
+          />
         ) : activeTab === "wallet" ? (
           <WalletPanel
             rewardPoints={currentUser?.rewardPoints ?? 0}
@@ -597,352 +506,24 @@ const Profile = () => {
             }
           />
         ) : (
-          <Stack
-            spacing={2}
-            className="teamPanel"
-            sx={{ position: "relative" }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Box
-                className="teamIntroIcon"
-                sx={{
-                  width: 44,
-                  height: 44,
-                  flexShrink: 0,
-                  borderRadius: "12px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background:
-                    "linear-gradient(135deg, #2b2b2b, var(--color-ink))",
-                  boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
-                }}
-              >
-                <GroupsRounded
-                  sx={{ color: "var(--color-paper)", fontSize: 24 }}
-                />
-              </Box>
-              <Typography
-                variant="body1"
-                sx={{
-                  color: "rgba(17,17,17,0.72)",
-                  fontSize: "0.9rem",
-                  lineHeight: 1.5,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                Add team members and share products so they can scan the event
-                list you assign them.
-              </Typography>
-            </Box>
-
-            {teamError && <Alert severity="error">{teamError}</Alert>}
-            {teamSuccess && <Alert severity="success">{teamSuccess}</Alert>}
-
-            <Box
-              component="form"
-              onSubmit={handleAddTeamMember}
-              className="teamAddCard"
-              sx={{
-                display: "flex",
-                gap: 1.5,
-                flexWrap: "wrap",
-                alignItems: "stretch",
-                p: 1.5,
-                borderRadius: 1.5,
-                border: "1px solid rgba(17,17,17,0.1)",
-                background:
-                  "linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0))",
-              }}
-            >
-              <Box className="teamFilterBar">
-                <label htmlFor="teamProductFilter">Product access</label>
-                <select
-                  id="teamProductFilter"
-                  value={teamProductId}
-                  onChange={(e) => {
-                    setTeamProductId(e.target.value);
-                    setTeamPage(1);
-                  }}
-                >
-                  <option value="ALL">All products</option>
-                  {teamProducts.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.title || `Product ${product.id}`}
-                    </option>
-                  ))}
-                </select>
-              </Box>
-              <TextField
-                label="Username"
-                value={teamMemberUsername}
-                onChange={(e) => setTeamMemberUsername(e.target.value)}
-                size="small"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PersonOutlineRounded
-                        sx={{ color: "rgba(17,17,17,0.4)" }}
-                      />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{
-                  flex: 1,
-                  minWidth: 220,
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: 2.5,
-                    background: "var(--color-paper)",
-                    height: 48,
-                    fontSize: "0.9rem",
-                    transition: "all 180ms ease",
-                    "& fieldset": {
-                      borderColor: "rgba(17,17,17,0.16)",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "rgba(17,17,17,0.28)",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--color-primary)",
-                      borderWidth: 1.5,
-                      boxShadow: "0 0 0 4px var(--color-primary-hover)",
-                    },
-                  },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--color-primary)",
-                  },
-                }}
-              />
-              <Button
-                type="submit"
-                variant="contained"
-                startIcon={
-                  teamLoading ? null : (
-                    <PersonAddRounded sx={{ fontSize: 20 }} />
-                  )
-                }
-                disabled={
-                  teamLoading || teamOtpSending || !teamMemberUsername.trim()
-                }
-                sx={{
-                  minWidth: 150,
-                  height: 48,
-                  borderRadius: "10px",
-                  px: 2,
-                  fontWeight: 700,
-                  textTransform: "none",
-                  fontSize: "0.9rem",
-                }}
-              >
-                {teamLoading || teamOtpSending ? (
-                  <CircularProgress
-                    size={18}
-                    sx={{ color: "var(--color-paper)" }}
-                  />
-                ) : (
-                  "Add member"
-                )}
-              </Button>
-            </Box>
-
-            <Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.2,
-                  mb: 2,
-                }}
-              >
-                <Typography
-                  variant="h5"
-                  sx={{
-                    fontWeight: 800,
-                    letterSpacing: "-0.03em",
-                    fontSize: "1.25rem",
-                  }}
-                >
-                  Team members
-                </Typography>
-                <Chip
-                  label={teamMembers.length}
-                  size="small"
-                  sx={{
-                    fontWeight: 700,
-                    background: "rgba(17,17,17,0.06)",
-                    color: "rgba(17,17,17,0.75)",
-                  }}
-                />
-              </Box>
-
-              {teamMembers.length === 0 ? (
-                <Box
-                  className="teamEmptyState"
-                  sx={{
-                    textAlign: "center",
-                    py: 4,
-                    px: 3,
-                    borderRadius: 1.5,
-                    border: "1.5px dashed rgba(17,17,17,0.16)",
-                    background: "rgba(17,17,17,0.015)",
-                  }}
-                >
-                  <Box
-                    className="teamIntroIcon"
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      mx: "auto",
-                      mb: 1.5,
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      background: "rgba(17,17,17,0.06)",
-                    }}
-                  >
-                    <GroupsRounded
-                      sx={{ color: "rgba(17,17,17,0.4)", fontSize: 24 }}
-                    />
-                  </Box>
-                  <Typography
-                    variant="subtitle1"
-                    sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}
-                  >
-                    No team members yet
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    Add someone above to let them scan the event list you assign
-                    them.
-                  </Typography>
-                </Box>
-              ) : (
-                <Stack spacing={1}>
-                  {teamMembers.map((member, index) => {
-                    const isRemoving = removingId === member.id;
-                    return (
-                      <Box
-                        key={member.id}
-                        className={`teamMemberRow${isRemoving ? " teamMemberRowLeaving" : ""}`}
-                        sx={{
-                          display: "flex",
-                          flexDirection: { xs: "column", sm: "row" },
-                          justifyContent: "space-between",
-                          alignItems: { xs: "flex-start", sm: "center" },
-                          gap: { xs: 1.5, sm: 2 },
-                          border: "1px solid rgba(17,17,17,0.1)",
-                          borderRadius: 1.5,
-                          p: 1.25,
-                          pr: { xs: 1.25, sm: 1.5 },
-                          background: "var(--color-paper)",
-                          animationDelay: `${Math.min(index, 8) * 60}ms`,
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1.6,
-                            minWidth: 0,
-                            maxWidth: "100%",
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              width: 40,
-                              height: 40,
-                              flexShrink: 0,
-                              borderRadius: "50%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              background: getAvatarGradient(
-                                member.username || member.email,
-                              ),
-                              color: "var(--color-paper)",
-                              fontWeight: 700,
-                              fontSize: "0.8rem",
-                              boxShadow: "0 4px 12px rgba(0,0,0,0.14)",
-                            }}
-                          >
-                            {getInitials(member.username)}
-                          </Box>
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography
-                              variant="subtitle1"
-                              sx={{
-                                fontWeight: 700,
-                                letterSpacing: "-0.02em",
-                                lineHeight: 1.25,
-                                fontSize: "0.9rem",
-                              }}
-                            >
-                              {member.username}
-                            </Typography>
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                color: "text.secondary",
-                                overflowWrap: "anywhere",
-                              }}
-                            >
-                              {member.email}
-                            </Typography>
-                          </Box>
-                        </Box>
-                        <Tooltip title="Remove from team">
-                          <span style={{ width: "100%", maxWidth: 160 }}>
-                            <Button
-                              color="error"
-                              variant="outlined"
-                              size="small"
-                              startIcon={
-                                isRemoving ? null : (
-                                  <DeleteOutlineRounded sx={{ fontSize: 18 }} />
-                                )
-                              }
-                              onClick={() => handleRemoveTeamMember(member.id)}
-                              disabled={isRemoving}
-                              sx={{
-                                borderRadius: "8px",
-                                width: { xs: "100%", sm: "auto" },
-                                minWidth: { xs: "auto", sm: 140 },
-                                fontWeight: 600,
-                                textTransform: "none",
-                                transition:
-                                  "transform 150ms ease, background 150ms ease",
-                                "&:hover": {
-                                  background: "rgba(211,47,47,0.06)",
-                                  transform: "translateY(-1px)",
-                                },
-                              }}
-                            >
-                              {isRemoving ? (
-                                <CircularProgress size={16} color="error" />
-                              ) : (
-                                "Remove"
-                              )}
-                            </Button>
-                          </span>
-                        </Tooltip>
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              )}
-              <ListPager
-                page={teamPage}
-                pageSize={20}
-                totalCount={teamTotalCount}
-                noun="team member"
-                onChange={setTeamPage}
-                className="teamMembersPager"
-                summaryIcon={
-                  <GroupsRounded aria-hidden="true" sx={{ fontSize: 18 }} />
-                }
-              />
-            </Box>
-          </Stack>
+          <TeamManagementTab
+            teamError={teamError}
+            teamSuccess={teamSuccess}
+            handleAddTeamMember={handleAddTeamMember}
+            teamProductId={teamProductId}
+            setTeamProductId={setTeamProductId}
+            setTeamPage={setTeamPage}
+            teamProducts={teamProducts}
+            teamMemberUsername={teamMemberUsername}
+            setTeamMemberUsername={setTeamMemberUsername}
+            teamLoading={teamLoading}
+            teamOtpSending={teamOtpSending}
+            teamMembers={teamMembers}
+            removingId={removingId}
+            handleRemoveTeamMember={handleRemoveTeamMember}
+            teamTotalCount={teamTotalCount}
+            teamPage={teamPage}
+          />
         )}
       </Box>
 

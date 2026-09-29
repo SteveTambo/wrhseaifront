@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // walletProviders.js
 //
 // Central registry for supported Solana wallet providers. Navbar.jsx

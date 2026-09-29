@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
 import React from "react";
 import { screen, waitFor } from "@testing-library/react";

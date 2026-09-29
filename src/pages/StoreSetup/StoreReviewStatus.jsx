@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { Link } from "react-router-dom";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";

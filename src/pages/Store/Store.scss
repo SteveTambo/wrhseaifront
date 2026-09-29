@@ -8,13 +8,23 @@
   }
 
   .storeBanner {
+    position: relative;
+    isolation: isolate;
     height: 220px;
-    background-size: cover;
-    background-position: center;
     background-color: var(--color-ink);
     display: flex;
     align-items: flex-end;
     margin-bottom: 30px;
+
+    .storeBannerImage {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
 
     .storeBannerContent {
       display: flex;

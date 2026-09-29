@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import WalletWalkthrough from "./WalletWalkthrough";
 import Reveal, { useReveal } from "./Reveal";
 import {
@@ -134,20 +135,14 @@ function WhatIsWrhse() {
                 page, so an all-clothing one says "fashion marketplace"
                 before the copy gets a chance to say otherwise. */}
             <div className="wiwMockCards" aria-hidden="true">
-              <div
-                className="wiwMockCard wiwFloat"
-                style={{ "--wiw-float": "0s" }}
-              >
+              <div className="wiwMockCard wiwFloat wiwFloat--first">
                 <span className="wiwMockThumb" />
                 <div>
                   <strong>Tailored shirt</strong>
                   <em>Made to order</em>
                 </div>
               </div>
-              <div
-                className="wiwMockCard wiwFloat"
-                style={{ "--wiw-float": "1.4s" }}
-              >
+              <div className="wiwMockCard wiwFloat wiwFloat--second">
                 <span className="wiwMockThumb wiwMockThumb--alt" />
                 <div>
                   <strong>Live session · ticket</strong>
@@ -268,29 +263,17 @@ function WhatIsWrhse() {
                 <span className="wiwChatName">WRHSE Assistant</span>
               </div>
 
-              <div
-                className="wiwBubble wiwBubble--you wiwChatStep"
-                style={{ "--wiw-step": "0.15s" }}
-              >
+              <div className="wiwBubble wiwBubble--you wiwChatStep wiwChatStep--1">
                 how do I pay?
               </div>
-              <div
-                className="wiwBubble wiwChatStep"
-                style={{ "--wiw-step": "0.7s" }}
-              >
+              <div className="wiwBubble wiwChatStep wiwChatStep--2">
                 In USDC from your own Solana wallet. You approve the transfer
                 yourself. $HBX works too.
               </div>
-              <div
-                className="wiwBubble wiwBubble--you wiwChatStep"
-                style={{ "--wiw-step": "1.35s" }}
-              >
+              <div className="wiwBubble wiwBubble--you wiwChatStep wiwChatStep--3">
                 where do you deliver?
               </div>
-              <div
-                className="wiwBubble wiwChatStep"
-                style={{ "--wiw-step": "1.95s" }}
-              >
+              <div className="wiwBubble wiwChatStep wiwChatStep--4">
                 Kenya, Nigeria, South Africa, the UAE and the US. Each
                 storefront sets its own range within that.
                 <span className="wiwBubbleBtn">Browse storefronts &#8594;</span>
@@ -341,29 +324,17 @@ function WhatIsWrhse() {
                   <span className="wiwChatName">WRHSE Assistant</span>
                 </div>
 
-                <div
-                  className="wiwBubble wiwBubble--you wiwChatStep"
-                  style={{ "--wiw-step": "0.15s" }}
-                >
+                <div className="wiwBubble wiwBubble--you wiwChatStep wiwChatStep--1">
                   has ticket rK4pQmZ1tYcNw6HfZLb2A been used?
                 </div>
-                <div
-                  className="wiwBubble wiwChatStep"
-                  style={{ "--wiw-step": "0.7s" }}
-                >
+                <div className="wiwBubble wiwChatStep wiwChatStep--2">
                   No. The ticket for &quot;Habix WRHSE Giveaway&quot;
                   hasn&apos;t been used yet. It&apos;s still valid.
                 </div>
-                <div
-                  className="wiwBubble wiwBubble--you wiwChatStep"
-                  style={{ "--wiw-step": "1.35s" }}
-                >
+                <div className="wiwBubble wiwBubble--you wiwChatStep wiwChatStep--3">
                   how many orders today
                 </div>
-                <div
-                  className="wiwBubble wiwChatStep"
-                  style={{ "--wiw-step": "1.95s" }}
-                >
+                <div className="wiwBubble wiwChatStep wiwChatStep--4">
                   You&apos;ve made $612.40 across 14 orders today.
                 </div>
 

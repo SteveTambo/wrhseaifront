@@ -1,0 +1,170 @@
+.whatIsWrhse {
+  // --------------------------------------------------------------- Tablet
+  @media (max-width: 980px) {
+    .wiwHero {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding-bottom: clamp(56px, 8vw, 88px);
+    }
+
+    .wiwHeroLead p,
+    .wiwHeroActions {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .wiwHeroActions {
+      justify-content: center;
+    }
+
+    .wiwSolanaGrid,
+    .wiwAssistantStage,
+    .wiwPaymentsGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .wiwSection--payments .wiwSectionHead--left {
+      text-align: center;
+    }
+
+    .wiwSection--payments .wiwLead p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .wiwPaymentOptions {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    // Two-column comparison collapses to a single stacked column; the
+    // vertical divider disappears with it since it only makes sense in
+    // the side-by-side layout.
+    .wiwStoreVisGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .wiwStoreVisDivider {
+      display: none;
+    }
+
+    .wiwSectionHead--left {
+      text-align: center;
+    }
+
+    .wiwSectionHead--left .wiwLead p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    // Two across still reads on a tablet; the single column is left to the
+    // auto-fit minimum on an actual phone.
+    .wiwFeatureGrid {
+      max-width: 620px;
+    }
+
+    // Ticket above the steps rather than beside them. Sticky is dropped
+    // with the side column â€” pinned at the top of a single-column flow it
+    // would sit over the steps as they scroll under it.
+    .wiwDoorGrid {
+      grid-template-columns: 1fr;
+      max-width: 620px;
+      justify-items: center;
+    }
+
+    .wiwTeamGrid {
+      grid-template-columns: 1fr;
+      max-width: 620px;
+    }
+
+    .wiwTicketFigure {
+      position: static;
+      margin-bottom: 8px;
+    }
+
+    .wiwDoorSteps {
+      width: 100%;
+    }
+  }
+
+  // ------------------------------------------------ Wallet hand-off stack
+  // Its own breakpoint rather than a share of the 980px one: two phones
+  // plus the link between them are about 530px wide, and they keep fitting
+  // well past the point where the two-column grids above have given up.
+  @media (max-width: 760px) {
+    .wiwHandoffStage {
+      flex-direction: column;
+    }
+
+    // The link runs top-to-bottom once the phones are stacked, so the rail
+    // and its arrowhead turn with it. Rotating the whole row keeps the
+    // gradient pointing at the destination phone either way.
+    // Stacked, each phone has the column to itself â€” 38vw was sized for
+    // two of them side by side and leaves a mock too small to read here.
+    .wiwHandoffPhone {
+      width: min(238px, 70vw);
+    }
+
+    .wiwHandoffLink {
+      min-width: 0;
+    }
+
+    .wiwHandoffRail {
+      height: 34px;
+      width: auto;
+      flex-direction: column;
+
+      &::before {
+        width: 1.5px;
+        height: auto;
+        background: linear-gradient(
+          180deg,
+          rgba(108, 60, 233, 0.1),
+          var(--color-accent)
+        );
+      }
+    }
+
+    .wiwHandoffArrow {
+      margin-left: 0;
+      margin-top: -4px;
+      transform: rotate(90deg);
+    }
+  }
+
+  // ---------------------------------------------------------------- Phone
+  @media (max-width: 560px) {
+    // The mock is shorter at phone width, so the cards need to sit a
+    // little higher to stay clear of the Add-to-cart bar.
+    .wiwMockCards {
+      bottom: 84px;
+    }
+
+    .wiwScrollHint {
+      display: none;
+    }
+
+    .wiwNote {
+      border-left-width: 3px;
+      padding: 16px 18px;
+    }
+
+    .wiwTeamGrid {
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    // Side by side at phone width the 98.4%/1.6% cards squeeze their body
+    // copy to about four words a line. Stacked, 98.4 still reads first.
+    .wiwFeeSplit {
+      grid-template-columns: 1fr;
+    }
+
+    // The number badge costs ~48px of a ~290px column; stacking it above
+    // the text gives the body copy the full width back.
+    .wiwDoorStep {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { onSessionEnded } from "../lib/sessionExpiry";
 import { http } from "./httpClient";

@@ -1,0 +1,529 @@
+.storeSetupTable {
+  scroll-margin-top: calc(var(--navTotalH, 64px) + 12px);
+}
+
+// Table columns get deliberate widths/alignment rather than leaving it to
+// browser auto-layout — that's what was producing the uneven spacing
+// (a wide gap before Edit/Delete, columns not lining up under their
+// headers). Numeric columns (Price, Quantity) are right-aligned, which
+// reads better for scanning a price list than left-aligned digits.
+.storeSetupTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed;
+
+  th {
+    text-align: left;
+    color: var(--color-ink-faint);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--color-surface-soft);
+    vertical-align: middle;
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover {
+      background: var(--color-surface-neutral);
+    }
+  }
+
+  .storeSetupThumbCol {
+    width: 64px;
+  }
+
+  .storeSetupTitleCol {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .storeSetupPriceCol,
+  .storeSetupQtyCol {
+    width: 110px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .storeSetupTypeCol {
+    width: 120px;
+  }
+
+  .storeSetupActionsCol {
+    width: 120px;
+  }
+}
+
+.storeSetupThumb {
+  img,
+  .storeSetupThumbEmpty {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+
+  img {
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.storeSetupThumbEmpty {
+  display: block;
+  background: var(--color-surface-muted);
+}
+
+.storeSetupTypeBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  color: #444;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.storeSetupRowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  white-space: nowrap;
+
+  a,
+  button {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--color-ink);
+    text-decoration: none;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  button {
+    background: none;
+    border: none;
+    color: #c0392b;
+    cursor: pointer;
+    padding: 0;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  // Edit image sits in this same row but isn't a destructive action —
+  // override the red the plain "button" rule above assumes by default
+  // (written for Delete, the only button this row originally had).
+  .storeSetupEditImageBtn {
+    color: var(--color-ink);
+  }
+}
+
+// Orders tab — reuses .storeSetupTable's column/hover/responsive rules;
+// this just adds the columns/content specific to an order row (order id +
+// item summary, customer + delivery address, status pill).
+.storeSetupOrdersTable {
+  .storeSetupOrderCol {
+    width: 260px;
+  }
+
+  // An order row's cells are stacked mini-blocks, not one line of text, so
+  // they need to sit at the top of the row rather than centred against the
+  // tallest neighbour.
+  td {
+    vertical-align: top;
+  }
+
+  // A UUID has no spaces to break at, so it blows past its fixed column
+  // width and shoves the status/actions columns off the panel.
+  .storeSetupTitleCol {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.storeSetupOrderId {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.storeSetupOrderMeta {
+  font-size: 12px;
+  color: var(--color-ink-faint);
+}
+
+.storeSetupOrderItems {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #555;
+}
+
+.storeSetupOrderTx {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #aaa;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+
+  a {
+    color: #6c3ce9;
+    text-decoration: none;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.storeSetupStatusBadge--delivered {
+  background: #e6f4ea;
+  color: #1e7e34;
+}
+
+.storeSetupMarkDeliveredBtn {
+  display: block;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border: 1px solid #222;
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: #222;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:hover {
+    background: #f3f3f3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #222;
+    outline-offset: 2px;
+  }
+}
+
+// Below ~680px there's no longer room for 6 fixed table columns without
+// the actions column (Edit/Delete) getting pushed off-screen. Rebuild
+// each row as a stacked card instead of relying on horizontal scroll —
+// CSS-only (no markup/JS change beyond the data-label attributes already
+// on each <td>), using data-label to print each field's name inline via
+// ::before, the same "responsive table" idiom used industry-wide.
+@media (max-width: 680px) {
+  .storeSetupTable {
+    // display: block on the table AND tbody, not just the rows. This is the
+    // half of the responsive-table idiom that was missing, and without it
+    // the rest of the rules below are laid out at the wrong width.
+    //
+    // `tbody tr { display: flex }` alone does not stop a <table> being a
+    // table: the table-layout algorithm still sizes the element from its
+    // cells' min-content, and both .storeSetupRowActions and
+    // .storeSetupTitleCol carry white-space: nowrap, which makes their
+    // min-content the full untruncated string. The table grew to ~700px
+    // inside a ~460px panel, so each row's flex line was laid out ~240px
+    // wider than the screen and every cell after the title — price,
+    // quantity, type, and both the Edit and Delete controls — sat off the
+    // right edge with no way to scroll to them. On a phone that made a
+    // merchant's own catalogue uneditable.
+    //
+    // Taking the table out of table layout entirely makes the rows plain
+    // flex containers constrained by the panel, which is what the wrapping
+    // below has always assumed.
+    display: block;
+    width: 100%;
+    table-layout: auto;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: block;
+      width: 100%;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-border-light);
+
+      @media (hover: hover) {
+        &:hover {
+          background: none;
+        }
+      }
+    }
+
+    td {
+      display: flex;
+      align-items: center;
+      border: none;
+      padding: 0;
+    }
+
+    .storeSetupThumbCol,
+    .storeSetupThumb {
+      width: auto;
+      order: 1;
+    }
+
+    .storeSetupTitleCol {
+      order: 2;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      // The base rule truncates the title to one line with an ellipsis,
+      // which suits a desktop column of fixed width. Here it is the only
+      // thing identifying which product the row's Edit and Delete act on,
+      // so let it wrap and show the whole name instead.
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+
+    .storeSetupActionsCol,
+    .storeSetupRowActions {
+      order: 3;
+      width: auto;
+    }
+
+    // Edit measured 24x18 and Delete 41x18 — roughly a third of the 48dp
+    // Android asks for, with a destructive action 17px from a benign one.
+    // Padding rather than a larger font: the row is a dense list and the
+    // labels should stay quiet, but the box you can actually hit has to be
+    // thumb-sized. The negative margin keeps the text optically aligned
+    // with the row despite the added padding.
+    .storeSetupRowActions {
+      gap: 4px;
+      margin: 0 -10px;
+
+      a,
+      button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 10px;
+      }
+    }
+
+    .storeSetupPriceCol,
+    .storeSetupQtyCol,
+    .storeSetupTypeCol {
+      order: 4;
+      width: auto;
+      text-align: left;
+    }
+
+    // Price/Quantity carry a data-label (set in ProductsList.jsx) so a
+    // stacked card still shows which number is which, now that the
+    // column header ("Price (USDC)"/"Quantity") is hidden.
+    td[data-label]:not([data-label=""])::before {
+      content: attr(data-label) ": ";
+      color: var(--color-ink-faint);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+  }
+
+  // The rule above collapses a row into a single horizontal line, which
+  // suits a product (thumb · title · price) but not an order: an order cell
+  // is itself a stack of several lines (id, date, items, tx / name, email,
+  // address), so laying those cells out side by side squeezes each into a
+  // sliver and pushes the row past the screen edge. Give orders their own
+  // card: full-width blocks for the order and customer details, then a
+  // footer line pairing the total with its status pill.
+  .storeSetupTable.storeSetupOrdersTable {
+    tbody tr {
+      gap: 0;
+      padding: 20px 0;
+      // Stretch, not centre, so the total and its status pill — which share
+      // the footer line at different text sizes — draw their top borders as
+      // one continuous rule rather than two offset segments.
+      align-items: stretch;
+      // Darker than the hairlines dividing sections *within* a card, so the
+      // boundary between two orders reads as the stronger of the two.
+      border-bottom: 1px solid #e4e4e4;
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    td {
+      display: block;
+      width: auto;
+      order: 0;
+      text-align: left;
+    }
+
+    // Every field is self-evident here (a name, an address, a price next to
+    // its status pill), so the "Order:"/"Total:" prefixes the products card
+    // needs are just noise taking up a line each.
+    td[data-label]::before {
+      content: none;
+    }
+
+    .storeSetupOrderCol,
+    .storeSetupTitleCol {
+      flex: 0 0 100%;
+    }
+
+    .storeSetupTitleCol {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-surface-soft);
+      font-weight: 400;
+    }
+
+    // The id is for support lookups, not scanning — keep it to one line and
+    // let the item summary below it be what the eye lands on.
+    .storeSetupOrderId {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 400;
+      color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .storeSetupOrderItems {
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    // Total and status share the footer line: the total pushed left, the
+    // pill hard right.
+    .storeSetupPriceCol,
+    .storeSetupTypeCol {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-surface-soft);
+    }
+
+    // Grows to fill the gap up to the pill rather than pushing it there with
+    // an auto margin — an unoccupied gap would break the footer's top border
+    // into two visibly separate segments.
+    .storeSetupPriceCol {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .storeSetupTypeCol {
+      justify-content: flex-end;
+    }
+  }
+
+  // Tickets need their own card for the same reason orders do: the ticket
+  // cell is a stack (event, name, email, code) and the status cell another
+  // (badge, redeemed time, History). Laid out as flex rows by the generic
+  // rule above, the name broke mid-word, the email split across lines, and
+  // the time ran straight into "History" with no gap. Now the details take
+  // the full width, stacked, with a status line beneath them.
+  .storeSetupTable.storeSetupTicketsTable {
+    tbody tr {
+      gap: 0;
+      padding: 16px 0;
+      border-bottom: 1px solid #e4e4e4;
+    }
+
+    td {
+      display: block;
+      width: auto;
+      order: 0;
+    }
+
+    .storeSetupTitleCol {
+      flex: 0 0 100%;
+      // Full width now, so a name or email only breaks if it truly doesn't
+      // fit a line, not wherever a narrow column happened to end.
+      overflow-wrap: break-word;
+    }
+
+    // The code is a single 22-character token with nothing to break at, so
+    // it keeps its break-anywhere.
+    .ticketCode {
+      overflow-wrap: anywhere;
+    }
+
+    .storeSetupTypeCol {
+      display: flex;
+      flex: 0 0 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      margin-top: 10px;
+    }
+
+    .storeSetupTypeCol .storeSetupOrderMeta {
+      margin: 0;
+    }
+
+    // Pushed to the far end of the status line, and tall enough to hit
+    // with a thumb rather than only the 12px text.
+    .ticketHistoryToggle {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      margin: 0 0 0 auto;
+    }
+
+    // An opened history sits under its card as a block of its own. The
+    // card's divider moves below the history, so the history reads as part
+    // of its own ticket rather than the top of the next one.
+    tbody tr:has(+ tr.ticketHistoryRow) {
+      border-bottom: none;
+      padding-bottom: 10px;
+    }
+
+    tbody tr.ticketHistoryRow {
+      padding: 0 0 16px;
+    }
+
+    .ticketHistoryRow td {
+      flex: 0 0 100%;
+      border-radius: 8px;
+    }
+  }
+}

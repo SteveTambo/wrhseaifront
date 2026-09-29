@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -40,10 +41,15 @@ describe("Login", () => {
     renderLogin();
 
     await user.type(screen.getByLabelText(/username or email/i), "merchant");
-    await user.type(document.querySelector('input[name="password"]'), "password123");
+    await user.type(
+      document.querySelector('input[name="password"]'),
+      "password123",
+    );
     await user.click(screen.getByRole("button", { name: /^log in$/i }));
 
-    expect(await screen.findByRole("textbox", { name: /6-digit code/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("textbox", { name: /6-digit code/i }),
+    ).toBeInTheDocument();
     expect(mocks.login).toHaveBeenCalledWith({
       identifier: "merchant",
       password: "password123",
@@ -55,7 +61,10 @@ describe("Login", () => {
     renderLogin();
 
     await user.type(screen.getByLabelText(/username or email/i), "merchant");
-    await user.type(document.querySelector('input[name="password"]'), "password123");
+    await user.type(
+      document.querySelector('input[name="password"]'),
+      "password123",
+    );
     await user.click(screen.getByRole("button", { name: /^log in$/i }));
     const code = await screen.findByRole("textbox", { name: /6-digit code/i });
 

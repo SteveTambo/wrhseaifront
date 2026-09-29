@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // native.js
 //
 // Everything that only matters when the app is running as the Capacitor
@@ -32,7 +33,13 @@ export const isNative = () => Capacitor.isNativePlatform();
 // Android build alike. See SafeAreaPlugin.kt for why Android can't just
 // use env().
 
-function applyInsets({ top = 0, right = 0, bottom = 0, left = 0, keyboard = 0 }) {
+function applyInsets({
+  top = 0,
+  right = 0,
+  bottom = 0,
+  left = 0,
+  keyboard = 0,
+}) {
   const root = document.documentElement;
   root.style.setProperty("--sat", `${top}px`);
   root.style.setProperty("--sar", `${right}px`);
@@ -195,7 +202,10 @@ export async function initNative() {
 
   if (!isNative()) return;
 
-  document.documentElement.classList.add("native", `platform-${Capacitor.getPlatform()}`);
+  document.documentElement.classList.add(
+    "native",
+    `platform-${Capacitor.getPlatform()}`,
+  );
 
   await initSafeArea();
   initBackButton();
@@ -217,7 +227,10 @@ export async function initNative() {
   // the keyboard with the back gesture rather than by tapping Done.
   Keyboard.addListener("keyboardWillHide", () => {
     const active = document.activeElement;
-    if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
+    if (
+      active &&
+      (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
+    ) {
       active.blur();
     }
   });

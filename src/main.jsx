@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
@@ -5,8 +6,6 @@ import { store } from "./redux/store";
 import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
 import { createEmotionCache } from "./lib/emotionCache";
-import { Buffer } from "buffer";
-import process from "process";
 import { initNative, isNative } from "./lib/native";
 import { initErrorTracking } from "./lib/errorTracking";
 import { onSessionEnded } from "./lib/sessionExpiry";
@@ -16,9 +15,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient, configureQueryRuntime } from "./lib/queryClient";
 import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
-
-globalThis.Buffer = Buffer;
-globalThis.process = process;
 
 validateConfig();
 

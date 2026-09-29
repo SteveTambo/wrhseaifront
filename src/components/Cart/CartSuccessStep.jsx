@@ -1,5 +1,14 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
-import { DialogContent, DialogActions, Button, Typography, Box, Alert, Link } from "@mui/material";
+import {
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+  Box,
+  Alert,
+  Link,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -74,8 +83,8 @@ export default function CartSuccessStep({
           )}
           {orderRecordFailed && (
             <Alert severity="warning" sx={{ mt: 2, textAlign: "left" }}>
-              Your payment went through, but we couldn&apos;t save the
-              order record. If this purchase included event tickets, email{" "}
+              Your payment went through, but we couldn&apos;t save the order
+              record. If this purchase included event tickets, email{" "}
               <strong>main@habixgroup.top</strong> with your transaction
               signature and we&apos;ll issue them.
               <Button
@@ -98,28 +107,20 @@ export default function CartSuccessStep({
       </DialogContent>
       <DialogActions className="paymentDialogActions paymentSuccessActions">
         {hasTickets && (
-          <Button
-            className="paymentDoneBtn"
-            onClick={handleDownloadTickets}
-          >
+          <Button className="paymentDoneBtn" onClick={handleDownloadTickets}>
             {completedOrder.tickets.length > 1
               ? `Download ${completedOrder.tickets.length} tickets`
               : "Download ticket"}
           </Button>
         )}
         {hasProducts && (
-          <Button
-            className="paymentCancelBtn"
-            onClick={handleDownloadReceipt}
-          >
+          <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
             Download receipt copy
           </Button>
         )}
         <Button
           className={
-            hasTickets || completedOrder
-              ? "paymentCancelBtn"
-              : "paymentDoneBtn"
+            hasTickets || completedOrder ? "paymentCancelBtn" : "paymentDoneBtn"
           }
           onClick={handleClose}
           disabled={recordingOrder || mustDownloadFirst}

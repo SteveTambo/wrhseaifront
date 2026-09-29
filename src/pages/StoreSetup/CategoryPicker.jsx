@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useState } from "react";
 import { groupByArea } from "../../lib/groupByArea";
 
@@ -11,9 +12,16 @@ import { groupByArea } from "../../lib/groupByArea";
 // Switching areas only changes what's shown. A category ticked under one
 // area stays ticked while another is showing, and its area's toggle counts
 // it, so nothing ticked is ever out of sight without a trace.
-export default function CategoryPicker({ categories, areas, selectedIds, onToggle }) {
+export default function CategoryPicker({
+  categories,
+  areas,
+  selectedIds,
+  onToggle,
+}) {
   const [activeKey, setActiveKey] = useState(null);
-  const groups = groupByArea(categories, areas)?.filter((g) => g.items.length > 0);
+  const groups = groupByArea(categories, areas)?.filter(
+    (g) => g.items.length > 0,
+  );
 
   const checkbox = (c) => (
     <label className="checkboxItem" key={c.id}>
@@ -31,11 +39,14 @@ export default function CategoryPicker({ categories, areas, selectedIds, onToggl
     return <div className="checkboxList">{categories.map(checkbox)}</div>;
   }
 
-  const tickedIn = (group) => group.items.filter((c) => selectedIds.includes(String(c.id))).length;
+  const tickedIn = (group) =>
+    group.items.filter((c) => selectedIds.includes(String(c.id))).length;
   // Until the merchant picks one: where the product already has a category
   // (editing an existing product), else the first area.
   const active =
-    groups.find((g) => g.key === activeKey) ?? groups.find((g) => tickedIn(g) > 0) ?? groups[0];
+    groups.find((g) => g.key === activeKey) ??
+    groups.find((g) => tickedIn(g) > 0) ??
+    groups[0];
 
   return (
     <>
@@ -52,7 +63,9 @@ export default function CategoryPicker({ categories, areas, selectedIds, onToggl
               onClick={() => setActiveKey(group.key)}
             >
               {group.label}
-              {ticked > 0 && <span className="areaToggle__count">{ticked}</span>}
+              {ticked > 0 && (
+                <span className="areaToggle__count">{ticked}</span>
+              )}
             </button>
           );
         })}

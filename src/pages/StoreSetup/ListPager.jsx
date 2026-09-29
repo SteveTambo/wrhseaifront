@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useRef } from "react";
 import { Pagination } from "@mui/material";
 

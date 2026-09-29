@@ -1,0 +1,430 @@
+.storeSetupForm {
+  max-width: 520px;
+}
+
+.storeImageField {
+  margin: 20px 0;
+
+  .storeImageFieldLabel {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 8px;
+  }
+
+  .storeImageFieldPreview {
+    position: relative;
+    width: 120px;
+    margin-bottom: 10px;
+
+    img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: var(--color-surface-soft);
+    }
+
+    button {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--color-ink);
+      color: var(--color-paper);
+      border: none;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+  }
+
+  .storeImageFieldRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .fieldHint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--color-ink-faint);
+  }
+}
+
+.storeSetupList {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+
+  li {
+    padding: 10px 8px;
+    margin: 0 -8px;
+    border-radius: 10px;
+    border-bottom: 1px solid var(--color-surface-soft);
+    font-size: 14px;
+    transition: background-color 0.15s ease;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-surface-neutral);
+      }
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.storeSetupListItem--moved {
+      animation: storeSetupCategoryMoved 0.52s ease both;
+    }
+  }
+}
+
+@keyframes storeSetupCategoryMoved {
+  from {
+    opacity: 0.35;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// A heading per area a store's categories are filed under — see
+// CategoriesManager.jsx's groupByArea.
+.storeSetupAreaGroupHeading {
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+// A native select, so a phone gets its own picker.
+.storeSetupAreaSelect {
+  min-width: 140px;
+}
+
+.storeSetupAreaSaving {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  animation: storeSetupAreaSavingIn 0.18s ease both;
+}
+
+@keyframes storeSetupAreaSavingIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.storeSetupAreasField {
+  .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .storeSetupAreaValue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .MuiChip-root {
+    height: 27px;
+    border: 1px solid #d7e6f4;
+    background: #edf6ff;
+    color: #14527d;
+    font-weight: 600;
+  }
+
+  .MuiChip-label {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .storeSetupAreaPlaceholder {
+    color: #8b939c;
+  }
+}
+
+.storeSetupAreaMenu {
+  margin-top: 8px;
+  border: 1px solid #e3e9ef;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(28, 42, 56, 0.16) !important;
+  overflow: hidden;
+}
+
+.storeSetupAreaMenuList {
+  padding: 8px !important;
+}
+
+.storeSetupAreaMenuHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px 10px;
+  color: #1c2d3d;
+  font-size: 13px;
+
+  span {
+    color: #7b8792;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.storeSetupAreaMenuItem {
+  min-height: 48px !important;
+  border-radius: 9px !important;
+  color: #273746 !important;
+  font-size: 15px !important;
+
+  .MuiCheckbox-root {
+    margin-right: 6px;
+    color: #a7b2bc;
+  }
+
+  .MuiCheckbox-root.Mui-checked {
+    color: #1976b8;
+  }
+
+  &:hover {
+    background: #f2f7fb !important;
+  }
+
+  &.Mui-selected {
+    background: #eaf4fc !important;
+    font-weight: 600;
+  }
+
+  &.Mui-selected:hover {
+    background: #e2f0fb !important;
+  }
+}
+
+// Wraps rather than squeezing. The actions (an area picker, Edit image,
+// Delete) don't shrink, and on a narrow panel there isn't room for them
+// beside the name: a row that couldn't wrap crushed the name to nothing
+// and slid the picker over the thumbnail. Now the actions drop to a line
+// of their own once the name would get less than its flex-basis.
+.storeSetupListItemRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.storeSetupListItemMain {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  span:not(.storeSetupListItemThumb) {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 560px) {
+  // Flat, full-width rows. The rounded, pulled-out hover shape suits a
+  // pointer; on a phone it only bent each separator into a stray card
+  // edge.
+  .storeSetupList li {
+    margin: 0;
+    padding: 12px 0;
+    border-radius: 0;
+  }
+
+  // The actions line: the picker takes whatever Edit image and Delete
+  // leave, and those two get thumb-sized hit areas — same sizing as the
+  // Products table's actions on a phone.
+  .storeSetupListItemRow .storeSetupRowActions {
+    flex: 1 1 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+
+    .storeSetupAreaSelect {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-right: 4px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+    }
+  }
+
+  // The add form stacks: two text fields, a picker and a button don't fit
+  // across a phone, and wrapping them left a ragged heap.
+  .storeSetupPanel .storeSetupInlineForm {
+    flex-direction: column;
+    align-items: stretch;
+
+    .storeSetupAreaSelect {
+      min-width: 0;
+    }
+  }
+}
+
+.storeSetupListItemThumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+
+  &--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface-soft);
+    color: #bbb;
+    font-size: 20px;
+  }
+}
+
+.storeSetupImageEditor {
+  margin: 12px 0 4px;
+  padding: 16px;
+  background: var(--color-surface-neutral);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+
+  .storeImageField {
+    margin: 0;
+  }
+}
+
+.storeSetupImageEditorLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.storeSetupImageEditorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+// Rounded, black-focus MUI controls throughout Store Setup (Categories'
+// add-form and image editor, Store Profile's fields) instead of MUI's
+// default blue outline/button — same override already applied to
+// .authCard (Signup.scss) for Login/Signup's own MUI fields.
+.storeSetupPanel {
+  .MuiOutlinedInput-root {
+    border-radius: 8px;
+
+    fieldset {
+      border-color: var(--color-border);
+    }
+
+    @media (hover: hover) {
+      &:hover:not(.Mui-disabled) fieldset {
+        border-color: #bbb;
+      }
+    }
+
+    &.Mui-focused fieldset {
+      border-color: var(--color-ink);
+      border-width: 1.5px;
+    }
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-ink);
+  }
+
+  .MuiButton-contained {
+    background-color: var(--color-ink);
+    border-radius: 8px;
+    font-weight: 700;
+    text-transform: none;
+    box-shadow: none;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-ink);
+        box-shadow: none;
+      }
+    }
+
+    &.Mui-disabled {
+      background-color: #d8d8d8;
+      color: var(--color-paper);
+    }
+  }
+
+  .MuiButton-outlined {
+    border-color: #d2d2d2;
+    border-radius: 8px;
+    color: #222;
+    font-weight: 700;
+    text-transform: none;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-ink);
+        background-color: #f7f7f7;
+      }
+    }
+
+    &.Mui-disabled {
+      border-color: #e5e5e5;
+      color: #aaa;
+    }
+  }
+
+  .MuiButton-text {
+    color: #555;
+    font-weight: 600;
+    text-transform: none;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-surface-muted);
+      }
+    }
+  }
+}

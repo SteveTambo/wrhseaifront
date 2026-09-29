@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { makeRequest } from "../makeRequest";
 import { fetchMyOrders, fetchMyTickets } from "./storeApi";
 

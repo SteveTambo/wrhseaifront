@@ -40,13 +40,9 @@ const Home = () => {
           key={area.slug}
         />
       ))}
-      {/*
-        Driven by eventStage rather than by the Events area, even though
-        /products can filter on areaSlug too. An area filter would sweep up
-        every listing an events store happens to sell - merch, a poster -
-        whereas a stage is only ever set on an actual ticket. "any" means
-        any stage, so a row shows upcoming and early-bird tickets together.
-      */}
+      {/* Filtered by eventStage rather than the Events area: only real tickets
+          have a stage, while an area filter would include merch. "any" means
+          every stage. */}
       <FeaturedProducts
         title="Events"
         description="Shows, parties and listening sessions from the event companies, artists and promoters on WRHSE. Grab tickets at any stage with USDC (or $HBX)."

@@ -24,8 +24,7 @@ import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
 import "../../components/ReportModal/ReportModal.scss";
 
-// Only needed here for the "upload isn't configured" warning banner below
-// — ImageField itself reads this internally too.
+// For the "upload not configured" warning.
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 const initialStoreProfileForm = {
@@ -92,17 +91,9 @@ function storeProfileFormReducer(state, action) {
   }
 }
 
-// Sets the tenant's public marketplace profile — which Areas it appears
-// under (Fashion Merch / Accessories / ..., any number), display name, description,
-// logo/banner. Distinct from AccountPayments (payments key) and from
-// Products/Categories (the catalog itself) — this is purely "how this
-// store shows up when a buyer browses the marketplace."
-// onSaved (optional) fires with the saved store object right after a
-// successful save — lets the onboarding wizard advance to the next step
-// without a second round trip to re-check "is this done yet." hideIntro
-// (optional) drops this component's own heading/description — used when
-// the onboarding wizard's StepCard already provides that framing, so the
-// two don't stack redundantly.
+// The store's marketplace profile: areas, name, description, logo and
+// banner. onSaved(store) lets the setup wizard advance without refetching;
+// hideIntro drops the heading when the wizard supplies its own.
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const [areas, setAreas] = useState([]);
@@ -112,8 +103,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     storeProfileFormReducer,
     initialStoreProfileForm,
   );
-  // The store as saved — drives the review status card, which reflects what
-  // is actually on record rather than unsaved edits in the form.
+  // The saved store, which the review status reflects (not unsaved edits).
   const [store, setStore] = useState(null);
   const [savedAreaSlugs, setSavedAreaSlugs] = useState([]);
   const [products, setProducts] = useState([]);
@@ -254,8 +244,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setQrCodeUrl(null);
     setQrGenerating(true);
     try {
-      // The share token is unique to this private store, so the encoded
-      // URL — and therefore the QR code — is unique as well.
+      // Share tokens are unique per store, so the QR is too.
       const QRCode = await import("qrcode");
       setQrCodeUrl(
         await QRCode.toDataURL(privateStoreUrl, {
@@ -353,15 +342,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setSuccess(null);
     if (reviewStateOf(store) === "pending") return;
 
-    // A brand-new store (this is its very first save) has no separate
-    // "Save areas" step to have gone through first — that step exists
-    // to warn about products losing categorisation when an EXISTING
-    // store's areas change, which can't happen before the store (and
-    // therefore its products) exist. So here, unlike below, validate
-    // and persist whatever is currently picked in the field — not
-    // savedAreaSlugs, which for a first save is always still empty and
-    // previously rejected a visibly-selected area with a misleading
-    // "Please choose at least one area."
+    // On the first save there are no products to lose categorisation, so
+    // save the areas picked in the form. Existing stores use the separately
+    // saved areas.
     const areaSlugsToSave = store ? savedAreaSlugs : form.areaSlugs;
     if (!form.name.trim()) {
       setError("Please enter a store name.");
@@ -445,8 +428,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     return <CircularProgress size={28} />;
   }
 
-  // Public listing is what review is for, so say so where the choice is
-  // made — and warn before a save that would start a fresh review.
+  // Warn when a save would start a new review.
   const startsReview =
     form.isPublic && store?.isPublic === false && reviewState !== "rejected";
   const reapplyingAfterRejection = form.isPublic && reviewState === "rejected";

@@ -1,5 +1,4 @@
-// Full-screen overlay, same idiom as ReportModal — the door is holding a
-// phone one-handed and shouldn't have to aim at a small target.
+// Full-screen overlay; easier to use one-handed at the door.
 .ticketScannerOverlay {
   position: fixed;
   inset: 0;
@@ -58,8 +57,7 @@
   }
 }
 
-// A frame to aim with. Purely visual — detection runs on the whole frame,
-// so a code slightly outside it still reads.
+// Aiming guide only; the whole frame is scanned.
 .ticketScannerReticle {
   position: absolute;
   inset: 14%;

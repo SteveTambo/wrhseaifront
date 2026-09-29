@@ -1,9 +1,7 @@
 .areaPage {
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
-  // Hero (title + Stores) is a full-bleed dark band, so .areaPage itself
-  // carries no side margin — .areaHero and .areaProducts each own their
-  // horizontal padding instead.
+  // The hero is full-bleed, so sections handle their own side padding.
 
   .areaHero {
     position: relative;
@@ -11,8 +9,7 @@
     padding: 36px 50px 28px;
     margin-bottom: 40px;
     color: var(--color-paper);
-    // Flat red-black tint — no radial blobs, just a plain two-stop
-    // gradient standing in for a solid tint color.
+    // Plain dark red gradient.
     background: linear-gradient(135deg, #1a0a0a 0%, #2a0d0d 100%);
 
     section {
@@ -37,18 +34,14 @@
   .areaProducts {
     padding: 0 50px 40px;
 
-    // Stores' h2 gets its bottom spacing from .areaSectionHead instead —
-    // Products' h2 has no such wrapper, so it needs its own.
+    // The Stores heading gets spacing from .areaSectionHead; this one doesn't.
     h2 {
       margin-bottom: 20px;
     }
   }
 
-  // Same two-column layout as Store.scss's .storeBody (sticky filters
-  // box + product feed) — kept page-local rather than shared since each
-  // page's surrounding sections (this hero, that banner) differ enough
-  // that a shared wrapper would need its own escape hatches anyway. The
-  // actual filter control styling (CatalogFilters) IS shared.
+  // Filters beside the product feed, like Store.scss's .storeBody. The
+  // filter controls themselves are shared (CatalogFilters).
   .areaProductsBody {
     display: flex;
     gap: 30px;
@@ -128,9 +121,7 @@
     color: rgba(255, 255, 255, 0.55);
   }
 
-  // Horizontal carousel: native scroll + snap rather than a JS slide
-  // engine — arrow buttons above just nudge scrollLeft, so it degrades
-  // to a plain swipeable row with no JS at all on touch devices.
+  // Native scroll with snap; the arrows just nudge scrollLeft.
   .areaStoreScroller {
     display: flex;
     gap: 20px;
@@ -195,9 +186,7 @@
     }
   }
 
-  // A black drop-shadow reads as nothing against .areaHero's own dark
-  // background — swap for a soft white glow, and lighten the border so
-  // the avatar circle actually separates from the banner behind it.
+  // On the dark hero, swap the black shadow for a soft white glow.
   .areaHero .areaStoreCard {
     img,
     .areaStoreCardPlaceholder {

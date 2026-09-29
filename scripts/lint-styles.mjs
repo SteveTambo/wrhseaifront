@@ -2,10 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import stylelint from "stylelint";
 
-// Existing declarations are grandfathered by content and occurrence count,
-// not line number: adding another copy of a legacy color still fails. Partial
-// files share their entry stylesheet's baseline namespace so splitting a
-// stylesheet doesn't multiply accepted-debt records.
+// Existing colours are allowed by content and count, not line number, so
+// adding another copy still fails. Partials share their entry file's
+// baseline.
 const baselinePath = new URL("../stylelint-baseline.json", import.meta.url);
 const result = await stylelint.lint({
   files: "src/**/*.scss",

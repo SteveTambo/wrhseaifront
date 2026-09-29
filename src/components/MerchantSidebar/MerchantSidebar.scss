@@ -9,21 +9,14 @@
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-paper);
-  // Elevates the card off the page instead of reading as flat, without
-  // touching layout -- the same treatment inputs/menus already use
-  // elsewhere via --shadow-sm.
+  // Lift the card off the page.
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition:
     width 180ms ease,
     flex-basis 180ms ease;
 
-  // A soft brand-orange glow tucked behind the header, in the card's own
-  // corner. Purely decorative (generated content, never read by a screen
-  // reader) -- it's what makes the panel read as "this app has a brand"
-  // rather than a plain grey/white list, without moving or resizing
-  // anything. `overflow: hidden` above clips it to the card's rounded
-  // corner instead of it bleeding past the edge.
+  // Decorative brand glow in the header corner, clipped by overflow: hidden.
   &::before {
     content: "";
     position: absolute;
@@ -82,11 +75,7 @@
   min-width: 0;
 }
 
-// A small brand mark next to "Workspace" -- the same orange as the corner
-// glow and the navbar's DEVNET badge, so the accent color reads as
-// intentional rather than a one-off. Hidden together with the label when
-// collapsed (see .isCollapsed above) rather than left behind on its own,
-// so the collapsed rail matches its original single-icon look.
+// Brand mark beside "Workspace", hidden with the label when collapsed.
 .merchantSidebarMark {
   width: 8px;
   height: 8px;
@@ -158,12 +147,8 @@
     color 0.15s ease,
     background-color 0.15s ease;
 
-  // The active-page rail: flush with the card's own left edge (-12px is
-  // exactly the card's padding, so the bar's outer edge lands right on the
-  // card boundary that `overflow: hidden` clips against) rather than
-  // inside the link's own box, matching the "colored rail" treatment
-  // common to sidebars like this one. Scaled rather than shown/hidden so
-  // it animates in instead of popping.
+  // Active-page rail on the card's left edge (-12px matches the padding).
+  // Scaled rather than toggled so it animates.
   &::before {
     content: "";
     position: absolute;
@@ -237,10 +222,7 @@
   .merchantSidebar {
     width: 100%;
     flex-basis: auto;
-    // Not `static`: the card's ::before corner glow is positioned
-    // absolutely against this element, and `relative` keeps that
-    // containing block while behaving exactly like `static` for layout
-    // (no offsets are set on the card itself).
+    // Containing block for the ::before glow; no offsets are set.
     position: relative;
 
     .merchantSidebarToggle {

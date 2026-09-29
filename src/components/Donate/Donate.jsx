@@ -46,17 +46,9 @@ const PRESET_AMOUNTS = [5, 10, 25, 50];
 
 const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 
-// Donation checkout for a single store. Deliberately its own component
-// rather than a Cart.jsx mode — a donation has no line items, quantities,
-// delivery, or tickets — but it reuses Cart's payment dialog shell (steps,
-// classes, wallet/AML/build/sign/verify flow) so it looks and behaves like
-// the same checkout everywhere else in the app.
-//
-// createPaymentIntent/recordOrder below send a donation-shaped payload
-// ({ type: "donation", storeId, amountUsdc }). wrhseapi resolves the
-// tenant from storeId rather than a lineItem's productId — see the
-// donation branches of its webthree.controller.js createPaymentIntent and
-// order.controller.js POST /orders.
+// Store donation checkout. Separate from Cart (no items, delivery or
+// tickets) but uses the same dialog and payment flow. The API resolves the
+// tenant from storeId for { type: "donation" } payloads.
 const Donate = ({ store }) => {
   const walletAddress = useSelector(selectWalletAddress);
   const [open, setOpen] = useState(false);

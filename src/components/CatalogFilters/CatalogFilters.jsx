@@ -2,13 +2,8 @@
 import React from "react";
 import "./CatalogFilters.scss";
 
-// Sub-categories (multi-select chips) + Price (single slider) + Sort
-// (radio pair) — the filter panel for a product feed, whether that feed
-// is one store's page (Store.jsx, scoped by tenantSlug) or a whole
-// area's cross-store feed (Area.jsx, scoped by areaSlug). Both pages
-// fetch their own subCategories list (the only thing that differs
-// between them) and own all the filter state; this component is purely
-// controlled — it renders that state and reports changes back up.
+// Filter panel (sub-categories, price, sort) for Store.jsx and Area.jsx.
+// Fully controlled: the page owns the state.
 const CatalogFilters = ({
   subCategories,
   selectedSubCats,

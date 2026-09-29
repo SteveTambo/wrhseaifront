@@ -10,10 +10,8 @@ import {
   buildStoreManifest,
 } from "./src/lib/storeManifest.js";
 
-// `npm run dev` serves straight from Vite, bypassing both server.js and
-// worker/index.js — the two places the store manifest is actually
-// implemented. Without this it is the one environment where pinning a
-// store can't be tested at all.
+// `npm run dev` bypasses server.js and the Worker, so serve store
+// manifests here too.
 function storeManifestDev() {
   return {
     name: "wrhse-store-manifest",
@@ -36,16 +34,9 @@ function storeManifestDev() {
   };
 }
 
-// No top-level `define: { global: "globalThis" }` here — that's what was
-// silently corrupting UploadWidget.jsx's Cloudinary script URL. Vite's
-// `define` substitution isn't scoped to identifier references; it also
-// matches the bare word "global" inside plain string literals, so
-// "https://upload-widget.cloudinary.com/global/all.js" was being rewritten
-// to ".../globalThis/all.js" at build time — a real request, but to a URL
-// that never existed, 404ing every time. vite-plugin-node-polyfills below
-// already polyfills `global` (defaults: globals.global = true) via
-// @rollup/plugin-inject, which only rewrites actual `global` identifier
-// references, not string contents — the same effect, without the bug.
+// No `define: { global: "globalThis" }`: define also rewrites the word
+// inside strings, which broke the Cloudinary widget URL (/global/all.js).
+// vite-plugin-node-polyfills already provides `global` safely.
 export default defineConfig((configEnv) => {
   const isSsr = Boolean(configEnv.isSsrBuild || process.argv.includes("--ssr"));
   const env = loadEnv(configEnv.mode, process.cwd(), "");
@@ -63,10 +54,9 @@ export default defineConfig((configEnv) => {
         usdcToHbxRate || "",
       ),
     },
-    // react-router-dom's Node export resolves through `react-router/dom`,
-    // while the static router lives in `react-router`; they carry separate
-    // contexts in SSR. Point DOM imports at the core package for the server
-    // bundle so Link/useLocation and StaticRouterProvider share one context.
+    // react-router-dom and react-router have separate contexts in SSR. Point
+    // DOM imports at the core package so Link and StaticRouterProvider share
+    // one.
     resolve: isSsr
       ? { alias: { "react-router-dom": "react-router" } }
       : undefined,
@@ -77,8 +67,7 @@ export default defineConfig((configEnv) => {
         include: ["buffer", "process"],
       }),
 
-      // The site had a manifest and icons but no service worker, so it was
-      // never actually installable — a browser needs both.
+      // Service worker, needed for the site to be installable.
       !isSsr &&
         VitePWA({
           registerType: "autoUpdate",
@@ -86,24 +75,12 @@ export default defineConfig((configEnv) => {
           injectManifest: undefined,
           injectRegister: null,
           workbox: {
-            // Precache the hashed build assets, never HTML.
-            //
-            // Every static route has its own prerendered HTML (see
-            // scripts/prerender.mjs) and the dynamic ones are server-rendered
-            // by worker/index.js, so HTML has to come from the network to be
-            // both fresh and route-correct. Precaching index.html and pairing
-            // it with a navigateFallback — which is what this did — made the
-            // service worker answer EVERY navigation with the home page's
-            // cached HTML: /terms and /verify/:code hydrated their own client
-            // code against Home's markup, and after a deploy every route kept
-            // serving the previous build's HTML until the worker updated.
+            // Precache hashed assets only, never HTML. Static routes are prerendered
+            // and dynamic ones rendered by the Worker, so HTML must come from the
+            // network. Precaching index.html served the home page for every route.
             globPatterns: ["**/*.{js,css}"],
-            // Explicitly off, not merely omitted: vite-plugin-pwa fills in
-            // `index.html` as its own default, and that route registers ahead
-            // of the navigation entry in runtimeCaching below, so it would
-            // still answer every navigation — and now that index.html is no
-            // longer precached, createHandlerBoundToURL would have nothing to
-            // resolve against.
+            // Explicitly off: the plugin defaults to index.html, which would answer
+            // every navigation.
             navigateFallback: null,
             globIgnores: [
               "**/jsQR-*.js",
@@ -116,11 +93,8 @@ export default defineConfig((configEnv) => {
             ],
             runtimeCaching: [
               {
-                // Replaces the navigateFallback above. Keeps the app usable
-                // offline without pinning one page's HTML to every URL: each
-                // navigation is cached under its own URL, and the network wins
-                // whenever it is reachable, so a deploy is picked up on the
-                // next load instead of persisting until the worker updates.
+                // Network-first per URL, so the app works offline without pinning one
+                // page's HTML to every route, and deploys show up on the next load.
                 urlPattern: ({ request }) => request.mode === "navigate",
                 handler: "NetworkFirst",
                 options: {
@@ -220,41 +194,26 @@ export default defineConfig((configEnv) => {
       coverage: {
         provider: "v8",
         reporter: ["text", "text-summary", "html"],
-        // Measure this app's own source and nothing else.
-        //
-        // Without an explicit `include`, v8 + vitest's `all: true` default
-        // walks the whole repo, and the denominator quietly picked up 3,707
-        // statements that no unit test is meant to cover: android/ (2,808 —
-        // the Capacitor project's bundled JS), scripts/ (616 — build-time
-        // node scripts), server.js (120) and worker/ (127). That was ~20% of
-        // the total, and it is why the global floor below went underwater
-        // while all 185 tests still passed: the number was drifting on files
-        // nobody was testing on purpose.
+        // Only measure app code. Otherwise android/, scripts/ and other untested
+        // files dilute the coverage figures.
         include: ["src/**/*.{js,jsx,ts,tsx}", "server.js", "worker/index.js"],
         exclude: [
           "src/**/*.typecheck.ts",
           "src/test/**",
           "src/**/*.test.{js,jsx,ts,tsx}",
         ],
-        // Floors, not targets, and deliberately a few points under what the
-        // suite measures today so ordinary churn doesn't flap the build. The
-        // point is that a PR can't silently delete or hollow out tests.
-        // Raise them as coverage grows; never lower one to make a red build
-        // pass — if a number here is unreachable, the test is what's missing.
+        // Floors a few points below current coverage, so tests can't be removed
+        // quietly. Raise them over time; don't lower one to pass a build.
         //
-        // Two layers. The bare numbers are the whole of `include` above —
-        // verified, not assumed: in vitest 2.1.9 a file covered by a glob key
-        // below still counts toward the global figure, it is not subtracted.
-        // The glob keys then hold a higher bar over the directories that
-        // actually have tests, so a regression there trips its own named
-        // threshold instead of being diluted by the ~1,500 statements of
-        // static JSX in WhatIsWrhse.jsx and Legal/ that have no logic to test.
+        // The global numbers cover everything in `include`. The glob entries set a
+        // higher bar for tested directories, so a drop there isn't hidden by the
+        // untested static JSX elsewhere.
         thresholds: {
           statements: 55,
           lines: 55,
           branches: 72,
           functions: 50,
-          // Pure, well-tested helpers — the highest bar in the repo.
+          // Well-tested helpers; the highest bar.
           "src/lib/**": {
             statements: 55,
             branches: 82,

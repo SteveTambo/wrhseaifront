@@ -12,9 +12,7 @@ import {
 import { resetPassword } from "../../api/authApi";
 import "../Signup/Signup.scss";
 
-// Reached via the link in the reset-password email, which always carries
-// ?token=<token> — see wrhseapi/lib/clientUrl.js + controllers/
-// auth.controller.js for how that link is built server-side.
+// Opened from the reset email link, which carries ?token=.
 const ResetPassword = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

@@ -1,9 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// Tracks, per logged-in account, the last time this browser looked at
-// Store Setup's Orders tab — drives the purple "new orders" badge on the
-// account icon (Navbar.jsx) and is cleared by OrdersList.jsx on load.
-// localStorage only (no server round trip): this is a per-device
-// convenience, not a durable read/unread record.
+// Last time this device viewed the Orders tab, per account. Drives the
+// "new orders" badge (Navbar.jsx); OrdersList.jsx updates it. Local only.
 import { localStore } from "./safeStorage";
 
 const keyFor = (userId) => `wrhse_orders_last_seen_${userId}`;

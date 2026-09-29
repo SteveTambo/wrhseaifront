@@ -6,12 +6,8 @@ import UploadWidget from "../UploadWidget/UploadWidget";
 const CLOUD_NAME = config.cloudinaryCloudName;
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
-// A URL field a merchant can either paste into directly (if the image is
-// already hosted somewhere) or fill via the Cloudinary upload button —
-// same "Upload image" widget ProductForm uses, just replacing a single
-// string field instead of appending to an image array. Originally local to
-// StoreProfileForm.jsx (logo/banner); pulled out here once CategoriesManager
-// needed the exact same single-image edit UX for a category's image.
+// Single-image field: paste a URL or upload through Cloudinary. Used for
+// store logo/banner and category images.
 function ImageField({ label, helperText, value, onChange, folder }) {
   return (
     <div className="storeImageField">

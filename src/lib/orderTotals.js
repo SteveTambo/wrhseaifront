@@ -1,26 +1,13 @@
 import { config } from "../config";
 
-// ─── CONFIG ───────────────────────────────────────────────────────────────────
-// VAT_RATE and TRANSACTION_FEE_RATE are the only two rates that are genuinely
-// GLOBAL on ivanaservertenant (GOVERNMENT_WALLET_ADDRESS/
-// PLATFORM_TRANSACTION_FEE_RATE env vars there, not tenant-configurable), so
-// mirroring them here for the pre-checkout summary is safe. Everything else
-// this module used to hardcode — treasury/gov wallet addresses, mint
-// addresses, HBX conversion rates, the supplier payout rate — is
-// per-tenant on ivanaservertenant (each merchant sets their own in the
-// dashboard's "Wallets & mints" tab) and is resolved SERVER-SIDE by
-// build-payment-transaction, using the tenant the payment intent belongs to.
-// Hardcoding any of that here would silently send every merchant's payment
-// to whichever one address happened to be in this app's .env — see the git
-// history for why the frontend no longer builds the Solana transaction
-// itself.
+// VAT and the transaction fee are global on the payment service, so they
+// can be mirrored here for the checkout summary. Everything else (wallets,
+// mints, payout rates) is per-tenant and resolved server-side when the
+// transaction is built.
 export const VAT_RATE = 0.16; // 16% VAT, remitted to the (global) government wallet
 export const TRANSACTION_FEE_RATE = 0.016; // 1.6% of the pre-VAT subtotal
 export const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
-// Client-side ESTIMATE only, for display before checkout — the actual split
-// used on-chain is computed by build-payment-transaction from the tenant's
-// own configured rate, and may differ from this if a merchant has set a
-// non-default rate.
+// Display estimate only; the real split uses the tenant's configured rate.
 export const SUPPLIER_PAYOUT_RATE = 0.7;
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -46,7 +33,7 @@ function fromMinorUnits(value) {
  */
 
 /**
- * Net subtotal — amount owed to the company (treasury), pre-VAT.
+ * Net subtotal before VAT.
  * @param {CartProduct[]} products
  * @returns {number}
  */
@@ -58,7 +45,7 @@ export function netAmount(products) {
   return fromMinorUnits(totalMinorUnits);
 }
 
-/** VAT — 16% of the net subtotal, remitted to the government wallet.
+/** VAT: 16% of the net subtotal.
  * @param {CartProduct[]} products
  * @returns {number}
  */
@@ -69,8 +56,7 @@ export function vatAmount(products) {
 }
 
 /**
- * Transaction fee — 1.6% of the net subtotal, part of what the customer
- * pays. Settles to the treasury wallet alongside the company commission.
+ * Transaction fee: 1.6% of the net subtotal, paid by the buyer.
  * @param {CartProduct[]} products
  * @returns {number}
  */
@@ -80,7 +66,7 @@ export function transactionFee(products) {
   );
 }
 
-/** Total the customer's wallet actually pays out (net + VAT + fee), in USDC.
+/** Total paid by the buyer (net + VAT + fee), in USDC.
  * @param {CartProduct[]} products
  * @returns {number}
  */
@@ -96,10 +82,7 @@ export function hbxAmount(products) {
   return USDC_TO_HBX_RATE > 0 ? totalAmount(products) * USDC_TO_HBX_RATE : null;
 }
 
-// ─── Consignment / supplier settlement helpers ────────────────────────────
-// Expects each product in the cart to carry `isConsignment` (bool) and
-// `supplierWallet` (string) fields — populate these from the product API
-// response when the item is added to the cart.
+// Consignment helpers. Cart items carry isConsignment and supplierWallet.
 
 /** @param {CartProduct[]} products
  * @returns {CartProduct[]} */
@@ -114,9 +97,7 @@ export function isConsignmentOrder(products) {
 }
 
 /**
- * Groups consignment items by supplier wallet, summing each supplier's own
- * net amount (qty × price, in USDC). Display-only estimate — see
- * SUPPLIER_PAYOUT_RATE above.
+ * Consignment net amount per supplier wallet, in USDC. Display estimate.
  * @param {CartProduct[]} products
  * @returns {Map<string, number>} supplierWallet -> netAmount
  */
@@ -130,9 +111,8 @@ export function supplierBreakdown(products) {
 }
 
 /**
- * Estimated total settlement across all suppliers in the cart, in USDC —
- * display only; build-payment-transaction computes the authoritative split
- * server-side from the tenant's own configured rate.
+ * Estimated supplier payout total, in USDC. Display only; the server
+ * computes the real split.
  * @param {CartProduct[]} products
  * @returns {number}
  */

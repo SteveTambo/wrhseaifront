@@ -23,17 +23,10 @@ import { useOrdersPageData } from "./hooks/useOrdersData";
 // Ten, not 25: an order card is tall on a phone, and 25 of them was a long
 // scroll before any page controls appeared at all.
 const PAGE_SIZE = 10;
-// Waits for a pause in typing before actually querying — a fetch on
-// every keystroke would fire a request per character for no benefit,
-// since nobody reads the result of a search for "S", "Sa", "Sam" on the
-// way to typing "Sam".
 const SEARCH_DEBOUNCE_MS = 350;
 
-// The scan banner's four outcomes reuse TicketsList's colours rather
-// than growing a second palette that means the same four things — green
-// for a clean collection, amber for "real order, already handed over"
-// (which needs looking into, not turning away), red for a code that
-// isn't ours. See .ticketResult in StoreSetup.scss.
+// Scan result colours, shared with TicketsList: green collected, amber
+// already handed over (check it), red not our order.
 const resultTone = {
   collected: "admitted",
   already: "used",
@@ -46,12 +39,9 @@ const deliveryAddressOf = (o) =>
     .filter(Boolean)
     .join(", ");
 
-// The stall's counter, and the list behind it.
-//
-// Scanning the buyer's collection QR is the only way an order gets marked
-// delivered. It's the one route that proves the buyer was actually there,
-// which protects them as much as the merchant, so there is deliberately no
-// button to mark an order delivered by hand.
+// Order list and collection counter. Orders are only marked delivered by
+// scanning the buyer's collection QR, which proves the buyer was there, so
+// there's no manual "delivered" button.
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const queryClient = useQueryClient();
@@ -78,10 +68,7 @@ const OrdersList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Debounce the typed search into the value that actually drives the
-  // fetch below, and drop back to page 1 whenever the search changes —
-  // staying on page 4 of a new, much shorter result set would just show
-  // an empty page.
+  // Debounce the search and go back to page 1.
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -119,11 +106,8 @@ const OrdersList = () => {
     setPage(1);
   };
 
-  // Arriving from /collect/:code — the merchant scanned a receipt with
-  // their phone's own camera app, landed on the public page and tapped
-  // through. Prefill rather than auto-collect: it's one-way, and a link
-  // can be opened by accident. Same reasoning, and same clearing of the
-  // param, as TicketsList.
+  // Arrived from /collect/:code via the phone's camera app. Prefill rather
+  // than collect, and clear the param, as in TicketsList.
   useEffect(() => {
     const fromLink = searchParams.get("code");
     if (!fromLink) return;
@@ -131,19 +115,14 @@ const OrdersList = () => {
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // The in-app scanner hands back the whole /collect URL; someone reading
-  // the printed code types just the code; a scanner gun pastes the link.
-  // Accept all three rather than making the person at the stall work out
-  // which is wanted.
+  // Accept the scanned /collect URL, a pasted link or a typed code.
   const normalise = (raw) => {
     const value = raw.trim();
     const match = value.match(/\/collect\/([^/?#\s]+)/);
     return match ? match[1] : value;
   };
 
-  // Split out so the camera drives the exact same path as a typed code —
-  // one place decides what collecting means, so the two entry points
-  // can't drift.
+  // Used by both the typed code and the camera.
   const collectCode = async (raw) => {
     if (collecting) return;
 
@@ -206,9 +185,7 @@ const OrdersList = () => {
     setArchiving(true);
     try {
       await archiveDeliveredOrders();
-      // Delivered orders may have made up the whole current page —
-      // safest to land back on page 1 rather than end up on a page
-      // that no longer exists.
+      // The current page may now be empty, so go back to page 1.
       setPage(1);
       reloadOrders();
     } catch (err) {
@@ -266,9 +243,7 @@ const OrdersList = () => {
             autoCorrect="off"
             spellCheck="false"
           />
-          {/* Only where the platform can actually decode a QR — offering a
-              Scan button that opens a camera and then never reads anything
-              is worse than not offering one. */}
+          {/* Only where the device can decode QR codes. */}
           {scanSupported && (
             <button
               type="button"
@@ -370,8 +345,7 @@ const OrdersList = () => {
       </div>
 
       {orders === null ? (
-        // Only still loading if nothing has failed — a failed load leaves
-        // `orders` null forever, which otherwise spins under the error.
+        // Don't spin under an error; a failed load leaves orders null.
         ordersQuery.isPending && !error && <CircularProgress size={28} />
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
@@ -426,9 +400,7 @@ const OrdersList = () => {
                         {o.customerEmail}
                       </div>
                     )}
-                    {/* Orders placed before delivery details were collected have
-                        no address at all — rendering the div regardless left an
-                        empty line inside every such card. */}
+                    {/* Older orders may have no address. */}
                     {deliveryAddressOf(o) && (
                       <div className="storeSetupOrderMeta">
                         {deliveryAddressOf(o)}

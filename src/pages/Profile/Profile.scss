@@ -1,6 +1,5 @@
-// Animations and flourishes for the Account settings page, layered on top
-// of the shared .authCard/.authPage rules in Signup.scss. Scoped to this
-// page only — nothing here is reused elsewhere, unlike authControls.
+// Account settings page styles, on top of the shared auth card rules in
+// Signup.scss.
 
 @keyframes tabPanelIn {
   from {
@@ -286,8 +285,7 @@
     }
   }
 
-  // Applied for ~220ms while a member is being removed, timed to match the
-  // setTimeout in Profile.jsx that actually drops the row from state.
+  // ~220ms exit, matching the timeout in Profile.jsx.
   &.teamMemberRowLeaving {
     animation: teamRowOut 0.22s ease forwards;
     pointer-events: none;

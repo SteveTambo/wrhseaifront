@@ -5,17 +5,13 @@ import { sendContactMessage } from "../../api/contactApi";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./Contact.scss";
 
-// The address the server falls back to in its error message, and the one
-// shown below the form. Kept here so the page has something to offer when
-// the form itself can't get through — a contact page whose only route to
-// support is a form that just failed isn't a contact page.
+// Shown below the form, so there's a way to reach support if it fails.
 const SUPPORT_EMAIL = "main@habixgroup.top";
 
 const EMPTY = { name: "", email: "", message: "" };
 
-// A page can open Contact with a message already drafted, by passing
-// { prefill: { name, email, message } } as router state — Profile's "Request
-// an email change" does. Only those three string fields are taken.
+// Callers can pass { prefill: { name, email, message } } in router state
+// (Profile's email change request does).
 function initialForm(state) {
   const prefill = state?.prefill || {};
   const pick = (key) => (typeof prefill[key] === "string" ? prefill[key] : "");
@@ -48,11 +44,8 @@ const Contact = () => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // One key per message, reused when the same message is resent after a
-  // failure: if the first attempt actually landed and only the response
-  // was lost, the server recognises the resend instead of storing it and
-  // emailing support twice. Replaced as soon as the message is edited,
-  // and cleared once it's sent.
+  // One idempotency key per message, reused on resend so a lost response
+  // doesn't deliver it twice. Replaced on edit, cleared once sent.
   const submitAttemptRef = React.useRef(null); // { snapshot, key }
 
   const handleSubmit = async (e) => {

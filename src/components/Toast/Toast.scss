@@ -1,13 +1,9 @@
-// Stacked, glassy toast notifications — replaces react-toastify's default
-// boxy look everywhere in the app. Fixed top-right, newest at the bottom
-// of the stack (so an incoming toast doesn't shove already-read ones
-// around), each one auto-dismissing independently (see toastStore.js).
+// Toast stack, top right. New toasts join at the bottom so existing ones
+// don't move; each dismisses itself (toastStore.js).
 .toastStack {
   position: fixed;
-  // --sat is the status bar / notch height (see app.scss), so a toast
-  // never renders partly underneath it. On the Android build that inset is
-  // always non-zero -- the window is edge-to-edge, so 16px alone would put
-  // every toast under the clock.
+  // Below the status bar (--sat, see app.scss), which is always non-zero on
+  // the edge-to-edge Android build.
   top: calc(var(--sat) + 16px);
   right: 24px;
   left: auto;
@@ -103,8 +99,7 @@
     }
   }
 
-  // Brand red doubles perfectly as the error color here — no clash to
-  // design around, unlike most black/white/red palettes.
+  // Brand red doubles as the error colour.
   &--error {
     background: linear-gradient(
       135deg,

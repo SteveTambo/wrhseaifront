@@ -27,7 +27,4 @@ const ProfileSkeleton = () => (
   </Box>
 );
 
-// General account settings — username and password; the email is shown but
-// changes only on request. Distinct from AccountPayments, which is only
-// about the ivanaservertenant tenant payments API key.
 export default ProfileSkeleton;

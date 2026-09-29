@@ -1,20 +1,9 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// mwaBridge.js
-//
-// Bridges the native Android "Mwa" Capacitor plugin (which wraps Solana
-// Mobile's mobile-wallet-adapter-clientlib-ktx) into the same shape as the
-// injected-provider objects in walletProviders.js: { publicKey, connect(),
-// disconnect(), signTransaction() }. Ported from cradleaifront's identical
-// bridge — see that project's history for why this exists and how it
-// evolved.
-//
-// Why this exists: window.phantom / window.solflare are browser-extension
-// globals. They never exist inside a Capacitor WebView, so on a real Android
-// device the only way to talk to an installed wallet app (Phantom, Solflare,
-// etc.) is the Mobile Wallet Adapter protocol, which requires launching an
-// Android Activity — something plain JS in a WebView can't do on its own.
-// The native plugin (android/app/.../MwaPlugin.kt) does that part; this file
-// is the thin client for it.
+// Wraps the native Android Mwa plugin (MwaPlugin.kt, using Solana Mobile's
+// mobile-wallet-adapter) in the same shape as the injected providers in
+// walletProviders.js: { publicKey, connect(), disconnect(),
+// signTransaction() }. Injected wallets don't exist in a Capacitor WebView,
+// and Mobile Wallet Adapter needs a native Activity.
 
 import { registerPlugin, Capacitor } from "@capacitor/core";
 import { Buffer } from "buffer";
@@ -30,8 +19,7 @@ function clearLegacyAuthTokens() {
   localStore.remove("mwaAuthCluster");
 }
 
-// True only on an actual Android device/emulator running the Capacitor
-// build — never in a regular browser tab, even on an Android phone's Chrome.
+// Only in the Capacitor Android build, never in a browser.
 export function isMwaAvailable() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 }
@@ -59,11 +47,8 @@ const mwaProvider = {
     }
   },
 
-  // Mirrors Phantom/Solflare's signTransaction(tx) -> tx contract: takes a
-  // web3.js Transaction (already containing the server's fee-payer
-  // signature, per Cart.jsx's sponsored-payment flow) and returns one with
-  // this wallet's signature added — never signs-and-sends, so the caller's
-  // "submit ourselves" flow keeps working unchanged.
+  // Same contract as the injected providers: returns the transaction with
+  // this wallet's signature added. Signs only; the caller sends it.
   async signTransaction(transaction) {
     const serialized = transaction.serialize({
       requireAllSignatures: false,

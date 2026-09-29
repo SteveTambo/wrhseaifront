@@ -1,8 +1,5 @@
-// Guided first-time setup wizard (Store Details -> Categories -> unlock
-// Products). WRHSE's own black-primary brand system throughout — see
-// .storeSetupPanel/.authCard in StoreSetup.scss/Signup.scss for the
-// source of these exact tokens (var(--color-ink) primary, #f0f0f0 borders, the same
-// card shadow), not a different app's colors.
+// First-time setup wizard (details, categories, then products), using the
+// same tokens as .storeSetupPanel and .authCard.
 
 .onboardingWizard {
   max-width: 640px;
@@ -135,9 +132,8 @@
 .onboardingCardBody {
   text-align: left;
 
-  // Step content (StoreProfileForm/CategoriesManager) reuses
-  // .storeSetupPanel/.storeSetupForm styling — flatten its own card
-  // chrome here since the onboarding card already provides it.
+  // The step content has its own panel styling; flatten it inside the
+  // onboarding card.
   .storeSetupPanel {
     background: none;
     border: none;
@@ -182,9 +178,7 @@
   }
 }
 
-// Sits inline inside an MUI Alert's own text, so it inherits color/size
-// rather than declaring its own — a "try again" link for a failed check,
-// not a standalone action.
+// Inline retry link inside an Alert; inherits its colour and size.
 .onboardingInlineRetry {
   background: none;
   border: none;
@@ -197,9 +191,8 @@
   cursor: pointer;
 }
 
-// ─── Brand-consistent MUI overrides for the whole Store Setup area —
-// otherwise MUI's stock blue leaks through on every page here that isn't
-// wrapped in .authCard (CategoriesManager, ProductsList, this wizard).
+// Brand overrides for MUI across Store Setup, so stock blue doesn't show
+// outside .authCard.
 
 .storeSetup {
   .MuiOutlinedInput-root {

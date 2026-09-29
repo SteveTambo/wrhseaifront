@@ -28,9 +28,7 @@
     }
   }
 
-  // The cart above the sheet, drawn identically in both phones — it is
-  // the same page, and seeing the same two lines either side of the link
-  // says that faster than the copy under the diagram does.
+  // The same cart drawn on both phones.
   .wiwHandoffCart {
     display: flex;
     flex-direction: column;
@@ -132,11 +130,8 @@
       font-weight: 700;
     }
 
-    // The label the sheet really shows on a phone, where nothing is
-    // injected: "Open in <wallet>", not "Install" and not "Detected".
-    // Sized to hold "Open in Solflare" on one line inside a row that is
-    // ~165px wide at mock scale; it is allowed to wrap rather than
-    // overflow if a font falls back wider than expected.
+    // What the sheet shows on a phone: "Open in <wallet>". Sized for "Open in
+    // Solflare" on one line, but allowed to wrap.
     b {
       margin-left: auto;
       font-size: 9.5px;
@@ -153,9 +148,7 @@
     }
   }
 
-  // Wallet marks at mock scale, drawn rather than loaded — the real logos
-  // are already shipped as PNGs for the connect sheet itself, and a
-  // diagram doesn't need to pull two more images onto a slow connection.
+  // Wallet marks drawn in CSS instead of loading more images.
   .wiwHandoffMark {
     flex-shrink: 0;
     width: 18px;
@@ -180,9 +173,7 @@
     color: var(--color-accent);
   }
 
-  // Rail plus arrowhead. The rail is the ::before so the whole thing can
-  // be turned a quarter turn in one place when the phones stack — see the
-  // 760px block below.
+  // Rail as ::before so it can rotate when the phones stack (760px block).
   .wiwHandoffRail {
     display: flex;
     align-items: center;
@@ -208,8 +199,7 @@
     margin-left: -4px;
   }
 
-  // Monospace because it is a URL, and the point of showing it is that
-  // it's an ordinary link — nothing proprietary, nothing installed.
+  // Monospace: it's an ordinary URL.
   .wiwHandoffUrl {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 10px;
@@ -227,8 +217,7 @@
     color: var(--color-marketing-muted);
   }
 
-  // The wallet's own browser chrome above the page — the one visual tell
-  // that WRHSE is now running inside Phantom rather than in Safari.
+  // Wallet browser chrome, showing the page is now inside Phantom.
   .wiwHandoffChrome {
     display: flex;
     align-items: center;
@@ -302,8 +291,7 @@
     text-align: center;
   }
 
-  // Same auto-fit rule as .wiwFeatureGrid — three points today, and the
-  // layout shouldn't need editing if that becomes two or four.
+  // Auto-fit, like .wiwFeatureGrid.
   .wiwHandoffPoints {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

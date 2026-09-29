@@ -198,9 +198,7 @@
     margin: 0 auto;
   }
 
-  // The merchant half, stacked below the buyer conversation — same two
-  // pieces (a chat mock and a points list), so it borrows every rule
-  // above rather than needing its own.
+  // Merchant half, below the buyer chat; reuses the rules above.
   .wiwAssistantSecond {
     margin-top: clamp(56px, 8vw, 88px);
   }

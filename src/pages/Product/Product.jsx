@@ -131,12 +131,9 @@ const Product = () => {
     path: `/product/${id}`,
   });
 
-  // Product/Offer, not just the page-level Organization/WebSite in
-  // index.html -- this is what makes a listing eligible for price and
-  // availability directly in a search result. priceCurrency is "USD"
-  // rather than "USDC": schema.org's Offer wants an ISO 4217 code, USDC
-  // isn't one, and the price is already the USD-pegged figure shown to
-  // the buyer (Product.jsx's own `$${formatUsdc(price)}` above).
+  // Product/Offer structured data, so search results can show price and
+  // availability. Currency is "USD" because Offer needs an ISO 4217 code and
+  // USDC isn't one; the price is the USD-pegged amount shown.
   useJsonLd(
     data
       ? {
@@ -160,16 +157,8 @@ const Product = () => {
       : null,
   );
 
-  // Below 768px the add-to-cart row is pinned to the bottom of the screen
-  // (see .productActionBar in Product.scss). The assistant launcher has to
-  // lift above it rather than sitting on top of the primary CTA, so the
-  // bar's measured height goes onto <html> as --bottomBarH and the
-  // launcher offsets itself by that. Measured rather than hard-coded: the
-  // bar's height moves with the safe-area inset and with the button's own
-  // type size, and a constant that is a few px short puts the FAB back on
-  // top of the button it was moved off.
-  // A sold-out ticket can't be bought whatever its stock says — the API
-  // refuses it at checkout (wrhseapi's lib/checkoutLineItems.js).
+  // Sold-out tickets can't be bought whatever the stock (the API refuses them
+  // at checkout).
   const isSoldOut = data?.eventStage === "sold_out";
   const eventEndDate = data?.eventDate ? new Date(data.eventDate) : null;
   const today = new Date();
@@ -194,11 +183,10 @@ const Product = () => {
     const publishHeight = (height) =>
       root.style.setProperty("--bottomBarH", `${height}px`);
 
-    // Once up front so the launcher is in the right place on the very
-    // first frame, then on every subsequent change. ResizeObserver's
-    // initial callback is delivered as part of the rendering lifecycle,
-    // which means it does not arrive at all while the page is in a
-    // background tab -- so it can't be the only source of the value.
+    // Below 768px the add-to-cart bar is pinned to the bottom, and its height
+    // is published as --bottomBarH so the assistant launcher sits above it.
+    // Set once now, because ResizeObserver doesn't fire in a background tab,
+    // then on every change.
     publishHeight(bar.offsetHeight);
     const observer = new ResizeObserver(([entry]) => {
       publishHeight(entry.target.offsetHeight);
@@ -344,8 +332,7 @@ const Product = () => {
               </div>
 
               <div className="mainImg">
-                {/* The primary, above-the-fold image on this page — kept
-                  eager (no loading="lazy") unlike the thumbnails. */}
+                {/* Main image loads eagerly; thumbnails are lazy. */}
                 <img
                   src={cloudinaryUrl(
                     data?.[selectedImg] || data?.img || "",

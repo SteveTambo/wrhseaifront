@@ -20,8 +20,7 @@ export async function fetchAccount() {
   return data; // { id, username, email, createdAt }
 }
 
-// Username only. An account's email changes only on request, made by an
-// admin — see Profile.jsx's "Request a change".
+// Username only; email changes go through an admin request (Profile.jsx).
 export async function updateAccount({ username }: { username: string }) {
   const { data } = await client.put<Account>("/account/me", { username });
   return data; // { id, username, email }
@@ -44,11 +43,8 @@ export async function changePassword({
   return data; // { message }
 }
 
-// DELETE /account/me — irreversible. Re-authenticates with the password
-// rather than relying on the session cookie alone (see the backend's
-// deleteAccountSchema), so an unattended unlocked device can't destroy
-// the account. The server clears the auth cookie in its response, so
-// there's no separate logout call to make afterwards.
+// DELETE /account/me. Requires the password so an unattended device can't
+// delete the account. The server clears the auth cookie.
 export async function deleteAccount({ password }: { password: string }) {
   const { data } = await client.delete<MessageResponse>("/account/me", {
     data: { password },

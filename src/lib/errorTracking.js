@@ -1,32 +1,21 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
-// Browser error reporting (Sentry). Off unless the build has
-// VITE_SENTRY_DSN. A DSN is public by design: it only lets a client send
-// events, so shipping it in the bundle is expected.
+// Sentry error reporting, off unless VITE_SENTRY_DSN is set (a DSN is
+// public by design). The SDK loads in its own chunk after first paint, so
+// errors in the first moments aren't reported.
 //
-// The SDK is loaded with a dynamic import, into its own chunk
-// (vite.config.js's vendor-sentry, excluded from the service worker's
-// precache), so a build without a DSN never downloads it, and one with a
-// DSN doesn't make first paint wait for it. The trade-off is that an error
-// in the first moments before it loads goes unreported.
-//
-// What reports: ErrorBoundary and RouteError (a component crash, which the
-// user sees as the "Something went wrong" screen) and, through the SDK's
-// defaults, uncaught errors and unhandled promise rejections.
+// Reports ErrorBoundary and RouteError crashes, plus uncaught errors and
+// unhandled rejections via the SDK defaults.
 
 const DSN = config.sentryDsn;
 
 let sentry = null;
 
-// Ticket and collection codes, private-store share tokens, payment intent
-// ids and reset tokens are all credentials that sit in URLs (/verify/:code,
-// /collect/:code, /store/private/:token, ?token=, payments-service paths).
-// The segment after a credential parent is redacted whatever it looks like —
-// a length or character-class rule alone would let some codes through — and
-// any other segment of 20+ id-like characters that includes a digit goes
-// too; the digit spares long route names like check-aml-eligibility. Only
-// the path is touched, never the host; query strings and fragments are
-// dropped outright. Same rule as wrhseapi's lib/errorTracking.js.
+// URLs carry credentials: ticket and collection codes, private-store
+// tokens, intent ids, reset tokens. Redact the segment after a known
+// credential parent, and any other 20+ character id-like segment that
+// contains a digit (so long route names survive). Only the path is kept;
+// query and fragment are dropped. Same rule as wrhseapi's errorTracking.
 const CREDENTIAL_PARENTS = new Set([
   "verify",
   "collect",

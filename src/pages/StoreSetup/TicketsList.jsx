@@ -1,9 +1,9 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import TicketRow from "./TicketRow";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress } from "@mui/material";
 import {
   archiveUsedTickets,
   archiveUnusedTickets,
@@ -57,6 +57,9 @@ const TicketsList = () => {
   const [tickets, setTickets] = useState(null); // null = still loading
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
+  // Kept apart from `error` (used by the archive actions) so its Retry
+  // button only ever means "reload the list".
+  const [loadError, setLoadError] = useState(null);
   const [filter, setFilter] = useState("ALL");
   const [stageFilter, setStageFilter] = useState("ALL");
   const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
@@ -146,8 +149,16 @@ const TicketsList = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // Only the newest request may update the list. Typing a search or paging
+  // quickly overlaps requests, and an older, slower response landing last
+  // would otherwise show a different search or page than the one on screen.
+  const loadRequestRef = useRef(0);
+
   const load = () => {
+    const requestId = ++loadRequestRef.current;
+    const isCurrent = () => requestId === loadRequestRef.current;
     setError(null);
+    setLoadError(null);
     setIsFiltering(true);
     fetchMyTickets({
       status:
@@ -169,36 +180,28 @@ const TicketsList = () => {
       pageSize: PAGE_SIZE,
     })
       .then(({ tickets: data, totalCount: total }) => {
+        if (!isCurrent()) return;
         setTickets(data);
         setTotalCount(total);
       })
       .catch((err) => {
+        if (!isCurrent()) return;
         const status = Number(err?.response?.status);
-        const message = String(
-          err?.response?.data?.message || err?.message || "",
-        );
-        const isServerFailure =
-          (Number.isFinite(status) && status >= 500) ||
-          /internal server error|request failed with status code 500|failed with status code 500/i.test(
-            message,
+        // Never show a server failure as "no tickets": at the door that
+        // reads as "this person has no ticket". Keep whatever list is
+        // already on screen and say plainly that it couldn't refresh.
+        if (!err?.response || (Number.isFinite(status) && status >= 500)) {
+          setLoadError(
+            "Tickets couldn't be loaded right now. Nothing has changed on your tickets — try again in a moment.",
           );
-
-        // The ticket API is still intermittently returning 5xx responses in
-        // production. Treat that as "no tickets right now" for this screen so
-        // the merchant still sees a usable empty state instead of a persistent
-        // red error banner. Real auth/client problems still surface normally.
-        if (isServerFailure) {
-          setTickets([]);
-          setTotalCount(0);
           return;
         }
-
-        setError(
+        setLoadError(
           err?.response?.data?.message || "Could not load your tickets.",
         );
       })
       .finally(() => {
-        setIsFiltering(false);
+        if (isCurrent()) setIsFiltering(false);
       });
   };
 
@@ -434,6 +437,20 @@ const TicketsList = () => {
         <h2>Tickets</h2>
       </div>
 
+      {loadError && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={load}>
+              Retry
+            </Button>
+          }
+        >
+          {loadError}
+        </Alert>
+      )}
+
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
@@ -631,7 +648,7 @@ const TicketsList = () => {
       </div>
 
       {tickets === null ? (
-        !error && <CircularProgress size={28} />
+        !error && !loadError && <CircularProgress size={28} />
       ) : tickets.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL" || eventFilter !== "ALL"

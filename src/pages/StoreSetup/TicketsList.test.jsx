@@ -1,7 +1,7 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
@@ -60,7 +60,7 @@ describe("TicketsList", () => {
     });
   });
 
-  it("falls back to an empty state instead of showing a raw 500 error banner", async () => {
+  const renderList = () =>
     render(
       <Provider store={makeStore()}>
         <MemoryRouter>
@@ -69,16 +69,57 @@ describe("TicketsList", () => {
       </Provider>,
     );
 
+  const ticket = (code, customerName) => ({
+    id: code,
+    code,
+    customerName,
+    productTitle: "Launch night",
+    status: "VALID",
+  });
+
+  it("reports a server failure with a retry instead of claiming there are no tickets", async () => {
+    renderList();
+
     expect(
-      await screen.findByRole("heading", { name: "Tickets" }),
+      await screen.findByText(/Tickets couldn't be loaded right now/i),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/No tickets yet/i)).not.toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(screen.getByText(/No tickets yet/i)).toBeInTheDocument();
+    mockFetchMyTickets.mockResolvedValueOnce({
+      tickets: [ticket("TKT-1", "Ada")],
+      totalCount: 1,
     });
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
+    expect(await screen.findByText("TKT-1")).toBeInTheDocument();
     expect(
-      screen.queryByText(/Could not load your tickets/i),
+      screen.queryByText(/Tickets couldn't be loaded right now/i),
     ).not.toBeInTheDocument();
+  });
+
+  it("ignores an older response that arrives after a newer search", async () => {
+    let resolveFirst;
+    mockFetchMyTickets
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        }),
+      )
+      .mockResolvedValueOnce({
+        tickets: [ticket("TKT-NEW", "Grace")],
+        totalCount: 1,
+      });
+    renderList();
+
+    fireEvent.change(screen.getByLabelText("Search tickets"), {
+      target: { value: "grace" },
+    });
+    expect(await screen.findByText("TKT-NEW")).toBeInTheDocument();
+
+    resolveFirst({ tickets: [ticket("TKT-OLD", "Ada")], totalCount: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(screen.getByText("TKT-NEW")).toBeInTheDocument();
+    expect(screen.queryByText("TKT-OLD")).not.toBeInTheDocument();
   });
 });

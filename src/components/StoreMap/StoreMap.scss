@@ -1057,8 +1057,10 @@
   .storeMapDialog {
     width: calc(100vw - 24px) !important;
     max-width: 720px !important;
-    height: calc(100vh - 24px) !important;
-    height: calc(100dvh - 24px) !important;
+    // Size to content and let MUI's container centre it; only cap the
+    // height. A fixed full-viewport height stretched the dialog top to
+    // bottom with the directory row soaking up the empty space.
+    height: auto !important;
     max-height: calc(100vh - 24px) !important;
     max-height: calc(100dvh - 24px) !important;
     margin: 12px;
@@ -1207,8 +1209,6 @@
 @media (max-width: 420px) {
   .storeMapDialog {
     width: calc(100vw - 16px) !important;
-    height: calc(100vh - 16px) !important;
-    height: calc(100dvh - 16px) !important;
     max-height: calc(100vh - 16px) !important;
     max-height: calc(100dvh - 16px) !important;
     margin: 8px;

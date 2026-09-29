@@ -11,6 +11,7 @@ import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
+import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import {
   clearPendingPayment,
   readPendingPayment,
@@ -40,6 +41,7 @@ import {
 /** @typedef {"USDC"|"HBX"} PaymentMethod */
 /** @typedef {{ checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
+/** @typedef {{ intentId: string, orderId: string, transaction: string, blockhash?: string, lastValidBlockHeight?: string|number, freshBlockhash?: boolean }} BuiltPaymentTransaction */
 /** @typedef {Error & { code?: string|number, response?: import("axios").AxiosResponse<any>, paymentStage?: "sign"|"blockhash" }} PaymentError */
 
 /** @param {unknown} error @returns {PaymentError} */
@@ -133,23 +135,24 @@ export default function usePaymentFlow() {
   );
   // True from just before recordOrder until it settles.
   const [recordingOrder, setRecordingOrder] = useState(false);
-  // Reuse one key across retries so a lost response cannot create a second
-  // payable intent. Reset it with intentId; a ref avoids extra renders.
+  // Reuse the key while this attempt has a known intent and transaction.
   const idempotencyKeyRef = useRef(/** @type {string|null} */ (null));
   const checkoutTokenRef = useRef(/** @type {string|null} */ (null));
   const checkoutFingerprintRef = useRef(/** @type {string|null} */ (null));
+  const builtTransactionRef = useRef(
+    /** @type {BuiltPaymentTransaction|null} */ (null),
+  );
   const submissionRef = useRef(false);
 
   useEffect(() => {
     const pending = readPendingPayment("checkout");
     if (!pending?.intentId || !pending?.signature) return;
-    makePaymentsRequest
-      .post("/webthree/verify-payment", {
-        intentId: pending.intentId,
-        signature: pending.signature,
-        walletAddress: pending.walletAddress,
-        paymentMethod: pending.paymentMethod,
-      })
+    verifyPaymentWithRetry({
+      intentId: pending.intentId,
+      signature: pending.signature,
+      walletAddress: pending.walletAddress,
+      paymentMethod: pending.paymentMethod,
+    })
       .then((response) => {
         if (response.data?.success) {
           clearPendingPayment("checkout");
@@ -168,13 +171,14 @@ export default function usePaymentFlow() {
   // ─── Create or reuse the payment intent ──────────────────────────────────
   // The builder performs AML screening before returning a payable transaction.
   /**
-   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
+   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
    * @returns {Promise<string|null>}
    */
   const ensurePaymentIntent = async ({
     products,
     customer,
     detectedCountry,
+    walletAddress,
     paymentMethod,
     onQuoteChanged,
   }) => {
@@ -198,6 +202,7 @@ export default function usePaymentFlow() {
         checkoutTokenRef.current = null;
         idempotencyKeyRef.current = null;
         checkoutFingerprintRef.current = null;
+        builtTransactionRef.current = null;
       }
 
       if (!currentIntentId) {
@@ -223,6 +228,7 @@ export default function usePaymentFlow() {
           customer: { ...customer, country: detectedCountry },
           lineItems,
           paymentMethod,
+          walletAddress: walletAddress ?? undefined,
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
@@ -234,6 +240,13 @@ export default function usePaymentFlow() {
         checkoutFingerprintRef.current = currentFingerprint;
         setIntentId(currentIntentId);
         setCheckoutQuote(intent.breakdown || null);
+        if (intent.builtTransaction?.transaction) {
+          builtTransactionRef.current = {
+            intentId: currentIntentId,
+            ...intent.builtTransaction,
+            freshBlockhash: true,
+          };
+        }
 
         const catalogItems = intent.catalogItems;
         /** @type {Map<string, CartProduct>} */
@@ -257,6 +270,7 @@ export default function usePaymentFlow() {
             idempotencyKeyRef.current = null;
             checkoutTokenRef.current = null;
             checkoutFingerprintRef.current = null;
+            builtTransactionRef.current = null;
             setCheckoutQuote(null);
             return null;
           }
@@ -308,6 +322,14 @@ export default function usePaymentFlow() {
       const err = asPaymentError(caughtError);
       console.error("Payment intent error:", err);
       setEligibilityStatus(null);
+      // If the response was lost after the server built a transaction, the
+      // buyer cannot recover it after this call. A fresh Pay attempt starts
+      // with a new intent and idempotency key.
+      setIntentId(null);
+      idempotencyKeyRef.current = null;
+      checkoutTokenRef.current = null;
+      checkoutFingerprintRef.current = null;
+      builtTransactionRef.current = null;
       // wrhseapi's own create-payment-intent errors come back as
       // { message } (e.g. "no tenant payments key configured yet");
       // ivanaservertenant's upstream errors (proxied through unchanged)
@@ -324,9 +346,10 @@ export default function usePaymentFlow() {
   };
 
   /** @param {CompletedOrder|null} order */
-  const saveCompletedOrder = async (order) => {
-    if (!order) return;
-    setRecordingOrder(true);
+  /** @param {CompletedOrder|null} order @param {{manageBusy?: boolean}} [options] */
+  const saveCompletedOrder = async (order, { manageBusy = true } = {}) => {
+    if (!order) return false;
+    if (manageBusy) setRecordingOrder(true);
     setOrderRecordFailed(false);
     try {
       const saved = /** @type {SavedOrderDetails} */ (
@@ -354,11 +377,43 @@ export default function usePaymentFlow() {
             }
           : prev,
       );
+      return true;
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
       console.error("Could not record order:", {
         status: err.response?.status,
       });
+      setOrderRecordFailed(true);
+      return false;
+    } finally {
+      if (manageBusy) setRecordingOrder(false);
+    }
+  };
+
+  /** @param {CompletedOrder} order @param {{intentId: string, signature: string, walletAddress: string, paymentMethod: PaymentMethod}} payment @param {boolean} [alreadyVerified] */
+  const finalizeConfirmedOrder = async (
+    order,
+    payment,
+    alreadyVerified = false,
+  ) => {
+    setRecordingOrder(true);
+    setOrderRecordFailed(false);
+    try {
+      if (!alreadyVerified) {
+        const verified = await verifyPaymentWithRetry(payment);
+        if (!verified.data?.success) {
+          throw new Error(
+            verified.data?.message || "Payment settlement is still finalizing.",
+          );
+        }
+      }
+      clearPendingPayment("checkout");
+      await saveCompletedOrder(order, { manageBusy: false });
+    } catch (error) {
+      console.warn(
+        "Payment confirmed; order finalization will retry:",
+        error instanceof Error ? error.message : String(error),
+      );
       setOrderRecordFailed(true);
     } finally {
       setRecordingOrder(false);
@@ -368,7 +423,14 @@ export default function usePaymentFlow() {
   // Re-runs saveCompletedOrder against the last completedOrder snapshot —
   // exposed for the success screen's "Retry saving order" action.
   const retrySaveOrder = () => {
-    void saveCompletedOrder(completedOrder);
+    const order = completedOrder;
+    if (!order) return;
+    void finalizeConfirmedOrder(order, {
+      intentId: order.orderId,
+      signature: order.txSignature,
+      walletAddress: order.walletAddress,
+      paymentMethod: order.paymentMethod,
+    });
   };
 
   /**
@@ -450,6 +512,7 @@ export default function usePaymentFlow() {
         products,
         customer,
         detectedCountry,
+        walletAddress,
         paymentMethod,
         onQuoteChanged,
       });
@@ -458,21 +521,36 @@ export default function usePaymentFlow() {
       }
 
       // Build once; retries may refresh the blockhash but never payment legs.
-      const buildRes = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        {
-          intentId: currentIntentId,
-          walletAddress,
-          paymentMethod,
-          feeMode: "buyer",
-        },
+      let built = /** @type {BuiltPaymentTransaction|null} */ (
+        builtTransactionRef.current
       );
+      const reusedBuild = built?.intentId === currentIntentId;
+      if (!reusedBuild) {
+        const buildRes = await makePaymentsRequest.post(
+          "/webthree/build-payment-transaction",
+          {
+            intentId: currentIntentId,
+            walletAddress,
+            paymentMethod,
+            feeMode: "buyer",
+          },
+        );
+        built = {
+          intentId: currentIntentId,
+          ...buildRes.data,
+          freshBlockhash: true,
+        };
+        builtTransactionRef.current = built;
+      }
+      if (!built) throw new Error("Could not prepare the payment transaction.");
       const {
         orderId,
         transaction: serializedTransaction,
         blockhash,
         lastValidBlockHeight,
-      } = buildRes.data;
+      } = built;
+      const useInitialBlockhash = built.freshBlockhash === true;
+      built.freshBlockhash = false;
       const currentOrderId = orderId;
       setEligibilityStatus("approved");
       const { signature } = await signSendConfirm(
@@ -481,6 +559,7 @@ export default function usePaymentFlow() {
         serializedTransaction,
         {
           initialBlockhash:
+            useInitialBlockhash &&
             typeof blockhash === "string" &&
             Number.isFinite(Number(lastValidBlockHeight))
               ? {
@@ -503,63 +582,61 @@ export default function usePaymentFlow() {
         confirmationUnknown = !result.confirmed;
         return result;
       });
+      builtTransactionRef.current = null;
 
-      // The transaction is already on-chain. If verification fails, report
-      // it as unrecorded; the backend reconciler can recover the intent.
-      const verifyRes = await makePaymentsRequest.post(
-        "/webthree/verify-payment",
+      if (confirmationUnknown) {
+        const verifyRes = await verifyPaymentWithRetry({
+          intentId: currentIntentId,
+          signature,
+          walletAddress,
+          paymentMethod,
+        });
+        if (!verifyRes.data?.success) {
+          setPaymentError(
+            "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+          );
+          return;
+        }
+      }
+
+      setTxSignature(signature);
+      requestWalletBalanceRefresh();
+      const items = products.map((p) => ({
+        productId: p.id,
+        title: p.title,
+        eventStage: p.eventStage || null,
+        quantity: p.quantity,
+        unitPriceUsdc: p.price,
+      }));
+      const orderSnapshot = {
+        checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
+        orderId: currentOrderId,
+        date: new Date(),
+        paymentMethod,
+        txSignature: signature,
+        walletAddress,
+        customer: { ...customer, country: detectedCountry },
+        items,
+        totals: {
+          subtotal: checkoutQuote?.netAmount ?? netAmount(products),
+          vat: checkoutQuote?.vatAmount ?? vatAmount(products),
+          fee: checkoutQuote?.transactionFee ?? transactionFee(products),
+          total: checkoutQuote?.total ?? totalAmount(products),
+        },
+      };
+      setCompletedOrder(orderSnapshot);
+      dispatch(resetCart());
+      onSuccess?.();
+      void finalizeConfirmedOrder(
+        orderSnapshot,
         {
           intentId: currentIntentId,
           signature,
           walletAddress,
           paymentMethod,
         },
+        confirmationUnknown,
       );
-
-      if (verifyRes.data?.success) {
-        clearPendingPayment("checkout");
-        setTxSignature(signature);
-        requestWalletBalanceRefresh();
-
-        const items = products.map((p) => ({
-          productId: p.id,
-          title: p.title,
-          eventStage: p.eventStage || null,
-          quantity: p.quantity,
-          unitPriceUsdc: p.price,
-        }));
-
-        // Snapshot for the receipt PDF — taken now because
-        // dispatch(resetCart()) below wipes the redux cart.
-        const orderSnapshot = {
-          checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
-          orderId: currentOrderId,
-          date: new Date(),
-          paymentMethod,
-          txSignature: signature,
-          walletAddress,
-          customer: { ...customer, country: detectedCountry },
-          items,
-          totals: {
-            subtotal: checkoutQuote?.netAmount ?? netAmount(products),
-            vat: checkoutQuote?.vatAmount ?? vatAmount(products),
-            fee: checkoutQuote?.transactionFee ?? transactionFee(products),
-            total: checkoutQuote?.total ?? totalAmount(products),
-          },
-        };
-        setCompletedOrder(orderSnapshot);
-        saveCompletedOrder(orderSnapshot);
-
-        dispatch(resetCart());
-        onSuccess?.();
-      } else {
-        setPaymentError(
-          confirmationUnknown
-            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
-            : verifyRes.data?.message ||
-                "Payment sent but confirmation failed. Please contact main@habixgroup.top.",
-        );
-      }
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
       console.error("Payment error:", {
@@ -648,6 +725,7 @@ export default function usePaymentFlow() {
     idempotencyKeyRef.current = null;
     checkoutTokenRef.current = null;
     checkoutFingerprintRef.current = null;
+    builtTransactionRef.current = null;
   };
 
   return {

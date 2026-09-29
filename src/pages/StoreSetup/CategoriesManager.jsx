@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useState } from "react";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";

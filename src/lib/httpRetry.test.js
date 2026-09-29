@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import axios from "axios";
 import { attachIdempotentRetry } from "./httpRetry";
@@ -34,9 +35,16 @@ describe("httpRetry", () => {
     return Promise.reject(error);
   };
 
-  const mockSuccessResponse = (data = {}) => (config) => {
-    return Promise.resolve({ data, status: 200, headers: {}, config: config || {} });
-  };
+  const mockSuccessResponse =
+    (data = {}) =>
+    (config) => {
+      return Promise.resolve({
+        data,
+        status: 200,
+        headers: {},
+        config: config || {},
+      });
+    };
 
   it("retries a GET request on 5xx error and eventually succeeds", async () => {
     adapter
@@ -60,9 +68,9 @@ describe("httpRetry", () => {
       .mockImplementationOnce(mockSuccessResponse({ ok: true }));
 
     const promise = client.get("/test");
-    
+
     await vi.advanceTimersByTimeAsync(400);
-    
+
     const response = await promise;
     expect(response.data).toEqual({ ok: true });
     expect(adapter).toHaveBeenCalledTimes(2);
@@ -72,11 +80,13 @@ describe("httpRetry", () => {
     adapter.mockImplementation(mockErrorResponse(503));
 
     let caught;
-    const promise = client.get("/test").catch((e) => { caught = e; });
+    const promise = client.get("/test").catch((e) => {
+      caught = e;
+    });
 
     await vi.advanceTimersByTimeAsync(400); // 1st retry
     await vi.advanceTimersByTimeAsync(800); // 2nd retry
-    
+
     await promise;
 
     expect(caught).toBeDefined();
@@ -88,8 +98,10 @@ describe("httpRetry", () => {
     adapter.mockImplementation(mockErrorResponse(404));
 
     let caught;
-    const promise = client.get("/test").catch((e) => { caught = e; });
-    
+    const promise = client.get("/test").catch((e) => {
+      caught = e;
+    });
+
     await promise;
 
     expect(caught).toBeDefined();
@@ -101,8 +113,10 @@ describe("httpRetry", () => {
     adapter.mockImplementation(mockErrorResponse(500));
 
     let caught;
-    const promise = client.post("/test", { data: 1 }).catch((e) => { caught = e; });
-    
+    const promise = client.post("/test", { data: 1 }).catch((e) => {
+      caught = e;
+    });
+
     await promise;
 
     expect(caught).toBeDefined();
@@ -114,7 +128,9 @@ describe("httpRetry", () => {
     adapter.mockImplementation(mockErrorResponse(502));
 
     let caught;
-    const promise = client.get("/test").catch((e) => { caught = e; });
+    const promise = client.get("/test").catch((e) => {
+      caught = e;
+    });
 
     // 1st attempt fails synchronously. Wait for the macro-task queue to flush
     // so the retry timeout is actually scheduled.

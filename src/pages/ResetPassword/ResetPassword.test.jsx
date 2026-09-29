@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -6,11 +7,15 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ResetPassword from "./ResetPassword";
 
 const resetPassword = vi.fn();
-vi.mock("../../api/authApi", () => ({ resetPassword: (...args) => resetPassword(...args) }));
+vi.mock("../../api/authApi", () => ({
+  resetPassword: (...args) => resetPassword(...args),
+}));
 
 function LoginState() {
   const location = useLocation();
-  return <div data-testid="login-state">{location.state?.message || "login"}</div>;
+  return (
+    <div data-testid="login-state">{location.state?.message || "login"}</div>
+  );
 }
 
 function renderPage(path) {
@@ -36,8 +41,12 @@ describe("ResetPassword", () => {
 
   it("rejects a reset link without a token before exposing the form", () => {
     renderPage("/reset-password");
-    expect(screen.getByRole("heading", { name: "Invalid reset link" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Request a new reset link" })).toHaveAttribute("href", "/forgot-password");
+    expect(
+      screen.getByRole("heading", { name: "Invalid reset link" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Request a new reset link" }),
+    ).toHaveAttribute("href", "/forgot-password");
   });
 
   it("keeps mismatched passwords in the form and makes no request", async () => {
@@ -59,8 +68,12 @@ describe("ResetPassword", () => {
     await user.type(password, "password-one");
     await user.type(confirmation, "password-one");
     await user.click(screen.getByRole("button", { name: "Reset password" }));
-    expect(resetPassword).toHaveBeenCalledWith({ token: "reset-token", password: "password-one" });
-    expect(await screen.findByTestId("login-state")).toHaveTextContent("Password reset successfully");
+    expect(resetPassword).toHaveBeenCalledWith({
+      token: "reset-token",
+      password: "password-one",
+    });
+    expect(await screen.findByTestId("login-state")).toHaveTextContent(
+      "Password reset successfully",
+    );
   });
-
 });

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { renderToString } from "react-dom/server";
 import {
   StaticRouterProvider,

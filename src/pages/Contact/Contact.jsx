@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { sendContactMessage } from "../../api/contactApi";

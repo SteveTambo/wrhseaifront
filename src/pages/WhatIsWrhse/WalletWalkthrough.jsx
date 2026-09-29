@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import Reveal from "./Reveal";
 import { Phone, WALLET_HANDOFF } from "./WhatIsWrhseGraphics";

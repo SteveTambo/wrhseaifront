@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Connection } from "@solana/web3.js";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
@@ -62,7 +63,14 @@ function setupPayment() {
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
   mocks.connection.sendRawTransaction.mockResolvedValue("donation-signature");
-  mocks.connection.confirmTransaction.mockResolvedValue({});
+  mocks.connection.confirmTransaction.mockResolvedValue({
+    value: { err: null },
+  });
+  mocks.connection.getLatestBlockhash.mockResolvedValue({
+    blockhash: "fresh-blockhash",
+    lastValidBlockHeight: 100,
+  });
+  sessionStorage.clear();
 }
 
 function makeProps(validateForm = () => null) {

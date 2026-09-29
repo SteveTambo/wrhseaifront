@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // installApp: which install offer a given browser can actually honour.
 //
 // The branching here is invisible in development — a desktop Chrome tab
@@ -36,9 +37,18 @@ const UA = {
 // Own properties shadow jsdom's prototype getters; deleting them restores
 // the originals. Same approach as walletProviders.test.js.
 function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
-  Object.defineProperty(navigator, "userAgent", { value: userAgent, configurable: true });
-  Object.defineProperty(navigator, "platform", { value: platform, configurable: true });
-  Object.defineProperty(navigator, "maxTouchPoints", { value: maxTouchPoints, configurable: true });
+  Object.defineProperty(navigator, "userAgent", {
+    value: userAgent,
+    configurable: true,
+  });
+  Object.defineProperty(navigator, "platform", {
+    value: platform,
+    configurable: true,
+  });
+  Object.defineProperty(navigator, "maxTouchPoints", {
+    value: maxTouchPoints,
+    configurable: true,
+  });
 }
 
 const iphone = (userAgent = UA.iphone) =>
@@ -96,7 +106,10 @@ describe("isIos", () => {
 describe("isStandalone", () => {
   it("trusts navigator.standalone, the only signal older iOS gives", () => {
     iphone();
-    Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+    Object.defineProperty(navigator, "standalone", {
+      value: true,
+      configurable: true,
+    });
     expect(isStandalone()).toBe(true);
   });
 

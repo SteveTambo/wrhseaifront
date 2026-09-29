@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Minimal, in-memory rate limiter shared between the self-hosted Express
 // server (server.js) and the Cloudflare Worker (worker/index.js, the
 // actual production path).

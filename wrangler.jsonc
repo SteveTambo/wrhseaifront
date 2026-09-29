@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wrhseaifront",
   "main": "worker/index.js",
-  "compatibility_date": "2025-01-01",
+  "compatibility_date": "2026-09-29",
   "compatibility_flags": ["nodejs_compat"],
   // Vite externalizes dependencies in an SSR build, so Emotion is not inlined
   // into dist/server/entry-server.js — wrangler is what ends up bundling it

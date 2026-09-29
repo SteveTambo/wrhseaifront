@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import TicketRow from "./TicketRow";
 import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";

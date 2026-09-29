@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Security headers for the storefront's SSR responses — shared between
 // server.js (self-hosted Express) and worker/index.js (Cloudflare Worker,
 // the actual production path behind www.wrhse.top). public/_headers carries
@@ -35,14 +36,10 @@ export const SECURITY_HEADERS = {
     // upload UI also loads from this host.
     "script-src 'self' https://upload-widget.cloudinary.com https://static.cloudflareinsights.com",
     "frame-src https://upload-widget.cloudinary.com",
-    // Wildcard rather than an enumerated allowlist: this app calls several
-    // independently-deployed backends (wrhseapi, ivanaservertenant, the
-    // Solana RPC from VITE_SOLANA_RPC, Cloudinary's unsigned upload
-    // endpoint, Sentry, ipapi.co for detectCountry) whose exact hosts
-    // differ between .env and .env.production and can change without a
-    // deploy of this file. `https:`/`wss:` still block plain-http and any
-    // non-http(s) exfiltration target.
-    "connect-src 'self' https: wss:",
+    // Explicit production hosts used by the storefront API, payment API,
+    // configured Alchemy RPC, Cloudinary uploads, Sentry, country lookup,
+    // and Cloudflare analytics. Add new network services here deliberately.
+    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://api.cloudinary.com https://*.sentry.io https://ipapi.co https://cloudflareinsights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

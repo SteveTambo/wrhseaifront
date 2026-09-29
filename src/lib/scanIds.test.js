@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, expect, it } from "vitest";
 import { createScanIds, SCAN_ID_REUSE_MS } from "./scanIds";
 

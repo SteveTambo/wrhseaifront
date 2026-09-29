@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // walletProviders: the mobile "Open in <wallet>" fallback.
 //
 // No mobile browser injects a wallet -- not iOS Safari, not an installed
@@ -39,12 +40,22 @@ const ENC_ORIGIN = "https%3A%2F%2Fwww.wrhse.top";
 // Own properties shadow jsdom's prototype getters; deleting them restores
 // the originals.
 function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
-  Object.defineProperty(navigator, "userAgent", { value: userAgent, configurable: true });
-  Object.defineProperty(navigator, "platform", { value: platform, configurable: true });
-  Object.defineProperty(navigator, "maxTouchPoints", { value: maxTouchPoints, configurable: true });
+  Object.defineProperty(navigator, "userAgent", {
+    value: userAgent,
+    configurable: true,
+  });
+  Object.defineProperty(navigator, "platform", {
+    value: platform,
+    configurable: true,
+  });
+  Object.defineProperty(navigator, "maxTouchPoints", {
+    value: maxTouchPoints,
+    configurable: true,
+  });
 }
 
-const iphone = () => setDevice({ userAgent: UA.iphone, platform: "iPhone", maxTouchPoints: 5 });
+const iphone = () =>
+  setDevice({ userAgent: UA.iphone, platform: "iPhone", maxTouchPoints: 5 });
 const row = (id) => listWalletProviders().find((w) => w.id === id);
 
 beforeEach(() => {
@@ -65,11 +76,15 @@ afterEach(() => {
 
 describe("browse URLs", () => {
   it("Phantom: URL-encodes the page and passes its origin as ref", () => {
-    expect(phantomBrowseUrl(PAGE)).toBe(`https://phantom.app/ul/browse/${ENC_PAGE}?ref=${ENC_ORIGIN}`);
+    expect(phantomBrowseUrl(PAGE)).toBe(
+      `https://phantom.app/ul/browse/${ENC_PAGE}?ref=${ENC_ORIGIN}`,
+    );
   });
 
   it("Solflare: same encoding, under Solflare's /ul/v1/ path", () => {
-    expect(solflareBrowseUrl(PAGE)).toBe(`https://solflare.com/ul/v1/browse/${ENC_PAGE}?ref=${ENC_ORIGIN}`);
+    expect(solflareBrowseUrl(PAGE)).toBe(
+      `https://solflare.com/ul/v1/browse/${ENC_PAGE}?ref=${ENC_ORIGIN}`,
+    );
   });
 
   it("both default to the current page", () => {
@@ -86,7 +101,11 @@ describe("isMobileBrowser", () => {
   });
 
   it("is true on Android Chrome", () => {
-    setDevice({ userAgent: UA.android, platform: "Linux armv8l", maxTouchPoints: 5 });
+    setDevice({
+      userAgent: UA.android,
+      platform: "Linux armv8l",
+      maxTouchPoints: 5,
+    });
     expect(isMobileBrowser()).toBe(true);
   });
 
@@ -106,7 +125,11 @@ describe("isMobileBrowser", () => {
   });
 
   it("is false in the native Android build, which uses MWA instead", () => {
-    setDevice({ userAgent: UA.android, platform: "Linux armv8l", maxTouchPoints: 5 });
+    setDevice({
+      userAgent: UA.android,
+      platform: "Linux armv8l",
+      maxTouchPoints: 5,
+    });
     isMwaAvailable.mockReturnValue(true);
     expect(isMobileBrowser()).toBe(false);
   });
@@ -115,32 +138,51 @@ describe("isMobileBrowser", () => {
 describe("listWalletProviders on mobile", () => {
   it("offers to open Phantom when it isn't injected (iOS PWA / Safari)", () => {
     iphone();
-    expect(row("phantom")).toMatchObject({ installed: false, canOpenInApp: true });
-    expect(WALLET_PROVIDERS.phantom.openInAppUrl()).toMatch(/^https:\/\/phantom\.app\/ul\/browse\//);
+    expect(row("phantom")).toMatchObject({
+      installed: false,
+      canOpenInApp: true,
+    });
+    expect(WALLET_PROVIDERS.phantom.openInAppUrl()).toMatch(
+      /^https:\/\/phantom\.app\/ul\/browse\//,
+    );
   });
 
   it("offers to open Solflare when it isn't injected", () => {
     iphone();
-    expect(row("solflare")).toMatchObject({ installed: false, canOpenInApp: true });
-    expect(WALLET_PROVIDERS.solflare.openInAppUrl()).toMatch(/^https:\/\/solflare\.com\/ul\/v1\/browse\//);
+    expect(row("solflare")).toMatchObject({
+      installed: false,
+      canOpenInApp: true,
+    });
+    expect(WALLET_PROVIDERS.solflare.openInAppUrl()).toMatch(
+      /^https:\/\/solflare\.com\/ul\/v1\/browse\//,
+    );
   });
 
   it("uses Phantom's injected provider normally once inside Phantom's browser", () => {
     iphone();
     window.phantom = { solana: { isPhantom: true } };
-    expect(row("phantom")).toMatchObject({ installed: true, canOpenInApp: false });
+    expect(row("phantom")).toMatchObject({
+      installed: true,
+      canOpenInApp: false,
+    });
   });
 
   it("uses Solflare's injected provider normally once inside Solflare's browser", () => {
     iphone();
     window.solflare = { isSolflare: true };
-    expect(row("solflare")).toMatchObject({ installed: true, canOpenInApp: false });
+    expect(row("solflare")).toMatchObject({
+      installed: true,
+      canOpenInApp: false,
+    });
   });
 
   it("still offers the other wallet while inside one wallet's browser", () => {
     iphone();
     window.phantom = { solana: { isPhantom: true } };
-    expect(row("solflare")).toMatchObject({ installed: false, canOpenInApp: true });
+    expect(row("solflare")).toMatchObject({
+      installed: false,
+      canOpenInApp: true,
+    });
   });
 });
 

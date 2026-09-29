@@ -44,7 +44,10 @@
         text-decoration: none;
         white-space: nowrap;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-        transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        transition:
+          background-color 0.15s ease,
+          transform 0.15s ease,
+          box-shadow 0.2s ease;
 
         svg {
           font-size: 20px;
@@ -74,6 +77,12 @@
     .left {
       display: flex;
       align-items: center;
+
+      .footerBrandLogo {
+        width: 100px;
+        height: 64px;
+        object-fit: contain;
+      }
 
       .logo {
         color: #2879fe;

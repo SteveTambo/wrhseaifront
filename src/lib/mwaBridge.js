@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // mwaBridge.js
 //
 // Bridges the native Android "Mwa" Capacitor plugin (which wraps Solana

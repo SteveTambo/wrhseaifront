@@ -47,5 +47,5 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), geolocation=(), microphone=(), payment=(self)
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://upload-widget.cloudinary.com https://static.cloudflareinsights.com; frame-src https://upload-widget.cloudinary.com; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://upload-widget.cloudinary.com https://static.cloudflareinsights.com; frame-src https://upload-widget.cloudinary.com; connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://api.cloudinary.com https://*.sentry.io https://ipapi.co https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
   Strict-Transport-Security: max-age=15552000; includeSubDomains

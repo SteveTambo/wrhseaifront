@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Tracks, per logged-in account, the last time this browser looked at
 // Store Setup's Orders tab — drives the purple "new orders" badge on the
 // account icon (Navbar.jsx) and is cleared by OrdersList.jsx on load.

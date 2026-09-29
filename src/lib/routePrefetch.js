@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Warm merchant route chunks on intent (hover/focus/touch), not on startup.
 // import() is module-cached by the browser, so the later React.lazy import is
 // effectively free without making every merchant tool part of initial JS.

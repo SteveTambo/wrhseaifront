@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import "./TicketScanner.scss";

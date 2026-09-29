@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 const keyFor = (kind, userId) => `wrhse_last_seen_${kind}_${userId || "guest"}`;
 
 export function getLastSeenMerchantActivity(kind, userId) {

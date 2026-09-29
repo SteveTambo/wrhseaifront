@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import cartReducer from "./cartReducer";
 import authReducer from "./authSlice";
 import walletReducer from "./walletSlice";
@@ -18,6 +19,9 @@ const persistConfig = {
   key: "root",
   version: 1,
   storage,
+  // Cart contents and the public wallet address are useful across reloads.
+  // Auth details remain in the in-memory store and the server-managed cookie.
+  whitelist: ["cart", "wallet"],
 };
 
 export const rootReducer = combineReducers({

@@ -1,5 +1,12 @@
-import { useRef, useState } from "react";
-import { Connection, Transaction } from "@solana/web3.js";
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { useEffect, useRef, useState } from "react";
+import { Connection } from "@solana/web3.js";
+import { signSendConfirm } from "../lib/signSendConfirm";
+import {
+  clearPendingPayment,
+  readPendingPayment,
+  savePendingPayment,
+} from "../lib/pendingPayment";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
@@ -14,23 +21,35 @@ import {
   getStoredWalletId,
 } from "../walletProviders";
 
-const MAX_BLOCKHASH_RETRIES = 2;
 const solanaRpc = getSolanaClusterConfig().rpc;
 const solanaConnection = new Connection(solanaRpc, {
   commitment: "confirmed",
   wsEndpoint: getSolanaWsEndpoint(solanaRpc),
 });
 
-function isBlockhashExpiredError(error) {
-  return /blockhash not found|block height exceeded/i.test(
-    error?.message || "",
-  );
-}
-
 export default function useIntentPayment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const submissionRef = useRef(false);
+
+  useEffect(() => {
+    const pending = readPendingPayment("intent");
+    if (!pending?.intentId || !pending?.signature) return;
+    makePaymentsRequest
+      .post("/webthree/verify-payment", {
+        intentId: pending.intentId,
+        signature: pending.signature,
+        walletAddress: pending.walletAddress,
+        paymentMethod: pending.paymentMethod,
+      })
+      .then((response) => {
+        if (response.data?.success) {
+          clearPendingPayment("intent");
+          requestWalletBalanceRefresh();
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const payIntent = async ({
     intentId,
@@ -38,6 +57,12 @@ export default function useIntentPayment() {
     paymentMethod = "USDC",
   }) => {
     setError(null);
+    if (readPendingPayment("intent")) {
+      setError(
+        "A previous payment is still being checked. Please wait before trying again.",
+      );
+      return false;
+    }
     if (!intentId || !walletAddress) {
       setError("Please connect your wallet first.");
       return false;
@@ -54,6 +79,7 @@ export default function useIntentPayment() {
 
     setLoading(true);
     let provider;
+    let confirmationUnknown = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (error) {
@@ -84,51 +110,24 @@ export default function useIntentPayment() {
         },
       );
       const { transaction: serializedTransaction } = buildRes.data;
-      let signature;
-
-      for (let attempt = 0; ; attempt++) {
-        const transaction = Transaction.from(
-          Buffer.from(serializedTransaction, "base64"),
-        );
-        if (attempt > 0) {
-          const { blockhash } =
-            await solanaConnection.getLatestBlockhash("confirmed");
-          transaction.recentBlockhash = blockhash;
-        }
-
-        let signedTransaction;
-        try {
-          signedTransaction = await provider.signTransaction(transaction);
-        } catch (signError) {
-          setError(
-            signError.code === 4001
-              ? "Transaction cancelled."
-              : "Could not sign the transaction. Please try again.",
-          );
-          return false;
-        }
-
-        try {
-          signature = await solanaConnection.sendRawTransaction(
-            signedTransaction.serialize(),
-            {
-              skipPreflight: false,
-              maxRetries: 3,
-            },
-          );
-          await solanaConnection.confirmTransaction(signature, "confirmed");
-          break;
-        } catch (sendError) {
-          if (
-            isBlockhashExpiredError(sendError) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            showToast("That approval took a little long. Retrying…", "info");
-            continue;
-          }
-          throw sendError;
-        }
-      }
+      const result = await signSendConfirm(
+        solanaConnection,
+        provider,
+        serializedTransaction,
+        {
+          onSignature: (signature) =>
+            savePendingPayment("intent", {
+              intentId,
+              signature,
+              walletAddress,
+              paymentMethod,
+            }),
+          onRetry: () =>
+            showToast("That approval took a little long. Retrying…", "info"),
+        },
+      );
+      const { signature } = result;
+      confirmationUnknown = !result.confirmed;
 
       const verifyRes = await makePaymentsRequest.post(
         "/webthree/verify-payment",
@@ -141,16 +140,39 @@ export default function useIntentPayment() {
       );
       if (!verifyRes.data?.success) {
         setError(
-          verifyRes.data?.message ||
-            "Payment could not be verified. Please try again.",
+          confirmationUnknown
+            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
+            : verifyRes.data?.message ||
+                "Payment could not be verified. Please try again.",
         );
         return false;
       }
+      clearPendingPayment("intent");
       requestWalletBalanceRefresh();
       return { success: true, signature };
     } catch (error) {
-      console.error("Application fee payment error:", error);
-      setError(getPaymentErrorMessage(error));
+      console.error("Application fee payment error:", {
+        status: error.response?.status,
+        code: error.code,
+      });
+      if (confirmationUnknown) {
+        setError(
+          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+      } else if (error.code === "SOLANA_TRANSACTION_FAILED") {
+        clearPendingPayment("intent");
+        setError(
+          "The transaction failed on the Solana network. No payment was completed.",
+        );
+      } else if (error.code === 4001) {
+        setError("Transaction cancelled.");
+      } else if (error.paymentStage === "sign") {
+        setError("Could not sign the transaction. Please try again.");
+      } else if (error.paymentStage === "blockhash") {
+        setError("That approval took too long. Please try again.");
+      } else {
+        setError(getPaymentErrorMessage(error));
+      }
       return false;
     } finally {
       setLoading(false);

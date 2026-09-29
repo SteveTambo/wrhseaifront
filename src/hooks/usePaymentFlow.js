@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+// @ts-check
+
+import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { Connection, Transaction } from "@solana/web3.js";
+import { Connection } from "@solana/web3.js";
 import { repriceCart, resetCart } from "../redux/cartReducer";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
@@ -8,6 +10,12 @@ import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
+import { signSendConfirm } from "../lib/signSendConfirm";
+import {
+  clearPendingPayment,
+  readPendingPayment,
+  savePendingPayment,
+} from "../lib/pendingPayment";
 import {
   getSolanaClusterConfig,
   getSolanaWsEndpoint,
@@ -25,34 +33,38 @@ import {
   USDC_TO_HBX_RATE,
 } from "../lib/orderTotals";
 
-// A built transaction's blockhash is only valid for ~150 slots (roughly
-// 60-90s), and the gap between building it and broadcasting it is bounded
-// by how long the buyer takes to approve in their wallet — which on
-// Android, where returning from the wallet app can also pay for an MWA
-// (re)authorization, can outlive that window.
-//
-// This used to be recovered by asking the backend to rebuild the whole
-// transaction, because the platform's fee payer had signed the message and
-// any change to it invalidated that signature. In the buyer-paid flow the
-// buyer is the sole signer, so there's no such signature to protect: a
-// stale blockhash is now fixed entirely on the client by dropping a fresh
-// one into the SAME instructions and re-signing. The buyer still has to
-// approve again, but the retry costs no server round trip and can't fail
-// on a rebuild.
-//
-// The blockhash is refreshed before EVERY sign attempt, including the
-// first — not just retries. build-payment-transaction's own round trip
-// (AML check, several RPC calls, then getLatestBlockhash server-side) plus
-// network transit back to the browser already spends part of the ~60-90s
-// validity window before the buyer ever sees the approval screen, and a
-// wallet simulates the transaction as part of showing that screen — so a
-// hash that was stale on arrival can fail there, before
-// sendRawTransaction ever runs. Fetching fresh right before every signing
-// attempt removes that server-round-trip cost from the equation instead of
-// only reacting to it after the fact.
-const MAX_BLOCKHASH_RETRIES = 2;
+/** @typedef {import("../lib/orderTotals").CartProduct} CartProduct */
+/** @typedef {CartProduct & { eventStage?: string|null }} CheckoutProduct */
+/** @typedef {import("../createPaymentIntent").PaymentIntentResponse} PaymentIntentResponse */
+/** @typedef {Record<string, unknown>} CheckoutCustomer */
+/** @typedef {"USDC"|"HBX"} PaymentMethod */
+/** @typedef {{ checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
+/** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
+/** @typedef {Error & { code?: string|number, response?: import("axios").AxiosResponse<any>, paymentStage?: "sign"|"blockhash" }} PaymentError */
 
+/** @param {unknown} error @returns {PaymentError} */
+function asPaymentError(error) {
+  if (error instanceof Error) return /** @type {PaymentError} */ (error);
+  const errorLike =
+    typeof error === "object" && error !== null
+      ? /** @type {{ message?: unknown }} */ (error)
+      : null;
+  const normalized = new Error(
+    typeof errorLike?.message === "string" ? errorLike.message : String(error),
+  );
+  if (errorLike) Object.assign(normalized, errorLike);
+  return /** @type {PaymentError} */ (normalized);
+}
+
+/** @param {number|string} amount */
 const cents = (amount) => Math.round(Number(amount) * 100);
+
+/**
+ * @param {CheckoutProduct[]} products
+ * @param {CheckoutCustomer} customer
+ * @param {string|undefined} country
+ * @param {PaymentMethod} paymentMethod
+ */
 const checkoutFingerprint = (products, customer, country, paymentMethod) =>
   JSON.stringify({
     items: products
@@ -66,20 +78,6 @@ const checkoutFingerprint = (products, customer, country, paymentMethod) =>
     customer: { ...customer, country },
     paymentMethod,
   });
-
-// web3.js surfaces an expired blockhash as a plain send error rather than a
-// typed one, so this matches on the message. Also matches the wording
-// wallets use for a failed pre-approval simulation (e.g. Phantom's "Failed
-// to simulate the results of this request") — the most common real cause of
-// that message here is the same stale blockhash, just caught one step
-// earlier, at sign time instead of send time. Kept deliberately narrow
-// otherwise: a genuine on-chain rejection must NOT be retried, or the buyer
-// gets sent back to their wallet for a payment that will never succeed.
-function isBlockhashExpiredError(err) {
-  return /blockhash not found|block height exceeded|failed to simulate|simulation failed/i.test(
-    err?.message || "",
-  );
-}
 
 /**
  * Owns the buyer-paid Solana checkout: creating/reusing a payment intent,
@@ -112,18 +110,20 @@ function isBlockhashExpiredError(err) {
  *   loading: boolean,
  *   error: string|null,
  *   eligibilityStatus: 'checking'|'approved'|'rejected'|null,
+ *   checkoutQuote: PaymentIntentResponse['breakdown']|null,
  *   txSignature: string|null,
- *   completedOrder: object|null,
+ *   completedOrder: CompletedOrder|null,
  *   orderRecordFailed: boolean,
  *   recordingOrder: boolean,
  *   pay: (args: {
- *     products: import("../lib/orderTotals").CartProduct[],
- *     customer: object,
+ *     products: CheckoutProduct[],
+ *     customer: CheckoutCustomer,
  *     detectedCountry: string|undefined,
  *     walletAddress: string|null,
- *     paymentMethod: 'USDC'|'HBX',
+ *     paymentMethod: PaymentMethod,
  *     validationError: string|null,
  *     onSuccess?: () => void,
+ *     onQuoteChanged?: () => void,
  *   }) => Promise<void>,
  *   retrySaveOrder: () => void,
  *   reset: () => void,
@@ -134,12 +134,18 @@ export default function usePaymentFlow() {
   const dispatch = useDispatch();
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [eligibilityStatus, setEligibilityStatus] = useState(null);
-  const [txSignature, setTxSignature] = useState(null);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
+  const [eligibilityStatus, setEligibilityStatus] = useState(
+    /** @type {"checking"|"approved"|"rejected"|null} */ (null),
+  );
+  const [txSignature, setTxSignature] = useState(
+    /** @type {string|null} */ (null),
+  );
   // Snapshot of the order details taken at the moment payment succeeds —
   // dispatch(resetCart()) clears the redux cart right after.
-  const [completedOrder, setCompletedOrder] = useState(null);
+  const [completedOrder, setCompletedOrder] = useState(
+    /** @type {CompletedOrder|null} */ (null),
+  );
   // Set when recordOrder rejects. Only surfaced on the success screen,
   // because by then the payment itself has already succeeded.
   const [orderRecordFailed, setOrderRecordFailed] = useState(false);
@@ -147,8 +153,10 @@ export default function usePaymentFlow() {
   // build-payment-transaction) is scoped by this instead of raw
   // customer/product data, per the multitenant backend's payment-intent
   // model.
-  const [intentId, setIntentId] = useState(null);
-  const [checkoutQuote, setCheckoutQuote] = useState(null);
+  const [intentId, setIntentId] = useState(/** @type {string|null} */ (null));
+  const [checkoutQuote, setCheckoutQuote] = useState(
+    /** @type {PaymentIntentResponse["breakdown"]|null} */ (null),
+  );
   // True from just before recordOrder until it settles.
   const [recordingOrder, setRecordingOrder] = useState(false);
   // Minted once per checkout attempt (lazily, on the first
@@ -157,11 +165,31 @@ export default function usePaymentFlow() {
   // dropped response minting a second, independently-payable intent for
   // one order if the retry never saw intentId get set the first time — a
   // ref, not state, since it doesn't need to trigger a re-render.
-  const idempotencyKeyRef = useRef(null);
-  const checkoutTokenRef = useRef(null);
-  const checkoutFingerprintRef = useRef(null);
+  const idempotencyKeyRef = useRef(/** @type {string|null} */ (null));
+  const checkoutTokenRef = useRef(/** @type {string|null} */ (null));
+  const checkoutFingerprintRef = useRef(/** @type {string|null} */ (null));
   const submissionRef = useRef(false);
 
+  useEffect(() => {
+    const pending = readPendingPayment("checkout");
+    if (!pending?.intentId || !pending?.signature) return;
+    makePaymentsRequest
+      .post("/webthree/verify-payment", {
+        intentId: pending.intentId,
+        signature: pending.signature,
+        walletAddress: pending.walletAddress,
+        paymentMethod: pending.paymentMethod,
+      })
+      .then((response) => {
+        if (response.data?.success) {
+          clearPendingPayment("checkout");
+          requestWalletBalanceRefresh();
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  /** @param {string} message */
   const setPaymentError = (message) => {
     setError(message);
     showToast(message, "error");
@@ -172,6 +200,10 @@ export default function usePaymentFlow() {
   // wallet address — check-aml-eligibility now takes ?intentId=...&wallet=...
   // and resolves the tenant from the intent. Returns the intentId on
   // success, or null (having already surfaced an error) on failure.
+  /**
+   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
+   * @returns {Promise<string|null>}
+   */
   const ensureIntentAndEligibility = async ({
     products,
     customer,
@@ -238,6 +270,7 @@ export default function usePaymentFlow() {
         setCheckoutQuote(intent.breakdown || null);
 
         const catalogItems = intent.catalogItems;
+        /** @type {Map<string, CartProduct>} */
         const currentById = new Map(
           products.map((item) => [String(item.id), item]),
         );
@@ -247,7 +280,7 @@ export default function usePaymentFlow() {
             catalogItems.some(
               (item) =>
                 !currentById.has(String(item.productId)) ||
-                currentById.get(String(item.productId)).quantity !==
+                currentById.get(String(item.productId))?.quantity !==
                   item.quantity,
             )
           ) {
@@ -265,14 +298,18 @@ export default function usePaymentFlow() {
         const pricesChanged =
           catalogItems?.some(
             (item) =>
-              cents(currentById.get(String(item.productId))?.price) !==
-              cents(item.unitPriceUsdc),
+              cents(
+                currentById.get(String(item.productId))?.price ??
+                  item.unitPriceUsdc,
+              ) !== cents(item.unitPriceUsdc),
           ) ?? false;
+        const quotedTotal = intent.breakdown?.total;
         const totalChanged =
-          Number.isFinite(intent.breakdown?.total) &&
-          cents(intent.breakdown.total) !== cents(totalAmount(products));
+          typeof quotedTotal === "number" &&
+          Number.isFinite(quotedTotal) &&
+          cents(quotedTotal) !== cents(totalAmount(products));
         if (pricesChanged || totalChanged) {
-          if (pricesChanged) {
+          if (pricesChanged && catalogItems) {
             dispatch(repriceCart(catalogItems));
             const quotedById = new Map(
               catalogItems.map((item) => [String(item.productId), item]),
@@ -304,7 +341,8 @@ export default function usePaymentFlow() {
       // existing intent — the wallet may have changed since the last
       // attempt (e.g. rejected, then the buyer connected a different one).
       const res = await makePaymentsRequest.get(
-        `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
+        "/webthree/check-aml-eligibility",
+        { params: { intentId: currentIntentId, wallet: walletAddress } },
       );
       const eligible = !!res.data?.eligible;
       setEligibilityStatus(eligible ? "approved" : "rejected");
@@ -317,7 +355,8 @@ export default function usePaymentFlow() {
       }
 
       return currentIntentId;
-    } catch (err) {
+    } catch (caughtError) {
+      const err = asPaymentError(caughtError);
       // Fail closed on the frontend too — an errored check should not read
       // as a green light to pay.
       console.error("Eligibility check error:", err);
@@ -326,28 +365,37 @@ export default function usePaymentFlow() {
       // { message } (e.g. "no tenant payments key configured yet");
       // ivanaservertenant's upstream errors (proxied through unchanged)
       // use { error: { message } } — check both.
-      setPaymentError(getPaymentErrorMessage(err));
+      setPaymentError(
+        getPaymentErrorMessage(
+          /** @type {import("axios").AxiosError} */ (
+            /** @type {unknown} */ (err)
+          ),
+        ),
+      );
       return null;
     }
   };
 
+  /** @param {CompletedOrder|null} order */
   const saveCompletedOrder = async (order) => {
     if (!order) return;
     setRecordingOrder(true);
     setOrderRecordFailed(false);
     try {
-      const saved = await recordOrder({
-        checkoutToken: order.checkoutToken,
-        productIds: order.items.map((item) => item.productId),
-        items: order.items,
-        customer: order.customer,
-        totalAmount: order.totals.total,
-        hbxRate: USDC_TO_HBX_RATE,
-        paymentMethod: order.paymentMethod,
-        walletAddress: order.walletAddress,
-        externalOrderId: order.orderId,
-        txSignature: order.txSignature,
-      });
+      const saved = /** @type {SavedOrderDetails} */ (
+        await recordOrder({
+          checkoutToken: order.checkoutToken,
+          productIds: order.items.map((item) => item.productId),
+          items: order.items,
+          customer: order.customer,
+          totalAmount: order.totals.total,
+          hbxRate: USDC_TO_HBX_RATE,
+          paymentMethod: order.paymentMethod,
+          walletAddress: order.walletAddress,
+          externalOrderId: order.orderId,
+          txSignature: order.txSignature,
+        })
+      );
       setCompletedOrder((prev) =>
         prev
           ? {
@@ -359,7 +407,8 @@ export default function usePaymentFlow() {
             }
           : prev,
       );
-    } catch (err) {
+    } catch (caughtError) {
+      const err = asPaymentError(caughtError);
       console.error("Could not record order:", {
         status: err.response?.status,
       });
@@ -371,8 +420,14 @@ export default function usePaymentFlow() {
 
   // Re-runs saveCompletedOrder against the last completedOrder snapshot —
   // exposed for the success screen's "Retry saving order" action.
-  const retrySaveOrder = () => saveCompletedOrder(completedOrder);
+  const retrySaveOrder = () => {
+    void saveCompletedOrder(completedOrder);
+  };
 
+  /**
+   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, validationError: string|null, onSuccess?: () => void, onQuoteChanged?: () => void }} input
+   * @returns {Promise<void>}
+   */
   const pay = async ({
     products,
     customer,
@@ -384,6 +439,13 @@ export default function usePaymentFlow() {
     onQuoteChanged,
   }) => {
     setError(null);
+
+    if (readPendingPayment("checkout")) {
+      setPaymentError(
+        "A previous payment is still being checked. Please wait before trying again.",
+      );
+      return;
+    }
 
     if (!walletAddress) {
       setPaymentError("Please connect your wallet first.");
@@ -415,7 +477,8 @@ export default function usePaymentFlow() {
     let provider;
     try {
       provider = await ensureConnected(walletId, walletAddress);
-    } catch (err) {
+    } catch (caughtError) {
+      const err = asPaymentError(caughtError);
       if (
         err.message === "wallet_account_mismatch" ||
         err.message === "wallet_not_installed"
@@ -432,6 +495,7 @@ export default function usePaymentFlow() {
       return;
     }
 
+    let confirmationUnknown = false;
     try {
       // Create only when paying, before requesting a payable intent.
       // This RPC broadcasts/confirms; amounts are verified server-side.
@@ -467,71 +531,26 @@ export default function usePaymentFlow() {
       );
       const { orderId, transaction: serializedTransaction } = buildRes.data;
       const currentOrderId = orderId;
-
-      let signature;
-      for (let attempt = 0; ; attempt++) {
-        // Rehydrated from the original bytes each pass rather than mutating
-        // the previous attempt's object, so a stale signature from a failed
-        // attempt can't ride along on the next one.
-        const transaction = Transaction.from(
-          Buffer.from(serializedTransaction, "base64"),
-        );
-
-        // Always refreshed — see MAX_BLOCKHASH_RETRIES's comment above for
-        // why this now runs on attempt 0 too, not only on a retry.
-        const { blockhash } =
-          await solanaConnection.getLatestBlockhash("confirmed");
-        transaction.recentBlockhash = blockhash;
-
-        let signedTransaction;
-        try {
-          signedTransaction = await provider.signTransaction(transaction);
-        } catch (signErr) {
-          if (signErr.code === 4001) {
-            setPaymentError("Transaction cancelled.");
-            return;
-          }
-          // A wallet simulates before showing its approval screen, so a
-          // blockhash that was already stale on arrival fails HERE, not at
-          // sendRawTransaction below — same underlying cause as that retry,
-          // just caught a step earlier. Retry with a freshly-fetched
-          // blockhash instead of giving up on something a fresh hash would
-          // likely have fixed.
-          if (
-            isBlockhashExpiredError(signErr) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            showToast("That approval took a little long. Retrying…", "info");
-            continue;
-          }
-          setPaymentError("Could not sign the transaction. Please try again.");
-          return;
-        }
-
-        try {
-          signature = await solanaConnection.sendRawTransaction(
-            signedTransaction.serialize(),
-            {
-              skipPreflight: false,
-              maxRetries: 3,
-            },
-          );
-          await solanaConnection.confirmTransaction(signature, "confirmed");
-          break;
-        } catch (sendErr) {
-          if (
-            isBlockhashExpiredError(sendErr) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            // Not silent — the buyer is about to see their wallet's
-            // approval screen again for the same purchase, which would
-            // otherwise look like a bug rather than an automatic retry.
-            showToast("That approval took a little long. Retrying…", "info");
-            continue;
-          }
-          throw sendErr;
-        }
-      }
+      const { signature } = await signSendConfirm(
+        solanaConnection,
+        provider,
+        serializedTransaction,
+        {
+          onSignature: (/** @type {string} */ signature) =>
+            savePendingPayment("checkout", {
+              intentId: currentIntentId,
+              signature,
+              checkoutToken: checkoutTokenRef.current,
+              walletAddress,
+              paymentMethod,
+            }),
+          onRetry: () =>
+            showToast("That approval took a little long. Retrying…", "info"),
+        },
+      ).then((result) => {
+        confirmationUnknown = !result.confirmed;
+        return result;
+      });
 
       // Settled server-side. The money has already moved on-chain by this
       // point, so a failure here means "confirmed but not recorded", not
@@ -550,6 +569,7 @@ export default function usePaymentFlow() {
       );
 
       if (verifyRes.data?.success) {
+        clearPendingPayment("checkout");
         setTxSignature(signature);
         requestWalletBalanceRefresh();
 
@@ -564,7 +584,7 @@ export default function usePaymentFlow() {
         // Snapshot for the receipt PDF — taken now because
         // dispatch(resetCart()) below wipes the redux cart.
         const orderSnapshot = {
-          checkoutToken: checkoutTokenRef.current,
+          checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
           orderId: currentOrderId,
           date: new Date(),
           paymentMethod,
@@ -586,25 +606,37 @@ export default function usePaymentFlow() {
         onSuccess?.();
       } else {
         setPaymentError(
-          verifyRes.data?.message ||
-            `Payment sent but confirmation failed. Please contact main@habixgroup.top.`,
+          confirmationUnknown
+            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
+            : verifyRes.data?.message ||
+                "Payment sent but confirmation failed. Please contact main@habixgroup.top.",
         );
       }
-    } catch (err) {
-      console.error("Payment error:", err);
-      if (err.response) {
-        console.error(
-          "Payment error response:",
-          err.response.status,
-          err.response.data,
+    } catch (caughtError) {
+      const err = asPaymentError(caughtError);
+      console.error("Payment error:", {
+        status: err.response?.status,
+        code: err.code,
+      });
+
+      if (confirmationUnknown) {
+        setPaymentError(
+          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );
+        return;
       }
 
       if (
         paymentMethod === "HBX" &&
         err.response?.config?.url?.includes("build-payment-transaction")
       ) {
-        setPaymentError(getPaymentErrorMessage(err));
+        setPaymentError(
+          getPaymentErrorMessage(
+            /** @type {import("axios").AxiosError} */ (
+              /** @type {unknown} */ (err)
+            ),
+          ),
+        );
         return;
       }
 
@@ -627,7 +659,16 @@ export default function usePaymentFlow() {
           serverMessage ||
             "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
         );
-      } else if (isBlockhashExpiredError(err)) {
+      } else if (err.code === "SOLANA_TRANSACTION_FAILED") {
+        clearPendingPayment("checkout");
+        setPaymentError(
+          "The transaction failed on the Solana network. No payment was completed.",
+        );
+      } else if (err.code === 4001) {
+        setPaymentError("Transaction cancelled.");
+      } else if (err.paymentStage === "sign") {
+        setPaymentError("Could not sign the transaction. Please try again.");
+      } else if (err.paymentStage === "blockhash") {
         setPaymentError("That approval took too long. Please try again.");
       } else if (serverMessage) {
         setPaymentError(serverMessage);

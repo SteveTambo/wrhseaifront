@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { renderWithQueryClient as rtlRender } from "../../test/renderWithQueryClient";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {

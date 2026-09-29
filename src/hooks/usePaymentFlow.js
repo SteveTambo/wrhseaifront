@@ -109,7 +109,7 @@ const checkoutFingerprint = (products, customer, country, paymentMethod) =>
  * @returns {{
  *   loading: boolean,
  *   error: string|null,
- *   eligibilityStatus: 'checking'|'approved'|'rejected'|null,
+ *   eligibilityStatus: 'checking'|'approved'|'not_eligible'|'error'|null,
  *   checkoutQuote: PaymentIntentResponse['breakdown']|null,
  *   txSignature: string|null,
  *   completedOrder: CompletedOrder|null,
@@ -136,7 +136,7 @@ export default function usePaymentFlow() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(/** @type {string|null} */ (null));
   const [eligibilityStatus, setEligibilityStatus] = useState(
-    /** @type {"checking"|"approved"|"rejected"|null} */ (null),
+    /** @type {"checking"|"approved"|"not_eligible"|"error"|null} */ (null),
   );
   const [txSignature, setTxSignature] = useState(
     /** @type {string|null} */ (null),
@@ -195,20 +195,18 @@ export default function usePaymentFlow() {
     showToast(message, "error");
   };
 
-  // ─── Create the payment intent, then check AML eligibility ────────────────
-  // The multitenant backend can no longer check eligibility on a bare
-  // wallet address — check-aml-eligibility now takes ?intentId=...&wallet=...
-  // and resolves the tenant from the intent. Returns the intentId on
-  // success, or null (having already surfaced an error) on failure.
+  // ─── Create or reuse the payment intent ──────────────────────────────────
+  // AML is enforced by build-payment-transaction immediately before a
+  // payable transaction is returned. A separate eligibility request here
+  // would repeat the intent lookup and AML check without removing that gate.
   /**
-   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
+   * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
    * @returns {Promise<string|null>}
    */
-  const ensureIntentAndEligibility = async ({
+  const ensurePaymentIntent = async ({
     products,
     customer,
     detectedCountry,
-    walletAddress,
     paymentMethod,
     onQuoteChanged,
   }) => {
@@ -337,30 +335,11 @@ export default function usePaymentFlow() {
         }
       }
 
-      // Always re-run the eligibility check itself, even when reusing an
-      // existing intent — the wallet may have changed since the last
-      // attempt (e.g. rejected, then the buyer connected a different one).
-      const res = await makePaymentsRequest.get(
-        "/webthree/check-aml-eligibility",
-        { params: { intentId: currentIntentId, wallet: walletAddress } },
-      );
-      const eligible = !!res.data?.eligible;
-      setEligibilityStatus(eligible ? "approved" : "rejected");
-
-      if (!eligible) {
-        setPaymentError(
-          "This wallet is not eligible to complete this transaction.",
-        );
-        return null;
-      }
-
       return currentIntentId;
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
-      // Fail closed on the frontend too — an errored check should not read
-      // as a green light to pay.
-      console.error("Eligibility check error:", err);
-      setEligibilityStatus("rejected");
+      console.error("Payment intent error:", err);
+      setEligibilityStatus(null);
       // wrhseapi's own create-payment-intent errors come back as
       // { message } (e.g. "no tenant payments key configured yet");
       // ivanaservertenant's upstream errors (proxied through unchanged)
@@ -504,11 +483,10 @@ export default function usePaymentFlow() {
         commitment: "confirmed",
         wsEndpoint: getSolanaWsEndpoint(solanaRpc),
       });
-      const currentIntentId = await ensureIntentAndEligibility({
+      const currentIntentId = await ensurePaymentIntent({
         products,
         customer,
         detectedCountry,
-        walletAddress,
         paymentMethod,
         onQuoteChanged,
       });
@@ -529,13 +507,27 @@ export default function usePaymentFlow() {
           feeMode: "buyer",
         },
       );
-      const { orderId, transaction: serializedTransaction } = buildRes.data;
+      const {
+        orderId,
+        transaction: serializedTransaction,
+        blockhash,
+        lastValidBlockHeight,
+      } = buildRes.data;
       const currentOrderId = orderId;
+      setEligibilityStatus("approved");
       const { signature } = await signSendConfirm(
         solanaConnection,
         provider,
         serializedTransaction,
         {
+          initialBlockhash:
+            typeof blockhash === "string" &&
+            Number.isFinite(Number(lastValidBlockHeight))
+              ? {
+                  blockhash,
+                  lastValidBlockHeight: Number(lastValidBlockHeight),
+                }
+              : undefined,
           onSignature: (/** @type {string} */ signature) =>
             savePendingPayment("checkout", {
               intentId: currentIntentId,
@@ -618,6 +610,19 @@ export default function usePaymentFlow() {
         status: err.response?.status,
         code: err.code,
       });
+
+      if (err.response?.status === 403) {
+        const message = getPaymentErrorMessage(
+          /** @type {import("axios").AxiosError} */ (
+            /** @type {unknown} */ (err)
+          ),
+        );
+        setEligibilityStatus(
+          /not eligible/i.test(message) ? "not_eligible" : "error",
+        );
+      } else if (eligibilityStatus === "checking") {
+        setEligibilityStatus(null);
+      }
 
       if (confirmationUnknown) {
         setPaymentError(

@@ -68,13 +68,19 @@ export async function signSendConfirm(
   connection,
   provider,
   serializedTransaction,
-  { onSignature, onRetry } = {},
+  { onSignature, onRetry, initialBlockhash } = {},
 ) {
   for (let attempt = 0; ; attempt += 1) {
     const transaction = Transaction.from(
       Buffer.from(serializedTransaction, "base64"),
     );
-    const latestBlockhash = await connection.getLatestBlockhash("confirmed");
+    // The transaction builder just fetched this blockhash. Reuse it for the
+    // first approval instead of spending another RPC round trip; later retry
+    // attempts still fetch a fresh hash, and expiry errors refresh as before.
+    const latestBlockhash =
+      attempt === 0 && initialBlockhash
+        ? initialBlockhash
+        : await connection.getLatestBlockhash("confirmed");
     transaction.recentBlockhash = latestBlockhash.blockhash;
 
     let signedTransaction;

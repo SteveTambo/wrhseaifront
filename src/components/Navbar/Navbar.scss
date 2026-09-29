@@ -1,39 +1,26 @@
 .navbar {
-  // The height of the navbar's own row, without the status-bar inset. Set
-  // once per breakpoint below instead of being repeated in the four places
-  // that need to line up with it (the row itself, the mobile menu's top
-  // edge and max-height, and the cart panel's offset in Cart.scss).
+  // Navbar row height, excluding the status-bar inset. The menu and cart
+  // panel (Cart.scss) line up with it.
   --navH: 60px;
 
-  // Sticky rather than static: in a full-screen app there is no browser
-  // chrome to fall back on, so scrolling a static navbar away leaves no
-  // route to the cart, the menu or the wallet until the user scrolls all
-  // the way back up.
+  // Sticky so the cart, menu and wallet stay reachable in the full-screen app.
   position: sticky;
   top: 0;
-  // Above the assistant launcher's 900. This matters more than it looks:
-  // making the navbar sticky gives it a stacking context, which traps the
-  // cart panel and its overlay (both rendered inside Navbar, at 998/999)
-  // inside it. Their z-indexes now only order them against each other, so
-  // it's this value that has to clear the launcher -- otherwise the FAB
-  // floats on top of the cart's dimmed backdrop and stays tappable behind
-  // the open menu.
+  // Must sit above the assistant launcher (900). Being sticky makes this a
+  // stacking context, so the cart panel and overlay inside it rely on this
+  // value to cover the launcher.
   z-index: 1000;
   background: var(--color-nav-surface);
   border-bottom: 1px solid var(--color-nav-border);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 
-  // The navbar's own background fills the status-bar strip, rather than
-  // .app padding the whole page down and leaving a bare band above it.
-  // This is the edge-to-edge half of the layout: content stays clear of
-  // the clock and the notch, but the app's surface runs to the very top of
-  // the screen. (.app drops its top inset for exactly this reason.)
+  // Fill the status-bar strip with the navbar background (edge-to-edge);
+  // .app drops its own top inset for this.
   padding-top: var(--sat);
   height: auto;
 
-  // Only while scrolled, via Navbar.jsx: at rest the navbar should read as
-  // part of the page, not as a floating bar.
+  // Shadow only while scrolled (set in Navbar.jsx).
   transition: box-shadow 0.2s ease;
 
   &.navbarScrolled {
@@ -56,8 +43,7 @@
       font-weight: 500;
       color: var(--color-ink-muted);
 
-      // Flag image is a fixed-aspect icon, not free-flowing content —
-      // pin its box so it can't get stretched/squashed.
+      // Fixed box so the flag can't stretch.
       img {
         width: 20px;
         height: 14px;
@@ -89,18 +75,9 @@
       }
     }
 
-    // .left and .right both flex from a zero basis, so they always take
-    // an equal share of the row and .center lands on the exact midpoint.
-    //
-    // The old `justify-content: space-between` alone put the wordmark
-    // wherever the two side groups happened to leave it: the offset from
-    // centre was (leftWidth - rightWidth) / 2, which measured 62px at
-    // 1440px wide. Worse, it wasn't stable -- it moved with the number of
-    // seeded areas, and it shifted again when the wallet button's label
-    // changed from "Connect Wallet" to a balance.
-    //
-    // min-width: 0 so a long label shrinks its own group rather than
-    // shoving the wordmark off the midpoint again.
+    // Equal flex-basis on both sides keeps the wordmark exactly centred
+    // however wide each group gets. min-width: 0 lets a long label shrink
+    // its own group instead of pushing the wordmark.
     .left {
       display: flex;
       align-items: center;
@@ -112,8 +89,7 @@
     .center {
       font-size: 28px;
       letter-spacing: 0.16em;
-      // Sized by its content; the two flexible side groups either side do
-      // the centring.
+      // Content-sized; the side groups do the centring.
       flex: 0 0 auto;
       white-space: nowrap;
 
@@ -203,8 +179,7 @@
         .cartIcon {
           position: relative;
           flex-shrink: 0;
-          // A <button> in the markup (it opens a panel), so it needs the
-          // UA's button chrome stripped back to the icon it looks like.
+          // It's a <button>, so strip the default button styles.
           display: flex;
           align-items: center;
           justify-content: center;
@@ -247,14 +222,8 @@
             background-color: rgb(185, 4, 4);
             color: white;
             position: absolute;
-            // Matches .accountIconBadge's offset (right/top: -2px) rather
-            // than the old -10px. The cart button sits flush against the
-            // navbar's own top edge (44px tall inside a wrapper whose
-            // content box is only 40px, centered with no headroom above
-            // it), and the navbar is sticky at the very top of the page
-            // with nothing above it to give a -10px badge room to sit in
-            // -- it rendered half off the top of the viewport instead of
-            // "floating" over the icon's corner.
+            // Same offset as .accountIconBadge. With the navbar at the top of the
+            // viewport, a larger offset pushed the badge off-screen.
             right: -2px;
             top: -2px;
             display: flex;
@@ -351,11 +320,8 @@
               transform: rotate(45deg);
             }
 
-            // Plays while Navbar.jsx's `loggingOut` is true -- the menu
-            // stays mounted (still showing the logged-in content) for the
-            // animation's duration instead of vanishing the instant
-            // isAuthenticated flips. `forwards` holds the faded-out end
-            // state for the brief moment before React unmounts it.
+            // Runs while Navbar.jsx's `loggingOut` is set; `forwards` holds the
+            // faded state until React unmounts the menu.
             &.accountMenuClosing {
               animation: navAccountMenuOut var(--motion-duration-fast)
                 var(--motion-ease-standard) forwards;
@@ -447,8 +413,7 @@
         color: inherit;
         transition: background-color 0.15s ease;
 
-        // Touch has no hover to fall back on, so the press itself has to
-        // acknowledge the tap.
+        // No hover on touch, so show feedback on press.
         &:active {
           background-color: #ededed;
         }
@@ -462,13 +427,8 @@
     }
   }
 
-  // The marketplace areas, behind a single trigger in .left.
-  //
-  // They were briefly laid out as N links here, which is what pushed the
-  // wordmark off centre: the list comes from the server (wrhseapi's
-  // scripts/seed-areas.js), so the row could never budget for its width.
-  // One fixed-width control instead, so the left group's size no longer
-  // tracks the data.
+  // Areas sit behind one fixed-width trigger because the list comes from
+  // the server and would otherwise push the wordmark off centre.
   .areasMenuWrapper {
     position: relative;
   }
@@ -497,15 +457,12 @@
     }
   }
 
-  // Points at the open panel, so the control reads as a disclosure rather
-  // than a link that did nothing.
+  // Rotate the chevron while open.
   .areasMenuTriggerOpen .areasMenuChevron {
     transform: rotate(180deg);
   }
 
-  // Left-aligned under the trigger, mirroring .accountMenu on the right of
-  // the bar (which opens right-aligned under its own icon) so the navbar
-  // has one dropdown language rather than two.
+  // Left-aligned under the trigger, mirroring .accountMenu on the right.
   .areasMenu {
     position: absolute;
     top: 34px;
@@ -626,14 +583,9 @@
       .left {
         gap: 12px;
 
-        /* The area links (Fashion, Accessories, ...) live in the mobile
-           menu on small screens; only the country flag stays in the bar.
-           Written as :not(:first-child) rather than an nth-child list
-           because the areas are seeded server-side and there can be any
-           number of them -- the old rule named children 2, 3 and 4, which
-           silently stopped covering the whole set the moment a fourth area
-           was added, leaking it into the bar beside the flag and shoving
-           the centred WRHSE wordmark off-centre. */
+        // On small screens the area links move into the mobile menu and only the
+        // flag stays. :not(:first-child) covers however many areas the server
+        // seeds.
         .item:not(:first-child) {
           display: none;
         }
@@ -642,9 +594,7 @@
       .right {
         gap: 12px;
 
-        /* Same reasoning as .left above: match the links by what they
-           are, not by how many there happen to be. .icons and .hamburger
-           are not .item, so they are unaffected. */
+        // Match by class, not position (.icons and .hamburger aren't .item).
         .item {
           display: none;
         }
@@ -681,10 +631,8 @@
 
     /* dropdown menu styling */
     .mobileMenu {
-      // Fixed, not absolute: the panel is measured against the viewport
-      // (its height is "whatever is left below the navbar"), and pinning it
-      // to the navbar's padding box would put its top edge up inside the
-      // status bar instead.
+      // Fixed so the panel's height is measured from the viewport, and its top
+      // isn't placed inside the status bar.
       position: fixed;
       top: calc(var(--sat) + var(--navH));
       left: 0;
@@ -692,8 +640,7 @@
       width: 100%;
       max-height: calc(100dvh - var(--sat) - var(--navH));
       overflow-y: auto;
-      // The menu scrolls independently of the page behind it; without this
-      // a flick past its last item scrolls the page underneath.
+      // Stop scrolling past the end from scrolling the page underneath.
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       background: white;
@@ -704,8 +651,7 @@
       align-items: center;
 
       gap: 4px;
-      // The gesture bar overlaps the bottom of the panel when the menu is
-      // long enough to reach it.
+      // Clear the gesture bar when the menu is long.
       padding: 18px 0 calc(22px + var(--sab));
 
       transform: translateY(-200%);
@@ -718,9 +664,7 @@
       transform: translateY(0);
     }
 
-    // Tapping anywhere outside the menu closes it, and the page behind
-    // stops reading as tappable while it's open. Sits below the panel but
-    // above the page.
+    // Tap outside to close. Between the page and the panel.
     .mobileMenuScrim {
       position: fixed;
       top: calc(var(--sat) + var(--navH));
@@ -738,8 +682,7 @@
     .mobileMenu a,
     .mobileMenu .mobileMenuButton {
       font-size: 18px;
-      // A 44px row is the smallest reliably tappable target; the links'
-      // own line-height leaves them around 25px.
+      // 44px minimum tap target.
       min-height: 44px;
       display: flex;
       align-items: center;
@@ -747,8 +690,6 @@
       width: 100%;
     }
 
-    // A heading and its links. The heading is what turns a run of links
-    // into a group you can skim past rather than read through.
     .mobileMenuGroup {
       display: flex;
       flex-direction: column;
@@ -758,9 +699,7 @@
       padding: 4px 0;
     }
 
-    // Two-up. Column widths are equal and fixed by the grid, so a long
-    // label ("Merchandise") doesn't make its column wider than its
-    // neighbour's and leave the pair looking unbalanced.
+    // Two equal columns so a long label doesn't unbalance the pair.
     .mobileMenuGrid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -781,9 +720,7 @@
         }
       }
 
-      // An odd number of items leaves the last one alone on its row;
-      // spanning it keeps the block rectangular instead of visibly
-      // lopsided.
+      // A lone last item spans both columns.
       > *:last-child:nth-child(odd) {
         grid-column: 1 / -1;
       }
@@ -795,8 +732,7 @@
       background-color: #f5f5f5;
     }
 
-    // Support, at the foot of the menu and visibly not part of either
-    // group above.
+    // Support link, set apart from the groups above.
     .mobileMenuFootLink {
       font-size: 14px;
       color: #999;
@@ -852,8 +788,7 @@
       justify-content: center;
       gap: 24px;
 
-      // The stacked links above are full-width rows; these two sit side by
-      // side, so they take their width from their content.
+      // Side by side, sized to content.
       .mobileMenuButton {
         width: auto;
       }

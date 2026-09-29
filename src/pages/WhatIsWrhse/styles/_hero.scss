@@ -46,9 +46,7 @@
       margin: 0 auto;
     }
 
-    // A sub-heading inside a section that already has its own h2 (the
-    // merchant half of the assistant block below the buyer one) — same
-    // family, quieter volume.
+    // Sub-heading within a section that already has an h2.
     &--sub {
       font-size: clamp(22px, 4vw, 32px);
     }
@@ -279,8 +277,7 @@
     width: 15px;
     height: 10px;
     border-radius: 2px;
-    // The Kenya flag the navbar shows, at mock scale — a solid swatch
-    // would read as a missing asset rather than a deliberate stand-in.
+    // The navbar's Kenya flag at mock scale.
     background: linear-gradient(
       var(--color-ink) 0 33%,
       #b00 33% 66%,
@@ -307,10 +304,8 @@
     }
   }
 
-  // WRHSE's own campaign photography, not a grey gradient. The mock is the
-  // first thing read on this page, so a placeholder there makes the whole
-  // product look unfinished. Cropped and re-encoded into img/mock/ rather
-  // than pointing at the originals in img/, which are 2-6MB each.
+  // Real campaign photos, cropped and re-encoded in img/mock/ (the originals
+  // are 2-6MB).
   .wiwMockHero {
     position: relative;
     margin: 10px 12px 0;
@@ -389,12 +384,8 @@
     letter-spacing: 0.04em;
   }
 
-  // Two product cards drifting beside the phone, so the hero reads as a
-  // marketplace rather than a single product page.
-  // Inset within the screen, never overhanging it. These are children of
-  // .wiwPhoneScreen, which is overflow: hidden so the mock keeps its
-  // rounded corners - so a negative offset here doesn't float the cards
-  // beside the phone, it just slices them off at the bezel.
+  // Product cards beside the phone so the hero reads as a marketplace. Kept
+  // inside the screen, which clips (overflow: hidden) at the bezel.
   .wiwMockCards {
     position: absolute;
     left: 10px;

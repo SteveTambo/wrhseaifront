@@ -71,12 +71,8 @@
   border-bottom: 1px solid var(--color-border-subtle);
   margin-bottom: 24px;
 
-  // Four tabs don't fit across a phone — left to wrap, the last one broke
-  // onto two lines and still got clipped at the right edge, so it couldn't
-  // be tapped at all. Scroll the row horizontally instead: every tab keeps
-  // its full label on one line and stays reachable. The scrollbar itself is
-  // hidden (it would sit on top of the row's bottom border); the row is
-  // visibly cut off mid-tab when it overflows, which is the affordance.
+  // Scroll the tabs sideways on phones so each keeps its label on one line.
+  // The scrollbar is hidden; the cut-off tab shows there's more.
   overflow-x: auto;
   scrollbar-width: none; // Firefox
   -webkit-overflow-scrolling: touch;
@@ -337,8 +333,7 @@
   }
 }
 
-// Deliberately not styled as destructive (no red) — it hides rows, it
-// doesn't delete anything, and the confirm dialog already says so.
+// Not red: it hides rows rather than deleting them.
 .storeSetupClearBtn {
   flex: 0 0 auto;
   padding: 8px 16px;
@@ -364,8 +359,7 @@
   margin-top: 18px;
 }
 
-// "Showing 11–20 of 34 tickets" (ListPager) — shown even when the whole
-// list fits on one page.
+// "Showing 11-20 of 34", shown even on a single page.
 .storeSetupListSummary {
   margin: 0;
   font-size: 12px;

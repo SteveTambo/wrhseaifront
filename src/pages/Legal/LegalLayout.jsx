@@ -3,8 +3,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "./Legal.scss";
 
-// Shared shell for Terms/Privacy/EULA — long-form sectioned text, so the
-// three pages only differ in content, not layout.
+// Shared layout for Terms, Privacy and EULA.
 const LegalLayout = ({ title, updated, children }) => (
   <div className="legalPage">
     <div className="legalContainer">

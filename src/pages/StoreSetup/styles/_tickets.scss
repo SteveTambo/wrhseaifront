@@ -21,12 +21,8 @@
   }
 }
 
-// Prerequisites for taking money at all. Amber rather than red: nothing is
-// broken, but getting it wrong means no sale completes — so it has to
-// outrank the tabs visually without reading as an error state.
-// Two icon-badge cards side by side — same convention as ReportModal's
-// .reportModalIcon and AccountPayments' info/result cards, rather than
-// the wall-of-text single bordered block this replaced.
+// Requirements for taking payments, in amber: important, but not an
+// error. Two icon-badge cards side by side.
 .storeSetupNoticeGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -66,11 +62,8 @@
     }
   }
 
-  // The payments card carries the real "this can get an order rejected"
-  // weight — amber, same accent family as CategoriesManager/TicketsList
-  // use for a consequential-but-not-destructive warning. Delivery stays
-  // in the neutral default above: important to read, but nothing here
-  // fails a transaction the way a wrong wallet does.
+  // Amber for the payments card, where a wrong wallet can fail an order.
+  // Delivery stays neutral.
   &--warn {
     background: var(--color-brand-orange-softer);
     border-color: #f0d9a8;
@@ -108,9 +101,7 @@
     border: 1px solid var(--color-border);
     border-radius: 10px;
     padding: 12px 14px;
-    // 16px so iOS Safari doesn't zoom the page in when it's focused —
-    // the same reason the assistant and contact inputs are 16px. Being
-    // zoomed in mid-queue is worse here than anywhere else in the app.
+    // 16px stops iOS Safari zooming on focus.
     font-size: 16px;
     font-family: monospace;
     outline: none;
@@ -372,9 +363,8 @@
     color: #14663f;
   }
 
-  // Deliberately not the same red as "not valid": a reused ticket is a
-  // real ticket, and the door's response (find out who came in on it) is
-  // different from turning away a forgery.
+  // Not the invalid red: a reused ticket is real and needs checking, not
+  // refusing.
   &--used {
     background: var(--color-brand-orange-softer);
     color: #8a5300;
@@ -535,8 +525,8 @@
   color: var(--color-ink-muted);
 }
 
-// Shown on the product form when the store-profile lookup failed, so a
-// merchant can't silently publish an event listing that issues no tickets.
+// Shown when the store lookup failed, so an event listing isn't saved
+// without tickets.
 .productFormWarning {
   margin: 0;
   padding: 10px 12px;
@@ -547,11 +537,7 @@
   line-height: 1.5;
 }
 
-// Shown to a merchant whose store isn't approved yet, so "my products
-// aren't showing" reads as a known state rather than a broken app.
-// ─── Store review status (StoreReviewStatus.jsx) ─────────────────────
-// One card per review state. Each state sets its palette through the
-// custom properties below, so the graphic, tracker and note all follow it:
-// amber for under review, green for live, red for not approved, slate for
-// private. Text stays on the dark ink colour — the accent is only ever for
-// icons and rules, where small text would fall short on contrast.
+// Store review status (StoreReviewStatus.jsx). Each state sets the custom
+// properties below: amber under review, green live, red not approved,
+// slate private. Text stays dark; the accent is only for icons and rules,
+// for contrast.

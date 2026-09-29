@@ -2,8 +2,7 @@
 import { useToasts, hideToast } from "../../lib/toastStore";
 import "./Toast.scss";
 
-// Same minimal line-icon style used across the app's own SVGs (see
-// ProductForm.jsx) — no icon library needed for three glyphs.
+// Simple inline line icons.
 const ICONS = {
   success: (
     <svg
@@ -45,12 +44,7 @@ const ICONS = {
   ),
 };
 
-// Single app-wide toast stack, mounted once in App.jsx's Layout —
-// replaces the four separate react-toastify <ToastContainer>s that used
-// to be scattered across Contact.jsx, Cart.jsx, Product.jsx and
-// ReportModal.jsx (each with its own containerId, all styled identically
-// via app.scss's old .Toastify__toast overrides). One store (toastStore.js),
-// one stack, one place to style.
+// The app's single toast stack, mounted once in Layout (toastStore.js).
 function Toast() {
   const toasts = useToasts();
   if (toasts.length === 0) return null;

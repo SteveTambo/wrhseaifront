@@ -8,21 +8,15 @@
 .cart {
   position: fixed;
   right: 20px;
-  // Anchored below the navbar rather than at a fixed 70px. The cart renders
-  // inside .navbar, and an absolutely positioned child is placed against
-  // its containing block's *padding* box -- which starts at the very top of
-  // the screen, since the navbar carries the status-bar inset as padding.
-  // top: 100% tracks that with no constant to keep in sync.
+  // The cart sits inside .navbar, whose padding box starts at the top of
+  // the screen, so offset by the measured navbar height.
   top: calc(var(--navTotalH, 80px) + 10px);
   z-index: 1099;
   width: 360px;
   max-width: calc(100vw - 40px);
-  // dvh tracks the actual visible viewport on mobile browsers (100vh
-  // historically includes the address bar's height even when it's
-  // hidden) -- vh stays as the fallback for browsers without dvh support.
+  // vh fallback for browsers without dvh.
   max-height: calc(100vh - 100px);
-  // --navTotalH is the measured height of the navbar, status-bar inset
-  // included (set by Navbar.jsx).
+  // --navTotalH: measured navbar height incl. status bar (Navbar.jsx).
   max-height: calc(100dvh - var(--navTotalH, 100px) - 30px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -302,9 +296,8 @@
   }
 }
 
-// ─── "Pay with $HBX" button, styled like a Stripe checkout button ──────────
-// Top-level (not nested in .cart) since the payment dialog renders via a
-// MUI portal outside the .cart element.
+// "Pay with $HBX" button. Top level because the dialog is portalled out
+// of .cart.
 .hbx-pay-btn {
   background: var(--color-ink) !important;
   color: var(--color-paper) !important;
@@ -344,11 +337,8 @@
   }
 
   .hbx-pay-btn__logo {
-    // A small light chip behind the mark gives it contrast against the
-    // solid black button (the logo's own wordmark is a thin cyan/white
-    // line that otherwise reads as too faint at a glance), and the
-    // padding lets height grow without the button itself getting taller
-    // than its fixed 42px.
+    // Light chip behind the logo for contrast on black; padding keeps the
+    // button at 42px.
     height: 28px;
     width: auto;
     object-fit: contain;
@@ -359,11 +349,8 @@
   }
 }
 
-// On a phone the cart becomes a bottom sheet instead of a dropdown pinned
-// under the navbar. Two reasons: it's reachable with a thumb (a panel
-// hanging from the top of a 6" screen is not), and on mobile the cart is
-// opened from the mobile menu at the top of the screen, so a sheet rising
-// from the bottom reads as a new surface rather than as a second menu.
+// Bottom sheet on phones: easier to reach with a thumb than a panel
+// hanging from the top.
 @media (max-width: 768px) {
   .cart {
     position: fixed;
@@ -372,15 +359,13 @@
     max-width: none;
     max-height: 85dvh;
     border-radius: 20px 20px 0 0;
-    // Clears the gesture bar, so the "Reset cart" row isn't sitting on top
-    // of the system's own home affordance.
+    // Clear the gesture bar.
     padding: 20px 18px calc(20px + var(--sab));
     animation: cartSheetIn 220ms var(--motion-ease-out);
     box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
   }
 
-  // The grab handle that says "this can be dismissed", drawn rather than
-  // added to the markup so Cart.jsx stays one component for both layouts.
+  // Grab handle, drawn in CSS so Cart.jsx serves both layouts.
   .cart::before {
     content: "";
     display: block;
@@ -405,23 +390,13 @@
   }
 }
 
-// ─── Payment dialog — matches the hand-rolled modal language used
-// elsewhere in the app (ReportModal, Navbar's walletModal): rounded
-// white card, soft large shadow, plain header row with title + a
-// round close button, black as the only accent color. Same idea as
-// .hbx-pay-btn above, just extended to the rest of the dialog instead
-// of leaving it as stock MUI chrome (default DialogTitle border,
-// MUI-blue focus rings, plain-text Cancel link).
-// Sized like this codebase's own .authCard (Signup.scss, 440px max-width,
-// reused by Login/AccountPayments/Profile) and Cradle's buyModal
-// (width: min(100%, 420px), dvh-based max-height) — NOT MUI's "sm"
-// breakpoint (600px), which is what made this dialog feel oversized
-// and risked overflowing short mobile viewports.
+// Payment dialog, styled like the app's other modals (ReportModal,
+// walletModal): white card, round close button, black accent. Sized like
+// .authCard (440px) rather than MUI's 600px "sm", which overflowed short
+// phones.
 .paymentDialogPaper {
   width: min(100%, 440px) !important;
-  // Insets folded into the margin so the dialog never sits under the
-  // status bar or the gesture bar on a short screen, where a 440px-tall
-  // checkout form does reach both edges.
+  // Keep clear of the status and gesture bars on short screens.
   margin: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) !important;
   max-height: calc(100dvh - 32px - var(--sat) - var(--sab)) !important;
   border-radius: 20px !important;
@@ -619,9 +594,7 @@
     line-height: 1.4;
   }
 
-  // Step 2 (delivery details) only needs the final number as a reminder,
-  // not the full subtotal/VAT/fee breakdown already shown and confirmed
-  // on step 1 — a single highlighted row instead of the whole card.
+  // Step 2 only needs the total, not the full breakdown.
   &--compact {
     padding: 10px 14px;
     margin: 0 0 12px;
@@ -634,10 +607,7 @@
   }
 }
 
-// Rounded, black-focus inputs instead of MUI's default blue outline —
-// matches the border/focus treatment already used on .authCard
-// (Signup.scss), ReportModal's textarea, and every plain <input> in
-// ProductForm.scss.
+// Rounded fields with a black focus ring, matching .authCard.
 .modernField {
   .MuiOutlinedInput-root {
     border-radius: 10px;
@@ -661,14 +631,8 @@
       border-width: 1.5px;
     }
 
-    // Chrome/Edge paint an autofilled input with their own pale blue
-    // background via this UA pseudo-class, ignoring background-color
-    // entirely — only a shadow trick can override it. Name/phone/email/
-    // address are exactly the fields a browser offers to autofill, and
-    // without this every one of them a buyer accepts an autofill
-    // suggestion for turns blue-tinted with navy text, which is what
-    // made this whole step look broken rather than styled. Same fix as
-    // .authCard's own MuiTextField-root in Signup.scss.
+    // Chrome/Edge tint autofilled inputs blue and ignore background-color;
+    // an inset shadow is the only override. Same fix as Signup.scss.
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
@@ -729,13 +693,9 @@
   }
 }
 
-// The final checkout action is handled by the IVANA payments engine. Keep
-// its mark visible beside the action label, as it was before the checkout
-// dialog was split into separate method/details components.
+// IVANA mark on the final pay button.
 .paymentDoneBtn--ivana {
-  // Logo sits flush on the button, same treatment as a GPay/Mastercard
-  // mark on a dark pay button: no chip, no padding, no border-radius —
-  // just the mark at roughly cap-height, inline with the label.
+  // Logo inline with the label at about cap height, no chip.
   .MuiButton-startIcon {
     margin-right: 10px;
   }
@@ -752,21 +712,13 @@
   }
 }
 
-// Success screen. Stacked and full width at every size, primary action on
-// top — MUI's DialogActions is a row by default, which in an xs dialog put
-// "Download ticket" and "Done" side by side and broke the download label
-// across two lines. These are two unequal choices (take your tickets /
-// dismiss), not a balanced pair, so they read better one above the other.
-// Doubled class deliberately: the phone breakpoint below sets
-// column-reverse on .paymentDialogActions (correct for the pay step, where
-// Cancel precedes Pay in the DOM) and comes later in the file, so a single
-// class here would lose and put "Done" above the download.
+// Success actions stacked, primary on top. Double class so it beats the
+// later phone rule that reverses .paymentDialogActions.
 .paymentDialogActions.paymentSuccessActions {
   flex-direction: column !important;
   align-items: stretch;
 
-  // DialogActions applies a left margin to every child after the first,
-  // which indents the stacked buttons; the column gap replaces it.
+  // Remove DialogActions' left margin; the gap handles spacing.
   > :not(:first-of-type) {
     margin-left: 0 !important;
   }
@@ -778,24 +730,20 @@
   }
 }
 
-// Delivery details, two across. The six fields used to be one full-width
-// column, which pushed the Pay button below the fold on a laptop; pairing
-// the short ones keeps the whole step visible. `gap` supplies the vertical
-// rhythm, so the fields carry no MUI margin of their own.
+// Delivery fields two across so Pay stays above the fold on a laptop.
+// Spacing comes from `gap`.
 .deliveryFormGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 4px;
 
-  // Email and street address stay full width — both routinely outrun half
-  // a dialog.
+  // Email and address need the full width.
   &__wide {
     grid-column: 1 / -1;
   }
 
-  // One column on narrow phones: at half of a ~320px dialog a field is too
-  // cramped to read its own label.
+  // One column on narrow phones.
   @media (max-width: 480px) {
     grid-template-columns: 1fr;
 
@@ -846,22 +794,14 @@
     padding: 14px 16px 2px;
   }
 
-  // Surrounding text only — 2px off the title, field labels, order-total
-  // row and the consent copy. NOT the field values themselves
-  // (.MuiOutlinedInput-input, left untouched below): those sit at MUI's
-  // default ~16px, and dropping under that is what makes iOS Safari zoom
-  // the whole page in on focus — the same floor every other mobile input
-  // in this codebase (Contact, the assistant) deliberately keeps.
+  // Shrink the surrounding text only. Inputs stay at 16px or iOS Safari
+  // zooms on focus.
   .paymentDialogTitle {
     font-size: 14px !important;
   }
 
   .modernField .MuiInputLabel-root {
-    // MUI's own floating label already shrinks by a further 0.75x
-    // transform once a field has focus or a value (true for every field
-    // in this step by the time a buyer is looking at it) — sized so
-    // that shrunk state lands ~2px under where it sits today (16 * 0.75
-    // = 12px now; 13 * 0.75 = 9.75px), not just the resting state.
+    // MUI shrinks the floating label a further 0.75x once filled.
     font-size: 13px;
   }
 
@@ -896,10 +836,8 @@
 
   .paymentDialogActions {
     padding: 8px 16px 14px !important;
-    // Side by side, the pay button's icon + "Pay with USDC" text has no
-    // room left after Cancel and wraps to two lines. Stack full-width
-    // instead, primary action on top (column-reverse — Cancel is first
-    // in the DOM, Pay/Done second) so nothing has to shrink to fit.
+    // Stack full width on phones so "Pay with USDC" doesn't wrap.
+    // column-reverse puts Pay (second in the DOM) on top.
     flex-direction: column-reverse !important;
     align-items: stretch;
 

@@ -2,11 +2,9 @@
 import React, { useRef } from "react";
 import { Pagination } from "@mui/material";
 
-// The footer under Store Setup's paged lists (Orders, Tickets): how many
-// there are and which slice is showing, plus page controls once there's
-// more than one page. The count shows even on a single page, so a short
-// list still says it's complete instead of leaving a merchant to wonder
-// whether there's more below.
+// Footer for paged lists (Orders, Tickets): the count and range, plus
+// page controls when there's more than one page. The count always shows
+// so a short list reads as complete.
 export default function ListPager({
   page,
   pageSize,

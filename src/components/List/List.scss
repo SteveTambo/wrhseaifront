@@ -6,8 +6,7 @@
   gap: 20px;
   flex-wrap: wrap;
 
-  // Stacked under the filters on mobile, only one fixed-width .card fits
-  // per line — centre it rather than leave it hugging the left edge.
+  // One card per row on mobile, so center it.
   @media (max-width: 768px) {
     justify-content: center;
   }

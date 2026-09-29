@@ -1,24 +1,15 @@
-// scripts/prerender.mjs
-// Runs after `vite build` and generates pre-rendered, SEO & crawler-ready HTML
-// for static and public routes, embedding full server-rendered markup, accurate
-// OpenGraph/Twitter meta tags, and structured JSON-LD.
+// Runs after `vite build`: prerenders static and public routes with
+// server-rendered markup, meta tags and JSON-LD.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
 
-// Must be set before dist/server/entry-server.js is imported below.
-//
-// Vite externalizes dependencies in an SSR build rather than bundling them,
-// so Emotion is not inlined into entry-server.js — it is resolved from
-// node_modules and reads process.env.NODE_ENV at runtime, here, in this
-// plain `node` process where nothing sets it. Unset, Emotion treats it as
-// development and appends a debug label to every generated class name,
-// which changes the hash: the same MUI icon prerenders as
-// `css-120dh41-MuiSvgIcon-root` but hydrates client-side as `css-vh810p`
-// (the client bundle has NODE_ENV statically replaced at build time). That
-// mismatch on every styled element is a hydration failure on every page.
+// Set before importing entry-server.js. Emotion isn't bundled into the SSR
+// build and reads NODE_ENV at runtime; unset, it adds debug labels to class
+// names, which then differ from the client's and break hydration on every
+// page.
 process.env.NODE_ENV = "production";
 
 config({ path: ".env.production" });
@@ -288,8 +279,7 @@ async function main() {
       `<div id="root">${appHtml}</div>`,
     );
 
-    // See src/lib/emotionCache.js — these belong in <head>, not as inline
-    // <style> children the client never renders.
+    // Goes in <head> (see src/lib/emotionCache.js).
     if (appCss) {
       pageHtml = pageHtml.replace("</head>", `${appCss}</head>`);
     }

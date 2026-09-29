@@ -2,22 +2,14 @@
 import { useEffect } from "react";
 
 /**
- * Sets the per-route title, meta description, canonical link and Open
- * Graph/Twitter tags that index.html can only give static defaults for --
- * without this every route (every product, every store, every category)
- * shared the exact same <title> and description, which is what a search
- * result and a shared link both showed regardless of which page it was.
+ * Sets the route's title, description, canonical link and Open Graph and
+ * Twitter tags; index.html only has static defaults.
  *
- * `path` is the route's own path (e.g. `/product/${id}`), used to build
- * both the canonical link and og:url — the two need to agree, or a
- * crawler can end up treating the page as a duplicate of whatever the
- * mismatched one points to.
+ * `path` (e.g. `/product/${id}`) builds both the canonical link and og:url,
+ * which must agree.
  *
- * Every route this is used from should pass its own title (Home
- * included): the restore-on-unmount below only exists for routes that
- * never call this hook at all (an auth screen, an admin page), so those
- * fall back to index.html's defaults instead of inheriting whatever page
- * was open before them.
+ * Pages should always pass a title. Restoring defaults on unmount is for
+ * routes that never call this, so they don't keep the previous page's tags.
  */
 export default function useDocumentMeta({ title, description, path }) {
   useEffect(() => {

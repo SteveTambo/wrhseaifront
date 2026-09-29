@@ -1,6 +1,4 @@
-// A little more room than the plain .authCard default — this page has
-// more going on (a header badge, an info callout, a result card) than a
-// short login/signup form.
+// Slightly wider than the default .authCard.
 .paymentsCard {
   padding: 40px 36px !important;
 
@@ -43,9 +41,7 @@
   line-height: 1.55 !important;
 }
 
-// Same icon-badge convention as ReportModal.scss's .reportModalIcon
-// (circular badge + heading), just in a neutral info blue instead of the
-// red used there — this is guidance, not a warning.
+// Icon badge like .reportModalIcon, in info blue.
 .paymentsInfoCard {
   display: flex;
   align-items: flex-start;
@@ -92,11 +88,8 @@
   }
 }
 
-// Same badge-plus-card idiom as .paymentsInfoCard above, in green for
-// "this succeeded" rather than blue for "here's some context." Shown
-// once a key has actually been saved THIS session — there's no GET on
-// load, so a merchant who already has one configured sees only the
-// form until they save again, same as before this redesign.
+// Green success card, shown after a save in this session (nothing is
+// fetched on load).
 .paymentsResult {
   display: flex;
   align-items: flex-start;
@@ -190,7 +183,9 @@
   border: 1.5px solid #e2e2e2;
   border-radius: 10px;
   background: #fafafa;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 
   &:focus-within {
     background: var(--color-paper);
@@ -204,9 +199,7 @@
   border: none;
   background: none;
   padding: 13px 0;
-  // 16px, not smaller — iOS Safari zooms the whole page in on focus if a
-  // text input's font-size computes under 16px, and this field is
-  // reachable on mobile.
+  // 16px stops iOS Safari zooming on focus.
   font-size: 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--color-ink);
@@ -230,7 +223,9 @@
   background: none;
   color: #888;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   @media (hover: hover) {
     &:hover {

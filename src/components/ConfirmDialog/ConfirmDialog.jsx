@@ -15,9 +15,7 @@ const ConfirmDialog = ({
   onConfirm,
   onClose,
 }) => {
-  // Android's back gesture dismisses the dialog rather than navigating off
-  // the page underneath it — same reasoning as ReportModal. Ignored while
-  // `busy`, so back can't close the dialog out from under a live request.
+  // Android back closes the dialog, except while `busy`.
 
   if (!open) return null;
 

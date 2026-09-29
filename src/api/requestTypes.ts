@@ -1,4 +1,4 @@
-/** Wire inputs mirror wrhseapi/lib/schemas.js; update fields are deliberately narrower. */
+/** Request shapes mirror wrhseapi/lib/schemas.js; update types are narrower on purpose. */
 export type Identifier = string | number;
 export type NumericInput = string | number;
 export type EventStage = "upcoming" | "early_bird" | "advance" | "sold_out";

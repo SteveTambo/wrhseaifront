@@ -10,22 +10,18 @@ export interface SupportConversation {
 }
 import { makeRequest } from "../makeRequest";
 
-// Live support chat — see wrhseapi's controllers/support.controller.js.
-// Public: a visitor doesn't need to be signed in. A chat is theirs by its
-// token, sent as x-support-token on every later call. AssistantWidget.jsx
-// keeps it in sessionStorage so a reload picks the chat back up.
+// Live support chat (wrhseapi's support.controller.js). No login: a chat
+// belongs to whoever holds its token, sent as x-support-token.
 //
-// Every write can be resent safely: a start carries the token the browser
-// made for it, and a message carries a client id, so a resend after a
-// lost response finds what the first attempt made instead of doubling it.
+// Writes are safe to resend: starts carry a client-made token and messages
+// a client id, so a retry finds the original instead of duplicating it.
 
 const withToken = (token: string) => ({
   headers: { "x-support-token": token },
 });
 
-// A fresh visitor token, made here rather than by the server so a start
-// that's retried carries the same one. 128 bits, base64url — the same
-// shape as wrhseapi's lib/codes.js.
+// Made client-side so a retried start reuses it. 128-bit base64url, like
+// wrhseapi's lib/codes.js.
 export function newSupportToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   let binary = "";
@@ -38,8 +34,7 @@ export function newSupportToken() {
     .replace(/=+$/, "");
 }
 
-// Whether an admin is online to answer — decides if "Talk to a person"
-// shows at all.
+// Whether an admin is online, which decides if "Talk to a person" shows.
 export async function fetchSupportAvailability() {
   const { data } = await makeRequest.get("/support/availability");
   return Boolean(data.available);
@@ -53,8 +48,8 @@ export async function startSupportChat(message: string, token?: string) {
   return data.data;
 }
 
-// Returns { chat, messages } — only messages after `after`. A 404 means
-// the chat has ended (closed by support, or idle) and been deleted.
+// { chat, messages } after `after`. 404 means the chat ended and was
+// deleted.
 export async function fetchSupportMessages(
   chatId: string,
   token: string,

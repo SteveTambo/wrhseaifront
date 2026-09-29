@@ -10,16 +10,9 @@ import { setTenantPaymentConfig } from "../../api/tenantConfigApi";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
 
-// Tenant API keys are generated as crypto.randomBytes(32).toString("base64url")
-// on ivanaservertenant (src/utils/secret-crypto.js's generateApiKey) — always
-// exactly 43 base64url characters for a 32-byte key today. Deliberately NOT
-// checked against that exact length here: if that byte count is ever
-// increased for more entropy, an exact-length check would silently reject
-// every newly-issued key while old ones kept validating — a confusing
-// failure mode to debug later. A minimum length + charset check catches the
-// failure modes that actually matter (empty paste, truncated copy, stray
-// whitespace, pasting the wrong field's value) without being brittle to a
-// future key-strength change.
+// Keys are 32 random bytes as base64url (43 chars) today. Check a minimum
+// length and charset rather than an exact length, so a longer key format
+// later doesn't get rejected.
 const MIN_TENANT_API_KEY_LENGTH = 40;
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -33,22 +26,10 @@ function validateTenantApiKey(key) {
   return null;
 }
 
-// Only reachable when logged in (see ProtectedRoute in App.jsx). Lets the
-// account owner register/rotate the ivanaservertenant API key their
-// storefront uses to create payment intents — the same key they already
-// use for catalog writes (see the API README). The key itself is typed
-// in fresh each time and never stored client-side; only a masked preview
-// ever comes back from the API.
-//
-// No separate "check status" step — saving is the only action. Whether the
-// key actually works is on the merchant to verify (e.g. by testing a real
-// checkout); this page doesn't call ivanaservertenant just to ask "is this
-// right?" before you've even tried using it.
-//
-// The form stays visible even after a successful save (rather than being
-// replaced by the result) — rotating a key is exactly as legitimate a
-// reason to be here as registering one for the first time, and hiding the
-// form behind an extra click would make that harder for no reason.
+// Logged-in only. Registers or rotates the tenant API key used to create
+// payment intents. The key is entered fresh each time and never stored in
+// the browser; the API only returns a masked preview. The form stays
+// visible after saving, since rotating is as common as first setup.
 const AccountPayments = () => {
   const [tenantApiKey, setTenantApiKeyInput] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -62,8 +43,7 @@ const AccountPayments = () => {
     setError(null);
     setSuccess(null);
 
-    // Trimmed once here, not on every keystroke — a trailing newline/space
-    // from a copy-paste is a common source of a silently-wrong key.
+    // Pasted keys often carry a trailing newline or space.
     const trimmedKey = tenantApiKey.trim();
     const validationError = validateTenantApiKey(trimmedKey);
     if (validationError) {

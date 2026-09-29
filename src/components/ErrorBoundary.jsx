@@ -3,16 +3,9 @@ import { Component } from "react";
 import { captureError } from "../lib/errorTracking";
 import ErrorState from "./ErrorState/ErrorState";
 
-// Catches a throw anywhere in the component tree beneath it and renders a
-// fallback instead of unmounting the whole app to a blank white screen.
-// React only calls componentDidCatch on the client (render errors during
-// SSR skip this entirely and are handled by entry-server.jsx's own
-// try/catch), so this only protects the hydrated/CSR tree — which is where
-// almost all real-world crashes happen anyway (a bad API payload, a
-// third-party script, a null a developer didn't guard).
-//
-// Deliberately a class component: componentDidCatch has no hook
-// equivalent yet.
+// Renders a fallback instead of a blank page when something below throws.
+// Client-side only; SSR errors are handled in entry-server.jsx. A class
+// because componentDidCatch has no hook equivalent.
 class ErrorBoundary extends Component {
   constructor(props) {
     super(props);

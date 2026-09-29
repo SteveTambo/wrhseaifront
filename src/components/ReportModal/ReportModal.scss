@@ -261,9 +261,7 @@
 
   textarea {
     font-family: inherit;
-    // 16px, not 14px — iOS Safari zooms the whole page in on focus if a
-    // text input's font-size computes under 16px, and this modal is
-    // reachable from a listing page on mobile.
+    // 16px stops iOS Safari zooming on focus.
     font-size: 16px;
     font-weight: 400;
     text-transform: none;
@@ -342,14 +340,9 @@
   }
 }
 
-// Team-member OTP verification (Profile.jsx). Reuses .reportModal's shell
-// but the field + button row need the auth-code dialog's own rhythm
-// (Login/Signup/email-change all give their TextField `margin="normal"` —
-// this one didn't, so the code field, the button row, and "Resend code"
-// below all sat flush against each other with no breathing room).
-// Scoped to .teamOtpForm rather than .reportModalButtons directly so the
-// other confirmation dialogs sharing that class (ReportModal.jsx,
-// StoreProfileForm.jsx) are untouched.
+// Team OTP dialog (Profile.jsx): adds spacing between the code field,
+// buttons and "Resend code". Scoped so other dialogs using
+// .reportModalButtons are unaffected.
 .teamOtpForm {
   .authCodeInput {
     width: 100%;
@@ -359,9 +352,7 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.5em;
-      // Compensates the last character's own trailing letter-spacing so
-      // the whole run of digits still looks centred instead of drifting
-      // half a step right — same treatment as Login/Signup's OTP field.
+      // Offsets the last digit's letter-spacing so the code stays centred.
       text-indent: 0.5em;
     }
   }

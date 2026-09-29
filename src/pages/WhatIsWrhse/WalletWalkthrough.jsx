@@ -92,13 +92,8 @@ export default function WalletWalkthrough({ countries }) {
         </Reveal>
       </div>
 
-      {/* The mobile hand-off. It earns its own block because it's the
-            one part of checkout that looks different on a phone, and
-            "Open in Phantom" is easy to read as being sent off somewhere
-            else. The point is the opposite: the page comes with you.
-            Both mocks are HTML and CSS like the rest of the page, so
-            neither can go stale against a wallet release the way a
-            screenshot of Phantom would. */}
+      {/* The mobile hand-off: "Open in Phantom" reopens the same page inside
+            the wallet. Drawn in HTML/CSS so it doesn't date like a screenshot. */}
       <div className="wiwHandoff">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">On a phone</Reveal>
@@ -133,9 +128,7 @@ export default function WalletWalkthrough({ countries }) {
                 <i />
               </span>
             </div>
-            {/* The same cart in both phones. That it is identical
-                  either side of the link is the whole point of the
-                  diagram, so it gets drawn rather than described. */}
+            {/* The same cart on both phones, to show the page carries over. */}
             <div className="wiwHandoffCart" aria-hidden="true">
               <span className="wiwHandoffCartTitle">
                 Your cart &middot; 2 items

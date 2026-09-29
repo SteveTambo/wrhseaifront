@@ -1,16 +1,10 @@
-// Shared visual styling for the auth-card form used by Login, Signup,
-// AccountPayments, and Profile. Kept as standalone top-level selectors
-// (not nested under .authPage) so Login's split-panel layout (Login.scss)
-// can reuse the exact same card without duplicating these rules.
+// Auth card styles shared by Login, Signup, AccountPayments and Profile.
+// Top level so Login.scss can reuse the card.
 
-// The card's form controls: fields, the 6-digit code input, primary and
-// secondary buttons, links. A mixin rather than rules nested only under
-// .authCard, because Profile's dialogs need exactly the same controls and
-// MUI portals a Dialog to document.body, outside the card, where nested
-// rules never reach. See .accountDialog below.
+// Form controls as a mixin, because Profile's dialogs are portalled to
+// <body> where rules nested under .authCard don't apply.
 @mixin authControls {
-  // MUI TextField — swap the default blue focus ring for the brand's black,
-  // matching the navbar's walletBtn.
+  // Black focus ring instead of MUI blue.
   .MuiTextField-root {
     .MuiOutlinedInput-root {
       border-radius: 10px;
@@ -35,11 +29,8 @@
         }
       }
 
-      // Chrome/Edge paint autofilled inputs with their own pale
-      // yellow/blue background via this UA pseudo-class, ignoring
-      // background-color entirely — only shadow tricks can override it.
-      // Without this, a browser-autofilled login looks like a stray
-      // unstyled native input sitting in an otherwise custom-styled card.
+      // Chrome/Edge tint autofilled inputs and ignore background-color; an
+      // inset shadow overrides it.
       input:-webkit-autofill,
       input:-webkit-autofill:hover,
       input:-webkit-autofill:focus {
@@ -54,26 +45,17 @@
     }
   }
 
-  // A 6-digit login/confirmation code (Login's post-password step,
-  // Signup's post-signup step, Profile's email change) reads faster spaced
-  // out and centred than packed flush-left like a normal word — the
-  // standard OTP-input treatment. Applied via a className prop on just
-  // those TextFields, not every field.
+  // Spaced, centred digits for 6-digit codes (applied via className).
   .authCodeInput input {
     text-align: center;
     font-size: 22px;
     font-weight: 700;
     letter-spacing: 0.5em;
-    // Compensates the last character's own trailing letter-spacing so
-    // the whole run of digits still looks centred instead of drifting
-    // half a step right.
+    // Offsets the last digit's letter-spacing so the code stays centred.
     text-indent: 0.5em;
   }
 
-  // Primary action — solid black, full pill (matches every other
-  // primary CTA in the app now: Footer's APK download, Contact's Send
-  // message, AccountPayments' Save key), no MUI blue, no elevation
-  // shadow (the card itself already carries the shadow).
+  // Primary buttons: solid black pill, no elevation.
   .MuiButton-contained {
     background-color: var(--color-ink);
     border-radius: 999px;
@@ -106,7 +88,7 @@
     }
   }
 
-  // Secondary action (e.g. AccountPayments' "Check status") — outlined black.
+  // Secondary action: outlined black.
   .MuiButton-outlined {
     border-color: var(--color-ink);
     color: var(--color-ink);
@@ -124,12 +106,8 @@
     }
   }
 
-  // Excludes MUI buttons rendered as a Link (e.g. Signup's "Log in" CTA
-  // after confirmation): a plain `a` selector here is two classes deep
-  // (.authCard a / .accountDialog a) and beats MUI's own single-class
-  // .MuiButton-containedPrimary rule, silently overwriting the button's
-  // white contrastText with this dark link color — invisible dark text
-  // on the dark contained-button surface. Real links still get it.
+  // Skip MUI buttons rendered as links; this rule would otherwise beat
+  // MUI's and make their text dark on a dark button.
   a:not(.MuiButtonBase-root) {
     position: relative;
     color: var(--color-ink);
@@ -167,12 +145,7 @@
     0 20px 48px rgba(0, 0, 0, 0.07);
   animation: authCardPopIn 0.35s ease;
 
-  // Neither this nor .authPage below had a mobile breakpoint at all — on
-  // a small phone, 40px of card padding plus 20px of page padding either
-  // side left barely more room for the actual input than the padding
-  // itself was taking, and these are the three literal entry points to
-  // the app. Same two-tier reduction ReportModal/ConfirmDialog/Contact's
-  // own card already use.
+  // Less padding on small phones so the inputs have room.
   @media (max-width: 480px) {
     padding: 32px 24px;
     border-radius: 14px;
@@ -191,15 +164,11 @@
   @include authControls;
 }
 
-// Profile's dialogs (Change email, Delete account), applied through the
-// Dialog's PaperProps. Portalled to document.body, they got none of the
-// card's styling and rendered as stock MUI: blue uppercase buttons, plain
-// corners, grey inputs. Same controls as the card via authControls, on a
-// panel shaped like the checkout dialog (Cart.scss's .paymentDialogPaper).
+// Profile's dialogs (applied through PaperProps). Same controls as the
+// card, on a panel like the checkout dialog.
 .accountDialog {
   width: min(100%, 440px) !important;
-  // Insets folded into the margin so a dialog never sits under the status
-  // bar or the gesture bar on the Android build.
+  // Keep clear of the status and gesture bars.
   margin: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) !important;
   border-radius: 20px !important;
   box-shadow:
@@ -229,8 +198,7 @@
     padding: 14px 24px 22px;
     gap: 10px;
 
-    // DialogActions puts a left margin on every child after the first;
-    // the gap above replaces it.
+    // Remove DialogActions' left margin; the gap handles spacing.
     > :not(:first-of-type) {
       margin-left: 0;
     }
@@ -292,9 +260,7 @@
   }
 }
 
-// Belt-and-braces alongside the a:not(.MuiButtonBase-root) fix above —
-// keeps this CTA's text explicitly white even if another rule elsewhere
-// ever wins the specificity fight again.
+// Keep this button's text white regardless of other link rules.
 .signupLoginButton.MuiButton-contained {
   color: var(--color-paper) !important;
 }

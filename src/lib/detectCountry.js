@@ -2,15 +2,11 @@
 import { config } from "../config";
 import { localStore } from "./safeStorage";
 const CACHE_KEY = "wrhse_country";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h — a visitor's country rarely changes mid-session
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const FALLBACK_COUNTRY = "ke";
 
-// Navbar, Store, and Area all call detectCountry() independently on
-// mount. On a cache miss (cold visit, or the 24h TTL just expired), that
-// used to mean two or three simultaneous fetches to the Worker for the
-// exact same answer. Cached at module scope, same idiom as
-// deliveryLocations.js's loadDeliveryLocations, so concurrent callers
-// share one in-flight request instead of racing.
+// Navbar, Store and Area all call this on mount, so share one in-flight
+// request on a cache miss.
 let inFlight = null;
 
 export async function detectCountry() {
@@ -26,7 +22,7 @@ export async function detectCountry() {
       return cached.country;
     }
   } catch {
-    // Corrupt/unexpected cache shape — fall through and re-fetch.
+    // Bad cache entry; refetch.
   }
 
   if (typeof window === "undefined") {
@@ -55,9 +51,7 @@ export async function detectCountry() {
       localStore.set(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
       return country;
     } catch {
-      // Worker unavailable/offline — the flag is cosmetic, never
-      // block the navbar on it. Not cached: a transient failure shouldn't
-      // pin the fallback country in localStorage for 24h.
+      // The flag is cosmetic, so fall back. Don't cache failures.
       return FALLBACK_COUNTRY;
     } finally {
       clearTimeout(timeout);

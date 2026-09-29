@@ -15,14 +15,8 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
-// Navbar (and everything it statically imports) is mounted on every
-// route via App.jsx's Layout — so a top-level `import Cart from
-// "../Cart/Cart"` would put Cart's own @solana/web3.js import, and
-// jsPDF/jsQR's already-deferred chunks, back on the critical path for
-// every visitor, wallet or no wallet. Cart is already only ever rendered
-// once `open` is true (below), so lazy() is a pure win here: nothing
-// changes about when Cart itself loads, it just stops loading for
-// everyone who never opens the cart.
+// Lazy so Cart's Solana and PDF dependencies only load when the cart is
+// opened. The navbar is on every route.
 const Cart = lazy(() => import("../Cart/Cart"));
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -52,10 +46,8 @@ const Navbar = () => {
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef(null);
 
-  // Drives the logout exit animation (see navAccountMenuOut in
-  // Navbar.scss) -- true for the animation's duration, during which the
-  // menu stays mounted showing "Logging out..." instead of vanishing
-  // instantly the moment isAuthenticated flips.
+  // True while the logout animation plays (navAccountMenuOut in
+  // Navbar.scss), so the menu fades out instead of vanishing.
   const [loggingOut, setLoggingOut] = useState(false);
   const products = useSelector((state) => state.cart.products);
   const persistedIsAuthenticated = useSelector(selectIsAuthenticated);
@@ -64,9 +56,8 @@ const Navbar = () => {
   const currentUser = persistedStateReady ? persistedCurrentUser : null;
   const { walletAddress, usdcBalance, connectWallet, disconnectWallet } =
     useWalletConnection();
-  // The wallet is persisted too, and redux-persist can rehydrate it in the
-  // middle of hydration; rendering it before then mismatches the prerendered
-  // "Connect Wallet" and makes React discard the whole server render.
+  // The persisted wallet can rehydrate mid-hydration. Show it only after
+  // that, so the markup matches the prerendered "Connect Wallet".
   const shownWalletAddress = persistedStateReady ? walletAddress : null;
   const dispatch = useDispatch();
 
@@ -74,17 +65,9 @@ const Navbar = () => {
     setPersistedStateReady(true);
   }, [dispatch]);
 
-  // Refresh the cached account once per load.
-  //
-  // redux-persist stores whatever shape the user had at their last login,
-  // so any field added to the API since then stays missing until they log
-  // out and back in — which is how an account that had just been granted
-  // admin still saw no admin links. Re-reading it here keeps the cached
-  // identity current for this and anything added later.
-  //
-  // Failures are ignored on purpose: this is a refresh, not an auth
-  // check, and logging someone out over a flaky request would be a much
-  // worse outcome than a slightly stale menu.
+  // Refresh the cached account once per load, so fields added since the
+  // user logged in (like isAdmin) show up. Failures are ignored; this isn't
+  // an auth check.
   const accountQuery = useQuery({
     queryKey: ["account-profile"],
     queryFn: fetchAccount,
@@ -116,9 +99,8 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
 
-  // The cart panel hangs off the bottom of the navbar, whose height moves
-  // with the status-bar inset on the native build and with the breakpoint.
-  // Measured rather than recomputed from constants in two stylesheets.
+  // Measure the navbar height (it changes with the status bar and
+  // breakpoint) for the cart panel's position.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return undefined;
@@ -138,9 +120,7 @@ const Navbar = () => {
 
   const closeMobileMenu = useCallback(() => setMenuOpen(false), []);
 
-  // The navbar is sticky, so it needs to tell the user whether there is
-  // page above it. Passive because this runs on every scroll frame and
-  // never calls preventDefault.
+  // Shadow when scrolled. Passive listener since it never prevents default.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -148,8 +128,7 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Every navigation happens through a panel that is itself covering the
-  // page, so nothing here should survive the route change that it caused.
+  // Close panels on navigation.
   useEffect(() => {
     setMenuOpen(false);
     setAccountMenuOpen(false);
@@ -157,8 +136,7 @@ const Navbar = () => {
     setOpen(false);
   }, [location.pathname]);
 
-  // With the menu open the page behind it is inert (see .mobileMenuScrim),
-  // but it will still scroll under the panel unless the body is pinned.
+  // Lock body scroll while the menu is open.
   useEffect(() => {
     if (!menuOpen) return undefined;
     const previous = document.body.style.overflow;
@@ -168,9 +146,8 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
-  // A dropdown that only closes by re-tapping its own trigger feels
-  // stuck. Pointerdown rather than click so it also closes when the press
-  // starts on something that will itself navigate away.
+  // Close on outside press. pointerdown so it also closes when the press
+  // lands on a link.
   useEffect(() => {
     if (!areasMenuOpen) return undefined;
 
@@ -190,9 +167,8 @@ const Navbar = () => {
     };
   }, [areasMenuOpen]);
 
-  // Android's back gesture dismisses whatever is on top before it
-  // navigates. Registered innermost-last so the wallet picker, which can
-  // be opened from inside the menu, wins over the menu itself.
+  // Registered last so the wallet picker (opened from the menu) handles
+  // back before the menu does.
   useBackButton(menuOpen, closeMobileMenu);
   useBackButton(
     open,
@@ -211,14 +187,10 @@ const Navbar = () => {
   const LOGOUT_ANIMATION_MS = 200;
 
   const handleLogout = () => {
-    if (loggingOut) return; // already animating out — ignore a second click
-    // Best-effort — clears the httpOnly auth cookie server-side. Even if
-    // this fails (network blip), local state below still clears the UI.
+    if (loggingOut) return; // already animating out
+    // Clears the httpOnly cookie. Local state clears even if this fails.
     logoutRequest().catch(() => {});
-    // Play the exit animation (menu still shows the logged-in content,
-    // just fading/sliding out) before actually flipping auth state —
-    // dispatching logout() first would swap the menu to its logged-out
-    // content mid-animation instead of letting it close cleanly.
+    // Let the exit animation finish before switching to logged-out content.
     setLoggingOut(true);
     setTimeout(() => {
       dispatch(logout());
@@ -228,8 +200,7 @@ const Navbar = () => {
     }, LOGOUT_ANIMATION_MS);
   };
 
-  // Opens the wallet-selection modal instead of connecting straight to
-  // Phantom. If the user is already connected, clicking disconnects.
+  // Opens the wallet picker, or disconnects if already connected.
   const handleWalletButtonClick = () => {
     closeMobileMenu();
     if (walletAddress) {
@@ -271,17 +242,11 @@ const Navbar = () => {
         )}
         <div
           className={`mobileMenu ${menuOpen ? "active" : ""}`}
-          // Kept mounted for the slide transition, so it has to be taken
-          // out of the tab order and off the screen reader while closed.
+          // Stays mounted for the transition, so hide it from focus and screen
+          // readers while closed.
           inert={menuOpen ? undefined : ""}
         >
-          {/* Grouped under headings and laid out two-up, rather than as one
-              flat column of full-width rows. Flat, the menu was 578px tall
-              signed out and would have run past the viewport signed in --
-              and it grows with every area seeded. Two columns halves the
-              row count without hiding anything behind an extra tap, which
-              matters most for the areas: they are the primary navigation
-              on this screen. */}
+          {/* Grouped and two-up so the menu fits on screen as areas are added. */}
           <div className="mobileMenuGroup">
             <span className="mobileMenuLabel">Shop</span>
             <div className="mobileMenuGrid">
@@ -374,8 +339,7 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* Grouped with Contact rather than the area links above: both
-              are about WRHSE itself, not somewhere to shop. */}
+          {/* With Contact: both are about WRHSE rather than shopping. */}
           <Link
             className="mobileMenuFootLink"
             to="/what-is-wrhse"
@@ -384,10 +348,6 @@ const Navbar = () => {
             What is WRHSE
           </Link>
 
-          {/* Was an off-site link to habixgroup.top/contact, which dropped
-              a buyer out of the app (into a Custom Tab on Android) just to
-              ask about their own order. Now an in-app page that posts to
-              /contact. */}
           <Link
             className="mobileMenuFootLink"
             to="/contact"
@@ -404,14 +364,9 @@ const Navbar = () => {
             />
           </div>
 
-          {/* The marketplace areas, behind one trigger rather than laid out
-              as N links. The list is server-seeded (wrhseapi's
-              scripts/seed-areas.js), so its width isn't something the row
-              can budget for -- collapsing it to a single fixed-width
-              control is what keeps the wordmark centred no matter how many
-              areas exist. Wrapped in .item so the mobile rule that hides
-              everything but the flag covers it for free; on phones the
-              areas are already in the mobile menu. */}
+          {/* Areas behind one trigger so the wordmark stays centred however many
+              the server seeds. .item lets the mobile rule hide it (phones get the
+              areas in the mobile menu). */}
           {areas.length > 0 && (
             <div className="item areasMenuWrapper" ref={areasMenuRef}>
               <button

@@ -66,14 +66,8 @@
   }
 }
 
-// The nav buttons live here (outside the scrolling track below) so their
-// left/right offsets are always measured against this fixed-size box.
-// Previously they were children of the scrolling element itself, which
-// meant "right: 12px" was only ever flush with the *end of the scrollable
-// content* — at any other scroll position (including the very first paint,
-// once the track overflows) whatever tile happened to be near the visible
-// edge would sit under the arrow instead of the arrow sitting cleanly at
-// the ribbon's true edge.
+// Arrows live outside the scrolling track so they stay at the visible
+// edges instead of moving with the content.
 .categoryCarouselTiles {
   position: relative;
   display: flex;
@@ -151,10 +145,7 @@
       }
     }
 
-    // .categoryTile's own align-items: flex-end (needed for the image+label
-    // tiles above) otherwise bottom-anchors this placeholder's text instead
-    // of centering it. Center both axes explicitly rather than relying on
-    // the tile's default alignment.
+    // Center the placeholder text; tiles align to the bottom by default.
     &-area {
       align-items: center;
       justify-content: center;

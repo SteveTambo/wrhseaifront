@@ -21,28 +21,20 @@ import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 
-// Scrolled by roughly "a few tiles" per click — matches the tile+gap
-// width in Area.scss (.areaStoreCard width + gap), not tied to it exactly
-// since a smooth native scroll doesn't need pixel-perfect alignment.
+// Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
 
-// The "mall wing" page — mixed browsing per the mall analogy: a directory
-// of stores in this area, AND a live cross-store product feed (each card
-// labeled with which store it's from), rather than forcing a buyer to
-// pick a store before seeing anything. Category/sub-category/price/sort
-// filtering here mirrors Store.jsx's (same CategoryCarousel/CatalogFilters
-// components), just scoped by areaSlug instead of one store's tenantSlug
-// — every category across every store in this area, not one store's own.
+// Area page: a directory of its stores plus a product feed across them
+// (each card labelled with its store). Filters work like Store.jsx, scoped
+// by areaSlug.
 const Area = () => {
   const { slug } = useParams();
 
   const storeScrollerRef = useRef(null);
 
-  // Gates which stores (and their products) are even visible here — a
-  // LOCAL store only shows up for a buyer detected in its own country, a
-  // GLOBAL one shows up for a buyer in any of the countries WRHSE serves.
-  // `undefined` = not detected yet; the stores fetch below waits for this
-  // rather than fetching once unfiltered and once filtered.
+  // Local stores only show to buyers in their country; global stores to any
+  // served country. undefined until detected, and the store fetch waits so
+  // it only runs once.
   const [buyerCountry, setBuyerCountry] = useState(undefined);
 
   useEffect(() => {
@@ -92,9 +84,7 @@ const Area = () => {
   });
   const stores = useMemo(() => storesQuery.data || [], [storesQuery.data]);
 
-  // Reset the category/sub-category selection on area change — a
-  // category id selected while browsing one area has no meaning in
-  // another (categories are per-tenant, not shared).
+  // Categories are per-tenant, so clear the selection when the area changes.
   useEffect(() => {
     setActiveCategoryId(null);
     setSelectedSubCats([]);
@@ -180,8 +170,7 @@ const Area = () => {
             )}
           </div>
           {buyerCountry === undefined || storesQuery.isPending ? (
-            // Darker base/highlight — the default light skeleton shimmer
-            // reads as a glow against .areaHero's own dark red-black bg.
+            // Darker skeleton to suit the dark hero.
             <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">
               <div className="areaStoreScroller">
                 {Array.from({ length: 4 }).map((_, i) => (

@@ -76,12 +76,7 @@ export default function StoreProfileDetailsSettings({
           labelId="store-visibility-label"
           label="Store visibility"
           value={form.isPublic ? "public" : "private"}
-          // Locked during initial setup (no store saved yet) — a store
-          // has to exist, privately, before the public journey (review
-          // + publication fee once it's already public) makes sense.
-          // wrhseapi's setMe enforces this server-side too, so this
-          // isn't the only thing standing between a new store and
-          // skipping straight to public.
+          // Disabled until the store exists (privately). The API enforces this too.
           disabled={!store}
           onChange={(e) =>
             dispatchForm({ type: "visibility", value: e.target.value })

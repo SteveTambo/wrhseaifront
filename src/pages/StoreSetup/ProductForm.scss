@@ -1,12 +1,6 @@
-// Two-column product form — form card on the left, image side panel on
-// the right (same layout idea as Cradle's add-post page, since that's
-// the UX pattern being matched), but styled with WRHSE's OWN brand
-// palette: black (var(--color-ink)) as the established primary/focus/CTA color
-// (matches Login/Signup buttons), white/#fafafa neutrals, and a bold
-// red (#e4002b) as the accent used for the header badge, section icons,
-// decorative glows and hover states. Deliberately a different red from
-// the muted #ef4444 used for validation errors elsewhere in this file,
-// so an accent never gets mistaken for an error state.
+// Product form: form card on the left, image panel on the right. Black is
+// the primary colour; red (#e4002b) is the accent, deliberately different
+// from the #ef4444 used for validation errors.
 
 .productFormPage {
   display: flex;
@@ -72,8 +66,7 @@
       padding: 0 4px;
     }
 
-    // Soft red glow in the top-right corner. Purely cosmetic — a
-    // pseudo-element so it never affects layout or intercepts clicks.
+    // Decorative glow in the top-right corner.
     &::before {
       content: "";
       position: absolute;
@@ -439,8 +432,7 @@
             transition: transform 0.2s ease;
           }
 
-          // Diagonal light sweep on hover — decorative, sits above the
-          // solid background and below the button's own content.
+          // Decorative light sweep on hover.
           &::before {
             content: "";
             position: absolute;
@@ -700,8 +692,7 @@
   }
 }
 
-// MUI Dialog paper — targeted via PaperProps className, not nested under
-// .productFormPage (MUI portals it to document.body).
+// Dialog paper, via PaperProps; MUI portals it to <body>.
 .productSubmitDialog {
   display: flex;
   flex-direction: column;

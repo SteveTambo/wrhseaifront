@@ -23,10 +23,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "./WhatIsWrhse.scss";
 
-// The five markets checkout will actually accept a delivery address in
-// the same module the delivery step uses, so this page can't drift from
-// what a buyer is really allowed to do. Anywhere else, the Pay button
-// never enables (see Cart.jsx's countryEligible).
+// The delivery markets come from the same module checkout uses, so this
+// page can't disagree with it.
 import {
   SUPPORTED_COUNTRIES,
   getCountryName,
@@ -34,19 +32,11 @@ import {
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { formatHbx } from "../../lib/money";
 
-// Reveals run off IntersectionObserver rather than a scroll handler: one
-// callback as an element crosses into view, nothing executing per frame of
-// a scroll. Each observer disconnects after it fires, so scrolling the
-// whole page doesn't leave a pile of live observers behind.
-//
-// Resolves straight to visible when IntersectionObserver is missing, so an
-// old WebView shows a plain page instead of a permanently blank one.
-// minWebViewVersion is 80, but a stubbed-out or hardened WebView is not
-// worth a white screen over.
+// Reveals use IntersectionObserver, which disconnects after firing, rather
+// than a scroll handler. Without IntersectionObserver everything is shown,
+// so an unusual WebView doesn't get a blank page.
 function WhatIsWrhse() {
-  // The chat only starts playing once it's actually on screen. Otherwise
-  // the whole exchange runs while it's still two sections below the fold
-  // and there's nothing left to watch by the time you reach it.
+  // Start the chat animation only once it's on screen.
   const [chatRef, chatShown] = useReveal({ threshold: 0.3 });
   // The merchant conversation gets its own observer so it plays on its
   // own arrival rather than replaying (or missing) the buyer one's cue.
@@ -382,13 +372,9 @@ function WhatIsWrhse() {
         </div>
       </section>
 
-      {/* -------------------------------------------------- Store visibility */}
-      {/* isPublic and shareToken are the two fields that drive this in the
-          stack. store.controller.js's setMe: isPublic=false auto-approves
-          and generates shareToken; isPublic=true starts a PENDING review
-          and the store is hidden until APPROVED. findPrivate uses shareToken
-          for direct-link access; the public find/findOne both require
-          isPublic=true to return a row. Keep copy in step with that logic. */}
+      {/* Store visibility. Must match store.controller.js: private stores are
+          auto-approved with a shareToken; public ones are reviewed and hidden
+          until approved. Keep the copy in step. */}
       <section className="wiwSection wiwSection--storeVisibility">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Store visibility</Reveal>
@@ -458,13 +444,8 @@ function WhatIsWrhse() {
         </Reveal>
       </section>
 
-      {/* ------------------------------------------------- Pin to home screen */}
-      {/* The claim that the icon opens the STORE is only true because
-          Store.jsx swaps <link rel="manifest"> for a per-store one. See
-          src/lib/storeManifest.js. With the site manifest in force, every
-          pin would open "/" instead, whatever page it was added from,
-          which is what both Safari and Chrome do with start_url. If that
-          swap is ever removed, this section becomes a lie. */}
+      {/* Pin to home screen. Only true because Store.jsx swaps in a per-store
+          manifest (lib/storeManifest.js); without it pins would open "/". */}
       <section className="wiwSection wiwSection--pin">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">On your home screen</Reveal>
@@ -524,11 +505,7 @@ function WhatIsWrhse() {
         </Reveal>
       </section>
 
-      {/* -------------------------------------------------------------- Fees */}
-      {/* The numbers here are the two GLOBAL rates mirrored in Cart.jsx
-          (TRANSACTION_FEE_RATE and VAT_RATE). If either moves, this copy
-          has to move with it. It is the public promise the checkout
-          breakdown is then read against. */}
+      {/* Fees. Must match TRANSACTION_FEE_RATE and VAT_RATE (orderTotals.js). */}
       <section className="wiwSection wiwSection--fees">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Transaction fees</Reveal>
@@ -581,12 +558,9 @@ function WhatIsWrhse() {
         </Reveal>
       </section>
 
-      {/* ------------------------------------------------------- Events / door */}
-      {/* Every claim below is a real property of the ticket path, not
-          marketing: codes are 128-bit (lib/tickets.js), one Ticket row is
-          minted per seat when the order is recorded, the PDF is one A6 page
-          per seat (Cart.jsx), and the door is TicketsList.jsx calling
-          POST /tickets/:code/redeem. Keep them in step. */}
+      {/* Events / door. Each claim matches the code: 128-bit codes
+          (lib/tickets.js), one ticket per seat, one PDF page per seat, and
+          TicketsList calling POST /tickets/:code/redeem. Keep in step. */}
       <section className="wiwSection wiwSection--door">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Events &amp; admission</Reveal>
@@ -603,11 +577,7 @@ function WhatIsWrhse() {
             </p>
           </Reveal>
 
-          {/* Called out on its own rather than buried in the paragraph
-              above. Listening parties are a near-perfect fit for exactly
-              what this section is selling (one room, one door, a guest
-              list that's just whoever bought a ticket), and it's worth
-              saying that plainly rather than leaving it implied. */}
+          {/* Listening parties are a natural fit, so say so. */}
           <Reveal className="wiwDoorHighlight" delay={220}>
             <strong>Running a listening party?</strong> This is built for it: a
             small room, one door, and a guest list that&apos;s just whoever
@@ -689,15 +659,9 @@ function WhatIsWrhse() {
         </div>
       </section>
 
-      {/* --------------------------------------------------- Collecting goods */}
-      {/* Same rule as the door section above: every claim is a property of
-          the code, not a promise. The collection code is minted with the
-          Order row (order.controller.js's create), it reaches the buyer on
-          the receipt PDF (Cart.jsx's handleDownloadReceipt) and in the
-          confirmation email (lib/mailer.js), and the scan is
-          OrdersList.jsx calling POST /orders/collect/:code, which returns
-          three distinct answers rather than an ok/not-ok. Keep them in
-          step. */}
+      {/* Collecting goods. Matches the code: the collection code is created
+          with the order, sent on the receipt and in the confirmation email, and
+          scanned via POST /orders/collect/:code. Keep in step. */}
       <section className="wiwSection wiwSection--collect">
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Collecting an order</Reveal>
@@ -743,9 +707,8 @@ function WhatIsWrhse() {
           </ol>
         </div>
 
-        {/* Stated from the buyer's side deliberately. A merchant reads this
-            page too, but "it protects you" is the part that isn't obvious
-            and is the actual reason the scan replaced the button. */}
+        {/* Written for the buyer, since protecting them is the less obvious
+            benefit. */}
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
             This protects the person who paid as much as the person selling. An

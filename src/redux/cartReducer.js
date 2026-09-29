@@ -44,11 +44,8 @@ export const cartSlice = createSlice({
   initialState,
   reducers: {
     addToCart: (state, action) => {
-      // Explicit shape instead of a blind `...action.payload` spread — this
-      // makes it obvious which fields the cart depends on, and guarantees
-      // isConsignment/supplierWallet are always present (with safe
-      // defaults) instead of silently becoming `undefined` if whatever
-      // dispatched this action forgot to include them.
+      // Explicit fields so isConsignment and supplierWallet always have
+      // defaults.
       const {
         id,
         title,
@@ -79,9 +76,7 @@ export const cartSlice = createSlice({
 
       const existing = state.products.find((item) => item.id === id);
       if (existing) {
-        // Already in cart — add to the existing quantity rather than
-        // capping at 1. Real stock limits are enforced server-side at
-        // payment time (see wrhseapi's decrementStock), not here.
+        // Add to the existing quantity. Stock is enforced server-side at payment.
         existing.quantity += quantity;
         // changed since it was first added.
         existing.isConsignment = isConsignment;

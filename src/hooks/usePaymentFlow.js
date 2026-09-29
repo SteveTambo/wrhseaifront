@@ -12,6 +12,7 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { recoverPendingPayment } from "../lib/recoverPendingPayment";
 import {
   clearPendingPayment,
   readPendingPayment,
@@ -39,9 +40,9 @@ import {
 /** @typedef {import("../createPaymentIntent").PaymentIntentResponse} PaymentIntentResponse */
 /** @typedef {Record<string, unknown>} CheckoutCustomer */
 /** @typedef {"USDC"|"HBX"} PaymentMethod */
-/** @typedef {{ checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
+/** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
-/** @typedef {{ intentId: string, orderId: string, transaction: string, blockhash?: string, lastValidBlockHeight?: string|number, freshBlockhash?: boolean }} BuiltPaymentTransaction */
+/** @typedef {{ intentId: string, orderId: string, transaction: string }} BuiltPaymentTransaction */
 /** @typedef {Error & { code?: string|number, response?: import("axios").AxiosResponse<any>, paymentStage?: "sign"|"blockhash" }} PaymentError */
 
 /** @param {unknown} error @returns {PaymentError} */
@@ -145,21 +146,41 @@ export default function usePaymentFlow() {
   const submissionRef = useRef(false);
 
   useEffect(() => {
-    const pending = readPendingPayment("checkout");
-    if (!pending?.intentId || !pending?.signature) return;
-    verifyPaymentWithRetry({
-      intentId: pending.intentId,
-      signature: pending.signature,
-      walletAddress: pending.walletAddress,
-      paymentMethod: pending.paymentMethod,
-    })
-      .then((response) => {
-        if (response.data?.success) {
-          clearPendingPayment("checkout");
+    let active = true;
+    let checking = false;
+    const check = async () => {
+      if (checking || submissionRef.current || !readPendingPayment("checkout"))
+        return;
+      checking = true;
+      try {
+        const state = await recoverPendingPayment("checkout");
+        if (!active || submissionRef.current) return;
+        if (state === "completed") {
           requestWalletBalanceRefresh();
+          setError(
+            "Your previous payment completed. Check your orders before paying again.",
+          );
+        } else if (state === "expired" || state === "failed") {
+          setIntentId(null);
+          setCheckoutQuote(null);
+          idempotencyKeyRef.current = null;
+          checkoutTokenRef.current = null;
+          checkoutFingerprintRef.current = null;
+          builtTransactionRef.current = null;
+          setError(
+            "The previous transaction did not complete. You can try paying again.",
+          );
         }
-      })
-      .catch(() => {});
+      } finally {
+        checking = false;
+      }
+    };
+    void check();
+    const timer = setInterval(() => void check(), 15_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, []);
 
   /** @param {string} message */
@@ -244,7 +265,6 @@ export default function usePaymentFlow() {
           builtTransactionRef.current = {
             intentId: currentIntentId,
             ...intent.builtTransaction,
-            freshBlockhash: true,
           };
         }
 
@@ -425,12 +445,16 @@ export default function usePaymentFlow() {
   const retrySaveOrder = () => {
     const order = completedOrder;
     if (!order) return;
-    void finalizeConfirmedOrder(order, {
-      intentId: order.orderId,
-      signature: order.txSignature,
-      walletAddress: order.walletAddress,
-      paymentMethod: order.paymentMethod,
-    });
+    void finalizeConfirmedOrder(
+      order,
+      {
+        intentId: order.intentId,
+        signature: order.txSignature,
+        walletAddress: order.walletAddress,
+        paymentMethod: order.paymentMethod,
+      },
+      true,
+    );
   };
 
   /**
@@ -450,10 +474,31 @@ export default function usePaymentFlow() {
     setError(null);
 
     if (readPendingPayment("checkout")) {
-      setPaymentError(
-        "A previous payment is still being checked. Please wait before trying again.",
-      );
-      return;
+      const recovery = await recoverPendingPayment("checkout");
+      if (recovery === "expired" || recovery === "failed") {
+        setIntentId(null);
+        idempotencyKeyRef.current = null;
+        checkoutTokenRef.current = null;
+        checkoutFingerprintRef.current = null;
+        builtTransactionRef.current = null;
+        setPaymentError(
+          "The previous transaction did not complete. You can try paying again.",
+        );
+        return;
+      }
+      if (recovery === "completed") {
+        requestWalletBalanceRefresh();
+        setPaymentError(
+          "Your previous payment completed. Check your orders before paying again.",
+        );
+        return;
+      }
+      if (recovery !== "none") {
+        setPaymentError(
+          "A previous payment is still being checked. Please wait before trying again.",
+        );
+        return;
+      }
     }
 
     if (!walletAddress) {
@@ -499,7 +544,7 @@ export default function usePaymentFlow() {
       return;
     }
 
-    let confirmationUnknown = false;
+    let signatureToVerify = null;
     try {
       // Create only when paying, before requesting a payable intent.
       // This RPC broadcasts/confirms; amounts are verified server-side.
@@ -538,19 +583,11 @@ export default function usePaymentFlow() {
         built = {
           intentId: currentIntentId,
           ...buildRes.data,
-          freshBlockhash: true,
         };
         builtTransactionRef.current = built;
       }
       if (!built) throw new Error("Could not prepare the payment transaction.");
-      const {
-        orderId,
-        transaction: serializedTransaction,
-        blockhash,
-        lastValidBlockHeight,
-      } = built;
-      const useInitialBlockhash = built.freshBlockhash === true;
-      built.freshBlockhash = false;
+      const { orderId, transaction: serializedTransaction } = built;
       const currentOrderId = orderId;
       setEligibilityStatus("approved");
       const { signature } = await signSendConfirm(
@@ -558,19 +595,14 @@ export default function usePaymentFlow() {
         provider,
         serializedTransaction,
         {
-          initialBlockhash:
-            useInitialBlockhash &&
-            typeof blockhash === "string" &&
-            Number.isFinite(Number(lastValidBlockHeight))
-              ? {
-                  blockhash,
-                  lastValidBlockHeight: Number(lastValidBlockHeight),
-                }
-              : undefined,
-          onSignature: (/** @type {string} */ signature) =>
+          onSignature: (
+            /** @type {string} */ signature,
+            /** @type {{lastValidBlockHeight: number}} */ latestBlockhash,
+          ) =>
             savePendingPayment("checkout", {
               intentId: currentIntentId,
               signature,
+              lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
               checkoutToken: checkoutTokenRef.current,
               walletAddress,
               paymentMethod,
@@ -578,25 +610,21 @@ export default function usePaymentFlow() {
           onRetry: () =>
             showToast("That approval took a little long. Retrying…", "info"),
         },
-      ).then((result) => {
-        confirmationUnknown = !result.confirmed;
-        return result;
-      });
+      );
       builtTransactionRef.current = null;
 
-      if (confirmationUnknown) {
-        const verifyRes = await verifyPaymentWithRetry({
-          intentId: currentIntentId,
-          signature,
-          walletAddress,
-          paymentMethod,
-        });
-        if (!verifyRes.data?.success) {
-          setPaymentError(
-            "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-          );
-          return;
-        }
+      signatureToVerify = signature;
+      const verifyRes = await verifyPaymentWithRetry({
+        intentId: currentIntentId,
+        signature,
+        walletAddress,
+        paymentMethod,
+      });
+      if (!verifyRes.data?.success) {
+        setPaymentError(
+          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+        return;
       }
 
       setTxSignature(signature);
@@ -609,6 +637,7 @@ export default function usePaymentFlow() {
         unitPriceUsdc: p.price,
       }));
       const orderSnapshot = {
+        intentId: currentIntentId,
         checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
         orderId: currentOrderId,
         date: new Date(),
@@ -635,7 +664,7 @@ export default function usePaymentFlow() {
           walletAddress,
           paymentMethod,
         },
-        confirmationUnknown,
+        true,
       );
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
@@ -657,7 +686,7 @@ export default function usePaymentFlow() {
         setEligibilityStatus(null);
       }
 
-      if (confirmationUnknown) {
+      if (signatureToVerify) {
         setPaymentError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );

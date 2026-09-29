@@ -9,6 +9,7 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { recoverPendingPayment } from "../lib/recoverPendingPayment";
 import {
   clearPendingPayment,
   readPendingPayment,
@@ -47,21 +48,40 @@ export default function useDonationPayment({
   const submissionRef = useRef(false);
 
   useEffect(() => {
-    const pending = readPendingPayment("donation");
-    if (!pending?.intentId || !pending?.signature) return;
-    verifyPaymentWithRetry({
-      intentId: pending.intentId,
-      signature: pending.signature,
-      walletAddress: pending.walletAddress,
-      paymentMethod: pending.paymentMethod,
-    })
-      .then((response) => {
-        if (response.data?.success) {
-          clearPendingPayment("donation");
+    let active = true;
+    let checking = false;
+    const check = async () => {
+      if (checking || submissionRef.current || !readPendingPayment("donation"))
+        return;
+      checking = true;
+      try {
+        const state = await recoverPendingPayment("donation");
+        if (!active || submissionRef.current) return;
+        if (state === "completed") {
           requestWalletBalanceRefresh();
+          setError(
+            "Your previous payment completed. Check your donations before paying again.",
+          );
+        } else if (state === "expired" || state === "failed") {
+          setIntentId(null);
+          idempotencyKeyRef.current = null;
+          checkoutTokenRef.current = null;
+          intentFingerprintRef.current = null;
+          builtTransactionRef.current = null;
+          setError(
+            "The previous transaction did not complete. You can try paying again.",
+          );
         }
-      })
-      .catch(() => {});
+      } finally {
+        checking = false;
+      }
+    };
+    void check();
+    const timer = setInterval(() => void check(), 15_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, []);
 
   const showError = (message) => {
@@ -126,7 +146,6 @@ export default function useDonationPayment({
           builtTransactionRef.current = {
             intentId: currentIntentId,
             ...intent.builtTransaction,
-            freshBlockhash: true,
           };
         }
       }
@@ -211,10 +230,31 @@ export default function useDonationPayment({
 
   const pay = async (walletAddress) => {
     if (readPendingPayment("donation")) {
-      showError(
-        "A previous payment is still being checked. Please wait before trying again.",
-      );
-      return false;
+      const recovery = await recoverPendingPayment("donation");
+      if (recovery === "expired" || recovery === "failed") {
+        setIntentId(null);
+        idempotencyKeyRef.current = null;
+        checkoutTokenRef.current = null;
+        intentFingerprintRef.current = null;
+        builtTransactionRef.current = null;
+        showError(
+          "The previous transaction did not complete. You can try paying again.",
+        );
+        return false;
+      }
+      if (recovery === "completed") {
+        requestWalletBalanceRefresh();
+        showError(
+          "Your previous payment completed. Check your donations before paying again.",
+        );
+        return false;
+      }
+      if (recovery !== "none") {
+        showError(
+          "A previous payment is still being checked. Please wait before trying again.",
+        );
+        return false;
+      }
     }
     const formError = validateForm();
     if (formError) {
@@ -235,7 +275,7 @@ export default function useDonationPayment({
     setError(null);
 
     let provider;
-    let confirmationUnknown = false;
+    let signatureToVerify = null;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (err) {
@@ -280,37 +320,21 @@ export default function useDonationPayment({
         built = {
           intentId: currentIntentId,
           ...buildResponse.data,
-          freshBlockhash: true,
         };
         builtTransactionRef.current = built;
       }
-      const {
-        orderId,
-        transaction: serializedTransaction,
-        blockhash,
-        lastValidBlockHeight,
-      } = built;
-      const useInitialBlockhash = built.freshBlockhash === true;
-      built.freshBlockhash = false;
+      const { orderId, transaction: serializedTransaction } = built;
 
       const result = await signSendConfirm(
         solanaConnection,
         provider,
         serializedTransaction,
         {
-          initialBlockhash:
-            useInitialBlockhash &&
-            typeof blockhash === "string" &&
-            Number.isFinite(Number(lastValidBlockHeight))
-              ? {
-                  blockhash,
-                  lastValidBlockHeight: Number(lastValidBlockHeight),
-                }
-              : undefined,
-          onSignature: (signature) =>
+          onSignature: (signature, latestBlockhash) =>
             savePendingPayment("donation", {
               intentId: currentIntentId,
               signature,
+              lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
               checkoutToken: checkoutTokenRef.current,
               walletAddress,
               paymentMethod: PAYMENT_METHOD,
@@ -320,24 +344,20 @@ export default function useDonationPayment({
         },
       );
       const { signature } = result;
-      confirmationUnknown = !result.confirmed;
       builtTransactionRef.current = null;
 
-      let paymentVerified = false;
-      if (confirmationUnknown) {
-        const verifyResponse = await verifyPaymentWithRetry({
-          intentId: currentIntentId,
-          signature,
-          walletAddress,
-          paymentMethod: PAYMENT_METHOD,
-        });
-        if (!verifyResponse.data?.success) {
-          showError(
-            "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-          );
-          return false;
-        }
-        paymentVerified = true;
+      signatureToVerify = signature;
+      const verifyResponse = await verifyPaymentWithRetry({
+        intentId: currentIntentId,
+        signature,
+        walletAddress,
+        paymentMethod: PAYMENT_METHOD,
+      });
+      if (!verifyResponse.data?.success) {
+        showError(
+          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+        return false;
       }
       const orderPayload = {
         intentId: currentIntentId,
@@ -354,14 +374,14 @@ export default function useDonationPayment({
       setTxSignature(signature);
       setPendingRecord(orderPayload);
       requestWalletBalanceRefresh();
-      void finalizeConfirmedDonation(orderPayload, paymentVerified);
+      void finalizeConfirmedDonation(orderPayload, true);
       return true;
     } catch (err) {
       console.error("Donation payment error:", {
         status: err.response?.status,
         code: err.code,
       });
-      if (confirmationUnknown) {
+      if (signatureToVerify) {
         showError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );

@@ -5,6 +5,7 @@ import { Transaction } from "@solana/web3.js";
 const MAX_BLOCKHASH_RETRIES = 2;
 const STATUS_POLL_ATTEMPTS = 3;
 const STATUS_POLL_DELAY_MS = 800;
+const RPC_CONFIRMATION_TIMEOUT_MS = 8000;
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -23,10 +24,20 @@ function throwOnChainFailure(error) {
 
 async function confirmSentSignature(connection, signature, latestBlockhash) {
   try {
-    const confirmation = await connection.confirmTransaction(
-      { signature, ...latestBlockhash },
-      "confirmed",
-    );
+    let timeoutId;
+    const confirmation = await Promise.race([
+      connection.confirmTransaction(
+        { signature, ...latestBlockhash },
+        "confirmed",
+      ),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          const error = new Error("Solana RPC confirmation timed out.");
+          error.code = "RPC_CONFIRMATION_TIMEOUT";
+          reject(error);
+        }, RPC_CONFIRMATION_TIMEOUT_MS);
+      }),
+    ]).finally(() => clearTimeout(timeoutId));
     if (!confirmation?.value) {
       throw new Error("The RPC returned no confirmation status.");
     }
@@ -34,6 +45,11 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
     return { confirmed: true };
   } catch (error) {
     if (error?.code === "SOLANA_TRANSACTION_FAILED") throw error;
+    if (error?.code === "RPC_CONFIRMATION_TIMEOUT") {
+      console.warn(
+        `[payment] Solana RPC confirmation exceeded ${RPC_CONFIRMATION_TIMEOUT_MS}ms; checking signature status and handing off to payment verification if still unknown.`,
+      );
+    }
 
     // A confirmation timeout is ambiguous; check signature status before
     // reporting failure or allowing another payment.

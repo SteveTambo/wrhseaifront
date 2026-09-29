@@ -78,6 +78,31 @@ describe("signSendConfirm", () => {
     expect(onSignature).toHaveBeenCalledWith("sig-timeout");
   });
 
+  it("bounds an RPC confirmation call that never resolves", async () => {
+    const connection = {
+      getLatestBlockhash: vi.fn().mockResolvedValue({
+        blockhash: "fresh-blockhash",
+        lastValidBlockHeight: 42,
+      }),
+      sendRawTransaction: vi.fn().mockResolvedValue("sig-pending"),
+      confirmTransaction: vi.fn(() => new Promise(() => {})),
+      getSignatureStatuses: vi.fn().mockResolvedValue({ value: [null] }),
+    };
+
+    const result = await signSendConfirm(
+      connection,
+      { signTransaction: async (transaction) => transaction },
+      "dHhy",
+    );
+
+    expect(result).toMatchObject({
+      signature: "sig-pending",
+      confirmed: false,
+    });
+    expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
+    expect(connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+  }, 15000);
+
   it("surfaces an on-chain error instead of treating it as a timeout", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({

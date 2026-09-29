@@ -39,7 +39,9 @@ export const SECURITY_HEADERS = {
     // Explicit production hosts used by the storefront API, payment API,
     // configured Alchemy RPC, Cloudinary uploads, Sentry, country lookup,
     // and Cloudflare analytics. Add new network services here deliberately.
-    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://api.cloudinary.com https://*.sentry.io https://ipapi.co https://cloudflareinsights.com",
+    // res.cloudinary.com: the service worker's image cache fetches product
+    // images, and a worker's fetch() is governed by connect-src, not img-src.
+    "connect-src 'self' https://api.wrhse.top https://ivanaservertenant.onrender.com https://solana-mainnet.g.alchemy.com wss://solana-mainnet.g.alchemy.com https://api.cloudinary.com https://res.cloudinary.com https://*.sentry.io https://ipapi.co https://cloudflareinsights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

@@ -170,6 +170,7 @@ const Donate = ({ store }) => {
     error,
     txSignature,
     pendingRecord,
+    finalizing,
     pay,
     recordDonation,
     reset: resetPayment,
@@ -496,9 +497,18 @@ const Donate = ({ store }) => {
                 variant="body2"
                 sx={{ opacity: 0.75, textAlign: "center" }}
               >
-                Your {formatUsdc(parsedAmount)} USDC donation to {store?.name}{" "}
-                is on its way.
+                {finalizing
+                  ? `Payment confirmed. Your ${formatUsdc(parsedAmount)} USDC donation is being finalized.`
+                  : `Your ${formatUsdc(parsedAmount)} USDC donation to ${store?.name} is confirmed.`}
               </Typography>
+              {pendingRecord && !finalizing && (
+                <Button
+                  variant="outlined"
+                  onClick={() => recordDonation(pendingRecord)}
+                >
+                  Retry finalizing donation
+                </Button>
+              )}
               {txSignature && (
                 <Link
                   href={buildSolscanTxUrl(txSignature)}

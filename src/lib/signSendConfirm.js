@@ -4,6 +4,9 @@ import { Transaction } from "@solana/web3.js";
 
 const MAX_BLOCKHASH_RETRIES = 2;
 const STATUS_POLL_ATTEMPTS = 3;
+const STATUS_POLL_DELAY_MS = 800;
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isBlockhashExpiredError(error) {
   return /blockhash not found|block height exceeded|failed to simulate|simulation failed/i.test(
@@ -51,6 +54,9 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
         if (statusError?.code === "SOLANA_TRANSACTION_FAILED")
           throw statusError;
         // Keep checking; status RPC errors do not establish either outcome.
+      }
+      if (attempt + 1 < STATUS_POLL_ATTEMPTS) {
+        await delay(STATUS_POLL_DELAY_MS);
       }
     }
     return { confirmed: false, confirmationError: error };

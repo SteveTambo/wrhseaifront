@@ -8,6 +8,7 @@ import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
+import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import {
   clearPendingPayment,
   readPendingPayment,
@@ -38,20 +39,22 @@ export default function useDonationPayment({
   const [intentId, setIntentId] = useState(null);
   const [txSignature, setTxSignature] = useState(null);
   const [pendingRecord, setPendingRecord] = useState(null);
+  const [finalizing, setFinalizing] = useState(false);
   const idempotencyKeyRef = useRef(null);
   const checkoutTokenRef = useRef(null);
+  const intentFingerprintRef = useRef(null);
+  const builtTransactionRef = useRef(null);
   const submissionRef = useRef(false);
 
   useEffect(() => {
     const pending = readPendingPayment("donation");
     if (!pending?.intentId || !pending?.signature) return;
-    makePaymentsRequest
-      .post("/webthree/verify-payment", {
-        intentId: pending.intentId,
-        signature: pending.signature,
-        walletAddress: pending.walletAddress,
-        paymentMethod: pending.paymentMethod,
-      })
+    verifyPaymentWithRetry({
+      intentId: pending.intentId,
+      signature: pending.signature,
+      walletAddress: pending.walletAddress,
+      paymentMethod: pending.paymentMethod,
+    })
       .then((response) => {
         if (response.data?.success) {
           clearPendingPayment("donation");
@@ -73,11 +76,26 @@ export default function useDonationPayment({
     setPendingRecord(null);
     idempotencyKeyRef.current = null;
     checkoutTokenRef.current = null;
+    intentFingerprintRef.current = null;
+    builtTransactionRef.current = null;
   };
 
-  const ensurePaymentIntent = async () => {
+  const ensurePaymentIntent = async (walletAddress) => {
     try {
       let currentIntentId = intentId;
+      const fingerprint = JSON.stringify({
+        storeId: store.id,
+        amount,
+        customer,
+        detectedCountry,
+      });
+      if (currentIntentId && intentFingerprintRef.current !== fingerprint) {
+        currentIntentId = null;
+        setIntentId(null);
+        checkoutTokenRef.current = null;
+        idempotencyKeyRef.current = null;
+        builtTransactionRef.current = null;
+      }
       if (!currentIntentId) {
         if (!idempotencyKeyRef.current) {
           idempotencyKeyRef.current = crypto.randomUUID();
@@ -93,6 +111,7 @@ export default function useDonationPayment({
               quantity: 1,
             },
           ],
+          walletAddress,
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
@@ -101,12 +120,25 @@ export default function useDonationPayment({
             "Checkout access was not returned. Refresh the app before paying.",
           );
         checkoutTokenRef.current = intent.checkoutToken;
+        intentFingerprintRef.current = fingerprint;
         setIntentId(currentIntentId);
+        if (intent.builtTransaction?.transaction) {
+          builtTransactionRef.current = {
+            intentId: currentIntentId,
+            ...intent.builtTransaction,
+            freshBlockhash: true,
+          };
+        }
       }
 
       // The transaction builder performs AML screening before payment.
       return currentIntentId;
     } catch (err) {
+      setIntentId(null);
+      idempotencyKeyRef.current = null;
+      checkoutTokenRef.current = null;
+      intentFingerprintRef.current = null;
+      builtTransactionRef.current = null;
       showError(getPaymentErrorMessage(err));
       return null;
     }
@@ -116,6 +148,15 @@ export default function useDonationPayment({
     setLoading(true);
     setError(null);
     try {
+      const verified = await verifyPaymentWithRetry({
+        intentId: payload.intentId,
+        signature: payload.txSignature,
+        walletAddress: payload.walletAddress,
+        paymentMethod: PAYMENT_METHOD,
+      });
+      if (!verified.data?.success)
+        throw new Error("Payment settlement is still finalizing.");
+      clearPendingPayment("donation");
       await recordOrder(payload);
       setTxSignature(payload.txSignature);
       setPendingRecord(null);
@@ -132,6 +173,39 @@ export default function useDonationPayment({
       return false;
     } finally {
       setLoading(false);
+    }
+  };
+
+  const finalizeConfirmedDonation = async (
+    payload,
+    alreadyVerified = false,
+  ) => {
+    setFinalizing(true);
+    try {
+      if (!alreadyVerified) {
+        const verified = await verifyPaymentWithRetry({
+          intentId: payload.intentId,
+          signature: payload.txSignature,
+          walletAddress: payload.walletAddress,
+          paymentMethod: PAYMENT_METHOD,
+        });
+        if (!verified.data?.success)
+          throw new Error("Payment settlement is still finalizing.");
+      }
+      clearPendingPayment("donation");
+      await recordOrder(payload);
+      setPendingRecord(null);
+    } catch (error) {
+      console.warn(
+        "Donation confirmed; order finalization will retry:",
+        error?.message,
+      );
+      setPendingRecord(payload);
+      setError(
+        "Your donation was paid, but we could not record it yet. Finalization will retry; do not pay again.",
+      );
+    } finally {
+      setFinalizing(false);
     }
   };
 
@@ -188,24 +262,36 @@ export default function useDonationPayment({
         commitment: "confirmed",
         wsEndpoint: getSolanaWsEndpoint(solanaRpc),
       });
-      const currentIntentId = await ensurePaymentIntent();
+      const currentIntentId = await ensurePaymentIntent(walletAddress);
       if (!currentIntentId) return false;
 
-      const buildResponse = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        {
+      let built = builtTransactionRef.current;
+      const reusedBuild = built?.intentId === currentIntentId;
+      if (!reusedBuild) {
+        const buildResponse = await makePaymentsRequest.post(
+          "/webthree/build-payment-transaction",
+          {
+            intentId: currentIntentId,
+            walletAddress,
+            paymentMethod: PAYMENT_METHOD,
+            feeMode: "buyer",
+          },
+        );
+        built = {
           intentId: currentIntentId,
-          walletAddress,
-          paymentMethod: PAYMENT_METHOD,
-          feeMode: "buyer",
-        },
-      );
+          ...buildResponse.data,
+          freshBlockhash: true,
+        };
+        builtTransactionRef.current = built;
+      }
       const {
         orderId,
         transaction: serializedTransaction,
         blockhash,
         lastValidBlockHeight,
-      } = buildResponse.data;
+      } = built;
+      const useInitialBlockhash = built.freshBlockhash === true;
+      built.freshBlockhash = false;
 
       const result = await signSendConfirm(
         solanaConnection,
@@ -213,6 +299,7 @@ export default function useDonationPayment({
         serializedTransaction,
         {
           initialBlockhash:
+            useInitialBlockhash &&
             typeof blockhash === "string" &&
             Number.isFinite(Number(lastValidBlockHeight))
               ? {
@@ -234,29 +321,26 @@ export default function useDonationPayment({
       );
       const { signature } = result;
       confirmationUnknown = !result.confirmed;
+      builtTransactionRef.current = null;
 
-      const verifyResponse = await makePaymentsRequest.post(
-        "/webthree/verify-payment",
-        {
+      let paymentVerified = false;
+      if (confirmationUnknown) {
+        const verifyResponse = await verifyPaymentWithRetry({
           intentId: currentIntentId,
           signature,
           walletAddress,
           paymentMethod: PAYMENT_METHOD,
-        },
-      );
-      if (!verifyResponse.data?.success) {
-        showError(
-          confirmationUnknown
-            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
-            : "Payment could not be verified. Please contact support.",
-        );
-        return false;
+        });
+        if (!verifyResponse.data?.success) {
+          showError(
+            "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+          );
+          return false;
+        }
+        paymentVerified = true;
       }
-      clearPendingPayment("donation");
-
-      requestWalletBalanceRefresh();
-
-      await recordDonation({
+      const orderPayload = {
+        intentId: currentIntentId,
         checkoutToken: checkoutTokenRef.current,
         externalOrderId: orderId,
         type: "donation",
@@ -266,7 +350,11 @@ export default function useDonationPayment({
         walletAddress,
         txSignature: signature,
         customer: { ...customer, country: detectedCountry },
-      });
+      };
+      setTxSignature(signature);
+      setPendingRecord(orderPayload);
+      requestWalletBalanceRefresh();
+      void finalizeConfirmedDonation(orderPayload, paymentVerified);
       return true;
     } catch (err) {
       console.error("Donation payment error:", {
@@ -307,6 +395,7 @@ export default function useDonationPayment({
     error,
     txSignature,
     pendingRecord,
+    finalizing,
     pay,
     recordDonation,
     reset,

@@ -42,6 +42,10 @@ describe("signSendConfirm", () => {
       },
       "confirmed",
     );
+    expect(connection.sendRawTransaction).toHaveBeenCalledWith(
+      expect.any(Uint8Array),
+      { skipPreflight: false, preflightCommitment: "confirmed" },
+    );
   });
 
   it("checks signature status and returns an unknown outcome after a timeout", async () => {
@@ -75,7 +79,10 @@ describe("signSendConfirm", () => {
     });
     expect(connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
-    expect(onSignature).toHaveBeenCalledWith("sig-timeout");
+    expect(onSignature).toHaveBeenCalledWith("sig-timeout", {
+      blockhash: "fresh-blockhash",
+      lastValidBlockHeight: 42,
+    });
   });
 
   it("bounds an RPC confirmation call that never resolves", async () => {

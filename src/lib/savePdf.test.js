@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { savePdf } from "./savePdf";
 
@@ -11,8 +12,14 @@ const fakeDoc = () => ({
 });
 
 function stubShare({ canShare = true, share = vi.fn(async () => {}) } = {}) {
-  Object.defineProperty(navigator, "canShare", { configurable: true, value: vi.fn(() => canShare) });
-  Object.defineProperty(navigator, "share", { configurable: true, value: share });
+  Object.defineProperty(navigator, "canShare", {
+    configurable: true,
+    value: vi.fn(() => canShare),
+  });
+  Object.defineProperty(navigator, "share", {
+    configurable: true,
+    value: share,
+  });
   return share;
 }
 
@@ -28,7 +35,9 @@ describe("savePdf", () => {
     const share = stubShare();
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: false })).toBe("saved");
+    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: false })).toBe(
+      "saved",
+    );
     expect(doc.save).toHaveBeenCalledWith("wrhse-tickets-1.pdf");
     expect(share).not.toHaveBeenCalled();
   });
@@ -37,7 +46,9 @@ describe("savePdf", () => {
     const share = stubShare();
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: true })).toBe("shared");
+    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: true })).toBe(
+      "shared",
+    );
     expect(doc.save).not.toHaveBeenCalled();
     const [{ files }] = share.mock.calls[0];
     expect(files).toHaveLength(1);
@@ -46,7 +57,9 @@ describe("savePdf", () => {
   });
 
   it("reports a closed share sheet as cancelled, so the buyer isn't let off the screen", async () => {
-    stubShare({ share: vi.fn(async () => Promise.reject(domError("AbortError"))) });
+    stubShare({
+      share: vi.fn(async () => Promise.reject(domError("AbortError"))),
+    });
     const doc = fakeDoc();
 
     expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("cancelled");
@@ -54,7 +67,9 @@ describe("savePdf", () => {
   });
 
   it("asks for another tap when the browser refuses because the tap was too long ago", async () => {
-    stubShare({ share: vi.fn(async () => Promise.reject(domError("NotAllowedError"))) });
+    stubShare({
+      share: vi.fn(async () => Promise.reject(domError("NotAllowedError"))),
+    });
     const doc = fakeDoc();
 
     expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("retry");

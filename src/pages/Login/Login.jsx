@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation, Link } from "react-router-dom";

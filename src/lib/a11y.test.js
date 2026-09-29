@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect, vi } from "vitest";
 import { activateOnKey } from "./a11y";
 

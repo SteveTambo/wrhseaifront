@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useEffect, useRef, useState } from "react";
 import "./UploadWidget.scss";
 

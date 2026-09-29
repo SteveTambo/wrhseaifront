@@ -57,6 +57,11 @@
   animation: tabPanelIn var(--motion-duration-base) var(--motion-ease-out);
 }
 
+.teamRemoveButtonWrap {
+  width: 100%;
+  max-width: 160px;
+}
+
 .profilePageLoading {
   .authCard {
     min-height: 520px;

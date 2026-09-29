@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";

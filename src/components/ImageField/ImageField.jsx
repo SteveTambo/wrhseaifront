@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../../config";
 import { TextField } from "@mui/material";
 import UploadWidget from "../UploadWidget/UploadWidget";

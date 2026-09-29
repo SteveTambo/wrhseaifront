@@ -1,11 +1,18 @@
-import { useRef, useState } from "react";
-import { Connection, Transaction } from "@solana/web3.js";
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { useEffect, useRef, useState } from "react";
+import { Connection } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
+import { signSendConfirm } from "../lib/signSendConfirm";
+import {
+  clearPendingPayment,
+  readPendingPayment,
+  savePendingPayment,
+} from "../lib/pendingPayment";
 import {
   getSolanaClusterConfig,
   getSolanaWsEndpoint,
@@ -16,12 +23,7 @@ import {
   ensureConnected,
 } from "../walletProviders";
 
-const MAX_BLOCKHASH_RETRIES = 2;
 const PAYMENT_METHOD = "USDC";
-
-function isBlockhashExpiredError(err) {
-  return /blockhash not found|block height exceeded/i.test(err?.message || "");
-}
 
 /**
  * Owns the donation payment state machine. The dialog keeps form and step
@@ -43,6 +45,25 @@ export default function useDonationPayment({
   const idempotencyKeyRef = useRef(null);
   const checkoutTokenRef = useRef(null);
   const submissionRef = useRef(false);
+
+  useEffect(() => {
+    const pending = readPendingPayment("donation");
+    if (!pending?.intentId || !pending?.signature) return;
+    makePaymentsRequest
+      .post("/webthree/verify-payment", {
+        intentId: pending.intentId,
+        signature: pending.signature,
+        walletAddress: pending.walletAddress,
+        paymentMethod: pending.paymentMethod,
+      })
+      .then((response) => {
+        if (response.data?.success) {
+          clearPendingPayment("donation");
+          requestWalletBalanceRefresh();
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const showError = (message) => {
     setError(message);
@@ -88,7 +109,8 @@ export default function useDonationPayment({
       }
 
       const response = await makePaymentsRequest.get(
-        `/webthree/check-aml-eligibility?intentId=${currentIntentId}&wallet=${walletAddress}`,
+        "/webthree/check-aml-eligibility",
+        { params: { intentId: currentIntentId, wallet: walletAddress } },
       );
       if (!response.data?.eligible) {
         showError("This wallet is not eligible to complete this transaction.");
@@ -125,6 +147,12 @@ export default function useDonationPayment({
   };
 
   const pay = async (walletAddress) => {
+    if (readPendingPayment("donation")) {
+      showError(
+        "A previous payment is still being checked. Please wait before trying again.",
+      );
+      return false;
+    }
     const formError = validateForm();
     if (formError) {
       showError(formError);
@@ -144,6 +172,7 @@ export default function useDonationPayment({
     setError(null);
 
     let provider;
+    let confirmationUnknown = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (err) {
@@ -185,47 +214,25 @@ export default function useDonationPayment({
       const { orderId, transaction: serializedTransaction } =
         buildResponse.data;
 
-      let signature;
-      for (let attempt = 0; ; attempt += 1) {
-        const transaction = Transaction.from(
-          Buffer.from(serializedTransaction, "base64"),
-        );
-        if (attempt > 0) {
-          const { blockhash } =
-            await solanaConnection.getLatestBlockhash("confirmed");
-          transaction.recentBlockhash = blockhash;
-        }
-
-        let signedTransaction;
-        try {
-          signedTransaction = await provider.signTransaction(transaction);
-        } catch (signErr) {
-          showError(
-            signErr.code === 4001
-              ? "Transaction cancelled."
-              : "Could not sign the transaction. Please try again.",
-          );
-          return false;
-        }
-
-        try {
-          signature = await solanaConnection.sendRawTransaction(
-            signedTransaction.serialize(),
-            { skipPreflight: false, maxRetries: 3 },
-          );
-          await solanaConnection.confirmTransaction(signature, "confirmed");
-          break;
-        } catch (sendErr) {
-          if (
-            isBlockhashExpiredError(sendErr) &&
-            attempt < MAX_BLOCKHASH_RETRIES
-          ) {
-            showToast("That approval took a little long. Retrying…", "info");
-            continue;
-          }
-          throw sendErr;
-        }
-      }
+      const result = await signSendConfirm(
+        solanaConnection,
+        provider,
+        serializedTransaction,
+        {
+          onSignature: (signature) =>
+            savePendingPayment("donation", {
+              intentId: currentIntentId,
+              signature,
+              checkoutToken: checkoutTokenRef.current,
+              walletAddress,
+              paymentMethod: PAYMENT_METHOD,
+            }),
+          onRetry: () =>
+            showToast("That approval took a little long. Retrying…", "info"),
+        },
+      );
+      const { signature } = result;
+      confirmationUnknown = !result.confirmed;
 
       const verifyResponse = await makePaymentsRequest.post(
         "/webthree/verify-payment",
@@ -237,9 +244,14 @@ export default function useDonationPayment({
         },
       );
       if (!verifyResponse.data?.success) {
-        showError("Payment could not be verified. Please contact support.");
+        showError(
+          confirmationUnknown
+            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
+            : "Payment could not be verified. Please contact support.",
+        );
         return false;
       }
+      clearPendingPayment("donation");
 
       requestWalletBalanceRefresh();
 
@@ -256,12 +268,32 @@ export default function useDonationPayment({
       });
       return true;
     } catch (err) {
-      console.error("Donation payment error:", err);
-      showError(
-        err.response?.data?.message ||
-          err.response?.data?.error?.message ||
-          "Payment failed. Please try again.",
-      );
+      console.error("Donation payment error:", {
+        status: err.response?.status,
+        code: err.code,
+      });
+      if (confirmationUnknown) {
+        showError(
+          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+      } else if (err.code === "SOLANA_TRANSACTION_FAILED") {
+        clearPendingPayment("donation");
+        showError(
+          "The transaction failed on the Solana network. No payment was completed.",
+        );
+      } else if (err.code === 4001) {
+        showError("Transaction cancelled.");
+      } else if (err.paymentStage === "sign") {
+        showError("Could not sign the transaction. Please try again.");
+      } else if (err.paymentStage === "blockhash") {
+        showError("That approval took too long. Please try again.");
+      } else {
+        showError(
+          err.response?.data?.message ||
+            err.response?.data?.error?.message ||
+            "Payment failed. Please try again.",
+        );
+      }
       return false;
     } finally {
       setLoading(false);

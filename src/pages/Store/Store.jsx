@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -162,16 +163,15 @@ const Store = () => {
 
   return (
     <div className="storePage">
-      <div
-        className="storeBanner"
-        style={
-          store?.bannerUrl
-            ? {
-                backgroundImage: `url(${cloudinaryUrl(store.bannerUrl, 1600)})`,
-              }
-            : undefined
-        }
-      >
+      <div className="storeBanner">
+        {store?.bannerUrl && (
+          <img
+            className="storeBannerImage"
+            src={cloudinaryUrl(store.bannerUrl, 1600)}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
         <div className="storeBannerContent">
           {store?.logoUrl && (
             <img

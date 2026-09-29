@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import SharedDialog from "../SharedDialog/SharedDialog";
 import React, { useState } from "react";
 import AddToHomeScreenIcon from "@mui/icons-material/AddToHomeScreen";

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { Link } from "react-router-dom";
 import AndroidIcon from "@mui/icons-material/Android";
@@ -72,14 +73,7 @@ const Footer = () => {
       </div>
       <div className="bottom">
         <div className="left">
-          <img
-            src="/img/logo.png"
-            alt="WRHSE"
-            style={{
-              width: "100px",
-              height: "64px",
-            }}
-          />
+          <img className="footerBrandLogo" src="/img/logo.png" alt="WRHSE" />
           <span className="copyright">© 2024 WRHSE. All Rights Reserved.</span>
         </div>
         <div className="right">

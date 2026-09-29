@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
 import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // useAppManifest: borrowing <link rel="manifest"> for the page that's open.
 //
 // The restore half is the part worth a test. One document serves every
@@ -17,7 +18,8 @@ function Page({ href }) {
   return null;
 }
 
-const manifestHref = () => document.querySelector("link[rel='manifest']")?.getAttribute("href");
+const manifestHref = () =>
+  document.querySelector("link[rel='manifest']")?.getAttribute("href");
 
 beforeEach(() => {
   document.head.innerHTML = '<link rel="manifest" href="/site.webmanifest" />';
@@ -30,13 +32,17 @@ describe("useAppManifest", () => {
   });
 
   it("puts the site manifest back when the page unmounts", () => {
-    const { unmount } = render(<Page href="/app.webmanifest?start=/store/vipwc" />);
+    const { unmount } = render(
+      <Page href="/app.webmanifest?start=/store/vipwc" />,
+    );
     unmount();
     expect(manifestHref()).toBe("/site.webmanifest");
   });
 
   it("follows the store as the href changes", () => {
-    const { rerender } = render(<Page href="/app.webmanifest?start=/store/one" />);
+    const { rerender } = render(
+      <Page href="/app.webmanifest?start=/store/one" />,
+    );
     rerender(<Page href="/app.webmanifest?start=/store/two" />);
     expect(manifestHref()).toBe("/app.webmanifest?start=/store/two");
   });
@@ -48,6 +54,8 @@ describe("useAppManifest", () => {
 
   it("does nothing on a document with no manifest link", () => {
     document.head.innerHTML = "";
-    expect(() => render(<Page href="/app.webmanifest?start=/store/vipwc" />)).not.toThrow();
+    expect(() =>
+      render(<Page href="/app.webmanifest?start=/store/vipwc" />),
+    ).not.toThrow();
   });
 });

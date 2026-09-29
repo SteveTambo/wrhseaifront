@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useState } from "react";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
@@ -31,15 +32,7 @@ const Slider = () => {
 
   return (
     <div className="slider">
-      <div
-        className="container"
-        style={{
-          // Was a hardcoded 300vw in the stylesheet, which also assumed
-          // three slides.
-          width: `${SLIDES.length * 100}vw`,
-          transform: `translateX(-${currentSlide * 100}vw)`,
-        }}
-      >
+      <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => (
           <picture key={n}>
             <source

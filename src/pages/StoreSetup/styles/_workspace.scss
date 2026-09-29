@@ -1,0 +1,376 @@
+.storeSetup {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+.storeSetupWorkspace {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  min-width: 0;
+}
+
+.storeSetupWorkspace .storeSetupContent {
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .storeSetupWorkspace {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .storeSetupWorkspace .storeSetupContent {
+    width: 100%;
+  }
+}
+
+.storeSetupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+}
+
+.storeSetupTenant {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-ink-muted);
+}
+
+.storeSetupLock {
+  background: none;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-surface-soft);
+    }
+  }
+}
+
+.storeSetupTabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: 24px;
+
+  // Four tabs don't fit across a phone — left to wrap, the last one broke
+  // onto two lines and still got clipped at the right edge, so it couldn't
+  // be tapped at all. Scroll the row horizontally instead: every tab keeps
+  // its full label on one line and stays reachable. The scrollbar itself is
+  // hidden (it would sit on top of the row's bottom border); the row is
+  // visibly cut off mid-tab when it overflows, which is the affordance.
+  overflow-x: auto;
+  scrollbar-width: none; // Firefox
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+
+    &.active {
+      color: var(--color-ink);
+      border-bottom-color: var(--color-ink);
+    }
+  }
+
+  // Buys back ~32px on the narrowest phones, which is usually enough for
+  // all four tabs to fit without scrolling at all.
+  @media (max-width: 480px) {
+    gap: 4px;
+
+    a {
+      padding: 10px 10px;
+    }
+  }
+}
+
+.storeProfileTabs {
+  display: flex;
+  width: max-content;
+  min-width: 0;
+  gap: 2px;
+  padding: 3px;
+  margin: 8px 0 18px;
+  border-radius: 10px;
+  background: var(--color-chat-surface-soft);
+
+  button {
+    min-width: 132px;
+    min-height: 36px;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.isActive {
+      background: var(--color-paper);
+      box-shadow: 0 1px 3px var(--color-nav-shadow-soft);
+      color: var(--color-ink);
+      font-weight: 700;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.storeProfileSectionHeading {
+  margin: 3px 0 0;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.storeProfileSectionDescription {
+  margin: 5px 0 8px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.storeSetupPanel {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 16px 40px rgba(0, 0, 0, 0.06);
+
+  h2 {
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+
+  // 28px a side is over a seventh of a small phone's width, and the tables
+  // inside are the first thing to overflow because of it.
+  @media (max-width: 680px) {
+    padding: 20px 16px;
+  }
+}
+
+.storeSetupPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.storeSetupEntityPanel {
+  padding: 30px;
+  border-color: #e8edf1;
+  box-shadow: 0 8px 24px rgba(28, 42, 56, 0.07);
+
+  .storeSetupPanelHeader {
+    padding-bottom: 22px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #edf0f2;
+  }
+
+  .storeSetupPanelHeader h2 {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .storeSetupPanelDescription {
+    max-width: 680px;
+    color: #687681;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .storeSetupAreaGroupHeading {
+    margin-top: 24px;
+    color: #65727d;
+  }
+
+  .storeSetupList {
+    margin-bottom: 20px;
+
+    li {
+      padding: 14px 12px;
+      border: 1px solid #edf0f2;
+      border-radius: 12px;
+      background: var(--color-paper);
+
+      & + li {
+        margin-top: 8px;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: #d7e1e8;
+          background: #fbfcfd;
+          box-shadow: 0 4px 12px rgba(28, 42, 56, 0.05);
+        }
+      }
+    }
+  }
+
+  .storeSetupListItemThumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .storeSetupListItemMain {
+    gap: 14px;
+
+    span:not(.storeSetupListItemThumb) {
+      color: #17212b;
+      font-size: 15px;
+      font-weight: 650;
+    }
+  }
+
+  .storeSetupRowActions {
+    gap: 14px;
+  }
+
+  .storeSetupInlineForm {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(145px, 0.75fr)
+      auto;
+    align-items: start;
+    gap: 10px;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 680px) {
+  .storeSetupEntityPanel {
+    padding: 22px 16px;
+
+    .storeSetupPanelHeader {
+      padding-bottom: 18px;
+    }
+
+    .storeSetupPanelHeader h2 {
+      font-size: 23px;
+    }
+
+    .storeSetupListItemRow {
+      gap: 10px;
+    }
+
+    .storeSetupInlineForm {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+}
+
+.storeSetupPanelDescription {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-ink-faint);
+}
+
+.storeSetupEmpty {
+  color: var(--color-ink-faint);
+  font-size: 14px;
+}
+
+.storeSetupListToolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+
+  @media (max-width: 560px) {
+    flex-wrap: wrap;
+  }
+}
+
+.storeSetupSearch {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: 14px;
+
+  &::placeholder {
+    color: #aaa;
+  }
+}
+
+// Deliberately not styled as destructive (no red) — it hides rows, it
+// doesn't delete anything, and the confirm dialog already says so.
+.storeSetupClearBtn {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.storeSetupPagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+// "Showing 11–20 of 34 tickets" (ListPager) — shown even when the whole
+// list fits on one page.
+.storeSetupListSummary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-ink-faint);
+}
+
+// Changing page scrolls the list back into view (ListPager). Keep its first
+// row clear of the sticky navbar rather than tucked under it.

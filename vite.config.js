@@ -250,10 +250,10 @@ export default defineConfig((configEnv) => {
         // threshold instead of being diluted by the ~1,500 statements of
         // static JSX in WhatIsWrhse.jsx and Legal/ that have no logic to test.
         thresholds: {
-          statements: 50,
-          lines: 50,
-          branches: 70,
-          functions: 48,
+          statements: 55,
+          lines: 55,
+          branches: 72,
+          functions: 50,
           // Pure, well-tested helpers — the highest bar in the repo.
           "src/lib/**": {
             statements: 55,
@@ -270,10 +270,10 @@ export default defineConfig((configEnv) => {
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {
-            statements: 44,
+            statements: 70,
             branches: 70,
-            functions: 50,
-            lines: 44,
+            functions: 55,
+            lines: 70,
           },
         },
       },

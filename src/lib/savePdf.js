@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // Saves a jsPDF document the way the current browser can actually keep it.
 //
 // Why not just doc.save(): it clicks a download link pointing at a blob:
@@ -20,9 +21,19 @@
 //               ago; a second tap works, since the PDF is ready by then
 import { isMobileBrowser } from "../walletProviders";
 
-export async function savePdf(doc, filename, { mobile = isMobileBrowser() } = {}) {
-  if (mobile && typeof navigator !== "undefined" && typeof navigator.canShare === "function") {
-    const file = new File([doc.output("blob")], filename, { type: "application/pdf" });
+export async function savePdf(
+  doc,
+  filename,
+  { mobile = isMobileBrowser() } = {},
+) {
+  if (
+    mobile &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.canShare === "function"
+  ) {
+    const file = new File([doc.output("blob")], filename, {
+      type: "application/pdf",
+    });
     if (navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: filename });

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,

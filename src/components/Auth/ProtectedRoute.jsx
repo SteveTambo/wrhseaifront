@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { Navigate, useLocation } from "react-router-dom";
 import useHydratedAuth from "../../hooks/useHydratedAuth";
 

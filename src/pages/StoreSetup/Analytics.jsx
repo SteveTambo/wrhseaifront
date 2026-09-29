@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, CircularProgress } from "@mui/material";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
@@ -258,15 +259,11 @@ const Analytics = () => {
     [data],
   );
   const donut = useMemo(() => {
-    let cursor = 0;
     return (data?.areas || []).map((area, index) => {
       const share = areaTotal ? (Number(area.sales || 0) / areaTotal) * 100 : 0;
-      const slice = `${AREA_COLORS[index % AREA_COLORS.length]} ${cursor}% ${cursor + share}%`;
-      cursor += share;
       return {
         ...area,
         share,
-        slice,
         color: AREA_COLORS[index % AREA_COLORS.length],
       };
     });
@@ -383,12 +380,37 @@ const Analytics = () => {
               </div>
               {donut.length ? (
                 <div className="analyticsDonutLayout">
-                  <div
-                    className="analyticsDonut"
-                    style={{
-                      background: `conic-gradient(${donut.map((item) => item.slice).join(", ")})`,
-                    }}
-                  >
+                  <div className="analyticsDonut">
+                    <svg
+                      className="analyticsDonutChart"
+                      viewBox="0 0 100 100"
+                      aria-hidden="true"
+                    >
+                      {donut.reduce((segments, item, index) => {
+                        const circumference = 2 * Math.PI * 38;
+                        const length = (circumference * item.share) / 100;
+                        const precedingShare = donut
+                          .slice(0, index)
+                          .reduce((total, segment) => total + segment.share, 0);
+                        segments.push(
+                          <circle
+                            key={item.slug}
+                            cx="50"
+                            cy="50"
+                            r="38"
+                            fill="none"
+                            stroke={item.color}
+                            strokeWidth="20"
+                            strokeDasharray={`${length} ${circumference - length}`}
+                            strokeDashoffset={
+                              (-circumference * precedingShare) / 100
+                            }
+                            transform="rotate(-90 50 50)"
+                          />,
+                        );
+                        return segments;
+                      }, [])}
+                    </svg>
                     <div>
                       <strong>{money(areaTotal)}</strong>
                       <span>Total</span>
@@ -397,10 +419,13 @@ const Analytics = () => {
                   <div className="analyticsLegend">
                     {donut.map((item) => (
                       <div className="analyticsLegendItem" key={item.slug}>
-                        <span
+                        <svg
                           className="analyticsLegendDot"
-                          style={{ backgroundColor: item.color }}
-                        />
+                          viewBox="0 0 8 8"
+                          aria-hidden="true"
+                        >
+                          <circle cx="4" cy="4" r="4" fill={item.color} />
+                        </svg>
                         <span>{item.name}</span>
                         <strong>{Math.round(item.share)}%</strong>
                       </div>
@@ -432,12 +457,18 @@ const Analytics = () => {
                     <strong>{money(area.sales)}</strong>
                   </div>
                   <div className="analyticsBarTrack">
-                    <span
-                      style={{
-                        width: `${Math.max(area.share, 1)}%`,
-                        backgroundColor: area.color,
-                      }}
-                    />
+                    <svg
+                      viewBox="0 0 100 10"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        width={Math.max(area.share, 1)}
+                        height="10"
+                        rx="5"
+                        fill={area.color}
+                      />
+                    </svg>
                   </div>
                   <div className="analyticsBarMeta">
                     {Math.round(area.units)} units · {area.orders} orders

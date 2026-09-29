@@ -44,7 +44,14 @@ beforeEach(() => {
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
   mocks.connection.sendRawTransaction.mockResolvedValue("intent-signature");
-  mocks.connection.confirmTransaction.mockResolvedValue({});
+  mocks.connection.confirmTransaction.mockResolvedValue({
+    value: { err: null },
+  });
+  mocks.connection.getLatestBlockhash.mockResolvedValue({
+    blockhash: "fresh-blockhash",
+    lastValidBlockHeight: 100,
+  });
+  sessionStorage.clear();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -91,7 +98,7 @@ describe("useIntentPayment", () => {
 
     expect(payment).toBe(false);
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
-    expect(mocks.connection.getLatestBlockhash).not.toHaveBeenCalled();
+    expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
     expect(result.current.error).toBeTruthy();
   });
 });

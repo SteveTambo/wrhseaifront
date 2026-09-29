@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // storeManifest: the manifest a pinned storefront is installed from.
 //
 // Two things are being pinned down here. One is the behaviour: start_url
@@ -12,7 +13,8 @@ import { buildStoreManifest, storeManifestHref } from "./storeManifest";
 
 const build = (query) => buildStoreManifest(new URLSearchParams(query));
 
-const LOGO = "https://res.cloudinary.com/t0aqeu0v/image/upload/v1/store-logo.png";
+const LOGO =
+  "https://res.cloudinary.com/t0aqeu0v/image/upload/v1/store-logo.png";
 
 describe("storeManifestHref", () => {
   it("carries the store's own route, name and logo", () => {
@@ -29,7 +31,10 @@ describe("storeManifestHref", () => {
   });
 
   it("round-trips through the builder", () => {
-    const href = storeManifestHref({ path: "/store/habix-technoogies", name: "VIPWC" });
+    const href = storeManifestHref({
+      path: "/store/habix-technoogies",
+      name: "VIPWC",
+    });
     const manifest = build(new URL(href, "https://www.wrhse.top").search);
     expect(manifest.start_url).toBe("/store/habix-technoogies");
     expect(manifest.name).toBe("VIPWC");
@@ -62,7 +67,9 @@ describe("buildStoreManifest", () => {
   it("builds square, padded icons from the store's logo", () => {
     const { icons } = build({ start: "/store/vipwc", icon: LOGO });
     expect(icons).toHaveLength(3);
-    expect(icons[0].src).toContain("/upload/w_192,h_192,c_pad,b_white,q_auto,f_png/");
+    expect(icons[0].src).toContain(
+      "/upload/w_192,h_192,c_pad,b_white,q_auto,f_png/",
+    );
     expect(icons.map((i) => i.purpose)).toEqual(["any", "any", "maskable"]);
   });
 
@@ -72,7 +79,10 @@ describe("buildStoreManifest", () => {
   });
 
   it("shortens a long name for the home-screen label, keeping the full one", () => {
-    const manifest = build({ start: "/store/vipwc", name: "VIP Women's Club Nairobi" });
+    const manifest = build({
+      start: "/store/vipwc",
+      name: "VIP Women's Club Nairobi",
+    });
     expect(manifest.name).toBe("VIP Women's Club Nairobi");
     expect(manifest.short_name).toBe("VIP Women's…");
     expect(manifest.short_name).toHaveLength(12);
@@ -91,14 +101,22 @@ describe("buildStoreManifest", () => {
     });
 
     it("ignores an icon that isn't a Cloudinary upload", () => {
-      const { icons } = build({ start: "/store/vipwc", icon: "https://evil.example/logo.png" });
+      const { icons } = build({
+        start: "/store/vipwc",
+        icon: "https://evil.example/logo.png",
+      });
       expect(icons).toEqual(build({ start: "/store/vipwc" }).icons);
     });
 
     it("strips control characters and clamps the name", () => {
-      const manifest = build({ start: "/store/vipwc", name: `VIPWC\n\u0000 Nairobi` });
+      const manifest = build({
+        start: "/store/vipwc",
+        name: `VIPWC\n\u0000 Nairobi`,
+      });
       expect(manifest.name).toBe("VIPWC Nairobi");
-      expect(build({ start: "/store/vipwc", name: "x".repeat(200) }).name).toHaveLength(60);
+      expect(
+        build({ start: "/store/vipwc", name: "x".repeat(200) }).name,
+      ).toHaveLength(60);
     });
 
     it("falls back to WRHSE for an empty name rather than an empty install prompt", () => {

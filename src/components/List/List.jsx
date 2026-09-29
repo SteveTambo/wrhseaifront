@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import "./List.scss";

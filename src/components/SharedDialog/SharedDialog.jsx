@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useCallback } from "react";
 import Dialog from "@mui/material/Dialog";
 import useBackButton from "../../hooks/useBackButton";

@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { lazy } from "react";
 import { sessionStore } from "./safeStorage";
 

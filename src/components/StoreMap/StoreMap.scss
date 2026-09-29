@@ -546,7 +546,6 @@
   transform: translate(-50%, -50%);
   cursor: pointer;
   animation: storeMapMarkerIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--marker-order, 0) * 35ms);
 
   &::before {
     position: absolute;
@@ -750,7 +749,6 @@
   text-align: left;
   cursor: pointer;
   animation: storeMapListIn 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  animation-delay: calc(var(--city-order, 0) * 45ms);
   transition:
     transform 180ms ease,
     border-color 180ms ease,
@@ -869,7 +867,6 @@
     border-color 180ms ease,
     box-shadow 180ms ease;
   animation: storeMapListIn 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  animation-delay: calc(var(--store-order, 0) * 45ms);
 
   > img,
   .storeMapStoreInitial {

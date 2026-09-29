@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 // installApp.js
 //
 // The platform detection behind components/InstallApp, kept out of the

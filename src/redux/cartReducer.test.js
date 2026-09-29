@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect } from "vitest";
 import cartReducer, {
   addToCart,
@@ -101,6 +102,65 @@ describe("cartReducer", () => {
       isConsignment: true,
       supplierWallet: "wallet123",
       areaIds: ["a1"],
+    });
+  });
+
+  it("normalizes malformed area values and refreshes optional fields on an existing item", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({
+        ...baseItem,
+        areaIds: null,
+        areaSlugs: null,
+        acceptedPaymentMethods: ["USDC"],
+      }),
+    );
+    expect(state.products[0].areaIds).toEqual([]);
+
+    state = cartReducer(
+      state,
+      addToCart({
+        ...baseItem,
+        areaIds: ["fashion-area"],
+        areaSlugs: ["fashion"],
+        acceptedPaymentMethods: ["HBX"],
+      }),
+    );
+    expect(state.products[0]).toMatchObject({
+      areaIds: ["fashion-area"],
+      areaSlugs: ["fashion"],
+      acceptedPaymentMethods: ["HBX"],
+    });
+  });
+
+  it("tolerates malformed area arrays in an already-persisted cart", () => {
+    const state = cartReducer(
+      {
+        products: [
+          { id: "legacy", areaIds: null, areaSlugs: null, quantity: 1 },
+        ],
+      },
+      addToCart({ ...baseItem, id: "new-item" }),
+    );
+
+    expect(state.products.map((item) => item.id)).toEqual([
+      "legacy",
+      "new-item",
+    ]);
+  });
+
+  it("reprices only matching products when the quote contains unrelated items", () => {
+    const state = cartReducer(undefined, addToCart(baseItem));
+    const repriced = cartReducer(
+      state,
+      repriceCart([
+        { productId: "not-in-cart", unitPriceUsdc: 4, title: "Other" },
+        { productId: "p1", unitPriceUsdc: 12, title: "Updated chair" },
+      ]),
+    );
+    expect(repriced.products[0]).toMatchObject({
+      price: 12,
+      title: "Updated chair",
     });
   });
 

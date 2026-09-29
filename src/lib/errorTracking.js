@@ -1,3 +1,4 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
 // Browser error reporting (Sentry). Off unless the build has
 // VITE_SENTRY_DSN. A DSN is public by design: it only lets a client send

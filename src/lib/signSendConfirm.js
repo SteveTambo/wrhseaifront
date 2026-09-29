@@ -32,9 +32,8 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
   } catch (error) {
     if (error?.code === "SOLANA_TRANSACTION_FAILED") throw error;
 
-    // A timeout from confirmTransaction is ambiguous: the RPC may have lost
-    // the response after the transaction landed. Inspect the signature before
-    // deciding whether the caller may show a failure or offer another payment.
+    // A confirmation timeout is ambiguous; check signature status before
+    // reporting failure or allowing another payment.
     for (let attempt = 0; attempt < STATUS_POLL_ATTEMPTS; attempt += 1) {
       try {
         const response = await connection.getSignatureStatuses([signature], {
@@ -59,10 +58,8 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
 }
 
 /**
- * Sign and send an unsigned buyer-paid transaction, refreshing its blockhash
- * before every wallet approval. Once broadcast, never resend on an ambiguous
- * confirmation result; return the signature so the caller can ask the payment
- * service to verify it.
+ * Sign and send a buyer-paid transaction. Refresh expired blockhashes before
+ * approval; after broadcast, return ambiguous confirmations for server checks.
  */
 export async function signSendConfirm(
   connection,
@@ -74,9 +71,7 @@ export async function signSendConfirm(
     const transaction = Transaction.from(
       Buffer.from(serializedTransaction, "base64"),
     );
-    // The transaction builder just fetched this blockhash. Reuse it for the
-    // first approval instead of spending another RPC round trip; later retry
-    // attempts still fetch a fresh hash, and expiry errors refresh as before.
+    // Reuse the builder's blockhash for the first approval; retries fetch fresh.
     const latestBlockhash =
       attempt === 0 && initialBlockhash
         ? initialBlockhash

@@ -25,11 +25,7 @@ import {
 
 const PAYMENT_METHOD = "USDC";
 
-/**
- * Owns the donation payment state machine. The dialog keeps form and step
- * state; this hook owns the payment intent, wallet signature, verification,
- * and record-only retry path so it cannot be accidentally duplicated by UI.
- */
+/** Handles donation intents, signing, verification, and record-only retries. */
 export default function useDonationPayment({
   store,
   amount,
@@ -108,8 +104,7 @@ export default function useDonationPayment({
         setIntentId(currentIntentId);
       }
 
-      // build-payment-transaction performs the authoritative AML check. Do
-      // not make a second intent lookup and screening request before it.
+      // The transaction builder performs AML screening before payment.
       return currentIntentId;
     } catch (err) {
       showError(getPaymentErrorMessage(err));

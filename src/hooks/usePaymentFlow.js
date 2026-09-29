@@ -80,31 +80,10 @@ const checkoutFingerprint = (products, customer, country, paymentMethod) =>
   });
 
 /**
- * Owns the buyer-paid Solana checkout: creating/reusing a payment intent,
- * the AML eligibility check, building+signing+broadcasting the transaction
- * (with blockhash-expiry retry), server-side verification, and recording
- * the resulting order. Extracted out of Cart.jsx so the highest-risk logic
- * in the app (real money moving on-chain) can be reasoned about — and
- * tested — independently of the checkout UI.
- *
- * Buyer-paid flow, three steps against ivanaservertenant:
- *   1. build-payment-transaction with feeMode: "buyer" — the backend
- *      computes order totals from the stored intent and builds every
- *      transfer leg (treasury/gov/platform-fee/suppliers) using THIS
- *      order's tenant's own configured wallets, then hands the
- *      transaction back UNSIGNED with the buyer as its feePayer.
- *   2. The buyer's wallet signs it, and this app broadcasts it directly
- *      to the cluster and waits for confirmation.
- *   3. verify-payment — the backend re-reads the confirmed transaction
- *      and checks the actual on-chain balance delta for every leg against
- *      the intent before recording settlement.
- *
- * Why the build step still exists rather than constructing the
- * transaction here: every tenant has their own treasury, gov, platform-fee
- * and supplier wallets and their own rate table. Building client-side
- * means shipping all of that in the bundle, which is exactly the bug this
- * flow used to have (hardcoded addresses that were correct for one tenant
- * and wrong for every other).
+ * Orchestrates buyer-paid checkout: creates the tenant-scoped intent, gets
+ * the transaction from the payment service, signs and confirms it, then
+ * verifies settlement and records the order. Kept separate from the UI so
+ * payment and recovery behavior can be tested independently.
  *
  * @returns {{
  *   loading: boolean,
@@ -141,30 +120,21 @@ export default function usePaymentFlow() {
   const [txSignature, setTxSignature] = useState(
     /** @type {string|null} */ (null),
   );
-  // Snapshot of the order details taken at the moment payment succeeds —
-  // dispatch(resetCart()) clears the redux cart right after.
+  // Preserve receipt details before resetCart clears the cart.
   const [completedOrder, setCompletedOrder] = useState(
     /** @type {CompletedOrder|null} */ (null),
   );
-  // Set when recordOrder rejects. Only surfaced on the success screen,
-  // because by then the payment itself has already succeeded.
+  // Record failures are shown after payment succeeds, on the success screen.
   const [orderRecordFailed, setOrderRecordFailed] = useState(false);
-  // Returned by createPaymentIntent — every downstream call (AML check,
-  // build-payment-transaction) is scoped by this instead of raw
-  // customer/product data, per the multitenant backend's payment-intent
-  // model.
+  // Downstream payment calls are scoped to this server-created intent.
   const [intentId, setIntentId] = useState(/** @type {string|null} */ (null));
   const [checkoutQuote, setCheckoutQuote] = useState(
     /** @type {PaymentIntentResponse["breakdown"]|null} */ (null),
   );
   // True from just before recordOrder until it settles.
   const [recordingOrder, setRecordingOrder] = useState(false);
-  // Minted once per checkout attempt (lazily, on the first
-  // createPaymentIntent call), reused across every retry of that SAME
-  // attempt, cleared alongside intentId in reset(). Guards against a
-  // dropped response minting a second, independently-payable intent for
-  // one order if the retry never saw intentId get set the first time — a
-  // ref, not state, since it doesn't need to trigger a re-render.
+  // Reuse one key across retries so a lost response cannot create a second
+  // payable intent. Reset it with intentId; a ref avoids extra renders.
   const idempotencyKeyRef = useRef(/** @type {string|null} */ (null));
   const checkoutTokenRef = useRef(/** @type {string|null} */ (null));
   const checkoutFingerprintRef = useRef(/** @type {string|null} */ (null));
@@ -196,9 +166,7 @@ export default function usePaymentFlow() {
   };
 
   // ─── Create or reuse the payment intent ──────────────────────────────────
-  // AML is enforced by build-payment-transaction immediately before a
-  // payable transaction is returned. A separate eligibility request here
-  // would repeat the intent lookup and AML check without removing that gate.
+  // The builder performs AML screening before returning a payable transaction.
   /**
    * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
    * @returns {Promise<string|null>}
@@ -446,13 +414,8 @@ export default function usePaymentFlow() {
 
     setLoading(true);
 
-    // Re-verifies (and, if needed, silently or actively reconnects) the
-    // wallet right before it's actually needed — never on page load. For
-    // Phantom/Solflare this just confirms the extension's active account
-    // still matches walletAddress; for MWA (no silent reconnect mode at
-    // all, see walletProviders.js) this is the moment the OS wallet picker
-    // is allowed to appear, after a fresh app launch lost the in-memory
-    // session.
+    // Confirm the selected account immediately before payment. Mobile Wallet
+    // Adapter may need to reopen the OS wallet after an app restart.
     let provider;
     try {
       provider = await ensureConnected(walletId, walletAddress);
@@ -494,10 +457,7 @@ export default function usePaymentFlow() {
         return;
       }
 
-      // Built ONCE. Only the blockhash is allowed to change between
-      // attempts, so the instructions the backend authored — and therefore
-      // every amount and destination — are identical on a retry to what they
-      // were on the first pass.
+      // Build once; retries may refresh the blockhash but never payment legs.
       const buildRes = await makePaymentsRequest.post(
         "/webthree/build-payment-transaction",
         {
@@ -544,12 +504,8 @@ export default function usePaymentFlow() {
         return result;
       });
 
-      // Settled server-side. The money has already moved on-chain by this
-      // point, so a failure here means "confirmed but not recorded", not
-      // "not paid" — hence the contact-us wording rather than a retry
-      // prompt. The backend's reconcile job independently sweeps intents
-      // that were paid but never verified, so this is recoverable without
-      // the buyer doing anything.
+      // The transaction is already on-chain. If verification fails, report
+      // it as unrecorded; the backend reconciler can recover the intent.
       const verifyRes = await makePaymentsRequest.post(
         "/webthree/verify-payment",
         {
@@ -652,14 +608,8 @@ export default function usePaymentFlow() {
         null;
 
       if (code === "INSUFFICIENT_SOL") {
-        // Distinct from "not enough USDC" — the buyer has the money for the
-        // order itself and only lacks the fraction of a cent of SOL the
-        // network charges to move it, so the message has to say that
-        // clearly or it reads as a contradiction.
-        //
-        // Prefer the server's wording: it names the wallet's actual SOL
-        // balance, which this hardcoded copy can't. Kept as the fallback
-        // for the case where the code arrives without a message.
+        // Prefer the server's SOL balance details; keep this fallback for
+        // responses that include the error code but no message.
         setPaymentError(
           serverMessage ||
             "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",

@@ -193,7 +193,7 @@ export default function usePaymentFlow() {
   // The builder performs AML screening before returning a payable transaction.
   /**
    * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
-   * @returns {Promise<string|null>}
+   * @returns {Promise<{ intentId: string, quote: PaymentIntentResponse["breakdown"]|null }|null>}
    */
   const ensurePaymentIntent = async ({
     products,
@@ -206,6 +206,9 @@ export default function usePaymentFlow() {
     setEligibilityStatus("checking");
     try {
       let currentIntentId = intentId; // reuse an existing intent on retry
+      // Returned alongside the id: the checkoutQuote state set below isn't
+      // visible to the calling pay() closure until the next render.
+      let currentQuote = checkoutQuote;
       const currentFingerprint = checkoutFingerprint(
         products,
         customer,
@@ -218,6 +221,7 @@ export default function usePaymentFlow() {
       ) {
         // A changed cart or customer must never pay an earlier intent.
         currentIntentId = null;
+        currentQuote = null;
         setIntentId(null);
         setCheckoutQuote(null);
         checkoutTokenRef.current = null;
@@ -259,8 +263,9 @@ export default function usePaymentFlow() {
           );
         checkoutTokenRef.current = intent.checkoutToken;
         checkoutFingerprintRef.current = currentFingerprint;
+        currentQuote = intent.breakdown || null;
         setIntentId(currentIntentId);
-        setCheckoutQuote(intent.breakdown || null);
+        setCheckoutQuote(currentQuote);
         if (intent.builtTransaction?.transaction) {
           builtTransactionRef.current = {
             intentId: currentIntentId,
@@ -337,7 +342,9 @@ export default function usePaymentFlow() {
         }
       }
 
-      return currentIntentId;
+      return currentIntentId
+        ? { intentId: currentIntentId, quote: currentQuote }
+        : null;
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
       console.error("Payment intent error:", err);
@@ -365,7 +372,6 @@ export default function usePaymentFlow() {
     }
   };
 
-  /** @param {CompletedOrder|null} order */
   /** @param {CompletedOrder|null} order @param {{manageBusy?: boolean}} [options] */
   const saveCompletedOrder = async (order, { manageBusy = true } = {}) => {
     if (!order) return false;
@@ -553,7 +559,7 @@ export default function usePaymentFlow() {
         commitment: "confirmed",
         wsEndpoint: getSolanaWsEndpoint(solanaRpc),
       });
-      const currentIntentId = await ensurePaymentIntent({
+      const ensured = await ensurePaymentIntent({
         products,
         customer,
         detectedCountry,
@@ -561,9 +567,10 @@ export default function usePaymentFlow() {
         paymentMethod,
         onQuoteChanged,
       });
-      if (!currentIntentId) {
+      if (!ensured) {
         return;
       }
+      const { intentId: currentIntentId, quote } = ensured;
 
       // Build once; retries may refresh the blockhash but never payment legs.
       let built = /** @type {BuiltPaymentTransaction|null} */ (
@@ -647,10 +654,10 @@ export default function usePaymentFlow() {
         customer: { ...customer, country: detectedCountry },
         items,
         totals: {
-          subtotal: checkoutQuote?.netAmount ?? netAmount(products),
-          vat: checkoutQuote?.vatAmount ?? vatAmount(products),
-          fee: checkoutQuote?.transactionFee ?? transactionFee(products),
-          total: checkoutQuote?.total ?? totalAmount(products),
+          subtotal: quote?.netAmount ?? netAmount(products),
+          vat: quote?.vatAmount ?? vatAmount(products),
+          fee: quote?.transactionFee ?? transactionFee(products),
+          total: quote?.total ?? totalAmount(products),
         },
       };
       setCompletedOrder(orderSnapshot);
@@ -682,8 +689,12 @@ export default function usePaymentFlow() {
         setEligibilityStatus(
           /not eligible/i.test(message) ? "not_eligible" : "error",
         );
-      } else if (eligibilityStatus === "checking") {
-        setEligibilityStatus(null);
+      } else {
+        // Functional: this closure's eligibilityStatus predates the
+        // "checking" that ensurePaymentIntent set during this attempt.
+        setEligibilityStatus((status) =>
+          status === "checking" ? null : status,
+        );
       }
 
       if (signatureToVerify) {

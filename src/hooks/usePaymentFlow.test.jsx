@@ -46,6 +46,7 @@ vi.mock("@solana/web3.js", () => ({
 import cartReducer, { addToCart } from "../redux/cartReducer";
 import authReducer from "../redux/authSlice";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
+import { totalAmount } from "../lib/orderTotals";
 import usePaymentFlow from "./usePaymentFlow";
 
 const walletAddress = "wallet-address";
@@ -393,6 +394,34 @@ describe("usePaymentFlow", () => {
       signTransaction: vi.fn(async (transaction) => transaction),
     });
     await act(async () => firstPayment);
+  });
+
+  it("puts the server's quoted breakdown on the receipt of a first payment", async () => {
+    const total = totalAmount(products);
+    const quoted = {
+      netAmount: 9.5,
+      vatAmount: 0.4,
+      transactionFee: Number((total - 9.9).toFixed(2)),
+      total,
+    };
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-1",
+      checkoutToken: "private-checkout-token",
+      breakdown: quoted,
+    });
+    mocks.connection.sendRawTransaction.mockResolvedValue("signature-q");
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(result.current.completedOrder.totals).toEqual({
+      subtotal: quoted.netAmount,
+      vat: quoted.vatAmount,
+      fee: quoted.transactionFee,
+      total: quoted.total,
+    });
   });
 
   it("keeps the successful payment visible when recording the order fails", async () => {

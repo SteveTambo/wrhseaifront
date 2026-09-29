@@ -1,15 +1,9 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// native.js
+// Capacitor Android integration: safe-area insets, keyboard, splash,
+// status bar, back button, external links and haptics.
 //
-// Everything that only matters when the app is running as the Capacitor
-// Android build, in one place: edge-to-edge safe-area insets, the soft
-// keyboard, the splash screen, the status bar, the hardware back button,
-// external links, and haptics.
-//
-// Every export here is a no-op in a normal browser tab. That is the whole
-// design constraint — the same bundle ships to wrhse.habixgroup.top and
-// into the APK, so nothing in this file may assume a native runtime, and
-// nothing else in the app should have to check which one it's in.
+// Every export is a no-op in a normal browser. The same bundle serves
+// www.wrhse.top and the APK, so nothing here may assume a native runtime.
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
@@ -26,12 +20,9 @@ const SafeArea = registerPlugin("SafeArea");
 
 export const isNative = () => Capacitor.isNativePlatform();
 
-// ─── Safe-area insets ───────────────────────────────────────────────────
-// Written onto <html> as CSS custom properties; app.scss declares the
-// same four with `env(safe-area-inset-*)` fallbacks, so stylesheets read
-// var(--sat) and get the right answer in a browser, on iOS, and in the
-// Android build alike. See SafeAreaPlugin.kt for why Android can't just
-// use env().
+// Safe-area insets, written to <html> as CSS variables. app.scss falls
+// back to env(safe-area-inset-*), so var(--sat) works everywhere. See
+// SafeAreaPlugin.kt for why Android can't rely on env().
 
 function applyInsets({
   top = 0,
@@ -52,25 +43,18 @@ function applyInsets({
 async function initSafeArea() {
   SafeArea.addListener("safeAreaChanged", applyInsets);
   try {
-    // The plugin's inset listener fires during Activity setup, before this
-    // document exists, so the first value has to be pulled rather than
-    // pushed.
+    // The plugin's first inset event fires before this page exists, so read
+    // the current value.
     applyInsets(await SafeArea.getInsets());
   } catch {
     // An older APK without the plugin: env() fallbacks in app.scss stand.
   }
 }
 
-// ─── Back button ────────────────────────────────────────────────────────
-// Android's back gesture is a single global event, but at any moment the
-// thing that should respond to it is whatever is visually on top: an open
-// cart, a modal, the mobile menu, and only then the router.
-//
-// Layers register themselves here (newest wins) via useBackButton below.
-// When none of them claims the press, the router goes back; at the root
-// of the history stack, a second press within DOUBLE_BACK_MS exits — the
-// Android convention, and much better than the default, which is to kill
-// the app the instant someone taps back on the home screen.
+// Back button. Open layers (cart, modals, mobile menu) register through
+// useBackButton and the newest handles the press first. Otherwise the
+// router goes back, and at the root a second press within DOUBLE_BACK_MS
+// exits instead of closing the app on the first tap.
 
 const backHandlers = [];
 const DOUBLE_BACK_MS = 2000;
@@ -86,20 +70,14 @@ export function pushBackHandler(handler) {
 
 function initBackButton() {
   App.addListener("backButton", () => {
-    // Topmost registered layer first. A handler returns true for "I
-    // consumed this".
+    // Topmost layer first; a handler returns true if it handled the press.
     for (let i = backHandlers.length - 1; i >= 0; i--) {
       if (backHandlers[i]() === true) return;
     }
 
-    // React Router's browser history stamps its position into
-    // history.state as `idx`, which is the one reliable "is there anything
-    // behind us" signal available here. window.history.length is not: it
-    // counts the whole browsing session and never goes down, so it stays
-    // above 1 forever once the user has navigated anywhere. And keying off
-    // the pathname instead would exit the app whenever the user happened
-    // to be on "/" -- including when they reached it by tapping the logo
-    // from a product page, with real history behind them.
+    // React Router's history.state.idx is the reliable way to tell whether
+    // there's history behind us. history.length never shrinks, and checking
+    // for "/" would exit even when the user navigated there.
     const idx = window.history.state?.idx;
     if (typeof idx === "number" ? idx > 0 : window.history.length > 1) {
       window.history.back();
@@ -116,10 +94,8 @@ function initBackButton() {
   });
 }
 
-// ─── External links ─────────────────────────────────────────────────────
-// A plain `target="_blank"` inside the WebView hands the URL to whatever
-// browser the OS picks, which drops the user out of the app entirely. A
-// Custom Tab keeps them one swipe away from coming back.
+// External links open in a Custom Tab so the user stays one swipe from
+// the app, instead of being handed off to another browser.
 
 export async function openExternal(url) {
   if (!url) return;
@@ -131,8 +107,7 @@ export async function openExternal(url) {
 }
 
 function initExternalLinks() {
-  // Delegated rather than per-link, so `openExternal` doesn't have to be
-  // threaded through every component that renders an off-site <a>.
+  // Delegated, so components don't need to call openExternal themselves.
   document.addEventListener(
     "click",
     (event) => {
@@ -159,18 +134,13 @@ function initExternalLinks() {
   );
 }
 
-// ─── Connectivity ───────────────────────────────────────────────────────
-// A browser tab that loses the network shows the browser's own error page.
-// An installed app shows nothing at all: requests just fail, and the user
-// is left looking at a store page whose products never arrive. This is the
-// only signal they get, so it says which state changed rather than just
-// "error".
+// Connectivity. An installed app has no browser error page, so tell the
+// user when they go offline or come back.
 
 async function initNetwork() {
   let online = (await Network.getStatus()).connected;
   Network.addListener("networkStatusChange", ({ connected }) => {
-    // The listener also fires on transport changes (wifi -> cellular)
-    // while still connected; only the transitions are worth a toast.
+    // Also fires on wifi/cellular switches; only toast real changes.
     if (connected === online) return;
     online = connected;
     if (connected) {
@@ -214,17 +184,14 @@ export async function initNative() {
 
   try {
     await StatusBar.setOverlaysWebView({ overlay: true });
-    // Plugin naming: Style.Light is a *light bar*, i.e. dark icons, which
-    // is what WRHSE's white chrome needs.
+    // Style.Light means a light bar with dark icons.
     await StatusBar.setStyle({ style: Style.Light });
   } catch {
-    // Status bar hidden by the OS (some tablets/foldables) — harmless.
+    // Some tablets and foldables hide the status bar; harmless.
   }
 
-  // The Keyboard plugin no longer resizes anything itself on Android
-  // (SafeAreaPlugin.kt does that from the real IME inset); these listeners
-  // exist so JS can react — e.g. blurring an input when the user dismisses
-  // the keyboard with the back gesture rather than by tapping Done.
+  // SafeAreaPlugin.kt handles resizing for the keyboard. This just blurs the
+  // input when the keyboard is dismissed with the back gesture.
   Keyboard.addListener("keyboardWillHide", () => {
     const active = document.activeElement;
     if (
@@ -235,10 +202,7 @@ export async function initNative() {
     }
   });
 
-  // Hide as late as the first real paint, not on a timer: the splash
-  // covering the white flash while React mounts is the entire point of
-  // keeping launchAutoHide's 3s ceiling as a fallback rather than the
-  // primary mechanism.
+  // Hide on first paint. launchAutoHide's 3s limit is only a fallback.
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {});

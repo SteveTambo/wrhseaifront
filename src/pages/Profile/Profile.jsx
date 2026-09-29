@@ -31,9 +31,6 @@ import { useAsyncAction } from "../../hooks/useAsyncAction";
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import "../../components/ReportModal/ReportModal.scss";
 
-// Deterministic per-member avatar colour so the same person always gets
-// the same gradient across sessions, instead of a random one on every
-// render — a stable visual anchor makes the list easier to scan.
 const DELETE_CONFIRMATION_WORD = "DELETE";
 
 const initialAccountForms = {
@@ -94,8 +91,7 @@ const Profile = () => {
   const [runPasswordChange, passwordAction] = useAsyncAction(
     async (form) => {
       if (form.password !== form.passwordConfirmation) {
-        // Throw a plain Error so the hook's err.message extraction picks it
-        // up — no server round-trip needed for a client-side check.
+        // Plain Error so useAsyncAction shows its message.
         throw new Error("New password and confirmation don't match.");
       }
       await changePassword({
@@ -116,11 +112,8 @@ const Profile = () => {
   const [runDeleteAccount, deleteAction] = useAsyncAction(
     async ({ password }) => {
       await deleteAccount({ password });
-      // The server has already cleared the auth cookie, so there's no
-      // logoutRequest() to make — only the client's own copy of the
-      // session is left to drop. Navigate before clearing, or
-      // ProtectedRoute unmounts this component mid-update and the redirect
-      // never runs.
+      // The server already cleared the cookie. Navigate before clearing local
+      // state, or ProtectedRoute unmounts this first and the redirect is lost.
       navigate("/", { replace: true });
       dispatch(logout());
     },
@@ -146,9 +139,7 @@ const Profile = () => {
   const [teamOtpUsername, setTeamOtpUsername] = useState("");
   const [teamOtpCode, setTeamOtpCode] = useState("");
   const [teamOtpSending, setTeamOtpSending] = useState(false);
-  // Id of the row currently playing its exit animation. Kept separate from
-  // teamMembers so the row can animate out before it's actually removed
-  // from the list, instead of just vanishing.
+  // Row currently animating out, so it can leave smoothly before removal.
   const [removingId, setRemovingId] = useState(null);
 
   const loadTeamMembers = useCallback(async () => {
@@ -210,9 +201,7 @@ const Profile = () => {
     }
   }, [activeTab, loadTeamMembers]);
 
-  // Seed the form from the freshest copy of the account rather than
-  // whatever's cached in redux from login time — the user may have
-  // updated their profile from another session/device since.
+  // Load the latest account rather than the copy cached at login.
   useEffect(() => {
     let cancelled = false;
     fetchAccount()
@@ -222,15 +211,11 @@ const Profile = () => {
           type: "profile-replace",
           form: { username: data.username, email: data.email },
         });
-        // Refresh the cached copy too. redux-persist holds whatever shape
-        // the user had at their last login, so a field added since then
-        // (isAdmin, which decides whether the Store review nav appears)
-        // would otherwise stay missing until they logged out and back in.
+        // Update the cached copy so newer fields (like isAdmin) appear.
         dispatch(setCredentials({ user: data }));
       })
       .catch(() => {
-        // Fall back silently to whatever redux already has (set below via
-        // currentUser) — nothing actionable to show the user here.
+        // Keep the cached copy on failure.
       })
       .finally(() => {
         if (!cancelled) setProfileLoading(false);
@@ -279,11 +264,10 @@ const Profile = () => {
     runPasswordChange(passwordForm);
   };
 
-  // An account can't change its own email: every login code goes there, so
-  // anyone holding a session and the password could otherwise move the
-  // account to an inbox they own. The owner asks instead, and an admin
-  // confirms with the current address before changing it. This opens the
-  // Contact page with that request already drafted.
+  // Accounts can't change their own email: login codes go there, so someone
+  // with a session and the password could take the account over. The owner
+  // requests it and an admin confirms. Opens Contact with the request
+  // drafted.
   const emailChangeRequest = {
     prefill: {
       name: profileForm.username,
@@ -371,9 +355,7 @@ const Profile = () => {
       const message = "Team member removed.";
       setTeamSuccess(message);
       showToast(message, "success");
-      // Let the row's exit animation play before it actually leaves the
-      // list — removing it from state immediately would just make it pop
-      // out with no transition.
+      // Remove after the exit animation.
       setTimeout(() => {
         setTeamMembers((prev) =>
           prev.filter((member) => member.id !== teamMemberId),
@@ -572,7 +554,7 @@ const Profile = () => {
             autoComplete="one-time-code"
             slotProps={{ htmlInput: { maxLength: 6 } }}
             required
-            // Focus deliberately moves to the code field when the dialog appears.
+            // Move focus to the code field when the dialog appears.
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
           />

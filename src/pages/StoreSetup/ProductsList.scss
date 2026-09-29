@@ -1,10 +1,5 @@
-// Products tab of Store Setup.
-//
-// Everything here is scoped under .storeSetupProducts so the shared
-// .storeSetupTable / .ticketFilters / .storeSetupSearch rules that Orders
-// and Tickets still rely on are left exactly as they were. The look is a
-// quiet, Apple-style list: hairline dividers instead of boxes, one accent
-// (ink), generous rhythm, and controls that only get loud when they can act.
+// Store Setup products tab. Scoped to .storeSetupProducts so the shared
+// table, filter and search rules used by Orders and Tickets are untouched.
 
 $ink: #1d1d1f;
 $ink-2: #6e6e73;
@@ -121,11 +116,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     margin-bottom: 20px;
     border-radius: 10px;
     background: rgba(118, 118, 128, 0.12);
-    // Three tabs ("Products" / "Shared with me" / "Products I shared")
-    // don't always fit on a narrow phone screen, so scroll sideways
-    // instead of overflowing the panel. The extra 1px of padding (vs.
-    // .ticketFilters' none) keeps the active pill's shadow/focus ring
-    // from getting clipped by the scroll container.
+    // Scroll the three tabs sideways on narrow phones. The 1px padding keeps
+    // the active pill's focus ring from being clipped.
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -381,9 +373,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       font-size: 15px;
     }
 
-    // Headers stay quiet: the cells' own weight/size must not leak up
-    // into them (the title cell is semibold), and "Price (USDC)" must not
-    // wrap onto two lines.
+    // Keep headers plain and stop "Price (USDC)" wrapping.
     th.storeSetupTitleCol,
     th.storeSetupPriceCol,
     th.storeSetupQtyCol {
@@ -393,8 +383,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       white-space: nowrap;
     }
 
-    // Title may take two lines before it is cut: a merchant tells products
-    // apart by name, and one line at this width hid most of it.
+    // Two lines before truncating; products are told apart by name.
     .storeSetupTitleCol {
       white-space: normal;
       overflow: visible;
@@ -412,8 +401,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
     img {
-      // A 1px hairline inside the edge so white artwork doesn't bleed into
-      // the panel.
+      // Hairline so white artwork doesn't blend into the panel.
       outline: 1px solid rgba(0, 0, 0, 0.06);
       outline-offset: -1px;
       transition: transform 220ms $ease;
@@ -511,8 +499,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
   }
 
-  // Share = one grouped control (recipient + action) rather than a select
-  // and a button that look like two unrelated widgets.
+  // Recipient and action as one grouped control.
   .storeSetupProductShare {
     display: flex;
     align-items: stretch;
@@ -630,12 +617,10 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
   }
 
-  // ── Mobile: each row becomes a small card ─────────────────────────────
-  //
+  // Mobile card layout:
   //   [thumb]  Title                     $12
   //            Featured                  62 in stock
-  //   [ Share with…  ▾ | Share ]         Edit   Delete
-  //
+  //   [ Share with...  v | Share ]       Edit   Delete
   .storeSetupProductThumb {
     position: relative;
     display: inline-flex;
@@ -689,9 +674,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
   }
 
-  // The generic 680px rules in StoreSetup.scss turn every table into flex
-  // rows; a grid is used here instead so price/stock stay on the right of
-  // the title and the actions sit on their own line.
+  // Grid instead of the generic flex rows, so price and stock stay beside
+  // the title and actions get their own line.
   @media (max-width: 680px) {
     .storeSetupEmptyState {
       padding: 40px 16px;
@@ -766,9 +750,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
         margin-top: 12px;
       }
 
-      // Price reads as a price on its own; only stock needs a label.
-      // [data-label] matches the specificity of the generic "Label: value"
-      // rule in StoreSetup.scss that this replaces.
+      // Only stock needs a label. [data-label] matches the generic rule's
+      // specificity.
       td.storeSetupPriceCol[data-label]::before,
       td.storeSetupQtyCol[data-label]::before {
         content: none;
@@ -781,8 +764,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     .storeSetupProductActions {
       width: 100%;
-      // Share group first (it grows), Edit/Delete pinned to the right —
-      // the generic mobile rules already give .storeSetupRowActions order 3.
+      // Share group grows; Edit/Delete stay right.
       flex-direction: row;
       align-items: center;
       gap: 8px;
@@ -894,11 +876,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     border-radius: 16px;
     background: var(--color-paper);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
-    // Belt-and-braces: the title column is now sized so its text never
-    // needs to escape the card (see .storeSetupSharedProductTitleWrap
-    // below), but this keeps any future long, unbreakable content from
-    // ever visually spilling out past the rounded corners the way the
-    // recipient-count badge used to.
+    // Keep anything long inside the rounded corners.
     overflow: hidden;
     transition:
       transform 180ms $ease,
@@ -957,15 +935,9 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     gap: 8px;
   }
 
-  // The title/price column is a flex child of .storeSetupSharedProductHeading.
-  // Without an explicit min-width, a flex item won't shrink past its content's
-  // natural width — and since the title's white-space: nowrap keeps that
-  // natural width equal to the FULL untruncated string, a long product title
-  // was stretching this whole row wider than the card and shoving the
-  // recipient-count badge out past the card's right edge (visible as the
-  // pink circle hanging off the corner, or fully hidden behind the next
-  // card). min-width: 0 lets this column actually shrink to the space
-  // available so the h3's own overflow/ellipsis rules can do their job.
+  // min-width: 0 so the column can shrink below its nowrap title and the
+  // ellipsis applies. Otherwise a long title pushes the recipient badge off
+  // the card.
   .storeSetupSharedProductTitleWrap {
     min-width: 0;
 

@@ -1,17 +1,7 @@
-// Runs after `vite build` (see package.json's "build" script) and
-// overwrites dist/sitemap.xml — which vite's own build already copied
-// verbatim from public/sitemap.xml — with a fuller one that also lists
-// every live product and store.
-//
-// public/sitemap.xml can only ever hold the static routes: it ships with
-// the app, so it has no way to know what a merchant listed after the last
-// deploy. This script runs at BUILD time instead, when there's a real
-// network path to wrhseapi, and asks it directly.
-//
-// Deliberately best-effort: if the API is unreachable from wherever this
-// build is running (a flaky network, an outage), it logs a warning and
-// leaves dist/sitemap.xml as the static copy vite already produced,
-// rather than failing the whole site build over a sitemap.
+// Runs after `vite build` and replaces dist/sitemap.xml with one that also
+// lists live products and stores, fetched from wrhseapi at build time. If
+// the API can't be reached it warns and keeps the static sitemap rather
+// than failing the build.
 import { writeFileSync, existsSync } from "node:fs";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
@@ -21,9 +11,7 @@ config({ path: ".env.production" });
 const API_URL = process.env.VITE_API_URL || "https://api.wrhse.top/api";
 const SITE_URL = "https://www.wrhse.top";
 
-// Mirrors public/sitemap.xml's own static entries — kept here too since
-// this script *replaces* that file's dist/ copy rather than appending to
-// it, and there is no reason to fetch what's already known statically.
+// Same static entries as public/sitemap.xml, since this replaces it.
 const STATIC_URLS = [
   { loc: "/", changefreq: "daily", priority: "1.0" },
   { loc: "/what-is-wrhse", changefreq: "monthly", priority: "0.8" },
@@ -82,9 +70,7 @@ async function main() {
   let products = [];
   let stores = [];
   try {
-    // Every approved store's products in one page -- find()'s default
-    // cap is 100 (see product.controller.js), so this has to ask
-    // explicitly for more than the catalogue could plausibly hold.
+    // Ask for more than the default page size (100) so every product fits.
     [products, stores] = await Promise.all([
       fetchJson("/products?pageSize=5000").then((r) => r.data),
       fetchJson("/stores").then((r) => r.data),

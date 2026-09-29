@@ -83,10 +83,8 @@ const checkoutFingerprint = (products, customer, country, paymentMethod) =>
   });
 
 /**
- * Orchestrates buyer-paid checkout: creates the tenant-scoped intent, gets
- * the transaction from the payment service, signs and confirms it, then
- * verifies settlement and records the order. Kept separate from the UI so
- * payment and recovery behavior can be tested independently.
+ * Buyer-paid checkout: create the intent, build and sign the transaction,
+ * confirm it, verify settlement, then record the order.
  *
  * @returns {{
  *   loading: boolean,
@@ -189,8 +187,7 @@ export default function usePaymentFlow() {
     showToast(message, "error");
   };
 
-  // ─── Create or reuse the payment intent ──────────────────────────────────
-  // The builder performs AML screening before returning a payable transaction.
+  // Create or reuse the payment intent. The builder runs AML screening.
   /**
    * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
    * @returns {Promise<{ intentId: string, quote: PaymentIntentResponse["breakdown"]|null }|null>}
@@ -206,8 +203,8 @@ export default function usePaymentFlow() {
     setEligibilityStatus("checking");
     try {
       let currentIntentId = intentId; // reuse an existing intent on retry
-      // Returned alongside the id: the checkoutQuote state set below isn't
-      // visible to the calling pay() closure until the next render.
+      // Returned with the id because pay() can't see the new state until the
+      // next render.
       let currentQuote = checkoutQuote;
       const currentFingerprint = checkoutFingerprint(
         products,
@@ -232,11 +229,8 @@ export default function usePaymentFlow() {
 
       if (!currentIntentId) {
         const lineItems = products.map((p) => ({
-          // apiwrhse resolves which tenant this order belongs to from
-          // productId server-side (never trusts a tenantSlug the client
-          // sends directly) — see webthree.createPaymentIntent and
-          // src/utils/resolve-order-tenant.js on the API. Stripped
-          // before the request is forwarded to ivanatenant.
+          // The API resolves the tenant from productId and strips it before
+          // forwarding to the payment service.
           productId: p.id,
           title: p.title,
           unitPriceUsdc: p.price,
@@ -349,18 +343,14 @@ export default function usePaymentFlow() {
       const err = asPaymentError(caughtError);
       console.error("Payment intent error:", err);
       setEligibilityStatus(null);
-      // If the response was lost after the server built a transaction, the
-      // buyer cannot recover it after this call. A fresh Pay attempt starts
-      // with a new intent and idempotency key.
+      // A lost response can't be recovered, so the next attempt starts fresh.
       setIntentId(null);
       idempotencyKeyRef.current = null;
       checkoutTokenRef.current = null;
       checkoutFingerprintRef.current = null;
       builtTransactionRef.current = null;
-      // wrhseapi's own create-payment-intent errors come back as
-      // { message } (e.g. "no tenant payments key configured yet");
-      // ivanaservertenant's upstream errors (proxied through unchanged)
-      // use { error: { message } } — check both.
+      // wrhseapi errors are { message }; proxied payment-service errors are
+      // { error: { message } }.
       setPaymentError(
         getPaymentErrorMessage(
           /** @type {import("axios").AxiosError} */ (
@@ -446,8 +436,7 @@ export default function usePaymentFlow() {
     }
   };
 
-  // Re-runs saveCompletedOrder against the last completedOrder snapshot —
-  // exposed for the success screen's "Retry saving order" action.
+  // Used by the success screen's "Retry saving order" button.
   const retrySaveOrder = () => {
     const order = completedOrder;
     if (!order) return;
@@ -527,8 +516,8 @@ export default function usePaymentFlow() {
 
     setLoading(true);
 
-    // Confirm the selected account immediately before payment. Mobile Wallet
-    // Adapter may need to reopen the OS wallet after an app restart.
+    // Reconfirm the account right before paying. Mobile Wallet Adapter may
+    // need to reopen the wallet app after a restart.
     let provider;
     try {
       provider = await ensureConnected(walletId, walletAddress);
@@ -552,8 +541,7 @@ export default function usePaymentFlow() {
 
     let signatureToVerify = null;
     try {
-      // Create only when paying, before requesting a payable intent.
-      // This RPC broadcasts/confirms; amounts are verified server-side.
+      // This RPC only broadcasts and confirms; amounts are checked server-side.
       const solanaRpc = getSolanaClusterConfig().rpc;
       const solanaConnection = new Connection(solanaRpc, {
         commitment: "confirmed",
@@ -690,8 +678,7 @@ export default function usePaymentFlow() {
           /not eligible/i.test(message) ? "not_eligible" : "error",
         );
       } else {
-        // Functional: this closure's eligibilityStatus predates the
-        // "checking" that ensurePaymentIntent set during this attempt.
+        // Functional update: this closure predates the "checking" set above.
         setEligibilityStatus((status) =>
           status === "checking" ? null : status,
         );
@@ -725,8 +712,7 @@ export default function usePaymentFlow() {
         null;
 
       if (code === "INSUFFICIENT_SOL") {
-        // Prefer the server's SOL balance details; keep this fallback for
-        // responses that include the error code but no message.
+        // Prefer the server's message; fall back when it only sent the code.
         setPaymentError(
           serverMessage ||
             "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
@@ -780,9 +766,7 @@ export default function usePaymentFlow() {
     pay,
     retrySaveOrder,
     reset,
-    // Surfaces a message the same way `pay` does (Alert + toast), for
-    // checkout-adjacent errors that happen outside `pay` itself — e.g. no
-    // wallet connected yet when the buyer tries to advance a step.
+    // Same Alert + toast as pay(), for errors outside it (e.g. no wallet yet).
     showError: setPaymentError,
   };
 }

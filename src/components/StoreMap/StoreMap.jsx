@@ -328,10 +328,7 @@ export default function StoreMap() {
               cityGroups.map((group) => {
                 if (!group.point) return null;
                 const position = mapPosition(group.point, bounds);
-                // Live coordinates determine both percentages. Keep this
-                // single style exception until map markers are rendered
-                // through the same scalable SVG coordinate system as the
-                // road layer.
+                // Positions come from live coordinates, hence the inline style.
                 return (
                   <button
                     type="button"

@@ -16,9 +16,7 @@
       flex-direction: column;
       gap: 12px;
 
-      // Each thumbnail is a real <button> so it is reachable and operable
-      // from the keyboard; reset the UA button chrome so it looks exactly
-      // like the bare image it replaced.
+      // Real buttons for keyboard access, styled as plain images.
       .thumb {
         display: flex;
         flex-shrink: 0;
@@ -364,11 +362,8 @@
     // containing block for the fixed action bar below while it runs.
     animation-name: pageFadeInOpacity;
 
-    // The one thing a shopper is on this page to do, always within reach
-    // instead of only while the middle of the page happens to be scrolled
-    // into view. Full-bleed against the bottom edge of the screen, with
-    // the gesture bar's inset folded into its own padding so the button
-    // itself never sits under the system's home affordance.
+    // Keep add-to-cart in reach: pinned full-width to the bottom, padded to
+    // clear the gesture bar.
     .productActionBar {
       position: fixed;
       left: 0;

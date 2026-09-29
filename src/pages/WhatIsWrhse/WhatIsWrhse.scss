@@ -1,23 +1,9 @@
-// The "What is WRHSE" walkthrough. A few rules hold this file together,
-// and they're what keep it smooth on a phone:
-//
-// Everything that animates moves with transform and opacity only — no
-// width, top or box-shadow transitions — so nothing here forces layout or
-// paint mid-scroll. Reveals come from IntersectionObserver in the
-// component, not a scroll listener, so nothing runs per frame.
-//
-// No section is 100vh. On a phone that measurement fights the browser's
-// collapsing chrome and leaves either a gap or a cut-off; content plus
-// generous padding reads the same without the argument.
-//
-// Nothing is downloaded to draw the mock screens. The phone, cards and
-// chat below are HTML and CSS, so they stay sharp at any density, cost
-// nothing on a slow connection, and can't fall out of date with the real
-// app the way a screenshot does.
-//
-// Palette is the app's own: black on white, with the purple already used
-// for the Add-to-cart bar and the Solscan links. No new brand colour is
-// introduced here.
+// "What is WRHSE" page. To keep it smooth on phones:
+// - animate only transform and opacity;
+// - reveals use IntersectionObserver, not scroll listeners;
+// - no 100vh sections, which fight the mobile browser's toolbar;
+// - mock screens are HTML/CSS, not images.
+// Colours are the app's own: black on white, plus the existing purple.
 @use "./styles/hero";
 @use "./styles/discovery";
 @use "./styles/checkout";

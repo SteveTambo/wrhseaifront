@@ -99,8 +99,7 @@
   }
 }
 
-// A heading per area a store's categories are filed under — see
-// CategoriesManager.jsx's groupByArea.
+// Area headings for grouped categories (groupByArea).
 .storeSetupAreaGroupHeading {
   margin: 14px 0 4px;
   font-size: 12px;
@@ -228,11 +227,8 @@
   }
 }
 
-// Wraps rather than squeezing. The actions (an area picker, Edit image,
-// Delete) don't shrink, and on a narrow panel there isn't room for them
-// beside the name: a row that couldn't wrap crushed the name to nothing
-// and slid the picker over the thumbnail. Now the actions drop to a line
-// of their own once the name would get less than its flex-basis.
+// Let the actions wrap onto their own line on narrow panels instead of
+// crushing the name.
 .storeSetupListItemRow {
   display: flex;
   flex-wrap: wrap;
@@ -266,9 +262,8 @@
     border-radius: 0;
   }
 
-  // The actions line: the picker takes whatever Edit image and Delete
-  // leave, and those two get thumb-sized hit areas — same sizing as the
-  // Products table's actions on a phone.
+  // The picker takes the remaining space; Edit image and Delete get
+  // thumb-sized targets.
   .storeSetupListItemRow .storeSetupRowActions {
     flex: 1 1 100%;
     align-items: center;
@@ -348,10 +343,7 @@
   margin-top: 12px;
 }
 
-// Rounded, black-focus MUI controls throughout Store Setup (Categories'
-// add-form and image editor, Store Profile's fields) instead of MUI's
-// default blue outline/button — same override already applied to
-// .authCard (Signup.scss) for Login/Signup's own MUI fields.
+// Rounded fields with a black focus ring across Store Setup, like .authCard.
 .storeSetupPanel {
   .MuiOutlinedInput-root {
     border-radius: 8px;

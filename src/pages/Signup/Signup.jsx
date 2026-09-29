@@ -32,16 +32,10 @@ const Signup = () => {
     username: false,
     email: false,
   });
-  // Login already has this — a typo in a password field is an easy
-  // mistake to make on a phone keyboard and an annoying one to debug
-  // blind, so hiding it by default with no way to check before
-  // submitting was a real gap between the two forms.
+  // Show/hide toggle, as on Login.
   const [showPassword, setShowPassword] = useState(false);
-  // Sign-up no longer logs the user in directly — it queues a
-  // confirmation code and this flips the card to an inline "enter the
-  // code" field, same pattern as Login's post-password step. Deliberately
-  // NOT a separate page reached via an emailed link: that meant leaving
-  // the app before the buyer had even finished signing up.
+  // Sign-up sends a confirmation code, entered inline like Login's, so the
+  // user stays in the app.
   const [submittedEmail, setSubmittedEmail] = useState(null);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(null);
@@ -210,7 +204,7 @@ const Signup = () => {
                   autoComplete="one-time-code"
                   slotProps={{ htmlInput: { maxLength: 6 } }}
                   required
-                  // Focus deliberately moves to the code field when this step appears.
+                  // Move focus to the code field when this step appears.
                   // eslint-disable-next-line jsx-a11y/no-autofocus
                   autoFocus
                 />

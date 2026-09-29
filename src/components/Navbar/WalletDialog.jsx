@@ -38,10 +38,8 @@ export default function WalletDialog({ open, onClose, connectWallet }) {
                 : w.canOpenInApp
                   ? `Open in ${w.name}`
                   : "Install"}
-              {/* The one requirement this path has, said before the
-                        tap rather than discovered afterwards: the link
-                        opens the wallet's app, and there is no way for a
-                        page to know whether it is there. */}
+              {/* Say up front that this opens the wallet app, which must be
+                  installed. */}
               {w.canOpenInApp && (
                 <span className="walletStatusHint">needs the app</span>
               )}

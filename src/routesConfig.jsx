@@ -133,10 +133,8 @@ export const Layout = () => {
     };
   }, [location.key]);
 
-  // Animate the shared outlet instead of keying it by location. Keying the
-  // tree would remount persistent layouts and discard in-progress form state.
-  // The server uses LayoutShell directly, so this browser-only layout effect
-  // never enters the SSR render path.
+  // Animate the outlet rather than keying it by location, which would remount
+  // layouts and lose form state. Browser only; SSR uses LayoutShell.
   useLayoutEffect(() => {
     if (previousLocationKeyRef.current === location.key) return undefined;
     previousLocationKeyRef.current = location.key;

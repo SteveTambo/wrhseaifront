@@ -1,7 +1,4 @@
-// Deliberately shaped like the printed ticket (Cart.jsx's PDF and the
-// mockup on What is WRHSE): black ADMIT ONE header over a white card. Someone
-// who scans a paper ticket should land on something they recognise as the
-// same object, not a generic web page.
+// Styled like the printed ticket so someone scanning it recognises it.
 .verifyPage {
   min-height: 70vh;
   display: flex;
@@ -71,9 +68,7 @@
 
 .verifyCode {
   display: block;
-  // The code is the one thing on this page someone may have to read aloud
-  // or retype, so it gets a monospace face and room to breathe. Wrapping is
-  // allowed — truncating a credential would make it useless.
+  // Monospace and allowed to wrap; it may need reading aloud or retyping.
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 15px;
   word-break: break-all;

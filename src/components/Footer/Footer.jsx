@@ -8,8 +8,7 @@ import InstallApp from "../InstallApp/InstallApp";
 import "./Footer.scss";
 
 const Footer = () => {
-  // Only to keep the .apk away from iPhones (see below) — InstallApp does
-  // its own detection and renders the platform-correct button, or nothing.
+  // Only used to hide the .apk link on iOS; InstallApp does its own check.
   const platform = useInstallPlatform();
 
   return (
@@ -28,36 +27,20 @@ const Footer = () => {
           <h1>Contact</h1>
           <span>
             A question about an order, delivery, or selling on WRHSE?{" "}
-            {/* Was "click the contact link in the navigation bar above",
-                which asked the reader to go hunting for it — and on a phone
-                that link lives inside the collapsed menu, so it isn't
-                visible from here at all. */}
             <Link to="/contact">Send us a message</Link>.
           </span>
         </div>
-        {/* Pointless — worse than pointless — inside the app it's already
-            installed into: "install WRHSE" makes no sense to someone
-            already running it, and the .apk link would have the WebView
-            try to download a copy of itself. The whole card disappears
-            rather than just the button, since the heading/description
-            alone would be an orphaned non-sequitur without it. */}
+        {/* Hidden inside the Android app, which is already installed. */}
         {!isNative() && (
           <div className="item">
             <h1>Get the app</h1>
             <span>Install WRHSE for a faster, app-like experience.</span>
-            {/* iOS has no equivalent download — there is no App Store build
-                and no way for a page to install itself there — so this is
-                the "Add to Home Screen" walkthrough on an iPhone and a real
-                one-tap install wherever the browser offers one. */}
+            {/* Add to Home Screen instructions on iOS, a real install prompt where
+                the browser supports one. */}
             <InstallApp />
-            {/* A plain static file under public/, not a route — it is
-                served as-is, and `download` tells the browser to save
-                it rather than try to render/navigate to a .apk.
-
-                Hidden on iOS, where an Android package is nothing but a
-                dead end: it can't be opened, let alone installed. Absent
-                until `platform` resolves after mount, this stays rendered,
-                so only iPhones lose it and no one sees it flicker in. */}
+            {/* Static file in public/; `download` saves it instead of opening it.
+                Hidden on iOS. Shown until `platform` resolves so it doesn't flicker
+                in for everyone else. */}
             {!platform?.ios && (
               <a
                 className="downloadApkButton"

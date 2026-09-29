@@ -28,10 +28,9 @@ export const queryClient = new QueryClient({
 
 let runtimeConfigured = false;
 
-// React Query already understands browser focus/online events. Capacitor's
-// WebView lifecycle is different, so bridge the native signals explicitly:
-// backgrounded apps stop being "focused", reconnects wake paused queries,
-// and returning to the foreground refreshes only queries that have gone stale.
+// Feed Capacitor's app and network events into React Query: background
+// means unfocused, reconnect resumes queries, and returning to the
+// foreground refetches stale ones.
 export function configureQueryRuntime() {
   if (runtimeConfigured || !isNative()) return;
   runtimeConfigured = true;

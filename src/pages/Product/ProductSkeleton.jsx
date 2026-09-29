@@ -1,10 +1,7 @@
 import React from "react";
 import Skeleton from "react-loading-skeleton";
 
-// Loading placeholder for the single product page — reuses Product.scss's
-// own .left/.images/.mainImg/.right classes (see Product.jsx's real
-// layout) so it inherits the exact same sizing/responsive rules with no
-// skeleton-specific CSS of its own.
+// Loading placeholder using Product.scss's layout classes.
 const ProductSkeleton = () => (
   <>
     <div className="left">

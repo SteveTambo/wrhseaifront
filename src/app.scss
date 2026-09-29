@@ -1,24 +1,12 @@
 @use "./styles/tokens";
 
-// ─── Safe-area inset variables ──────────────────────────────────────────
-// Every stylesheet in the app reads var(--sat) / --sar / --sab / --sal
-// rather than env(safe-area-inset-*) directly, because `env()` alone
-// isn't enough on the platform this app actually ships to.
+// Safe-area insets. Stylesheets use var(--sat)/--sar/--sab/--sal, never
+// env() directly: Android's WebView only reports display cutouts through
+// env(), not the status or gesture bars. native.js overwrites these with
+// the real values from SafeAreaPlugin.kt.
 //
-// In a browser and on iOS, env() is populated and these fallbacks are the
-// real values. Inside the Capacitor Android build they are not: Android's
-// WebView only ever reflects a display cutout through env(), never the
-// status bar or the gesture/navigation bar, and the window is laid out
-// edge-to-edge underneath both (mandatory from Android 15 / targetSdk 35
-// on). SafeAreaPlugin.kt reads the true insets natively and native.js
-// overwrites these four properties on <html> with them, so the same
-// declarations below are correct in all three places.
-//
-// --kb is the soft keyboard's height. It is 0 everywhere except Android,
-// and even there it is normally 0 too, because the native side resizes
-// the WebView when the keyboard opens rather than leaving the web layer
-// to work around it. It's exposed for anything position:fixed that has to
-// stay above the keyboard regardless.
+// --kb is the soft keyboard height, normally 0 because Android resizes the
+// WebView itself. For fixed elements that must stay above the keyboard.
 :root {
   --sat: env(safe-area-inset-top, 0px);
   --sar: env(safe-area-inset-right, 0px);
@@ -28,12 +16,9 @@
 }
 
 html {
-  // A WebView has no browser chrome to bounce against, so the rubber-band
-  // at the end of a scroll just exposes the window background behind the
-  // page. `contain` keeps the gesture inside the document.
+  // Stop overscroll from revealing the window background in the WebView.
   overscroll-behavior-y: contain;
-  // Android's WebView will otherwise inflate font sizes it decides are too
-  // small for the viewport, which silently breaks any layout tuned in px.
+  // Stop Android's WebView enlarging text it thinks is too small.
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 
@@ -50,23 +35,15 @@ body::-webkit-scrollbar {
 }
 
 body {
-  // Without this the WebView paints its default background in the moment
-  // between the splash tearing down and React's first paint.
+  // Covers the gap between the splash screen and React's first paint.
   background: var(--color-paper);
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
 .app {
-  // Edge-to-edge: the app's own background paints under the status bar,
-  // the notch and the gesture bar, and this padding keeps readable content
-  // clear of them.
-  //
-  // No --sat here on purpose. The navbar is the topmost thing on every
-  // route and it is sticky, so it applies the top inset to itself instead
-  // (Navbar.scss) -- its white background then runs all the way up behind
-  // the status bar, rather than the whole page being pushed down and
-  // leaving an empty band above the navbar.
+  // Keep content clear of the gesture bar. The top inset is handled by the
+  // sticky navbar (Navbar.scss) so its background fills the status bar.
   padding-bottom: var(--sab);
   padding-left: var(--sal);
   padding-right: var(--sar);
@@ -89,9 +66,8 @@ body {
   }
 }
 
-// Placeholder for App.jsx's lazily-loaded routes. Reserves roughly a
-// screenful so the footer doesn't jump up to meet the navbar and then back
-// down again in the frame it takes to read the chunk.
+// Reserves a screen of height while a lazy route loads, so the footer
+// doesn't jump.
 .routeFallback {
   min-height: 60dvh;
 }
@@ -123,11 +99,8 @@ body {
   gap: 8px;
 }
 
-// ─── Touch behaviour ────────────────────────────────────────────────────
-// A WebView inherits a *browser's* defaults for touch, which are wrong for
-// something presented as an app: a grey flash on every tap, a text
-// caret/selection loupe on buttons, and a long-press context menu on
-// images. These are the four that matter.
+// Touch defaults for an app feel: no tap highlight, no text selection on
+// controls, no long-press menu on images.
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -142,8 +115,7 @@ a,
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  // Opts out of the WebView's 300ms double-tap-to-zoom wait, so taps
-  // register immediately.
+  // Skip the double-tap-zoom delay.
   touch-action: manipulation;
 }
 
@@ -173,11 +145,7 @@ img {
   -webkit-touch-callout: none;
 }
 
-// ─── Shared page-entrance animation ─────────────────────────────────────
-// One keyframe, reused by every top-level page's root class (.home,
-// .product, .storePage, .areaPage, ...) via the shared motion tokens below.
-// It gives asynchronously mounted page content a subtle entrance instead of
-// content just snapping into place.
+// Page entrance animation, shared by every page's root class.
 @keyframes pageFadeIn {
   from {
     opacity: 0;
@@ -189,13 +157,9 @@ img {
   }
 }
 
-// The same entrance, minus the translate. An element with a transform
-// applied becomes the containing block for its position:fixed descendants,
-// so any page that pins something to the edge of the screen -- the product
-// page's mobile add-to-cart bar -- would have that thing anchored to the
-// page box for the animation's first 400ms and then snap to the viewport
-// when the transform stops applying. Opacity creates a stacking context
-// but not a containing block, so this is the variant those pages use.
+// Opacity-only version for pages with position:fixed children (like the
+// product page's add-to-cart bar). A transform would make the page their
+// containing block until the animation ends.
 @keyframes pageFadeInOpacity {
   from {
     opacity: 0;
@@ -205,10 +169,7 @@ img {
   }
 }
 
-// Blanket accessibility safety net for every animation/transition added
-// across the app (page fades, card hovers, chip toggles, toasts, ...) —
-// one rule here instead of a `prefers-reduced-motion` block repeated in
-// each component's own stylesheet.
+// One reduced-motion rule for all animations and transitions.
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

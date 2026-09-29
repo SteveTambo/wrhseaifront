@@ -1,23 +1,14 @@
-// What the app does when the API says the session is over.
+// Signs the browser out when the API says the session has ended.
 //
-// Being signed in lives in two places that can disagree. The session itself
-// is an httpOnly cookie holding a 7-day JWT, which a password change or reset
-// on another device also ends (wrhseapi's lib/session.js). The *display* of
-// being signed in is redux-persist's auth.user in localStorage, which never
-// expires. So once the cookie was gone the app kept showing a signed-in
-// merchant whose every account call failed: Store setup sat on "Couldn't
-// check whether you already have a payments key saved" with a Try again that
-// could never work, and nothing ever said to sign in again. The Android app
-// gets there too if the WebView loses its cookie while localStorage survives.
+// The session is an httpOnly cookie (7-day JWT, also ended by a password
+// change elsewhere), but the signed-in display is redux-persist's auth.user,
+// which never expires. Without this the app kept showing a signed-in user
+// whose account calls all failed.
 //
-// wrhseapi's verifyToken marks every "you are not signed in" answer with
-// code SESSION_ENDED: no cookie, an expired or invalid token, a session
-// ended by a password change, a deleted account. attachSessionExpiry()
-// installs a response interceptor on each wrhseapi axios client that hands
-// those to one handler, registered in main.jsx, which signs the browser out.
-// Only that code counts. A 401 or 403 for anything else (a tenant key
-// missing, a merchant with no store yet) stays an ordinary error for the
-// caller to handle.
+// wrhseapi marks these responses with code SESSION_ENDED (no cookie, bad or
+// expired token, password change, deleted account). attachSessionExpiry()
+// adds an interceptor that passes them to the handler registered in
+// main.jsx. Other 401/403s are left to the caller.
 
 export const SESSION_ENDED = "SESSION_ENDED";
 

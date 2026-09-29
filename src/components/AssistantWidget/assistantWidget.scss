@@ -1,19 +1,9 @@
 .assistantWidget {
   position: fixed;
-  // max() so this never shrinks below the intended 20px gap on a regular
-  // phone (safe-area inset is 0 there), but clears the gesture bar /
-  // home-indicator / side-notch on devices that have one -- see app.scss
-  // for why these are variables rather than env() calls.
-  //
-  // --kb keeps the launcher above the soft keyboard. That only matters in
-  // the browser build: the Android one resizes the WebView instead, so --kb
-  // stays 0 there and this reduces to the inset.
-  //
-  // Held in a variable because the panel's height has to subtract the same
-  // offset to know how much room is actually left above the launcher. The
-  // two were previously independent, so the product page's bottom bar
-  // (which raises the launcher, below) pushed the panel off the top of the
-  // screen without anything capping it.
+  // At least 20px, or more to clear the gesture bar and notch (see app.scss
+  // for why these are variables). --kb lifts it above the keyboard in the
+  // browser build; Android resizes the WebView, so it's 0 there. The panel
+  // subtracts the same value to know how much height it has.
   --assistantBottom: calc(max(20px, var(--sab)) + var(--kb));
 
   right: max(20px, var(--sar));
@@ -31,9 +21,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    // No drop shadow: a solid black circle already stands out on the light
-    // pages it floats over, and the soft 28px halo it used to carry read as
-    // a grey smudge around the button rather than as depth.
+    // No shadow; the black circle stands out on its own.
     transition:
       transform 0.15s ease,
       opacity 0.18s ease,
@@ -57,10 +45,7 @@
     width: 340px;
     max-width: calc(100vw - 40px);
     height: 440px;
-    // dvh tracks the actual visible viewport on mobile browsers (100vh
-    // historically includes the address bar's height even when it's
-    // hidden, cutting off the bottom of this panel) -- vh stays as the
-    // fallback for browsers that don't support dvh yet.
+    // vh fallback for browsers without dvh.
     max-height: calc(100vh - 140px);
     max-height: calc(100dvh - 140px);
     background: var(--color-paper);
@@ -201,7 +186,7 @@
       background-color 0.15s ease,
       color 0.15s ease;
 
-    // The second tap deletes the conversation — make it look like it.
+    // Second tap deletes the conversation, so style it as destructive.
     &.confirming {
       border-color: #b91c1c;
       background: #fee2e2;
@@ -282,9 +267,7 @@
       border: 1px solid #e2e2e2;
       border-radius: 999px;
       padding: 10px 14px;
-      // 16px, not the visually-tighter 13.5px it used to be — iOS Safari
-      // zooms the whole page in on focus if a text input's font-size
-      // computes under 16px, and this chat input is reachable on mobile.
+      // 16px stops iOS Safari zooming on focus.
       font-size: 16px;
       outline: none;
       transition: border-color 0.15s ease;
@@ -318,8 +301,7 @@
       }
     }
 
-    // Same size/shape as the send button, but visually secondary —
-    // scanning isn't the primary action of this row, sending is.
+    // Same shape as Send, but secondary.
     .assistantScanBtn {
       background: var(--color-paper);
       color: var(--color-ink);
@@ -334,20 +316,11 @@
 
     .assistantPanel {
       width: calc(100vw - 24px);
-      // Sized to the conversation, not to the screen. Filling the viewport
-      // made an FAQ bot read as a full-screen takeover the page had been
-      // replaced by, and buried the content the question was about - the
-      // product being asked about should stay visible behind it.
-      //
-      // Keep the page visible behind the chat and avoid a large empty
-      // message area before the conversation starts. Messages scroll as
-      // the exchange grows.
+      // Sized to the conversation rather than the screen, so the page stays
+      // visible behind it. Messages scroll as the chat grows.
       height: 46dvh;
-      // Kept low deliberately: min-height beats max-height in the CSS
-      // cascade, so a floor set too high would win against the clamp below
-      // and push the panel back off the top of a short (landscape) screen -
-      // the exact failure this rule exists to prevent. 240px clears the
-      // shortest phone landscape viewport with room to spare.
+      // Keep this low: min-height beats max-height, so a higher floor would push
+      // the panel off short landscape screens.
       min-height: 240px;
       // The real ceiling: whatever is left between the status bar and the
       // launcher. --assistantBottom is the launcher's own offset, 68px is
@@ -357,14 +330,8 @@
   }
 }
 
-// Lifted clear of a page's pinned bottom action bar (Product.jsx sets
-// .hasBottomBar on <body>, and measures the bar into --bottomBarH, while
-// one is on screen). Without this the launcher floats directly on top of
-// "Add to cart" -- the FAB is fixed to the bottom-right corner and the bar
-// spans the full width, so they occupy the same corner of the screen.
-//
-// --bottomBarH already includes the bar's own safe-area padding, so this
-// does not add --sab again on top of it.
+// Move above a page's pinned bottom bar (Product.jsx sets .hasBottomBar
+// and --bottomBarH). --bottomBarH already includes the safe-area inset.
 body.hasBottomBar .assistantWidget {
   @media (max-width: 768px) {
     // Sets the shared variable rather than `bottom` directly, so the

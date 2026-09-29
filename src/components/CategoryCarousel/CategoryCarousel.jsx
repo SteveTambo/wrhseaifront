@@ -4,18 +4,8 @@ import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./CategoryCarousel.scss";
 
-// Same tile language as the homepage's AreaTiles (image + bottom label,
-// hover zoom), but as an actual carousel strip — arrow buttons + a
-// horizontally-scrolling track, same idiom as Area.jsx's store scroller
-// — rather than a wrapping grid, since this needs to stay a compact strip
-// above a product list instead of taking over the page. Tiles are
-// buttons that toggle the active filter, not links that navigate away.
-// "All" is always first so a buyer can clear the filter without having
-// to remember to click the currently-active tile again.
-//
-// Originally local to Store.jsx (one store's own categories); pulled out
-// here so Area.jsx can reuse it for an area's cross-store categories
-// without duplicating the carousel/tile markup.
+// Scrolling strip of category tiles above a product list, shared by Store
+// and Area. Tiles toggle a filter; "All" comes first to clear it.
 const CATEGORY_SCROLL_STEP = 340;
 const MIN_CATEGORY_SLOT_COUNT = 4;
 

@@ -2,16 +2,13 @@
 import React, { useState } from "react";
 import { groupByArea } from "../../lib/groupByArea";
 
-// The product form's category checkboxes. A store in several areas gets a
-// toggle per area, showing that area's categories: a category is filed
-// under one area, so it decides which area page the product shows on (see
-// wrhseapi's lib/categoryArea.js). Areas with no categories are left out,
-// and with fewer than two left there is nothing to toggle, so it's the
-// plain list.
+// Category checkboxes for the product form. Multi-area stores get a toggle
+// per area, since a category's area decides which area page the product
+// appears on (wrhseapi's lib/categoryArea.js). Empty areas are skipped, and
+// with fewer than two left it's a plain list.
 //
-// Switching areas only changes what's shown. A category ticked under one
-// area stays ticked while another is showing, and its area's toggle counts
-// it, so nothing ticked is ever out of sight without a trace.
+// Switching areas only changes the view; ticked categories stay ticked and
+// are counted on their area's toggle.
 export default function CategoryPicker({
   categories,
   areas,

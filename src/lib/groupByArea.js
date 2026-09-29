@@ -1,13 +1,10 @@
-// Groups a store's categories under the areas they're filed in. A store can
-// be listed in several areas, and each category belongs to one of them (see
-// wrhseapi's lib/categoryArea.js). Used by the Categories page and the
-// product form's category picker.
+// Groups a store's categories by area (see wrhseapi's lib/categoryArea.js).
+// Used by the Categories page and the product form's picker.
 //
-// Returns null where headings would say nothing: a store in a single area
-// with every category filed under it (the plain list it always had), and a
-// store with no profile yet (no areas to show). Otherwise one group per
-// area in the store's own order, plus, last, the categories filed under no
-// area or under one the store has since left, flagged `unfiled`.
+// Returns null when headings add nothing: a single-area store with
+// everything filed, or a store with no profile. Otherwise one group per
+// area in the store's order, then an `unfiled` group for categories with
+// no area or one the store has left.
 /**
  * @typedef {Object} AreaItem
  * @property {string|number} areaId
@@ -44,7 +41,14 @@ export function groupByArea(items, areas) {
       items: items.filter((item) => item.areaId === area.id),
     })),
     ...(unfiled.length
-      ? [{ key: "unfiled", label: "Not in any of your areas", unfiled: true, items: unfiled }]
+      ? [
+          {
+            key: "unfiled",
+            label: "Not in any of your areas",
+            unfiled: true,
+            items: unfiled,
+          },
+        ]
       : []),
   ];
 }

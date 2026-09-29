@@ -46,10 +46,7 @@ import {
 } from "../../lib/orderTotals";
 import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
 
-// Two-leg checkout: pick a payment method against the order summary first,
-// then collect delivery details right before the actual pay action — each
-// screen only shows what's relevant to that decision, instead of one long
-// dialog with everything stacked at once.
+// Checkout steps: payment method, then delivery details, then success.
 const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
 const CART_PAYMENT_METHODS = ["USDC", "HBX"];
 
@@ -66,10 +63,7 @@ const Cart = ({ onClose }) => {
 
   const walletAddress = useSelector(selectWalletAddress);
 
-  // Payment/blockchain execution (intent creation, AML eligibility,
-  // build+sign+broadcast, verification, order recording) lives in this
-  // hook — see usePaymentFlow.js for why that's split out of this
-  // component.
+  // Intent, AML check, sign/send, verification and order recording.
   const paymentFlow = usePaymentFlow();
   const {
     loading,
@@ -104,31 +98,18 @@ const Cart = ({ onClose }) => {
     phone: "",
     province: "",
     city: "",
-    address: "", // street, complex, unit — free text
+    address: "", // street, complex, unit (free text)
   });
 
-  // Same reasoning as recordingOrder, for the window AFTER the tickets
-  // exist: the codes are never handed to the client again once this
-  // dialog closes (see order.controller.js's own comment on the same
-  // point), so every way out of the success screen stays blocked until
-  // handleDownloadTickets has actually run once. Once it has, closing
-  // without having kept the file is the buyer's own risk from there --
-  // this only guards the one chance they get, not every subsequent one.
+  // Ticket codes are never sent again after this dialog closes, so the
+  // success screen can't be dismissed until they've been downloaded once.
   const [ticketsDownloaded, setTicketsDownloaded] = useState(false);
 
-  // Deliberately NOT part of `customer`: it's an acknowledgement made for
-  // one checkout, not a detail about the buyer, and it must never be
-  // carried over or pre-ticked on a later order. handleClose resets it
-  // with the rest of the per-attempt state.
+  // Per checkout, never carried over or pre-ticked. Reset in handleClose.
   const [consentAccepted, setConsentAccepted] = useState(false);
 
-  // Country is never a field the buyer fills in or overrides — it's
-  // detected (detectCountry.js — IP-based, cached, Kenya fallback) and
-  // gates the whole delivery step. `undefined` = not checked yet (never
-  // shown as either eligible or blocked while this is unresolved, to
-  // avoid a flash of the wrong state); once resolved it's the ISO2 code
-  // regardless of whether it's actually one of SUPPORTED_COUNTRIES — see
-  // countryEligible below for that check.
+  // Detected, not entered (detectCountry.js). undefined until known, so
+  // neither the eligible nor the blocked state flashes.
   const [detectedCountry, setDetectedCountry] = useState(undefined);
 
   useEffect(() => {
@@ -142,24 +123,15 @@ const Cart = ({ onClose }) => {
     };
   }, [step, detectedCountry]);
 
-  // null = still checking. WRHSE only ships to SUPPORTED_COUNTRIES — a
-  // buyer detected outside that set gets no dropdowns and no working Pay
-  // button at all (see the DETAILS step JSX and handlePayment's guard
-  // below), not a country picker that would let them place an order
-  // that can't actually be fulfilled.
+  // null while checking. Outside SUPPORTED_COUNTRIES there are no delivery
+  // fields and no Pay button.
   const countryEligible =
     detectedCountry === undefined
       ? null
       : SUPPORTED_COUNTRIES.includes(detectedCountry);
 
-  // Cascading dropdowns: both derived, not stored — changing province
-  // just recomputes cities, no separate "reset the list" effect needed.
-  // Every SUPPORTED_COUNTRIES entry has real state/city data (this is a
-  // small, hand-curated set, not the full country-state-city dataset), so
-  // there's no "no data for this one" case to handle here — that's what
-  // countryEligible above is for.
-  // States and cities are standalone JSON per country. Fetch only after the
-  // delivery country is known, so a buyer downloads one market, not all 21.
+  // State/city data is one JSON file per country, loaded once the country
+  // is known. Cities are derived from the chosen province.
   const [locationData, setLocationData] = useState(null);
   const [locationsFailed, setLocationsFailed] = useState(false);
 
@@ -173,10 +145,8 @@ const Cart = ({ onClose }) => {
       })
       .catch((err) => {
         console.error("Could not load delivery locations:", err);
-        // Surfaced rather than swallowed: without this chunk the province
-        // and city selects are empty, and validateForm requires both — so
-        // the buyer would otherwise face a Pay button that can never
-        // unlock, with nothing on screen explaining why.
+        // Without this data the required selects stay empty, so say why Pay
+        // won't unlock.
         if (alive) setLocationsFailed(true);
       });
     return () => {
@@ -200,14 +170,6 @@ const Cart = ({ onClose }) => {
     [countryEligible, detectedCountry, customer.province, locationData],
   );
 
-  // Payment intent creation, AML eligibility, and the on-chain build/sign/
-  // verify sequence all live in usePaymentFlow (see the hook for why).
-
-  // Order-total math (VAT, transaction fee, consignment/supplier split) and
-  // PDF generation are pure functions with no React dependency — see
-  // lib/orderTotals.js and lib/orderPdf.js. Every call site below now
-  // passes `products` explicitly instead of closing over component state.
-
   const validateForm = () => {
     if (!countryEligible)
       return "WRHSE does not currently deliver to your location.";
@@ -224,14 +186,10 @@ const Cart = ({ onClose }) => {
 
   const handleClose = useCallback(() => {
     if (loading) return;
-    // Guarded here rather than only on the buttons, because Escape, a
-    // backdrop click and Android's back gesture all land on this same
-    // function — hiding the × alone would leave three other ways to dismiss
-    // the screen before the tickets exist.
+    // Escape, backdrop click and Android back all come through here, so
+    // guard here rather than only hiding the close button.
     if (recordingOrder) return;
-    // Same reasoning, for the window after: an order with tickets stays
-    // undismissable — by any of the same four routes — until the buyer
-    // has actually triggered the download at least once.
+    // Likewise, orders with tickets stay open until downloaded once.
     if (completedOrder?.tickets?.length > 0 && !ticketsDownloaded) return;
     setOpen(false);
     setTimeout(() => {
@@ -242,11 +200,8 @@ const Cart = ({ onClose }) => {
     }, 300);
   }, [loading, recordingOrder, completedOrder, ticketsDownloaded, paymentFlow]);
 
-  // Android's back gesture closes the checkout dialog, matching what
-  // Escape already does on desktop. handleClose's own `loading` guard is
-  // what keeps back from abandoning a payment that is mid-flight -- during
-  // a signature or a broadcast it consumes the press and does nothing,
-  // which is the correct behaviour here.
+  // Android back closes the dialog like Escape. handleClose ignores it
+  // while a payment is in flight.
   useBackButton(open, handleClose);
 
   const handleNext = () => {
@@ -263,12 +218,7 @@ const Cart = ({ onClose }) => {
     setStep(STEP.DETAILS);
   };
 
-  // ─── Buyer-paid payment ────────────────────────────────────────────────────
-  // The actual intent creation, eligibility check, and build/sign/verify
-  // sequence live in usePaymentFlow.pay — see that hook for the full
-  // three-step explanation of the buyer-paid flow against
-  // ivanaservertenant. This just gathers what the hook needs from local
-  // form state and hands off.
+  // Collects form state and hands off to usePaymentFlow.pay.
   const handlePayment = () => {
     const validationError = !walletAddress ? null : validateForm();
     return paymentFlow.pay({
@@ -283,12 +233,9 @@ const Cart = ({ onClose }) => {
     });
   };
 
-  // On a phone the PDF is built as soon as the success screen shows, not in
-  // the tap: see lib/savePdf.js. The share sheet only opens straight after
-  // a tap, and building the ticket PDF (the libraries, the store logo, one
-  // QR per ticket) can take longer than that allows. Rebuilt whenever the
-  // order changes, since the tickets and collection code arrive after the
-  // screen first appears.
+  // On phones, build the PDF when the success screen appears. The share
+  // sheet must open straight after a tap, and building can take longer
+  // (see lib/savePdf.js). Rebuilt as tickets and codes arrive.
   const pdfRef = useRef(null);
   useEffect(() => {
     pdfRef.current = null;
@@ -301,17 +248,13 @@ const Cart = ({ onClose }) => {
     pdfRef.current = pending;
   }, [completedOrder]);
 
-  // onSaved unblocks handleClose. A download can't be awaited for an actual
-  // "kept the file" confirmation, so "saved" means the download was
-  // triggered -- the same ceiling every download flow on the web has. A
-  // closed share sheet is different: the buyer plainly didn't keep the
-  // file, so they stay on this screen.
+  // onSaved lets the dialog close. A triggered download counts as saved;
+  // a dismissed share sheet doesn't.
   const downloadPdf = async (build, onSaved) => {
     if (!completedOrder) return;
     let pdf;
     try {
-      // The mobile prebuild is reserved for the ticket PDF. A mixed order
-      // can also request its receipt, which must build independently.
+      // The prebuilt PDF is the ticket PDF; receipts build on their own.
       const cachedPdf = build === buildTicketsPdf ? pdfRef.current : null;
       pdf = await (cachedPdf ?? build(completedOrder));
     } catch {
@@ -348,14 +291,10 @@ const Cart = ({ onClose }) => {
   // ─── Render ───────────────────────────────────────────────────────────────
   const isEmpty = !products || products.length === 0;
 
-  // An event purchase, i.e. one wrhseapi minted admissions for. Decided by
-  // whether tickets came back on the order, not by anything about the
-  // products, so the success screen can never offer a ticket download for
-  // an order that has none to download.
+  // Based on the tickets returned, so we never offer an empty download.
   const hasTickets = completedOrder?.tickets?.length > 0;
   const hasProducts = completedOrder?.items?.some((item) => !item.eventStage);
-  // Tickets are the only downloadable artifact. Product receipts, including
-  // their collection QR, are sent by recordOrder to the buyer's email.
+  // Only tickets are downloaded here; receipts are emailed.
   const mustDownloadFirst = hasTickets && !ticketsDownloaded;
 
   return createPortal(

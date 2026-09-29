@@ -1,29 +1,9 @@
-// scripts/validate-env.mjs
+// Checks frontend env vars before dev, build and serve. VITE_* values are
+// inlined at build time, so a missing one would otherwise ship as the
+// string "undefined" and only fail when a visitor hits it.
 //
-// Frontend-config env validation, run before dev/build/serve — mirrors the
-// payment backend's own fail-fast startup pattern (see the
-// payment-hardening assessment: ivanaservertenant's app.js/validateEnv.js
-// validate required vars before booting, rather than letting a bad deploy
-// "start" and fail later at first payment).
-//
-// Every VITE_* value here is inlined into the shipped JS bundle at BUILD
-// time, not read at request time — so the moment that actually matters is
-// `vite build`, not the server starting up. A missing VITE_API_URL today
-// just becomes the string "undefined" baked into every hashed JS chunk,
-// and the failure doesn't surface until a real storefront visitor's
-// product-list request goes to "undefined/products". Catching it here,
-// before the build even runs, is what makes that a build failure instead
-// of a silent production bug.
-//
-// The list below is deliberately only the VITE_* values src/ actually
-// reads via import.meta.env.VITE_* — confirmed by grepping the codebase,
-// not copied from .env.example, since .env.example also lists optional
-// feature-flag-style vars (the $HBX conversion rate, Sentry) that are
-// meant to be unset in some environments. Re-run that grep before editing
-// this list:
-//
-//   grep -rn "import\.meta\.env\.VITE_" src | grep -oE "VITE_[A-Z0-9_]+" | sort -u
-//
+// Keep REQUIRED_VARS in step with requiredNames in src/config.js, which is
+// where the app reads them.
 import { config } from "dotenv";
 
 const mode = process.argv.includes("--mode=production")
@@ -45,13 +25,9 @@ const REQUIRED_VARS = [
   "VITE_CLOUDINARY_UPLOAD_PRESET",
 ];
 
-// Optional by design, not an oversight:
-//   - VITE_USDC_TO_HBX_RATE: unset turns off $HBX display/checkout
-//     entirely — see src/lib/orderTotals.js (hbxAmount returns null).
-//   - VITE_SENTRY_DSN: unset makes error reporting a no-op — see
-//     src/lib/errorTracking.js. Correct default for local dev.
-// Listed here so a missing one is a deliberate, visible choice rather than
-// a silent gap in this file.
+// Optional:
+//   - VITE_USDC_TO_HBX_RATE: unset disables $HBX (hbxAmount returns null).
+//   - VITE_SENTRY_DSN: unset disables error reporting.
 const OPTIONAL_VARS = ["VITE_USDC_TO_HBX_RATE", "VITE_SENTRY_DSN"];
 
 function isSet(key) {

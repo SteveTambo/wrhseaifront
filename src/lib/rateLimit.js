@@ -1,26 +1,12 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// Minimal, in-memory rate limiter shared between the self-hosted Express
-// server (server.js) and the Cloudflare Worker (worker/index.js, the
-// actual production path).
-//
-// This is a best-effort per-process/per-isolate limiter, not a distributed
-// one. Per the payment-hardening assessment, the actual payment trust
-// boundary (ivanaservertenant) already has its own global + route-specific
-// limiter in front of the money-moving endpoints — this one only exists to
-// stop a single Node process or Worker isolate from being pinned by an
-// SSR-render or store-manifest flood, and it resets whenever the process
-// restarts or the isolate recycles. wrangler.jsonc has no KV or Durable
-// Object binding today; if cross-isolate/distributed limiting is ever
-// needed, that's where it would plug in, in front of this.
-//
-// Deliberately generous limits at the call sites: this gates normal shopper
-// browsing and SEO/crawler traffic alongside abuse, so a low ceiling breaks
-// legitimate use rather than just stopping attacks.
+// In-memory rate limiter for server.js and the Cloudflare Worker. Per
+// process/isolate, not distributed, and it resets on restart. It only guards
+// SSR and manifest requests; the payment service has its own limits. Call
+// sites use generous limits so normal browsing and crawlers aren't blocked.
 
 /**
- * Pure, framework-agnostic limiter. Returns a `check(key)` function rather
- * than owning any request/response shape, so the same logic works for
- * Express's (req, res) and the Worker's Fetch API Request.
+ * Returns a `check(key)` function, independent of request types, so it
+ * works in both Express and the Worker.
  */
 export function createRateLimiter({
   windowMs = 60_000,
@@ -42,12 +28,8 @@ export function createRateLimiter({
     let bucket = buckets.get(key);
 
     if (!bucket || now >= bucket.resetAt) {
-      // Cheap unbounded-growth guard: an in-memory Map keyed by IP could
-      // otherwise grow forever under distributed/spoofed traffic. Rather
-      // than a real LRU, just decline brand-new keys once we're clearly
-      // past normal traffic levels — existing keys keep working, new
-      // callers get the conservative (denied) answer until the window
-      // rolls over and the map empties out again.
+      // Cap memory under spoofed traffic: once full, refuse new keys until the
+      // window resets. Existing keys keep working.
       if (buckets.size >= maxKeys && !buckets.has(key)) {
         return {
           allowed: false,

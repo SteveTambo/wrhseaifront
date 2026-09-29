@@ -8,13 +8,8 @@ import "./ReportModal.scss";
 
 const REASON_MAX_LENGTH = 300;
 
-// Shared report dialog for both Product and Store pages (see Product.jsx /
-// Store.jsx) — same "quick-select chips fill a required textarea" pattern
-// as cradleaifront's singlePage.jsx report modal, adapted to WRHSE's two
-// target types. Deliberately no block/hide counterpart: a Store isn't a
-// person a buyer can mutually block, and hiding it from just this browser
-// isn't a feature that's been asked for — this is purely "flag it, for the
-// record," matching what a report is on Cradle too.
+// Report dialog for products and stores: quick-select chips fill a
+// required reason. Reporting only; there's no block or hide.
 const ReportModal = ({
   open,
   onClose,
@@ -35,13 +30,9 @@ const ReportModal = ({
     }
     setSubmitting(true);
     try {
-      // The server responds 200 (not 201) with this exact message for a
-      // genuine no-op — a still-open report this same account already
-      // filed against this target. Axios treats any 2xx as success, and
-      // the response body was never inspected here before, so this case
-      // used to show the same "Report submitted successfully!" toast as
-      // a real new submission, telling the buyer their report was
-      // recorded when nothing new actually happened.
+      // The API returns 200 with a specific message when this account already
+      // has an open report on this target, so check for it rather than showing
+      // the success toast.
       const response = await reportTarget({ targetType, targetId, reason });
       const alreadyReported =
         response?.message === "You've already reported this.";

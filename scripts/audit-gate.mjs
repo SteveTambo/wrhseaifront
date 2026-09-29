@@ -1,13 +1,8 @@
-// CI's dependency-audit gate (`npm run audit:ci`).
-//
-// Plain `npm audit --audit-level=...` can't be the gate: some advisories
-// have no acceptable fix, so CI would be red on every commit, and a gate
-// that is always red gets ignored or switched off.
-//
-// So this prints the full report, and fails only on a high or critical
-// advisory that is NOT in ACCEPTED. Each entry says why it's accepted.
-// Remove one once its fix is real, and the gate covers it again.
-// Moderate and low advisories are reported but never fail the build.
+// CI dependency audit gate (`npm run audit:ci`). Prints the full report
+// but only fails on high or critical advisories not listed in ACCEPTED,
+// since some have no fix and an always-red gate gets ignored. Each accepted
+// entry has a reason; remove it once a fix exists. Moderate and low never
+// fail.
 import { execSync } from "node:child_process";
 
 const SOLANA =

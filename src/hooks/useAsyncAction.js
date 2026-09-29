@@ -2,28 +2,22 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
 /**
- * Wraps an async mutation (submit / delete / add / remove) in a consistent
- * { loading, error, success, reset } state object plus a stable `run` trigger.
+ * Wraps an async action in { loading, error, success, reset } state with a
+ * stable `run` function.
  *
- * @param {Function} fn      The async action. Receives whatever args run() is
- *                           called with and may return any value.
+ * @param {Function} fn      The async action; receives run()'s arguments.
  * @param {object}  [opts]
- * @param {string}  [opts.fallback]   Error string shown when the server gives none.
- * @param {Function} [opts.onSuccess] Called with the resolved value after success.
- * @param {Function} [opts.onError]   Called with (err, extractedMessage) on failure.
+ * @param {string}  [opts.fallback]   Error shown when the server gives none.
+ * @param {Function} [opts.onSuccess] Called with the result on success.
+ * @param {Function} [opts.onError]   Called with (err, message) on failure.
  *
  * @returns {[run, state]}
- *   run(...args)   — triggers the action; no-ops if one is already in flight.
- *   state.loading  — true while the action is in flight.
- *   state.error    — extracted error message string, or null.
- *   state.success  — resolved value (or `true` for void actions), or null.
- *   state.reset()  — clears error/success without running the action, e.g.
- *                    when a dialog is dismissed before the user retries.
+ *   run(...args): starts the action; ignored while one is running.
+ *   state.loading, state.error (message or null), state.success (result,
+ *   `true` for void actions, or null), state.reset() clears error/success.
  *
- * Error message extraction order:
- *   1. err.response.data.message  — normalised API error (see lib/apiError.js)
- *   2. err.message                — client-side validation throw or plain Error
- *   3. opts.fallback
+ * Error message: err.response.data.message, then err.message, then
+ * opts.fallback.
  */
 export function useAsyncAction(
   fn,
@@ -54,8 +48,7 @@ export function useAsyncAction(
     onErrorRef.current = onError;
   });
 
-  // Guards against setState after unmount — relevant when an action resolves
-  // after the component that owns it has already been removed from the tree.
+  // Avoid setState after unmount.
   const mountedRef = useRef(true);
   useEffect(
     () => () => {
@@ -102,7 +95,7 @@ export function useAsyncAction(
       }
     },
     [fallback],
-  ); // fallback is a primitive — safe in the dependency array
+  ); // fallback is a primitive, so safe as a dependency
 
   const reset = useCallback(() => {
     if (mountedRef.current) {

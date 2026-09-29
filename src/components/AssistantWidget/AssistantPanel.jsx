@@ -144,9 +144,7 @@ export default function AssistantPanel({
       )}
 
       <form className="assistantInputRow" onSubmit={handleSend}>
-        {/* Merchant-only, and only where the platform can actually
-            decode a QR — same gating as TicketsList.jsx's own Scan
-            button. */}
+        {/* Merchants only, where QR decoding is supported. */}
         {!inSupport && merchantMode && scanSupported && (
           <button
             type="button"
@@ -166,10 +164,7 @@ export default function AssistantPanel({
           placeholder={placeholder}
           disabled={isSending}
           aria-label={inSupport ? "Your message" : "Your question"}
-          // Matches the server-side caps (the real enforcement):
-          // assistantAskSchema for the bot, supportMessageSchema for a
-          // person — without this, typing past the limit only showed
-          // up as a failed submit.
+          // Mirrors the server limits (assistantAskSchema, supportMessageSchema).
           maxLength={inSupport ? 2000 : 500}
         />
         <button

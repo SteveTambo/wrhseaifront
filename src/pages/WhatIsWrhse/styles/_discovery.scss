@@ -161,15 +161,7 @@
     background: linear-gradient(var(--color-accent), rgba(108, 60, 233, 0.15));
   }
 
-  // ------------------------------------------------ Mobile wallet hand-off
-  // The deeplink explainer under the flow: two mock phones with the link
-  // drawn between them — WRHSE in a phone browser on the left, the same
-  // page reopened inside the wallet on the right. Both are HTML and CSS
-  // like every other mock here, so neither ages against a wallet release.
-  //
-  // Rule that holds the diagram together: anything belonging to the wallet
-  // is in the wallet's colours (Phantom's lilac, Solflare's orange), and
-  // anything belonging to WRHSE stays in the page palette. That contrast
-  // is doing the explaining — it's what makes "you're inside Phantom now"
-  // legible without a caption.
+  // Mobile wallet hand-off diagram: WRHSE in a phone browser, then the same
+  // page inside the wallet. Wallet parts use the wallet's colours (Phantom
+  // lilac, Solflare orange); WRHSE parts use the page palette.
 }

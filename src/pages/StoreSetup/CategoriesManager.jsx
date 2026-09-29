@@ -18,10 +18,7 @@ import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { groupByArea } from "../../lib/groupByArea";
 import { queryClient } from "../../lib/queryClient";
 
-// Inline editor for an existing category's image — the create-time form
-// below only takes a plain pasted URL, with no way back into a category
-// once it exists. Opened per-row by the "Edit image" button; draft state
-// is local (not written until Save) so Cancel can discard it for free.
+// Edits an existing category's image. Draft is local until Save.
 function CategoryImageEditor({ category, onSave, onCancel, saving }) {
   const [img, setImg] = useState(category.img || "");
 
@@ -51,15 +48,8 @@ function CategoryImageEditor({ category, onSave, onCancel, saving }) {
   );
 }
 
-// Simple flat CRUD — categories/sub-categories are just a title each (plus
-// an optional image on categories), nothing as involved as the product
-// form. Kept on one page since a merchant sets these up once, rarely
-// revisits them, and the product form needs both lists to exist before it's
-// useful anyway.
-//
-// `areas` (categories only) turns on filing by area: grouped headings (see
-// lib/groupByArea.js), an area picker on the add form, and a per-row picker
-// to move one.
+// Simple CRUD for categories and sub-categories. `areas` (categories only)
+// enables grouping by area (lib/groupByArea.js) and area pickers.
 function EntitySection({
   label,
   itemLabel,
@@ -82,10 +72,8 @@ function EntitySection({
   const [img, setImg] = useState("");
   const [editingImageId, setEditingImageId] = useState(null);
   const [newAreaId, setNewAreaId] = useState(null);
-  // Reused across every retry of the SAME entry (a failed submit leaves
-  // title/img filled in, so a follow-up click is a retry, not a new
-  // entry) — see wrhseapi's lib/idempotentCreate.js. Only re-minted after
-  // a successful create, for the NEXT entry.
+  // Same key for every retry of this entry; replaced only after a successful
+  // create (see wrhseapi's lib/idempotentCreate.js).
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
   );
@@ -112,12 +100,8 @@ function EntitySection({
         idempotencyKey,
       );
     } catch {
-      // Left as-is on failure: the typed title/img survive so a retry
-      // reuses them, and idempotencyKey is only re-minted below on
-      // success — a follow-up click after a failure has to be a retry of
-      // THIS attempt, or the point of sending the same key at all is
-      // lost (see this component's own comment on idempotencyKey above).
-      // The error itself is already shown via the parent's Alert.
+      // Keep the typed values and key so the next click retries this entry.
+      // The parent's Alert shows the error.
       return;
     }
     setTitle("");
@@ -129,9 +113,7 @@ function EntitySection({
     try {
       await onUpdateImage(id, newImg);
     } catch {
-      // Editor stays open with the merchant's draft intact on failure —
-      // closing it here discarded the edit even though nothing had
-      // actually been saved (the error is shown via the parent's Alert).
+      // Keep the editor and draft open on failure.
       return;
     }
     setEditingImageId(null);
@@ -158,8 +140,7 @@ function EntitySection({
           <span>{item.title}</span>
         </div>
         <div className="storeSetupRowActions">
-          {/* Moving only means something with somewhere to move to: a
-              second area, or an unfiled category that needs a home. */}
+          {/* Only when there's somewhere to move it. */}
           {areaList.length > 0 &&
             (pickArea || !knownAreaIds.has(item.areaId)) && (
               <>
@@ -236,17 +217,14 @@ function EntitySection({
       </div>
 
       {items === null ? (
-        // A failed initial load previously left this spinning forever —
-        // items never leaves null once the fetch rejects, and nothing
-        // ever retried it. Guarded the same way OrdersList/TicketsList
-        // already guard their own equivalent spinners.
+        // Don't spin forever if the first load failed.
         !error && <CircularProgress size={28} />
       ) : groups ? (
         groups.map((group) => (
           <div className="storeSetupAreaGroup" key={group.key}>
             <h3 className="storeSetupAreaGroupHeading">{group.label}</h3>
-            {/* No area shows in all of the store's areas; an area the store
-                has left shows in none. Either way it's worth filing. */}
+            {/* Unfiled categories show in every area, or none if the store left
+                that area. Either way they should be filed. */}
             {group.unfiled && (
               <p className="storeSetupPanelDescription">
                 Move these into one of your store's areas so they show on the
@@ -312,17 +290,15 @@ function EntitySection({
   );
 }
 
-// onCategoriesChange (optional) fires with the current categories array
-// whenever it changes — lets a parent (the onboarding wizard) track "has
-// this tenant added at least one category yet" without a second fetch.
+// onCategoriesChange lets the setup wizard track whether any category
+// exists without fetching again.
 const CategoriesManager = ({ onCategoriesChange }) => {
   const { tenantSlug } = useStoreSession();
 
   const [categories, setCategories] = useState(null);
   const [subCategories, setSubCategories] = useState(null);
-  // The store's own areas, which its categories are filed under. [] when
-  // it has no profile yet (or it couldn't be loaded): filing is then off
-  // and the API decides, rather than the list never appearing.
+  // [] when there's no profile yet or it failed to load; filing is then off
+  // and the API decides.
   const [areas, setAreas] = useState(null);
   const [error, setError] = useState(null);
   const [creatingCategory, setCreatingCategory] = useState(false);
@@ -332,8 +308,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
   const [updatingCategoryImageId, setUpdatingCategoryImageId] = useState(null);
   const [movingCategoryId, setMovingCategoryId] = useState(null);
   const [recentlyMovedCategoryId, setRecentlyMovedCategoryId] = useState(null);
-  // One dialog serves both sections; `kind` says which list the pending row
-  // came from, and so which delete the confirm button should run.
+  // `kind` says which list the pending delete belongs to.
   const [pendingDelete, setPendingDelete] = useState(null);
 
   const loadCategories = () =>
@@ -369,19 +344,14 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       await loadCategories();
     } catch (err) {
       setError(err?.response?.data?.message || "Could not add that category.");
-      // Rethrown so EntitySection's handleAdd knows the create actually
-      // failed — it was swallowing this and clearing the merchant's
-      // typed title (and re-minting the idempotency key) as if every
-      // attempt had succeeded.
+      // Rethrow so handleAdd keeps the draft and key.
       throw err;
     } finally {
       setCreatingCategory(false);
     }
   };
 
-  // img is always sent as a string ("" to clear) — the backend field is
-  // nullable but its zod schema (categorySchema) validates a plain
-  // optional string, not string|null.
+  // Always a string ("" clears it); the API schema doesn't accept null.
   const handleUpdateCategoryImage = async (id, img) => {
     setUpdatingCategoryImageId(id);
     setError(null);
@@ -396,9 +366,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         err?.response?.data?.message ||
           "Could not update that category's image.",
       );
-      // Rethrown so EntitySection's handleImageSave knows the save
-      // failed — it was swallowing this and closing the inline editor
-      // as if it had saved, discarding the merchant's edit.
+      // Rethrow so the editor stays open.
       throw err;
     } finally {
       setUpdatingCategoryImageId(null);
@@ -437,8 +405,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       );
     } finally {
       setDeletingCategoryId(null);
-      // Closed either way — the error renders in the Alert above, which an
-      // open dialog would sit on top of.
+      // Close either way; the error shows in the Alert behind the dialog.
       setPendingDelete(null);
     }
   };
@@ -489,8 +456,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         label="Categories"
         itemLabel="category"
         description="How buyers browse your store, such as Sneakers and Hats. Each shows on the area page it's filed under."
-        // Held back until the areas arrive too, so the list doesn't redraw
-        // under headings a moment after appearing without them.
+        // Wait for areas too, so the list doesn't reflow under new headings.
         items={areas === null ? null : categories}
         error={error}
         onCreate={handleCreateCategory}

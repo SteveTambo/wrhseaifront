@@ -2,11 +2,8 @@
   scroll-margin-top: calc(var(--navTotalH, 64px) + 12px);
 }
 
-// Table columns get deliberate widths/alignment rather than leaving it to
-// browser auto-layout — that's what was producing the uneven spacing
-// (a wide gap before Edit/Delete, columns not lining up under their
-// headers). Numeric columns (Price, Quantity) are right-aligned, which
-// reads better for scanning a price list than left-aligned digits.
+// Fixed column widths so cells line up under their headers. Numbers are
+// right-aligned.
 .storeSetupTable {
   width: 100%;
   border-collapse: collapse;
@@ -135,31 +132,24 @@
     }
   }
 
-  // Edit image sits in this same row but isn't a destructive action —
-  // override the red the plain "button" rule above assumes by default
-  // (written for Delete, the only button this row originally had).
+  // Edit image isn't destructive, so undo the red meant for Delete.
   .storeSetupEditImageBtn {
     color: var(--color-ink);
   }
 }
 
-// Orders tab — reuses .storeSetupTable's column/hover/responsive rules;
-// this just adds the columns/content specific to an order row (order id +
-// item summary, customer + delivery address, status pill).
+// Orders tab: extends .storeSetupTable with order-specific columns.
 .storeSetupOrdersTable {
   .storeSetupOrderCol {
     width: 260px;
   }
 
-  // An order row's cells are stacked mini-blocks, not one line of text, so
-  // they need to sit at the top of the row rather than centred against the
-  // tallest neighbour.
+  // Cells are stacked blocks, so align to the top.
   td {
     vertical-align: top;
   }
 
-  // A UUID has no spaces to break at, so it blows past its fixed column
-  // width and shoves the status/actions columns off the panel.
+  // A UUID has no break points and would push the other columns out.
   .storeSetupTitleCol {
     white-space: normal;
     overflow-wrap: anywhere;
@@ -232,32 +222,13 @@
   }
 }
 
-// Below ~680px there's no longer room for 6 fixed table columns without
-// the actions column (Edit/Delete) getting pushed off-screen. Rebuild
-// each row as a stacked card instead of relying on horizontal scroll —
-// CSS-only (no markup/JS change beyond the data-label attributes already
-// on each <td>), using data-label to print each field's name inline via
-// ::before, the same "responsive table" idiom used industry-wide.
+// Below ~680px, render each row as a stacked card. data-label on each
+// <td> supplies the field name via ::before.
 @media (max-width: 680px) {
   .storeSetupTable {
-    // display: block on the table AND tbody, not just the rows. This is the
-    // half of the responsive-table idiom that was missing, and without it
-    // the rest of the rules below are laid out at the wrong width.
-    //
-    // `tbody tr { display: flex }` alone does not stop a <table> being a
-    // table: the table-layout algorithm still sizes the element from its
-    // cells' min-content, and both .storeSetupRowActions and
-    // .storeSetupTitleCol carry white-space: nowrap, which makes their
-    // min-content the full untruncated string. The table grew to ~700px
-    // inside a ~460px panel, so each row's flex line was laid out ~240px
-    // wider than the screen and every cell after the title — price,
-    // quantity, type, and both the Edit and Delete controls — sat off the
-    // right edge with no way to scroll to them. On a phone that made a
-    // merchant's own catalogue uneditable.
-    //
-    // Taking the table out of table layout entirely makes the rows plain
-    // flex containers constrained by the panel, which is what the wrapping
-    // below has always assumed.
+    // Take the table and tbody out of table layout. Otherwise the table
+    // sizes itself from the nowrap cells' min-content (~700px in a ~460px
+    // panel) and the Edit/Delete controls end up off-screen.
     display: block;
     width: 100%;
     table-layout: auto;
@@ -304,10 +275,7 @@
       flex: 1 1 auto;
       min-width: 0;
       width: auto;
-      // The base rule truncates the title to one line with an ellipsis,
-      // which suits a desktop column of fixed width. Here it is the only
-      // thing identifying which product the row's Edit and Delete act on,
-      // so let it wrap and show the whole name instead.
+      // The title is all that identifies the row here, so let it wrap.
       white-space: normal;
       overflow: visible;
       overflow-wrap: anywhere;
@@ -319,12 +287,8 @@
       width: auto;
     }
 
-    // Edit measured 24x18 and Delete 41x18 — roughly a third of the 48dp
-    // Android asks for, with a destructive action 17px from a benign one.
-    // Padding rather than a larger font: the row is a dense list and the
-    // labels should stay quiet, but the box you can actually hit has to be
-    // thumb-sized. The negative margin keeps the text optically aligned
-    // with the row despite the added padding.
+    // Pad the actions to thumb size without enlarging the text. The negative
+    // margin keeps the labels aligned.
     .storeSetupRowActions {
       gap: 4px;
       margin: 0 -10px;
@@ -346,9 +310,7 @@
       text-align: left;
     }
 
-    // Price/Quantity carry a data-label (set in ProductsList.jsx) so a
-    // stacked card still shows which number is which, now that the
-    // column header ("Price (USDC)"/"Quantity") is hidden.
+    // Show the field name now that the column header is hidden.
     td[data-label]:not([data-label=""])::before {
       content: attr(data-label) ": ";
       color: var(--color-ink-faint);
@@ -357,23 +319,15 @@
     }
   }
 
-  // The rule above collapses a row into a single horizontal line, which
-  // suits a product (thumb · title · price) but not an order: an order cell
-  // is itself a stack of several lines (id, date, items, tx / name, email,
-  // address), so laying those cells out side by side squeezes each into a
-  // sliver and pushes the row past the screen edge. Give orders their own
-  // card: full-width blocks for the order and customer details, then a
-  // footer line pairing the total with its status pill.
+  // Order cells are multi-line stacks, so orders get their own card layout:
+  // full-width details, then a footer with the total and status.
   .storeSetupTable.storeSetupOrdersTable {
     tbody tr {
       gap: 0;
       padding: 20px 0;
-      // Stretch, not centre, so the total and its status pill — which share
-      // the footer line at different text sizes — draw their top borders as
-      // one continuous rule rather than two offset segments.
+      // Stretch so the total and pill share one continuous top border.
       align-items: stretch;
-      // Darker than the hairlines dividing sections *within* a card, so the
-      // boundary between two orders reads as the stronger of the two.
+      // Stronger than the dividers within a card.
       border-bottom: 1px solid #e4e4e4;
 
       &:last-child {
@@ -389,9 +343,7 @@
       text-align: left;
     }
 
-    // Every field is self-evident here (a name, an address, a price next to
-    // its status pill), so the "Order:"/"Total:" prefixes the products card
-    // needs are just noise taking up a line each.
+    // Fields are self-explanatory here, so hide the labels.
     td[data-label]::before {
       content: none;
     }
@@ -408,8 +360,7 @@
       font-weight: 400;
     }
 
-    // The id is for support lookups, not scanning — keep it to one line and
-    // let the item summary below it be what the eye lands on.
+    // For support lookups; keep it to one line.
     .storeSetupOrderId {
       font-family: monospace;
       font-size: 12px;
@@ -427,8 +378,7 @@
       color: var(--color-ink);
     }
 
-    // Total and status share the footer line: the total pushed left, the
-    // pill hard right.
+    // Total on the left, status pill on the right.
     .storeSetupPriceCol,
     .storeSetupTypeCol {
       display: flex;
@@ -439,9 +389,7 @@
       border-top: 1px solid var(--color-surface-soft);
     }
 
-    // Grows to fill the gap up to the pill rather than pushing it there with
-    // an auto margin — an unoccupied gap would break the footer's top border
-    // into two visibly separate segments.
+    // Grow instead of using an auto margin, so the top border stays unbroken.
     .storeSetupPriceCol {
       flex: 1 1 auto;
       min-width: 0;
@@ -455,12 +403,8 @@
     }
   }
 
-  // Tickets need their own card for the same reason orders do: the ticket
-  // cell is a stack (event, name, email, code) and the status cell another
-  // (badge, redeemed time, History). Laid out as flex rows by the generic
-  // rule above, the name broke mid-word, the email split across lines, and
-  // the time ran straight into "History" with no gap. Now the details take
-  // the full width, stacked, with a status line beneath them.
+  // Ticket cells are stacks too, so tickets also get a card: details full
+  // width, status line underneath.
   .storeSetupTable.storeSetupTicketsTable {
     tbody tr {
       gap: 0;
@@ -476,13 +420,11 @@
 
     .storeSetupTitleCol {
       flex: 0 0 100%;
-      // Full width now, so a name or email only breaks if it truly doesn't
-      // fit a line, not wherever a narrow column happened to end.
+      // Break only when a name or email really doesn't fit.
       overflow-wrap: break-word;
     }
 
-    // The code is a single 22-character token with nothing to break at, so
-    // it keeps its break-anywhere.
+    // The code has no break points, so allow breaking anywhere.
     .ticketCode {
       overflow-wrap: anywhere;
     }
@@ -500,8 +442,7 @@
       margin: 0;
     }
 
-    // Pushed to the far end of the status line, and tall enough to hit
-    // with a thumb rather than only the 12px text.
+    // Pushed to the end, with a thumb-sized hit area.
     .ticketHistoryToggle {
       display: inline-flex;
       align-items: center;
@@ -509,9 +450,7 @@
       margin: 0 0 0 auto;
     }
 
-    // An opened history sits under its card as a block of its own. The
-    // card's divider moves below the history, so the history reads as part
-    // of its own ticket rather than the top of the next one.
+    // Move the divider below an open history so it belongs to its ticket.
     tbody tr:has(+ tr.ticketHistoryRow) {
       border-bottom: none;
       padding-bottom: 10px;

@@ -1,25 +1,13 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-// walletProviders.js
-//
-// Central registry for supported Solana wallet providers. Navbar.jsx
-// (connect/disconnect), Cart.jsx (transaction signing), and the mount-time
-// reconnect effect all import from here so there's a single source of
-// truth for "which wallet is the user currently using."
-//
-// To add another injected-provider wallet later (Backpack, Glow, etc.),
-// add an entry here — no changes needed elsewhere.
+// Registry of supported Solana wallets, shared by Navbar, Cart and the
+// reconnect-on-load logic. Add injected wallets (Backpack, Glow...) here.
 
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
 import { localStore } from "./lib/safeStorage";
 
-// True for a phone or tablet browser, including an installed home-screen
-// PWA -- NOT the native Android build, which talks to wallets through MWA.
-//
-// This matters because "no injected provider" means something different
-// here than on desktop. On desktop it means the extension isn't installed.
-// On mobile nothing ever injects window.phantom: there is no Phantom
-// extension for iOS Safari or Android Chrome, and none reaches a home-screen
-// app. The one mobile place it IS injected is Phantom's own in-app browser.
+// Phone or tablet browser, including an installed PWA, but not the
+// Android app (which uses MWA). Mobile browsers never have an injected
+// wallet except inside the wallet's own in-app browser.
 export function isMobileBrowser() {
   if (typeof navigator === "undefined") return false;
   if (isMwaAvailable()) return false;
@@ -29,25 +17,15 @@ export function isMobileBrowser() {
   return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
 
-// Phantom's "browse" universal link: opens `href` inside Phantom's in-app
-// browser, where window.phantom.solana is injected and the ordinary
-// connect/sign path below works unchanged. Both parts must be URL-encoded;
-// `ref` identifies this site to Phantom.
-//
-// Why this rather than Phantom's connect deeplink protocol: that protocol
-// round-trips through a redirect back to the site, and on iOS the redirect
-// lands in Safari -- whose storage is separate from an installed PWA's -- so
-// the session the PWA started is gone by the time the wallet answers. The
-// browse link has no return trip to lose.
+// Opens `href` in Phantom's in-app browser, where window.phantom.solana is
+// available. Used instead of the connect deeplink, whose redirect lands in
+// Safari on iOS and loses the PWA's session. Both parts must be URL-encoded.
 export function phantomBrowseUrl(href = window.location.href) {
   const { origin } = new URL(href);
   return `https://phantom.app/ul/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
 }
 
-// Solflare's equivalent: opens `href` inside Solflare's in-app browser,
-// where window.solflare is injected. Same encoding rules as Phantom's --
-// but note Solflare's path carries an extra `/v1/` segment that Phantom's
-// doesn't, so the two can't share a template.
+// Solflare's equivalent. Its path has an extra /v1/ segment.
 export function solflareBrowseUrl(href = window.location.href) {
   const { origin } = new URL(href);
   return `https://solflare.com/ul/v1/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
@@ -59,20 +37,16 @@ export const WALLET_PROVIDERS = {
     name: "Phantom",
     icon: "/img/phantom.png",
     downloadUrl: "https://phantom.app/",
-    // Phantom injects at window.phantom.solana (preferred) and also
-    // aliases window.solana when it's the only Solana wallet installed.
-    // This only ever exists in a real browser — never inside the native
-    // Android WebView — so it's naturally a no-op there.
+    // window.phantom.solana, or window.solana when Phantom is the only
+    // wallet. Never present in the Android WebView.
     getProvider: () => {
       if (typeof window === "undefined") return null;
       if (window?.phantom?.solana?.isPhantom) return window.phantom.solana;
       if (window?.solana?.isPhantom) return window.solana;
       return null;
     },
-    // On a mobile browser, where there is no extension to install, reopen
-    // the current page inside Phantom instead of sending the user to a
-    // download page for an app they very likely already have. The app
-    // itself is still required -- this link is what opens it.
+    // On mobile browsers, reopen this page inside Phantom rather than linking
+    // to a download.
     openInAppUrl: () => (isMobileBrowser() ? phantomBrowseUrl() : null),
   },
   solflare: {
@@ -93,32 +67,27 @@ export const WALLET_PROVIDERS = {
     id: "mwa",
     name: "Mobile Wallet",
     icon: "/img/phantom.png",
-    // Nothing to download/redirect to — connecting is what surfaces the
-    // OS's installed-wallet picker (Phantom, Solflare, etc. on-device).
+    // Connecting opens the OS wallet picker.
     downloadUrl: null,
-    // Only ever "available" on the native Android build — see mwaBridge.js.
+    // Only available in the Android app (mwaBridge.js).
     getProvider: () => (isMwaAvailable() ? getMwaProvider() : null),
   },
 };
 
-// Returns [{ ...providerConfig, installed: boolean }] for every wallet
-// registered for the CURRENT platform. The native Android build exposes
-// only MWA (there's no injected-extension equivalent inside a Capacitor
-// WebView); everywhere else exposes the desktop-style injected providers.
+// Wallets for the current platform with an `installed` flag. The Android
+// app only offers MWA; everywhere else gets injected wallets.
 export function listWalletProviders() {
   const ids = isMwaAvailable() ? ["mwa"] : ["phantom", "solflare"];
   return ids.map((id) => {
     const w = WALLET_PROVIDERS[id];
     const installed = !!w.getProvider();
-    // Only when there is nothing injected: inside Phantom's own browser the
-    // provider is present, and the normal "Detected" path takes over.
+    // Not needed inside Phantom's browser, where the provider is present.
     const canOpenInApp = !installed && !!w.openInAppUrl?.();
     return { ...w, installed, canOpenInApp };
   });
 }
 
-// Persist which wallet the user picked, so a page refresh (or Cart.jsx,
-// in a different component) knows which injected provider to talk to.
+// Remember the chosen wallet across reloads and components.
 export function setStoredWalletId(id) {
   localStore.set("walletProviderId", id);
 }
@@ -132,29 +101,21 @@ export function clearStoredWallet() {
   localStore.remove("walletAddress");
 }
 
-// The function Cart.jsx (and Navbar's reconnect-on-mount) should call
-// instead of reading window.solana directly. Returns null if no
-// previously-connected provider is available/installed.
+// Use this instead of window.solana. null if the saved wallet isn't
+// available.
 export function getActiveProvider() {
   const id = getStoredWalletId();
   if (!id || !WALLET_PROVIDERS[id]) return null;
   return WALLET_PROVIDERS[id].getProvider();
 }
 
-// The ONLY place a wallet-connect prompt should ever be triggered on behalf
-// of the user rather than in direct response to them tapping "Connect
-// Wallet" — i.e. right before an action (checkout) that actually requires a
-// signature. Returns the live provider with a matching publicKey, or throws
-// if the user needs to pick a wallet from scratch.
+// Connect right before an action that needs a signature (checkout).
+// Returns the provider for the expected address, or throws if the user
+// has to pick a wallet.
 //
-// Note: provider.connect() is NOT silent for every provider. Browser
-// extensions (Phantom/Solflare) respect { onlyIfTrusted: true } and fail
-// quietly if not previously approved. The native Mobile Wallet Adapter
-// (mwa) has no silent mode at all — calling connect() always surfaces the
-// OS wallet picker/approval screen. That's fine here, because this helper
-// is only called at the moment a wallet is actually needed (checkout), not
-// on every page load — see Navbar.jsx's mount-time reconnect effect, which
-// deliberately does NOT call this for mwa for exactly that reason.
+// Extensions honour { onlyIfTrusted: true } and stay silent, but MWA
+// always shows the wallet picker. That's why this runs at checkout and
+// Navbar's reconnect-on-load skips MWA.
 export async function ensureConnected(walletId, expectedAddress) {
   const walletConfig = WALLET_PROVIDERS[walletId];
   const provider = walletConfig?.getProvider();

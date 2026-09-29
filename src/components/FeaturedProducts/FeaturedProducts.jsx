@@ -15,21 +15,12 @@ import { Link } from "react-router-dom";
 // scroller at desktop width so the row doesn't look truncated.
 const PLACEHOLDER_COUNT = 4;
 
-// One homepage row of products, as a swipeable carousel.
+// A homepage product row as a swipeable carousel. `query` goes straight
+// to /products (e.g. { type: "featured" } or { eventStage: "any" }).
 //
-// `query` is passed straight to /products, so a row is defined by whatever
-// that endpoint can already filter on: `{ type: "featured" }` for the
-// merchandising rows, `{ eventStage: "any" }` for events. Heading and
-// blurb are props because they were hardcoded to a merchandise pitch and
-// an `{type} products` heading, which read as "events products" the
-// moment a third row existed.
-//
-// Swiping is native overflow scrolling with CSS scroll-snap rather than a
-// drag handler: it gets momentum, the right rubber-banding and
-// accessibility for free, and it cannot fight the page's own vertical
-// scroll the way a JS drag implementation does on a touch screen. The
-// arrows are the pointer-device equivalent and are hidden where there is
-// nothing to scroll to.
+// Native scrolling with scroll-snap rather than a JS drag, so momentum and
+// accessibility work and it can't fight vertical scrolling on touch. The
+// arrows are for pointer devices and hide when there's nothing to scroll.
 const FeaturedProducts = ({
   title,
   description,

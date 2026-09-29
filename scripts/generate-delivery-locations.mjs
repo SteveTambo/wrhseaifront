@@ -1,20 +1,13 @@
-// Regenerates public/delivery-locations/<country>.json — the province/city
-// data checkout reads on demand for the buyer's detected country.
+// Regenerates public/delivery-locations/<country>.json, the province and
+// city data checkout loads for the buyer's country.
 //
-// This exists because the previous version of this dataset was generated
-// once, by hand, from a script that was never committed (see the file's own
-// comment: "see git history for the generator script" — it isn't there).
-// Adding a market then meant reconstructing the generator from the shape of
-// the output. Committing it makes the dataset reproducible instead.
-//
-// Run after changing SERVED_COUNTRIES below:
+// After changing SERVED_COUNTRIES:
 //
 //     node scripts/generate-delivery-locations.mjs
 //
-// Then mirror the same list into wrhseapi's lib/servedCountries.js. The two
-// repos share no package, so that step is manual and is the one thing that
-// silently breaks this change — a country the client offers but the API
-// doesn't serve fails validation at order time, not at checkout.
+// Then copy the list into wrhseapi's lib/servedCountries.js by hand. If
+// they differ, orders from the extra countries fail validation at order
+// time.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -38,8 +31,7 @@ const SERVED_COUNTRIES = [
   "AU", // Australia
   "SG", // Singapore
 
-  // EU under MiCA — harmonised since 2024/25, so these come as a bloc
-  // rather than as separate country-by-country judgements.
+  // EU under MiCA, harmonised as a bloc.
   "DE", // Germany
   "NL", // Netherlands
   "IE", // Ireland
@@ -48,9 +40,8 @@ const SERVED_COUNTRIES = [
   "FR", // France
   "CH", // Switzerland (not EU, but the friendliest regime in Europe)
 
-  // The delivery corridor our existing merchants can actually serve. Least
-  // glamorous of the additions and probably the highest-converting: sellers
-  // are in KE and NG, and these are the buyers they can reach at sane cost.
+  // Delivery corridor our Kenyan and Nigerian sellers can reach at
+  // reasonable cost.
   "GH", // Ghana
   "UG", // Uganda
   "TZ", // Tanzania
@@ -60,11 +51,9 @@ const SERVED_COUNTRIES = [
   "BR", // Brazil
 ];
 
-// Deliberately NOT included, despite high crypto adoption: TR, ID, VN and
-// CN all permit holding crypto but restrict or ban paying for goods with
-// it, which is exactly what this marketplace does. IN is legal but taxed at
-// 30% + 1% TDS. AR has enormous stablecoin use but import customs that make
-// physical goods impractical. Revisit any of these on evidence, not vibes.
+// Not included despite high crypto use: TR, ID, VN and CN restrict paying
+// for goods with crypto; IN taxes it at 30% + 1% TDS; AR customs make
+// physical imports impractical. Revisit with evidence.
 
 const data = {};
 
@@ -98,18 +87,9 @@ const locationsDir = path.join(
   "delivery-locations",
 );
 
-// Two files on purpose.
-//
-// Only checkout's delivery step needs states and cities, and that blob is
-// ~900KB — but three places need nothing more than "which countries, and
-// what are they called": the What is WRHSE page, the store profile form's
-// shipping selector, and checkout's own "we don't deliver there" message.
-// One combined file meant all three parsed the whole thing on load, inside
-// an Android WebView, on every cold start.
-//
-// So: names here (a couple of KB, imported statically), and one standalone
-// JSON document per country. Vite copies public/ unchanged, which keeps the
-// 900KB dataset out of JavaScript and lets checkout fetch only one market.
+// Two outputs: country names (small, imported statically) and one JSON
+// file per country with states and cities (~900KB total, fetched on
+// demand). Most screens only need the names.
 rmSync(locationsDir, { recursive: true, force: true });
 mkdirSync(locationsDir, { recursive: true });
 for (const [code, location] of Object.entries(data)) {

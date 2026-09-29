@@ -15,8 +15,7 @@
     position: relative;
     overflow: hidden;
 
-    // Faint diagonal hairline texture — keeps the panel from reading as a
-    // flat, empty block without depending on a product photo's crop.
+    // Faint diagonal texture so the panel isn't a flat block.
     &::before {
       content: "";
       position: absolute;

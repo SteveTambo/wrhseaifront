@@ -41,10 +41,20 @@ const catalogItemSchema = z.object({
   unitPriceUsdc: z.number().finite().nonnegative(),
 });
 
+const builtTransactionSchema = z
+  .object({
+    orderId: z.string().min(1),
+    transaction: z.string().min(1),
+    blockhash: z.string().optional(),
+    lastValidBlockHeight: z.union([z.number(), z.string()]).optional(),
+  })
+  .loose();
+
 export const paymentIntentResponseSchema = z
   .object({
     intentId: z.string().trim().min(1),
     checkoutToken: z.string().min(1).optional(),
+    builtTransaction: builtTransactionSchema.optional(),
     breakdown: breakdownSchema.optional(),
     catalogItems: z.array(catalogItemSchema).optional(),
   })
@@ -58,6 +68,7 @@ export interface CreatePaymentIntentInput {
   paymentMethod?: "HBX" | "USDC";
   merchantReference?: string;
   idempotencyKey?: string;
+  walletAddress?: string;
 }
 
 const client = axios.create({ timeout: 20000 });
@@ -69,6 +80,7 @@ export async function createPaymentIntent({
   paymentMethod = "USDC",
   merchantReference,
   idempotencyKey,
+  walletAddress,
 }: CreatePaymentIntentInput): Promise<PaymentIntentResponse> {
   const url = getCreateIntentUrl();
   if (!url) {
@@ -84,6 +96,7 @@ export async function createPaymentIntent({
     paymentMethod,
     merchantReference,
     idempotencyKey,
+    walletAddress,
   };
   const { data } = await client.post(url, request);
 

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Connection } from "@solana/web3.js";
 import { signSendConfirm } from "../lib/signSendConfirm";
+import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import {
   clearPendingPayment,
   readPendingPayment,
@@ -28,6 +29,7 @@ const solanaConnection = new Connection(solanaRpc, {
 });
 
 export default function useIntentPayment() {
+  const builtTransactionRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const submissionRef = useRef(false);
@@ -35,13 +37,12 @@ export default function useIntentPayment() {
   useEffect(() => {
     const pending = readPendingPayment("intent");
     if (!pending?.intentId || !pending?.signature) return;
-    makePaymentsRequest
-      .post("/webthree/verify-payment", {
-        intentId: pending.intentId,
-        signature: pending.signature,
-        walletAddress: pending.walletAddress,
-        paymentMethod: pending.paymentMethod,
-      })
+    verifyPaymentWithRetry({
+      intentId: pending.intentId,
+      signature: pending.signature,
+      walletAddress: pending.walletAddress,
+      paymentMethod: pending.paymentMethod,
+    })
       .then((response) => {
         if (response.data?.success) {
           clearPendingPayment("intent");
@@ -100,26 +101,35 @@ export default function useIntentPayment() {
     }
 
     try {
-      const buildRes = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        {
-          intentId,
-          walletAddress,
-          paymentMethod,
-          feeMode: "buyer",
-        },
-      );
+      let built = builtTransactionRef.current;
+      const reusedBuild = built?.intentId === intentId;
+      if (!reusedBuild) {
+        const buildRes = await makePaymentsRequest.post(
+          "/webthree/build-payment-transaction",
+          {
+            intentId,
+            walletAddress,
+            paymentMethod,
+            feeMode: "buyer",
+          },
+        );
+        built = { intentId, ...buildRes.data, freshBlockhash: true };
+        builtTransactionRef.current = built;
+      }
       const {
         transaction: serializedTransaction,
         blockhash,
         lastValidBlockHeight,
-      } = buildRes.data;
+      } = built;
+      const useInitialBlockhash = built.freshBlockhash === true;
+      built.freshBlockhash = false;
       const result = await signSendConfirm(
         solanaConnection,
         provider,
         serializedTransaction,
         {
           initialBlockhash:
+            useInitialBlockhash &&
             typeof blockhash === "string" &&
             Number.isFinite(Number(lastValidBlockHeight))
               ? {
@@ -140,16 +150,14 @@ export default function useIntentPayment() {
       );
       const { signature } = result;
       confirmationUnknown = !result.confirmed;
+      builtTransactionRef.current = null;
 
-      const verifyRes = await makePaymentsRequest.post(
-        "/webthree/verify-payment",
-        {
-          intentId,
-          signature,
-          walletAddress,
-          paymentMethod,
-        },
-      );
+      const verifyRes = await verifyPaymentWithRetry({
+        intentId,
+        signature,
+        walletAddress,
+        paymentMethod,
+      });
       if (!verifyRes.data?.success) {
         setError(
           confirmationUnknown

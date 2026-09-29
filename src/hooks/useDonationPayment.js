@@ -79,7 +79,7 @@ export default function useDonationPayment({
     checkoutTokenRef.current = null;
   };
 
-  const ensureIntentAndEligibility = async (walletAddress) => {
+  const ensurePaymentIntent = async () => {
     try {
       let currentIntentId = intentId;
       if (!currentIntentId) {
@@ -108,14 +108,8 @@ export default function useDonationPayment({
         setIntentId(currentIntentId);
       }
 
-      const response = await makePaymentsRequest.get(
-        "/webthree/check-aml-eligibility",
-        { params: { intentId: currentIntentId, wallet: walletAddress } },
-      );
-      if (!response.data?.eligible) {
-        showError("This wallet is not eligible to complete this transaction.");
-        return null;
-      }
+      // build-payment-transaction performs the authoritative AML check. Do
+      // not make a second intent lookup and screening request before it.
       return currentIntentId;
     } catch (err) {
       showError(getPaymentErrorMessage(err));
@@ -199,7 +193,7 @@ export default function useDonationPayment({
         commitment: "confirmed",
         wsEndpoint: getSolanaWsEndpoint(solanaRpc),
       });
-      const currentIntentId = await ensureIntentAndEligibility(walletAddress);
+      const currentIntentId = await ensurePaymentIntent();
       if (!currentIntentId) return false;
 
       const buildResponse = await makePaymentsRequest.post(
@@ -211,14 +205,26 @@ export default function useDonationPayment({
           feeMode: "buyer",
         },
       );
-      const { orderId, transaction: serializedTransaction } =
-        buildResponse.data;
+      const {
+        orderId,
+        transaction: serializedTransaction,
+        blockhash,
+        lastValidBlockHeight,
+      } = buildResponse.data;
 
       const result = await signSendConfirm(
         solanaConnection,
         provider,
         serializedTransaction,
         {
+          initialBlockhash:
+            typeof blockhash === "string" &&
+            Number.isFinite(Number(lastValidBlockHeight))
+              ? {
+                  blockhash,
+                  lastValidBlockHeight: Number(lastValidBlockHeight),
+                }
+              : undefined,
           onSignature: (signature) =>
             savePendingPayment("donation", {
               intentId: currentIntentId,

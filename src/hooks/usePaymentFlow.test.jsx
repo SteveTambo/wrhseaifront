@@ -110,7 +110,19 @@ afterEach(() => {
 
 describe("usePaymentFlow", () => {
   it("creates a new intent if the cart changes before a retry", async () => {
-    mocks.get.mockResolvedValue({ data: { eligible: false } });
+    mocks.post.mockReset();
+    mocks.post
+      .mockRejectedValueOnce({
+        response: {
+          status: 403,
+          config: { url: "/webthree/build-payment-transaction" },
+          data: { error: { message: "This wallet is not eligible." } },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { orderId: "order-2", transaction: "dHhy" },
+      })
+      .mockResolvedValueOnce({ data: { success: true } });
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
     });
@@ -173,7 +185,7 @@ describe("usePaymentFlow", () => {
     );
 
     expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
-    expect(mocks.get).toHaveBeenCalledTimes(1);
+    expect(mocks.get).not.toHaveBeenCalled();
   });
 
   it("requests a wallet balance refresh after payment verification", async () => {

@@ -109,12 +109,24 @@ export default function useIntentPayment() {
           feeMode: "buyer",
         },
       );
-      const { transaction: serializedTransaction } = buildRes.data;
+      const {
+        transaction: serializedTransaction,
+        blockhash,
+        lastValidBlockHeight,
+      } = buildRes.data;
       const result = await signSendConfirm(
         solanaConnection,
         provider,
         serializedTransaction,
         {
+          initialBlockhash:
+            typeof blockhash === "string" &&
+            Number.isFinite(Number(lastValidBlockHeight))
+              ? {
+                  blockhash,
+                  lastValidBlockHeight: Number(lastValidBlockHeight),
+                }
+              : undefined,
           onSignature: (signature) =>
             savePendingPayment("intent", {
               intentId,

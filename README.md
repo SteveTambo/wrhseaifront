@@ -35,10 +35,12 @@ funds never pass through an account WRHSE controls.
 The full flow is documented above `handlePayment` in
 `src/components/Cart/Cart.jsx`.
 
-Public store applications use a separate fixed 15 USDC payment intent. The
-merchant dashboard obtains that intent from wrhseapi, signs the buyer-paid
-transaction in the connected wallet, and only then submits the public-store
-profile change. The WRHSE IVANA tenant key is server-only in wrhseapi.
+Public stores pay a fixed 150 USDC annual fee through a separate payment
+intent. The merchant dashboard obtains that intent from wrhseapi, signs the
+buyer-paid transaction in the connected wallet, and only then submits the
+public-store profile change. Each payment buys a year of listing; a store can
+renew in the last 30 days of its year, and one that doesn't is made private
+until it pays again. The WRHSE IVANA tenant key is server-only in wrhseapi.
 
 Wallets are reached three ways: browser extensions on desktop, "Open in
 Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),

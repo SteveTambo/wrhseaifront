@@ -9,6 +9,13 @@
 // expired token, password change, deleted account). attachSessionExpiry()
 // adds an interceptor that passes them to the handler registered in
 // main.jsx. Other 401/403s are left to the caller.
+//
+// A request can opt out with `keepSessionOnExpiry: true` in its axios
+// config. That is for optional calls that only add to a page, like the store
+// page's "is this your store?" check: a signed-in flag without a cookie (an
+// in-app browser that doesn't send it) should mean no owner controls, not
+// being signed out of a page anyone can browse. Anything that needs the
+// session still ends it on its own failure.
 
 export const SESSION_ENDED = "SESSION_ENDED";
 
@@ -29,9 +36,15 @@ export function isSessionEnded(error) {
 
 /** @param {{ interceptors: { response: { use: Function } } }} client */
 export function attachSessionExpiry(client) {
-  /** @type {(error: { response?: { data?: { code?: string } } }) => Promise<never>} */
+  /** @type {(error: { config?: { keepSessionOnExpiry?: boolean }, response?: { data?: { code?: string } } }) => Promise<never>} */
   const handleError = (error) => {
-    if (isSessionEnded(error) && handler) handler();
+    if (
+      isSessionEnded(error) &&
+      !error.config?.keepSessionOnExpiry &&
+      handler
+    ) {
+      handler();
+    }
     // The caller still gets the rejection, so its own loading state ends.
     return Promise.reject(error);
   };

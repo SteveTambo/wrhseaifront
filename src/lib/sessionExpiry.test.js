@@ -85,6 +85,20 @@ describe("session expiry", () => {
     expect(ended).not.toHaveBeenCalled();
   });
 
+  it("keeps the user signed in when the request opted out, and still rejects", async () => {
+    const client = clientAnswering(401, {
+      message: "Not Authenticated!",
+      code: SESSION_ENDED,
+    });
+    await expect(
+      client.get("/stores/me/mine", { keepSessionOnExpiry: true }),
+    ).rejects.toBeInstanceOf(AxiosError);
+    expect(ended).not.toHaveBeenCalled();
+    // The opt-out is per request: the next call without it still signs out.
+    await expect(client.get("/orders/mine")).rejects.toBeTruthy();
+    expect(ended).toHaveBeenCalledTimes(1);
+  });
+
   it("recognises an ended session from the error alone", () => {
     expect(
       isSessionEnded({ response: { data: { code: SESSION_ENDED } } }),

@@ -1,11 +1,12 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import MusicNoteIcon from "@mui/icons-material/MusicNote";
 
+import { sendContactMessage } from "../../api/contactApi";
 import { showToast } from "../../lib/toastStore";
 
 const Contact = () => {
@@ -20,36 +21,35 @@ const Contact = () => {
     });
   };
 
-  const encode = (data) => {
-    return Object.keys(data)
-      .map(
-        (key) => encodeURIComponent(key) + "=" + encodeURIComponent(data[key]),
-      )
-      .join("&");
-  };
+  // There is no newsletter service behind this site (the form used to post
+  // to Netlify Forms, which this Cloudflare Worker deployment doesn't have,
+  // so it got a 405 and still reported success). Sign-ups go to the team
+  // through the contact endpoint, which emails them. One key per address
+  // keeps a resend from arriving twice.
+  const attemptRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const email = formData.email.trim();
+    if (attemptRef.current?.email !== email) {
+      attemptRef.current = { email, key: crypto.randomUUID() };
+    }
 
     try {
-      await fetch("/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: encode({
-          "form-name": "newsletter",
-          ...formData,
-        }),
+      await sendContactMessage({
+        name: "Mailing list sign-up",
+        email,
+        message: `Please add ${email} to the WRHSE mailing list.`,
+        idempotencyKey: attemptRef.current.key,
       });
-
+      attemptRef.current = null;
       showToast("Successfully joined our mailing list!", "success");
-
-      setFormData({
-        email: "",
-      });
-    } catch {
-      showToast("Submission failed. Please try again.", "error");
+      setFormData({ email: "" });
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "Submission failed. Please try again.",
+        "error",
+      );
     }
   };
 
@@ -59,15 +59,7 @@ const Contact = () => {
       <div className="wrapper">
         {" "}
         <span>JOIN OUR MAILING LIST:</span>
-        <form
-          name="newsletter"
-          method="POST"
-          data-netlify="true"
-          onSubmit={handleSubmit}
-          className="mail"
-        >
-          <input type="hidden" name="form-name" value="newsletter" />
-
+        <form name="newsletter" onSubmit={handleSubmit} className="mail">
           <input
             type="email"
             name="email"

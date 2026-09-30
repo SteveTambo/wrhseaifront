@@ -1,5 +1,5 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Connection } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
@@ -9,12 +9,8 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
-import { recoverPendingPayment } from "../lib/recoverPendingPayment";
-import {
-  clearPendingPayment,
-  readPendingPayment,
-  savePendingPayment,
-} from "../lib/pendingPayment";
+import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
+import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import {
   getSolanaClusterConfig,
   getSolanaWsEndpoint,
@@ -47,47 +43,26 @@ export default function useDonationPayment({
   const builtTransactionRef = useRef(null);
   const submissionRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    let checking = false;
-    const check = async () => {
-      if (checking || submissionRef.current || !readPendingPayment("donation"))
-        return;
-      checking = true;
-      try {
-        const state = await recoverPendingPayment("donation");
-        if (!active || submissionRef.current) return;
-        if (state === "completed") {
-          requestWalletBalanceRefresh();
-          setError(
-            "Your previous payment completed. Check your donations before paying again.",
-          );
-        } else if (state === "expired" || state === "failed") {
-          setIntentId(null);
-          idempotencyKeyRef.current = null;
-          checkoutTokenRef.current = null;
-          intentFingerprintRef.current = null;
-          builtTransactionRef.current = null;
-          setError(
-            "The previous transaction did not complete. You can try paying again.",
-          );
-        }
-      } finally {
-        checking = false;
-      }
-    };
-    void check();
-    const timer = setInterval(() => void check(), 15_000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
-
   const showError = (message) => {
     setError(message);
     showToast(message, "error");
   };
+
+  const checkBeforePaying = usePendingPaymentRecovery({
+    flow: "donation",
+    submissionRef,
+    completedMessage:
+      "Your previous payment completed. Check your donations before paying again.",
+    onDiscard: () => {
+      setIntentId(null);
+      idempotencyKeyRef.current = null;
+      checkoutTokenRef.current = null;
+      intentFingerprintRef.current = null;
+      builtTransactionRef.current = null;
+    },
+    setError,
+    showError,
+  });
 
   const reset = () => {
     setError(null);
@@ -229,33 +204,7 @@ export default function useDonationPayment({
   };
 
   const pay = async (walletAddress) => {
-    if (readPendingPayment("donation")) {
-      const recovery = await recoverPendingPayment("donation");
-      if (recovery === "expired" || recovery === "failed") {
-        setIntentId(null);
-        idempotencyKeyRef.current = null;
-        checkoutTokenRef.current = null;
-        intentFingerprintRef.current = null;
-        builtTransactionRef.current = null;
-        showError(
-          "The previous transaction did not complete. You can try paying again.",
-        );
-        return false;
-      }
-      if (recovery === "completed") {
-        requestWalletBalanceRefresh();
-        showError(
-          "Your previous payment completed. Check your donations before paying again.",
-        );
-        return false;
-      }
-      if (recovery !== "none") {
-        showError(
-          "A previous payment is still being checked. Please wait before trying again.",
-        );
-        return false;
-      }
-    }
+    if (!(await checkBeforePaying())) return false;
     const formError = validateForm();
     if (formError) {
       showError(formError);

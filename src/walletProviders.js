@@ -3,7 +3,7 @@
 // reconnect-on-load logic. Add injected wallets (Backpack, Glow...) here.
 
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
-import { localStore } from "./lib/safeStorage";
+import { localStore, sessionStore } from "./lib/safeStorage";
 
 // Phone or tablet browser, including an installed PWA, but not the
 // Android app (which uses MWA). Mobile browsers never have an injected
@@ -96,9 +96,35 @@ export function getStoredWalletId() {
   return localStore.get("walletProviderId");
 }
 
+// The address ties a person to an on-chain identity, so it is kept for the
+// tab only. The provider id (above) is enough to reconnect an extension
+// wallet silently in a new session. The one exception is the Android mobile
+// wallet adapter, which cannot reconnect without a saved address and whose
+// WebView loses sessionStorage between launches.
+export function saveWalletAddress(address) {
+  sessionStore.set("walletAddress", address);
+  if (getStoredWalletId() === "mwa") localStore.set("walletAddress", address);
+  else localStore.remove("walletAddress");
+}
+
+export function readSavedWalletAddress() {
+  const tabAddress = sessionStore.get("walletAddress");
+  if (tabAddress) return tabAddress;
+  if (getStoredWalletId() === "mwa") return localStore.get("walletAddress");
+  // Saved by an earlier version: drop it rather than keep it around.
+  localStore.remove("walletAddress");
+  return null;
+}
+
+export function clearSavedWalletAddress() {
+  localStore.remove("walletAddress");
+  sessionStore.remove("walletAddress");
+}
+
 export function clearStoredWallet() {
   localStore.remove("walletProviderId");
   localStore.remove("walletAddress");
+  sessionStore.remove("walletAddress");
 }
 
 // Use this instead of window.solana. null if the saved wallet isn't

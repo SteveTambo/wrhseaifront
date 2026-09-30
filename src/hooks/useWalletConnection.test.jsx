@@ -35,12 +35,15 @@ vi.mock("../lib/native", () => ({
   openExternal: vi.fn(),
   tapFeedback: vi.fn(),
 }));
-vi.mock("../lib/safeStorage", () => ({ localStore: mocks.localStore }));
 vi.mock("../walletProviders", () => ({
   WALLET_PROVIDERS: {
     phantom: { getProvider: () => mocks.provider },
   },
   clearStoredWallet: mocks.clearStoredWallet,
+  clearSavedWalletAddress: () => mocks.localStore.remove("walletAddress"),
+  readSavedWalletAddress: () => mocks.localStore.get("walletAddress"),
+  saveWalletAddress: (address) =>
+    mocks.localStore.set("walletAddress", address),
   getStoredWalletId: mocks.getStoredWalletId,
   setStoredWalletId: mocks.setStoredWalletId,
 }));

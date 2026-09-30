@@ -15,13 +15,16 @@ import {
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 
-const persistConfig = {
+export const persistConfig = {
   key: "root",
   version: 1,
   storage,
-  // Cart contents and the public wallet address are useful across reloads.
-  // Auth details remain in the in-memory store and the server-managed cookie.
-  whitelist: ["cart", "wallet"],
+  // Cart contents are useful across reloads. The wallet address is not
+  // persisted: it links a person to an on-chain identity, so it lives only for
+  // the tab (see saveWalletAddress in walletProviders.js) and is re-read from
+  // the wallet. Auth details remain in the in-memory store and the
+  // server-managed cookie.
+  whitelist: ["cart"],
 };
 
 export const rootReducer = combineReducers({

@@ -310,6 +310,10 @@ describe("Store", () => {
     await waitFor(() =>
       expect(screen.getByTestId("can-add-category")).toHaveTextContent("true"),
     );
+    // The owner check must not sign a visitor out if their session is gone.
+    expect(mocks.fetchMyStoreProfile).toHaveBeenCalledWith({
+      keepSession: true,
+    });
 
     mocks.fetchMyStoreProfile.mockResolvedValue({
       tenantSlug: "my-other-store",

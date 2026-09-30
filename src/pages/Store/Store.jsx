@@ -91,7 +91,9 @@ const Store = () => {
 
   const ownStoreQuery = useQuery({
     queryKey: ["my-store-profile-for-store-owner-check"],
-    queryFn: fetchMyStoreProfile,
+    // Only adds owner controls. A missing cookie here (an in-app browser,
+    // say) must not sign the user out of a page anyone can browse.
+    queryFn: () => fetchMyStoreProfile({ keepSession: true }),
     enabled: Boolean(isAuthenticated && store?.tenantSlug),
     retry: false,
   });

@@ -33,9 +33,23 @@ describe("storeProfileApi response contracts", () => {
     await expect(fetchMyStoreProfile()).resolves.toBeNull();
   });
 
+  it("only opts out of the sign-out on request", async () => {
+    mocks.get.mockResolvedValue({ data: { data: null } });
+
+    await fetchMyStoreProfile();
+    expect(mocks.get).toHaveBeenLastCalledWith("/stores/me/mine", undefined);
+
+    await fetchMyStoreProfile({ keepSession: true });
+    expect(mocks.get).toHaveBeenLastCalledWith("/stores/me/mine", {
+      keepSessionOnExpiry: true,
+    });
+  });
+
   it("preserves profile extension fields and sends the legacy area alias", async () => {
     mocks.put.mockResolvedValue({
-      data: { data: { name: "Shop", tenantSlug: "shop", reviewStatus: "PENDING" } },
+      data: {
+        data: { name: "Shop", tenantSlug: "shop", reviewStatus: "PENDING" },
+      },
     });
 
     await expect(

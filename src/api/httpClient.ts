@@ -4,6 +4,14 @@ import { attachSessionExpiry } from "../lib/sessionExpiry";
 import { attachIdempotentRetry } from "../lib/httpRetry";
 import { attachApiErrorNormalizer } from "../lib/apiError";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    // Skip the sign-out that a SESSION_ENDED reply normally causes
+    // (lib/sessionExpiry.js). For optional, page-enhancing calls only.
+    keepSessionOnExpiry?: boolean;
+  }
+}
+
 // The axios client for wrhseapi. makeRequest and writeClient are aliases
 // kept for existing imports and mocks.
 //

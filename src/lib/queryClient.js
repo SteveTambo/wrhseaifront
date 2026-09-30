@@ -15,7 +15,14 @@ export const queryClient = new QueryClient({
       // they change, while reconnect/resume still refreshes stale data.
       staleTime: 60_000,
       gcTime: 10 * 60_000,
-      retry: 1,
+      // One retry, unless the request already waited for a sleeping server
+      // (httpRetry.js); that has had its full chance.
+      retry: (failureCount, error) =>
+        failureCount < 1 &&
+        !(
+          /** @type {{ config?: { _waking?: boolean } }} */ (error).config
+            ?._waking
+        ),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
     },

@@ -39,9 +39,9 @@ const deliveryAddressOf = (o) =>
     .filter(Boolean)
     .join(", ");
 
-// Order list and collection counter. Orders are only marked delivered by
-// scanning the buyer's collection QR, which proves the buyer was there, so
-// there's no manual "delivered" button.
+// Order list and collection counter. Scanning the buyer's collection QR is
+// the normal way to mark an order delivered, since it proves the buyer was
+// there. "Mark delivered" is a confirmed manual fallback, recorded as such.
 const OrdersList = () => {
   const currentUser = useSelector(selectCurrentUser);
   const queryClient = useQueryClient();

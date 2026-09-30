@@ -69,9 +69,11 @@ describe("TicketsList", () => {
       </Provider>,
     );
 
-  const ticket = (code, customerName) => ({
-    id: code,
-    code,
+  // Rows carry a short ref, never the ticket code (see lib/scanSecrets.ts in
+  // wrhseapi).
+  const ticket = (ref, customerName) => ({
+    id: ref,
+    ref,
     customerName,
     productTitle: "Launch night",
     status: "VALID",
@@ -91,7 +93,7 @@ describe("TicketsList", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-    expect(await screen.findByText("TKT-1")).toBeInTheDocument();
+    expect(await screen.findByText("Ref TKT-1")).toBeInTheDocument();
     expect(
       screen.queryByText(/Tickets couldn't be loaded right now/i),
     ).not.toBeInTheDocument();
@@ -114,12 +116,12 @@ describe("TicketsList", () => {
     fireEvent.change(screen.getByLabelText("Search tickets"), {
       target: { value: "grace" },
     });
-    expect(await screen.findByText("TKT-NEW")).toBeInTheDocument();
+    expect(await screen.findByText("Ref TKT-NEW")).toBeInTheDocument();
 
     resolveFirst({ tickets: [ticket("TKT-OLD", "Ada")], totalCount: 1 });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(screen.getByText("TKT-NEW")).toBeInTheDocument();
-    expect(screen.queryByText("TKT-OLD")).not.toBeInTheDocument();
+    expect(screen.getByText("Ref TKT-NEW")).toBeInTheDocument();
+    expect(screen.queryByText("Ref TKT-OLD")).not.toBeInTheDocument();
   });
 });

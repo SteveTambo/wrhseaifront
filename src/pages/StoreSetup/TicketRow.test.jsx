@@ -7,7 +7,7 @@ import TicketRow from "./TicketRow";
 const ticket = {
   id: "ticket-1",
   productTitle: "Friday entry",
-  code: "ticket-code",
+  ref: "abc123",
   status: "VALID",
   eventStage: "advance",
   eventDate: "2026-10-01T00:00:00.000Z",
@@ -17,11 +17,22 @@ const ticket = {
 
 function renderRow(props = {}) {
   return render(
-    <table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} {...props} /></tbody></table>,
+    <table>
+      <tbody>
+        <TicketRow ticket={ticket} toggleHistory={vi.fn()} {...props} />
+      </tbody>
+    </table>,
   );
 }
 
 describe("TicketRow", () => {
+  it("never renders a ticket code, even if the API sent one", () => {
+    const { container } = renderRow({
+      ticket: { ...ticket, code: "SECRET-SCAN-CODE" },
+    });
+    expect(container.textContent).not.toContain("SECRET-SCAN-CODE");
+  });
+
   it("shows ticket metadata and asks the parent to load its history", async () => {
     const user = userEvent.setup();
     const toggleHistory = vi.fn();
@@ -31,21 +42,78 @@ describe("TicketRow", () => {
     expect(screen.getByText("Ticket stage: Advance")).toBeInTheDocument();
     expect(screen.getByText("Unused")).toBeInTheDocument();
     expect(screen.getByText("amina@example.com")).toBeInTheDocument();
+    // The row shows a short non-secret ref, never a ticket code.
+    expect(screen.getByText("Ref abc123")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "History" }));
-    expect(toggleHistory).toHaveBeenCalledWith("ticket-code");
+    expect(toggleHistory).toHaveBeenCalledWith("ticket-1");
   });
 
   it("renders loading, empty, error and event history states", () => {
-    const { rerender } = renderRow({ openHistoryCode: "ticket-code", historyState: { loading: true } });
+    const { rerender } = renderRow({
+      openHistoryCode: "ticket-1",
+      historyState: { loading: true },
+    });
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
 
-    rerender(<table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ events: [] }} /></tbody></table>);
+    rerender(
+      <table>
+        <tbody>
+          <TicketRow
+            ticket={ticket}
+            toggleHistory={vi.fn()}
+            openHistoryCode="ticket-1"
+            historyState={{ events: [] }}
+          />
+        </tbody>
+      </table>,
+    );
     expect(screen.getByText("Never scanned.")).toBeInTheDocument();
 
-    rerender(<table><tbody><TicketRow ticket={ticket} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ error: "Could not load history." }} /></tbody></table>);
+    rerender(
+      <table>
+        <tbody>
+          <TicketRow
+            ticket={ticket}
+            toggleHistory={vi.fn()}
+            openHistoryCode="ticket-1"
+            historyState={{ error: "Could not load history." }}
+          />
+        </tbody>
+      </table>,
+    );
     expect(screen.getByText("Could not load history.")).toBeInTheDocument();
 
-    rerender(<table><tbody><TicketRow ticket={{ ...ticket, status: "REDEEMED", redeemedAt: "2026-10-02T12:00:00.000Z" }} toggleHistory={vi.fn()} openHistoryCode="ticket-code" historyState={{ events: [{ id: "event-1", type: "REDEEMED", createdAt: "2026-10-02T12:00:00.000Z", actorName: "Sam" }, { id: "event-2", type: "UNREDEEMED", createdAt: "2026-10-03T12:00:00.000Z", actorName: null }] }} /></tbody></table>);
+    rerender(
+      <table>
+        <tbody>
+          <TicketRow
+            ticket={{
+              ...ticket,
+              status: "REDEEMED",
+              redeemedAt: "2026-10-02T12:00:00.000Z",
+            }}
+            toggleHistory={vi.fn()}
+            openHistoryCode="ticket-1"
+            historyState={{
+              events: [
+                {
+                  id: "event-1",
+                  type: "REDEEMED",
+                  createdAt: "2026-10-02T12:00:00.000Z",
+                  actorName: "Sam",
+                },
+                {
+                  id: "event-2",
+                  type: "UNREDEEMED",
+                  createdAt: "2026-10-03T12:00:00.000Z",
+                  actorName: null,
+                },
+              ],
+            }}
+          />
+        </tbody>
+      </table>,
+    );
     expect(screen.getByText("Used")).toBeInTheDocument();
     expect(screen.getByText(/Admitted/)).toBeInTheDocument();
     expect(screen.getByText(/by Sam/)).toBeInTheDocument();

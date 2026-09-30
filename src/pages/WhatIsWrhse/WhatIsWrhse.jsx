@@ -515,12 +515,11 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               WRHSE charges a flat 1.6% transaction fee on every sale. Public
-              store submissions also carry a one time 15 USDC application fee
-              for the review of public listings. Private stores have no
-              submission fee, and there is no monthly subscription, commission
-              band that climbs as you sell more, or charge for leaving a
-              storefront open. Sell nothing in a month and you are charged
-              nothing.
+              stores also pay a 150 USDC annual fee, which covers the review and
+              a year of public listing. Private stores pay no listing fee, and
+              there is no monthly subscription, commission band that climbs as
+              you sell more, or charge for leaving a storefront open. Sell
+              nothing in a month and you are charged nothing.
             </p>
           </Reveal>
         </div>

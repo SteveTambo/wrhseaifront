@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyStoreProfile: vi.fn(),
   createStorePublicationFeeIntent: vi.fn(),
   setMyStoreProfile: vi.fn(),
+  renewStorePublication: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMyProducts: vi.fn(),
   createCategory: vi.fn(),
@@ -41,6 +42,7 @@ vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: mocks.fetchMyStoreProfile,
   createStorePublicationFeeIntent: mocks.createStorePublicationFeeIntent,
   setMyStoreProfile: mocks.setMyStoreProfile,
+  renewStorePublication: mocks.renewStorePublication,
 }));
 vi.mock("../../hooks/useIntentPayment", () => ({
   default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
@@ -305,7 +307,7 @@ describe("StoreProfileForm — areas", () => {
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
-  it("gates a private-to-public save behind the 15 USDC payment dialog", async () => {
+  it("gates a private-to-public save behind the 150 USDC payment dialog", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, isPublic: false });
 
@@ -321,7 +323,9 @@ describe("StoreProfileForm — areas", () => {
     expect(
       await screen.findByText(/public store listing/i),
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/15(?:\.00)? USDC/)).toHaveLength(2);
+    expect(
+      within(screen.getByRole("dialog")).getAllByText(/150(?:\.00)? USDC/),
+    ).toHaveLength(2);
     expect(
       screen.getByRole("button", { name: /pay with usdc/i }),
     ).toBeInTheDocument();
@@ -373,6 +377,58 @@ describe("StoreProfileForm — areas", () => {
       screen.getByRole("button", { name: /pay with usdc/i }),
     ).toBeInTheDocument();
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+  });
+
+  it("offers a renewal in the last 30 days of a public store's paid year", async () => {
+    const user = userEvent.setup();
+    const inTenDays = new Date(Date.now() + 10 * 86_400_000).toISOString();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "APPROVED",
+      publicationFeePaidUntil: inTenDays,
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    expect(screen.getByText(/renew for another year/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /renew now/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Renewal")).toBeInTheDocument();
+    expect(within(dialog).getAllByText(/150(?:\.00)? USDC/)).toHaveLength(2);
+  });
+
+  it("shows no renewal prompt while a public store has months left", async () => {
+    const inSixMonths = new Date(Date.now() + 180 * 86_400_000).toISOString();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "APPROVED",
+      publicationFeePaidUntil: inSixMonths,
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    expect(
+      screen.queryByRole("button", { name: /renew now/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("tells a merchant whose listing lapsed how to get it back", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      status: "APPROVED",
+      isPublic: false,
+      publicationFeePaidUntil: "2026-09-01T00:00:00.000Z",
+      publicationLapsedAt: "2026-09-02T00:00:00.000Z",
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    expect(
+      screen.getByText(/annual public listing fee ran out/i),
+    ).toHaveTextContent(/without a new review/i);
   });
 
   it("rerenders as private when the store setup recovery save completes", async () => {

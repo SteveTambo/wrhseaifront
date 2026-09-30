@@ -59,8 +59,15 @@ export type StoreProfileInput = {
   publicationFeeTxSignature?: string;
 };
 
-export async function fetchMyStoreProfile(): Promise<StoreProfile | null> {
-  const { data } = await client.get("/stores/me/mine");
+// keepSession: don't sign the user out if the API says their session ended.
+// For a page that only uses the profile to add owner controls.
+export async function fetchMyStoreProfile({
+  keepSession = false,
+}: { keepSession?: boolean } = {}): Promise<StoreProfile | null> {
+  const { data } = await client.get(
+    "/stores/me/mine",
+    keepSession ? { keepSessionOnExpiry: true } : undefined,
+  );
   return storeProfileSchema.nullable().parse(data.data);
 }
 

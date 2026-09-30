@@ -179,26 +179,37 @@ const AssistantWidget = () => {
   }, []);
 
   // Offer "Talk to a person" only while an admin is online to answer.
+  // Each check is scheduled after the previous one settles, so a slow
+  // response (a waking server retries for up to 90s) can't pile checks up,
+  // and nothing runs in a background tab; returning to it checks at once.
   useEffect(() => {
     if (!open || support) return undefined;
     let cancelled = false;
-    const check = () =>
-      fetchSupportAvailability()
-        .then((available) => {
-          if (!cancelled) setSupportAvailable(available);
-        })
-        .catch(() => {
-          if (!cancelled) setSupportAvailable(false);
-        });
+    let inFlight = false;
+    let timer;
+    const check = async () => {
+      if (inFlight || document.hidden) return;
+      clearTimeout(timer);
+      inFlight = true;
+      let available = false;
+      try {
+        available = await fetchSupportAvailability();
+      } catch {
+        // Unreachable or refused: treat as nobody available.
+      }
+      inFlight = false;
+      if (cancelled) return;
+      setSupportAvailable(available);
+      if (!document.hidden) timer = setTimeout(check, AVAILABILITY_POLL_MS);
+    };
     check();
-    const intervalId = setInterval(check, AVAILABILITY_POLL_MS);
     const onVisible = () => {
       if (!document.hidden) check();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
-      clearInterval(intervalId);
+      clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [open, support]);

@@ -73,6 +73,66 @@ describe("live support updates", () => {
     ).toBeInTheDocument();
   });
 
+  it("stops checking availability in a background tab and resumes on return", async () => {
+    let hidden = false;
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => hidden,
+    });
+    try {
+      supportApi.fetchSupportAvailability.mockResolvedValue(false);
+      renderWidget();
+      fireEvent.click(screen.getByRole("button", { name: "Open assistant" }));
+      await act(async () => {});
+      expect(supportApi.fetchSupportAvailability).toHaveBeenCalledTimes(1);
+
+      hidden = true;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      // The check already scheduled runs once, sees the tab is hidden, and
+      // nothing is scheduled after it.
+      expect(supportApi.fetchSupportAvailability).toHaveBeenCalledTimes(1);
+
+      hidden = false;
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(supportApi.fetchSupportAvailability).toHaveBeenCalledTimes(2);
+    } finally {
+      Reflect.deleteProperty(document, "hidden");
+    }
+  });
+
+  it("does not start another availability check while one is still pending", async () => {
+    /** @type {(available: boolean) => void} */
+    let resolveCheck = () => {};
+    supportApi.fetchSupportAvailability.mockReturnValue(
+      new Promise((resolve) => {
+        resolveCheck = resolve;
+      }),
+    );
+    renderWidget();
+    fireEvent.click(screen.getByRole("button", { name: "Open assistant" }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(supportApi.fetchSupportAvailability).toHaveBeenCalledTimes(1);
+
+    supportApi.fetchSupportAvailability.mockResolvedValue(true);
+    await act(async () => {
+      resolveCheck(false);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(supportApi.fetchSupportAvailability).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("button", { name: /talk to a person/i }),
+    ).toBeInTheDocument();
+  });
+
   it("shows an agent pickup and reply in an existing chat without reloading", async () => {
     sessionStorage.setItem(
       "wrhse.supportChat",

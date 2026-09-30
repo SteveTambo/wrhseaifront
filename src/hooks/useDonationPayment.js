@@ -1,6 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useRef, useState } from "react";
-import { Connection } from "@solana/web3.js";
+import { createSolanaConnection } from "../lib/solanaConnection";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
@@ -11,10 +11,6 @@ import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
-import {
-  getSolanaClusterConfig,
-  getSolanaWsEndpoint,
-} from "../lib/solanaCluster";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -246,11 +242,7 @@ export default function useDonationPayment({
 
     try {
       // Route imports and SSR do not need a payment RPC connection.
-      const solanaRpc = getSolanaClusterConfig().rpc;
-      const solanaConnection = new Connection(solanaRpc, {
-        commitment: "confirmed",
-        wsEndpoint: getSolanaWsEndpoint(solanaRpc),
-      });
+      const solanaConnection = await createSolanaConnection();
       const currentIntentId = await ensurePaymentIntent(walletAddress);
       if (!currentIntentId) return false;
 

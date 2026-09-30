@@ -364,8 +364,12 @@ const TicketsList = () => {
     localStore.set(eventFilterKey(tenantSlug), value);
   };
 
+  // All / Unused / Used look and behave like tabs, so they apply at once.
+  // Only this choice is applied; the dropdowns above still wait for Go.
   const handleFilterChange = (value) => {
     setFilter(value);
+    setAppliedFilters((current) => ({ ...current, filter: value }));
+    setPage(1);
   };
 
   const applyFilters = () => {

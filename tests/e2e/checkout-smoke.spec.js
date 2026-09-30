@@ -56,6 +56,15 @@ test("browse → cart → pay smoke", async ({ page }) => {
       });
     }
 
+    // Product pages hold Add to cart until the areas list has loaded.
+    if (path.endsWith("/areas")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+
     if (path.includes("/stores/acme")) {
       return route.fulfill({
         status: 200,

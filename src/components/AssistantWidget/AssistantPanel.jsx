@@ -85,7 +85,14 @@ export default function AssistantPanel({
         </div>
       )}
 
-      <div className="assistantMessages">
+      {/* A live region, so a screen reader announces each new reply (and a
+          support agent's message) without the user hunting for it. */}
+      <div
+        className="assistantMessages"
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation"
+      >
         {support ? (
           support.messages.map((m) => (
             <div

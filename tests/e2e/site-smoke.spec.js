@@ -118,3 +118,33 @@ test("the wallet address is kept for the tab only, never in localStorage", async
   );
   expect(persisted).toEqual([]);
 });
+
+test("a signed-in merchant stays signed in across a reload", async ({ page }) => {
+  const user = { id: "u1", username: "merchant", email: "m@example.com" };
+  // The API host only: "**/api/**" would also catch Vite's /src/api/*.ts.
+  await page.route("http://127.0.0.1:1337/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/country")) return json(route, { country_code: "KE" });
+    if (path.endsWith("/areas")) return json(route, { data: [] });
+    if (path.endsWith("/auth/login")) return json(route, { message: "Code sent" });
+    if (path.endsWith("/auth/verify-login")) return json(route, user);
+    if (path.endsWith("/account/me")) return json(route, user);
+    return json(route, { data: [] });
+  });
+
+  // Sign in through the real form, so whatever the app itself persists is
+  // what the reload sees (seeding storage by hand would bypass the bug).
+  await page.goto("/login");
+  await page.getByLabel(/Username or email/).fill("merchant");
+  await page.locator('input[type="password"]').fill("password1");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByLabel(/6-digit code/).fill("123456");
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page).toHaveURL(/\/account\/payments/);
+
+  await page.reload();
+  // A redirect to /login happens after hydration, so wait for it to settle.
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1000);
+  await expect(page).toHaveURL(/\/account\/payments/);
+});

@@ -15,8 +15,9 @@ describe("redux store", () => {
     );
   });
 
-  it("does not persist the wallet address across sessions", () => {
-    expect(persistConfig.whitelist).toEqual(["cart"]);
+  it("keeps the signed-in account across reloads but never the wallet address", () => {
+    expect(persistConfig.whitelist).toEqual(["cart", "auth"]);
+    expect(persistConfig.whitelist).not.toContain("wallet");
   });
 
   it("accepts preloaded state", () => {

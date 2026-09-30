@@ -1,6 +1,6 @@
 // @ts-check
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Connection } from "@solana/web3.js";
 import { repriceCart, resetCart } from "../redux/cartReducer";
@@ -12,12 +12,8 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
-import { recoverPendingPayment } from "../lib/recoverPendingPayment";
-import {
-  clearPendingPayment,
-  readPendingPayment,
-  savePendingPayment,
-} from "../lib/pendingPayment";
+import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
+import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import {
   getSolanaClusterConfig,
   getSolanaWsEndpoint,
@@ -143,49 +139,28 @@ export default function usePaymentFlow() {
   );
   const submissionRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    let checking = false;
-    const check = async () => {
-      if (checking || submissionRef.current || !readPendingPayment("checkout"))
-        return;
-      checking = true;
-      try {
-        const state = await recoverPendingPayment("checkout");
-        if (!active || submissionRef.current) return;
-        if (state === "completed") {
-          requestWalletBalanceRefresh();
-          setError(
-            "Your previous payment completed. Check your orders before paying again.",
-          );
-        } else if (state === "expired" || state === "failed") {
-          setIntentId(null);
-          setCheckoutQuote(null);
-          idempotencyKeyRef.current = null;
-          checkoutTokenRef.current = null;
-          checkoutFingerprintRef.current = null;
-          builtTransactionRef.current = null;
-          setError(
-            "The previous transaction did not complete. You can try paying again.",
-          );
-        }
-      } finally {
-        checking = false;
-      }
-    };
-    void check();
-    const timer = setInterval(() => void check(), 15_000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
-
   /** @param {string} message */
   const setPaymentError = (message) => {
     setError(message);
     showToast(message, "error");
   };
+
+  const checkBeforePaying = usePendingPaymentRecovery({
+    flow: "checkout",
+    submissionRef,
+    completedMessage:
+      "Your previous payment completed. Check your orders before paying again.",
+    onDiscard: () => {
+      setIntentId(null);
+      setCheckoutQuote(null);
+      idempotencyKeyRef.current = null;
+      checkoutTokenRef.current = null;
+      checkoutFingerprintRef.current = null;
+      builtTransactionRef.current = null;
+    },
+    setError,
+    showError: setPaymentError,
+  });
 
   // Create or reuse the payment intent. The builder runs AML screening.
   /**
@@ -468,33 +443,7 @@ export default function usePaymentFlow() {
   }) => {
     setError(null);
 
-    if (readPendingPayment("checkout")) {
-      const recovery = await recoverPendingPayment("checkout");
-      if (recovery === "expired" || recovery === "failed") {
-        setIntentId(null);
-        idempotencyKeyRef.current = null;
-        checkoutTokenRef.current = null;
-        checkoutFingerprintRef.current = null;
-        builtTransactionRef.current = null;
-        setPaymentError(
-          "The previous transaction did not complete. You can try paying again.",
-        );
-        return;
-      }
-      if (recovery === "completed") {
-        requestWalletBalanceRefresh();
-        setPaymentError(
-          "Your previous payment completed. Check your orders before paying again.",
-        );
-        return;
-      }
-      if (recovery !== "none") {
-        setPaymentError(
-          "A previous payment is still being checked. Please wait before trying again.",
-        );
-        return;
-      }
-    }
+    if (!(await checkBeforePaying())) return;
 
     if (!walletAddress) {
       setPaymentError("Please connect your wallet first.");

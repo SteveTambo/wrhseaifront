@@ -1,14 +1,10 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Connection } from "@solana/web3.js";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
-import { recoverPendingPayment } from "../lib/recoverPendingPayment";
-import {
-  clearPendingPayment,
-  readPendingPayment,
-  savePendingPayment,
-} from "../lib/pendingPayment";
+import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
+import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
@@ -35,38 +31,17 @@ export default function useIntentPayment() {
   const [error, setError] = useState(null);
   const submissionRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    let checking = false;
-    const check = async () => {
-      if (checking || submissionRef.current || !readPendingPayment("intent"))
-        return;
-      checking = true;
-      try {
-        const state = await recoverPendingPayment("intent", solanaConnection);
-        if (!active || submissionRef.current) return;
-        if (state === "completed") {
-          requestWalletBalanceRefresh();
-          setError(
-            "Your previous payment completed. Check its status before paying again.",
-          );
-        } else if (state === "expired" || state === "failed") {
-          builtTransactionRef.current = null;
-          setError(
-            "The previous transaction did not complete. You can try paying again.",
-          );
-        }
-      } finally {
-        checking = false;
-      }
-    };
-    void check();
-    const timer = setInterval(() => void check(), 15_000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
+  const checkBeforePaying = usePendingPaymentRecovery({
+    flow: "intent",
+    connection: solanaConnection,
+    submissionRef,
+    completedMessage:
+      "Your previous payment completed. Check its status before paying again.",
+    onDiscard: () => {
+      builtTransactionRef.current = null;
+    },
+    setError,
+  });
 
   const payIntent = async ({
     intentId,
@@ -74,29 +49,7 @@ export default function useIntentPayment() {
     paymentMethod = "USDC",
   }) => {
     setError(null);
-    if (readPendingPayment("intent")) {
-      const recovery = await recoverPendingPayment("intent", solanaConnection);
-      if (recovery === "expired" || recovery === "failed") {
-        builtTransactionRef.current = null;
-        setError(
-          "The previous transaction did not complete. You can try paying again.",
-        );
-        return false;
-      }
-      if (recovery === "completed") {
-        requestWalletBalanceRefresh();
-        setError(
-          "Your previous payment completed. Check its status before paying again.",
-        );
-        return false;
-      }
-      if (recovery !== "none") {
-        setError(
-          "A previous payment is still being checked. Please wait before trying again.",
-        );
-        return false;
-      }
-    }
+    if (!(await checkBeforePaying())) return false;
     if (!intentId || !walletAddress) {
       setError("Please connect your wallet first.");
       return false;

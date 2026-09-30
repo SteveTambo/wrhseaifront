@@ -1,0 +1,95 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { useCallback, useEffect, useRef } from "react";
+import { recoverPendingPayment } from "../lib/recoverPendingPayment";
+import { readPendingPayment } from "../lib/pendingPayment";
+import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
+
+const RECHECK_MS = 15_000;
+const FAILED_MESSAGE =
+  "The previous transaction did not complete. You can try paying again.";
+const STILL_CHECKING_MESSAGE =
+  "A previous payment is still being checked. Please wait before trying again.";
+
+/**
+ * Resolves a payment left pending by an earlier attempt (a closed tab, a
+ * lost response), for one payment flow.
+ *
+ * Checks on mount and every 15 seconds while a pending payment exists,
+ * skipping while `submissionRef` says a payment is in progress. Returns
+ * `checkBeforePaying()`, which resolves true when it's safe to start a new
+ * payment.
+ *
+ * @param {object} options
+ * @param {"checkout"|"donation"|"intent"} options.flow
+ * @param {{ current: boolean }} options.submissionRef
+ * @param {string} options.completedMessage shown when the earlier payment went through
+ * @param {() => void} options.onDiscard resets the flow's state after an expired or failed payment
+ * @param {(message: string) => void} options.setError for background checks
+ * @param {(message: string) => void} [options.showError] for the pre-payment check; defaults to setError
+ * @param {import("@solana/web3.js").Connection} [options.connection]
+ */
+export default function usePendingPaymentRecovery(options) {
+  // Latest options, so the interval set up on mount never uses stale callbacks.
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  // The outcome of a recovery check, or "pending" when the payment is still
+  // unresolved.
+  const settle = useCallback((state, report) => {
+    const { completedMessage, onDiscard } = optionsRef.current;
+    if (state === "completed") {
+      requestWalletBalanceRefresh();
+      report(completedMessage);
+      return false;
+    }
+    if (state === "expired" || state === "failed") {
+      onDiscard();
+      report(FAILED_MESSAGE);
+      return false;
+    }
+    return state === "none" ? true : "pending";
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let checking = false;
+    const check = async () => {
+      const { flow, connection, submissionRef } = optionsRef.current;
+      if (checking || submissionRef.current || !readPendingPayment(flow))
+        return;
+      checking = true;
+      try {
+        const state = await recoverPendingPayment(flow, connection);
+        if (!active || optionsRef.current.submissionRef.current) return;
+        settle(state, optionsRef.current.setError);
+      } finally {
+        checking = false;
+      }
+    };
+    void check();
+    const timer = setInterval(() => void check(), RECHECK_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [settle]);
+
+  return useCallback(async () => {
+    const {
+      flow,
+      connection,
+      setError,
+      showError = setError,
+    } = optionsRef.current;
+    if (!readPendingPayment(flow)) return true;
+    const outcome = settle(
+      await recoverPendingPayment(flow, connection),
+      showError,
+    );
+    if (outcome === "pending") {
+      showError(STILL_CHECKING_MESSAGE);
+      return false;
+    }
+    return outcome;
+  }, [settle]);
+}

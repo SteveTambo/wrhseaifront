@@ -1,6 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useRef, useState } from "react";
-import { Connection } from "@solana/web3.js";
+import { createSolanaConnection } from "../lib/solanaConnection";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
@@ -10,20 +10,16 @@ import { getPaymentErrorMessage } from "../lib/paymentError";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import {
-  getSolanaClusterConfig,
-  getSolanaWsEndpoint,
-} from "../lib/solanaCluster";
-import {
   clearStoredWallet,
   ensureConnected,
   getStoredWalletId,
 } from "../walletProviders";
 
-const solanaRpc = getSolanaClusterConfig().rpc;
-const solanaConnection = new Connection(solanaRpc, {
-  commitment: "confirmed",
-  wsEndpoint: getSolanaWsEndpoint(solanaRpc),
-});
+// Built on first use and then shared, as the module-level connection was,
+// but without pulling web3.js into the entry bundle.
+let solanaConnectionPromise = null;
+const getSolanaConnection = () =>
+  (solanaConnectionPromise ??= createSolanaConnection());
 
 export default function useIntentPayment() {
   const builtTransactionRef = useRef(null);
@@ -33,7 +29,6 @@ export default function useIntentPayment() {
 
   const checkBeforePaying = usePendingPaymentRecovery({
     flow: "intent",
-    connection: solanaConnection,
     submissionRef,
     completedMessage:
       "Your previous payment completed. Check its status before paying again.",
@@ -104,7 +99,7 @@ export default function useIntentPayment() {
       }
       const { transaction: serializedTransaction } = built;
       const result = await signSendConfirm(
-        solanaConnection,
+        await getSolanaConnection(),
         provider,
         serializedTransaction,
         {

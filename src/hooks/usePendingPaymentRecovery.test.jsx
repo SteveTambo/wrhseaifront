@@ -1,0 +1,110 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  recover: vi.fn(),
+  read: vi.fn(),
+  refresh: vi.fn(),
+}));
+
+vi.mock("../lib/recoverPendingPayment", () => ({
+  recoverPendingPayment: mocks.recover,
+}));
+vi.mock("../lib/pendingPayment", () => ({ readPendingPayment: mocks.read }));
+vi.mock("../lib/walletBalanceEvents", () => ({
+  requestWalletBalanceRefresh: mocks.refresh,
+}));
+
+import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
+
+function setup(overrides = {}) {
+  const options = {
+    flow: "checkout",
+    submissionRef: { current: false },
+    completedMessage: "Already paid.",
+    onDiscard: vi.fn(),
+    setError: vi.fn(),
+    showError: vi.fn(),
+    ...overrides,
+  };
+  const { result } = renderHook(() => usePendingPaymentRecovery(options));
+  return { options, checkBeforePaying: () => result.current() };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("usePendingPaymentRecovery", () => {
+  it("allows paying when nothing is pending", async () => {
+    mocks.read.mockReturnValue(null);
+    const { options, checkBeforePaying } = setup();
+
+    await expect(checkBeforePaying()).resolves.toBe(true);
+    expect(mocks.recover).not.toHaveBeenCalled();
+    expect(options.showError).not.toHaveBeenCalled();
+  });
+
+  it("allows paying once the pending payment resolves to nothing", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("none");
+    const { checkBeforePaying } = setup();
+
+    await expect(checkBeforePaying()).resolves.toBe(true);
+  });
+
+  it("blocks a new payment when the earlier one completed", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("completed");
+    const { options, checkBeforePaying } = setup();
+
+    await expect(checkBeforePaying()).resolves.toBe(false);
+    expect(mocks.refresh).toHaveBeenCalled();
+    expect(options.showError).toHaveBeenCalledWith("Already paid.");
+  });
+
+  it("discards the flow's state when the earlier payment expired", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("expired");
+    const { options, checkBeforePaying } = setup();
+
+    await expect(checkBeforePaying()).resolves.toBe(false);
+    expect(options.onDiscard).toHaveBeenCalled();
+    expect(options.showError).toHaveBeenCalledWith(
+      "The previous transaction did not complete. You can try paying again.",
+    );
+  });
+
+  it("asks the buyer to wait while the earlier payment is unresolved", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("pending");
+    const { options, checkBeforePaying } = setup();
+
+    await expect(checkBeforePaying()).resolves.toBe(false);
+    expect(options.onDiscard).not.toHaveBeenCalled();
+    expect(options.showError).toHaveBeenCalledWith(
+      "A previous payment is still being checked. Please wait before trying again.",
+    );
+  });
+
+  it("checks in the background on mount, reporting quietly", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("completed");
+    const { options } = setup({ flow: "donation" });
+
+    await waitFor(() =>
+      expect(options.setError).toHaveBeenCalledWith("Already paid."),
+    );
+    expect(mocks.recover).toHaveBeenCalledWith("donation", undefined);
+    expect(options.showError).not.toHaveBeenCalled();
+  });
+
+  it("skips the background check while a payment is in progress", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    setup({ submissionRef: { current: true } });
+
+    await act(async () => {});
+    expect(mocks.recover).not.toHaveBeenCalled();
+  });
+});

@@ -28,10 +28,18 @@ import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import "../Cart/Cart.scss";
 
-const PUBLICATION_FEE_USDC = 15;
+// Per year. Must match wrhseapi's PUBLIC_STORE_APPLICATION_FEE_USDC.
+export const PUBLICATION_FEE_USDC = 150;
 const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
 
-const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
+// `renewal` is a store that has been approved before paying for another
+// year: it is listed as soon as the payment verifies, with no review.
+const StorePublicationPaymentDialog = ({
+  open,
+  onClose,
+  onPaid,
+  renewal = false,
+}) => {
   const paymentFlow = useIntentPayment();
   const walletAddress = useSelector(selectWalletAddress);
   const [step, setStep] = useState("METHOD");
@@ -83,11 +91,16 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
         items: [
           {
             quantity: 1,
-            title: "Public store application fee",
-            unitPriceUsdc: 15,
+            title: "Public store annual fee",
+            unitPriceUsdc: PUBLICATION_FEE_USDC,
           },
         ],
-        totals: { subtotal: 15, vat: 0, fee: 0, total: 15 },
+        totals: {
+          subtotal: PUBLICATION_FEE_USDC,
+          vat: 0,
+          fee: 0,
+          total: PUBLICATION_FEE_USDC,
+        },
       };
       setReceipt(completedReceipt);
       await onPaid({
@@ -142,7 +155,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
           </div>
           <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
             <Box className="walletStatusRow">
-              <span className="walletStatusLabel">Application</span>
+              <span className="walletStatusLabel">
+                {renewal ? "Renewal" : "Application"}
+              </span>
               <span className="walletStatusValue">Public store listing</span>
             </Box>
             {(error || paymentFlow.error) && (
@@ -175,7 +190,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
             )}
             <Box className="orderSummaryCard">
               <div className="summaryRow">
-                <span>Public store application</span>
+                <span>One year on the marketplace</span>
                 <span>{formatUsdc(PUBLICATION_FEE_USDC)} USDC</span>
               </div>
               <div className="summaryRow summaryTotal">
@@ -208,8 +223,9 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
               </Select>
             </FormControl>
             <Typography variant="body2" color="text.secondary">
-              Your payment is sent to WRHSE and your store is submitted for
-              public review after the transaction is verified.
+              {renewal
+                ? "Your payment is sent to WRHSE and covers your public listing for another year once the transaction is verified."
+                : "Your payment is sent to WRHSE and covers one year of public listing. Your store is submitted for public review after the transaction is verified."}
             </Typography>
           </DialogContent>
           <DialogActions className="paymentDialogActions">
@@ -267,7 +283,7 @@ const StorePublicationPaymentDialog = ({ open, onClose, onPaid }) => {
                 {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
                   ? `${formatHbx(PUBLICATION_FEE_USDC * USDC_TO_HBX_RATE)} HBX`
                   : `${formatUsdc(PUBLICATION_FEE_USDC)} USDC`}{" "}
-                application fee was confirmed. A receipt has been sent to your
+                annual fee was confirmed. A receipt has been sent to your
                 account email.
               </Typography>
               {receipt?.txSignature && (

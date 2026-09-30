@@ -663,7 +663,7 @@ const PUBLIC_STORE_POINTS = [
   },
   {
     title: "The same checkout, the same fees",
-    body: "Going public keeps the same checkout and 1.6% transaction fee on sales, plus a one time 15 USDC public store submission fee when you apply to be listed. The fee covers the review for public listings; the difference is discoverability.",
+    body: "Going public keeps the same checkout and 1.6% transaction fee on sales, plus a 150 USDC annual public store fee, paid when you apply to be listed and each year you stay listed. The fee covers the review for public listings; the difference is discoverability.",
   },
 ];
 
@@ -674,7 +674,7 @@ const PRIVATE_STORE_POINTS = [
   },
   {
     title: "No review queue",
-    body: "Private stores are approved automatically and have no 15 USDC public submission fee. There's no wait. Set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
+    body: "Private stores are approved automatically and have no annual public store fee. There's no wait. Set up the profile, flip the toggle, and the link is live. Useful for a wholesale client list, a sample sale, or a soft launch before you're ready to go public.",
   },
   {
     title: "Switching to public starts a fresh review",

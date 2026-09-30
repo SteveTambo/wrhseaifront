@@ -209,10 +209,10 @@ export default defineConfig((configEnv) => {
         // higher bar for tested directories, so a drop there isn't hidden by the
         // untested static JSX elsewhere.
         thresholds: {
-          statements: 55,
-          lines: 55,
-          branches: 72,
-          functions: 50,
+          statements: 67,
+          lines: 67,
+          branches: 75,
+          functions: 60,
           // Well-tested helpers; the highest bar.
           "src/lib/**": {
             statements: 55,

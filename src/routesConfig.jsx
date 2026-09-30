@@ -7,6 +7,7 @@ import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
 import StoreMap from "./components/StoreMap/StoreMap";
 import Toast from "./components/Toast/Toast";
+import ServerWakingNotice from "./components/ServerWakingNotice/ServerWakingNotice";
 import Home from "./pages/Home/Home";
 import Area from "./pages/Area/Area";
 import Store from "./pages/Store/Store";
@@ -74,6 +75,7 @@ const LayoutShell = ({ routeViewRef }) => (
     <AssistantWidget />
     <StoreMap />
     <Toast />
+    <ServerWakingNotice />
   </div>
 );
 

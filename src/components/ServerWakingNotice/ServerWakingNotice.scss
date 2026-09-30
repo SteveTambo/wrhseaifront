@@ -1,0 +1,26 @@
+// Centred just below the navbar (--navTotalH, set by Navbar.jsx).
+.serverWakingNotice {
+  position: fixed;
+  top: calc(var(--navTotalH, 80px) + 10px);
+  // Auto margins rather than left: 50% + translate, which would cap the
+  // width at half the screen.
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  animation: pageFadeInOpacity 0.25s ease both;
+}

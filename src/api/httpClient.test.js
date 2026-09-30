@@ -62,14 +62,14 @@ describe("shared API client", () => {
   it("retries a failed GET but never a POST", async () => {
     vi.useFakeTimers();
     try {
-      const getAdapter = vi.fn(failWith(503, {}));
+      const getAdapter = vi.fn(failWith(500, {}));
       const getResult = http.get("/products", { adapter: getAdapter });
       const assertion = expect(getResult).rejects.toBeTruthy();
       await vi.runAllTimersAsync();
       await assertion;
       expect(getAdapter).toHaveBeenCalledTimes(3);
 
-      const postAdapter = vi.fn(failWith(503, {}));
+      const postAdapter = vi.fn(failWith(500, {}));
       await expect(
         http.post("/orders", {}, { adapter: postAdapter }),
       ).rejects.toBeTruthy();

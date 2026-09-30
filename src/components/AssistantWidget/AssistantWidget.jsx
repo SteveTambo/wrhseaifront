@@ -39,13 +39,12 @@ const MERCHANT_GREETING = {
     "payments/wallets/shipping/returns questions.",
 };
 
-// Live support is polled (see wrhseapi's support.controller.js): fast while
-// open, slower while closed so replies still badge the launcher, and
-// rarely in a background tab.
-const SUPPORT_POLL_OPEN_MS = 4000;
-const SUPPORT_POLL_CLOSED_MS = 15000;
+// Keep visible chats responsive without requiring a page reload. Background
+// tabs poll less often; returning to the tab triggers an immediate check.
+const SUPPORT_POLL_OPEN_MS = 2000;
+const SUPPORT_POLL_CLOSED_MS = 5000;
 const SUPPORT_POLL_HIDDEN_MS = 30000;
-const AVAILABILITY_POLL_MS = 30000;
+const AVAILABILITY_POLL_MS = 3000;
 
 // Visitor messages use the question style, support replies the answer style.
 
@@ -193,9 +192,14 @@ const AssistantWidget = () => {
         });
     check();
     const intervalId = setInterval(check, AVAILABILITY_POLL_MS);
+    const onVisible = () => {
+      if (!document.hidden) check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [open, support]);
 
@@ -206,11 +210,18 @@ const AssistantWidget = () => {
   useEffect(() => {
     if (!supportChatId) return undefined;
     let cancelled = false;
+    let inFlight = false;
+    let refreshAfterFlight = false;
     let timer;
 
     const tick = async () => {
+      if (inFlight) {
+        refreshAfterFlight = true;
+        return;
+      }
+      clearTimeout(timer);
+      inFlight = true;
       try {
-        const hadHistory = lastSupportIdRef.current > 0;
         const { chat, messages: incoming } = await fetchSupportMessages(
           supportChatId,
           supportToken,
@@ -218,11 +229,7 @@ const AssistantWidget = () => {
         );
         if (cancelled) return;
         setSupport((prev) => (prev ? { ...prev, status: chat.status } : prev));
-        if (
-          hadHistory &&
-          !openRef.current &&
-          incoming.some((m) => m.sender !== "USER")
-        ) {
+        if (!openRef.current && incoming.some((m) => m.sender !== "USER")) {
           setHasUnread(true);
         }
         applySupportMessages(incoming);
@@ -234,7 +241,13 @@ const AssistantWidget = () => {
         }
         // Anything else is transient; keep polling.
       }
+      inFlight = false;
       if (cancelled) return;
+      if (refreshAfterFlight) {
+        refreshAfterFlight = false;
+        tick();
+        return;
+      }
       const delay = document.hidden
         ? SUPPORT_POLL_HIDDEN_MS
         : openRef.current
@@ -244,9 +257,14 @@ const AssistantWidget = () => {
     };
 
     tick();
+    const onVisible = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [
     supportChatId,

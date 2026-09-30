@@ -4,7 +4,10 @@ import { config } from "../../config";
 import React, { useCallback, useEffect, useReducer, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
-import { setMyStoreProfile } from "../../api/storeProfileApi";
+import {
+  renewStorePublication,
+  setMyStoreProfile,
+} from "../../api/storeProfileApi";
 import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import ImageField from "../../components/ImageField/ImageField";
 import {
@@ -18,11 +21,24 @@ import StoreReviewStatus, {
   reviewStateOf,
 } from "./StoreReviewStatus";
 import { useOptionalStoreSession } from "./StoreSessionContext";
-import StorePublicationPaymentDialog from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
+import StorePublicationPaymentDialog, {
+  PUBLICATION_FEE_USDC,
+} from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
 import { useStoreProfileData } from "./hooks/useStoreProfileData";
 import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
 import "../../components/ReportModal/ReportModal.scss";
+
+// A public store can pay for its next year this long before the current one
+// ends. Mirrors wrhseapi's PUBLICATION_RENEWAL_WINDOW_DAYS.
+const RENEWAL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+const formatFeeDate = (value) =>
+  new Date(value).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 // For the "upload not configured" warning.
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
@@ -120,6 +136,8 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const [areaRemovalWarning, setAreaRemovalWarning] = useState(null);
   const [pendingSave, setPendingSave] = useState(null);
   const [feeDialogOpen, setFeeDialogOpen] = useState(false);
+  // True while the fee dialog is paying for a still-public store's next year.
+  const [renewingListing, setRenewingListing] = useState(false);
 
   const publicSiteUrl = (
     config.publicSiteUrl || window.location.origin
@@ -263,6 +281,16 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const reviewState = reviewStateOf(store);
   const needsPublicationFee =
     form.isPublic && (store?.isPublic === false || reviewState === "rejected");
+  // The public-store fee is annual. An approved store that didn't renew was
+  // made private by the API and is relisted, unreviewed, once it pays again.
+  const paidUntil = store?.publicationFeePaidUntil || null;
+  const lapsedListing =
+    Boolean(store?.publicationLapsedAt) && reviewState === "private";
+  const renewalDue =
+    Boolean(paidUntil) &&
+    store?.isPublic !== false &&
+    ["approved", "pending"].includes(reviewState) &&
+    new Date(paidUntil).getTime() - Date.now() <= RENEWAL_WINDOW_MS;
 
   const persistStore = async (areaSlugs, saveAreas, publicationFee) => {
     if (saveAreas) setSavingAreas(true);
@@ -315,9 +343,11 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setSuccess(
         reviewStateOf(saved) === "pending" && !wasPending
           ? "Saved. Your store has been sent for review. Its status is shown above."
-          : saveAreas
-            ? "Areas saved."
-            : "Store information saved.",
+          : publicationFee && reviewStateOf(saved) === "approved"
+            ? "Payment confirmed. Your store is back on the marketplace."
+            : saveAreas
+              ? "Areas saved."
+              : "Store information saved.",
       );
       onSaved?.(savedWithAreas);
       window.dispatchEvent(
@@ -418,10 +448,29 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   };
 
   const handlePublicationPaid = async (publicationFee) => {
+    if (renewingListing) {
+      const saved = await renewStorePublication(publicationFee);
+      updateProfileCache(saved);
+      setStore(saved);
+      setSuccess(
+        `Payment confirmed. Your public listing is paid until ${formatFeeDate(saved.publicationFeePaidUntil)}.`,
+      );
+      window.dispatchEvent(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
+      );
+      return;
+    }
     const save = pendingSave;
     setPendingSave(null);
     if (save)
       await persistStore(save.areaSlugs, save.saveAreas, publicationFee);
+  };
+
+  const openRenewal = () => {
+    setError(null);
+    setSuccess(null);
+    setRenewingListing(true);
+    setFeeDialogOpen(true);
   };
 
   if (loading) {
@@ -429,8 +478,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   }
 
   // Warn when a save would start a new review.
+  const relistsLapsed = form.isPublic && lapsedListing;
   const startsReview =
-    form.isPublic && store?.isPublic === false && reviewState !== "rejected";
+    form.isPublic &&
+    store?.isPublic === false &&
+    reviewState !== "rejected" &&
+    !lapsedListing;
   const reapplyingAfterRejection = form.isPublic && reviewState === "rejected";
   const awaitingReview = reviewState === "pending";
   const showPrivateAccess =
@@ -438,9 +491,13 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const visibilityHint = form.isPublic
     ? reapplyingAfterRejection
       ? "Your store was not approved. Saving changes will submit a new paid review application."
-      : startsReview
-        ? "Switching to public sends your store for review. It stays unlisted until it's approved."
-        : "Public stores are reviewed before they're listed in the marketplace."
+      : relistsLapsed
+        ? `Saving takes the ${PUBLICATION_FEE_USDC} USDC annual fee and puts your store back on the marketplace. It doesn't need a new review.`
+        : startsReview
+          ? `Switching to public sends your store for review and takes the ${PUBLICATION_FEE_USDC} USDC annual fee. It stays unlisted until it's approved.`
+          : paidUntil
+            ? `Public stores are reviewed before they're listed in the marketplace. Your listing is paid until ${formatFeeDate(paidUntil)}.`
+            : "Public stores are reviewed before they're listed in the marketplace."
     : "Private stores aren't listed anywhere, so they don't need review.";
 
   return (
@@ -455,6 +512,32 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       )}
 
       <StoreReviewStatus store={store} />
+
+      {renewalDue && (
+        <Alert
+          severity="warning"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={openRenewal}>
+              Renew now
+            </Button>
+          }
+        >
+          Your public listing is paid until {formatFeeDate(paidUntil)}. Renew
+          for another year ({PUBLICATION_FEE_USDC} USDC) to stay on the
+          marketplace. After that date the store becomes private until you
+          renew.
+        </Alert>
+      )}
+      {lapsedListing && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Your annual public listing fee ran out on{" "}
+          {formatFeeDate(store.publicationLapsedAt)}, so your store is private
+          for now. Switch it back to public and save to pay the{" "}
+          {PUBLICATION_FEE_USDC} USDC annual fee. It returns to the marketplace
+          straight away, without a new review.
+        </Alert>
+      )}
 
       {!UPLOAD_PRESET && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -587,8 +670,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
       <StorePublicationPaymentDialog
         open={feeDialogOpen}
-        onClose={() => setFeeDialogOpen(false)}
+        onClose={() => {
+          setFeeDialogOpen(false);
+          setRenewingListing(false);
+        }}
         onPaid={handlePublicationPaid}
+        renewal={renewingListing || relistsLapsed}
       />
 
       <SharedDialog

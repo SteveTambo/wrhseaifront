@@ -26,6 +26,10 @@ export const storeProfileSchema = z
     locationCountry: nullableString,
     locationCity: nullableString,
     isPublic: z.boolean().optional(),
+    // The annual public-store fee: when the paid year ends, and when an
+    // unpaid one made the store private.
+    publicationFeePaidUntil: nullableString,
+    publicationLapsedAt: nullableString,
     acceptsDonations: z.boolean().optional(),
     donationReason: nullableString,
   })
@@ -66,6 +70,19 @@ export async function setMyStoreProfile(
   const { data } = await client.put("/stores/me", {
     ...input,
     areaSlug: input.areaSlugs?.[0],
+  });
+  return storeProfileSchema.parse(data.data);
+}
+
+// Pays for the next year of a store that is still public. A store that has
+// already lapsed renews through setMyStoreProfile, by going public again.
+export async function renewStorePublication(fee: {
+  intentId: string;
+  txSignature?: string;
+}): Promise<StoreProfile> {
+  const { data } = await client.post("/stores/me/publication-renewal", {
+    publicationFeeIntentId: fee.intentId,
+    publicationFeeTxSignature: fee.txSignature,
   });
   return storeProfileSchema.parse(data.data);
 }

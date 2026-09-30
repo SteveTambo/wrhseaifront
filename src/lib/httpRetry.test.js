@@ -1,7 +1,10 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import React from "react";
 import axios from "axios";
+import { act, render } from "@testing-library/react";
 import { attachIdempotentRetry } from "./httpRetry";
+import { useServerWaking } from "./serverWaking";
 
 describe("httpRetry", () => {
   let client;
@@ -77,7 +80,7 @@ describe("httpRetry", () => {
   });
 
   it("fails after reaching the maximum number of retries", async () => {
-    adapter.mockImplementation(mockErrorResponse(503));
+    adapter.mockImplementation(mockErrorResponse(500));
 
     let caught;
     const promise = client.get("/test").catch((e) => {
@@ -90,7 +93,7 @@ describe("httpRetry", () => {
     await promise;
 
     expect(caught).toBeDefined();
-    expect(caught.message).toMatch(/status code 503/);
+    expect(caught.message).toMatch(/status code 500/);
     expect(adapter).toHaveBeenCalledTimes(3);
   });
 
@@ -125,7 +128,7 @@ describe("httpRetry", () => {
   });
 
   it("uses linear backoff for retry delays", async () => {
-    adapter.mockImplementation(mockErrorResponse(502));
+    adapter.mockImplementation(mockErrorResponse(500));
 
     let caught;
     const promise = client.get("/test").catch((e) => {
@@ -148,5 +151,80 @@ describe("httpRetry", () => {
 
     await promise;
     expect(caught).toBeDefined();
+  });
+
+  describe("sleeping server", () => {
+    const wakingState = () => {
+      let state;
+      const Probe = () => {
+        state = useServerWaking();
+        return null;
+      };
+      render(React.createElement(Probe));
+      return () => state;
+    };
+
+    it("keeps retrying a waking server past the normal limit, then succeeds", async () => {
+      const isWaking = wakingState();
+      for (let i = 0; i < 6; i++) {
+        adapter.mockImplementationOnce(
+          i % 2 ? mockNetworkError() : mockErrorResponse(503),
+        );
+      }
+      adapter.mockImplementationOnce(mockSuccessResponse({ ok: true }));
+
+      const promise = client.get("/test");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(isWaking()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(60_000);
+      const response = await promise;
+
+      expect(response.data).toEqual({ ok: true });
+      expect(adapter).toHaveBeenCalledTimes(7);
+      await act(async () => {});
+      expect(isWaking()).toBe(false);
+    });
+
+    it("gives up once the wake budget is spent", async () => {
+      const isWaking = wakingState();
+      adapter.mockImplementation(mockErrorResponse(502));
+
+      let caught;
+      const promise = client.get("/test").catch((e) => {
+        caught = e;
+      });
+      await vi.advanceTimersByTimeAsync(89_000);
+      expect(caught).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      await promise;
+
+      expect(caught.message).toMatch(/status code 502/);
+      await act(async () => {});
+      expect(isWaking()).toBe(false);
+    });
+
+    it("treats the API's own 503 errors as real, not a sleeping server", async () => {
+      adapter.mockImplementation((config) => {
+        const error = new Error("Request failed with status code 503");
+        error.response = {
+          status: 503,
+          data: { error: { code: "REWARDS_NOT_CONFIGURED" } },
+        };
+        error.config = config;
+        return Promise.reject(error);
+      });
+
+      let caught;
+      const promise = client.get("/test").catch((e) => {
+        caught = e;
+      });
+      await vi.advanceTimersByTimeAsync(1_200);
+      await promise;
+
+      expect(caught.message).toMatch(/status code 503/);
+      expect(adapter).toHaveBeenCalledTimes(3);
+    });
   });
 });

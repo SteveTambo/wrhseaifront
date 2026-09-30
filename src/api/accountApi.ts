@@ -10,7 +10,6 @@ type TeamPayload =
   | TeamMember[]
   | { data?: TeamMember[]; members?: TeamMember[]; teamMembers?: TeamMember[] };
 import type { Identifier } from "./requestTypes";
-import { PublicKey } from "@solana/web3.js";
 import { http as client } from "./httpClient";
 
 const MAX_TEAM_PAGES = 1000;
@@ -161,12 +160,19 @@ export async function removeTeamMember(teamMemberId: Identifier) {
   return data;
 }
 
-export async function checkRewardClaimRequirements(walletAddress: string) {
+// web3.js is loaded only when an address is actually checked (see
+// lib/solanaConnection.js for why it stays out of the entry bundle).
+async function assertWalletAddress(walletAddress: string) {
+  const { PublicKey } = await import("@solana/web3.js");
   try {
     new PublicKey(walletAddress);
   } catch {
     throw new Error("Invalid wallet address.");
   }
+}
+
+export async function checkRewardClaimRequirements(walletAddress: string) {
+  await assertWalletAddress(walletAddress);
   const { data } = await client.post<{
     walletAddress: string;
     mintAddress: string;
@@ -182,11 +188,7 @@ export async function claimRewards(
   walletAddress: string,
   idempotencyKey = crypto.randomUUID(),
 ) {
-  try {
-    new PublicKey(walletAddress);
-  } catch {
-    throw new Error("Invalid wallet address.");
-  }
+  await assertWalletAddress(walletAddress);
   const { data } = await client.post<{
     claimId: string;
     points: number;

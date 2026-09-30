@@ -7,13 +7,15 @@ import {
   setWalletAddress,
 } from "../redux/walletSlice";
 import { showToast } from "../lib/toastStore";
-import { localStore } from "../lib/safeStorage";
 import { config } from "../config";
 import { openExternal, tapFeedback } from "../lib/native";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
 import {
+  clearSavedWalletAddress,
   clearStoredWallet,
   getStoredWalletId,
+  readSavedWalletAddress,
+  saveWalletAddress,
   setStoredWalletId,
   WALLET_PROVIDERS,
 } from "../walletProviders";
@@ -33,10 +35,10 @@ export default function useWalletConnection() {
       activeAddressRef.current = address;
       dispatch(setWalletAddress(address));
       if (address) {
-        localStore.set("walletAddress", address);
+        saveWalletAddress(address);
       }
       if (!address || addressChanged) {
-        if (!address) localStore.remove("walletAddress");
+        if (!address) clearSavedWalletAddress();
         setUsdcBalance(null);
         setHbxBalance(null);
         setHbxBalanceLoading(false);
@@ -209,10 +211,13 @@ export default function useWalletConnection() {
   }, [dispatch]);
 
   useEffect(() => {
-    const savedAddress = localStore.get("walletAddress");
-    if (!savedAddress) return undefined;
+    // An extension wallet reconnects from its provider id alone; only the
+    // mobile wallet adapter needs the saved address (see walletProviders.js).
     const savedWalletId = getStoredWalletId();
+    const savedAddress = readSavedWalletAddress();
+    if (!savedWalletId) return undefined;
     if (savedWalletId === "mwa") {
+      if (!savedAddress) return undefined;
       activeAddressRef.current = savedAddress;
       dispatch(setWalletAddress(savedAddress));
       refreshBalances(savedAddress);

@@ -26,7 +26,11 @@ const Privacy = () => (
         <strong>Wallet information:</strong> your public wallet address, once
         you connect a Solana wallet. We never receive or store your private keys
         or seed phrase. That's held entirely by your wallet app (Phantom,
-        Solflare, etc.).
+        Solflare, etc.). Your address is kept in your browser only while the tab
+        is open, not across sessions; on Android's mobile wallet connection it
+        is kept on the device so you can reconnect. Payments on Solana are
+        public, so the address you pay from, and what it paid to, can be seen on
+        the public ledger by anyone.
       </p>
       <p>
         <strong>Approximate location:</strong> we look up your country from your
@@ -85,9 +89,13 @@ const Privacy = () => (
           attach your name or contact details to it
         </li>
         <li>
-          <strong>Solana RPC providers</strong> (e.g. Alchemy) read your
-          wallet's public token balances so we can display them; this is public
-          on-chain data
+          <strong>Solana RPC providers</strong> (e.g. Alchemy) handle the
+          requests your browser makes to the Solana network: reading your
+          wallet's public token balances, and sending and confirming your
+          payment. Because those requests come straight from your device, the
+          provider can see your IP address alongside your wallet address and the
+          transactions you send. The transactions and balances themselves are
+          public on-chain data
         </li>
       </ul>
       <p>We don't sell your personal information to anyone.</p>

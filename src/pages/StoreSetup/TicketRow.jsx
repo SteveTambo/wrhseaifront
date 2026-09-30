@@ -3,9 +3,9 @@ import { CircularProgress } from "@mui/material";
 import { ticketStageLabel } from "../../lib/eventStage";
 /**
  * @param {{
- *   ticket: { id: string | number, productTitle?: string, code: string, status: string, eventStage?: string | null, eventDate?: string | null, customerName?: string | null, customerEmail?: string | null, redeemedAt?: string | null },
- *   toggleHistory: (code: string) => void,
- *   openHistoryCode?: string | null,
+ *   ticket: { id: string | number, ref?: string, productTitle?: string, status: string, eventStage?: string | null, eventDate?: string | null, customerName?: string | null, customerEmail?: string | null, redeemedAt?: string | null },
+ *   toggleHistory: (id: string | number) => void,
+ *   openHistoryCode?: string | number | null,
  *   historyState?: { loading?: boolean, error?: string, events?: { id: string, type: "REDEEMED" | "UNREDEEMED", createdAt: string, actorName?: string | null }[] }
  * }} props
  */
@@ -34,7 +34,9 @@ export default function TicketRow({
           {t.customerEmail && (
             <div className="storeSetupOrderMeta">{t.customerEmail}</div>
           )}
-          <div className="ticketCode">{t.code}</div>
+          {/* The ticket code is the buyer's secret, learned only by scanning
+              it, so the list shows a short non-secret reference instead. */}
+          {t.ref && <div className="ticketCode">Ref {t.ref}</div>}
         </td>
         <td className="storeSetupTypeCol" data-label="">
           <span
@@ -50,13 +52,13 @@ export default function TicketRow({
           <button
             type="button"
             className="ticketHistoryToggle"
-            onClick={() => toggleHistory(t.code)}
+            onClick={() => toggleHistory(t.id)}
           >
-            {openHistoryCode === t.code ? "Hide history" : "History"}
+            {openHistoryCode === t.id ? "Hide history" : "History"}
           </button>
         </td>
       </tr>
-      {openHistoryCode === t.code && (
+      {openHistoryCode === t.id && (
         <tr className="ticketHistoryRow">
           <td colSpan={2}>
             {historyState?.loading && <CircularProgress size={16} />}

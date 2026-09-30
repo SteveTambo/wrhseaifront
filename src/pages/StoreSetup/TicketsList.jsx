@@ -271,14 +271,15 @@ const TicketsList = () => {
     }
   };
 
-  const toggleHistory = (code) => {
-    if (openHistoryCode === code) {
+  // Keyed by the row id: the list never has the ticket code.
+  const toggleHistory = (id) => {
+    if (openHistoryCode === id) {
       setOpenHistoryCode(null);
       return;
     }
-    setOpenHistoryCode(code);
+    setOpenHistoryCode(id);
     setHistoryState({ loading: true, events: null, error: null });
-    fetchTicketHistory(code)
+    fetchTicketHistory(id)
       .then((events) =>
         setHistoryState({ loading: false, events, error: null }),
       )
@@ -557,7 +558,7 @@ const TicketsList = () => {
           className="storeSetupSearch"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search by code, name, email or event"
+          placeholder="Search by name, email, event or ref"
           aria-label="Search tickets"
         />
         <button

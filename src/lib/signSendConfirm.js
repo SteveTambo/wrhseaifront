@@ -1,6 +1,5 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { Buffer } from "buffer";
-import { Transaction } from "@solana/web3.js";
 
 const MAX_BLOCKHASH_RETRIES = 2;
 const STATUS_POLL_ATTEMPTS = 3;
@@ -89,6 +88,8 @@ export async function signSendConfirm(
   serializedTransaction,
   { onSignature, onRetry } = {},
 ) {
+  // Loaded on first signature, not with the page (see lib/solanaConnection.js).
+  const { Transaction } = await import("@solana/web3.js");
   for (let attempt = 0; ; attempt += 1) {
     const transaction = Transaction.from(
       Buffer.from(serializedTransaction, "base64"),

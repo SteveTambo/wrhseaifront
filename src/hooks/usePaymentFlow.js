@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { Connection } from "@solana/web3.js";
+import { createSolanaConnection } from "../lib/solanaConnection";
 import { repriceCart, resetCart } from "../redux/cartReducer";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
@@ -14,10 +14,6 @@ import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
-import {
-  getSolanaClusterConfig,
-  getSolanaWsEndpoint,
-} from "../lib/solanaCluster";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -491,11 +487,7 @@ export default function usePaymentFlow() {
     let signatureToVerify = null;
     try {
       // This RPC only broadcasts and confirms; amounts are checked server-side.
-      const solanaRpc = getSolanaClusterConfig().rpc;
-      const solanaConnection = new Connection(solanaRpc, {
-        commitment: "confirmed",
-        wsEndpoint: getSolanaWsEndpoint(solanaRpc),
-      });
+      const solanaConnection = await createSolanaConnection();
       const ensured = await ensurePaymentIntent({
         products,
         customer,

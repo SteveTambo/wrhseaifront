@@ -14,7 +14,6 @@ import {
   archiveDeliveredOrders,
   collectOrder,
   fetchMyOrders,
-  markOrderDelivered,
   recordOrder,
 } from "./storeOrderApi";
 import {
@@ -74,14 +73,8 @@ describe("orders", () => {
     });
   });
 
-  it("marks delivered and archives through the account-authenticated endpoints", async () => {
+  it("archives delivered orders through the account-authenticated endpoint", async () => {
     mocks.patch.mockResolvedValue({ data: { archivedCount: 4, ok: true } });
-    await markOrderDelivered(9);
-    expect(mocks.patch).toHaveBeenCalledWith(
-      "/orders/9/deliver",
-      {},
-      WITH_ACCOUNT,
-    );
     await expect(archiveDeliveredOrders()).resolves.toBe(4);
     expect(mocks.patch).toHaveBeenLastCalledWith(
       "/orders/archive-delivered",

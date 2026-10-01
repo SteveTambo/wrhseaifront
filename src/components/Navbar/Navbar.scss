@@ -546,6 +546,40 @@
 }
 
 /* Tablet screens */
+// Contact lives beside "Store information" on wide screens. Between the
+// phone layout and 1180px the two no longer fit beside the centred
+// wordmark, so Contact moves into the dropdown instead.
+.navbar .navInfoContact,
+.navbar .navInfoLabelShort {
+  display: none;
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+  .navbar {
+    .wrapper .right .navContactItem {
+      display: none;
+    }
+
+    .navInfoContact {
+      display: block;
+    }
+  }
+}
+
+// Below 1024px even that isn't enough, so the trigger shortens to "Info"
+// (its aria-label keeps the full name).
+@media (min-width: 769px) and (max-width: 1023px) {
+  .navbar {
+    .navInfoLabel {
+      display: none;
+    }
+
+    .navInfoLabelShort {
+      display: inline;
+    }
+  }
+}
+
 @media (max-width: 1024px) {
   .navbar {
     --navH: 55px;

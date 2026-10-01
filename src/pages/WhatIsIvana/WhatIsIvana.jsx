@@ -1,0 +1,310 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import React from "react";
+import { Link } from "react-router-dom";
+import Reveal from "../WhatIsWrhse/Reveal";
+import { TagGlyph } from "../WhatIsWrhse/WhatIsWrhseGraphics";
+import {
+  SettlementGraphic,
+  SplitGraphic,
+  KeyGraphic,
+  IVANA_POINTS,
+  PAYMENT_STEPS,
+  KEY_STEPS,
+  SAFEGUARDS,
+  DASHBOARD_POINTS,
+} from "./IvanaGraphics";
+import useDocumentMeta from "../../hooks/useDocumentMeta";
+import "../WhatIsWrhse/WhatIsWrhse.scss";
+import "./WhatIsIvana.scss";
+
+const IVANA_DASHBOARD_URL = "https://ivanabeta.habixgroup.top";
+
+// Shares What is WRHSE's stylesheet and reveal motion, so the two read as
+// one set. Claims follow ivanaservertenant's README and the IVANA
+// dashboard; keep them in step.
+function WhatIsIvana() {
+  useDocumentMeta({
+    title: "What is IVANA",
+    description:
+      "IVANA is the non-custodial Solana payments engine behind WRHSE checkout. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+    path: "/what-is-ivana",
+  });
+
+  return (
+    <div className="whatIsWrhse whatIsIvana">
+      {/* ------------------------------------------------------------ Hero */}
+      <section className="wiwHero">
+        <div className="wiwHeroInner">
+          <Reveal className="wiwEyebrow" delay={0}>
+            <TagGlyph className="wiwEyebrowIcon" />
+            <span>What is IVANA</span>
+          </Reveal>
+
+          <h1 className="wiwHeroTitle">
+            <Reveal as="span" className="wiwLine" delay={80}>
+              The engine behind
+            </Reveal>
+            <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
+              every checkout.
+            </Reveal>
+          </h1>
+
+          <Reveal className="wiwHeroLead" delay={300}>
+            <p>
+              IVANA is the payments engine Habix Group built for WRHSE. When a
+              buyer checks out, IVANA prices the order, screens the wallet,
+              writes one Solana transaction that pays everyone owed a share, and
+              checks on chain that it really happened. It never holds the money
+              while it does any of that.
+            </p>
+          </Reveal>
+
+          <Reveal className="wiwHeroActions" delay={420}>
+            <a
+              href={IVANA_DASHBOARD_URL}
+              className="wiwBtn wiwBtn--primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open the IVANA dashboard
+            </a>
+            <a href="#how" className="wiwBtn wiwBtn--ghost">
+              How it works
+            </a>
+          </Reveal>
+        </div>
+
+        <Reveal className="wiwHeroStage wivHeroStage" delay={200}>
+          <SettlementGraphic />
+        </Reveal>
+
+        <div className="wiwScrollHint" aria-hidden="true">
+          <span />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ What it is */}
+      <section className="wiwSection wiwSection--discover">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Non-custodial by design</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            It moves nothing <span>it doesn&apos;t have to.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              IVANA writes and checks the payment, and the buyer&apos;s wallet
+              does the paying. There is no IVANA account where money waits, no
+              balance to top up and no payout run. That is why a WRHSE merchant
+              is paid the moment the buyer approves.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwFeatureGrid">
+          {IVANA_POINTS.map((card, i) => (
+            <Reveal key={card.title} className="wiwCard" delay={i * 90}>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------- How it works */}
+      <section className="wiwSection wiwSection--solana" id="how">
+        <div className="wiwSolanaGrid">
+          <div className="wiwSectionHead wiwSectionHead--left">
+            <Reveal className="wiwKicker">How a payment works</Reveal>
+            <Reveal as="h2" className="wiwTitle" delay={80}>
+              Five steps, <span>one signature.</span>
+            </Reveal>
+            <Reveal className="wiwLead" delay={160}>
+              <p>
+                Everything before the signature happens on servers, and
+                everything after it is checked against the chain. The buyer does
+                exactly one thing: approve the total in their own wallet.
+              </p>
+            </Reveal>
+            <Reveal className="wiwLead" delay={220}>
+              <p>
+                Prices, wallets and fees come from IVANA&apos;s own records,
+                never from the browser. A tampered cart can&apos;t change what
+                is charged or where it goes.
+              </p>
+            </Reveal>
+
+            <Reveal className="wiwWalletRow" delay={300}>
+              <span className="wiwWalletChip">USDC</span>
+              <span className="wiwWalletChip">USDT</span>
+              <span className="wiwWalletChip">$HBX</span>
+              <span className="wiwWalletChip">Solana mainnet</span>
+            </Reveal>
+          </div>
+
+          <Reveal className="wiwFlow" delay={120}>
+            <ol className="wiwFlowList">
+              {PAYMENT_STEPS.map((step) => (
+                <li className="wiwFlowStep" key={step.title}>
+                  <span className="wiwFlowDot" aria-hidden="true" />
+                  <div>
+                    <strong>{step.title}</strong>
+                    <p>{step.body}</p>
+                  </div>
+                </li>
+              ))}
+              <span className="wiwFlowLine" aria-hidden="true" />
+            </ol>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------- The split */}
+      <section className="wiwSection wivSection--split">
+        <div className="wivSplitGrid">
+          <div className="wiwSectionHead wiwSectionHead--left">
+            <Reveal className="wiwKicker">Settlement</Reveal>
+            <Reveal as="h2" className="wiwTitle" delay={80}>
+              Every share, <span>paid at once.</span>
+            </Reveal>
+            <Reveal className="wiwLead" delay={160}>
+              <p>
+                Take the receipt from What is WRHSE: two items worth $150.00.
+                IVANA adds the 16% VAT and the 1.6% platform fee, and the buyer
+                approves $176.40. The same transaction then pays three wallets:
+                the store, the tax authority and the platform.
+              </p>
+            </Reveal>
+            <Reveal className="wiwLead" delay={220}>
+              <p>
+                Selling consignment? The supplier&apos;s share of the sale goes
+                as its own leg to their wallet, at the payout rate you set, the
+                moment their item sells.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal className="wivSplitStage" delay={120}>
+            <SplitGraphic />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------- API key setup */}
+      <section className="wiwSection wiwSection--door" id="api-key">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">For merchants</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Set up your <span>payments API key.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              Your tenant API key tells IVANA which merchant a payment belongs
+              to, so the money lands in your wallets and the order lands in your
+              dashboard. You get it from IVANA once, and you give it to WRHSE
+              once.
+            </p>
+          </Reveal>
+        </div>
+
+        <Reveal className="wivKeyFigure" delay={120}>
+          <KeyGraphic />
+        </Reveal>
+
+        <ol className="wiwDoorSteps wivKeySteps">
+          {KEY_STEPS.map((step, i) => (
+            <Reveal
+              as="li"
+              key={step.title}
+              className="wiwDoorStep"
+              delay={120 + i * 70}
+            >
+              <span className="wiwDoorNum" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+
+        <Reveal className="wiwFeeNote" delay={200}>
+          <p>
+            Treat the key like a password. It can create payments for your
+            store, so it belongs on a server or in WRHSE&apos;s Payments setup,
+            never in a web page, a code repository or a chat. If it&apos;s lost
+            or you think someone else has seen it, rotate it.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ------------------------------------------------------ Safeguards */}
+      <section className="wiwSection wivSection--safe">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Safeguards</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Checked at <span>every step.</span>
+          </Reveal>
+        </div>
+
+        <div className="wiwFeatureGrid">
+          {SAFEGUARDS.map((card, i) => (
+            <Reveal key={card.title} className="wiwCard" delay={i * 90}>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- Dashboard */}
+      <section className="wiwSection wiwSection--solana">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">The IVANA dashboard</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Your payments, <span>and only yours.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              Signing in to the dashboard pins every page to your tenant on the
+              server, so a leaked dashboard key can only ever read your own
+              account.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwFeatureGrid">
+          {DASHBOARD_POINTS.map((card, i) => (
+            <Reveal key={card.title} className="wiwCard" delay={i * 90}>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------- CTA */}
+      <section className="wiwSection wiwCta">
+        <Reveal as="h2" className="wiwTitle wiwTitle--cta">
+          Connect your store&apos;s <span>payments.</span>
+        </Reveal>
+        <Reveal className="wiwCtaActions" delay={120}>
+          <a
+            href={IVANA_DASHBOARD_URL}
+            className="wiwBtn wiwBtn--primary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get your API key
+          </a>
+          <Link to="/account/payments" className="wiwBtn wiwBtn--ghost">
+            Payments setup on WRHSE
+          </Link>
+        </Reveal>
+      </section>
+    </div>
+  );
+}
+
+export default WhatIsIvana;

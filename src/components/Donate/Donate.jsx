@@ -25,6 +25,7 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
+import useBackButton from "../../hooks/useBackButton";
 import { getActiveProvider } from "../../walletProviders";
 import { useSelector } from "react-redux";
 import { selectWalletAddress } from "../../redux/walletSlice";
@@ -127,6 +128,10 @@ const Donate = ({ store }) => {
   };
 
   const handleClose = () => {
+    // Escape, backdrop and Android back all land here. Closing mid-payment
+    // reset the flow while the wallet was still signing, and closing while
+    // the paid donation is being recorded dropped its retry.
+    if (loading || finalizing) return;
     setOpen(false);
     setStep(STEP.AMOUNT);
     setAmount("10");
@@ -174,6 +179,9 @@ const Donate = ({ store }) => {
     validateForm: () =>
       !amountValid ? "Enter a valid donation amount." : validateForm(),
   });
+
+  // Without this, Android back navigated the store page away mid-payment.
+  useBackButton(open, handleClose);
 
   const handlePayment = async () => {
     const paid = await pay(walletAddress);
@@ -517,6 +525,7 @@ const Donate = ({ store }) => {
                 variant="contained"
                 className="donate-pay-btn"
                 onClick={handleClose}
+                disabled={finalizing}
               >
                 Done
               </Button>

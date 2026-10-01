@@ -242,9 +242,19 @@ export default function useWalletConnection() {
   }, [dispatch, refreshBalances, setActiveAddress]);
 
   useEffect(() => {
+    // Several components use this hook (navbar USDC, profile HBX) and each
+    // keeps its own active address. When another instance connects or
+    // disconnects, adopt the shared address first: the balance fetches drop
+    // any result whose owner isn't the active address, which left this
+    // instance stuck on "Loading…" or "..." until a reload.
+    if (activeAddressRef.current !== walletAddress) {
+      activeAddressRef.current = walletAddress;
+      setUsdcBalance(null);
+      setHbxBalance(null);
+      setHbxBalanceLoading(false);
+      setHbxBalanceError(null);
+    }
     if (!walletAddress || walletAddress.length < 32) return undefined;
-    // Several components use this hook (navbar USDC, profile HBX) and balances
-    // are per instance, so refresh when another instance connects.
     refreshBalances(walletAddress);
     return undefined;
   }, [refreshBalances, walletAddress]);

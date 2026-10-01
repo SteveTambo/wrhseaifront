@@ -12,10 +12,6 @@ import Home from "./pages/Home/Home";
 import Area from "./pages/Area/Area";
 import Store from "./pages/Store/Store";
 import Product from "./pages/Product/Product";
-import Login from "./pages/Login/Login";
-import Signup from "./pages/Signup/Signup";
-import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
@@ -43,6 +39,16 @@ import Eula from "./pages/Legal/Eula";
 // Keep public QR destinations eager so SSR emits their full page content.
 import Verify from "./pages/Verify/Verify";
 
+// Sign-in pages are noindex and never prerendered, so they don't need to be
+// in the bundle every visitor downloads.
+const Login = lazyRoute(() => import("./pages/Login/Login"));
+const Signup = lazyRoute(() => import("./pages/Signup/Signup"));
+const ForgotPassword = lazyRoute(
+  () => import("./pages/ForgotPassword/ForgotPassword"),
+);
+const ResetPassword = lazyRoute(
+  () => import("./pages/ResetPassword/ResetPassword"),
+);
 const AccountPayments = lazyRoute(
   () => import("./pages/AccountPayments/AccountPayments"),
 );

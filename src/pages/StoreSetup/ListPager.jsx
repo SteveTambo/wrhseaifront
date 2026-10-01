@@ -13,6 +13,8 @@ export default function ListPager({
   onChange,
   summaryIcon = null,
   className = "",
+  // While a page is loading, so a second click can't skip past it.
+  disabled = false,
 }) {
   const rootRef = useRef(null);
 
@@ -46,6 +48,7 @@ export default function ListPager({
           page={page}
           onChange={goTo}
           size="small"
+          disabled={disabled}
         />
       )}
     </div>

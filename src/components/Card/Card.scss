@@ -26,6 +26,13 @@
         z-index: 2;
       }
     }
+    // Touch screens never show the hover image. Browsers skip lazy images
+    // that aren't displayed, so this also saves the download.
+    @media (hover: none) {
+      .secondImg {
+        display: none;
+      }
+    }
     img {
       width: 100%;
       height: 100%;

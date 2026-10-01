@@ -1,10 +1,24 @@
 import React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
 import AssistantWidget from "./AssistantWidget";
+
+// The panel is lazy-loaded. Load it once up front, as a warm browser cache
+// would, so the fake-timer tests below aren't racing its first import.
+beforeAll(async () => {
+  await import("./AssistantPanel");
+});
 
 const supportApi = vi.hoisted(() => ({
   fetchSupportAvailability: vi.fn(),

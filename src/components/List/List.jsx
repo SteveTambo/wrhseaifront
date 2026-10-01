@@ -6,6 +6,7 @@ import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
+import { keepFilteredResults } from "../../lib/keepFilteredResults";
 
 // Scope with either tenantSlug (one store) or areaSlug (an area), not
 // both. categories/subCats are selected ids, matched with OR; omit for no
@@ -41,14 +42,25 @@ const List = ({
     initialPageParam: null,
     getNextPageParam: (lastPage) =>
       lastPage.length === pageSize ? lastPage.at(-1)?.id : undefined,
+    // A new filter keeps the current products on screen, dimmed, instead of
+    // flashing back to skeletons.
+    placeholderData: keepFilteredResults(productParams, [
+      "tenantSlug",
+      "shareToken",
+      "areaSlug",
+    ]),
     retry: false,
   });
   const data = productsQuery.data?.pages.flat();
   const loading = productsQuery.isPending;
   const error = productsQuery.isError && !data;
+  const updating = productsQuery.isPlaceholderData;
 
   return (
-    <div className="list">
+    <div
+      className={`list${updating ? " listUpdating" : ""}`}
+      aria-busy={updating}
+    >
       {error ? (
         <ErrorState compact message="Please try again in a moment." />
       ) : loading ? (
@@ -60,19 +72,20 @@ const List = ({
           {data?.map((item) => (
             <Card item={item} shareToken={shareToken} key={item.id} />
           ))}
-          {(productsQuery.hasNextPage ||
-            productsQuery.isFetchNextPageError) && (
-            <button
-              type="button"
-              className="listLoadMore"
-              onClick={() => productsQuery.fetchNextPage()}
-              disabled={productsQuery.isFetchingNextPage}
-            >
-              {productsQuery.isFetchingNextPage
-                ? "Loading…"
-                : "Load more products"}
-            </button>
-          )}
+          {!updating &&
+            (productsQuery.hasNextPage ||
+              productsQuery.isFetchNextPageError) && (
+              <button
+                type="button"
+                className="listLoadMore"
+                onClick={() => productsQuery.fetchNextPage()}
+                disabled={productsQuery.isFetchingNextPage}
+              >
+                {productsQuery.isFetchingNextPage
+                  ? "Loading…"
+                  : "Load more products"}
+              </button>
+            )}
         </>
       )}
     </div>

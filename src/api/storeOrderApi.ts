@@ -1,5 +1,5 @@
 import type { Order } from "./storeOperationsSchemas";
-import type { Identifier, OrderCreateInput, OrderQuery } from "./requestTypes";
+import type { OrderCreateInput, OrderQuery } from "./requestTypes";
 import { makeRequest } from "../makeRequest";
 import { scanIds } from "../lib/scanIds";
 import { writeClient, withAccount } from "./storeApiClient";
@@ -37,15 +37,6 @@ export async function collectOrder(code: string) {
     code,
     `/orders/collect/${encodeURIComponent(code)}`,
   );
-}
-
-export async function markOrderDelivered(id: Identifier) {
-  const { data } = await writeClient.patch(
-    `/orders/${id}/deliver`,
-    {},
-    withAccount,
-  );
-  return parseScanResponse(data);
 }
 
 export async function archiveDeliveredOrders() {

@@ -57,12 +57,14 @@ vi.mock("../../components/ConfirmDialog/ConfirmDialog", () => ({
 }));
 
 vi.mock("./ListPager", () => ({
-  default: ({ page, totalCount, onChange }) => (
+  default: ({ page, totalCount, onChange, disabled }) => (
     <div>
       <span>
         Page {page} of {totalCount}
       </span>
-      <button onClick={() => onChange(page + 1)}>Next page</button>
+      <button onClick={() => onChange(page + 1)} disabled={disabled}>
+        Next page
+      </button>
     </div>
   ),
 }));
@@ -219,5 +221,34 @@ describe("OrdersList", () => {
     renderWithQueryClient(<OrdersList />);
     expect(await screen.findByText("Orders unavailable")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("marks the previous page as updating while the next one loads", async () => {
+    const user = userEvent.setup();
+    let resolvePage2;
+    mocks.fetchMyOrders.mockImplementation(({ page }) =>
+      page === 1
+        ? Promise.resolve({ orders, totalCount: 20 })
+        : new Promise((resolve) => {
+            resolvePage2 = resolve;
+          }),
+    );
+    renderWithQueryClient(<OrdersList />);
+    await screen.findByText("ORD-1001");
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(await screen.findByText("Updating orders")).toBeInTheDocument();
+    expect(screen.getByText("ORD-1001")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
+
+    resolvePage2({
+      orders: [{ ...orders[0], id: "order-2", externalOrderId: "ORD-1002" }],
+      totalCount: 20,
+    });
+
+    expect(await screen.findByText("ORD-1002")).toBeInTheDocument();
+    expect(screen.queryByText("Updating orders")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next page" })).toBeEnabled();
   });
 });

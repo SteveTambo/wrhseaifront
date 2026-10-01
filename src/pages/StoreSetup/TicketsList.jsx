@@ -121,14 +121,18 @@ const TicketsList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Debounce the search and go back to page 1.
+  // Debounce the search and go back to page 1. Only a changed search resets
+  // the page: this also ran once on load, and undid a page change made in
+  // the first moment.
   useEffect(() => {
+    const next = searchInput.trim();
+    if (next === search) return undefined;
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(next);
       setPage(1);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   // Only the newest request may update the list, so a slow earlier
   // response can't overwrite a newer search or page.

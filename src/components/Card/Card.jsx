@@ -12,7 +12,9 @@ const CARD_IMAGE_WIDTH = 400;
 
 const Card = ({ item, storeName, shareToken }) => {
   const mainImage = item?.img || "";
-  const secondaryImage = item?.img2 || mainImage;
+  // Only a distinct second photo is worth a hover swap.
+  const secondaryImage =
+    item?.img2 && item.img2 !== mainImage ? item.img2 : null;
   const stageLabel = EVENT_STAGE_LABELS[item?.eventStage];
 
   return (
@@ -50,14 +52,16 @@ const Card = ({ item, storeName, shareToken }) => {
             width={200}
             height={400}
           />
-          <img
-            src={cloudinaryUrl(secondaryImage, CARD_IMAGE_WIDTH)}
-            alt=""
-            className="secondImg"
-            loading="lazy"
-            width={200}
-            height={400}
-          />
+          {secondaryImage && (
+            <img
+              src={cloudinaryUrl(secondaryImage, CARD_IMAGE_WIDTH)}
+              alt=""
+              className="secondImg"
+              loading="lazy"
+              width={200}
+              height={400}
+            />
+          )}
         </div>
         {storeName && <span className="storeLabel">{storeName}</span>}
         <h2>{item.title}</h2>

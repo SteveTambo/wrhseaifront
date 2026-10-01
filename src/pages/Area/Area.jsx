@@ -20,6 +20,7 @@ import {
 import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import { keepFilteredResults } from "../../lib/keepFilteredResults";
 
 // Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
@@ -135,8 +136,15 @@ const Area = () => {
     getNextPageParam: (lastPage) =>
       lastPage.length === productPageSize ? lastPage.at(-1)?.id : undefined,
     enabled: buyerCountry !== undefined,
+    // A new filter keeps this area's products on screen, dimmed, instead of
+    // flashing back to skeletons.
+    placeholderData: keepFilteredResults(productParams, [
+      "areaSlug",
+      "buyerCountry",
+    ]),
     retry: false,
   });
+  const productsUpdating = productsQuery.isPlaceholderData;
   const categories = categoriesQuery.data;
   const subCategories = subCategoriesQuery.data;
   const products = productsQuery.data?.pages.flat();
@@ -248,7 +256,10 @@ const Area = () => {
               <p className="areaEmpty">No products match those filters.</p>
             ) : (
               <>
-                <div className="areaProductGrid">
+                <div
+                  className={`areaProductGrid${productsUpdating ? " areaProductGridUpdating" : ""}`}
+                  aria-busy={productsUpdating}
+                >
                   {products?.map((item) => (
                     <Card
                       item={item}
@@ -257,19 +268,20 @@ const Area = () => {
                     />
                   ))}
                 </div>
-                {(productsQuery.hasNextPage ||
-                  productsQuery.isFetchNextPageError) && (
-                  <button
-                    type="button"
-                    className="areaProductLoadMore"
-                    onClick={() => productsQuery.fetchNextPage()}
-                    disabled={productsQuery.isFetchingNextPage}
-                  >
-                    {productsQuery.isFetchingNextPage
-                      ? "Loading…"
-                      : "Load more products"}
-                  </button>
-                )}
+                {!productsUpdating &&
+                  (productsQuery.hasNextPage ||
+                    productsQuery.isFetchNextPageError) && (
+                    <button
+                      type="button"
+                      className="areaProductLoadMore"
+                      onClick={() => productsQuery.fetchNextPage()}
+                      disabled={productsQuery.isFetchingNextPage}
+                    >
+                      {productsQuery.isFetchingNextPage
+                        ? "Loading…"
+                        : "Load more products"}
+                    </button>
+                  )}
               </>
             )}
           </div>

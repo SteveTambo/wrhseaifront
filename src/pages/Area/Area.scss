@@ -212,6 +212,13 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 24px;
+    transition: opacity 0.2s ease;
+
+    // Previous results stay on screen while a new filter loads.
+    &.areaProductGridUpdating {
+      opacity: 0.55;
+      pointer-events: none;
+    }
   }
 
   .areaProductLoadMore {

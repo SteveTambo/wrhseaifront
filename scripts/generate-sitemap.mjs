@@ -15,6 +15,7 @@ const SITE_URL = "https://www.wrhse.top";
 const STATIC_URLS = [
   { loc: "/", changefreq: "daily", priority: "1.0" },
   { loc: "/what-is-wrhse", changefreq: "monthly", priority: "0.8" },
+  { loc: "/what-is-ivana", changefreq: "monthly", priority: "0.6" },
   { loc: "/area/fashion", changefreq: "daily", priority: "0.7" },
   { loc: "/area/merchandise", changefreq: "daily", priority: "0.7" },
   { loc: "/area/accessories", changefreq: "daily", priority: "0.7" },

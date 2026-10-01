@@ -54,6 +54,13 @@ export function getRouteMeta(url) {
     return meta;
   }
 
+  if (normalized === "/what-is-ivana") {
+    meta.title = "What is IVANA · WRHSE";
+    meta.description =
+      "IVANA is the non-custodial payments engine behind WRHSE checkout, and where merchants get their payments API key.";
+    return meta;
+  }
+
   if (normalized === "/contact") {
     meta.title = "Contact · WRHSE";
     meta.description = "Get in touch with the WRHSE team.";

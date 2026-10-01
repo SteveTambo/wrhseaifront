@@ -32,6 +32,12 @@ const STATIC_ROUTES = [
       "WRHSE is a Web3 marketplace for local fashion houses, tailors, artists and event companies. Buy direct from the people behind it, paid in USDC from your own Solana wallet.",
   },
   {
+    path: "/what-is-ivana",
+    title: "What is IVANA · WRHSE",
+    description:
+      "IVANA is the non-custodial Solana payments engine behind WRHSE checkout. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+  },
+  {
     path: "/area/fashion",
     title: "Fashion · WRHSE",
     description:

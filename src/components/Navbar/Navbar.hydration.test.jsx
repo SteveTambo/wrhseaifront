@@ -101,6 +101,26 @@ describe("Navbar", () => {
     ).toHaveAttribute("href", "/area/food");
   });
 
+  it("links both info pages from the Store information menu and the mobile menu", async () => {
+    const user = userEvent.setup();
+    renderNavbar();
+
+    await user.click(screen.getByRole("button", { name: "Store information" }));
+    const infoMenu = document.querySelector(".right .areasMenu");
+    expect(
+      within(infoMenu).getByRole("link", { name: "What is WRHSE" }),
+    ).toHaveAttribute("href", "/what-is-wrhse");
+    expect(
+      within(infoMenu).getByRole("link", { name: "What is IVANA" }),
+    ).toHaveAttribute("href", "/what-is-ivana");
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const mobileMenu = document.querySelector(".mobileMenu");
+    expect(
+      within(mobileMenu).getByRole("link", { name: "What is IVANA" }),
+    ).toHaveAttribute("href", "/what-is-ivana");
+  });
+
   it("reveals persisted auth/cart values after mount", async () => {
     renderNavbar();
 

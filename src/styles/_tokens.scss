@@ -191,6 +191,11 @@
   --shadow-area-store-hover:
     0 12px 26px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%);
 
+  // What is IVANA: graphic shadows and the "payments connected" tint.
+  --color-ivana-shadow: rgb(0 0 0 / 12%);
+  --color-ivana-shadow-soft: rgb(0 0 0 / 6%);
+  --color-ivana-success-soft: rgb(46 125 50 / 10%);
+
   // The area hero's lit shelf: back wall, ledge, under-shelf LED and the
   // spotlight and contact shadow around each store.
   --color-shelf-wall: #170807;

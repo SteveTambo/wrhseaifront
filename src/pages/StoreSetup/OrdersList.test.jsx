@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({
   fetchMyOrders: vi.fn(),
   collectOrder: vi.fn(),
   archiveDeliveredOrders: vi.fn(),
-  markOrderDelivered: vi.fn(),
   markOrdersSeen: vi.fn(),
   selectCurrentUser: vi.fn(),
   setSearchParams: vi.fn(),
@@ -21,7 +20,6 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyOrders: mocks.fetchMyOrders,
   collectOrder: mocks.collectOrder,
   archiveDeliveredOrders: mocks.archiveDeliveredOrders,
-  markOrderDelivered: mocks.markOrderDelivered,
 }));
 
 vi.mock("../../lib/orderNotifications", () => ({
@@ -106,7 +104,6 @@ describe("OrdersList", () => {
       items: orders[0].items,
     });
     mocks.archiveDeliveredOrders.mockResolvedValue({});
-    mocks.markOrderDelivered.mockResolvedValue({});
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
@@ -202,23 +199,19 @@ describe("OrdersList", () => {
     );
   });
 
-  it("marks a placed order delivered after confirmation", async () => {
-    const user = userEvent.setup();
+  it("shows placed orders without a manual delivery action", async () => {
     renderWithQueryClient(<OrdersList />);
     await screen.findByText("ORD-1001");
 
-    await user.click(screen.getByRole("button", { name: "Mark delivered" }));
+    const row = screen.getByText("ORD-1001").closest("tr");
+    expect(within(row).getByText("Placed")).toBeInTheDocument();
+    expect(within(row).queryByRole("button")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: "Mark order as delivered?" }),
-    ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Yes, mark delivered" }),
-    );
-
-    await waitFor(() =>
-      expect(mocks.markOrderDelivered).toHaveBeenCalledWith("order-1"),
-    );
-    expect(mocks.fetchMyOrders).toHaveBeenCalledTimes(2);
+      screen.queryByRole("button", { name: /mark.*delivered/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Mark order as delivered?" }),
+    ).not.toBeInTheDocument();
   });
 
   it("surfaces load failures instead of leaving an endless spinner", async () => {

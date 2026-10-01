@@ -34,144 +34,181 @@ export default function StoreLocationAreasSection({
   return (
     <>
       <section
+        className="storeProfileAreas"
         role="tabpanel"
         id="store-profile-areas"
         aria-labelledby="store-profile-areas-tab"
         hidden={profileTab !== "areas"}
       >
-        <h3 className="storeProfileSectionHeading">Store location</h3>
-        <p className="storeProfileSectionDescription">
-          Choose the country and city where your store is based. Buyers see your
-          city as one grouped map location.
-        </p>
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="store-location-country-label">
-            Location country
-          </InputLabel>
-          <Select
-            labelId="store-location-country-label"
-            label="Location country"
-            value={form.locationCountry}
-            onChange={(e) =>
-              dispatchForm({
-                type: "location-country",
-                value: e.target.value,
-              })
-            }
-          >
-            {supportedCountries.map((code) => (
-              <MenuItem key={code} value={code}>
-                {getCountryName(code)}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Autocomplete
-          options={[
-            ...new Set([...locationCities, form.locationCity].filter(Boolean)),
-          ]}
-          value={form.locationCity}
-          onChange={(_, value) =>
-            dispatchForm({
-              type: "field",
-              field: "locationCity",
-              value: value || "",
-            })
-          }
-          onInputChange={(_, value) =>
-            dispatchForm({ type: "field", field: "locationCity", value })
-          }
-          disabled={!form.locationCountry}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="City"
-              margin="normal"
-              helperText="City only. Your exact address is never shown on the map."
-            />
-          )}
-        />
-
-        <FormControl fullWidth margin="normal" className="storeSetupAreasField">
-          <InputLabel id="area-label">Areas</InputLabel>
-          <Select
-            labelId="area-label"
-            label="Areas"
-            multiple
-            MenuProps={{
-              PaperProps: { className: "storeSetupAreaMenu" },
-              MenuListProps: { className: "storeSetupAreaMenuList" },
-            }}
-            value={form.areaSlugs}
-            onChange={(e) => {
-              // A string only when the browser autofills the field.
-              const picked =
-                typeof e.target.value === "string"
-                  ? e.target.value.split(",")
-                  : e.target.value;
-              // Kept in the list's own order rather than click order, so
-              // the primary area (the first) doesn't depend on click order.
-              dispatchForm({
-                type: "area-slugs",
-                value: areas
-                  .map((a) => a.slug)
-                  .filter((slug) => picked.includes(slug)),
-              });
-            }}
-            renderValue={(selected) => {
-              const selectedAreas = areas.filter((a) =>
-                selected.includes(a.slug),
-              );
-              return (
-                <span className="storeSetupAreaValue">
-                  {selectedAreas.length > 0 ? (
-                    selectedAreas.map((area) => (
-                      <Chip key={area.slug} label={area.name} size="small" />
-                    ))
-                  ) : (
-                    <span className="storeSetupAreaPlaceholder">
-                      Choose areas
-                    </span>
-                  )}
-                </span>
-              );
-            }}
-          >
-            <div className="storeSetupAreaMenuHeading">
-              <strong>Where do you sell?</strong>
-              <span>{form.areaSlugs.length} selected</span>
-            </div>
-            {areas.map((area) => (
-              <MenuItem
-                key={area.id}
-                value={area.slug}
-                className="storeSetupAreaMenuItem"
+        <div className="storeProfileCard">
+          <div className="storeProfileCardHeading">
+            <span className="storeProfileEyebrow">01 / Location</span>
+            <h3 className="storeProfileSectionHeading">
+              Put your store on the map
+            </h3>
+            <p className="storeProfileSectionDescription">
+              Choose the country and city where your store is based. Buyers see
+              your city as one grouped map location.
+            </p>
+          </div>
+          <div className="storeProfileLocationGrid">
+            <FormControl fullWidth margin="normal">
+              <InputLabel id="store-location-country-label">
+                Location country
+              </InputLabel>
+              <Select
+                labelId="store-location-country-label"
+                label="Location country"
+                value={form.locationCountry}
+                onChange={(e) =>
+                  dispatchForm({
+                    type: "location-country",
+                    value: e.target.value,
+                  })
+                }
               >
-                <Checkbox
-                  size="small"
-                  checked={form.areaSlugs.includes(area.slug)}
+                {supportedCountries.map((code) => (
+                  <MenuItem key={code} value={code}>
+                    {getCountryName(code)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Autocomplete
+              options={[
+                ...new Set(
+                  [...locationCities, form.locationCity].filter(Boolean),
+                ),
+              ]}
+              value={form.locationCity}
+              onChange={(_, value) =>
+                dispatchForm({
+                  type: "field",
+                  field: "locationCity",
+                  value: value || "",
+                })
+              }
+              onInputChange={(_, value) =>
+                dispatchForm({ type: "field", field: "locationCity", value })
+              }
+              disabled={!form.locationCountry}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="City"
+                  margin="normal"
+                  helperText="City only. Your exact address is never shown on the map."
                 />
-                <ListItemText primary={area.name} />
-              </MenuItem>
-            ))}
-          </Select>
-          <FormHelperText>
-            {store
-              ? "Pick every area your store sells in."
-              : "Pick every area your store sells in. Saved along with the rest of this form below."}
-          </FormHelperText>
-          {store && (
-            <Button
-              type="button"
-              variant="outlined"
-              onClick={handleSaveAreas}
-              disabled={savingAreas || saving}
-              sx={{ mt: 1, alignSelf: "flex-start" }}
+              )}
+            />
+          </div>
+          <div className="storeProfileNote">
+            Your map location shows your city only. Your exact address stays
+            private.
+          </div>
+        </div>
+        <div className="storeProfileCard">
+          <div className="storeProfileCardHeading">
+            <span className="storeProfileEyebrow">02 / Marketplace areas</span>
+            <h3>Find your community</h3>
+            <p>Choose the marketplace areas where your store sells.</p>
+          </div>
+          <div className="storeProfileAreaSummary">
+            <span>Marketplace coverage</span>
+            <strong>
+              {form.areaSlugs.length}{" "}
+              {form.areaSlugs.length === 1 ? "area" : "areas"} selected
+            </strong>
+          </div>
+          <FormControl
+            fullWidth
+            margin="normal"
+            className="storeSetupAreasField"
+          >
+            <InputLabel id="area-label">Areas</InputLabel>
+            <Select
+              labelId="area-label"
+              label="Areas"
+              multiple
+              MenuProps={{
+                PaperProps: { className: "storeSetupAreaMenu" },
+                MenuListProps: { className: "storeSetupAreaMenuList" },
+              }}
+              value={form.areaSlugs}
+              onChange={(e) => {
+                // A string only when the browser autofills the field.
+                const picked =
+                  typeof e.target.value === "string"
+                    ? e.target.value.split(",")
+                    : e.target.value;
+                // Kept in the list's own order rather than click order, so
+                // the primary area (the first) doesn't depend on click order.
+                dispatchForm({
+                  type: "area-slugs",
+                  value: areas
+                    .map((a) => a.slug)
+                    .filter((slug) => picked.includes(slug)),
+                });
+              }}
+              renderValue={(selected) => {
+                const selectedAreas = areas.filter((a) =>
+                  selected.includes(a.slug),
+                );
+                return (
+                  <span className="storeSetupAreaValue">
+                    {selectedAreas.length > 0 ? (
+                      selectedAreas.map((area) => (
+                        <Chip key={area.slug} label={area.name} size="small" />
+                      ))
+                    ) : (
+                      <span className="storeSetupAreaPlaceholder">
+                        Choose areas
+                      </span>
+                    )}
+                  </span>
+                );
+              }}
             >
-              {savingAreas ? <CircularProgress size={20} /> : "Save areas"}
-            </Button>
-          )}
-        </FormControl>
+              <div className="storeSetupAreaMenuHeading">
+                <strong>Where do you sell?</strong>
+                <span>{form.areaSlugs.length} selected</span>
+              </div>
+              {areas.map((area) => (
+                <MenuItem
+                  key={area.id}
+                  value={area.slug}
+                  className="storeSetupAreaMenuItem"
+                >
+                  <Checkbox
+                    size="small"
+                    checked={form.areaSlugs.includes(area.slug)}
+                  />
+                  <ListItemText primary={area.name} />
+                </MenuItem>
+              ))}
+            </Select>
+            <FormHelperText>
+              {store
+                ? "Pick every area your store sells in."
+                : "Pick every area your store sells in. Saved along with the rest of this form below."}
+            </FormHelperText>
+            {store && (
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={handleSaveAreas}
+                disabled={savingAreas || saving}
+                sx={{ mt: 1, alignSelf: "flex-start" }}
+              >
+                {savingAreas ? (
+                  <CircularProgress size={20} aria-label="Saving areas" />
+                ) : (
+                  "Save areas"
+                )}
+              </Button>
+            )}
+          </FormControl>
+        </div>
       </section>
 
       {areaRemovalWarning && (

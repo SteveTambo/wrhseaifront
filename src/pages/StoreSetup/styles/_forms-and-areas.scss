@@ -420,3 +420,390 @@
     }
   }
 }
+// Profile-only presentation: keep other workspace forms unchanged.
+.storeProfileEditor {
+  .storeSetupForm {
+    max-width: 960px;
+  }
+  .storeProfileTabs {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px;
+    gap: 4px;
+    margin-bottom: 24px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 14px;
+    background: var(--color-surface-neutral);
+
+    button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      &:focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  .storeProfileCard {
+    min-width: 0;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 18px;
+    background: var(--color-paper);
+    .MuiFormControl-root {
+      min-width: 0;
+    }
+    .MuiFormHelperText-root {
+      margin-left: 0;
+      margin-right: 0;
+      line-height: 1.6;
+    }
+    .MuiOutlinedInput-root {
+      border-radius: 10px;
+    }
+  }
+
+  .storeProfileCardHeading {
+    margin-bottom: 16px;
+    h3 {
+      margin: 8px 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--color-ink);
+    }
+    p {
+      margin: 0;
+      color: var(--color-ink-muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+  }
+  .storeProfileEyebrow {
+    color: var(--color-ink-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .storeProfileSettingsGrid,
+  .storeProfileLocationGrid,
+  .storeProfileMediaGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .storeProfileLocationGrid {
+    align-items: start;
+  }
+  .storeProfileSettingsGrid .storeProfileCard {
+    margin-bottom: 20px;
+  }
+  .storeProfileMedia {
+    min-width: 0;
+    padding: 20px;
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-neutral);
+    .storeImageField {
+      margin: 0;
+    }
+    .storeImageFieldLabel {
+      color: var(--color-ink);
+      font-size: 14px;
+    }
+    .storeImageFieldRow .MuiTextField-root {
+      min-width: 0;
+    }
+    .storeImageFieldPreview {
+      width: 100%;
+      max-width: 260px;
+    }
+    .storeImageFieldPreview img {
+      height: 130px;
+    }
+    .storeImageFieldPreview button {
+      min-width: 32px;
+      min-height: 32px;
+    }
+    &--logo .storeImageFieldPreview {
+      max-width: 130px;
+    }
+  }
+  .storeProfileShareActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    button {
+      min-height: 44px;
+    }
+  }
+  .storeProfileNote {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--color-surface-neutral);
+    color: var(--color-ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .storeProfileAreaSummary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    font-size: 13px;
+    color: var(--color-ink-muted);
+    strong {
+      color: var(--color-ink);
+    }
+  }
+  .storeSetupAreasField .MuiButton-root {
+    min-height: 44px;
+    padding-inline: 20px;
+  }
+  .storeProfileSave {
+    min-height: 48px;
+    padding-inline: 28px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 680px) {
+    .storeProfileTabs {
+      width: 100%;
+      box-sizing: border-box;
+      button {
+        flex: 1;
+        padding-inline: 12px;
+      }
+    }
+    .storeProfileCard {
+      padding: 20px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .storeProfileCardHeading h3 {
+      font-size: 18px;
+    }
+    .storeProfileSettingsGrid,
+    .storeProfileLocationGrid,
+    .storeProfileMediaGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .storeProfileMediaGrid {
+      gap: 14px;
+    }
+    .storeProfileMedia {
+      padding: 16px;
+    }
+    .storeProfileSettingsGrid .storeProfileCard {
+      margin-bottom: 16px;
+    }
+    .storeProfileShareActions button {
+      flex: 1;
+    }
+    .storeProfileSave,
+    .storeSetupAreasField .MuiButton-root {
+      width: 100%;
+    }
+    .MuiInputBase-input {
+      font-size: 16px;
+    }
+  }
+}
+// Category management uses the same quiet cards and spacious controls as Profile.
+.storeCategoryEditor {
+  border-color: var(--color-border-light);
+  box-shadow: none;
+  .storeSetupPanelHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+    border-color: var(--color-border-light);
+    margin-bottom: 24px;
+  }
+  .storeSetupPanelHeader > div {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .storeSetupPanelHeader h2 {
+    margin-top: 8px;
+  }
+  .storeCategoryEyebrow {
+    color: var(--color-ink-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .storeCategoryCount {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 999px;
+    background: var(--color-surface-neutral);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+  .storeCategoryLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .storeCategoryCollection,
+  .storeCategoryComposer {
+    min-width: 0;
+  }
+  .storeCategoryComposer {
+    padding: 22px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 16px;
+    background: var(--color-surface-neutral);
+  }
+  .storeCategoryComposerHeading {
+    margin-bottom: 20px;
+    h3 {
+      margin: 8px 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--color-ink-muted);
+    }
+  }
+  .storeSetupInlineForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 0;
+    .MuiFormControl-root {
+      min-width: 0;
+      width: 100%;
+    }
+    .MuiButton-root {
+      min-height: 44px;
+    }
+  }
+  .storeSetupAreaGroupHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+    color: var(--color-ink-muted);
+  }
+  .storeCategoryGroupCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    min-height: 26px;
+    border-radius: 8px;
+    background: var(--color-surface-neutral);
+    letter-spacing: normal;
+  }
+  .storeSetupAreaGroup + .storeSetupAreaGroup {
+    margin-top: 24px;
+  }
+  .storeSetupList li {
+    margin-inline: 0;
+    padding: 16px;
+    border-color: var(--color-border-light);
+  }
+  .storeSetupListItemMain {
+    flex-basis: 100%;
+    span:not(.storeSetupListItemThumb) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      color: var(--color-ink);
+    }
+  }
+  .storeSetupRowActions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+    button {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      &:focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+      }
+    }
+  }
+  .storeSetupAreaSelect {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .storeCategoryEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px;
+    margin-bottom: 20px;
+    border: 1px dashed var(--color-border);
+    border-radius: 14px;
+    text-align: center;
+    background: var(--color-surface-neutral);
+    color: var(--color-ink-muted);
+    h3 {
+      margin: 12px 0 6px;
+      font-size: 16px;
+      color: var(--color-ink);
+    }
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+  .storeSetupImageEditor {
+    background: var(--color-surface-neutral);
+    .MuiButton-root {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 800px) {
+    .storeCategoryLayout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+  @media (max-width: 560px) {
+    .storeCategoryComposer {
+      padding: 20px 16px;
+    }
+    .storeSetupList li {
+      padding: 14px;
+    }
+    .storeSetupRowActions {
+      gap: 8px;
+    }
+    .MuiInputBase-input {
+      font-size: 16px;
+    }
+    .storeSetupImageEditorActions {
+      flex-wrap: wrap;
+    }
+  }
+}

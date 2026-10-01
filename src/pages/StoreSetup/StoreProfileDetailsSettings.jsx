@@ -30,83 +30,101 @@ export default function StoreProfileDetailsSettings({
       className="storeProfileDetailsSettings"
       hidden={profileTab !== "details"}
     >
-      <FormControl fullWidth margin="normal">
-        <InputLabel id="shipping-scope-label">Shipping</InputLabel>
-        <Select
-          labelId="shipping-scope-label"
-          label="Shipping"
-          value={form.shippingScope}
-          onChange={(e) =>
-            dispatchForm({
-              type: "shipping-scope",
-              value: e.target.value,
-            })
-          }
-          required
-        >
-          <MenuItem value="LOCAL">Local. One country only</MenuItem>
-          <MenuItem value="GLOBAL">
-            Global. All {supportedCountries.length} countries WRHSE serves
-          </MenuItem>
-        </Select>
-      </FormControl>
-
-      {form.shippingScope === "LOCAL" && (
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="shipping-country-label">Country</InputLabel>
-          <Select
-            labelId="shipping-country-label"
-            label="Country"
-            value={form.country}
-            onChange={setField("country")}
-            required
-          >
-            {supportedCountries.map((code) => (
-              <MenuItem key={code} value={code}>
-                {getCountryName(code)}
+      <div className="storeProfileSettingsGrid">
+        <section className="storeProfileCard">
+          <div className="storeProfileCardHeading">
+            <span className="storeProfileEyebrow">03 / Shipping</span>
+            <h3>Where you deliver</h3>
+            <p>Choose the reach that works for your business.</p>
+          </div>
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="shipping-scope-label">Shipping</InputLabel>
+            <Select
+              labelId="shipping-scope-label"
+              label="Shipping"
+              value={form.shippingScope}
+              onChange={(e) =>
+                dispatchForm({
+                  type: "shipping-scope",
+                  value: e.target.value,
+                })
+              }
+              required
+            >
+              <MenuItem value="LOCAL">Local. One country only</MenuItem>
+              <MenuItem value="GLOBAL">
+                Global. All {supportedCountries.length} countries WRHSE serves
               </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      )}
+            </Select>
+          </FormControl>
 
-      <FormControl fullWidth margin="normal">
-        <InputLabel id="store-visibility-label">Store visibility</InputLabel>
-        <Select
-          labelId="store-visibility-label"
-          label="Store visibility"
-          value={form.isPublic ? "public" : "private"}
-          // Disabled until the store exists (privately). The API enforces this too.
-          disabled={!store}
-          onChange={(e) =>
-            dispatchForm({ type: "visibility", value: e.target.value })
-          }
-        >
-          <MenuItem value="public">Public. Show in marketplace areas</MenuItem>
-          <MenuItem value="private">
-            Private. Only people with your link can view it
-          </MenuItem>
-        </Select>
-        <FormHelperText>
-          {store
-            ? visibilityHint
-            : "New stores start private. You can switch to public once your initial setup is saved."}
-        </FormHelperText>
-      </FormControl>
+          {form.shippingScope === "LOCAL" && (
+            <FormControl fullWidth margin="normal">
+              <InputLabel id="shipping-country-label">Country</InputLabel>
+              <Select
+                labelId="shipping-country-label"
+                label="Country"
+                value={form.country}
+                onChange={setField("country")}
+                required
+              >
+                {supportedCountries.map((code) => (
+                  <MenuItem key={code} value={code}>
+                    {getCountryName(code)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+        </section>
+        <section className="storeProfileCard">
+          <div className="storeProfileCardHeading">
+            <span className="storeProfileEyebrow">04 / Visibility</span>
+            <h3>How buyers find you</h3>
+            <p>Manage marketplace discovery and access to your store.</p>
+          </div>
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="store-visibility-label">
+              Store visibility
+            </InputLabel>
+            <Select
+              labelId="store-visibility-label"
+              label="Store visibility"
+              value={form.isPublic ? "public" : "private"}
+              // Disabled until the store exists (privately). The API enforces this too.
+              disabled={!store}
+              onChange={(e) =>
+                dispatchForm({ type: "visibility", value: e.target.value })
+              }
+            >
+              <MenuItem value="public">
+                Public. Show in marketplace areas
+              </MenuItem>
+              <MenuItem value="private">
+                Private. Only people with your link can view it
+              </MenuItem>
+            </Select>
+            <FormHelperText>
+              {store
+                ? visibilityHint
+                : "New stores start private. You can switch to public once your initial setup is saved."}
+            </FormHelperText>
+          </FormControl>
 
-      {showPrivateAccess && (
-        <TextField
-          fullWidth
-          margin="normal"
-          label="Private store link"
-          value={privateStoreUrl}
-          helperText="Share this unique link with people you want to visit your store."
-          InputProps={{
-            readOnly: true,
-            endAdornment: (
-              <>
+          {showPrivateAccess && (
+            <div className="storeProfilePrivateAccess">
+              <TextField
+                fullWidth
+                margin="normal"
+                label="Private store link"
+                value={privateStoreUrl}
+                helperText="Share this unique link with people you want to visit your store."
+                InputProps={{ readOnly: true }}
+              />
+              <div className="storeProfileShareActions">
                 <Button
-                  size="small"
+                  type="button"
+                  variant="outlined"
                   startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
                   onClick={() =>
                     navigator.clipboard?.writeText(privateStoreUrl)
@@ -115,58 +133,67 @@ export default function StoreProfileDetailsSettings({
                   Copy
                 </Button>
                 <Button
-                  size="small"
+                  type="button"
+                  variant="outlined"
                   startIcon={<QrCode2OutlinedIcon fontSize="small" />}
                   onClick={showQrCode}
                 >
                   QR code
                 </Button>
-              </>
-            ),
-          }}
-        />
-      )}
-
-      <FormControl fullWidth margin="normal">
-        <InputLabel id="donations-enabled-label">Donations</InputLabel>
-        <Select
-          labelId="donations-enabled-label"
-          label="Donations"
-          value={form.acceptsDonations ? "enabled" : "disabled"}
-          onChange={(e) =>
-            dispatchForm({ type: "donations", value: e.target.value })
-          }
-        >
-          <MenuItem value="disabled">Donations off</MenuItem>
-          <MenuItem value="enabled">Accept donations</MenuItem>
-        </Select>
-      </FormControl>
-
-      {form.acceptsDonations && (
-        <FormControl fullWidth margin="normal" required>
-          <InputLabel id="donation-reason-label">Donation reason</InputLabel>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+      <section className="storeProfileCard">
+        <div className="storeProfileCardHeading">
+          <span className="storeProfileEyebrow">05 / Support</span>
+          <h3>A little support goes a long way</h3>
+          <p>
+            Let visitors contribute to your business or a cause you care about.
+          </p>
+        </div>
+        <FormControl fullWidth margin="normal">
+          <InputLabel id="donations-enabled-label">Donations</InputLabel>
           <Select
-            labelId="donation-reason-label"
-            label="Donation reason"
-            value={form.donationReason}
-            onChange={setField("donationReason")}
+            labelId="donations-enabled-label"
+            label="Donations"
+            value={form.acceptsDonations ? "enabled" : "disabled"}
+            onChange={(e) =>
+              dispatchForm({ type: "donations", value: e.target.value })
+            }
           >
-            <MenuItem value="Community support">Community support</MenuItem>
-            <MenuItem value="Keep our small business growing">
-              Keep our small business growing
-            </MenuItem>
-            <MenuItem value="Fund a creative project">
-              Fund a creative project
-            </MenuItem>
-            <MenuItem value="Support a charitable cause">
-              Support a charitable cause
-            </MenuItem>
-            <MenuItem value="Help with emergency recovery">
-              Help with emergency recovery
-            </MenuItem>
+            <MenuItem value="disabled">Donations off</MenuItem>
+            <MenuItem value="enabled">Accept donations</MenuItem>
           </Select>
         </FormControl>
-      )}
+
+        {form.acceptsDonations && (
+          <FormControl fullWidth margin="normal" required>
+            <InputLabel id="donation-reason-label">Donation reason</InputLabel>
+            <Select
+              labelId="donation-reason-label"
+              label="Donation reason"
+              value={form.donationReason}
+              onChange={setField("donationReason")}
+            >
+              <MenuItem value="Community support">Community support</MenuItem>
+              <MenuItem value="Keep our small business growing">
+                Keep our small business growing
+              </MenuItem>
+              <MenuItem value="Fund a creative project">
+                Fund a creative project
+              </MenuItem>
+              <MenuItem value="Support a charitable cause">
+                Support a charitable cause
+              </MenuItem>
+              <MenuItem value="Help with emergency recovery">
+                Help with emergency recovery
+              </MenuItem>
+            </Select>
+          </FormControl>
+        )}
+      </section>
     </div>
   );
 }

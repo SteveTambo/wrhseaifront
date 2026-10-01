@@ -18,6 +18,12 @@ in one buyer-signed transaction; neither service holds buyer or merchant funds.
 Payments use existing token standards and wallets (SPL token transfers of USDC
 and USDT) rather than a custom on-chain program.
 
+The same flow serves street food vendors and market stalls. Buyers find nearby
+stores on the public store map (filtered by country, city and marketplace area,
+including Food), order and pay ahead, and collect by having the vendor scan the
+order's collection code (`/collect/:code`). Collection codes predate the
+contest; the store map and the Food area were added during it (September 27).
+
 | Layer                           | Repository                            | Role                                                                                                                                                                                                                                                      | Commits after the cutoff | Lines added / removed after the cutoff |
 | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |
 | Storefront and merchant console | `wrhseclient` (GitHub `wrhseaifront`) | Buyer storefront, marketplace areas, private store links, checkout, receipts and tickets; the merchant workspace for products, categories, orders, ticket admission, analytics, messages and store onboarding; the Android app (Capacitor).               | 368 of 509               | +73,505 / −27,680                      |

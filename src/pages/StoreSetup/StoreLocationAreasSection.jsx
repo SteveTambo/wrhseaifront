@@ -1,4 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import React from "react";
 import {
   Autocomplete,
@@ -42,6 +44,9 @@ export default function StoreLocationAreasSection({
       >
         <div className="storeProfileCard">
           <div className="storeProfileCardHeading">
+            <span className="storeEditorGraphic" aria-hidden="true">
+              <LocationOnOutlinedIcon />
+            </span>
             <span className="storeProfileEyebrow">01 / Location</span>
             <h3 className="storeProfileSectionHeading">
               Put your store on the map
@@ -109,6 +114,9 @@ export default function StoreLocationAreasSection({
         </div>
         <div className="storeProfileCard">
           <div className="storeProfileCardHeading">
+            <span className="storeEditorGraphic" aria-hidden="true">
+              <ExploreOutlinedIcon />
+            </span>
             <span className="storeProfileEyebrow">02 / Marketplace areas</span>
             <h3>Find your community</h3>
             <p>Choose the marketplace areas where your store sells.</p>

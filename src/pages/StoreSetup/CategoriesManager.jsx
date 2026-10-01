@@ -206,86 +206,131 @@ function EntitySection({
   );
 
   return (
-    <div className="storeSetupPanel storeSetupEntityPanel">
+    <div className="storeSetupPanel storeSetupEntityPanel storeCategoryEditor">
       <div className="storeSetupPanelHeader">
         <div>
+          <span className="storeCategoryEyebrow">Store organization</span>
           <h2>{label}</h2>
           {description && (
             <p className="storeSetupPanelDescription">{description}</p>
           )}
         </div>
+        {items !== null && (
+          <span className="storeCategoryCount">
+            {items.length}{" "}
+            {items.length === 1 ? itemLabel : label.toLowerCase()}
+          </span>
+        )}
       </div>
 
-      {items === null ? (
-        // Don't spin forever if the first load failed.
-        !error && <CircularProgress size={28} />
-      ) : groups ? (
-        groups.map((group) => (
-          <div className="storeSetupAreaGroup" key={group.key}>
-            <h3 className="storeSetupAreaGroupHeading">{group.label}</h3>
-            {/* Unfiled categories show in every area, or none if the store left
+      <div className="storeCategoryLayout">
+        <div className="storeCategoryCollection">
+          {items === null ? (
+            // Don't spin forever if the first load failed.
+            !error && <CircularProgress size={28} />
+          ) : groups ? (
+            groups.map((group) => (
+              <div className="storeSetupAreaGroup" key={group.key}>
+                <h3 className="storeSetupAreaGroupHeading">
+                  <span>{group.label}</span>
+                  <span className="storeCategoryGroupCount" aria-hidden="true">
+                    {group.items.length}
+                  </span>
+                </h3>
+                {/* Unfiled categories show in every area, or none if the store left
                 that area. Either way they should be filed. */}
-            {group.unfiled && (
-              <p className="storeSetupPanelDescription">
-                Move these into one of your store's areas so they show on the
-                right area page.
+                {group.unfiled && (
+                  <p className="storeSetupPanelDescription">
+                    Move these into one of your store's areas so they show on
+                    the right area page.
+                  </p>
+                )}
+                {group.items.length === 0 ? (
+                  <div className="storeCategoryEmpty">
+                    <ImageOutlinedIcon aria-hidden="true" />
+                    <h3>No {label.toLowerCase()} yet</h3>
+                    <p>
+                      Add your first {itemLabel} to help buyers find what they
+                      need.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="storeSetupList">
+                    {group.items.map(renderItem)}
+                  </ul>
+                )}
+              </div>
+            ))
+          ) : items.length === 0 ? (
+            <div className="storeCategoryEmpty">
+              <ImageOutlinedIcon aria-hidden="true" />
+              <h3>No {label.toLowerCase()} yet</h3>
+              <p>
+                Add your first {itemLabel} to help buyers find what they need.
               </p>
-            )}
-            {group.items.length === 0 ? (
-              <p className="storeSetupEmpty">None yet.</p>
-            ) : (
-              <ul className="storeSetupList">{group.items.map(renderItem)}</ul>
-            )}
+            </div>
+          ) : (
+            <ul className="storeSetupList">{items.map(renderItem)}</ul>
+          )}
+        </div>
+        <div className="storeCategoryComposer">
+          <div className="storeCategoryComposerHeading">
+            <span className="storeCategoryEyebrow">Build your collection</span>
+            <h3>Add a {itemLabel}</h3>
+            <p>
+              {withImage
+                ? "A clear title and image help buyers explore your store."
+                : "Use a specific title to make browsing easier."}
+            </p>
           </div>
-        ))
-      ) : items.length === 0 ? (
-        <p className="storeSetupEmpty">None yet.</p>
-      ) : (
-        <ul className="storeSetupList">{items.map(renderItem)}</ul>
-      )}
-
-      <form onSubmit={handleAdd} className="storeSetupInlineForm">
-        <TextField
-          size="small"
-          label={`New ${itemLabel} title`}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        {withImage && (
-          <TextField
-            size="small"
-            label="Image URL (optional)"
-            value={img}
-            onChange={(e) => setImg(e.target.value)}
-          />
-        )}
-        {pickArea && (
-          <TextField
-            select
-            size="small"
-            id={`new-${itemLabel}-area`}
-            label="Area"
-            className="storeSetupAreaSelect"
-            SelectProps={{ native: true }}
-            InputLabelProps={{ shrink: true }}
-            value={chosenAreaId}
-            onChange={(e) => setNewAreaId(Number(e.target.value))}
-          >
-            {areaList.map((area) => (
-              <option key={area.id} value={area.id}>
-                {area.name}
-              </option>
-            ))}
-          </TextField>
-        )}
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={creating || !title.trim()}
-        >
-          {creating ? <CircularProgress size={20} color="inherit" /> : "Add"}
-        </Button>
-      </form>
+          <form onSubmit={handleAdd} className="storeSetupInlineForm">
+            <TextField
+              size="small"
+              label={`New ${itemLabel} title`}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            {withImage && (
+              <TextField
+                size="small"
+                label="Image URL (optional)"
+                value={img}
+                onChange={(e) => setImg(e.target.value)}
+              />
+            )}
+            {pickArea && (
+              <TextField
+                select
+                size="small"
+                id={`new-${itemLabel}-area`}
+                label="Area"
+                className="storeSetupAreaSelect"
+                SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
+                value={chosenAreaId}
+                onChange={(e) => setNewAreaId(Number(e.target.value))}
+              >
+                {areaList.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </TextField>
+            )}
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={creating || !title.trim()}
+            >
+              {creating ? (
+                <CircularProgress size={20} color="inherit" />
+              ) : (
+                "Add"
+              )}
+            </Button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

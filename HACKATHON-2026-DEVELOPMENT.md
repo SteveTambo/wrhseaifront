@@ -18,11 +18,27 @@ in one buyer-signed transaction; neither service holds buyer or merchant funds.
 Payments use existing token standards and wallets (SPL token transfers of USDC
 and USDT) rather than a custom on-chain program.
 
-The same flow serves street food vendors and market stalls. Buyers find nearby
-stores on the public store map (filtered by country, city and marketplace area,
-including Food), order and pay ahead, and collect by having the vendor scan the
-order's collection code (`/collect/:code`). Collection codes predate the
-contest; the store map and the Food area were added during it (September 27).
+The same pay-ahead, scan-to-collect flow serves several kinds of merchant,
+organized into marketplace areas (Accessories, Beauty, Food, Fashion,
+Merchandise and Events):
+
+- **Food and drink vendors** at street stalls and events. Buyers find nearby
+  stores on the public store map (filtered by country, city and area), order
+  and pay ahead, and collect by having the vendor scan the order's collection
+  code (`/collect/:code`). Paid orders arrive before service, so vendors can
+  plan stock in advance, and the merchant analytics and assistant answer sales,
+  price and stock questions.
+- **Brands, fashion labels, houses and retailers** running pop-up stores in
+  their cities for factory-outlet stock or limited-edition pieces, with stock
+  caps, private store links and event tickets where needed.
+- **Beauty sales teams.** With My Team, one owner's stock (one warehouse) is
+  shared with multiple agents, who sell it and scan to admit or deliver to
+  buyers.
+
+Collection codes predate the contest. The store map, the Food and Beauty
+areas, team membership with shared products and team-scoped admission, merchant
+analytics and the assistant's sales and stock answers were added during it (see
+September 16–20, 27 and 30 below).
 
 | Layer                           | Repository                            | Role                                                                                                                                                                                                                                                      | Commits after the cutoff | Lines added / removed after the cutoff |
 | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |

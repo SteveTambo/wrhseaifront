@@ -136,6 +136,10 @@ function Messages() {
   const [composeError, setComposeError] = useState(null);
   const messagesEndRef = useRef(null);
   const composeUsernameRef = useRef(null);
+  // The ?storeId= or ?username= request already acted on. The load effect
+  // reruns on every page change, and acting on the request each time called
+  // the create endpoint again and prepended the conversation a second time.
+  const handledRequestRef = useRef(null);
 
   useEffect(() => {
     if (composeOpen) composeUsernameRef.current?.focus();
@@ -150,14 +154,21 @@ function Messages() {
         if (cancelled) return;
         setConversations(items);
         setTotalCount(total);
-        const requestedStoreId = Number(searchParams.get("storeId"));
-        const requestedUsername = searchParams.get("username");
+        const storeParam = searchParams.get("storeId");
+        const usernameParam = searchParams.get("username");
+        const hasRequest = Boolean(storeParam || usernameParam);
+        const requestKey = `${storeParam || ""}|${usernameParam || ""}`;
+        const isNewRequest =
+          hasRequest && handledRequestRef.current !== requestKey;
+        handledRequestRef.current = requestKey;
+        const requestedStoreId = isNewRequest ? Number(storeParam) : 0;
+        const requestedUsername = isNewRequest ? usernameParam : null;
         const requested = items.find(
           (item) => item.store.id === requestedStoreId,
         );
-        const requestedByUsername = items.find(
-          (item) => item.buyer?.username === requestedUsername,
-        );
+        const requestedByUsername =
+          requestedUsername &&
+          items.find((item) => item.buyer?.username === requestedUsername);
         if (requested) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(requested.id));
@@ -177,7 +188,7 @@ function Messages() {
               lastMessage:
                 created.messages?.[created.messages.length - 1] || null,
             },
-            ...current,
+            ...current.filter((item) => item.id !== created.id),
           ]);
         } else if (requestedUsername) {
           setOpening(true);
@@ -193,9 +204,9 @@ function Messages() {
               lastMessage:
                 created.messages?.[created.messages.length - 1] || null,
             },
-            ...current,
+            ...current.filter((item) => item.id !== created.id),
           ]);
-        } else if (items[0] && page === 1) {
+        } else if (items[0] && page === 1 && !hasRequest) {
           setOpening(true);
           setSelected(await fetchMerchantConversation(items[0].id));
         }

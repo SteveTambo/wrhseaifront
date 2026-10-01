@@ -225,4 +225,33 @@ describe("useWalletConnection balance refresh", () => {
 
     await waitFor(() => expect(result.current.hbxBalance).toBe(20));
   });
+
+  it("shows the balance in every instance when another instance connects", async () => {
+    // A real base58 address, long enough for the shared-address refresh.
+    const sharedAddress = "11111111111111111111111111111112";
+    mocks.provider.connect.mockImplementation((options) =>
+      options?.onlyIfTrusted
+        ? Promise.reject(new Error("not trusted yet"))
+        : Promise.resolve({ publicKey: { toString: () => sharedAddress } }),
+    );
+    vi.spyOn(
+      Connection.prototype,
+      "getParsedTokenAccountsByOwner",
+    ).mockImplementation(async () => makeTokenAccounts(7));
+
+    // The navbar and the profile wallet panel each run their own instance.
+    const { result } = renderHook(
+      () => ({ navbar: useWalletConnection(), panel: useWalletConnection() }),
+      { wrapper: makeWrapper() },
+    );
+
+    await act(async () => {
+      await result.current.panel.connectWallet("phantom");
+    });
+
+    await waitFor(() => expect(result.current.panel.usdcBalance).toBe(7));
+    await waitFor(() => expect(result.current.navbar.usdcBalance).toBe(7));
+    await waitFor(() => expect(result.current.navbar.hbxBalance).toBe(7));
+    expect(result.current.navbar.hbxBalanceLoading).toBe(false);
+  });
 });

@@ -83,12 +83,25 @@ const TicketsList = () => {
   const [events, setEvents] = useState([]);
   useEffect(() => {
     fetchTicketEvents()
-      .then(setEvents)
+      .then((list) => {
+        setEvents(list);
+        // A saved event that's no longer listed would flag every scan as the
+        // wrong event, and with one event or none the picker is hidden, so
+        // the door had no way to clear it.
+        const saved = localStore.get(eventFilterKey(tenantSlug), "ALL");
+        if (
+          saved !== "ALL" &&
+          !list.some((e) => String(e.productId) === String(saved))
+        ) {
+          setEventFilter("ALL");
+          localStore.set(eventFilterKey(tenantSlug), "ALL");
+        }
+      })
       .catch(() => {});
     Promise.resolve(fetchTicketAdmitters?.())
       .then(setAdmitters)
       .catch(() => setAdmitters([]));
-  }, []);
+  }, [tenantSlug]);
 
   // "ALL" (default) shows everything and skips the event mismatch check.
   const [eventFilter, setEventFilter] = useState(() =>
@@ -652,7 +665,7 @@ const TicketsList = () => {
         message={
           eventMismatch
             ? `This ticket is for "${eventMismatch.ticket?.productTitle}", not ` +
-              `"${selectedEventTitle}" is the event this door is currently checking. ` +
+              `"${selectedEventTitle || "the selected event"}", the event this door is checking. ` +
               `Admit it anyway?`
             : ""
         }

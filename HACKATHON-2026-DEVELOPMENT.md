@@ -1,8 +1,10 @@
 # Crypto World's Fair 2026: development disclosure
 
-This historical record for the WRHSE submission was prepared on September 28, 2026 and last updated on October 1, 2026. It distinguishes the product foundation that preceded the hackathon from
-the features and improvements committed during the contest, and complements
-the pre-existing-work disclosure in the Colosseum submission form.
+This record for the WRHSE submission was prepared on September 28, 2026 and
+last updated on October 1, 2026. It separates the product foundation that
+preceded the hackathon from the features and improvements committed during the
+contest, and complements the pre-existing-work disclosure in the Colosseum
+submission form.
 
 The contest began September 14, 2026 at 6:00 a.m. Pacific Daylight Time
 (13:00 UTC; 16:00 East Africa Time). The comparisons below use that instant,
@@ -12,16 +14,16 @@ record; the contest continues until October 12.
 
 ## System architecture
 
-WRHSE is a commerce platform built on a separate, multi-tenant payments
-service, IVANA. Buyers pay from their own Solana wallets (Phantom or Solflare)
+WRHSE is a Web3 e-commerce platform built on top of a separate, multi-tenant
+payments service, IVANA. Buyers pay from their own Solana wallets (Phantom or Solflare)
 in one buyer-signed transaction; neither service holds buyer or merchant funds.
 Payments use existing token standards and wallets (SPL token transfers of USDC,
 USDT and HBX) rather than a custom on-chain program.
 
 ### One core flow
 
-WRHSE has one use case: merchants sell products, and each paid order generates
-QR-code receipts and emails whose codes are scanned against WRHSE to collect
+WRHSE has one primary use case: merchants sell products, and each paid order
+generates QR-code receipts and emails whose codes are scanned against WRHSE to collect
 the order, deliver it or admit the buyer to an event (`/collect/:code`,
 `/verify/:code`). The same flow applies wherever merchants sell, including:
 
@@ -31,6 +33,9 @@ the order, deliver it or admit the buyer to an event (`/collect/:code`,
   stores for factory-outlet or limited-edition stock;
 - beauty sales teams, where My Team lets one owner's stock be sold by several
   agents who scan and deliver.
+
+This list is not exhaustive: the same use case applies to many types of small
+business, and these are just some of the main areas highlighted.
 
 Stores are organized into marketplace areas (Accessories, Beauty, Food,
 Fashion, Merchandise and Events), and buyers can find nearby stores on the
@@ -71,6 +76,8 @@ points-to-HBX reward claims (September 20–24), per-product payment currencies
 and fuzzy catalog matching with the assistant's sales and stock answers
 (September 30).
 
+### Repositories
+
 | Layer                           | Repository                            | Role                                                                                                                                                                                                                                                      | Commits after the cutoff | Lines added / removed after the cutoff |
 | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |
 | Storefront and merchant console | `wrhseclient` (GitHub `wrhseaifront`) | Buyer storefront, marketplace areas, private store links, checkout, receipts and tickets; the merchant workspace for products, categories, orders, ticket admission, analytics, messages and store onboarding; the Android app (Capacitor).               | 368 of 509               | +73,505 / −27,680                      |
@@ -101,7 +108,7 @@ extend these existing flows.
 
 The cutoff was checked independently in each repository. The client's final
 pre-cutoff commit is `2f528ec` at 06:51 EAT, the API's is `2b4e83d` at 10:03
-EAT, and the admin panel's is `204af3c` at 07:38 EAT. The September 14 entries
+EAT, the admin panel's is `204af3c` at 07:38 EAT, and IVANA's is `59d3bc8`. The September 14 entries
 below therefore record new area/category work while preserving the earlier
 storefront, checkout, ticketing, and payment foundation.
 
@@ -164,10 +171,6 @@ foundation:
 | Tenant dashboard API           | Aggregate endpoints for the tenant dashboard.                                                                                                                                                | `787795e`                                  |
 | Operations                     | Idle back-off for payment health polling, keep-alive fixes, successful lookups no longer logged as errors, test and comment cleanup, and other tenant (Cradle) fixes.                        | `6e0e7ad`, `c3fe211`, `2b09f21`, `89005df` |
 
-## Other repository work
-
-Contest-period commits also updated the investor seed deck, financial model and memo, and other business materials, and added the hackathon rules PDF. These were submission/company materials rather than new application features. Examples: `3dd90bb`, `d75a12a`, `5e211f3`, `3d1bcc0`.
-
 ## Store editor regression coverage (October 1)
 
 These follow-up tests were committed on October 1.
@@ -187,5 +190,9 @@ desktop widths (320, 375 and 1280 pixels), visible/hidden tab panels, retained
 profile drafts, the red primary-action color, minimum save-button height,
 private-link actions and QR generation, layout bounds, long category titles,
 stacked versus side-by-side category panels, and decorative graphics hidden
-from assistive technology. All three viewport tests passed, and again before commit. Full client ESLint and style lint also passed.
-These tests validate browser layout and behavior.
+from assistive technology. All three viewport tests passed before commit, as did full client ESLint and
+style lint. These tests validate browser layout and behavior.
+
+## Other repository work
+
+Contest-period commits also updated the investor seed deck, financial model and memo, and other business materials, and added the hackathon rules PDF. These were submission/company materials rather than new application features. Examples: `3dd90bb`, `d75a12a`, `5e211f3`, `3d1bcc0`.

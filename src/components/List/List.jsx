@@ -26,7 +26,8 @@ const List = ({
     ...(areaSlug && { areaSlug }),
     ...(categories.length > 0 && { categoryIds: categories.join(",") }),
     ...(subCats.length > 0 && { subCategoryIds: subCats.join(",") }),
-    ...(maxPrice && { maxPrice }),
+    // null means no cap; 0 is a real cap ("Up to $0").
+    ...(maxPrice != null && { maxPrice }),
     ...(sort && { sort: `price:${sort}` }),
   };
   const productsQuery = useInfiniteQuery({

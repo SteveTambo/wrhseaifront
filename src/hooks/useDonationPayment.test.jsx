@@ -136,7 +136,9 @@ describe("useDonationPayment", () => {
     await waitFor(() => expect(result.current.pendingRecord).not.toBeNull());
 
     expect(result.current.txSignature).toBe("donation-signature");
-    expect(result.current.error).toMatch(/paid, but we could not record/i);
+    // The API's settlement consumer records it, so closing is safe.
+    expect(result.current.error).toMatch(/recorded automatically/i);
+    expect(result.current.error).toMatch(/Do not pay again/);
     expect(result.current.pendingRecord).toEqual(
       expect.objectContaining({
         txSignature: "donation-signature",

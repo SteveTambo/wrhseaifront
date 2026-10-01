@@ -1,0 +1,609 @@
+// What is IVANA. Layered on What is WRHSE's stylesheet (the root carries
+// both .whatIsWrhse and .whatIsIvana), so only the IVANA graphics live
+// here. Same rules: animate transform, opacity and SVG dashes only.
+
+@keyframes wivDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes wivPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes wivGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes wivRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+// Reveals the 43-character key a character at a time.
+@keyframes wivType {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wivTap {
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes wivNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+.whatIsIvana {
+  // ------------------------------------------------------- Hero graphic
+  .wivHeroStage {
+    width: 100%;
+  }
+
+  .wivSettleSvg {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    border-radius: 24px;
+    box-shadow: 0 24px 60px var(--color-ivana-shadow);
+  }
+
+  // Money moving along each leg, buyer to destination.
+  .wivSettleFlow {
+    stroke-dasharray: 2 12;
+    animation: wivDash 1.1s linear infinite;
+
+    &--optional {
+      stroke-dasharray: 2 10;
+      animation-duration: 1.6s;
+    }
+  }
+
+  .wivSettleBuilds {
+    animation: wivDash 2.4s linear infinite;
+  }
+
+  .wivSettlePulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wivPulse 2.6s ease-in-out infinite;
+  }
+
+  // ----------------------------------------------------- Settlement split
+  .wivSection--split {
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .wivSplitGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(36px, 6vw, 72px);
+    align-items: center;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .wivSplit {
+    padding: 28px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 22px;
+    background: var(--color-paper);
+    box-shadow: 0 18px 44px var(--color-ivana-shadow-soft);
+  }
+
+  .wivSplitHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    span {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-marketing-muted);
+    }
+
+    strong {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  .wivSplitBar {
+    display: flex;
+    gap: 3px;
+    height: 18px;
+    margin-bottom: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--color-surface-muted);
+  }
+
+  .wivSplitSeg {
+    flex-basis: 0;
+    // The fee leg is about 1% of the bar; keep it visible.
+    min-width: 8px;
+    transform: scaleX(0);
+    transform-origin: left center;
+
+    &--merchant {
+      background: var(--color-marketing-ink);
+    }
+
+    &--vat {
+      background: var(--color-accent);
+    }
+
+    &--fee {
+      background: var(--color-brand-orange);
+    }
+  }
+
+  .wivSplitLegend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wivSplitRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+
+    u {
+      margin-left: auto;
+      text-decoration: none;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wivSplitSwatch {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    min-width: 0;
+    transform: none;
+  }
+
+  .wivSplitLabel {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    b {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    em {
+      font-style: normal;
+      font-size: 13px;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  .wivSplit.isPlaying {
+    .wivSplitBar .wivSplitSeg {
+      animation: wivGrow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .wivSplitRow {
+      animation: wivRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  // ---------------------------------------------------------- API key
+  .wivKeyFigure {
+    max-width: 1000px;
+    margin: 0 auto clamp(36px, 5vw, 56px);
+  }
+
+  .wivKeyStage {
+    display: grid;
+    grid-template-columns: 1.15fr auto 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .wivWindow {
+    min-width: 0;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 16px;
+    background: var(--color-paper);
+    box-shadow: 0 18px 44px var(--color-ivana-shadow);
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .wivWindowChrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-marketing-border);
+
+    i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--color-border);
+    }
+
+    span {
+      margin-left: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  .wivWindowBody {
+    padding: 18px;
+  }
+
+  .wivDash {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 16px;
+  }
+
+  .wivDashNav {
+    list-style: none;
+    margin: 0;
+    padding: 0 12px 0 0;
+    border-right: 1px solid var(--color-marketing-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    li {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--color-marketing-muted);
+    }
+
+    .isActive {
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-weight: 800;
+    }
+  }
+
+  .wivDashMain {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .wivDashTitle,
+  .wivPayTitle {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .wivDashWarn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--color-brand-orange-soft);
+    font-size: 11.5px;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+
+  .wivDashLabel {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-marketing-muted);
+  }
+
+  .wivKeyField {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--color-marketing-ink);
+    overflow: hidden;
+  }
+
+  .wivKeyText {
+    display: block;
+    color: var(--color-paper);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    // The key is one unbroken string; let it wrap anywhere.
+    word-break: break-all;
+    line-height: 1.5;
+  }
+
+  .wivDashButtons {
+    display: flex;
+    gap: 8px;
+
+    b {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+  }
+
+  .wivDashCopy {
+    background: var(--color-marketing-ink);
+    color: var(--color-paper);
+  }
+
+  .wivDashGhost {
+    border: 1px solid var(--color-border);
+    color: var(--color-marketing-ink);
+  }
+
+  .wivKeyHop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-accent);
+  }
+
+  .wivKeyHopRail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .wivKeyHopNote {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .wivPay {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .wivPayInput {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--color-marketing-ink);
+  }
+
+  .wivPayDots {
+    display: block;
+    font-style: normal;
+  }
+
+  .wivPaySave {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--color-marketing-ink);
+    color: var(--color-paper);
+    font-size: 12px;
+  }
+
+  .wivPayDone {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--color-ivana-success-soft);
+
+    b,
+    em {
+      display: block;
+      font-size: 12px;
+    }
+
+    b {
+      color: var(--color-success);
+      font-weight: 800;
+    }
+
+    em {
+      font-style: normal;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--color-marketing-muted);
+      word-break: break-all;
+    }
+  }
+
+  .wivPayTick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-success);
+    color: var(--color-paper);
+    font-size: 12px;
+    font-style: normal;
+  }
+
+  // The story plays in order: key types in, it's copied, it hops across,
+  // WRHSE fills, then confirms.
+  .wivKeyStage {
+    .wivKeyText {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .wivPayDots,
+    .wivPayDone {
+      opacity: 0;
+    }
+
+    &.isPlaying {
+      .wivKeyText {
+        animation: wivType 1.6s steps(43) 0.3s both;
+      }
+
+      .wivDashCopy {
+        animation: wivTap 0.35s ease-out 2s;
+      }
+
+      .wivKeyHopRail svg {
+        animation: wivNudge 1.2s ease-in-out 2.2s 2;
+      }
+
+      .wivPayDots {
+        animation: wivRise 0.4s ease-out 2.9s both;
+      }
+
+      .wivPayDone {
+        animation: wivRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 3.5s both;
+      }
+    }
+  }
+
+  .wivKeySteps {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  // Safeguards. Plain white, between two grey sections.
+  .wivSection--safe {
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  // ------------------------------------------------------------ Tablet
+  @media (max-width: 980px) {
+    .wivSplitGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .wivSplitStage {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .wivKeyStage {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .wivKeyHopRail svg {
+      transform: rotate(90deg);
+    }
+
+    .wivKeyStage.isPlaying .wivKeyHopRail svg {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .wivDash {
+      grid-template-columns: 1fr;
+    }
+
+    .wivDashNav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 0 0 10px;
+      border-right: none;
+      border-bottom: 1px solid var(--color-marketing-border);
+    }
+  }
+
+  // Decorative motion only; land every animation on its final frame.
+  @media (prefers-reduced-motion: reduce) {
+    .wivSettleFlow,
+    .wivSettleBuilds,
+    .wivSettlePulse {
+      animation: none;
+    }
+
+    .wivSplitSeg {
+      transform: none;
+    }
+
+    .wivSplitRow {
+      opacity: 1;
+    }
+
+    .wivKeyStage {
+      .wivKeyText {
+        clip-path: none;
+      }
+
+      .wivPayDots,
+      .wivPayDone {
+        opacity: 1;
+      }
+    }
+
+    .wivSplit.isPlaying .wivSplitBar .wivSplitSeg,
+    .wivSplit.isPlaying .wivSplitRow,
+    .wivKeyStage.isPlaying * {
+      animation: none;
+    }
+  }
+}

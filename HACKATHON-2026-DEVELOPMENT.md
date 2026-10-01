@@ -15,42 +15,61 @@ record; the contest continues until October 12.
 WRHSE is a commerce platform built on a separate, multi-tenant payments
 service, IVANA. Buyers pay from their own Solana wallets (Phantom or Solflare)
 in one buyer-signed transaction; neither service holds buyer or merchant funds.
-Payments use existing token standards and wallets (SPL token transfers of USDC
-and USDT) rather than a custom on-chain program.
+Payments use existing token standards and wallets (SPL token transfers of USDC,
+USDT and HBX) rather than a custom on-chain program.
 
-The same pay-ahead, scan-to-collect flow serves several kinds of merchant,
-organized into marketplace areas (Accessories, Beauty, Food, Fashion,
-Merchandise and Events):
+### One core flow
 
-- **Food and drink vendors** at street stalls and events. Buyers find nearby
-  stores on the public store map (filtered by country, city and area), order
-  and pay ahead, and collect by having the vendor scan the order's collection
-  code (`/collect/:code`). Paid orders arrive before service, so vendors can
-  plan stock in advance, and the merchant analytics and assistant answer sales,
-  price and stock questions.
-- **Brands, fashion labels, houses and retailers** running pop-up stores in
-  their cities for factory-outlet stock or limited-edition pieces, with stock
-  caps, private store links and event tickets where needed.
-- **Beauty sales teams.** With My Team, one owner's stock (one warehouse) is
-  shared with multiple agents, who sell it and scan to admit or deliver to
-  buyers.
+WRHSE has one use case: merchants sell products, and each paid order generates
+QR-code receipts and emails whose codes are scanned against WRHSE to collect
+the order, deliver it or admit the buyer to an event (`/collect/:code`,
+`/verify/:code`). The same flow applies wherever merchants sell, including:
 
-Across all of these, the merchant Analytics tab summarizes sales, orders,
-products and the store journey for a chosen period, with local and global
-filters and CSV export for outside analysis.
+- food and drink vendors at street stalls and events, who receive paid orders
+  before service and can plan stock in advance;
+- brands, fashion labels, fashion houses and retailers running city pop-up
+  stores for factory-outlet or limited-edition stock;
+- beauty sales teams, where My Team lets one owner's stock be sold by several
+  agents who scan and deliver.
 
-HBX is the platform's own SPL token. IVANA accepts it as a payment currency
-alongside USDC and USDT, and merchants choose the accepted currencies per
-product. Buyers earn reward points on the platform and claim them as HBX: the
-API converts points at a configured rate and IVANA, which alone holds the
-rewards, sends HBX to the buyer's wallet.
+Stores are organized into marketplace areas (Accessories, Beauty, Food,
+Fashion, Merchandise and Events), and buyers can find nearby stores on the
+public store map, filtered by country, city and area.
 
-Collection codes and HBX as an IVANA payment currency predate the contest.
-Added during it: the Analytics tab and its CSV export (September 16–17), team
+### One API behind three interfaces
+
+`wrhseapi` serves the storefront and merchant console (`wrhseclient`) and the
+operator admin panel (`wrhseadmin`), and calls IVANA for payment. Around the
+core flow it provides:
+
+- **Analytics.** The merchant Analytics tab summarizes sales, orders, products
+  and the store journey for a chosen period, with local and global filters and
+  CSV export.
+- **Assistant.** One chat assistant answers buyers when signed out (FAQ and
+  catalog search) and, when a merchant is signed in, answers from that
+  merchant's own data: products, prices, stock and sales. It currently uses
+  keyword and fuzzy matching, not an LLM; retrieval-augmented LLM answers are
+  planned, not built.
+- **Live support.** Whenever a support agent is signed in to the admin panel,
+  the storefront shows "Talk to a person" and opens a live chat with that
+  agent.
+- **HBX.** HBX is the platform's own SPL token. IVANA accepts it as a payment
+  currency alongside USDC and USDT, and merchants choose accepted currencies
+  per product. Buyers earn reward points and claim them as HBX: the API
+  converts points at a configured rate and IVANA, which alone holds the
+  rewards, sends HBX to the buyer's wallet.
+
+### Before and during the contest
+
+Already present before the contest: collection and ticket codes, HBX as an
+IVANA payment currency, and both halves of the assistant (the merchant half was
+added September 7). Added during it: live support chat with admins
+(September 15), the Analytics tab and CSV export (September 16–17), team
 membership with shared products and team-scoped admission (September 19–20),
 points-to-HBX reward claims (September 20–24), per-product payment currencies
 (September 25–26), the store map and the Food and Beauty areas (September 27),
-and the assistant's sales and stock answers (September 30).
+and fuzzy catalog matching with the assistant's sales and stock answers
+(September 30).
 
 | Layer                           | Repository                            | Role                                                                                                                                                                                                                                                      | Commits after the cutoff | Lines added / removed after the cutoff |
 | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |

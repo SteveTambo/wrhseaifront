@@ -1,6 +1,8 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { config } from "../../config";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import React, { useCallback, useEffect, useReducer, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
@@ -584,6 +586,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         >
           <div className="storeProfileCard">
             <div className="storeProfileCardHeading">
+              <span className="storeEditorGraphic" aria-hidden="true">
+                <StorefrontOutlinedIcon />
+              </span>
               <span className="storeProfileEyebrow">01 / Identity</span>
               <h3>Your store, at a glance</h3>
               <p>Give buyers a name to remember and a reason to visit.</p>
@@ -608,6 +613,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           </div>
           <div className="storeProfileCard">
             <div className="storeProfileCardHeading">
+              <span className="storeEditorGraphic" aria-hidden="true">
+                <PaletteOutlinedIcon />
+              </span>
               <span className="storeProfileEyebrow">02 / Visual identity</span>
               <h3>Make it yours</h3>
               <p>Bring your storefront to life with a logo and cover image.</p>

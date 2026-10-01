@@ -349,8 +349,8 @@ const OrdersList = () => {
         ordersQuery.isPending && !error && <CircularProgress size={28} />
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
-          {search
-            ? "No orders match that search."
+          {search || filter !== "ALL"
+            ? "No orders match this view."
             : "No orders yet. They'll show up here as soon as a buyer checks out."}
         </p>
       ) : (

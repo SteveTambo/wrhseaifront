@@ -236,16 +236,19 @@ const Cart = ({ onClose }) => {
   // On phones, build the PDF when the success screen appears. The share
   // sheet must open straight after a tap, and building can take longer
   // (see lib/savePdf.js). Rebuilt as tickets and codes arrive.
+  // { build, pending }: which builder made the prebuilt PDF, so a tap only
+  // reuses it for the same document.
   const pdfRef = useRef(null);
   useEffect(() => {
     pdfRef.current = null;
     if (!completedOrder || !isMobileBrowser()) return;
-    const pending = (
-      completedOrder.tickets?.length ? buildTicketsPdf : buildReceiptPdf
-    )(completedOrder);
+    const build = completedOrder.tickets?.length
+      ? buildTicketsPdf
+      : buildReceiptPdf;
+    const pending = build(completedOrder);
     // A failed build here is retried by the tap itself.
     pending.catch(() => {});
-    pdfRef.current = pending;
+    pdfRef.current = { build, pending };
   }, [completedOrder]);
 
   // onSaved lets the dialog close. A triggered download counts as saved;
@@ -254,8 +257,11 @@ const Cart = ({ onClose }) => {
     if (!completedOrder) return;
     let pdf;
     try {
-      // The prebuilt PDF is the ticket PDF; receipts build on their own.
-      const cachedPdf = build === buildTicketsPdf ? pdfRef.current : null;
+      // The prebuilt PDF is the tickets for a ticket order and the receipt
+      // otherwise. Previously only tickets reused it, so a receipt was always
+      // built after the tap and the share sheet often refused it.
+      const cachedPdf =
+        pdfRef.current?.build === build ? pdfRef.current.pending : null;
       pdf = await (cachedPdf ?? build(completedOrder));
     } catch {
       pdfRef.current = null;

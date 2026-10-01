@@ -7,12 +7,17 @@ import userEvent from "@testing-library/user-event";
 import StorePublicationPaymentDialog from "./StorePublicationPaymentDialog";
 import walletReducer from "../../redux/walletSlice";
 
-vi.mock("../../api/storeProfileApi", () => ({
+const mocks = vi.hoisted(() => ({
   createStorePublicationFeeIntent: vi.fn(),
+  payIntent: vi.fn(),
+}));
+
+vi.mock("../../api/storeProfileApi", () => ({
+  createStorePublicationFeeIntent: mocks.createStorePublicationFeeIntent,
 }));
 
 vi.mock("../../hooks/useIntentPayment", () => ({
-  default: () => ({ loading: false, error: null, payIntent: vi.fn() }),
+  default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
 }));
 
 vi.mock("../../lib/orderPdf", () => ({ buildReceiptPdf: vi.fn() }));
@@ -51,5 +56,28 @@ describe("StorePublicationPaymentDialog", () => {
     expect(
       screen.queryByRole("button", { name: "Pay with USDC" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("warns against paying again when the store update fails after payment", async () => {
+    const user = userEvent.setup();
+    mocks.createStorePublicationFeeIntent.mockResolvedValue({
+      intentId: "intent-1",
+    });
+    mocks.payIntent.mockResolvedValue({ success: true, signature: "sig-123" });
+    const onPaid = vi.fn().mockRejectedValue({
+      response: { data: { message: "Renewal failed." } },
+    });
+    render(
+      <Provider store={configureStore({ reducer: { wallet: walletReducer } })}>
+        <StorePublicationPaymentDialog open onClose={vi.fn()} onPaid={onPaid} />
+      </Provider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+
+    expect(
+      await screen.findByText(/payment went through.*Don't pay again.*sig-123/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Please try again/)).not.toBeInTheDocument();
   });
 });

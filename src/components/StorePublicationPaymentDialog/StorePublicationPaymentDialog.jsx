@@ -22,6 +22,7 @@ import { useSelector } from "react-redux";
 import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
 import { selectWalletAddress } from "../../redux/walletSlice";
 import useIntentPayment from "../../hooks/useIntentPayment";
+import useBackButton from "../../hooks/useBackButton";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -64,9 +65,14 @@ const StorePublicationPaymentDialog = ({
     onClose();
   };
 
+  // Android back would otherwise navigate away mid-payment; close() ignores
+  // it while processing.
+  useBackButton(open, close);
+
   const pay = async () => {
     setError(null);
     setProcessingStep("preparing");
+    let paidSignature = null;
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
@@ -78,6 +84,7 @@ const StorePublicationPaymentDialog = ({
         paymentMethod,
       });
       if (!result?.success) return;
+      paidSignature = result.signature;
 
       setProcessingStep("verifying");
       const customer = { name: "WRHSE merchant", email: "" };
@@ -109,9 +116,12 @@ const StorePublicationPaymentDialog = ({
       });
       setStep("SUCCESS");
     } catch (paymentError) {
+      // Once the wallet has paid, "try again" invites a second payment.
       setError(
-        paymentError?.response?.data?.message ||
-          "Could not start the payment. Please try again.",
+        paidSignature
+          ? `Your payment went through, but we couldn't update your store. Don't pay again. Contact support with transaction ${paidSignature}.`
+          : paymentError?.response?.data?.message ||
+              "Could not start the payment. Please try again.",
       );
     } finally {
       setProcessingStep(null);

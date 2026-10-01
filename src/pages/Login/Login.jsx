@@ -85,7 +85,10 @@ const Login = () => {
     }
   };
 
-  const handleResend = async () => {
+  // Links to "#" would navigate, and the new history entry drops
+  // location.state.from, so a resend sent the user to Payments afterwards.
+  const handleResend = async (e) => {
+    e?.preventDefault();
     setCodeError(null);
     setResent(false);
     try {
@@ -171,7 +174,13 @@ const Login = () => {
               </Link>
             </Typography>
             <Typography variant="body2" sx={{ mt: 1 }}>
-              <Link to="/login" onClick={() => setCodeSent(false)}>
+              <Link
+                to="/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setCodeSent(false);
+                }}
+              >
                 Back to log in
               </Link>
             </Typography>
@@ -201,6 +210,12 @@ const Login = () => {
             Log in
           </Typography>
 
+          {/* Set by ResetPassword after a successful reset. */}
+          {location.state?.message && !error && (
+            <Alert severity="success" sx={{ my: 2 }}>
+              {location.state.message}
+            </Alert>
+          )}
           {error && (
             <Alert severity="error" sx={{ my: 2 }}>
               {error}

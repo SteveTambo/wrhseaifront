@@ -211,6 +211,29 @@
       flex-wrap: wrap;
     }
 
+    // Shown under Add to cart when the areas list failed to load.
+    .areaLoadFailed {
+      flex-basis: 100%;
+      font-size: 13px;
+      color: var(--color-ink-muted);
+
+      button {
+        border: none;
+        background: none;
+        padding: 0;
+        color: var(--color-primary);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:disabled {
+          color: var(--color-ink-faint);
+          cursor: default;
+        }
+      }
+    }
+
     .qtyStepper {
       display: flex;
       align-items: center;

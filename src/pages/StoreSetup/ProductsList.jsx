@@ -179,19 +179,54 @@ const ProductsList = () => {
 
   const productsDataQuery = useProductsListData(debouncedSearch);
 
+  // The search the lists below were loaded for, and which tabs have pages
+  // added by "Load more". The overview query only holds the first page, and
+  // pinning, sharing and deleting all refresh it; replacing the lists with it
+  // dropped every page the merchant had loaded since.
+  const listsSearchRef = useRef(null);
+  const loadedMoreRef = useRef({
+    owned: false,
+    shared: false,
+    sharedByMe: false,
+  });
+
   useEffect(() => {
     if (!productsDataQuery.data) return;
     const data = productsDataQuery.data;
-    setProducts(pinnedFirst(data.products));
-    setSharedProducts(pinnedFirst(data.sharedProducts));
-    setProductsSharedByMe(pinnedFirst(data.productsSharedByMe));
+    if (listsSearchRef.current !== debouncedSearch) {
+      listsSearchRef.current = debouncedSearch;
+      loadedMoreRef.current = {
+        owned: false,
+        shared: false,
+        sharedByMe: false,
+      };
+    }
+    const loadedMore = loadedMoreRef.current;
+    // Fresh first page, then the loaded-more rows it doesn't already have.
+    const refresh = (key, fresh) => (previous) => {
+      if (!loadedMore[key] || !previous) return pinnedFirst(fresh);
+      const freshIds = new Set(fresh.map((item) => item.id));
+      return pinnedFirst([
+        ...fresh,
+        ...previous.filter((item) => !freshIds.has(item.id)),
+      ]);
+    };
+    setProducts(refresh("owned", data.products));
+    setSharedProducts(refresh("shared", data.sharedProducts));
+    setProductsSharedByMe(refresh("sharedByMe", data.productsSharedByMe));
     setTeamMembers(data.teamMembers);
-    setHasMore({
-      owned: data.products.length === PRODUCTS_PAGE_SIZE,
-      shared: data.sharedProducts.length === PRODUCTS_PAGE_SIZE,
-      sharedByMe: data.productsSharedByMe.length === PRODUCTS_PAGE_SIZE,
-    });
-  }, [productsDataQuery.data]);
+    setHasMore((current) => ({
+      owned: loadedMore.owned
+        ? current.owned
+        : data.products.length === PRODUCTS_PAGE_SIZE,
+      shared: loadedMore.shared
+        ? current.shared
+        : data.sharedProducts.length === PRODUCTS_PAGE_SIZE,
+      sharedByMe: loadedMore.sharedByMe
+        ? current.sharedByMe
+        : data.productsSharedByMe.length === PRODUCTS_PAGE_SIZE,
+    }));
+  }, [productsDataQuery.data, debouncedSearch]);
 
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore[tab]) return;
@@ -218,6 +253,7 @@ const ProductsList = () => {
           ? fetchSharedProducts(params)
           : fetchProductsSharedByMe(params));
       if (searchRef.current !== requestedSearch) return;
+      loadedMoreRef.current = { ...loadedMoreRef.current, [tab]: true };
       setError(null);
       const append = (previous) => {
         const seen = new Set(previous.map((item) => item.id));

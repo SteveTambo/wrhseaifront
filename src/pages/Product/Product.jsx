@@ -110,8 +110,11 @@ const Product = () => {
         ?.slug;
     })
     .filter(Boolean);
+  // The cart keeps Food orders apart, so it needs each category's area. A
+  // failed areas request used to leave Add to cart disabled with no reason
+  // given; the product's own area slugs are enough when it has them.
   const areaMetadataReady =
-    Array.isArray(areasQuery.data) &&
+    (Array.isArray(areasQuery.data) || areasQuery.isError) &&
     (data?.categories ?? []).every(
       (category) =>
         !category.areaId ||
@@ -119,6 +122,7 @@ const Product = () => {
         category.area?.slug ||
         areas.some((area) => String(area.id) === String(category.areaId)),
     );
+  const areaMetadataFailed = areasQuery.isError && !areaMetadataReady;
 
   // Reset the picker back to 1 whenever a different product loads (also
   // covers the id param changing while this component stays mounted).
@@ -416,6 +420,18 @@ const Product = () => {
                   >
                     <AddShoppingCartIcon fontSize="small" /> Add to cart
                   </button>
+                  {areaMetadataFailed && (
+                    <span className="areaLoadFailed" role="alert">
+                      Couldn&apos;t load this product&apos;s details.{" "}
+                      <button
+                        type="button"
+                        onClick={() => areasQuery.refetch()}
+                        disabled={areasQuery.isFetching}
+                      >
+                        {areasQuery.isFetching ? "Retrying…" : "Try again"}
+                      </button>
+                    </span>
+                  )}
                 </div>
               ) : (
                 <span className="out-of-stock">

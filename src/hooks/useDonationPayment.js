@@ -18,6 +18,8 @@ import {
 } from "../walletProviders";
 
 const PAYMENT_METHOD = "USDC";
+const DELAYED_RECORD_MESSAGE =
+  "Your donation was paid. Recording it is taking longer than usual, but it will be recorded automatically within a few minutes, so you can close this. Do not pay again.";
 
 /** Handles donation intents, signing, verification, and record-only retries. */
 export default function useDonationPayment({
@@ -157,9 +159,9 @@ export default function useDonationPayment({
       });
       setTxSignature(payload.txSignature);
       setPendingRecord(payload);
-      showError(
-        "Your donation was paid, but we could not record it yet. Do not pay again. Use Retry recording donation.",
-      );
+      // wrhseapi's payment settlement consumer records paid donations from
+      // the payment service's events, so closing the dialog is safe.
+      showError(DELAYED_RECORD_MESSAGE);
       return false;
     } finally {
       setLoading(false);
@@ -191,9 +193,7 @@ export default function useDonationPayment({
         error?.message,
       );
       setPendingRecord(payload);
-      setError(
-        "Your donation was paid, but we could not record it yet. Finalization will retry; do not pay again.",
-      );
+      setError(DELAYED_RECORD_MESSAGE);
     } finally {
       setFinalizing(false);
     }

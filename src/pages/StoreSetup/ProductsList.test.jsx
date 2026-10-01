@@ -5,6 +5,9 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { render as plainRender } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient as appQueryClient } from "../../lib/queryClient";
 import ProductsList from "./ProductsList";
 
 const mockFetchMyProducts = vi.fn();
@@ -239,6 +242,59 @@ describe("ProductsList", () => {
     expect(mockFetchMyProducts).toHaveBeenCalledWith(
       expect.objectContaining({ cursor: 30, pageSize: 30 }),
     );
+  });
+
+  it("keeps loaded-more products after pinning a first-page product", async () => {
+    const firstPage = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      title: `Product ${index + 1}`,
+      price: 3,
+      quantity: 1,
+    }));
+    mockFetchMyProducts.mockImplementation(async (params) =>
+      params?.cursor
+        ? [{ id: 31, title: "Product 31", price: 3, quantity: 1 }]
+        : firstPage,
+    );
+    // The app's own client: ProductsList invalidates it directly after a pin.
+    appQueryClient.clear();
+    plainRender(
+      <QueryClientProvider client={appQueryClient}>
+        <MemoryRouter>
+          <ProductsList />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Load more products" }),
+    );
+    expect(await screen.findByText("Product 31")).toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole("switch", {
+        name: "Pin Product 1 to storefront",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mockSetProductPinned).toHaveBeenCalledWith(1, { isPinned: true }),
+    );
+    // Pinning refreshes the first-page overview; the loaded page must survive.
+    await waitFor(() =>
+      expect(
+        mockFetchMyProducts.mock.calls.filter(([params]) => !params?.cursor)
+          .length,
+      ).toBeGreaterThan(1),
+    );
+    await waitFor(() =>
+      expect(mockFetchMyProducts.mock.results.length).toBeGreaterThan(2),
+    );
+    expect(screen.getByText("Product 31")).toBeInTheDocument();
+    expect(screen.getByText("Product 1")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Load more products" }),
+    ).not.toBeInTheDocument();
+    appQueryClient.clear();
   });
 
   it("accepts legacy team-members that only expose an id field when sharing", async () => {

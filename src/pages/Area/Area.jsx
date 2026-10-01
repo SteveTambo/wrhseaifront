@@ -181,41 +181,52 @@ const Area = () => {
           {buyerCountry === undefined || storesQuery.isPending ? (
             // Darker skeleton to suit the dark hero.
             <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">
-              <div className="areaStoreScroller">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div className="areaStoreCard" key={i}>
-                    <Skeleton circle width={88} height={88} />
-                    <Skeleton width={70} height={14} />
-                  </div>
-                ))}
+              <div className="areaShelf">
+                <div className="areaShelfLedge" aria-hidden="true" />
+                <div className="areaStoreScroller">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div className="areaStoreCard" key={i}>
+                      <Skeleton circle width={88} height={88} />
+                      <span className="areaStoreCardName">
+                        <Skeleton width={70} height={12} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </SkeletonTheme>
           ) : stores.length === 0 ? (
             <p className="areaEmpty">No stores here yet. Check back soon.</p>
           ) : (
-            <div className="areaStoreScroller" ref={storeScrollerRef}>
-              {stores.map((store) => (
-                <Link
-                  className="areaStoreCard"
-                  to={`/store/${store.tenantSlug}`}
-                  key={store.id}
-                >
-                  {store.logoUrl ? (
-                    <img
-                      src={cloudinaryUrl(store.logoUrl, 176)}
-                      alt=""
-                      loading="lazy"
-                      width={88}
-                      height={88}
-                    />
-                  ) : (
-                    <div className="areaStoreCardPlaceholder">
-                      {store.name[0]}
-                    </div>
-                  )}
-                  <span>{store.name}</span>
-                </Link>
-              ))}
+            <div className="areaShelf">
+              <div className="areaShelfLedge" aria-hidden="true" />
+              <div className="areaStoreScroller" ref={storeScrollerRef}>
+                {stores.map((store) => (
+                  <Link
+                    className="areaStoreCard"
+                    to={`/store/${store.tenantSlug}`}
+                    title={store.name}
+                    key={store.id}
+                  >
+                    {store.logoUrl ? (
+                      <img
+                        src={cloudinaryUrl(store.logoUrl, 176)}
+                        alt=""
+                        loading="lazy"
+                        width={88}
+                        height={88}
+                      />
+                    ) : (
+                      <div className="areaStoreCardPlaceholder">
+                        {store.name[0]}
+                      </div>
+                    )}
+                    <span className="areaStoreCardName">
+                      <span>{store.name}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </section>

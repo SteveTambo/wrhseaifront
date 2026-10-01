@@ -464,3 +464,78 @@ describe("StoreProfileForm — areas", () => {
     ).toHaveTextContent(/private/i);
   });
 });
+
+describe("StoreProfileForm — refined tabs", () => {
+  it("exposes only the selected panel and preserves drafts across tabs", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    const name = await screen.findByLabelText(/store name/i);
+    await user.clear(name);
+    await user.type(name, "Updated Shop");
+    const details = screen.getByRole("tabpanel", { name: "Store details" });
+    expect(details).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: "Areas" }));
+    expect(details).not.toBeVisible();
+    expect(screen.getByRole("tabpanel", { name: "Areas" })).toBeVisible();
+    expect(
+      screen.queryByRole("combobox", { name: "Shipping" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Store details" }));
+    expect(name).toHaveValue("Updated Shop");
+    expect(screen.getByRole("tab", { name: "Store details" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("copies the private link without submitting the form", async () => {
+    const user = userEvent.setup();
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      isPublic: false,
+      shareToken: "share-token",
+    });
+    render(<StoreProfileForm />);
+    const link = await screen.findByLabelText("Private store link");
+    expect(link).toHaveAttribute("readonly");
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith(link.value);
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+    writeText.mockRestore();
+  });
+
+  it("saves donation settings and clears the reason when donations are disabled", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    await user.click(screen.getByRole("combobox", { name: "Donations" }));
+    await user.click(screen.getByRole("option", { name: "Accept donations" }));
+    await user.click(screen.getByRole("combobox", { name: "Donation reason" }));
+    await user.click(screen.getByRole("option", { name: "Community support" }));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Store information saved.");
+    expect(mocks.setMyStoreProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        acceptsDonations: true,
+        donationReason: "Community support",
+      }),
+    );
+    await user.click(screen.getByRole("combobox", { name: "Donations" }));
+    await user.click(screen.getByRole("option", { name: "Donations off" }));
+    expect(
+      screen.queryByRole("combobox", { name: "Donation reason" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(mocks.setMyStoreProfile).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          acceptsDonations: false,
+          donationReason: "",
+        }),
+      ),
+    );
+  });
+});

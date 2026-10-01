@@ -74,19 +74,7 @@
         0 var(--shelf-top) / 100% var(--shelf-face) no-repeat;
     box-shadow: 0 24px 30px -16px var(--color-shelf-cast);
 
-    // Under-shelf LED: a thin lit strip on the bottom edge, and the glow it
-    // throws on the wall below.
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1px;
-      background: var(--color-shelf-led);
-      box-shadow: 0 1px 8px var(--color-shelf-led);
-    }
-
+    // A faint red glow on the wall under the ledge.
     &::after {
       content: "";
       position: absolute;

@@ -27,6 +27,10 @@ export default function CartSuccessStep({
   handleDownloadTickets,
   handleDownloadReceipt,
 }) {
+  // From the cart, since tickets only come back once the order is saved.
+  const includesTickets = Boolean(
+    completedOrder?.items?.some((item) => item.eventStage),
+  );
   return (
     <>
       <div className="paymentDialogHeader paymentDialogHeader--minimal">
@@ -59,7 +63,9 @@ export default function CartSuccessStep({
           <Typography variant="body1" color="text.secondary">
             {recordingOrder
               ? "Your payment is confirmed. We are sending your receipt to "
-              : "Your order has been confirmed. Your receipt was sent to "}
+              : orderRecordFailed
+                ? "Your payment is confirmed. Your receipt will be emailed to "
+                : "Your order has been confirmed. Your receipt was sent to "}
             <strong>{customer.email}.</strong>
           </Typography>
           {txSignature && (
@@ -82,17 +88,22 @@ export default function CartSuccessStep({
             </Typography>
           )}
           {orderRecordFailed && (
-            <Alert severity="warning" sx={{ mt: 2, textAlign: "left" }}>
-              Your payment went through, but we couldn&apos;t save the order
-              record. If this purchase included event tickets, email{" "}
+            // wrhseapi's payment settlement consumer saves paid orders from the
+            // payment service's events and emails the receipt, ticket codes
+            // and collection code, so the buyer doesn't need to act.
+            <Alert severity="info" sx={{ mt: 2, textAlign: "left" }}>
+              Saving your order is taking longer than usual. It will be saved
+              automatically within a few minutes, and your receipt
+              {includesTickets ? " and ticket codes" : ""} will be emailed to
+              you. Do not pay again. If nothing arrives within an hour, email{" "}
               <strong>main@habixgroup.top</strong> with your transaction
-              signature and we&apos;ll issue them.
+              signature.
               <Button
                 size="small"
                 sx={{ mt: 1, display: "block" }}
                 onClick={retrySaveOrder}
               >
-                Retry saving order
+                Try saving it now
               </Button>
             </Alert>
           )}

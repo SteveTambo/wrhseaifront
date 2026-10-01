@@ -86,6 +86,14 @@ export default defineConfig((configEnv) => {
               "**/jsQR-*.js",
               "**/jspdf*",
               "**/html2canvas*",
+              // jsPDF's optional helpers (canvg, DOMPurify), loaded only when a
+              // PDF is built.
+              "**/index.es-*.js",
+              "**/purify.es-*.js",
+              // Solana libraries (~112 KB gzipped), needed only to pay or claim
+              // rewards. Precaching them made every new visitor, and every
+              // returning one after a deploy, download them in the background.
+              "**/vendor-solana*",
               "**/downloads/**",
               // Error-reporting SDK: fetched on demand when a DSN is set, and
               // not worth pre-downloading for every visitor either way.

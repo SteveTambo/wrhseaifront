@@ -1,7 +1,8 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 
 const mocks = vi.hoisted(() => ({ fetchProducts: vi.fn() }));
@@ -9,7 +10,12 @@ const mocks = vi.hoisted(() => ({ fetchProducts: vi.fn() }));
 vi.mock("../../api/marketplaceApi", () => ({
   fetchProducts: (...args) => mocks.fetchProducts(...args),
 }));
-vi.mock("../Card/Card", () => ({ default: () => null }));
+vi.mock("../Card/Card", () => ({
+  default: ({ item }) => <p>{item.title}</p>,
+}));
+vi.mock("../Card/CardSkeleton", () => ({
+  default: () => <span data-testid="card-skeleton" />,
+}));
 
 import List from "./List";
 
@@ -36,5 +42,71 @@ describe("List price cap", () => {
 
     await waitFor(() => expect(mocks.fetchProducts).toHaveBeenCalled());
     expect(mocks.fetchProducts.mock.calls[0][0]).not.toHaveProperty("maxPrice");
+  });
+});
+
+describe("List while a filter changes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("keeps the store's current products, marked busy, until the new filter loads", async () => {
+    let resolveFiltered;
+    mocks.fetchProducts.mockImplementation((params) =>
+      params.maxPrice === 100
+        ? new Promise((resolve) => {
+            resolveFiltered = resolve;
+          })
+        : Promise.resolve([{ id: 1, title: "Hoodie" }]),
+    );
+    const { rerender, queryClient } = renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+    await screen.findByText("Hoodie");
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <List tenantSlug="acme" maxPrice={100} sort="asc" />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() =>
+      expect(document.querySelector(".list")).toHaveAttribute(
+        "aria-busy",
+        "true",
+      ),
+    );
+    expect(screen.getByText("Hoodie")).toBeInTheDocument();
+    expect(screen.queryByTestId("card-skeleton")).not.toBeInTheDocument();
+
+    resolveFiltered([{ id: 2, title: "Cap" }]);
+    expect(await screen.findByText("Cap")).toBeInTheDocument();
+    expect(document.querySelector(".list")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+  });
+
+  it("never shows another store's products while a new store loads", async () => {
+    mocks.fetchProducts.mockImplementation((params) =>
+      params.tenantSlug === "acme"
+        ? Promise.resolve([{ id: 1, title: "Acme hoodie" }])
+        : new Promise(() => {}),
+    );
+    const { rerender, queryClient } = renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+    await screen.findByText("Acme hoodie");
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <List tenantSlug="other" maxPrice={null} sort="asc" />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByText("Acme hoodie")).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByTestId("card-skeleton").length).toBeGreaterThan(0);
   });
 });

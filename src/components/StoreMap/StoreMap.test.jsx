@@ -1,8 +1,7 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  render,
   screen,
   waitFor,
   waitForElementToBeRemoved,
@@ -10,6 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 
 const mocks = vi.hoisted(() => ({
   detectCountry: vi.fn(),
@@ -35,6 +35,13 @@ vi.mock("../../lib/deliveryLocations", () => ({
 
 import StoreMap from "./StoreMap";
 
+// The dialog is lazy-loaded. Load it once up front, as a warm browser cache
+// would; its cold first import can outlast the default wait when the whole
+// suite runs in parallel.
+beforeAll(async () => {
+  await import("./StoreMapDialog");
+});
+
 const PUBLIC_NAIROBI_STORE = {
   id: "store-1",
   name: "Urban Revolt",
@@ -47,7 +54,7 @@ const PUBLIC_NAIROBI_STORE = {
 };
 
 function renderMap() {
-  return render(
+  return renderWithQueryClient(
     <MemoryRouter>
       <StoreMap />
     </MemoryRouter>,
@@ -166,11 +173,13 @@ describe("StoreMap", () => {
     await openMap(user);
 
     expect(
+      await screen.findByText(
+        "Some city names do not have a map position yet.",
+      ),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByRole("button", { name: "Nairobi, 1 public stores" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText("Some city names do not have a map position yet."),
-    ).toBeInTheDocument();
     expect(
       within(screen.getByRole("complementary")).getByRole("button", {
         name: /Nairobi/,
@@ -193,5 +202,25 @@ describe("StoreMap", () => {
     await waitForElementToBeRemoved(() =>
       screen.queryByRole("heading", { name: "Find stores around you" }),
     );
+  });
+
+  it("shows cached results when reopened instead of fetching again", async () => {
+    const user = userEvent.setup();
+    renderMap();
+    await openMap(user);
+    await screen.findByRole("button", { name: "Nairobi, 1 public stores" });
+
+    await user.click(screen.getByRole("button", { name: "Close store map" }));
+    await waitForElementToBeRemoved(() =>
+      screen.queryByRole("heading", { name: "Find stores around you" }),
+    );
+    await openMap(user);
+
+    expect(
+      screen.getByRole("button", { name: "Nairobi, 1 public stores" }),
+    ).toBeInTheDocument();
+    expect(mocks.fetchStores).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchAreas).toHaveBeenCalledTimes(1);
+    expect(mocks.loadCityMapPoints).toHaveBeenCalledTimes(1);
   });
 });

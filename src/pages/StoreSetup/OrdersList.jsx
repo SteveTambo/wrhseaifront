@@ -61,14 +61,18 @@ const OrdersList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Debounce the search and go back to page 1.
+  // Debounce the search and go back to page 1. Only a changed search resets
+  // the page: this also ran once on load, and undid a page change made in
+  // the first moment.
   useEffect(() => {
+    const next = searchInput.trim();
+    if (next === search) return undefined;
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(next);
       setPage(1);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   const orderParams = useMemo(
     () => ({
@@ -81,6 +85,8 @@ const OrdersList = () => {
   );
   const ordersQuery = useOrdersPageData(orderParams);
   const orders = ordersQuery.data?.orders ?? null;
+  // The previous page or filter's rows, shown while the new ones load.
+  const updating = ordersQuery.isPlaceholderData;
   const totalCount = ordersQuery.data?.totalCount ?? 0;
   const error =
     actionError ||
@@ -320,6 +326,15 @@ const OrdersList = () => {
         ))}
       </div>
 
+      {updating && (
+        <div className="ticketFilterProgress" role="status" aria-live="polite">
+          <span>Updating orders</span>
+          <div className="ticketFilterProgressTrack" aria-hidden="true">
+            <span />
+          </div>
+        </div>
+      )}
+
       {orders === null ? (
         // Don't spin under an error; a failed load leaves orders null.
         ordersQuery.isPending && !error && <CircularProgress size={28} />
@@ -330,7 +345,11 @@ const OrdersList = () => {
             : "No orders yet. They'll show up here as soon as a buyer checks out."}
         </p>
       ) : (
-        <div key={`${filter}-${search}`} className="storeSetupFilteredContent">
+        <div
+          key={`${filter}-${search}`}
+          className={`storeSetupFilteredContent${updating ? " isUpdating" : ""}`}
+          aria-busy={updating}
+        >
           <table className="storeSetupTable storeSetupOrdersTable">
             <thead>
               <tr>
@@ -406,6 +425,7 @@ const OrdersList = () => {
             totalCount={totalCount}
             noun="order"
             onChange={setPage}
+            disabled={updating}
           />
         </div>
       )}

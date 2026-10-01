@@ -37,6 +37,34 @@ import useWalletConnection from "../../hooks/useWalletConnection";
 import "./Navbar.scss";
 import { activateOnKey } from "../../lib/a11y";
 
+// Closes a dropdown on a press outside it or on Escape. pointerdown so it
+// also closes when the press lands on a link.
+function useDismissMenu(open, ref, close) {
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onPointerDown = (event) => {
+      if (!ref.current?.contains(event.target)) close();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") close();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, ref, close]);
+}
+
+// The pages about WRHSE itself and the IVANA payments engine behind it.
+const INFO_LINKS = [
+  { to: "/what-is-wrhse", label: "What is WRHSE" },
+  { to: "/what-is-ivana", label: "What is IVANA" },
+];
+
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [persistedStateReady, setPersistedStateReady] = useState(false);
@@ -45,6 +73,8 @@ const Navbar = () => {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
   const areasMenuRef = useRef(null);
+  const [infoMenuOpen, setInfoMenuOpen] = useState(false);
+  const infoMenuRef = useRef(null);
 
   // True while the logout animation plays (navAccountMenuOut in
   // Navbar.scss), so the menu fades out instead of vanishing.
@@ -133,6 +163,7 @@ const Navbar = () => {
     setMenuOpen(false);
     setAccountMenuOpen(false);
     setAreasMenuOpen(false);
+    setInfoMenuOpen(false);
     setOpen(false);
   }, [location.pathname]);
 
@@ -146,26 +177,10 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
-  // Close on outside press. pointerdown so it also closes when the press
-  // lands on a link.
-  useEffect(() => {
-    if (!areasMenuOpen) return undefined;
-
-    const onPointerDown = (event) => {
-      if (!areasMenuRef.current?.contains(event.target))
-        setAreasMenuOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setAreasMenuOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [areasMenuOpen]);
+  const closeAreasMenu = useCallback(() => setAreasMenuOpen(false), []);
+  const closeInfoMenu = useCallback(() => setInfoMenuOpen(false), []);
+  useDismissMenu(areasMenuOpen, areasMenuRef, closeAreasMenu);
+  useDismissMenu(infoMenuOpen, infoMenuRef, closeInfoMenu);
 
   // Registered last so the wallet picker (opened from the menu) handles
   // back before the menu does.
@@ -178,10 +193,8 @@ const Navbar = () => {
     accountMenuOpen,
     useCallback(() => setAccountMenuOpen(false), []),
   );
-  useBackButton(
-    areasMenuOpen,
-    useCallback(() => setAreasMenuOpen(false), []),
-  );
+  useBackButton(areasMenuOpen, closeAreasMenu);
+  useBackButton(infoMenuOpen, closeInfoMenu);
 
   // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
   const LOGOUT_ANIMATION_MS = 200;
@@ -339,14 +352,17 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* With Contact: both are about WRHSE rather than shopping. */}
-          <Link
-            className="mobileMenuFootLink"
-            to="/what-is-wrhse"
-            onClick={closeMobileMenu}
-          >
-            What is WRHSE
-          </Link>
+          {/* With Contact: these are about WRHSE rather than shopping. */}
+          {INFO_LINKS.map((link) => (
+            <Link
+              key={link.to}
+              className="mobileMenuFootLink"
+              to={link.to}
+              onClick={closeMobileMenu}
+            >
+              {link.label}
+            </Link>
+          ))}
 
           <Link
             className="mobileMenuFootLink"
@@ -391,7 +407,7 @@ const Navbar = () => {
                         to={path}
                         className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
                         aria-current={active ? "page" : undefined}
-                        onClick={() => setAreasMenuOpen(false)}
+                        onClick={closeAreasMenu}
                       >
                         {area.name}
                       </Link>
@@ -413,13 +429,50 @@ const Navbar = () => {
           </div>
         </div>
         <div className="right">
-          <div className="item">
-            <Link className="link" to="/what-is-wrhse">
-              What is WRHSE
-            </Link>
+          <div className="item areasMenuWrapper" ref={infoMenuRef}>
+            <button
+              type="button"
+              className={`areasMenuTrigger${infoMenuOpen ? " areasMenuTriggerOpen" : ""}`}
+              onClick={() => setInfoMenuOpen((prev) => !prev)}
+              aria-expanded={infoMenuOpen}
+              aria-haspopup="true"
+              aria-label="Store information"
+            >
+              <span className="navInfoLabel">Store information</span>
+              <span className="navInfoLabelShort">Info</span>
+              <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
+            </button>
+
+            {infoMenuOpen && (
+              <div className="areasMenu">
+                {INFO_LINKS.map((link) => {
+                  const active = location.pathname === link.to;
+                  return (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeInfoMenu}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+                {/* Narrow desktops fold Contact in here to keep the
+                    wordmark clear; see .navInfoContact in Navbar.scss. */}
+                <Link
+                  to="/contact"
+                  className="areasMenuLink navInfoContact"
+                  onClick={closeInfoMenu}
+                >
+                  Contact
+                </Link>
+              </div>
+            )}
           </div>
 
-          <div className="item">
+          <div className="item navContactItem">
             <Link className="link" to="/contact">
               Contact
             </Link>

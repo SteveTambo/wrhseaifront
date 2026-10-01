@@ -32,6 +32,7 @@ const RouteSkeleton = () => (
 );
 
 import WhatIsWrhse from "./pages/WhatIsWrhse/WhatIsWrhse";
+import WhatIsIvana from "./pages/WhatIsIvana/WhatIsIvana";
 import Contact from "./pages/Contact/Contact";
 import Terms from "./pages/Legal/Terms";
 import Privacy from "./pages/Legal/Privacy";
@@ -180,6 +181,7 @@ const sharedChildren = [
   { path: "/store/:tenantSlug", element: <Store /> },
   { path: "/product/:id", element: <Product /> },
   { path: "/what-is-wrhse", element: <WhatIsWrhse /> },
+  { path: "/what-is-ivana", element: <WhatIsIvana /> },
   { path: "/contact", element: <Contact /> },
   { path: "/verify/:code", element: <Verify /> },
   { path: "/collect/:code", element: <Verify variant="order" /> },

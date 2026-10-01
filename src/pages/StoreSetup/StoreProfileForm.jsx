@@ -501,7 +501,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     : "Private stores aren't listed anywhere, so they don't need review.";
 
   return (
-    <div className="storeSetupPanel">
+    <div className="storeSetupPanel storeProfileEditor">
       {!hideIntro && (
         <>
           <h2>Store Profile</h2>
@@ -582,38 +582,57 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           aria-labelledby="store-profile-details-tab"
           hidden={profileTab !== "details"}
         >
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Store name"
-            value={form.name}
-            onChange={setField("name")}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Description"
-            value={form.description}
-            onChange={setField("description")}
-            multiline
-            minRows={3}
-          />
-
-          <ImageField
-            label="Logo"
-            helperText="A square image works best."
-            value={form.logoUrl}
-            onChange={setValue("logoUrl")}
-            folder="wrhse-stores/logos"
-          />
-          <ImageField
-            label="Banner"
-            helperText="A wide image shown at the top of your store page."
-            value={form.bannerUrl}
-            onChange={setValue("bannerUrl")}
-            folder="wrhse-stores/banners"
-          />
+          <div className="storeProfileCard">
+            <div className="storeProfileCardHeading">
+              <span className="storeProfileEyebrow">01 / Identity</span>
+              <h3>Your store, at a glance</h3>
+              <p>Give buyers a name to remember and a reason to visit.</p>
+            </div>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Store name"
+              value={form.name}
+              onChange={setField("name")}
+              required
+            />
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Description"
+              value={form.description}
+              onChange={setField("description")}
+              multiline
+              minRows={3}
+            />
+          </div>
+          <div className="storeProfileCard">
+            <div className="storeProfileCardHeading">
+              <span className="storeProfileEyebrow">02 / Visual identity</span>
+              <h3>Make it yours</h3>
+              <p>Bring your storefront to life with a logo and cover image.</p>
+            </div>
+            <div className="storeProfileMediaGrid">
+              <div className="storeProfileMedia storeProfileMedia--logo">
+                <ImageField
+                  label="Logo"
+                  helperText="A square image works best."
+                  value={form.logoUrl}
+                  onChange={setValue("logoUrl")}
+                  folder="wrhse-stores/logos"
+                />
+              </div>
+              <div className="storeProfileMedia storeProfileMedia--banner">
+                <ImageField
+                  label="Banner"
+                  helperText="A wide image shown at the top of your store page."
+                  value={form.bannerUrl}
+                  onChange={setValue("bannerUrl")}
+                  folder="wrhse-stores/banners"
+                />
+              </div>
+            </div>
+          </div>
         </section>
 
         <StoreLocationAreasSection
@@ -659,6 +678,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         {!awaitingReview && (
           <Button
             type="submit"
+            className="storeProfileSave"
             variant="contained"
             sx={{ mt: success || error ? 1 : 3 }}
             disabled={saving}

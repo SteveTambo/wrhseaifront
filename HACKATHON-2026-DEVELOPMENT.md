@@ -58,11 +58,13 @@ core flow it provides:
 - **Live support.** Whenever a support agent is signed in to the admin panel,
   the storefront shows "Talk to a person" and opens a live chat with that
   agent.
-- **HBX.** HBX is the platform's own SPL token. IVANA accepts it as a payment
-  currency alongside USDC and USDT, and merchants choose accepted currencies
-  per product. Buyers earn reward points and claim them as HBX: the API
-  converts points at a configured rate and IVANA, which alone holds the
-  rewards, sends HBX to the buyer's wallet.
+- **HBX.** HBX is the platform's own SPL token, used only to buy items on
+  WRHSE. It confers no shares or investment rights and is never converted to
+  USDC. Buyers receive it as reward points (the API converts points at a
+  configured rate, and IVANA, which alone holds the rewards balance, sends HBX
+  to the buyer's wallet) or through giveaway campaigns funded by Habix Group,
+  and spend it with merchants who accept it alongside USDC and USDT; merchants
+  choose accepted currencies per product.
 
 ### Before and during the contest
 

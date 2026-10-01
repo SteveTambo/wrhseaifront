@@ -35,10 +35,22 @@ Merchandise and Events):
   shared with multiple agents, who sell it and scan to admit or deliver to
   buyers.
 
-Collection codes predate the contest. The store map, the Food and Beauty
-areas, team membership with shared products and team-scoped admission, merchant
-analytics and the assistant's sales and stock answers were added during it (see
-September 16–20, 27 and 30 below).
+Across all of these, the merchant Analytics tab summarizes sales, orders,
+products and the store journey for a chosen period, with local and global
+filters and CSV export for outside analysis.
+
+HBX is the platform's own SPL token. IVANA accepts it as a payment currency
+alongside USDC and USDT, and merchants choose the accepted currencies per
+product. Buyers earn reward points on the platform and claim them as HBX: the
+API converts points at a configured rate and IVANA, which alone holds the
+rewards, sends HBX to the buyer's wallet.
+
+Collection codes and HBX as an IVANA payment currency predate the contest.
+Added during it: the Analytics tab and its CSV export (September 16–17), team
+membership with shared products and team-scoped admission (September 19–20),
+points-to-HBX reward claims (September 20–24), per-product payment currencies
+(September 25–26), the store map and the Food and Beauty areas (September 27),
+and the assistant's sales and stock answers (September 30).
 
 | Layer                           | Repository                            | Role                                                                                                                                                                                                                                                      | Commits after the cutoff | Lines added / removed after the cutoff |
 | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------- |

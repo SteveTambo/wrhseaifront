@@ -501,6 +501,11 @@ const Donate = ({ store }) => {
                   ? `Payment confirmed. Your ${formatUsdc(parsedAmount)} USDC donation is being finalized.`
                   : `Your ${formatUsdc(parsedAmount)} USDC donation to ${store?.name} is confirmed.`}
               </Typography>
+              {pendingRecord && !finalizing && error && (
+                <Alert severity="info" sx={{ textAlign: "left" }}>
+                  {error}
+                </Alert>
+              )}
               {pendingRecord && !finalizing && (
                 <Button
                   variant="outlined"

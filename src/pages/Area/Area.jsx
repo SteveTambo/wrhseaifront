@@ -118,7 +118,8 @@ const Area = () => {
     ...(selectedSubCats.length > 0 && {
       subCategoryIds: selectedSubCats.join(","),
     }),
-    ...(maxPrice && { maxPrice }),
+    // null means no cap; 0 is a real cap ("Up to $0").
+    ...(maxPrice != null && { maxPrice }),
     sort: `price:${sort}`,
   };
   const productPageSize = 24;

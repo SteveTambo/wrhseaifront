@@ -321,6 +321,57 @@ describe("Product", () => {
     },
   );
 
+  describe("when the areas list fails to load", () => {
+    const failAreas = (refetch = vi.fn()) => {
+      const base = mocks.useQuery.getMockImplementation();
+      mocks.useQuery.mockImplementation((options) =>
+        options.queryKey[0] === "areas"
+          ? {
+              data: undefined,
+              isPending: false,
+              isFetching: false,
+              isError: true,
+              refetch,
+            }
+          : base(options),
+      );
+      return refetch;
+    };
+
+    it("still adds to cart when the product names its own area", async () => {
+      const user = userEvent.setup();
+      failAreas();
+      productResult = {
+        ...PRODUCT,
+        categories: [
+          { id: 1, title: "Events", areaId: "area-1", areaSlug: "events" },
+        ],
+      };
+
+      renderProduct();
+      await user.click(screen.getByRole("button", { name: /add to cart/i }));
+
+      expect(mocks.addToCart).toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("offers a retry instead of a silently disabled button", async () => {
+      const user = userEvent.setup();
+      const refetch = failAreas();
+
+      renderProduct();
+
+      expect(
+        screen.getByRole("button", { name: /add to cart/i }),
+      ).toBeDisabled();
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        /couldn't load this product's details/i,
+      );
+      await user.click(screen.getByRole("button", { name: "Try again" }));
+      expect(refetch).toHaveBeenCalled();
+    });
+  });
+
   it("adds the selected quantity to the cart and resets the picker", async () => {
     const user = userEvent.setup();
     renderProduct();

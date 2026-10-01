@@ -35,7 +35,13 @@ vi.mock("./StoreSessionContext", () => ({
   useStoreSession: () => ({ tenantSlug: "shop-a" }),
 }));
 vi.mock("../../components/ImageField/ImageField", () => ({
-  default: () => null,
+  default: ({ value, onChange }) => (
+    <input
+      aria-label="Category image URL"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
 }));
 
 const EVENTS = { id: 1, slug: "events", name: "Events" };
@@ -177,5 +183,102 @@ describe("CategoriesManager — areas", () => {
       title: "Passes",
       areaId: EVENTS.id,
     });
+  });
+});
+
+describe("CategoriesManager — refined editor", () => {
+  it("shows counts without changing area heading names", async () => {
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+    expect(
+      within(categoriesPanel()).getByText("3 categories"),
+    ).toBeInTheDocument();
+    expect(
+      within(group("Events")).getByRole("heading", { name: "Events" }),
+    ).toBeInTheDocument();
+    expect(within(group("Events")).getByText("1")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("offers an empty state and blocks blank category creation", async () => {
+    mocks.fetchMyCategories.mockResolvedValue([]);
+    render(<CategoriesManager />);
+    await screen.findAllByText("No categories yet");
+    expect(
+      within(categoriesPanel()).getByRole("button", { name: "Add" }),
+    ).toBeDisabled();
+    expect(mocks.createCategory).not.toHaveBeenCalled();
+  });
+
+  it("retains the creation draft and idempotency key after a failed request", async () => {
+    const user = userEvent.setup();
+    mocks.createCategory.mockRejectedValueOnce(new Error("offline"));
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+    const panel = within(categoriesPanel());
+    await user.type(panel.getByLabelText(/new category title/i), "Caps");
+    await user.type(
+      panel.getByLabelText(/Image URL/),
+      "https://example.com/caps.png",
+    );
+    await user.click(panel.getByRole("button", { name: "Add" }));
+    await screen.findByText("Could not add that category.");
+    expect(panel.getByLabelText(/new category title/i)).toHaveValue("Caps");
+    await user.click(panel.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(mocks.createCategory).toHaveBeenCalledTimes(2));
+    expect(mocks.createCategory.mock.calls[1]).toEqual(
+      mocks.createCategory.mock.calls[0],
+    );
+    await waitFor(() =>
+      expect(panel.getByLabelText(/new category title/i)).toHaveValue(""),
+    );
+  });
+
+  it("saves category images from the inline editor", async () => {
+    const user = userEvent.setup();
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+    const row = screen.getByText("Tickets").closest("li");
+    await user.click(within(row).getByRole("button", { name: "Edit image" }));
+    await user.type(
+      within(row).getByLabelText("Category image URL"),
+      "https://example.com/tickets.png",
+    );
+    await user.click(within(row).getByRole("button", { name: "Save image" }));
+    await waitFor(() =>
+      expect(mocks.updateCategory).toHaveBeenCalledWith(10, {
+        img: "https://example.com/tickets.png",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        within(row).queryByLabelText("Category image URL"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("requires confirmation before deleting and updates the count", async () => {
+    const user = userEvent.setup();
+    mocks.deleteCategory.mockResolvedValue({});
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+    await user.click(
+      within(screen.getByText("Tickets").closest("li")).getByRole("button", {
+        name: "Delete",
+      }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Delete this category?",
+    });
+    expect(mocks.deleteCategory).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(mocks.deleteCategory).toHaveBeenCalledWith(10));
+    await waitFor(() =>
+      expect(
+        within(categoriesPanel()).getByText("2 categories"),
+      ).toBeInTheDocument(),
+    );
   });
 });

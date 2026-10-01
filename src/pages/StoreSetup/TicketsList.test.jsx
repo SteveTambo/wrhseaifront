@@ -1,7 +1,7 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
@@ -123,5 +123,29 @@ describe("TicketsList", () => {
 
     expect(screen.getByText("Ref TKT-NEW")).toBeInTheDocument();
     expect(screen.queryByText("Ref TKT-OLD")).not.toBeInTheDocument();
+  });
+
+  it("drops a saved door event that no longer exists so scans aren't flagged", async () => {
+    const key = "wrhse_ticket_event_filter_merchant-tenant";
+    localStorage.setItem(key, "999");
+    mockFetchTicketEvents.mockResolvedValue([
+      { productId: 7, productTitle: "Launch night" },
+    ]);
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    mockRedeemTicket.mockResolvedValue({ message: "Admitted", data: null });
+
+    renderList();
+    await waitFor(() => expect(localStorage.getItem(key)).toBe("ALL"));
+
+    fireEvent.change(screen.getByLabelText("Check a ticket"), {
+      target: { value: "code-1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Admit" }));
+
+    await waitFor(() =>
+      expect(mockRedeemTicket).toHaveBeenCalledWith("code-1"),
+    );
+    expect(mockFetchTicketByCode).not.toHaveBeenCalled();
+    localStorage.removeItem(key);
   });
 });

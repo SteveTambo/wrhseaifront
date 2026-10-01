@@ -292,6 +292,35 @@ describe("Product", () => {
     expect(screen.getByTestId("product-skeleton")).toBeInTheDocument();
   });
 
+  it.each([
+    ["fails", { data: undefined, isError: true, isSuccess: false }],
+    ["finds no store", { data: null, isError: false, isSuccess: true }],
+  ])(
+    "shows the product as unavailable when a private store lookup %s",
+    (_label, storeState) => {
+      mocks.useQuery.mockImplementation(({ queryKey }) => {
+        if (queryKey[0] === "store") {
+          return { ...storeState, isPending: false, isFetching: false };
+        }
+        if (queryKey[0] === "product") {
+          // Disabled until the store resolves, so it never leaves pending.
+          return { data: undefined, isPending: true, isFetching: false };
+        }
+        return {
+          data: AREAS,
+          isPending: false,
+          isFetching: false,
+          isError: false,
+        };
+      });
+
+      renderProduct("/product/42?store=revoked-token");
+
+      expect(screen.queryByTestId("product-skeleton")).not.toBeInTheDocument();
+      expect(screen.getByText("Product unavailable")).toBeInTheDocument();
+    },
+  );
+
   it("adds the selected quantity to the cart and resets the picker", async () => {
     const user = userEvent.setup();
     renderProduct();

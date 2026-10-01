@@ -87,7 +87,13 @@ const Product = () => {
     retry: false,
   });
   const data = productQuery.data;
-  const loading = productQuery.isPending;
+  // A private link whose store lookup failed (bad or revoked token) leaves
+  // the product query disabled, and a disabled query stays pending forever.
+  const privateStoreUnavailable =
+    !!shareToken &&
+    (storeQuery.isError || (storeQuery.isSuccess && !store?.tenantSlug));
+  const loading = productQuery.isPending && !privateStoreUnavailable;
+  const productUnavailable = productQuery.isError || privateStoreUnavailable;
   const areasQuery = useQuery({
     queryKey: ["areas"],
     queryFn: fetchAreas,
@@ -413,7 +419,7 @@ const Product = () => {
                 </div>
               ) : (
                 <span className="out-of-stock">
-                  {productQuery.isError
+                  {productUnavailable
                     ? "Product unavailable"
                     : eventHasPassed
                       ? "Event ended"

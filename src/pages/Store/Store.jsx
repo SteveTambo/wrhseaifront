@@ -48,6 +48,8 @@ const Store = () => {
   const { isAuthenticated } = useHydratedAuth();
 
   const handleMessageMerchant = () => {
+    // The button shows before the store loads; store.id would throw.
+    if (!store?.id) return;
     if (!isAuthenticated) {
       navigate("/login", { state: { from: location } });
       return;
@@ -58,6 +60,14 @@ const Store = () => {
   const storePath = shareToken
     ? `/store/private/${shareToken}`
     : `/store/${tenantSlug}`;
+
+  // Category ids are per store, and the route keeps this component mounted
+  // when moving between stores (the map links straight to another store).
+  // A carried-over filter matched nothing in the new store.
+  useEffect(() => {
+    setActiveCategoryId(null);
+    setSelectedSubCats([]);
+  }, [storePath]);
 
   // A local store outside the buyer's country returns 404 like a missing
   // one, which the error branch already handles. Wait for the country before
@@ -183,6 +193,7 @@ const Store = () => {
                 type="button"
                 className="storeContact storeContactTrigger"
                 onClick={handleMessageMerchant}
+                disabled={!store?.id}
               >
                 <MessageOutlinedIcon fontSize="inherit" /> Message merchant
               </button>

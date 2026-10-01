@@ -34,6 +34,9 @@ const CatalogFilters = ({
                 type="checkbox"
                 id={`subcat-${item.id}`}
                 value={item.id}
+                // Controlled, so clearing the selection (a new store or area)
+                // also clears the boxes.
+                checked={selectedSubCats.includes(String(item.id))}
                 onChange={toggleSubCat}
               />
               <label htmlFor={`subcat-${item.id}`}>{item.title}</label>

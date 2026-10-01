@@ -4,16 +4,101 @@
   // The hero is full-bleed, so sections handle their own side padding.
 
   .areaHero {
+    --area-hero-pad: 50px;
+
     position: relative;
     overflow: hidden;
-    padding: 36px 50px 28px;
+    padding: 36px var(--area-hero-pad) 48px;
     margin-bottom: 40px;
     color: var(--color-paper);
-    // Plain dark red gradient.
-    background: linear-gradient(135deg, #1a0a0a 0%, #2a0d0d 100%);
+    // A back wall: a warm wash from overhead lighting over faint vertical
+    // slats.
+    background:
+      radial-gradient(
+        ellipse 70% 60% at 50% -15%,
+        var(--color-shelf-wall-wash),
+        transparent 70%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--color-shelf-slat) 0 1px,
+        transparent 1px 72px
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-shelf-wall),
+        var(--color-shelf-wall-deep)
+      );
 
     section {
       margin-bottom: 0;
+    }
+  }
+
+  // Store logos stand on a wall-to-wall ledge, and their names are tags on
+  // its front face. The ledge sits behind the scroller, so it stays put
+  // while the stores scroll along it.
+  .areaShelf {
+    --shelf-headroom: 40px;
+    --shelf-avatar: 88px;
+    --shelf-sink: 6px;
+    --shelf-top: 18px;
+    --shelf-face: 46px;
+
+    position: relative;
+    margin-top: -12px;
+  }
+
+  .areaShelfLedge {
+    position: absolute;
+    top: calc(var(--shelf-headroom) + var(--shelf-avatar) - var(--shelf-sink));
+    left: calc(-1 * var(--area-hero-pad));
+    right: calc(-1 * var(--area-hero-pad));
+    height: calc(var(--shelf-top) + var(--shelf-face));
+    // Top surface (lit toward the front), a sheen just under the front
+    // edge, then the face.
+    background:
+      linear-gradient(180deg, var(--color-shelf-edge), transparent) 0
+        var(--shelf-top) / 100% 10px no-repeat,
+      linear-gradient(
+          180deg,
+          var(--color-shelf-top-back),
+          var(--color-shelf-top-front)
+        )
+        0 0 / 100% var(--shelf-top) no-repeat,
+      linear-gradient(
+          180deg,
+          var(--color-shelf-face),
+          var(--color-shelf-face-deep)
+        )
+        0 var(--shelf-top) / 100% var(--shelf-face) no-repeat;
+    box-shadow: 0 24px 30px -16px var(--color-shelf-cast);
+
+    // Under-shelf LED: a thin lit strip on the bottom edge, and the glow it
+    // throws on the wall below.
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--color-shelf-led);
+      box-shadow: 0 1px 8px var(--color-shelf-led);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: radial-gradient(
+        ellipse 70% 100% at 50% 0%,
+        var(--color-shelf-led-soft),
+        transparent 80%
+      );
     }
   }
 
@@ -207,6 +292,102 @@
     }
   }
 
+  .areaShelf .areaStoreScroller {
+    position: relative;
+    z-index: 1;
+    gap: 28px;
+    padding: var(--shelf-headroom) 4px 0;
+  }
+
+  .areaShelf .areaStoreCard {
+    position: relative;
+    // Puts the name tag on the ledge's face.
+    gap: calc(var(--shelf-top) - var(--shelf-sink));
+
+    // A pool of light on the wall behind the logo...
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(-1 * var(--shelf-headroom));
+      left: 50%;
+      width: 170px;
+      height: calc(var(--shelf-headroom) + var(--shelf-avatar));
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 58%,
+        var(--color-shelf-spot),
+        transparent 75%
+      );
+      opacity: 0.8;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    // ...and the shadow where the logo meets the ledge.
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--shelf-avatar) - var(--shelf-sink) - 5px);
+      left: 50%;
+      width: 80px;
+      height: 14px;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse at center,
+        var(--color-shelf-contact),
+        transparent 70%
+      );
+      pointer-events: none;
+      transition:
+        transform 0.18s ease,
+        opacity 0.18s ease;
+    }
+
+    img,
+    .areaStoreCardPlaceholder,
+    .react-loading-skeleton {
+      position: relative;
+      z-index: 1;
+    }
+
+    .areaStoreCardName {
+      height: var(--shelf-face);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--color-shelf-tag);
+      text-shadow: 0 1px 1px var(--color-shelf-contact);
+
+      // Two lines fit on the ledge's face; the link's title has the rest.
+      > span {
+        font-size: inherit;
+        line-height: inherit;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover::before {
+        opacity: 1;
+      }
+
+      &:hover::after {
+        transform: translateX(-50%) scale(0.8);
+        opacity: 0.6;
+      }
+    }
+  }
+
   .areaProductGrid {
     display: flex;
     flex-wrap: wrap;
@@ -244,7 +425,9 @@
     }
 
     .areaHero {
-      padding: 28px 20px 22px;
+      --area-hero-pad: 20px;
+
+      padding: 28px var(--area-hero-pad) 36px;
       margin-bottom: 28px;
     }
 

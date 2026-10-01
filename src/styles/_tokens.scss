@@ -191,6 +191,24 @@
   --shadow-area-store-hover:
     0 12px 26px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%);
 
+  // The area hero's lit shelf: back wall, ledge, under-shelf LED and the
+  // spotlight and contact shadow around each store.
+  --color-shelf-wall: #170807;
+  --color-shelf-wall-deep: #240b0a;
+  --color-shelf-wall-wash: rgb(255 140 110 / 12%);
+  --color-shelf-slat: rgb(255 255 255 / 2.2%);
+  --color-shelf-top-back: #2c0f0c;
+  --color-shelf-top-front: #4f1d18;
+  --color-shelf-face: #2f100d;
+  --color-shelf-face-deep: #170605;
+  --color-shelf-edge: rgb(255 255 255 / 16%);
+  --color-shelf-led: rgb(217 45 45 / 55%);
+  --color-shelf-led-soft: rgb(217 45 45 / 9%);
+  --color-shelf-cast: rgb(0 0 0 / 65%);
+  --color-shelf-contact: rgb(0 0 0 / 75%);
+  --color-shelf-spot: rgb(255 214 190 / 28%);
+  --color-shelf-tag: rgb(255 255 255 / 88%);
+
   // Brand orange (the navbar's DEVNET badge), for small brand accents.
   --color-brand-orange: #f28c28;
   --color-brand-orange-hover: #d9791d;

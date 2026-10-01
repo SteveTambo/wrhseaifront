@@ -1,5 +1,12 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useSelector } from "react-redux";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -20,7 +27,8 @@ import { fetchMySavedTenantApiKey } from "../../api/storeApi";
 import { selectIsAuthenticated } from "../../redux/authSlice";
 import useBackButton from "../../hooks/useBackButton";
 import { isScanSupported } from "../TicketScanner/TicketScanner";
-import AssistantPanel from "./AssistantPanel";
+// The launcher is on every page; the panel loads the first time it opens.
+const AssistantPanel = lazy(() => import("./AssistantPanel"));
 import "./assistantWidget.scss";
 import { sessionStore } from "../../lib/safeStorage";
 
@@ -443,31 +451,33 @@ const AssistantWidget = () => {
   return (
     <div className="assistantWidget">
       {open && (
-        <AssistantPanel
-          support={support}
-          inSupport={inSupport}
-          confirmingEnd={confirmingEnd}
-          handleEndChat={handleEndChat}
-          isSending={isSending}
-          composingSupport={composingSupport}
-          setComposingSupport={setComposingSupport}
-          setError={setError}
-          setOpen={setOpen}
-          error={error}
-          messages={messages}
-          messageEndRef={messageEndRef}
-          supportAvailable={supportAvailable}
-          merchantMode={merchantMode}
-          scanSupported={scanSupported}
-          setScannerOpen={setScannerOpen}
-          draft={draft}
-          setDraft={setDraft}
-          handleKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          handleSend={handleSend}
-          scannerOpen={scannerOpen}
-          handleScanned={handleScanned}
-        />
+        <Suspense fallback={null}>
+          <AssistantPanel
+            support={support}
+            inSupport={inSupport}
+            confirmingEnd={confirmingEnd}
+            handleEndChat={handleEndChat}
+            isSending={isSending}
+            composingSupport={composingSupport}
+            setComposingSupport={setComposingSupport}
+            setError={setError}
+            setOpen={setOpen}
+            error={error}
+            messages={messages}
+            messageEndRef={messageEndRef}
+            supportAvailable={supportAvailable}
+            merchantMode={merchantMode}
+            scanSupported={scanSupported}
+            setScannerOpen={setScannerOpen}
+            draft={draft}
+            setDraft={setDraft}
+            handleKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            handleSend={handleSend}
+            scannerOpen={scannerOpen}
+            handleScanned={handleScanned}
+          />
+        </Suspense>
       )}
 
       <button

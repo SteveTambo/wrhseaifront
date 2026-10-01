@@ -443,6 +443,14 @@
 
 .storeSetupFilteredContent {
   animation: storeSetupFilterIn 320ms ease both;
+  transition: opacity 0.2s ease;
+
+  // The previous page's rows, kept on screen while the next page or filter
+  // loads (OrdersList).
+  &.isUpdating {
+    opacity: 0.55;
+    pointer-events: none;
+  }
 }
 
 @keyframes storeSetupFilterIn {

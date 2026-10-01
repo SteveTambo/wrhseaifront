@@ -1,9 +1,15 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./CatalogFilters.scss";
 
 // Filter panel (sub-categories, price, sort) for Store.jsx and Area.jsx.
-// Fully controlled: the page owns the state.
+// The page owns the state.
+
+// A range input reports every step of a drag, and each committed price is a
+// new product query. The label follows the thumb at once; the page's price
+// changes once the thumb has rested this long.
+export const PRICE_COMMIT_DELAY_MS = 300;
+
 const CatalogFilters = ({
   subCategories,
   selectedSubCats,
@@ -14,6 +20,22 @@ const CatalogFilters = ({
   sort,
   setSort,
 }) => {
+  const [draftPrice, setDraftPrice] = useState(maxPrice);
+
+  // Follow the page's price when it changes from outside (a reset).
+  useEffect(() => {
+    setDraftPrice(maxPrice);
+  }, [maxPrice]);
+
+  useEffect(() => {
+    if (draftPrice === maxPrice) return undefined;
+    const timer = setTimeout(
+      () => setMaxPrice(draftPrice),
+      PRICE_COMMIT_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [draftPrice, maxPrice, setMaxPrice]);
+
   const toggleSubCat = (e) => {
     const { value, checked } = e.target;
     setSelectedSubCats(
@@ -54,15 +76,15 @@ const CatalogFilters = ({
             min={0}
             max={priceCap}
             step={10}
-            value={maxPrice ?? priceCap}
+            value={draftPrice ?? priceCap}
             onChange={(e) => {
               const value = Number(e.target.value);
-              setMaxPrice(value >= priceCap ? null : value);
+              setDraftPrice(value >= priceCap ? null : value);
             }}
             aria-label="Maximum price"
           />
           <span className="priceFilterValue">
-            {maxPrice === null ? "Any price" : `Up to $${maxPrice} USDC`}
+            {draftPrice === null ? "Any price" : `Up to $${draftPrice} USDC`}
           </span>
         </div>
       </div>

@@ -1,4 +1,7 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import React from "react";
 import {
   Button,
@@ -33,6 +36,9 @@ export default function StoreProfileDetailsSettings({
       <div className="storeProfileSettingsGrid">
         <section className="storeProfileCard">
           <div className="storeProfileCardHeading">
+            <span className="storeEditorGraphic" aria-hidden="true">
+              <LocalShippingOutlinedIcon />
+            </span>
             <span className="storeProfileEyebrow">03 / Shipping</span>
             <h3>Where you deliver</h3>
             <p>Choose the reach that works for your business.</p>
@@ -79,6 +85,9 @@ export default function StoreProfileDetailsSettings({
         </section>
         <section className="storeProfileCard">
           <div className="storeProfileCardHeading">
+            <span className="storeEditorGraphic" aria-hidden="true">
+              <VisibilityOutlinedIcon />
+            </span>
             <span className="storeProfileEyebrow">04 / Visibility</span>
             <h3>How buyers find you</h3>
             <p>Manage marketplace discovery and access to your store.</p>
@@ -147,6 +156,9 @@ export default function StoreProfileDetailsSettings({
       </div>
       <section className="storeProfileCard">
         <div className="storeProfileCardHeading">
+          <span className="storeEditorGraphic" aria-hidden="true">
+            <FavoriteBorderOutlinedIcon />
+          </span>
           <span className="storeProfileEyebrow">05 / Support</span>
           <h3>A little support goes a long way</h3>
           <p>

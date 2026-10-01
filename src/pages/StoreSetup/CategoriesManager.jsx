@@ -1,4 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import React, { useEffect, useState } from "react";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
@@ -209,6 +211,9 @@ function EntitySection({
     <div className="storeSetupPanel storeSetupEntityPanel storeCategoryEditor">
       <div className="storeSetupPanelHeader">
         <div>
+          <span className="storeEditorGraphic" aria-hidden="true">
+            <CategoryOutlinedIcon />
+          </span>
           <span className="storeCategoryEyebrow">Store organization</span>
           <h2>{label}</h2>
           {description && (
@@ -275,6 +280,9 @@ function EntitySection({
         </div>
         <div className="storeCategoryComposer">
           <div className="storeCategoryComposerHeading">
+            <span className="storeEditorGraphic" aria-hidden="true">
+              <AddCircleOutlineIcon />
+            </span>
             <span className="storeCategoryEyebrow">Build your collection</span>
             <h3>Add a {itemLabel}</h3>
             <p>

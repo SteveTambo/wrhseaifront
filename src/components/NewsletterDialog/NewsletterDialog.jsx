@@ -2,29 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@mui/material";
-import { subscribeNewsletter } from "../../api/newsletterApi";
+import {
+  newsletterDismissed,
+  saveNewsletterState,
+  subscribeNewsletter,
+} from "../../api/newsletterApi";
 import "./NewsletterDialog.scss";
 
 const DELAY = 20000;
-const COOLDOWN = 7 * 24 * 60 * 60 * 1000;
-const STORAGE_KEY = "wrhse.newsletter.v1";
 const SESSION_KEY = "wrhse.newsletter.shown";
-
-function readState() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-function saveState(value) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    /* Private browsing can disable storage. */
-  }
-}
 
 export default function NewsletterDialog() {
   const { pathname } = useLocation();
@@ -40,9 +26,7 @@ export default function NewsletterDialog() {
 
   useEffect(() => {
     if (!eligible || shown.current) return;
-    const state = readState();
-    if (state.subscribed || Date.now() - (state.dismissedAt || 0) < COOLDOWN)
-      return;
+    if (newsletterDismissed()) return;
     try {
       if (sessionStorage.getItem(SESSION_KEY)) return;
     } catch {
@@ -53,6 +37,8 @@ export default function NewsletterDialog() {
     let started = 0;
     let timer;
     const show = () => {
+      // The footer form or another tab may have settled it during the countdown.
+      if (newsletterDismissed()) return;
       if (document.querySelector('[role="dialog"], [aria-modal="true"]')) {
         remaining = 1000;
         resume();
@@ -86,9 +72,16 @@ export default function NewsletterDialog() {
   }, [eligible]);
 
   const close = () => {
-    if (!sent) saveState({ dismissedAt: Date.now() });
+    if (!sent) saveNewsletterState({ dismissedAt: Date.now() });
     setOpen(false);
   };
+
+  // Leaving with Back while it is open counts as a dismissal, so it can't
+  // reappear when the buyer returns to a shopping page.
+  useEffect(() => {
+    if (open && !eligible) close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eligible]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -101,7 +94,6 @@ export default function NewsletterDialog() {
         email: address,
         interests,
       });
-      saveState({ subscribed: true });
       setSent(true);
     } catch (err) {
       setError(
@@ -113,11 +105,11 @@ export default function NewsletterDialog() {
     }
   };
 
-  if (!open || !eligible) return null;
+  if (!open) return null;
 
   return (
     <Dialog
-      open={open && eligible}
+      open={open}
       onClose={close}
       maxWidth={false}
       aria-labelledby="newsletter-title"

@@ -113,12 +113,17 @@ export const productSearchResultSchema = z
 export type ProductSearchResult = z.infer<typeof productSearchResultSchema>;
 
 // The navbar search box: fuzzy matches across approved public stores.
+// buyerCountry (ISO2) leaves out LOCAL stores in other countries.
 export async function searchProducts(
   query: string,
-  { signal, limit = 8 }: { signal?: AbortSignal; limit?: number } = {},
+  {
+    signal,
+    limit = 8,
+    buyerCountry,
+  }: { signal?: AbortSignal; limit?: number; buyerCountry?: string } = {},
 ): Promise<ProductSearchResult[]> {
   const { data } = await makeRequest.get("/products/search", {
-    params: { q: query, limit },
+    params: { q: query, limit, buyerCountry },
     signal,
   });
   return payload(data.data, z.array(productSearchResultSchema));

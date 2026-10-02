@@ -114,4 +114,13 @@ describe("marketplaceApi response contracts", () => {
     mocks.get.mockResolvedValue({ data: { data: [{ title: "No id" }] } });
     await expect(searchProducts("x")).rejects.toThrow();
   });
+
+  it("passes the buyer's country so local stores elsewhere are left out", async () => {
+    mocks.get.mockResolvedValue({ data: { data: [] } });
+    await searchProducts("bandana", { buyerCountry: "UG", limit: 5 });
+    expect(mocks.get).toHaveBeenCalledWith("/products/search", {
+      params: { q: "bandana", limit: 5, buyerCountry: "UG" },
+      signal: undefined,
+    });
+  });
 });

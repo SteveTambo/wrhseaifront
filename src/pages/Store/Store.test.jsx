@@ -362,7 +362,8 @@ describe("Store", () => {
     expect(mocks.useDocumentMeta).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Acme Market",
-        description: "A test store",
+        // The store's own text leads; see lib/seoText.
+        description: expect.stringMatching(/^A test store\. Shop Acme Market/),
         path: "/store/acme",
       }),
     );

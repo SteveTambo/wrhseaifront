@@ -179,6 +179,12 @@
       cursor: wait;
     }
   }
+  .newsletterReward {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--color-ink);
+    background: var(--color-surface-neutral);
+  }
   .newsletterConsent {
     font-size: 10px;
     color: var(--color-ink-muted);

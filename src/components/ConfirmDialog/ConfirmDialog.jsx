@@ -14,6 +14,7 @@ const ConfirmDialog = ({
   busy = false,
   onConfirm,
   onClose,
+  children = null,
 }) => {
   // Android back closes the dialog, except while `busy`.
 
@@ -36,6 +37,7 @@ const ConfirmDialog = ({
     >
       <h3 className="confirmDialogTitle">{title}</h3>
       {message && <p className="confirmDialogMessage">{message}</p>}
+      {children}
       <div className="confirmDialogButtons">
         <button
           type="button"

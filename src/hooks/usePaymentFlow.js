@@ -12,6 +12,7 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { asPaymentError } from "../lib/paymentTypes";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import {
@@ -35,21 +36,6 @@ import {
 /** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
 /** @typedef {{ intentId: string, orderId: string, transaction: string }} BuiltPaymentTransaction */
-/** @typedef {Error & { code?: string|number, response?: import("axios").AxiosResponse<any>, paymentStage?: "sign"|"blockhash" }} PaymentError */
-
-/** @param {unknown} error @returns {PaymentError} */
-function asPaymentError(error) {
-  if (error instanceof Error) return /** @type {PaymentError} */ (error);
-  const errorLike =
-    typeof error === "object" && error !== null
-      ? /** @type {{ message?: unknown }} */ (error)
-      : null;
-  const normalized = new Error(
-    typeof errorLike?.message === "string" ? errorLike.message : String(error),
-  );
-  if (errorLike) Object.assign(normalized, errorLike);
-  return /** @type {PaymentError} */ (normalized);
-}
 
 /** @param {number|string} amount */
 const cents = (amount) => Math.round(Number(amount) * 100);

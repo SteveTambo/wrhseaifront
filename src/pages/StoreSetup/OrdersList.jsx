@@ -4,7 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { archiveDeliveredOrders, collectOrder } from "../../api/storeApi";
+import {
+  archiveDeliveredOrders,
+  collectOrder,
+  resolveOversoldOrder,
+} from "../../api/storeApi";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
 import TicketScanner, {
@@ -35,6 +39,31 @@ const deliveryAddressOf = (o) =>
     .filter(Boolean)
     .join(", ");
 
+// "Paid for 2× Tote, 1 left": what an oversold order took that the store
+// didn't have (wrhseapi lib/stock.ts).
+const oversoldSummaryOf = (o) =>
+  (Array.isArray(o.oversoldItems) ? o.oversoldItems : [])
+    .map(
+      (line) =>
+        `Paid for ${line.ordered}× ${line.title || `#${line.productId}`}, ${line.available} left`,
+    )
+    .join("; ");
+
+const resolutionCopy = {
+  FULFILLED: {
+    title: "Mark as fulfilled?",
+    message:
+      "You found the stock and will hand this order over as normal. The buyer's collection code still works.",
+    confirm: "Mark fulfilled",
+  },
+  REFUNDED: {
+    title: "Mark as refunded?",
+    message:
+      "WRHSE never holds payments, so send the refund from your own wallet first, then record it here.",
+    confirm: "Mark refunded",
+  },
+};
+
 // Order list and collection counter. Delivery requires the buyer's
 // collection QR or receipt code.
 const OrdersList = () => {
@@ -58,6 +87,11 @@ const OrdersList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+
+  // { order, resolution: "FULFILLED" | "REFUNDED" } while the dialog is open.
+  const [resolving, setResolving] = useState(null);
+  const [resolveNote, setResolveNote] = useState("");
+  const [resolveBusy, setResolveBusy] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -197,6 +231,35 @@ const OrdersList = () => {
     }
   };
 
+  const openResolve = (order, resolution) => {
+    setActionError(null);
+    setResolveNote("");
+    setResolving({ order, resolution });
+  };
+
+  const handleResolve = async () => {
+    if (!resolving) return;
+    setResolveBusy(true);
+    try {
+      await resolveOversoldOrder(
+        resolving.order.id,
+        resolving.resolution,
+        resolveNote.trim() || undefined,
+      );
+      reloadOrders();
+    } catch (err) {
+      // 409: already resolved, e.g. from another device. Show that state.
+      if (err?.response?.status === 409) reloadOrders();
+      else
+        setActionError(
+          err?.response?.data?.message || "Could not update that order.",
+        );
+    } finally {
+      setResolveBusy(false);
+      setResolving(null);
+    }
+  };
+
   return (
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
@@ -314,6 +377,7 @@ const OrdersList = () => {
           ["ALL", "All"],
           ["PLACED", "Placed"],
           ["DELIVERED", "Delivered"],
+          ["OVERSOLD", "Oversold"],
         ].map(([value, label]) => (
           <button
             key={value}
@@ -375,6 +439,41 @@ const OrdersList = () => {
                         )
                         .join(", ")}
                     </div>
+                    {o.oversoldAt && (
+                      <div
+                        className={`storeSetupOrderOversold${o.oversoldResolvedAt ? " isResolved" : ""}`}
+                      >
+                        <strong>
+                          {!o.oversoldResolvedAt
+                            ? "Oversold"
+                            : o.oversoldResolution === "REFUNDED"
+                              ? "Oversold · refunded"
+                              : "Oversold · fulfilled"}
+                        </strong>
+                        <span>{oversoldSummaryOf(o)}</span>
+                        {o.oversoldNote && (
+                          <span className="storeSetupOrderOversoldNote">
+                            {o.oversoldNote}
+                          </span>
+                        )}
+                        {!o.oversoldResolvedAt && (
+                          <div className="storeSetupOrderOversoldActions">
+                            <button
+                              type="button"
+                              onClick={() => openResolve(o, "FULFILLED")}
+                            >
+                              Fulfilled
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openResolve(o, "REFUNDED")}
+                            >
+                              Refunded
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {o.txSignature && (
                       <div className="storeSetupOrderTx" title={o.txSignature}>
                         Tx:{" "}
@@ -440,6 +539,32 @@ const OrdersList = () => {
         onConfirm={handleClearDelivered}
         onClose={() => setConfirmingArchive(false)}
       />
+
+      <ConfirmDialog
+        open={Boolean(resolving)}
+        title={resolving ? resolutionCopy[resolving.resolution].title : ""}
+        message={resolving ? resolutionCopy[resolving.resolution].message : ""}
+        confirmLabel={
+          resolving ? resolutionCopy[resolving.resolution].confirm : ""
+        }
+        confirmColor="primary"
+        busy={resolveBusy}
+        onConfirm={handleResolve}
+        onClose={() => setResolving(null)}
+      >
+        <label className="storeSetupOversoldNoteField">
+          {resolving?.resolution === "REFUNDED"
+            ? "Refund transaction signature (optional)"
+            : "Note (optional)"}
+          <input
+            value={resolveNote}
+            onChange={(e) => setResolveNote(e.target.value)}
+            maxLength={500}
+            autoComplete="off"
+            spellCheck="false"
+          />
+        </label>
+      </ConfirmDialog>
     </div>
   );
 };

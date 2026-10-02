@@ -1,28 +1,46 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { Buffer } from "buffer";
+import { asPaymentError } from "./paymentTypes";
 
 const MAX_BLOCKHASH_RETRIES = 2;
 const STATUS_POLL_ATTEMPTS = 3;
 const STATUS_POLL_DELAY_MS = 800;
 const RPC_CONFIRMATION_TIMEOUT_MS = 8000;
 
+/** @typedef {import("./paymentTypes").PaymentError} PaymentError */
+/** @typedef {import("@solana/web3.js").Connection} Connection */
+/** @typedef {Awaited<ReturnType<Connection["getLatestBlockhash"]>>} LatestBlockhash */
+/** @typedef {{ signTransaction: (transaction: import("@solana/web3.js").Transaction) => Promise<import("@solana/web3.js").Transaction> }} SigningWallet */
+/** @typedef {{ confirmed: true } | { confirmed: false, confirmationError: unknown }} ConfirmationResult */
+
+/** @param {number} ms */
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** @param {unknown} error */
 function isBlockhashExpiredError(error) {
   return /blockhash not found|block height exceeded|failed to simulate|simulation failed/i.test(
-    error?.message || "",
+    asPaymentError(error).message || "",
   );
 }
 
+/** @param {unknown} error @returns {never} */
 function throwOnChainFailure(error) {
-  const failure = new Error("The Solana transaction failed on chain.");
+  const failure = /** @type {PaymentError} */ (
+    new Error("The Solana transaction failed on chain.")
+  );
   failure.code = "SOLANA_TRANSACTION_FAILED";
   failure.cause = error;
   throw failure;
 }
 
+/**
+ * @param {Connection} connection
+ * @param {string} signature
+ * @param {LatestBlockhash} latestBlockhash
+ * @returns {Promise<ConfirmationResult>}
+ */
 async function confirmSentSignature(connection, signature, latestBlockhash) {
   try {
+    /** @type {ReturnType<typeof setTimeout>|undefined} */
     let timeoutId;
     const confirmation = await Promise.race([
       connection.confirmTransaction(
@@ -31,7 +49,9 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
       ),
       new Promise((_, reject) => {
         timeoutId = setTimeout(() => {
-          const error = new Error("Solana RPC confirmation timed out.");
+          const error = /** @type {PaymentError} */ (
+            new Error("Solana RPC confirmation timed out.")
+          );
           error.code = "RPC_CONFIRMATION_TIMEOUT";
           reject(error);
         }, RPC_CONFIRMATION_TIMEOUT_MS);
@@ -42,9 +62,10 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
     }
     if (confirmation?.value?.err) throwOnChainFailure(confirmation.value.err);
     return { confirmed: true };
-  } catch (error) {
-    if (error?.code === "SOLANA_TRANSACTION_FAILED") throw error;
-    if (error?.code === "RPC_CONFIRMATION_TIMEOUT") {
+  } catch (caught) {
+    const error = asPaymentError(caught);
+    if (error.code === "SOLANA_TRANSACTION_FAILED") throw error;
+    if (error.code === "RPC_CONFIRMATION_TIMEOUT") {
       console.warn(
         `[payment] Solana RPC confirmation exceeded ${RPC_CONFIRMATION_TIMEOUT_MS}ms; checking signature status and handing off to payment verification if still unknown.`,
       );
@@ -66,7 +87,7 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
           return { confirmed: true };
         }
       } catch (statusError) {
-        if (statusError?.code === "SOLANA_TRANSACTION_FAILED")
+        if (asPaymentError(statusError).code === "SOLANA_TRANSACTION_FAILED")
           throw statusError;
         // Keep checking; status RPC errors do not establish either outcome.
       }
@@ -81,6 +102,11 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
 /**
  * Sign and send a buyer-paid transaction. Refresh expired blockhashes before
  * approval; after broadcast, return ambiguous confirmations for server checks.
+ * @param {Connection} connection
+ * @param {SigningWallet} provider
+ * @param {string} serializedTransaction base64, from build-payment-transaction
+ * @param {{ onSignature?: (signature: string, latestBlockhash: LatestBlockhash) => void, onRetry?: () => void }} [callbacks]
+ * @returns {Promise<{ signature: string } & ConfirmationResult>}
  */
 export async function signSendConfirm(
   connection,
@@ -102,7 +128,8 @@ export async function signSendConfirm(
     let signedTransaction;
     try {
       signedTransaction = await provider.signTransaction(transaction);
-    } catch (error) {
+    } catch (caught) {
+      const error = asPaymentError(caught);
       if (isBlockhashExpiredError(error) && attempt < MAX_BLOCKHASH_RETRIES) {
         onRetry?.();
         continue;
@@ -120,7 +147,8 @@ export async function signSendConfirm(
         // can return a signature for a transaction that never reaches a leader.
         { skipPreflight: false, preflightCommitment: "confirmed" },
       );
-    } catch (error) {
+    } catch (caught) {
+      const error = asPaymentError(caught);
       if (isBlockhashExpiredError(error) && attempt < MAX_BLOCKHASH_RETRIES) {
         onRetry?.();
         continue;

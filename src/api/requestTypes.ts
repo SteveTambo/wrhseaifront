@@ -46,7 +46,7 @@ export interface PageQuery {
   search?: string;
 }
 export interface OrderQuery extends PageQuery {
-  status?: "PLACED" | "DELIVERED";
+  status?: "PLACED" | "DELIVERED" | "OVERSOLD";
 }
 export interface TicketQuery extends PageQuery {
   status?: "VALID" | "REDEEMED";

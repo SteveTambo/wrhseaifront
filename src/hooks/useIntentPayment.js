@@ -1,4 +1,3 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useRef, useState } from "react";
 import { createSolanaConnection } from "../lib/solanaConnection";
 import { signSendConfirm } from "../lib/signSendConfirm";
@@ -7,6 +6,7 @@ import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
+import { asPaymentError, toBuiltPaymentTransaction } from "../lib/paymentTypes";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import {
@@ -21,10 +21,18 @@ let solanaConnectionPromise = null;
 const getSolanaConnection = () =>
   (solanaConnectionPromise ??= createSolanaConnection());
 
+/** @typedef {import("../lib/paymentTypes").BuiltPaymentTransaction} BuiltPaymentTransaction */
+
+/**
+ * Pays an existing payment intent (the store publication fee).
+ * payIntent resolves `{ success: true, signature }`, or false with `error` set.
+ */
 export default function useIntentPayment() {
-  const builtTransactionRef = useRef(null);
+  const builtTransactionRef = useRef(
+    /** @type {BuiltPaymentTransaction|null} */ (null),
+  );
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
   const submissionRef = useRef(false);
 
   const checkBeforePaying = usePendingPaymentRecovery({
@@ -38,6 +46,10 @@ export default function useIntentPayment() {
     setError,
   });
 
+  /**
+   * @param {{ intentId: string, walletAddress: string, paymentMethod?: "USDC"|"HBX" }} input
+   * @returns {Promise<{ success: true, signature: string }|false>}
+   */
   const payIntent = async ({
     intentId,
     walletAddress,
@@ -64,7 +76,8 @@ export default function useIntentPayment() {
     let confirmationUnknown = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
-    } catch (error) {
+    } catch (caught) {
+      const error = asPaymentError(caught);
       if (
         error.message === "wallet_account_mismatch" ||
         error.message === "wallet_not_installed"
@@ -83,8 +96,7 @@ export default function useIntentPayment() {
 
     try {
       let built = builtTransactionRef.current;
-      const reusedBuild = built?.intentId === intentId;
-      if (!reusedBuild) {
+      if (!built || built.intentId !== intentId) {
         const buildRes = await makePaymentsRequest.post(
           "/webthree/build-payment-transaction",
           {
@@ -94,7 +106,7 @@ export default function useIntentPayment() {
             feeMode: "buyer",
           },
         );
-        built = { intentId, ...buildRes.data };
+        built = toBuiltPaymentTransaction(intentId, buildRes.data);
         builtTransactionRef.current = built;
       }
       const { transaction: serializedTransaction } = built;
@@ -125,11 +137,11 @@ export default function useIntentPayment() {
         walletAddress,
         paymentMethod,
       });
-      if (!verifyRes.data?.success) {
+      if (!verifyRes.data.success) {
         setError(
           confirmationUnknown
             ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
-            : verifyRes.data?.message ||
+            : verifyRes.data.message ||
                 "Payment could not be verified. Please try again.",
         );
         return false;
@@ -137,7 +149,8 @@ export default function useIntentPayment() {
       clearPendingPayment("intent");
       requestWalletBalanceRefresh();
       return { success: true, signature };
-    } catch (error) {
+    } catch (caught) {
+      const error = asPaymentError(caught);
       console.error("Application fee payment error:", {
         status: error.response?.status,
         code: error.code,
@@ -158,7 +171,13 @@ export default function useIntentPayment() {
       } else if (error.paymentStage === "blockhash") {
         setError("That approval took too long. Please try again.");
       } else {
-        setError(getPaymentErrorMessage(error));
+        setError(
+          getPaymentErrorMessage(
+            /** @type {import("axios").AxiosError} */ (
+              /** @type {unknown} */ (error)
+            ),
+          ),
+        );
       }
       return false;
     } finally {

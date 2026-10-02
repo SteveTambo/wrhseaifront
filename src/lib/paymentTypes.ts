@@ -1,0 +1,86 @@
+import type { AxiosResponse } from "axios";
+
+// Shared by every payment flow: checkout (usePaymentFlow), donations
+// (useDonationPayment) and store publication fees (useIntentPayment).
+
+export type PaymentFlow = "checkout" | "donation" | "intent";
+
+// What a flow saves to sessionStorage once the wallet has signed, so a
+// closed tab or lost response can be checked before paying again
+// (lib/pendingPayment.js, lib/recoverPendingPayment.ts).
+export type PendingPayment = {
+  intentId: string;
+  signature: string;
+  walletAddress: string;
+  paymentMethod: string;
+  lastValidBlockHeight?: number;
+  // Checkout and donations keep the order-save credential with the attempt.
+  checkoutToken?: string | null;
+  savedAt?: number;
+};
+
+// POST /webthree/build-payment-transaction, plus the intent it was built for.
+export type BuiltPaymentTransaction = {
+  intentId: string;
+  orderId?: string;
+  transaction: string;
+};
+
+// Thrown by the payment path: an Axios error, a wallet rejection (code
+// 4001), or signSendConfirm's own SOLANA_TRANSACTION_FAILED.
+export type PaymentError = Error & {
+  code?: string | number;
+  cause?: unknown;
+  response?: AxiosResponse<any>;
+  paymentStage?: "sign" | "blockhash";
+};
+
+export function asPaymentError(error: unknown): PaymentError {
+  if (error instanceof Error) return error as PaymentError;
+  const errorLike =
+    typeof error === "object" && error !== null
+      ? (error as { message?: unknown })
+      : null;
+  const normalized = new Error(
+    typeof errorLike?.message === "string" ? errorLike.message : String(error),
+  );
+  if (errorLike) Object.assign(normalized, errorLike);
+  return normalized as PaymentError;
+}
+
+// POST /webthree/verify-payment. Only a literal `true` counts as paid: a
+// truthy string or number from a misbehaving response must not release an
+// order or clear a pending payment.
+export type VerifyPaymentResult = { success: boolean; message?: string };
+
+export function toVerifyPaymentResult(data: unknown): VerifyPaymentResult {
+  const body =
+    typeof data === "object" && data !== null
+      ? (data as { success?: unknown; message?: unknown })
+      : {};
+  return {
+    success: body.success === true,
+    ...(typeof body.message === "string" && { message: body.message }),
+  };
+}
+
+// The build response must carry a serialized transaction to sign; anything
+// else fails here rather than inside the wallet.
+export function toBuiltPaymentTransaction(
+  intentId: string,
+  data: unknown,
+): BuiltPaymentTransaction {
+  const body =
+    typeof data === "object" && data !== null
+      ? (data as { transaction?: unknown; orderId?: unknown })
+      : {};
+  if (typeof body.transaction !== "string" || !body.transaction) {
+    throw new Error("The payment service returned no transaction to sign.");
+  }
+  return {
+    ...(data as object),
+    intentId,
+    transaction: body.transaction,
+    ...(typeof body.orderId === "string" && { orderId: body.orderId }),
+  };
+}

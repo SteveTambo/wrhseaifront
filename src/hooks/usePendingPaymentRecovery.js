@@ -1,4 +1,3 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useCallback, useEffect, useRef } from "react";
 import { recoverPendingPayment } from "../lib/recoverPendingPayment";
 import { readPendingPayment } from "../lib/pendingPayment";
@@ -35,20 +34,28 @@ export default function usePendingPaymentRecovery(options) {
 
   // The outcome of a recovery check, or "pending" when the payment is still
   // unresolved.
-  const settle = useCallback((state, report) => {
-    const { completedMessage, onDiscard } = optionsRef.current;
-    if (state === "completed") {
-      requestWalletBalanceRefresh();
-      report(completedMessage);
-      return false;
-    }
-    if (state === "expired" || state === "failed") {
-      onDiscard();
-      report(FAILED_MESSAGE);
-      return false;
-    }
-    return state === "none" ? true : "pending";
-  }, []);
+  const settle = useCallback(
+    /**
+     * @param {Awaited<ReturnType<typeof recoverPendingPayment>>} state
+     * @param {(message: string) => void} report
+     * @returns {boolean|"pending"}
+     */
+    (state, report) => {
+      const { completedMessage, onDiscard } = optionsRef.current;
+      if (state === "completed") {
+        requestWalletBalanceRefresh();
+        report(completedMessage);
+        return false;
+      }
+      if (state === "expired" || state === "failed") {
+        onDiscard();
+        report(FAILED_MESSAGE);
+        return false;
+      }
+      return state === "none" ? true : "pending";
+    },
+    [],
+  );
 
   useEffect(() => {
     let active = true;

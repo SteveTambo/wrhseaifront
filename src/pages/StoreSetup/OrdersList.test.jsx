@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyOrders: vi.fn(),
   collectOrder: vi.fn(),
   archiveDeliveredOrders: vi.fn(),
+  resolveOversoldOrder: vi.fn(),
   markOrdersSeen: vi.fn(),
   selectCurrentUser: vi.fn(),
   setSearchParams: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyOrders: mocks.fetchMyOrders,
   collectOrder: mocks.collectOrder,
   archiveDeliveredOrders: mocks.archiveDeliveredOrders,
+  resolveOversoldOrder: mocks.resolveOversoldOrder,
 }));
 
 vi.mock("../../lib/orderNotifications", () => ({
@@ -44,10 +46,19 @@ vi.mock("../../components/TicketScanner/TicketScanner", () => ({
 }));
 
 vi.mock("../../components/ConfirmDialog/ConfirmDialog", () => ({
-  default: ({ open, title, confirmLabel, onConfirm, onClose, busy }) =>
+  default: ({
+    open,
+    title,
+    confirmLabel,
+    onConfirm,
+    onClose,
+    busy,
+    children,
+  }) =>
     open ? (
       <div role="dialog" aria-label={title}>
         <p>{title}</p>
+        {children}
         <button onClick={onConfirm} disabled={busy}>
           {confirmLabel}
         </button>
@@ -106,6 +117,7 @@ describe("OrdersList", () => {
       items: orders[0].items,
     });
     mocks.archiveDeliveredOrders.mockResolvedValue({});
+    mocks.resolveOversoldOrder.mockResolvedValue({});
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {
@@ -250,5 +262,91 @@ describe("OrdersList", () => {
     expect(await screen.findByText("ORD-1002")).toBeInTheDocument();
     expect(screen.queryByText("Updating orders")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeEnabled();
+  });
+
+  describe("oversold orders", () => {
+    const oversold = {
+      ...orders[0],
+      id: 42,
+      externalOrderId: "ORD-OVER",
+      oversoldAt: "2026-10-02T10:00:00.000Z",
+      oversoldItems: [
+        { productId: 7, title: "Pass", ordered: 2, available: 1 },
+      ],
+    };
+
+    it("flags an unresolved oversold order with what was short", async () => {
+      mocks.fetchMyOrders.mockResolvedValue({
+        orders: [oversold],
+        totalCount: 1,
+      });
+      renderWithQueryClient(<OrdersList />);
+      const row = (await screen.findByText("ORD-OVER")).closest("tr");
+      expect(within(row).getByText("Oversold")).toBeInTheDocument();
+      expect(
+        within(row).getByText("Paid for 2× Pass, 1 left"),
+      ).toBeInTheDocument();
+    });
+
+    it("records a refund with its signature only after confirmation", async () => {
+      const user = userEvent.setup();
+      mocks.fetchMyOrders.mockResolvedValue({
+        orders: [oversold],
+        totalCount: 1,
+      });
+      renderWithQueryClient(<OrdersList />);
+      const row = (await screen.findByText("ORD-OVER")).closest("tr");
+
+      await user.click(within(row).getByRole("button", { name: "Refunded" }));
+      const dialog = screen.getByRole("dialog", { name: "Mark as refunded?" });
+      expect(mocks.resolveOversoldOrder).not.toHaveBeenCalled();
+      await user.type(
+        within(dialog).getByLabelText(
+          "Refund transaction signature (optional)",
+        ),
+        "  5refundSig  ",
+      );
+      await user.click(
+        within(dialog).getByRole("button", { name: "Mark refunded" }),
+      );
+
+      await waitFor(() =>
+        expect(mocks.resolveOversoldOrder).toHaveBeenCalledWith(
+          42,
+          "REFUNDED",
+          "5refundSig",
+        ),
+      );
+    });
+
+    it("shows a resolved one as a record, with no actions", async () => {
+      mocks.fetchMyOrders.mockResolvedValue({
+        orders: [
+          {
+            ...oversold,
+            oversoldResolvedAt: "2026-10-02T11:00:00.000Z",
+            oversoldResolution: "FULFILLED",
+          },
+        ],
+        totalCount: 1,
+      });
+      renderWithQueryClient(<OrdersList />);
+      const row = (await screen.findByText("ORD-OVER")).closest("tr");
+      expect(within(row).getByText("Oversold · fulfilled")).toBeInTheDocument();
+      expect(within(row).queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("filters to unresolved oversold orders", async () => {
+      const user = userEvent.setup();
+      renderWithQueryClient(<OrdersList />);
+      await screen.findByText("ORD-1001");
+      await user.click(screen.getByRole("button", { name: "Oversold" }));
+      await waitFor(() =>
+        expect(mocks.fetchMyOrders).toHaveBeenLastCalledWith(
+          expect.objectContaining({ status: "OVERSOLD", page: 1 }),
+          expect.anything(),
+        ),
+      );
+    });
   });
 });

@@ -176,6 +176,15 @@ describe("listWalletProviders on mobile", () => {
     });
   });
 
+  it("reopens the page it is given, so the cart can travel with it", () => {
+    iphone();
+    const page = "https://www.wrhse.top/cart?cart=abc";
+    for (const id of ["phantom", "solflare"]) {
+      const url = WALLET_PROVIDERS[id].openInAppUrl(page);
+      expect(url).toContain(encodeURIComponent(page));
+    }
+  });
+
   it("still offers the other wallet while inside one wallet's browser", () => {
     iphone();
     window.phantom = { solana: { isPhantom: true } };

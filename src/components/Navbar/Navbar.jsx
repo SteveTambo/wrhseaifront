@@ -452,7 +452,6 @@ const Navbar = () => {
             >
               <span className="navInfoLabel">Store information</span>
               <span className="navInfoLabelShort">Info</span>
-              <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
             </button>
 
             {infoMenuOpen && (

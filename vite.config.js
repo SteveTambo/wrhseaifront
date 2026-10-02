@@ -45,7 +45,7 @@ export default defineConfig((configEnv) => {
   return {
     css: {
       // Every px in our stylesheets becomes rem, so the whole UI scales with
-      // the root font size: app.scss sets it to 80% on desktop, where 100%
+      // the root font size: app.scss sets it to 70% on desktop, where 100%
       // read as oversized. 1px hairlines stay crisp; media queries keep px.
       postcss: {
         plugins: [

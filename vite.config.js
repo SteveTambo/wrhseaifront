@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { VitePWA } from "vite-plugin-pwa";
 import pxtorem from "postcss-pxtorem";
+import shrinkFontSizes from "./scripts/postcss-shrink-font-sizes.mjs";
 import {
   STORE_MANIFEST_CACHE_CONTROL,
   STORE_MANIFEST_CONTENT_TYPE,
@@ -49,6 +50,8 @@ export default defineConfig((configEnv) => {
       // read as oversized. 1px hairlines stay crisp; media queries keep px.
       postcss: {
         plugins: [
+          // Every font size 2px smaller than written; see the plugin.
+          shrinkFontSizes({ byPx: 2 }),
           pxtorem({
             rootValue: 16,
             propList: ["*"],

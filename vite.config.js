@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { VitePWA } from "vite-plugin-pwa";
+import pxtorem from "postcss-pxtorem";
 import {
   STORE_MANIFEST_CACHE_CONTROL,
   STORE_MANIFEST_CONTENT_TYPE,
@@ -43,6 +44,22 @@ export default defineConfig((configEnv) => {
   const usdcToHbxRate = env.VITE_USDC_TO_HBX_RATE || env.USDC_TO_HBX_RATE;
   return {
     css: {
+      // Every px in our stylesheets becomes rem, so the whole UI scales with
+      // the root font size: app.scss sets it to 80% on desktop, where 100%
+      // read as oversized. 1px hairlines stay crisp; media queries keep px.
+      postcss: {
+        plugins: [
+          pxtorem({
+            rootValue: 16,
+            propList: ["*"],
+            minPixelValue: 2,
+            mediaQuery: false,
+            // The root font size itself must stay in px.
+            selectorBlackList: [/^html$/],
+            exclude: /node_modules/i,
+          }),
+        ],
+      },
       preprocessorOptions: {
         scss: {
           api: "modern",

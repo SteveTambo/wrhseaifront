@@ -1,18 +1,19 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import MusicNoteIcon from "@mui/icons-material/MusicNote";
 
-import { sendContactMessage } from "../../api/contactApi";
+import { subscribeNewsletter } from "../../api/newsletterApi";
 import { showToast } from "../../lib/toastStore";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
     email: "",
   });
+  const [sending, setSending] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -21,28 +22,13 @@ const Contact = () => {
     });
   };
 
-  // There is no newsletter service behind this site (the form used to post
-  // to Netlify Forms, which this Cloudflare Worker deployment doesn't have,
-  // so it got a 405 and still reported success). Sign-ups go to the team
-  // through the contact endpoint, which emails them. One key per address
-  // keeps a resend from arriving twice.
-  const attemptRef = useRef(null);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const email = formData.email.trim();
-    if (attemptRef.current?.email !== email) {
-      attemptRef.current = { email, key: crypto.randomUUID() };
-    }
-
+    setSending(true);
     try {
-      await sendContactMessage({
-        name: "Mailing list sign-up",
-        email,
-        message: `Please add ${email} to the WRHSE mailing list.`,
-        idempotencyKey: attemptRef.current.key,
-      });
-      attemptRef.current = null;
+      await subscribeNewsletter({ email, source: "mailing-list-form" });
       showToast("Successfully joined our mailing list!", "success");
       setFormData({ email: "" });
     } catch (err) {
@@ -50,6 +36,8 @@ const Contact = () => {
         err?.response?.data?.message || "Submission failed. Please try again.",
         "error",
       );
+    } finally {
+      setSending(false);
     }
   };
 
@@ -69,7 +57,9 @@ const Contact = () => {
             required
           />
 
-          <button type="submit">JOIN US</button>
+          <button type="submit" disabled={sending}>
+            {sending ? "JOINING…" : "JOIN US"}
+          </button>
         </form>
         <div className="icons">
           <a

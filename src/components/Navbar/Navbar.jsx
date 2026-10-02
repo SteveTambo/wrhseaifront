@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -32,6 +33,7 @@ import { fetchAreas } from "../../api/marketplaceApi";
 import { tapFeedback } from "../../lib/native";
 import useBackButton from "../../hooks/useBackButton";
 import WalletDialog from "./WalletDialog";
+import SearchPanel from "../SearchPanel/SearchPanel";
 import useWalletConnection from "../../hooks/useWalletConnection";
 
 import "./Navbar.scss";
@@ -69,6 +71,13 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [persistedStateReady, setPersistedStateReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const openSearch = () => {
+    setAccountMenuOpen(false);
+    setMenuOpen(false);
+    setSearchOpen(true);
+  };
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [areasMenuOpen, setAreasMenuOpen] = useState(false);
@@ -571,6 +580,14 @@ const Navbar = () => {
             </div>
             <button
               type="button"
+              className="searchIcon"
+              onClick={openSearch}
+              aria-label="Search products"
+            >
+              <SearchIcon />
+            </button>
+            <button
+              type="button"
               className="cartIcon"
               onClick={() => setOpen((prev) => !prev)}
               aria-label={`Cart (${persistedStateReady ? products.length : 0} items)`}
@@ -579,6 +596,18 @@ const Navbar = () => {
               <span>{persistedStateReady ? products.length : 0}</span>
             </button>
           </div>
+          {/* Phones hide .icons, so search gets its own button here. */}
+          <button
+            type="button"
+            className="mobileSearchBtn"
+            onClick={() => {
+              tapFeedback();
+              openSearch();
+            }}
+            aria-label="Search products"
+          >
+            <SearchIcon />
+          </button>
           <button
             type="button"
             className="hamburger"
@@ -599,6 +628,8 @@ const Navbar = () => {
           <Cart onClose={() => setOpen(false)} />
         </Suspense>
       )}
+
+      <SearchPanel open={searchOpen} onClose={closeSearch} />
 
       <WalletDialog
         open={walletModalOpen}

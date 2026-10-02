@@ -58,13 +58,37 @@ core flow it provides:
 - **Live support.** Whenever a support agent is signed in to the admin panel,
   the storefront shows "Talk to a person" and opens a live chat with that
   agent.
-- **HBX.** HBX is the platform's own SPL token, used only to buy items on
-  WRHSE. It confers no shares or investment rights and is never converted to
-  USDC. Buyers receive it as reward points (the API converts points at a
+- **HBX.** HBX is the platform's own SPL token, used only to buy items from
+  merchants that settle on IVANA: WRHSE storefronts and, through the
+  open-source checkout SDK, retailers' own sites. It confers no shares or
+  investment rights, is never sold and is never converted to USDC. Buyers receive it as reward points (the API converts points at a
   configured rate, and IVANA, which alone holds the rewards balance, sends HBX
   to the buyer's wallet) or through giveaway campaigns funded by Habix Group,
   and spend it with merchants who accept it alongside USDC and USDT; merchants
   choose accepted currencies per product.
+
+### What the open-source SDK opens up (planned, not built)
+
+Publishing the IVANA Checkout SDK on October 2 takes IVANA checkout, and with
+it HBX, beyond WRHSE. Two business lines follow from it. Both are recorded in
+the investment memorandum (Sections 4.4 and 8.4) as planned and are not in the
+financial model.
+
+- **Brand HBX campaigns.** Brands, fashion houses and artists commission HBX
+  giveaway campaigns as a marketing service. The partner pays a campaign fee,
+  set by audience and duration rather than by the HBX distributed, and backs
+  the giveaway with goods: its own stock listed with HBX accepted, or stock it
+  buys up front from WRHSE merchants at an ordinary USDC checkout paid straight
+  to them. IVANA airdrops HBX to participants, who redeem it for those goods,
+  so the HBX returns to the merchant that supplied them and the loop closes.
+  The partner never buys, holds or distributes HBX, so HBX stays unsold and
+  closed-loop and no one's funds are held.
+- **IVANA checkout for outside retailers.** Any retailer can add the same
+  non-custodial Phantom and Solflare checkout to its own site with the SDK,
+  including the one-transaction VAT and fee split and on-chain verification.
+  Habix Group can offer this as a hosted service on the IVANA engine, with
+  paid integration and consulting for larger retailers. Every retailer that
+  accepts HBX widens where buyers can spend their rewards.
 
 ### Before and during the contest
 

@@ -3,6 +3,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
+import NewsletterDialog from "./components/NewsletterDialog/NewsletterDialog";
 import Navbar from "./components/Navbar/Navbar";
 import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
 import StoreMap from "./components/StoreMap/StoreMap";
@@ -79,6 +80,7 @@ const LayoutShell = ({ routeViewRef }) => (
       </div>
     </Suspense>
     <Footer />
+    <NewsletterDialog />
     <AssistantWidget />
     <StoreMap />
     <Toast />

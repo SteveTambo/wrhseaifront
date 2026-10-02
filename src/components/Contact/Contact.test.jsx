@@ -3,9 +3,9 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-const sendContactMessage = vi.hoisted(() => vi.fn());
+const subscribeNewsletter = vi.hoisted(() => vi.fn());
 const showToast = vi.hoisted(() => vi.fn());
-vi.mock("../../api/contactApi", () => ({ sendContactMessage }));
+vi.mock("../../api/newsletterApi", () => ({ subscribeNewsletter }));
 vi.mock("../../lib/toastStore", () => ({ showToast }));
 
 import Contact from "./Contact";
@@ -23,8 +23,8 @@ beforeEach(() => vi.resetAllMocks());
 // 405, and still said "Successfully joined". The toast must now follow the
 // real result.
 describe("mailing list sign-up", () => {
-  it("sends the address through the contact API, then confirms and clears the field", async () => {
-    sendContactMessage.mockResolvedValue({ message: "ok" });
+  it("sends the address through the newsletter API, then confirms and clears the field", async () => {
+    subscribeNewsletter.mockResolvedValue({ message: "ok" });
     render(<Contact />);
     submit("fan@example.com");
 
@@ -34,18 +34,17 @@ describe("mailing list sign-up", () => {
         "success",
       ),
     );
-    expect(sendContactMessage).toHaveBeenCalledWith(
+    expect(subscribeNewsletter).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "fan@example.com",
-        message: expect.stringContaining("fan@example.com"),
-        idempotencyKey: expect.any(String),
+        source: "mailing-list-form",
       }),
     );
     expect(screen.getByPlaceholderText("Enter your e-mail...").value).toBe("");
   });
 
   it("does not claim success when the request fails, and keeps the address", async () => {
-    sendContactMessage.mockRejectedValue({
+    subscribeNewsletter.mockRejectedValue({
       response: { data: { message: "Enter a valid email address" } },
     });
     render(<Contact />);
@@ -63,9 +62,9 @@ describe("mailing list sign-up", () => {
     );
   });
 
-  it("reuses the idempotency key when the same address is resent after a failure", async () => {
-    sendContactMessage.mockRejectedValueOnce(new Error("network"));
-    sendContactMessage.mockResolvedValueOnce({});
+  it("resends the same subscription when the same address is resent after a failure", async () => {
+    subscribeNewsletter.mockRejectedValueOnce(new Error("network"));
+    subscribeNewsletter.mockResolvedValueOnce({});
     render(<Contact />);
     submit("fan@example.com");
     await waitFor(() =>
@@ -75,10 +74,10 @@ describe("mailing list sign-up", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: "JOIN US" }));
-    await waitFor(() => expect(sendContactMessage).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(subscribeNewsletter).toHaveBeenCalledTimes(2));
 
-    const [first, second] = sendContactMessage.mock.calls.map(
-      (call) => call[0].idempotencyKey,
+    const [first, second] = subscribeNewsletter.mock.calls.map(
+      (call) => call[0].email,
     );
     expect(second).toBe(first);
   });

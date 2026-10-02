@@ -1,5 +1,7 @@
 .slider {
-  height: calc(100vh - 60px);
+  // Shorter than the window so the next section peeks in; capped so tall
+  // screens don't get a wall of photo.
+  height: clamp(420px, calc(80vh - 60px), 780px);
   width: 100vw;
   position: relative;
   overflow: hidden;
@@ -35,13 +37,13 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 100px;
+    bottom: 60px;
     gap: 10px;
     margin: auto;
 
     .icon {
-      width: 50px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       border: 1px solid #999;
       display: flex;
       align-items: center;
@@ -54,15 +56,10 @@
 /* Tablet screens */
 @media (max-width: 1024px) {
   .slider {
-    height: calc(100vh - 55px);
+    height: clamp(380px, calc(70vh - 55px), 680px);
 
     .icons {
-      bottom: 80px;
-
-      .icon {
-        width: 45px;
-        height: 45px;
-      }
+      bottom: 48px;
     }
   }
 }

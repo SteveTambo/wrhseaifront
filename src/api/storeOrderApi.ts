@@ -48,6 +48,22 @@ export async function archiveDeliveredOrders() {
   return parseScanResponse(data).archivedCount;
 }
 
+// Settles an order that took more stock than was left (two buyers paid
+// for the last units). REFUNDED means the merchant paid the buyer back
+// from their own wallet; note is usually that transaction's signature.
+export async function resolveOversoldOrder(
+  id: string | number,
+  resolution: "FULFILLED" | "REFUNDED",
+  note?: string,
+) {
+  const { data } = await writeClient.patch(
+    `/orders/${encodeURIComponent(String(id))}/oversold`,
+    { resolution, ...(note ? { note } : {}) },
+    withAccount,
+  );
+  return orderSchema.parse(data.data);
+}
+
 async function postScan(kind: string, code: string, path: string) {
   const key = `${kind}:${code}`;
   const scanId = scanIds.begin(key);

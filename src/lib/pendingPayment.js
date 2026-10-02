@@ -1,6 +1,13 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+/** @typedef {import("./paymentTypes").PaymentFlow} PaymentFlow */
+/** @typedef {import("./paymentTypes").PendingPayment} PendingPayment */
+
+/** @param {PaymentFlow} flow */
 const keyFor = (flow) => `wrhse.pending-payment.${flow}`;
 
+/**
+ * @param {PaymentFlow} flow
+ * @returns {PendingPayment|null}
+ */
 export function readPendingPayment(flow) {
   try {
     const raw = globalThis.sessionStorage?.getItem(keyFor(flow));
@@ -10,6 +17,7 @@ export function readPendingPayment(flow) {
   }
 }
 
+/** @param {PaymentFlow} flow @param {PendingPayment} payment */
 export function savePendingPayment(flow, payment) {
   try {
     globalThis.sessionStorage?.setItem(
@@ -21,6 +29,7 @@ export function savePendingPayment(flow, payment) {
   }
 }
 
+/** @param {PaymentFlow} flow */
 export function clearPendingPayment(flow) {
   try {
     globalThis.sessionStorage?.removeItem(keyFor(flow));

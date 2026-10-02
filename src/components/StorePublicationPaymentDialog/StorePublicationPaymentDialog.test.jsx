@@ -1,16 +1,24 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import userEvent from "@testing-library/user-event";
 import StorePublicationPaymentDialog from "./StorePublicationPaymentDialog";
-import walletReducer from "../../redux/walletSlice";
+import walletReducer, { setWalletAddress } from "../../redux/walletSlice";
 
 const mocks = vi.hoisted(() => ({
   createStorePublicationFeeIntent: vi.fn(),
   payIntent: vi.fn(),
+  buildReceiptPdf: vi.fn(),
+  savePdf: vi.fn(),
 }));
+
+// A rate makes $HBX selectable, as in production.
+vi.mock("../../config", async (importOriginal) => {
+  const actual = /** @type {{ config: object }} */ (await importOriginal());
+  return { config: { ...actual.config, usdcToHbxRate: "10" } };
+});
 
 vi.mock("../../api/storeProfileApi", () => ({
   createStorePublicationFeeIntent: mocks.createStorePublicationFeeIntent,
@@ -20,8 +28,37 @@ vi.mock("../../hooks/useIntentPayment", () => ({
   default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
 }));
 
-vi.mock("../../lib/orderPdf", () => ({ buildReceiptPdf: vi.fn() }));
-vi.mock("../../lib/savePdf", () => ({ savePdf: vi.fn() }));
+vi.mock("../../lib/orderPdf", () => ({
+  buildReceiptPdf: mocks.buildReceiptPdf,
+}));
+vi.mock("../../lib/savePdf", () => ({ savePdf: mocks.savePdf }));
+
+const renderDialog = (props = {}) => {
+  const handlers = {
+    onClose: vi.fn(),
+    onPaid: vi.fn().mockResolvedValue(undefined),
+    ...props,
+  };
+  const store = configureStore({ reducer: { wallet: walletReducer } });
+  store.dispatch(setWalletAddress("wallet-1"));
+  render(
+    <Provider store={store}>
+      <StorePublicationPaymentDialog open {...handlers} />
+    </Provider>,
+  );
+  return handlers;
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.createStorePublicationFeeIntent.mockResolvedValue({
+    intentId: "intent-1",
+  });
+  mocks.payIntent.mockResolvedValue({
+    success: true,
+    signature: "sig-1234567890abcdefXYZ",
+  });
+});
 
 describe("StorePublicationPaymentDialog", () => {
   it("labels the payment action with the selected currency", async () => {
@@ -79,5 +116,164 @@ describe("StorePublicationPaymentDialog", () => {
       await screen.findByText(/payment went through.*Don't pay again.*sig-123/),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Please try again/)).not.toBeInTheDocument();
+  });
+
+  it("pays the annual fee, reports it and shows the confirmed transaction", async () => {
+    const user = userEvent.setup();
+    const { onPaid } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+
+    expect(await screen.findByText("Payment Successful!")).toBeInTheDocument();
+    expect(mocks.payIntent).toHaveBeenCalledWith({
+      intentId: "intent-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "USDC",
+    });
+    expect(onPaid).toHaveBeenCalledWith({
+      intentId: "intent-1",
+      txSignature: "sig-1234567890abcdefXYZ",
+    });
+    expect(
+      screen.getByText(/150 USDC annual fee was confirmed/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /sig-1234567890ab/ }),
+    ).toHaveAttribute(
+      "href",
+      expect.stringContaining("sig-1234567890abcdefXYZ"),
+    );
+  });
+
+  it("shows the HBX price and pays in HBX when chosen", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.click(screen.getByRole("combobox", { name: /pay with/i }));
+    await user.click(screen.getByRole("option", { name: "$HBX" }));
+
+    expect(screen.getByText("1500.000000 HBX")).toBeInTheDocument();
+    expect(screen.getByText("USDC equivalent: 150 USDC")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Pay with $HBX" }));
+    await screen.findByText("Payment Successful!");
+    expect(mocks.payIntent).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentMethod: "HBX" }),
+    );
+  });
+
+  it("downloads a receipt for the fee", async () => {
+    const user = userEvent.setup();
+    mocks.buildReceiptPdf.mockResolvedValue({
+      doc: "pdf",
+      filename: "wrhse-receipt-intent-1.pdf",
+    });
+    renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Download receipt copy" }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.savePdf).toHaveBeenCalledWith(
+        "pdf",
+        "wrhse-receipt-intent-1.pdf",
+      ),
+    );
+    expect(mocks.buildReceiptPdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderId: "intent-1",
+        txSignature: "sig-1234567890abcdefXYZ",
+        items: [
+          { quantity: 1, title: "Public store annual fee", unitPriceUsdc: 150 },
+        ],
+        totals: { subtotal: 150, vat: 0, fee: 0, total: 150 },
+      }),
+    );
+  });
+
+  it("tells the merchant when the receipt can't be created", async () => {
+    const user = userEvent.setup();
+    mocks.buildReceiptPdf.mockRejectedValue(new Error("jsPDF failed"));
+    renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Download receipt copy" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "Could not create the receipt. Please try again.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("stays on checkout without an error when the wallet prompt is dismissed", async () => {
+    const user = userEvent.setup();
+    mocks.payIntent.mockResolvedValue({ success: false });
+    const { onPaid } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+
+    await waitFor(() => expect(mocks.payIntent).toHaveBeenCalled());
+    expect(onPaid).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Pay with USDC" })).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows why the payment couldn't start and reuses the same attempt on retry", async () => {
+    const user = userEvent.setup();
+    mocks.createStorePublicationFeeIntent
+      .mockRejectedValueOnce({
+        response: { data: { message: "Store not eligible yet." } },
+      })
+      .mockRejectedValueOnce(new Error("network"));
+    renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    expect(
+      await screen.findByText("Store not eligible yet."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    expect(
+      await screen.findByText("Could not start the payment. Please try again."),
+    ).toBeInTheDocument();
+
+    const [first, second] = mocks.createStorePublicationFeeIntent.mock.calls;
+    expect(first[0]).toEqual(expect.any(String));
+    expect(second[0]).toBe(first[0]);
+  });
+
+  it("shows progress and can't be closed while the wallet is approving", async () => {
+    const user = userEvent.setup();
+    /** @type {(value: unknown) => void} */
+    let approve = () => {};
+    mocks.payIntent.mockReturnValue(
+      new Promise((resolve) => (approve = resolve)),
+    );
+    const { onClose } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    expect(
+      await screen.findByText("Approve in your wallet"),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    approve({ success: true, signature: "sig-1234567890abcdefXYZ" });
+    await user.click(await screen.findByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("describes a renewal as relisting without another review", () => {
+    renderDialog({ renewal: true });
+    expect(screen.getByText("Renewal")).toBeInTheDocument();
+    expect(
+      screen.getByText(/covers your public listing for another year/),
+    ).toBeInTheDocument();
   });
 });

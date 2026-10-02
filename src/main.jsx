@@ -6,6 +6,8 @@ import { store, persistor } from "./redux/store";
 import { restoreHandedOffCart } from "./lib/cartHandoff";
 import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
+import { ThemeProvider } from "@mui/material/styles";
+import { muiTheme } from "./lib/muiTheme";
 import { createEmotionCache } from "./lib/emotionCache";
 import { initNative, isNative } from "./lib/native";
 import { initErrorTracking } from "./lib/errorTracking";
@@ -59,11 +61,13 @@ const rootElement = document.getElementById("root");
 const appElement = (
   <React.StrictMode>
     <CacheProvider value={clientEmotionCache}>
-      <Provider store={store}>
-        <QueryClientProvider client={queryClient}>
-          <App />
-        </QueryClientProvider>
-      </Provider>
+      <ThemeProvider theme={muiTheme}>
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <App />
+          </QueryClientProvider>
+        </Provider>
+      </ThemeProvider>
     </CacheProvider>
   </React.StrictMode>
 );

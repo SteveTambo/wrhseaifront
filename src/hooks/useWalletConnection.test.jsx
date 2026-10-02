@@ -6,6 +6,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import walletReducer from "../redux/walletSlice";
+import cartReducer from "../redux/cartReducer";
+import { openExternal } from "../lib/native";
+import { CART_PARAM, decodeCart } from "../lib/cartHandoff";
 
 const mocks = vi.hoisted(() => ({
   provider: {
@@ -17,6 +20,9 @@ const mocks = vi.hoisted(() => ({
   getStoredWalletId: vi.fn(() => "phantom"),
   setStoredWalletId: vi.fn(),
   clearStoredWallet: vi.fn(),
+  openInAppUrl: vi.fn(
+    (href) => `https://phantom.app/ul/browse/${encodeURIComponent(href)}`,
+  ),
   localStore: {
     get: vi.fn(() => null),
     set: vi.fn(),
@@ -38,6 +44,12 @@ vi.mock("../lib/native", () => ({
 vi.mock("../walletProviders", () => ({
   WALLET_PROVIDERS: {
     phantom: { getProvider: () => mocks.provider },
+    // Not injected on a phone browser: connecting reopens the page in the app.
+    inApp: {
+      name: "Phantom",
+      getProvider: () => null,
+      openInAppUrl: mocks.openInAppUrl,
+    },
   },
   clearStoredWallet: mocks.clearStoredWallet,
   clearSavedWalletAddress: () => mocks.localStore.remove("walletAddress"),
@@ -253,5 +265,36 @@ describe("useWalletConnection balance refresh", () => {
     await waitFor(() => expect(result.current.navbar.usdcBalance).toBe(7));
     await waitFor(() => expect(result.current.navbar.hbxBalance).toBe(7));
     expect(result.current.navbar.hbxBalanceLoading).toBe(false);
+  });
+
+  it("carries the cart into the wallet's browser when the wallet isn't injected", async () => {
+    const store = configureStore({
+      reducer: { wallet: walletReducer, cart: cartReducer },
+      preloadedState: {
+        cart: {
+          products: [
+            { id: "p1", title: "Iced coffee", price: 3.5, quantity: 2 },
+          ],
+        },
+      },
+    });
+    const wrapper = ({ children }) => (
+      <Provider store={store}>{children}</Provider>
+    );
+    const { result } = renderHook(() => useWalletConnection(), { wrapper });
+
+    let connected;
+    await act(async () => {
+      connected = await result.current.connectWallet("inApp");
+    });
+
+    expect(connected).toBe(false);
+    const page = new URL(mocks.openInAppUrl.mock.calls[0][0]);
+    expect(decodeCart(page.searchParams.get(CART_PARAM))).toEqual([
+      expect.objectContaining({ id: "p1", title: "Iced coffee", quantity: 2 }),
+    ]);
+    expect(openExternal).toHaveBeenCalledWith(
+      mocks.openInAppUrl.mock.results[0].value,
+    );
   });
 });

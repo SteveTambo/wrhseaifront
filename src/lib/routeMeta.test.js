@@ -1,0 +1,112 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { describe, expect, it } from "vitest";
+import { getRouteMeta, injectRouteMetaIntoHtml } from "./routeMeta";
+
+describe("getRouteMeta", () => {
+  it("canonicalises the home page and drops trailing slashes and query strings", () => {
+    expect(getRouteMeta("/").canonical).toBe("https://www.wrhse.top/");
+    expect(getRouteMeta("/store/vipwc/?ref=x").canonical).toBe(
+      "https://www.wrhse.top/store/vipwc",
+    );
+  });
+
+  it("indexes public storefronts, products and areas", () => {
+    for (const [path, title] of [
+      ["/store/vipwc", "Store · WRHSE"],
+      ["/product/42", "Product · WRHSE"],
+      ["/area/food", "Area · WRHSE"],
+      ["/what-is-wrhse", "What is WRHSE · WRHSE"],
+      ["/what-is-ivana", "What is IVANA · WRHSE"],
+    ]) {
+      const meta = getRouteMeta(path);
+      expect(meta.title).toBe(title);
+      expect(meta.noindex).toBe(false);
+      expect(meta.robots).toBe("index,follow");
+    }
+  });
+
+  it("keeps private stores out of search engines", () => {
+    const meta = getRouteMeta("/store/private/abc123");
+    expect(meta.title).toBe("Private Store · WRHSE");
+    expect(meta).toMatchObject({ noindex: true, robots: "noindex, nofollow" });
+  });
+
+  it("keeps ticket and collection codes out of search engines", () => {
+    for (const path of ["/verify/TKT-1", "/collect/COL-ABC123"]) {
+      expect(getRouteMeta(path)).toMatchObject({
+        title: "Ticket & Order Check · WRHSE",
+        noindex: true,
+      });
+    }
+  });
+
+  it("noindexes the account pages that hold no public content", () => {
+    for (const path of [
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/reset-password",
+      "/messages",
+    ]) {
+      expect(getRouteMeta(path).noindex).toBe(true);
+    }
+  });
+
+  it("titles the legal pages individually", () => {
+    expect(getRouteMeta("/terms").title).toBe("Terms of Service · WRHSE");
+    expect(getRouteMeta("/privacy").title).toBe("Privacy Policy · WRHSE");
+    expect(getRouteMeta("/eula").title).toBe("EULA · WRHSE");
+  });
+
+  it("covers account sub-pages and falls back to not found", () => {
+    expect(getRouteMeta("/account/orders").title).toBe("Account · WRHSE");
+    expect(getRouteMeta("/no-such-page").title).toBe("Page not found · WRHSE");
+  });
+});
+
+describe("injectRouteMetaIntoHtml", () => {
+  const shell = `<html><head>
+  <title>WRHSE</title>
+  <meta name="description" content="old">
+  <link rel="canonical" href="https://www.wrhse.top/">
+  <meta property="og:url" content="https://www.wrhse.top/">
+  <meta property="og:title" content="old">
+  <meta name="robots" content="index,follow">
+</head><body></body></html>`;
+
+  it("rewrites the title, description, canonical, Open Graph and robots tags", () => {
+    const html = injectRouteMetaIntoHtml(shell, "/store/private/abc");
+    expect(html).toContain("<title>Private Store · WRHSE</title>");
+    expect(html).toContain(
+      '<meta name="description" content="Private storefront on WRHSE — reachable only by the share link."',
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.wrhse.top/store/private/abc"',
+    );
+    expect(html).toContain(
+      '<meta property="og:url" content="https://www.wrhse.top/store/private/abc"',
+    );
+    expect(html).toContain(
+      '<meta property="og:title" content="Private Store · WRHSE"',
+    );
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow"');
+  });
+
+  it("adds a robots tag for noindex pages when the shell has none", () => {
+    const html = injectRouteMetaIntoHtml(
+      "<html><head><title>WRHSE</title></head></html>",
+      "/collect/COL-1",
+    );
+    expect(html).toContain(
+      '<head>\n  <meta name="robots" content="noindex, nofollow">',
+    );
+  });
+
+  it("leaves indexable pages without an added robots tag", () => {
+    const html = injectRouteMetaIntoHtml(
+      "<html><head><title>x</title></head></html>",
+      "/",
+    );
+    expect(html).not.toContain('name="robots"');
+  });
+});

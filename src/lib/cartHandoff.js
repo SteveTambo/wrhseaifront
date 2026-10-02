@@ -8,6 +8,8 @@
 // its own catalog (price, consignment, supplier wallet) when the payment
 // intent is created, so a tampered link can only change what the cart shows.
 
+import { replaceCart } from "../redux/cartReducer";
+
 export const CART_PARAM = "cart";
 
 // Browse deeplinks get long once encoded twice; past this the cart is left
@@ -122,4 +124,22 @@ export function takeCartFromUrl(
   url.searchParams.delete(CART_PARAM);
   win.history.replaceState(win.history.state, "", url.toString());
   return decodeCart(value);
+}
+
+// Applies a handed-off cart once redux-persist has loaded this browser's saved
+// state, which would otherwise overwrite it. Returns the items applied, or null.
+export function restoreHandedOffCart({ store, persistor, win } = {}) {
+  const items = takeCartFromUrl(win);
+  if (!items) return null;
+  const apply = () => store.dispatch(replaceCart(items));
+  if (!persistor || persistor.getState().bootstrapped) {
+    apply();
+  } else {
+    const unsubscribe = persistor.subscribe(() => {
+      if (!persistor.getState().bootstrapped) return;
+      unsubscribe();
+      apply();
+    });
+  }
+  return items;
 }

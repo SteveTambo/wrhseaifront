@@ -3,8 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { store, persistor } from "./redux/store";
-import { replaceCart } from "./redux/cartReducer";
-import { takeCartFromUrl } from "./lib/cartHandoff";
+import { restoreHandedOffCart } from "./lib/cartHandoff";
 import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
 import { createEmotionCache } from "./lib/emotionCache";
@@ -40,21 +39,7 @@ onSessionEnded(() => {
 });
 
 // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).
-// Applied after redux-persist has loaded this browser's saved state, which
-// would otherwise overwrite it.
-const handedOffCart = takeCartFromUrl();
-if (handedOffCart) {
-  const applyCart = () => store.dispatch(replaceCart(handedOffCart));
-  if (!persistor || persistor.getState().bootstrapped) {
-    applyCart();
-  } else {
-    const unsubscribe = persistor.subscribe(() => {
-      if (!persistor.getState().bootstrapped) return;
-      unsubscribe();
-      applyCart();
-    });
-  }
-}
+restoreHandedOffCart({ store, persistor });
 
 // Service worker for the web only. In the APK the bundle is already local,
 // and a cached shell could keep overriding app updates with no way for the

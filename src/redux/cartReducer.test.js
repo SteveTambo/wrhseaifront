@@ -6,6 +6,7 @@ import cartReducer, {
   repriceCart,
   removeItem,
   resetCart,
+  replaceCart,
 } from "./cartReducer";
 
 const baseItem = { id: "p1", title: "Chair", price: 10 };
@@ -200,5 +201,13 @@ describe("cartReducer", () => {
     let state = cartReducer(undefined, addToCart(baseItem));
     state = cartReducer(state, resetCart());
     expect(state.products).toEqual([]);
+  });
+
+  it("replaces the whole cart with a handed-off one", () => {
+    const state = cartReducer(
+      { products: [{ ...baseItem, quantity: 1 }] },
+      replaceCart([{ ...baseItem, id: "p2", quantity: 3 }]),
+    );
+    expect(state.products).toEqual([{ ...baseItem, id: "p2", quantity: 3 }]);
   });
 });

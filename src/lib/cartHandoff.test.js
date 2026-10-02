@@ -4,6 +4,7 @@ import {
   CART_PARAM,
   decodeCart,
   encodeCart,
+  restoreHandedOffCart,
   takeCartFromUrl,
   withCartParam,
 } from "./cartHandoff";
@@ -110,5 +111,62 @@ describe("takeCartFromUrl", () => {
     };
     expect(takeCartFromUrl(win)).toBeNull();
     expect(replaceState).not.toHaveBeenCalled();
+  });
+});
+
+describe("restoreHandedOffCart", () => {
+  const winWithCart = () => ({
+    location: { href: withCartParam("https://www.wrhse.top/", [ITEM]) },
+    history: { state: null, replaceState: vi.fn() },
+  });
+  const persistorAt = (bootstrapped) => {
+    const listeners = [];
+    const state = { bootstrapped };
+    return {
+      getState: () => state,
+      subscribe: vi.fn((fn) => {
+        listeners.push(fn);
+        return vi.fn(() => listeners.splice(listeners.indexOf(fn), 1));
+      }),
+      finish() {
+        state.bootstrapped = true;
+        [...listeners].forEach((fn) => fn());
+      },
+    };
+  };
+
+  it("applies the cart at once when saved state has already loaded", () => {
+    const store = { dispatch: vi.fn() };
+    restoreHandedOffCart({
+      store,
+      persistor: persistorAt(true),
+      win: winWithCart(),
+    });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "cart/replaceCart" }),
+    );
+  });
+
+  it("waits for saved state to load, so it isn't overwritten", () => {
+    const store = { dispatch: vi.fn() };
+    const persistor = persistorAt(false);
+    restoreHandedOffCart({ store, persistor, win: winWithCart() });
+    expect(store.dispatch).not.toHaveBeenCalled();
+
+    persistor.finish();
+    expect(store.dispatch).toHaveBeenCalledTimes(1);
+    expect(store.dispatch.mock.calls[0][0].payload[0].id).toBe("prod_1");
+  });
+
+  it("does nothing when the URL has no cart", () => {
+    const store = { dispatch: vi.fn() };
+    const win = {
+      location: { href: "https://www.wrhse.top/" },
+      history: { replaceState: vi.fn() },
+    };
+    expect(
+      restoreHandedOffCart({ store, persistor: persistorAt(true), win }),
+    ).toBeNull();
+    expect(store.dispatch).not.toHaveBeenCalled();
   });
 });

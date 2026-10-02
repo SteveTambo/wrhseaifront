@@ -1,0 +1,218 @@
+// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../config", () => ({
+  config: {
+    publicSiteUrl: "https://www.wrhse.top/",
+    solanaCluster: "mainnet",
+    usdcToHbxRate: "10",
+  },
+}));
+
+// A stand-in for jsPDF that records what gets drawn on each page.
+const docs = vi.hoisted(() => []);
+vi.mock("jspdf", () => {
+  class FakePdf {
+    constructor(options) {
+      this.options = options;
+      this.pages = [[]];
+      this.images = [];
+      this.internal = {
+        pageSize: { getHeight: () => 297, getWidth: () => 105 },
+      };
+      docs.push(this);
+    }
+    get page() {
+      return this.pages[this.pages.length - 1];
+    }
+    text(value) {
+      this.page.push(...(Array.isArray(value) ? value : [value]));
+    }
+    addPage() {
+      this.pages.push([]);
+    }
+    addImage(data) {
+      this.images.push({ data, page: this.pages.length });
+    }
+    splitTextToSize(value) {
+      return [value];
+    }
+    setFontSize() {}
+    setTextColor() {}
+    setFillColor() {}
+    rect() {}
+    line() {}
+  }
+  return { default: FakePdf };
+});
+
+// QR images are recorded as the URL they encode.
+const qr = vi.hoisted(() => ({ toDataURL: vi.fn(async (url) => `qr:${url}`) }));
+vi.mock("qrcode", () => ({ default: qr, ...qr }));
+
+import { buildReceiptPdf, buildTicketsPdf, loadLogoDataUrl } from "./orderPdf";
+
+const allText = (doc) => doc.pages.flat().join("\n");
+
+const order = (overrides = {}) => ({
+  orderId: "ord_42",
+  date: new Date("2026-10-02T09:00:00Z"),
+  paymentMethod: "USDC",
+  txSignature: "5pe6ADnP",
+  customer: {
+    name: "Ada",
+    email: "ada@example.com",
+    city: "Nairobi",
+    country: "Kenya",
+  },
+  items: [{ title: "Iced coffee", quantity: 2, unitPriceUsdc: 3.5 }],
+  totals: { subtotal: 7, vat: 1.12, fee: 0.11, total: 8.23 },
+  collectionCode: "COL-ABC123",
+  ...overrides,
+});
+
+beforeEach(() => {
+  docs.length = 0;
+  qr.toDataURL.mockClear();
+});
+
+describe("buildReceiptPdf", () => {
+  it("prints the order, buyer, items and totals", async () => {
+    const { doc, filename } = await buildReceiptPdf(order());
+    const text = allText(doc);
+
+    expect(filename).toBe("wrhse-receipt-ord_42.pdf");
+    expect(text).toContain("Order: ord_42");
+    expect(text).toContain("Paid with: USDC");
+    expect(text).toContain("ada@example.com");
+    expect(text).toContain("Nairobi, Kenya");
+    expect(text).toContain("2x Iced coffee");
+    expect(text).toContain("$7");
+    expect(text).toContain("Total paid");
+    expect(text).toContain("8.23 USDC");
+  });
+
+  it("links the transaction on Solscan", async () => {
+    const { doc } = await buildReceiptPdf(order());
+    expect(allText(doc)).toContain("https://solscan.io/tx/5pe6ADnP");
+  });
+
+  it("shows the HBX amount actually paid for an HBX order", async () => {
+    const { doc } = await buildReceiptPdf(order({ paymentMethod: "HBX" }));
+    expect(allText(doc)).toContain("82.30 HBX");
+  });
+
+  it("adds a collection QR that opens the public /collect page, with the code as text", async () => {
+    const { doc } = await buildReceiptPdf(order());
+
+    expect(qr.toDataURL).toHaveBeenCalledWith(
+      "https://www.wrhse.top/collect/COL-ABC123",
+      expect.any(Object),
+    );
+    expect(doc.images.map((i) => i.data)).toEqual([
+      "qr:https://www.wrhse.top/collect/COL-ABC123",
+    ]);
+    expect(allText(doc)).toContain("COL-ABC123");
+  });
+
+  it("skips the QR entirely when the order has no collection code", async () => {
+    const { doc } = await buildReceiptPdf(order({ collectionCode: null }));
+    expect(qr.toDataURL).not.toHaveBeenCalled();
+    expect(doc.images).toEqual([]);
+    expect(allText(doc)).not.toContain("Collecting in person");
+  });
+
+  it("moves the QR to a new page instead of splitting it after a long item list", async () => {
+    const items = Array.from({ length: 30 }, (_, i) => ({
+      title: `Item ${i}`,
+      quantity: 1,
+      unitPriceUsdc: 1,
+    }));
+    const { doc } = await buildReceiptPdf(order({ items }));
+
+    expect(doc.pages.length).toBeGreaterThan(1);
+    const qrPage = doc.images[0].page;
+    expect(doc.pages[qrPage - 1]).toContain("Collecting in person");
+  });
+});
+
+describe("buildTicketsPdf", () => {
+  const ticketOrder = (overrides = {}) => ({
+    orderId: "ord_7",
+    date: "2026-10-02T09:00:00Z",
+    customer: { name: "Ada" },
+    paymentMethod: "USDC",
+    totals: { total: 20 },
+    items: [
+      { title: "Gate pass", eventStage: "early_bird", eventDate: "2026-10-10" },
+    ],
+    tickets: [
+      { code: "TKT-1", productTitle: "Gate pass" },
+      { code: "TKT-2", productTitle: "Gate pass" },
+    ],
+    store: { name: "VIPWC" },
+    ...overrides,
+  });
+
+  it("prints one A6 page per ticket, each with its own QR and code", async () => {
+    const { doc, filename } = await buildTicketsPdf(ticketOrder());
+
+    expect(filename).toBe("wrhse-tickets-ord_7.pdf");
+    expect(doc.options).toEqual({ unit: "mm", format: "a6" });
+    expect(doc.pages).toHaveLength(2);
+    expect(doc.pages[0]).toContain("TKT-1");
+    expect(doc.pages[1]).toContain("TKT-2");
+    expect(doc.pages[0]).toContain("Ticket 1 of 2");
+    expect(doc.images.map((i) => i.page)).toEqual([1, 2]);
+  });
+
+  it("encodes a /verify URL carrying the event date from the matching item", async () => {
+    await buildTicketsPdf(ticketOrder());
+    expect(qr.toDataURL).toHaveBeenCalledWith(
+      "https://www.wrhse.top/verify/TKT-1?date=2026-10-10",
+      expect.any(Object),
+    );
+  });
+
+  it("labels the ticket stage and names the organiser when there is no logo", async () => {
+    const { doc } = await buildTicketsPdf(ticketOrder());
+    expect(doc.pages[0]).toContain("Ticket stage: Early bird");
+    expect(doc.pages[0]).toContain("VIPWC");
+  });
+
+  it("leaves the stage out when it is unknown", async () => {
+    const { doc } = await buildTicketsPdf(
+      ticketOrder({
+        items: [],
+        tickets: [{ code: "TKT-9", productTitle: "Gate pass" }],
+      }),
+    );
+    expect(allText(doc)).not.toContain("Ticket stage:");
+    expect(qr.toDataURL).toHaveBeenCalledWith(
+      "https://www.wrhse.top/verify/TKT-9?date=",
+      expect.any(Object),
+    );
+  });
+});
+
+describe("loadLogoDataUrl", () => {
+  const RealImage = globalThis.Image;
+  afterEach(() => {
+    globalThis.Image = RealImage;
+  });
+
+  it("returns null without a URL", async () => {
+    expect(await loadLogoDataUrl(null)).toBeNull();
+  });
+
+  it("returns null when the logo fails to load, so the ticket prints unbranded", async () => {
+    globalThis.Image = class {
+      set src(_value) {
+        queueMicrotask(() => this.onerror());
+      }
+    };
+    expect(
+      await loadLogoDataUrl("https://res.cloudinary.com/demo/logo.png"),
+    ).toBeNull();
+  });
+});

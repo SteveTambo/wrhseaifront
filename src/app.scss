@@ -15,7 +15,17 @@
   --kb: 0px;
 }
 
+// The build turns every px into rem (postcss-pxtorem in vite.config; html
+// rules are exempt, so these stay px), so this one value sizes the whole UI. Desktop with a mouse renders at 80%,
+// which reads like the old design at 80% browser zoom; phones and tablets
+// (including iPads, whose inputs must stay 16px) are unchanged.
 html {
+  font-size: 16px;
+
+  @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+    font-size: 12.8px;
+  }
+
   // Stop overscroll from revealing the window background in the WebView.
   overscroll-behavior-y: contain;
   // Stop Android's WebView enlarging text it thinks is too small.

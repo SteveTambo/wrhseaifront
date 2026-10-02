@@ -665,7 +665,7 @@ const Navbar = () => {
         </Suspense>
       )}
 
-      <SearchPanel open={searchOpen} onClose={closeSearch} />
+      <SearchPanel open={searchOpen} onClose={closeSearch} areas={areas} />
 
       <WalletDialog
         open={walletModalOpen}

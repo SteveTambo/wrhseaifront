@@ -1,9 +1,9 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useRef, useState } from "react";
 import { createSolanaConnection } from "../lib/solanaConnection";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
+import { asPaymentError, toBuiltPaymentTransaction } from "../lib/paymentTypes";
 import { recordOrder } from "../api/storeApi";
 import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
@@ -21,7 +21,14 @@ const PAYMENT_METHOD = "USDC";
 const DELAYED_RECORD_MESSAGE =
   "Your donation was paid. Recording it is taking longer than usual, but it will be recorded automatically within a few minutes, so you can close this. Do not pay again.";
 
-/** Handles donation intents, signing, verification, and record-only retries. */
+/** @typedef {import("../lib/paymentTypes").BuiltPaymentTransaction} BuiltPaymentTransaction */
+/** @typedef {Extract<import("../api/requestTypes").OrderCreateInput, { type: "donation" }> & { intentId: string, txSignature: string, walletAddress: string }} DonationRecord */
+/** @typedef {{ store: { id: string|number, name: string }, amount: number, customer: Record<string, string|undefined>, detectedCountry: string|undefined, validateForm: () => string|null|undefined }} DonationInput */
+
+/**
+ * Handles donation intents, signing, verification, and record-only retries.
+ * @param {DonationInput} input
+ */
 export default function useDonationPayment({
   store,
   amount,
@@ -30,17 +37,24 @@ export default function useDonationPayment({
   validateForm,
 }) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [intentId, setIntentId] = useState(null);
-  const [txSignature, setTxSignature] = useState(null);
-  const [pendingRecord, setPendingRecord] = useState(null);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
+  const [intentId, setIntentId] = useState(/** @type {string|null} */ (null));
+  const [txSignature, setTxSignature] = useState(
+    /** @type {string|null} */ (null),
+  );
+  const [pendingRecord, setPendingRecord] = useState(
+    /** @type {DonationRecord|null} */ (null),
+  );
   const [finalizing, setFinalizing] = useState(false);
-  const idempotencyKeyRef = useRef(null);
-  const checkoutTokenRef = useRef(null);
-  const intentFingerprintRef = useRef(null);
-  const builtTransactionRef = useRef(null);
+  const idempotencyKeyRef = useRef(/** @type {string|null} */ (null));
+  const checkoutTokenRef = useRef(/** @type {string|null} */ (null));
+  const intentFingerprintRef = useRef(/** @type {string|null} */ (null));
+  const builtTransactionRef = useRef(
+    /** @type {BuiltPaymentTransaction|null} */ (null),
+  );
   const submissionRef = useRef(false);
 
+  /** @param {string} message */
   const showError = (message) => {
     setError(message);
     showToast(message, "error");
@@ -73,6 +87,7 @@ export default function useDonationPayment({
     builtTransactionRef.current = null;
   };
 
+  /** @param {string} walletAddress @returns {Promise<string|null>} */
   const ensurePaymentIntent = async (walletAddress) => {
     try {
       let currentIntentId = intentId;
@@ -116,10 +131,10 @@ export default function useDonationPayment({
         intentFingerprintRef.current = fingerprint;
         setIntentId(currentIntentId);
         if (intent.builtTransaction?.transaction) {
-          builtTransactionRef.current = {
-            intentId: currentIntentId,
-            ...intent.builtTransaction,
-          };
+          builtTransactionRef.current = toBuiltPaymentTransaction(
+            currentIntentId,
+            intent.builtTransaction,
+          );
         }
       }
 
@@ -131,11 +146,18 @@ export default function useDonationPayment({
       checkoutTokenRef.current = null;
       intentFingerprintRef.current = null;
       builtTransactionRef.current = null;
-      showError(getPaymentErrorMessage(err));
+      showError(
+        getPaymentErrorMessage(
+          /** @type {import("axios").AxiosError} */ (
+            /** @type {unknown} */ (err)
+          ),
+        ),
+      );
       return null;
     }
   };
 
+  /** @param {DonationRecord} payload */
   const recordDonation = async (payload) => {
     setLoading(true);
     setError(null);
@@ -146,7 +168,7 @@ export default function useDonationPayment({
         walletAddress: payload.walletAddress,
         paymentMethod: PAYMENT_METHOD,
       });
-      if (!verified.data?.success)
+      if (!verified.data.success)
         throw new Error("Payment settlement is still finalizing.");
       clearPendingPayment("donation");
       await recordOrder(payload);
@@ -155,7 +177,7 @@ export default function useDonationPayment({
       return true;
     } catch (recordErr) {
       console.error("Could not record donation order:", {
-        status: recordErr.response?.status,
+        status: asPaymentError(recordErr).response?.status,
       });
       setTxSignature(payload.txSignature);
       setPendingRecord(payload);
@@ -168,6 +190,7 @@ export default function useDonationPayment({
     }
   };
 
+  /** @param {DonationRecord} payload @param {boolean} [alreadyVerified] */
   const finalizeConfirmedDonation = async (
     payload,
     alreadyVerified = false,
@@ -181,7 +204,7 @@ export default function useDonationPayment({
           walletAddress: payload.walletAddress,
           paymentMethod: PAYMENT_METHOD,
         });
-        if (!verified.data?.success)
+        if (!verified.data.success)
           throw new Error("Payment settlement is still finalizing.");
       }
       clearPendingPayment("donation");
@@ -190,7 +213,7 @@ export default function useDonationPayment({
     } catch (error) {
       console.warn(
         "Donation confirmed; order finalization will retry:",
-        error?.message,
+        asPaymentError(error).message,
       );
       setPendingRecord(payload);
       setError(DELAYED_RECORD_MESSAGE);
@@ -199,6 +222,7 @@ export default function useDonationPayment({
     }
   };
 
+  /** @param {string|null|undefined} walletAddress @returns {Promise<boolean>} */
   const pay = async (walletAddress) => {
     if (!(await checkBeforePaying())) return false;
     const formError = validateForm();
@@ -220,10 +244,12 @@ export default function useDonationPayment({
     setError(null);
 
     let provider;
+    /** @type {string|null} */
     let signatureToVerify = null;
     try {
       provider = await ensureConnected(walletId, walletAddress);
-    } catch (err) {
+    } catch (caught) {
+      const err = asPaymentError(caught);
       if (
         err.message === "wallet_account_mismatch" ||
         err.message === "wallet_not_installed"
@@ -247,8 +273,7 @@ export default function useDonationPayment({
       if (!currentIntentId) return false;
 
       let built = builtTransactionRef.current;
-      const reusedBuild = built?.intentId === currentIntentId;
-      if (!reusedBuild) {
+      if (!built || built.intentId !== currentIntentId) {
         const buildResponse = await makePaymentsRequest.post(
           "/webthree/build-payment-transaction",
           {
@@ -258,13 +283,19 @@ export default function useDonationPayment({
             feeMode: "buyer",
           },
         );
-        built = {
-          intentId: currentIntentId,
-          ...buildResponse.data,
-        };
+        built = toBuiltPaymentTransaction(currentIntentId, buildResponse.data);
         builtTransactionRef.current = built;
       }
       const { orderId, transaction: serializedTransaction } = built;
+      // The order is saved under this id. Without it a paid donation could
+      // only be recorded by the settlement consumer, so stop before signing.
+      if (!orderId)
+        throw new Error("The payment service returned no order reference.");
+      const checkoutToken = checkoutTokenRef.current;
+      if (!checkoutToken)
+        throw new Error(
+          "Checkout access was not returned. Refresh the app before paying.",
+        );
 
       const result = await signSendConfirm(
         solanaConnection,
@@ -276,7 +307,7 @@ export default function useDonationPayment({
               intentId: currentIntentId,
               signature,
               lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-              checkoutToken: checkoutTokenRef.current,
+              checkoutToken,
               walletAddress,
               paymentMethod: PAYMENT_METHOD,
             }),
@@ -294,15 +325,16 @@ export default function useDonationPayment({
         walletAddress,
         paymentMethod: PAYMENT_METHOD,
       });
-      if (!verifyResponse.data?.success) {
+      if (!verifyResponse.data.success) {
         showError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );
         return false;
       }
+      /** @type {DonationRecord} */
       const orderPayload = {
         intentId: currentIntentId,
-        checkoutToken: checkoutTokenRef.current,
+        checkoutToken,
         externalOrderId: orderId,
         type: "donation",
         storeId: store.id,
@@ -317,7 +349,8 @@ export default function useDonationPayment({
       requestWalletBalanceRefresh();
       void finalizeConfirmedDonation(orderPayload, true);
       return true;
-    } catch (err) {
+    } catch (caught) {
+      const err = asPaymentError(caught);
       console.error("Donation payment error:", {
         status: err.response?.status,
         code: err.code,

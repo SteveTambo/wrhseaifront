@@ -16,6 +16,8 @@ describe("pendingPayment", () => {
     savePendingPayment("checkout", {
       intentId: "intent-1",
       signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "USDC",
     });
     expect(readPendingPayment("checkout")).toMatchObject({
       intentId: "intent-1",
@@ -48,7 +50,12 @@ describe("pendingPayment", () => {
 
     expect(readPendingPayment("checkout")).toBeNull();
     expect(() =>
-      savePendingPayment("checkout", { signature: "sig-1" }),
+      savePendingPayment("checkout", {
+        intentId: "intent-1",
+        signature: "sig-1",
+        walletAddress: "wallet-1",
+        paymentMethod: "USDC",
+      }),
     ).not.toThrow();
     expect(() => clearPendingPayment("checkout")).not.toThrow();
   });

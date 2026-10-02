@@ -131,4 +131,26 @@ describe("newsletter invitation", () => {
     advance(20000);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+  it("offers the 50 reward points without saying whether an account exists", async () => {
+    vi.mocked(makeRequest.post).mockResolvedValueOnce({ data: {} });
+    mount();
+    advance(20000);
+    expect(
+      screen.getByText(/Use the email of your WRHSE account and get/),
+    ).toBeTruthy();
+    expect(screen.getByText("50 reward points")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "buyer@example.com" },
+    });
+    await act(async () =>
+      fireEvent.submit(
+        screen.getByRole("button", { name: "SIGN ME UP" }).closest("form"),
+      ),
+    );
+    expect(
+      screen.getByText(
+        "If this email has a WRHSE account, we've added 50 reward points to it.",
+      ),
+    ).toBeTruthy();
+  });
 });

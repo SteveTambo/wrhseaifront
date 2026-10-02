@@ -10,6 +10,8 @@ import {
 import "./NewsletterDialog.scss";
 
 const DELAY = 20000;
+// Must match MAILING_LIST_REWARD_POINTS in wrhseapi's lib/newsletter.ts.
+const REWARD_POINTS = 50;
 const SESSION_KEY = "wrhse.newsletter.shown";
 
 export default function NewsletterDialog() {
@@ -135,6 +137,10 @@ export default function NewsletterDialog() {
                 You're subscribed to the WRHSE newsletter. Look out for new
                 arrivals, releases and more.
               </p>
+              <p className="newsletterReward">
+                If this email has a WRHSE account, we&apos;ve added{" "}
+                {REWARD_POINTS} reward points to it.
+              </p>
               <button className="newsletterSubmit" onClick={close}>
                 CONTINUE SHOPPING
               </button>
@@ -144,6 +150,13 @@ export default function NewsletterDialog() {
               <p>
                 Sign up for our newsletter and stay up to date on new arrivals,
                 merchandise, events and more.
+              </p>
+              {/* Granted by the API once per email (lib/newsletter.ts). It
+                  never says whether an email has an account, so neither
+                  does this copy. */}
+              <p className="newsletterReward">
+                Use the email of your WRHSE account and get{" "}
+                <strong>{REWARD_POINTS} reward points</strong>.
               </p>
               <form onSubmit={submit}>
                 <label

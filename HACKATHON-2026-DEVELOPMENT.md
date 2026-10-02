@@ -41,6 +41,26 @@ Stores are organized into marketplace areas (Accessories, Beauty, Food,
 Fashion, Merchandise and Events), and buyers can find nearby stores on the
 public store map, filtered by country, city and area.
 
+### One tenant API key connects the merchant workspace
+
+A merchant signs up with IVANA, configures their settlement wallets there,
+and obtains their tenant API key. They then enter that key in WRHSE's store
+setup field to unlock their store. IVANA owns the payment configuration;
+WRHSE connects it to the merchant's commerce workspace through that one key.
+
+Once connected, the merchant can add and list as many products as they need,
+create categories, edit their store's appearance, view sales analytics, scan
+event tickets and QR receipt codes, and inspect receipt and order details.
+They can also add team members who scan on their behalf. These capabilities
+share the same store and payment connection, so the merchant does not need to
+configure a separate payment integration for each feature. Sales settle
+directly to the wallets already configured in IVANA.
+
+The separate IVANA signup is the payment-provider setup step. Entering its
+tenant API key in WRHSE connects that setup to an integrated merchant
+experience spanning selling, payment, analytics, fulfillment verification,
+and team operations.
+
 ### One API behind three interfaces
 
 `wrhseapi` serves the storefront and merchant console (`wrhseclient`) and the

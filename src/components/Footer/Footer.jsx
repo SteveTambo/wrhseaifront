@@ -15,7 +15,7 @@ const Footer = () => {
     <div className="footer">
       <div className="top">
         <div className="item">
-          <h1>About</h1>
+          <h2>About</h2>
           <span>
             A global Web3 retail business platform built on Solana using our own
             payments layer, the IVANA engine. Merchants sell ahead, buyers pay
@@ -25,7 +25,7 @@ const Footer = () => {
           </span>
         </div>
         <div className="item">
-          <h1>Contact</h1>
+          <h2>Contact</h2>
           <span>
             A question about an order, delivery, or selling on WRHSE?{" "}
             <Link to="/contact">Send us a message</Link>.
@@ -34,7 +34,7 @@ const Footer = () => {
         {/* Hidden inside the Android app, which is already installed. */}
         {!isNative() && (
           <div className="item">
-            <h1>Get the app</h1>
+            <h2>Get the app</h2>
             <span>Install WRHSE for a faster, app-like experience.</span>
             {/* Add to Home Screen instructions on iOS, a real install prompt where
                 the browser supports one. */}

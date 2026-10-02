@@ -77,25 +77,27 @@
       property="og:description"
       content="A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories, Beauty, Food and Events, and close it when they're done — paid in USDC (or $HBX)."
     />
-    <!-- Use the official square WRHSE icon distributed with the store
-         assets. This is also copied to /public/icons/icon-512.png so link
-         preview crawlers can fetch it from the deployed site. -->
-    <meta property="og:image" content="https://www.wrhse.top/icons/icon-512.png" />
-    <meta property="og:image:secure_url" content="https://www.wrhse.top/icons/icon-512.png" />
+    <!-- The black WRHSE logo (store-assets/icon-512.png) centred on a
+         1200x630 black canvas: large previews show it whole, and WhatsApp's
+         small square thumbnail crops to the logo. Product and store pages
+         swap in their own photo at prerender time (scripts/prerender.mjs),
+         which also drops the type and size tags below. -->
+    <meta property="og:image" content="https://www.wrhse.top/og/wrhse-og-black.png" />
+    <meta property="og:image:secure_url" content="https://www.wrhse.top/og/wrhse-og-black.png" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Official WRHSE icon" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="WRHSE logo" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="WRHSE — Web3 Pop-Up Marketplace" />
     <meta
       name="twitter:description"
       content="A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories, Beauty, Food and Events, and close it when they're done — paid in USDC (or $HBX)."
     />
-    <meta name="twitter:image" content="https://www.wrhse.top/icons/icon-512.png" />
-    <meta name="twitter:image:alt" content="Official WRHSE icon" />
+    <meta name="twitter:image" content="https://www.wrhse.top/og/wrhse-og-black.png" />
+    <meta name="twitter:image:alt" content="WRHSE logo" />
 
     <!-- Structured data. Two separate objects rather than one @graph, so
          either can be dropped or changed without touching the other.
@@ -109,6 +111,12 @@
         "name": "WRHSE",
         "url": "https://www.wrhse.top/",
         "logo": "https://www.wrhse.top/icons/icon-512.png",
+        "sameAs": [
+          "https://www.instagram.com/wrhseglobal/",
+          "https://www.linkedin.com/company/wrhseglobal/",
+          "https://www.tiktok.com/@wrhseglobal",
+          "https://www.facebook.com/profile.php?id=61594105418047"
+        ],
         "parentOrganization": {
           "@type": "Organization",
           "name": "Habix Technologies",

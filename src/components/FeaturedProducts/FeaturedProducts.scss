@@ -7,7 +7,10 @@
     justify-content: space-between;
     margin-bottom: 50px;
 
-    h1 {
+    // An h2 (one h1 per page), sized as the h1 it used to be.
+    h2 {
+      font-size: 2em;
+      margin: 0.67em 0;
       text-transform: capitalize;
     }
 
@@ -125,7 +128,7 @@
       gap: 15px;
       margin-bottom: 30px;
 
-      h1 {
+      h2 {
         flex: unset;
         font-size: 22px;
       }
@@ -157,7 +160,7 @@
     margin: 40px 10px;
 
     .top {
-      h1 {
+      h2 {
         font-size: 20px;
       }
 
@@ -221,7 +224,7 @@
     gap: 22px;
     margin-bottom: 28px;
 
-    h1 {
+    h2 {
       flex: initial;
       margin: 5px 0 0;
       font-size: clamp(28px, 3vw, 42px);

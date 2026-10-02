@@ -308,7 +308,7 @@ const Cart = ({ onClose }) => {
       <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
       <div className="cart">
         <div className="cartHeader">
-          <h1>Your cart{!isEmpty && ` (${products.length})`}</h1>
+          <h2>Your cart{!isEmpty && ` (${products.length})`}</h2>
           <button
             type="button"
             className="cartClose"

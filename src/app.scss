@@ -46,6 +46,9 @@ body::-webkit-scrollbar {
 }
 
 body {
+  // Base size for text that sets none; written as 16px so the build's font
+  // shrink (scripts/postcss-shrink-font-sizes.mjs) applies here too.
+  font-size: 16px;
   // Covers the gap between the splash screen and React's first paint.
   background: var(--color-paper);
   scrollbar-width: none;

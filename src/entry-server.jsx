@@ -7,6 +7,8 @@ import {
 } from "react-router";
 import { Provider } from "react-redux";
 import { CacheProvider } from "@emotion/react";
+import { ThemeProvider } from "@mui/material/styles";
+import { muiTheme } from "./lib/muiTheme";
 import createEmotionServer from "@emotion/server/create-instance";
 
 import { createAppStore } from "./redux/store";
@@ -44,22 +46,24 @@ export async function render(url) {
 
   const html = renderToString(
     <CacheProvider value={cache}>
-      <Provider store={store}>
-        <QueryClientProvider client={queryClient}>
-          {/* Mirrors the <div> App.jsx wraps its RouterProvider in, so the
+      <ThemeProvider theme={muiTheme}>
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            {/* Mirrors the <div> App.jsx wraps its RouterProvider in, so the
             server tree matches the client (#root > div > div.app). Keep the two
             in sync. */}
-          <div>
-            {/* The client never reads __staticRouterHydrationData, so don't emit
+            <div>
+              {/* The client never reads __staticRouterHydrationData, so don't emit
               it; the extra <script> inside #root would break hydration. */}
-            <StaticRouterProvider
-              router={router}
-              context={context}
-              hydrate={false}
-            />
-          </div>
-        </QueryClientProvider>
-      </Provider>
+              <StaticRouterProvider
+                router={router}
+                context={context}
+                hydrate={false}
+              />
+            </div>
+          </QueryClientProvider>
+        </Provider>
+      </ThemeProvider>
     </CacheProvider>,
   );
 

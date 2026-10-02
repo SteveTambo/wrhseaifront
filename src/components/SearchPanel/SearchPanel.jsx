@@ -6,6 +6,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import { searchProducts } from "../../api/marketplaceApi";
 import useBackButton from "../../hooks/useBackButton";
+import { detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { formatUsdc } from "../../lib/money";
 import "./SearchPanel.scss";
@@ -65,7 +66,15 @@ const SearchPanel = ({ open, onClose }) => {
     const controller = new AbortController();
     setStatus("loading");
     const timer = setTimeout(() => {
-      searchProducts(trimmed, { signal: controller.signal })
+      // Cached after the first lookup. Local stores elsewhere are hidden,
+      // as on the area pages.
+      detectCountry()
+        .then((country) =>
+          searchProducts(trimmed, {
+            signal: controller.signal,
+            buyerCountry: country ? String(country).toUpperCase() : undefined,
+          }),
+        )
         .then((found) => {
           setResults(found);
           setStatus("done");

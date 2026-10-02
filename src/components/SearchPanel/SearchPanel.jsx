@@ -177,8 +177,8 @@ const SearchPanel = ({ open, onClose }) => {
                       <img
                         src={cloudinaryUrl(product.img, 120)}
                         alt=""
-                        width={56}
-                        height={56}
+                        width={44}
+                        height={44}
                         loading="lazy"
                       />
                     ) : (

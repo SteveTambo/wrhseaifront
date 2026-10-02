@@ -46,8 +46,9 @@ export const WALLET_PROVIDERS = {
       return null;
     },
     // On mobile browsers, reopen this page inside Phantom rather than linking
-    // to a download.
-    openInAppUrl: () => (isMobileBrowser() ? phantomBrowseUrl() : null),
+    // to a download. `href` defaults to the current page; useWalletConnection
+    // passes one carrying the cart (lib/cartHandoff.js).
+    openInAppUrl: (href) => (isMobileBrowser() ? phantomBrowseUrl(href) : null),
   },
   solflare: {
     id: "solflare",
@@ -61,7 +62,8 @@ export const WALLET_PROVIDERS = {
       return null;
     },
     // Same reasoning as Phantom's openInAppUrl above.
-    openInAppUrl: () => (isMobileBrowser() ? solflareBrowseUrl() : null),
+    openInAppUrl: (href) =>
+      isMobileBrowser() ? solflareBrowseUrl(href) : null,
   },
   mwa: {
     id: "mwa",

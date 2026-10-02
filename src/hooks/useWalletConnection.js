@@ -1,12 +1,13 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   clearWalletAddress,
   selectWalletAddress,
   setWalletAddress,
 } from "../redux/walletSlice";
 import { showToast } from "../lib/toastStore";
+import { withCartParam } from "../lib/cartHandoff";
 import { config } from "../config";
 import { openExternal, tapFeedback } from "../lib/native";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
@@ -22,6 +23,7 @@ import {
 
 export default function useWalletConnection() {
   const dispatch = useDispatch();
+  const store = useStore();
   const walletAddress = useSelector(selectWalletAddress);
   const [usdcBalance, setUsdcBalance] = useState(null);
   const [hbxBalance, setHbxBalance] = useState(null);
@@ -143,7 +145,11 @@ export default function useWalletConnection() {
       const walletConfig = WALLET_PROVIDERS[walletId];
       const provider = walletConfig?.getProvider();
       if (!provider) {
-        const openInAppUrl = walletConfig?.openInAppUrl?.();
+        // The wallet's browser has its own storage, so the cart travels in
+        // the URL it opens.
+        const openInAppUrl = walletConfig?.openInAppUrl?.(
+          withCartParam(window.location.href, store.getState().cart.products),
+        );
         if (openInAppUrl) {
           showToast(
             `Opening ${walletConfig.name}. Without the app installed you'll land on their site instead.`,
@@ -188,7 +194,7 @@ export default function useWalletConnection() {
         return false;
       }
     },
-    [refreshBalances, setActiveAddress],
+    [refreshBalances, setActiveAddress, store],
   );
 
   const disconnectWallet = useCallback(async () => {

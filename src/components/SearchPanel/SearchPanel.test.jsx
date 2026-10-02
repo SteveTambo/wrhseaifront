@@ -20,11 +20,19 @@ const RESULTS = [
   { id: 102, title: "Paisley Bandana", price: 14.5, img: null },
 ];
 
+const AREAS = [
+  { id: 1, slug: "fashion", name: "Fashion" },
+  { id: 2, slug: "beauty", name: "Beauty" },
+];
+
 function renderPanel(onClose = vi.fn()) {
   render(
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
-        <Route path="/" element={<SearchPanel open onClose={onClose} />} />
+        <Route
+          path="/"
+          element={<SearchPanel open onClose={onClose} areas={AREAS} />}
+        />
         <Route path="/product/:id" element={<p>Product page</p>} />
       </Routes>
     </MemoryRouter>,
@@ -146,5 +154,24 @@ describe("SearchPanel", () => {
     await settle();
     fireEvent.click(screen.getByRole("link", { name: /Paisley Bandana/ }));
     expect(onClose).toHaveBeenCalled();
+  });
+  it("offers the areas as links before anything is typed", () => {
+    const onClose = renderPanel();
+    expect(screen.getByRole("link", { name: "Fashion" })).toHaveAttribute(
+      "href",
+      "/area/fashion",
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Beauty" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("clears the query with the clear button and brings the areas back", () => {
+    renderPanel();
+    const box = screen.getByRole("searchbox", { name: "Search products" });
+    fireEvent.change(box, { target: { value: "ban" } });
+    expect(screen.queryByRole("link", { name: "Fashion" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(box).toHaveValue("");
+    expect(screen.getByRole("link", { name: "Fashion" })).toBeInTheDocument();
   });
 });

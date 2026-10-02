@@ -9,6 +9,9 @@ vi.mock("../../api/marketplaceApi", () => ({
   searchProducts: mocks.searchProducts,
 }));
 vi.mock("../../hooks/useBackButton", () => ({ default: vi.fn() }));
+vi.mock("../../lib/detectCountry", () => ({
+  detectCountry: vi.fn(async () => "ke"),
+}));
 
 import SearchPanel from "./SearchPanel";
 
@@ -69,8 +72,10 @@ describe("SearchPanel", () => {
     await settle();
 
     expect(mocks.searchProducts).toHaveBeenCalledTimes(1);
+    // The buyer's country, so local stores elsewhere stay hidden.
     expect(mocks.searchProducts).toHaveBeenCalledWith("bandana", {
       signal: expect.any(AbortSignal),
+      buyerCountry: "KE",
     });
     expect(screen.getByRole("link", { name: /Red Bandana/ })).toHaveAttribute(
       "href",

@@ -94,6 +94,36 @@ export async function fetchProducts(
   return payload(data.data, z.array(productSchema));
 }
 
+// Prisma Decimals arrive as strings; a missing price stays null rather than
+// becoming 0, which would read as free.
+const nullablePriceSchema = z.preprocess(
+  (value) => (value === null || value === undefined ? null : Number(value)),
+  z.number().finite().nullable(),
+);
+
+export const productSearchResultSchema = z
+  .object({
+    id: identifierSchema,
+    title: z.string().nullable(),
+    price: nullablePriceSchema,
+    img: z.string().nullable().optional(),
+  })
+  .loose();
+
+export type ProductSearchResult = z.infer<typeof productSearchResultSchema>;
+
+// The navbar search box: fuzzy matches across approved public stores.
+export async function searchProducts(
+  query: string,
+  { signal, limit = 8 }: { signal?: AbortSignal; limit?: number } = {},
+): Promise<ProductSearchResult[]> {
+  const { data } = await makeRequest.get("/products/search", {
+    params: { q: query, limit },
+    signal,
+  });
+  return payload(data.data, z.array(productSearchResultSchema));
+}
+
 export async function fetchCatalog(
   path: string,
   params: MarketplaceParams = {},

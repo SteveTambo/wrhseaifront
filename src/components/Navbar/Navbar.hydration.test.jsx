@@ -112,7 +112,8 @@ describe("Navbar", () => {
     renderNavbar();
 
     await user.click(screen.getByRole("button", { name: "Store information" }));
-    const infoMenu = document.querySelector(".right .areasMenu");
+    // Beside Shop on the left, with the other non-shopping links.
+    const infoMenu = document.querySelector(".left .areasMenu");
     expect(
       within(infoMenu).getByRole("link", { name: "What is WRHSE" }),
     ).toHaveAttribute("href", "/what-is-wrhse");

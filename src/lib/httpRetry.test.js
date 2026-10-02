@@ -227,4 +227,55 @@ describe("httpRetry", () => {
       expect(adapter).toHaveBeenCalledTimes(3);
     });
   });
+  it("never retries or shows the waking notice for an aborted request", async () => {
+    let waking;
+    const Probe = () => {
+      waking = useServerWaking();
+      return null;
+    };
+    render(React.createElement(Probe));
+    // In flight until aborted, like a search superseded by the next keystroke.
+    adapter.mockImplementation(
+      (config) =>
+        new Promise((_, reject) =>
+          config.signal.addEventListener("abort", () =>
+            reject(new axios.CanceledError(undefined, config)),
+          ),
+        ),
+    );
+    const controller = new AbortController();
+
+    const settled = client
+      .get("/search", { signal: controller.signal })
+      .catch((error) => error);
+    await act(async () => controller.abort());
+
+    expect(await settled).toBeInstanceOf(axios.CanceledError);
+    expect(waking).toBe(false);
+    expect(adapter).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the waking notice as soon as a waiting request is aborted", async () => {
+    let waking;
+    const Probe = () => {
+      waking = useServerWaking();
+      return null;
+    };
+    render(React.createElement(Probe));
+    const controller = new AbortController();
+    adapter.mockImplementation(mockNetworkError());
+
+    const settled = client
+      .get("/search", { signal: controller.signal })
+      .catch((error) => error);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(waking).toBe(true);
+
+    // No timers advanced: the abort alone ends the wait.
+    await act(async () => controller.abort());
+    expect(await settled).toBeInstanceOf(axios.CanceledError);
+    expect(waking).toBe(false);
+    // Axios refuses the aborted retry before it reaches the network.
+    expect(adapter).toHaveBeenCalledTimes(1);
+  });
 });

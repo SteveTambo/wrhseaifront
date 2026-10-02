@@ -176,6 +176,40 @@
           outline-offset: 3px;
         }
 
+        .searchIcon {
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: none;
+          border: none;
+          padding: 0;
+          color: var(--color-ink);
+          cursor: pointer;
+          transition:
+            background-color 0.18s ease,
+            transform 0.18s ease;
+
+          svg {
+            font-size: 26px;
+          }
+
+          @media (hover: hover) {
+            &:hover {
+              background-color: var(--color-nav-hover);
+              transform: translateY(-1px);
+            }
+          }
+
+          &:focus-visible {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 2px;
+          }
+        }
+
         .cartIcon {
           position: relative;
           flex-shrink: 0;
@@ -394,6 +428,28 @@
               }
             }
           }
+        }
+      }
+
+      /* phone search button hidden on desktop (search lives in .icons) */
+      .mobileSearchBtn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        transition: background-color 0.15s ease;
+
+        svg {
+          font-size: 26px;
+        }
+
+        &:active {
+          background-color: var(--color-surface-muted);
         }
       }
 
@@ -640,6 +696,12 @@
 
         /* show hamburger */
         .hamburger {
+          display: flex;
+          width: 42px;
+          height: 42px;
+        }
+
+        .mobileSearchBtn {
           display: flex;
           width: 42px;
           height: 42px;

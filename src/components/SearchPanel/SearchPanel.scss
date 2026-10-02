@@ -1,0 +1,279 @@
+// Above the navbar (1000) and its cart panel.
+.searchPanelRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+}
+
+.searchPanelBackdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-search-backdrop);
+  animation: searchPanelFade 0.18s ease;
+}
+
+.searchPanel {
+  position: relative;
+  background: var(--color-paper);
+  padding: calc(var(--sat, 0px) + 22px) 54px 32px;
+  box-shadow: 0 12px 32px var(--color-nav-shadow);
+  animation: searchPanelDrop 0.22s ease;
+}
+
+.searchPanelHeader {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 30px;
+}
+
+// The KITH-style boxed wordmark, in WRHSE.
+.searchPanelLogo {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
+  padding: 4px 6px 3px;
+}
+
+.searchPanelClose {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  svg {
+    font-size: 40px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-nav-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.searchPanelForm {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-ink);
+  height: 88px;
+}
+
+.searchPanelInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 0 26px;
+  background: transparent;
+  color: var(--color-ink);
+  // Never below 16px: iOS Safari zooms the page into smaller fields.
+  font-size: 20px;
+  letter-spacing: 0.02em;
+
+  &::placeholder {
+    color: var(--color-ink-faintest);
+  }
+
+  // The submit button already shows a search icon.
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
+
+.searchPanelSubmit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 100%;
+  background: none;
+  border: none;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  svg {
+    font-size: 38px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -6px;
+  }
+}
+
+.searchPanelResults {
+  max-height: min(56vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.searchPanelMessage {
+  margin: 20px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 15px;
+}
+
+.searchPanelList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.searchPanelResult {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-ink);
+  text-decoration: none;
+
+  img,
+  .searchPanelThumbEmpty {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    background: var(--color-surface-soft);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-surface-neutral);
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+}
+
+.searchPanelResultTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchPanelResultPrice {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+}
+
+@keyframes searchPanelDrop {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+
+@keyframes searchPanelFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchPanel,
+  .searchPanelBackdrop {
+    animation: none;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .searchPanel {
+    padding: calc(var(--sat, 0px) + 18px) 28px 26px;
+  }
+
+  .searchPanelForm {
+    height: 72px;
+  }
+
+  .searchPanelSubmit {
+    width: 72px;
+  }
+}
+
+/* Phones: a full-screen sheet, so the keyboard and results share the screen
+   and nothing behind it scrolls. */
+@media (max-width: 768px) {
+  .searchPanel {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: calc(var(--sat, 0px) + 10px) 16px 16px;
+    box-shadow: none;
+  }
+
+  .searchPanelHeader {
+    min-height: 44px;
+    margin-bottom: 16px;
+  }
+
+  .searchPanelLogo {
+    font-size: 22px;
+  }
+
+  .searchPanelClose {
+    width: 44px;
+    height: 44px;
+
+    svg {
+      font-size: 30px;
+    }
+  }
+
+  .searchPanelForm {
+    height: 56px;
+  }
+
+  .searchPanelInput {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
+  .searchPanelSubmit {
+    width: 56px;
+
+    svg {
+      font-size: 28px;
+    }
+  }
+
+  .searchPanelResults {
+    flex: 1;
+    max-height: none;
+  }
+}

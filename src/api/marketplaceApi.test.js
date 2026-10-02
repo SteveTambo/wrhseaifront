@@ -14,6 +14,7 @@ import {
   fetchProducts,
   fetchStore,
   fetchStores,
+  searchProducts,
 } from "./marketplaceApi";
 
 beforeEach(() => vi.clearAllMocks());
@@ -79,5 +80,38 @@ describe("marketplaceApi response contracts", () => {
     await expect(fetchProduct(3)).resolves.toEqual(
       expect.objectContaining({ title: "Product", price: 12.5 }),
     );
+  });
+
+  it("searches products with a limit and keeps a missing price null, not free", async () => {
+    mocks.get.mockResolvedValue({
+      data: {
+        data: [
+          {
+            id: 1,
+            title: "Red Bandana",
+            price: "12.00",
+            img: "https://img.test/1.jpg",
+          },
+          { id: 2, title: null, price: null, img: null },
+        ],
+      },
+    });
+    const controller = new AbortController();
+
+    await expect(
+      searchProducts("bandana", { signal: controller.signal }),
+    ).resolves.toEqual([
+      { id: 1, title: "Red Bandana", price: 12, img: "https://img.test/1.jpg" },
+      { id: 2, title: null, price: null, img: null },
+    ]);
+    expect(mocks.get).toHaveBeenCalledWith("/products/search", {
+      params: { q: "bandana", limit: 8 },
+      signal: controller.signal,
+    });
+  });
+
+  it("rejects malformed search results", async () => {
+    mocks.get.mockResolvedValue({ data: { data: [{ title: "No id" }] } });
+    await expect(searchProducts("x")).rejects.toThrow();
   });
 });

@@ -117,7 +117,12 @@ const Navbar = () => {
     if (accountQuery.data)
       dispatch(setCredentials({ user: accountQuery.data }));
   }, [accountQuery.data, dispatch]);
-  const { data: areas = [] } = useQuery({
+  const {
+    data: areas = [],
+    isError: areasFailed,
+    isFetching: areasLoading,
+    refetch: refetchAreas,
+  } = useQuery({
     queryKey: ["areas"],
     queryFn: fetchAreas,
     staleTime: 5 * 60 * 1000,
@@ -163,6 +168,12 @@ const Navbar = () => {
   };
 
   const closeMobileMenu = useCallback(() => setMenuOpen(false), []);
+
+  // An earlier failure (e.g. the API was asleep) would otherwise leave Shop
+  // empty for as long as the page stays open, so opening the menu retries.
+  useEffect(() => {
+    if (menuOpen && areasFailed && !areasLoading) refetchAreas();
+  }, [menuOpen, areasFailed, areasLoading, refetchAreas]);
 
   // Shadow when scrolled. Passive listener since it never prevents default.
   useEffect(() => {
@@ -276,6 +287,25 @@ const Navbar = () => {
           {/* Grouped and two-up so the menu fits on screen as areas are added. */}
           <div className="mobileMenuGroup">
             <span className="mobileMenuLabel">Shop</span>
+            {areas.length === 0 &&
+              (areasLoading ? (
+                <p className="mobileMenuStatus" role="status">
+                  Loading…
+                </p>
+              ) : (
+                areasFailed && (
+                  <p className="mobileMenuStatus" role="status">
+                    Couldn&apos;t load the shop.{" "}
+                    <button
+                      type="button"
+                      className="mobileMenuRetry"
+                      onClick={() => refetchAreas()}
+                    >
+                      Retry
+                    </button>
+                  </p>
+                )
+              ))}
             <div className="mobileMenuGrid">
               {areas.map((area) => {
                 const path = `/area/${area.slug}`;
@@ -366,25 +396,30 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* With Contact: these are about WRHSE rather than shopping. */}
-          {INFO_LINKS.map((link) => (
-            <Link
-              key={link.to}
-              className="mobileMenuFootLink"
-              to={link.to}
-              onClick={closeMobileMenu}
-            >
-              {link.label}
-            </Link>
-          ))}
+          <div className="mobileMenuDivider" />
 
-          <Link
-            className="mobileMenuFootLink"
-            to="/contact"
-            onClick={closeMobileMenu}
-          >
-            Contact
-          </Link>
+          {/* The desktop "Store information" menu, as its own group. */}
+          <div className="mobileMenuGroup">
+            <span className="mobileMenuLabel">Store information</span>
+            <div className="mobileMenuGrid">
+              {[...INFO_LINKS, { to: "/contact", label: "Contact" }].map(
+                (link) => {
+                  const active = location.pathname === link.to;
+                  return (
+                    <Link
+                      key={link.to}
+                      className={`link${active ? " mobileMenuLinkActive" : ""}`}
+                      to={link.to}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeMobileMenu}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                },
+              )}
+            </div>
+          </div>
         </div>
         <div className="left">
           <div className="item">

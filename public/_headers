@@ -24,6 +24,10 @@
 /icons/*
   Cache-Control: public, max-age=2592000
 
+# Country flags (navbar). They never change, but aren't fingerprinted.
+/flags/*
+  Cache-Control: public, max-age=2592000
+
 # Deliberately absent: /sw.js and /workbox-*.js. They keep Cloudflare's
 # must-revalidate default, and that is load-bearing — a long-lived service
 # worker script is how a site pins itself to an old build, which is the class

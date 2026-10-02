@@ -124,15 +124,19 @@ export default defineConfig((configEnv) => {
                 },
               },
               {
-                urlPattern: ({ url }) => url.hostname === "flagcdn.com",
+                // Same-origin flags (public/flags). Only real 200s are cached:
+                // the old flagcdn rule also kept opaque responses, so one
+                // failed load could be served for 30 days.
+                urlPattern: ({ url, sameOrigin }) =>
+                  sameOrigin && url.pathname.startsWith("/flags/"),
                 handler: "CacheFirst",
                 options: {
-                  cacheName: "flag-icons",
+                  cacheName: "flags",
                   expiration: {
-                    maxEntries: 50,
+                    maxEntries: 20,
                     maxAgeSeconds: 30 * 24 * 60 * 60,
                   },
-                  cacheableResponse: { statuses: [0, 200] },
+                  cacheableResponse: { statuses: [200] },
                 },
               },
             ],

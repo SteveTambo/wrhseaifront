@@ -114,11 +114,16 @@ const Navbar = () => {
     staleTime: 5 * 60 * 1000,
   });
   const [countryCode, setCountryCode] = useState("ke");
+  // The flag is cosmetic: if it ever fails to load, show nothing rather than
+  // a broken-image icon.
+  const [flagFailed, setFlagFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     detectCountry().then((country) => {
-      if (!cancelled) setCountryCode(country);
+      if (cancelled) return;
+      setCountryCode(country);
+      setFlagFailed(false);
     });
     return () => {
       cancelled = true;
@@ -374,10 +379,17 @@ const Navbar = () => {
         </div>
         <div className="left">
           <div className="item">
-            <img
-              src={`https://flagcdn.com/24x18/${countryCode}.png`}
-              alt={countryCode.toUpperCase()}
-            />
+            {/* Served from public/flags rather than a third-party CDN, which
+                ad blockers and some networks block. */}
+            {!flagFailed && (
+              <img
+                src={`/flags/${countryCode}.png`}
+                alt={countryCode.toUpperCase()}
+                width={24}
+                height={18}
+                onError={() => setFlagFailed(true)}
+              />
+            )}
           </div>
 
           {/* Areas behind one trigger so the wordmark stays centred however many

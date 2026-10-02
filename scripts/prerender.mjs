@@ -24,7 +24,7 @@ const STATIC_ROUTES = [
     path: "/",
     title: "WRHSE — Web3 Pop-Up Marketplace",
     description:
-      "WRHSE is a Web3 pop-up marketplace on Solana. Anyone can open a pop-up store — fashion houses, brands, tailors, artists, creatives, event companies — and buyers pay in USDC from their own wallet.",
+      "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
   },
   {
     path: "/what-is-wrhse",

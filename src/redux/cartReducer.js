@@ -134,10 +134,20 @@ export const cartSlice = createSlice({
     resetCart: (state) => {
       state.products = [];
     },
+    // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).
+    replaceCart: (state, action) => {
+      state.products = action.payload;
+    },
   },
 });
 
-export const { addToCart, updateQuantity, repriceCart, removeItem, resetCart } =
-  cartSlice.actions;
+export const {
+  addToCart,
+  updateQuantity,
+  repriceCart,
+  removeItem,
+  resetCart,
+  replaceCart,
+} = cartSlice.actions;
 
 export default cartSlice.reducer;

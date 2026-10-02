@@ -438,18 +438,9 @@ const Navbar = () => {
               )}
             </div>
           )}
-        </div>
-        <div className="center">
-          <div className="logoLockup">
-            <Link className="link" to="/">
-              WRHSE
-            </Link>
-            <span className="devnetBadge" title="WRHSE BETA">
-              BETA
-            </span>
-          </div>
-        </div>
-        <div className="right">
+
+          {/* About WRHSE rather than shopping, so beside Shop; the right side
+              keeps the wallet and icons. */}
           <div className="item areasMenuWrapper" ref={infoMenuRef}>
             <button
               type="button"
@@ -498,7 +489,18 @@ const Navbar = () => {
               Contact
             </Link>
           </div>
-
+        </div>
+        <div className="center">
+          <div className="logoLockup">
+            <Link className="link" to="/">
+              WRHSE
+            </Link>
+            <span className="devnetBadge" title="WRHSE BETA">
+              BETA
+            </span>
+          </div>
+        </div>
+        <div className="right">
           <div className="icons">
             <button className="walletBtn" onClick={handleWalletButtonClick}>
               {shownWalletAddress

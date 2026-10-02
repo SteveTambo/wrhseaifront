@@ -29,17 +29,13 @@
          crossorigin is required on the API and font hints: those requests
          are CORS (the API sends credentials), and a preconnect opened
          without it is a *different* connection from the one the fetch
-         then needs, so the handshake gets paid twice. Cloudinary and
-         flagcdn are plain <img> loads, so they must NOT have it, for the
-         mirror-image reason. -->
+         then needs, so the handshake gets paid twice. Cloudinary is a
+         plain <img> load, so it must NOT have it, for the mirror-image
+         reason. -->
     <link rel="preconnect" href="https://api.wrhse.top" crossorigin />
     <link rel="preconnect" href="https://res.cloudinary.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Lower priority than the four above: the flag is one small icon in
-         the navbar. dns-prefetch costs a DNS lookup rather than a whole
-         handshake. -->
-    <link rel="dns-prefetch" href="https://flagcdn.com" />
 
     <!-- Favicon / home-screen icons.
          These deliberately do NOT point at /img/logo.png, which is the

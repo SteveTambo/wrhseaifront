@@ -1,6 +1,12 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -119,6 +125,24 @@ describe("Navbar", () => {
     expect(
       within(mobileMenu).getByRole("link", { name: "What is IVANA" }),
     ).toHaveAttribute("href", "/what-is-ivana");
+  });
+
+  it("serves the country flag from the site itself, not a third-party CDN", async () => {
+    renderNavbar();
+
+    const flag = await screen.findByRole("img", { name: "KE" });
+    expect(flag).toHaveAttribute("src", "/flags/ke.png");
+  });
+
+  it("hides the flag instead of showing a broken image when it fails to load", async () => {
+    renderNavbar();
+
+    const flag = await screen.findByRole("img", { name: "KE" });
+    fireEvent.error(flag);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("img", { name: "KE" })).not.toBeInTheDocument();
+    });
   });
 
   it("reveals persisted auth/cart values after mount", async () => {

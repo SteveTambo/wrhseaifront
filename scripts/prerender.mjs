@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
+import { productDescription, storeDescription } from "../src/lib/seoText.js";
 
 // Set before importing entry-server.js. Emotion isn't bundled into the SSR
 // build and reads NODE_ENV at runtime; unset, it adds debug labels to class
@@ -16,7 +17,7 @@ config({ path: ".env.production" });
 
 const API_URL = process.env.VITE_API_URL || "https://api.wrhse.top/api";
 const SITE_URL = "https://www.wrhse.top";
-const DEFAULT_IMAGE = "https://www.wrhse.top/og/wrhse-og.png";
+const DEFAULT_IMAGE = "https://www.wrhse.top/og/wrhse-og-black.png";
 
 const STATIC_ROUTES = [
   {
@@ -57,15 +58,15 @@ const STATIC_ROUTES = [
   },
   {
     path: "/area/beauty",
-    title: "Beauty ? WRHSE",
+    title: "Beauty · WRHSE",
     description:
-      "Browse Beauty storefronts on WRHSE ? pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Beauty storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/food",
-    title: "Food ? WRHSE",
+    title: "Food · WRHSE",
     description:
-      "Browse Food storefronts on WRHSE ? pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Food storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/events",
@@ -116,7 +117,29 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-function injectMeta(template, { title, description, url, image, jsonLd }) {
+// Replaces a <meta> tag's content. \s+ because index.html wraps long tags
+// across lines; a single-space pattern silently skipped og:description and
+// twitter:description, so every page shared the homepage's.
+function setMeta(html, attr, key, value) {
+  const re = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"`, "i");
+  return html.replace(
+    re,
+    `<meta ${attr}="${key}" content="${escapeHtml(value)}"`,
+  );
+}
+
+function removeMeta(html, attr, key) {
+  const re = new RegExp(
+    `\\s*<meta\\s+${attr}="${key}"\\s+content="[^"]*"\\s*/?>`,
+    "i",
+  );
+  return html.replace(re, "");
+}
+
+function injectMeta(
+  template,
+  { title, description, url, image, imageAlt, ogType, jsonLd },
+) {
   let html = template;
 
   if (title) {
@@ -124,29 +147,14 @@ function injectMeta(template, { title, description, url, image, jsonLd }) {
       /<title>[\s\S]*?<\/title>/i,
       `<title>${escapeHtml(title)}</title>`,
     );
-    html = html.replace(
-      /<meta property="og:title" content="[^"]*"/i,
-      `<meta property="og:title" content="${escapeHtml(title)}"`,
-    );
-    html = html.replace(
-      /<meta name="twitter:title" content="[^"]*"/i,
-      `<meta name="twitter:title" content="${escapeHtml(title)}"`,
-    );
+    html = setMeta(html, "property", "og:title", title);
+    html = setMeta(html, "name", "twitter:title", title);
   }
 
   if (description) {
-    html = html.replace(
-      /<meta\s+name="description"\s+content="[^"]*"/i,
-      `<meta name="description" content="${escapeHtml(description)}"`,
-    );
-    html = html.replace(
-      /<meta property="og:description" content="[^"]*"/i,
-      `<meta property="og:description" content="${escapeHtml(description)}"`,
-    );
-    html = html.replace(
-      /<meta name="twitter:description" content="[^"]*"/i,
-      `<meta name="twitter:description" content="${escapeHtml(description)}"`,
-    );
+    html = setMeta(html, "name", "description", description);
+    html = setMeta(html, "property", "og:description", description);
+    html = setMeta(html, "name", "twitter:description", description);
   }
 
   if (url) {
@@ -154,33 +162,55 @@ function injectMeta(template, { title, description, url, image, jsonLd }) {
       /<link rel="canonical" href="[^"]*"/i,
       `<link rel="canonical" href="${escapeHtml(url)}"`,
     );
-    html = html.replace(
-      /<meta property="og:url" content="[^"]*"/i,
-      `<meta property="og:url" content="${escapeHtml(url)}"`,
-    );
+    html = setMeta(html, "property", "og:url", url);
   }
+
+  if (ogType) html = setMeta(html, "property", "og:type", ogType);
 
   if (image) {
-    html = html.replace(
-      /<meta property="og:image" content="[^"]*"/i,
-      `<meta property="og:image" content="${escapeHtml(image)}"`,
-    );
-    html = html.replace(
-      /<meta property="og:image:secure_url" content="[^"]*"/i,
-      `<meta property="og:image:secure_url" content="${escapeHtml(image)}"`,
-    );
-    html = html.replace(
-      /<meta name="twitter:image" content="[^"]*"/i,
-      `<meta name="twitter:image" content="${escapeHtml(image)}"`,
-    );
+    html = setMeta(html, "property", "og:image", image);
+    html = setMeta(html, "property", "og:image:secure_url", image);
+    html = setMeta(html, "name", "twitter:image", image);
   }
 
-  if (jsonLd) {
-    const jsonLdTag = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-    html = html.replace("</head>", `  ${jsonLdTag}\n</head>`);
+  // A product or store photo, not the square WRHSE icon the template
+  // describes: drop the icon's type and size, show it large, and say what
+  // it is.
+  if (image && image !== DEFAULT_IMAGE) {
+    for (const key of ["og:image:type", "og:image:width", "og:image:height"]) {
+      html = removeMeta(html, "property", key);
+    }
+    html = setMeta(html, "name", "twitter:card", "summary_large_image");
+    if (imageAlt) {
+      html = setMeta(html, "property", "og:image:alt", imageAlt);
+      html = setMeta(html, "name", "twitter:image:alt", imageAlt);
+    }
+  }
+
+  // "<" escaped so merchant text can't close the script tag. Marked so the
+  // page's useJsonLd replaces a block rather than adding a duplicate.
+  for (const block of [].concat(jsonLd || [])) {
+    const json = JSON.stringify(block).replace(/</g, "\\u003c");
+    html = html.replace(
+      "</head>",
+      `  <script type="application/ld+json" data-prerendered>${json}</script>\n</head>`,
+    );
   }
 
   return html;
+}
+
+function breadcrumbs(items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(({ name, path: itemPath }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: `${SITE_URL}${itemPath}`,
+    })),
+  };
 }
 
 async function main() {
@@ -226,37 +256,107 @@ async function main() {
     );
   }
 
+  const storeBySlug = new Map(stores.map((st) => [st.tenantSlug, st]));
+
   const dynamicRoutes = [
-    ...stores.map((s) => ({
-      path: `/store/${s.tenantSlug}`,
-      title: `${s.name} · WRHSE`,
-      description:
-        s.description ||
-        `Shop ${s.name} on WRHSE — pay in USDC from your own Solana wallet.`,
-      image: s.bannerUrl || s.logoUrl || DEFAULT_IMAGE,
-    })),
-    ...products.map((p) => ({
-      path: `/product/${p.id}`,
-      title: `${p.title} · WRHSE`,
-      description: p.description || `Buy ${p.title} on WRHSE.`,
-      image: p.img || DEFAULT_IMAGE,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: p.title,
-        description: p.description || undefined,
-        image: p.img || undefined,
-        offers: {
-          "@type": "Offer",
-          price: p.price != null ? String(p.price) : undefined,
-          priceCurrency: "USD",
-          availability:
-            p.quantity > 0
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-        },
-      },
-    })),
+    ...stores.map((st) => {
+      const storePath = `/store/${st.tenantSlug}`;
+      const area = st.area || st.areas?.[0] || null;
+      const image = st.bannerUrl || st.logoUrl || null;
+      return {
+        path: storePath,
+        title: `${st.name} · WRHSE`,
+        description: storeDescription({
+          name: st.name,
+          description: st.description,
+          city: st.locationCity,
+          country: st.locationCountry,
+          areaName: area?.name,
+        }),
+        image: image || DEFAULT_IMAGE,
+        imageAlt: st.name,
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Store",
+            name: st.name,
+            url: `${SITE_URL}${storePath}`,
+            description: st.description || undefined,
+            image: image || undefined,
+            logo: st.logoUrl || undefined,
+            address:
+              st.locationCity || st.locationCountry
+                ? {
+                    "@type": "PostalAddress",
+                    addressLocality: st.locationCity || undefined,
+                    addressCountry: st.locationCountry || undefined,
+                  }
+                : undefined,
+            currenciesAccepted: "USDC",
+          },
+          breadcrumbs([
+            { name: "WRHSE", path: "/" },
+            ...(area ? [{ name: area.name, path: `/area/${area.slug}` }] : []),
+            { name: st.name, path: storePath },
+          ]),
+        ],
+      };
+    }),
+    ...products.map((p) => {
+      const productPath = `/product/${p.id}`;
+      const url = `${SITE_URL}${productPath}`;
+      const store = storeBySlug.get(p.tenantSlug);
+      const storeName = store?.name || p.vendor || null;
+      const price = p.price != null ? Number(p.price) : null;
+      return {
+        path: productPath,
+        title: `${p.title} · WRHSE`,
+        description: productDescription({
+          title: p.title,
+          price: p.price,
+          storeName,
+          description: p.description,
+        }),
+        image: p.img || DEFAULT_IMAGE,
+        imageAlt: p.title,
+        ogType: "product",
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.title,
+            description: p.description || undefined,
+            image: p.img || undefined,
+            url,
+            category: p.categories?.[0]?.title || undefined,
+            brand: storeName
+              ? { "@type": "Brand", name: storeName }
+              : undefined,
+            offers: {
+              "@type": "Offer",
+              url,
+              price: price != null ? String(price) : undefined,
+              // USDC is pegged 1:1 to the US dollar.
+              priceCurrency: "USD",
+              availability:
+                p.quantity > 0
+                  ? "https://schema.org/InStock"
+                  : "https://schema.org/OutOfStock",
+              seller: storeName
+                ? { "@type": "Organization", name: storeName }
+                : undefined,
+            },
+          },
+          breadcrumbs([
+            { name: "WRHSE", path: "/" },
+            ...(store
+              ? [{ name: store.name, path: `/store/${store.tenantSlug}` }]
+              : []),
+            { name: p.title, path: productPath },
+          ]),
+        ],
+      };
+    }),
   ];
 
   const allRoutes = [...STATIC_ROUTES, ...dynamicRoutes];
@@ -295,6 +395,8 @@ async function main() {
       description: route.description,
       url: fullUrl,
       image: route.image || DEFAULT_IMAGE,
+      imageAlt: route.imageAlt,
+      ogType: route.ogType,
       jsonLd: route.jsonLd,
     });
 

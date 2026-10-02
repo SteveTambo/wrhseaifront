@@ -10,6 +10,18 @@ export default function useJsonLd(data) {
 
   useEffect(() => {
     if (!json) return undefined;
+    // The prerendered HTML may already carry this block (scripts/
+    // prerender.mjs marks those); replace it so crawlers see one, not two.
+    const type = JSON.parse(json)["@type"];
+    document
+      .querySelectorAll('script[type="application/ld+json"][data-prerendered]')
+      .forEach((el) => {
+        try {
+          if (JSON.parse(el.textContent || "")["@type"] === type) el.remove();
+        } catch {
+          /* Not ours to judge; leave it. */
+        }
+      });
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.textContent = json;

@@ -58,7 +58,7 @@ const Footer = () => {
       <div className="bottom">
         <div className="left">
           <img className="footerBrandLogo" src="/img/logo.png" alt="WRHSE" />
-          <span className="copyright">© 2024 WRHSE. All Rights Reserved.</span>
+          <span className="copyright">© 2026 WRHSE. All Rights Reserved.</span>
         </div>
         <div className="right">
           <span className="poweredBy">Powered by</span>

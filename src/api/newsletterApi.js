@@ -4,14 +4,18 @@ const STORAGE_KEY = "wrhse.newsletter.v1";
 // Closing the dialog only snoozes it; subscribing retires it for good.
 const COOLDOWN = 7 * 24 * 60 * 60 * 1000;
 
+/** @typedef {{ subscribed?: boolean, dismissedAt?: number }} NewsletterState */
+
+/** @returns {NewsletterState} */
 function readNewsletterState() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
   } catch {
     return {};
   }
 }
 
+/** @param {NewsletterState} value */
 export function saveNewsletterState(value) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(value));

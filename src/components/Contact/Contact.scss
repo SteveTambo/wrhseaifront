@@ -11,6 +11,10 @@
     align-items: center;
     justify-content: space-between;
 
+    > span {
+      font-size: 15px;
+    }
+
     input {
       padding: 10px;
       border: none;
@@ -25,6 +29,8 @@
       background: #333;
       border-radius: 0 5px 5px 0;
       border: none;
+      // 1px under the browser's 13.33px button default.
+      font-size: 12.33px;
     }
 
     .icons {
@@ -84,7 +90,7 @@
       input,
       button {
         padding: 9px;
-        font-size: 14px;
+        font-size: 13px;
       }
 
       // Keep the input at 16px on small screens (iOS zoom).

@@ -14,7 +14,7 @@ const MAX_WAKE_DELAY_MS = 8_000;
 // Cloudflare 52x).
 const WAKING_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
 
-/** @typedef {{ response?: { status?: number, data?: any }, config?: { method?: string, _retryCount?: number, _wakeStartedAt?: number, _waking?: boolean } }} RetryError */
+/** @typedef {{ code?: string, response?: { status?: number, data?: any }, config?: { method?: string, signal?: AbortSignal, _retryCount?: number, _wakeStartedAt?: number, _waking?: boolean } }} RetryError */
 
 /**
  * "waking" for a server that is asleep or restarting, "server" for other
@@ -22,6 +22,11 @@ const WAKING_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
  * @param {RetryError} error
  */
 function failureKind(error) {
+  // A request the caller aborted (e.g. a superseded search) has no response
+  // either, but it isn't a sleeping server and must not be retried.
+  if (error.code === "ERR_CANCELED" || error.config?.signal?.aborted) {
+    return null;
+  }
   // No response: network failure or timeout, e.g. a request held while the
   // server boots.
   if (!error.response) return "waking";
@@ -39,9 +44,24 @@ function failureKind(error) {
   return null;
 }
 
-/** @param {number} ms */
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * Waits ms, or less if the request is aborted meanwhile: the retry then
+ * fails at once as cancelled, so the waking notice doesn't outlive it.
+ * @param {number} ms
+ * @param {AbortSignal} [signal]
+ */
+function delay(ms, signal) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve(undefined);
+      },
+      { once: true },
+    );
+  });
 }
 
 /**
@@ -91,12 +111,12 @@ export function attachIdempotentRetry(
     // interceptor inside the promise returned here, so its `finally` runs
     // once the request has finally succeeded or failed.
     if (config._waking) {
-      await delay(wait);
+      await delay(wait, config.signal);
       return client(config);
     }
     config._waking = true;
     beginServerWaking();
-    return delay(wait)
+    return delay(wait, config.signal)
       .then(() => client(config))
       .finally(endServerWaking);
   };

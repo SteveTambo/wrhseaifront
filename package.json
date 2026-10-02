@@ -93,6 +93,7 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.5.1",
+    "postcss-pxtorem": "^6.1.0",
     "postcss-scss": "^4.0.9",
     "prettier": "^3.9.8",
     "sass": "^1.97.1",

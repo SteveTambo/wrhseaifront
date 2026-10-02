@@ -97,8 +97,9 @@ server-side aggregates, maturity and UI fixes (September 14–24), and the
 SDK integration guide (October 2). An older local copy of the same
 repository, `tenantdash`, stops on July 28 and is not counted separately.
 `ivana-checkout-sdk` was created during the contest (October 2) and is public at
-https://github.com/SteveTambo/ivana-checkout-sdk; its line count excludes the
-lockfile.
+https://github.com/SteveTambo/ivana-checkout-sdk and published on npm as
+`@habix/ivana-checkout` (https://www.npmjs.com/package/@habix/ivana-checkout);
+its line count excludes the lockfile.
 
 ## Product foundation before the contest
 

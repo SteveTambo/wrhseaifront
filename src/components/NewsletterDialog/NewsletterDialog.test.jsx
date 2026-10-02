@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe("newsletter invitation", () => {
-  it("waits 20 seconds and never returns once closed", () => {
+  it("waits 20 seconds and returns a week after being closed", () => {
     mount();
     advance(19999);
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -53,10 +53,10 @@ describe("newsletter invitation", () => {
     advance(20000);
     expect(screen.queryByRole("dialog")).toBeNull();
     cleanup();
-    advance(365 * 24 * 60 * 60 * 1000);
+    advance(7 * 24 * 60 * 60 * 1000);
     mount();
     advance(20000);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("stays away after a footer signup, even mid-countdown", async () => {
@@ -126,6 +126,7 @@ describe("newsletter invitation", () => {
     ).toBe(true);
     cleanup();
     sessionStorage.clear();
+    advance(30 * 24 * 60 * 60 * 1000);
     mount();
     advance(20000);
     expect(screen.queryByRole("dialog")).toBeNull();

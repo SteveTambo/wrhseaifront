@@ -3,40 +3,62 @@
     margin: 24px;
     width: 1000px;
     max-width: calc(100% - 48px);
+    max-height: calc(100dvh - 48px);
     border-radius: 0;
+    // MUI initially focuses the paper; retain focus rings on actual controls.
+    outline: none;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
   }
   .newsletterLayout {
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 590px;
+    min-height: 620px;
     background: var(--color-paper);
     color: var(--color-ink);
+    font-size: 14px;
   }
   .newsletterContent {
-    padding: 70px 36px;
+    padding: 56px 36px;
+    min-width: 0;
     align-self: center;
   }
   .newsletterEyebrow {
-    font-size: 11px;
+    font-size: 9px;
     letter-spacing: 3px;
-    margin-bottom: 24px;
+    margin: 0 0 24px;
   }
   h2 {
     font-family: Georgia, serif;
     font-weight: 400;
-    font-size: clamp(30px, 3vw, 42px);
+    font-size: clamp(30px, calc(3vw - 2px), 38px);
     line-height: 1.15;
     margin: 0 0 20px;
   }
   p {
+    margin: 0;
     line-height: 1.55;
   }
+  .newsletterVisual {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
   .newsletterImage {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
-    min-height: 590px;
     object-fit: cover;
+    object-position: center top;
   }
   .newsletterClose {
     position: absolute;
@@ -49,24 +71,44 @@
     color: var(--color-paper);
     width: 44px;
     height: 44px;
-    font-size: 32px;
+    font-size: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0 0 3px;
     line-height: 1;
     cursor: pointer;
   }
   .newsletterEmailLabel {
     display: block;
-    font-size: 12px;
+    font-size: 10px;
     margin: 20px 0 8px;
   }
   input[type="email"] {
     box-sizing: border-box;
     width: 100%;
     padding: 18px 20px;
-    border: 1px solid var(--color-ink-light);
-    border-radius: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
     font: inherit;
-    background: var(--color-paper);
+    background: var(--color-surface-neutral);
     color: var(--color-ink);
+    box-shadow: 0 2px 6px var(--color-nav-shadow-soft);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+    &::placeholder {
+      color: var(--color-ink-faint);
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--color-ink-faint);
+    }
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-ink-light);
+      background: var(--color-paper);
+      box-shadow: 0 0 0 3px var(--color-nav-hover-border);
+    }
   }
   fieldset {
     border: 0;
@@ -77,7 +119,8 @@
     flex-wrap: wrap;
   }
   legend {
-    font-size: 12px;
+    font-size: 10px;
+    line-height: 1.6;
     margin-bottom: 12px;
   }
   legend span {
@@ -87,18 +130,57 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
+    font-size: 12px;
+    min-height: 36px;
     letter-spacing: 1px;
     cursor: pointer;
   }
+  .newsletterSubmit:hover:not(:disabled) {
+    background: var(--color-ink);
+  }
   input[type="checkbox"] {
-    width: 24px;
-    height: 24px;
+    appearance: none;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     margin: 0;
-    accent-color: var(--color-ink-light);
+    border: 1.5px solid var(--color-border);
+    border-radius: 5px;
+    background: var(--color-surface-neutral);
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+    &::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      border: solid var(--color-paper);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      opacity: 0;
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--color-ink-light);
+    }
+    &:checked {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      &::after {
+        opacity: 1;
+      }
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
   }
   .newsletterConsent {
-    font-size: 12px;
+    font-size: 10px;
     color: var(--color-ink-muted);
   }
   a {
@@ -113,17 +195,19 @@
     background: var(--color-ink-light);
     color: var(--color-paper);
     font: inherit;
-    font-size: 13px;
+    font-size: 11px;
     letter-spacing: 3px;
     cursor: pointer;
+    transition: background-color 150ms ease;
   }
   .newsletterSubmit:disabled {
     opacity: 0.6;
     cursor: wait;
   }
   .newsletterError {
+    margin-top: 12px;
     color: var(--color-error);
-    font-size: 14px;
+    font-size: 12px;
   }
   button:focus-visible,
   input:focus-visible,
@@ -132,26 +216,45 @@
     outline-offset: 3px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .newsletterDialog {
     .MuiDialog-paper {
       margin: 16px;
       max-width: calc(100% - 32px);
+      max-height: calc(100dvh - 32px);
     }
     .newsletterLayout {
       grid-template-columns: 1fr;
       min-height: auto;
     }
     .newsletterContent {
-      padding: 56px 24px 30px;
+      padding: 28px 24px 30px;
+    }
+    .newsletterVisual {
+      grid-row: 1;
+      height: clamp(100px, 18dvh, 160px);
     }
     .newsletterImage {
-      grid-row: 1;
-      height: 160px;
-      min-height: 0;
+      object-position: center 22%;
     }
     .newsletterEyebrow {
-      margin-top: 0;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 30px;
+      margin-bottom: 16px;
+    }
+    fieldset {
+      gap: 18px;
+    }
+    fieldset label {
+      gap: 8px;
+      letter-spacing: 0;
+    }
+    input[type="email"] {
+      // Match the requested dialog scale despite the global mobile input rule.
+      font-size: 14px !important;
+      padding: 16px;
     }
   }
 }

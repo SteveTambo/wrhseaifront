@@ -208,11 +208,13 @@ export default function NewsletterDialog() {
             </>
           )}
         </div>
-        <img
-          className="newsletterImage"
-          src="/img/tile-merchandise.jpg"
-          alt="WRHSE merchandise"
-        />
+        <div className="newsletterVisual">
+          <img
+            className="newsletterImage"
+            src="/img/tile-merchandise.jpg"
+            alt="WRHSE merchandise"
+          />
+        </div>
       </div>
     </Dialog>
   );

@@ -6,15 +6,22 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import NewsletterDialog from "./NewsletterDialog";
+import { makeRequest } from "../../makeRequest";
 import { subscribeNewsletter } from "../../api/newsletterApi";
 
-vi.mock("../../api/newsletterApi", () => ({ subscribeNewsletter: vi.fn() }));
+vi.mock("../../makeRequest", () => ({ makeRequest: { post: vi.fn() } }));
+let navigate;
+const NavigateProbe = () => {
+  navigate = useNavigate();
+  return null;
+};
 const mount = (path = "/") =>
   render(
     <MemoryRouter initialEntries={[path]}>
+      <NavigateProbe />
       <NewsletterDialog />
     </MemoryRouter>,
   );
@@ -23,7 +30,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
   sessionStorage.clear();
-  vi.mocked(subscribeNewsletter).mockReset();
+  vi.mocked(makeRequest.post).mockReset();
 });
 afterEach(() => {
   cleanup();
@@ -31,7 +38,7 @@ afterEach(() => {
 });
 
 describe("newsletter invitation", () => {
-  it("waits 20 seconds and respects the dismissal cooldown", () => {
+  it("waits 20 seconds and never returns once closed", () => {
     mount();
     advance(19999);
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -46,10 +53,38 @@ describe("newsletter invitation", () => {
     advance(20000);
     expect(screen.queryByRole("dialog")).toBeNull();
     cleanup();
-    advance(7 * 24 * 60 * 60 * 1000);
+    advance(365 * 24 * 60 * 60 * 1000);
     mount();
     advance(20000);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("stays away after a footer signup, even mid-countdown", async () => {
+    vi.mocked(makeRequest.post).mockResolvedValue({ data: {} });
+    mount();
+    advance(10000);
+    await subscribeNewsletter({
+      email: "buyer@example.com",
+      source: "mailing-list-form",
+    });
+    advance(30000);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("treats leaving the page while open as a dismissal", () => {
+    mount("/store/demo");
+    advance(20000);
     expect(screen.getByRole("dialog")).toBeTruthy();
+    act(() => navigate("/login"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    act(() => navigate("/store/demo"));
+    advance(30000);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    cleanup();
+    sessionStorage.clear();
+    mount();
+    advance(30000);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("never interrupts account or receipt pages", () => {
@@ -62,9 +97,9 @@ describe("newsletter invitation", () => {
   });
 
   it("retries the same subscription and suppresses future invitations only after success", async () => {
-    vi.mocked(subscribeNewsletter)
+    vi.mocked(makeRequest.post)
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce({});
+      .mockResolvedValueOnce({ data: {} });
     mount();
     advance(20000);
     fireEvent.change(screen.getByLabelText("Email address"), {
@@ -83,9 +118,9 @@ describe("newsletter invitation", () => {
         screen.getByRole("button", { name: "SIGN ME UP" }).closest("form"),
       ),
     );
-    const [first, second] = vi.mocked(subscribeNewsletter).mock.calls;
-    expect(first[0].interests).toContain("Womens");
-    expect(second[0]).toEqual(first[0]);
+    const [first, second] = vi.mocked(makeRequest.post).mock.calls;
+    expect(first[1].interests).toContain("Womens");
+    expect(second).toEqual(first);
     expect(
       JSON.parse(localStorage.getItem("wrhse.newsletter.v1")).subscribed,
     ).toBe(true);

@@ -1,6 +1,8 @@
 import { makeRequest } from "../makeRequest";
 
 const STORAGE_KEY = "wrhse.newsletter.v1";
+// Closing the dialog only snoozes it; subscribing retires it for good.
+const COOLDOWN = 7 * 24 * 60 * 60 * 1000;
 
 function readNewsletterState() {
   try {
@@ -18,10 +20,12 @@ export function saveNewsletterState(value) {
   }
 }
 
-/** True once this browser has subscribed or closed the signup dialog. */
+/** True if this browser has subscribed, or closed the dialog within a week. */
 export function newsletterDismissed() {
   const state = readNewsletterState();
-  return Boolean(state.subscribed || state.dismissedAt);
+  return Boolean(
+    state.subscribed || Date.now() - (state.dismissedAt || 0) < COOLDOWN,
+  );
 }
 
 /** @param {{ email: string, interests?: string[], source?: string }} options */

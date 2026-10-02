@@ -15,7 +15,7 @@
 .searchPanel {
   position: relative;
   background: var(--color-paper);
-  padding: calc(var(--sat, 0px) + 22px) 54px 32px;
+  padding: calc(var(--sat, 0px) + 14px) 40px 24px;
   box-shadow: 0 12px 32px var(--color-nav-shadow);
   animation: searchPanelDrop 0.22s ease;
 }
@@ -25,15 +25,22 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 48px;
-  margin-bottom: 30px;
+  min-height: 44px;
+  margin-bottom: 16px;
+}
+
+// A centred column, so the box doesn't stretch across wide screens.
+.searchPanelForm,
+.searchPanelResults {
+  max-width: 760px;
+  margin-inline: auto;
 }
 
 // The KITH-style boxed wordmark, in WRHSE.
 .searchPanelLogo {
   background: var(--color-ink);
   color: var(--color-paper);
-  font-size: 30px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: 1px;
   line-height: 1;
@@ -48,8 +55,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   border-radius: 50%;
@@ -57,7 +64,7 @@
   cursor: pointer;
 
   svg {
-    font-size: 40px;
+    font-size: 28px;
   }
 
   @media (hover: hover) {
@@ -76,7 +83,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--color-ink);
-  height: 88px;
+  height: 52px;
 }
 
 .searchPanelInput {
@@ -85,11 +92,11 @@
   height: 100%;
   border: none;
   outline: none;
-  padding: 0 26px;
+  padding: 0 18px;
   background: transparent;
   color: var(--color-ink);
   // Never below 16px: iOS Safari zooms the page into smaller fields.
-  font-size: 20px;
+  font-size: 16px;
   letter-spacing: 0.02em;
 
   &::placeholder {
@@ -106,7 +113,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
+  width: 52px;
   height: 100%;
   background: none;
   border: none;
@@ -114,7 +121,7 @@
   cursor: pointer;
 
   svg {
-    font-size: 38px;
+    font-size: 24px;
   }
 
   &:focus-visible {
@@ -134,22 +141,22 @@
 }
 
 .searchPanelMessage {
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   color: var(--color-ink-muted);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .searchPanelList {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   padding: 0;
 }
 
 .searchPanelResult {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 10px 8px;
+  gap: 14px;
+  padding: 8px;
   border-bottom: 1px solid var(--color-border-light);
   color: var(--color-ink);
   text-decoration: none;
@@ -157,8 +164,8 @@
   img,
   .searchPanelThumbEmpty {
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     object-fit: cover;
     background: var(--color-surface-soft);
   }
@@ -178,7 +185,7 @@
 .searchPanelResultTitle {
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -188,7 +195,7 @@
 .searchPanelResultPrice {
   flex-shrink: 0;
   color: var(--color-ink-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 @keyframes searchPanelDrop {
@@ -214,15 +221,7 @@
 /* Tablet */
 @media (max-width: 1024px) {
   .searchPanel {
-    padding: calc(var(--sat, 0px) + 18px) 28px 26px;
-  }
-
-  .searchPanelForm {
-    height: 72px;
-  }
-
-  .searchPanelSubmit {
-    width: 72px;
+    padding: calc(var(--sat, 0px) + 12px) 28px 22px;
   }
 }
 
@@ -243,37 +242,25 @@
   }
 
   .searchPanelLogo {
-    font-size: 22px;
-  }
-
-  .searchPanelClose {
-    width: 44px;
-    height: 44px;
-
-    svg {
-      font-size: 30px;
-    }
+    font-size: 18px;
   }
 
   .searchPanelForm {
-    height: 56px;
+    width: 100%;
+    height: 48px;
   }
 
   .searchPanelInput {
-    padding: 0 16px;
-    font-size: 16px;
+    padding: 0 14px;
   }
 
   .searchPanelSubmit {
-    width: 56px;
-
-    svg {
-      font-size: 28px;
-    }
+    width: 48px;
   }
 
   .searchPanelResults {
     flex: 1;
+    width: 100%;
     max-height: none;
   }
 }

@@ -17,10 +17,11 @@ const Footer = () => {
         <div className="item">
           <h1>About</h1>
           <span>
-            An AI-powered Web3 marketplace built on Solana payment rails,
-            serving merchant operations, event management, brands, and the
-            creative industry with payments settled instantly in stablecoins or
-            $HBX through native blockchain wallet integration.
+            A global Web3 retail business platform built on Solana using our own
+            payments layer, the IVANA engine. Merchants sell ahead, buyers pay
+            directly, and a QR receipt is scanned to collect, deliver or admit
+            with payments settled instantly in stablecoins through native
+            blockchain wallet integration.
           </span>
         </div>
         <div className="item">

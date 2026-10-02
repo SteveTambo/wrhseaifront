@@ -288,6 +288,12 @@ const StorePublicationPaymentDialog = ({
               <Typography variant="h5" fontWeight={700}>
                 Payment Successful!
               </Typography>
+              {/* Receipt download failures; payment errors show on METHOD. */}
+              {error && (
+                <Alert severity="error" sx={{ textAlign: "left" }}>
+                  {error}
+                </Alert>
+              )}
               <Typography variant="body1" color="text.secondary">
                 Your{" "}
                 {paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0

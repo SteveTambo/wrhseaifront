@@ -28,6 +28,7 @@ import ReportModal from "../../components/ReportModal/ReportModal";
 import "../../components/ReportModal/ReportModal.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import { productDescription } from "../../lib/seoText";
 import useJsonLd from "../../hooks/useJsonLd";
 
 const PRODUCT_REPORT_REASONS = [
@@ -135,9 +136,15 @@ const Product = () => {
     setQty((current) => Math.min(current, maxQty));
   }, [maxQty]);
 
+  // Same text the prerendered HTML carries (scripts/prerender.mjs).
   useDocumentMeta({
     title: data?.title,
-    description: data?.description || undefined,
+    description: productDescription({
+      title: data?.title,
+      price: data?.price,
+      storeName: store?.name || data?.vendor,
+      description: data?.description,
+    }),
     path: `/product/${id}`,
   });
 

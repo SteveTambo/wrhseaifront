@@ -19,6 +19,7 @@ import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import Donate from "../../components/Donate/Donate";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import { storeDescription } from "../../lib/seoText";
 import useAppManifest from "../../hooks/useAppManifest";
 import { storeManifestHref } from "../../lib/storeManifest";
 import "./Store.scss";
@@ -108,13 +109,16 @@ const Store = () => {
     retry: false,
   });
 
+  // Same text the prerendered HTML carries (scripts/prerender.mjs).
   useDocumentMeta({
     title: store?.name,
-    description:
-      store?.description ||
-      (store?.name
-        ? `Shop ${store.name} on WRHSE. Pay in USDC from your own Solana wallet.`
-        : undefined),
+    description: storeDescription({
+      name: store?.name,
+      description: store?.description,
+      city: store?.locationCity,
+      country: store?.locationCountry,
+      areaName: (store?.area || store?.areas?.[0])?.name,
+    }),
     path: storePath,
   });
 

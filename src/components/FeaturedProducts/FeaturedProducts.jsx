@@ -85,7 +85,7 @@ const FeaturedProducts = ({
       <div className="top">
         <div className="featuredHeading">
           {eyebrow && <span className="featuredEyebrow">{eyebrow}</span>}
-          <h1>{title}</h1>
+          <h2>{title}</h2>
         </div>
         <p>{description}</p>
         {browseHref && (

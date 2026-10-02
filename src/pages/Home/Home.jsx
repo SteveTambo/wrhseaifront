@@ -16,6 +16,11 @@ const MERCH_BLURB =
 const Home = () => {
   return (
     <div className="home">
+      {/* The page's one h1; the cover slider has no text of its own. */}
+      <h1 className="srOnly">
+        WRHSE: a Web3 pop-up marketplace. Buy direct from independent stores and
+        pay in USDC from your own wallet.
+      </h1>
       <Slider />
       <FeaturedProducts
         title="Featured products"

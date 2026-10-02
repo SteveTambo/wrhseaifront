@@ -1,20 +1,20 @@
 .footer {
-  margin: 100px 200px 20px 200px;
+  margin: 64px 200px 16px 200px;
 
   .top {
     display: flex;
-    gap: 50px;
+    gap: 40px;
 
     .item {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       text-align: justify;
-      font-size: 14px;
+      font-size: 13px;
 
       h1 {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 500;
         color: #555;
       }
@@ -30,12 +30,12 @@
         gap: 8px;
         align-self: flex-start;
         margin-top: 4px;
-        padding: 12px 22px;
-        min-height: 46px;
+        padding: 9px 18px;
+        min-height: 40px;
         background-color: var(--color-ink);
         color: var(--color-paper);
         border-radius: 999px;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 700;
         text-decoration: none;
         white-space: nowrap;
@@ -46,7 +46,7 @@
           box-shadow 0.2s ease;
 
         svg {
-          font-size: 20px;
+          font-size: 19px;
         }
 
         @media (hover: hover) {
@@ -68,27 +68,27 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 50px;
+    margin-top: 28px;
 
     .left {
       display: flex;
       align-items: center;
 
       .footerBrandLogo {
-        width: 100px;
-        height: 64px;
+        width: 84px;
+        height: 52px;
         object-fit: contain;
       }
 
       .logo {
         color: #2879fe;
         font-weight: bold;
-        font-size: 24px;
+        font-size: 23px;
       }
 
       .copyright {
         margin-left: 20px;
-        font-size: 12px;
+        font-size: 11px;
         color: gray;
       }
     }
@@ -99,7 +99,7 @@
       gap: 10px;
 
       .poweredBy {
-        font-size: 12px;
+        font-size: 11px;
         color: gray;
         white-space: nowrap;
       }
@@ -107,7 +107,7 @@
       img {
         // The IVANA logo has a lot of built-in padding, so match by height to get
         // a similar visible size to the WRHSE logo.
-        height: 40px;
+        height: 34px;
         width: auto;
       }
     }
@@ -118,10 +118,10 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
-    margin-top: 24px;
-    padding-top: 20px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid #f0f0f0;
-    font-size: 12px;
+    font-size: 11px;
 
     a {
       color: gray;
@@ -144,14 +144,14 @@
 /* Tablet screens */
 @media (max-width: 1024px) {
   .footer {
-    margin: 80px 60px 20px 60px;
+    margin: 52px 60px 16px 60px;
 
     .top {
       gap: 30px;
     }
 
     .bottom {
-      margin-top: 40px;
+      margin-top: 24px;
     }
   }
 }
@@ -159,11 +159,11 @@
 /* Mobile screens */
 @media (max-width: 768px) {
   .footer {
-    margin: 60px 20px 20px 20px;
+    margin: 40px 20px 16px 20px;
 
     .top {
       flex-direction: column;
-      gap: 25px;
+      gap: 18px;
 
       .item {
         text-align: left;
@@ -174,7 +174,7 @@
       // Below this width the "Powered by" label is hidden so both logos fit on
       // one row at opposite edges. Wrap is only a fallback for narrower screens.
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 14px;
       justify-content: space-between;
 
       .left {
@@ -197,30 +197,30 @@
 /* Small mobile screens */
 @media (max-width: 480px) {
   .footer {
-    margin: 40px 10px 20px 10px;
+    margin: 28px 10px 16px 10px;
 
     .top {
-      gap: 18px;
+      gap: 14px;
 
       .item {
-        font-size: 13px;
+        font-size: 12px;
 
         h1 {
-          font-size: 16px;
+          font-size: 15px;
         }
       }
     }
 
     .bottom {
-      gap: 15px;
+      gap: 12px;
 
       .left {
         .logo {
-          font-size: 20px;
+          font-size: 19px;
         }
 
         .copyright {
-          font-size: 11px;
+          font-size: 10px;
         }
       }
     }

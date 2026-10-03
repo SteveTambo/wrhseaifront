@@ -172,8 +172,10 @@ export async function signSendConfirm(
       // the node replied and refused the transaction (preflight failure,
       // unhealthy or behind), so nothing was broadcast. Its `name` is plain
       // "Error", so match the class. A transport failure is a plain Error.
+      // Tested on `caught`, not `error`, so TypeScript doesn't narrow the
+      // variable that gets `paymentStage` below.
       const rejected =
-        error instanceof SendTransactionError ||
+        caught instanceof SendTransactionError ||
         isBlockhashExpiredError(error) ||
         /insufficient funds/i.test(error.message);
       if (!rejected) {

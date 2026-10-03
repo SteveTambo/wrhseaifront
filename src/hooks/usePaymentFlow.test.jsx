@@ -78,6 +78,7 @@ function settlePayment() {
     .mockResolvedValueOnce({
       data: { orderId: "order-1", transaction: "dHhy" },
     })
+    .mockResolvedValueOnce({ data: { registered: true } })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.recordOrder.mockResolvedValue({});
   mocks.getStoredWalletId.mockReturnValue("phantom");
@@ -167,6 +168,7 @@ describe("usePaymentFlow", () => {
       .mockResolvedValueOnce({
         data: { orderId: "order-2", transaction: "dHhy" },
       })
+      .mockResolvedValueOnce({ data: { registered: true } })
       .mockResolvedValueOnce({ data: { success: true } });
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
@@ -321,6 +323,7 @@ describe("usePaymentFlow", () => {
       .mockResolvedValueOnce({
         data: { orderId: "order-1", transaction: "dHhy" },
       })
+      .mockResolvedValueOnce({ data: { registered: true } })
       .mockResolvedValueOnce({ data: { success: false } });
 
     const { result } = renderHook(() => usePaymentFlow(), {
@@ -405,6 +408,13 @@ describe("usePaymentFlow", () => {
     mocks.connection.sendRawTransaction.mockResolvedValue(
       "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
     );
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-1", transaction: "dHhy" },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
 
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
@@ -523,7 +533,7 @@ describe("usePaymentFlow", () => {
       expect.objectContaining({ checkoutToken: "private-checkout-token" }),
     );
     expect(mocks.recordOrder).toHaveBeenCalledTimes(2);
-    expect(mocks.post).toHaveBeenCalledTimes(2);
+    expect(mocks.post).toHaveBeenCalledTimes(3);
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
   });
 

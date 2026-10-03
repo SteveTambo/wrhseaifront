@@ -106,7 +106,7 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
  * @param {Connection} connection
  * @param {SigningWallet} provider
  * @param {string} serializedTransaction base64, from build-payment-transaction
- * @param {{ onSignature?: (signature: string, latestBlockhash: LatestBlockhash) => void, onRejected?: () => void, onRetry?: () => void }} [callbacks]
+ * @param {{ onSignature?: (signature: string, latestBlockhash: LatestBlockhash) => void|Promise<void>, onRejected?: () => void, onRetry?: () => void }} [callbacks]
  * @returns {Promise<{ signature: string } & ConfirmationResult>}
  */
 export async function signSendConfirm(
@@ -148,7 +148,9 @@ export async function signSendConfirm(
     if (!signedTransaction.signature)
       throw new Error("The wallet returned no transaction signature.");
     const signature = bs58.encode(signedTransaction.signature);
-    onSignature?.(signature, latestBlockhash);
+    // Persist the attempt server-side before broadcast. If that request fails,
+    // nothing is sent, so a payment cannot land outside an unregistered lease.
+    await onSignature?.(signature, latestBlockhash);
     try {
       const rpcSignature = await connection.sendRawTransaction(
         raw,

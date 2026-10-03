@@ -518,10 +518,21 @@ export default function usePaymentFlow() {
         serializedTransaction,
         {
           onRejected: () => clearPendingPayment("checkout"),
-          onSignature: (
+          onSignature: async (
             /** @type {string} */ signature,
             /** @type {{lastValidBlockHeight: number}} */ latestBlockhash,
-          ) =>
+          ) => {
+            await makePaymentsRequest.post(
+              "/webthree/register-payment-attempt",
+              {
+                intentId: currentIntentId,
+                signature,
+                blockhash: latestBlockhash.blockhash,
+                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                walletAddress,
+                paymentMethod,
+              },
+            );
             savePendingPayment("checkout", {
               intentId: currentIntentId,
               signature,
@@ -529,7 +540,8 @@ export default function usePaymentFlow() {
               checkoutToken: checkoutTokenRef.current,
               walletAddress,
               paymentMethod,
-            }),
+            });
+          },
           onRetry: () =>
             showToast("That approval took a little long. Retrying…", "info"),
         },

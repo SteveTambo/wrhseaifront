@@ -431,7 +431,8 @@ const ProductsList = () => {
           .getQueryCache()
           .findAll({ queryKey: ["merchant-products-overview"] })
           .forEach(({ queryKey }) => {
-            const term = String(queryKey[1] || "").toLowerCase();
+            const term =
+              typeof queryKey[1] === "string" ? queryKey[1].toLowerCase() : "";
             if (term && !outgoingShare.title?.toLowerCase().includes(term))
               return;
             queryClient.setQueryData(queryKey, (overview) =>

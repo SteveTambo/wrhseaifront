@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 import { PublicKey, Transaction, Keypair } from "@solana/web3.js";
 
 const WALLET = "11111111111111111111111111111111";
+const SIGNATURE =
+  "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2";
+const BLOCKHASH = Keypair.generate().publicKey.toBase58();
 
 function buildUnsignedTransaction() {
   const tx = new Transaction({
@@ -13,216 +16,318 @@ function buildUnsignedTransaction() {
     .toString("base64");
 }
 
-test("browse → cart → pay smoke", async ({ page }) => {
-  await page.addInitScript((wallet) => {
-    const provider = {
-      isPhantom: true,
-      publicKey: { toString: () => wallet },
-      async connect() {
-        return { publicKey: { toString: () => wallet } };
-      },
-      async signTransaction() {
-        return { serialize: () => new Uint8Array([1, 2, 3]) };
-      },
-    };
-    window.phantom = { solana: provider };
-  }, WALLET);
-
-  await page.route("**/delivery-locations/ke.json", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        states: [
-          {
-            isoCode: "30",
-            name: "Nairobi County",
-            cities: ["Nairobi"],
-          },
-        ],
-      }),
-    }),
-  );
-
-  await page.route("**/api/**", async (route) => {
-    const url = new URL(route.request().url());
-    const path = url.pathname;
-
-    if (path.endsWith("/country")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ country_code: "KE" }),
-      });
-    }
-
-    // Product pages hold Add to cart until the areas list has loaded.
-    if (path.endsWith("/areas")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ data: [] }),
-      });
-    }
-
-    if (path.includes("/stores/acme")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: {
-            id: "store-1",
-            tenantSlug: "acme",
-            name: "Acme Market",
-            description: "Smoke-test store",
-          },
-        }),
-      });
-    }
-
-    if (path.endsWith("/products")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: [{ id: 7, title: "Smoke Test Pass", price: 5, quantity: 10 }],
-        }),
-      });
-    }
-
-    if (path.endsWith("/products/7")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: {
-            id: 7,
-            title: "Smoke Test Pass",
-            description: "A purchasable E2E fixture.",
-            price: 5,
-            quantity: 10,
-            tenantSlug: "acme",
-            categories: [],
-          },
-        }),
-      });
-    }
-
-    if (path.endsWith("/categories") || path.endsWith("/sub-categories")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ data: [] }),
-      });
-    }
-
-    if (path.includes("/create-payment-intent")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ intentId: "intent-e2e" }),
-      });
-    }
-
-    if (path.includes("/check-aml-eligibility")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ eligible: true }),
-      });
-    }
-
-    if (path.includes("/build-payment-transaction")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          orderId: "order-e2e",
-          transaction: buildUnsignedTransaction(),
-        }),
-      });
-    }
-
-    if (path.includes("/verify-payment")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true }),
-      });
-    }
-
-    return route.continue();
-  });
-
-  await page.route("https://solana-mainnet.g.alchemy.com/**", async (route) => {
-    const body = route.request().postDataJSON?.() || {};
-    let result = null;
-    if (body.method === "sendTransaction") result = "e2e-signature";
-    if (body.method === "getSignatureStatuses") {
-      result = {
-        context: { slot: 1 },
-        value: [
-          {
-            confirmationStatus: "confirmed",
-            confirmations: 1,
-            err: null,
-          },
-        ],
-      };
-    }
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ jsonrpc: "2.0", id: body.id ?? 1, result }),
+for (const loseResponse of [false, true]) {
+  test(`browse → cart → pay${loseResponse ? " with a lost broadcast response" : ""}`, async ({
+    page,
+  }) => {
+    const unexpected = [];
+    let recordedOrder = null;
+    let sends = 0;
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://127.0.0.1:4173") return route.continue();
+      // Fonts, analytics and remote images are irrelevant to this checkout.
+      return route.abort();
     });
+    await page.routeWebSocket(
+      /^wss:\/\/solana-mainnet\.(?:g|streaming)\.alchemy\.com\//,
+      (socket) => {
+        socket.onMessage((message) => {
+          const request = JSON.parse(String(message));
+          socket.send(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: request.id,
+              result: request.method === "signatureSubscribe" ? 1 : true,
+            }),
+          );
+          if (request.method === "signatureSubscribe")
+            socket.send(
+              JSON.stringify({
+                jsonrpc: "2.0",
+                method: "signatureNotification",
+                params: {
+                  subscription: 1,
+                  result: { context: { slot: 1 }, value: { err: null } },
+                },
+              }),
+            );
+        });
+      },
+    );
+    await page.addInitScript((wallet) => {
+      const provider = {
+        isPhantom: true,
+        publicKey: {
+          toString: () => wallet,
+          toBase58: () => wallet,
+          toBuffer: () => new Uint8Array(32),
+        },
+        async connect() {
+          return { publicKey: this.publicKey };
+        },
+        async signTransaction() {
+          return {
+            signature: new Uint8Array(64).fill(1),
+            serialize: () => new Uint8Array([1, 2, 3]),
+          };
+        },
+      };
+      window.phantom = { solana: provider };
+    }, WALLET);
+
+    await page.route("**/delivery-locations/ke.json", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          states: [
+            {
+              isoCode: "30",
+              name: "Nairobi County",
+              cities: ["Nairobi"],
+            },
+          ],
+        }),
+      }),
+    );
+
+    await page.route("**/api/**", async (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname;
+      if (!path.startsWith("/api/")) return route.fallback();
+      if (path.endsWith("/account/me"))
+        return route.fulfill({ status: 401, json: { message: "Signed out" } });
+      if (path.endsWith("/reviews"))
+        return route.fulfill({ json: { data: [] } });
+      if (
+        path.includes("/assistant/") ||
+        path.includes("/support/availability")
+      )
+        return route.fulfill({ json: { available: false, online: false } });
+      if (path.endsWith("/orders") && route.request().method() === "POST") {
+        recordedOrder = route.request().postDataJSON();
+        return route.fulfill({
+          json: { data: { id: "order-e2e", collectionCode: "TEST-COLLECT" } },
+        });
+      }
+
+      if (path.endsWith("/country")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ country_code: "KE" }),
+        });
+      }
+
+      // Product pages hold Add to cart until the areas list has loaded.
+      if (path.endsWith("/areas")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ data: [] }),
+        });
+      }
+
+      if (path.includes("/stores/acme")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            data: {
+              id: "store-1",
+              tenantSlug: "acme",
+              name: "Acme Market",
+              description: "Smoke-test store",
+            },
+          }),
+        });
+      }
+
+      if (path.endsWith("/products")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            data: [{ id: 7, title: "Smoke Test Pass", price: 5, quantity: 10 }],
+          }),
+        });
+      }
+
+      if (path.endsWith("/products/7")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            data: {
+              id: 7,
+              title: "Smoke Test Pass",
+              description: "A purchasable E2E fixture.",
+              price: 5,
+              quantity: 10,
+              tenantSlug: "acme",
+              categories: [],
+            },
+          }),
+        });
+      }
+
+      if (path.endsWith("/categories") || path.endsWith("/sub-categories")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ data: [] }),
+        });
+      }
+
+      if (path.includes("/create-payment-intent")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            intentId: "intent-e2e",
+            checkoutToken: "checkout-e2e",
+          }),
+        });
+      }
+
+      if (path.includes("/check-aml-eligibility")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ eligible: true }),
+        });
+      }
+
+      if (path.includes("/build-payment-transaction")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            orderId: "order-e2e",
+            transaction: buildUnsignedTransaction(),
+          }),
+        });
+      }
+
+      if (path.includes("/verify-payment")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true }),
+        });
+      }
+
+      unexpected.push(`${route.request().method()} ${path}`);
+      return route.abort();
+    });
+
+    await page.route(
+      "https://solana-mainnet.g.alchemy.com/**",
+      async (route) => {
+        const body = route.request().postDataJSON?.() || {};
+        let result = null;
+        if (body.method === "sendTransaction") {
+          sends += 1;
+          if (loseResponse) return route.abort("failed");
+          result = SIGNATURE;
+        }
+        if (body.method === "getLatestBlockhash")
+          result = {
+            context: { slot: 1 },
+            value: { blockhash: BLOCKHASH, lastValidBlockHeight: 100 },
+          };
+        if (body.method === "getBlockHeight") result = 1;
+        if (body.method === "getTokenAccountsByOwner")
+          result = { context: { slot: 1 }, value: [] };
+        if (body.method === "getSignatureStatuses") {
+          result = {
+            context: { slot: 1 },
+            value: [
+              {
+                confirmationStatus: "confirmed",
+                confirmations: 1,
+                err: null,
+              },
+            ],
+          };
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ jsonrpc: "2.0", id: body.id ?? 1, result }),
+        });
+      },
+    );
+
+    await page.goto("/store/acme", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Acme Market" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Smoke Test Pass" }),
+    ).toBeVisible();
+
+    await page.locator('a[href="/product/7"]').first().click();
+    await expect(
+      page.getByRole("button", { name: /Add to cart/ }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Add to cart/ }).click();
+    await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+
+    const cartButton = page.getByRole("button", {
+      name: /Cart \(1 items\)/,
+    });
+    await expect(cartButton).toBeVisible();
+    await cartButton.click();
+
+    await page.getByRole("button", { name: "Close cart" }).click();
+    await page.getByRole("button", { name: "Connect Wallet" }).click();
+    await expect(page.getByText("Phantom")).toBeVisible();
+    await page.getByRole("button", { name: /Phantom/ }).click();
+
+    await cartButton.click();
+    await page.getByRole("button", { name: /Proceed to checkout/i }).click();
+    const checkout = page.getByRole("dialog");
+    await checkout.getByRole("button", { name: /Continue|Next/ }).click();
+
+    await expect(page.getByLabel(/Full name/i)).toBeVisible();
+    await page.getByLabel(/Full name/i).fill("E2E Buyer");
+    await page.getByLabel(/Email/i).fill("e2e@example.com");
+    await page.getByLabel(/Phone/i).fill("0712345678");
+
+    await page.getByLabel(/Province|State/i).click();
+    await page.getByRole("option", { name: "Nairobi County" }).click();
+    await page.getByLabel(/City/i).fill("Nairobi");
+    await page.getByRole("option", { name: "Nairobi", exact: true }).click();
+    await page.getByLabel(/Street address/i).fill("1 Test Street");
+    await page.getByRole("checkbox").check();
+
+    await expect(
+      checkout.getByRole("button", { name: /Pay & confirm/i }),
+    ).toBeEnabled();
+    await checkout.getByRole("button", { name: /Pay & confirm/i }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Payment Successful!" }),
+    ).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect
+      .poll(() => recordedOrder)
+      .toMatchObject({
+        checkoutToken: "checkout-e2e",
+        txSignature: SIGNATURE,
+        externalOrderId: "order-e2e",
+      });
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Cart (0 items)" }),
+    ).toBeVisible();
+    expect(sends).toBe(1);
+    expect(unexpected).toEqual([]);
   });
-
-  await page.goto("/store/acme");
-  await expect(
-    page.getByRole("heading", { name: "Acme Market" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Smoke Test Pass" }),
-  ).toBeVisible();
-
-  await page.goto("/product/7");
-  await expect(page.getByRole("button", { name: /Add to cart/ })).toBeVisible();
-  await page.getByRole("button", { name: /Add to cart/ }).click();
-
-  const cartButton = page.getByRole("button", {
-    name: /Cart \(1 items\)/,
-  });
-  await expect(cartButton).toBeVisible();
-  await cartButton.click();
-
-  await page.getByRole("button", { name: "Close cart" }).click();
-  await page.getByRole("button", { name: "Connect Wallet" }).click();
-  await expect(page.getByText("Phantom")).toBeVisible();
-  await page.getByRole("button", { name: /Phantom/ }).click();
-
-  await cartButton.click();
-  await page.getByRole("button", { name: /Proceed to checkout/i }).click();
-  const checkout = page.getByRole("dialog");
-  await checkout.getByRole("button", { name: /Continue|Next/ }).click();
-
-  await expect(page.getByLabel(/Full name/i)).toBeVisible();
-  await page.getByLabel(/Full name/i).fill("E2E Buyer");
-  await page.getByLabel(/Email/i).fill("e2e@example.com");
-  await page.getByLabel(/Phone/i).fill("0712345678");
-
-  await page.getByLabel(/Province|State/i).click();
-  await page.getByRole("option", { name: "Nairobi County" }).click();
-  await page.getByLabel(/City/i).fill("Nairobi");
-  await page.getByRole("option", { name: "Nairobi", exact: true }).click();
-  await page.getByLabel(/Street address/i).fill("1 Test Street");
-  await page.getByRole("checkbox").check();
-
-  await expect(
-    checkout.getByRole("button", { name: /Pay & confirm/i }),
-  ).toBeEnabled();
-  await checkout.getByRole("button", { name: /Pay & confirm/i }).click();
-
-  await expect(page.getByText(/Payment/i).last()).toBeVisible({
-    timeout: 30_000,
-  });
-});
+}

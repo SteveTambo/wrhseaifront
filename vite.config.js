@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
@@ -43,6 +44,17 @@ export default defineConfig((configEnv) => {
   const isSsr = Boolean(configEnv.isSsrBuild || process.argv.includes("--ssr"));
   const env = loadEnv(configEnv.mode, process.cwd(), "");
   const usdcToHbxRate = env.VITE_USDC_TO_HBX_RATE || env.USDC_TO_HBX_RATE;
+  let release = env.VITE_RELEASE || process.env.GITHUB_SHA || "";
+  if (!release) {
+    try {
+      release = execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+    } catch {
+      /* Source archives can supply VITE_RELEASE explicitly. */
+    }
+  }
   return {
     css: {
       // Every px in our stylesheets becomes rem, so the whole UI scales with
@@ -70,6 +82,7 @@ export default defineConfig((configEnv) => {
       },
     },
     define: {
+      "import.meta.env.VITE_RELEASE": JSON.stringify(release),
       "import.meta.env.VITE_USDC_TO_HBX_RATE": JSON.stringify(
         usdcToHbxRate || "",
       ),
@@ -167,6 +180,8 @@ export default defineConfig((configEnv) => {
         }),
     ].filter(Boolean),
     build: {
+      // Opt in for private Sentry upload; normal deployments contain no source maps.
+      sourcemap: env.VITE_SENTRY_SOURCEMAPS === "true" ? "hidden" : false,
       rollupOptions: {
         output: isSsr
           ? {}
@@ -223,6 +238,9 @@ export default defineConfig((configEnv) => {
       // individual test timeout aligned with the hook timeout so coverage
       // runs do not fail before the coverage gate is evaluated.
       testTimeout: 30_000,
+      // Avoid oversubscribing small CI hosts with many cold React/MUI graphs.
+      maxWorkers: 2,
+      minWorkers: 1,
       coverage: {
         provider: "v8",
         reporter: ["text", "text-summary", "html"],

@@ -115,6 +115,7 @@ export default function useIntentPayment() {
         provider,
         serializedTransaction,
         {
+          onRejected: () => clearPendingPayment("intent"),
           onSignature: (signature, latestBlockhash) =>
             savePendingPayment("intent", {
               intentId,

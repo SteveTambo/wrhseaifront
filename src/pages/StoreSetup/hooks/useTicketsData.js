@@ -1,5 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useQuery } from "@tanstack/react-query";
+import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import {
   fetchMyTickets,
   fetchTicketEvents,
@@ -8,7 +9,7 @@ import {
 
 export function useTicketReferenceData() {
   return useQuery({
-    queryKey: ["ticket-reference-data"],
+    queryKey: useAccountQueryKey(["ticket-reference-data"]),
     queryFn: async () => {
       const [events, admitters] = await Promise.all([
         fetchTicketEvents().catch(() => []),
@@ -22,7 +23,7 @@ export function useTicketReferenceData() {
 
 export function useTicketsPageData(params) {
   return useQuery({
-    queryKey: ["merchant-tickets", params],
+    queryKey: useAccountQueryKey(["merchant-tickets", params]),
     queryFn: () => fetchMyTickets(params),
     retry: false,
   });

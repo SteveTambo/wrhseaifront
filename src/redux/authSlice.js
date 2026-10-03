@@ -33,6 +33,17 @@ export const authSlice = createSlice({
       const { user } = action.payload;
       state.user = user;
     },
+    /** @param {AuthState} state @param {{payload: {user: AuthUser, expectedUserId: string|number}}} action */
+    refreshCredentials: (state, action) => {
+      const { user, expectedUserId } = action.payload;
+      if (
+        state.user &&
+        String(state.user.id) === String(expectedUserId) &&
+        String(user.id) === String(expectedUserId)
+      ) {
+        state.user = user;
+      }
+    },
     /** @param {AuthState} state */
     logout: (state) => {
       state.user = null;
@@ -40,7 +51,7 @@ export const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, refreshCredentials, logout } = authSlice.actions;
 
 /** @param {{auth: AuthState}} state */
 export const selectIsAuthenticated = (state) => !!state.auth.user;

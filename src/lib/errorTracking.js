@@ -73,6 +73,7 @@ export function initErrorTracking() {
       Sentry.init({
         dsn: DSN,
         environment: config.mode,
+        release: config.release || undefined,
         sendDefaultPii: false,
         // Errors only. Tracing and replays spend quota and record more of
         // the user's session than a crash report needs.

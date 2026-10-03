@@ -1,4 +1,5 @@
 import { Buffer } from "buffer";
+import bs58 from "bs58";
 import { asPaymentError } from "./paymentTypes";
 
 const MAX_BLOCKHASH_RETRIES = 2;
@@ -17,7 +18,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** @param {unknown} error */
 function isBlockhashExpiredError(error) {
-  return /blockhash not found|block height exceeded|failed to simulate|simulation failed/i.test(
+  return /blockhash not found|block height exceeded/i.test(
     asPaymentError(error).message || "",
   );
 }
@@ -105,17 +106,17 @@ async function confirmSentSignature(connection, signature, latestBlockhash) {
  * @param {Connection} connection
  * @param {SigningWallet} provider
  * @param {string} serializedTransaction base64, from build-payment-transaction
- * @param {{ onSignature?: (signature: string, latestBlockhash: LatestBlockhash) => void, onRetry?: () => void }} [callbacks]
+ * @param {{ onSignature?: (signature: string, latestBlockhash: LatestBlockhash) => void, onRejected?: () => void, onRetry?: () => void }} [callbacks]
  * @returns {Promise<{ signature: string } & ConfirmationResult>}
  */
 export async function signSendConfirm(
   connection,
   provider,
   serializedTransaction,
-  { onSignature, onRetry } = {},
+  { onSignature, onRejected, onRetry } = {},
 ) {
   // Loaded on first signature, not with the page (see lib/solanaConnection.js).
-  const { Transaction } = await import("@solana/web3.js");
+  const { Transaction, SendTransactionError } = await import("@solana/web3.js");
   for (let attempt = 0; ; attempt += 1) {
     const transaction = Transaction.from(
       Buffer.from(serializedTransaction, "base64"),
@@ -130,25 +131,57 @@ export async function signSendConfirm(
       signedTransaction = await provider.signTransaction(transaction);
     } catch (caught) {
       const error = asPaymentError(caught);
-      if (isBlockhashExpiredError(error) && attempt < MAX_BLOCKHASH_RETRIES) {
+      const retryableBeforeSend =
+        isBlockhashExpiredError(error) ||
+        /failed to simulate|simulation failed/i.test(error.message);
+      if (retryableBeforeSend && attempt < MAX_BLOCKHASH_RETRIES) {
         onRetry?.();
         continue;
       }
-      if (isBlockhashExpiredError(error)) error.paymentStage = "blockhash";
+      if (retryableBeforeSend) error.paymentStage = "blockhash";
       else if (error.code !== 4001) error.paymentStage = "sign";
       throw error;
     }
 
-    let signature;
+    // Serialization validates the signatures before any recovery record is saved.
+    const raw = signedTransaction.serialize();
+    if (!signedTransaction.signature)
+      throw new Error("The wallet returned no transaction signature.");
+    const signature = bs58.encode(signedTransaction.signature);
+    onSignature?.(signature, latestBlockhash);
     try {
-      signature = await connection.sendRawTransaction(
-        signedTransaction.serialize(),
+      const rpcSignature = await connection.sendRawTransaction(
+        raw,
         // Let the RPC rebroadcast until this blockhash expires. Three retries
         // can return a signature for a transaction that never reaches a leader.
         { skipPreflight: false, preflightCommitment: "confirmed" },
       );
+      // Never reconcile an identifier other than the signed transaction's own.
+      if (rpcSignature !== signature) {
+        return {
+          signature,
+          confirmed: false,
+          confirmationError: new Error(
+            "RPC returned an unexpected transaction signature.",
+          ),
+        };
+      }
     } catch (caught) {
       const error = asPaymentError(caught);
+      // web3.js throws SendTransactionError for any JSON-RPC error answer:
+      // the node replied and refused the transaction (preflight failure,
+      // unhealthy or behind), so nothing was broadcast. Its `name` is plain
+      // "Error", so match the class. A transport failure is a plain Error.
+      const rejected =
+        error instanceof SendTransactionError ||
+        isBlockhashExpiredError(error) ||
+        /insufficient funds/i.test(error.message);
+      if (!rejected) {
+        // A transport error cannot prove whether the RPC accepted the bytes.
+        // The embedded signature remains protected and is verified server-side.
+        return { signature, confirmed: false, confirmationError: error };
+      }
+      onRejected?.();
       if (isBlockhashExpiredError(error) && attempt < MAX_BLOCKHASH_RETRIES) {
         onRetry?.();
         continue;
@@ -157,7 +190,6 @@ export async function signSendConfirm(
       throw error;
     }
 
-    onSignature?.(signature, latestBlockhash);
     const result = await confirmSentSignature(
       connection,
       signature,

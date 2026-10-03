@@ -6,7 +6,7 @@ import type { AxiosResponse } from "axios";
 export type PaymentFlow = "checkout" | "donation" | "intent";
 
 // What a flow saves to sessionStorage once the wallet has signed, so a
-// closed tab or lost response can be checked before paying again
+// reload or lost response can be checked before paying again
 // (lib/pendingPayment.js, lib/recoverPendingPayment.ts).
 export type PendingPayment = {
   intentId: string;
@@ -31,7 +31,10 @@ export type BuiltPaymentTransaction = {
 export type PaymentError = Error & {
   code?: string | number;
   cause?: unknown;
-  response?: AxiosResponse<any>;
+  response?: AxiosResponse<{
+    message?: string;
+    error?: { code?: string; message?: string; details?: { code?: string } };
+  }>;
   paymentStage?: "sign" | "blockhash";
 };
 

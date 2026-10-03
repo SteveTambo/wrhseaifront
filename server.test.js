@@ -16,6 +16,21 @@ vi.mock("sirv", async (importOriginal) => {
 });
 
 describe("production SSR server", () => {
+  it("ignores spoofed forwarding headers by default", async () => {
+    const { createServer } = await import("./server.js");
+    const result = await createServer({ production: true, start: false });
+    expect(result.app.get("trust proxy fn")("203.0.113.1", 0)).toBe(false);
+    await expect(
+      createServer({ production: true, start: false, trustProxy: "true" }),
+    ).rejects.toThrow("trusted IPs/subnets");
+    const proxied = await createServer({
+      production: true,
+      start: false,
+      trustProxy: "loopback",
+    });
+    expect(proxied.app.get("trust proxy fn")("127.0.0.1", 0)).toBe(true);
+    expect(proxied.app.get("trust proxy fn")("203.0.113.1", 0)).toBe(false);
+  });
   let server;
 
   afterEach(async () => {

@@ -10,8 +10,8 @@ const STILL_CHECKING_MESSAGE =
   "A previous payment is still being checked. Please wait before trying again.";
 
 /**
- * Resolves a payment left pending by an earlier attempt (a closed tab, a
- * lost response), for one payment flow.
+ * Resolves a payment left pending by an earlier attempt (navigation, reload,
+ * or a lost response), while the browser session storage survives.
  *
  * Checks on mount and every 15 seconds while a pending payment exists,
  * skipping while `submissionRef` says a payment is in progress. Returns

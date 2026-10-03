@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import cartReducer from "./cartReducer";
 import authReducer from "./authSlice";
 import walletReducer from "./walletSlice";

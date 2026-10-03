@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { showToast } from "../../lib/toastStore";

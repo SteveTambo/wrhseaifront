@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
 import { ensureConnected, getStoredWalletId } from "../walletProviders";
 

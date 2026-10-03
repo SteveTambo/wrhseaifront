@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { describe, expect, it, vi } from "vitest";
 import {
   fireEvent,

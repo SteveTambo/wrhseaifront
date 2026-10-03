@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Platform detection for components/InstallApp, kept separate so it can be
 // tested. iOS has no install API, so there we can only show where Share >
 // Add to Home Screen is. Chromium can prompt via beforeinstallprompt.

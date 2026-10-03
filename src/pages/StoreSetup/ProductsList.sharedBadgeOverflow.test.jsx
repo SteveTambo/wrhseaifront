@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
 // Regression coverage for a "Products I shared" layout bug: the title/price
 // block inside .storeSetupSharedProductHeading had no min-width, so a flex

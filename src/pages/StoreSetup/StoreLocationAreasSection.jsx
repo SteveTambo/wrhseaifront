@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import React from "react";

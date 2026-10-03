@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import { Connection, SendTransactionError } from "@solana/web3.js";
 import { act, renderHook, waitFor } from "@testing-library/react";

@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React, { useState } from "react";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";

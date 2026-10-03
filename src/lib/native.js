@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Capacitor Android integration: safe-area insets, keyboard, splash,
 // status bar, back button, external links and haptics.
 //

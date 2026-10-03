@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { config } from "../config";
 // Sentry error reporting, off unless VITE_SENTRY_DSN is set (a DSN is
 // public by design). The SDK loads in its own chunk after first paint, so

@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import CheckIcon from "@mui/icons-material/Check";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";

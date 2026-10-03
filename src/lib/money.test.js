@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { describe, it, expect } from "vitest";
 import { formatHbx, formatUsdc } from "./money";
 

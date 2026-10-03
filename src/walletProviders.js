@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Registry of supported Solana wallets, shared by Navbar, Cart and the
 // reconnect-on-load logic. Add injected wallets (Backpack, Glow...) here.
 

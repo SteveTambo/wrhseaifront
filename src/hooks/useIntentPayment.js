@@ -116,14 +116,26 @@ export default function useIntentPayment() {
         serializedTransaction,
         {
           onRejected: () => clearPendingPayment("intent"),
-          onSignature: (signature, latestBlockhash) =>
+          onSignature: async (signature, latestBlockhash) => {
+            await makePaymentsRequest.post(
+              "/webthree/register-payment-attempt",
+              {
+                intentId,
+                signature,
+                blockhash: latestBlockhash.blockhash,
+                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                walletAddress,
+                paymentMethod,
+              },
+            );
             savePendingPayment("intent", {
               intentId,
               signature,
               lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
               walletAddress,
               paymentMethod,
-            }),
+            });
+          },
           onRetry: () =>
             showToast("That approval took a little long. Retrying…", "info"),
         },

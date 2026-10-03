@@ -55,6 +55,7 @@ function setupPayment() {
     .mockResolvedValueOnce({
       data: { orderId: "donation-order", transaction: "dHhy" },
     })
+    .mockResolvedValueOnce({ data: { registered: true } })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.recordOrder.mockResolvedValue({});
   mocks.getStoredWalletId.mockReturnValue("phantom");
@@ -120,6 +121,16 @@ describe("useDonationPayment", () => {
     );
     expect(mocks.post).toHaveBeenNthCalledWith(
       2,
+      "/webthree/register-payment-attempt",
+      expect.objectContaining({
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        blockhash: "fresh-blockhash",
+        lastValidBlockHeight: 100,
+      }),
+    );
+    expect(mocks.post).toHaveBeenNthCalledWith(
+      3,
       "/webthree/verify-payment",
       expect.objectContaining({
         signature:

@@ -72,7 +72,14 @@ export async function recoverPendingPayment(
     if (serviceStatus === "completed") {
       return clearIfCurrent(flow, payment) ? "completed" : "pending";
     }
-    if (serviceStatus !== "created" && serviceStatus !== "not-found")
+    // Expired intents still need verification when their signed transaction
+    // landed. The API enforces the registered blockhash window before it can
+    // settle one; do not clear or resend based on the expiry status alone.
+    if (
+      serviceStatus !== "created" &&
+      serviceStatus !== "expired" &&
+      serviceStatus !== "not-found"
+    )
       return "pending";
 
     const rpc = connection ?? (await createSolanaConnection());

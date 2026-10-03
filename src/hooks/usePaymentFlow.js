@@ -520,7 +520,7 @@ export default function usePaymentFlow() {
           onRejected: () => clearPendingPayment("checkout"),
           onSignature: async (
             /** @type {string} */ signature,
-            /** @type {{lastValidBlockHeight: number}} */ latestBlockhash,
+            /** @type {{blockhash: string, lastValidBlockHeight: number}} */ latestBlockhash,
           ) => {
             await makePaymentsRequest.post(
               "/webthree/register-payment-attempt",

@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
 export function useReveal(options = {}) {
   const ref = useRef(null);

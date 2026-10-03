@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // installApp: which install offer a given browser can actually honour.
 //
 // The branching here is invisible in development — a desktop Chrome tab

@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Last time this device viewed the Orders tab, per account. Drives the
 // "new orders" badge (Navbar.jsx); OrdersList.jsx updates it. Local only.
 import { localStore } from "./safeStorage";

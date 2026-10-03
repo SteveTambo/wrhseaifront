@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import WalletWalkthrough from "./WalletWalkthrough";
 import Reveal, { useReveal } from "./Reveal";
 import {

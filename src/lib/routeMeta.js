@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 export function getRouteMeta(url) {
   const pathname = new URL(url, "https://www.wrhse.top").pathname;
   const normalized = pathname.replace(/\/+$/, "") || "/";

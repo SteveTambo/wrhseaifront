@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { useQuery } from "@tanstack/react-query";
 import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import { fetchMyOrders } from "../../../api/storeApi";

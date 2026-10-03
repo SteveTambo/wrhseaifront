@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { injectRouteMetaIntoHtml } from "./routeMeta.js";
 
 const NOINDEX_ROUTE = /^\/((store\/private\/)|verify\/|collect\/)/;

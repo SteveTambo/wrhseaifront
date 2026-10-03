@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { savePdf } from "./savePdf";
 

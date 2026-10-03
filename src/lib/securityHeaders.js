@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Security headers for SSR responses, used by server.js and the Cloudflare
 // Worker. public/_headers has the same values for prerendered pages served
 // without the Worker; keep all three in sync.

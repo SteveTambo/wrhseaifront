@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { expect, it, vi } from "vitest";
 import { makeRequest } from "../makeRequest";
 import { newsletterDismissed, subscribeNewsletter } from "./newsletterApi";

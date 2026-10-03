@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Wraps the native Android Mwa plugin (MwaPlugin.kt, using Solana Mobile's
 // mobile-wallet-adapter) in the same shape as the injected providers in
 // walletProviders.js: { publicKey, connect(), disconnect(),

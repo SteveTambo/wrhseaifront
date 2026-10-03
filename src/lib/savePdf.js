@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Saves a jsPDF document in a way the current browser can keep. doc.save()
 // fails in iPhone wallet browsers (they navigate to the blob URL and show a
 // black screen), so phones use the share sheet instead. The share sheet

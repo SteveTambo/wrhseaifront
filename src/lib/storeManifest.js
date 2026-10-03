@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Per-store web app manifests, so pinning a store opens that store.
 // site.webmanifest starts at "/", and browsers open pinned apps at
 // start_url, not the page they were added from.

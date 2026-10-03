@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import WalletPanel from "./WalletPanel";
 import React, { useCallback, useEffect, useReducer, useState } from "react";

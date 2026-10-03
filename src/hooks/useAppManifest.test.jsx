@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // useAppManifest: borrowing <link rel="manifest"> for the page that's open.
 //
 // The restore half is the part worth a test. One document serves every

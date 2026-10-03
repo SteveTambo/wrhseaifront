@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = { address: null };

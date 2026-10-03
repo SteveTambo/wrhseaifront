@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearSavedWalletAddress,

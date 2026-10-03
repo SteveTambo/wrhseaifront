@@ -77,7 +77,15 @@ for (const width of [320, 375, 1280]) {
     await page.getByLabel(/Store name/).fill("Draft name");
     const save = page.getByRole("button", { name: "Save changes" });
     await expect(save).toHaveCSS("background-color", "rgb(217, 45, 45)");
-    expect((await save.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // Desktop mouse layouts intentionally use a 70% rem scale; touch layouts
+    // keep the 16px root and therefore still require a physical 44px target.
+    const rootScale = await page.evaluate(
+      () =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize) / 16,
+    );
+    expect((await save.boundingBox()).height).toBeGreaterThanOrEqual(
+      44 * rootScale,
+    );
     await expect(
       page.getByRole("button", { name: "Copy", exact: true }),
     ).toBeVisible();

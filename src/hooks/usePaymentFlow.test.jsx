@@ -1,6 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React from "react";
-import { Connection } from "@solana/web3.js";
+import { Connection, SendTransactionError } from "@solana/web3.js";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -32,6 +32,9 @@ vi.mock("../createPaymentIntent", () => ({
   createPaymentIntent: mocks.createPaymentIntent,
 }));
 vi.mock("../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
+vi.mock("../lib/solanaConnection", () => ({
+  createSolanaConnection: async () => mocks.connection,
+}));
 vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
 vi.mock("../walletProviders", () => ({
   ensureConnected: mocks.ensureConnected,
@@ -41,6 +44,8 @@ vi.mock("../walletProviders", () => ({
 vi.mock("@solana/web3.js", () => ({
   Connection: vi.fn(() => mocks.connection),
   Transaction: { from: mocks.transaction },
+  // signSendConfirm matches the class; like the real one, its name is "Error".
+  SendTransactionError: class SendTransactionError extends Error {},
 }));
 
 import cartReducer, { addToCart } from "../redux/cartReducer";
@@ -80,6 +85,7 @@ function settlePayment() {
     signTransaction: vi.fn(async (transaction) => transaction),
   });
   mocks.transaction.mockImplementation(() => ({
+    signature: new Uint8Array(64).fill(1),
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
   mocks.connection.getLatestBlockhash.mockResolvedValue({
@@ -115,6 +121,39 @@ afterEach(() => {
 });
 
 describe("usePaymentFlow", () => {
+  it("protects a lost broadcast response across a remount without signing again", async () => {
+    mocks.connection.sendRawTransaction.mockRejectedValue(
+      new TypeError("Failed to fetch"),
+    );
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-1", transaction: "dHhy" },
+      })
+      .mockResolvedValue({ data: { success: false } });
+    mocks.get.mockResolvedValue({ data: { status: "created" } });
+    mocks.connection.getSignatureStatuses.mockResolvedValue({ value: [null] });
+    mocks.connection.getBlockHeight.mockResolvedValue(99);
+    const first = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => first.result.current.pay(payArgs()));
+    expect(
+      JSON.parse(sessionStorage.getItem("wrhse.pending-payment.checkout")),
+    ).toMatchObject({
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      lastValidBlockHeight: 100,
+    });
+    first.unmount();
+    const second = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => second.result.current.pay(payArgs()));
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledOnce();
+    expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+    expect(second.result.current.error).toMatch(/still being checked/);
+  });
   it("creates a new intent if the cart changes before a retry", async () => {
     mocks.post.mockReset();
     mocks.post
@@ -210,7 +249,9 @@ describe("usePaymentFlow", () => {
   it("rebuilds the blockhash locally after an expired blockhash", async () => {
     mocks.connection.sendRawTransaction
       .mockRejectedValueOnce(new Error("blockhash not found"))
-      .mockResolvedValueOnce("signature-1");
+      .mockResolvedValueOnce(
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      );
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
     });
@@ -223,7 +264,10 @@ describe("usePaymentFlow", () => {
     expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(2);
     expect(mocks.post).toHaveBeenCalledWith(
       "/webthree/verify-payment",
-      expect.objectContaining({ signature: "signature-1" }),
+      expect.objectContaining({
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      }),
     );
   });
 
@@ -243,8 +287,29 @@ describe("usePaymentFlow", () => {
     expect(result.current.error).toMatch(/Payment failed: insufficient funds/);
   });
 
+  it("releases the saved payment when the node refuses the transaction, so the buyer can retry", async () => {
+    // The signature is saved before the send; a refusal means nothing was
+    // broadcast, so it must not leave a "don't pay again" record behind.
+    mocks.connection.sendRawTransaction.mockRejectedValue(
+      new SendTransactionError(
+        "Transaction simulation failed: custom program error: 0x1",
+      ),
+    );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
+    expect(result.current.error).not.toMatch(/do not pay again/i);
+  });
+
   it("keeps a timed-out payment pending and prevents a second send", async () => {
-    mocks.connection.sendRawTransaction.mockResolvedValue("signature-unknown");
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
     mocks.connection.confirmTransaction.mockRejectedValue(
       new Error(
         "Transaction was not confirmed: unknown if succeeded or failed",
@@ -269,7 +334,8 @@ describe("usePaymentFlow", () => {
       JSON.parse(sessionStorage.getItem("wrhse.pending-payment.checkout")),
     ).toMatchObject({
       intentId: "intent-1",
-      signature: "signature-unknown",
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       checkoutToken: "private-checkout-token",
       lastValidBlockHeight: 100,
     });
@@ -336,7 +402,9 @@ describe("usePaymentFlow", () => {
       )
       .mockImplementationOnce(async (transaction) => transaction);
     mocks.ensureConnected.mockResolvedValue({ signTransaction });
-    mocks.connection.sendRawTransaction.mockResolvedValue("signature-3");
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
 
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
@@ -351,7 +419,9 @@ describe("usePaymentFlow", () => {
       expect.stringMatching(/took a little long/i),
       "info",
     );
-    expect(result.current.txSignature).toBe("signature-3");
+    expect(result.current.txSignature).toBe(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
   });
 
   it("gives up on a genuine sign rejection without retrying", async () => {
@@ -409,7 +479,9 @@ describe("usePaymentFlow", () => {
       checkoutToken: "private-checkout-token",
       breakdown: quoted,
     });
-    mocks.connection.sendRawTransaction.mockResolvedValue("signature-q");
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
     });
@@ -425,7 +497,9 @@ describe("usePaymentFlow", () => {
   });
 
   it("keeps the successful payment visible when recording the order fails", async () => {
-    mocks.connection.sendRawTransaction.mockResolvedValue("signature-2");
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
     mocks.recordOrder.mockRejectedValue(new Error("order API unavailable"));
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
@@ -434,10 +508,13 @@ describe("usePaymentFlow", () => {
     await act(async () => result.current.pay(payArgs()));
     await waitFor(() => expect(result.current.orderRecordFailed).toBe(true));
 
-    expect(result.current.txSignature).toBe("signature-2");
+    expect(result.current.txSignature).toBe(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
     expect(result.current.completedOrder).toEqual(
       expect.objectContaining({
-        txSignature: "signature-2",
+        txSignature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         checkoutToken: "private-checkout-token",
       }),
     );

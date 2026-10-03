@@ -14,8 +14,11 @@ import { http as client } from "./httpClient";
 
 const MAX_TEAM_PAGES = 1000;
 
-export async function fetchAccount() {
-  const { data } = await client.get<Account>("/account/me");
+export async function fetchAccount({ signal }: { signal?: AbortSignal } = {}) {
+  const { data } = await client.get<Account>(
+    "/account/me",
+    signal ? { signal } : undefined,
+  );
   return data; // { id, username, email, createdAt }
 }
 

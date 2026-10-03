@@ -1,4 +1,3 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { config } from "../config";
 const DEFAULT_CLUSTER = (config.solanaCluster || "mainnet").toLowerCase();
 
@@ -9,6 +8,7 @@ export const SOLANA_CLUSTER = ["devnet", "mainnet"].includes(DEFAULT_CLUSTER)
 export const SOLANA_CLUSTER_LABEL =
   SOLANA_CLUSTER === "mainnet" ? "Mainnet" : "Devnet";
 
+/** @param {string} signature */
 export function buildSolscanTxUrl(signature) {
   const url = new URL("https://solscan.io/tx/");
   url.pathname = `/tx/${encodeURIComponent(signature)}`;
@@ -16,6 +16,7 @@ export function buildSolscanTxUrl(signature) {
   return url.toString();
 }
 
+/** @param {string} rpcUrl */
 export function getSolanaWsEndpoint(rpcUrl) {
   const url = new URL(rpcUrl);
   if (url.hostname.endsWith(".g.alchemy.com")) {

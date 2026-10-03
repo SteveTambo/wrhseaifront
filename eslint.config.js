@@ -4,6 +4,7 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import reactRefreshPlugin from "eslint-plugin-react-refresh";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import tseslint from "typescript-eslint";
 
 export default [
   {
@@ -12,7 +13,7 @@ export default [
   js.configs.recommended,
   jsxA11y.flatConfigs.recommended,
   {
-    files: ["**/*.{js,jsx}"],
+    files: ["**/*.{js,jsx,mjs}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -37,6 +38,20 @@ export default [
       "react/prop-types": "off",
       "react/no-unescaped-entities": "off",
       "react/no-unknown-property": ["error", { ignore: ["fetchpriority"] }],
+    },
+  },
+  ...tseslint.configs.recommended.map((configuration) => ({
+    ...configuration,
+    files: ["**/*.{ts,tsx}"],
+  })),
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
     },
   },
 ];

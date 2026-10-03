@@ -34,7 +34,7 @@ jobs:
         run: |
           files=$(git diff --name-only --diff-filter=ACMR \
             "origin/${{ github.base_ref }}...HEAD" \
-            -- '*.js' '*.jsx' '*.mjs' '*.ts' '*.scss' '*.md' '*.yml' \
+            -- '*.js' '*.jsx' '*.mjs' '*.ts' '*.tsx' '*.scss' '*.md' '*.yml' \
             || true)
           if [ -n "$files" ]; then
             echo "$files" | xargs npx prettier --check
@@ -45,10 +45,12 @@ jobs:
       - name: Lint new style colors
         run: npm run lint:styles
 
-      # Scoped to the files listed in tsconfig.json's `include` — see that
-      # file's comment for why this isn't the whole (untyped) src tree yet.
+      # Check the full src tree; legacy suppressions are capped by the next gate.
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Reject new unchecked source files
+        run: npm run check:type-suppressions
 
       - name: Build client
         run: npm run build:client

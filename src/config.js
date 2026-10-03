@@ -25,6 +25,7 @@ export const config = Object.freeze({
   cloudinaryUploadPreset: env.VITE_CLOUDINARY_UPLOAD_PRESET || "",
   usdcToHbxRate: env.VITE_USDC_TO_HBX_RATE || "",
   sentryDsn: env.VITE_SENTRY_DSN || "",
+  release: env.VITE_RELEASE || "",
   mode: env.MODE,
 });
 

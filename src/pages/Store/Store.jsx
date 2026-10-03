@@ -1,6 +1,7 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useQuery } from "@tanstack/react-query";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
@@ -101,7 +102,7 @@ const Store = () => {
   const storeError = storeQuery.isError;
 
   const ownStoreQuery = useQuery({
-    queryKey: ["my-store-profile-for-store-owner-check"],
+    queryKey: useAccountQueryKey(["my-store-profile-for-store-owner-check"]),
     // Only adds owner controls. A missing cookie here (an in-app browser,
     // say) must not sign the user out of a page anyone can browse.
     queryFn: () => fetchMyStoreProfile({ keepSession: true }),

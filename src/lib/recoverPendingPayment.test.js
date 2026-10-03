@@ -134,6 +134,30 @@ describe("recoverPendingPayment", () => {
     expect(readPendingPayment("checkout")).toBeNull();
   });
 
+  it("re-verifies a confirmed signature when the intent is expired", async () => {
+    savePendingPayment("checkout", {
+      intentId: "expired-intent",
+      signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "HBX",
+    });
+    mocks.get.mockResolvedValue({ data: { status: "expired" } });
+    const rpc = connection();
+    rpc.getSignatureStatuses.mockResolvedValue({
+      value: [{ confirmationStatus: "confirmed", err: null }],
+    });
+    mocks.verify.mockResolvedValue({ data: { success: true } });
+
+    expect(await recoverPendingPayment("checkout", rpc)).toBe("completed");
+    expect(mocks.verify).toHaveBeenCalledWith({
+      intentId: "expired-intent",
+      signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "HBX",
+    });
+    expect(readPendingPayment("checkout")).toBeNull();
+  });
+
   it("keeps the attempt protected if a required lookup fails", async () => {
     savePendingPayment("checkout", {
       intentId: "intent-1",

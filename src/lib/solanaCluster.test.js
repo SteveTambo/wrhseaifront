@@ -76,4 +76,11 @@ describe("solanaCluster", () => {
     expect(config.usdcMint).toBe("custom-mint-address");
     expect(config.explorerBase).toBe("https://solscan.io");
   });
+
+  it("allows the Alchemy streaming WebSocket used by the Solana RPC", async () => {
+    const { SECURITY_HEADERS } = await import("./securityHeaders.js");
+    expect(SECURITY_HEADERS["Content-Security-Policy"]).toContain(
+      "wss://solana-mainnet.streaming.alchemy.com",
+    );
+  });
 });

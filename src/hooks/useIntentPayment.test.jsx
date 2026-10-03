@@ -41,6 +41,7 @@ beforeEach(() => {
   });
   mocks.post
     .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
+    .mockResolvedValueOnce({ data: { registered: true } })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.transaction.mockImplementation(() => ({
     signature: new Uint8Array(64).fill(1),
@@ -86,12 +87,41 @@ describe("useIntentPayment", () => {
     );
     expect(mocks.post).toHaveBeenNthCalledWith(
       2,
+      "/webthree/register-payment-attempt",
+      expect.objectContaining({
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        blockhash: "fresh-blockhash",
+        lastValidBlockHeight: 100,
+      }),
+    );
+    expect(mocks.post).toHaveBeenNthCalledWith(
+      3,
       "/webthree/verify-payment",
       expect.objectContaining({
         signature:
           "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       }),
     );
+  });
+
+  it("does not broadcast when IVANA cannot register the signed attempt", async () => {
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
+      .mockRejectedValueOnce(new Error("Attempt registration unavailable"));
+    const { result } = renderHook(() => useIntentPayment());
+
+    await act(async () => {
+      await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "buyer-wallet",
+        paymentMethod: "USDC",
+      });
+    });
+
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/could not verify eligibility/i);
   });
 
   it("does not retry a non-blockhash transaction rejection", async () => {

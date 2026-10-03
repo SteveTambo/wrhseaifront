@@ -78,6 +78,14 @@ core flow it provides:
 - **Live support.** Whenever a support agent is signed in to the admin panel,
   the storefront shows "Talk to a person" and opens a live chat with that
   agent.
+- **Operator oversight (BigB).** BigB (`wrhseadmin`) is WRHSE's moderation
+  and operations layer. Operators use it to review and approve public-facing
+  stores, manage rewards, respond to customer complaints and support chats,
+  and investigate payment exceptions in a dedicated Payment Resolution tab.
+  The queue surfaces incomplete or unacknowledged payments, hanging intents
+  and unfinished checkouts for timely follow-up. Although payments settle
+  on-chain and stores operate independently, customer support, store access,
+  rewards and transaction exceptions still need accountable oversight.
 - **HBX.** HBX is the platform's own SPL token, used only to buy items on
   WRHSE. It confers no shares or investment rights and is never converted to
   USDC. Buyers receive it as reward points (the API converts points at a

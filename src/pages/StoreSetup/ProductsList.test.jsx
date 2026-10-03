@@ -8,6 +8,10 @@ import { MemoryRouter } from "react-router-dom";
 import { render as plainRender } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient as appQueryClient } from "../../lib/queryClient";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "../../redux/authSlice";
+import { AccountQueryProvider } from "../../lib/accountQueryScope";
 import ProductsList from "./ProductsList";
 
 const mockFetchMyProducts = vi.fn();
@@ -302,10 +306,25 @@ describe("ProductsList", () => {
       { id: "legacy-user-42", username: "legacy teammate" },
     ]);
 
-    render(
-      <MemoryRouter>
-        <ProductsList />
-      </MemoryRouter>,
+    const store = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: {
+        auth: {
+          user: { id: "owner", username: "Owner", email: "owner@example.com" },
+        },
+      },
+    });
+    appQueryClient.clear();
+    const view = plainRender(
+      <QueryClientProvider client={appQueryClient}>
+        <Provider store={store}>
+          <AccountQueryProvider>
+            <MemoryRouter>
+              <ProductsList />
+            </MemoryRouter>
+          </AccountQueryProvider>
+        </Provider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => expect(mockFetchTeamMembers).toHaveBeenCalled());
@@ -316,11 +335,30 @@ describe("ProductsList", () => {
       screen.getByRole("option", { name: "legacy teammate" }),
     );
 
+    // Keep the follow-up read pending so the assertion observes the confirmed
+    // mutation's immediate update of the account-scoped, unfiltered cache.
+    mockFetchMyProducts.mockImplementationOnce(() => new Promise(() => {}));
+
     await userEvent.click(screen.getByRole("button", { name: "Share" }));
 
     await waitFor(() =>
       expect(mockShareProduct).toHaveBeenCalledWith(1, "legacy-user-42"),
     );
+    await waitFor(() =>
+      expect(
+        appQueryClient.getQueryData([
+          "merchant-products-overview",
+          { accountId: "owner" },
+        ]).productsSharedByMe,
+      ).toEqual([
+        expect.objectContaining({
+          id: 1,
+          sharedWith: [expect.objectContaining({ id: "legacy-user-42" })],
+        }),
+      ]),
+    );
+    view.unmount();
+    appQueryClient.clear();
   });
 
   it("can share with a teammate beyond the first 20 members", async () => {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import {
   STORE_MANIFEST_CACHE_CONTROL,
@@ -18,11 +19,17 @@ export async function createServer({
   production = isProd,
   start = true,
   port: listenPort = port,
+  trustProxy = process.env.TRUST_PROXY || false,
 } = {}) {
   const app = express();
 
-  // Behind a proxy in production, so use its client IP for rate limiting.
-  app.set("trust proxy", true);
+  // Configure exact proxy IPs/subnets for self-hosting. Direct requests must
+  // not choose their rate-limit identity via X-Forwarded-For.
+  if (trustProxy === true || trustProxy === "true")
+    throw new Error(
+      "TRUST_PROXY must list trusted IPs/subnets, not trust every proxy.",
+    );
+  app.set("trust proxy", trustProxy === "false" ? false : trustProxy);
 
   // Before every route, so the manifest endpoint and SSR both get headers.
   app.use(securityHeadersMiddleware({ isProd: production }));
@@ -130,6 +137,9 @@ export async function createServer({
   return { app, server };
 }
 
-if (process.env.NODE_ENV !== "test") {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   createServer();
 }

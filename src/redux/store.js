@@ -14,6 +14,8 @@ import {
   REGISTER,
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
+import { queryClient } from "../lib/queryClient";
+import { sessionCacheMiddleware } from "../lib/sessionCache";
 
 export const persistConfig = {
   key: "root",
@@ -36,7 +38,12 @@ export const rootReducer = combineReducers({
   wallet: walletReducer,
 });
 
-export function createAppStore({ preloadedState, persist = false } = {}) {
+/** @param {{ preloadedState?: ReturnType<typeof rootReducer>, persist?: boolean, queryCache?: import("@tanstack/react-query").QueryClient }} options */
+export function createAppStore({
+  preloadedState,
+  persist = false,
+  queryCache,
+} = {}) {
   const reducer = persist
     ? persistReducer(persistConfig, rootReducer)
     : rootReducer;
@@ -49,12 +56,15 @@ export function createAppStore({ preloadedState, persist = false } = {}) {
         serializableCheck: {
           ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         },
-      }),
+      }).concat(queryCache ? [sessionCacheMiddleware(queryCache)] : []),
   });
 }
 
 const isBrowser = typeof window !== "undefined";
 
-export const store = createAppStore({ persist: isBrowser });
+export const store = createAppStore({
+  persist: isBrowser,
+  queryCache: isBrowser ? queryClient : undefined,
+});
 
 export const persistor = isBrowser ? persistStore(store) : null;

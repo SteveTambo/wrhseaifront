@@ -1,5 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useQuery } from "@tanstack/react-query";
+import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -8,7 +9,7 @@ import { fetchMyStoreProfile } from "../../../api/storeProfileApi";
 
 export function useSavedStoreSession() {
   return useQuery({
-    queryKey: ["saved-store-session"],
+    queryKey: useAccountQueryKey(["saved-store-session"]),
     queryFn: fetchMySavedTenantApiKey,
     retry: false,
   });
@@ -16,7 +17,7 @@ export function useSavedStoreSession() {
 
 export function useOnboardingData(tenantSlug) {
   return useQuery({
-    queryKey: ["store-onboarding", tenantSlug],
+    queryKey: useAccountQueryKey(["store-onboarding", tenantSlug]),
     queryFn: async () => {
       const [store, categories] = await Promise.all([
         fetchMyStoreProfile(),

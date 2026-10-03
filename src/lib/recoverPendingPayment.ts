@@ -1,6 +1,6 @@
 import type { Connection } from "@solana/web3.js";
 import { makePaymentsRequest } from "../makePaymentsRequest";
-import { getSolanaClusterConfig } from "./solanaCluster";
+import { createSolanaConnection } from "./solanaConnection";
 import { clearPendingPayment, readPendingPayment } from "./pendingPayment";
 import { verifyPaymentWithRetry } from "./verifyPaymentWithRetry";
 
@@ -75,12 +75,7 @@ export async function recoverPendingPayment(
     if (serviceStatus !== "created" && serviceStatus !== "not-found")
       return "pending";
 
-    const rpc =
-      connection ??
-      new (await import("@solana/web3.js")).Connection(
-        getSolanaClusterConfig().rpc,
-        "confirmed",
-      );
+    const rpc = connection ?? (await createSolanaConnection());
     const response = await rpc.getSignatureStatuses([payment.signature], {
       searchTransactionHistory: true,
     });

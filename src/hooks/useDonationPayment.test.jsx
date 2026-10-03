@@ -35,6 +35,8 @@ vi.mock("../walletProviders", () => ({
 vi.mock("@solana/web3.js", () => ({
   Connection: vi.fn(() => mocks.connection),
   Transaction: { from: mocks.transaction },
+  // signSendConfirm matches the class; like the real one, its name is "Error".
+  SendTransactionError: class SendTransactionError extends Error {},
 }));
 
 import useDonationPayment from "./useDonationPayment";
@@ -60,9 +62,12 @@ function setupPayment() {
     signTransaction: vi.fn(async (transaction) => transaction),
   });
   mocks.transaction.mockImplementation(() => ({
+    signature: new Uint8Array(64).fill(1),
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
-  mocks.connection.sendRawTransaction.mockResolvedValue("donation-signature");
+  mocks.connection.sendRawTransaction.mockResolvedValue(
+    "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+  );
   mocks.connection.confirmTransaction.mockResolvedValue({
     value: { err: null },
   });
@@ -116,16 +121,22 @@ describe("useDonationPayment", () => {
     expect(mocks.post).toHaveBeenNthCalledWith(
       2,
       "/webthree/verify-payment",
-      expect.objectContaining({ signature: "donation-signature" }),
+      expect.objectContaining({
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      }),
     );
     expect(mocks.recordOrder).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "donation",
         amountUsdc: 12.5,
-        txSignature: "donation-signature",
+        txSignature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       }),
     );
-    expect(result.current.txSignature).toBe("donation-signature");
+    expect(result.current.txSignature).toBe(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
   });
 
   it("preserves a paid donation for retry when recording fails", async () => {
@@ -135,13 +146,16 @@ describe("useDonationPayment", () => {
     await act(async () => result.current.pay(walletAddress));
     await waitFor(() => expect(result.current.pendingRecord).not.toBeNull());
 
-    expect(result.current.txSignature).toBe("donation-signature");
+    expect(result.current.txSignature).toBe(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
     // The API's settlement consumer records it, so closing is safe.
     expect(result.current.error).toMatch(/recorded automatically/i);
     expect(result.current.error).toMatch(/Do not pay again/);
     expect(result.current.pendingRecord).toEqual(
       expect.objectContaining({
-        txSignature: "donation-signature",
+        txSignature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         checkoutToken: "private-checkout-token",
       }),
     );

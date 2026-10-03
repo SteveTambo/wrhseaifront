@@ -13,6 +13,19 @@ function json(route, body, status = 200) {
   });
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === "http://127.0.0.1:4173") return route.continue();
+    if (
+      ["http://127.0.0.1:1337", "http://127.0.0.1:1338"].includes(url.origin) &&
+      url.pathname.startsWith("/api/")
+    )
+      return json(route, { data: [] });
+    return route.abort();
+  });
+});
+
 // The handlers every page needs so nothing waits on a dead backend.
 async function stubCommonApi(page) {
   await page.route("**/api/**", async (route) => {
@@ -64,8 +77,13 @@ test("a signed-out visitor is sent to /login from a protected page", async ({
 test("the mailing-list form reports the real result", async ({ page }) => {
   await stubCommonApi(page);
   let attempts = 0;
-  await page.route("**/api/contact", (route) => {
+  await page.route("**/api/newsletter", (route) => {
     attempts += 1;
+    expect(route.request().postDataJSON()).toMatchObject({
+      email: "fan@example.com",
+      source: "mailing-list-form",
+      consent: true,
+    });
     return attempts === 1
       ? json(route, { message: "Enter a valid email address" }, 400)
       : json(route, { message: "Thanks" });
@@ -79,7 +97,10 @@ test("the mailing-list form reports the real result", async ({ page }) => {
   await expect(page.getByText("Successfully joined")).toHaveCount(0);
 
   await page.getByRole("button", { name: "JOIN US" }).click();
-  await expect(page.getByText("Successfully joined our mailing list!")).toBeVisible();
+  await expect(
+    page.getByText("Successfully joined our mailing list!"),
+  ).toBeVisible();
+  expect(attempts).toBe(2);
 });
 
 test("the wallet address is kept for the tab only, never in localStorage", async ({
@@ -103,7 +124,11 @@ test("the wallet address is kept for the tab only, never in localStorage", async
   // The balance lookup is not what is under test.
   await page.route("https://solana-mainnet.g.alchemy.com/**", (route) => {
     const body = route.request().postDataJSON?.() || {};
-    return json(route, { jsonrpc: "2.0", id: body.id ?? 1, result: { context: { slot: 1 }, value: [] } });
+    return json(route, {
+      jsonrpc: "2.0",
+      id: body.id ?? 1,
+      result: { context: { slot: 1 }, value: [] },
+    });
   });
 
   await page.goto("/");
@@ -114,19 +139,24 @@ test("the wallet address is kept for the tab only, never in localStorage", async
     .toBe(WALLET);
 
   const persisted = await page.evaluate(() =>
-    Object.entries(localStorage).filter(([, value]) => String(value).includes("7xKXtg2CW87d97")),
+    Object.entries(localStorage).filter(([, value]) =>
+      String(value).includes("7xKXtg2CW87d97"),
+    ),
   );
   expect(persisted).toEqual([]);
 });
 
-test("a signed-in merchant stays signed in across a reload", async ({ page }) => {
+test("a signed-in merchant stays signed in across a reload", async ({
+  page,
+}) => {
   const user = { id: "u1", username: "merchant", email: "m@example.com" };
   // The API host only: "**/api/**" would also catch Vite's /src/api/*.ts.
   await page.route("http://127.0.0.1:1337/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/country")) return json(route, { country_code: "KE" });
     if (path.endsWith("/areas")) return json(route, { data: [] });
-    if (path.endsWith("/auth/login")) return json(route, { message: "Code sent" });
+    if (path.endsWith("/auth/login"))
+      return json(route, { message: "Code sent" });
     if (path.endsWith("/auth/verify-login")) return json(route, user);
     if (path.endsWith("/account/me")) return json(route, user);
     return json(route, { data: [] });

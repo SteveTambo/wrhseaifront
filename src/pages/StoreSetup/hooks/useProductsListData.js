@@ -1,5 +1,6 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useQuery } from "@tanstack/react-query";
+import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import { fetchTeamMembers } from "../../../api/accountApi";
 import {
   fetchMyProducts,
@@ -11,9 +12,11 @@ export const PRODUCTS_PAGE_SIZE = 30;
 
 export function useProductsListData(search = "") {
   return useQuery({
-    queryKey: search
-      ? ["merchant-products-overview", search]
-      : ["merchant-products-overview"],
+    queryKey: useAccountQueryKey(
+      search
+        ? ["merchant-products-overview", search]
+        : ["merchant-products-overview"],
+    ),
     queryFn: async () => {
       const params = { pageSize: PRODUCTS_PAGE_SIZE, search };
       const [ownedResult, sharedResult, sharedByMeResult, teamResult] =

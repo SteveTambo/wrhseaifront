@@ -302,6 +302,7 @@ export default function useDonationPayment({
         provider,
         serializedTransaction,
         {
+          onRejected: () => clearPendingPayment("donation"),
           onSignature: (signature, latestBlockhash) =>
             savePendingPayment("donation", {
               intentId: currentIntentId,

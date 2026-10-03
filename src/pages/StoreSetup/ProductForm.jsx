@@ -6,7 +6,7 @@ import {
   IconArrowRight,
 } from "./ProductFormIcons";
 import { config } from "../../config";
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useReducer, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Dialog from "@mui/material/Dialog";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -101,10 +101,7 @@ const ProductForm = () => {
   // can't be saved while a photo is still uploading.
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Create mode only. Regenerated after a failed submit; see handleSubmit.
-  const [idempotencyKey, setIdempotencyKey] = useState(() =>
-    crypto.randomUUID(),
-  );
+  const creationAttempt = useRef(null);
 
   // Fallback in case Cloudinary's close event is missed, so the submit
   // button can't stay disabled.
@@ -328,7 +325,11 @@ const ProductForm = () => {
           quantity: savedProduct.quantity ?? fields.quantity,
         });
       } else {
-        await createProduct(fields, idempotencyKey);
+        const fingerprint = JSON.stringify(fields);
+        if (creationAttempt.current?.fingerprint !== fingerprint) {
+          creationAttempt.current = { fingerprint, key: crypto.randomUUID() };
+        }
+        await createProduct(fields, creationAttempt.current.key);
       }
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       await queryClient.invalidateQueries({
@@ -341,10 +342,17 @@ const ProductForm = () => {
         err?.response?.data?.message ||
           `Could not ${isEditMode ? "update" : "create"} this product.`,
       );
-      // The failed request may still have succeeded server-side. Reusing its
-      // key would make a corrected resubmit return the original product and
-      // drop the edit, so start a new attempt. The cost is a rare duplicate.
-      if (!isEditMode) setIdempotencyKey(crypto.randomUUID());
+      // A timeout/5xx may follow a committed creation. Identical retries keep
+      // their key; a corrected payload gets a new key on the next submission.
+      if (
+        !isEditMode &&
+        err?.response?.status >= 400 &&
+        err.response.status < 500 &&
+        err.response.status !== 408 &&
+        err.response.status !== 429
+      ) {
+        creationAttempt.current = null;
+      }
     } finally {
       setIsSubmitting(false);
     }

@@ -517,6 +517,7 @@ export default function usePaymentFlow() {
         provider,
         serializedTransaction,
         {
+          onRejected: () => clearPendingPayment("checkout"),
           onSignature: (
             /** @type {string} */ signature,
             /** @type {{lastValidBlockHeight: number}} */ latestBlockhash,

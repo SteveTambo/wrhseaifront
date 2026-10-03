@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // storeManifest: the manifest a pinned storefront is installed from.
 //
 // Two things are being pinned down here. One is the behaviour: start_url

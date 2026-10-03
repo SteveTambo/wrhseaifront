@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import CircularProgress from "@mui/material/CircularProgress";

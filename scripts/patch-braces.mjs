@@ -99,9 +99,7 @@ function patch() {
     }
   }
   verifyBracesMitigation();
-  console.log(
-    "braces 3.0.3: local depth mitigation verified (upstream remains unpatched).",
-  );
+  console.log("braces 3.0.3: local depth mitigation verified.");
 }
 
 if (

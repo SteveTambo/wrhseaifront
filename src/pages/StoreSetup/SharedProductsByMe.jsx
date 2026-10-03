@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { formatUsdc } from "../../lib/money";

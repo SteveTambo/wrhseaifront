@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 const patchProductList = (products, productId, changes) => {
   if (products?.pages) {
     return {

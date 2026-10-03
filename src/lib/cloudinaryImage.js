@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Adds a resize transform to Cloudinary URLs so a 3000px upload isn't sent
 // to a 200px card. Non-Cloudinary URLs (pasted by merchants) are returned
 // unchanged.

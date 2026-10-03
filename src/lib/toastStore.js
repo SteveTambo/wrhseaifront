@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { useSyncExternalStore } from "react";
 
 // Tiny toast queue. A module-level array exposed through

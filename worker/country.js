@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Cloudflare supplies geolocation; never trust a browser-supplied country header.
 export function countryResponse(request) {
   const country = request.cf?.country;

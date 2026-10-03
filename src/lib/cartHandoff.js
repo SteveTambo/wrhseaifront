@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // Carries the cart into a wallet's in-app browser. "Open in Phantom/Solflare"
 // reopens the current page there (walletProviders.js), but that browser has
 // its own storage, so the cart built in Safari or Chrome was left behind.

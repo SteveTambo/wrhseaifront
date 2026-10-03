@@ -1,4 +1,3 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
 
 // A confirmed-commitment connection to the configured RPC. @solana/web3.js

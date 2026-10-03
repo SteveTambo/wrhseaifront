@@ -83,6 +83,7 @@ describe("Cloudflare worker", () => {
   });
 
   it("turns unexpected SSR failures into a safe 500 response", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     render.mockRejectedValueOnce(new Error("secret stack"));
     const { default: worker } = await import("./index.js");
 
@@ -92,5 +93,16 @@ describe("Cloudflare worker", () => {
 
     expect(response.status).toBe(500);
     expect(await response.text()).toBe("Internal Server Error");
+    const event = JSON.parse(log.mock.calls[0][0]);
+    expect(event).toMatchObject({
+      event: "worker_request_failed",
+      routeClass: "ssr",
+      method: "GET",
+      errorType: "Error",
+    });
+    expect(response.headers.get("X-Request-Id")).toBe(event.requestId);
+    expect(log.mock.calls[0][0]).not.toContain("secret stack");
+    expect(log.mock.calls[0][0]).not.toContain("/store/broken");
+    log.mockRestore();
   });
 });

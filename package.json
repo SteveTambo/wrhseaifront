@@ -13,7 +13,7 @@
     "prebuild": "node scripts/validate-env.mjs --mode=production",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist/server && node scripts/generate-sitemap.mjs && node scripts/copy-ssr-template.mjs && node scripts/prerender.mjs",
     "prerender": "node scripts/prerender.mjs",
-    "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint src worker scripts tests/e2e server.js server.test.js vite.config.js playwright.config.js eslint.config.js stylelint.config.mjs capacitor.config.ts --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "preserve": "node scripts/validate-env.mjs --mode=production",
     "serve": "node server.js",
@@ -23,14 +23,17 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "cap:sync": "vite build && node scripts/strip-native-downloads.mjs && cap sync android",
     "check:catalog-generation": "node scripts/check-catalog-generation.mjs",
-    "deploy": "npm run lint && npm run typecheck && npm run lint:styles && npm test && npm run audit:ci && npm run build && npm run check:catalog-generation && npm run check:security-headers && npm run check:bundle && npx wrangler deploy",
+    "deploy": "npm run lint && npm run typecheck && npm run check:type-suppressions && npm run lint:styles && npm run test:coverage && npm run audit:ci && npm run build && npm run check:catalog-generation && npm run check:security-headers && npm run check:bundle && npx wrangler deploy",
     "audit:ci": "node scripts/audit-gate.mjs",
     "lint:styles": "node scripts/lint-styles.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
     "test:e2e": "playwright test",
-    "test:e2e:install": "playwright install chromium"
+    "test:e2e:install": "playwright install chromium",
+    "postinstall": "node scripts/patch-braces.mjs",
+    "patch:dependencies": "node scripts/patch-braces.mjs",
+    "check:type-suppressions": "node scripts/check-type-suppressions.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -55,6 +58,7 @@
     "@solana/web3.js": "^1.98.4",
     "@tanstack/react-query": "^5.103.1",
     "axios": "^1.16.0",
+    "bs58": "^6.0.0",
     "buffer": "^6.0.3",
     "compression": "^1.8.1",
     "dotenv": "^17.4.2",
@@ -79,6 +83,7 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@types/express": "^5.0.6",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
     "@vitejs/plugin-react": "^4.0.0",
@@ -100,6 +105,7 @@
     "stylelint": "^17.15.0",
     "stylelint-scss": "^7.3.0",
     "typescript": "^5.7.3",
+    "typescript-eslint": "^8.71.0",
     "vite": "^6.4.3",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^2.1.9",
@@ -109,14 +115,15 @@
     "node": ">=22.0.0"
   },
   "lint-staged": {
-    "src/**/*.{js,jsx}": [
+    "{src,worker,scripts,tests/e2e}/**/*.{js,jsx,mjs,ts,tsx}": [
       "eslint --max-warnings 0",
       "prettier --write"
     ],
-    "{worker/*.js,server.js,vite.config.js,eslint.config.js}": [
+    "{server.js,server.test.js,vite.config.js,playwright.config.js,eslint.config.js,stylelint.config.mjs,capacitor.config.ts}": [
+      "eslint --max-warnings 0",
       "prettier --write"
     ],
-    "*.{mjs,ts,scss,json,md,yml}": [
+    "*.{scss,json,md,yml}": [
       "prettier --write"
     ]
   }

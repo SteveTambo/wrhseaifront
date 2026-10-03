@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // Keep browser + Vite startup within the capacity of small CI hosts.
+  workers: 2,
   reporter: "line",
   use: {
     baseURL: "http://127.0.0.1:4173",
@@ -24,8 +26,7 @@ export default defineConfig({
         "http://127.0.0.1:1337/api/webthree/create-payment-intent",
       VITE_PAYMENTS_API_URL: "http://127.0.0.1:1338/api",
       VITE_SOLANA_CLUSTER: "mainnet",
-      VITE_SOLANA_RPC:
-        "https://solana-mainnet.g.alchemy.com/v2/alch_A4zjtlnuzF3aMUYIyKxvb",
+      VITE_SOLANA_RPC: "https://solana-mainnet.g.alchemy.com/v2/e2e",
       VITE_USDC_MINT_ADDRESS: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       VITE_HBX_MINT_ADDRESS: "HUYpjVt3CLaLzU7vonS4mRCP3RQ312c6SigjdESHpaJP",
       VITE_PUBLIC_SITE_URL: "http://127.0.0.1:4173",

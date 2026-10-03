@@ -1,19 +1,20 @@
 // @ts-nocheck -- Existing JS/JSX pending incremental type migration.
 import { useQuery } from "@tanstack/react-query";
+import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import { fetchAccount, fetchTeamMembersPage } from "../../../api/accountApi";
 import { fetchMyProducts } from "../../../api/storeApi";
 
 export function useAccountProfileData() {
   return useQuery({
-    queryKey: ["account-profile"],
-    queryFn: fetchAccount,
+    queryKey: useAccountQueryKey(["account-profile"]),
+    queryFn: ({ signal }) => fetchAccount({ signal }),
     retry: false,
   });
 }
 
 export function useTeamData({ enabled, page, productId }) {
   const members = useQuery({
-    queryKey: ["team-members", { page, productId }],
+    queryKey: useAccountQueryKey(["team-members", { page, productId }]),
     queryFn: () =>
       fetchTeamMembersPage({
         page,
@@ -24,7 +25,7 @@ export function useTeamData({ enabled, page, productId }) {
     retry: false,
   });
   const products = useQuery({
-    queryKey: ["team-products"],
+    queryKey: useAccountQueryKey(["team-products"]),
     queryFn: fetchMyProducts,
     enabled,
     retry: false,

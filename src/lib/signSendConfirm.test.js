@@ -2,14 +2,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const transactionFrom = vi.hoisted(() => vi.fn());
+// Like the real class, its `name` stays "Error"; code must match the class.
 vi.mock("@solana/web3.js", () => ({
   Transaction: { from: transactionFrom },
+  SendTransactionError: class SendTransactionError extends Error {},
 }));
+import { SendTransactionError } from "@solana/web3.js";
 
 import { signSendConfirm } from "./signSendConfirm";
 
 function makeTransaction() {
-  return { serialize: () => new Uint8Array([1]), recentBlockhash: null };
+  return {
+    signature: new Uint8Array(64).fill(1),
+    serialize: () => new Uint8Array([1]),
+    recentBlockhash: null,
+  };
 }
 
 beforeEach(() => {
@@ -18,13 +25,111 @@ beforeEach(() => {
 });
 
 describe("signSendConfirm", () => {
+  const freshBlockhash = { blockhash: "fresh", lastValidBlockHeight: 42 };
+  const approve = { signTransaction: async (transaction) => transaction };
+
+  it("clears the saved payment when the node definitively rejects it, and never resends", async () => {
+    const order = [];
+    const onSignature = vi.fn(() => order.push("saved"));
+    const onRejected = vi.fn(() => order.push("rejected"));
+    const rejection = new SendTransactionError(
+      "Transaction simulation failed: custom program error: 0x1",
+    );
+    const connection = {
+      getLatestBlockhash: vi.fn().mockResolvedValue(freshBlockhash),
+      sendRawTransaction: vi.fn().mockRejectedValue(rejection),
+    };
+    await expect(
+      signSendConfirm(connection, approve, "dHhy", { onSignature, onRejected }),
+    ).rejects.toBe(rejection);
+    // Saved before the send, cleared after the refusal, so the buyer can retry.
+    expect(order).toEqual(["saved", "rejected"]);
+    expect(connection.sendRawTransaction).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the saved payment when the failure is only a lost connection", async () => {
+    const onRejected = vi.fn();
+    const connection = {
+      getLatestBlockhash: vi.fn().mockResolvedValue(freshBlockhash),
+      sendRawTransaction: vi
+        .fn()
+        .mockRejectedValue(new TypeError("Failed to fetch")),
+    };
+    const result = await signSendConfirm(connection, approve, "dHhy", {
+      onRejected,
+    });
+    expect(result.confirmed).toBe(false);
+    expect(onRejected).not.toHaveBeenCalled();
+  });
+
+  it("reconciles the signed transaction's own signature when the RPC returns another", async () => {
+    const onSignature = vi.fn();
+    const connection = {
+      getLatestBlockhash: vi.fn().mockResolvedValue(freshBlockhash),
+      sendRawTransaction: vi.fn().mockResolvedValue("a-different-signature"),
+    };
+    const result = await signSendConfirm(connection, approve, "dHhy", {
+      onSignature,
+    });
+    expect(result.confirmed).toBe(false);
+    expect(result.signature).toBe(onSignature.mock.calls[0][0]);
+    expect(result.signature).not.toBe("a-different-signature");
+  });
+
+  it("persists the embedded signature before broadcasting and retains it after a lost response", async () => {
+    const onSignature = vi.fn();
+    const connection = {
+      getLatestBlockhash: vi
+        .fn()
+        .mockResolvedValue({ blockhash: "fresh", lastValidBlockHeight: 42 }),
+      sendRawTransaction: vi.fn(async () => {
+        expect(onSignature).toHaveBeenCalledOnce();
+        throw new TypeError("Failed to fetch");
+      }),
+      confirmTransaction: vi.fn(),
+    };
+    const result = await signSendConfirm(
+      connection,
+      { signTransaction: async (transaction) => transaction },
+      "dHhy",
+      { onSignature },
+    );
+    expect(result).toMatchObject({
+      signature: onSignature.mock.calls[0][0],
+      confirmed: false,
+    });
+    expect(connection.sendRawTransaction).toHaveBeenCalledOnce();
+    expect(connection.getLatestBlockhash).toHaveBeenCalledOnce();
+  });
+
+  it("does not broadcast if the wallet supplied no signature", async () => {
+    transactionFrom.mockReturnValue({ serialize: () => new Uint8Array([1]) });
+    const connection = {
+      getLatestBlockhash: vi
+        .fn()
+        .mockResolvedValue({ blockhash: "fresh", lastValidBlockHeight: 42 }),
+      sendRawTransaction: vi.fn(),
+    };
+    await expect(
+      signSendConfirm(
+        connection,
+        { signTransaction: async (transaction) => transaction },
+        "dHhy",
+      ),
+    ).rejects.toThrow("no transaction signature");
+    expect(connection.sendRawTransaction).not.toHaveBeenCalled();
+  });
   it("uses the blockhash strategy and checks a confirmed result", async () => {
     const connection = {
       getLatestBlockhash: vi.fn().mockResolvedValue({
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-1"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi.fn().mockResolvedValue({ value: { err: null } }),
     };
     const provider = {
@@ -33,10 +138,15 @@ describe("signSendConfirm", () => {
 
     const result = await signSendConfirm(connection, provider, "dHhy");
 
-    expect(result).toEqual({ signature: "sig-1", confirmed: true });
+    expect(result).toEqual({
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      confirmed: true,
+    });
     expect(connection.confirmTransaction).toHaveBeenCalledWith(
       {
-        signature: "sig-1",
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       },
@@ -54,7 +164,11 @@ describe("signSendConfirm", () => {
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-timeout"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi
         .fn()
         .mockRejectedValue(
@@ -74,15 +188,19 @@ describe("signSendConfirm", () => {
     );
 
     expect(result).toMatchObject({
-      signature: "sig-timeout",
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: false,
     });
     expect(connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
-    expect(onSignature).toHaveBeenCalledWith("sig-timeout", {
-      blockhash: "fresh-blockhash",
-      lastValidBlockHeight: 42,
-    });
+    expect(onSignature).toHaveBeenCalledWith(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      {
+        blockhash: "fresh-blockhash",
+        lastValidBlockHeight: 42,
+      },
+    );
   });
 
   it("bounds an RPC confirmation call that never resolves", async () => {
@@ -91,7 +209,11 @@ describe("signSendConfirm", () => {
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-pending"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi.fn(() => new Promise(() => {})),
       getSignatureStatuses: vi.fn().mockResolvedValue({ value: [null] }),
     };
@@ -103,7 +225,8 @@ describe("signSendConfirm", () => {
     );
 
     expect(result).toMatchObject({
-      signature: "sig-pending",
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: false,
     });
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
@@ -116,7 +239,11 @@ describe("signSendConfirm", () => {
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-failed"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi.fn().mockResolvedValue({
         value: { err: { InstructionError: [0, "Custom"] } },
       }),
@@ -139,7 +266,11 @@ describe("signSendConfirm", () => {
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-late-confirmed"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi.fn().mockRejectedValue(new Error("RPC timeout")),
       getSignatureStatuses: vi.fn().mockResolvedValue({
         value: [{ err: null, confirmationStatus: "confirmed" }],
@@ -153,7 +284,8 @@ describe("signSendConfirm", () => {
     );
 
     expect(result).toEqual({
-      signature: "sig-late-confirmed",
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
       confirmed: true,
     });
     expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(1);
@@ -165,7 +297,11 @@ describe("signSendConfirm", () => {
         blockhash: "fresh-blockhash",
         lastValidBlockHeight: 42,
       }),
-      sendRawTransaction: vi.fn().mockResolvedValue("sig-status-error"),
+      sendRawTransaction: vi
+        .fn()
+        .mockResolvedValue(
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+        ),
       confirmTransaction: vi.fn().mockRejectedValue(new Error("RPC timeout")),
       getSignatureStatuses: vi.fn().mockResolvedValue({
         value: [{ err: { InstructionError: [0, "Custom"] } }],

@@ -38,6 +38,7 @@ function tooManyRequests(retryAfterSeconds, request) {
 
 export default {
   async fetch(request) {
+    const requestId = crypto.randomUUID();
     // Set by Cloudflare itself, so more reliable than X-Forwarded-For.
     const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
 
@@ -110,11 +111,31 @@ export default {
     } catch (err) {
       // Unlike server.js (a local dev server), don't leak the stack trace to
       // a public response.
-      console.error(err.stack || err);
+      const pathname = new URL(request.url).pathname;
+      const routeClass = pathname.startsWith("/muse/")
+        ? "muse"
+        : pathname === STORE_MANIFEST_PATH
+          ? "manifest"
+          : pathname === "/api/country"
+            ? "country"
+            : "ssr";
+      // No raw URL, IP, wallet, ticket or reset token leaves the request boundary.
+      console.error(
+        JSON.stringify({
+          event: "worker_request_failed",
+          requestId,
+          routeClass,
+          method: request.method,
+          errorType: err?.name || "Error",
+        }),
+      );
       return applySecurityHeaders(
         new Response("Internal Server Error", {
           status: 500,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "X-Request-Id": requestId,
+          },
         }),
         { request },
       );

@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
+import { createAppStore } from "../redux/store";
+import { logout, setCredentials, refreshCredentials } from "../redux/authSlice";
+
+const user = { id: "a", username: "Alice", email: "a@example.com" };
+
+describe("account cache isolation", () => {
+  it("removes private caches on logout while preserving public catalog data", () => {
+    const client = new QueryClient();
+    const store = createAppStore({ queryCache: client });
+    store.dispatch(setCredentials({ user }));
+    client.setQueryData(["account-profile", { accountId: "a" }], user);
+    client.setQueryData(["merchant-products-overview"], [{ id: 1 }]);
+    client.setQueryData(["areas"], [{ slug: "food" }]);
+    store.dispatch(logout());
+    expect(
+      client.getQueryCache().findAll({ queryKey: ["account-profile"] }),
+    ).toHaveLength(0);
+    expect(client.getQueryData(["merchant-products-overview"])).toBeUndefined();
+    expect(client.getQueryData(["areas"])).toEqual([{ slug: "food" }]);
+  });
+
+  it("cancels outstanding reads when changing accounts", async () => {
+    const client = new QueryClient();
+    const store = createAppStore({ queryCache: client });
+    store.dispatch(setCredentials({ user }));
+    /** @type {(value: unknown) => void} */
+    let finish = () => {};
+    const pending = client
+      .fetchQuery({
+        queryKey: ["merchant-products-overview", { accountId: "a" }],
+        queryFn: () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      })
+      .catch(() => undefined);
+    store.dispatch(setCredentials({ user: { ...user, id: "b" } }));
+    finish([{ title: "Alice's private product" }]);
+    await pending;
+    expect(
+      client
+        .getQueryCache()
+        .findAll({ queryKey: ["merchant-products-overview"] }),
+    ).toHaveLength(0);
+  });
+
+  it("ignores background profile replies after logout or account replacement", () => {
+    const store = createAppStore();
+    store.dispatch(setCredentials({ user }));
+    store.dispatch(logout());
+    store.dispatch(refreshCredentials({ user, expectedUserId: "a" }));
+    expect(store.getState().auth.user).toBeNull();
+    store.dispatch(setCredentials({ user: { ...user, id: "b" } }));
+    store.dispatch(refreshCredentials({ user, expectedUserId: "a" }));
+    expect(store.getState().auth.user?.id).toBe("b");
+  });
+});

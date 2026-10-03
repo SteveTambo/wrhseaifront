@@ -4,6 +4,11 @@
 // entry has a reason; remove it once a fix exists. Moderate and low never
 // fail.
 import { execSync } from "node:child_process";
+import { verifyBracesMitigation } from "./patch-braces.mjs";
+
+// This is a locally patched advisory, not an unmitigated exception. Fail closed
+// if install scripts were bypassed or a dependency upgrade invalidated the patch.
+verifyBracesMitigation();
 
 const SOLANA =
   "bigint-buffer has no patched release, and npm's only suggested fix is @solana/spl-token 0.1.8, a 2021 " +
@@ -21,6 +26,10 @@ const ACCEPTED = new Map([
   ["GHSA-c27g-q93r-2cwf", DEV_TOOLING],
   ["GHSA-fx2h-pf6j-xcff", DEV_TOOLING],
   ["GHSA-5xrq-8626-4rwp", DEV_TOOLING],
+  [
+    "GHSA-vfj7-8cjw-p6xm",
+    "Locally mitigated by scripts/patch-braces.mjs; upstream 3.0.3 has no fix. Owner: frontend maintainers. Review by 2026-11-03.",
+  ],
 ]);
 
 let raw;
@@ -65,6 +74,9 @@ for (const v of vulnerabilities) {
   const note = isAccepted(v) ? " (accepted)" : "";
   console.log(`${v.severity.padEnd(9)} ${v.name}${note}: ${title(v)}`);
 }
+console.log(
+  "GHSA-vfj7-8cjw-p6xm: local depth guards and adversarial regression probes verified; upstream advisory remains open.",
+);
 
 const blocking = vulnerabilities.filter(
   (v) => ["high", "critical"].includes(v.severity) && !isAccepted(v),

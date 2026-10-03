@@ -22,7 +22,7 @@ import {
   removeTeamMember,
 } from "../../api/accountApi";
 import { fetchMyProducts } from "../../api/storeApi";
-import { setCredentials, logout } from "../../redux/authSlice";
+import { refreshCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 import "./Profile.scss";
@@ -80,7 +80,12 @@ const Profile = () => {
   const [runProfileUpdate, profileAction] = useAsyncAction(
     async ({ username }) => {
       const updated = await updateAccount({ username });
-      dispatch(setCredentials({ user: { ...currentUser, ...updated } }));
+      dispatch(
+        refreshCredentials({
+          user: { ...currentUser, ...updated },
+          expectedUserId: currentUser.id,
+        }),
+      );
       return "Profile updated.";
     },
     { fallback: "Could not update your profile. Please try again." },
@@ -212,7 +217,9 @@ const Profile = () => {
           form: { username: data.username, email: data.email },
         });
         // Update the cached copy so newer fields (like isAdmin) appear.
-        dispatch(setCredentials({ user: data }));
+        dispatch(
+          refreshCredentials({ user: data, expectedUserId: currentUser.id }),
+        );
       })
       .catch(() => {
         // Keep the cached copy on failure.
@@ -481,8 +488,9 @@ const Profile = () => {
             rewardPoints={currentUser?.rewardPoints ?? 0}
             onRewardsClaimed={(result) =>
               dispatch(
-                setCredentials({
+                refreshCredentials({
                   user: { ...currentUser, rewardPoints: result.rewardPoints },
+                  expectedUserId: currentUser.id,
                 }),
               )
             }

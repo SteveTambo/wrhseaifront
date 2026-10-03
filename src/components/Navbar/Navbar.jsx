@@ -24,7 +24,7 @@ import {
   selectIsAuthenticated,
   selectCurrentUser,
   logout,
-  setCredentials,
+  refreshCredentials,
 } from "../../redux/authSlice";
 import { logout as logoutRequest } from "../../api/authApi";
 import { fetchAccount } from "../../api/accountApi";
@@ -35,6 +35,7 @@ import useBackButton from "../../hooks/useBackButton";
 import WalletDialog from "./WalletDialog";
 import SearchPanel from "../SearchPanel/SearchPanel";
 import useWalletConnection from "../../hooks/useWalletConnection";
+import { useAccountQueryKey } from "../../lib/accountQueryScope";
 
 import "./Navbar.scss";
 import { activateOnKey } from "../../lib/a11y";
@@ -108,15 +109,21 @@ const Navbar = () => {
   // user logged in (like isAdmin) show up. Failures are ignored; this isn't
   // an auth check.
   const accountQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: fetchAccount,
+    queryKey: useAccountQueryKey(["account-profile"]),
+    queryFn: ({ signal }) => fetchAccount({ signal }),
     enabled: persistedStateReady && isAuthenticated,
     retry: false,
   });
+  const currentUserId = currentUser?.id;
   useEffect(() => {
-    if (accountQuery.data)
-      dispatch(setCredentials({ user: accountQuery.data }));
-  }, [accountQuery.data, dispatch]);
+    if (accountQuery.data && currentUserId !== undefined)
+      dispatch(
+        refreshCredentials({
+          user: accountQuery.data,
+          expectedUserId: currentUserId,
+        }),
+      );
+  }, [accountQuery.data, currentUserId, dispatch]);
   const {
     data: areas = [],
     isError: areasFailed,

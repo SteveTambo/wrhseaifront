@@ -120,6 +120,28 @@ const publicFashionStore = {
 };
 
 describe("ProductForm — event stage", () => {
+  it("reuses the creation key after a lost response and rotates it for changed input", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      tenantSlug: "ivana-dev",
+      isPublic: true,
+      areas: [{ id: 1, slug: "fashion", name: "Fashion" }],
+    });
+    mocks.createProduct.mockRejectedValue(new TypeError("Failed to fetch"));
+    const user = userEvent.setup();
+    renderForm();
+    await fillRequired(user);
+    await act(async () => document.querySelector("form").requestSubmit());
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(1));
+    const originalKey = mocks.createProduct.mock.calls[0][1];
+    await act(async () => document.querySelector("form").requestSubmit());
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(2));
+    expect(mocks.createProduct.mock.calls[1][1]).toBe(originalKey);
+    await user.clear(screen.getByLabelText(/title/i));
+    await user.type(screen.getByLabelText(/title/i), "Changed product");
+    await act(async () => document.querySelector("form").requestSubmit());
+    await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(3));
+    expect(mocks.createProduct.mock.calls[2][1]).not.toBe(originalKey);
+  });
   it("sends the ticket stage for a store in the events area", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);

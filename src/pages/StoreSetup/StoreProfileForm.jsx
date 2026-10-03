@@ -26,6 +26,7 @@ import { useOptionalStoreSession } from "./StoreSessionContext";
 import StorePublicationPaymentDialog, {
   PUBLICATION_FEE_USDC,
 } from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
+import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useStoreProfileData } from "./hooks/useStoreProfileData";
 import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
@@ -149,17 +150,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     : null;
 
   const profileDataQuery = useStoreProfileData();
+  const profileQueryKey = useAccountQueryKey(["merchant-store-profile-data"]);
   const queryClient = useQueryClient();
 
   const updateProfileCache = useCallback(
     (saved) => {
-      queryClient.setQueryData(["merchant-store-profile-data"], (current) => ({
+      queryClient.setQueryData(profileQueryKey, (current) => ({
         areas: current?.areas ?? areas,
         store: saved,
         products: current?.products ?? products,
       }));
     },
-    [areas, products, queryClient],
+    [areas, products, queryClient, profileQueryKey],
   );
 
   useEffect(() => {

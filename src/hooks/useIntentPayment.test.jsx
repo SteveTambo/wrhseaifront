@@ -26,6 +26,8 @@ vi.mock("../walletProviders", () => ({
 vi.mock("@solana/web3.js", () => ({
   Connection: vi.fn(() => mocks.connection),
   Transaction: { from: mocks.transaction },
+  // signSendConfirm matches the class; like the real one, its name is "Error".
+  SendTransactionError: class SendTransactionError extends Error {},
 }));
 
 import useIntentPayment from "./useIntentPayment";
@@ -41,9 +43,12 @@ beforeEach(() => {
     .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
     .mockResolvedValueOnce({ data: { success: true } });
   mocks.transaction.mockImplementation(() => ({
+    signature: new Uint8Array(64).fill(1),
     serialize: () => new Uint8Array([1, 2, 3]),
   }));
-  mocks.connection.sendRawTransaction.mockResolvedValue("intent-signature");
+  mocks.connection.sendRawTransaction.mockResolvedValue(
+    "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+  );
   mocks.connection.confirmTransaction.mockResolvedValue({
     value: { err: null },
   });
@@ -69,7 +74,11 @@ describe("useIntentPayment", () => {
       });
     });
 
-    expect(payment).toEqual({ success: true, signature: "intent-signature" });
+    expect(payment).toEqual({
+      success: true,
+      signature:
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    });
     expect(mocks.post).toHaveBeenNthCalledWith(
       1,
       "/webthree/build-payment-transaction",
@@ -78,7 +87,10 @@ describe("useIntentPayment", () => {
     expect(mocks.post).toHaveBeenNthCalledWith(
       2,
       "/webthree/verify-payment",
-      expect.objectContaining({ signature: "intent-signature" }),
+      expect.objectContaining({
+        signature:
+          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+      }),
     );
   });
 

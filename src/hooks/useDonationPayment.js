@@ -303,7 +303,18 @@ export default function useDonationPayment({
         serializedTransaction,
         {
           onRejected: () => clearPendingPayment("donation"),
-          onSignature: (signature, latestBlockhash) =>
+          onSignature: async (signature, latestBlockhash) => {
+            await makePaymentsRequest.post(
+              "/webthree/register-payment-attempt",
+              {
+                intentId: currentIntentId,
+                signature,
+                blockhash: latestBlockhash.blockhash,
+                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                walletAddress,
+                paymentMethod: PAYMENT_METHOD,
+              },
+            );
             savePendingPayment("donation", {
               intentId: currentIntentId,
               signature,
@@ -311,7 +322,8 @@ export default function useDonationPayment({
               checkoutToken,
               walletAddress,
               paymentMethod: PAYMENT_METHOD,
-            }),
+            });
+          },
           onRetry: () =>
             showToast("That approval took a little long. Retrying…", "info"),
         },

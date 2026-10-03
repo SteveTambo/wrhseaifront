@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 // walletProviders: the mobile "Open in <wallet>" fallback.
 //
 // No mobile browser injects a wallet -- not iOS Safari, not an installed

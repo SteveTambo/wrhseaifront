@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { Component } from "react";
 import { captureError } from "../lib/errorTracking";
 import ErrorState from "./ErrorState/ErrorState";

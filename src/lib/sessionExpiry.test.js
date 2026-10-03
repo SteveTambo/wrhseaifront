@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import axios, { AxiosError } from "axios";
 import {

@@ -132,9 +132,8 @@ does not install a browser runtime.
   (`makeRequest` and `writeClient` are aliases of it). Its interceptor order is
   load-bearing: the error normalizer must run before session-expiry detection.
   `src/api/httpClient.test.js` guards this.
-- **Formatting:** Prettier, applied to staged files by the pre-commit hook. The
-  repo predates it, so many files are not yet formatted; touching a file
-  formats it. CI checks changed files only.
+- **Formatting:** Prettier runs on staged files through the pre-commit hook.
+  CI checks changed files only.
 - **Accessibility:** clickable non-button elements need `role`, `tabIndex` and a
   key handler (`lib/a11y.js`), but prefer a real `<button>`.
 

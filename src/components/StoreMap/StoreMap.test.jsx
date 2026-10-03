@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {

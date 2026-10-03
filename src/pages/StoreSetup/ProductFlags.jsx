@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React from "react";
 import { IconFlag } from "./ProductFormIcons";
 export default function ProductFlags({ form, setChecked, setField }) {

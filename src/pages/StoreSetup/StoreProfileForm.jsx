@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { config } from "../../config";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";

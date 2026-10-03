@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import { makeRequest } from "../makeRequest";
 
 // POST /contact. No login required, since people who can't sign in most

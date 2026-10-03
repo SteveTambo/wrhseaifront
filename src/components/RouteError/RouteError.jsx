@@ -1,4 +1,4 @@
-// @ts-nocheck -- Existing JS/JSX pending incremental type migration.
+// @ts-nocheck
 import React, { useEffect } from "react";
 import { Link, useRouteError } from "react-router-dom";
 import { captureError } from "../../lib/errorTracking";

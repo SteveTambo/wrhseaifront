@@ -2,6 +2,7 @@
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import React, { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import {
@@ -66,6 +67,7 @@ function EntitySection({
   onUpdateImage,
   updatingImageId,
   areas,
+  areasReady,
   onMoveArea,
   movingId,
   recentlyMovedId,
@@ -328,7 +330,7 @@ function EntitySection({
             <Button
               type="submit"
               variant="contained"
-              disabled={creating || !title.trim()}
+              disabled={creating || !title.trim() || (withImage && !areasReady)}
             >
               {creating ? (
                 <CircularProgress size={20} color="inherit" />
@@ -345,14 +347,19 @@ function EntitySection({
 
 // onCategoriesChange lets the setup wizard track whether any category
 // exists without fetching again.
-const CategoriesManager = ({ onCategoriesChange }) => {
+const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
   const { tenantSlug } = useStoreSession();
+  const outletContext = useOutletContext() || {};
+  const onCategoriesChange =
+    wizardCategoriesChanged || outletContext.onCategoriesChange;
 
   const [categories, setCategories] = useState(null);
   const [subCategories, setSubCategories] = useState(null);
   // [] when there's no profile yet or it failed to load; filing is then off
   // and the API decides.
   const [areas, setAreas] = useState(null);
+  const [areasLoading, setAreasLoading] = useState(true);
+  const [areasError, setAreasError] = useState("");
   const [error, setError] = useState(null);
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [creatingSubCategory, setCreatingSubCategory] = useState(false);
@@ -368,13 +375,25 @@ const CategoriesManager = ({ onCategoriesChange }) => {
     fetchMyCategories(tenantSlug).then(setCategories);
   const loadSubCategories = () =>
     fetchMySubCategories(tenantSlug).then(setSubCategories);
-  const loadAreas = () =>
-    fetchMyStoreProfile()
-      // `area` alone is an API still on single-area stores (mid-deploy).
-      .then((store) =>
-        setAreas(store?.areas ?? (store?.area ? [store.area] : [])),
-      )
-      .catch(() => setAreas([]));
+  const loadAreas = () => {
+    setAreasLoading(true);
+    setAreasError("");
+    return (
+      fetchMyStoreProfile()
+        // `area` alone is an API still on single-area stores (mid-deploy).
+        .then((store) =>
+          setAreas(store?.areas ?? (store?.area ? [store.area] : [])),
+        )
+        .catch((err) => {
+          setAreas(null);
+          setAreasError(
+            err?.response?.data?.message || "Could not load your store areas.",
+          );
+          throw err;
+        })
+        .finally(() => setAreasLoading(false))
+    );
+  };
 
   useEffect(() => {
     Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch(
@@ -401,6 +420,15 @@ const CategoriesManager = ({ onCategoriesChange }) => {
       throw err;
     } finally {
       setCreatingCategory(false);
+    }
+  };
+
+  const retryAreas = async () => {
+    setError(null);
+    try {
+      await loadAreas();
+    } catch {
+      // The area error stays visible with a retry action.
     }
   };
 
@@ -505,6 +533,24 @@ const CategoriesManager = ({ onCategoriesChange }) => {
           {error}
         </Alert>
       )}
+      {areasError && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={retryAreas}
+              disabled={areasLoading}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {areasError} Category creation is paused until the area list loads.
+        </Alert>
+      )}
       <EntitySection
         label="Categories"
         itemLabel="category"
@@ -520,6 +566,7 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         onUpdateImage={handleUpdateCategoryImage}
         updatingImageId={updatingCategoryImageId}
         areas={areas}
+        areasReady={!areasLoading && areas !== null}
         onMoveArea={handleMoveCategoryArea}
         movingId={movingCategoryId}
         recentlyMovedId={recentlyMovedCategoryId}
@@ -540,9 +587,11 @@ const CategoriesManager = ({ onCategoriesChange }) => {
         open={Boolean(pendingDelete)}
         title={`Delete this ${pendingDelete?.kind || "item"}?`}
         message={
-          pendingDelete?.title
-            ? `"${pendingDelete.title}" will be removed. Products already filed under it stay in your store, but lose this ${pendingDelete.kind}.`
-            : "This will be removed from your store."
+          pendingDelete?.title && pendingDelete.kind === "category"
+            ? `"${pendingDelete.title}" will be removed. Products assigned only to it will remain visible in the same marketplace area(s), without a category. Products with other categories keep those assignments.`
+            : pendingDelete?.title
+              ? `"${pendingDelete.title}" will be removed. Products already filed under it stay in your store, but lose this ${pendingDelete.kind}.`
+              : "This will be removed from your store."
         }
         confirmLabel="Delete"
         busy={deletingCategoryId !== null || deletingSubCategoryId !== null}

@@ -10,6 +10,7 @@ import React, { useEffect, useReducer, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Dialog from "@mui/material/Dialog";
 import CircularProgress from "@mui/material/CircularProgress";
+import { PublicKey } from "@solana/web3.js";
 import {
   createProduct,
   updateProduct,
@@ -47,6 +48,7 @@ const emptyForm = {
   supplierWallet: "",
   categoryIds: [],
   subCategoryIds: [],
+  areaId: "",
 };
 
 function productFormReducer(state, action) {
@@ -95,6 +97,11 @@ const ProductForm = () => {
   const [wasEventListing, setWasEventListing] = useState(false);
   const [subCategories, setSubCategories] = useState([]);
   const [isLoadingProduct, setIsLoadingProduct] = useState(isEditMode);
+  const [loadedProductId, setLoadedProductId] = useState(null);
+  const [loadedQuantity, setLoadedQuantity] = useState(null);
+  const [loadedAreaId, setLoadedAreaId] = useState(null);
+  const [productLoadError, setProductLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   // Set from UploadWidget's upload-added until success/close, so the form
@@ -169,28 +176,52 @@ const ProductForm = () => {
     );
     isEventListing =
       ticked.length === 0
-        ? wasEventListing
-        : ticked.some((c) => eventsAreaIds.has(c.areaId));
+        ? storeAreas.some(
+            (area) =>
+              area.slug === EVENTS_AREA_SLUG &&
+              String(area.id) === String(form.areaId),
+          ) || wasEventListing
+        : ticked.some(
+            (c) =>
+              eventsAreaIds.has(c.areaId) ||
+              (c.areaId == null &&
+                storeAreas.some((area) => area.slug === EVENTS_AREA_SLUG)),
+          );
   }
 
   useEffect(() => {
-    if (!isEditMode) return;
-    const controller = new AbortController();
-    // The route doesn't remount when :id changes, so show the skeleton again
-    // until the new product loads. Otherwise a submit could send the previous
-    // product's fields against the new id.
+    if (!isEditMode) {
+      setIsLoadingProduct(false);
+      setLoadedProductId(null);
+      setLoadedQuantity(null);
+      setLoadedAreaId(null);
+      setProductLoadError("");
+      dispatchForm({ type: "replace", form: emptyForm });
+      setImages([]);
+      setWasEventListing(false);
+      return;
+    }
+    let cancelled = false;
+    // The route doesn't remount when :id changes. Clear old fields and lock
+    // saving until this exact product has loaded successfully.
     setIsLoadingProduct(true);
+    setLoadedProductId(null);
+    setLoadedQuantity(null);
+    setLoadedAreaId(null);
+    setProductLoadError("");
     setError("");
+    dispatchForm({ type: "replace", form: emptyForm });
+    setImages([]);
+    setWasEventListing(false);
     fetchMyProducts()
       .then((products) => {
         const product = products.find(
           (candidate) => String(candidate.id) === String(id),
         );
         if (!product) throw new Error("Product not found.");
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
         if (product.tenantSlug !== tenantSlug) {
-          setError("You can only edit your own products.");
-          return;
+          throw new Error("You can only edit your own products.");
         }
         dispatchForm({
           type: "replace",
@@ -209,6 +240,7 @@ const ProductForm = () => {
             isNew: !!product.isNew,
             isConsignment: !!product.isConsignment,
             supplierWallet: product.supplierWallet || "",
+            areaId: product.areaId == null ? "" : String(product.areaId),
             categoryIds: (product.categories || []).map((c) => String(c.id)),
             subCategoryIds: (product.subCategories || []).map((s) =>
               String(s.id),
@@ -217,17 +249,24 @@ const ProductForm = () => {
         });
         setImages([product.img, product.img2].filter(Boolean));
         setWasEventListing(Boolean(product.eventStage));
+        setLoadedQuantity(product.quantity ?? null);
+        setLoadedAreaId(product.areaId ?? null);
+        setLoadedProductId(String(id));
       })
       .catch((err) => {
-        if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
-          setError(err.message || "Could not load this product.");
+        if (!cancelled) {
+          const message = err.message || "Could not load this product.";
+          setProductLoadError(message);
+          setError(message);
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setIsLoadingProduct(false);
+        if (!cancelled) setIsLoadingProduct(false);
       });
-    return () => controller.abort();
-  }, [id, isEditMode, tenantSlug]);
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isEditMode, tenantSlug, loadAttempt]);
 
   const setField = (field) => (e) =>
     dispatchForm({ type: "set-field", field, value: e.target.value });
@@ -242,6 +281,10 @@ const ProductForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (isEditMode && loadedProductId !== String(id)) {
+      setError(productLoadError || "Load this product before saving changes.");
+      return;
+    }
 
     if (!e.target.reportValidity()) {
       return;
@@ -274,6 +317,14 @@ const ProductForm = () => {
       setError("A supplier wallet is required for a consignment item.");
       return;
     }
+    if (form.isConsignment) {
+      try {
+        new PublicKey(form.supplierWallet.trim());
+      } catch {
+        setError("Enter a valid Solana supplier wallet address.");
+        return;
+      }
+    }
     if (!form.acceptedPaymentMethods.length) {
       setError("Choose at least one accepted payment method.");
       return;
@@ -282,13 +333,26 @@ const ProductForm = () => {
     setIsSubmitting(true);
     setError("");
 
+    const editedQuantity = form.quantity === "" ? null : Number(form.quantity);
+    const quantityChanged = editedQuantity !== loadedQuantity;
     const fields = isEditMode
       ? {
           price: form.price === "" ? null : Number(form.price),
-          quantity: form.quantity === "" ? null : Number(form.quantity),
+          ...(quantityChanged
+            ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
+            : {}),
           acceptedPaymentMethods: form.acceptedPaymentMethods,
           img: images[0] || null,
           img2: images[1] || null,
+          ...(form.categoryIds.length === 0 &&
+          storeAreas.length > 1 &&
+          form.areaId !== "" &&
+          Number(form.areaId) !== Number(loadedAreaId)
+            ? { areaId: Number(form.areaId) }
+            : {}),
+          ...(form.isConsignment
+            ? { supplierWallet: form.supplierWallet.trim() }
+            : {}),
         }
       : {
           title: form.title,
@@ -315,6 +379,9 @@ const ProductForm = () => {
           img2: images[1] || null,
           categories: form.categoryIds.map(Number),
           subCategories: form.subCategoryIds.map(Number),
+          ...(!form.categoryIds.length && form.areaId !== ""
+            ? { areaId: Number(form.areaId) }
+            : {}),
         };
 
     try {
@@ -358,11 +425,22 @@ const ProductForm = () => {
     }
   };
 
-  if (isEditMode && isLoadingProduct) {
+  if (isEditMode && (isLoadingProduct || loadedProductId !== String(id))) {
     return (
       <div className="productFormPage">
         <div className="formContainer">
           <h1>Edit Product</h1>
+          {!isLoadingProduct && (
+            <div role="alert" className="error">
+              {productLoadError || "Product details were not loaded."}
+              <button
+                type="button"
+                onClick={() => setLoadAttempt((count) => count + 1)}
+              >
+                Retry
+              </button>
+            </div>
+          )}
           <div className="wrapper productSkeleton">
             <div className="skeletonFields">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -409,7 +487,8 @@ const ProductForm = () => {
           <IconInfo />
           <span>
             After publishing, price, quantity, photos, and accepted payment
-            methods can change. Delete and recreate to change anything else.
+            methods can change. You can also correct a consignment supplier
+            wallet. Delete and recreate to change other listing details.
           </span>
         </div>
 

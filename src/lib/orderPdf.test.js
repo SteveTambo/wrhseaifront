@@ -50,7 +50,12 @@ vi.mock("jspdf", () => {
 const qr = vi.hoisted(() => ({ toDataURL: vi.fn(async (url) => `qr:${url}`) }));
 vi.mock("qrcode", () => ({ default: qr, ...qr }));
 
-import { buildReceiptPdf, buildTicketsPdf, loadLogoDataUrl } from "./orderPdf";
+import {
+  buildReceiptPdf,
+  buildTicketsPdf,
+  isStaleBuildError,
+  loadLogoDataUrl,
+} from "./orderPdf";
 
 const allText = (doc) => doc.pages.flat().join("\n");
 
@@ -214,5 +219,21 @@ describe("loadLogoDataUrl", () => {
     expect(
       await loadLogoDataUrl("https://res.cloudinary.com/demo/logo.png"),
     ).toBeNull();
+  });
+});
+
+describe("isStaleBuildError", () => {
+  it("recognises a module that a newer deploy removed", () => {
+    expect(
+      isStaleBuildError(
+        new TypeError(
+          "Failed to fetch dynamically imported module: https://www.wrhse.top/assets/jspdf.es.min-old.js",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isStaleBuildError(new TypeError("Importing a module script failed.")),
+    ).toBe(true);
+    expect(isStaleBuildError(new Error("buyer is undefined"))).toBe(false);
   });
 });

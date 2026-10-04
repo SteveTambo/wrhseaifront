@@ -20,6 +20,7 @@ import ListPager from "./ListPager";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import { formatUsdc } from "../../lib/money";
 import { useOrdersPageData } from "./hooks/useOrdersData";
+import { useOptionalStoreSession } from "./StoreSessionContext";
 
 // Ten, not 25: an order card is tall on a phone, and 25 of them was a long
 // scroll before any page controls appeared at all.
@@ -68,6 +69,9 @@ const resolutionCopy = {
 // Order list and collection counter. Delivery requires the buyer's
 // collection QR or receipt code.
 const OrdersList = () => {
+  const session = useOptionalStoreSession();
+  const teamAccess = session?.teamAccess === true;
+  const teamTenantSlug = teamAccess ? session.tenantSlug : undefined;
   const currentUser = useSelector(selectCurrentUser);
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState(null);
@@ -112,13 +116,14 @@ const OrdersList = () => {
 
   const orderParams = useMemo(
     () => ({
+      teamTenantSlug,
       status: filter === "ALL" ? undefined : filter,
       page,
       pageSize: PAGE_SIZE,
       search,
       archived,
     }),
-    [filter, page, search, archived],
+    [filter, page, search, archived, teamTenantSlug],
   );
   const ordersQuery = useOrdersPageData(orderParams);
   const orders = ordersQuery.data?.orders ?? null;
@@ -366,18 +371,20 @@ const OrdersList = () => {
           placeholder="Search by order id, name or email"
           aria-label="Search orders"
         />
-        <button
-          type="button"
-          className="storeSetupClearBtn"
-          onClick={() => setConfirmingArchive(true)}
-          disabled={archiving}
-        >
-          {archiving
-            ? "Updating…"
-            : archived
-              ? "Restore all archived"
-              : "Clear delivered"}
-        </button>
+        {!teamAccess && (
+          <button
+            type="button"
+            className="storeSetupClearBtn"
+            onClick={() => setConfirmingArchive(true)}
+            disabled={archiving}
+          >
+            {archiving
+              ? "Updating…"
+              : archived
+                ? "Restore all archived"
+                : "Clear delivered"}
+          </button>
+        )}
       </div>
 
       <div className="ticketFilters" aria-label="Order archive view">
@@ -483,7 +490,7 @@ const OrdersList = () => {
                             {o.oversoldNote}
                           </span>
                         )}
-                        {!o.oversoldResolvedAt && (
+                        {!teamAccess && !o.oversoldResolvedAt && (
                           <div className="storeSetupOrderOversoldActions">
                             <button
                               type="button"

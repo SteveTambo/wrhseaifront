@@ -17,7 +17,7 @@ const COPY = {
     codeLabel: "Ticket code",
     action: "Admit this ticket",
     /** @param {string} code */
-    href: (code) => `/account/store/tickets?code=${encodeURIComponent(code)}`,
+    href: (code) => `/account/team/tickets?code=${encodeURIComponent(code)}`,
     note: "Admitting is for the event's organiser and needs their login. Each ticket admits one person, once.",
   },
   order: {
@@ -27,7 +27,7 @@ const COPY = {
     codeLabel: "Collection code",
     action: "Mark this order collected",
     /** @param {string} code */
-    href: (code) => `/account/store/orders?code=${encodeURIComponent(code)}`,
+    href: (code) => `/account/team/orders?code=${encodeURIComponent(code)}`,
     note: "Marking an order collected is for the seller and needs their login. It can only be done once.",
   },
 };

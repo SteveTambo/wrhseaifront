@@ -100,7 +100,6 @@ function MerchantSidebar() {
       const userId = currentUser?.id;
       const orderSeen = getLastSeenOrdersAt(userId);
       const ticketSeen = getLastSeenMerchantActivity("tickets", userId);
-      const messageSeen = getLastSeenMerchantActivity("messages", userId);
       setCounts({
         orders: orders.filter(
           (item) =>
@@ -110,9 +109,11 @@ function MerchantSidebar() {
         tickets: tickets.filter(
           (item) => new Date(item.createdAt).getTime() > ticketSeen,
         ).length,
-        messages: conversations.filter(
-          (item) => new Date(item.updatedAt).getTime() > messageSeen,
-        ).length,
+        messages:
+          messagesResult.status === "fulfilled" &&
+          Number.isFinite(messagesResult.value.unreadCount)
+            ? messagesResult.value.unreadCount
+            : conversations.filter((item) => item.unread).length,
       });
     };
     refresh();

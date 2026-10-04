@@ -21,6 +21,11 @@ import {
   WALLET_PROVIDERS,
 } from "../walletProviders";
 
+// Several screens own this hook at once. A single generation keeps an old
+// trusted reconnect or another screen's pending connect from undoing the
+// most recent explicit connect/disconnect.
+let walletConnectionGeneration = 0;
+
 export default function useWalletConnection() {
   const dispatch = useDispatch();
   const store = useStore();
@@ -167,8 +172,10 @@ export default function useWalletConnection() {
         return false;
       }
 
+      const connectionGeneration = ++walletConnectionGeneration;
       try {
         const response = await provider.connect();
+        if (connectionGeneration !== walletConnectionGeneration) return false;
         const publicKey = response?.publicKey ?? provider.publicKey;
         if (!publicKey)
           throw new Error(`${walletId} connected but returned no publicKey`);
@@ -198,6 +205,7 @@ export default function useWalletConnection() {
   );
 
   const disconnectWallet = useCallback(async () => {
+    walletConnectionGeneration += 1;
     const walletId = getStoredWalletId();
     const provider = walletId
       ? WALLET_PROVIDERS[walletId]?.getProvider()
@@ -233,9 +241,11 @@ export default function useWalletConnection() {
       ? WALLET_PROVIDERS[savedWalletId]?.getProvider()
       : null;
     if (provider) {
+      const connectionGeneration = ++walletConnectionGeneration;
       provider
         .connect({ onlyIfTrusted: true })
         .then((response) => {
+          if (connectionGeneration !== walletConnectionGeneration) return;
           const publicKey = response?.publicKey ?? provider.publicKey;
           if (!publicKey) return;
           const address = publicKey.toString();
@@ -274,6 +284,7 @@ export default function useWalletConnection() {
     if (!provider?.on) return undefined;
 
     const handleAccountChanged = (publicKey) => {
+      walletConnectionGeneration += 1;
       const address = publicKey?.toString?.() || null;
       if (!address) {
         clearStoredWallet();

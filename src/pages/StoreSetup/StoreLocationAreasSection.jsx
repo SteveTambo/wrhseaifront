@@ -22,7 +22,7 @@ export default function StoreLocationAreasSection({
   profileTab,
   form,
   dispatchForm,
-  locationCities,
+  locationStates = [],
   areas,
   store,
   handleSaveAreas,
@@ -52,8 +52,9 @@ export default function StoreLocationAreasSection({
               Put your store on the map
             </h3>
             <p className="storeProfileSectionDescription">
-              Choose the country and city where your store is based. Buyers see
-              your city as one grouped map location.
+              Choose the country, region, and city where your store is based.
+              Buyers see the region-matched city on the map. Existing locations
+              without a region remain available in the city directory.
             </p>
           </div>
           <div className="storeProfileLocationGrid">
@@ -72,6 +73,7 @@ export default function StoreLocationAreasSection({
                   })
                 }
               >
+                <MenuItem value="">No map location</MenuItem>
                 {supportedCountries.map((code) => (
                   <MenuItem key={code} value={code}>
                     {getCountryName(code)}
@@ -79,12 +81,43 @@ export default function StoreLocationAreasSection({
                 ))}
               </Select>
             </FormControl>
+            <FormControl
+              fullWidth
+              margin="normal"
+              disabled={!form.locationCountry}
+            >
+              <InputLabel id="store-location-region-label">
+                State or region
+              </InputLabel>
+              <Select
+                labelId="store-location-region-label"
+                label="State or region"
+                value={form.locationRegion}
+                onChange={(event) =>
+                  dispatchForm({
+                    type: "location-region",
+                    value: event.target.value,
+                  })
+                }
+              >
+                {locationStates.map((state) => (
+                  <MenuItem key={state.isoCode} value={state.isoCode}>
+                    {state.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
             <Autocomplete
               options={[
                 ...new Set(
-                  [...locationCities, form.locationCity].filter(Boolean),
+                  [
+                    ...(locationStates.find(
+                      (state) => state.isoCode === form.locationRegion,
+                    )?.cities || []),
+                    form.locationCity,
+                  ].filter(Boolean),
                 ),
-              ]}
+              ].sort((a, b) => a.localeCompare(b))}
               value={form.locationCity}
               onChange={(_, value) =>
                 dispatchForm({
@@ -96,13 +129,13 @@ export default function StoreLocationAreasSection({
               onInputChange={(_, value) =>
                 dispatchForm({ type: "field", field: "locationCity", value })
               }
-              disabled={!form.locationCountry}
+              disabled={!form.locationCountry || !form.locationRegion}
               renderInput={(params) => (
                 <TextField
                   {...params}
                   label="City"
                   margin="normal"
-                  helperText="City only. Your exact address is never shown on the map."
+                  helperText="Choose a region first. Your exact address is never shown on the map."
                 />
               )}
             />

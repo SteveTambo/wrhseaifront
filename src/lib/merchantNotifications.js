@@ -8,4 +8,31 @@ export function getLastSeenMerchantActivity(kind, userId) {
 export function markMerchantActivitySeen(kind, userId) {
   localStore.set(keyFor(kind, userId), Date.now());
 }
+
+const conversationReadKey = (userId) =>
+  `wrhse_message_reads_${userId || "guest"}`;
+
+export function getMerchantConversationReadAt(userId) {
+  try {
+    const value = localStore.get(conversationReadKey(userId), {});
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+export function markMerchantConversationSeen(
+  conversationId,
+  userId,
+  at = Date.now(),
+) {
+  const current = getMerchantConversationReadAt(userId);
+  localStore.set(conversationReadKey(userId), {
+    ...current,
+    [conversationId]: Math.max(
+      Number(current[conversationId]) || 0,
+      Number(at) || Date.now(),
+    ),
+  });
+}
 import { localStore } from "./safeStorage";

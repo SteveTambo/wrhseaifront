@@ -31,6 +31,7 @@ import { fetchAccount } from "../../api/accountApi";
 import { detectCountry } from "../../lib/detectCountry";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { tapFeedback } from "../../lib/native";
+import { showToast } from "../../lib/toastStore";
 import useBackButton from "../../hooks/useBackButton";
 import WalletDialog from "./WalletDialog";
 import SearchPanel from "../SearchPanel/SearchPanel";
@@ -38,11 +39,10 @@ import useWalletConnection from "../../hooks/useWalletConnection";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 
 import "./Navbar.scss";
-import { activateOnKey } from "../../lib/a11y";
 
 // Closes a dropdown on a press outside it or on Escape. pointerdown so it
 // also closes when the press lands on a link.
-function useDismissMenu(open, ref, close) {
+function useDismissMenu(open, ref, close, triggerRef) {
   useEffect(() => {
     if (!open) return undefined;
 
@@ -50,7 +50,10 @@ function useDismissMenu(open, ref, close) {
       if (!ref.current?.contains(event.target)) close();
     };
     const onKeyDown = (event) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        close();
+        triggerRef?.current?.focus();
+      }
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -59,7 +62,7 @@ function useDismissMenu(open, ref, close) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, ref, close]);
+  }, [open, ref, close, triggerRef]);
 }
 
 // The pages about WRHSE itself and the IVANA payments engine behind it.
@@ -70,6 +73,11 @@ const INFO_LINKS = [
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef(null);
+  const accountTriggerRef = useRef(null);
+  const accountMenuRef = useRef(null);
+  const areasRetryForMenuRef = useRef(false);
+  const logoutTimerRef = useRef(null);
   const [persistedStateReady, setPersistedStateReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -77,6 +85,8 @@ const Navbar = () => {
   const openSearch = () => {
     setAccountMenuOpen(false);
     setMenuOpen(false);
+    setAreasMenuOpen(false);
+    setInfoMenuOpen(false);
     setSearchOpen(true);
   };
   const [walletModalOpen, setWalletModalOpen] = useState(false);
@@ -89,6 +99,7 @@ const Navbar = () => {
   // True while the logout animation plays (navAccountMenuOut in
   // Navbar.scss), so the menu fades out instead of vanishing.
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutPending, setLogoutPending] = useState(false);
   const products = useSelector((state) => state.cart.products);
   const persistedIsAuthenticated = useSelector(selectIsAuthenticated);
   const persistedCurrentUser = useSelector(selectCurrentUser);
@@ -171,6 +182,8 @@ const Navbar = () => {
   }, []);
 
   const handleAccountIconClick = () => {
+    setAreasMenuOpen(false);
+    setInfoMenuOpen(false);
     setAccountMenuOpen((prev) => !prev);
   };
 
@@ -179,8 +192,13 @@ const Navbar = () => {
   // An earlier failure (e.g. the API was asleep) would otherwise leave Shop
   // empty for as long as the page stays open, so opening the menu retries.
   useEffect(() => {
-    if (menuOpen && areasFailed && !areasLoading) refetchAreas();
-  }, [menuOpen, areasFailed, areasLoading, refetchAreas]);
+    if (!menuOpen && !areasMenuOpen) {
+      areasRetryForMenuRef.current = false;
+    } else if (areasFailed && !areasLoading && !areasRetryForMenuRef.current) {
+      areasRetryForMenuRef.current = true;
+      refetchAreas();
+    }
+  }, [menuOpen, areasMenuOpen, areasFailed, areasLoading, refetchAreas]);
 
   // Shadow when scrolled. Passive listener since it never prevents default.
   useEffect(() => {
@@ -197,7 +215,32 @@ const Navbar = () => {
     setAreasMenuOpen(false);
     setInfoMenuOpen(false);
     setOpen(false);
-  }, [location.pathname]);
+    setSearchOpen(false);
+    setWalletModalOpen(false);
+  }, [location.key]);
+
+  // The mobile panel only exists at the phone breakpoint. Close it when a
+  // device rotates or a window is resized past that breakpoint.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return undefined;
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const closeAtDesktop = (event) => {
+      if (!event.matches) closeMobileMenu();
+    };
+    mobile.addEventListener?.("change", closeAtDesktop);
+    return () => mobile.removeEventListener?.("change", closeAtDesktop);
+  }, [closeMobileMenu]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      closeMobileMenu();
+      menuTriggerRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen, closeMobileMenu]);
 
   // Lock body scroll while the menu is open.
   useEffect(() => {
@@ -211,8 +254,15 @@ const Navbar = () => {
 
   const closeAreasMenu = useCallback(() => setAreasMenuOpen(false), []);
   const closeInfoMenu = useCallback(() => setInfoMenuOpen(false), []);
+  const closeAccountMenu = useCallback(() => setAccountMenuOpen(false), []);
   useDismissMenu(areasMenuOpen, areasMenuRef, closeAreasMenu);
   useDismissMenu(infoMenuOpen, infoMenuRef, closeInfoMenu);
+  useDismissMenu(
+    accountMenuOpen,
+    accountMenuRef,
+    closeAccountMenu,
+    accountTriggerRef,
+  );
 
   // Registered last so the wallet picker (opened from the menu) handles
   // back before the menu does.
@@ -231,19 +281,32 @@ const Navbar = () => {
   // Kept in sync with navAccountMenuOut's duration in Navbar.scss.
   const LOGOUT_ANIMATION_MS = 200;
 
-  const handleLogout = () => {
-    if (loggingOut) return; // already animating out
-    // Clears the httpOnly cookie. Local state clears even if this fails.
-    logoutRequest().catch(() => {});
-    // Let the exit animation finish before switching to logged-out content.
+  const handleLogout = async () => {
+    if (loggingOut || logoutPending) return;
+    setLogoutPending(true);
+    try {
+      await logoutRequest();
+    } catch {
+      setLogoutPending(false);
+      showToast(
+        "Could not log out. Check your connection and try again.",
+        "error",
+      );
+      return;
+    }
+    setLogoutPending(false);
     setLoggingOut(true);
-    setTimeout(() => {
+    // The cookie is cleared by the API. Finish the animation before changing
+    // the signed-in content, but never clear a session after a failed request.
+    logoutTimerRef.current = setTimeout(() => {
       dispatch(logout());
       setAccountMenuOpen(false);
       closeMobileMenu();
       setLoggingOut(false);
     }, LOGOUT_ANIMATION_MS);
   };
+
+  useEffect(() => () => clearTimeout(logoutTimerRef.current), []);
 
   // Opens the wallet picker, or disconnects if already connected.
   const handleWalletButtonClick = () => {
@@ -301,7 +364,7 @@ const Navbar = () => {
                 </p>
               ) : (
                 areasFailed && (
-                  <p className="mobileMenuStatus" role="status">
+                  <p className="areasMenuStatus" role="status">
                     Couldn&apos;t load the shop.{" "}
                     <button
                       type="button"
@@ -365,9 +428,9 @@ const Navbar = () => {
                   <button
                     className="mobileMenuButton"
                     onClick={handleLogout}
-                    disabled={loggingOut}
+                    disabled={loggingOut || logoutPending}
                   >
-                    {loggingOut ? "Logging out…" : "Log out"}
+                    {loggingOut || logoutPending ? "Logging out…" : "Log out"}
                   </button>
                 </>
               ) : (
@@ -446,40 +509,59 @@ const Navbar = () => {
           {/* Areas behind one trigger so the wordmark stays centred however many
               the server seeds. .item lets the mobile rule hide it (phones get the
               areas in the mobile menu). */}
-          {areas.length > 0 && (
-            <div className="item areasMenuWrapper" ref={areasMenuRef}>
-              <button
-                type="button"
-                className={`areasMenuTrigger${areasMenuOpen ? " areasMenuTriggerOpen" : ""}`}
-                onClick={() => setAreasMenuOpen((prev) => !prev)}
-                aria-expanded={areasMenuOpen}
-                aria-haspopup="true"
-              >
-                Shop
-                <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
-              </button>
+          <div className="item areasMenuWrapper" ref={areasMenuRef}>
+            <button
+              type="button"
+              className={`areasMenuTrigger${areasMenuOpen ? " areasMenuTriggerOpen" : ""}`}
+              onClick={() => {
+                setInfoMenuOpen(false);
+                setAccountMenuOpen(false);
+                setAreasMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={areasMenuOpen}
+              aria-haspopup="true"
+            >
+              Shop
+              <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
+            </button>
 
-              {areasMenuOpen && (
-                <div className="areasMenu">
-                  {areas.map((area) => {
-                    const path = `/area/${area.slug}`;
-                    const active = location.pathname === path;
-                    return (
-                      <Link
-                        key={area.id}
-                        to={path}
-                        className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
-                        aria-current={active ? "page" : undefined}
-                        onClick={closeAreasMenu}
-                      >
-                        {area.name}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+            {areasMenuOpen && (
+              <div className="areasMenu">
+                {areas.length === 0 && areasLoading && (
+                  <p className="areasMenuStatus" role="status">
+                    Loading shop areas…
+                  </p>
+                )}
+                {areas.length === 0 && areasFailed && (
+                  <p className="mobileMenuStatus" role="status">
+                    Couldn&apos;t load shop areas.{" "}
+                    <button
+                      type="button"
+                      className="mobileMenuRetry"
+                      onClick={() => refetchAreas()}
+                    >
+                      Retry
+                    </button>
+                  </p>
+                )}
+                {areas.map((area) => {
+                  const path = `/area/${area.slug}`;
+                  const active = location.pathname === path;
+                  return (
+                    <Link
+                      key={area.id}
+                      to={path}
+                      className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeAreasMenu}
+                    >
+                      {area.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* About WRHSE rather than shopping, so beside Shop; the right side
               keeps the wallet and icons. */}
@@ -487,7 +569,11 @@ const Navbar = () => {
             <button
               type="button"
               className={`areasMenuTrigger${infoMenuOpen ? " areasMenuTriggerOpen" : ""}`}
-              onClick={() => setInfoMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setAreasMenuOpen(false);
+                setAccountMenuOpen(false);
+                setInfoMenuOpen((prev) => !prev);
+              }}
               aria-expanded={infoMenuOpen}
               aria-haspopup="true"
               aria-label="Store information"
@@ -549,77 +635,80 @@ const Navbar = () => {
                 : "Connect Wallet"}
             </button>
             <div className="accountIconWrapper">
-              <div
-                className="accountIcon"
-                role="button"
-                tabIndex={0}
-                aria-label={isAuthenticated ? "Account menu" : "Account"}
-                aria-haspopup="menu"
-                aria-expanded={accountMenuOpen}
-                onClick={handleAccountIconClick}
-                onKeyDown={activateOnKey(handleAccountIconClick)}
-                title={isAuthenticated ? currentUser?.username : "Account"}
-              >
-                <PersonOutlineOutlinedIcon />
-              </div>
-              {accountMenuOpen && (
-                <div
-                  className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}
+              <div ref={accountMenuRef}>
+                <button
+                  type="button"
+                  className="accountIcon"
+                  ref={accountTriggerRef}
+                  aria-label={isAuthenticated ? "Account menu" : "Account"}
+                  aria-haspopup="menu"
+                  aria-expanded={accountMenuOpen}
+                  onClick={handleAccountIconClick}
+                  title={isAuthenticated ? currentUser?.username : "Account"}
                 >
-                  {isAuthenticated ? (
-                    <>
-                      <span className="accountMenuLabel">
-                        {currentUser?.username}
-                      </span>
-                      <Link
-                        className="link"
-                        to="/account/profile"
-                        onClick={() => setAccountMenuOpen(false)}
-                      >
-                        Account settings
-                      </Link>
-                      <Link
-                        className="link"
-                        to="/account/payments"
-                        onClick={() => setAccountMenuOpen(false)}
-                      >
-                        Payments setup
-                      </Link>
-                      <Link
-                        className="link"
-                        to="/account/store"
-                        onClick={() => setAccountMenuOpen(false)}
-                      >
-                        My Profile
-                      </Link>
-                      <button
-                        className="accountMenuLogout"
-                        onClick={handleLogout}
-                        disabled={loggingOut}
-                      >
-                        {loggingOut ? "Logging out…" : "Log out"}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link
-                        className="link"
-                        to="/login"
-                        onClick={() => setAccountMenuOpen(false)}
-                      >
-                        Log in
-                      </Link>
-                      <Link
-                        className="link"
-                        to="/signup"
-                        onClick={() => setAccountMenuOpen(false)}
-                      >
-                        Sign up
-                      </Link>
-                    </>
-                  )}
-                </div>
-              )}
+                  <PersonOutlineOutlinedIcon />
+                </button>
+                {accountMenuOpen && (
+                  <div
+                    className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}
+                  >
+                    {isAuthenticated ? (
+                      <>
+                        <span className="accountMenuLabel">
+                          {currentUser?.username}
+                        </span>
+                        <Link
+                          className="link"
+                          to="/account/profile"
+                          onClick={() => setAccountMenuOpen(false)}
+                        >
+                          Account settings
+                        </Link>
+                        <Link
+                          className="link"
+                          to="/account/payments"
+                          onClick={() => setAccountMenuOpen(false)}
+                        >
+                          Payments setup
+                        </Link>
+                        <Link
+                          className="link"
+                          to="/account/store"
+                          onClick={() => setAccountMenuOpen(false)}
+                        >
+                          My Profile
+                        </Link>
+                        <button
+                          className="accountMenuLogout"
+                          onClick={handleLogout}
+                          disabled={loggingOut || logoutPending}
+                        >
+                          {loggingOut || logoutPending
+                            ? "Logging out…"
+                            : "Log out"}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          className="link"
+                          to="/login"
+                          onClick={() => setAccountMenuOpen(false)}
+                        >
+                          Log in
+                        </Link>
+                        <Link
+                          className="link"
+                          to="/signup"
+                          onClick={() => setAccountMenuOpen(false)}
+                        >
+                          Sign up
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
             <button
               type="button"
@@ -654,6 +743,7 @@ const Navbar = () => {
           <button
             type="button"
             className="hamburger"
+            ref={menuTriggerRef}
             onClick={() => {
               tapFeedback();
               setMenuOpen((prev) => !prev);

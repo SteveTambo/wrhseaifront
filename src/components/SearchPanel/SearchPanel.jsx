@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -23,7 +23,11 @@ const MIN_QUERY_LENGTH = 2;
 // `areas` (from the Navbar, which already loads them) fill the empty state.
 const SearchPanel = ({ open, onClose, areas = [] }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const previousLocationKeyRef = useRef(location.key);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
+  const returnFocusRef = useRef(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   // idle | loading | done | error
@@ -31,19 +35,58 @@ const SearchPanel = ({ open, onClose, areas = [] }) => {
 
   useBackButton(open, onClose);
 
+  useEffect(() => {
+    if (previousLocationKeyRef.current !== location.key) {
+      previousLocationKeyRef.current = location.key;
+      if (open) onClose();
+    }
+  }, [location.key, onClose, open]);
+
   // Focus the box, lock page scroll and close on Escape while open.
   useEffect(() => {
     if (!open) return undefined;
+    returnFocusRef.current = document.activeElement;
     inputRef.current?.focus();
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
+    const inertSiblings = [...document.body.children]
+      .filter((child) => !child.classList.contains("searchPanelRoot"))
+      .map((child) => [child, child.inert]);
+    inertSiblings.forEach(([child]) => {
+      child.inert = true;
+    });
     const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = panelRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) {
+        event.preventDefault();
+        panelRef.current?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = overflow;
+      inertSiblings.forEach(([child, wasInert]) => {
+        child.inert = wasInert;
+      });
       document.removeEventListener("keydown", onKeyDown);
+      if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
     };
   }, [open, onClose]);
 
@@ -112,6 +155,8 @@ const SearchPanel = ({ open, onClose, areas = [] }) => {
       />
       <div
         className="searchPanel"
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Search products"

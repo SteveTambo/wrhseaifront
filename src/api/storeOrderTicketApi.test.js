@@ -15,6 +15,7 @@ import {
   collectOrder,
   fetchMyOrders,
   recordOrder,
+  restoreArchivedOrders,
 } from "./storeOrderApi";
 import {
   archiveUnusedTickets,
@@ -27,6 +28,7 @@ import {
   markTicketAdmitted,
   redeemTicket,
   unredeemTicket,
+  restoreArchivedTickets,
 } from "./storeTicketApi";
 import {
   fetchMySavedTenantApiKey,
@@ -40,6 +42,38 @@ const WITH_ACCOUNT = { withCredentials: true };
 beforeEach(() => vi.resetAllMocks());
 
 describe("orders", () => {
+  it("forwards archived browsing and restores through cookie-authenticated endpoints", async () => {
+    mocks.get.mockResolvedValue({ data: { data: [], totalCount: 0 } });
+    await fetchMyOrders({ archived: true });
+    expect(mocks.get).toHaveBeenLastCalledWith(
+      "/orders",
+      expect.objectContaining({
+        ...WITH_ACCOUNT,
+        params: expect.objectContaining({ archived: true }),
+      }),
+    );
+    await fetchMyTickets({ archived: true });
+    expect(mocks.get).toHaveBeenLastCalledWith(
+      "/tickets",
+      expect.objectContaining({
+        ...WITH_ACCOUNT,
+        params: expect.objectContaining({ archived: true }),
+      }),
+    );
+    mocks.patch.mockResolvedValue({ data: { restoredCount: 3 } });
+    await expect(restoreArchivedOrders()).resolves.toBe(3);
+    expect(mocks.patch).toHaveBeenLastCalledWith(
+      "/orders/restore-archived",
+      {},
+      WITH_ACCOUNT,
+    );
+    await expect(restoreArchivedTickets()).resolves.toBe(3);
+    expect(mocks.patch).toHaveBeenLastCalledWith(
+      "/tickets/restore-archived",
+      {},
+      WITH_ACCOUNT,
+    );
+  });
   it("records an order and parses the returned row", async () => {
     mocks.post.mockResolvedValue({
       data: { data: { id: 5, totalAmount: "12.50" } },

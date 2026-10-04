@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import {
   archiveDeliveredOrders,
+  restoreArchivedOrders,
   collectOrder,
   resolveOversoldOrder,
 } from "../../api/storeApi";
@@ -87,6 +88,7 @@ const OrdersList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [archived, setArchived] = useState(false);
 
   // { order, resolution: "FULFILLED" | "REFUNDED" } while the dialog is open.
   const [resolving, setResolving] = useState(null);
@@ -114,8 +116,9 @@ const OrdersList = () => {
       page,
       pageSize: PAGE_SIZE,
       search,
+      archived,
     }),
-    [filter, page, search],
+    [filter, page, search, archived],
   );
   const ordersQuery = useOrdersPageData(orderParams);
   const orders = ordersQuery.data?.orders ?? null;
@@ -217,13 +220,14 @@ const OrdersList = () => {
   const handleClearDelivered = async () => {
     setArchiving(true);
     try {
-      await archiveDeliveredOrders();
+      if (archived) await restoreArchivedOrders();
+      else await archiveDeliveredOrders();
       // The current page may now be empty, so go back to page 1.
       setPage(1);
       reloadOrders();
     } catch (err) {
       setActionError(
-        err?.response?.data?.message || "Could not clear delivered orders.",
+        err?.response?.data?.message || "Could not update order archives.",
       );
     } finally {
       setArchiving(false);
@@ -368,8 +372,31 @@ const OrdersList = () => {
           onClick={() => setConfirmingArchive(true)}
           disabled={archiving}
         >
-          {archiving ? "Clearing…" : "Clear delivered"}
+          {archiving
+            ? "Updating…"
+            : archived
+              ? "Restore all archived"
+              : "Clear delivered"}
         </button>
+      </div>
+
+      <div className="ticketFilters" aria-label="Order archive view">
+        {[false, true].map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            className={archived === value ? "isActive" : ""}
+            aria-pressed={archived === value}
+            disabled={archiving}
+            onClick={() => {
+              setArchived(value);
+              setPage(1);
+              setConfirmingArchive(false);
+            }}
+          >
+            {value ? "Archived" : "Active"}
+          </button>
+        ))}
       </div>
 
       <div className="ticketFilters" aria-label="Order status filter">
@@ -531,9 +558,15 @@ const OrdersList = () => {
 
       <ConfirmDialog
         open={confirmingArchive}
-        title="Clear delivered orders?"
-        message="Hides every delivered order from this list. Nothing is deleted. The records are still kept, just out of the way."
-        confirmLabel="Clear delivered"
+        title={
+          archived ? "Restore all archived orders?" : "Clear delivered orders?"
+        }
+        message={
+          archived
+            ? "Returns all archived orders for your store to the active list, including orders outside the current filters. Delivery status stays the same."
+            : "Moves delivered orders to Archived. Records and delivery status are kept, and you can restore them there."
+        }
+        confirmLabel={archived ? "Restore all archived" : "Clear delivered"}
         confirmColor="primary"
         busy={archiving}
         onConfirm={handleClearDelivered}

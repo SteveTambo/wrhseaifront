@@ -113,9 +113,19 @@ describe("StorePublicationPaymentDialog", () => {
     await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
 
     expect(
-      await screen.findByText(/payment went through.*Don't pay again.*sig-123/),
+      await screen.findByText(
+        /payment is confirmed.*not be asked to pay again.*sig-123/,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Please try again/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Pay with USDC" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Retry store update" }),
+    );
+    await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(2));
+    expect(mocks.payIntent).toHaveBeenCalledTimes(1);
   });
 
   it("pays the annual fee, reports it and shows the confirmed transaction", async () => {

@@ -1,7 +1,13 @@
 // @ts-nocheck
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import WalletPanel from "./WalletPanel";
-import React, { useCallback, useEffect, useReducer, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
 import { getInitials } from "./profileAvatar";
 import { useDispatch, useSelector } from "react-redux";
@@ -146,18 +152,37 @@ const Profile = () => {
   const [teamOtpSending, setTeamOtpSending] = useState(false);
   // Row currently animating out, so it can leave smoothly before removal.
   const [removingId, setRemovingId] = useState(null);
+  const [teamFetching, setTeamFetching] = useState(false);
+  const [teamRefresh, setTeamRefresh] = useState(0);
+  const teamRequestRef = useRef(0);
+  const invalidateTeamRequests = useCallback(() => {
+    ++teamRequestRef.current;
+  }, []);
+  const teamSelectionRef = useRef("");
+  teamSelectionRef.current = `${teamPage}:${teamProductId}`;
 
   const loadTeamMembers = useCallback(async () => {
+    const requestId = ++teamRequestRef.current;
+    const selection = `${teamPage}:${teamProductId}`;
+    const current = () =>
+      requestId === teamRequestRef.current &&
+      selection === teamSelectionRef.current;
+    setTeamFetching(true);
+    setTeamError(null);
     try {
       const result = await fetchTeamMembersPage({
         page: teamPage,
         pageSize: 20,
         productId: teamProductId === "ALL" ? undefined : teamProductId,
       });
+      if (!current()) return;
       setTeamMembers(result.members);
       setTeamTotalCount(result.totalCount);
     } catch (err) {
+      if (!current()) return;
       setTeamError(err?.response?.data?.message || "Could not load your team.");
+    } finally {
+      if (current()) setTeamFetching(false);
     }
   }, [teamPage, teamProductId]);
 
@@ -166,7 +191,9 @@ const Profile = () => {
       const member = await addTeamMember(username, code);
       setTeamMemberUsername("");
       setTeamPage(1);
-      await loadTeamMembers();
+      setTeamProductId("ALL");
+      ++teamRequestRef.current;
+      setTeamRefresh((value) => value + 1);
       return `${member.username} added to your team.`;
     },
     {
@@ -204,7 +231,8 @@ const Profile = () => {
         .then(setTeamProducts)
         .catch(() => setTeamProducts([]));
     }
-  }, [activeTab, loadTeamMembers]);
+    return invalidateTeamRequests;
+  }, [activeTab, loadTeamMembers, teamRefresh, invalidateTeamRequests]);
 
   // Load the latest account rather than the copy cached at login.
   useEffect(() => {
@@ -354,6 +382,7 @@ const Profile = () => {
   };
 
   const handleRemoveTeamMember = async (teamMemberId) => {
+    if (removingId || teamFetching) return;
     setTeamError(null);
     setTeamSuccess(null);
     setRemovingId(teamMemberId);
@@ -362,13 +391,17 @@ const Profile = () => {
       const message = "Team member removed.";
       setTeamSuccess(message);
       showToast(message, "success");
-      // Remove after the exit animation.
-      setTimeout(() => {
-        setTeamMembers((prev) =>
-          prev.filter((member) => member.id !== teamMemberId),
-        );
-        setRemovingId(null);
-      }, 220);
+      ++teamRequestRef.current;
+      setTeamMembers((prev) =>
+        prev.filter((member) => member.id !== teamMemberId),
+      );
+      const nextTotal = Math.max(0, teamTotalCount - 1);
+      setTeamTotalCount(nextTotal);
+      setTeamPage((page) =>
+        Math.min(page, Math.max(1, Math.ceil(nextTotal / 20))),
+      );
+      setTeamRefresh((value) => value + 1);
+      setRemovingId(null);
     } catch (err) {
       setRemovingId(null);
       const message =
@@ -513,6 +546,7 @@ const Profile = () => {
             handleRemoveTeamMember={handleRemoveTeamMember}
             teamTotalCount={teamTotalCount}
             teamPage={teamPage}
+            teamFetching={teamFetching}
           />
         )}
       </Box>

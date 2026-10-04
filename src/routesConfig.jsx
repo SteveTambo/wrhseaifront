@@ -55,6 +55,14 @@ const AccountPayments = lazyRoute(
   () => import("./pages/AccountPayments/AccountPayments"),
 );
 const Profile = lazyRoute(() => import("./pages/Profile/Profile"));
+const TeamWorkspaceLayout = lazyRoute(
+  () => import("./pages/Profile/TeamWorkspaceLayout"),
+);
+const AssignedProducts = lazyRoute(() =>
+  import("./pages/Profile/TeamWorkspaceLayout").then((module) => ({
+    default: module.AssignedProducts,
+  })),
+);
 const StoreSetupLayout = lazyRoute(
   () => import("./pages/StoreSetup/StoreSetupLayout"),
 );
@@ -236,6 +244,19 @@ const sharedChildren = [
       { path: "profile", element: <StoreProfileForm /> },
       { path: "analytics", element: <Analytics /> },
       { path: "messages", element: <Messages /> },
+    ],
+  },
+  {
+    path: "/account/team",
+    element: (
+      <ProtectedRoute>
+        <TeamWorkspaceLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <AssignedProducts /> },
+      { path: "tickets", element: <TicketsList /> },
+      { path: "orders", element: <OrdersList /> },
     ],
   },
   { path: "*", element: <RouteError /> },

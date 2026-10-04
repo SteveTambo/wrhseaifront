@@ -54,9 +54,11 @@ export interface PageQuery {
   archived?: boolean;
 }
 export interface OrderQuery extends PageQuery {
+  teamTenantSlug?: string;
   status?: "PLACED" | "DELIVERED" | "OVERSOLD";
 }
 export interface TicketQuery extends PageQuery {
+  teamTenantSlug?: string;
   status?: "VALID" | "REDEEMED";
   productId?: Identifier;
   eventStage?: EventStage | "";

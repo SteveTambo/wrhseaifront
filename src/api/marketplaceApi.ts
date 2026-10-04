@@ -23,6 +23,7 @@ export const storeSchema = z
     bannerUrl: z.string().nullable().optional(),
     locationCountry: z.string().nullable().optional(),
     locationCity: z.string().nullable().optional(),
+    locationRegion: z.string().nullable().optional(),
   })
   .loose();
 

@@ -57,6 +57,14 @@ function changeLabel(current, previous) {
 }
 
 function downloadCsv(data, days, scope) {
+  const csvCell = (value) => {
+    const text = String(value ?? "");
+    const safe =
+      typeof value === "string" && /^[\s]*[=+\-@]/.test(text)
+        ? `'${text}`
+        : text;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
   const rows = [
     ["WRHSE analytics export"],
     ["Period", `${data.range.from} to ${data.range.to}`],
@@ -65,6 +73,9 @@ function downloadCsv(data, days, scope) {
     [],
     ["Metric", "Current period", "Prior period"],
     ["Sales (USDC)", data.summary.sales, data.comparison?.previous?.sales || 0],
+    ["Gross sales (USDC)", data.summary.grossSales ?? data.summary.sales],
+    ["Refunds (USDC)", data.summary.refunds || 0],
+    ["Net sales (USDC)", data.summary.netSales ?? data.summary.sales],
     ["Orders", data.summary.orders, data.comparison?.previous?.orders || 0],
     ["Units", data.summary.units, data.comparison?.previous?.units || 0],
     [],
@@ -79,13 +90,7 @@ function downloadCsv(data, days, scope) {
     ["Daily sales", "Sales (USDC)", "Orders"],
     ...(data.timeline || []).map((day) => [day.date, day.sales, day.orders]),
   ];
-  const csv = rows
-    .map((row) =>
-      row
-        .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
-        .join(","),
-    )
-    .join("\n");
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -213,9 +218,12 @@ const Analytics = () => {
   const [days, setDays] = useState(30);
   const [scope, setScope] = useState("ALL");
   const [data, setData] = useState(null);
+  const [dataKey, setDataKey] = useState(null);
+  const [refresh, setRefresh] = useState(0);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [storeStartedAt, setStoreStartedAt] = useState(null);
+  const selectionKey = `${days}:${scope}`;
 
   useEffect(() => {
     let active = true;
@@ -223,7 +231,10 @@ const Analytics = () => {
     setError(null);
     fetchAnalyticsSummary(days, scope)
       .then((summary) => {
-        if (active) setData(summary);
+        if (active) {
+          setData(summary);
+          setDataKey(selectionKey);
+        }
       })
       .catch((err) => {
         if (active) setError(err.message || "Could not load analytics.");
@@ -234,7 +245,7 @@ const Analytics = () => {
     return () => {
       active = false;
     };
-  }, [days, scope]);
+  }, [days, scope, refresh, selectionKey]);
 
   useEffect(() => {
     let active = true;
@@ -318,7 +329,7 @@ const Analytics = () => {
         <button
           type="button"
           className="analyticsExport"
-          disabled={!data}
+          disabled={!data || dataKey !== selectionKey || loading}
           onClick={() => downloadCsv(data, days, scope)}
         >
           Export CSV
@@ -326,17 +337,32 @@ const Analytics = () => {
       </div>
 
       {error && <Alert severity="error">{error}</Alert>}
-      {loading && !data ? (
+      {loading || dataKey !== selectionKey ? (
         <div className="analyticsLoading">
-          <CircularProgress size={28} />
+          {loading ? (
+            <CircularProgress size={28} />
+          ) : error ? (
+            <button
+              type="button"
+              onClick={() => setRefresh((value) => value + 1)}
+            >
+              Retry analytics
+            </button>
+          ) : null}
         </div>
       ) : (
         <div key={`${days}-${scope}`} className="analyticsFilteredContent">
           <StoreTimeline startedAt={storeStartedAt} />
           <div className="analyticsStatGrid">
             <div className="analyticsStat analyticsStat--accent">
-              <span>Sales</span>
+              <span>Net sales</span>
               <strong>{money(data?.summary.sales)}</strong>
+              {Number(data?.summary.refunds || 0) > 0 && (
+                <small>
+                  Net sales · {money(data.summary.refunds)} refunded from{" "}
+                  {money(data.summary.grossSales)} gross
+                </small>
+              )}
               <small>
                 {changeLabel(data?.summary.sales, comparison.sales)}
               </small>
@@ -495,7 +521,7 @@ const Analytics = () => {
                 {money(averageOrderValue)}
               </strong>
               <div className="analyticsInsightMeta">
-                <span>{data?.summary.orders || 0} completed orders</span>
+                <span>{data?.summary.orders || 0} paid orders</span>
               </div>
             </div>
 

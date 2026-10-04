@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
+  Button,
   CircularProgress,
   FormControl,
   InputLabel,
@@ -304,14 +305,22 @@ export default function StoreMapDialog({ open, onClose }) {
           <Alert severity="error" className="storeMapError">
             {error}
             {storesQuery.isError && (
-              <button type="button" onClick={() => storesQuery.refetch()}>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => storesQuery.refetch()}
+              >
                 Retry store locations
-              </button>
+              </Button>
             )}
             {cityPointsQuery.isError && (
-              <button type="button" onClick={() => cityPointsQuery.refetch()}>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => cityPointsQuery.refetch()}
+              >
                 Retry map positions
-              </button>
+              </Button>
             )}
           </Alert>
         )}

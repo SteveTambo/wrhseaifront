@@ -3,6 +3,7 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import AccountPayments from "./AccountPayments";
 
 const setTenantPaymentConfig = vi.fn();
@@ -15,7 +16,11 @@ describe("AccountPayments", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("renders the payment connection form and hides the key by default", () => {
-    render(<AccountPayments />);
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
     const input = screen.getByLabelText("Tenant API key");
     expect(input).toHaveAttribute("type", "password");
     expect(
@@ -25,7 +30,11 @@ describe("AccountPayments", () => {
 
   it("rejects short and invalid API keys before making a request", async () => {
     const user = userEvent.setup();
-    render(<AccountPayments />);
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
     const input = screen.getByLabelText("Tenant API key");
 
     await user.type(input, "too-short");
@@ -49,7 +58,11 @@ describe("AccountPayments", () => {
       keyPreview: "abcd…wxyz",
       updatedAt: "2026-09-20T10:00:00.000Z",
     });
-    render(<AccountPayments />);
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
 
     const input = screen.getByLabelText("Tenant API key");
     await user.type(input, `  ${"A".repeat(43)}  `);
@@ -76,7 +89,11 @@ describe("AccountPayments", () => {
 
   it("toggles visibility without changing the entered key", async () => {
     const user = userEvent.setup();
-    render(<AccountPayments />);
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
     const input = screen.getByLabelText("Tenant API key");
     await user.type(input, "A".repeat(43));
     await user.click(screen.getByRole("button", { name: "Show key" }));
@@ -92,7 +109,11 @@ describe("AccountPayments", () => {
     setTenantPaymentConfig.mockRejectedValueOnce({
       response: { data: { message: "Tenant rejected the key." } },
     });
-    render(<AccountPayments />);
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
 
     const input = screen.getByLabelText("Tenant API key");
     await user.type(input, "A".repeat(43));

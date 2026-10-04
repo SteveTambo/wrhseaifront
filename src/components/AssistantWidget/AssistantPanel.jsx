@@ -36,8 +36,10 @@ export default function AssistantPanel({
   handleScanned,
 }) {
   const inputRef = useRef(null);
+  // Phones would pop the keyboard over the conversation on open.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia?.("(pointer: fine)").matches)
+      inputRef.current?.focus();
   }, []);
   useEffect(() => {
     const onKeyDown = (event) => {

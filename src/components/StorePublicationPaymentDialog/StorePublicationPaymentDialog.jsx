@@ -131,7 +131,6 @@ const StorePublicationPaymentDialog = ({
         setPaidFee(fee);
         setError(
           paymentError?.response?.data?.message ||
-            paymentError.message ||
             `Payment ${paidSignature} is confirmed but the store update failed. Retry the update without paying again.`,
         );
         setStep("SAVE_PENDING");
@@ -156,7 +155,6 @@ const StorePublicationPaymentDialog = ({
     } catch (paymentError) {
       setError(
         paymentError?.response?.data?.message ||
-          paymentError.message ||
           `Payment ${paidFee.txSignature} is confirmed. The store update still failed; contact support with this transaction signature.`,
       );
     } finally {

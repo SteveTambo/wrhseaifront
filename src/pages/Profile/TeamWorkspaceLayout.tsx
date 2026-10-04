@@ -7,7 +7,7 @@ import {
   useSearchParams,
   useLocation,
 } from "react-router-dom";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchTeamWorkspaces, type TeamWorkspace } from "../../api/accountApi";
 import { fetchTicketByCode } from "../../api/storeTicketApi";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
@@ -36,9 +36,9 @@ export default function TeamWorkspaceLayout() {
     return (
       <Alert severity="error">
         Could not load your assigned stores.{" "}
-        <button type="button" onClick={() => query.refetch()}>
+        <Button size="small" color="inherit" onClick={() => query.refetch()}>
           Retry
-        </button>
+        </Button>
       </Alert>
     );
   const workspaces = query.data;

@@ -51,6 +51,7 @@ export interface PageQuery {
   page?: number;
   pageSize?: number;
   search?: string;
+  archived?: boolean;
 }
 export interface OrderQuery extends PageQuery {
   status?: "PLACED" | "DELIVERED" | "OVERSOLD";

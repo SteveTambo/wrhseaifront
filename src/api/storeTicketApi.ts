@@ -16,6 +16,7 @@ export async function fetchMyTickets({
   search,
   page,
   pageSize,
+  archived,
 }: TicketQuery = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
@@ -27,6 +28,7 @@ export async function fetchMyTickets({
       search: search || undefined,
       page,
       pageSize,
+      archived,
     },
   });
   return paginatedTicketsSchema.parse({
@@ -67,6 +69,15 @@ export async function archiveUnusedTickets() {
     withAccount,
   );
   return parseScanResponse(data).archivedCount;
+}
+
+export async function restoreArchivedTickets() {
+  const { data } = await writeClient.patch(
+    "/tickets/restore-archived",
+    {},
+    withAccount,
+  );
+  return parseScanResponse(data).restoredCount;
 }
 
 export async function fetchTicketByCode(code: string) {

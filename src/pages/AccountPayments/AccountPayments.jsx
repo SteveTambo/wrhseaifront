@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Box,
   Typography,
@@ -147,9 +148,9 @@ const AccountPayments = () => {
         {configError && (
           <Alert severity="warning" className="paymentsAlert">
             {configError}{" "}
-            <button type="button" onClick={loadConfig}>
+            <Button onClick={loadConfig} size="small">
               Try again
-            </button>
+            </Button>
           </Alert>
         )}
         {result && (
@@ -199,8 +200,8 @@ const AccountPayments = () => {
                   are ready for payments.
                 </p>
                 <Button
-                  component="a"
-                  href="/account/store/profile"
+                  component={Link}
+                  to="/account/store/profile"
                   size="small"
                   className="paymentsReadyLink"
                 >

@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import Button from "@mui/material/Button";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
@@ -129,6 +130,7 @@ function Messages() {
   const pendingMessageIdsRef = useRef(new Map());
   const selectedIdRef = useRef(null);
   const selectionRequestRef = useRef(0);
+  const listRequestRef = useRef(0);
   const autoSelectOnPageLoadRef = useRef(true);
   const [listRefresh, setListRefresh] = useState(0);
   const [requestRetry, setRequestRetry] = useState(0);
@@ -156,11 +158,11 @@ function Messages() {
 
   useEffect(() => {
     let cancelled = false;
-    const listRequestId = ++selectionRequestRef.current;
+    const listRequestId = ++listRequestRef.current;
     setLoading(true);
     fetchMerchantConversations({ page, pageSize: PAGE_SIZE })
       .then(async ({ conversations: items = [], totalCount: total = 0 }) => {
-        if (cancelled || listRequestId !== selectionRequestRef.current) return;
+        if (cancelled || listRequestId !== listRequestRef.current) return;
         setConversations(items);
         setTotalCount(total);
         const storeParam = searchParams.get("storeId");
@@ -184,7 +186,7 @@ function Messages() {
           items.find((item) => item.buyer?.username === requestedUsername);
         if (requested) {
           setOpening(true);
-          const requestId = listRequestId;
+          const requestId = ++selectionRequestRef.current;
           const opened = await fetchMerchantConversation(requested.id);
           if (!cancelled && requestId === selectionRequestRef.current) {
             selectedIdRef.current = requested.id;
@@ -196,7 +198,7 @@ function Messages() {
           }
         } else if (requestedUsername && requestedByUsername) {
           setOpening(true);
-          const requestId = listRequestId;
+          const requestId = ++selectionRequestRef.current;
           const opened = await fetchMerchantConversation(
             requestedByUsername.id,
           );
@@ -213,9 +215,9 @@ function Messages() {
           }
         } else if (requestedStoreId > 0) {
           setOpening(true);
+          const requestId = ++selectionRequestRef.current;
           const created = await createMerchantConversation(requestedStoreId);
-          if (cancelled || listRequestId !== selectionRequestRef.current)
-            return;
+          if (cancelled || requestId !== selectionRequestRef.current) return;
           selectedIdRef.current = created.id;
           autoSelectOnPageLoadRef.current = false;
           setSelected(created);
@@ -232,10 +234,10 @@ function Messages() {
           }
         } else if (requestedUsername) {
           setOpening(true);
+          const requestId = ++selectionRequestRef.current;
           const created =
             await createMerchantConversationForUser(requestedUsername);
-          if (cancelled || listRequestId !== selectionRequestRef.current)
-            return;
+          if (cancelled || requestId !== selectionRequestRef.current) return;
           selectedIdRef.current = created.id;
           autoSelectOnPageLoadRef.current = false;
           setSelected(created);
@@ -257,7 +259,7 @@ function Messages() {
           autoSelectOnPageLoadRef.current
         ) {
           setOpening(true);
-          const requestId = listRequestId;
+          const requestId = ++selectionRequestRef.current;
           const opened = await fetchMerchantConversation(items[0].id);
           if (!cancelled && requestId === selectionRequestRef.current) {
             selectedIdRef.current = items[0].id;
@@ -277,7 +279,7 @@ function Messages() {
           );
       })
       .finally(() => {
-        if (!cancelled && listRequestId === selectionRequestRef.current) {
+        if (!cancelled && listRequestId === listRequestRef.current) {
           setLoading(false);
           setHasLoaded(true);
           setOpening(false);
@@ -548,15 +550,16 @@ function Messages() {
           <ErrorOutlineOutlinedIcon />
           <span>{error}</span>
           {(searchParams.has("storeId") || searchParams.has("username")) && (
-            <button
-              type="button"
+            <Button
+              size="small"
+              color="inherit"
               onClick={() => {
                 setError(null);
                 setRequestRetry((value) => value + 1);
               }}
             >
               Retry opening conversation
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -670,9 +673,9 @@ function Messages() {
               </div>
               <div className="merchantConversationMessages">
                 {selected.hasOlderMessages && (
-                  <button type="button" onClick={loadEarlierMessages}>
+                  <Button size="small" onClick={loadEarlierMessages}>
                     Load earlier messages
-                  </button>
+                  </Button>
                 )}
                 {selected.messages.map((message) => {
                   const isMine = message.senderId === currentUser?.id;

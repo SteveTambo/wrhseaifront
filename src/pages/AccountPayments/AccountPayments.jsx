@@ -158,7 +158,13 @@ const AccountPayments = () => {
               <CheckCircleOutlinedIcon fontSize="small" />
             </span>
             <div className="paymentsResultBody">
-              <strong>IVANA tenant key saved</strong>
+              <div className="paymentsResultHeading">
+                <strong>IVANA tenant key saved</strong>
+                <span className="paymentsResultBadge">
+                  <CheckCircleOutlinedIcon />
+                  Connected
+                </span>
+              </div>
               <dl className="paymentsResultDetails">
                 <div>
                   <dt>Tenant</dt>
@@ -181,13 +187,48 @@ const AccountPayments = () => {
           </div>
         )}
         {result && result.paymentSetup?.status === "ready" && (
-          <Alert severity="success" className="paymentsAlert">
-            IVANA confirms your tenant configuration and treasury wallet are
-            ready for payments.
-            <Button component="a" href="/account/store/profile" size="small">
-              Continue to store setup
-            </Button>
-          </Alert>
+          <section className="paymentsReadyCard" aria-live="polite">
+            <div className="paymentsReadyContent">
+              <span className="paymentsReadyIcon">
+                <CheckCircleOutlinedIcon />
+              </span>
+              <div className="paymentsReadyMessage">
+                <strong>Payments are ready</strong>
+                <p>
+                  IVANA confirms your tenant configuration and treasury wallet
+                  are ready for payments.
+                </p>
+                <Button
+                  component="a"
+                  href="/account/store/profile"
+                  size="small"
+                  className="paymentsReadyLink"
+                >
+                  Continue to store setup
+                </Button>
+              </div>
+            </div>
+            <svg
+              className="paymentsFlowGraphic"
+              viewBox="0 0 360 76"
+              aria-hidden="true"
+            >
+              <path d="M40 24H320" />
+              <circle cx="40" cy="24" r="8" />
+              <circle cx="180" cy="24" r="8" />
+              <circle cx="320" cy="24" r="8" />
+              <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
+              <text x="40" y="59">
+                YOUR STORE
+              </text>
+              <text x="180" y="59">
+                IVANA
+              </text>
+              <text x="320" y="59">
+                TREASURY
+              </text>
+            </svg>
+          </section>
         )}
         {result && result.paymentSetup?.status === "incomplete" && (
           <Alert severity="warning" className="paymentsAlert">

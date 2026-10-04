@@ -3,19 +3,43 @@
 // fails in iPhone wallet browsers (they navigate to the blob URL and show a
 // black screen), so phones use the share sheet instead. The share sheet
 // needs a recent tap, which is why Cart.jsx builds the PDF in advance.
+// The Android app's WebView can't save blob downloads at all, so it writes
+// the file to the cache and hands it to the native share sheet.
 //
 // Resolves to:
 //   "shared"    the share sheet took the file
 //   "saved"     a normal download started
 //   "cancelled" the share sheet was closed without saving
 //   "retry"     the tap was too long ago; tapping again works
+import { Capacitor } from "@capacitor/core";
 import { isMobileBrowser } from "../walletProviders";
+
+async function shareNativeFile(doc, filename) {
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([
+    import("@capacitor/filesystem"),
+    import("@capacitor/share"),
+  ]);
+  const dataUri = doc.output("datauristring");
+  const { uri } = await Filesystem.writeFile({
+    path: filename,
+    data: dataUri.slice(dataUri.indexOf(",") + 1),
+    directory: Directory.Cache,
+  });
+  try {
+    await Share.share({ title: filename, url: uri });
+    return "shared";
+  } catch (err) {
+    if (/cancel/i.test(err?.message || "")) return "cancelled";
+    throw err;
+  }
+}
 
 export async function savePdf(
   doc,
   filename,
-  { mobile = isMobileBrowser() } = {},
+  { mobile = isMobileBrowser(), native = Capacitor.isNativePlatform() } = {},
 ) {
+  if (native) return shareNativeFile(doc, filename);
   if (
     mobile &&
     typeof navigator !== "undefined" &&

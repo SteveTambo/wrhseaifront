@@ -232,6 +232,7 @@ const Signup = () => {
                 Didn't get a code?{" "}
                 <button
                   type="button"
+                  className="authTextButton"
                   onClick={handleResend}
                   disabled={resending || confirming}
                 >
@@ -242,6 +243,7 @@ const Signup = () => {
                 Wrong email?{" "}
                 <button
                   type="button"
+                  className="authTextButton"
                   onClick={() => {
                     setSubmittedEmail(null);
                     setCode("");

@@ -40,6 +40,8 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
     connectWallet,
     disconnectWallet,
   } = useWalletConnection();
+  const walletAddressRef = useRef(walletAddress);
+  walletAddressRef.current = walletAddress;
 
   useEffect(() => {
     setLastClaim(null);
@@ -142,7 +144,11 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
                 {walletAddress.slice(0, 6)}…{walletAddress.slice(-6)}
               </Typography>
             </Box>
-            <Button variant="outlined" onClick={disconnectWallet}>
+            <Button
+              variant="outlined"
+              onClick={disconnectWallet}
+              disabled={claiming}
+            >
               Disconnect
             </Button>
           </Box>
@@ -213,8 +219,14 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
             setLastClaim(null);
             setClaimStep(1);
             try {
+              const claimWallet = walletAddress;
               const requirements =
                 await checkRewardClaimRequirements(walletAddress);
+              if (walletAddressRef.current !== claimWallet) {
+                throw new Error(
+                  "Wallet changed. Reconnect the intended wallet before claiming.",
+                );
+              }
               if (!requirements.ataExists) {
                 setClaimStep(2);
                 showToast(
@@ -226,6 +238,11 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
                 await createHbxTokenAccount(
                   walletAddress,
                   requirements.mintAddress,
+                );
+              }
+              if (walletAddressRef.current !== claimWallet) {
+                throw new Error(
+                  "Wallet changed. Reconnect the intended wallet before claiming.",
                 );
               }
               setClaimStep(3);

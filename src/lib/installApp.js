@@ -148,7 +148,7 @@ export async function promptInstall() {
   // An event can only prompt once; the browser sends a new one later.
   deferredPrompt = null;
   emitChange();
-  event.prompt();
+  await event.prompt();
   const choice = await event.userChoice;
   return choice?.outcome ?? "dismissed";
 }

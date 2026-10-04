@@ -50,6 +50,14 @@ export async function checkSignupAvailability({
   return data;
 }
 
+export async function resendSignupConfirmation(email: string) {
+  const { data } = await authClient.post<MessageResponse>(
+    "/auth/register/resend",
+    { email },
+  );
+  return data;
+}
+
 // POST /api/auth/login with a username or email. A correct password sends
 // a login code; verifyLoginOtp sets the cookie. Returns { message }.
 export async function login({

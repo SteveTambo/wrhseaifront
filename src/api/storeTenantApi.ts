@@ -15,3 +15,6 @@ export async function fetchMySavedTenantApiKey() {
   }>("/webthree/tenant-payment-config/my-key", withAccount);
   return data;
 }
+
+export const TENANT_PAYMENT_CONFIG_CHANGED =
+  "wrhse:tenant-payment-config-changed";

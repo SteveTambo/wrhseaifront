@@ -15,5 +15,8 @@ describe("walletSlice", () => {
 
   it("keeps selector reads safe for stores without wallet state", () => {
     expect(selectWalletAddress({})).toBeNull();
+    expect(selectWalletAddress({ wallet: { address: "wallet-1" } })).toBe(
+      "wallet-1",
+    );
   });
 });

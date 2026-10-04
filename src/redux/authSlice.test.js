@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import authReducer, {
   setCredentials,
+  refreshCredentials,
   logout,
   selectIsAuthenticated,
   selectCurrentUser,
@@ -21,6 +22,54 @@ describe("authSlice", () => {
   it("logout clears the user without needing a server round-trip", () => {
     const loggedIn = authReducer(undefined, setCredentials({ user }));
     expect(authReducer(loggedIn, logout()).user).toBeNull();
+  });
+
+  describe("refreshCredentials", () => {
+    const refreshed = { ...user, username: "jo-updated" };
+
+    it("updates the signed-in user's profile", () => {
+      const loggedIn = authReducer(undefined, setCredentials({ user }));
+      const state = authReducer(
+        loggedIn,
+        refreshCredentials({ user: refreshed, expectedUserId: "u1" }),
+      );
+      expect(state.user.username).toBe("jo-updated");
+    });
+
+    it("ignores a late refresh for an account that is no longer signed in", () => {
+      const loggedIn = authReducer(undefined, setCredentials({ user }));
+      const otherAccount = authReducer(
+        loggedIn,
+        refreshCredentials({ user: { id: "u2" }, expectedUserId: "u2" }),
+      );
+      expect(otherAccount.user).toEqual(user);
+      const mismatched = authReducer(
+        loggedIn,
+        refreshCredentials({ user: { id: "u2" }, expectedUserId: "u1" }),
+      );
+      expect(mismatched.user).toEqual(user);
+      const loggedOut = authReducer(
+        undefined,
+        refreshCredentials({ user, expectedUserId: "u1" }),
+      );
+      expect(loggedOut.user).toBeNull();
+    });
+
+    it("matches ids across string and number forms", () => {
+      const loggedIn = authReducer(
+        undefined,
+        setCredentials({ user: { id: 7 } }),
+      );
+      expect(
+        authReducer(
+          loggedIn,
+          refreshCredentials({
+            user: { id: "7", username: "n" },
+            expectedUserId: 7,
+          }),
+        ).user.username,
+      ).toBe("n");
+    });
   });
 
   describe("selectors", () => {

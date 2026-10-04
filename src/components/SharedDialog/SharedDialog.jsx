@@ -11,6 +11,7 @@ export default function SharedDialog({
   children,
   "aria-label": ariaLabel,
   slotProps = {},
+  PaperProps,
   ...props
 }) {
   const close = useCallback(() => {
@@ -26,6 +27,7 @@ export default function SharedDialog({
       slotProps={{
         ...slotProps,
         paper: {
+          ...PaperProps,
           ...slotProps.paper,
           ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         },

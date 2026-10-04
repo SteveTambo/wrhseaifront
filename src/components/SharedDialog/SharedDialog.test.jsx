@@ -43,4 +43,19 @@ describe("SharedDialog", () => {
       expect(screen.getByRole("button", { name: "Trigger" })).toHaveFocus(),
     );
   });
+  it("keeps a caller's PaperProps class on the dialog paper", () => {
+    render(
+      <SharedDialog
+        open
+        onClose={() => {}}
+        aria-label="Styled"
+        PaperProps={{ className: "customPaper" }}
+      >
+        <button>Inside</button>
+      </SharedDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Styled" })).toHaveClass(
+      "customPaper",
+    );
+  });
 });

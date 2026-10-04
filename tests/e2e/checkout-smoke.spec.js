@@ -210,6 +210,14 @@ for (const loseResponse of [false, true]) {
         });
       }
 
+      if (path.includes("/register-payment-attempt")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true }),
+        });
+      }
+
       if (path.includes("/verify-payment")) {
         return route.fulfill({
           status: 200,

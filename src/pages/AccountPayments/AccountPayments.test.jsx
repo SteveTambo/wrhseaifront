@@ -63,6 +63,10 @@ describe("AccountPayments", () => {
     expect(
       await screen.findByText(/treasury wallet are ready for payments/),
     ).toBeInTheDocument();
+    expect(screen.getByText("Payments are ready")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Continue to store setup" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("abcd…wxyz")).toBeInTheDocument();
     expect(
       screen.getByText("Tenant payments API key saved."),

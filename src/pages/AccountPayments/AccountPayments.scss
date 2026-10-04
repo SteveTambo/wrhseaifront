@@ -93,12 +93,23 @@
 .paymentsResult {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
   margin: 0 0 20px;
-  padding: 16px;
-  background: #f0fdf4;
-  border: 1px solid #dcfce7;
-  border-radius: 12px;
+  padding: 18px;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      var(--color-ivana-success-soft),
+      transparent 44%
+    ),
+    linear-gradient(
+      135deg,
+      var(--color-payment-success-surface),
+      var(--color-payment-success-surface-strong)
+    );
+  border: 1px solid var(--color-payment-success-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px var(--color-payment-success-shadow);
 }
 
 .paymentsResultIcon {
@@ -106,22 +117,52 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #dcfce7;
-  color: #16a34a;
+  background: var(--color-ivana-success-soft);
+  color: var(--color-success);
+  box-shadow: inset 0 0 0 1px var(--color-payment-success-border);
 }
 
 .paymentsResultBody {
   min-width: 0;
+  flex: 1;
+}
+
+.paymentsResultHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
 
   strong {
-    display: block;
     font-size: 14px;
     font-weight: 700;
-    color: #14532d;
-    margin-bottom: 10px;
+    color: var(--color-payment-success-ink);
+  }
+}
+
+.paymentsResultBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-payment-success-border);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-payment-success-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  text-transform: uppercase;
+
+  svg {
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -155,6 +196,118 @@
 .paymentsResultKey {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
+}
+
+.paymentsReadyCard {
+  margin: 0 0 20px;
+  padding: 18px 18px 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-payment-success-border);
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    var(--color-payment-success-surface) 0%,
+    var(--color-payment-success-surface-strong) 100%
+  );
+  box-shadow: 0 5px 18px var(--color-payment-success-shadow);
+}
+
+.paymentsReadyContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.paymentsReadyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-payment-success-border);
+  border-radius: 50%;
+  background: var(--color-payment-success-surface-strong);
+  color: var(--color-success);
+
+  svg {
+    font-size: 20px;
+  }
+}
+
+.paymentsReadyMessage {
+  min-width: 0;
+
+  > strong {
+    display: block;
+    margin: 1px 0 4px;
+    color: var(--color-payment-success-ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-payment-success-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+.paymentsReadyLink.MuiButton-root {
+  margin: 5px 0 0 -8px;
+  padding: 5px 8px;
+  color: var(--color-payment-link);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-surface-soft);
+    }
+  }
+}
+
+.paymentsFlowGraphic {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  padding-top: 5px;
+  border-top: 1px solid var(--color-payment-success-border);
+
+  path {
+    fill: none;
+    stroke: var(--color-payment-success-line);
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  circle {
+    fill: var(--color-payment-success-node);
+    stroke: var(--color-success);
+    stroke-width: 2;
+  }
+
+  circle:nth-of-type(2) {
+    fill: var(--color-payment-success-node-strong);
+    stroke: var(--color-success);
+  }
+
+  text {
+    fill: var(--color-payment-success-muted);
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-anchor: middle;
+  }
+
+  .paymentsFlowCheck {
+    stroke: var(--color-success);
+    stroke-width: 1.7;
+  }
 }
 
 .paymentsAlert {
@@ -261,5 +414,24 @@
     background: #d8d8d8;
     color: var(--color-paper);
     cursor: not-allowed;
+  }
+}
+
+@media (max-width: 480px) {
+  .paymentsResult {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .paymentsResultDetails > div {
+    gap: 6px;
+  }
+
+  .paymentsResultDetails dt {
+    width: 82px;
+  }
+
+  .paymentsReadyCard {
+    padding: 15px 14px 10px;
   }
 }

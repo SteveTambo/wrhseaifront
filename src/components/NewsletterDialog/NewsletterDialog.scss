@@ -258,8 +258,6 @@
       letter-spacing: 0;
     }
     input[type="email"] {
-      // Match the requested dialog scale despite the global mobile input rule.
-      font-size: 14px !important;
       padding: 16px;
     }
   }

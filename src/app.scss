@@ -145,7 +145,7 @@ h3 {
   user-select: text;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) {
   input,
   select,
   textarea,

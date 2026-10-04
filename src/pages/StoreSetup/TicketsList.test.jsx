@@ -1,7 +1,13 @@
 // @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
@@ -15,10 +21,12 @@ const mockRedeemTicket = vi.fn();
 const mockUnredeemTicket = vi.fn();
 const mockArchiveUsedTickets = vi.fn();
 const mockArchiveUnusedTickets = vi.fn();
+const mockRestoreArchivedTickets = vi.fn();
 const mockFetchTicketByCode = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
   archiveUnusedTickets: (...args) => mockArchiveUnusedTickets(...args),
+  restoreArchivedTickets: (...args) => mockRestoreArchivedTickets(...args),
   archiveUsedTickets: (...args) => mockArchiveUsedTickets(...args),
   fetchMyTickets: (...args) => mockFetchMyTickets(...args),
   fetchTicketByCode: (...args) => mockFetchTicketByCode(...args),
@@ -68,6 +76,62 @@ describe("TicketsList", () => {
         </MemoryRouter>
       </Provider>,
     );
+
+  it("browses archives and restores only after confirmation", async () => {
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    mockRestoreArchivedTickets.mockResolvedValue(1);
+    renderList();
+    await waitFor(() => expect(mockFetchMyTickets).toHaveBeenCalled());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Archived", exact: true }),
+    );
+    await waitFor(() =>
+      expect(mockFetchMyTickets).toHaveBeenLastCalledWith(
+        expect.objectContaining({ archived: true, page: 1 }),
+      ),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Restore all archived", exact: true }),
+    );
+    expect(mockRestoreArchivedTickets).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Restore all archived",
+      }),
+    );
+    await waitFor(() =>
+      expect(mockRestoreArchivedTickets).toHaveBeenCalledTimes(1),
+    );
+    expect(mockArchiveUsedTickets).not.toHaveBeenCalled();
+    expect(mockArchiveUnusedTickets).not.toHaveBeenCalled();
+  });
+
+  it("explains and confirms the expired-unused archive action", async () => {
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    mockArchiveUnusedTickets.mockResolvedValue(0);
+    renderList();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Go" })).toBeEnabled(),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Unused", exact: true }),
+    );
+    await screen.findByRole("button", { name: "Clear expired unused" });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear expired unused" }),
+    );
+    expect(
+      screen.getByText(/Upcoming and undated tickets stay active/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Clear expired unused",
+      }),
+    );
+    await waitFor(() =>
+      expect(mockArchiveUnusedTickets).toHaveBeenCalledTimes(1),
+    );
+  });
 
   // Rows carry a short ref, never the ticket code (see lib/scanSecrets.ts in
   // wrhseapi).

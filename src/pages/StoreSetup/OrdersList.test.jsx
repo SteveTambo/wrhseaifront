@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   fetchMyOrders: vi.fn(),
   collectOrder: vi.fn(),
   archiveDeliveredOrders: vi.fn(),
+  restoreArchivedOrders: vi.fn(),
   resolveOversoldOrder: vi.fn(),
   markOrdersSeen: vi.fn(),
   selectCurrentUser: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyOrders: mocks.fetchMyOrders,
   collectOrder: mocks.collectOrder,
   archiveDeliveredOrders: mocks.archiveDeliveredOrders,
+  restoreArchivedOrders: mocks.restoreArchivedOrders,
   resolveOversoldOrder: mocks.resolveOversoldOrder,
 }));
 
@@ -128,7 +130,7 @@ describe("OrdersList", () => {
     expect(screen.getByText("$12.50")).toBeInTheDocument();
 
     expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
-      { status: undefined, page: 1, pageSize: 10, search: "" },
+      { status: undefined, page: 1, pageSize: 10, search: "", archived: false },
       expect.objectContaining({ signal: expect.anything() }),
     );
     expect(mocks.markOrdersSeen).toHaveBeenCalledWith("merchant-1");
@@ -147,6 +149,35 @@ describe("OrdersList", () => {
     );
     expect(await screen.findByText("Collected")).toBeInTheDocument();
     expect(screen.getByText("ORD-1001")).toBeInTheDocument();
+  });
+
+  it("browses archives and restores only after confirmation", async () => {
+    const user = userEvent.setup();
+    mocks.restoreArchivedOrders.mockResolvedValue(1);
+    renderWithQueryClient(<OrdersList />);
+    await screen.findByText("ORD-1001");
+    await user.click(
+      screen.getByRole("button", { name: "Archived", exact: true }),
+    );
+    await waitFor(() =>
+      expect(mocks.fetchMyOrders).toHaveBeenLastCalledWith(
+        expect.objectContaining({ archived: true, page: 1 }),
+        expect.anything(),
+      ),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Restore all archived", exact: true }),
+    );
+    expect(mocks.restoreArchivedOrders).not.toHaveBeenCalled();
+    await user.click(
+      within(
+        screen.getByRole("dialog", { name: "Restore all archived orders?" }),
+      ).getByRole("button", { name: "Restore all archived" }),
+    );
+    await waitFor(() =>
+      expect(mocks.restoreArchivedOrders).toHaveBeenCalledTimes(1),
+    );
+    expect(mocks.archiveDeliveredOrders).not.toHaveBeenCalled();
   });
 
   it("handles already-collected and invalid collection codes", async () => {

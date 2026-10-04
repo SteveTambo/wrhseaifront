@@ -15,13 +15,13 @@ export async function recordOrder(fields: OrderCreateInput) {
 }
 
 export async function fetchMyOrders(
-  { status, page, pageSize, search }: OrderQuery = {},
+  { status, page, pageSize, search, archived }: OrderQuery = {},
   { signal }: { signal?: AbortSignal } = {},
 ) {
   const { data } = await writeClient.get("/orders", {
     ...withAccount,
     signal,
-    params: { status, page, pageSize, search: search || undefined },
+    params: { status, page, pageSize, search: search || undefined, archived },
   });
   return paginatedOrdersSchema.parse({
     orders: data.data,
@@ -46,6 +46,15 @@ export async function archiveDeliveredOrders() {
     withAccount,
   );
   return parseScanResponse(data).archivedCount;
+}
+
+export async function restoreArchivedOrders() {
+  const { data } = await writeClient.patch(
+    "/orders/restore-archived",
+    {},
+    withAccount,
+  );
+  return parseScanResponse(data).restoredCount;
 }
 
 // Settles an order that took more stock than was left (two buyers paid

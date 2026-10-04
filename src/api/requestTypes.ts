@@ -19,13 +19,20 @@ export interface ProductCreateInput {
   vendor?: string | null;
   supplierWallet?: string | null;
   isConsignment?: boolean | null;
+  areaId?: Identifier | null;
   categories?: Identifier[];
   subCategories?: Identifier[];
 }
 export type ProductUpdateInput = Pick<
   ProductCreateInput,
-  "price" | "quantity" | "img" | "img2" | "acceptedPaymentMethods"
->;
+  | "price"
+  | "quantity"
+  | "img"
+  | "img2"
+  | "acceptedPaymentMethods"
+  | "supplierWallet"
+  | "areaId"
+> & { expectedQuantity?: NumericInput | null };
 export interface ProductPinInput {
   isPinned: boolean;
 }

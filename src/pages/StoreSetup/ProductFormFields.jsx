@@ -126,7 +126,53 @@ export default function ProductFormFields({
                 HBX appears at checkout only when this listing accepts it.
               </span>
             </div>
+            {form.categoryIds.length === 0 && storeAreas.length > 1 && (
+              <div className="item">
+                <label htmlFor="productAreaId">
+                  Store area <span className="required">*</span>
+                </label>
+                <select
+                  id="productAreaId"
+                  value={form.areaId}
+                  onChange={setField("areaId")}
+                  required
+                >
+                  <option value="">Choose an area</option>
+                  {storeAreas.map((area) => (
+                    <option
+                      value={area.id}
+                      key={area.id}
+                      disabled={
+                        isEditMode &&
+                        (area.slug === "events"
+                          ? !form.eventStage || !form.eventDate
+                          : form.eventStage != null)
+                      }
+                    >
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
+          {form.isConsignment && (
+            <div className="item">
+              <label htmlFor="supplierWallet">
+                Supplier wallet address <span className="required">*</span>
+              </label>
+              <input
+                id="supplierWallet"
+                type="text"
+                value={form.supplierWallet}
+                onChange={setField("supplierWallet")}
+                required
+              />
+              <span className="fieldHint">
+                Enter a valid Solana address for supplier payouts.
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -388,6 +434,34 @@ export default function ProductFormFields({
                     </div>
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {form.categoryIds.length === 0 && storeAreas.length > 1 && (
+            <div className="formSection">
+              <div className="formSection__grid">
+                <div className="item">
+                  <label htmlFor="productAreaId">
+                    Store area <span className="required">*</span>
+                  </label>
+                  <select
+                    id="productAreaId"
+                    value={form.areaId}
+                    onChange={setField("areaId")}
+                    required
+                  >
+                    <option value="">Choose an area</option>
+                    {storeAreas.map((area) => (
+                      <option value={area.id} key={area.id}>
+                        {area.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="fieldHint">
+                    Choose where an uncategorised product should appear.
+                  </span>
+                </div>
               </div>
             </div>
           )}

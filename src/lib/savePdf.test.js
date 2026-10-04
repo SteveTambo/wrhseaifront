@@ -2,12 +2,26 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { savePdf } from "./savePdf";
 
+const writeFile = vi.hoisted(() =>
+  vi.fn(async () => ({ uri: "file:///cache/wrhse.pdf" })),
+);
+const nativeShare = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock("@capacitor/filesystem", () => ({
+  Filesystem: { writeFile },
+  Directory: { Cache: "CACHE" },
+}));
+vi.mock("@capacitor/share", () => ({ Share: { share: nativeShare } }));
+
 // What reaches the browser when a buyer saves a ticket or receipt. The
 // failure this guards against: on an iPhone wallet browser, doc.save() shows
 // a black screen and the buyer's only copy of their tickets is lost.
 
 const fakeDoc = () => ({
-  output: vi.fn(() => new Blob(["%PDF-1.3"], { type: "application/pdf" })),
+  output: vi.fn((kind) =>
+    kind === "datauristring"
+      ? "data:application/pdf;filename=x.pdf;base64,JVBERi0="
+      : new Blob(["%PDF-1.3"], { type: "application/pdf" }),
+  ),
   save: vi.fn(),
 });
 
@@ -90,5 +104,31 @@ describe("savePdf", () => {
 
     expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("saved");
     expect(doc.save).toHaveBeenCalledWith("t.pdf");
+  });
+
+  it("writes the PDF to the cache and shares it from the Android app", async () => {
+    const doc = fakeDoc();
+
+    expect(await savePdf(doc, "wrhse-receipt-1.pdf", { native: true })).toBe(
+      "shared",
+    );
+    expect(writeFile).toHaveBeenCalledWith({
+      path: "wrhse-receipt-1.pdf",
+      data: "JVBERi0=",
+      directory: "CACHE",
+    });
+    expect(nativeShare).toHaveBeenCalledWith({
+      title: "wrhse-receipt-1.pdf",
+      url: "file:///cache/wrhse.pdf",
+    });
+    expect(doc.save).not.toHaveBeenCalled();
+  });
+
+  it("reports a dismissed native share sheet as cancelled", async () => {
+    nativeShare.mockRejectedValueOnce(new Error("Share canceled"));
+
+    expect(
+      await savePdf(fakeDoc(), "wrhse-receipt-1.pdf", { native: true }),
+    ).toBe("cancelled");
   });
 });

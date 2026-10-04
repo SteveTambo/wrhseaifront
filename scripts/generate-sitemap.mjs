@@ -5,6 +5,7 @@
 import { writeFileSync, existsSync } from "node:fs";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
+import { fetchAllProducts } from "../src/lib/catalogPages.js";
 
 config({ path: ".env.production" });
 
@@ -70,9 +71,8 @@ async function main() {
   let products = [];
   let stores = [];
   try {
-    // Ask for more than the default page size (100) so every product fits.
     [products, stores] = await Promise.all([
-      fetchJson("/products?pageSize=5000").then((r) => r.data),
+      fetchAllProducts(fetchJson),
       fetchJson("/stores").then((r) => r.data),
     ]);
   } catch (err) {

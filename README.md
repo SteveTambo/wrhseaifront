@@ -8,6 +8,11 @@ This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for
 Android with Capacitor.
 
+**Documentation:** [code specification](docs/CODE-SPEC.md) for this repo.
+Stack-wide documents live in the API repository:
+[architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
+and [operations: deploy, rollback and recovery](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md).
+
 For the Crypto World's Fair submission, see the
 [dated development disclosure](HACKATHON-2026-DEVELOPMENT.md), which separates
 pre-existing WRHSE/IVANA work from contest-period changes.

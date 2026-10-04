@@ -300,32 +300,56 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     if (saveAreas) setSavingAreas(true);
     else setSaving(true);
     try {
+      // The Areas tab has its own save button. Use persisted profile values
+      // for every other field so an unrelated draft cannot be saved by it.
+      const profileToSave =
+        saveAreas && store
+          ? {
+              ...form,
+              name: store.name || "",
+              description: store.description || "",
+              logoUrl: store.logoUrl || "",
+              bannerUrl: store.bannerUrl || "",
+              shippingScope: store.shippingScope || "LOCAL",
+              country: store.country || "",
+              isPublic: store.isPublic !== false,
+              acceptsDonations: store.acceptsDonations || false,
+              donationReason: store.donationReason || "",
+            }
+          : form;
       const saved = await setMyStoreProfile({
-        ...form,
+        ...profileToSave,
         areaSlugs,
         publicationFeeIntentId: publicationFee?.intentId,
         publicationFeeTxSignature: publicationFee?.txSignature,
       });
       if (publicationFee && reviewStateOf(saved) === "rejected") {
-        setError(
-          "Payment was completed, but the store was not reopened for review. Please contact support with your transaction signature.",
+        throw new Error(
+          "Payment was verified, but the store was not reopened. Contact support with your transaction signature.",
         );
-        return;
       }
       if (saveAreas) {
         setSavedAreaSlugs(areaSlugs);
         const eventsArea = areas.find((area) => area.slug === "events");
         if (eventsArea && areaSlugs.includes("events") && tenantSlug) {
-          const categories = await fetchMyCategories(tenantSlug);
-          const hasTicketsCategory = categories.some(
-            (category) =>
-              category.title.trim().toLowerCase() === "tickets" &&
-              Number(category.areaId) === Number(eventsArea.id),
-          );
-          if (!hasTicketsCategory) {
-            await createCategory(
-              { title: "Tickets", areaId: eventsArea.id },
-              crypto.randomUUID(),
+          try {
+            const categories = await fetchMyCategories(tenantSlug);
+            const hasTicketsCategory = categories.some(
+              (category) =>
+                category.title.trim().toLowerCase() === "tickets" &&
+                Number(category.areaId) === Number(eventsArea.id),
+            );
+            if (!hasTicketsCategory) {
+              await createCategory(
+                { title: "Tickets", areaId: eventsArea.id },
+                crypto.randomUUID(),
+              );
+            }
+          } catch {
+            // The profile save already succeeded. Keep local state in sync
+            // and report the optional category setup separately below.
+            setError(
+              "Areas were saved, but the Tickets category could not be created. Add it from Categories and try again.",
             );
           }
         }
@@ -364,6 +388,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             ? "Could not save your areas."
             : "Could not save your store profile."),
       );
+      // The fee is already on chain. Let the payment dialog retain the paid
+      // intent and offer a store-save retry without asking the wallet again.
+      if (publicationFee) throw err;
     } finally {
       if (saveAreas) setSavingAreas(false);
       else setSaving(false);
@@ -465,9 +492,10 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       return;
     }
     const save = pendingSave;
-    setPendingSave(null);
-    if (save)
+    if (save) {
       await persistStore(save.areaSlugs, save.saveAreas, publicationFee);
+      setPendingSave(null);
+    }
   };
 
   const openRenewal = () => {

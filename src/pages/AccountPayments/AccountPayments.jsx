@@ -1,12 +1,21 @@
 // @ts-nocheck
-import React, { useState } from "react";
-import { Box, Typography, Alert, CircularProgress } from "@mui/material";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Box,
+  Typography,
+  Alert,
+  CircularProgress,
+  Button,
+} from "@mui/material";
 import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
-import { setTenantPaymentConfig } from "../../api/tenantConfigApi";
+import {
+  fetchTenantPaymentConfig,
+  setTenantPaymentConfig,
+} from "../../api/tenantConfigApi";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
 
@@ -37,6 +46,25 @@ const AccountPayments = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [loadingConfig, setLoadingConfig] = useState(true);
+  const [configError, setConfigError] = useState(null);
+
+  const loadConfig = useCallback(async () => {
+    setLoadingConfig(true);
+    setConfigError(null);
+    try {
+      const saved = await fetchTenantPaymentConfig();
+      setResult(saved.hasKey ? saved : null);
+    } catch {
+      setConfigError("Could not check your saved payments connection.");
+    } finally {
+      setLoadingConfig(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadConfig();
+  }, [loadConfig]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -55,6 +83,8 @@ const AccountPayments = () => {
     try {
       const data = await setTenantPaymentConfig({ tenantApiKey: trimmedKey });
       setResult(data);
+      setTenantApiKeyInput("");
+      setShowKey(false);
       setSuccess("Tenant payments API key saved.");
     } catch (err) {
       const message =
@@ -79,7 +109,7 @@ const AccountPayments = () => {
             </Typography>
             <Typography variant="body2" className="paymentsHeaderSubtitle">
               Paste the IVANA API key you already use for your product catalog.
-              this registers it so your storefront can create payment intents
+              This registers it so your storefront can create payment intents
               under your own account.
             </Typography>
           </div>
@@ -109,13 +139,26 @@ const AccountPayments = () => {
           </div>
         </Box>
 
+        {loadingConfig && (
+          <Alert severity="info" className="paymentsAlert">
+            Checking your saved payments connection…
+          </Alert>
+        )}
+        {configError && (
+          <Alert severity="warning" className="paymentsAlert">
+            {configError}{" "}
+            <button type="button" onClick={loadConfig}>
+              Try again
+            </button>
+          </Alert>
+        )}
         {result && (
           <div className="paymentsResult">
             <span className="paymentsResultIcon">
               <CheckCircleOutlinedIcon fontSize="small" />
             </span>
             <div className="paymentsResultBody">
-              <strong>Payments connected</strong>
+              <strong>IVANA tenant key saved</strong>
               <dl className="paymentsResultDetails">
                 <div>
                   <dt>Tenant</dt>
@@ -137,7 +180,60 @@ const AccountPayments = () => {
             </div>
           </div>
         )}
-
+        {result && result.paymentSetup?.status === "ready" && (
+          <Alert severity="success" className="paymentsAlert">
+            IVANA confirms your tenant configuration and treasury wallet are
+            ready for payments.
+            <Button component="a" href="/account/store/profile" size="small">
+              Continue to store setup
+            </Button>
+          </Alert>
+        )}
+        {result && result.paymentSetup?.status === "incomplete" && (
+          <Alert severity="warning" className="paymentsAlert">
+            Your key is saved, but IVANA needs a valid treasury wallet before
+            checkout can work. Finish setup in the IVANA Wallets &amp; Mints
+            dashboard, then refresh this status.
+            <Button
+              component="a"
+              href="https://ivanabeta.habixgroup.top"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+            >
+              Open IVANA
+            </Button>
+            <Button onClick={loadConfig} size="small">
+              Refresh status
+            </Button>
+          </Alert>
+        )}
+        {result && result.paymentSetup?.status === "invalid_key" && (
+          <Alert severity="error" className="paymentsAlert">
+            IVANA no longer accepts this saved key. Rotate or issue a new key in
+            IVANA, then save it here again.
+            <Button
+              component="a"
+              href="https://ivanabeta.habixgroup.top"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+            >
+              Open IVANA
+            </Button>
+          </Alert>
+        )}
+        {result &&
+          !["ready", "incomplete", "invalid_key"].includes(
+            result.paymentSetup?.status,
+          ) && (
+            <Alert severity="info" className="paymentsAlert">
+              The key is saved, but WRHSE could not confirm wallet readiness.
+              <Button onClick={loadConfig} size="small">
+                Check again
+              </Button>
+            </Alert>
+          )}
         {error && (
           <Alert severity="error" className="paymentsAlert">
             {error}

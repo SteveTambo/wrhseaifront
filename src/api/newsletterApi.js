@@ -15,10 +15,14 @@ function readNewsletterState() {
   }
 }
 
+/** Merges, so closing the dialog in one tab keeps a signup made in another. */
 /** @param {NewsletterState} value */
 export function saveNewsletterState(value) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...readNewsletterState(), ...value }),
+    );
   } catch {
     /* Private browsing can disable storage. */
   }

@@ -14,10 +14,11 @@ import {
   fetchMerchantConversation,
   fetchMerchantConversations,
   deleteMerchantConversation,
+  markMerchantConversationRead,
   sendMerchantMessage,
 } from "../../api/merchantMessageApi";
 import { selectCurrentUser } from "../../redux/authSlice";
-import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
+import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -124,6 +125,13 @@ function Messages() {
   const [totalCount, setTotalCount] = useState(0);
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState("");
+  const draftsRef = useRef(new Map());
+  const pendingMessageIdsRef = useRef(new Map());
+  const selectedIdRef = useRef(null);
+  const selectionRequestRef = useRef(0);
+  const autoSelectOnPageLoadRef = useRef(true);
+  const [listRefresh, setListRefresh] = useState(0);
+  const [requestRetry, setRequestRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -147,20 +155,19 @@ function Messages() {
 
   useEffect(() => {
     let cancelled = false;
-    markMerchantActivitySeen("messages", currentUser?.id);
+    const listRequestId = ++selectionRequestRef.current;
     setLoading(true);
     fetchMerchantConversations({ page, pageSize: PAGE_SIZE })
       .then(async ({ conversations: items = [], totalCount: total = 0 }) => {
-        if (cancelled) return;
+        if (cancelled || listRequestId !== selectionRequestRef.current) return;
         setConversations(items);
         setTotalCount(total);
         const storeParam = searchParams.get("storeId");
         const usernameParam = searchParams.get("username");
         const hasRequest = Boolean(storeParam || usernameParam);
-        const requestKey = `${storeParam || ""}|${usernameParam || ""}`;
+        const requestKey = `${currentUser?.id || ""}|${storeParam || ""}|${usernameParam || ""}`;
         const isNewRequest =
           hasRequest && handledRequestRef.current !== requestKey;
-        handledRequestRef.current = requestKey;
         const requestedStoreId = isNewRequest ? Number(storeParam) : 0;
         const requestedUsername = isNewRequest ? usernameParam : null;
         const requested = items.find(
@@ -171,45 +178,91 @@ function Messages() {
           items.find((item) => item.buyer?.username === requestedUsername);
         if (requested) {
           setOpening(true);
-          setSelected(await fetchMerchantConversation(requested.id));
+          const requestId = listRequestId;
+          const opened = await fetchMerchantConversation(requested.id);
+          if (!cancelled && requestId === selectionRequestRef.current) {
+            selectedIdRef.current = requested.id;
+            autoSelectOnPageLoadRef.current = false;
+            setSelected(opened);
+            setDraft(draftsRef.current.get(requested.id) || "");
+            await markMerchantConversationRead(requested.id);
+            markMerchantConversationSeen(requested.id, currentUser?.id);
+          }
         } else if (requestedUsername && requestedByUsername) {
           setOpening(true);
-          setSelected(await fetchMerchantConversation(requestedByUsername.id));
+          const requestId = listRequestId;
+          const opened = await fetchMerchantConversation(
+            requestedByUsername.id,
+          );
+          if (!cancelled && requestId === selectionRequestRef.current) {
+            selectedIdRef.current = requestedByUsername.id;
+            autoSelectOnPageLoadRef.current = false;
+            setSelected(opened);
+            setDraft(draftsRef.current.get(requestedByUsername.id) || "");
+            await markMerchantConversationRead(requestedByUsername.id);
+            markMerchantConversationSeen(
+              requestedByUsername.id,
+              currentUser?.id,
+            );
+          }
         } else if (requestedStoreId > 0) {
           setOpening(true);
           const created = await createMerchantConversation(requestedStoreId);
+          if (cancelled || listRequestId !== selectionRequestRef.current)
+            return;
+          selectedIdRef.current = created.id;
+          autoSelectOnPageLoadRef.current = false;
           setSelected(created);
-          setConversations((current) => [
-            {
-              id: created.id,
-              store: created.store,
-              buyer: created.buyer,
-              updatedAt: created.updatedAt,
-              lastMessage:
-                created.messages?.[created.messages.length - 1] || null,
-            },
-            ...current.filter((item) => item.id !== created.id),
-          ]);
+          await markMerchantConversationRead(created.id);
+          markMerchantConversationSeen(created.id, currentUser?.id);
+          const refreshed = await fetchMerchantConversations({
+            page: 1,
+            pageSize: PAGE_SIZE,
+          });
+          if (!cancelled) {
+            setPage(1);
+            setConversations(refreshed.conversations || []);
+            setTotalCount(refreshed.totalCount || 0);
+          }
         } else if (requestedUsername) {
           setOpening(true);
           const created =
             await createMerchantConversationForUser(requestedUsername);
+          if (cancelled || listRequestId !== selectionRequestRef.current)
+            return;
+          selectedIdRef.current = created.id;
+          autoSelectOnPageLoadRef.current = false;
           setSelected(created);
-          setConversations((current) => [
-            {
-              id: created.id,
-              store: created.store,
-              buyer: created.buyer,
-              updatedAt: created.updatedAt,
-              lastMessage:
-                created.messages?.[created.messages.length - 1] || null,
-            },
-            ...current.filter((item) => item.id !== created.id),
-          ]);
-        } else if (items[0] && page === 1 && !hasRequest) {
+          await markMerchantConversationRead(created.id);
+          markMerchantConversationSeen(created.id, currentUser?.id);
+          const refreshed = await fetchMerchantConversations({
+            page: 1,
+            pageSize: PAGE_SIZE,
+          });
+          if (!cancelled) {
+            setPage(1);
+            setConversations(refreshed.conversations || []);
+            setTotalCount(refreshed.totalCount || 0);
+          }
+        } else if (
+          items[0] &&
+          page === 1 &&
+          !hasRequest &&
+          autoSelectOnPageLoadRef.current
+        ) {
           setOpening(true);
-          setSelected(await fetchMerchantConversation(items[0].id));
+          const requestId = listRequestId;
+          const opened = await fetchMerchantConversation(items[0].id);
+          if (!cancelled && requestId === selectionRequestRef.current) {
+            selectedIdRef.current = items[0].id;
+            autoSelectOnPageLoadRef.current = false;
+            setSelected(opened);
+            setDraft(draftsRef.current.get(items[0].id) || "");
+            await markMerchantConversationRead(items[0].id);
+            markMerchantConversationSeen(items[0].id, currentUser?.id);
+          }
         }
+        if (isNewRequest) handledRequestRef.current = requestKey;
       })
       .catch((loadError) => {
         if (!cancelled)
@@ -219,7 +272,7 @@ function Messages() {
           );
       })
       .finally(() => {
-        if (!cancelled) {
+        if (!cancelled && listRequestId === selectionRequestRef.current) {
           setLoading(false);
           setOpening(false);
         }
@@ -227,9 +280,58 @@ function Messages() {
     return () => {
       cancelled = true;
     };
-  }, [searchParams, currentUser?.id, page]);
+  }, [searchParams, currentUser?.id, page, listRefresh, requestRetry]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const latestSelectedMessage = selected?.messages?.at(-1);
+
+  useEffect(() => {
+    if (!selected?.id) return undefined;
+    let cancelled = false;
+    const poll = async () => {
+      if (document.visibilityState === "hidden" || cancelled) return;
+      try {
+        const incoming = await fetchMerchantConversation(selected.id, {
+          after: latestSelectedMessage?.createdAt,
+          afterId: latestSelectedMessage?.id,
+        });
+        if (cancelled || selectedIdRef.current !== selected.id) return;
+        if (incoming.messages?.length) {
+          setSelected((current) =>
+            current?.id === selected.id
+              ? {
+                  ...current,
+                  messages: [
+                    ...current.messages,
+                    ...incoming.messages.filter(
+                      (message) =>
+                        !current.messages.some(
+                          (item) => item.id === message.id,
+                        ),
+                    ),
+                  ],
+                }
+              : current,
+          );
+          await markMerchantConversationRead(selected.id);
+          markMerchantConversationSeen(selected.id, currentUser?.id);
+          setListRefresh((value) => value + 1);
+        }
+      } catch {
+        // Keep the transcript usable and try again on the next interval.
+      }
+    };
+    const timer = setInterval(poll, 8000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [
+    selected?.id,
+    latestSelectedMessage?.createdAt,
+    latestSelectedMessage?.id,
+    currentUser?.id,
+  ]);
 
   const handleDeleteConversation = async () => {
     if (!pendingDelete || deleting) return;
@@ -243,11 +345,17 @@ function Messages() {
       setConversations(remaining);
       setTotalCount((count) => Math.max(0, count - 1));
       if (selected?.id === pendingDelete.id) {
+        selectedIdRef.current = null;
+        autoSelectOnPageLoadRef.current = true;
+        selectionRequestRef.current += 1;
         setSelected(null);
         setDraft("");
       }
+      draftsRef.current.delete(pendingDelete.id);
+      pendingMessageIdsRef.current.delete(pendingDelete.id);
       setPendingDelete(null);
-      if (!remaining.length && page > 1) setPage((current) => current - 1);
+      if (remaining.length === 0 && page > 1) setPage((current) => current - 1);
+      else setListRefresh((value) => value + 1);
     } catch (deleteError) {
       setError(
         deleteError?.response?.data?.error?.message ||
@@ -259,17 +367,61 @@ function Messages() {
   };
 
   const selectConversation = async (conversation) => {
+    const requestId = ++selectionRequestRef.current;
+    selectedIdRef.current = conversation.id;
+    autoSelectOnPageLoadRef.current = false;
+    setSelected(null);
+    setDraft(draftsRef.current.get(conversation.id) || "");
     setError(null);
     setOpening(true);
     try {
-      setSelected(await fetchMerchantConversation(conversation.id));
+      const opened = await fetchMerchantConversation(conversation.id);
+      if (requestId !== selectionRequestRef.current) return;
+      setSelected(opened);
+      await markMerchantConversationRead(conversation.id);
+      markMerchantConversationSeen(conversation.id, currentUser?.id);
+      setListRefresh((value) => value + 1);
+    } catch (loadError) {
+      if (requestId === selectionRequestRef.current)
+        setError(
+          loadError?.response?.data?.error?.message ||
+            "Could not open this conversation.",
+        );
+    } finally {
+      if (requestId === selectionRequestRef.current) setOpening(false);
+    }
+  };
+
+  const loadEarlierMessages = async () => {
+    if (!selected?.messages?.length) return;
+    const conversationId = selected.id;
+    try {
+      const oldest = selected.messages[0];
+      const older = await fetchMerchantConversation(conversationId, {
+        before: oldest.createdAt,
+        beforeId: oldest.id,
+      });
+      if (selectedIdRef.current !== conversationId) return;
+      setSelected((current) =>
+        current?.id === conversationId
+          ? {
+              ...current,
+              messages: [
+                ...older.messages.filter(
+                  (message) =>
+                    !current.messages.some((item) => item.id === message.id),
+                ),
+                ...current.messages,
+              ],
+              hasOlderMessages: older.hasOlderMessages,
+            }
+          : current,
+      );
     } catch (loadError) {
       setError(
         loadError?.response?.data?.error?.message ||
-          "Could not open this conversation.",
+          "Could not load earlier messages.",
       );
-    } finally {
-      setOpening(false);
     }
   };
 
@@ -288,17 +440,14 @@ function Messages() {
     setComposeError(null);
     try {
       const created = await createMerchantConversationForUser(username);
+      selectionRequestRef.current += 1;
+      selectedIdRef.current = created.id;
+      autoSelectOnPageLoadRef.current = false;
       setSelected(created);
-      setConversations((current) => [
-        {
-          id: created.id,
-          store: created.store,
-          buyer: created.buyer,
-          updatedAt: created.updatedAt,
-          lastMessage: created.messages?.[created.messages.length - 1] || null,
-        },
-        ...current.filter((item) => item.id !== created.id),
-      ]);
+      await markMerchantConversationRead(created.id);
+      markMerchantConversationSeen(created.id, currentUser?.id);
+      setPage(1);
+      setListRefresh((value) => value + 1);
       setComposeOpen(false);
       setComposeUsername("");
     } catch (composeRequestError) {
@@ -323,14 +472,25 @@ function Messages() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!selected || !draft.trim() || sending) return;
+    const conversationId = selected.id;
+    const text = draft.trim();
+    const pending = pendingMessageIdsRef.current.get(conversationId);
+    const clientId =
+      pending?.text === text ? pending.clientId : crypto.randomUUID();
+    pendingMessageIdsRef.current.set(conversationId, { text, clientId });
     setSending(true);
     setError(null);
     try {
-      const message = await sendMerchantMessage(selected.id, draft.trim());
-      setSelected((conversation) => ({
-        ...conversation,
-        messages: [...conversation.messages, message],
-      }));
+      const message = await sendMerchantMessage(conversationId, text, clientId);
+      if (
+        pendingMessageIdsRef.current.get(conversationId)?.clientId === clientId
+      )
+        pendingMessageIdsRef.current.delete(conversationId);
+      setSelected((conversation) =>
+        conversation?.id === conversationId
+          ? { ...conversation, messages: [...conversation.messages, message] }
+          : conversation,
+      );
       setConversations((items) =>
         items.map((item) =>
           item.id === selected.id
@@ -338,7 +498,11 @@ function Messages() {
             : item,
         ),
       );
-      setDraft("");
+      if (draftsRef.current.get(conversationId) === text) {
+        draftsRef.current.delete(conversationId);
+        if (selectedIdRef.current === conversationId) setDraft("");
+      }
+      setListRefresh((value) => value + 1);
     } catch (sendError) {
       setError(
         sendError?.response?.data?.error?.message ||
@@ -377,6 +541,17 @@ function Messages() {
         <div className="merchantMessagesError" role="alert">
           <ErrorOutlineOutlinedIcon />
           <span>{error}</span>
+          {(searchParams.has("storeId") || searchParams.has("username")) && (
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setRequestRetry((value) => value + 1);
+              }}
+            >
+              Retry opening conversation
+            </button>
+          )}
         </div>
       )}
       <div className="merchantMessagesLayout">
@@ -488,6 +663,11 @@ function Messages() {
                 </div>
               </div>
               <div className="merchantConversationMessages">
+                {selected.hasOlderMessages && (
+                  <button type="button" onClick={loadEarlierMessages}>
+                    Load earlier messages
+                  </button>
+                )}
                 {selected.messages.map((message) => {
                   const isMine = message.senderId === currentUser?.id;
                   const timestamp = formatMessageTimestamp(message.createdAt);
@@ -521,7 +701,11 @@ function Messages() {
               <form className="merchantMessageComposer" onSubmit={handleSubmit}>
                 <input
                   value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setDraft(value);
+                    if (selected?.id) draftsRef.current.set(selected.id, value);
+                  }}
                   placeholder="Write a message..."
                   maxLength={2000}
                   aria-label="Message"

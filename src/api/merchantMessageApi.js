@@ -25,17 +25,24 @@ export async function createMerchantConversationForUser(username) {
   return data.conversation;
 }
 
-export async function fetchMerchantConversation(id) {
+export async function fetchMerchantConversation(id, options = {}) {
   const { data } = await makeRequest.get(
     `/merchant-messages/conversations/${id}`,
+    { params: options },
   );
   return data.conversation;
 }
 
-export async function sendMerchantMessage(conversationId, text) {
+export async function markMerchantConversationRead(conversationId) {
+  await makeRequest.patch(
+    `/merchant-messages/conversations/${conversationId}/read`,
+  );
+}
+
+export async function sendMerchantMessage(conversationId, text, clientId) {
   const { data } = await makeRequest.post(
     `/merchant-messages/conversations/${conversationId}/messages`,
-    { text, clientId: crypto.randomUUID() },
+    { text, clientId },
   );
   return data.message;
 }

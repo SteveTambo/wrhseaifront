@@ -1,11 +1,10 @@
 // @ts-nocheck
-import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
   CircularProgress,
-  Dialog,
   FormControl,
   InputLabel,
   MenuItem,
@@ -15,6 +14,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import SharedDialog from "../SharedDialog/SharedDialog";
+import useBackButton from "../../hooks/useBackButton";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
 import { detectCountry } from "../../lib/detectCountry";
 import {
@@ -26,18 +27,42 @@ import "./StoreMap.scss";
 
 const normalizeCity = (city) =>
   String(city || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase()
     .trim()
-    .toLocaleLowerCase();
+    .replace(/\s+/g, " ");
 
-function positionForCity(cityName, cityPoints) {
-  const city = cityPoints.find(
-    (point) => normalizeCity(point.name) === normalizeCity(cityName),
-  );
-  if (!city) return null;
+const normalizeCityFallback = (city) =>
+  normalizeCity(city).replace(/[^a-z0-9]+/g, "");
+
+function pointsForCity(cityName, regionCode, cityPoints) {
+  const matches = cityPoints.filter((point) => {
+    if (regionCode && point.regionCode !== regionCode) return false;
+    return normalizeCity(point.name) === normalizeCity(cityName);
+  });
+  if (matches.length) return matches;
+  return cityPoints.filter((point) => {
+    if (regionCode && point.regionCode !== regionCode) return false;
+    return (
+      normalizeCityFallback(point.name) === normalizeCityFallback(cityName)
+    );
+  });
+}
+
+function positionForCity(cityName, regionCode, cityPoints) {
+  const matches = pointsForCity(cityName, regionCode, cityPoints);
+  if (matches.length !== 1) return null;
+  const city = matches[0];
   const latitude = Number(city.latitude);
   const longitude = Number(city.longitude);
   return Number.isFinite(latitude) && Number.isFinite(longitude)
-    ? { latitude, longitude }
+    ? {
+        latitude,
+        longitude,
+        regionName: city.regionName,
+        regionCode: city.regionCode,
+      }
     : null;
 }
 
@@ -59,22 +84,39 @@ function mapPosition(point, bounds) {
 // back to an area already viewed, shows results at once and refreshes only
 // once they're stale.
 export default function StoreMapDialog({ open, onClose }) {
+  const location = useLocation();
+  const previousLocationKey = useRef(location.key);
   const [country, setCountry] = useState("");
   const [areaSlug, setAreaSlug] = useState("all");
   const [selectedCity, setSelectedCity] = useState("");
+  const [areaMenuOpen, setAreaMenuOpen] = useState(false);
+  const countryChosenRef = useRef(false);
 
   // Each opening starts from all areas and the city list.
   useEffect(() => {
     if (!open) return;
     setAreaSlug("all");
     setSelectedCity("");
+    setAreaMenuOpen(false);
   }, [open]);
+
+  useEffect(() => {
+    if (previousLocationKey.current !== location.key) {
+      previousLocationKey.current = location.key;
+      if (open) onClose();
+    }
+  }, [location.key, onClose, open]);
 
   // Cached for a day in localStorage, so this is usually immediate.
   useEffect(() => {
     let cancelled = false;
     detectCountry().then((detectedCountry) => {
-      if (!cancelled) setCountry(String(detectedCountry || "ke").toUpperCase());
+      if (!cancelled && !countryChosenRef.current) {
+        const normalized = String(detectedCountry || "ke").toUpperCase();
+        setCountry(
+          SUPPORTED_COUNTRIES.includes(normalized) ? normalized : "KE",
+        );
+      }
     });
     return () => {
       cancelled = true;
@@ -103,14 +145,11 @@ export default function StoreMapDialog({ open, onClose }) {
     // cached list and refreshes it in the background.
     staleTime: 60_000,
   });
-  // Static files, so they never go stale; a failure just leaves the cities
-  // unplaced on the map.
+  // Successful static files never go stale; failures remain retryable.
   const cityPointsQuery = useQuery({
     queryKey: ["city-map-points", country],
     queryFn: () =>
-      SUPPORTED_COUNTRIES.includes(country)
-        ? loadCityMapPoints(country).catch(() => [])
-        : [],
+      SUPPORTED_COUNTRIES.includes(country) ? loadCityMapPoints(country) : [],
     enabled: open && Boolean(country),
     staleTime: Infinity,
   });
@@ -118,7 +157,9 @@ export default function StoreMapDialog({ open, onClose }) {
   const loading = storesQuery.isPending || cityPointsQuery.isPending;
   const error = storesQuery.isError
     ? "Store locations could not be loaded. Please try again."
-    : "";
+    : cityPointsQuery.isError
+      ? "City positions could not be loaded. Your city directory is still available."
+      : "";
   const cityPoints = useMemo(
     () => cityPointsQuery.data || [],
     [cityPointsQuery.data],
@@ -141,20 +182,32 @@ export default function StoreMapDialog({ open, onClose }) {
     stores.forEach((store) => {
       const city = String(store.locationCity || store.city || "").trim();
       if (!city) return;
-      const group = grouped.get(city) || [];
-      group.push(store);
-      grouped.set(city, group);
+      const regionCode = store.locationRegion || "";
+      const key = `${normalizeCity(city)}:${regionCode}`;
+      const group = grouped.get(key) || { name: city, regionCode, stores: [] };
+      group.stores.push(store);
+      grouped.set(key, group);
     });
-    return [...grouped.entries()]
-      .map(([name, cityStores]) => ({
-        name,
-        stores: cityStores.sort((a, b) => a.name.localeCompare(b.name)),
-        point: positionForCity(name, cityPoints),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+    return [...grouped.values()]
+      .map(({ name, regionCode, stores: cityStores }) => {
+        const point = positionForCity(name, regionCode, cityPoints);
+        return {
+          name,
+          regionCode,
+          regionName: point?.regionName || "",
+          key: `${normalizeCity(name)}:${regionCode}`,
+          stores: cityStores.sort((a, b) => a.name.localeCompare(b.name)),
+          point,
+        };
+      })
+      .sort(
+        (a, b) =>
+          a.name.localeCompare(b.name) ||
+          a.regionName.localeCompare(b.regionName),
+      );
   }, [cityPoints, stores]);
 
-  const activeGroup = cityGroups.find(({ name }) => name === selectedCity);
+  const activeGroup = cityGroups.find(({ key }) => key === selectedCity);
   const bounds = useMemo(() => {
     const located = cityGroups.map(({ point }) => point).filter(Boolean);
     if (!located.length) return null;
@@ -166,9 +219,11 @@ export default function StoreMapDialog({ open, onClose }) {
     };
   }, [cityGroups]);
 
+  useBackButton(areaMenuOpen, () => setAreaMenuOpen(false));
+
   return (
     <>
-      <Dialog
+      <SharedDialog
         open={open}
         onClose={onClose}
         maxWidth="xl"
@@ -193,6 +248,9 @@ export default function StoreMapDialog({ open, onClose }) {
           <FormControl size="small" className="storeMapAreaFilter">
             <InputLabel id="store-map-area-label">Area</InputLabel>
             <Select
+              open={areaMenuOpen}
+              onOpen={() => setAreaMenuOpen(true)}
+              onClose={() => setAreaMenuOpen(false)}
               labelId="store-map-area-label"
               label="Area"
               value={areaSlug}
@@ -203,12 +261,33 @@ export default function StoreMapDialog({ open, onClose }) {
               onChange={(event) => {
                 setAreaSlug(event.target.value);
                 setSelectedCity("");
+                setAreaMenuOpen(false);
               }}
             >
               <MenuItem value="all">All areas</MenuItem>
               {areas.map((area) => (
                 <MenuItem key={area.id} value={area.slug}>
                   {area.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl size="small" className="storeMapAreaFilter">
+            <InputLabel id="store-map-country-label">Country</InputLabel>
+            <Select
+              labelId="store-map-country-label"
+              label="Country"
+              value={country}
+              onChange={(event) => {
+                countryChosenRef.current = true;
+                setCountry(event.target.value);
+                setAreaSlug("all");
+                setSelectedCity("");
+              }}
+            >
+              {SUPPORTED_COUNTRIES.map((code) => (
+                <MenuItem key={code} value={code}>
+                  {getCountryName(code)}
                 </MenuItem>
               ))}
             </Select>
@@ -223,6 +302,16 @@ export default function StoreMapDialog({ open, onClose }) {
         {error && (
           <Alert severity="error" className="storeMapError">
             {error}
+            {storesQuery.isError && (
+              <button type="button" onClick={() => storesQuery.refetch()}>
+                Retry store locations
+              </button>
+            )}
+            {cityPointsQuery.isError && (
+              <button type="button" onClick={() => cityPointsQuery.refetch()}>
+                Retry map positions
+              </button>
+            )}
           </Alert>
         )}
         <div className="storeMapBody">
@@ -299,7 +388,7 @@ export default function StoreMapDialog({ open, onClose }) {
                 <span>Finding local stores</span>
               </div>
             )}
-            {!loading && !error && cityGroups.length === 0 && (
+            {!loading && !storesQuery.isError && cityGroups.length === 0 && (
               <div className="storeMapEmpty">
                 <MapOutlinedIcon />
                 <span>No public stores are listed in this area yet.</span>
@@ -314,23 +403,26 @@ export default function StoreMapDialog({ open, onClose }) {
                 return (
                   <button
                     type="button"
-                    key={group.name}
-                    className={`storeMapMarker${selectedCity === group.name ? " isSelected" : ""}`}
+                    key={group.key}
+                    className={`storeMapMarker${selectedCity === group.key ? " isSelected" : ""}`}
                     style={position}
-                    onClick={() => setSelectedCity(group.name)}
-                    aria-label={`${group.name}, ${group.stores.length} public stores`}
-                    aria-pressed={selectedCity === group.name}
+                    onClick={() => setSelectedCity(group.key)}
+                    aria-label={`${group.name}${group.regionName ? `, ${group.regionName}` : ""}, ${group.stores.length} public stores`}
+                    aria-pressed={selectedCity === group.key}
                   >
                     <span className="storeMapMarkerCount">
                       {group.stores.length}
                     </span>
-                    <span className="storeMapMarkerLabel">{group.name}</span>
+                    <span className="storeMapMarkerLabel">
+                      {group.name}
+                      {group.regionName ? ` · ${group.regionName}` : ""}
+                    </span>
                   </button>
                 );
               })}
             {!loading && cityGroups.some((group) => !group.point) && (
               <div className="storeMapUnmappedNote">
-                Some city names do not have a map position yet.
+                Some locations need a region selection or are not mapped yet.
               </div>
             )}
           </div>
@@ -386,11 +478,18 @@ export default function StoreMapDialog({ open, onClose }) {
                   {cityGroups.map((group) => (
                     <button
                       type="button"
-                      key={group.name}
-                      onClick={() => setSelectedCity(group.name)}
+                      key={group.key}
+                      onClick={() => setSelectedCity(group.key)}
                     >
                       <span>
-                        <strong>{group.name}</strong>
+                        <strong>
+                          {group.name}
+                          {group.regionName
+                            ? `, ${group.regionName}`
+                            : group.regionCode
+                              ? `, ${group.regionCode}`
+                              : ""}
+                        </strong>
                         <small>
                           {group.stores.length}{" "}
                           {group.stores.length === 1 ? "store" : "stores"}
@@ -404,7 +503,7 @@ export default function StoreMapDialog({ open, onClose }) {
             )}
           </aside>
         </div>
-      </Dialog>
+      </SharedDialog>
     </>
   );
 }

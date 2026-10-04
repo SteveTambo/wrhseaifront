@@ -56,6 +56,7 @@ const initialStoreProfileForm = {
   country: "",
   locationCountry: "",
   locationCity: "",
+  locationRegion: "",
   isPublic: false,
   acceptsDonations: false,
   donationReason: "",
@@ -77,6 +78,7 @@ function storeProfileFormReducer(state, action) {
         country: action.store.country || "",
         locationCountry: action.store.locationCountry || "",
         locationCity: action.store.locationCity || "",
+        locationRegion: action.store.locationRegion || "",
         isPublic: action.store.isPublic !== false,
         acceptsDonations: action.store.acceptsDonations || false,
         donationReason: action.store.donationReason || "",
@@ -88,7 +90,10 @@ function storeProfileFormReducer(state, action) {
         ...state,
         locationCountry: action.value,
         locationCity: "",
+        locationRegion: "",
       };
+    case "location-region":
+      return { ...state, locationRegion: action.value, locationCity: "" };
     case "area-slugs":
       return { ...state, areaSlugs: action.value };
     case "shipping-scope":
@@ -110,13 +115,23 @@ function storeProfileFormReducer(state, action) {
   }
 }
 
+function isUnchangedLegacyLocation(store, form) {
+  return Boolean(
+    store?.locationCountry &&
+    store.locationCountry === form.locationCountry &&
+    store.locationCity === form.locationCity.trim() &&
+    !store.locationRegion &&
+    !form.locationRegion,
+  );
+}
+
 // The store's marketplace profile: areas, name, description, logo and
 // banner. onSaved(store) lets the setup wizard advance without refetching;
 // hideIntro drops the heading when the wizard supplies its own.
 const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const [areas, setAreas] = useState([]);
-  const [locationCities, setLocationCities] = useState([]);
+  const [locationStates, setLocationStates] = useState([]);
   const [profileTab, setProfileTab] = useState("details");
   const [form, dispatchForm] = useReducer(
     storeProfileFormReducer,
@@ -201,6 +216,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           country: myStore.country || "",
           locationCountry: myStore.locationCountry || "",
           locationCity: myStore.locationCity || "",
+          locationRegion: myStore.locationRegion || "",
           isPublic: myStore.isPublic !== false,
           acceptsDonations: myStore.acceptsDonations || false,
           donationReason: myStore.donationReason || "",
@@ -232,21 +248,19 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   useEffect(() => {
     let cancelled = false;
     if (!form.locationCountry) {
-      setLocationCities([]);
+      setLocationStates([]);
       return undefined;
     }
     loadDeliveryLocations(form.locationCountry)
       .then((data) => {
         if (!cancelled) {
-          setLocationCities(
-            [
-              ...new Set(data.states.flatMap((state) => state.cities || [])),
-            ].sort((a, b) => a.localeCompare(b)),
+          setLocationStates(
+            data.states.filter((state) => state.cities?.length),
           );
         }
       })
       .catch(() => {
-        if (!cancelled) setLocationCities([]);
+        if (!cancelled) setLocationStates([]);
       });
     return () => {
       cancelled = true;
@@ -420,8 +434,21 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setError("Please select a country for local shipping.");
       return;
     }
-    if (Boolean(form.locationCountry) !== Boolean(form.locationCity.trim())) {
-      setError("Choose both a location country and city, or leave both blank.");
+    const hasLocation = Boolean(
+      form.locationCountry || form.locationRegion || form.locationCity.trim(),
+    );
+    if (
+      hasLocation &&
+      !(
+        form.locationCountry &&
+        form.locationRegion &&
+        form.locationCity.trim()
+      ) &&
+      !isUnchangedLegacyLocation(store, form)
+    ) {
+      setError(
+        "Choose a location country, region, and city, or leave the location blank.",
+      );
       setProfileTab("areas");
       return;
     }
@@ -445,8 +472,21 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       setError("Please choose at least one area.");
       return;
     }
-    if (Boolean(form.locationCountry) !== Boolean(form.locationCity.trim())) {
-      setError("Choose both a location country and city, or leave both blank.");
+    const hasLocation = Boolean(
+      form.locationCountry || form.locationRegion || form.locationCity.trim(),
+    );
+    if (
+      hasLocation &&
+      !(
+        form.locationCountry &&
+        form.locationRegion &&
+        form.locationCity.trim()
+      ) &&
+      !isUnchangedLegacyLocation(store, form)
+    ) {
+      setError(
+        "Choose a location country, region, and city, or leave the location blank.",
+      );
       return;
     }
 
@@ -677,7 +717,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           profileTab={profileTab}
           form={form}
           dispatchForm={dispatchForm}
-          locationCities={locationCities}
+          locationStates={locationStates}
           areas={areas}
           store={store}
           handleSaveAreas={handleSaveAreas}

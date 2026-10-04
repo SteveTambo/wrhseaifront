@@ -200,6 +200,7 @@ const Login = () => {
               Didn't get a code?{" "}
               <button
                 type="button"
+                className="authTextButton"
                 onClick={handleResend}
                 disabled={resending || verifying}
               >

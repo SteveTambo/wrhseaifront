@@ -61,6 +61,13 @@ tenant API key in WRHSE connects that setup to an integrated merchant
 experience spanning selling, payment, analytics, fulfillment verification,
 and team operations.
 
+Merchants can extend their operations through the IVANA UEye dashboard, which
+serves as their business point of sale (POS) and transaction-management hub. It
+shows every transaction processed through their IVANA API key, account-level
+performance charts and analytics, transaction error logs, and breakdowns of
+VAT payments and supplier payouts. Merchants can also export their full
+transaction history for tax reporting.
+
 ### One API behind three interfaces
 
 `wrhseapi` serves the storefront and merchant console (`wrhseclient`) and the
@@ -135,7 +142,7 @@ fuzzy catalog matching with the assistant's sales and stock answers
 | Commerce API                    | `wrhseapi` (GitHub `wrhseaiback`)                             | Stores, catalog and product search, stock, orders, event tickets and scanner devices, teams and shared products, VAT and supplier records, rewards, buyer and merchant assistants, support chat, newsletter subscribers, reports, store audit trail, account security events and order email outbox. | 172 of 225               | +27,230 / −7,265                       |
 | Operator admin                  | `wrhseadmin`                                                  | Store review and history, payment resolution, accounts, reports, product reviews, rewards, contact messages, the mailing list and live support.                                                                                                                                                      | 28 of 33                 | +3,582 / −322                          |
 | Payments service                | `ivanaservertenant` (IVANA)                                   | Tenant registration and API keys, payment intents, transaction building, wallet AML screening, on-chain verification, reconciliation and settlement delivery. Serves WRHSE and other tenant platforms.                                                                                               | 48 of 127                | +8,817 / −4,231                        |
-| IVANA merchant dashboard        | `ivanaueyetenantdashboard` (live at ivanabeta.habixgroup.top) | IVANA's merchant dashboard: sign-up and login, API keys with the SDK integration guide, wallets and mints, orders, VAT and supplier-payout reports, and request logs.                                                                                                                                | 9 of 68                  | +1,005 / −2,764                        |
+| IVANA merchant dashboard        | `ivanaueyetenantdashboard` (live at ivanabeta.habixgroup.top) | IVANA UEye: sign-up and login, API keys with the SDK integration guide, wallets and mints, orders, VAT-payment and supplier-payout breakdowns, request logs, full transaction history for the API key, account-level performance analytics, transaction error logs and tax-reporting export.         | 9 of 68                  | +1,005 / −2,764                        |
 | Checkout SDK (public)           | `ivana-checkout-sdk` (Apache-2.0)                             | Open-source client for IVANA checkout: server-side payment intents and settlement events, and browser build, sign, broadcast, confirm and verify. The IVANA engine itself stays private.                                                                                                             | 6 of 6                   | +1,746 / −39                           |
 
 Counts use the 13:00 UTC cutoff and exclude the Android APK, lockfiles, archives

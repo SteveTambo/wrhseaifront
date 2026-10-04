@@ -153,6 +153,18 @@ const StoreSetupLayout = () => {
     setCategoriesDone(true);
   };
 
+  const handleCategoriesChanged = (categories) => {
+    const hasAnyCategory = categories.length > 0;
+    setHasCategories(hasAnyCategory);
+    if (hasAnyCategory) localStore.remove(skipKey(session.tenantSlug));
+    if (
+      !hasAnyCategory &&
+      localStore.get(skipKey(session.tenantSlug)) !== "1"
+    ) {
+      setCategoriesDone(false);
+    }
+  };
+
   const handleSwitchBackToPrivate = async () => {
     if (!myStore || switchingPrivate) return;
     setSwitchingPrivate(true);
@@ -396,7 +408,7 @@ const StoreSetupLayout = () => {
               <StepCard
                 icon={STEPS[1].icon}
                 title="Organize your catalog"
-                description="Add at least one category so buyers can browse your store by type. You can always add more later, or skip this for now."
+                description="Add at least one category so buyers can browse your store by type. If you skip, choose an area when adding each uncategorised product. You can add categories later."
                 footer={
                   <>
                     <button
@@ -418,9 +430,7 @@ const StoreSetupLayout = () => {
                 }
               >
                 <CategoriesManager
-                  onCategoriesChange={(cats) =>
-                    setHasCategories(cats.length > 0)
-                  }
+                  onCategoriesChange={handleCategoriesChanged}
                 />
               </StepCard>
             )}
@@ -487,7 +497,9 @@ const StoreSetupLayout = () => {
             <div className="storeSetupWorkspace">
               <MerchantSidebar />
               <div className="storeSetupContent">
-                <Outlet />
+                <Outlet
+                  context={{ onCategoriesChange: handleCategoriesChanged }}
+                />
               </div>
             </div>
           </>

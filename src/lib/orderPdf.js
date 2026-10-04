@@ -43,6 +43,19 @@ export async function loadLogoDataUrl(url) {
   }
 }
 
+// Each deploy removes the previous build's files, so a page opened before a
+// deploy can no longer load the PDF libraries. Loading them when checkout
+// opens finds that out before the buyer pays.
+export function preloadPdfTools() {
+  return Promise.all([import("jspdf"), import("qrcode")]);
+}
+
+export function isStaleBuildError(err) {
+  return /dynamically imported module|Importing a module script failed|error loading dynamically imported/i.test(
+    String(err?.message || err),
+  );
+}
+
 /**
  * One-page PDF receipt built client-side from the completedOrder snapshot.
  * The API's Order row is the durable record.

@@ -8,6 +8,7 @@ import { createTheme } from "@mui/material/styles";
 // desktop scale set on <html> in app.scss.
 export const muiTheme = createTheme({
   typography: {
+    fontFamily: "inherit",
     fontSize: 12,
     body1: { fontSize: "0.875rem" },
   },

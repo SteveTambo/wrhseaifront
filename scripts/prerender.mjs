@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
+import { fetchAllProducts } from "../src/lib/catalogPages.js";
 import { productDescription, storeDescription } from "../src/lib/seoText.js";
 
 // Set before importing entry-server.js. Emotion isn't bundled into the SSR
@@ -246,7 +247,7 @@ async function main() {
   let catalogLoaded = false;
   try {
     [products, stores] = await Promise.all([
-      fetchJson("/products?pageSize=5000").then((r) => r.data || []),
+      fetchAllProducts(fetchJson),
       fetchJson("/stores").then((r) => r.data || []),
     ]);
     catalogLoaded = true;

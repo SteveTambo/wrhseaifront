@@ -1,9 +1,13 @@
-// @ts-nocheck
 // Saves a text file the buyer or merchant asked for. Browsers download it
 // from a blob URL; the Android app's WebView can't, so it writes the file to
 // the cache and opens the native share sheet.
 import { Capacitor } from "@capacitor/core";
 
+/**
+ * @param {string} filename
+ * @param {string} text
+ * @param {{ type?: string, native?: boolean }} [options]
+ */
 export async function saveTextFile(
   filename,
   text,
@@ -24,7 +28,8 @@ export async function saveTextFile(
       await Share.share({ title: filename, url: uri });
       return "shared";
     } catch (err) {
-      if (/cancel/i.test(err?.message || "")) return "cancelled";
+      if (/cancel/i.test(err instanceof Error ? err.message : ""))
+        return "cancelled";
       throw err;
     }
   }

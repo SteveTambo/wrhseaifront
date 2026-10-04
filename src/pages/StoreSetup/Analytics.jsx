@@ -4,6 +4,8 @@ import { Alert, CircularProgress } from "@mui/material";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { formatUsdc } from "../../lib/money";
+import { saveTextFile } from "../../lib/saveTextFile";
+import { showToast } from "../../lib/toastStore";
 import "./Analytics.scss";
 
 const RANGE_OPTIONS = [
@@ -91,12 +93,11 @@ function downloadCsv(data, days, scope) {
     ...(data.timeline || []).map((day) => [day.date, day.sales, day.orders]),
   ];
   const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `wrhse-analytics-${data.range.from}-to-${data.range.to}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  return saveTextFile(
+    `wrhse-analytics-${data.range.from}-to-${data.range.to}.csv`,
+    csv,
+    { type: "text/csv" },
+  );
 }
 
 function StoreTimeline({ startedAt }) {
@@ -330,7 +331,11 @@ const Analytics = () => {
           type="button"
           className="analyticsExport"
           disabled={!data || dataKey !== selectionKey || loading}
-          onClick={() => downloadCsv(data, days, scope)}
+          onClick={() =>
+            downloadCsv(data, days, scope).catch(() =>
+              showToast("Could not export the CSV. Please try again.", "error"),
+            )
+          }
         >
           Export CSV
         </button>

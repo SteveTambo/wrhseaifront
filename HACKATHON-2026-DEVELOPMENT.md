@@ -101,6 +101,32 @@ core flow it provides:
   and spend it with merchants who accept it alongside USDC and USDT; merchants
   choose accepted currencies per product.
 
+### How many storefronts it supports
+
+Nothing in the code caps the number of storefronts: a new store is database
+rows in `wrhseapi` plus an IVANA tenant, and every store runs on the same
+deployment. The limits reached as the platform grows, in order:
+
+- **Search-engine coverage at about 200 products.** The build-time prerenderer
+  and sitemap request the whole catalog, but the API caps a page at 200
+  products. Beyond that, product pages still load and sell, rendered on
+  request by the Worker; they are just not pre-built or listed in the
+  sitemap. Paging those two build scripts removes the limit.
+- **Slower fallback settlement at hundreds to low thousands of stores.**
+  IVANA pushes settlement events to WRHSE by webhook. The fallback poll that
+  backs it up checks each store's IVANA feed in turn, every minute while
+  events arrive and every 15 minutes when idle, so at around a thousand
+  stores a full pass takes minutes. Nothing is lost; a fallback
+  confirmation only arrives later.
+- **Pre-built page files.** Each public store gets a pre-built page, and
+  Cloudflare Workers allows 20,000 static files per version on the free plan
+  (100,000 on paid), so the free plan holds roughly 19,000 store pages.
+
+What scales with use is traffic, not store count: database compute on Neon,
+the API's Render plan and IVANA's Render instance grow with buyers and
+payments. As built, WRHSE supports hundreds of storefronts, and the first
+limit at scale is search coverage of the catalog, not checkout.
+
 ### Future plans
 
 The open-source IVANA Checkout SDK, published on October 2, opens two future

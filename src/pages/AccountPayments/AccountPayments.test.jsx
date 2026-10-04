@@ -45,6 +45,7 @@ describe("AccountPayments", () => {
     setTenantPaymentConfig.mockResolvedValueOnce({
       tenantSlug: "acme",
       configured: true,
+      paymentSetup: { status: "ready", ready: true },
       keyPreview: "abcd…wxyz",
       updatedAt: "2026-09-20T10:00:00.000Z",
     });
@@ -59,7 +60,9 @@ describe("AccountPayments", () => {
         tenantApiKey: "A".repeat(43),
       }),
     );
-    expect(await screen.findByText("Payments connected")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/treasury wallet are ready for payments/),
+    ).toBeInTheDocument();
     expect(screen.getByText("abcd…wxyz")).toBeInTheDocument();
     expect(
       screen.getByText("Tenant payments API key saved."),

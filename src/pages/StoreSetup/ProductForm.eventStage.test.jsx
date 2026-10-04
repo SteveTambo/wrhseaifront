@@ -292,6 +292,7 @@ describe("ProductForm — event stage", () => {
   // Once a product is live, the merchant is only allowed to adjust its
   // price, quantity, and photos. Event metadata and the title are locked.
   it("limits live edits to price, quantity, and photos", async () => {
+    const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     mocks.fetchMyProducts.mockResolvedValue([
       {
@@ -334,9 +335,11 @@ describe("ProductForm — event stage", () => {
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
 
-    await userEvent
-      .setup()
-      .click(screen.getAllByRole("button", { name: /remove image/i })[0]);
+    await user.clear(screen.getByLabelText(/quantity/i));
+    await user.type(screen.getByLabelText(/quantity/i), "9");
+    await user.click(
+      screen.getAllByRole("button", { name: /remove image/i })[0],
+    );
     await act(async () => {
       document.querySelector("form").requestSubmit();
     });
@@ -344,12 +347,15 @@ describe("ProductForm — event stage", () => {
     const sent = mocks.updateProduct.mock.calls[0][1];
     expect(Object.keys(sent).sort()).toEqual([
       "acceptedPaymentMethods",
+      "expectedQuantity",
       "img",
       "img2",
       "price",
       "quantity",
     ]);
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
+    expect(sent.quantity).toBe(9);
+    expect(sent.expectedQuantity).toBe(10);
     expect(sent.img).toBe("https://example.com/old-back.jpg");
     expect(sent.img2).toBe(null);
   });
@@ -424,6 +430,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
         price: "3",
         quantity: 10,
         eventStage: "early_bird",
+        areaId: EVENTS.id,
         eventDate: "2026-10-01T00:00:00.000Z",
         categories: [],
         subCategories: [],
@@ -460,8 +467,8 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       "img",
       "img2",
       "price",
-      "quantity",
     ]);
+    expect(sent).not.toHaveProperty("quantity");
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
@@ -478,6 +485,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
         price: "3",
         quantity: 10,
         eventStage: "early_bird",
+        areaId: EVENTS.id,
         eventDate: "2026-10-01T00:00:00.000Z",
         categories: [],
         subCategories: [],
@@ -522,8 +530,8 @@ describe("ProductForm — event stage in a store with Events and other areas", (
       "img",
       "img2",
       "price",
-      "quantity",
     ]);
+    expect(sent).not.toHaveProperty("quantity");
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");
     expect(sent).not.toHaveProperty("eventStage");
@@ -544,9 +552,14 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     await user.type(eventDate, "2026-10-01");
     await user.click(screen.getByLabelText("Tickets"));
     expect(screen.queryByLabelText(/ticket stage/i)).not.toBeInTheDocument();
+    await user.selectOptions(
+      screen.getByLabelText(/store area/i),
+      String(FASHION.id),
+    );
 
     await user.click(screen.getByRole("button", { name: /add product/i }));
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalled());
     expect(mocks.createProduct.mock.calls[0][0].eventStage).toBeNull();
+    expect(mocks.createProduct.mock.calls[0][0].areaId).toBe(FASHION.id);
   });
 });

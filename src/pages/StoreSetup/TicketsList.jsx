@@ -7,6 +7,7 @@ import { Alert, Button, CircularProgress } from "@mui/material";
 import {
   archiveUsedTickets,
   archiveUnusedTickets,
+  restoreArchivedTickets,
   fetchMyTickets,
   fetchTicketByCode,
   fetchTicketEvents,
@@ -114,6 +115,7 @@ const TicketsList = () => {
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [archived, setArchived] = useState(false);
 
   // History for one ticket at a time, loaded on demand.
   const [openHistoryCode, setOpenHistoryCode] = useState(null);
@@ -145,6 +147,7 @@ const TicketsList = () => {
     setLoadError(null);
     setIsFiltering(true);
     fetchMyTickets({
+      archived,
       status:
         appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
       productId:
@@ -188,7 +191,7 @@ const TicketsList = () => {
       });
   };
 
-  useEffect(load, [appliedFilters, filterRequest, search, page]);
+  useEffect(load, [appliedFilters, filterRequest, search, page, archived]);
 
   // Arrived from /verify/:code via the phone's camera app. Prefill instead
   // of admitting, since admission can't be undone casually. The param is
@@ -365,9 +368,32 @@ const TicketsList = () => {
     }
   };
 
-  const clearUnused = filter === "VALID";
-  const clearLabel = clearUnused ? "Clear unused" : "Clear used";
-  const handleClear = clearUnused ? handleClearUnused : handleClearUsed;
+  const handleRestoreArchived = async () => {
+    setArchiving(true);
+    try {
+      await restoreArchivedTickets();
+      setPage(1);
+      load();
+    } catch (err) {
+      setError(
+        err?.response?.data?.message || "Could not restore archived tickets.",
+      );
+    } finally {
+      setArchiving(false);
+      setConfirmingArchive(false);
+    }
+  };
+  const clearUnused = appliedFilters.filter === "VALID";
+  const clearLabel = archived
+    ? "Restore all archived"
+    : clearUnused
+      ? "Clear expired unused"
+      : "Clear used";
+  const handleClear = archived
+    ? handleRestoreArchived
+    : clearUnused
+      ? handleClearUnused
+      : handleClearUsed;
 
   const selectedEventTitle = useMemo(
     () =>
@@ -588,8 +614,27 @@ const TicketsList = () => {
           onClick={() => setConfirmingArchive(true)}
           disabled={archiving}
         >
-          {archiving ? "Clearing…" : clearLabel}
+          {archiving ? "Updating…" : clearLabel}
         </button>
+      </div>
+
+      <div className="ticketFilters" aria-label="Ticket archive view">
+        {[false, true].map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            className={archived === value ? "isActive" : ""}
+            aria-pressed={archived === value}
+            disabled={archiving}
+            onClick={() => {
+              setArchived(value);
+              setPage(1);
+              setConfirmingArchive(false);
+            }}
+          >
+            {value ? "Archived" : "Active"}
+          </button>
+        ))}
       </div>
 
       <div className="ticketFilters">
@@ -683,7 +728,13 @@ const TicketsList = () => {
       <ConfirmDialog
         open={confirmingArchive}
         title={`${clearLabel} tickets?`}
-        message={`Hides every ${clearUnused ? "unused" : "used"} ticket from this list. Nothing is deleted - the tickets and their history are still kept, just out of the way.`}
+        message={
+          archived
+            ? "Returns all archived tickets for your store to the active list, including tickets outside the current filters. Admission status and history stay the same."
+            : clearUnused
+              ? "Moves unused tickets to Archived only after their event ended more than a day ago. Upcoming and undated tickets stay active. You can restore archived tickets later."
+              : "Moves used tickets to Archived. Admission status and history are kept, and you can restore them there."
+        }
         confirmLabel={clearLabel}
         confirmColor="primary"
         busy={archiving}

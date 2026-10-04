@@ -16,6 +16,14 @@ const mocks = vi.hoisted(() => ({
   selectCurrentUser: vi.fn(),
   setSearchParams: vi.fn(),
   isScanSupported: true,
+  teamAccess: false,
+}));
+
+vi.mock("./StoreSessionContext", () => ({
+  useOptionalStoreSession: () => ({
+    tenantSlug: "assigned-store",
+    teamAccess: mocks.teamAccess,
+  }),
 }));
 
 vi.mock("../../api/storeApi", () => ({
@@ -111,6 +119,7 @@ const orders = [
 describe("OrdersList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.teamAccess = false;
     mocks.selectCurrentUser.mockReturnValue({ id: "merchant-1" });
     mocks.fetchMyOrders.mockResolvedValue({ orders, totalCount: 1 });
     mocks.collectOrder.mockResolvedValue({
@@ -120,6 +129,28 @@ describe("OrdersList", () => {
     });
     mocks.archiveDeliveredOrders.mockResolvedValue({});
     mocks.resolveOversoldOrder.mockResolvedValue({});
+  });
+
+  it("scopes teammates to their assigned store and hides owner operations", async () => {
+    mocks.teamAccess = true;
+    mocks.fetchMyOrders.mockResolvedValue({
+      orders: [{ ...orders[0], oversoldAt: "2026-10-01", oversoldItems: [] }],
+      totalCount: 1,
+    });
+    renderWithQueryClient(<OrdersList />);
+    await screen.findByText("Amina");
+    expect(mocks.fetchMyOrders).toHaveBeenCalledWith(
+      expect.objectContaining({ teamTenantSlug: "assigned-store" }),
+      expect.anything(),
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: /Clear delivered|Restore all|Fulfilled|Refunded/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Collect", exact: true }),
+    ).toBeInTheDocument();
   });
 
   it("loads orders, shows customer/order data, and marks the account badge seen", async () => {

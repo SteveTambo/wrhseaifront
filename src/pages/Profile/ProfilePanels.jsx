@@ -178,6 +178,7 @@ export function TeamManagementTab({
   handleRemoveTeamMember,
   teamTotalCount,
   teamPage,
+  teamFetching,
 }) {
   return (
     <Stack spacing={2} className="teamPanel" sx={{ position: "relative" }}>
@@ -208,7 +209,7 @@ export function TeamManagementTab({
           }}
         >
           Add team members and share products so they can scan the event list
-          you assign them.
+          you assign them. <Link to="/account/team">Open assigned work</Link>
         </Typography>
       </Box>
 
@@ -236,6 +237,7 @@ export function TeamManagementTab({
           <select
             id="teamProductFilter"
             value={teamProductId}
+            disabled={Boolean(removingId)}
             onChange={(e) => {
               setTeamProductId(e.target.value);
               setTeamPage(1);
@@ -468,7 +470,7 @@ export function TeamManagementTab({
                           )
                         }
                         onClick={() => handleRemoveTeamMember(member.id)}
-                        disabled={isRemoving}
+                        disabled={Boolean(removingId) || teamFetching}
                         sx={{
                           borderRadius: "8px",
                           width: { xs: "100%", sm: "auto" },
@@ -500,6 +502,7 @@ export function TeamManagementTab({
           page={teamPage}
           pageSize={20}
           totalCount={teamTotalCount}
+          disabled={teamFetching || Boolean(removingId)}
           noun="team member"
           onChange={setTeamPage}
           className="teamMembersPager"

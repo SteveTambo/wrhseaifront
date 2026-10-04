@@ -15,13 +15,20 @@ export async function recordOrder(fields: OrderCreateInput) {
 }
 
 export async function fetchMyOrders(
-  { status, page, pageSize, search, archived }: OrderQuery = {},
+  { status, page, pageSize, search, archived, teamTenantSlug }: OrderQuery = {},
   { signal }: { signal?: AbortSignal } = {},
 ) {
   const { data } = await writeClient.get("/orders", {
     ...withAccount,
     signal,
-    params: { status, page, pageSize, search: search || undefined, archived },
+    params: {
+      status,
+      page,
+      pageSize,
+      search: search || undefined,
+      archived,
+      teamTenantSlug,
+    },
   });
   return paginatedOrdersSchema.parse({
     orders: data.data,

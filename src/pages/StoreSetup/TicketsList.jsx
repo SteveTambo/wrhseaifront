@@ -39,7 +39,8 @@ const SEARCH_DEBOUNCE_MS = 350;
 // Door list and admission control. The check box stays focused and the
 // result is one large banner, so a scan gets a yes or no at a glance.
 const TicketsList = () => {
-  const { tenantSlug } = useStoreSession();
+  const { tenantSlug, teamAccess = false } = useStoreSession();
+  const teamTenantSlug = teamAccess ? tenantSlug : undefined;
   const currentUser = useSelector(selectCurrentUser);
 
   const [tickets, setTickets] = useState(null); // null = still loading
@@ -83,7 +84,7 @@ const TicketsList = () => {
   // current page. Loaded once; new events appear after a reload.
   const [events, setEvents] = useState([]);
   useEffect(() => {
-    fetchTicketEvents()
+    fetchTicketEvents(teamTenantSlug)
       .then((list) => {
         setEvents(list);
         // A saved event that's no longer listed would flag every scan as the
@@ -99,10 +100,10 @@ const TicketsList = () => {
         }
       })
       .catch(() => {});
-    Promise.resolve(fetchTicketAdmitters?.())
+    Promise.resolve(fetchTicketAdmitters?.(teamTenantSlug))
       .then(setAdmitters)
       .catch(() => setAdmitters([]));
-  }, [tenantSlug]);
+  }, [tenantSlug, teamTenantSlug]);
 
   // "ALL" (default) shows everything and skips the event mismatch check.
   const [eventFilter, setEventFilter] = useState(() =>
@@ -147,6 +148,7 @@ const TicketsList = () => {
     setLoadError(null);
     setIsFiltering(true);
     fetchMyTickets({
+      teamTenantSlug,
       archived,
       status:
         appliedFilters.filter === "ALL" ? undefined : appliedFilters.filter,
@@ -191,7 +193,14 @@ const TicketsList = () => {
       });
   };
 
-  useEffect(load, [appliedFilters, filterRequest, search, page, archived]);
+  useEffect(load, [
+    appliedFilters,
+    filterRequest,
+    search,
+    page,
+    archived,
+    teamTenantSlug,
+  ]);
 
   // Arrived from /verify/:code via the phone's camera app. Prefill instead
   // of admitting, since admission can't be undone casually. The param is
@@ -608,14 +617,16 @@ const TicketsList = () => {
           placeholder="Search by name, email, event or ref"
           aria-label="Search tickets"
         />
-        <button
-          type="button"
-          className="storeSetupClearBtn"
-          onClick={() => setConfirmingArchive(true)}
-          disabled={archiving}
-        >
-          {archiving ? "Updating…" : clearLabel}
-        </button>
+        {!teamAccess && (
+          <button
+            type="button"
+            className="storeSetupClearBtn"
+            onClick={() => setConfirmingArchive(true)}
+            disabled={archiving}
+          >
+            {archiving ? "Updating…" : clearLabel}
+          </button>
+        )}
       </div>
 
       <div className="ticketFilters" aria-label="Ticket archive view">

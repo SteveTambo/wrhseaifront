@@ -14,6 +14,23 @@ import { http as client } from "./httpClient";
 
 const MAX_TEAM_PAGES = 1000;
 
+export type TeamWorkspace = {
+  tenantSlug: string;
+  name: string;
+  isOwner: boolean;
+  products: { id: number; title: string | null; eventStage: string | null }[];
+};
+
+export async function fetchTeamWorkspaces({
+  signal,
+}: { signal?: AbortSignal } = {}) {
+  const { data } = await client.get<{ data: TeamWorkspace[] }>(
+    "/account/team/workspaces",
+    { signal },
+  );
+  return data.data;
+}
+
 export async function fetchAccount({ signal }: { signal?: AbortSignal } = {}) {
   const { data } = await client.get<Account>(
     "/account/me",

@@ -17,6 +17,7 @@ export async function fetchMyTickets({
   page,
   pageSize,
   archived,
+  teamTenantSlug,
 }: TicketQuery = {}) {
   const { data } = await writeClient.get("/tickets", {
     ...withAccount,
@@ -29,6 +30,7 @@ export async function fetchMyTickets({
       page,
       pageSize,
       archived,
+      teamTenantSlug,
     },
   });
   return paginatedTicketsSchema.parse({
@@ -39,17 +41,17 @@ export async function fetchMyTickets({
   });
 }
 
-export async function fetchTicketEvents() {
+export async function fetchTicketEvents(teamTenantSlug?: string) {
   const { data } = await writeClient.get<{
     data: { productId: number | null; productTitle: string }[];
-  }>("/tickets/events", withAccount);
+  }>("/tickets/events", { ...withAccount, params: { teamTenantSlug } });
   return data.data;
 }
 
-export async function fetchTicketAdmitters() {
+export async function fetchTicketAdmitters(teamTenantSlug?: string) {
   const { data } = await writeClient.get<{
     data: { id: string; username: string }[];
-  }>("/tickets/admitters", withAccount);
+  }>("/tickets/admitters", { ...withAccount, params: { teamTenantSlug } });
   return data.data;
 }
 

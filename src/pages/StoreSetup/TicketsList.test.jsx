@@ -23,6 +23,7 @@ const mockArchiveUsedTickets = vi.fn();
 const mockArchiveUnusedTickets = vi.fn();
 const mockRestoreArchivedTickets = vi.fn();
 const mockFetchTicketByCode = vi.fn();
+const mockSession = vi.hoisted(() => ({ teamAccess: false }));
 
 vi.mock("../../api/storeApi", () => ({
   archiveUnusedTickets: (...args) => mockArchiveUnusedTickets(...args),
@@ -43,7 +44,10 @@ vi.mock("../../components/TicketScanner/TicketScanner", () => ({
 }));
 
 vi.mock("./StoreSessionContext", () => ({
-  useStoreSession: () => ({ tenantSlug: "merchant-tenant" }),
+  useStoreSession: () => ({
+    tenantSlug: "merchant-tenant",
+    teamAccess: mockSession.teamAccess,
+  }),
 }));
 
 const makeStore = () =>
@@ -57,6 +61,7 @@ const makeStore = () =>
 describe("TicketsList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSession.teamAccess = false;
     mockFetchTicketEvents.mockResolvedValue([]);
     mockFetchTicketAdmitters.mockResolvedValue([]);
     mockFetchMyTickets.mockRejectedValue({
@@ -76,6 +81,27 @@ describe("TicketsList", () => {
         </MemoryRouter>
       </Provider>,
     );
+
+  it("uses the assigned store scope and hides merchant bulk controls for teammates", async () => {
+    mockSession.teamAccess = true;
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    renderList();
+    await waitFor(() =>
+      expect(mockFetchMyTickets).toHaveBeenCalledWith(
+        expect.objectContaining({ teamTenantSlug: "merchant-tenant" }),
+      ),
+    );
+    expect(mockFetchTicketEvents).toHaveBeenCalledWith("merchant-tenant");
+    expect(mockFetchTicketAdmitters).toHaveBeenCalledWith("merchant-tenant");
+    expect(
+      screen.queryByRole("button", {
+        name: /Clear used|Clear unused|Restore all/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Admit", exact: true }),
+    ).toBeInTheDocument();
+  });
 
   it("browses archives and restores only after confirmation", async () => {
     mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });

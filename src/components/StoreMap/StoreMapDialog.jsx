@@ -73,9 +73,16 @@ function mapPosition(point, bounds) {
     0.15,
   );
   const verticalSpan = Math.max(bounds.maxLatitude - bounds.minLatitude, 0.15);
+  // Clamped in pixels too, so on a short phone canvas a marker's centred
+  // label (up to 150px wide) stays inside, the marker clears the tags along
+  // the top, and its label clears the caption along the bottom.
+  const x =
+    24 + ((point.longitude - bounds.minLongitude) / horizontalSpan) * 52;
+  const y =
+    30 + (1 - (point.latitude - bounds.minLatitude) / verticalSpan) * 40;
   return {
-    left: `${7 + ((point.longitude - bounds.minLongitude) / horizontalSpan) * 86}%`,
-    top: `${9 + (1 - (point.latitude - bounds.minLatitude) / verticalSpan) * 82}%`,
+    left: `clamp(80px, ${x}%, calc(100% - 80px))`,
+    top: `clamp(84px, ${y}%, calc(100% - 104px))`,
   };
 }
 

@@ -1,30 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchMyOrders, fetchMyTickets } = vi.hoisted(() => ({
-  fetchMyOrders: vi.fn(),
-  fetchMyTickets: vi.fn(),
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock("../makeRequest", () => ({ makeRequest: { post } }));
+vi.mock("../lib/detectCountry", () => ({
+  detectCountry: vi.fn(async () => "in"),
 }));
 
-vi.mock("./storeApi", () => ({ fetchMyOrders, fetchMyTickets }));
-vi.mock("../makeRequest", () => ({
-  makeRequest: { post: vi.fn() },
-}));
+import { askAssistant, askMerchantAssistant } from "./assistantApi";
 
-import { answerTodayMerchantMetric } from "./assistantApi";
-
-describe("answerTodayMerchantMetric", () => {
+describe("assistant requests", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    post.mockReset();
+    post.mockResolvedValue({ data: { reply: "ok" } });
   });
 
-  it("does not page through merchant histories to calculate metrics in the client", async () => {
-    await expect(
-      answerTodayMerchantMetric("How many orders were collected today?"),
-    ).resolves.toBeNull();
-    await expect(
-      answerTodayMerchantMetric("How many tickets have been scanned today?"),
-    ).resolves.toBeNull();
-    expect(fetchMyOrders).not.toHaveBeenCalled();
-    expect(fetchMyTickets).not.toHaveBeenCalled();
+  it("sends the buyer's country with a storefront question", async () => {
+    await askAssistant("hello", []);
+    expect(post).toHaveBeenCalledWith("/assistant/ask", {
+      message: "hello",
+      context: [],
+      buyerCountry: "IN",
+    });
+  });
+
+  it("sends the merchant's time zone with a merchant question", async () => {
+    await askMerchantAssistant("sales today", []);
+    expect(post.mock.calls[0][0]).toBe("/assistant/merchant-ask");
+    expect(typeof post.mock.calls[0][1].timeZone).toBe("string");
   });
 });

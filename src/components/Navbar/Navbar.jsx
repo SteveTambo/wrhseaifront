@@ -364,7 +364,7 @@ const Navbar = () => {
                 </p>
               ) : (
                 areasFailed && (
-                  <p className="areasMenuStatus" role="status">
+                  <p className="mobileMenuStatus" role="status">
                     Couldn&apos;t load the shop.{" "}
                     <button
                       type="button"
@@ -533,7 +533,7 @@ const Navbar = () => {
                   </p>
                 )}
                 {areas.length === 0 && areasFailed && (
-                  <p className="mobileMenuStatus" role="status">
+                  <p className="areasMenuStatus" role="status">
                     Couldn&apos;t load shop areas.{" "}
                     <button
                       type="button"

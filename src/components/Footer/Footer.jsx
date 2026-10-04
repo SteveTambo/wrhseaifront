@@ -40,8 +40,8 @@ const Footer = () => {
                 the browser supports one. */}
             <InstallApp />
             {/* Static file in public/; `download` saves it instead of opening it.
-                Hidden on iOS. Shown until `platform` resolves so it doesn't flicker
-                in for everyone else. */}
+                Hidden on iOS, and until `platform` resolves so it never shows
+                there briefly. */}
             {platform && !platform.ios && (
               <a
                 className="downloadApkButton"

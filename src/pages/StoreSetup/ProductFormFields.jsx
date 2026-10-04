@@ -23,6 +23,7 @@ export default function ProductFormFields({
   toggleId,
   storeLookupFailed,
   isEventListing,
+  wasEventListing = false,
   isPublicStore,
   categories,
   subCategories,
@@ -144,9 +145,7 @@ export default function ProductFormFields({
                       key={area.id}
                       disabled={
                         isEditMode &&
-                        (area.slug === "events"
-                          ? !form.eventStage || !form.eventDate
-                          : form.eventStage != null)
+                        (area.slug === "events") !== wasEventListing
                       }
                     >
                       {area.name}

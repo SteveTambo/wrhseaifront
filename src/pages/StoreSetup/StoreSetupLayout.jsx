@@ -171,6 +171,8 @@ const StoreSetupLayout = () => {
         areaSlugs,
         shippingScope: myStore.shippingScope || "LOCAL",
         country: myStore.country || "",
+        locationCountry: myStore.locationCountry || "",
+        locationCity: myStore.locationCity || "",
         isPublic: false,
         acceptsDonations: myStore.acceptsDonations || false,
         donationReason: myStore.donationReason || "",

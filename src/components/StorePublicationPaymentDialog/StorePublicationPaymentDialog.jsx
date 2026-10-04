@@ -50,18 +50,25 @@ const StorePublicationPaymentDialog = ({
   const [idempotencyKey, setIdempotencyKey] = useState(null);
   const [processingStep, setProcessingStep] = useState(null);
   const [downloadingReceipt, setDownloadingReceipt] = useState(false);
+  const [paidFee, setPaidFee] = useState(null);
 
   const isProcessing = paymentFlow.loading || Boolean(processingStep);
 
   const close = () => {
     if (isProcessing) return;
-    setStep("METHOD");
-    setError(null);
-    setReceipt(null);
-    setIdempotencyKey(null);
-    setPaymentMethod("USDC");
-    setProcessingStep(null);
-    setDownloadingReceipt(false);
+    // Keep the paid transaction and retry action if the merchant closes the
+    // dialog while the profile update is still pending. Reopening it resumes
+    // the update instead of presenting another payment button.
+    if (step !== "SAVE_PENDING") {
+      setStep("METHOD");
+      setError(null);
+      setReceipt(null);
+      setIdempotencyKey(null);
+      setPaymentMethod("USDC");
+      setProcessingStep(null);
+      setDownloadingReceipt(false);
+      setPaidFee(null);
+    }
     onClose();
   };
 
@@ -73,10 +80,12 @@ const StorePublicationPaymentDialog = ({
     setError(null);
     setProcessingStep("preparing");
     let paidSignature = null;
+    let paidIntentId = null;
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
       const intent = await createStorePublicationFeeIntent(key);
+      paidIntentId = intent.intentId;
       setProcessingStep("wallet");
       const result = await paymentFlow.payIntent({
         intentId: intent.intentId,
@@ -117,11 +126,38 @@ const StorePublicationPaymentDialog = ({
       setStep("SUCCESS");
     } catch (paymentError) {
       // Once the wallet has paid, "try again" invites a second payment.
+      if (paidSignature) {
+        const fee = { intentId: paidIntentId, txSignature: paidSignature };
+        setPaidFee(fee);
+        setError(
+          paymentError?.response?.data?.message ||
+            paymentError.message ||
+            `Payment ${paidSignature} is confirmed but the store update failed. Retry the update without paying again.`,
+        );
+        setStep("SAVE_PENDING");
+      } else {
+        setError(
+          paymentError?.response?.data?.message ||
+            "Could not start the payment. Please try again.",
+        );
+      }
+    } finally {
+      setProcessingStep(null);
+    }
+  };
+
+  const retryStoreUpdate = async () => {
+    if (!paidFee || isProcessing) return;
+    setError(null);
+    setProcessingStep("verifying");
+    try {
+      await onPaid(paidFee);
+      setStep("SUCCESS");
+    } catch (paymentError) {
       setError(
-        paidSignature
-          ? `Your payment went through, but we couldn't update your store. Don't pay again. Contact support with transaction ${paidSignature}.`
-          : paymentError?.response?.data?.message ||
-              "Could not start the payment. Please try again.",
+        paymentError?.response?.data?.message ||
+          paymentError.message ||
+          `Payment ${paidFee.txSignature} is confirmed. The store update still failed; contact support with this transaction signature.`,
       );
     } finally {
       setProcessingStep(null);
@@ -331,6 +367,40 @@ const StorePublicationPaymentDialog = ({
             </Button>
             <Button className="paymentCancelBtn" onClick={close}>
               Done
+            </Button>
+          </DialogActions>
+        </>
+      )}
+
+      {step === "SAVE_PENDING" && (
+        <>
+          <div className="paymentDialogHeader paymentDialogHeader--minimal">
+            <Typography variant="h6" className="paymentDialogTitle">
+              Payment confirmed
+            </Typography>
+          </div>
+          <DialogContent className="paymentDialogContent">
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              Your payment is confirmed, but the store update did not finish.
+              Retry the update below; you will not be asked to pay again.
+              {paidFee?.txSignature && <> Transaction: {paidFee.txSignature}</>}
+            </Alert>
+            {error && <Alert severity="error">{error}</Alert>}
+          </DialogContent>
+          <DialogActions className="paymentDialogActions">
+            <Button onClick={retryStoreUpdate} disabled={isProcessing}>
+              {isProcessing ? (
+                <CircularProgress size={16} />
+              ) : (
+                "Retry store update"
+              )}
+            </Button>
+            <Button
+              className="paymentCancelBtn"
+              onClick={close}
+              disabled={isProcessing}
+            >
+              Close
             </Button>
           </DialogActions>
         </>

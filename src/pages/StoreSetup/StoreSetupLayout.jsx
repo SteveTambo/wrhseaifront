@@ -185,6 +185,7 @@ const StoreSetupLayout = () => {
         country: myStore.country || "",
         locationCountry: myStore.locationCountry || "",
         locationCity: myStore.locationCity || "",
+        locationRegion: myStore.locationRegion || "",
         isPublic: false,
         acceptsDonations: myStore.acceptsDonations || false,
         donationReason: myStore.donationReason || "",

@@ -25,6 +25,7 @@ export const storeProfileSchema = z
     country: nullableString,
     locationCountry: nullableString,
     locationCity: nullableString,
+    locationRegion: nullableString,
     isPublic: z.boolean().optional(),
     // The annual public-store fee: when the paid year ends, and when an
     // unpaid one made the store private.
@@ -52,6 +53,7 @@ export type StoreProfileInput = {
   country?: string;
   locationCountry?: string;
   locationCity?: string;
+  locationRegion?: string;
   isPublic?: boolean;
   acceptsDonations?: boolean;
   donationReason?: string;

@@ -28,24 +28,35 @@ for (const countryCode of countries) {
       "utf8",
     ),
   );
-  const offeredCities = new Set(
-    delivery.states.flatMap((state) => state.cities || []).map(normalize),
+  const offeredCitiesByRegion = new Map(
+    delivery.states.map((state) => [
+      state.isoCode,
+      new Set((state.cities || []).map(normalize)),
+    ]),
   );
-  const pointsByCity = new Map();
+  const regionNames = new Map(
+    delivery.states.map((state) => [state.isoCode, state.name]),
+  );
+  const points = [];
   for (const city of City.getCitiesOfCountry(countryCode) || []) {
     const key = normalize(city.name);
-    if (!offeredCities.has(key) || pointsByCity.has(key)) continue;
+    const regionCode = city.stateCode;
+    const regionCities = offeredCitiesByRegion.get(regionCode);
+    if (!regionCities?.has(key)) continue;
     const latitude = Number(city.latitude);
     const longitude = Number(city.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
-    pointsByCity.set(key, {
+    points.push({
       name: city.name,
+      regionCode,
+      regionName: regionNames.get(regionCode) || city.stateCode,
       latitude,
       longitude,
     });
   }
-  const points = [...pointsByCity.values()].sort((a, b) =>
-    a.name.localeCompare(b.name),
+  points.sort(
+    (a, b) =>
+      a.name.localeCompare(b.name) || a.regionName.localeCompare(b.regionName),
   );
   totalPoints += points.length;
   await writeFile(

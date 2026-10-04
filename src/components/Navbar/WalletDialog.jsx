@@ -1,12 +1,14 @@
 // @ts-nocheck
 import "./WalletDialog.scss";
-import React from "react";
+import React, { useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import { listWalletProviders } from "../../walletProviders";
 export default function WalletDialog({ open, onClose, connectWallet }) {
+  const [connectingId, setConnectingId] = useState(null);
   return (
     <SharedDialog
       open={open}
+      busy={connectingId !== null}
       onClose={onClose}
       aria-labelledby="walletModalTitle"
       slotProps={{ paper: { className: "walletModal" } }}
@@ -26,12 +28,20 @@ export default function WalletDialog({ open, onClose, connectWallet }) {
           <button
             key={w.id}
             className="walletModalOption"
+            disabled={connectingId !== null}
+            aria-busy={connectingId === w.id}
             onClick={async () => {
-              if (await connectWallet(w.id)) onClose();
+              if (connectingId !== null) return;
+              setConnectingId(w.id);
+              try {
+                if (await connectWallet(w.id)) onClose();
+              } finally {
+                setConnectingId(null);
+              }
             }}
           >
             <img src={w.icon} alt={w.name} className="walletIcon" />
-            <span>{w.name}</span>
+            <span>{connectingId === w.id ? "Connecting…" : w.name}</span>
             <span className={`walletStatus ${w.installed ? "installed" : ""}`}>
               {w.installed
                 ? "Detected"

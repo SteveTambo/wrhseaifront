@@ -10,6 +10,7 @@ import React, { useEffect, useReducer, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Dialog from "@mui/material/Dialog";
 import CircularProgress from "@mui/material/CircularProgress";
+import Button from "@mui/material/Button";
 import { PublicKey } from "@solana/web3.js";
 import {
   createProduct,
@@ -433,12 +434,13 @@ const ProductForm = () => {
           {!isLoadingProduct && (
             <div role="alert" className="error">
               {productLoadError || "Product details were not loaded."}
-              <button
-                type="button"
+              <Button
+                size="small"
+                color="inherit"
                 onClick={() => setLoadAttempt((count) => count + 1)}
               >
                 Retry
-              </button>
+              </Button>
             </div>
           )}
           <div className="wrapper productSkeleton">
@@ -501,6 +503,7 @@ const ProductForm = () => {
               toggleId={toggleId}
               storeLookupFailed={storeLookupFailed}
               isEventListing={isEventListing}
+              wasEventListing={wasEventListing}
               isPublicStore={isPublicStore}
               categories={categories}
               subCategories={subCategories}

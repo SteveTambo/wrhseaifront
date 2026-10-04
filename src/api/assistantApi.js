@@ -25,10 +25,3 @@ export async function askMerchantAssistant(message, context = []) {
   });
   return data;
 }
-
-// @deprecated Metrics are now answered by the tenant-scoped assistant API so
-// event timestamps, archived rows and large histories are handled server-side.
-export async function answerTodayMerchantMetric(message) {
-  void message;
-  return null;
-}

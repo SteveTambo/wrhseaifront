@@ -36,7 +36,6 @@ const supportApi = vi.hoisted(() => ({
 }));
 
 const assistantApi = vi.hoisted(() => ({
-  answerTodayMerchantMetric: vi.fn(),
   askAssistant: vi.fn(),
   askMerchantAssistant: vi.fn(),
 }));
@@ -279,7 +278,6 @@ describe("assistant and support conversations", () => {
     storeApi.fetchMySavedTenantApiKey.mockRejectedValue(
       new Error("not a merchant"),
     );
-    assistantApi.answerTodayMerchantMetric.mockResolvedValue(null);
   });
 
   it("answers a buyer's question with product links", async () => {

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { formatUsdc } from "../../lib/money";
@@ -347,12 +347,12 @@ const Analytics = () => {
           {loading ? (
             <CircularProgress size={28} />
           ) : error ? (
-            <button
-              type="button"
+            <Button
+              variant="outlined"
               onClick={() => setRefresh((value) => value + 1)}
             >
               Retry analytics
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : (

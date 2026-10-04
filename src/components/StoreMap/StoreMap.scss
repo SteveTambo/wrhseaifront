@@ -1059,17 +1059,27 @@
   }
 
   .storeMapDialog {
-    width: calc(100vw - 24px) !important;
+    --store-map-gap: 12px;
+
+    width: calc(100vw - 2 * var(--store-map-gap)) !important;
     max-width: 720px !important;
     // Size to content and let MUI's container centre it; only cap the
     // height. A fixed full-viewport height stretched the dialog top to
     // bottom with the directory row soaking up the empty space.
     height: auto !important;
-    max-height: calc(100vh - 24px) !important;
-    max-height: calc(100dvh - 24px) !important;
-    margin: 12px;
-    padding: calc(16px + var(--sat, env(safe-area-inset-top))) 16px
-      calc(16px + var(--sab, env(safe-area-inset-bottom)));
+    // Fit between the status bar and the home indicator. The safe area goes
+    // in the margins, not the padding, so the sheet itself stays clear of
+    // them and MUI's flex container centres it in what is left. !important
+    // because MUI's own 32px margin otherwise wins and squeezes the width.
+    max-height: calc(
+      100vh - 2 * var(--store-map-gap) - var(--sat) - var(--sab)
+    ) !important;
+    max-height: calc(
+      100dvh - 2 * var(--store-map-gap) - var(--sat) - var(--sab)
+    ) !important;
+    margin: calc(var(--store-map-gap) + var(--sat)) var(--store-map-gap)
+      calc(var(--store-map-gap) + var(--sab)) !important;
+    padding: 16px;
     border-radius: 24px !important;
     display: flex;
     flex-direction: column;
@@ -1106,7 +1116,7 @@
   }
 
   .storeMapAreaFilter {
-    width: min(230px, 100%);
+    width: 100%;
     min-width: 0 !important;
   }
 
@@ -1213,10 +1223,8 @@
 
 @media (max-width: 420px) {
   .storeMapDialog {
-    width: calc(100vw - 16px) !important;
-    max-height: calc(100vh - 16px) !important;
-    max-height: calc(100dvh - 16px) !important;
-    margin: 8px;
+    --store-map-gap: 8px;
+
     padding-right: 12px;
     padding-left: 12px;
     border-radius: 20px !important;

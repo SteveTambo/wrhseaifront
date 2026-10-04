@@ -151,6 +151,7 @@ export default function StoreMapDialog({ open, onClose }) {
     queryFn: () =>
       SUPPORTED_COUNTRIES.includes(country) ? loadCityMapPoints(country) : [],
     enabled: open && Boolean(country),
+    retry: false,
     staleTime: Infinity,
   });
 
@@ -422,7 +423,7 @@ export default function StoreMapDialog({ open, onClose }) {
               })}
             {!loading && cityGroups.some((group) => !group.point) && (
               <div className="storeMapUnmappedNote">
-                Some locations need a region selection or are not mapped yet.
+                Some city names do not have a map position yet.
               </div>
             )}
           </div>

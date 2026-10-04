@@ -15,6 +15,7 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import {
   checkSignupAvailability,
+  resendSignupConfirmation,
   signup,
   confirmEmail,
 } from "../../api/authApi";
@@ -40,6 +41,7 @@ const Signup = () => {
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(null);
   const [confirming, setConfirming] = useState(false);
+  const [resending, setResending] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [resent, setResent] = useState(false);
 
@@ -94,16 +96,18 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    if (checkingAvailability.username || checkingAvailability.email) return;
+    if (loading || checkingAvailability.username || checkingAvailability.email)
+      return;
     if (availability.username === false || availability.email === false) {
       setError("Choose a username and email that are not already used.");
       return;
     }
     setLoading(true);
 
+    const submittedForm = { ...form };
     try {
-      await signup(form);
-      setSubmittedEmail(form.email);
+      await signup(submittedForm);
+      setSubmittedEmail(submittedForm.email.trim().toLowerCase());
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -119,8 +123,9 @@ const Signup = () => {
     setCodeError(null);
     setConfirming(true);
 
+    const email = submittedEmail;
     try {
-      await confirmEmail({ email: submittedEmail, code });
+      await confirmEmail({ email, code });
       setConfirmed(true);
     } catch (err) {
       const message =
@@ -133,10 +138,12 @@ const Signup = () => {
   };
 
   const handleResend = async () => {
+    if (resending || confirming) return;
     setCodeError(null);
     setResent(false);
+    setResending(true);
     try {
-      await signup(form);
+      await resendSignupConfirmation(submittedEmail);
       setResent(true);
       setCode("");
     } catch (err) {
@@ -144,6 +151,8 @@ const Signup = () => {
         err?.response?.data?.message ||
         "Could not resend the code. Please try again.";
       setCodeError(message);
+    } finally {
+      setResending(false);
     }
   };
 
@@ -221,9 +230,27 @@ const Signup = () => {
 
               <Typography variant="body2" sx={{ mt: 2 }}>
                 Didn't get a code?{" "}
-                <Link to="#" onClick={handleResend}>
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resending || confirming}
+                >
                   Resend code
-                </Link>
+                </button>
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                Wrong email?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmittedEmail(null);
+                    setCode("");
+                    setCodeError(null);
+                    setResent(false);
+                  }}
+                >
+                  Edit signup details
+                </button>
               </Typography>
             </>
           )}

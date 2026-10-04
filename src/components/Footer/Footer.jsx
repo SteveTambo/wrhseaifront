@@ -42,7 +42,7 @@ const Footer = () => {
             {/* Static file in public/; `download` saves it instead of opening it.
                 Hidden on iOS. Shown until `platform` resolves so it doesn't flicker
                 in for everyone else. */}
-            {!platform?.ios && (
+            {platform && !platform.ios && (
               <a
                 className="downloadApkButton"
                 href="/downloads/wrhse.apk"

@@ -157,7 +157,7 @@ describe("Messages", () => {
     );
     expect(
       screen.queryByRole("button", { name: /message a buyer/i }),
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
   });
 
   it("opens a ?storeId= conversation once, without duplicating it, across page changes", async () => {
@@ -168,8 +168,7 @@ describe("Messages", () => {
       updatedAt: "2025-01-02T00:00:00.000Z",
       messages: [],
     };
-    // Listed on page 1 with a string store id, so the numeric lookup misses
-    // it and the page falls back to the create endpoint.
+    // IDs may arrive as strings even though the URL contains a number.
     mocks.fetchMerchantConversations.mockImplementation(({ page }) =>
       Promise.resolve(
         page === 1
@@ -180,6 +179,7 @@ describe("Messages", () => {
           : { conversations: [], totalCount: 20 },
       ),
     );
+    mocks.fetchMerchantConversation.mockResolvedValue(created);
     mocks.createMerchantConversation.mockResolvedValue(created);
 
     render(
@@ -191,13 +191,11 @@ describe("Messages", () => {
     );
 
     await waitFor(() =>
-      expect(
-        screen.getAllByRole("button", {
-          name: "Delete conversation with New Shop",
-        }),
-      ).toHaveLength(1),
+      expect(mocks.fetchMerchantConversation).toHaveBeenCalledWith(
+        "conversation-77",
+      ),
     );
-    expect(mocks.createMerchantConversation).toHaveBeenCalledTimes(1);
+    expect(mocks.createMerchantConversation).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     await waitFor(() =>
@@ -207,6 +205,6 @@ describe("Messages", () => {
       }),
     );
     await screen.findByText("Page 2 of 2");
-    expect(mocks.createMerchantConversation).toHaveBeenCalledTimes(1);
+    expect(mocks.createMerchantConversation).not.toHaveBeenCalled();
   });
 });

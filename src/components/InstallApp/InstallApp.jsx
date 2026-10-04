@@ -28,13 +28,19 @@ const InstallApp = () => {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const handlePrompt = async () => {
-    const outcome = await promptInstall();
-    if (outcome === "accepted") {
-      showToast("Installing WRHSE…", "success");
-    } else if (outcome === "unavailable") {
-      // The event expired between render and tap (Chrome retires it once
-      // the app is installed elsewhere, or after an earlier dismissal).
-      showToast("Use your browser's menu to install WRHSE.", "info", 5000);
+    try {
+      const outcome = await promptInstall();
+      if (outcome === "accepted") {
+        showToast("Installing WRHSE…", "success");
+      } else if (outcome === "unavailable") {
+        showToast("Use your browser's menu to install WRHSE.", "info", 5000);
+      }
+    } catch {
+      showToast(
+        "Installation couldn't start. Use your browser's menu to install WRHSE.",
+        "info",
+        6000,
+      );
     }
   };
 

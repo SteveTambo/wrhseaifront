@@ -4,17 +4,14 @@ import React, {
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { useSelector } from "react-redux";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
-import {
-  answerTodayMerchantMetric,
-  askAssistant,
-  askMerchantAssistant,
-} from "../../api/assistantApi";
+import { askAssistant, askMerchantAssistant } from "../../api/assistantApi";
 import {
   endSupportChat,
   fetchSupportAvailability,
@@ -24,7 +21,10 @@ import {
   startSupportChat,
 } from "../../api/supportApi";
 import { fetchMySavedTenantApiKey } from "../../api/storeApi";
-import { selectIsAuthenticated } from "../../redux/authSlice";
+import {
+  selectCurrentUser,
+  selectIsAuthenticated,
+} from "../../redux/authSlice";
 import useBackButton from "../../hooks/useBackButton";
 import { isScanSupported } from "../TicketScanner/TicketScanner";
 // The launcher is on every page; the panel loads the first time it opens.
@@ -87,6 +87,10 @@ function mergeMessages(prev, incoming) {
 // chat, which is deleted when either side ends it.
 const AssistantWidget = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const currentUser = useSelector(selectCurrentUser);
+  const accountId = currentUser?.id == null ? "guest" : String(currentUser.id);
+  const identityRef = useRef(accountId);
+  const requestGenerationRef = useRef(0);
   const [merchantMode, setMerchantMode] = useState(false);
 
   const [open, setOpen] = useState(false);
@@ -98,11 +102,18 @@ const AssistantWidget = () => {
   // Can't change mid-session; decides whether Scan is offered.
   const [scanSupported] = useState(isScanSupported);
   const messageEndRef = useRef(null);
+  const launcherRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   // The live chat, when there is one: { chatId, token, status, messages }.
   const [support, setSupport] = useState(() => {
     const saved = readSupportSession();
-    return saved ? { ...saved, status: "WAITING", messages: [] } : null;
+    const belongsToCurrentSession =
+      saved?.accountId === accountId ||
+      (!saved?.accountId && accountId === "guest");
+    return saved && belongsToCurrentSession
+      ? { ...saved, status: "WAITING", messages: [] }
+      : null;
   });
   // "Talk to a person" was tapped, but the first message isn't sent yet.
   const [composingSupport, setComposingSupport] = useState(false);
@@ -110,11 +121,14 @@ const AssistantWidget = () => {
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [hasUnread, setHasUnread] = useState(false);
   const lastSupportIdRef = useRef(0);
+  const supportCursorChatRef = useRef(support?.chatId || null);
   const openRef = useRef(open);
 
   const inSupport = Boolean(support) || composingSupport;
 
   // Non-merchants get an error here and simply stay in buyer mode.
+  const pendingSupportSendRef = useRef(null); // { mode, text, key }
+
   useEffect(() => {
     if (!isAuthenticated) {
       setMerchantMode(false);
@@ -131,7 +145,49 @@ const AssistantWidget = () => {
     return () => {
       cancelled = true;
     };
+  }, [isAuthenticated, accountId]);
+
+  useEffect(() => {
+    const refreshMerchantMode = () => {
+      if (!isAuthenticated) {
+        setMerchantMode(false);
+        return;
+      }
+      fetchMySavedTenantApiKey()
+        .then(({ hasKey }) => setMerchantMode(!!hasKey))
+        .catch(() => setMerchantMode(false));
+    };
+    window.addEventListener(
+      "wrhse:tenant-payment-config-changed",
+      refreshMerchantMode,
+    );
+    return () =>
+      window.removeEventListener(
+        "wrhse:tenant-payment-config-changed",
+        refreshMerchantMode,
+      );
   }, [isAuthenticated]);
+
+  useLayoutEffect(() => {
+    if (identityRef.current === accountId) return;
+    identityRef.current = accountId;
+    requestGenerationRef.current += 1;
+    writeSupportSession(null);
+    pendingSupportSendRef.current = null;
+    lastSupportIdRef.current = 0;
+    supportCursorChatRef.current = null;
+    setMerchantMode(false);
+    setMessages([GREETING]);
+    setDraft("");
+    setIsSending(false);
+    setError(null);
+    setScannerOpen(false);
+    setSupport(null);
+    setComposingSupport(false);
+    setSupportAvailable(false);
+    setConfirmingEnd(false);
+    setHasUnread(false);
+  }, [accountId]);
 
   // Switch to the merchant greeting only if nothing has been sent yet.
   useEffect(() => {
@@ -146,6 +202,11 @@ const AssistantWidget = () => {
   useEffect(() => {
     openRef.current = open;
     if (open) setHasUnread(false);
+    if (open) wasOpenRef.current = true;
+    else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      launcherRef.current?.focus();
+    }
   }, [open]);
 
   useEffect(() => {
@@ -158,23 +219,29 @@ const AssistantWidget = () => {
     useCallback(() => setOpen(false), []),
   );
 
-  const applySupportMessages = useCallback((incoming) => {
-    if (!incoming?.length) return;
-    lastSupportIdRef.current = Math.max(
-      lastSupportIdRef.current,
-      ...incoming.map((m) => m.id),
-    );
-    setSupport((prev) =>
-      prev
-        ? { ...prev, messages: mergeMessages(prev.messages, incoming) }
-        : prev,
-    );
-  }, []);
+  const applySupportMessages = useCallback(
+    (incoming, { advanceCursor = false, chatId } = {}) => {
+      if (!incoming?.length) return;
+      if (advanceCursor && supportCursorChatRef.current === chatId) {
+        lastSupportIdRef.current = Math.max(
+          lastSupportIdRef.current,
+          ...incoming.map((m) => m.id),
+        );
+      }
+      setSupport((prev) =>
+        prev?.chatId === chatId
+          ? { ...prev, messages: mergeMessages(prev.messages, incoming) }
+          : prev,
+      );
+    },
+    [],
+  );
 
   // Back to the assistant, with a note in its conversation saying why.
   const endSupportLocally = useCallback((notice) => {
     writeSupportSession(null);
     lastSupportIdRef.current = 0;
+    supportCursorChatRef.current = null;
     setSupport(null);
     setComposingSupport(false);
     setConfirmingEnd(false);
@@ -247,11 +314,18 @@ const AssistantWidget = () => {
           lastSupportIdRef.current,
         );
         if (cancelled) return;
-        setSupport((prev) => (prev ? { ...prev, status: chat.status } : prev));
+        setSupport((prev) =>
+          prev?.chatId === supportChatId
+            ? { ...prev, status: chat.status }
+            : prev,
+        );
         if (!openRef.current && incoming.some((m) => m.sender !== "USER")) {
           setHasUnread(true);
         }
-        applySupportMessages(incoming);
+        applySupportMessages(incoming, {
+          advanceCursor: true,
+          chatId: supportChatId,
+        });
       } catch (err) {
         if (cancelled) return;
         if (err?.response?.status === 404) {
@@ -293,12 +367,9 @@ const AssistantWidget = () => {
     endSupportLocally,
   ]);
 
-  // Idempotency key for a send that may need retrying, so a lost response
-  // doesn't create a second chat or duplicate message. Reused only for the
-  // same text and kind of send.
-  const pendingSupportSendRef = useRef(null); // { mode, text, key }
-
   const sendSupportText = async (text) => {
+    const generation = requestGenerationRef.current;
+    const sendAccountId = accountId;
     const mode = support ? "message" : "start";
     const pending = pendingSupportSendRef.current;
     if (pending?.mode !== mode || pending?.text !== text) {
@@ -320,23 +391,47 @@ const AssistantWidget = () => {
           token,
           messages: initial,
         } = await startSupportChat(text, key);
-        writeSupportSession({ chatId: chat.id, token });
+        if (
+          generation !== requestGenerationRef.current ||
+          sendAccountId !== identityRef.current
+        )
+          return;
+        writeSupportSession({
+          chatId: chat.id,
+          token,
+          accountId: sendAccountId,
+        });
         lastSupportIdRef.current = 0;
+        supportCursorChatRef.current = chat.id;
         setSupport({
           chatId: chat.id,
           token,
           status: chat.status,
           messages: [],
         });
-        applySupportMessages(initial);
+        applySupportMessages(initial, { advanceCursor: true, chatId: chat.id });
         setComposingSupport(false);
       } else {
-        applySupportMessages([
-          await sendSupportMessage(support.chatId, support.token, text, key),
-        ]);
+        const sent = await sendSupportMessage(
+          support.chatId,
+          support.token,
+          text,
+          key,
+        );
+        if (
+          generation !== requestGenerationRef.current ||
+          sendAccountId !== identityRef.current
+        )
+          return;
+        applySupportMessages([sent], { chatId: support.chatId });
       }
       pendingSupportSendRef.current = null;
     } catch (err) {
+      if (
+        generation !== requestGenerationRef.current ||
+        sendAccountId !== identityRef.current
+      )
+        return;
       if (support && err?.response?.status === 404) {
         pendingSupportSendRef.current = null;
         endSupportLocally("This chat has ended, and it's been deleted.");
@@ -349,7 +444,11 @@ const AssistantWidget = () => {
           "Couldn't reach support. Try again shortly.",
       );
     } finally {
-      setIsSending(false);
+      if (
+        generation === requestGenerationRef.current &&
+        sendAccountId === identityRef.current
+      )
+        setIsSending(false);
     }
   };
 
@@ -387,35 +486,60 @@ const AssistantWidget = () => {
     }
 
     const question = { id: crypto.randomUUID(), role: "buyer", text };
+    const generation = requestGenerationRef.current;
+    const sendAccountId = accountId;
     const context = messages
-      .filter((item) => item.role === "buyer")
+      .filter((item) => item.role === "buyer" || item.role === "assistant")
       .slice(-6)
-      .map((item) => ({ role: "user", content: item.text }));
+      .map((item) => ({
+        role: item.role === "buyer" ? "user" : "assistant",
+        content: String(item.text).slice(0, 500),
+      }));
     setMessages((prev) => [...prev, question]);
     setDraft("");
     setError(null);
     setIsSending(true);
 
     try {
-      const metricAnswer = merchantMode
-        ? await answerTodayMerchantMetric(text)
-        : null;
-      const { reply, products } =
-        metricAnswer ||
-        (merchantMode
-          ? await askMerchantAssistant(text, context)
-          : await askAssistant(text, context));
+      let answer;
+      if (merchantMode) {
+        try {
+          answer = await askMerchantAssistant(text, context);
+        } catch (err) {
+          if (err?.response?.status !== 403) throw err;
+          answer = await askAssistant(text, context);
+        }
+      } else {
+        answer = await askAssistant(text, context);
+      }
+      if (
+        generation !== requestGenerationRef.current ||
+        sendAccountId !== identityRef.current
+      )
+        return;
+      const { reply, products } = answer;
       setMessages((prev) => [
         ...prev,
         { id: crypto.randomUUID(), role: "assistant", text: reply, products },
       ]);
     } catch (err) {
+      if (
+        generation !== requestGenerationRef.current ||
+        sendAccountId !== identityRef.current
+      )
+        return;
+      setMessages((prev) => prev.filter((item) => item.id !== question.id));
+      setDraft(text);
       setError(
         err?.response?.data?.message ||
           "Couldn't reach the assistant. Try again shortly.",
       );
     } finally {
-      setIsSending(false);
+      if (
+        generation === requestGenerationRef.current &&
+        sendAccountId === identityRef.current
+      )
+        setIsSending(false);
     }
   };
 
@@ -481,6 +605,7 @@ const AssistantWidget = () => {
       )}
 
       <button
+        ref={launcherRef}
         type="button"
         className="assistantLauncher"
         onClick={() => setOpen((prev) => !prev)}

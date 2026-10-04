@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
@@ -35,10 +35,26 @@ export default function AssistantPanel({
   scannerOpen,
   handleScanned,
 }) {
+  const inputRef = useRef(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && !scannerOpen) {
+        event.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [scannerOpen, setOpen]);
+
   return (
     <div
       className="assistantPanel"
       role="dialog"
+      aria-modal="false"
       aria-label={inSupport ? "WRHSE support chat" : "WRHSE assistant"}
     >
       <div className="assistantHeader">
@@ -164,6 +180,7 @@ export default function AssistantPanel({
           </button>
         )}
         <input
+          ref={inputRef}
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

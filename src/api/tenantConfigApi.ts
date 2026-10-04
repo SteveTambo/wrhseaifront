@@ -21,6 +21,7 @@ export interface SavedTenantPaymentConfig {
   } | null;
 }
 import { http as client } from "./httpClient";
+import { TENANT_PAYMENT_CONFIG_CHANGED } from "./storeTenantApi";
 
 export async function fetchTenantPaymentConfig() {
   const { data } = await client.get<SavedTenantPaymentConfig>(
@@ -41,6 +42,9 @@ export async function setTenantPaymentConfig({
     "/webthree/tenant-payment-config/me",
     {},
     { headers: { "x-tenant-api-key": tenantApiKey } },
+  );
+  window.dispatchEvent(
+    new CustomEvent(TENANT_PAYMENT_CONFIG_CHANGED, { detail: data }),
   );
   return data; // { tenantSlug, configured, keyPreview, updatedAt }
 }

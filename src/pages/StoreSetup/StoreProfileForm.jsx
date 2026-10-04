@@ -94,6 +94,12 @@ function storeProfileFormReducer(state, action) {
       };
     case "location-region":
       return { ...state, locationRegion: action.value, locationCity: "" };
+    case "location-city":
+      return {
+        ...state,
+        locationCity: action.city,
+        ...(action.region ? { locationRegion: action.region } : {}),
+      };
     case "area-slugs":
       return { ...state, areaSlugs: action.value };
     case "shipping-scope":

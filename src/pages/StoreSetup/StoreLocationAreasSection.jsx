@@ -111,31 +111,36 @@ export default function StoreLocationAreasSection({
               options={[
                 ...new Set(
                   [
-                    ...(locationStates.find(
-                      (state) => state.isoCode === form.locationRegion,
-                    )?.cities || []),
+                    ...(form.locationRegion
+                      ? locationStates.find(
+                          (state) => state.isoCode === form.locationRegion,
+                        )?.cities || []
+                      : locationStates.flatMap((state) => state.cities || [])),
                     form.locationCity,
                   ].filter(Boolean),
                 ),
               ].sort((a, b) => a.localeCompare(b))}
               value={form.locationCity}
-              onChange={(_, value) =>
+              onChange={(_, value) => {
+                const matches = locationStates.filter((state) =>
+                  state.cities?.some((city) => city === value),
+                );
                 dispatchForm({
-                  type: "field",
-                  field: "locationCity",
-                  value: value || "",
-                })
-              }
+                  type: "location-city",
+                  city: value || "",
+                  region: matches.length === 1 ? matches[0].isoCode : null,
+                });
+              }}
               onInputChange={(_, value) =>
                 dispatchForm({ type: "field", field: "locationCity", value })
               }
-              disabled={!form.locationCountry || !form.locationRegion}
+              disabled={!form.locationCountry}
               renderInput={(params) => (
                 <TextField
                   {...params}
                   label="City"
                   margin="normal"
-                  helperText="Choose a region first. Your exact address is never shown on the map."
+                  helperText="Choose a region to narrow the city list, or select a city and we'll fill a unique region. Your exact address is never shown on the map."
                 />
               )}
             />

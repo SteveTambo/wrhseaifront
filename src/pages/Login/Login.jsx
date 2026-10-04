@@ -37,6 +37,9 @@ const Login = () => {
   const [codeError, setCodeError] = useState(null);
   const [verifying, setVerifying] = useState(false);
   const [resent, setResent] = useState(false);
+  const [resending, setResending] = useState(false);
+  const challengeCredentialsRef = React.useRef(null);
+  const stepGenerationRef = React.useRef(0);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -44,11 +47,19 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+    const credentials = {
+      identifier: form.identifier.trim().toLowerCase(),
+      password: form.password,
+    };
+    const generation = ++stepGenerationRef.current;
     setError(null);
     setLoading(true);
 
     try {
-      await login(form);
+      await login(credentials);
+      challengeCredentialsRef.current = credentials;
+      if (generation !== stepGenerationRef.current) return;
       setCodeSent(true);
     } catch (err) {
       const message =
@@ -62,11 +73,16 @@ const Login = () => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
+    if (verifying || resending || code.length !== 6) return;
+    const generation = stepGenerationRef.current;
+    const identifier = challengeCredentialsRef.current?.identifier;
+    if (!identifier) return;
     setCodeError(null);
     setVerifying(true);
 
     try {
-      const user = await verifyLoginOtp({ identifier: form.identifier, code });
+      const user = await verifyLoginOtp({ identifier, code });
+      if (generation !== stepGenerationRef.current) return;
       dispatch(setCredentials({ user }));
       const destination = location.state?.from;
       navigate(
@@ -89,10 +105,12 @@ const Login = () => {
   // location.state.from, so a resend sent the user to Payments afterwards.
   const handleResend = async (e) => {
     e?.preventDefault();
+    if (resending || verifying || !challengeCredentialsRef.current) return;
     setCodeError(null);
     setResent(false);
+    setResending(true);
     try {
-      await login(form);
+      await login(challengeCredentialsRef.current);
       setResent(true);
       setCode("");
     } catch (err) {
@@ -100,7 +118,18 @@ const Login = () => {
         err?.response?.data?.message ||
         "Could not resend the code. Please try again.";
       setCodeError(message);
+    } finally {
+      setResending(false);
     }
+  };
+
+  const returnToCredentials = () => {
+    ++stepGenerationRef.current;
+    challengeCredentialsRef.current = null;
+    setCodeSent(false);
+    setCode("");
+    setCodeError(null);
+    setResent(false);
   };
 
   if (codeSent) {
@@ -161,7 +190,7 @@ const Login = () => {
                 type="submit"
                 variant="contained"
                 sx={{ mt: 2 }}
-                disabled={verifying || code.length !== 6}
+                disabled={verifying || resending || code.length !== 6}
               >
                 {verifying ? <CircularProgress size={22} /> : "Verify"}
               </Button>
@@ -169,16 +198,20 @@ const Login = () => {
 
             <Typography variant="body2" sx={{ mt: 2 }}>
               Didn't get a code?{" "}
-              <Link to="#" onClick={handleResend}>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || verifying}
+              >
                 Resend code
-              </Link>
+              </button>
             </Typography>
             <Typography variant="body2" sx={{ mt: 1 }}>
               <Link
                 to="/login"
                 onClick={(e) => {
                   e.preventDefault();
-                  setCodeSent(false);
+                  returnToCredentials();
                 }}
               >
                 Back to log in
@@ -230,6 +263,7 @@ const Login = () => {
               name="identifier"
               value={form.identifier}
               onChange={handleChange}
+              disabled={loading}
               slotProps={{ inputLabel: { shrink: true } }}
               required
             />
@@ -241,6 +275,7 @@ const Login = () => {
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={handleChange}
+              disabled={loading}
               required
               slotProps={{
                 inputLabel: { shrink: true },

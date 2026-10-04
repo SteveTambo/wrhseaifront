@@ -59,10 +59,7 @@ export default function useWalletConnection() {
     const ownerAddress = addressOrPublicKey?.toString?.();
     try {
       const { Connection, PublicKey } = await import("@solana/web3.js");
-      const owner =
-        typeof addressOrPublicKey === "string"
-          ? new PublicKey(addressOrPublicKey)
-          : addressOrPublicKey;
+      const owner = new PublicKey(ownerAddress);
       const connection = new Connection(config.solanaRpc, "confirmed");
       const accounts = await connection.getParsedTokenAccountsByOwner(
         owner,
@@ -100,10 +97,7 @@ export default function useWalletConnection() {
     setHbxBalanceError(null);
     try {
       const { Connection, PublicKey } = await import("@solana/web3.js");
-      const owner =
-        typeof addressOrPublicKey === "string"
-          ? new PublicKey(addressOrPublicKey)
-          : addressOrPublicKey;
+      const owner = new PublicKey(ownerAddress);
       const connection = new Connection(config.solanaRpc, "confirmed");
       const accounts = await connection.getParsedTokenAccountsByOwner(
         owner,

@@ -118,7 +118,7 @@ const Contact = () => {
               </p>
             </header>
 
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={handleSubmit}>
               <label className="contactField">
                 <span>Your name</span>
                 <input
@@ -128,6 +128,8 @@ const Contact = () => {
                   onChange={handleChange}
                   autoComplete="name"
                   maxLength={120}
+                  required
+                  disabled={sending}
                 />
               </label>
 
@@ -140,6 +142,8 @@ const Contact = () => {
                   onChange={handleChange}
                   autoComplete="email"
                   inputMode="email"
+                  required
+                  disabled={sending}
                 />
               </label>
 
@@ -156,6 +160,8 @@ const Contact = () => {
                   value={form.message}
                   onChange={handleChange}
                   maxLength={5000}
+                  required
+                  disabled={sending}
                 />
               </label>
 

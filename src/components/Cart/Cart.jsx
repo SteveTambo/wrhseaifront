@@ -23,7 +23,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { selectWalletAddress } from "../../redux/walletSlice";
 
-import { Dialog } from "@mui/material";
+import { Alert, Button, Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 
 import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
@@ -44,7 +44,12 @@ import {
   isConsignmentOrder,
   totalSupplierAmount,
 } from "../../lib/orderTotals";
-import { buildReceiptPdf, buildTicketsPdf } from "../../lib/orderPdf";
+import {
+  buildReceiptPdf,
+  buildTicketsPdf,
+  isStaleBuildError,
+  preloadPdfTools,
+} from "../../lib/orderPdf";
 
 // Checkout steps: payment method, then delivery details, then success.
 const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
@@ -76,6 +81,7 @@ const Cart = ({ onClose }) => {
   } = paymentFlow;
 
   const [open, setOpen] = useState(false);
+  const [staleBuild, setStaleBuild] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
   const availablePaymentMethods = products.reduce(
@@ -263,12 +269,24 @@ const Cart = ({ onClose }) => {
       const cachedPdf =
         pdfRef.current?.build === build ? pdfRef.current.pending : null;
       pdf = await (cachedPdf ?? build(completedOrder));
-    } catch {
+    } catch (err) {
       pdfRef.current = null;
-      showToast("Could not create the PDF. Please try again.", "error");
+      showToast(
+        isStaleBuildError(err)
+          ? "WRHSE was updated while this page was open, so the PDF couldn't be created. Your order is saved and the receipt was emailed to you."
+          : "Could not create the PDF. Please try again.",
+        "error",
+        8000,
+      );
       return;
     }
-    const result = await savePdf(pdf.doc, pdf.filename);
+    let result;
+    try {
+      result = await savePdf(pdf.doc, pdf.filename);
+    } catch {
+      showToast("Could not save the PDF. Please try again.", "error");
+      return;
+    }
     if (result === "retry") {
       showToast("Your file is ready. Tap download again to save it.", "info");
       return;
@@ -292,6 +310,9 @@ const Cart = ({ onClose }) => {
       return;
     }
     setOpen(true);
+    preloadPdfTools()
+      .then(() => setStaleBuild(false))
+      .catch((err) => setStaleBuild(isStaleBuildError(err)));
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
@@ -425,6 +446,23 @@ const Cart = ({ onClose }) => {
         onClose={handleClose}
         PaperProps={{ className: "paymentDialogPaper" }}
       >
+        {staleBuild && step !== STEP.SUCCESS && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() => window.location.reload()}
+              >
+                Reload
+              </Button>
+            }
+          >
+            WRHSE was updated. Reload before paying so your receipt and tickets
+            can be saved. Your cart is kept.
+          </Alert>
+        )}
         {step === STEP.SUCCESS && (
           <CartSuccessStep
             recordingOrder={recordingOrder}

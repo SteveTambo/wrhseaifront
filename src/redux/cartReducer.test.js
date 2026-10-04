@@ -184,6 +184,18 @@ describe("cartReducer", () => {
     });
   });
 
+  it("a quote without a title reprices but keeps the item's own title", () => {
+    let state = cartReducer(undefined, addToCart(baseItem));
+    state = cartReducer(
+      state,
+      repriceCart([{ productId: "p1", unitPriceUsdc: 9 }]),
+    );
+    expect(state.products[0]).toMatchObject({
+      price: 9,
+      title: baseItem.title,
+    });
+  });
+
   it("updateQuantity to zero or below removes the item, rather than leaving a 0-quantity row", () => {
     let state = cartReducer(undefined, addToCart(baseItem));
     state = cartReducer(state, updateQuantity({ id: "p1", quantity: 0 }));

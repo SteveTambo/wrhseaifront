@@ -296,7 +296,13 @@ describe("assistant and support conversations", () => {
     ).toBeInTheDocument();
     expect(assistantApi.askAssistant).toHaveBeenCalledWith(
       "I am looking for bandanas",
-      [],
+      [
+        {
+          role: "assistant",
+          content:
+            "Hey! I'm the WRHSE assistant. Ask me about payments, wallets, shipping, or returns.",
+        },
+      ],
     );
     expect(
       screen.getByRole("link", { name: "Bandana — $12.50" }),
@@ -316,7 +322,15 @@ describe("assistant and support conversations", () => {
     );
     expect(assistantApi.askAssistant).toHaveBeenLastCalledWith(
       "How long does it take?",
-      [{ role: "user", content: "Do you ship to Kenya?" }],
+      [
+        {
+          role: "assistant",
+          content:
+            "Hey! I'm the WRHSE assistant. Ask me about payments, wallets, shipping, or returns.",
+        },
+        { role: "user", content: "Do you ship to Kenya?" },
+        { role: "assistant", content: "Sure." },
+      ],
     );
   });
 
@@ -357,9 +371,9 @@ describe("assistant and support conversations", () => {
     expect(assistantApi.askAssistant).not.toHaveBeenCalled();
   });
 
-  it("answers today's store metrics without asking the full assistant", async () => {
+  it("routes today's store metrics through the tenant-scoped assistant", async () => {
     storeApi.fetchMySavedTenantApiKey.mockResolvedValue({ hasKey: true });
-    assistantApi.answerTodayMerchantMetric.mockResolvedValue({
+    assistantApi.askMerchantAssistant.mockResolvedValue({
       reply: "3 orders today.",
     });
     await openWidget({ user: { id: 1 } });
@@ -368,7 +382,15 @@ describe("assistant and support conversations", () => {
     ask("how many orders today");
 
     expect(await screen.findByText("3 orders today.")).toBeInTheDocument();
-    expect(assistantApi.askMerchantAssistant).not.toHaveBeenCalled();
+    expect(assistantApi.askMerchantAssistant).toHaveBeenCalledWith(
+      "how many orders today",
+      [
+        {
+          role: "assistant",
+          content: expect.stringContaining("how many orders today"),
+        },
+      ],
+    );
   });
 
   it("keeps signed-in non-merchants on the buyer assistant", async () => {
@@ -398,7 +420,12 @@ describe("assistant and support conversations", () => {
     ).toBeInTheDocument();
     expect(assistantApi.askMerchantAssistant).toHaveBeenCalledWith(
       "Has ticket TKT-9 been used?",
-      [],
+      [
+        {
+          role: "assistant",
+          content: expect.stringContaining("how many orders today"),
+        },
+      ],
     );
   });
 
@@ -431,6 +458,7 @@ describe("assistant and support conversations", () => {
     ).toEqual({
       chatId: "chat-9",
       token: "visitor-token-1",
+      accountId: "guest",
     });
   });
 

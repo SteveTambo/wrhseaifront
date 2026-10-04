@@ -62,8 +62,8 @@ vi.mock("../walletProviders", () => ({
 
 import useWalletConnection from "./useWalletConnection";
 
-const addressA = "wallet-a";
-const addressB = "wallet-b";
+const addressA = "11111111111111111111111111111112";
+const addressB = "11111111111111111111111111111113";
 
 function makeTokenAccounts(amount) {
   const amounts = Array.isArray(amount) ? amount : [amount];

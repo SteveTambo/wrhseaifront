@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   Box,
   Button,
@@ -10,10 +11,12 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { resetPassword } from "../../api/authApi";
+import { logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 
 // Opened from the reset email link, which carries ?token=.
 const ResetPassword = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
@@ -38,6 +41,7 @@ const ResetPassword = () => {
     setLoading(true);
     try {
       await resetPassword({ token, password: form.password });
+      dispatch(logout());
       navigate("/login", {
         replace: true,
         state: { message: "Password reset successfully. You can now sign in." },

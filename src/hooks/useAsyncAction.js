@@ -50,12 +50,12 @@ export function useAsyncAction(
 
   // Avoid setState after unmount.
   const mountedRef = useRef(true);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
       mountedRef.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   // No-op guard set synchronously before any `await`, so a second run() call
   // that arrives before the first resolves sees it immediately.
@@ -81,7 +81,7 @@ export function useAsyncAction(
           setSuccess(result !== undefined ? result : true);
           setLoading(false);
         }
-        onSuccessRef.current?.(result);
+        if (mountedRef.current) onSuccessRef.current?.(result);
       } catch (err) {
         const message =
           err?.response?.data?.message || err?.message || fallback;
@@ -89,7 +89,7 @@ export function useAsyncAction(
           setError(message);
           setLoading(false);
         }
-        onErrorRef.current?.(err, message);
+        if (mountedRef.current) onErrorRef.current?.(err, message);
       } finally {
         inFlightRef.current = false;
       }

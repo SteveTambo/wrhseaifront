@@ -17,40 +17,14 @@ describe("answerTodayMerchantMetric", () => {
     vi.clearAllMocks();
   });
 
-  it("counts only delivered orders from today", async () => {
-    const now = new Date();
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    fetchMyOrders.mockResolvedValue({
-      totalCount: 2,
-      orders: [
-        { deliveredAt: now.toISOString() },
-        { deliveredAt: yesterday.toISOString() },
-      ],
-    });
-
+  it("does not page through merchant histories to calculate metrics in the client", async () => {
     await expect(
       answerTodayMerchantMetric("How many orders were collected today?"),
-    ).resolves.toEqual({ reply: "1 order collected today." });
-    expect(fetchMyOrders).toHaveBeenCalledWith({
-      status: "DELIVERED",
-      page: 1,
-      pageSize: 100,
-    });
-  });
-
-  it("counts redeemed tickets and ignores unsupported questions", async () => {
-    const now = new Date();
-    fetchMyTickets.mockResolvedValue({
-      totalCount: 1,
-      tickets: [{ redeemedAt: now.toISOString() }],
-    });
-
+    ).resolves.toBeNull();
     await expect(
       answerTodayMerchantMetric("How many tickets have been scanned today?"),
-    ).resolves.toEqual({ reply: "1 ticket scanned today." });
-    await expect(
-      answerTodayMerchantMetric("What payment methods do you accept?"),
     ).resolves.toBeNull();
+    expect(fetchMyOrders).not.toHaveBeenCalled();
+    expect(fetchMyTickets).not.toHaveBeenCalled();
   });
 });

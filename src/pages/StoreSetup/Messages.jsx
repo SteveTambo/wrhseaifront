@@ -133,6 +133,7 @@ function Messages() {
   const [listRefresh, setListRefresh] = useState(0);
   const [requestRetry, setRequestRetry] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [sending, setSending] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState(null);
@@ -168,10 +169,15 @@ function Messages() {
         const requestKey = `${currentUser?.id || ""}|${storeParam || ""}|${usernameParam || ""}`;
         const isNewRequest =
           hasRequest && handledRequestRef.current !== requestKey;
+        if (isNewRequest) {
+          // Record before async create/open work: setting page or refreshing
+          // the list can rerun this effect before the first request settles.
+          handledRequestRef.current = requestKey;
+        }
         const requestedStoreId = isNewRequest ? Number(storeParam) : 0;
         const requestedUsername = isNewRequest ? usernameParam : null;
         const requested = items.find(
-          (item) => item.store.id === requestedStoreId,
+          (item) => String(item.store.id) === String(requestedStoreId),
         );
         const requestedByUsername =
           requestedUsername &&
@@ -262,7 +268,6 @@ function Messages() {
             markMerchantConversationSeen(items[0].id, currentUser?.id);
           }
         }
-        if (isNewRequest) handledRequestRef.current = requestKey;
       })
       .catch((loadError) => {
         if (!cancelled)
@@ -274,6 +279,7 @@ function Messages() {
       .finally(() => {
         if (!cancelled && listRequestId === selectionRequestRef.current) {
           setLoading(false);
+          setHasLoaded(true);
           setOpening(false);
         }
       });
@@ -513,7 +519,7 @@ function Messages() {
     }
   };
 
-  if (loading) return <MessagesSkeleton />;
+  if (loading && !hasLoaded) return <MessagesSkeleton />;
 
   return (
     <section className="merchantMessages merchantMessages--inbox">

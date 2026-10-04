@@ -110,7 +110,7 @@ describe("Login", () => {
     await user.click(screen.getByRole("button", { name: /^log in$/i }));
     const code = await screen.findByRole("textbox", { name: /6-digit code/i });
 
-    await user.click(screen.getByRole("link", { name: /resend code/i }));
+    await user.click(screen.getByRole("button", { name: /resend code/i }));
     await screen.findByText(/new code is on its way/i);
     await user.type(code, "123456");
     await user.click(screen.getByRole("button", { name: /verify/i }));

@@ -40,9 +40,10 @@ export async function markMerchantConversationRead(conversationId) {
 }
 
 export async function sendMerchantMessage(conversationId, text, clientId) {
+  const stableClientId = clientId || crypto.randomUUID();
   const { data } = await makeRequest.post(
     `/merchant-messages/conversations/${conversationId}/messages`,
-    { text, clientId },
+    { text, clientId: stableClientId },
   );
   return data.message;
 }

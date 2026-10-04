@@ -4,6 +4,9 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "../../redux/authSlice";
 import ResetPassword from "./ResetPassword";
 
 const resetPassword = vi.fn();
@@ -20,12 +23,14 @@ function LoginState() {
 
 function renderPage(path) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/login" element={<LoginState />} />
-      </Routes>
-    </MemoryRouter>,
+    <Provider store={configureStore({ reducer: { auth: authReducer } })}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/login" element={<LoginState />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
   );
 }
 

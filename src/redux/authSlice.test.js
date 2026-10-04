@@ -26,6 +26,7 @@ describe("authSlice", () => {
 
   describe("refreshCredentials", () => {
     const refreshed = { ...user, username: "jo-updated" };
+    const other = { ...user, id: "u2" };
 
     it("updates the signed-in user's profile", () => {
       const loggedIn = authReducer(undefined, setCredentials({ user }));
@@ -33,19 +34,19 @@ describe("authSlice", () => {
         loggedIn,
         refreshCredentials({ user: refreshed, expectedUserId: "u1" }),
       );
-      expect(state.user.username).toBe("jo-updated");
+      expect(state.user?.username).toBe("jo-updated");
     });
 
     it("ignores a late refresh for an account that is no longer signed in", () => {
       const loggedIn = authReducer(undefined, setCredentials({ user }));
       const otherAccount = authReducer(
         loggedIn,
-        refreshCredentials({ user: { id: "u2" }, expectedUserId: "u2" }),
+        refreshCredentials({ user: other, expectedUserId: "u2" }),
       );
       expect(otherAccount.user).toEqual(user);
       const mismatched = authReducer(
         loggedIn,
-        refreshCredentials({ user: { id: "u2" }, expectedUserId: "u1" }),
+        refreshCredentials({ user: other, expectedUserId: "u1" }),
       );
       expect(mismatched.user).toEqual(user);
       const loggedOut = authReducer(
@@ -58,16 +59,16 @@ describe("authSlice", () => {
     it("matches ids across string and number forms", () => {
       const loggedIn = authReducer(
         undefined,
-        setCredentials({ user: { id: 7 } }),
+        setCredentials({ user: { ...user, id: 7 } }),
       );
       expect(
         authReducer(
           loggedIn,
           refreshCredentials({
-            user: { id: "7", username: "n" },
+            user: { ...user, id: "7", username: "n" },
             expectedUserId: 7,
           }),
-        ).user.username,
+        ).user?.username,
       ).toBe("n");
     });
   });

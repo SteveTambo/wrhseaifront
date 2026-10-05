@@ -9,6 +9,7 @@ import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
+import { detectCountry } from "../../lib/detectCountry";
 import { Link } from "react-router-dom";
 
 // How many placeholders stand in for an empty row. Enough to fill the
@@ -30,9 +31,22 @@ const FeaturedProducts = ({
   browseHref,
   browseLabel,
 }) => {
+  // The row only shows what this buyer's country can be sold to, as the area
+  // and store pages do; hold the request until the country is known.
+  const [buyerCountry, setBuyerCountry] = useState(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (!cancelled) setBuyerCountry(code.toUpperCase());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const productsQuery = useQuery({
-    queryKey: ["products", "featured", query],
-    queryFn: () => fetchProducts({ ...query, pageSize: 12 }),
+    queryKey: ["products", "featured", query, buyerCountry],
+    queryFn: () => fetchProducts({ ...query, buyerCountry, pageSize: 12 }),
+    enabled: buyerCountry !== undefined,
     retry: false,
   });
   const data = productsQuery.data;

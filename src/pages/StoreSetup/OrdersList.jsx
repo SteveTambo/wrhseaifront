@@ -41,6 +41,17 @@ const deliveryAddressOf = (o) =>
     .filter(Boolean)
     .join(", ");
 
+// "2× Tote, 1× Cap". Donation orders carry one { type: "donation",
+// amountUsdc } line with no product, title or quantity.
+const itemsSummaryOf = (items) =>
+  (Array.isArray(items) ? items : [])
+    .map((it) =>
+      it?.type === "donation"
+        ? `Donation of $${formatUsdc(it.amountUsdc)}`
+        : `${it.quantity}× ${it.title || `#${it.productId}`}`,
+    )
+    .join(", ");
+
 // "Paid for 2× Tote, 1 left": what an oversold order took that the store
 // didn't have (wrhseapi lib/stock.ts).
 const oversoldSummaryOf = (o) =>
@@ -349,11 +360,7 @@ const OrdersList = () => {
           )}
           {result.order?.items?.length > 0 && (
             <span className="ticketResultMeta">
-              {result.order.items
-                .map(
-                  (it) => `${it.quantity}× ${it.title || `#${it.productId}`}`,
-                )
-                .join(", ")}
+              {itemsSummaryOf(result.order.items)}
             </span>
           )}
           {result.message && (
@@ -466,12 +473,7 @@ const OrdersList = () => {
                       {new Date(o.createdAt).toLocaleString()}
                     </div>
                     <div className="storeSetupOrderItems">
-                      {(o.items || [])
-                        .map(
-                          (it) =>
-                            `${it.quantity}× ${it.title || `#${it.productId}`}`,
-                        )
-                        .join(", ")}
+                      {itemsSummaryOf(o.items)}
                     </div>
                     {o.oversoldAt && (
                       <div
@@ -544,7 +546,11 @@ const OrdersList = () => {
                     <span
                       className={`storeSetupTypeBadge storeSetupStatusBadge--${o.status.toLowerCase()}`}
                     >
-                      {o.status === "DELIVERED" ? "Delivered" : "Placed"}
+                      {o.type === "DONATION"
+                        ? "Donation"
+                        : o.status === "DELIVERED"
+                          ? "Delivered"
+                          : "Placed"}
                     </span>
                   </td>
                 </tr>

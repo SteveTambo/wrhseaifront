@@ -110,6 +110,10 @@ const Cart = ({ onClose }) => {
   // Ticket codes are never sent again after this dialog closes, so the
   // success screen can't be dismissed until they've been downloaded once.
   const [ticketsDownloaded, setTicketsDownloaded] = useState(false);
+  // The tickets PDF couldn't be built (often a stale build). The codes are
+  // also in the confirmation email and can be typed in at the door, so the
+  // buyer mustn't be held on this dialog by a download that can't succeed.
+  const [ticketPdfFailed, setTicketPdfFailed] = useState(false);
 
   // Per checkout, never carried over or pre-ticked. Reset in handleClose.
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -196,15 +200,28 @@ const Cart = ({ onClose }) => {
     // guard here rather than only hiding the close button.
     if (recordingOrder) return;
     // Likewise, orders with tickets stay open until downloaded once.
-    if (completedOrder?.tickets?.length > 0 && !ticketsDownloaded) return;
+    if (
+      completedOrder?.tickets?.length > 0 &&
+      !ticketsDownloaded &&
+      !ticketPdfFailed
+    )
+      return;
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
       setConsentAccepted(false);
       setTicketsDownloaded(false);
+      setTicketPdfFailed(false);
       paymentFlow.reset();
     }, 300);
-  }, [loading, recordingOrder, completedOrder, ticketsDownloaded, paymentFlow]);
+  }, [
+    loading,
+    recordingOrder,
+    completedOrder,
+    ticketsDownloaded,
+    ticketPdfFailed,
+    paymentFlow,
+  ]);
 
   // Android back closes the dialog like Escape. handleClose ignores it
   // while a payment is in flight.
@@ -259,7 +276,7 @@ const Cart = ({ onClose }) => {
 
   // onSaved lets the dialog close. A triggered download counts as saved;
   // a dismissed share sheet doesn't.
-  const downloadPdf = async (build, onSaved) => {
+  const downloadPdf = async (build, onSaved, onBuildFailed = () => {}) => {
     if (!completedOrder) return;
     let pdf;
     try {
@@ -271,6 +288,7 @@ const Cart = ({ onClose }) => {
       pdf = await (cachedPdf ?? build(completedOrder));
     } catch (err) {
       pdfRef.current = null;
+      onBuildFailed();
       showToast(
         isStaleBuildError(err)
           ? "WRHSE was updated while this page was open, so the PDF couldn't be created. Your order is saved and the receipt was emailed to you."
@@ -296,7 +314,11 @@ const Cart = ({ onClose }) => {
 
   const handleDownloadTickets = () => {
     if (!completedOrder?.tickets?.length) return;
-    downloadPdf(buildTicketsPdf, () => setTicketsDownloaded(true));
+    downloadPdf(
+      buildTicketsPdf,
+      () => setTicketsDownloaded(true),
+      () => setTicketPdfFailed(true),
+    );
   };
 
   const handleDownloadReceipt = () => {
@@ -322,7 +344,8 @@ const Cart = ({ onClose }) => {
   const hasTickets = completedOrder?.tickets?.length > 0;
   const hasProducts = completedOrder?.items?.some((item) => !item.eventStage);
   // Only tickets are downloaded here; receipts are emailed.
-  const mustDownloadFirst = hasTickets && !ticketsDownloaded;
+  const mustDownloadFirst =
+    hasTickets && !ticketsDownloaded && !ticketPdfFailed;
 
   return createPortal(
     <>
@@ -474,6 +497,7 @@ const Cart = ({ onClose }) => {
             retrySaveOrder={paymentFlow.retrySaveOrder}
             completedOrder={completedOrder}
             hasTickets={hasTickets}
+            ticketPdfFailed={ticketPdfFailed}
             hasProducts={hasProducts}
             handleDownloadTickets={handleDownloadTickets}
             handleDownloadReceipt={handleDownloadReceipt}

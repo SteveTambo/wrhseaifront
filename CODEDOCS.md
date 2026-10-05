@@ -150,7 +150,11 @@ yet and leaves it to the feed.
 checked in `lib/checkoutLineItems.ts` before the buyer pays. An event has
 ended a day after its date in UTC, so a buyer still on its last day anywhere
 can buy. Refusing after payment strands money, so recording the order checks
-the payment against the snapshot, not the catalog's current state.
+the payment against the snapshot, not the catalog's current state. A
+donation works the same way: whether the store accepts donations is decided
+when its intent is created, and the paid donation is recorded under the
+snapshot's tenant even if the merchant has since turned donations off or the
+store was blocked.
 
 ##### Stores: visibility, review and the publication fee
 
@@ -2241,6 +2245,9 @@ is a hosted service; this SDK is the open, Apache-2.0 client for it.
 - Works with any wallet that supports `signTransaction` (Phantom, Solflare,
   Mobile Wallet Adapter)
 - Zero runtime dependencies beyond `@solana/web3.js`
+- ESM only, for Node 20.19 or newer and current browsers. `require()` of the
+  package works on Node 20.19+ (which can load ES modules), but there is no
+  CommonJS build.
 
 #### How it works
 
@@ -2508,17 +2515,28 @@ if (!paymentSetup.ready) console.warn("Missing:", paymentSetup.missing);
 Every failure is an `IvanaError` with `message`, optional HTTP `status`, and
 a `code` where one applies:
 
-| code                        | meaning                                                                                                                                                               |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `USER_REJECTED`             | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                              |
-| `SOLANA_TRANSACTION_FAILED` | The transaction failed on chain. No payment was made.                                                                                                                 |
-| `TRANSACTION_NOT_FOUND`     | Broadcast but not indexed yet. Verify again shortly.                                                                                                                  |
-| `VERIFY_FAILED`             | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                    |
-| `SEND_FAILED`               | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                        |
-| `BLOCKHASH_EXPIRED`         | The buyer took too long to approve, after automatic retries.                                                                                                          |
-| `RPC_UNAVAILABLE`           | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again. |
-| `WALLET_NOT_CONNECTED`      | No wallet, or one without `signTransaction`.                                                                                                                          |
-| `TIMEOUT` / `NETWORK_ERROR` | IVANA could not be reached.                                                                                                                                           |
+| code                               | meaning                                                                                                                                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `USER_REJECTED`                    | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                                                                             |
+| `SOLANA_TRANSACTION_FAILED`        | The transaction failed on chain. No payment was made.                                                                                                                                                                |
+| `TRANSACTION_NOT_FOUND`            | Broadcast but not indexed yet. Verify again shortly.                                                                                                                                                                 |
+| `VERIFY_FAILED`                    | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                                                                   |
+| `SEND_FAILED`                      | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                                                                       |
+| `BLOCKHASH_EXPIRED`                | The buyer took too long to approve, after automatic retries.                                                                                                                                                         |
+| `RPC_UNAVAILABLE`                  | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again.                                                |
+| `WALLET_NOT_CONNECTED`             | No wallet, or one without `signTransaction`.                                                                                                                                                                         |
+| `ATTEMPT_NOT_REGISTERED`           | IVANA couldn't record the signed attempt (or your `onSignature` threw), so nothing was broadcast. The buyer can try again. There is no `error.signature`.                                                            |
+| `TIMEOUT` / `NETWORK_ERROR`        | IVANA could not be reached, or stopped answering. The timeout (`timeoutMs`, 20 s by default) covers the whole response, not just the headers. `TIMEOUT` is also thrown when `waitForSolanaPayment` runs out of time. |
+| `ABORTED`                          | `waitForSolanaPayment` was stopped through its `signal`.                                                                                                                                                             |
+| `INVALID_RESPONSE`                 | IVANA answered 2xx with something that isn't JSON (a proxy or gateway page), or a settlement event had no id or cursor.                                                                                              |
+| `INVALID_INPUT` / `INVALID_CONFIG` | A missing or malformed argument, or a bad option such as `baseUrl`. These are programming errors, thrown before anything is sent.                                                                                    |
+
+A wallet or node error that isn't about an expired blockhash (not enough SOL
+for the fee, a program error) is reported as `SEND_FAILED` straight away
+rather than retried; only a stale blockhash is retried with a fresh one.
+
+If the `onPaid` hook of `createPayFlow` throws, the flow stays `"paid"`: the
+buyer's payment was verified. The error is on `state.onPaidError`.
 
 #### Fees
 

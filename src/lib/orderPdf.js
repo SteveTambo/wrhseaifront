@@ -132,12 +132,17 @@ export async function buildReceiptPdf(order) {
   y += 6;
   doc.setFontSize(10);
   items.forEach((item) => {
-    ensureRoom(6);
-    doc.text(`${item.quantity}x ${item.title}`, left, y);
+    // Wrapped short of the price column, so a long title can't run into it.
+    const lines = doc.splitTextToSize(
+      `${item.quantity}x ${item.title}`,
+      right - left - 35,
+    );
+    ensureRoom(lines.length * 5 + 1);
+    doc.text(lines, left, y);
     doc.text(`$${formatUsdc(item.quantity * item.unitPriceUsdc)}`, right, y, {
       align: "right",
     });
-    y += 6;
+    y += lines.length * 5 + 1;
   });
 
   // Keep the divider and totals on the same page.
@@ -328,7 +333,8 @@ export async function buildTicketsPdf(order) {
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
     );
     doc.text(
-      `Paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals }))} ${paymentMethod}`,
+      // The whole order's payment, not this ticket's price.
+      `Order total paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals }))} ${paymentMethod}`,
       10,
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
     );

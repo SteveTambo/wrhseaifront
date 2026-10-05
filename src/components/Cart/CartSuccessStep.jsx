@@ -23,6 +23,7 @@ export default function CartSuccessStep({
   retrySaveOrder,
   completedOrder,
   hasTickets,
+  ticketPdfFailed,
   hasProducts,
   handleDownloadTickets,
   handleDownloadReceipt,
@@ -111,8 +112,15 @@ export default function CartSuccessStep({
             <Typography variant="caption" color="text.disabled">
               {`Download your ticket${
                 completedOrder.tickets.length > 1 ? "s" : ""
-              } to continue. This is the only chance to save them.`}
+              } to continue. The QR codes are only in this download; your confirmation email has the codes to type in at the door.`}
             </Typography>
+          )}
+          {ticketPdfFailed && (
+            <Alert severity="info" sx={{ mt: 1, textAlign: "left" }}>
+              We couldn&apos;t create your ticket PDF. Your admission codes are
+              in the confirmation email to <strong>{customer.email}</strong>,
+              and the door can type them in.
+            </Alert>
           )}
         </Box>
       </DialogContent>

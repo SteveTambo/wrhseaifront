@@ -73,6 +73,18 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
+Two consequences of that first rule. When recovery finds an earlier checkout
+payment completed, checkout clears the cart (`onCompleted`) as well as
+warning, because the cart is persisted but the intent is not, and a kept cart
+would be payable again under a new idempotency key. And every flow builds its
+Solana connection per attempt: a cached promise would keep a failed
+web3.js import (a stale chunk after a deploy) failing until reload.
+
+GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
+(no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
+get two linear retries, and the API's own coded 503s (such as "not
+configured") are not retried because they cannot fix themselves.
+
 Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
@@ -196,7 +208,8 @@ own success, before any `close` arrives.
   changes** sends the saved areas, so it stops and points to Save areas when
   there are unsaved area edits rather than drop them.
 - The **location** (country, region and city, all or none) is on the Areas
-  tab and is saved by either button.
+  tab and is saved by either button. A blank one is sent as `""`, which the
+  API schema must keep accepting.
 - The **visibility** rules, the publication fee and private links are in the
   API's [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
   document; the form mirrors them (`needsPublicationFee`) and must change with

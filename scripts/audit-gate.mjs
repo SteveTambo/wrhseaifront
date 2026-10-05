@@ -3,6 +3,7 @@
 // fail.
 import { execSync } from "node:child_process";
 import { verifyBracesMitigation } from "./patch-braces.mjs";
+import { parseAuditReport } from "./audit-report.mjs";
 
 // This is a locally patched advisory, not an unmitigated exception. Fail closed
 // if install scripts were bypassed or a dependency upgrade invalidated the patch.
@@ -37,7 +38,14 @@ try {
   raw = err.stdout;
 }
 
-const vulnerabilities = Object.values(JSON.parse(raw).vulnerabilities || {});
+let report;
+try {
+  report = parseAuditReport(raw);
+} catch (error) {
+  console.error(`Audit failed closed: ${error.message}`);
+  process.exit(1);
+}
+const vulnerabilities = Object.values(report.vulnerabilities);
 const advisories = (v) => v.via.filter((via) => typeof via === "object");
 const title = (v) => advisories(v)[0]?.title || `via ${v.via.join(", ")}`;
 const isAccepted = (v, seen = new Set()) => {

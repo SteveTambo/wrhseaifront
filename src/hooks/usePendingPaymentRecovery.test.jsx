@@ -70,7 +70,8 @@ describe("usePendingPaymentRecovery", () => {
     const { options, checkBeforePaying } = setup({ onCompleted: vi.fn() });
 
     await checkBeforePaying();
-    expect(options.onCompleted).toHaveBeenCalled();
+    // With the record that was resolved, which is all that is left of it.
+    expect(options.onCompleted).toHaveBeenCalledWith({ intentId: "i1" });
     expect(options.onDiscard).not.toHaveBeenCalled();
   });
 

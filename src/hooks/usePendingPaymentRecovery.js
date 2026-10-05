@@ -22,7 +22,7 @@ const STILL_CHECKING_MESSAGE =
  * @param {"checkout"|"donation"|"intent"} options.flow
  * @param {{ current: boolean }} options.submissionRef
  * @param {string} options.completedMessage shown when the earlier payment went through
- * @param {() => void} [options.onCompleted] runs when the earlier payment went through, to clear what it paid for
+ * @param {(payment: import("../lib/paymentTypes").PendingPayment|null) => void} [options.onCompleted] runs when the earlier payment went through, with its saved record, to clear or finish what it paid for
  * @param {() => void} options.onDiscard resets the flow's state after an expired or failed payment
  * @param {(message: string) => void} options.setError for background checks
  * @param {(message: string) => void} [options.showError] for the pre-payment check; defaults to setError
@@ -39,12 +39,13 @@ export default function usePendingPaymentRecovery(options) {
     /**
      * @param {Awaited<ReturnType<typeof recoverPendingPayment>>} state
      * @param {(message: string) => void} report
+     * @param {import("../lib/paymentTypes").PendingPayment|null} [payment] the record that was resolved
      * @returns {boolean|"pending"}
      */
-    (state, report) => {
+    (state, report, payment = null) => {
       const { completedMessage, onCompleted, onDiscard } = optionsRef.current;
       if (state === "completed") {
-        onCompleted?.();
+        onCompleted?.(payment);
         requestWalletBalanceRefresh();
         report(completedMessage);
         return false;
@@ -64,13 +65,13 @@ export default function usePendingPaymentRecovery(options) {
     let checking = false;
     const check = async () => {
       const { flow, connection, submissionRef } = optionsRef.current;
-      if (checking || submissionRef.current || !readPendingPayment(flow))
-        return;
+      const pending = readPendingPayment(flow);
+      if (checking || submissionRef.current || !pending) return;
       checking = true;
       try {
         const state = await recoverPendingPayment(flow, connection);
         if (!active || optionsRef.current.submissionRef.current) return;
-        settle(state, optionsRef.current.setError);
+        settle(state, optionsRef.current.setError, pending);
       } finally {
         checking = false;
       }
@@ -90,10 +91,12 @@ export default function usePendingPaymentRecovery(options) {
       setError,
       showError = setError,
     } = optionsRef.current;
-    if (!readPendingPayment(flow)) return true;
+    const pending = readPendingPayment(flow);
+    if (!pending) return true;
     const outcome = settle(
       await recoverPendingPayment(flow, connection),
       showError,
+      pending,
     );
     if (outcome === "pending") {
       showError(STILL_CHECKING_MESSAGE);

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { config } from "../../config";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -23,6 +23,11 @@ import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
 import { selectWalletAddress } from "../../redux/walletSlice";
 import useIntentPayment from "../../hooks/useIntentPayment";
 import useBackButton from "../../hooks/useBackButton";
+import {
+  clearPaidPublicationFee,
+  readPaidPublicationFee,
+  savePaidPublicationFee,
+} from "../../lib/paidPublicationFee";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -53,6 +58,36 @@ const StorePublicationPaymentDialog = ({
   const [paidFee, setPaidFee] = useState(null);
 
   const isProcessing = paymentFlow.loading || Boolean(processingStep);
+
+  // A fee that was paid on chain but not yet applied to the store waits here,
+  // and in session storage across a reload, until the store update succeeds.
+  // Showing the retry instead of the pay button is what stops a second payment.
+  const holdPaidFee = (fee) => {
+    savePaidPublicationFee(fee);
+    setPaidFee(fee);
+    setError(null);
+    setStep("SAVE_PENDING");
+  };
+
+  // A reload, or reopening the dialog, after a payment the store never heard of.
+  useEffect(() => {
+    if (!open || paidFee) return;
+    const stored = readPaidPublicationFee();
+    if (stored) holdPaidFee(stored);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // The payment landed but its verification response was lost, and a later
+  // check found it completed: the hook can't apply it, so hand it over.
+  useEffect(() => {
+    if (paymentFlow.recovered) holdPaidFee(paymentFlow.recovered);
+  }, [paymentFlow.recovered]);
+
+  // An intent is built for one wallet and one currency. Another choice needs
+  // a new intent, which a new idempotency key asks for.
+  useEffect(() => {
+    setIdempotencyKey(null);
+  }, [walletAddress]);
 
   const close = () => {
     if (isProcessing) return;
@@ -94,6 +129,10 @@ const StorePublicationPaymentDialog = ({
       });
       if (!result?.success) return;
       paidSignature = result.signature;
+      savePaidPublicationFee({
+        intentId: intent.intentId,
+        txSignature: result.signature,
+      });
 
       setProcessingStep("verifying");
       const customer = { name: "WRHSE merchant", email: "" };
@@ -123,6 +162,7 @@ const StorePublicationPaymentDialog = ({
         intentId: intent.intentId,
         txSignature: result.signature,
       });
+      clearPaidPublicationFee();
       setStep("SUCCESS");
     } catch (paymentError) {
       // Once the wallet has paid, "try again" invites a second payment.
@@ -151,6 +191,7 @@ const StorePublicationPaymentDialog = ({
     setProcessingStep("verifying");
     try {
       await onPaid(paidFee);
+      clearPaidPublicationFee();
       setStep("SUCCESS");
     } catch (paymentError) {
       setError(
@@ -259,7 +300,10 @@ const StorePublicationPaymentDialog = ({
                 labelId="publication-payment-method-label"
                 label="Pay with"
                 value={paymentMethod}
-                onChange={(event) => setPaymentMethod(event.target.value)}
+                onChange={(event) => {
+                  setPaymentMethod(event.target.value);
+                  setIdempotencyKey(null);
+                }}
                 disabled={isProcessing}
               >
                 <MenuItem value="USDC">USDC</MenuItem>

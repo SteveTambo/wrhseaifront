@@ -9,6 +9,9 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchProducts: vi.fn() }));
+vi.mock("../../lib/detectCountry", () => ({
+  detectCountry: vi.fn(async () => "us"),
+}));
 
 describe("FeaturedProducts specialty placeholders", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -49,4 +52,43 @@ describe("FeaturedProducts specialty placeholders", () => {
       expect(screen.getAllByText("SOON")).toHaveLength(4);
     },
   );
+});
+
+describe("FeaturedProducts country", () => {
+  it("asks for the buyer's country, and waits until it is known", async () => {
+    const calls = [];
+    vi.spyOn(
+      await import("@tanstack/react-query"),
+      "useQuery",
+    ).mockImplementation((options) => {
+      calls.push(options);
+      return { data: [], isPending: false, isError: false };
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <FeaturedProducts
+        title="Featured"
+        description="Row"
+        query={{ type: "featured" }}
+      />,
+    );
+    await screen.findAllByText("SOON");
+    const first = calls[0];
+    expect(first.enabled).toBe(false);
+    expect(first.queryKey).toEqual([
+      "products",
+      "featured",
+      { type: "featured" },
+      undefined,
+    ]);
+    const later = calls.at(-1);
+    expect(later.enabled).toBe(true);
+    expect(later.queryKey.at(-1)).toBe("US");
+  });
 });

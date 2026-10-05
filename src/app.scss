@@ -17,17 +17,16 @@
 
 // The build turns every px into rem (postcss-pxtorem in vite.config; html
 // rules are exempt, so these stay px), so this one value sizes the whole UI.
-// Desktop with a mouse renders at 70%, which reads like the old design at
-// 70% browser zoom; phones and tablets (including iPads, whose inputs must
-// stay 16px) are unchanged.
+// Desktop with a mouse renders at 90%; phones and tablets (including iPads,
+// whose inputs must stay 16px) are unchanged.
 html {
   font-size: 16px;
 
+  // 90% rather than the earlier 70%: text, spacing and widths grow together,
+  // so body text is 13.5px without squeezing cards and panels. (Enlarging
+  // text alone through --font-scale made every container look narrower.)
   @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-    font-size: 11.2px;
-    // Text only, 3px larger at body size (10.5px to 13.5px) without
-    // enlarging the layout. Applied by scripts/postcss-shrink-font-sizes.mjs.
-    --font-scale: 1.286;
+    font-size: 14.4px;
   }
 
   // Stop overscroll from revealing the window background in the WebView.

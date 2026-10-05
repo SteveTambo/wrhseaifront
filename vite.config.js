@@ -62,9 +62,8 @@ export default defineConfig((configEnv) => {
       // read as oversized. 1px hairlines stay crisp; media queries keep px.
       postcss: {
         plugins: [
-          // Every font size 1px smaller than written, times --font-scale
-          // (larger on desktop, see app.scss); see the plugin.
-          shrinkFontSizes({ byPx: 1, scaleVar: "--font-scale" }),
+          // Every font size 1px smaller than written; see the plugin.
+          shrinkFontSizes({ byPx: 1 }),
           pxtorem({
             rootValue: 16,
             propList: ["*"],

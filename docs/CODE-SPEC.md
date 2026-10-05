@@ -18,9 +18,13 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
 ## How a page is served
 
 1. **At build time** (`npm run build`): Vite builds the client and SSR
-   bundles; `scripts/generate-sitemap.mjs` and `scripts/prerender.mjs` fetch
-   the live catalog, page by page (`src/lib/catalogPages.js`), and write the
-   sitemap and a pre-rendered HTML page for every public store and product.
+   bundles; `scripts/wake-api.mjs` waits up to 2 minutes for the API to wake
+   (Render sleeps it when idle); then `scripts/generate-sitemap.mjs` and
+   `scripts/prerender.mjs` fetch the live catalog, page by page
+   (`src/lib/catalogPages.js`), and write the sitemap and a pre-rendered HTML
+   page for every public store and product. If they can't reach the API,
+   `npm run check:catalog-generation` stops the deploy rather than publish
+   static-only pages.
 2. **At request time:** Cloudflare serves anything in `dist/` directly
    (assets, pre-rendered pages, sitemap) without running code. Everything
    else reaches `worker/index.js`, which renders it with
@@ -73,6 +77,62 @@ Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
 
+## Sizing and type
+
+Desktop and phone sizes come from three build-time rules, so a component's
+own px values are not what the browser shows:
+
+1. **Every px becomes rem** (`postcss-pxtorem` in `vite.config.js`), so the
+   root font size scales the whole UI. `app.scss` sets the root to 16px, and
+   to **14.4px (90%) on desktop with a mouse** (at least 1025px wide, fine
+   pointer). Phones and tablets stay at 16px, which also keeps form fields at
+   the 16px that stops iOS zooming into them.
+2. **Every font size is 1px smaller than written**
+   (`scripts/postcss-shrink-font-sizes.mjs`, `byPx: 1`), except `!important`
+   declarations, icon (`svg`) rules and `html` rules.
+3. **MUI is styled from JS**, so neither step reaches it. `src/lib/muiTheme.js`
+   mirrors them: base type 13px and body text 15px (MUI's defaults less 1px),
+   and spacing in rem so it follows the root.
+
+Two traps, both of which shipped bugs:
+
+- **Size the layout and the text together.** Enlarging only the text on
+  desktop (a font-only scale) left every card, panel and button at its old
+  width, so content looked squeezed and the assistant's send button was
+  pushed out of its panel. To change desktop size, change the root.
+- **px in an MUI `sx` prop isn't converted.** `minWidth: 140` stays 140px while
+  the stylesheet around it scales to 90%, so it can overflow its container
+  (the team Remove button did). Use rem, a percentage or `100%` of a sized
+  wrapper.
+
+## Image uploads
+
+`src/components/UploadWidget/UploadWidget.jsx` wraps Cloudinary's unsigned
+upload widget (no credential reaches the browser; images are stored as
+URLs). Its `onUploadStateChange` turns on at `upload-added` and off at
+`success`, `close`, **or unmount mid-upload**. A form that disables its submit
+button while an upload runs relies on that: the product form hides the
+uploader once it has two photos, which unmounts it during the second photo's
+own success, before any `close` arrives.
+
+## Store profile
+
+`src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
+
+- **Areas** are saved only by **Save areas**, which first refuses to remove
+  an area that still has categorised products. For an existing store, **Save
+  changes** sends the saved areas, so it stops and points to Save areas when
+  there are unsaved area edits rather than drop them.
+- The **location** (country, region and city, all or none) is on the Areas
+  tab and is saved by either button.
+- The **visibility** rules, the publication fee and private links are in the
+  API's [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
+  document; the form mirrors them (`needsPublicationFee`) and must change with
+  them.
+
+`/store/private/:shareToken` (`src/pages/Store/Store.jsx`) redirects to
+`/store/:tenantSlug` once the store is approved and public.
+
 ## Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.
@@ -98,7 +158,24 @@ no runtime secrets.
 
 ## Quality gates
 
-`npm run deploy` refuses to publish unless lint, typecheck, style lint,
-tests with coverage floors, the dependency audit, the build, catalog
-generation, header sync and bundle size all pass. GitHub CI runs the same
-checks plus the Playwright tests on every push and pull request.
+**Deploys don't wait for tests.** A push to `main` deploys through Cloudflare
+Workers Builds, which runs `npm run build:deploy` (build, catalog generation,
+header and bundle checks) in about 1.5 minutes. Lint, typecheck, the type
+suppression check, style lint, tests with coverage, Playwright and the
+dependency audit run in GitHub CI on every push and pull request, alongside
+the deploy rather than before it. So before pushing, run at least
+`npm run typecheck`, `npm run check:type-suppressions` and the tests for what
+changed. `npm run deploy` runs every check before a manual deploy.
+
+**Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
+80% of branches and 76% of functions overall, with higher bars for
+`src/lib/**`, `src/redux/**` and `src/pages/StoreSetup/**`. They sit just
+under the measured level, so coverage can only rise; raise them when it does.
+
+**New files must be type-checked.** `npm run check:type-suppressions` fails on
+a new `@ts-nocheck` (older files are listed in `typecheck-baseline.json`); add
+JSDoc types instead. Tests run in Node 22 in CI and Node 24 on the main
+development machine: React Router data-router navigation and loaders build a
+`Request`, which Node 24's fetch rejects when jsdom supplies the
+`AbortSignal`, so tests supply route errors as `hydrationData` instead of
+running loaders.

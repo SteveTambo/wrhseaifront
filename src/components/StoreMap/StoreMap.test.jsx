@@ -138,6 +138,39 @@ describe("StoreMap", () => {
     expect(within(directory).queryByText("Pending")).not.toBeInTheDocument();
   });
 
+  it("puts a store saved before regions existed on the same city marker", async () => {
+    const user = userEvent.setup();
+    mocks.loadCityMapPoints.mockResolvedValue([
+      {
+        name: "Nairobi",
+        regionCode: "KE-30",
+        regionName: "Nairobi County",
+        latitude: -1.2864,
+        longitude: 36.8172,
+      },
+    ]);
+    mocks.fetchStores.mockResolvedValue([
+      PUBLIC_NAIROBI_STORE,
+      {
+        ...PUBLIC_NAIROBI_STORE,
+        id: "store-2",
+        name: "Newer Shop",
+        tenantSlug: "newer-shop",
+        locationRegion: "KE-30",
+      },
+    ]);
+
+    renderMap();
+    await openMap(user);
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Nairobi, Nairobi County, 2 public stores",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1 city.*2 stores/)).toBeInTheDocument();
+  });
+
   it("requests stores for the selected area and clears the selected city", async () => {
     const user = userEvent.setup();
     renderMap();

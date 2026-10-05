@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   showToast: vi.fn(),
   transaction: vi.fn(),
   Connection: vi.fn(),
+  recover: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
     sendRawTransaction: vi.fn(),
@@ -17,6 +18,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../makePaymentsRequest", () => ({
   makePaymentsRequest: { post: mocks.post },
+}));
+vi.mock("../lib/recoverPendingPayment", () => ({
+  recoverPendingPayment: mocks.recover,
 }));
 vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
 vi.mock("../walletProviders", () => ({
@@ -144,5 +148,99 @@ describe("useIntentPayment", () => {
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
     expect(mocks.connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
     expect(result.current.error).toBeTruthy();
+  });
+  it("builds again when the currency changes after a cancelled attempt on the same intent", async () => {
+    const cancelled = Object.assign(new Error("rejected"), { code: 4001 });
+    const signTransaction = vi
+      .fn(async (transaction) => transaction)
+      .mockRejectedValueOnce(cancelled);
+    mocks.ensureConnected.mockResolvedValue({ signTransaction });
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({ data: { transaction: "dHhy" } }) // USDC build
+      .mockResolvedValueOnce({ data: { transaction: "dHhy" } }) // HBX build
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => useIntentPayment());
+
+    await act(async () => {
+      await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+        paymentMethod: "USDC",
+      });
+    });
+    expect(result.current.error).toBe("Transaction cancelled.");
+
+    let payment;
+    await act(async () => {
+      payment = await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+        paymentMethod: "HBX",
+      });
+    });
+
+    expect(payment).toMatchObject({ success: true });
+    const builds = mocks.post.mock.calls.filter(
+      ([path]) => path === "/webthree/build-payment-transaction",
+    );
+    expect(builds.map(([, body]) => body.paymentMethod)).toEqual([
+      "USDC",
+      "HBX",
+    ]);
+  });
+
+  it("reuses the build when nothing changed after a cancelled attempt", async () => {
+    const cancelled = Object.assign(new Error("rejected"), { code: 4001 });
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi
+        .fn(async (transaction) => transaction)
+        .mockRejectedValueOnce(cancelled),
+    });
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => useIntentPayment());
+    const input = {
+      intentId: "intent-1",
+      walletAddress: "wallet-1",
+      paymentMethod: /** @type {"USDC"} */ ("USDC"),
+    };
+
+    await act(async () => {
+      await result.current.payIntent(input);
+    });
+    await act(async () => {
+      await result.current.payIntent(input);
+    });
+
+    const builds = mocks.post.mock.calls.filter(
+      ([path]) => path === "/webthree/build-payment-transaction",
+    );
+    expect(builds).toHaveLength(1);
+  });
+
+  it("reports a payment found completed on a later check, with what it paid for", async () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.intent",
+      JSON.stringify({
+        intentId: "intent-7",
+        signature: "sig-7",
+        walletAddress: "wallet-1",
+        paymentMethod: "USDC",
+      }),
+    );
+    mocks.recover.mockResolvedValue("completed");
+    const { result } = renderHook(() => useIntentPayment());
+
+    await waitFor(() =>
+      expect(result.current.recovered).toEqual({
+        intentId: "intent-7",
+        txSignature: "sig-7",
+      }),
+    );
   });
 });

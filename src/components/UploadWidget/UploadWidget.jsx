@@ -7,8 +7,7 @@ import "./UploadWidget.scss";
 //
 // onUpload(url): called once per successful upload with the secure_url.
 // onUploadStateChange(isUploading): on at "upload-added", off at
-//   "success" or "close". "close" fires however the widget ends, so it
-//   can't get stuck on.
+//   "success", "close", or unmount mid-upload, so it can't get stuck on.
 // hasUrlFallback: the caller also shows a URL field, so the timeout
 //   message can suggest pasting one.
 function UploadWidget({
@@ -25,6 +24,7 @@ function UploadWidget({
   // Bumped by "try again" to rerun both effects.
   const [retryCount, setRetryCount] = useState(0);
   const widgetRef = useRef(null);
+  const uploadingRef = useRef(false);
 
   useEffect(() => {
     if (loaded) return;
@@ -89,10 +89,17 @@ function UploadWidget({
           return;
         }
         if (result?.event === "upload-added") {
+          uploadingRef.current = true;
           onUploadStateChange?.(true);
         } else if (result?.event === "success") {
+          // Off before onUpload: the caller may unmount this widget in
+          // response (ProductForm hides it at two photos), and then "close"
+          // never arrives, leaving the form's submit disabled.
+          uploadingRef.current = false;
+          onUploadStateChange?.(false);
           onUpload(result.info.secure_url);
         } else if (result?.event === "close") {
+          uploadingRef.current = false;
           onUploadStateChange?.(false);
         }
       },
@@ -101,6 +108,11 @@ function UploadWidget({
     return () => {
       widgetRef.current?.destroy();
       widgetRef.current = null;
+      // Unmounted mid-upload: nothing else will report the end.
+      if (uploadingRef.current) {
+        uploadingRef.current = false;
+        onUploadStateChange?.(false);
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);

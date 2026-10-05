@@ -371,10 +371,8 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
   // `kind` says which list the pending delete belongs to.
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  const loadCategories = () =>
-    fetchMyCategories(tenantSlug).then(setCategories);
-  const loadSubCategories = () =>
-    fetchMySubCategories(tenantSlug).then(setSubCategories);
+  const loadCategories = () => fetchMyCategories().then(setCategories);
+  const loadSubCategories = () => fetchMySubCategories().then(setSubCategories);
   const loadAreas = () => {
     setAreasLoading(true);
     setAreasError("");
@@ -400,7 +398,6 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
       (err) =>
         setError(err?.response?.data?.message || "Could not load categories."),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug]);
 
   useEffect(() => {

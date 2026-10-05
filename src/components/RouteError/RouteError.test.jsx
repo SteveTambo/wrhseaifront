@@ -7,7 +7,12 @@ import RouteError from "./RouteError";
 const captureError = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/errorTracking", () => ({ captureError }));
 
-/** Renders RouteError as the error element of a route that throws `error`. */
+/**
+ * Renders RouteError as the error element of a route that failed with
+ * `error`. The error is supplied as hydration data rather than thrown from a
+ * loader: running a loader builds a Request, and on Node 24 undici rejects
+ * jsdom's AbortSignal, so a loader-based test only passed on Node 22.
+ */
 function renderWithError(/** @type {unknown} */ error) {
   const router = createMemoryRouter(
     [
@@ -16,16 +21,19 @@ function renderWithError(/** @type {unknown} */ error) {
         element: <p>Home</p>,
       },
       {
+        id: "broken",
         path: "/broken",
-        loader: () => {
-          throw error;
-        },
         element: <p>never</p>,
         errorElement: <RouteError />,
       },
       { path: "*", element: <RouteError /> },
     ],
-    { initialEntries: [error === undefined ? "/missing" : "/broken"] },
+    {
+      initialEntries: [error === undefined ? "/missing" : "/broken"],
+      ...(error === undefined
+        ? {}
+        : { hydrationData: { errors: { broken: error } } }),
+    },
   );
   return render(<RouterProvider router={router} />);
 }
@@ -86,10 +94,11 @@ describe("RouteError", () => {
       fireEvent.click(screen.getByRole("button", { name: "Reload" }));
       expect(reload).toHaveBeenCalled();
 
-      fireEvent.click(
+      // Checked by its target rather than clicked: a data-router navigation
+      // builds a Request, which hits the same Node 24 AbortSignal problem.
+      expect(
         screen.getByRole("link", { name: "Back to the marketplace" }),
-      );
-      expect(await screen.findByText("Home")).toBeInTheDocument();
+      ).toHaveAttribute("href", "/");
     } finally {
       Object.defineProperty(window, "location", {
         configurable: true,

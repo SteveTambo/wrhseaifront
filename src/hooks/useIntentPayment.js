@@ -27,6 +27,15 @@ export default function useIntentPayment() {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(/** @type {string|null} */ (null));
+  // Set when a payment that was sent earlier is found completed on a later
+  // check (a reload, or a verification response that was lost). The caller
+  // finishes what it paid for; this hook has no way to.
+  const [recovered, setRecovered] = useState(
+    /** @type {{ intentId: string, txSignature: string }|null} */ (null),
+  );
+  // The wallet and currency the cached build was made for. A build is bound
+  // to both by the payment service, so one made for another pair is useless.
+  const builtForRef = useRef(/** @type {string|null} */ (null));
   const submissionRef = useRef(false);
 
   const checkBeforePaying = usePendingPaymentRecovery({
@@ -34,6 +43,15 @@ export default function useIntentPayment() {
     submissionRef,
     completedMessage:
       "Your previous payment completed. Check its status before paying again.",
+    onCompleted: (payment) => {
+      builtTransactionRef.current = null;
+      if (payment?.intentId && payment?.signature) {
+        setRecovered({
+          intentId: payment.intentId,
+          txSignature: payment.signature,
+        });
+      }
+    },
     onDiscard: () => {
       builtTransactionRef.current = null;
     },
@@ -90,7 +108,12 @@ export default function useIntentPayment() {
 
     try {
       let built = builtTransactionRef.current;
-      if (!built || built.intentId !== intentId) {
+      const builtFor = `${intentId}|${walletAddress}|${paymentMethod}`;
+      if (
+        !built ||
+        built.intentId !== intentId ||
+        builtForRef.current !== builtFor
+      ) {
         const buildRes = await makePaymentsRequest.post(
           "/webthree/build-payment-transaction",
           {
@@ -102,6 +125,7 @@ export default function useIntentPayment() {
         );
         built = toBuiltPaymentTransaction(intentId, buildRes.data);
         builtTransactionRef.current = built;
+        builtForRef.current = builtFor;
       }
       const { transaction: serializedTransaction } = built;
       const result = await signSendConfirm(
@@ -196,5 +220,5 @@ export default function useIntentPayment() {
     }
   };
 
-  return { loading, error, payIntent };
+  return { loading, error, payIntent, recovered };
 }

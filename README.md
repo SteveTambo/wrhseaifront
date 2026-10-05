@@ -1,8 +1,8 @@
-# WRHSE — Web3 pop-up marketplace on Solana
+# WRHSE — global Web3 retail business platform on Solana
 
 **Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
 
-WRHSE is a next-generation, AI-powered Web3 marketplace built on Solana rails aiming to transform e-commerce retail operations from a blockchain-first perspective. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
+WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
 
 This repository is the storefront and merchant dashboard: a React app with
 server-side rendering, deployed as a Cloudflare Worker, and packaged for

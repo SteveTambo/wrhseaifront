@@ -2,7 +2,7 @@
   "id": "/",
   "name": "WRHSE",
   "short_name": "WRHSE",
-  "description": "A Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories, Beauty, Food and Events, and close it when they're done - paid in USDC (or $HBX).",
+  "description": "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

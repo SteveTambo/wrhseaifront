@@ -4,9 +4,9 @@ export function getRouteMeta(url) {
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const meta = {
-    title: "WRHSE — Web3 Pop-Up Marketplace",
+    title: "WRHSE — Global Web3 Retail Platform on Solana",
     description:
-      "WRHSE is a Web3 pop-up marketplace on Solana. Anyone can open a pop-up store, sell across Fashion, Merchandise, Accessories, Beauty, Food and Events, and close it when they're done.",
+      "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
     canonical: "https://www.wrhse.top" + normalized,
     robots: "index,follow",
     noindex: false,
@@ -50,7 +50,7 @@ export function getRouteMeta(url) {
   if (normalized === "/what-is-wrhse") {
     meta.title = "What is WRHSE · WRHSE";
     meta.description =
-      "Learn what WRHSE is and how pop-up stores work on Solana.";
+      "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.";
     return meta;
   }
 

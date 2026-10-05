@@ -73,6 +73,17 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
+Paying the publication fee has two more rules. A fee that was paid on chain
+but not yet applied to the store is kept in session storage
+(`src/lib/paidPublicationFee.js`) until the store update succeeds, and the
+dialog shows the retry instead of the pay button, so a failed save, a reload
+or a verification response lost after payment never asks for a second payment.
+Recovery hands the dialog the payment it found completed (`onCompleted`
+receives the saved record, and `useIntentPayment` returns it as `recovered`).
+And an intent is built for one wallet and one currency: the pay hook only
+reuses a cached build for the same pair, and the dialog asks for a new intent
+(a new idempotency key) when either changes.
+
 Two consequences of that first rule. When recovery finds an earlier checkout
 payment completed, checkout clears the cart (`onCompleted`) as well as
 warning, because the cart is persisted but the intent is not, and a kept cart
@@ -263,7 +274,11 @@ suppression check, style lint, tests with coverage, Playwright and the
 dependency audit run in GitHub CI on every push and pull request, alongside
 the deploy rather than before it. So before pushing, run at least
 `npm run typecheck`, `npm run check:type-suppressions` and the tests for what
-changed. `npm run deploy` runs every check before a manual deploy.
+changed. `npm run deploy` runs every check before a manual deploy. The audit gate
+(`scripts/audit-gate.mjs`) fails closed: `scripts/audit-report.mjs` rejects
+anything that isn't a complete `npm audit` report, because npm prints JSON
+with an `error` and no advisories when the audit itself fails, which would
+otherwise read as a clean pass.
 
 **Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
 80% of branches and 76% of functions overall, with higher bars for

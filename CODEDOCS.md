@@ -136,6 +136,22 @@ If the browser dies after paying, two paths still make the order:
 Whichever path arrives first creates the order; the others find it already
 exists (`Order.externalOrderId` and `Order.checkoutIntentId` are unique).
 
+**What is acknowledged.** Acknowledging an event takes it out of IVANA's
+recovery feed, so the poller only acknowledges what it accounted for. A paid
+`wrhse:` checkout with no snapshot, and a publication fee no store has
+recorded in `StorePublicationPayment`, are refused instead; after
+`PARK_AFTER_ATTEMPTS` polls they are parked unacknowledged and stay in
+Payment Resolution. Events for intents WRHSE didn't create are acknowledged.
+The webhook is only the fast path: it answers 202 for an event it can't apply
+yet and leaves it to the feed.
+
+**Checks belong at intent creation.** Everything that can refuse a sale
+(store approved, price set, not sold out, the event not ended, stock) is
+checked in `lib/checkoutLineItems.ts` before the buyer pays. An event has
+ended a day after its date in UTC, so a buyer still on its last day anywhere
+can buy. Refusing after payment strands money, so recording the order checks
+the payment against the snapshot, not the catalog's current state.
+
 ##### Stores: visibility, review and the publication fee
 
 A store is **private** (reachable only through its private link) or
@@ -152,12 +168,22 @@ A store is **private** (reachable only through its private link) or
 | Approved store whose fee lapsed                           | The daily sweep made it private; paying again relists it **without** a new review                     |
 | Blocked                                                   | Only an admin can lift it; the merchant's saves leave the status alone                                |
 
+A save's review fields are worked out from the store as it was read, so the
+write is conditional on that status still being current. If an admin blocked
+(or reviewed) the store in between, the save matches nothing and answers 409
+`STORE_STATUS_CHANGED` instead of overwriting the decision.
+
 The storefront's Terms of Service (`wrhseclient/src/pages/Legal/Terms.jsx`,
 section 5) restate the fee and these rules for merchants. Change a rule here
 and the Terms change with it.
 
 The fee is paid through a separate intent on WRHSE's own IVANA tenant
-(`WRHSE_IVANA_TENANT_API_KEY`), then recorded by the store save
+(`WRHSE_IVANA_TENANT_API_KEY`). `assertCompletedPublicationFee` checks it
+twice: the public receipt for the single 150 USDC `applicationFee` line, and
+the tenant-scoped `/settlement` read with WRHSE's key, which only finds
+intents WRHSE's tenant created. The public receipt alone isn't proof: any
+IVANA tenant, merchants included, can create a matching fee intent and pay it
+to itself. The verified fee is then recorded by the store save
 (`PUT /api/stores/me`) or the renewal (`POST /api/stores/me/publication-renewal`,
 open in the last 30 days of a public store's year). Each payment adds a year
 from the later of today and the current end date, so paying early never loses
@@ -172,6 +198,11 @@ kept for the life of the store and never returned by public endpoints.
 `APPROVED`. Once the store is approved **and public**, the storefront sends a
 visitor on that link to the public page, so a link the merchant shared earlier
 keeps working. Rejected and blocked stores answer 404 like a missing one.
+
+**Category lists.** `GET /api/categories` and `/api/sub-categories` show
+only approved public stores' rows, plus a private or in-review store whose
+`shareToken` is passed, the same admission as `GET /api/products`. A
+merchant's own lists, whatever the store's state, are `GET .../mine`.
 
 **Areas.** A store sells in one or more marketplace areas; the first one sent
 is its primary area. Removing an area that still has categorised products is
@@ -215,10 +246,15 @@ Started in `app.ts` when the server starts, stopped on shutdown:
 | Job                     | File                               | Interval                                           | Purpose                                                                  |
 | ----------------------- | ---------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | Settlement consumer     | `lib/paymentSettlementConsumer.ts` | 1 min with events, 15 min idle, backoff on failure | Fallback for the settlement webhook                                      |
-| Order email worker      | `lib/orderEmailOutbox.ts`          | Continuous, leased jobs                            | Sends order and ticket emails; up to 8 attempts within 23 h              |
+| Order email worker      | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs        | Sends order and ticket emails; up to 8 attempts within 23 h              |
 | Publication lapse sweep | `lib/publicationLapse.ts`          | Daily                                              | Makes stores whose fee lapsed private                                    |
 | Keep-alive ping         | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                             | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set |
 | Database recovery       | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff            | Reconnects after Neon suspends or drops                                  |
+
+The email worker doesn't poll. After each run, including the one at
+startup, it sets a timer for the earliest waiting retry or leftover lease
+(`nextEmailJobDelay`), so jobs from before a restart are still sent; with
+nothing waiting it sets none.
 
 Neon suspends compute after 5 minutes idle and the plan has a compute budget,
 so anything that queries the database more often than that keeps it awake.
@@ -607,6 +643,11 @@ noted.
 | `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
 
+Public catalog reads list approved public stores only; pass `shareToken` to
+include the private store it names. The merchant's own products, categories
+and sub-categories, listed or not, are `GET /products/mine`,
+`/categories/mine` and `/sub-categories/mine`.
+
 `GET /health` (liveness, no database) and `GET /health/db` (readiness) sit
 outside `/api`.
 
@@ -942,6 +983,12 @@ own success, before any `close` arrives.
 
 `/store/private/:shareToken` (`src/pages/Store/Store.jsx`) redirects to
 `/store/:tenantSlug` once the store is approved and public.
+
+The API only lists a private store's products, categories and sub-categories
+when its share token is sent, so the private page passes `shareToken` with
+every catalog read. The merchant's own lists (`fetchMyCategories`,
+`fetchMySubCategories`, `fetchMyProducts`) use the signed-in `/mine` routes,
+never the public lists, so they work whether or not the store is listed.
 
 #### Conventions
 

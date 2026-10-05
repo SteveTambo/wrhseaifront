@@ -113,9 +113,12 @@ export async function deleteProduct(id: Identifier) {
   await writeClient.delete(`/products/${id}`, withAccount);
 }
 
-export async function fetchMyCategories(tenantSlug: string) {
-  const { data } = await makeRequest.get("/categories", {
-    params: { tenantSlug, sort: "title:asc", pageSize: 100 },
+// The signed-in merchant's own lists, whether or not the store is listed.
+// The public /categories list only shows stores buyers can see.
+export async function fetchMyCategories() {
+  const { data } = await writeClient.get("/categories/mine", {
+    ...withAccount,
+    params: { sort: "title:asc", pageSize: 100 },
   });
   return parseList(data.data, merchantCategorySchema);
 }
@@ -148,9 +151,10 @@ export async function deleteCategory(id: Identifier) {
   await writeClient.delete(`/categories/${id}`, withAccount);
 }
 
-export async function fetchMySubCategories(tenantSlug: string) {
-  const { data } = await makeRequest.get("/sub-categories", {
-    params: { tenantSlug, sort: "title:asc", pageSize: 100 },
+export async function fetchMySubCategories() {
+  const { data } = await writeClient.get("/sub-categories/mine", {
+    ...withAccount,
+    params: { sort: "title:asc", pageSize: 100 },
   });
   return parseList(data.data, merchantSubCategorySchema);
 }

@@ -149,23 +149,22 @@ const Store = () => {
   const canAddCategory =
     isAuthenticated && ownStoreQuery.data?.tenantSlug === storeTenantSlug;
 
+  // A private store's categories are only listed for its share link, as
+  // its products are.
+  const catalogParams = {
+    tenantSlug: storeTenantSlug,
+    ...(shareToken ? { shareToken } : {}),
+    sort: "title:asc",
+  };
   const categoriesQuery = useQuery({
-    queryKey: ["categories", { tenantSlug: storeTenantSlug }],
-    queryFn: () =>
-      fetchCatalog("/categories", {
-        tenantSlug: storeTenantSlug,
-        sort: "title:asc",
-      }),
+    queryKey: ["categories", { tenantSlug: storeTenantSlug, shareToken }],
+    queryFn: () => fetchCatalog("/categories", catalogParams),
     enabled: !!storeTenantSlug,
     retry: false,
   });
   const subCategoriesQuery = useQuery({
-    queryKey: ["subCategories", { tenantSlug: storeTenantSlug }],
-    queryFn: () =>
-      fetchCatalog("/sub-categories", {
-        tenantSlug: storeTenantSlug,
-        sort: "title:asc",
-      }),
+    queryKey: ["subCategories", { tenantSlug: storeTenantSlug, shareToken }],
+    queryFn: () => fetchCatalog("/sub-categories", catalogParams),
     enabled: !!storeTenantSlug,
     retry: false,
   });

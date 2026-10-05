@@ -914,7 +914,14 @@ own success, before any `close` arrives.
 - **Safe-area insets** use `var(--sat)` and friends, never
   `env(safe-area-inset-*)`: Android's WebView doesn't populate them.
 - **Storage** goes through `src/lib/safeStorage.js`, because private browsing
-  can disable it.
+  can disable it. It stores **strings only** (`String(value)`), so objects
+  must be `JSON.stringify`d on the way in and parsed on the way out; an object
+  written directly is saved as `"[object Object]"`.
+- **Error messages** shown to a person come from the API
+  (`err.response.data.message`, normalised by `src/lib/apiError.js`) with a
+  plain fallback. Never show `err.message` for a failed request: it is axios's
+  own "Request failed with status code 500". `err.message` is fine for errors
+  the code throws itself and for wallet errors.
 - **Polling** must respect the API's rate limits and Neon's 5-minute suspend;
   check requests per visitor before shortening an interval.
 - **Page metadata** comes from `useDocumentMeta` and `useJsonLd` per page.

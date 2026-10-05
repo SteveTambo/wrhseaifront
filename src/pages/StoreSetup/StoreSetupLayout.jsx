@@ -120,7 +120,7 @@ const StoreSetupLayout = () => {
     let cancelled = false;
     setCheckingOnboarding(true);
     setOnboardingError(null);
-    Promise.all([fetchMyStoreProfile(), fetchMyCategories(session.tenantSlug)])
+    Promise.all([fetchMyStoreProfile(), fetchMyCategories()])
       .then(([store, categories]) => {
         if (cancelled) return;
         setMyStore(store);

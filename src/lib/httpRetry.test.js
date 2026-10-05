@@ -205,7 +205,7 @@ describe("httpRetry", () => {
       expect(isWaking()).toBe(false);
     });
 
-    it("treats the API's own 503 errors as real, not a sleeping server", async () => {
+    it("treats the API's own 503 errors as real, and does not retry them", async () => {
       adapter.mockImplementation((config) => {
         const error = new Error("Request failed with status code 503");
         error.response = {
@@ -224,7 +224,7 @@ describe("httpRetry", () => {
       await promise;
 
       expect(caught.message).toMatch(/status code 503/);
-      expect(adapter).toHaveBeenCalledTimes(3);
+      expect(adapter).toHaveBeenCalledTimes(1);
     });
   });
   it("never retries or shows the waking notice for an aborted request", async () => {

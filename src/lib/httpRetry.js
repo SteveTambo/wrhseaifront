@@ -33,12 +33,11 @@ function failureKind(error) {
   const status = error.response.status || 0;
   const apiCode = error.response.data?.error?.code;
   // The API's own 503s carry an error code (e.g. something not configured)
-  // and won't fix themselves; SERVER_DRAINING means it's restarting.
-  if (
-    WAKING_STATUSES.has(status) &&
-    (!apiCode || apiCode === "SERVER_DRAINING")
-  ) {
-    return "waking";
+  // and won't fix themselves, so they are not retried at all;
+  // SERVER_DRAINING means it's restarting.
+  if (WAKING_STATUSES.has(status)) {
+    if (!apiCode || apiCode === "SERVER_DRAINING") return "waking";
+    return null;
   }
   if (status >= 500 && status < 600) return "server";
   return null;

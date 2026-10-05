@@ -14,6 +14,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, resetCart } from "../../redux/cartReducer";
 import useHydratedAuth from "../../hooks/useHydratedAuth";
+import { useAccountQueryKey } from "../../lib/accountQueryScope";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import ProductSkeleton from "./ProductSkeleton";
 import ProductReviews from "../../components/ProductReviews/ProductReviews";
 import { showToast } from "../../lib/toastStore";
@@ -229,6 +231,20 @@ const Product = () => {
   });
   const resolvedStore = shareToken ? store : publicStoreQuery.data;
 
+  // Shares Store.jsx's query, so moving between your store and its products
+  // costs no extra request. Only hides the Report button: the API refuses a
+  // report on your own product (REPORT_OWN_PRODUCT).
+  const ownStoreQuery = useQuery({
+    queryKey: useAccountQueryKey(["my-store-profile-for-store-owner-check"]),
+    // A missing cookie here must not sign the user out of a public page.
+    queryFn: () => fetchMyStoreProfile({ keepSession: true }),
+    enabled: Boolean(isAuthenticated && data?.tenantSlug),
+    retry: false,
+  });
+  const isOwnProduct =
+    Boolean(data?.tenantSlug) &&
+    ownStoreQuery.data?.tenantSlug === data.tenantSlug;
+
   const cartProductPayload = () => ({
     id: data.id,
     title: data.title,
@@ -363,7 +379,7 @@ const Product = () => {
             <div className="right">
               <div className="titleRow">
                 <h1>{data?.title}</h1>
-                {isAuthenticated && data?.id && (
+                {isAuthenticated && data?.id && !isOwnProduct && (
                   <button
                     type="button"
                     className="reportTrigger"

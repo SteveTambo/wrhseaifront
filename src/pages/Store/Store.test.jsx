@@ -293,6 +293,18 @@ describe("Store", () => {
     expect(screen.getByText("Support the shop")).toBeInTheDocument();
   });
 
+  it("hides the report action on the merchant's own store", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({ tenantSlug: "acme" });
+    renderStore("/store/acme", true);
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Report" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
   it("hides the report action from unauthenticated buyers", async () => {
     renderStore("/store/acme", false);
 

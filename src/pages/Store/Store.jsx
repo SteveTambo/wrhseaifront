@@ -211,7 +211,8 @@ const Store = () => {
                 {store.donationReason && <span>{store.donationReason}</span>}
               </div>
             )}
-            {isAuthenticated && store?.id && (
+            {/* Not on your own store: the API refuses it (REPORT_OWN_STORE). */}
+            {isAuthenticated && store?.id && !canAddCategory && (
               <button
                 type="button"
                 className="reportTrigger"

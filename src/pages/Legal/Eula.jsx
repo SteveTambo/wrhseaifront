@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import LegalLayout from "./LegalLayout";
 
 const Eula = () => (
@@ -6,9 +7,9 @@ const Eula = () => (
     <p className="legalIntro">
       This End User License Agreement ("EULA") governs your use of the WRHSE
       mobile app (the "App"), published by Habix Group. It applies alongside our{" "}
-      <a href="/terms">Terms of Service</a> and{" "}
-      <a href="/privacy">Privacy Policy</a>, which continue to govern your use
-      of the underlying WRHSE marketplace itself.
+      <Link to="/terms">Terms of Service</Link> and{" "}
+      <Link to="/privacy">Privacy Policy</Link>, which continue to govern your
+      use of the underlying WRHSE marketplace itself.
     </p>
 
     <section>

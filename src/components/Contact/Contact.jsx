@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
@@ -47,20 +48,31 @@ const Contact = () => {
       <div className="wrapper">
         {" "}
         <span>JOIN OUR MAILING LIST:</span>
-        <form name="newsletter" onSubmit={handleSubmit} className="mail">
-          <input
-            type="email"
-            name="email"
-            placeholder="Enter your e-mail..."
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
+        <div className="mailSignup">
+          <form name="newsletter" onSubmit={handleSubmit} className="mail">
+            <input
+              type="email"
+              name="email"
+              aria-label="Email address"
+              autoComplete="email"
+              maxLength={254}
+              placeholder="Enter your e-mail..."
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
 
-          <button type="submit" disabled={sending}>
-            {sending ? "JOINING…" : "JOIN US"}
-          </button>
-        </form>
+            <button type="submit" disabled={sending}>
+              {sending ? "JOINING…" : "JOIN US"}
+            </button>
+          </form>
+          {/* The API records consent with every sign-up, so say what it is
+              agreeing to, as the newsletter dialog does. */}
+          <p className="mailConsent">
+            By joining, you agree to receive WRHSE marketing emails. Read our{" "}
+            <Link to="/privacy">Privacy Policy</Link>.
+          </p>
+        </div>
         <div className="icons">
           <a
             href="https://www.instagram.com/wrhseglobal/"

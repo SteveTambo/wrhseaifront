@@ -1284,8 +1284,8 @@ _Source: `merchantwrhse/wrhseapi/README.md`_
 
 ### wrhseapi — the WRHSE marketplace API
 
-Backend for [WRHSE](https://www.wrhse.top), a Web3 pop-up marketplace on
-Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on Render at
+Backend for [WRHSE](https://www.wrhse.top), a global Web3 retail business
+platform built on Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on Render at
 `https://api.wrhse.top`.
 
 #### Documentation

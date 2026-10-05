@@ -1,5 +1,6 @@
 // @ts-nocheck
 import DeleteAccountDialog from "./DeleteAccountDialog";
+import TeamMemberOtpDialog from "./TeamMemberOtpDialog";
 import WalletPanel from "./WalletPanel";
 import React, {
   useCallback,
@@ -11,10 +12,9 @@ import React, {
 import ProfileSkeleton from "./ProfileSkeleton";
 import { getInitials } from "./profileAvatar";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Box, TextField, Typography, Alert, Tabs, Tab } from "@mui/material";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Box, Typography, Alert, Tabs, Tab } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
-import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import {
@@ -34,7 +34,6 @@ import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
-import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import "../../components/ReportModal/ReportModal.scss";
 
 const DELETE_CONFIRMATION_WORD = "DELETE";
@@ -366,19 +365,13 @@ const Profile = () => {
     runAddTeamMember({ username: teamOtpUsername, code: teamOtpCode });
   };
 
+  // Errors are shown inside the dialog (TeamMemberOtpDialog).
   const handleResendTeamMemberOtp = () => {
-    if (teamOtpSending) return;
     teamAddAction.reset();
     setTeamOtpSending(true);
-    requestTeamMemberOtp(teamOtpUsername)
-      .catch((err) => {
-        const message =
-          err?.response?.data?.message ||
-          "Could not resend the verification code. Please try again.";
-        setTeamError(message);
-        showToast(message, "error", 5000);
-      })
-      .finally(() => setTeamOtpSending(false));
+    return requestTeamMemberOtp(teamOtpUsername).finally(() =>
+      setTeamOtpSending(false),
+    );
   };
 
   const handleRemoveTeamMember = async (teamMemberId) => {
@@ -551,86 +544,19 @@ const Profile = () => {
         )}
       </Box>
 
-      <SharedDialog
+      <TeamMemberOtpDialog
         open={teamOtpOpen}
-        busy={teamLoading || teamOtpSending}
+        username={teamOtpUsername}
+        ownerEmail={currentUser?.email}
+        code={teamOtpCode}
+        onCodeChange={setTeamOtpCode}
+        verifying={teamLoading}
+        sending={teamOtpSending}
+        error={teamAddAction.error}
         onClose={closeTeamOtpDialog}
-        aria-labelledby="teamMemberOtpTitle"
-        slotProps={{ paper: { className: "reportModal" } }}
-      >
-        <div className="reportModalHeader">
-          <div className="reportModalTitle">
-            <span className="reportModalIcon reportModalIcon--neutral">
-              <PersonAddRounded fontSize="small" />
-            </span>
-            <h3 id="teamMemberOtpTitle">Verify team member</h3>
-          </div>
-          <button
-            type="button"
-            onClick={closeTeamOtpDialog}
-            disabled={teamLoading || teamOtpSending}
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </div>
-        <p>
-          Enter the 6-digit code sent to your email to add {teamOtpUsername}.
-        </p>
-        {teamAddAction.error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {teamAddAction.error}
-          </Alert>
-        )}
-        <form onSubmit={handleVerifyTeamMemberOtp} className="teamOtpForm">
-          <TextField
-            fullWidth
-            margin="normal"
-            className="authCodeInput"
-            label="6-digit code"
-            value={teamOtpCode}
-            onChange={(e) =>
-              setTeamOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-            }
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            slotProps={{ htmlInput: { maxLength: 6 } }}
-            required
-            // Move focus to the code field when the dialog appears.
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-          />
-          <div className="reportModalButtons">
-            <button
-              type="button"
-              className="reportCancelBtn"
-              onClick={closeTeamOtpDialog}
-              disabled={teamLoading || teamOtpSending}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="reportSubmitBtn"
-              disabled={teamLoading || teamOtpCode.length !== 6}
-            >
-              {teamLoading ? "Verifying..." : "Verify and add"}
-            </button>
-          </div>
-        </form>
-        <Typography variant="body2" className="teamOtpResendRow">
-          Didn't get a code?{" "}
-          <Link
-            to="#"
-            onClick={(e) => {
-              e.preventDefault();
-              handleResendTeamMemberOtp();
-            }}
-          >
-            Resend code
-          </Link>
-        </Typography>
-      </SharedDialog>
+        onSubmit={handleVerifyTeamMemberOtp}
+        onResend={handleResendTeamMemberOtp}
+      />
 
       {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
           outside .authCard, so it needs the card's styles applied itself. */}

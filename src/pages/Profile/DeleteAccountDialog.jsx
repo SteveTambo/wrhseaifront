@@ -42,7 +42,8 @@ export default function DeleteAccountDialog({
 
       <p>
         This permanently removes your account, your store with its products,
-        orders and tickets, and your payments key. This action cannot be undone.
+        orders and tickets, and your payments key. Only an anonymous record that
+        stops repeat rewards is kept. This action cannot be undone.
       </p>
 
       {deleteAction.error && (

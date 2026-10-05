@@ -148,8 +148,9 @@ export function AccountSettingsTab({
       <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
         Permanently deletes your login, your store with its products,
         categories, orders and tickets, your saved payments key, and every
-        message and record that names you. This can't be undone. Download any
-        receipts or order details you need first.
+        message and record that names you, keeping only an anonymous record that
+        stops repeat rewards. This can't be undone. Download any receipts or
+        order details you need first.
       </Typography>
       <Button
         variant="outlined"

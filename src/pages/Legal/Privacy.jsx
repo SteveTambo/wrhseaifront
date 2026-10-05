@@ -2,7 +2,7 @@ import React from "react";
 import LegalLayout from "./LegalLayout";
 
 const Privacy = () => (
-  <LegalLayout title="Privacy Policy" updated="October 5, 2026">
+  <LegalLayout title="Privacy Policy" updated="October 6, 2026">
     <p className="legalIntro">
       This Privacy Policy explains what information WRHSE (operated by Habix
       Group) collects when you use our website and app, why we collect it, and
@@ -127,8 +127,8 @@ const Privacy = () => (
       <h2>5. Data retention</h2>
       <p>
         We keep account and order data for as long as your account is active.
-        You can delete your account at any time and it is all removed; see
-        Section 6.
+        You can delete your account at any time and your data is removed, apart
+        from one anonymous record that prevents repeat rewards; see Section 6.
       </p>
     </section>
 
@@ -140,11 +140,17 @@ const Privacy = () => (
         This permanently removes your login, your store with its products,
         categories, orders and tickets, your saved payments key, your mailing
         list entry, your contact and support messages, and every audit record
-        that names you. Nothing is kept in WRHSE&apos;s database. Payments you
-        made or received are on the public Solana blockchain and can&apos;t be
-        erased, and the payment service that processes them keeps its own
-        records of those payments. Images you uploaded are hosted by Cloudinary
-        and are no longer linked to anything on WRHSE.
+        that names you. The one thing we keep is an anonymous reward record, so
+        that deleting an account and signing up again with the same email
+        can&apos;t earn the sign-up and mailing-list rewards twice. It holds a
+        one-way fingerprint of your email (it can&apos;t be turned back into the
+        address without a secret only WRHSE&apos;s server has), whether each
+        reward was granted, and the status of any reward payout. It has no link
+        to an account, name, wallet address or transaction. Payments you made or
+        received are on the public Solana blockchain and can&apos;t be erased,
+        and the payment service that processes them keeps its own records of
+        those payments. Images you uploaded are hosted by Cloudinary and are no
+        longer linked to anything on WRHSE.
       </p>
       <p>
         You can also request a copy of the personal data we hold about you, or

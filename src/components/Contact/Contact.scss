@@ -31,6 +31,31 @@
       border: none;
       // 1px under the browser's 13.33px button default.
       font-size: 12.33px;
+      white-space: nowrap;
+    }
+
+    // As wide as the form; the consent line wraps under it rather than
+    // squeezing the label beside it.
+    .mailSignup {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: min-content;
+    }
+
+    .mail {
+      display: flex;
+    }
+
+    .mailConsent {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+
+      a {
+        color: inherit;
+        text-decoration: underline;
+      }
     }
 
     .icons {
@@ -61,6 +86,15 @@
 
       /* ✅ added vertical spacing between elements */
       gap: 20px;
+
+      .mailSignup {
+        width: auto;
+      }
+
+      .mail {
+        flex-direction: column;
+        gap: 8px;
+      }
 
       input {
         border-radius: 5px;

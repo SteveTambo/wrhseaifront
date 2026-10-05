@@ -2,9 +2,9 @@ import React from "react";
 import LegalLayout from "./LegalLayout";
 
 const Terms = () => (
-  <LegalLayout title="Terms of Service" updated="September 7, 2026">
+  <LegalLayout title="Terms of Service" updated="October 5, 2026">
     <p className="legalIntro">
-      These Terms of Service ("Terms") govern your access to and use of WRHSE
+      These Terms of Service ("Terms") govern your access to and use of WRHSE.
       The website, mobile app, and any related services (together, the
       "Platform") are operated by Habix Group ("WRHSE", "we", "us"). By creating
       an account, connecting a wallet, or otherwise using the Platform, you
@@ -93,6 +93,17 @@ const Terms = () => (
         fulfilling orders you accept, and for configuring your own payment
         settlement details correctly. WRHSE may remove listings or suspend
         merchant accounts that violate these Terms or applicable law.
+      </p>
+      <p>
+        <strong>Fees.</strong> WRHSE charges a 1.6% transaction fee on every
+        sale, added at checkout and paid in the same transaction as the order. A
+        public store also pays a 150 USDC annual public store fee when it
+        applies to be listed, which covers the review and one year of public
+        listing; it is paid again for each further year the store stays public.
+        Switching a store to private and back to public within a year you have
+        already paid for costs nothing more. Private stores pay no annual fee. A
+        store whose application is rejected pays the fee again when it
+        reapplies.
       </p>
       <p>
         <strong>Delivery is entirely yours to arrange and pay for.</strong>{" "}

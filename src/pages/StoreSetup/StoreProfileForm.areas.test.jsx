@@ -338,6 +338,36 @@ describe("StoreProfileForm — areas", () => {
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
+  it("goes public again without a fee while the paid year hasn't ended", async () => {
+    const user = userEvent.setup();
+    const paidUntil = new Date(
+      Date.now() + 60 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      isPublic: false,
+      status: "APPROVED",
+      publicationFeePaidUntil: paidUntil,
+    });
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    await user.click(
+      screen.getByRole("combobox", { name: /store visibility/i }),
+    );
+    await user.click(screen.getByRole("option", { name: /public/i }));
+    expect(screen.getByText(/so there's no fee/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(mocks.setMyStoreProfile).toHaveBeenCalled());
+    expect(mocks.setMyStoreProfile.mock.calls[0][0]).toMatchObject({
+      isPublic: true,
+      publicationFeeIntentId: undefined,
+    });
+    expect(screen.queryByRole("button", { name: /pay with usdc/i })).toBeNull();
+  });
+
   it("keeps the private link and QR available while a public application is pending", async () => {
     mocks.fetchMyStoreProfile.mockResolvedValue({
       ...store,

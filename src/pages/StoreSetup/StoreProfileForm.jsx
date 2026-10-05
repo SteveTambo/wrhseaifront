@@ -303,11 +303,17 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   };
 
   const reviewState = reviewStateOf(store);
-  const needsPublicationFee =
-    form.isPublic && (store?.isPublic === false || reviewState === "rejected");
   // The public-store fee is annual. An approved store that didn't renew was
   // made private by the API and is relisted, unreviewed, once it pays again.
   const paidUntil = store?.publicationFeePaidUntil || null;
+  // Going private doesn't use up a paid year, so going public again within
+  // it needs no fee. Rejected stores pay to reapply. Mirrors wrhseapi's setMe.
+  const yearStillPaid =
+    Boolean(paidUntil) && new Date(paidUntil).getTime() > Date.now();
+  const needsPublicationFee =
+    form.isPublic &&
+    (reviewState === "rejected" ||
+      (store?.isPublic === false && !yearStillPaid));
   const lapsedListing =
     Boolean(store?.publicationLapsedAt) && reviewState === "private";
   const renewalDue =
@@ -586,7 +592,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       : relistsLapsed
         ? `Saving takes the ${PUBLICATION_FEE_USDC} USDC annual fee and puts your store back on the marketplace. It doesn't need a new review.`
         : startsReview
-          ? `Switching to public sends your store for review and takes the ${PUBLICATION_FEE_USDC} USDC annual fee. It stays unlisted until it's approved.`
+          ? yearStillPaid
+            ? `Switching to public sends your store for review. Your listing is already paid until ${formatFeeDate(paidUntil)}, so there's no fee. It stays unlisted until it's approved.`
+            : `Switching to public sends your store for review and takes the ${PUBLICATION_FEE_USDC} USDC annual fee. It stays unlisted until it's approved.`
           : paidUntil
             ? `Public stores are reviewed before they're listed in the marketplace. Your listing is paid until ${formatFeeDate(paidUntil)}.`
             : "Public stores are reviewed before they're listed in the marketplace."

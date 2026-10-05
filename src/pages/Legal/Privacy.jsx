@@ -126,9 +126,9 @@ const Privacy = () => (
     <section>
       <h2>5. Data retention</h2>
       <p>
-        We keep account and order data for as long as your account is active, or
-        as needed to resolve disputes and comply with legal obligations. You can
-        request deletion of your account at any time; see Section 6.
+        We keep account and order data for as long as your account is active.
+        You can delete your account at any time and it is all removed; see
+        Section 6.
       </p>
     </section>
 
@@ -137,9 +137,14 @@ const Privacy = () => (
       <p>
         You can delete your account yourself at any time, without asking us
         first: go to <strong>Account settings &rarr; Delete account</strong>.
-        This permanently removes your login, your store profile and your saved
-        payments key. Orders that buyers have already placed are kept, because
-        they are also the buyer&apos;s own record of a purchase.
+        This permanently removes your login, your store with its products,
+        categories, orders and tickets, your saved payments key, your mailing
+        list entry, your contact and support messages, and every audit record
+        that names you. Nothing is kept in WRHSE&apos;s database. Payments you
+        made or received are on the public Solana blockchain and can&apos;t be
+        erased, and the payment service that processes them keeps its own
+        records of those payments. Images you uploaded are hosted by Cloudinary
+        and are no longer linked to anything on WRHSE.
       </p>
       <p>
         You can also request a copy of the personal data we hold about you, or

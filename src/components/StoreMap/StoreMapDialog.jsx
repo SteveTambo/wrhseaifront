@@ -191,7 +191,15 @@ export default function StoreMapDialog({ open, onClose }) {
     stores.forEach((store) => {
       const city = String(store.locationCity || store.city || "").trim();
       if (!city) return;
-      const regionCode = store.locationRegion || "";
+      // Stores saved before regions existed have none. Give them the region
+      // their city uniquely resolves to, so they join that city's group
+      // instead of a second marker drawn on top of it.
+      const unique = store.locationRegion
+        ? null
+        : pointsForCity(city, "", cityPoints);
+      const regionCode =
+        store.locationRegion ||
+        (unique?.length === 1 ? unique[0].regionCode || "" : "");
       const key = `${normalizeCity(city)}:${regionCode}`;
       const group = grouped.get(key) || { name: city, regionCode, stores: [] };
       group.stores.push(store);

@@ -239,6 +239,35 @@ describe("Store", () => {
     expect(screen.getByTestId("list-share")).toHaveTextContent("secret-token");
   });
 
+  it("sends an old private link on to the public page once the store is listed", async () => {
+    mocks.fetchPrivateStore.mockResolvedValueOnce({
+      ...STORE,
+      isPublic: true,
+      status: "APPROVED",
+    });
+
+    renderStore("/store/private/old-token");
+
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledWith("/store/acme", {
+        replace: true,
+      }),
+    );
+  });
+
+  it("stays on a private link while the store is still private", async () => {
+    mocks.fetchPrivateStore.mockResolvedValueOnce({
+      ...STORE,
+      isPublic: false,
+      status: "APPROVED",
+    });
+
+    renderStore("/store/private/live-token");
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
   it("shows the not-found state when the store request fails", async () => {
     mocks.fetchStore.mockRejectedValueOnce(new Error("404"));
     renderStore();

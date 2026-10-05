@@ -359,7 +359,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         const eventsArea = areas.find((area) => area.slug === "events");
         if (eventsArea && areaSlugs.includes("events") && tenantSlug) {
           try {
-            const categories = await fetchMyCategories(tenantSlug);
+            const categories = await fetchMyCategories();
             const hasTicketsCategory = categories.some(
               (category) =>
                 category.title.trim().toLowerCase() === "tickets" &&

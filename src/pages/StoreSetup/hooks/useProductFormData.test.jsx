@@ -61,8 +61,8 @@ describe("useProductFormReferenceData", () => {
     renderWithQueryClient(<Reference tenantSlug="shop" />);
     await screen.findByText("success");
 
-    expect(api.fetchMyCategories).toHaveBeenCalledWith("shop");
-    expect(api.fetchMySubCategories).toHaveBeenCalledWith("shop");
+    expect(api.fetchMyCategories).toHaveBeenCalledWith();
+    expect(api.fetchMySubCategories).toHaveBeenCalledWith();
     expect(latest.current.data).toEqual({
       categories: [{ id: 1 }],
       subCategories: [{ id: 2 }],

@@ -232,6 +232,7 @@ describe("Store", () => {
     await waitFor(() =>
       expect(mocks.fetchCatalog).toHaveBeenCalledWith("/categories", {
         tenantSlug: "private-acme",
+        shareToken: "secret-token",
         sort: "title:asc",
       }),
     );

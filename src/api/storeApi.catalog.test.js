@@ -99,12 +99,21 @@ describe("storeApi catalog contracts", () => {
       .mockResolvedValueOnce({ data: { data: [{ id: 2, title: "Fashion" }] } })
       .mockResolvedValueOnce({ data: { data: [{ id: 3, title: "Shoes" }] } });
 
-    await expect(fetchMyCategories("shop")).resolves.toEqual([
+    await expect(fetchMyCategories()).resolves.toEqual([
       expect.objectContaining({ title: "Fashion" }),
     ]);
-    await expect(fetchMySubCategories("shop")).resolves.toEqual([
+    await expect(fetchMySubCategories()).resolves.toEqual([
       expect.objectContaining({ title: "Shoes" }),
     ]);
+    // The merchant's own lists, signed in, not the public buyer lists.
+    expect(mocks.get).toHaveBeenCalledWith("/categories/mine", {
+      withCredentials: true,
+      params: { sort: "title:asc", pageSize: 100 },
+    });
+    expect(mocks.get).toHaveBeenCalledWith("/sub-categories/mine", {
+      withCredentials: true,
+      params: { sort: "title:asc", pageSize: 100 },
+    });
   });
 
   it("rejects malformed merchant product records", async () => {

@@ -146,9 +146,10 @@ export function AccountSettingsTab({
         Delete account
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-        Permanently deletes your login, your store profile and your saved
-        payments key. This can't be undone. Orders buyers have already placed
-        are kept as their purchase record.
+        Permanently deletes your login, your store with its products,
+        categories, orders and tickets, your saved payments key, and every
+        message and record that names you. This can't be undone. Download any
+        receipts or order details you need first.
       </Typography>
       <Button
         variant="outlined"

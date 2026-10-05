@@ -182,6 +182,20 @@ can't both admit one ticket, and a scan ID tells a resent scan from a second
 scan. Physical orders are collected with a collection code
 (`POST /api/orders/collect/:code`) the same way.
 
+**Where a buyer's codes live.** The checkout's success screen builds the PDFs
+in the browser: tickets carry one QR each (a `/verify/:code` URL) and the
+receipt carries the collection QR (`/collect/:code`). The same codes are also
+in the order emails (`lib/mailer.ts`), as text the door or stall can type in.
+So the PDFs are the convenient copy, not the only one: nothing may hold a buyer
+on a screen until a PDF downloads if building it fails. The QR landing pages
+never redeem and never say whether a code is valid, so a public URL can't be
+used to test guessed codes.
+
+**Order types.** The merchant's order list (`GET /api/orders`) returns
+purchases **and donations**. A donation is saved as `DELIVERED` with one line,
+`{ type: "donation", storeId, amountUsdc }`, and no product, title or
+quantity, so every view of order lines has to handle that shape.
+
 ##### Rewards
 
 Accounts earn points from sign-up (`lib/signupRewards.ts`), joining the
@@ -796,6 +810,46 @@ bearer credential and is never logged, put in a URL or sent to analytics.
 Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
+
+#### Checkout success, receipts and tickets
+
+`src/components/Cart/Cart.jsx` builds the receipt and ticket PDFs in the
+browser (`src/lib/orderPdf.js`) from the order snapshot, with totals from the
+server's quote. On phones the PDF is built as the success screen appears, so
+the share sheet opens straight after the tap.
+
+- A ticket order's dialog stays open until the tickets are downloaded once,
+  **unless building the PDF fails**: the codes are in the confirmation email
+  too, so a stale build or other failure releases the buyer and says where the
+  codes are.
+- Each ticket shows the whole order's total as "Order total paid", never a
+  per-ticket price.
+- PDF text that can be long (product titles, store names) is wrapped with
+  `splitTextToSize` before anything is drawn to its right.
+
+The Orders tab lists donations as well as purchases; order lines go through
+`itemsSummaryOf` in `OrdersList.jsx`, which handles the donation line shape.
+
+#### Map, search and assistant
+
+- **Store map** (`src/components/StoreMap/StoreMapDialog.jsx`): stores are
+  grouped by city and region, and placed from a static per-country file of
+  city points (`loadCityMapPoints`). A store saved before regions existed has
+  none, so it takes the region its city name uniquely resolves to; without
+  that it formed a second group whose marker sat on top of the first. A city
+  that resolves to several points, or none, stays in the directory without a
+  marker.
+- **Search** (`src/components/SearchPanel/SearchPanel.jsx`): `GET
+/products/search`, the fuzzy catalog index the assistant also uses. It
+  waits 250 ms after typing stops, cancels the previous request, and hides
+  local stores outside the buyer's country, as the area pages do. Its
+  `onClose` must stay stable (`useCallback` in the Navbar): its focus trap
+  re-runs whenever `onClose` changes.
+- **Assistant** (`src/components/AssistantWidget/`): every request is tied to
+  the account that sent it and dropped if that changes. "Talk to a person"
+  shows only while an admin is online, a live chat survives a reload
+  (`sessionStorage`), and its poll slows to 30 s in a background tab. Check
+  any new interval against the API's per-IP support rate limits.
 
 #### Sizing and type
 

@@ -286,9 +286,9 @@ export default function ProductFormFields({
                 <div className="item">
                   <p className="productFormWarning">
                     Couldn&apos;t load your store profile, so ticket settings
-                    aren&apos;t available. If this is an events store. Reload
-                    before saving. Otherwise the listing will sell without
-                    issuing tickets.
+                    aren&apos;t available. If this is an events store, reload
+                    before saving, or the listing will sell without issuing
+                    tickets.
                   </p>
                 </div>
               )}
@@ -308,8 +308,8 @@ export default function ProductFormFields({
                     />
                     <span className="fieldHint">
                       Shown on each ticket and used to protect post-event
-                      admission records. Be sure once set, as changing it once
-                      published is not possible
+                      admission records. Check it carefully: it can&apos;t be
+                      changed after publishing.
                     </span>
                   </div>
                   <div className="item">

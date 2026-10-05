@@ -128,6 +128,8 @@ const AREAS = [
 let productResult;
 let privateStoreResult;
 let publicStoreResult;
+/** @type {{ tenantSlug: string } | null} */
+let ownStoreResult = null;
 let cartProducts;
 let authenticated;
 
@@ -163,6 +165,9 @@ beforeEach(() => {
   mocks.fetchMyProductReview.mockResolvedValue(null);
   mocks.useQuery.mockImplementation(({ queryKey }) => {
     const key = queryKey[0];
+    if (queryKey.includes("my-store-profile-for-store-owner-check")) {
+      return { data: ownStoreResult, isPending: false, isError: false };
+    }
     if (key === "areas") {
       return {
         data: AREAS,
@@ -202,6 +207,7 @@ beforeEach(() => {
   productResult = { ...PRODUCT };
   privateStoreResult = STORE;
   publicStoreResult = STORE;
+  ownStoreResult = null;
   cartProducts = [];
   authenticated = false;
   mocks.dispatch = vi.fn();
@@ -607,6 +613,16 @@ describe("Product", () => {
 
     await user.click(report);
     expect(screen.getByRole("dialog")).toHaveTextContent("Report Listing 42");
+  });
+
+  it("hides the report action on the merchant's own product", async () => {
+    authenticated = true;
+    ownStoreResult = { tenantSlug: "acme" };
+    renderProduct();
+    await screen.findByRole("heading", { name: "Concert Pass" });
+    expect(
+      screen.queryByRole("button", { name: "Report" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not show report controls to unauthenticated users", async () => {

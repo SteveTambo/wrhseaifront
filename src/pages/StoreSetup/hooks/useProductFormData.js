@@ -13,8 +13,8 @@ export function useProductFormReferenceData(tenantSlug) {
     queryKey: useAccountQueryKey(["product-form-reference", tenantSlug]),
     queryFn: async () => {
       const [categories, subCategories, store] = await Promise.all([
-        fetchMyCategories(tenantSlug),
-        fetchMySubCategories(tenantSlug),
+        fetchMyCategories(),
+        fetchMySubCategories(),
         fetchMyStoreProfile().catch(() => null),
       ]);
       return { categories, subCategories, store };

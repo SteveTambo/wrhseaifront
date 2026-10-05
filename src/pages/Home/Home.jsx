@@ -18,8 +18,8 @@ const Home = () => {
     <div className="home">
       {/* The page's one h1; the cover slider has no text of its own. */}
       <h1 className="srOnly">
-        WRHSE: a Web3 pop-up marketplace. Buy direct from independent stores and
-        pay in USDC from your own wallet.
+        WRHSE: a global Web3 retail business platform built on Solana. Merchants
+        sell ahead and buyers pay directly in stablecoins from their own wallet.
       </h1>
       <Slider />
       <FeaturedProducts

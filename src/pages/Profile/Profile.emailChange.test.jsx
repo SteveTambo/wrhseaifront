@@ -190,13 +190,15 @@ describe("Profile — team members", () => {
       expect(mocks.requestTeamMemberOtp).toHaveBeenCalledWith("scanner"),
     );
     expect(
-      screen.getByRole("heading", { name: "Verify team member" }),
+      screen.getByRole("heading", { name: "Confirm new team member" }),
     ).toBeInTheDocument();
     await user.type(
       screen.getByRole("textbox", { name: "6-digit code" }),
       "123456",
     );
-    await user.click(screen.getByRole("button", { name: "Verify and add" }));
+    await user.click(
+      screen.getByRole("button", { name: "Verify and add scanner" }),
+    );
 
     await waitFor(() =>
       expect(mocks.addTeamMember).toHaveBeenCalledWith("scanner", "123456"),

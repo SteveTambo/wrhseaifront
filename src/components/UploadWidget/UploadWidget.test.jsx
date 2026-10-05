@@ -128,13 +128,68 @@ describe("UploadWidget", () => {
       info: { secure_url: "https://res.cloudinary.com/x.png" },
     });
     expect(onUpload).toHaveBeenCalledWith("https://res.cloudinary.com/x.png");
+    expect(onUploadStateChange).toHaveBeenLastCalledWith(false);
 
     cb(null, { event: "close" });
     expect(onUploadStateChange).toHaveBeenLastCalledWith(false);
 
     cb(null, { event: "queues-end" });
     expect(onUpload).toHaveBeenCalledTimes(1);
-    expect(onUploadStateChange).toHaveBeenCalledTimes(2);
+    expect(onUploadStateChange).toHaveBeenCalledTimes(3);
+  });
+
+  // ProductForm hides the uploader once it has two photos, so the widget is
+  // unmounted by the second upload's own success and "close" never arrives.
+  it("ends the upload state before handing over the photo", () => {
+    /** @type {boolean[]} */
+    const states = [];
+    const onUpload = vi.fn(() => {
+      expect(states.at(-1)).toBe(false);
+    });
+    render(
+      <UploadWidget
+        uwConfig={{}}
+        onUpload={onUpload}
+        onUploadStateChange={(/** @type {boolean} */ s) => states.push(s)}
+      />,
+    );
+    finishLoading();
+    const cb = /** @type {WidgetCallback} */ (widgetCallback);
+    cb(null, { event: "upload-added" });
+    cb(null, {
+      event: "success",
+      info: { secure_url: "https://res.cloudinary.com/y.png" },
+    });
+    expect(onUpload).toHaveBeenCalledTimes(1);
+    expect(states).toEqual([true, false]);
+  });
+
+  it("ends the upload state if unmounted mid-upload, and only then", () => {
+    const onUploadStateChange = vi.fn();
+    const first = render(
+      <UploadWidget
+        uwConfig={{}}
+        onUpload={vi.fn()}
+        onUploadStateChange={onUploadStateChange}
+      />,
+    );
+    finishLoading();
+    /** @type {WidgetCallback} */ (widgetCallback)(null, {
+      event: "upload-added",
+    });
+    first.unmount();
+    expect(onUploadStateChange).toHaveBeenLastCalledWith(false);
+
+    onUploadStateChange.mockClear();
+    const second = render(
+      <UploadWidget
+        uwConfig={{}}
+        onUpload={vi.fn()}
+        onUploadStateChange={onUploadStateChange}
+      />,
+    );
+    second.unmount();
+    expect(onUploadStateChange).not.toHaveBeenCalled();
   });
 
   it("logs widget errors without reporting an upload", () => {

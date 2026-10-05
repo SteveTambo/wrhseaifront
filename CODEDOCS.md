@@ -151,7 +151,13 @@ recorded in `StorePublicationPayment`, are refused instead; after
 `PARK_AFTER_ATTEMPTS` polls they are parked unacknowledged and stay in
 Payment Resolution. Events for intents WRHSE didn't create are acknowledged.
 The webhook is only the fast path: it answers 202 for an event it can't apply
-yet and leaves it to the feed.
+yet and leaves it to the feed. Whether an event is a permanent refusal is
+decided around the whole `createOrder` call: it reports some refusals through
+`next` but throws others (the payment gate's `AppError` carries `statusCode`),
+so both count when they are 4xx. Network, database and 5xx failures, and a
+4xx that only means IVANA couldn't be asked (`PAYMENT_VERIFICATION_UNAVAILABLE`),
+retry. A refusal that isn't classified as permanent never parks, so it blocks
+every later event for that tenant's key.
 
 **Checks belong at intent creation.** Everything that can refuse a sale
 (store approved, price set, not sold out, the event not ended, stock) is
@@ -206,6 +212,12 @@ payment never makes a store public on its own: it still needs an operator's
 review. The daily sweep (`lib/publicationLapse.ts`) makes stores
 whose year ended private and emails the owner.
 
+**Public listings and country.** `GET /api/products` filters by `buyerCountry`
+everywhere: for a store or an area, and for a marketplace-wide read (the
+homepage rows) through `getApprovedSlugsForCountry`, which keeps GLOBAL stores
+and LOCAL stores in that country. A feed that skips it shows listings checkout
+then refuses. The storefront's homepage rows send the detected country.
+
 **Location.** Country, region and city are all or none. The profile schema
 accepts `""` for any of them, because the form sends that for "no location";
 the controller stores a blank as `null`. A validation rule added to one of
@@ -247,11 +259,25 @@ store's catalog, orders, tickets, checkout snapshots, publication payments and
 reports against it; the audit events that name the account or its tenant
 (`AccountSecurityEvent`, `StoreAuditEvent`, `TicketEvent`, admin events about
 it, with the account's admin-actor records anonymised); and the mailing-list,
-contact, support-chat and reward rows matched by email or user id. The store,
+contact and support-chat rows matched by email or user id. The store,
 payment key and user then go, and the `User` and `Store` cascades take the
 reviews, shares, team links, conversations and scanner devices. The deletion
 writes no audit event of its own. A pending HBX reward claim blocks it (409
 `REWARD_CLAIM_PENDING`) until it settles.
+
+**One record is kept on purpose: the reward ledger's eligibility row
+(`RewardAccount`).** Deleting it would let the same email delete its account,
+sign up again and earn the signup and mailing-list rewards a second time, and
+the payout campaign has a fixed number of slots. The purge anonymises it
+instead: it nulls the account link, the user reference, the wallet address, the
+transaction signature and any error text, and keeps the keyed email
+fingerprint (an HMAC that needs a server secret to reproduce), whether each
+reward was granted, and the claim's id, amounts and status. The mailing-list
+reward's marker used to live on the subscriber row, which is deleted, so the
+purge copies it to `RewardAccount.mailingListRewarded` first. When the same
+email signs up again, `grantSignupRewardOnce` finds the row, grants nothing and
+links it to the new account. The Privacy page, the delete dialog and the
+profile panel disclose this; keep them in step if the kept fields change.
 
 **When you add a table that holds an account's, email's or tenant's data,
 add it to `purgeAccountData`**; the test in `account.profile.test.ts` lists
@@ -261,6 +287,13 @@ to an account (`Redemption`, `SupplierPayout`, `VatTransaction`). The
 storefront's Privacy page says so.
 
 ##### Tickets and collection
+
+A merchant who resolves an oversold order as `REFUNDED` has paid the buyer
+back, so its entitlements stop working: the collection code (`collect`) and
+every ticket of that order (`redeem`, `markAdmitted`) answer 409
+`ORDER_REFUNDED`. The check is made when the code is used, from the order's
+`oversoldResolution`, so there is nothing to update when the refund is
+recorded.
 
 Event purchases mint ticket codes. Merchants and their staff scan them at the
 door (`POST /api/tickets/:code/redeem`); a conditional update means two doors
@@ -903,6 +936,17 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
+Paying the publication fee has two more rules. A fee that was paid on chain
+but not yet applied to the store is kept in session storage
+(`src/lib/paidPublicationFee.js`) until the store update succeeds, and the
+dialog shows the retry instead of the pay button, so a failed save, a reload
+or a verification response lost after payment never asks for a second payment.
+Recovery hands the dialog the payment it found completed (`onCompleted`
+receives the saved record, and `useIntentPayment` returns it as `recovered`).
+And an intent is built for one wallet and one currency: the pay hook only
+reuses a cached build for the same pair, and the dialog asks for a new intent
+(a new idempotency key) when either changes.
+
 Two consequences of that first rule. When recovery finds an earlier checkout
 payment completed, checkout clears the cart (`onCompleted`) as well as
 warning, because the cart is persisted but the intent is not, and a kept cart
@@ -1093,7 +1137,11 @@ suppression check, style lint, tests with coverage, Playwright and the
 dependency audit run in GitHub CI on every push and pull request, alongside
 the deploy rather than before it. So before pushing, run at least
 `npm run typecheck`, `npm run check:type-suppressions` and the tests for what
-changed. `npm run deploy` runs every check before a manual deploy.
+changed. `npm run deploy` runs every check before a manual deploy. The audit gate
+(`scripts/audit-gate.mjs`) fails closed: `scripts/audit-report.mjs` rejects
+anything that isn't a complete `npm audit` report, because npm prints JSON
+with an `error` and no advisories when the audit itself fails, which would
+otherwise read as a clean pass.
 
 **Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
 80% of branches and 76% of functions overall, with higher bars for

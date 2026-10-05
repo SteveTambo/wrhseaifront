@@ -506,6 +506,44 @@ describe("usePaymentFlow", () => {
     });
   });
 
+  it("keeps an event's date on the completed order's items, for the ticket PDF", async () => {
+    const event = {
+      id: 8,
+      title: "Gala",
+      price: 10,
+      quantity: 1,
+      eventStage: "advance",
+      eventDate: "2026-12-01T00:00:00.000Z",
+    };
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-1",
+      checkoutToken: "private-checkout-token",
+      breakdown: {
+        netAmount: 10,
+        vatAmount: 0,
+        transactionFee: 0,
+        total: totalAmount([event]),
+      },
+    });
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+    );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () =>
+      result.current.pay({ ...payArgs(), products: [event] }),
+    );
+
+    expect(result.current.completedOrder.items[0]).toEqual(
+      expect.objectContaining({
+        eventStage: "advance",
+        eventDate: "2026-12-01T00:00:00.000Z",
+      }),
+    );
+  });
+
   it("keeps the successful payment visible when recording the order fails", async () => {
     mocks.connection.sendRawTransaction.mockResolvedValue(
       "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",

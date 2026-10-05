@@ -29,11 +29,11 @@ import {
 } from "../lib/orderTotals";
 
 /** @typedef {import("../lib/orderTotals").CartProduct} CartProduct */
-/** @typedef {CartProduct & { eventStage?: string|null }} CheckoutProduct */
+/** @typedef {CartProduct & { eventStage?: string|null, eventDate?: string|null }} CheckoutProduct */
 /** @typedef {import("../createPaymentIntent").PaymentIntentResponse} PaymentIntentResponse */
 /** @typedef {Record<string, unknown>} CheckoutCustomer */
 /** @typedef {"USDC"|"HBX"} PaymentMethod */
-/** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
+/** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, eventDate?: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
 /** @typedef {{ intentId: string, orderId: string, transaction: string }} BuiltPaymentTransaction */
 
@@ -568,6 +568,7 @@ export default function usePaymentFlow() {
         productId: p.id,
         title: p.title,
         eventStage: p.eventStage || null,
+        eventDate: p.eventDate || null,
         quantity: p.quantity,
         unitPriceUsdc: p.price,
       }));

@@ -101,6 +101,18 @@ const Store = () => {
   const store = storeQuery.data;
   const storeError = storeQuery.isError;
 
+  // A private link shared before the store went public: send the visitor to
+  // the public page rather than showing a private copy of a listed store.
+  useEffect(() => {
+    if (
+      shareToken &&
+      store?.isPublic === true &&
+      store?.status === "APPROVED"
+    ) {
+      navigate(`/store/${store.tenantSlug}`, { replace: true });
+    }
+  }, [shareToken, store, navigate]);
+
   const ownStoreQuery = useQuery({
     queryKey: useAccountQueryKey(["my-store-profile-for-store-owner-check"]),
     // Only adds owner controls. A missing cookie here (an in-app browser,

@@ -11,7 +11,7 @@
     "check:security-headers": "node scripts/check-security-headers.mjs",
     "build:server": "vite build --ssr src/entry-server.jsx --outDir dist/server",
     "prebuild": "node scripts/validate-env.mjs --mode=production",
-    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist/server && node scripts/generate-sitemap.mjs && node scripts/copy-ssr-template.mjs && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist/server && node scripts/wake-api.mjs && node scripts/generate-sitemap.mjs && node scripts/copy-ssr-template.mjs && node scripts/prerender.mjs",
     "prerender": "node scripts/prerender.mjs",
     "lint": "eslint src worker scripts tests/e2e server.js server.test.js vite.config.js playwright.config.js eslint.config.js stylelint.config.mjs capacitor.config.ts --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",

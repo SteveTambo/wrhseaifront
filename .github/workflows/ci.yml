@@ -14,7 +14,7 @@ jobs:
           # The format check below diffs against the PR's base branch.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # Same major as wrhseapi's CI; Node 20 is past end of life.
           node-version: "22"

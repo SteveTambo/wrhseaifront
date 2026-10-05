@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   payIntent: vi.fn(),
   buildReceiptPdf: vi.fn(),
   savePdf: vi.fn(),
+  recovered: /** @type {{ intentId: string, txSignature: string }|null} */ (
+    null
+  ),
 }));
 
 // A rate makes $HBX selectable, as in production.
@@ -25,7 +28,12 @@ vi.mock("../../api/storeProfileApi", () => ({
 }));
 
 vi.mock("../../hooks/useIntentPayment", () => ({
-  default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
+  default: () => ({
+    loading: false,
+    error: null,
+    payIntent: mocks.payIntent,
+    recovered: mocks.recovered,
+  }),
 }));
 
 vi.mock("../../lib/orderPdf", () => ({
@@ -51,6 +59,8 @@ const renderDialog = (props = {}) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
+  mocks.recovered = null;
   mocks.createStorePublicationFeeIntent.mockResolvedValue({
     intentId: "intent-1",
   });
@@ -285,5 +295,74 @@ describe("StorePublicationPaymentDialog", () => {
     expect(
       screen.getByText(/covers your public listing for another year/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
+  const FEE = { intentId: "intent-9", txSignature: "sig-paid-9" };
+
+  it("keeps a paid fee in session storage when the store update fails", async () => {
+    const user = userEvent.setup();
+    const onPaid = vi.fn().mockRejectedValueOnce(new Error("down"));
+    const first = renderDialog({ onPaid });
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    expect(
+      await screen.findByRole("button", { name: "Retry store update" }),
+    ).toBeInTheDocument();
+    expect(
+      JSON.parse(
+        sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+      ),
+    ).toEqual({ intentId: "intent-1", txSignature: "sig-1234567890abcdefXYZ" });
+    expect(first.onPaid).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens straight to the retry when a paid fee was left from before a reload", async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem("wrhse.paid-publication-fee", JSON.stringify(FEE));
+    const { onPaid } = renderDialog();
+
+    expect(
+      screen.queryByRole("button", { name: "Pay with USDC" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      await screen.findByRole("button", { name: "Retry store update" }),
+    );
+    await waitFor(() => expect(onPaid).toHaveBeenCalledWith(FEE));
+    expect(mocks.createStorePublicationFeeIntent).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem("wrhse.paid-publication-fee")).toBeNull();
+  });
+
+  it("applies a payment the recovery check found completed", async () => {
+    mocks.recovered = FEE;
+    renderDialog();
+
+    expect(
+      await screen.findByRole("button", { name: "Retry store update" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Pay with USDC" }),
+    ).not.toBeInTheDocument();
+    expect(
+      JSON.parse(
+        sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+      ),
+    ).toEqual(FEE);
+  });
+
+  it("asks for a new intent when the currency changes after a cancelled attempt", async () => {
+    const user = userEvent.setup();
+    mocks.payIntent.mockResolvedValueOnce(false);
+    renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole("combobox", { name: /pay with/i }));
+    await user.click(await screen.findByRole("option", { name: "$HBX" }));
+    await user.click(screen.getByRole("button", { name: "Pay with $HBX" }));
+    await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(2));
+
+    const [first, second] = mocks.createStorePublicationFeeIntent.mock.calls;
+    expect(second[0]).not.toBe(first[0]);
   });
 });

@@ -30,6 +30,12 @@ const mocks = vi.hoisted(() => ({
   createCategory: vi.fn(),
   loadDeliveryLocations: vi.fn(),
   payIntent: vi.fn(),
+  showToast: vi.fn(),
+}));
+
+vi.mock("../../lib/toastStore", async (importOriginal) => ({
+  ...(await importOriginal()),
+  showToast: (...args) => mocks.showToast(...args),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
@@ -504,6 +510,56 @@ describe("StoreProfileForm — refined tabs", () => {
     await user.click(screen.getByRole("button", { name: "Copy" }));
     expect(writeText).toHaveBeenCalledWith(link.value);
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+    writeText.mockRestore();
+  });
+
+  it("won't let Save changes quietly drop unsaved area changes", async () => {
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    openAreas();
+    await user.click(option(/food/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(
+      await screen.findByText(/area changes aren't saved yet/i),
+    ).toBeInTheDocument();
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+    expect(screen.getByRole("tab", { name: "Areas" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("confirms a copied private link, and says so when copying fails", async () => {
+    const user = userEvent.setup();
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("denied"))
+      .mockResolvedValueOnce();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      isPublic: false,
+      shareToken: "share-token",
+    });
+    render(<StoreProfileForm />);
+    await screen.findByLabelText("Private store link");
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    await waitFor(() =>
+      expect(mocks.showToast).toHaveBeenLastCalledWith(
+        expect.stringMatching(/Couldn't copy the link/),
+        "error",
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    await waitFor(() =>
+      expect(mocks.showToast).toHaveBeenLastCalledWith(
+        "Private store link copied.",
+        "success",
+      ),
+    );
     writeText.mockRestore();
   });
 

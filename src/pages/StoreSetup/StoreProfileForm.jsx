@@ -427,6 +427,20 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     // save the areas picked in the form. Existing stores use the separately
     // saved areas.
     const areaSlugsToSave = store ? savedAreaSlugs : form.areaSlugs;
+    // Existing stores save areas only through "Save areas" (it checks for
+    // products left in a removed area). Saving here would quietly keep the
+    // old areas while reporting success.
+    const areasChanged =
+      store &&
+      (form.areaSlugs.length !== savedAreaSlugs.length ||
+        form.areaSlugs.some((slug) => !savedAreaSlugs.includes(slug)));
+    if (areasChanged) {
+      setError(
+        'Your area changes aren\'t saved yet. Use "Save areas" on the Areas tab first.',
+      );
+      setProfileTab("areas");
+      return;
+    }
     if (!form.name.trim()) {
       setError("Please enter a store name.");
       setProfileTab("details");

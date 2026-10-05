@@ -391,7 +391,7 @@ describe("usePaymentFlow", () => {
     });
 
     await waitFor(() =>
-      expect(result.current.error).toMatch(/payment completed/i),
+      expect(result.current.error).toMatch(/previous payment went through/i),
     );
     expect(sessionStorage.getItem("wrhse.pending-payment.checkout")).toBeNull();
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();

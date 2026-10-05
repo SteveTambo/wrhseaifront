@@ -22,6 +22,7 @@ const STILL_CHECKING_MESSAGE =
  * @param {"checkout"|"donation"|"intent"} options.flow
  * @param {{ current: boolean }} options.submissionRef
  * @param {string} options.completedMessage shown when the earlier payment went through
+ * @param {() => void} [options.onCompleted] runs when the earlier payment went through, to clear what it paid for
  * @param {() => void} options.onDiscard resets the flow's state after an expired or failed payment
  * @param {(message: string) => void} options.setError for background checks
  * @param {(message: string) => void} [options.showError] for the pre-payment check; defaults to setError
@@ -41,8 +42,9 @@ export default function usePendingPaymentRecovery(options) {
      * @returns {boolean|"pending"}
      */
     (state, report) => {
-      const { completedMessage, onDiscard } = optionsRef.current;
+      const { completedMessage, onCompleted, onDiscard } = optionsRef.current;
       if (state === "completed") {
+        onCompleted?.();
         requestWalletBalanceRefresh();
         report(completedMessage);
         return false;

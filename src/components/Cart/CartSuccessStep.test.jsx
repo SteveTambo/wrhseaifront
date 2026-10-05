@@ -70,3 +70,61 @@ describe("CartSuccessStep when the ticket PDF can't be built", () => {
     expect(screen.getByRole("button", { name: "Done" })).toBeEnabled();
   });
 });
+
+describe("CartSuccessStep summary and actions", () => {
+  const paidOrder = {
+    paymentMethod: "USDC",
+    totals: { subtotal: 25, vat: 4, fee: 0.4, total: 29.4 },
+    items: [{ title: "Hoodie", eventStage: null }],
+    tickets: [],
+  };
+
+  it("shows the amount paid and a shortened Solscan link", () => {
+    render(
+      <CartSuccessStep
+        {...baseProps}
+        txSignature="4rtdcqoZeHpgNi7eXk2b9Lw3tPq8Zs1RmYv6NcJdA5uWfHxE2gKoP"
+        completedOrder={paidOrder}
+      />,
+    );
+    expect(screen.getByText("Amount paid").nextSibling).toHaveTextContent(
+      "$29.40 USDC",
+    );
+    const tx = screen.getByRole("link", { name: /4rtdcq…E2gKoP/ });
+    expect(tx).toHaveAttribute("href", expect.stringContaining("solscan"));
+    expect(tx).toHaveAttribute("target", "_blank");
+  });
+
+  it("makes Done the primary action, above the receipt download, for a product order", () => {
+    render(<CartSuccessStep {...baseProps} completedOrder={paidOrder} />);
+    const buttons = screen.getAllByRole("button").filter((b) => b.textContent);
+    const done = screen.getByRole("button", { name: "Done" });
+    expect(done).toHaveClass("paymentDoneBtn");
+    expect(buttons.indexOf(done)).toBeLessThan(
+      buttons.indexOf(
+        screen.getByRole("button", { name: /Download receipt copy/ }),
+      ),
+    );
+  });
+
+  it("makes the ticket download the primary action when there are tickets", () => {
+    render(
+      <CartSuccessStep
+        {...baseProps}
+        hasTickets
+        hasProducts={false}
+        completedOrder={{
+          ...paidOrder,
+          items: [{ title: "Pass", eventStage: "advance" }],
+          tickets: [{ code: "a" }, { code: "b" }],
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /Download 2 tickets/ }),
+    ).toHaveClass("paymentDoneBtn");
+    expect(screen.getByRole("button", { name: "Done" })).toHaveClass(
+      "paymentCancelBtn",
+    );
+  });
+});

@@ -730,6 +730,260 @@
   }
 }
 
+// ---- Payment success -------------------------------------------------
+// The badge draws itself (ring, then tick), then a halo and a burst play
+// once. Text and the details card rise in after it. Reduced motion skips
+// straight to the finished state.
+.paymentSuccess {
+  --success-badge: 84px;
+
+  > * {
+    animation: paymentSuccessRise var(--motion-duration-slow)
+      var(--motion-ease-out) both;
+  }
+
+  > .paymentSuccessTitle {
+    animation-delay: 380ms;
+  }
+
+  > .paymentSuccessLead {
+    animation-delay: 460ms;
+  }
+
+  > .paymentSuccessDetails {
+    animation-delay: 540ms;
+  }
+
+  > .MuiAlert-root,
+  > .MuiTypography-caption {
+    animation-delay: 620ms;
+  }
+}
+
+.paymentSuccessBadge {
+  position: relative;
+  width: var(--success-badge);
+  height: var(--success-badge);
+  margin: 6px 0 8px;
+  display: grid;
+  place-items: center;
+  animation: paymentSuccessPop 520ms var(--motion-ease-out) both !important;
+}
+
+.paymentSuccessMark {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    var(--color-payment-success-node) 0%,
+    var(--color-payment-success-surface-strong) 100%
+  );
+  box-shadow: 0 10px 28px var(--color-payment-success-border);
+  overflow: visible;
+}
+
+.paymentSuccessRing,
+.paymentSuccessTick {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paymentSuccessRing {
+  stroke-width: 2.5;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: paymentSuccessDraw 560ms var(--motion-ease-out) 120ms forwards;
+}
+
+.paymentSuccessTick {
+  stroke-width: 4;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: paymentSuccessDraw 320ms var(--motion-ease-out) 560ms forwards;
+}
+
+.paymentSuccessHalo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-payment-success-line);
+  opacity: 0;
+  animation: paymentSuccessHalo 900ms var(--motion-ease-out) 640ms both;
+}
+
+.paymentSuccessBurst {
+  position: absolute;
+  inset: 0;
+
+  span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--color-success);
+    opacity: 0;
+    animation: paymentSuccessBurst 700ms var(--motion-ease-out) 620ms both;
+
+    &:nth-child(even) {
+      width: 5px;
+      height: 5px;
+      margin: -2.5px 0 0 -2.5px;
+    }
+
+    // A little of the brand in the burst.
+    &:nth-child(4n + 2) {
+      background: var(--color-brand-orange);
+    }
+
+    &:nth-child(4n + 3) {
+      background: var(--color-primary);
+    }
+
+    &:nth-child(4n) {
+      background: var(--color-payment-success-line);
+    }
+  }
+}
+
+.paymentSuccessDetails {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border-light);
+  text-align: left;
+}
+
+.paymentSuccessRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 13px;
+
+  & + & {
+    border-top: 1px dashed var(--color-border);
+  }
+
+  dt {
+    color: var(--color-ink-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.paymentSuccessAmount {
+  font-size: 15px;
+  font-weight: 700 !important;
+}
+
+.paymentSuccessTx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--color-payment-link) !important;
+
+  svg {
+    font-size: 14px;
+  }
+}
+
+@keyframes paymentSuccessPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes paymentSuccessDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes paymentSuccessHalo {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes paymentSuccessBurst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--burst-angle)) translateY(0) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--burst-angle))
+      translateY(calc(var(--success-badge) * -0.72)) scale(1);
+  }
+}
+
+@keyframes paymentSuccessRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paymentSuccess > *,
+  .paymentSuccessBadge {
+    animation: none !important;
+  }
+
+  .paymentSuccessRing,
+  .paymentSuccessTick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .paymentSuccessHalo,
+  .paymentSuccessBurst {
+    display: none;
+  }
+}
+
 // Delivery fields two across so Pay stays above the fold on a laptop.
 // Spacing comes from `gap`.
 .deliveryFormGrid {

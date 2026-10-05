@@ -10,8 +10,35 @@ import {
   Link,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { paidAmountForOrder } from "../../lib/orderTotals";
+import { formatHbx, formatUsdc } from "../../lib/money";
+
+const BURST_DOTS = 8;
+
+// Ring and tick draw in, then a halo and a small burst. Decorative only;
+// the heading carries the meaning, and reduced motion shows the end state.
+function SuccessBadge() {
+  return (
+    <div className="paymentSuccessBadge" aria-hidden="true">
+      <span className="paymentSuccessHalo" />
+      <span className="paymentSuccessBurst">
+        {Array.from({ length: BURST_DOTS }, (_, i) => (
+          <span
+            key={i}
+            style={{ "--burst-angle": `${(360 / BURST_DOTS) * i}deg` }}
+          />
+        ))}
+      </span>
+      <svg className="paymentSuccessMark" viewBox="0 0 52 52">
+        <circle className="paymentSuccessRing" cx="26" cy="26" r="24" />
+        <path className="paymentSuccessTick" d="M15.5 27.5l7 7 14-15" />
+      </svg>
+    </div>
+  );
+}
 
 export default function CartSuccessStep({
   recordingOrder,
@@ -32,6 +59,19 @@ export default function CartSuccessStep({
   const includesTickets = Boolean(
     completedOrder?.items?.some((item) => item.eventStage),
   );
+  const doneButton = (className) => (
+    <Button
+      className={className}
+      onClick={handleClose}
+      disabled={recordingOrder || mustDownloadFirst}
+    >
+      {recordingOrder
+        ? "Finalising…"
+        : mustDownloadFirst
+          ? "Download to continue"
+          : "Done"}
+    </Button>
+  );
   return (
     <>
       <div className="paymentDialogHeader paymentDialogHeader--minimal">
@@ -48,6 +88,7 @@ export default function CartSuccessStep({
       </div>
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
         <Box
+          className="paymentSuccess"
           display="flex"
           flexDirection="column"
           alignItems="center"
@@ -55,13 +96,19 @@ export default function CartSuccessStep({
           py={1}
           gap={1.5}
         >
-          <CheckCircleOutlineIcon
-            sx={{ fontSize: 56, color: "success.main" }}
-          />
-          <Typography variant="h5" fontWeight={700}>
+          <SuccessBadge />
+          <Typography
+            variant="h5"
+            fontWeight={700}
+            className="paymentSuccessTitle"
+          >
             Payment Successful!
           </Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            className="paymentSuccessLead"
+          >
             {recordingOrder
               ? "Your payment is confirmed. We are sending your receipt to "
               : orderRecordFailed
@@ -69,24 +116,38 @@ export default function CartSuccessStep({
                 : "Your order has been confirmed. Your receipt was sent to "}
             <strong>{customer.email}.</strong>
           </Typography>
-          {txSignature && (
-            <Typography variant="caption" color="text.disabled">
-              Tx:{" "}
-              <Link
-                href={buildSolscanTxUrl(txSignature)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={txSignature}
-                underline="hover"
-                sx={{
-                  fontWeight: 600,
-                  color: "primary.main",
-                  "&:hover": { color: "primary.dark" },
-                }}
-              >
-                {txSignature.slice(0, 16)}…
-              </Link>
-            </Typography>
+          {(completedOrder?.totals || txSignature) && (
+            <dl className="paymentSuccessDetails">
+              {completedOrder?.totals && (
+                <div className="paymentSuccessRow">
+                  <dt>Amount paid</dt>
+                  <dd className="paymentSuccessAmount">
+                    {completedOrder.paymentMethod === "HBX"
+                      ? `${formatHbx(paidAmountForOrder(completedOrder))} HBX`
+                      : `$${formatUsdc(paidAmountForOrder(completedOrder))} USDC`}
+                  </dd>
+                </div>
+              )}
+              {txSignature && (
+                <div className="paymentSuccessRow">
+                  <dt>Transaction</dt>
+                  <dd>
+                    <Link
+                      href={buildSolscanTxUrl(txSignature)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={txSignature}
+                      underline="hover"
+                      className="paymentSuccessTx"
+                    >
+                      {txSignature.slice(0, 6)}…{txSignature.slice(-6)}
+                      <OpenInNewIcon aria-hidden="true" />
+                      <span className="srOnly"> (opens Solscan)</span>
+                    </Link>
+                  </dd>
+                </div>
+              )}
+            </dl>
           )}
           {orderRecordFailed && (
             // wrhseapi's payment settlement consumer saves paid orders from the
@@ -125,31 +186,30 @@ export default function CartSuccessStep({
         </Box>
       </DialogContent>
       <DialogActions className="paymentDialogActions paymentSuccessActions">
+        {/* One primary action, on top: the tickets when there are any
+            (they may be required before closing), otherwise Done. */}
         {hasTickets && (
-          <Button className="paymentDoneBtn" onClick={handleDownloadTickets}>
+          <Button
+            className="paymentDoneBtn"
+            onClick={handleDownloadTickets}
+            startIcon={<FileDownloadOutlinedIcon />}
+          >
             {completedOrder.tickets.length > 1
               ? `Download ${completedOrder.tickets.length} tickets`
               : "Download ticket"}
           </Button>
         )}
+        {!hasTickets && doneButton("paymentDoneBtn")}
         {hasProducts && (
-          <Button className="paymentCancelBtn" onClick={handleDownloadReceipt}>
+          <Button
+            className="paymentCancelBtn"
+            onClick={handleDownloadReceipt}
+            startIcon={<FileDownloadOutlinedIcon />}
+          >
             Download receipt copy
           </Button>
         )}
-        <Button
-          className={
-            hasTickets || completedOrder ? "paymentCancelBtn" : "paymentDoneBtn"
-          }
-          onClick={handleClose}
-          disabled={recordingOrder || mustDownloadFirst}
-        >
-          {recordingOrder
-            ? "Finalising…"
-            : mustDownloadFirst
-              ? "Download to continue"
-              : "Done"}
-        </Button>
+        {hasTickets && doneButton("paymentCancelBtn")}
       </DialogActions>
     </>
   );

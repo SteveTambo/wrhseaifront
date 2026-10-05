@@ -221,6 +221,27 @@ new username; one the account already has is accepted unchanged, because
 older clients send it back on every save and accounts from before the rule
 may not match it.
 
+##### Account deletion
+
+`DELETE /api/account/me` (password required) removes everything in one
+transaction, with nothing kept for audit: `lib/accountPurge.ts` deletes the
+store's catalog, orders, tickets, checkout snapshots, publication payments and
+reports against it; the audit events that name the account or its tenant
+(`AccountSecurityEvent`, `StoreAuditEvent`, `TicketEvent`, admin events about
+it, with the account's admin-actor records anonymised); and the mailing-list,
+contact, support-chat and reward rows matched by email or user id. The store,
+payment key and user then go, and the `User` and `Store` cascades take the
+reviews, shares, team links, conversations and scanner devices. The deletion
+writes no audit event of its own. A pending HBX reward claim blocks it (409
+`REWARD_CLAIM_PENDING`) until it settles.
+
+**When you add a table that holds an account's, email's or tenant's data,
+add it to `purgeAccountData`**; the test in `account.profile.test.ts` lists
+what must be touched. Out of the API's reach: images on Cloudinary, IVANA's
+payment records, on-chain transfers, and wallet-keyed bookkeeping with no link
+to an account (`Redemption`, `SupplierPayout`, `VatTransaction`). The
+storefront's Privacy page says so.
+
 ##### Tickets and collection
 
 Event purchases mint ticket codes. Merchants and their staff scan them at the

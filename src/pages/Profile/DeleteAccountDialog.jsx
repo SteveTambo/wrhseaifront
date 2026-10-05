@@ -41,8 +41,8 @@ export default function DeleteAccountDialog({
       </div>
 
       <p>
-        This permanently removes your account, store profile and payments key.
-        This action cannot be undone.
+        This permanently removes your account, your store with its products,
+        orders and tickets, and your payments key. This action cannot be undone.
       </p>
 
       {deleteAction.error && (

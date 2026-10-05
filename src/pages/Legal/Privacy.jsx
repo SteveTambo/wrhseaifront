@@ -2,7 +2,7 @@ import React from "react";
 import LegalLayout from "./LegalLayout";
 
 const Privacy = () => (
-  <LegalLayout title="Privacy Policy" updated="September 15, 2026">
+  <LegalLayout title="Privacy Policy" updated="October 5, 2026">
     <p className="legalIntro">
       This Privacy Policy explains what information WRHSE (operated by Habix
       Group) collects when you use our website and app, why we collect it, and
@@ -34,8 +34,20 @@ const Privacy = () => (
       </p>
       <p>
         <strong>Approximate location:</strong> we look up your country from your
-        IP address (via a third-party lookup service) purely to show the right
-        flag in the navigation bar. This isn't stored against your account.
+        IP address (via a third-party lookup service). It shows the right flag
+        in the navigation bar, decides which local stores, products and search
+        results you see, and tells checkout whether we deliver to you. Your
+        browser remembers the country for a while so it isn't looked up on every
+        visit; it is sent with those requests but isn't stored against your
+        account.
+      </p>
+      <p>
+        <strong>Mailing list:</strong> if you sign up to the newsletter (the
+        pop-up or the form in the footer), we keep your email address, any
+        interests you tick, where you signed up and when you agreed. If the
+        email matches a WRHSE account, the sign-up reward is recorded against
+        that account. To leave the list, email{" "}
+        <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
       <p>
         <strong>Cart data:</strong> the contents of your shopping cart are kept
@@ -51,6 +63,7 @@ const Privacy = () => (
         <li>To process orders and route them to the correct Store</li>
         <li>To verify wallet eligibility before a payment is processed</li>
         <li>To send order confirmations and account-related emails</li>
+        <li>To send the newsletter, only to people who signed up for it</li>
         <li>To respond to support requests submitted via Contact</li>
         <li>To prevent fraud and abuse of the Platform</li>
         <li>To find and fix errors that break the Platform</li>
@@ -115,7 +128,7 @@ const Privacy = () => (
       <p>
         We keep account and order data for as long as your account is active, or
         as needed to resolve disputes and comply with legal obligations. You can
-        request deletion of your account at any time. see Section 6.
+        request deletion of your account at any time; see Section 6.
       </p>
     </section>
 

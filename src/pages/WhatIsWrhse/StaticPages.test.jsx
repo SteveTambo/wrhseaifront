@@ -54,3 +54,34 @@ describe("static pages", () => {
     expect(observers[0].disconnect).toHaveBeenCalled();
   });
 });
+
+// What the legal pages promise has to match what the platform does.
+describe("legal page content", () => {
+  it("the Terms state the transaction fee and the annual public store fee", () => {
+    page(<Terms />);
+    expect(screen.getByText(/1\.6% transaction fee/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/150 USDC annual public store fee/),
+    ).toHaveTextContent(
+      /within a year you have already paid for costs nothing more/,
+    );
+  });
+
+  it("the Privacy Policy covers the mailing list the sign-up forms link to", () => {
+    page(<Privacy />);
+    expect(
+      screen.getByText(/if you sign up to the newsletter/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/decides which local stores/)).toBeInTheDocument();
+  });
+
+  it("the EULA links the other policies inside the app", () => {
+    page(<Eula />);
+    expect(
+      screen.getByRole("link", { name: "Terms of Service" }),
+    ).toHaveAttribute("href", "/terms");
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privacy");
+  });
+});

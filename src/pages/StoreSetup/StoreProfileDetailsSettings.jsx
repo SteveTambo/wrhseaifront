@@ -3,6 +3,7 @@ import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import React from "react";
+import { showToast } from "../../lib/toastStore";
 import {
   Button,
   FormControl,
@@ -136,7 +137,21 @@ export default function StoreProfileDetailsSettings({
                   variant="outlined"
                   startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
                   onClick={() =>
-                    navigator.clipboard?.writeText(privateStoreUrl)
+                    // Clipboard access can be missing or refused (insecure
+                    // origin, permissions), so say what happened either way.
+                    Promise.resolve()
+                      .then(() =>
+                        navigator.clipboard.writeText(privateStoreUrl),
+                      )
+                      .then(
+                        () =>
+                          showToast("Private store link copied.", "success"),
+                        () =>
+                          showToast(
+                            "Couldn't copy the link. Select it and copy it instead.",
+                            "error",
+                          ),
+                      )
                   }
                 >
                   Copy

@@ -1,0 +1,2197 @@
+# WRHSE stack code documentation
+
+Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
+
+Generated 2026-10-05 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+
+## Contents
+
+- [Architecture](#architecture)
+  - [WRHSE API: architecture](#wrhse-api-architecture)
+- [Operations, rollback and recovery](#operations-rollback-and-recovery)
+  - [WRHSE API: operations](#wrhse-api-operations)
+- [Code specs](#code-specs)
+  - [WRHSE API: API spec](#wrhse-api-api-spec)
+  - [Storefront (wrhseclient): code spec](#storefront-wrhseclient-code-spec)
+  - [Admin (wrhseadmin): code spec](#admin-wrhseadmin-code-spec)
+  - [IVANA: payment contract v2](#ivana-payment-contract-v2)
+- [Security](#security)
+  - [WRHSE API: security hardening](#wrhse-api-security-hardening)
+- [Repository guides](#repository-guides)
+  - [Storefront (wrhseclient)](#storefront-wrhseclient)
+  - [WRHSE API (wrhseapi)](#wrhse-api-wrhseapi)
+  - [Admin (wrhseadmin)](#admin-wrhseadmin)
+  - [IVANA payments server (ivanaservertenant)](#ivana-payments-server-ivanaservertenant)
+  - [IVANA: testing](#ivana-testing)
+  - [IVANA checkout SDK (@habix/ivana-checkout)](#ivana-checkout-sdk-habixivana-checkout)
+
+---
+
+## Architecture
+
+### WRHSE API: architecture
+
+_Source: `merchantwrhse/wrhseapi/docs/ARCHITECTURE.md`_
+
+### WRHSE architecture
+
+How the WRHSE stack fits together: what runs where, who owns which data, and
+how a payment, an order and a ticket move between the pieces. For deploys,
+rollbacks and incident runbooks see [OPERATIONS.md](OPERATIONS.md); for the
+API's internals see [API-SPEC.md](API-SPEC.md).
+
+#### Components
+
+| Component                       | Repo (GitHub)                   | Local checkout                               | Runs on                                                | Address                                    |
+| ------------------------------- | ------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| Storefront and merchant console | `SteveTambo/wrhseaifront`       | `wrhseclient`                                | Cloudflare Worker `wrhseaifront` (SSR + static assets) | https://www.wrhse.top                      |
+| Android app                     | same repo, `android/`           | `wrhseclient`                                | Capacitor APK, served from the storefront              | https://www.wrhse.top/downloads/wrhse.apk  |
+| Commerce API                    | `SteveTambo/wrhseaiback`        | `wrhseapi`                                   | Render web service, Node 22                            | https://api.wrhse.top                      |
+| WRHSE database                  | —                               | —                                            | Neon Postgres                                          | `DATABASE_URL` on the API                  |
+| Operator admin (BigB)           | `SteveTambo/bigbwrhse`          | `wrhseadmin`                                 | Cloudflare Worker `bigbwrhse` (static SPA)             | https://bigb.wrhse.top                     |
+| IVANA payments service          | `ivanaservertenant`             | `C:\Projects\ivanaservertenant`              | Render web service                                     | https://ivanaservertenant.onrender.com/api |
+| IVANA merchant dashboard        | `ivanaueyetenantdashboard`      | `C:\DASHBOARDIVANA\ivanaueyetenantdashboard` | Cloudflare Worker (static SPA)                         | https://ivanabeta.habixgroup.top           |
+| IVANA Checkout SDK              | `SteveTambo/ivana-checkout-sdk` | `C:\Projects\ivana-checkout-sdk`             | npm `@habix/ivana-checkout`                            | —                                          |
+
+IVANA is a separate product with its own database. WRHSE depends on it for
+every payment but owns none of its data; its own operating documents live in
+its repository (`scripts/PAYMENT_CONTRACT_V2.md`).
+
+Supporting services: Resend (email), Sentry (errors, separate Node and React
+projects), Cloudinary (product images, uploaded from the browser), and a
+Solana RPC (mainnet) used by browsers and IVANA.
+
+```
+ Buyer / merchant browser ──► www.wrhse.top (Worker: static pages first, SSR for the rest)
+        │      │
+        │      └── signs and broadcasts the payment ──► Solana mainnet
+        │
+        ├──► api.wrhse.top (wrhseapi) ──► Neon Postgres
+        │          │  ▲
+        │          │  └── settlement webhook (HMAC) ◄── IVANA
+        │          └──► IVANA: create intent, verify, settlement feed, rewards
+        │
+        └──► IVANA: build-payment-transaction, verify-payment (intent-scoped, no cookies)
+
+ Operator ──► bigb.wrhse.top (BigB) ──► api.wrhse.top /api/admin/*
+```
+
+##### Domain rule
+
+The storefront and the API must share a registrable domain (`wrhse.top`).
+The session is an httpOnly cookie set by `api.wrhse.top`; on another domain it
+becomes a third-party cookie, which iOS Safari and the Android WebView block,
+so every signed-in request fails on mobile only. Any domain change must move
+both together. IVANA can stay on `onrender.com` because its browser-facing
+routes are scoped by intent ID and send no cookies.
+
+#### Data ownership
+
+| Data                                                      | Owner                              | Notes                                                                  |
+| --------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------- |
+| Accounts, sessions, teams                                 | wrhseapi                           | Email OTP login; `tokenVersion` ends other sessions on password change |
+| Stores, areas, categories, products, stock                | wrhseapi                           | Every catalog row carries a `tenantSlug`                               |
+| Checkouts (`CheckoutSnapshot`), orders, tickets           | wrhseapi                           | One order per payment intent, enforced by unique keys                  |
+| Merchant tenant API keys                                  | wrhseapi                           | Encrypted with `PAYMENT_KEY_ENCRYPTION_KEYS`; never sent to a browser  |
+| Payment intents, on-chain verification, settlement events | IVANA                              | Source of truth for "was this paid"                                    |
+| Treasury, VAT and fee wallets, mint config                | IVANA                              | Set per tenant in the IVANA dashboard                                  |
+| Reward points                                             | wrhseapi                           | Converted to HBX by IVANA, which alone holds the rewards balance       |
+| Funds                                                     | The buyer's and merchant's wallets | WRHSE is non-custodial: it never signs or holds a payment              |
+
+#### Core flows
+
+##### Checkout (purchase or donation)
+
+1. The cart posts product IDs and quantities to `POST /api/webthree/create-payment-intent`
+   with an idempotency key. The API prices the cart from its own catalog
+   (`lib/checkoutLineItems.ts`), resolves the single owning tenant, saves a
+   `CheckoutSnapshot`, and creates the intent on IVANA under that merchant's
+   own key. It returns the intent ID and a `checkoutToken`.
+2. The browser asks IVANA to build the unsigned transaction, the buyer's wallet
+   signs it, and the browser broadcasts it to Solana
+   (`src/lib/signSendConfirm.js` in the storefront).
+3. IVANA verifies the confirmed transaction leg by leg.
+4. The browser calls `POST /api/orders` with the checkout token. The API asks
+   IVANA whether the intent completed for the right amount
+   (`lib/verifyPaidIntent.ts`), then records the order, decrements stock, mints
+   tickets and queues emails in one transaction.
+
+If the browser dies after paying, two paths still make the order:
+
+- **Client recovery:** the storefront keeps the pending payment locally and
+  re-verifies it on the next visit (`src/hooks/usePendingPaymentRecovery.js`).
+- **Settlement:** IVANA records a `payment.completed` event in the same
+  transaction as the completion and pushes it to
+  `POST /api/webthree/settlement-webhook` (HMAC-signed). As a fallback the API
+  polls each tenant's event feed (`lib/paymentSettlementConsumer.ts`). Both
+  call `applySettlementEvent`, which checks the event against the saved
+  checkout and creates the order through the same path as step 4.
+
+Whichever path arrives first creates the order; the others find it already
+exists (`Order.externalOrderId` and `Order.checkoutIntentId` are unique).
+
+##### Store publication fee
+
+A public store pays 150 USDC a year through a separate intent on WRHSE's own
+IVANA tenant (`WRHSE_IVANA_TENANT_API_KEY`). The merchant pays in the console,
+then the store save (`PUT /api/stores/me`) or renewal
+(`POST /api/stores/me/publication-renewal`) records it. A payment never makes
+a store public on its own: publication still needs an operator's review. A
+daily sweep takes lapsed stores off the marketplace (`lib/publicationLapse.ts`).
+
+##### Tickets and collection
+
+Event purchases mint ticket codes. Merchants and their staff scan them at the
+door (`POST /api/tickets/:code/redeem`); a conditional update means two doors
+can't both admit one ticket, and a scan ID tells a resent scan from a second
+scan. Physical orders are collected with a collection code
+(`POST /api/orders/collect/:code`) the same way.
+
+##### Rewards
+
+Accounts earn points from sign-up (`lib/signupRewards.ts`), joining the
+mailing list (`lib/newsletter.ts`) and operator awards in BigB. A claim
+converts points to HBX through IVANA's rewards service
+(`IVANA_REWARDS_URL`, `IVANA_REWARDS_SERVICE_KEY`); claims are keyed by
+signature and claim ID so a retry can't pay twice.
+
+#### Background work in the API
+
+Started in `app.ts` when the server starts, stopped on shutdown:
+
+| Job                     | File                               | Interval                                           | Purpose                                                                  |
+| ----------------------- | ---------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
+| Settlement consumer     | `lib/paymentSettlementConsumer.ts` | 1 min with events, 15 min idle, backoff on failure | Fallback for the settlement webhook                                      |
+| Order email worker      | `lib/orderEmailOutbox.ts`          | Continuous, leased jobs                            | Sends order and ticket emails; up to 8 attempts within 23 h              |
+| Publication lapse sweep | `lib/publicationLapse.ts`          | Daily                                              | Makes stores whose fee lapsed private                                    |
+| Keep-alive ping         | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                             | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set |
+| Database recovery       | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff            | Reconnects after Neon suspends or drops                                  |
+
+Neon suspends compute after 5 minutes idle and the plan has a compute budget,
+so anything that queries the database more often than that keeps it awake.
+`GET /health` never touches the database; `GET /health/db` does.
+
+#### Trust boundaries
+
+- **Browser → API:** cookie session for accounts; public routes are
+  rate-limited (`lib/rateLimit.ts`); CORS accepts exact origins only.
+- **Browser → IVANA:** intent-scoped, no credentials. The intent ID is the
+  only thing the browser holds.
+- **API → IVANA:** the merchant's tenant key (per store) or WRHSE's own key
+  (publication fees), server-side only.
+- **IVANA → API:** the settlement webhook, verified with
+  `SETTLEMENT_WEBHOOK_SECRET` (timestamped HMAC-SHA256); service routes use
+  `SERVICE_API_TOKEN`.
+- **Operators:** `isAdmin` is re-read from the database on every request and
+  can only be granted with database credentials (`scripts/grant-admin.ts`).
+
+#### Environments
+
+There is one production environment. Local development runs the storefront
+(`:5173`), the API (`:1337`) and IVANA (`:1338`). **A local `.env` can point at
+the production Neon database and IVANA on mainnet**; check `DATABASE_URL` and
+`PAYMENTS_API_URL` before running scripts or tests that write. The
+`test:*:db` lifecycle scripts create real rows and must only run against a
+scratch database.
+
+---
+
+## Operations, rollback and recovery
+
+### WRHSE API: operations
+
+_Source: `merchantwrhse/wrhseapi/docs/OPERATIONS.md`_
+
+### WRHSE operations: deploy, rollback and recovery
+
+The production runbook for the WRHSE stack. Read
+[ARCHITECTURE.md](ARCHITECTURE.md) first for what each piece does.
+
+Commands are PowerShell unless marked otherwise. Never paste a secret value
+into a ticket, chat or commit; this document names variables, never values.
+
+#### 1. How each piece deploys
+
+| Piece                      | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                  | Where to watch                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Storefront (`wrhseclient`) | Push to `main` (Cloudflare Workers Builds), or `npm run deploy` from a logged-in shell                                                                                                                    | `npm run deploy`: lint, typecheck, style lint, tests with coverage, dependency audit, build, catalog generation, header and bundle checks, then `wrangler deploy`                     | Cloudflare → Workers → `wrhseaifront` → Deployments |
+| Android APK                | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                           | —                                                   |
+| API (`wrhseapi`)           | Push to `main`; Render auto-deploys **after CI passes**                                                                                                                                                   | GitHub Actions `ci.yml`: typecheck, strict checkout typecheck, unit tests, database lifecycle tests against a throwaway Postgres (with migrations applied), dependency audit          | Render dashboard → the API service → Events         |
+| Database schema            | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                              | `npx prisma migrate status`                         |
+| BigB (`wrhseadmin`)        | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing | Cloudflare → Workers → `bigbwrhse`                  |
+| IVANA and its dashboard    | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                     | —                                                   |
+
+##### Release order
+
+1. **Database migration first**, if the change has one (section 3).
+2. **API**, once the migration is applied. Wait for Render to report the
+   deploy live.
+3. **Storefront and BigB**, after the API they depend on is live.
+4. **Android APK** last, and only when the storefront change needs a native
+   update. Installed apps keep their old build until the user updates, so API
+   changes must stay compatible with the oldest APK still in use.
+
+Changes should be backward compatible across one release, so any one piece can
+ship or roll back without the others. When that isn't possible, the change
+must say so in its commit message and in this section.
+
+##### Verify a deploy
+
+```powershell
+curl.exe -s https://api.wrhse.top/health
+```
+
+`ok` means the API process is up; it doesn't touch the database. Use
+`/health/db` only when you need to check the database, since every call wakes
+Neon.
+
+For a Worker, compare the bundle the build produced with what is served:
+
+```powershell
+Select-String -Path dist\index.html -Pattern 'assets/index-[^"]+\.js' | ForEach-Object { $_.Matches.Value }
+```
+
+```powershell
+(curl.exe -s https://www.wrhse.top/) -match 'assets/index-[^"]+\.js' | Out-Null; $Matches[0]
+```
+
+Then watch Sentry (storefront and API projects) for new errors for 15
+minutes.
+
+#### 2. Rollback
+
+Roll back first, investigate second. Every rollback below is followed by a
+revert commit on `main`; otherwise the next push redeploys the bad change.
+
+##### Storefront or BigB (Cloudflare Workers)
+
+From the repo's folder:
+
+```powershell
+npx wrangler deployments list
+```
+
+```powershell
+npx wrangler rollback <version-id> --message "Roll back <reason>"
+```
+
+Or in the Cloudflare dashboard: Workers → the Worker → Deployments → pick the
+last good version → Rollback. A version includes its static assets, so the
+prerendered pages and sitemap roll back with the code. The pages then show the
+catalog as of that build; anything newer is still rendered by the Worker on
+request.
+
+Then revert on `main`:
+
+```powershell
+git revert <bad-commit>
+```
+
+```powershell
+git push origin main
+```
+
+##### API (Render)
+
+In the Render dashboard: the API service → Events → the last good deploy →
+**Rollback**. Environment variables are not part of a deploy and do not roll
+back; if the incident came from a variable change, change it back by hand.
+Then push a revert commit so the next deploy doesn't bring the change back.
+
+**Builds the API must never roll back below**, because data written since then
+needs them:
+
+- Checkout tokens: once `CHECKOUT_SIGNING_MODE=dedicated` is set, older builds
+  can't verify v2 tokens (see [HARDENING-ROLLOUT.md](../HARDENING-ROLLOUT.md)).
+- Payment-key encryption: builds before `PAYMENT_KEY_ENCRYPTION_KEYS` can't
+  read the stored merchant keys, so every checkout would fail.
+- Schema: migrations are additive, so an older build normally runs on a newer
+  schema. If a migration since that build made a column required or removed
+  one, the older build can fail on it; read the migrations in between before
+  rolling back across them.
+
+##### Database schema
+
+Prisma has no down migrations, and WRHSE does not roll a schema back. To undo
+a migration, write a new one that reverses it, and apply it like any other.
+Because migrations are applied before code and are additive, rolling the API
+back does not require touching the schema.
+
+##### Android
+
+A published APK can't be pulled from devices. Replace
+`public/downloads/wrhse.apk` with the previous good build and redeploy the
+storefront so new downloads get it; keep the API compatible with the bad build
+until its users update.
+
+#### 3. Database migrations
+
+```powershell
+npx prisma migrate status
+```
+
+```powershell
+npx prisma migrate deploy
+```
+
+- Run them from `wrhseapi` with `DATABASE_URL` (or `DIRECT_DATABASE_URL`,
+  which the CLI prefers) pointing at the production database. Check which
+  database it is before running anything.
+- **Never** run `prisma migrate dev`, `migrate reset` or `db push` against
+  production: they can reset or drop data.
+- Apply the migration **before** pushing the code that needs it.
+- Write migrations to be additive (new tables, new nullable columns, new
+  indexes, widened enums). To remove or rename something: ship code that no
+  longer uses it, then remove it in a later migration.
+- Take a Neon branch or note the restore point (section 4) before any
+  migration that rewrites or deletes data.
+
+#### 4. Backups and restore (Neon)
+
+Neon keeps a history of the database that can be restored to an earlier point
+in time. How far back depends on the project's plan: check **history
+retention** in the Neon console before you need it, and record it here.
+
+**Inspect without risk:** create a branch at a timestamp before the incident
+(Neon console → Branches → Create branch → point in time) and query it. This
+doesn't touch production.
+
+**Recover a few rows:** copy them from that branch into production with SQL,
+inside a transaction, after checking they don't conflict with newer rows.
+
+**Restore the whole database** only when the damage is too wide to repair row
+by row, and expect to lose every write after the restore point. Then:
+
+1. Tell merchants, and keep the window short. WRHSE has no switch to pause
+   checkout, so payments made while the database is moving are recovered in
+   step 4 like any other payment after the restore point.
+2. Restore the main branch to the chosen point in the Neon console.
+3. Restart the API so connections are fresh.
+4. **Rebuild orders paid after the restore point.** IVANA keeps every
+   settlement event. The restored `PaymentEventCursor` rows point at older
+   events, so the settlement consumer replays everything since then, and
+   acknowledging an event a second time is harmless. Replay recreates an order
+   only when its `CheckoutSnapshot` survived the restore. For checkouts created
+   after the restore point the snapshot is gone, and those payments appear in
+   BigB → Payment Resolution for an operator to recover.
+5. Accounts, stores and products changed after the restore point are lost;
+   merchants must redo those edits. The store audit trail on the branch shows
+   what changed.
+
+#### 5. Incident runbooks
+
+##### The API is down or returning 5xx
+
+1. `curl.exe -s https://api.wrhse.top/health`. No `ok`: Render → Events and
+   Logs. A crash at startup is usually a missing or malformed variable; the
+   API refuses to start without its signing and encryption keys.
+2. `ok` but requests fail: check `/health/db`. If the database is
+   unreachable, the API retries on its own (`lib/databaseRecovery.ts`); check
+   Neon's status and whether the compute budget is exhausted.
+3. If a deploy caused it, roll back (section 2).
+
+##### The storefront is down or blank
+
+1. `curl.exe -sI https://www.wrhse.top/` and look at the `server` header. A
+   Cloudflare error page means the Worker; anything else means DNS or the
+   custom domain.
+2. Roll back the Worker (section 2).
+3. A blank page with a working API usually means a JavaScript error: check
+   Sentry's React project.
+
+##### Payments succeed but no order appears
+
+1. In BigB → Payment Resolution, look for the intent. Unacknowledged
+   settlements and hanging intents are listed there.
+2. **Retry** applies the settlement again; **Create order** builds the order
+   from the stored checkout. Both are idempotent.
+3. Check that IVANA's webhook reaches WRHSE: both services must have the same
+   `SETTLEMENT_WEBHOOK_SECRET`. A mismatch makes every push fail with 401;
+   orders then arrive only through the slower fallback poll.
+4. Never ask a buyer who paid to pay again. Verify the payment on Solscan and
+   recover the order.
+
+##### A settlement event keeps failing
+
+The fallback poller treats a checkout conflict or a refused order as
+permanent. After 3 failures in a row it moves past the event **without
+acknowledging it**, and logs an error (Sentry). The event stays
+unacknowledged in IVANA, so it stays in Payment Resolution. Fix the cause
+(often the checkout's amount or reference doesn't match), then use Retry or
+Create order there. Database and network failures never park an event.
+
+##### Order emails aren't arriving
+
+Emails go through the outbox (`OrderEmailOutbox`): up to 8 attempts within
+23 hours, then the job is marked `FAILED`. Check `RESEND_API_KEY`,
+`EMAIL_FROM` and Resend's dashboard. Buyers can still get their receipt and
+tickets from the checkout page and the order verify link.
+
+##### The database is waking too often or out of compute
+
+See the keep-alive notes in ARCHITECTURE.md. Look for a new poll or health
+check that queries the database more often than every 5 minutes, and check
+whether `KEEP_DB_WARM` is set.
+
+##### A secret leaked
+
+Rotate it (section 6), then check Sentry and Render logs for misuse from the
+time of the leak.
+
+#### 6. Secrets and rotation
+
+All live in the Render service's environment unless noted. Rotating any of
+them means a redeploy or restart.
+
+| Variable                                                   | Rotating it                                                                                                                              | How                                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JWT_SECRET_KEY`                                           | Signs everyone out. While `CHECKOUT_SIGNING_MODE` is `legacy` it also signs checkout tokens, so pending checkouts would lose their token | Move to `dedicated` signing first (HARDENING-ROLLOUT.md), then replace                                                                           |
+| `CHECKOUT_SIGNING_KEY`                                     | Pending checkout tokens must keep verifying                                                                                              | Move the old value to `CHECKOUT_SIGNING_PREVIOUS_KEY`, set the new one                                                                           |
+| `PAYMENT_KEY_ENCRYPTION_KEYS`, `PAYMENT_KEY_ACTIVE_KEY_ID` | Losing a key loses access to every merchant key encrypted with it                                                                        | Add a new key to the keyring, switch the active ID, rerun `scripts/encrypt-payment-keys.ts`; keep old keys while any backup holds old ciphertext |
+| `REWARD_EMAIL_HASH_SECRET`                                 | Must stay stable: the reward ledger finds accounts by this hash                                                                          | Don't rotate without re-keying (`npm run rewards:rehash-identities`); read that script first                                                     |
+| `SETTLEMENT_WEBHOOK_SECRET`                                | Must match IVANA's value                                                                                                                 | Change both services together; in between, pushes fail and the poll covers                                                                       |
+| `SERVICE_API_TOKEN`                                        | Service-to-service routes                                                                                                                | Change here and in the calling service together                                                                                                  |
+| `WRHSE_IVANA_TENANT_API_KEY`                               | WRHSE's own IVANA tenant, used for publication fees                                                                                      | Rotate in the IVANA dashboard, then update here                                                                                                  |
+| `IVANA_REWARDS_SERVICE_KEY`                                | Reward claims                                                                                                                            | Change on both services together                                                                                                                 |
+| `RESEND_API_KEY`                                           | Email delivery                                                                                                                           | Create a new key in Resend, replace, revoke the old one                                                                                          |
+| `DATABASE_URL`, `DIRECT_DATABASE_URL`                      | Database access                                                                                                                          | Reset the role's password in Neon, update both                                                                                                   |
+| `SENTRY_DSN`                                               | Error reporting only                                                                                                                     | Replace                                                                                                                                          |
+
+The storefront and BigB have no runtime secrets. Their `VITE_*` values are
+public and built into the bundle; they live in each repo's `.env.production`
+and change only with a rebuild.
+
+Merchant tenant keys belong to the merchants: a merchant rotates theirs in the
+IVANA dashboard and saves the new one in the WRHSE console.
+
+#### 7. Before a risky change
+
+- Note the current Cloudflare version IDs and the Render deploy you would roll
+  back to.
+- Take a Neon branch if the change writes or migrates data.
+- Ship during low traffic, and tell merchants with events that day.
+- Know which of the "never roll back below" rules in section 2 the change
+  adds to, and update that list.
+
+---
+
+## Code specs
+
+### WRHSE API: API spec
+
+_Source: `merchantwrhse/wrhseapi/docs/API-SPEC.md`_
+
+### wrhseapi code specification
+
+How the API is built and the rules its code follows. For where it sits in the
+stack see [ARCHITECTURE.md](ARCHITECTURE.md); for running it in production see
+[OPERATIONS.md](OPERATIONS.md); for security controls see
+[SECURITY-HARDENING.md](../SECURITY-HARDENING.md).
+
+#### Stack
+
+Express 5 and Prisma 7 (with the `@prisma/adapter-pg` driver, pool of 10) on
+Neon Postgres, written in TypeScript and run directly through `tsx` on
+Node 22. No build step: `npm start` runs `app.ts`.
+
+#### Layout
+
+| Path                                         | Contents                                                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `app.ts`                                     | Entry point: proxy trust, helmet, CORS, CSRF, rate limits, route mounting, error handler, background jobs, graceful shutdown |
+| `routes/`                                    | One router per resource; each route lists its middleware and its zod schema                                                  |
+| `controllers/`                               | Request handlers. Thin where possible                                                                                        |
+| `lib/`                                       | Business logic, kept out of controllers so it can be unit-tested                                                             |
+| `middleware/`                                | Authentication, tenant scoping, validation, caching                                                                          |
+| `prisma/schema.prisma`, `prisma/migrations/` | 38 models and their migration history                                                                                        |
+| `scripts/`                                   | Operational scripts (grant admin, encrypt keys, re-key rewards, seeds) and database lifecycle tests                          |
+
+#### Routes
+
+Everything is under `/api`. Write routes need a signed-in account unless
+noted.
+
+| Prefix                                                               | Purpose                                                                                                            | Access                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| `/auth`                                                              | Sign-up, OTP login, password reset, admin login                                                                    | Public, rate-limited                               |
+| `/account`                                                           | Profile, password, rewards check and claim, team members                                                           | Account                                            |
+| `/products`, `/categories`, `/sub-categories`, `/areas`              | Catalog. Reads public; writes scoped to the merchant's tenant                                                      | Public reads; merchant writes                      |
+| `/stores`                                                            | Store directory and pages; the merchant's own store, publication renewal                                           | Public reads; merchant writes                      |
+| `/webthree`                                                          | Payment intents, publication-fee intents, the merchant's IVANA key, the settlement webhook                         | Public intent creation; merchant key; HMAC webhook |
+| `/orders`                                                            | Record a paid order (public, needs proof of payment), merchant order list, delivery, collection, oversold handling | Mixed                                              |
+| `/tickets`                                                           | Ticket lists, door scanning (redeem, admit, undo), archiving                                                       | Merchant and staff                                 |
+| `/analytics`                                                         | Merchant sales and journey analytics                                                                               | Merchant                                           |
+| `/merchant-messages`                                                 | Buyer–merchant conversations                                                                                       | Account                                            |
+| `/support`                                                           | Live support chat for visitors                                                                                     | Public, rate-limited                               |
+| `/assistant`                                                         | Buyer and merchant assistants                                                                                      | Public / merchant                                  |
+| `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                               |
+| `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
+| `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
+
+`GET /health` (liveness, no database) and `GET /health/db` (readiness) sit
+outside `/api`.
+
+#### Middleware
+
+| Middleware                         | Rule                                                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `verifyToken`                      | Reads the httpOnly cookie JWT (HS256 pinned) and checks the account's current `tokenVersion`, so a password change ends other sessions |
+| `requireAdmin`, `requireStaffRole` | Re-read the role from the database on every request; answer 404 rather than 403                                                        |
+| `accountTenantScope`               | Resolves the signed-in merchant's tenant from `TenantPaymentConfig`; creates are forced onto it                                        |
+| `teamTenantScope`                  | Lets assigned staff read another merchant's data for their assigned operations; never used on write routes                             |
+| `scanTenantScope`                  | Tenant scope for ticket and collection scans by the merchant or assigned staff                                                         |
+| `csrfProtection`                   | Rejects unsafe requests from origins outside the allow-list, including bodyless POSTs                                                  |
+| `serviceToken`                     | Constant-time shared-secret check for service routes                                                                                   |
+| `validate`                         | zod validation of the body or query; answers 400 with field details                                                                    |
+| `publicCache`                      | `Cache-Control` on public GETs                                                                                                         |
+
+#### Conventions
+
+- **Errors.** Throw or pass `AppError(message, { statusCode, code })`
+  (`lib/errors.ts`). The handler answers
+  `{ "error": { "code", "message", "details"? } }`. 5xx messages are not
+  exposed. Every error is logged with the request ID, and `console.error`
+  reaches Sentry.
+- **Another tenant's row is a 404**, never a 403, so IDs can't be probed
+  (`lib/tenantOwnership.ts`).
+- **Prices come from the database**, never from a client
+  (`lib/checkoutLineItems.ts`).
+- **Every store write records an audit event in the same transaction**
+  (`lib/storeAudit.ts`). Admin actions write `AdminAuditEvent`; account
+  security events write `AccountSecurityEvent`.
+- **Money** is USDC. Prices and order totals are `Decimal(12, 2)` columns;
+  a checkout's amount is held in integer cents (`CheckoutSnapshot.amountCents`).
+- **Public reads** are paged: `?pageSize=` is capped at 200 and `?sort=` is
+  allow-listed (`lib/listQuery.ts`); products page by `?cursor=<id>`.
+- **No polling or health check may query the database more often than every
+  5 minutes** without a reason, because Neon would never suspend.
+
+#### Idempotency
+
+Every write that moves money, stock, tickets or points must be safe to repeat.
+
+| Write                                                    | How a repeat is made harmless                                                                                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Create payment intent, publication-fee intent            | Client idempotency key, passed through to IVANA; IVANA's reply is checked against the original reference                        |
+| Record order (`POST /orders`, webhook, poller, operator) | Unique `Order.externalOrderId` and `Order.checkoutIntentId`: a repeat returns the existing order                                |
+| Order and ticket emails                                  | Unique `(orderId, kind)` outbox rows; leased delivery; the provider gets a stable idempotency key                               |
+| Settlement events                                        | Applying an event is idempotent through the order keys; re-acknowledging is harmless on IVANA                                   |
+| Store publication (`PUT /stores/me`), renewal            | A repeat with the already-applied intent returns the committed store; a fee intent can be used once (`StorePublicationPayment`) |
+| Products, categories, subcategories, contact messages    | Unique `idempotencyKey` column                                                                                                  |
+| Support and merchant messages                            | Unique client message ID per chat or conversation                                                                               |
+| Ticket redeem and admit, order collection                | Conditional update on status plus a scan ID that tells a resend from a second scan                                              |
+| Reward claim                                             | Unique claim ID and signature                                                                                                   |
+| Mailing-list reward, sign-up reward                      | Conditional update, granted once per email                                                                                      |
+| Admin reward award                                       | Optional idempotency key stored in the award's audit event; checked inside a Serializable transaction                           |
+| Reviews, reports, team invites, conversations            | Unique constraints on the natural key                                                                                           |
+| Service bookkeeping rows                                 | Unique `signature`; duplicates answer 409                                                                                       |
+
+A new write route needs one of these, and a test that sends it twice.
+
+#### Self-healing
+
+| Failure                                 | What recovers it                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| Buyer's page dies after paying          | Settlement webhook, then the fallback poller, rebuild the order from `CheckoutSnapshot` |
+| Email provider down                     | Outbox retries with backoff for up to 23 hours                                          |
+| Worker crashes mid-email                | The job's 60-second lease expires and another worker takes it                           |
+| Database connection lost                | `lib/databaseRecovery.ts` retries with backoff; other errors still surface              |
+| A settlement event that can never apply | Parked after 3 permanent failures, left unacknowledged for Payment Resolution           |
+| Publication fee lapses                  | Daily sweep makes the store private and emails the owner                                |
+| Deploy or restart                       | Graceful shutdown stops new work, drains requests and closes the pool within 20 s       |
+
+#### Data model
+
+38 models, by area:
+
+- **Accounts and access:** `User`, `TeamMember`, `ScannerDevice`,
+  `AccountSecurityEvent`, `AdminAuditEvent`
+- **Catalog:** `Area`, `Store`, `StorePublicationPayment`, `Category`,
+  `SubCategory`, `Product`, `ProductReview`, `ProductShare`, `StoreAuditEvent`
+- **Checkout and orders:** `CheckoutSnapshot`, `Order`, `OrderEmailOutbox`,
+  `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`
+- **Payment bookkeeping:** `Redemption`, `SupplierPayout`, `VatTransaction`,
+  `Winner`
+- **Rewards:** `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`
+- **Messaging and support:** `MerchantConversation`, `MerchantMessage`,
+  `MerchantConversationRead`, `SupportChat`, `SupportMessage`,
+  `ContactMessage`, `NewsletterSubscriber`, `Report`
+- **Assistant:** `AssistantKnowledgeEntry`, `AssistantMiss`
+
+`prisma/schema.prisma` is the reference; its comments explain each
+constraint.
+
+#### Configuration
+
+Every variable is listed with notes in [`.env.example`](../.env.example).
+Startup refuses to run without the checkout signing key and a valid
+payment-key keyring. Secrets and how to rotate them are in OPERATIONS.md
+section 6.
+
+#### Testing
+
+| Command                      | What it covers                                                          | Needs                                                  |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------ |
+| `npm test`                   | Unit and HTTP tests for `lib`, `controllers`, `middleware` and `app.ts` | Nothing: no database, no network                       |
+| `npm run typecheck`          | Application and script types                                            | —                                                      |
+| `npm run typecheck:checkout` | Strict types for checkout and settlement files                          | —                                                      |
+| `npm run test:*:db`          | Lifecycle tests: real rows under a throwaway tenant                     | A scratch Postgres (CI provides one). Never production |
+| `npm run audit:ci`           | Fails on new high or critical dependency advisories                     | Network                                                |
+
+CI runs all of them on every push and pull request, the lifecycle tests
+against its own throwaway Postgres.
+
+### Storefront (wrhseclient): code spec
+
+_Source: `merchantwrhse/wrhseclient/docs/CODE-SPEC.md`_
+
+### wrhseclient code specification
+
+How the storefront, merchant console and Android app are built, and the rules
+their code follows. The stack-wide documents live in the API repository
+(`SteveTambo/wrhseaiback`):
+
+- [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md): components, data ownership, payment flows
+- [Operations](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md): deploy, rollback, recovery, secrets
+
+Scripts and local setup are in the [README](../README.md).
+
+#### Stack
+
+React 18 with Vite, server-side rendering, Redux (cart, auth, wallet) and
+TanStack Query (server data). Deployed as the Cloudflare Worker
+`wrhseaifront`; packaged for Android with Capacitor 8.
+
+#### How a page is served
+
+1. **At build time** (`npm run build`): Vite builds the client and SSR
+   bundles; `scripts/generate-sitemap.mjs` and `scripts/prerender.mjs` fetch
+   the live catalog, page by page (`src/lib/catalogPages.js`), and write the
+   sitemap and a pre-rendered HTML page for every public store and product.
+2. **At request time:** Cloudflare serves anything in `dist/` directly
+   (assets, pre-rendered pages, sitemap) without running code. Everything
+   else reaches `worker/index.js`, which renders it with
+   `src/entry-server.jsx`: new products and stores, `/verify/:code`,
+   `/collect/:code`, `/account/*`. The Worker also answers `/api/country`,
+   per-store app manifests and the MUSE connector (`/muse/v1/`,
+   [MUSE_CONNECTOR.md](MUSE_CONNECTOR.md)), each with its own rate limit
+   (`src/lib/rateLimit.js`).
+3. **In the browser:** React hydrates the page and takes over routing.
+
+`server.js` runs the same SSR on Express for `npm run serve`. Security
+headers are defined once (`src/lib/securityHeaders.js`) and mirrored into
+`public/_headers`; `npm run check:security-headers` fails if they drift.
+
+#### Layout
+
+| Path                            | Contents                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/routesConfig.jsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, payments, team), `/messages` |
+| `src/pages/`, `src/components/` | Screens and shared components                                                                                                                                                                                                                                                                    |
+| `src/api/`                      | One wrapper module per API area, all on the single client in `httpClient.ts`                                                                                                                                                                                                                     |
+| `src/hooks/`                    | Payment flows, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                                                  |
+| `src/lib/`                      | Payment, money, PDFs, scan IDs, native and MWA bridges, SEO text, rate limiting                                                                                                                                                                                                                  |
+| `src/redux/`                    | Cart, auth and wallet state (persisted)                                                                                                                                                                                                                                                          |
+| `worker/index.js`               | The Cloudflare Worker                                                                                                                                                                                                                                                                            |
+| `scripts/`                      | Sitemap, prerender, build checks                                                                                                                                                                                                                                                                 |
+| `android/`                      | Capacitor project; release steps in [android/RELEASE.md](../android/RELEASE.md)                                                                                                                                                                                                                  |
+| `tests/e2e/`                    | Playwright: site smoke, checkout smoke, store editors, team workspace, tickets                                                                                                                                                                                                                   |
+
+#### Payments in the client
+
+The payment code is shared by purchases, donations and the store publication
+fee, and is type-checked:
+
+| Module                                                                       | Job                                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/hooks/usePaymentFlow.js`, `src/createPaymentIntent.ts`                  | The purchase flow: creates the intent through the API with one idempotency key per checkout |
+| `src/hooks/useDonationPayment.js`, `useIntentPayment.js`                     | Donations, and paying an intent that already exists (such as the publication fee)           |
+| `src/lib/signSendConfirm.js`                                                 | Build, sign, broadcast and confirm; the signature is known and saved before broadcast       |
+| `src/lib/pendingPayment.js`                                                  | Stores a payment in progress locally (never in a URL)                                       |
+| `src/hooks/usePendingPaymentRecovery.js`, `src/lib/recoverPendingPayment.ts` | On the next visit, re-verify a payment that was sent but not recorded                       |
+| `src/lib/verifyPaymentWithRetry.js`                                          | Retries verification while the transaction isn't indexed yet                                |
+| `src/lib/paymentTypes.ts`                                                    | A verification counts as paid only when `success` is literally `true`                       |
+
+Rules: the client never prices anything (it sends product IDs and quantities);
+a buyer who may have paid is never asked to pay again; the checkout token is a
+bearer credential and is never logged, put in a URL or sent to analytics.
+
+Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
+deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
+Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
+
+#### Conventions
+
+- **HTTP** goes through the wrappers in `src/api/`, never axios directly.
+  The client's interceptor order is load-bearing (`src/api/httpClient.test.js`).
+- **Safe-area insets** use `var(--sat)` and friends, never
+  `env(safe-area-inset-*)`: Android's WebView doesn't populate them.
+- **Storage** goes through `src/lib/safeStorage.js`, because private browsing
+  can disable it.
+- **Polling** must respect the API's rate limits and Neon's 5-minute suspend;
+  check requests per visitor before shortening an interval.
+- **Page metadata** comes from `useDocumentMeta` and `useJsonLd` per page.
+- **Accessibility:** prefer a real `<button>`; otherwise `role`, `tabIndex`
+  and a key handler (`src/lib/a11y.js`).
+- **Colors** come from theme tokens; `npm run lint:styles` rejects new
+  hard-coded colors.
+
+#### Configuration
+
+Build-time only. `.env.production` holds every production value (all public:
+API and IVANA URLs, mainnet mints, Solana RPC, Cloudinary preset, Sentry
+DSN) and is committed. A change needs a rebuild and redeploy. The Worker has
+no runtime secrets.
+
+#### Quality gates
+
+`npm run deploy` refuses to publish unless lint, typecheck, style lint,
+tests with coverage floors, the dependency audit, the build, catalog
+generation, header sync and bundle size all pass. GitHub CI runs the same
+checks plus the Playwright tests on every push and pull request.
+
+### Admin (wrhseadmin): code spec
+
+_Source: `merchantwrhse/wrhseadmin/docs/CODE-SPEC.md`_
+
+### BigB (wrhseadmin) code specification
+
+BigB is WRHSE's operator panel: store review, payment resolution, accounts,
+rewards, moderation and live support. The stack-wide documents live in the
+API repository (`SteveTambo/wrhseaiback`):
+
+- [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
+- [Operations](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md): deploy, rollback, recovery
+
+#### Stack
+
+React 18 single-page app built with Vite, part TypeScript. Deployed as the
+Cloudflare Worker `bigbwrhse` at https://bigb.wrhse.top, static assets only
+(`wrangler.jsonc`, single-page-application fallback). It has no server code
+and no runtime secrets.
+
+#### Access
+
+Every call goes to `wrhseapi` under `/api/admin`. Only accounts with `isAdmin`
+can complete the admin login (`/api/auth/admin/login` and
+`/admin/verify-login`). The API re-reads the role on every request, so
+revoking it takes effect at once. A staff account with the `AGENT` role can
+use live support only; every other screen needs `isAdmin`. Admin rights are
+granted with database credentials (`scripts/grant-admin.ts` in the API), never
+through the UI.
+
+The API must list BigB's exact origin in `ADMIN_CLIENT_URL`, or CORS and CSRF
+protection reject its requests.
+
+#### Screens
+
+| File                        | Screen                                                     | Writes                                                                                       |
+| --------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public             | Store status, with an audit event                                                            |
+| `src/StoreHistory.jsx`      | A store's audit trail                                      | —                                                                                            |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents, late payments | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                  | Account email                                                                                |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                   | Points, with an idempotency key per award                                                    |
+| `src/Reviews.jsx`           | Product review moderation                                  | Deletes with a reason                                                                        |
+| `src/Reports.jsx`           | User reports                                               | Report status                                                                                |
+| `src/Support.jsx`           | Live support chat                                          | Messages, with a client ID per message                                                       |
+| `src/ContactMessages.jsx`   | Contact form inbox                                         | Deletes                                                                                      |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                         | —                                                                                            |
+
+`src/api.ts` holds every API call on one axios client.
+
+#### Rules
+
+- Every write that changes money, points or a store must be safe to repeat:
+  send an idempotency key or a client ID, as Rewards and Support do.
+- Buttons that write are disabled while their request is in flight.
+- A list that can be searched while loading ignores responses from
+  superseded requests.
+
+#### Configuration
+
+`VITE_API_URL` in `.env.production` (the API's `/api` URL), built into the
+bundle. The dev server proxies `/api` to `http://localhost:1337`.
+
+#### Quality gates
+
+GitHub CI runs typecheck, tests and the build on every push and pull
+request. The deploy (`npm run deploy`: build, then `wrangler deploy`) does
+not wait for CI, so run `npm run typecheck` and `npm test` before pushing to
+`main`.
+
+### IVANA: payment contract v2
+
+_Source: `Projects/ivanaservertenant/scripts/PAYMENT_CONTRACT_V2.md`_
+
+### Payment contract v2 rollout
+
+This contract spans the payment server, its buyer clients, and the WRHSE API. Do not deploy the late-settlement support until the targeted payment database migration below is applied.
+
+#### Order of operations
+
+1. Apply `scripts/2026-09-24-payment-contract-v2.sql` and `scripts/2026-10-03-payment-intent-blockhash-leases.sql` to the **current** ivanaservertenant PostgreSQL database using its database owner. These targeted, additive migrations do not depend on Strapi. Do not substitute `prisma db push` without first comparing the live database with Prisma's schema.
+2. Deploy the payment server. The new `/webthree/register-payment-attempt` route records each buyer-signed signature, refreshed blockhash, and last-valid block height before broadcast. A v2 payment landing after checkout expiry is accepted only when the confirmed transaction uses that registered blockhash and its block height is within the recorded validity. Older clients retain the existing 30-second grace.
+3. Deploy the WRHSE API to surface `late_review` intents in Payment Resolution, then deploy the updated WRHSE client and checkout SDK. They register the signed attempt before sending; if registration fails, the client does not broadcast.
+4. Apply Prisma migrations in the Cradle database before deploying its updated consumer/API. Consumers acknowledge a settlement only after local fulfillment succeeds. A crash between fulfillment and cursor persistence is safe because order, token-purchase, and deposit records use unique intent IDs and conditional completion updates.
+5. Run `npm run payment:gate` from this repository before each coordinated backend release. It validates the payment server, WRHSE, and Cradle schemas and runs their backend suites. `WRHSE_API_DIR` and `CRADLE_API_DIR` override the default local checkout paths.
+6. Check `GET /api/webthree/settlement-health` with each tenant API key. `unacknowledgedSettlements` and `unresolvedBuiltIntents` should return to zero. `late_review` cases remain visible for an operator to inspect and resolve; monitor `[payment-alert]` records through the hosting platform.
+
+#### Contract details
+
+- A new intent stores the exact request fingerprint and financial terms: destination wallets, token mints, exchange rates, and supplier payout rate. A repeated idempotency key with different request parameters returns 400.
+- A v2 intent can issue one payment transaction. Buyers may refresh the blockhash on the buyer-paid transaction without changing its signed memo or payment instructions.
+- Checkout expiry stops new builds and attempt registration. A signature registered while the checkout is open may still settle after expiry only if the transaction carries that exact blockhash and landed no later than its recorded `lastValidBlockHeight`. A successful transfer outside that registered window is not automatically credited; the intent becomes `late_review`, is exposed in WRHSE Payment Resolution, and is logged for manual fulfillment/refund review. This prevents delayed HTTP callbacks from losing a timely chain payment without treating a newly constructed transaction as an old checkout.
+- Completion and the tenant's durable settlement event commit in one database transaction. Ivana can push each event to WRHSE with timestamped HMAC-SHA256; failed deliveries retry from the outbox. The cursor feed and acknowledgements remain the recovery path. Only WRHSE's events (merchant references starting `wrhse:` or `store-publication:`) are pushed; everything else, including Cradle's, uses the feed. Configure `WRHSE_SETTLEMENT_WEBHOOK_URL` and the same 32-byte-or-longer `SETTLEMENT_WEBHOOK_SECRET` on both services.
+- WRHSE's consumer reuses the existing trusted checkout snapshot and order fulfillment path. Publication payments are flagged when unclaimed; they do not publish a store automatically because merchant submission and review are still required.
+- Cradle's consumer credits Buy Tokens and completes matching deposits. Existing intent-status reconciliation remains a fallback. Historic deposit rows without a merchant reference are not trusted through the event path.
+- `/api/v2/webthree` aliases the existing routes and returns `X-Ivana-Contract-Version: 2`; the original `/api/webthree` paths remain for deployed clients.
+
+#### Release scenarios
+
+The gate runs the existing WRHSE purchase, publication, and consignment suites; Cradle's token purchase suite; and the payment server's memo, rate snapshot, idempotency, and recovery suites. The tests use mocks and never send real funds. For a controlled release, verify a small payment against each tenant-scoped event feed and application record before raising transaction volume.
+
+---
+
+## Security
+
+### WRHSE API: security hardening
+
+_Source: `merchantwrhse/wrhseapi/SECURITY-HARDENING.md`_
+
+### Backend security controls
+
+This document summarizes current API security behavior. Checkout deployment
+and migration procedures are in [HARDENING-ROLLOUT.md](HARDENING-ROLLOUT.md).
+
+#### Runtime protections
+
+`app.ts` now validates `JWT_SECRET_KEY`, `CHECKOUT_SIGNING_KEY`,
+`DATABASE_URL`, `SERVICE_API_TOKEN`,
+`RESEND_API_KEY`, `EMAIL_FROM`, and `CLIENT_URL` before listening. Missing
+values fail startup with exit code 1. Known optional values are listed in the
+startup log, including whether Sentry and database keep-warm are configured.
+
+Uncaught exceptions and unhandled promise rejections are logged, reported to
+Sentry when enabled, and followed by process exit so Render can restart the
+service. Email notifications that are intentionally best-effort are awaited
+or have explicit rejection handlers; the keep-alive task also catches its own
+network and database failures.
+
+Request JSON is capped at 1 MiB. Password hashes now use bcrypt cost 12.
+
+Rate limiting is process-local.
+
+Helmet HSTS is explicitly set to `max-age=15552000; includeSubDomains` (180
+days), only for HTTPS requests. That is the intended policy for the API's
+HTTPS deployment; local HTTP does not receive HSTS.
+
+##### CSRF decision
+
+The API accepts credentialed requests only from exact configured CORS origins,
+and mutating endpoints require JSON bodies. Browsers cannot submit an
+`application/json` request cross-site using a simple HTML form, so a foreign
+origin cannot trigger these mutations with the session cookie. This CORS plus
+JSON-only policy is the accepted CSRF mitigation for the current clients; no
+double-submit token is used.
+
+##### Account audit coverage
+
+`AccountSecurityEvent` is a separate, account-scoped audit trail. It records
+successful email changes, password changes and resets, account deletion, and
+successful login after the one-time code is consumed. It stores subject and
+actor IDs, a bounded request ID, action, and timestamp; it never stores email
+addresses, passwords, or tokens. The admin-only paginated
+`GET /admin/security-events` endpoint can filter by subject and action. Login
+events identify the account only after OTP verification succeeds.
+
+---
+
+#### 1. `POST /orders` now requires proof of payment — CRITICAL
+
+**The hole.** `POST /api/orders` is public and unauthenticated (it has to be —
+the buyer's browser calls it straight after checkout with no login), and it
+mints admission tickets. Nothing verified that anything had been paid for.
+`txSignature` in the request body was not that check: it was a client-supplied
+string that got destructured, written to the database, and never looked at
+again.
+
+Anyone could `POST /api/orders` with a list of real event `productIds` and get
+back `data.tickets[].code` — genuine 128-bit codes, genuine `Ticket` rows, the
+correct `tenantSlug`. They scan green at the door. Free entry to any event on
+the platform.
+
+Secondary blast radius: fabricated orders landing in merchants' dashboards and
+revenue figures, and `customer.email` sending a WRHSE-branded confirmation to
+any address (30 per 10 min per IP).
+
+The existing code defended the _adjacent_ hole on purpose — `lib/tickets.ts`
+reads `eventStage` from the database precisely so a client can't claim a
+non-event product is a ticket. That stops promotion of a normal product; it
+never stopped simply asking for the real ones without paying.
+
+**The fix.** New `lib/verifyPaidIntent.ts`, called from `order.controller.ts`
+before anything is written. It asks the payments service two questions:
+
+1. Did this intent reach `completed`?
+2. Was the amount it settled the amount _these items_ are worth?
+
+Question 2 matters as much as question 1. Status alone would still allow:
+create a real intent for a $1 item, pay it, then submit an order quoting that
+intent id but listing $50 tickets. So the expected amount is recomputed from
+prices in **WRHSE's own `Product` table** — never from `unitPriceUsdc`, which
+the client supplied both in the request and at intent-creation time.
+
+**Why reconciliation is a sum, not a line-item match.** `webthree.controller.ts`
+strips `productId` before forwarding line items upstream, so the intent carries
+no WRHSE product ids to match against. Comparing total value instead is
+order-independent by construction — reordering or splitting lines cannot cause
+a false rejection. Tolerance is one cent, because upstream sums JS floats while
+prices are stored `DECIMAL(12,2)`.
+
+##### Two behaviours worth knowing
+
+**Retries short-circuit before verification.** The current payment service
+keeps completed intents queryable after checkout expiry. An already-recorded
+order (looked up by `externalOrderId`) still returns immediately without
+re-verifying — it was verified when first created. The `P2002` handler covers
+two calls racing past that point.
+
+**It fails closed.** A payments-service outage now blocks order recording,
+where previously every order was written unconditionally. That is the correct
+trade, but it is a real behaviour change: a buyer who pays during an outage
+gets no order and no tickets until they retry. Every rejection logs with full
+context at `error` level, and the buyer-facing message explicitly says **do not
+pay again** — a message reading "payment failed" would cause double payments.
+
+`PAYMENTS_API_URL` is already set in production (checkout depends on it), so
+there is nothing new to configure.
+
+---
+
+#### 2. Login timing oracle — `controllers/auth.controller.ts`
+
+`login` returned before `bcrypt.compare` when no account matched, so "no such
+account" answered in ~2ms while a wrong password took ~70ms. Response time was
+a reliable account-enumeration oracle.
+
+Worth fixing mainly because the codebase already holds itself to this standard:
+`forgotPassword` is explicitly written to avoid exactly this, and says so in a
+comment. The generic `"Invalid credentials."` message only closed half of it.
+
+Now compares against a fixed real cost-10 hash (`TIMING_EQUALISER_HASH`) when
+there is no user, so both paths do the same work. Same responses, same status
+codes.
+
+---
+
+#### 3. `serviceToken` constant-time compare — `middleware/serviceToken.ts`
+
+Was `provided !== expected` on the shared secret. Now compares SHA-256 digests
+via `crypto.timingSafeEqual` — hashing first so that a length mismatch neither
+throws (which raw `timingSafeEqual` does) nor leaks length.
+
+Server-to-server only; no browser ever hits these routes.
+
+---
+
+#### 4. JWT algorithm pinned — `middleware/verifyToken.ts`
+
+`jwt.verify` did not pin an algorithm. Now `{ algorithms: ["HS256"] }`, which is
+what `jwt.sign` already issues. Verified valid tokens still pass and `alg: none`
+is rejected. Defence-in-depth; costs nothing.
+
+---
+
+#### 5. Public catalog reads: `?sort=` and `?pageSize=` — new `lib/listQuery.ts`
+
+Applies to the three public, unauthenticated reads: `GET /products`,
+`/categories`, `/sub-categories`.
+
+- **`?pageSize=` was uncapped.** `?pageSize=1000000` served the entire catalog
+  in one response; `?pageSize=abc` was a 500. Now clamped (default 100, max
+  200). The authenticated `/orders` and `/tickets` lists already had
+  `PAGE_SIZE_MAX`; these three never did.
+- **`?sort=` went unvalidated into Prisma's `orderBy`.** `?sort=nope:asc` made
+  Prisma throw — a 500 any anonymous caller could trigger at will. Now
+  allowlisted (`createdAt`, `title`, `price`, `updatedAt`); anything else falls
+  back to the default rather than erroring. Not an injection risk (Prisma
+  parameterises and rejects unknown fields), just free 500s.
+
+Tests pin `sort: "title:asc"` and `pageSize: 100` as still working — those are
+the only values `wrhseclient` ever sends, so the caps are invisible to it.
+
+---
+
+#### 6. CORS accepts exact origins only — `lib/corsOrigins.ts` (closed 2026-09-15)
+
+**The hole.** `app.ts` accepted any origin matching
+`/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/`, so **any page on localhost,
+any port, http or https, could make credentialed calls to the live API with
+the user's session cookie** — a local dev server, a browser extension's page,
+any tool listening on the user's machine.
+
+An earlier attempt to narrow it was rolled back. The regex was the only thing
+admitting the Android app: `capacitor.config.ts` sets `androidScheme: 'https'`,
+so the shipped WebView serves from exactly `https://localhost` (no port).
+
+**The fix.** Every allowed origin is now exact: `CLIENT_URL`, `CLIENT_URL2`,
+`ADMIN_CLIENT_URL`, `https://bigb.wrhse.top`, and `https://localhost` for the
+Android app. Plain-http localhost on any port is accepted only when the server
+runs with `CORS_ALLOW_LOCAL_DEV=true`, which production never sets.
+`lib/corsOrigins.test.ts` pins all of it, the Android origin included.
+
+---
+
+#### 7. An account's email changes only on request, through an admin (closed 2026-09-15)
+
+**The hole.** Login OTPs go to `user.email`, so whoever controls that address
+controls the account. `PUT /account/me` originally changed it outright. A first
+fix (re-check the password, then confirm with a code sent to the _new_ address)
+still let anyone holding a session and the password move the account to an inbox
+they own. The real owner's address was never asked.
+
+**The fix.** Accounts can't change their own email at all. `PUT /account/me`
+refuses a different address (an unchanged one, which older clients send back on
+every save, still passes), and the self-service routes are gone. The owner asks
+through the Contact page, which lands in the admin panel's Messages. An admin
+finds the account under Accounts and changes it (`GET /admin/accounts`,
+`PATCH /admin/accounts/:id/email`, `controllers/adminAccount.controller.ts`),
+having confirmed the request with the current address first. The change bumps
+`tokenVersion` (item 8), so every session on the account ends, an attacker's
+included, and both the old and new addresses are emailed.
+
+---
+
+#### 8. A password change or reset ends every other session (closed 2026-09-15)
+
+**The hole.** Sessions are 7-day JWTs, and nothing on the server could revoke
+one. Someone who changed or reset their password because they suspected a
+compromise left any session an attacker already held working until it expired.
+
+**The fix.** A new `User.tokenVersion` column (migration
+`20260915210000_add_user_token_version`), with every session JWT carrying the
+version it was issued at (`lib/session.ts`). `verifyToken` reads the account's
+current version and refuses a token that doesn't match. A password change bumps
+it and re-issues the caller's own cookie, so that device stays signed in and
+every other one is signed out. A reset bumps it with no exception.
+
+Tokens from before this carry no version and count as 0, the column default,
+so adding it signed nobody out. The check is one primary-key read on routes
+that read the database anyway. That read also carries the admin flag, so
+`requireAdmin` no longer queries on its own. `scripts/test-auth-flow.ts`
+exercises both paths against a real database (55/55 on 2026-09-15).
+
+---
+
+#### Files
+
+**New**
+
+- `lib/verifyPaidIntent.ts` — the payment gate
+- `lib/verifyPaidIntent.test.ts` — 13 tests, including both attack scenarios
+- `lib/listQuery.ts` — shared `?sort=` / `?pageSize=` handling
+- `lib/listQuery.test.ts` — 8 tests
+
+**Modified**
+
+- `controllers/order.controller.ts` — calls the gate; retry short-circuit; response helpers deduped
+- `controllers/auth.controller.ts` — timing equaliser
+- `controllers/product.controller.ts`, `category.controller.ts`, `subCategory.controller.ts` — use `lib/listQuery.ts`
+- `middleware/serviceToken.ts` — constant-time compare
+- `middleware/verifyToken.ts` — algorithm pin
+- `app.ts` — comment only (CORS reverted)
+
+`assertIntentPaidFor` takes optional `loadPrices` / `fetchImpl` overrides. Prisma
+7 proxies its model accessors, so `prisma.product.findMany` cannot be stubbed in
+place and the logic would otherwise be untestable without a live database and
+payments service.
+
+---
+
+## Repository guides
+
+### Storefront (wrhseclient)
+
+_Source: `merchantwrhse/wrhseclient/README.md`_
+
+### WRHSE — global Web3 retail business platform on Solana
+
+**Live:** https://www.wrhse.top · **Android:** [download the APK](https://www.wrhse.top/downloads/wrhse.apk)
+
+WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration. It's built for merchants, brands, event organizers, and creatives (small or large) who can quickly onboard and accept automated payments in stablecoins or $HBX, settled instantly through native blockchain wallet integration via our proprietary infrastructure. Unlike traditional merchant storefront offerings, we've added a carefully considered user journey spanning the full spectrum of events management providing the technology to sell, scan, and admit patrons, all within WRHSE.
+
+This repository is the storefront and merchant dashboard: a React app with
+server-side rendering, deployed as a Cloudflare Worker, and packaged for
+Android with Capacitor.
+
+**Documentation:** [code specification](docs/CODE-SPEC.md) for this repo.
+Stack-wide documents live in the API repository:
+[architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
+and [operations: deploy, rollback and recovery](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md).
+
+For the Crypto World's Fair submission, see the
+[dated development disclosure](HACKATHON-2026-DEVELOPMENT.md), which separates
+pre-existing WRHSE/IVANA work from contest-period changes.
+
+#### How a payment works
+
+WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
+funds never pass through an account WRHSE controls.
+
+1. **Create an intent.** The cart posts its line items to wrhseapi
+   (`src/createPaymentIntent.js`). wrhseapi works out which merchant owns
+   the order and creates a payment intent on the payments service using that
+   merchant's own tenant key. The key stays server-side and never reaches
+   the browser.
+2. **Build.** `build-payment-transaction` (with `feeMode: "buyer"`) returns
+   an **unsigned** transaction. The backend computes it from the stored
+   intent, with a transfer leg to each of the merchant's configured wallets
+   and the buyer as fee payer.
+3. **Sign and send.** The buyer's wallet signs it and the client broadcasts
+   it directly to the cluster.
+4. **Verify.** `verify-payment` re-reads the confirmed transaction and checks
+   the actual on-chain balance change for each leg, and only then is the
+   order recorded and any tickets minted.
+
+The full flow is documented above `handlePayment` in
+`src/components/Cart/Cart.jsx`.
+
+Public stores pay a fixed 150 USDC annual fee through a separate payment
+intent. The merchant dashboard obtains that intent from wrhseapi, signs the
+buyer-paid transaction in the connected wallet, and only then submits the
+public-store profile change. Each payment buys a year of listing; a store can
+renew in the last 30 days of its year, and one that doesn't is made private
+until it pays again. The WRHSE IVANA tenant key is server-only in wrhseapi.
+
+Wallets are reached three ways: browser extensions on desktop, "Open in
+Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
+and **Solana Mobile Wallet Adapter** inside the Android app
+(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.js`).
+
+#### Architecture
+
+| Piece                       | Repo           | Role                                                                                          |
+| --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| **wrhseclient** (this repo) | `wrhseaifront` | Storefront, checkout, merchant dashboard, ticket scanner. Cloudflare Workers at www.wrhse.top |
+| wrhseapi                    | `wrhseaiback`  | Express + Prisma API: catalog, stores, orders, tickets, auth. Render at api.wrhse.top         |
+| ivanaservertenant           | —              | Multitenant Solana payments service: intents, AML check, transaction build and verification   |
+
+The site and API have to share a registrable domain (`wrhse.top`): auth is
+an httpOnly cookie, and on mobile Safari or the Android WebView a
+third-party cookie is blocked.
+
+#### Repository layout
+
+```
+src/
+  pages/            routes (Home, Area, Store, Product, Verify, StoreSetup/…)
+  components/       Cart (checkout), Navbar (wallet connect), TicketScanner, …
+  api/              thin wrappers over wrhseapi endpoints; httpClient.ts is the one
+                    axios client they all share
+  lib/              money, ticket PDFs, scan-id parsing, native/MWA bridges
+  redux/            cart + auth state (redux-persist)
+  entry-server.jsx  SSR render() used by the Worker, server.js and prerender
+worker/index.js     Cloudflare Worker: SSR for routes not prerendered
+server.js           the same SSR on Express, for `npm run serve`
+scripts/            sitemap generation, prerendering, delivery-location data
+android/            Capacitor Android project (see android/RELEASE.md)
+public/             static assets, assetlinks.json, the downloadable APK
+store-assets/       Solana dApp Store listing screenshots and banners
+```
+
+#### Running locally
+
+Requires Node 22+ (Capacitor 8's CLI needs it; `.nvmrc` pins 22).
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+npm run dev
+```
+
+`npm install` also installs a Git pre-commit hook (husky + lint-staged) that
+lints and formats only the files you staged.
+
+The dev server runs at http://localhost:5173. It expects wrhseapi on
+`:1337` and the payments service on `:1338`, as set in `.env.example`.
+Browsing works with just wrhseapi; checkout needs all three.
+
+#### Scripts
+
+| Command                          | What it does                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                    | Vite dev server                                                              |
+| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                          |
+| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                  |
+| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)   |
+| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)   |
+| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)   |
+| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                      |
+| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                 |
+| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`     |
+| `npm run check:bundle`           | Fails if JS/CSS totals or the largest chunk exceed the limits                |
+| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted       |
+| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list |
+| `npm run serve`                  | Serve the production build through `server.js`                               |
+| `npm run cap:sync`               | Build and copy web assets into the Android project                           |
+
+`npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
+bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests
+run as a required GitHub Actions check before merge; the Cloudflare publish build
+does not install a browser runtime.
+
+#### Conventions
+
+- **HTTP:** call the API through the wrappers in `src/api/`, never with axios
+  directly. They all use the single client in `src/api/httpClient.ts`
+  (`makeRequest` and `writeClient` are aliases of it). Its interceptor order is
+  load-bearing: the error normalizer must run before session-expiry detection.
+  `src/api/httpClient.test.js` guards this.
+- **Formatting:** Prettier runs on staged files through the pre-commit hook.
+  CI checks changed files only.
+- **Accessibility:** clickable non-button elements need `role`, `tabIndex` and a
+  key handler (`lib/a11y.js`), but prefer a real `<button>`.
+
+#### Deployment
+
+- **Web:** every push to `main` builds on Cloudflare Workers Builds, whose
+  deploy command should be `npm run deploy`. That runs lint and the tests
+  first, so a red build never ships; Workers Builds can't wait for the
+  GitHub Actions checks on its own. Static and prerendered pages are
+  served straight from `dist/`. Only the remaining dynamic routes, such as new
+  products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
+  `wrangler.jsonc`.
+- **Build config:** `.env.production` holds the mainnet Solana values and live API endpoints used by production builds.
+  Every value in it is public, and its comments explain each one.
+- **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
+  keystore is not in this repo.
+- **Error reports:** Sentry, when `VITE_SENTRY_DSN` is set in
+  `.env.production` (`src/lib/errorTracking.js`). URLs are scrubbed of
+  ticket codes, share tokens and query strings before anything is sent.
+- **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
+  Capacitor on its own because a bump there means a new APK.
+
+### WRHSE API (wrhseapi)
+
+_Source: `merchantwrhse/wrhseapi/README.md`_
+
+### wrhseapi — the WRHSE marketplace API
+
+Backend for [WRHSE](https://www.wrhse.top), a Web3 pop-up marketplace on
+Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on Render at
+`https://api.wrhse.top`.
+
+#### Documentation
+
+| Document                                       | What it covers                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | The whole WRHSE stack: components, data ownership, payment and order flows, background jobs |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md)       | Deploys, rollback, database migrations and restore, incident runbooks, secret rotation      |
+| [docs/API-SPEC.md](docs/API-SPEC.md)           | This API's code: routes, middleware, conventions, idempotency, data model, tests            |
+| [HARDENING-ROLLOUT.md](HARDENING-ROLLOUT.md)   | Checkout security behavior and coordinated rollout procedures                               |
+| [SECURITY-HARDENING.md](SECURITY-HARDENING.md) | Security controls and account protections                                                   |
+
+It sits between two other services:
+
+| Service                         | Repo           | Role                                                                                           |
+| ------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| Storefront + merchant dashboard | `wrhseaifront` | React/SSR on Cloudflare Workers, www.wrhse.top                                                 |
+| **wrhseapi** (this repo)        | `wrhseaiback`  | Catalog, stores, orders, stock, tickets, accounts, admin                                       |
+| ivanaservertenant               | —              | Multitenant Solana payments service: intents, AML, transaction build and on-chain verification |
+
+#### What it owns
+
+- **Catalog:** areas (Fashion, Merchandise, Accessories, Events), stores,
+  categories, sub-categories and products, each scoped to one merchant tenant.
+- **Orders and stock:** checkout pricing, order recording, and stock
+  decrements in the same transaction.
+- **Tickets:** event purchases mint 128-bit ticket codes. Merchants scan
+  them at the door (admit, re-scan detection, undo), and scanning is the
+  only way an order becomes delivered.
+- **Accounts:** email OTP login, with an httpOnly cookie JWT (HS256) as the
+  session.
+- **Platform admin:** store approval, a store audit trail, and handling of
+  user reports.
+- **Buyer help:** live support chat, the merchant assistant, and the
+  contact form.
+
+#### Payments are non-custodial
+
+WRHSE never holds keys, never signs a buyer's payment, and funds never pass
+through an account it controls. This API does three things around a
+payment, and none of them move money:
+
+1. **Prices the checkout from its own catalog.** `POST
+/webthree/create-payment-intent` takes only `productId` and `quantity`
+   from the client (`lib/checkoutLineItems.ts`). Title, price and supplier
+   wallet are read from the database, and the store must be approved and
+   the stock available. The owning tenant is resolved from those products
+   (`lib/resolveOrderTenant.ts`); an order mixing two tenants is rejected.
+2. **Creates the intent under that merchant's own key.** Each merchant
+   registers their ivanaservertenant API key once. It is stored here and
+   used server-side (`lib/tenantPaymentKey.ts`), so it never reaches a
+   browser.
+3. **Refuses to record an unpaid order.** `POST /orders` is public, since
+   the buyer's browser calls it right after paying, and it mints tickets.
+   So `lib/verifyPaidIntent.ts` first asks the payments service whether the
+   intent reached `completed` and settled the amount the ordered items are
+   worth at catalog prices. If that check can't run, the order isn't
+   recorded.
+
+Between steps 2 and 3, the storefront gets an **unsigned** transaction from
+the payments service. The buyer's wallet signs it and pays the network fee,
+and the payments service verifies the confirmed transaction's balance
+changes on-chain.
+
+#### Running locally
+
+Requires Node 22.12 or newer and a Postgres database.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+npx prisma migrate deploy
+```
+
+```bash
+npm run dev
+```
+
+The API listens on `:1337`, and `GET /health` returns `ok` without touching
+the database.
+
+> **Migrations:** use `prisma migrate deploy`, never `prisma migrate dev`,
+> against any database that holds real data. `migrate dev` can decide to
+> reset the database. Render does **not** run migrations on deploy, so
+> apply a migration by hand _before_ pushing code that depends on it.
+> Run `npm run db:migrate` to apply the reward-payout schema. Configure the
+> stable `REWARD_EMAIL_HASH_SECRET` deployment secret before deploying the API.
+> After the updated API is serving requests, run `npm run rewards:rehash-identities`
+> once against that database. The API can lazily re-key active legacy rows;
+> the command also upgrades deleted-account tombstones that cannot be found by
+> email. Do not run it while older API instances are still serving requests.
+
+If sign-up or email confirmation returns `SIGNUP_UNAVAILABLE` and the API logs
+`P2021` for `RewardAccount`, the deployed API is connected to a database that
+has not received the reward migrations. Run `npm run db:migrate` against the
+database used by the deployed API before retrying. The migration CLI prefers
+`DIRECT_DATABASE_URL` when it is set, while the running API uses
+`DATABASE_URL`; verify both point to the same database. Do not bypass the
+ledger: it prevents a deleted account from receiving a second sign-up reward.
+
+#### Environment
+
+See [`.env.example`](.env.example) for every variable, with notes. The
+essentials are `DATABASE_URL`, `JWT_SECRET_KEY`, `CHECKOUT_SIGNING_KEY`, `REWARD_EMAIL_HASH_SECRET`,
+`SERVICE_API_TOKEN`, `CLIENT_URL`, `PAYMENTS_API_URL`, `RESEND_API_KEY` and
+`EMAIL_FROM`.
+
+In production the storefront and this API must share a registrable domain
+(`www.wrhse.top` / `api.wrhse.top`). The session is an httpOnly cookie, and
+on another domain it becomes a third-party cookie, which iOS Safari and the
+Android WebView block.
+
+#### Tests
+
+```bash
+npm test
+```
+
+The API runs directly from TypeScript through `tsx`. `npm run typecheck`
+checks application and operational-script types. Strict null and implicit
+`any` checks are disabled for this first migration pass; tests and database
+lifecycle scripts run through `tsx` but are excluded from that compiler pass.
+
+These are unit tests on Node's built-in runner, covering `lib/**/*.test.ts`.
+They need no database or network. The `npm test` script loads TypeScript with
+`tsx`.
+
+The `npm run test:*:db` scripts are end-to-end lifecycle checks, covering
+tickets, orders, store approval, reports and the audit trail. They run
+against whatever `DATABASE_URL` points at and create real rows, under a
+throwaway tenant that is torn down in a `finally`. Point them at a scratch
+database, and run them one at a time, because parallel runs against a
+remote database can hit Prisma's interactive-transaction timeout.
+
+#### Deployment and monitoring
+
+- Render deploys `main`. Set the service's Auto-Deploy to **After CI checks
+  pass**, so a commit whose `.github/workflows/ci.yml` run fails never
+  ships. Migrations still aren't run on deploy; see above.
+- Errors are reported to Sentry when `SENTRY_DSN` is set on the service
+  (`lib/errorTracking.ts`). Every `console.error` becomes an event, which
+  covers the controllers that catch their own failures. Cookies, bodies,
+  query strings, credential headers and codes in URLs are stripped first.
+- Dependabot opens a grouped patch/minor PR weekly; majors come one at a
+  time.
+
+#### Structure
+
+Flat, no `src/`:
+
+- `app.ts`: Express entrypoint, route mounting, and the helmet, CORS and
+  rate-limit setup
+- `prisma/schema.prisma`: 38 models; see
+  [docs/API-SPEC.md](docs/API-SPEC.md#data-model) for them by area
+- `lib/`: business logic, kept out of controllers so it can be unit-tested
+  (checkout pricing, payment verification, stock, tickets, scan replay,
+  store visibility, audit, zod schemas, mailer, rate limits)
+- `middleware/`:
+  - `verifyToken`: the cookie JWT, checked against the account's
+    `tokenVersion` so a password change or reset ends other sessions
+  - `accountTenantScope`: resolves the logged-in merchant's tenant
+  - `requireAdmin`: re-reads `isAdmin` from the database on every request
+  - `serviceToken`: a constant-time shared-secret check for
+    service-to-service routes
+  - `validate`: zod
+  - `publicCache`: Cache-Control on public GETs
+- `controllers/` + `routes/`: one pair per resource
+- `scripts/`: TypeScript seeds, `grant-admin.ts`, and the DB lifecycle checks
+
+#### Multi-tenant catalog
+
+`Product`, `Category` and `SubCategory` carry a `tenantSlug` and belong to
+one tenant each.
+
+- **Reads** (`GET /products`, `/categories`, `/sub-categories`) are public.
+  Filter with `?tenantSlug=<slug>`. `?sort=` is allowlisted and `?pageSize=`
+  is capped at 200 (`lib/listQuery.ts`).
+- **Writes** need a logged-in merchant. `accountTenantScope` resolves their
+  tenant from `TenantPaymentConfig`, and `lib/tenantOwnership.ts` forces
+  that tenant onto creates and checks it on updates and deletes, answering
+  404 rather than 403 for someone else's rows.
+
+A merchant links their account to a tenant by registering their
+ivanaservertenant key. The key is verified against that service once, at
+registration:
+
+```bash
+curl -X PUT https://api.wrhse.top/api/webthree/tenant-payment-config/me \
+  --cookie "token=<login cookie>" \
+  -H "x-tenant-api-key: <ivanaservertenant key>"
+```
+
+The key is never echoed back in full except to the same account, through
+`GET /webthree/tenant-payment-config/my-key`. Every other response carries a
+masked preview. A tenant with no key registered gets a 503 at checkout
+instead of borrowing another merchant's account.
+
+#### Service-to-service resources
+
+`Redemption`, `Winner`, `SupplierPayout` and `VatTransaction` are written
+only by ivanaservertenant when it records the outcome of a completed
+purchase, never by a client app. They are gated by
+`middleware/serviceToken.ts` (`Authorization: Bearer <SERVICE_API_TOKEN>`).
+
+#### Admin
+
+There is deliberately no API route that grants admin. It is granted out of
+band, with database credentials:
+
+```bash
+node --import tsx --env-file=.env scripts/grant-admin.ts you@example.com
+```
+
+#### Security
+
+See [`SECURITY-HARDENING.md`](SECURITY-HARDENING.md) for the API's security
+controls and account protections.
+
+##### Assistant conversations
+
+The buyer and merchant assistants remain free and deterministic: no LLM provider,
+API key, or model billing is required. Active `AssistantKnowledgeEntry` records
+remain the source of policy answers. The conversation layer can combine up to
+three FAQ topics, handle greetings and corrections, and resolve explicit short
+follow-ups from recent user messages. New questions do not inherit unrelated
+old topics. Merchant date follow-ups (for example, "and yesterday?") reuse the
+previous metric question and execute the existing tenant-scoped database query.
+Product suggestions are limited to approved public stores.
+
+This is not general-purpose generative AI. Broader factual coverage requires
+adding or updating vetted knowledge entries and their variants. Policy answers
+are preserved rather than rewritten or invented. Conversation history is bounded
+by the existing request schema; it is not stored as a server-side conversation.
+
+Run `node --import tsx --test lib/assistantConversation.test.ts lib/knowledgeMatch.test.ts
+lib/productSearch.test.ts` (on one line) for the conversation regression tests.
+
+### Admin (wrhseadmin)
+
+_Source: `merchantwrhse/wrhseadmin/README.md`_
+
+### WRHSE Admin
+
+Dedicated admin UI (BigB) for store review, payment resolution, accounts,
+rewards, moderation and live support. See the
+[code specification](docs/CODE-SPEC.md), and the stack's
+[operations runbook](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/OPERATIONS.md)
+for deploys and rollback.
+
+```powershell
+npm install
+npm run dev
+```
+
+The dev server proxies `/api` to `http://localhost:1337`. For deployment, set
+`VITE_API_URL` to the API's `/api` URL and set `ADMIN_CLIENT_URL` in the API
+environment to this frontend's exact HTTPS origin. Only users with `isAdmin`
+can request or complete the admin login flow.
+
+### IVANA payments server (ivanaservertenant)
+
+_Source: `Projects/ivanaservertenant/README.md`_
+
+### ivanaservertenant — IVANA payments service
+
+IVANA is a multitenant, **non-custodial** Solana payments service. Merchant
+platforms, such as [WRHSE](https://www.wrhse.top) and cradle, register as
+tenants and use it to take USDC, USDT or $HBX payments from buyers' own
+wallets. It runs on Express 5 and Prisma 7 with Postgres (Neon), and is
+deployed on Render at `https://ivanaservertenant.onrender.com`.
+
+#### How a payment works
+
+1. **Create an intent.** `POST /api/webthree/payment-intents` is called
+   server-to-server with the tenant's API key (`x-tenant-api-key`). It
+   computes the order total from the line items, including VAT, the
+   platform fee and any consignment supplier payouts, and returns an
+   `intentId` with an expiry. From here on the `intentId` is the only
+   credential, so the buyer's browser can make the remaining calls
+   directly.
+2. **Screen the wallet.** `GET /api/webthree/check-aml-eligibility` checks
+   the buyer's wallet against the AML blacklist.
+3. **Build.** `POST /api/webthree/build-payment-transaction` builds one
+   transfer leg per destination, using the tenant's configured wallets:
+   the merchant, VAT to the government wallet, the platform fee, and
+   suppliers. There are two fee modes:
+   - `buyer`: the transaction comes back **unsigned**, with the buyer as
+     fee payer. This is the mode WRHSE uses.
+   - `sponsored`: available only when a deployment configures
+     `FEE_PAYER_WALLET_SECRET`. That key pays the network fee and
+     co-signs, but it can't move the buyer's tokens, because only the
+     buyer's signature can authorise that.
+4. **Verify.** The buyer's wallet signs and broadcasts the transaction.
+   `POST /api/webthree/verify-payment` then re-reads the confirmed
+   transaction and checks the real on-chain balance change for each leg,
+   within tolerance. A unique constraint on the signature stops one
+   payment from settling two intents.
+5. **Reconcile.** `lib/reconcilePaymentIntents.js` catches payments that
+   confirmed on-chain but never got a verify call, for example because the
+   buyer closed the tab. It only runs while there are intents still
+   outstanding; see _Operations_ below.
+
+**In person (Solana Pay).** `GET /api/webthree/solana-pay/:intentId` and
+`POST /api/webthree/solana-pay/:intentId?method=USDC` (body `{ account }`)
+serve a Solana Pay transaction request, so a buyer can pay an intent by
+scanning a QR code with Phantom or any Solana Pay wallet
+(`lib/webthree/solanaPay.js`). The POST is the ordinary `buyer` build for the
+scanning wallet, with one read-only reference key on the merchant transfer,
+derived from the intent (sha256 of `ivana:solana-pay:v1:` and the intent ID).
+The merchant's screen watches that key and calls `verify-payment`; if it
+doesn't, the reconciler settles the payment. Ordinary builds carry no
+reference. The open Checkout SDK's `SolanaPayQR` and `waitForSolanaPayment`
+use these routes. `SOLANA_PAY_ICON_URL` optionally overrides the icon the
+wallet shows.
+
+#### Who can call what
+
+| Mount                                                                                                                                                                                 | Authentication                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/webthree`                                                                                                                                                                       | Public; the `intentId` is the credential. `POST /payment-intents` needs the tenant API key (`middleware/tenantResolver.js`). CORS is open, because buyers call it from any merchant storefront. |
+| `/api/auth/tenant`                                                                                                                                                                    | Public: merchant sign-up, email confirmation, sign-in links, password reset                                                                                                                     |
+| `/api/tenant-config`, `/api/account`, `/api/payment-transactions`, `/api/vat-transactions`, `/api/supplier-payouts`, `/api/aml-flags`, `/api/request-logs`, `/api/merchant-assistant` | The IVANA dashboard (`middleware/dashboardResolver.js`)                                                                                                                                         |
+| `/api/tenants`                                                                                                                                                                        | Per route: tenant key, dashboard, or operator token                                                                                                                                             |
+| `/api/dashboards`                                                                                                                                                                     | Operator only (`ADMIN_API_TOKEN`, `middleware/adminToken.js`)                                                                                                                                   |
+
+Tenant secrets are encrypted at rest with AES-256-GCM, and API keys are
+stored only as HMACs (`lib/secretCrypto.js`). Both keys can be rotated
+without downtime using their `*_PREVIOUS` twins.
+
+#### Running locally
+
+Requires Node 20–24.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+npm run dev
+```
+
+`app.js` validates every required variable before loading the app
+(`lib/validateEnv.js`). If anything is missing it refuses to start and
+lists every problem at once. The WRHSE local setup runs this service on
+port 1338 (`PORT=1338`).
+
+#### Database: read before changing the schema
+
+`prisma/schema.prisma` maps 28 of the database's tables. The rest are
+left over from the Strapi service this one replaced. `prisma db push`
+would drop everything the schema doesn't map. That's blocked at the
+database level: the CLI connects as a role that owns nothing. The
+header of `schema.prisma` explains this.
+
+Schema changes are made as targeted SQL, run as the owner. Since
+2026-10-03 they are recorded as Prisma migrations, starting from a
+baseline (`prisma/migrations/0_init`), and CI fails if `schema.prisma` and
+the migrations disagree; see
+[`prisma/migrations/README.md`](prisma/migrations/README.md). Earlier
+changes, and what each one did, are in `scripts/`
+([`scripts/README.md`](scripts/README.md)).
+
+#### Tests
+
+```bash
+npm test               # unit suite
+npm run lint           # ESLint, correctness rules only
+npm run test:coverage  # fails under the floors in vitest.config.js
+```
+
+Over 400 Vitest unit tests with no database and no network. The one exception
+is PGlite (in-process WASM Postgres), which the constraint tests use. See
+[`TESTING.md`](TESTING.md) for what's covered.
+
+#### Operations
+
+The production database is on Neon's free plan, whose compute suspends
+after 5 idle minutes. Anything that queries it more often than that keeps
+it awake permanently and uses up the monthly allowance. That rule shapes
+the following:
+
+- `GET /health` never touches the database, and a test enforces this. The
+  keep-alive ping (`lib/keepAlivePing.js`) hits `/health` to keep Render
+  awake, not Neon.
+- The reconciler queries only while an intent is outstanding
+  (`lib/intentActivity.js`), then stops.
+- Request logs (`middleware/requestLog.js`) are pruned daily, not hourly.
+
+Before adding a timer, a poll or a health probe, check it against that
+5-minute window.
+
+- `GET /ready` does query the database, for deploy checks and by hand.
+  Never point a scheduled ping or Render's health check at it. It allows
+  30 calls a minute per address.
+
+Alerts. Stuck intents, settlements WRHSE hasn't acknowledged, and process
+crashes are logged and, once `ALERT_EMAIL` or `ALERT_WEBHOOK_URL` is set,
+sent to a person in batches (`lib/alertSink.js`). With neither set, boot
+logs a warning.
+
+Deploys. Render sends SIGTERM; the service stops its background jobs,
+finishes in-flight requests and any running reconciliation (up to 20
+seconds), sends queued alerts and closes the database pool before exiting
+(`lib/shutdown.js`). Every response carries an `X-Request-Id` (a caller's
+own id of 8-64 characters from `[A-Za-z0-9._-]` is kept), the same id the
+500 response body and the request log row use, and new code logs JSON
+lines through `lib/logger.js`.
+
+Proxy trust (verified 2026-10-03). A request reaches the service through
+Cloudflare, then Render's own proxies, so `trust proxy 1` resolved every
+visitor to one internal address and a private-ranges-only list resolved them
+to a Cloudflare edge address that changes per request. `lib/trustProxy.js`
+trusts both, and `req.ip` is the visitor. Check it with the signed
+`GET /api/wrhse/network` (the same scheme as the other `/api/wrhse` routes):
+`ip` should be the caller's public address. If it shows a Cloudflare or
+`10.x` address, a proxy range is missing; Cloudflare's lists are at
+`https://www.cloudflare.com/ips-v4` and `/ips-v6`.
+
+Single instance. Rate limits, alert dedupe and intent activity live in
+memory, and the reconciler and webhook outbox run inside the web process
+without a leader lock. The claim-based updates make a double run harmless
+but wasteful. Before running more than one instance: move rate limits to a
+shared store (Redis), and run the background jobs in one worker or behind a
+Postgres advisory lock (transaction-scoped, since `DATABASE_URL` is
+PgBouncer in transaction mode).
+
+Hosting. On Render's free tier the instance sleeps when idle, and the
+keep-alive pauses 10:00-13:00 EAT, so the reconciler doesn't run then.
+Buyer-paid transfers that land in that window are still recovered by the
+first reconciliation after wake-up, which looks back over the last 24
+hours of intents (`RECOVERY_WINDOW_MS`), but their settlement events reach
+WRHSE up to three hours late. A paid always-on instance, or the
+background jobs moved to a Render background worker, removes that gap.
+
+#### Layout
+
+```
+app.js            validates env, then loads server.js
+server.js         Express app: middleware order, CORS, route mounts, timers
+routes/           one file per mount, wiring middleware to controllers
+controllers/      request handling
+lib/webthree/     the payment core: intents, AML, build, submit, verify, payouts
+lib/              config loading, crypto, reconciliation, rate limits, health
+middleware/       tenant / dashboard / operator auth, request logging
+prisma/           schema (see the warning above)
+scripts/          one-off database scripts, documented in scripts/README.md
+test/             Vitest suite and fixtures
+```
+
+#### HBX reward claims
+
+`POST /api/rewards/claim` is an internal server-to-server endpoint used by WRHSE to convert its off-chain reward points into HBX. It is protected by `x-ivana-rewards-key`; never expose `IVANA_REWARDS_SERVICE_KEY` to a browser.
+
+Before enabling claims, run `node scripts/create-hbx-reward-redemptions.mjs` with `DB_OWNER_URL` set to the owner connection, then configure `IVANA_REWARDS_SERVICE_KEY`, `HBX_REWARDS_MINT_ADDRESS`, and `HBX_REWARDS_WALLET_SECRET`. The rewards wallet must hold HBX and enough SOL for transaction fees. Recipients must create their own HBX associated token account before claiming; IVANA does not sponsor ATA rent.
+
+### IVANA: testing
+
+_Source: `Projects/ivanaservertenant/TESTING.md`_
+
+### Automated tests
+
+Vitest unit tests under `test/unit/`: 338 tests in 19 files as of
+2026-09-15, all passing, with no database or network.
+
+#### Running
+
+```
+npm install
+npm test              # single run
+npm run test:watch    # watch mode
+npm run test:coverage # with a coverage report
+```
+
+No database, no Solana RPC, no network access of any kind is required or
+used. `test/setup/env.js` sets throwaway env vars (a fresh AES key, a fresh
+HMAC secret, an obviously-fake `DATABASE_URL`/`SOLANA_RPC_URL`) before
+anything loads, and every test that would otherwise reach the network mocks
+the module at its boundary (`lib/prisma.js`'s default export, `getTenantConfig`,
+`checkAmlStatus`, and `@solana/web3.js`'s `Connection`). There is no code
+path in this suite that can reach the real Postgres database or a real
+Solana cluster, even by accident.
+
+#### What's covered
+
+##### Money math and the payment lifecycle
+
+- **`lib/secretCrypto.js`** (100% coverage): AES-256-GCM round-trip,
+  tamper detection (flipped ciphertext byte fails closed), legacy-plaintext
+  passthrough, wrong-key decryption failure, and HMAC API-key hashing
+  determinism/key-sensitivity.
+
+- **`computeOrderTotalsFromLineItems` / `serializeSupplierPayouts` /
+  `supplierPayoutsMapFromStored`** (`lib/webthreeCore.js`): the money math
+  every payment path depends on.
+
+- **`createPaymentIntent`**: the idempotency-key pre-check short-circuit,
+  and the P2002 concurrent-race-loser path.
+
+- **`verifyPayment`**: both replay-protection layers (fast-path `findFirst`
+  and the P2002 unique-constraint race), the atomic completion claim, AML
+  gating, every on-chain balance-tolerance check, and the happy path.
+
+##### Transaction build and submit, tenant auth, reconciliation
+
+- **`buildPaymentTransaction`** (`lib/webthreeCore.js`):
+  - Input validation (missing fields, unknown/expired/used intent, invalid wallet, unsupported method)
+  - Sponsored mode: no `feePayerWallet` configured → 500
+  - AML block → 403, without touching blockhash RPC or DB claim
+  - Balance pre-flight: no token account → 400; insufficient balance → 400
+  - Buyer-paid mode: insufficient SOL → 400 with `code: INSUFFICIENT_SOL`
+  - Concurrent race: `updateMany` returns count 0 → 400
+  - Happy path (sponsored): 200, status advances to "pending", `expectedMessage` stored
+  - Happy path (buyer-paid): 200, status stays "created", no `expectedMessage`
+
+- **`submitPaymentTransaction`** (`lib/webthreeCore.js`):
+  - Input validation (missing fields, unknown order, wrong status, expired order)
+  - AML re-screen between build and submit → 403
+  - Transaction integrity: malformed base64, wrong fee payer, wrong blockhash,
+    message tamper, invalid signatures — each independently → 400
+  - Blockhash expired (preemptive `isBlockhashValid` check) → 400 `BLOCKHASH_EXPIRED`,
+    status reverted to "created"
+  - Broadcast failure: "blockhash not found" → 400 `BLOCKHASH_EXPIRED` + "created";
+    other on-chain error → 500 + "failed"
+  - Concurrent submit race: `updateMany` count 0 → 400
+  - Duplicate signature guard: `paymentTransaction.create` throws → 200 `alreadyProcessed: true`
+  - Happy path: broadcasts, confirms, writes VAT + completion, returns 200
+
+- **`controllers/tenantAuth.js`** (all four exported functions):
+  - `register`: validation, confirmed-duplicate, unconfirmed-resend, concurrent P2002 race,
+    email-send failure (orphan cleanup), happy path
+  - `confirmEmail`: validation, invalid/expired token, provisioning failure (token not consumed),
+    partial rollback (dashboard + tenant deleted when account.create fails), happy path
+  - `resendConfirmation`: missing email, unknown address (silent 200), already-confirmed (silent 200),
+    unconfirmed (sends), send-failure swallowed
+  - `login`: missing fields, user not found, wrong password, blocked (post-password-check),
+    unconfirmed (`EMAIL_NOT_CONFIRMED`), no linked account, suspended tenant, revoked dashboard,
+    decrypt failure, happy path
+
+- **`lib/reconcilePaymentIntents.js`** (via `reconcilePaymentIntents()`):
+  - No active tenants → no work done
+  - `getTenantConfig` throws → tenant silently skipped
+  - Per-tenant error doesn't stop other tenants
+  - No stuck intents → no RPC calls
+  - `getSignaturesForAddress` throws → logged, continues
+  - Candidate filtering: blockTime outside window, already-recorded signature, `getTransaction`
+    returns null, on-chain error, no matching mint delta, delta outside tolerance, no payer found
+  - verifyPayment called with correct args; verifyPayment ≥ 400 → logged, continues
+  - Happy path: matching candidate → verifyPayment called → reconciled
+  - End-of-run: expired "pending" intents swept via `updateMany`
+  - End-of-run: stuck "submitting" intents trigger `console.warn` for manual review
+
+- **Migration safety** (`test/unit/migrationSafety.test.js` via `@electric-sql/pglite`):
+  - `payment_transactions.signature` UNIQUE constraint: duplicate rejected, distinct sigs allowed,
+    NULL signature rejected (NOT NULL)
+  - `payment_order_intents.idempotency_key` UNIQUE constraint: duplicate rejected, multiple NULLs
+    allowed (Postgres UNIQUE treats NULL as distinct), distinct keys coexist
+  - `payment_transaction_tenant_link` FK constraint: non-existent tenant FK rejected,
+    valid FK accepted, ON DELETE CASCADE verified
+
+##### Everything else
+
+The remaining files cover the dashboard and tenant resolvers, the tenant
+config loader, rate-limit keys, boot-time env validation, the health check
+(which must never touch the database, see its test), API-key rotation,
+account deletion, the reconciler's activity gate, and the merchant
+assistant's knowledge content.
+
+#### Design notes for whoever extends this next
+
+- `test/setup/mockPrisma.js` gives every test the same fake Prisma client
+  shape (`vi.fn()` per method actually called in `lib/` and `controllers/`) --
+  extend that file rather than hand-rolling mocks per test.
+- `test/setup/fixtures.js` holds `makeTenantConfig` / `makeIntentRow` /
+  `makeUserRow` / `makeAccountGraph` / `WALLETS` builders using real
+  `Keypair.generate()` addresses, so `PublicKey` parsing in the code under
+  test behaves exactly as it would in production -- never mock `PublicKey` itself.
+- `buildPaymentTransaction` and `submitPaymentTransaction` live in **separate
+  test files** because they need different `@solana/web3.js` mock shapes:
+  build keeps `Transaction` real (fee payer actually signs); submit mocks
+  `Transaction.from` so the test controls what the deserialization returns.
+- `migrationSafety.test.js` uses `@electric-sql/pglite` (WASM Postgres,
+  no Docker). The DDL there is deliberately minimal -- only the constraints
+  documented in `prisma/schema.prisma`'s header as high-stakes. If you later
+  want full `prisma migrate` fidelity, add Testcontainers to CI and run
+  `prisma migrate deploy` against a real Postgres container.
+- Only `@solana/web3.js`'s `Connection` class is mocked (and only in files
+  that need it); every other export from that package and from
+  `@solana/spl-token` stays real (except `getMint`/`getAccount` in the build
+  test, which are the only two that make network calls).
+
+### IVANA checkout SDK (@habix/ivana-checkout)
+
+_Source: `Projects/ivana-checkout-sdk/README.md`_
+
+### IVANA Checkout SDK
+
+Non-custodial Solana checkout for any storefront, on the IVANA payments engine.
+
+One transaction, signed by the buyer's own wallet, pays everyone at once:
+the merchant, VAT to the tax authority's wallet, the platform fee and any
+consignment suppliers. IVANA builds that transaction, screens the paying
+wallet against a sanctions blocklist, and verifies the confirmed on-chain
+balance change for every leg before it reports the payment as settled.
+Neither IVANA nor this SDK ever holds funds or keys.
+
+IVANA powers checkout on [WRHSE](https://www.wrhse.top). The engine itself
+is a hosted service; this SDK is the open, Apache-2.0 client for it.
+
+- Payments in USDC, USDT or HBX (SPL tokens on Solana mainnet)
+- Works with any wallet that supports `signTransaction` (Phantom, Solflare,
+  Mobile Wallet Adapter)
+- Zero runtime dependencies beyond `@solana/web3.js`
+
+#### How it works
+
+```
+merchant backend                  buyer's browser                     IVANA
+----------------                  ---------------                     -----
+createPaymentIntent ─────────────────────────────────────────────▶ price order,
+(tenant API key)                                                      VAT + fee split
+      │ intentId
+      └──────────────────────▶ checkout.pay({ intentId, wallet })
+                                  build ────────────────────────────▶ build tx, AML screen
+                                  wallet signs + broadcasts ─────────▶ Solana
+                                  verify ───────────────────────────▶ check every leg on chain
+listSettlementEvents ◀─────────────────────────────────────────────── payment.completed
+```
+
+The tenant API key stays on your server. The browser only ever sees the
+`intentId`, which can pay that one order and nothing else.
+
+#### Install
+
+```bash
+npm install @habix/ivana-checkout @solana/web3.js
+```
+
+You need an IVANA tenant account and API key. Register at
+[ivanabeta.habixgroup.top](https://ivanabeta.habixgroup.top) and configure
+your merchant wallet there.
+
+#### 1. Create a payment intent (server)
+
+```js
+import { createIvanaServer } from "@habix/ivana-checkout/server";
+
+const ivana = createIvanaServer({ apiKey: process.env.IVANA_API_KEY });
+
+const intent = await ivana.createPaymentIntent({
+  customer: { name: "Ada", email: "ada@example.com" },
+  // Prices from your own catalogue, never from the buyer's request.
+  lineItems: [{ title: "Iced coffee", unitPriceUsdc: 3.5, quantity: 2 }],
+  merchantReference: "order-1042",
+  idempotencyKey: "order-1042", // retries return the same intent
+});
+
+// Send only intent.intentId (and intent.breakdown for display) to the browser.
+```
+
+`breakdown` contains the net amount, VAT, platform fee and total that the
+buyer will pay. Consignment lines (`isConsignment: true, supplierWallet`)
+pay the supplier their share in the same transaction.
+
+#### 2. Pay (browser)
+
+```js
+import { Connection } from "@solana/web3.js";
+import { createIvanaCheckout } from "@habix/ivana-checkout";
+
+const checkout = createIvanaCheckout({
+  connection: new Connection("https://your-rpc.example", "confirmed"),
+});
+
+const wallet = window.phantom.solana;
+await wallet.connect();
+
+const { signature } = await checkout.pay({
+  intentId,
+  wallet,
+  paymentMethod: "USDC",
+  onSignature: (sig) => localStorage.setItem(`ivana:${intentId}`, sig),
+  onRejected: () => localStorage.removeItem(`ivana:${intentId}`),
+});
+```
+
+`pay` builds the transaction, refreshes its blockhash from your RPC just
+before approval, asks the wallet to sign, broadcasts, confirms, and verifies
+with IVANA. Expired blockhashes are re-signed automatically; the payment legs
+never change.
+
+##### Never charge twice
+
+Save the signature as soon as `onSignature` fires. It fires after the wallet
+signs and **before** the transaction is broadcast, so even a connection that
+drops mid-send leaves you holding the signature. If the node then refuses the
+transaction, nothing was sent and `onRejected` fires: drop what you saved and
+let the buyer try again.
+
+If `pay` throws an error with `error.signature` set, the payment may have been
+broadcast and may still settle. Show "don't pay again" and later call:
+
+```js
+await checkout.verifyPayment({
+  intentId,
+  signature,
+  walletAddress,
+  paymentMethod: "USDC",
+});
+```
+
+When a send's outcome is unknown (the connection dropped), `error.lastValidBlockHeight`
+is the chain height after which that transaction can never land. Until
+`await connection.getBlockHeight()` passes it, keep telling the buyer not to
+pay again; after it, and if `verifyPayment` still finds nothing, a new payment
+is safe.
+
+##### Drop-in pay button (React)
+
+```jsx
+import { Connection } from "@solana/web3.js";
+import { IvanaPayButton } from "@habix/ivana-checkout/react";
+
+const connection = new Connection("https://your-rpc.example", "confirmed");
+
+<IvanaPayButton
+  intentId={intentId}
+  connection={connection}
+  paymentMethod="USDC"
+  onPaid={({ signature }) => showReceipt(signature)}
+/>;
+```
+
+The button does everything above for you:
+
+- **Wallet picker.** Phantom and Solflare when installed. On a phone's
+  browser, where wallets aren't injected, it offers "Open in Phantom" or
+  "Open in Solflare", which reopens your checkout page inside the wallet's
+  own browser. Otherwise it links to the wallet's download page.
+- **Never charges twice.** It saves the signature before broadcast, and on
+  the next page load resolves that payment before offering "pay" again. A
+  payment that may have been sent shows "Don't pay again" until IVANA or the
+  chain gives a definite answer.
+- **Unstyled.** Target the `ivana-pay`, `ivana-pay__button`,
+  `ivana-pay__wallets`, `ivana-pay__link` and `ivana-pay__message` classes.
+
+React 18 or newer is an optional peer dependency, needed only for
+`@habix/ivana-checkout/react`. For your own UI, use the `useIvanaPayment`
+hook. Without React, `createPayFlow` (from the main entry) is the same logic
+as a small state machine with `choose`, `pay`, `recover` and `subscribe`, and
+`listWallets()`, `createPendingPaymentStore()` and
+`checkout.recoverPayment(saved)` are available on their own.
+
+##### In person: Solana Pay QR
+
+For a stall, a pop-up or an event door, show a QR code the buyer scans with
+Phantom or any [Solana Pay](https://docs.solanapay.com) wallet:
+
+```jsx
+import { QRCodeSVG } from "qrcode.react"; // or any QR library
+import { SolanaPayQR } from "@habix/ivana-checkout/react";
+
+<SolanaPayQR
+  intentId={intentId}
+  connection={connection}
+  paymentMethod="USDC"
+  renderQr={(url) => <QRCodeSVG value={url} size={256} />}
+  onPaid={({ signature }) => markPaid(signature)}
+/>;
+```
+
+The QR is a Solana Pay _transaction request_ on IVANA. The wallet fetches the
+same buyer-paid transaction as browser checkout (every leg, the AML screen,
+the intent memo), shows the merchant's name, and the buyer signs and sends it
+from their phone. The transaction carries a reference key derived from the
+intent; the component watches for it and verifies the payment with IVANA a
+few seconds after it confirms. If no screen is watching, IVANA settles the
+payment on its own and your settlement consumer still receives it.
+
+Without React:
+
+```js
+const url = checkout.solanaPayUrl(intentId, "USDC"); // put this in a QR code
+const { signature } = await checkout.waitForSolanaPayment({
+  intentId,
+  paymentMethod: "USDC",
+});
+```
+
+On a phone, the same `url` works as a link that opens the wallet. Each intent
+can be paid once: if the buyer declines in the wallet, create a new intent
+and show its QR.
+
+##### Optional AML pre-check
+
+```js
+const { eligible } = await checkout.checkEligibility({
+  intentId,
+  walletAddress,
+});
+```
+
+IVANA screens the wallet again when building and verifying, so this is only
+for a friendlier message before the wallet prompt.
+
+#### 3. Fulfil from settlement events (server)
+
+Every paid intent produces a durable, ordered `payment.completed` event, even
+when the buyer closes the tab mid-checkout. Fulfil orders from these events
+and an order is never lost:
+
+```js
+import {
+  createIvanaServer,
+  createSettlementConsumer,
+  PermanentEventError,
+} from "@habix/ivana-checkout/server";
+
+const ivana = createIvanaServer({ apiKey: process.env.IVANA_API_KEY });
+
+const consumer = createSettlementConsumer({
+  server: ivana,
+  loadCursor: () => db.getSetting("ivana-cursor"),
+  saveCursor: (cursor) => db.setSetting("ivana-cursor", cursor),
+  // Must be idempotent: the same event can arrive again after a crash.
+  async apply(event) {
+    const order = await db.findOrderByReference(event.merchantReference);
+    if (!order)
+      throw new PermanentEventError(`No order for ${event.merchantReference}`);
+    if (order.paidIntentId === event.intentId) return; // already fulfilled
+    await db.markPaid(order.id, {
+      intentId: event.intentId,
+      signature: event.signature,
+    });
+  },
+  onParked: (event, error) =>
+    alertOps(`Payment ${event.intentId} needs attention: ${error.message}`),
+});
+
+const stop = consumer.start(); // every minute while payments arrive, every 15 minutes when quiet
+```
+
+The consumer applies each event, acknowledges it, then saves the cursor, so
+a crash at any point replays the event rather than losing it. If `apply`
+throws an ordinary error (your database is down), the round stops and the
+event is retried with growing delays. If it throws `PermanentEventError`
+three times in a row, the event is **parked**: the consumer moves on so later
+payments keep settling, and leaves that event unacknowledged in IVANA for a
+person to resolve. Run one round yourself with `await consumer.pollOnce()`,
+for example from a cron job.
+
+The building blocks are available directly: `listSettlementEvents({ after })`
+and `acknowledgeSettlementEvent(id)`. `settlementHealth()` reports events or
+intents that have been stuck for over ten minutes, including parked ones.
+
+##### Confirm one payment
+
+```js
+const receipt = await ivana.getPaymentSettlement(intentId);
+if (receipt.status === "completed") fulfil(receipt.merchantReference, receipt);
+```
+
+Use this when your backend records an order the buyer's browser reported.
+The buyer's wallet and the transaction signature are only returned once the
+payment has completed.
+
+##### Check payment setup
+
+```js
+const { paymentSetup } = await ivana.getTenant({ includePaymentSetup: true });
+if (!paymentSetup.ready) console.warn("Missing:", paymentSetup.missing);
+```
+
+#### Errors
+
+Every failure is an `IvanaError` with `message`, optional HTTP `status`, and
+a `code` where one applies:
+
+| code                        | meaning                                                                                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `USER_REJECTED`             | The buyer cancelled the wallet prompt. Nothing was sent.                                                                                                              |
+| `SOLANA_TRANSACTION_FAILED` | The transaction failed on chain. No payment was made.                                                                                                                 |
+| `TRANSACTION_NOT_FOUND`     | Broadcast but not indexed yet. Verify again shortly.                                                                                                                  |
+| `VERIFY_FAILED`             | Broadcast, but verification rejected it. `error.signature` is set.                                                                                                    |
+| `SEND_FAILED`               | The wallet didn't sign, or the node refused the transaction. Nothing was sent.                                                                                        |
+| `BLOCKHASH_EXPIRED`         | The buyer took too long to approve, after automatic retries.                                                                                                          |
+| `RPC_UNAVAILABLE`           | The Solana RPC could not be reached (public RPCs often 403 browsers; use your own). Nothing was sent. Before the payment is built, the same intent can be paid again. |
+| `WALLET_NOT_CONNECTED`      | No wallet, or one without `signTransaction`.                                                                                                                          |
+| `TIMEOUT` / `NETWORK_ERROR` | IVANA could not be reached.                                                                                                                                           |
+
+#### Fees
+
+IVANA adds the platform fee configured for your tenant to the buyer's total
+(1.6% on WRHSE), shown in `breakdown.transactionFee`. The buyer also pays the
+Solana network fee from their wallet, so they need a little SOL.
+
+#### License
+
+Apache-2.0. The SDK is open source; the IVANA engine it calls is a hosted
+service operated by Habix Group.

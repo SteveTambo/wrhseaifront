@@ -21,7 +21,7 @@ export function useOnboardingData(tenantSlug) {
     queryFn: async () => {
       const [store, categories] = await Promise.all([
         fetchMyStoreProfile(),
-        fetchMyCategories(tenantSlug),
+        fetchMyCategories(),
       ]);
       return { store, categories };
     },

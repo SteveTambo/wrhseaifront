@@ -25,6 +25,9 @@ html {
 
   @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
     font-size: 11.2px;
+    // Text only, 3px larger at body size (10.5px to 13.5px) without
+    // enlarging the layout. Applied by scripts/postcss-shrink-font-sizes.mjs.
+    --font-scale: 1.286;
   }
 
   // Stop overscroll from revealing the window background in the WebView.

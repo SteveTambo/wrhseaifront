@@ -122,10 +122,18 @@ routes are scoped by intent ID and send no cookies.
    (`lib/verifyPaidIntent.ts`), then records the order, decrements stock, mints
    tickets and queues emails in one transaction.
 
+Money is shown the way the payment service computes it: net, VAT and the
+buyer-paid fee are each rounded to whole cents and then summed, in the
+storefront, the PDF receipt and the emailed receipt (`lib/mailer.ts`). Summing
+unrounded figures can differ by a cent (10.03 net: 11.79, not 11.80).
+
 If the browser dies after paying, two paths still make the order:
 
 - **Client recovery:** the storefront keeps the pending payment locally and
   re-verifies it on the next visit (`src/hooks/usePendingPaymentRecovery.js`).
+  When that finds the payment completed, checkout clears the persisted cart:
+  the cart survives a reload but the intent and idempotency key don't, so a
+  kept cart could be paid a second time as a new intent.
 - **Settlement:** IVANA records a `payment.completed` event in the same
   transaction as the completion and pushes it to
   `POST /api/webthree/settlement-webhook` (HMAC-signed). As a fallback the API
@@ -197,6 +205,12 @@ one. Apart from relisting a lapsed store that was already approved, a
 payment never makes a store public on its own: it still needs an operator's
 review. The daily sweep (`lib/publicationLapse.ts`) makes stores
 whose year ended private and emails the owner.
+
+**Location.** Country, region and city are all or none. The profile schema
+accepts `""` for any of them, because the form sends that for "no location";
+the controller stores a blank as `null`. A validation rule added to one of
+these fields must keep admitting `""`, or every store without a location
+stops being able to save.
 
 **Private links.** The first private save creates a random `shareToken`; it is
 kept for the life of the store and never returned by public endpoints.
@@ -889,6 +903,18 @@ Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
 bearer credential and is never logged, put in a URL or sent to analytics.
 
+Two consequences of that first rule. When recovery finds an earlier checkout
+payment completed, checkout clears the cart (`onCompleted`) as well as
+warning, because the cart is persisted but the intent is not, and a kept cart
+would be payable again under a new idempotency key. And every flow builds its
+Solana connection per attempt: a cached promise would keep a failed
+web3.js import (a stale chunk after a deploy) failing until reload.
+
+GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
+(no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
+get two linear retries, and the API's own coded 503s (such as "not
+configured") are not retried because they cannot fix themselves.
+
 Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
@@ -1012,7 +1038,8 @@ own success, before any `close` arrives.
   changes** sends the saved areas, so it stops and points to Save areas when
   there are unsaved area edits rather than drop them.
 - The **location** (country, region and city, all or none) is on the Areas
-  tab and is saved by either button.
+  tab and is saved by either button. A blank one is sent as `""`, which the
+  API schema must keep accepting.
 - The **visibility** rules, the publication fee and private links are in the
   API's [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
   document; the form mirrors them (`needsPublicationFee`) and must change with

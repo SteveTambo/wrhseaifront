@@ -61,6 +61,12 @@ Supporting services: Resend (email), Sentry (errors, separate Node and React
 projects), Cloudinary (product images, uploaded from the browser), and a
 Solana RPC (mainnet) used by browsers and IVANA.
 
+The checkout SDK lets other merchants use IVANA without WRHSE. Its Solana Pay
+QR wait (`waitForSolanaPayment`) is the one part that polls a merchant's own
+RPC: every 2 seconds for the first minute, then every 5, then every 10, for
+at most 15 minutes (about 140 requests for a QR left open). Version 0.4.0
+polled every 1.5 seconds, up to 600 requests; 0.4.1 fixed it.
+
 ```
  Buyer / merchant browser ──► www.wrhse.top (Worker: static pages first, SSR for the rest)
         │      │
@@ -130,14 +136,43 @@ If the browser dies after paying, two paths still make the order:
 Whichever path arrives first creates the order; the others find it already
 exists (`Order.externalOrderId` and `Order.checkoutIntentId` are unique).
 
-##### Store publication fee
+##### Stores: visibility, review and the publication fee
 
-A public store pays 150 USDC a year through a separate intent on WRHSE's own
-IVANA tenant (`WRHSE_IVANA_TENANT_API_KEY`). The merchant pays in the console,
-then the store save (`PUT /api/stores/me`) or renewal
-(`POST /api/stores/me/publication-renewal`) records it. A payment never makes
-a store public on its own: publication still needs an operator's review. A
-daily sweep takes lapsed stores off the marketplace (`lib/publicationLapse.ts`).
+A store is **private** (reachable only through its private link) or
+**public** (listed in the marketplace areas). The rules live in
+`controllers/store.controller.ts` (`setMe`) and `lib/storeReview.ts`:
+
+| Situation                                                 | Result                                                                                                |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| First save                                                | Always private and usable at once (`APPROVED`), whatever the client asked for                         |
+| Save as private                                           | `APPROVED` straight away; private stores aren't reviewed. A rejected store leaves `REJECTED` this way |
+| Private → public, no paid year left (or never paid)       | Needs a verified 150 USDC fee, then `PENDING` until an operator approves it in BigB                   |
+| Private → public while the current paid year hasn't ended | No new fee (`publicationStillPaid` in `lib/publicationFee.ts`); still `PENDING` for review            |
+| Rejected store reapplying as public                       | Needs a new fee every time, since each application is reviewed                                        |
+| Approved store whose fee lapsed                           | The daily sweep made it private; paying again relists it **without** a new review                     |
+| Blocked                                                   | Only an admin can lift it; the merchant's saves leave the status alone                                |
+
+The fee is paid through a separate intent on WRHSE's own IVANA tenant
+(`WRHSE_IVANA_TENANT_API_KEY`), then recorded by the store save
+(`PUT /api/stores/me`) or the renewal (`POST /api/stores/me/publication-renewal`,
+open in the last 30 days of a public store's year). Each payment adds a year
+from the later of today and the current end date, so paying early never loses
+time. Apart from relisting a lapsed store that was already approved, a
+payment never makes a store public on its own: it still needs an operator's
+review. The daily sweep (`lib/publicationLapse.ts`) makes stores
+whose year ended private and emails the owner.
+
+**Private links.** The first private save creates a random `shareToken`; it is
+kept for the life of the store and never returned by public endpoints.
+`GET /api/stores/private/:shareToken` answers while the store is `PENDING` or
+`APPROVED`. Once the store is approved **and public**, the storefront sends a
+visitor on that link to the public page, so a link the merchant shared earlier
+keeps working. Rejected and blocked stores answer 404 like a missing one.
+
+**Areas.** A store sells in one or more marketplace areas; the first one sent
+is its primary area. Removing an area that still has categorised products is
+refused in the console. When the Events area is added, the console also creates a `Tickets` category
+in it.
 
 ##### Tickets and collection
 
@@ -187,7 +222,15 @@ so anything that queries the database more often than that keeps it awake.
 
 #### Environments
 
-There is one production environment. Local development runs the storefront
+There is one production environment.
+
+**The API sleeps when idle.** Render stops the service after a quiet spell, and
+the first request then takes about a minute while it starts. The keep-alive
+ping (above) covers 13:00 to 10:00 EAT. Anything that needs the API promptly
+must allow for a cold start: the storefront build wakes it first
+(`scripts/wake-api.mjs`, up to 2 minutes) before the sitemap and prerender
+steps read the catalog.
+Local development runs the storefront
 (`:5173`), the API (`:1337`) and IVANA (`:1338`). **A local `.env` can point at
 the production Neon database and IVANA on mainnet**; check `DATABASE_URL` and
 `PAYMENTS_API_URL` before running scripts or tests that write. The
@@ -212,14 +255,21 @@ into a ticket, chat or commit; this document names variables, never values.
 
 #### 1. How each piece deploys
 
-| Piece                      | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                  | Where to watch                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Storefront (`wrhseclient`) | Push to `main` (Cloudflare Workers Builds), or `npm run deploy` from a logged-in shell                                                                                                                    | `npm run deploy`: lint, typecheck, style lint, tests with coverage, dependency audit, build, catalog generation, header and bundle checks, then `wrangler deploy`                     | Cloudflare → Workers → `wrhseaifront` → Deployments |
-| Android APK                | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                           | —                                                   |
-| API (`wrhseapi`)           | Push to `main`; Render auto-deploys **after CI passes**                                                                                                                                                   | GitHub Actions `ci.yml`: typecheck, strict checkout typecheck, unit tests, database lifecycle tests against a throwaway Postgres (with migrations applied), dependency audit          | Render dashboard → the API service → Events         |
-| Database schema            | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                              | `npx prisma migrate status`                         |
-| BigB (`wrhseadmin`)        | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing | Cloudflare → Workers → `bigbwrhse`                  |
-| IVANA and its dashboard    | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                     | —                                                   |
+| Piece                               | Trigger                                                                                                                                                                                                   | Gate before it ships                                                                                                                                                                                                                                                                      | Where to watch                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Storefront (`wrhseclient`)          | Push to `main` (Cloudflare Workers Builds, about 1.5 minutes). Pushes that only change docs, tests, `BusinessDocs/`, `android/` or `.github/` don't build (the Worker's build watch paths)                | Workers Builds runs `npm run build:deploy`: build, sitemap and prerender, catalog generation, header and bundle checks. Lint, typecheck and tests run only in GitHub CI and **don't block the deploy**, so run them before pushing. `npm run deploy` is the full gate for a manual deploy | Cloudflare → Workers → `wrhseaifront` → Deployments |
+| Android APK                         | Manual build in Android Studio ([android/RELEASE.md](https://github.com/SteveTambo/wrhseaifront/blob/main/android/RELEASE.md)), published as `public/downloads/wrhse.apk` with the next storefront deploy | Manual checks in RELEASE.md                                                                                                                                                                                                                                                               | —                                                   |
+| API (`wrhseapi`)                    | Push to `main`; Render auto-deploys **after CI passes**                                                                                                                                                   | GitHub Actions `ci.yml`: typecheck, strict checkout typecheck, unit tests, database lifecycle tests against a throwaway Postgres (with migrations applied), dependency audit                                                                                                              | Render dashboard → the API service → Events         |
+| Database schema                     | **Manual**: Render does not run migrations                                                                                                                                                                | Review the migration SQL                                                                                                                                                                                                                                                                  | `npx prisma migrate status`                         |
+| BigB (`wrhseadmin`)                 | Push to `main` (Workers Builds) or `npm run deploy`                                                                                                                                                       | `npm run deploy` only builds and deploys. GitHub CI (typecheck, tests, build) runs separately and does not block the deploy, so run `npm run typecheck` and `npm test` before pushing                                                                                                     | Cloudflare → Workers → `bigbwrhse`                  |
+| IVANA and its dashboard             | Their own repos; see IVANA's documents                                                                                                                                                                    | —                                                                                                                                                                                                                                                                                         | —                                                   |
+| Checkout SDK (`ivana-checkout-sdk`) | `npm publish` by hand (needs the npm account's two-factor code)                                                                                                                                           | `prepublishOnly` runs the tests with the coverage floor; GitHub CI runs the same on every push                                                                                                                                                                                            | npm → `@habix/ivana-checkout`                       |
+
+A deploy that waits for CI was built and parked until after the hackathon:
+the job is in `ci.yml` at commit `939d3d7`, and the Cloudflare token and the
+`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets are in
+place. Restoring it means disconnecting the Worker's Git build, and site
+changes then take about 8 minutes to go live.
 
 ##### Release order
 
@@ -398,6 +448,17 @@ by row, and expect to lose every write after the restore point. Then:
 2. Roll back the Worker (section 2).
 3. A blank page with a working API usually means a JavaScript error: check
    Sentry's React project.
+
+##### A storefront build fails: "Catalog generation did not complete"
+
+The sitemap and prerender steps read the live catalog from the API. If they
+can't, the build would publish static-only SEO pages, so
+`check:catalog-generation` stops it instead. The usual cause is the API being
+asleep on Render or down: `scripts/wake-api.mjs` waits up to 2 minutes for
+`/health` first, and logs whether it came up. Check
+`curl.exe -s https://api.wrhse.top/health`, fix the API if needed, then retry
+the build from the Cloudflare dashboard. Don't bypass the check: a
+static-only deploy drops every store and product page from search engines.
 
 ##### Payments succeed but no order appears
 
@@ -633,13 +694,25 @@ section 6.
 | Command                      | What it covers                                                          | Needs                                                  |
 | ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------ |
 | `npm test`                   | Unit and HTTP tests for `lib`, `controllers`, `middleware` and `app.ts` | Nothing: no database, no network                       |
+| `npm run test:coverage`      | The same tests under c8, failing below the coverage floor               | Nothing                                                |
 | `npm run typecheck`          | Application and script types                                            | —                                                      |
 | `npm run typecheck:checkout` | Strict types for checkout and settlement files                          | —                                                      |
 | `npm run test:*:db`          | Lifecycle tests: real rows under a throwaway tenant                     | A scratch Postgres (CI provides one). Never production |
 | `npm run audit:ci`           | Fails on new high or critical dependency advisories                     | Network                                                |
 
 CI runs all of them on every push and pull request, the lifecycle tests
-against its own throwaway Postgres.
+against its own throwaway Postgres, and Render deploys only after CI passes.
+
+**Coverage floor.** `test:coverage` fails below 94% of lines, 86% of branches
+and 96% of functions across `controllers`, `lib`, `middleware` and `app.ts`.
+It uses c8 because Node's built-in coverage misattributes TypeScript loaded
+through `tsx`. The floor sits just under the measured level, so coverage can
+only rise; raise it when coverage rises, and never lower it to get a change
+through.
+
+Controller tests use `test-support/controller.ts`: `stubPrisma` swaps model
+methods for the length of a test, and `call(handler, req)` runs a handler and
+returns its status, body, error, headers and cookies.
 
 ### Storefront (wrhseclient): code spec
 
@@ -665,9 +738,13 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
 #### How a page is served
 
 1. **At build time** (`npm run build`): Vite builds the client and SSR
-   bundles; `scripts/generate-sitemap.mjs` and `scripts/prerender.mjs` fetch
-   the live catalog, page by page (`src/lib/catalogPages.js`), and write the
-   sitemap and a pre-rendered HTML page for every public store and product.
+   bundles; `scripts/wake-api.mjs` waits up to 2 minutes for the API to wake
+   (Render sleeps it when idle); then `scripts/generate-sitemap.mjs` and
+   `scripts/prerender.mjs` fetch the live catalog, page by page
+   (`src/lib/catalogPages.js`), and write the sitemap and a pre-rendered HTML
+   page for every public store and product. If they can't reach the API,
+   `npm run check:catalog-generation` stops the deploy rather than publish
+   static-only pages.
 2. **At request time:** Cloudflare serves anything in `dist/` directly
    (assets, pre-rendered pages, sitemap) without running code. Everything
    else reaches `worker/index.js`, which renders it with
@@ -720,6 +797,62 @@ Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
 
+#### Sizing and type
+
+Desktop and phone sizes come from three build-time rules, so a component's
+own px values are not what the browser shows:
+
+1. **Every px becomes rem** (`postcss-pxtorem` in `vite.config.js`), so the
+   root font size scales the whole UI. `app.scss` sets the root to 16px, and
+   to **14.4px (90%) on desktop with a mouse** (at least 1025px wide, fine
+   pointer). Phones and tablets stay at 16px, which also keeps form fields at
+   the 16px that stops iOS zooming into them.
+2. **Every font size is 1px smaller than written**
+   (`scripts/postcss-shrink-font-sizes.mjs`, `byPx: 1`), except `!important`
+   declarations, icon (`svg`) rules and `html` rules.
+3. **MUI is styled from JS**, so neither step reaches it. `src/lib/muiTheme.js`
+   mirrors them: base type 13px and body text 15px (MUI's defaults less 1px),
+   and spacing in rem so it follows the root.
+
+Two traps, both of which shipped bugs:
+
+- **Size the layout and the text together.** Enlarging only the text on
+  desktop (a font-only scale) left every card, panel and button at its old
+  width, so content looked squeezed and the assistant's send button was
+  pushed out of its panel. To change desktop size, change the root.
+- **px in an MUI `sx` prop isn't converted.** `minWidth: 140` stays 140px while
+  the stylesheet around it scales to 90%, so it can overflow its container
+  (the team Remove button did). Use rem, a percentage or `100%` of a sized
+  wrapper.
+
+#### Image uploads
+
+`src/components/UploadWidget/UploadWidget.jsx` wraps Cloudinary's unsigned
+upload widget (no credential reaches the browser; images are stored as
+URLs). Its `onUploadStateChange` turns on at `upload-added` and off at
+`success`, `close`, **or unmount mid-upload**. A form that disables its submit
+button while an upload runs relies on that: the product form hides the
+uploader once it has two photos, which unmounts it during the second photo's
+own success, before any `close` arrives.
+
+#### Store profile
+
+`src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
+
+- **Areas** are saved only by **Save areas**, which first refuses to remove
+  an area that still has categorised products. For an existing store, **Save
+  changes** sends the saved areas, so it stops and points to Save areas when
+  there are unsaved area edits rather than drop them.
+- The **location** (country, region and city, all or none) is on the Areas
+  tab and is saved by either button.
+- The **visibility** rules, the publication fee and private links are in the
+  API's [Architecture](https://github.com/SteveTambo/wrhseaiback/blob/main/docs/ARCHITECTURE.md)
+  document; the form mirrors them (`needsPublicationFee`) and must change with
+  them.
+
+`/store/private/:shareToken` (`src/pages/Store/Store.jsx`) redirects to
+`/store/:tenantSlug` once the store is approved and public.
+
 #### Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.
@@ -745,10 +878,27 @@ no runtime secrets.
 
 #### Quality gates
 
-`npm run deploy` refuses to publish unless lint, typecheck, style lint,
-tests with coverage floors, the dependency audit, the build, catalog
-generation, header sync and bundle size all pass. GitHub CI runs the same
-checks plus the Playwright tests on every push and pull request.
+**Deploys don't wait for tests.** A push to `main` deploys through Cloudflare
+Workers Builds, which runs `npm run build:deploy` (build, catalog generation,
+header and bundle checks) in about 1.5 minutes. Lint, typecheck, the type
+suppression check, style lint, tests with coverage, Playwright and the
+dependency audit run in GitHub CI on every push and pull request, alongside
+the deploy rather than before it. So before pushing, run at least
+`npm run typecheck`, `npm run check:type-suppressions` and the tests for what
+changed. `npm run deploy` runs every check before a manual deploy.
+
+**Coverage floors** in `vite.config.js` fail the test run below 87% of lines,
+80% of branches and 76% of functions overall, with higher bars for
+`src/lib/**`, `src/redux/**` and `src/pages/StoreSetup/**`. They sit just
+under the measured level, so coverage can only rise; raise them when it does.
+
+**New files must be type-checked.** `npm run check:type-suppressions` fails on
+a new `@ts-nocheck` (older files are listed in `typecheck-baseline.json`); add
+JSDoc types instead. Tests run in Node 22 in CI and Node 24 on the main
+development machine: React Router data-router navigation and loaders build a
+`Request`, which Node 24's fetch rejects when jsdom supplies the
+`AbortSignal`, so tests supply route errors as `hydrationData` instead of
+running loaders.
 
 ### Admin (wrhseadmin): code spec
 
@@ -815,10 +965,16 @@ bundle. The dev server proxies `/api` to `http://localhost:1337`.
 
 #### Quality gates
 
-GitHub CI runs typecheck, tests and the build on every push and pull
-request. The deploy (`npm run deploy`: build, then `wrangler deploy`) does
-not wait for CI, so run `npm run typecheck` and `npm test` before pushing to
-`main`.
+GitHub CI runs typecheck, the tests with coverage and the build on every
+push and pull request. The coverage floor in `vitest.config.js` fails the run
+below 95% of lines and statements, 79% of branches and 85% of functions; it
+sits just under the measured level, so raise it when coverage rises. The
+deploy (`npm run deploy`: build, then `wrangler deploy`) does not wait for CI,
+so run `npm run typecheck` and `npm test` before pushing to `main`.
+
+Tests mock `src/api.ts` per screen. Polling screens (Support) run on fake
+timers; a countdown or poll that re-arms its timer after each render needs
+the clock advanced one step at a time, letting React commit in between.
 
 ### IVANA: payment contract v2
 
@@ -2083,6 +2239,8 @@ const { signature } = await checkout.waitForSolanaPayment({
   paymentMethod: "USDC",
 });
 ```
+
+Each check while waiting is one Solana RPC request. The wait checks every 2 seconds for the first minute, every 5 seconds until 5 minutes, then every 10 seconds, about 140 requests if a QR is left open for the full 15 minutes. Pass `intervalMs` for a fixed interval, and `signal` to stop waiting when the QR is closed.
 
 On a phone, the same `url` works as a link that opens the wallet. Each intent
 can be paid once: if the buyer declines in the wallet, create a new intent

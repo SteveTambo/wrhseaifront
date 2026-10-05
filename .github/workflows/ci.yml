@@ -83,8 +83,7 @@ jobs:
 
   # Deploys main to www.wrhse.top only after every check above has passed,
   # so a commit that fails lint, types or tests never goes live. Needs the
-  # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets, and the VITE_*
-  # build values as repository variables (they end up in the public bundle).
+  # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets.
   deploy:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -104,20 +103,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The VITE_* values come from the committed .env.production, as in
+      # every other production build.
       - name: Build and check the bundle
         run: npm run build:deploy
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-          VITE_CREATE_INTENT_URL: ${{ vars.VITE_CREATE_INTENT_URL }}
-          VITE_PAYMENTS_API_URL: ${{ vars.VITE_PAYMENTS_API_URL }}
-          VITE_SOLANA_CLUSTER: ${{ vars.VITE_SOLANA_CLUSTER }}
-          VITE_SOLANA_RPC: ${{ vars.VITE_SOLANA_RPC }}
-          VITE_USDC_MINT_ADDRESS: ${{ vars.VITE_USDC_MINT_ADDRESS }}
-          VITE_PUBLIC_SITE_URL: ${{ vars.VITE_PUBLIC_SITE_URL }}
-          VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
-          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
-          VITE_USDC_TO_HBX_RATE: ${{ vars.VITE_USDC_TO_HBX_RATE }}
-          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
 
       - name: Deploy to Cloudflare
         run: npx wrangler deploy

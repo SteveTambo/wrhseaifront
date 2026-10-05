@@ -473,8 +473,11 @@ export function TeamManagementTab({
                         disabled={Boolean(removingId) || teamFetching}
                         sx={{
                           borderRadius: "8px",
-                          width: { xs: "100%", sm: "auto" },
-                          minWidth: { xs: "auto", sm: 140 },
+                          // Fills .teamRemoveButtonWrap. A fixed px minimum
+                          // isn't scaled on desktop like the wrap's max-width,
+                          // so it pushed the button out of the card.
+                          width: "100%",
+                          minWidth: 0,
                           fontWeight: 600,
                           textTransform: "none",
                           transition:

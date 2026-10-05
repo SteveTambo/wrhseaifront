@@ -64,6 +64,16 @@ describe("usePendingPaymentRecovery", () => {
     expect(options.showError).toHaveBeenCalledWith("Already paid.");
   });
 
+  it("lets the flow clear what the completed payment paid for", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1" });
+    mocks.recover.mockResolvedValue("completed");
+    const { options, checkBeforePaying } = setup({ onCompleted: vi.fn() });
+
+    await checkBeforePaying();
+    expect(options.onCompleted).toHaveBeenCalled();
+    expect(options.onDiscard).not.toHaveBeenCalled();
+  });
+
   it("discards the flow's state when the earlier payment expired", async () => {
     mocks.read.mockReturnValue({ intentId: "i1" });
     mocks.recover.mockResolvedValue("expired");

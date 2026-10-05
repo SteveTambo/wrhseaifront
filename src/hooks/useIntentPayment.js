@@ -15,12 +15,6 @@ import {
   getStoredWalletId,
 } from "../walletProviders";
 
-// Built on first use and then shared, as the module-level connection was,
-// but without pulling web3.js into the entry bundle.
-let solanaConnectionPromise = null;
-const getSolanaConnection = () =>
-  (solanaConnectionPromise ??= createSolanaConnection());
-
 /** @typedef {import("../lib/paymentTypes").BuiltPaymentTransaction} BuiltPaymentTransaction */
 
 /**
@@ -111,7 +105,10 @@ export default function useIntentPayment() {
       }
       const { transaction: serializedTransaction } = built;
       const result = await signSendConfirm(
-        await getSolanaConnection(),
+        // Built per attempt, as the other payment flows do: a cached promise
+        // would keep a failed import (a stale chunk after a deploy) failing
+        // until reload.
+        await createSolanaConnection(),
         provider,
         serializedTransaction,
         {

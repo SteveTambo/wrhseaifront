@@ -131,7 +131,18 @@ export default function usePaymentFlow() {
     flow: "checkout",
     submissionRef,
     completedMessage:
-      "Your previous payment completed. Check your orders before paying again.",
+      "Your previous payment went through, so your cart has been cleared. Your receipt will be emailed to you. Please don't pay again.",
+    // The cart outlives a reload but the intent doesn't, so without this the
+    // same cart could be paid a second time under a fresh idempotency key.
+    onCompleted: () => {
+      dispatch(resetCart());
+      setIntentId(null);
+      setCheckoutQuote(null);
+      idempotencyKeyRef.current = null;
+      checkoutTokenRef.current = null;
+      checkoutFingerprintRef.current = null;
+      builtTransactionRef.current = null;
+    },
     onDiscard: () => {
       setIntentId(null);
       setCheckoutQuote(null);

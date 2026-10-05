@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   getStoredWalletId: vi.fn(),
   showToast: vi.fn(),
   transaction: vi.fn(),
+  Connection: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
     sendRawTransaction: vi.fn(),
@@ -24,7 +25,7 @@ vi.mock("../walletProviders", () => ({
   clearStoredWallet: vi.fn(),
 }));
 vi.mock("@solana/web3.js", () => ({
-  Connection: vi.fn(() => mocks.connection),
+  Connection: mocks.Connection,
   Transaction: { from: mocks.transaction },
   // signSendConfirm matches the class; like the real one, its name is "Error".
   SendTransactionError: class SendTransactionError extends Error {},
@@ -35,6 +36,7 @@ import useIntentPayment from "./useIntentPayment";
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
+  mocks.Connection.mockImplementation(() => mocks.connection);
   mocks.getStoredWalletId.mockReturnValue("phantom");
   mocks.ensureConnected.mockResolvedValue({
     signTransaction: vi.fn(async (transaction) => transaction),

@@ -1,7 +1,13 @@
 // @ts-nocheck
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 const subscribeNewsletter = vi.hoisted(() => vi.fn());
 const showToast = vi.hoisted(() => vi.fn());
@@ -9,6 +15,9 @@ vi.mock("../../api/newsletterApi", () => ({ subscribeNewsletter }));
 vi.mock("../../lib/toastStore", () => ({ showToast }));
 
 import Contact from "./Contact";
+
+// The consent line links to /privacy.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 function submit(email) {
   fireEvent.change(screen.getByPlaceholderText("Enter your e-mail..."), {
@@ -80,5 +89,20 @@ describe("mailing list sign-up", () => {
       (call) => call[0].email,
     );
     expect(second).toBe(first);
+  });
+});
+
+describe("mailing list consent", () => {
+  it("says what joining agrees to and links the privacy policy", () => {
+    render(<Contact />);
+    expect(
+      screen.getByText(/agree to receive WRHSE marketing emails/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privacy");
+    expect(
+      screen.getByRole("textbox", { name: "Email address" }),
+    ).toBeRequired();
   });
 });

@@ -152,6 +152,10 @@ A store is **private** (reachable only through its private link) or
 | Approved store whose fee lapsed                           | The daily sweep made it private; paying again relists it **without** a new review                     |
 | Blocked                                                   | Only an admin can lift it; the merchant's saves leave the status alone                                |
 
+The storefront's Terms of Service (`wrhseclient/src/pages/Legal/Terms.jsx`,
+section 5) restate the fee and these rules for merchants. Change a rule here
+and the Terms change with it.
+
 The fee is paid through a separate intent on WRHSE's own IVANA tenant
 (`WRHSE_IVANA_TENANT_API_KEY`), then recorded by the store save
 (`PUT /api/stores/me`) or the renewal (`POST /api/stores/me/publication-renewal`,
@@ -850,6 +854,30 @@ The Orders tab lists donations as well as purchases; order lines go through
   shows only while an admin is online, a live chat survives a reload
   (`sessionStorage`), and its poll slows to 30 s in a background tab. Check
   any new interval against the API's per-IP support rate limits.
+
+#### Mailing list and legal pages
+
+- **Two sign-up points, one endpoint.** The newsletter dialog
+  (`src/components/NewsletterDialog/`) and the footer form
+  (`src/components/Contact/Contact.jsx`) both call `subscribeNewsletter`, which
+  posts `consent: true` and records `subscribed` locally so the dialog stops
+  appearing. Because consent is recorded, each form shows a consent line that
+  links `/privacy`; a new sign-up point needs the same line. The dialog's
+  reward copy never says whether an email has an account.
+- **Catalog filters** (`CatalogFilters`, `CategoryCarousel`) hold no state:
+  Store and Area own it and clear category and sub-category selections when
+  the store or area changes, since those ids are per tenant. The price label
+  follows the slider at once; the page price, and so the product query,
+  commits after 300 ms of rest.
+- **Legal pages** (`src/pages/Legal/`) describe what the platform does, so
+  they move with it. The Terms state the 1.6% transaction fee and the 150
+  USDC annual public store fee, including the free return to public within a
+  paid year and the fee on reapplying after a rejection
+  (`wrhseapi/lib/publicationFee.ts`). The Privacy Policy covers the mailing
+  list and every use of the detected country (flag, local stores, search,
+  checkout eligibility). Change a fee, a data flow or a sign-up form, change
+  the policy and its "Last updated" date too. Internal links use `<Link>`,
+  not `<a href>`, so they stay in the app.
 
 #### Sizing and type
 

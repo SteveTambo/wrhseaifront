@@ -93,6 +93,14 @@ the share sheet opens straight after the tap.
 - PDF text that can be long (product titles, store names) is wrapped with
   `splitTextToSize` before anything is drawn to its right.
 
+- The success step (`CartSuccessStep.jsx`) has exactly one primary (black)
+  button, on top: the ticket download when there are tickets, otherwise Done.
+  Its card shows the amount in the currency actually paid
+  (`paidAmountForOrder`) and links the transaction on Solscan. The badge
+  animation (ring and tick drawn by `stroke-dashoffset`, halo, burst) is
+  decorative and `aria-hidden`, and `prefers-reduced-motion` shows the finished
+  state with no motion.
+
 The Orders tab lists donations as well as purchases; order lines go through
 `itemsSummaryOf` in `OrdersList.jsx`, which handles the donation line shape.
 

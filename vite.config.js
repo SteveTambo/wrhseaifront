@@ -259,16 +259,16 @@ export default defineConfig((configEnv) => {
         // higher bar for tested directories, so a drop there isn't hidden by the
         // untested static JSX elsewhere.
         thresholds: {
-          statements: 86,
-          lines: 86,
-          branches: 79,
-          functions: 74,
+          statements: 87,
+          lines: 87,
+          branches: 80,
+          functions: 76,
           // Well-tested helpers; the highest bar.
           "src/lib/**": {
-            statements: 88,
+            statements: 89,
             branches: 85,
-            functions: 83,
-            lines: 88,
+            functions: 86,
+            lines: 89,
           },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {

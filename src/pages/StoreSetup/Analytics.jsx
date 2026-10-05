@@ -238,7 +238,10 @@ const Analytics = () => {
         }
       })
       .catch((err) => {
-        if (active) setError(err.message || "Could not load analytics.");
+        // Not err.message: for a failed request that is axios's own
+        // "Request failed with status code 500", not something to show.
+        if (active)
+          setError(err?.response?.data?.message || "Could not load analytics.");
       })
       .finally(() => {
         if (active) setLoading(false);

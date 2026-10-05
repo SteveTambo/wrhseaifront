@@ -131,7 +131,9 @@ const ProductForm = () => {
       })
       // Leave categories unloaded on failure: submit stays blocked rather than
       // guessing the product isn't a ticket.
-      .catch((err) => setError(err.message || "Could not load categories."));
+      .catch((err) =>
+        setError(err?.response?.data?.message || "Could not load categories."),
+      );
   }, [tenantSlug]);
 
   useEffect(() => {
@@ -256,7 +258,12 @@ const ProductForm = () => {
       })
       .catch((err) => {
         if (!cancelled) {
-          const message = err.message || "Could not load this product.";
+          // A failed request shows the API's message, not axios's
+          // "Request failed with status code N"; the errors thrown above
+          // ("Product not found.") are already readable.
+          const message =
+            (err?.response ? err.response.data?.message : err?.message) ||
+            "Could not load this product.";
           setProductLoadError(message);
           setError(message);
         }

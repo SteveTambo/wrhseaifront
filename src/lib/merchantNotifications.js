@@ -12,9 +12,13 @@ export function markMerchantActivitySeen(kind, userId) {
 const conversationReadKey = (userId) =>
   `wrhse_message_reads_${userId || "guest"}`;
 
+// Stored as JSON: localStore keeps strings, so an object written directly
+// became "[object Object]" and every read came back empty.
 export function getMerchantConversationReadAt(userId) {
   try {
-    const value = localStore.get(conversationReadKey(userId), {});
+    const value = JSON.parse(
+      localStore.get(conversationReadKey(userId)) || "{}",
+    );
     return value && typeof value === "object" ? value : {};
   } catch {
     return {};
@@ -27,12 +31,15 @@ export function markMerchantConversationSeen(
   at = Date.now(),
 ) {
   const current = getMerchantConversationReadAt(userId);
-  localStore.set(conversationReadKey(userId), {
-    ...current,
-    [conversationId]: Math.max(
-      Number(current[conversationId]) || 0,
-      Number(at) || Date.now(),
-    ),
-  });
+  localStore.set(
+    conversationReadKey(userId),
+    JSON.stringify({
+      ...current,
+      [conversationId]: Math.max(
+        Number(current[conversationId]) || 0,
+        Number(at) || Date.now(),
+      ),
+    }),
+  );
 }
 import { localStore } from "./safeStorage";

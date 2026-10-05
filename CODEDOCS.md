@@ -187,7 +187,9 @@ to itself. The verified fee is then recorded by the store save
 (`PUT /api/stores/me`) or the renewal (`POST /api/stores/me/publication-renewal`,
 open in the last 30 days of a public store's year). Each payment adds a year
 from the later of today and the current end date, so paying early never loses
-time. Apart from relisting a lapsed store that was already approved, a
+time. A renewal locks the store row (`SELECT ... FOR UPDATE`) and extends from
+the end date it finds there, so two renewals paid at once add two years, not
+one. Apart from relisting a lapsed store that was already approved, a
 payment never makes a store public on its own: it still needs an operator's
 review. The daily sweep (`lib/publicationLapse.ts`) makes stores
 whose year ended private and emails the owner.
@@ -208,6 +210,16 @@ merchant's own lists, whatever the store's state, are `GET .../mine`.
 is its primary area. Removing an area that still has categorised products is
 refused in the console. When the Events area is added, the console also creates a `Tickets` category
 in it.
+
+##### Usernames
+
+Login resolves an identifier as `username OR email`, so a username must never
+look like another account's email. Registration restricts usernames to
+letters, numbers, underscores and periods (3 to 30, lowercased), which rules
+out `@`. A profile edit (`PUT /api/account/me`) applies the same rule to a
+new username; one the account already has is accepted unchanged, because
+older clients send it back on every save and accounts from before the rule
+may not match it.
 
 ##### Tickets and collection
 

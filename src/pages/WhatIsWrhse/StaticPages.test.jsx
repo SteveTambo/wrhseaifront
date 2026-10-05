@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The explainer and legal pages are mostly static. Rendering each one keeps a
 // broken import, a bad data shape or a crashing graphic from shipping, and
 // checks the reveal animation shows content once it scrolls into view.
@@ -12,7 +11,8 @@ import Privacy from "../Legal/Privacy";
 import Terms from "../Legal/Terms";
 import Eula from "../Legal/Eula";
 
-const page = (element) => render(<MemoryRouter>{element}</MemoryRouter>);
+const page = (/** @type {React.ReactElement} */ element) =>
+  render(<MemoryRouter>{element}</MemoryRouter>);
 
 describe("static pages", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -31,10 +31,12 @@ describe("static pages", () => {
   });
 
   it("content is revealed as it scrolls into view, and only once", () => {
+    /** @type {Array<{ callback: (entries: Array<{ isIntersecting: boolean }>) => void, disconnect: import("vitest").Mock }>} */
     const observers = [];
     vi.stubGlobal(
       "IntersectionObserver",
       class {
+        /** @param {(entries: Array<{ isIntersecting: boolean }>) => void} callback */
         constructor(callback) {
           this.callback = callback;
           this.disconnect = vi.fn();

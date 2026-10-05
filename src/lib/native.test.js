@@ -1,14 +1,18 @@
-// @ts-nocheck
 // The Android shell: safe-area insets, back button, external links,
 // connectivity toasts, haptics and splash. In a browser every export must be
 // a no-op, since the same bundle serves www.wrhse.top.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+/** @type {Record<string, (...args: any[]) => any>} */
 const listeners = {};
-const on = (name) => (event, fn) => {
-  listeners[`${name}:${event}`] = fn;
-  return Promise.resolve({ remove() {} });
-};
+/** @param {string} name */
+const on =
+  (name) =>
+  /** @param {string} event @param {(...args: any[]) => any} fn */
+  (event, fn) => {
+    listeners[`${name}:${event}`] = fn;
+    return Promise.resolve({ remove() {} });
+  };
 const cap = vi.hoisted(() => ({ native: true }));
 const plugins = vi.hoisted(() => ({
   safeArea: { getInsets: vi.fn() },
@@ -28,43 +32,43 @@ vi.mock("@capacitor/core", () => ({
     getPlatform: () => "android",
   },
   registerPlugin: () => ({
-    addListener: (...a) => on("safeArea")(...a),
-    getInsets: (...a) => plugins.safeArea.getInsets(...a),
+    addListener: on("safeArea"),
+    getInsets: plugins.safeArea.getInsets,
   }),
 }));
 vi.mock("@capacitor/app", () => ({
   App: {
-    addListener: (...a) => on("app")(...a),
-    exitApp: (...a) => plugins.exitApp(...a),
+    addListener: on("app"),
+    exitApp: plugins.exitApp,
   },
 }));
 vi.mock("@capacitor/browser", () => ({
-  Browser: { open: (...a) => plugins.browserOpen(...a) },
+  Browser: { open: plugins.browserOpen },
 }));
 vi.mock("@capacitor/haptics", () => ({
-  Haptics: { impact: (...a) => plugins.impact(...a) },
+  Haptics: { impact: plugins.impact },
   ImpactStyle: { Light: "LIGHT" },
 }));
 vi.mock("@capacitor/keyboard", () => ({
-  Keyboard: { addListener: (...a) => on("keyboard")(...a) },
+  Keyboard: { addListener: on("keyboard") },
 }));
 vi.mock("@capacitor/network", () => ({
   Network: {
-    getStatus: (...a) => plugins.networkStatus(...a),
-    addListener: (...a) => on("network")(...a),
+    getStatus: plugins.networkStatus,
+    addListener: on("network"),
   },
 }));
 vi.mock("@capacitor/splash-screen", () => ({
-  SplashScreen: { hide: (...a) => plugins.splashHide(...a) },
+  SplashScreen: { hide: plugins.splashHide },
 }));
 vi.mock("@capacitor/status-bar", () => ({
   StatusBar: {
-    setOverlaysWebView: (...a) => plugins.setOverlays(...a),
-    setStyle: (...a) => plugins.setStyle(...a),
+    setOverlaysWebView: plugins.setOverlays,
+    setStyle: plugins.setStyle,
   },
   Style: { Light: "LIGHT" },
 }));
-vi.mock("./toastStore", () => ({ showToast: (...a) => plugins.toast(...a) }));
+vi.mock("./toastStore", () => ({ showToast: plugins.toast }));
 
 async function boot() {
   vi.resetModules();
@@ -81,11 +85,13 @@ describe("native shell", () => {
     vi.clearAllMocks();
     plugins.safeArea.getInsets.mockResolvedValue({ top: 24, bottom: 16 });
     plugins.networkStatus.mockResolvedValue({ connected: true });
-    plugins.setOverlays.mockResolvedValue();
-    plugins.setStyle.mockResolvedValue();
-    plugins.splashHide.mockResolvedValue();
-    plugins.impact.mockResolvedValue();
-    vi.stubGlobal("requestAnimationFrame", (fn) => fn());
+    plugins.setOverlays.mockResolvedValue(undefined);
+    plugins.setStyle.mockResolvedValue(undefined);
+    plugins.splashHide.mockResolvedValue(undefined);
+    plugins.impact.mockResolvedValue(undefined);
+    vi.stubGlobal("requestAnimationFrame", (/** @type {() => void} */ fn) =>
+      fn(),
+    );
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -144,7 +150,7 @@ describe("native shell", () => {
 
   it("external links open in a Custom Tab; same-site, anchors and mailto do not", async () => {
     await boot();
-    const click = (href) => {
+    const click = (/** @type {string} */ href) => {
       const a = document.createElement("a");
       a.setAttribute("href", href);
       document.body.appendChild(a);

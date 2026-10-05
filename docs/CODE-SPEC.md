@@ -205,6 +205,12 @@ own success, before any `close` arrives.
 `/store/private/:shareToken` (`src/pages/Store/Store.jsx`) redirects to
 `/store/:tenantSlug` once the store is approved and public.
 
+The API only lists a private store's products, categories and sub-categories
+when its share token is sent, so the private page passes `shareToken` with
+every catalog read. The merchant's own lists (`fetchMyCategories`,
+`fetchMySubCategories`, `fetchMyProducts`) use the signed-in `/mine` routes,
+never the public lists, so they work whether or not the store is listed.
+
 ## Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.

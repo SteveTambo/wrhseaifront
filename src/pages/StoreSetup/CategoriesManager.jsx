@@ -397,7 +397,8 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
 
   useEffect(() => {
     Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch(
-      (err) => setError(err.message || "Could not load categories."),
+      (err) =>
+        setError(err?.response?.data?.message || "Could not load categories."),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug]);

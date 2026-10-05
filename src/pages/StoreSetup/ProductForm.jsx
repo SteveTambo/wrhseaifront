@@ -120,10 +120,7 @@ const ProductForm = () => {
   }, [isUploadingImage]);
 
   useEffect(() => {
-    Promise.all([
-      fetchMyCategories(tenantSlug),
-      fetchMySubCategories(tenantSlug),
-    ])
+    Promise.all([fetchMyCategories(), fetchMySubCategories()])
       .then(([cats, subs]) => {
         setCategories(cats);
         setSubCategories(subs);

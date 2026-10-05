@@ -259,30 +259,30 @@ export default defineConfig((configEnv) => {
         // higher bar for tested directories, so a drop there isn't hidden by the
         // untested static JSX elsewhere.
         thresholds: {
-          statements: 67,
-          lines: 67,
-          branches: 75,
-          functions: 60,
+          statements: 86,
+          lines: 86,
+          branches: 79,
+          functions: 74,
           // Well-tested helpers; the highest bar.
           "src/lib/**": {
-            statements: 55,
-            branches: 82,
-            functions: 52,
-            lines: 55,
+            statements: 88,
+            branches: 85,
+            functions: 83,
+            lines: 88,
           },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {
-            statements: 85,
-            branches: 92,
-            functions: 88,
-            lines: 85,
+            statements: 98,
+            branches: 93,
+            functions: 98,
+            lines: 98,
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {
-            statements: 70,
-            branches: 70,
-            functions: 55,
-            lines: 70,
+            statements: 83,
+            branches: 76,
+            functions: 71,
+            lines: 83,
           },
         },
       },

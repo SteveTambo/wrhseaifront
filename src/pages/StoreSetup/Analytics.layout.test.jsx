@@ -81,6 +81,19 @@ describe("Analytics — hero controls layout", () => {
     mockFetchMyStoreProfile.mockResolvedValue({ createdAt: "2026-08-25" });
   });
 
+  it("shows the API's message when analytics fail to load, not axios's", async () => {
+    mockFetchAnalyticsSummary.mockRejectedValueOnce(
+      Object.assign(new Error("Request failed with status code 500"), {
+        response: { data: { message: "Analytics are unavailable." } },
+      }),
+    );
+    render(<Analytics />);
+    expect(
+      await screen.findByText("Analytics are unavailable."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/status code 500/)).not.toBeInTheDocument();
+  });
+
   it("groups the date-range and scope selectors into a single controls wrapper, leaving the hero with three flex children instead of four", async () => {
     render(<Analytics />);
 

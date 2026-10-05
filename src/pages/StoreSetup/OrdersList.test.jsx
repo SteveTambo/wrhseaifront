@@ -167,6 +167,25 @@ describe("OrdersList", () => {
     expect(mocks.markOrdersSeen).toHaveBeenCalledWith("merchant-1");
   });
 
+  it("shows a donation as a donation, not as an unnamed product line", async () => {
+    mocks.fetchMyOrders.mockResolvedValue({
+      orders: [
+        {
+          ...orders[0],
+          id: "order-2",
+          type: "DONATION",
+          status: "DELIVERED",
+          items: [{ type: "donation", storeId: 4, amountUsdc: 5 }],
+        },
+      ],
+      totalCount: 1,
+    });
+    renderWithQueryClient(<OrdersList />);
+    expect(await screen.findByText("Donation of $5")).toBeInTheDocument();
+    expect(screen.getByText("Donation")).toBeInTheDocument();
+    expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
+  });
+
   it("collects a typed order code and shows the result", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<OrdersList />);

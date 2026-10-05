@@ -50,3 +50,23 @@ describe("CartSuccessStep when saving the order fails", () => {
     expect(screen.getByRole("alert")).not.toHaveTextContent(/ticket/i);
   });
 });
+
+describe("CartSuccessStep when the ticket PDF can't be built", () => {
+  it("points to the emailed codes and lets the buyer close", () => {
+    render(
+      <CartSuccessStep
+        {...baseProps}
+        hasTickets
+        ticketPdfFailed
+        completedOrder={{
+          items: [{ title: "Pass", eventStage: "advance" }],
+          tickets: [{ code: "c1" }],
+        }}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /admission codes are in the confirmation email to buyer@example.com/i,
+    );
+    expect(screen.getByRole("button", { name: "Done" })).toBeEnabled();
+  });
+});

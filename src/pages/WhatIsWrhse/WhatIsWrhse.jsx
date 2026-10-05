@@ -45,7 +45,7 @@ function WhatIsWrhse() {
   useDocumentMeta({
     title: "What is WRHSE",
     description:
-      "WRHSE is an AI powered Web3 marketplace built by Habix Group. Pop up a private or public storefront across Fashion, Merchandise, Accessories, Beauty, Food and Events. Buyers pay in USDC or $HBX from their own Solana wallet.",
+      "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
     path: "/what-is-wrhse",
   });
 
@@ -73,12 +73,14 @@ function WhatIsWrhse() {
 
           <Reveal className="wiwHeroLead" delay={300}>
             <p>
-              WRHSE is an AI powered Web3 marketplace built and designed by
-              Habix Group. Anyone can pop up a private or public storefront and
-              sell across areas such as Fashion, Merchandise, Accessories,
-              Beauty, Food and Events. Buyers pay in $USDC (or $HBX) directly
-              from their own Solana wallet, and the money goes to the people who
-              made or ran the thing, not to anyone in between.
+              WRHSE is a global Web3 retail business platform built on Solana
+              using our own payments layer, the IVANA engine. Merchants sell
+              ahead, buyers pay directly, and a QR receipt is scanned to
+              collect, deliver or admit with payments settled instantly in
+              stablecoins through native blockchain wallet integration. Built by
+              Habix Group, it covers Fashion, Merchandise, Accessories, Beauty,
+              Food and Events, and buyers pay in $USDC (or $HBX) from their own
+              Solana wallet, straight to the people who made or ran the thing.
             </p>
           </Reveal>
 

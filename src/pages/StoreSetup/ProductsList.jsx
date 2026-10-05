@@ -311,6 +311,9 @@ const ProductsList = () => {
         queryKey: ["merchant-products-overview"],
       });
       setProducts((prev) => prev.filter((p) => p.id !== id));
+      // Also drop it here: once "Load more" has run on that tab, the refresh
+      // above keeps previously loaded rows, including this deleted one.
+      setProductsSharedByMe((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     },
     {

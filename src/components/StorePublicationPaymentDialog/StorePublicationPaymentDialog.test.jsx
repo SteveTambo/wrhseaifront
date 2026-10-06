@@ -330,12 +330,11 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
     ).toBeInTheDocument();
     expect(
       JSON.parse(
-        sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+        sessionStorage.getItem("wrhse.paid-publication-fee.:") ?? "null",
       ),
     ).toEqual({
       intentId: "intent-1",
       txSignature: "sig-1234567890abcdefXYZ",
-      owner: ":",
     });
     expect(first.onPaid).toHaveBeenCalledTimes(1);
   });
@@ -368,9 +367,9 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
     ).not.toBeInTheDocument();
     expect(
       JSON.parse(
-        sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+        sessionStorage.getItem("wrhse.paid-publication-fee.:") ?? "null",
       ),
-    ).toEqual({ ...FEE, owner: ":" });
+    ).toEqual(FEE);
   });
 
   it("does not offer another account's unapplied fee, and leaves it for them", async () => {

@@ -129,5 +129,8 @@
     "*.{scss,json,md,yml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "sharp": "0.35.5"
   }
 }

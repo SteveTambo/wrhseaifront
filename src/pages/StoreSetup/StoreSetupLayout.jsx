@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
@@ -63,6 +63,7 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // every mount, so removing the last category brings the step back.
 const StoreSetupLayout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);
   // The saved-key check itself failed, as opposed to no key being saved.
@@ -311,8 +312,12 @@ const StoreSetupLayout = () => {
       <div className="storeSetup">
         <Dialog
           open={rejectedStore || blockedStore}
-          disableEscapeKeyDown
-          onClose={() => {}}
+          // A rejected store must act (switch back to private). A blocked one
+          // has nothing to do here, so it can always leave.
+          disableEscapeKeyDown={!blockedStore}
+          onClose={() => {
+            if (blockedStore) navigate("/");
+          }}
           PaperProps={{ className: "reportModal rejectedStoreDialog" }}
           aria-labelledby="store-enforcement-title"
         >
@@ -364,7 +369,24 @@ const StoreSetupLayout = () => {
               </Alert>
             )}
           </DialogContent>
-          {!blockedStore && (
+          {blockedStore ? (
+            <DialogActions className="reportModalButtons rejectedStoreDialogActions">
+              <Button
+                className="rejectedStoreDialogButton"
+                component={Link}
+                to="/contact"
+              >
+                Contact support
+              </Button>
+              <Button
+                className="rejectedStoreDialogButton"
+                component={Link}
+                to="/"
+              >
+                Back to home
+              </Button>
+            </DialogActions>
+          ) : (
             <DialogActions className="reportModalButtons rejectedStoreDialogActions">
               <Button
                 className="rejectedStoreDialogButton"

@@ -74,7 +74,9 @@ export const cartSlice = createSlice({
       );
       if (changesFoodArea) state.products = [];
 
-      const existing = state.products.find((item) => item.id === id);
+      const existing = state.products.find(
+        (item) => String(item.id) === String(id),
+      );
       if (existing) {
         // Add to the existing quantity. Stock is enforced server-side at payment.
         existing.quantity += quantity;
@@ -109,10 +111,14 @@ export const cartSlice = createSlice({
     updateQuantity: (state, action) => {
       const { id, quantity } = action.payload;
       if (quantity <= 0) {
-        state.products = state.products.filter((item) => item.id !== id);
+        state.products = state.products.filter(
+          (item) => String(item.id) !== String(id),
+        );
         return;
       }
-      const existing = state.products.find((item) => item.id === id);
+      const existing = state.products.find(
+        (item) => String(item.id) === String(id),
+      );
       if (existing) existing.quantity = quantity;
     },
     repriceCart: (state, action) => {
@@ -128,7 +134,7 @@ export const cartSlice = createSlice({
     },
     removeItem: (state, action) => {
       state.products = state.products.filter(
-        (item) => item.id !== action.payload,
+        (item) => String(item.id) !== String(action.payload),
       );
     },
     resetCart: (state) => {

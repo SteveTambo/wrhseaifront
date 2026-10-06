@@ -41,7 +41,9 @@ import useIntentPayment from "./useIntentPayment";
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  mocks.Connection.mockImplementation(() => mocks.connection);
+  mocks.Connection.mockImplementation(function () {
+    return mocks.connection;
+  });
   mocks.getStoredWalletId.mockReturnValue("phantom");
   mocks.ensureConnected.mockResolvedValue({
     signTransaction: vi.fn(async (transaction) => transaction),

@@ -91,7 +91,9 @@ function makeProps(validateForm = () => null) {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  Connection.mockImplementation(() => mocks.connection);
+  Connection.mockImplementation(function () {
+    return mocks.connection;
+  });
   vi.spyOn(console, "error").mockImplementation(() => {});
   setupPayment();
 });

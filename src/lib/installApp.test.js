@@ -114,12 +114,19 @@ describe("isStandalone", () => {
   });
 
   it("falls back to the display-mode query", () => {
-    const matchMedia = vi
-      .spyOn(window, "matchMedia")
-      .mockReturnValue({ matches: true });
-    expect(isStandalone()).toBe(true);
-    expect(matchMedia).toHaveBeenCalledWith("(display-mode: standalone)");
-    matchMedia.mockRestore();
+    // jsdom has no matchMedia, and Vitest 5 will not spy on a missing method.
+    const matchMedia = vi.fn().mockReturnValue({ matches: true });
+    Object.defineProperty(window, "matchMedia", {
+      value: matchMedia,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      expect(isStandalone()).toBe(true);
+      expect(matchMedia).toHaveBeenCalledWith("(display-mode: standalone)");
+    } finally {
+      delete window.matchMedia;
+    }
   });
 
   it("reads an ordinary tab as not installed", () => {

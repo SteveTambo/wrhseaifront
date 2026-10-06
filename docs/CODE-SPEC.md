@@ -84,6 +84,20 @@ And an intent is built for one wallet and one currency: the pay hook only
 reuses a cached build for the same pair, and the dialog asks for a new intent
 (a new idempotency key) when either changes.
 
+Three more rules from the sixth review. A saved payment belongs to one
+merchant and one store: the paid fee and the pending intent record carry an
+`owner` (`publicationFeeOwner(userId, tenantSlug)`), a flow that passes it
+sees only its own, and another account in the same tab neither resolves,
+shows nor clears someone else's (the API binds the fee to tenant and user, so a
+foreign one is only rejected). The recovery check still calls `onCompleted`
+when its page has gone, because it clears the saved record as it resolves it
+and nobody else can recover what was paid for; `useIntentPayment` saves the
+fee there rather than leaving it to the dialog. And when the payment service
+refuses a second build of an intent whose first response was lost, the hook
+checks the intent is still unpaid (`created`, or hidden as 404) and exposes
+`staleIntent`, so the dialog asks for a fresh intent; if the lookup fails or
+the intent may be paid, it is kept.
+
 Two consequences of that first rule. When recovery finds an earlier checkout
 payment completed, checkout clears the cart (`onCompleted`) as well as
 warning, because the cart is persisted but the intent is not, and a kept cart

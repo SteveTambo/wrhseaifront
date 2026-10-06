@@ -3,6 +3,7 @@ import { createSolanaConnection } from "../lib/solanaConnection";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
+import { savePaidPublicationFee } from "../lib/paidPublicationFee";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { getPaymentErrorMessage } from "../lib/paymentError";
@@ -20,8 +21,13 @@ import {
 /**
  * Pays an existing payment intent (the store publication fee).
  * payIntent resolves `{ success: true, signature }`, or false with `error` set.
+ *
+ * `owner` (see publicationFeeOwner) keeps one account's saved attempt from
+ * being resolved or shown to another account in the same tab.
+ *
+ * @param {{ owner?: string }} [options]
  */
-export default function useIntentPayment() {
+export default function useIntentPayment({ owner } = {}) {
   const builtTransactionRef = useRef(
     /** @type {BuiltPaymentTransaction|null} */ (null),
   );
@@ -33,6 +39,12 @@ export default function useIntentPayment() {
   const [recovered, setRecovered] = useState(
     /** @type {{ intentId: string, txSignature: string }|null} */ (null),
   );
+  // An intent the payment service refused to build again because its first
+  // build response never reached us, while it is still unpaid. Paying it is
+  // no longer possible, so the caller should ask for a fresh one.
+  const [staleIntent, setStaleIntent] = useState(
+    /** @type {string|null} */ (null),
+  );
   // The wallet and currency the cached build was made for. A build is bound
   // to both by the payment service, so one made for another pair is useless.
   const builtForRef = useRef(/** @type {string|null} */ (null));
@@ -40,16 +52,22 @@ export default function useIntentPayment() {
 
   const checkBeforePaying = usePendingPaymentRecovery({
     flow: "intent",
+    owner,
     submissionRef,
     completedMessage:
       "Your previous payment completed. Check its status before paying again.",
     onCompleted: (payment) => {
       builtTransactionRef.current = null;
       if (payment?.intentId && payment?.signature) {
-        setRecovered({
+        const fee = {
           intentId: payment.intentId,
           txSignature: payment.signature,
-        });
+        };
+        // Saved here rather than by the caller: this still runs when the page
+        // that started the check has gone, and the pending record is already
+        // cleared by then.
+        savePaidPublicationFee(fee, owner);
+        setRecovered(fee);
       }
     },
     onDiscard: () => {
@@ -86,6 +104,7 @@ export default function useIntentPayment() {
     setLoading(true);
     let provider;
     let confirmationUnknown = false;
+    let buildRefused = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (caught) {
@@ -114,15 +133,21 @@ export default function useIntentPayment() {
         built.intentId !== intentId ||
         builtForRef.current !== builtFor
       ) {
-        const buildRes = await makePaymentsRequest.post(
-          "/webthree/build-payment-transaction",
-          {
-            intentId,
-            walletAddress,
-            paymentMethod,
-            feeMode: "buyer",
-          },
-        );
+        let buildRes;
+        try {
+          buildRes = await makePaymentsRequest.post(
+            "/webthree/build-payment-transaction",
+            {
+              intentId,
+              walletAddress,
+              paymentMethod,
+              feeMode: "buyer",
+            },
+          );
+        } catch (buildError) {
+          buildRefused = asPaymentError(buildError).response?.status === 400;
+          throw buildError;
+        }
         built = toBuiltPaymentTransaction(intentId, buildRes.data);
         builtTransactionRef.current = built;
         builtForRef.current = builtFor;
@@ -150,6 +175,7 @@ export default function useIntentPayment() {
               },
             );
             savePendingPayment("intent", {
+              owner,
               intentId,
               signature,
               lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
@@ -189,7 +215,14 @@ export default function useIntentPayment() {
         status: error.response?.status,
         code: error.code,
       });
-      if (confirmationUnknown) {
+      if (buildRefused && (await isUnpaid(intentId))) {
+        // Nothing was signed (the build is what hands over the transaction),
+        // and the intent is unpaid, so a fresh one is safe.
+        setStaleIntent(intentId);
+        setError(
+          "That payment attempt can't be continued. Press Pay again to start a fresh one.",
+        );
+      } else if (confirmationUnknown) {
         setError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );
@@ -220,5 +253,20 @@ export default function useIntentPayment() {
     }
   };
 
-  return { loading, error, payIntent, recovered };
+  return { loading, error, payIntent, recovered, staleIntent };
+}
+
+// True only when the payment service answers that the intent was never paid
+// (the provider hides an expired unpaid intent with 404). Any other failure
+// counts as "maybe paid": the caller keeps the intent.
+/** @param {string} intentId */
+async function isUnpaid(intentId) {
+  try {
+    const response = await makePaymentsRequest.get(
+      `/webthree/payment-intents/${encodeURIComponent(intentId)}`,
+    );
+    return response.data?.status === "created";
+  } catch (error) {
+    return asPaymentError(error).response?.status === 404;
+  }
 }

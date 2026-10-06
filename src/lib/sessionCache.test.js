@@ -56,4 +56,16 @@ describe("account cache isolation", () => {
     store.dispatch(refreshCredentials({ user, expectedUserId: "a" }));
     expect(store.getState().auth.user?.id).toBe("b");
   });
+
+  it("purges team caches, and notices a user with no id signing out", () => {
+    const client = new QueryClient();
+    const store = createAppStore({ queryCache: client });
+    // A persisted user from an older shape has no id.
+    const noId = /** @type {any} */ ({ username: "No Id" });
+    store.dispatch(setCredentials({ user: noId }));
+    client.setQueryData(["team-workspaces", { accountId: "undefined" }], [1]);
+    client.setQueryData(["team-ticket-context", "c"], [1]);
+    store.dispatch(logout());
+    expect(client.getQueryCache().findAll()).toHaveLength(0);
+  });
 });

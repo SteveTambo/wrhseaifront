@@ -141,5 +141,13 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  createServer();
+  // `npm run serve` serves the production build, so only an explicit
+  // NODE_ENV=development gets the Vite middleware. Defaulting on an unset
+  // NODE_ENV would ship without CSP or HSTS.
+  createServer({ production: process.env.NODE_ENV !== "development" }).catch(
+    (err) => {
+      console.error(err?.stack || err);
+      process.exit(1);
+    },
+  );
 }

@@ -16,6 +16,9 @@ export type PendingPayment = {
   lastValidBlockHeight?: number;
   // Checkout and donations keep the order-save credential with the attempt.
   checkoutToken?: string | null;
+  // Who the payment belongs to, for flows that need an account's attempt kept
+  // from another account in the same tab (store publication fees).
+  owner?: string;
   savedAt?: number;
 };
 

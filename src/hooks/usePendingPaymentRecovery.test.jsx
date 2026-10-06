@@ -107,8 +107,47 @@ describe("usePendingPaymentRecovery", () => {
     await waitFor(() =>
       expect(options.setError).toHaveBeenCalledWith("Already paid."),
     );
-    expect(mocks.recover).toHaveBeenCalledWith("donation", undefined);
+    expect(mocks.recover).toHaveBeenCalledWith(
+      "donation",
+      undefined,
+      undefined,
+    );
     expect(options.showError).not.toHaveBeenCalled();
+  });
+
+  it("still hands over a payment that completed after the page was left", async () => {
+    mocks.read.mockReturnValue({ intentId: "i1", signature: "s1" });
+    /** @type {(state: string) => void} */
+    let finish = () => {};
+    mocks.recover.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const onCompleted = vi.fn();
+    const options = {
+      flow: "intent",
+      owner: "u1:shop",
+      submissionRef: { current: false },
+      completedMessage: "Already paid.",
+      onCompleted,
+      onDiscard: vi.fn(),
+      setError: vi.fn(),
+    };
+    const { unmount } = renderHook(() => usePendingPaymentRecovery(options));
+
+    await waitFor(() =>
+      expect(mocks.recover).toHaveBeenCalledWith(
+        "intent",
+        undefined,
+        "u1:shop",
+      ),
+    );
+    unmount();
+    await act(async () => finish("completed"));
+
+    expect(onCompleted).toHaveBeenCalledWith({
+      intentId: "i1",
+      signature: "s1",
+    });
+    // Nobody is left to show a message to.
+    expect(options.setError).not.toHaveBeenCalled();
   });
 
   it("skips the background check while a payment is in progress", async () => {

@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   recovered: /** @type {{ intentId: string, txSignature: string }|null} */ (
     null
   ),
+  staleIntent: /** @type {string|null} */ (null),
 }));
 
 // A rate makes $HBX selectable, as in production.
@@ -33,6 +34,7 @@ vi.mock("../../hooks/useIntentPayment", () => ({
     error: null,
     payIntent: mocks.payIntent,
     recovered: mocks.recovered,
+    staleIntent: mocks.staleIntent,
   }),
 }));
 
@@ -40,6 +42,22 @@ vi.mock("../../lib/orderPdf", () => ({
   buildReceiptPdf: mocks.buildReceiptPdf,
 }));
 vi.mock("../../lib/savePdf", () => ({ savePdf: mocks.savePdf }));
+
+const renderWithRerender = () => {
+  const store = configureStore({ reducer: { wallet: walletReducer } });
+  store.dispatch(setWalletAddress("wallet-1"));
+  const ui = () => (
+    <Provider store={store}>
+      <StorePublicationPaymentDialog
+        open
+        onClose={vi.fn()}
+        onPaid={vi.fn().mockResolvedValue(undefined)}
+      />
+    </Provider>
+  );
+  const view = render(ui());
+  return { rerender: () => view.rerender(ui()) };
+};
 
 const renderDialog = (props = {}) => {
   const handlers = {
@@ -61,6 +79,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   mocks.recovered = null;
+  mocks.staleIntent = null;
   mocks.createStorePublicationFeeIntent.mockResolvedValue({
     intentId: "intent-1",
   });
@@ -313,7 +332,11 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
       JSON.parse(
         sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
       ),
-    ).toEqual({ intentId: "intent-1", txSignature: "sig-1234567890abcdefXYZ" });
+    ).toEqual({
+      intentId: "intent-1",
+      txSignature: "sig-1234567890abcdefXYZ",
+      owner: ":",
+    });
     expect(first.onPaid).toHaveBeenCalledTimes(1);
   });
 
@@ -347,7 +370,43 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
       JSON.parse(
         sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
       ),
-    ).toEqual(FEE);
+    ).toEqual({ ...FEE, owner: ":" });
+  });
+
+  it("does not offer another account's unapplied fee, and leaves it for them", async () => {
+    sessionStorage.setItem(
+      "wrhse.paid-publication-fee",
+      JSON.stringify({ ...FEE, owner: "user-A:shop" }),
+    );
+    renderDialog();
+
+    expect(
+      await screen.findByRole("button", { name: "Pay with USDC" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Retry store update" }),
+    ).not.toBeInTheDocument();
+    expect(
+      JSON.parse(
+        sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+      ),
+    ).toMatchObject({ ...FEE, owner: "user-A:shop" });
+  });
+
+  it("asks for a fresh intent when the payment service refused to rebuild the last one", async () => {
+    const user = userEvent.setup();
+    mocks.payIntent.mockResolvedValue(false);
+    const { rerender } = renderWithRerender();
+
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(1));
+    mocks.staleIntent = "intent-1";
+    rerender();
+    await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
+    await waitFor(() => expect(mocks.payIntent).toHaveBeenCalledTimes(2));
+
+    const [first, second] = mocks.createStorePublicationFeeIntent.mock.calls;
+    expect(second[0]).not.toBe(first[0]);
   });
 
   it("asks for a new intent when the currency changes after a cancelled attempt", async () => {

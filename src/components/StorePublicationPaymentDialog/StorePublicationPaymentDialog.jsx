@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { config } from "../../config";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -25,9 +25,11 @@ import useIntentPayment from "../../hooks/useIntentPayment";
 import useBackButton from "../../hooks/useBackButton";
 import {
   clearPaidPublicationFee,
+  publicationFeeOwner,
   readPaidPublicationFee,
   savePaidPublicationFee,
 } from "../../lib/paidPublicationFee";
+import { useOptionalStoreSession } from "../../pages/StoreSetup/StoreSessionContext";
 import { buildReceiptPdf } from "../../lib/orderPdf";
 import { savePdf } from "../../lib/savePdf";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -46,7 +48,12 @@ const StorePublicationPaymentDialog = ({
   onPaid,
   renewal = false,
 }) => {
-  const paymentFlow = useIntentPayment();
+  // The saved payment belongs to this merchant and store; another account in
+  // the same tab must not be handed it.
+  const userId = useSelector((state) => state.auth?.user?.id);
+  const tenantSlug = useOptionalStoreSession()?.tenantSlug;
+  const owner = publicationFeeOwner(userId, tenantSlug);
+  const paymentFlow = useIntentPayment({ owner });
   const walletAddress = useSelector(selectWalletAddress);
   const [step, setStep] = useState("METHOD");
   const [paymentMethod, setPaymentMethod] = useState("USDC");
@@ -63,24 +70,44 @@ const StorePublicationPaymentDialog = ({
   // and in session storage across a reload, until the store update succeeds.
   // Showing the retry instead of the pay button is what stops a second payment.
   const holdPaidFee = (fee) => {
-    savePaidPublicationFee(fee);
+    savePaidPublicationFee(fee, owner);
     setPaidFee(fee);
     setError(null);
     setStep("SAVE_PENDING");
   };
 
   // A reload, or reopening the dialog, after a payment the store never heard of.
+  // When the account or store changes under an open dialog, what it holds
+  // belongs to the previous one: drop it from view (the saved record stays for
+  // its owner) and look for this owner's.
+  const ownerRef = useRef(owner);
   useEffect(() => {
-    if (!open || paidFee) return;
-    const stored = readPaidPublicationFee();
+    const switched = ownerRef.current !== owner;
+    ownerRef.current = owner;
+    if (switched) {
+      setStep("METHOD");
+      setError(null);
+      setReceipt(null);
+      setIdempotencyKey(null);
+      setPaidFee(null);
+    }
+    if (!open || (paidFee && !switched)) return;
+    const stored = readPaidPublicationFee(owner);
     if (stored) holdPaidFee(stored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, owner]);
+
+  // The payment service refused to build the intent again after its first
+  // build response was lost. A new key gets a new intent on the next Pay.
+  useEffect(() => {
+    if (paymentFlow.staleIntent) setIdempotencyKey(null);
+  }, [paymentFlow.staleIntent]);
 
   // The payment landed but its verification response was lost, and a later
   // check found it completed: the hook can't apply it, so hand it over.
   useEffect(() => {
     if (paymentFlow.recovered) holdPaidFee(paymentFlow.recovered);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentFlow.recovered]);
 
   // An intent is built for one wallet and one currency. Another choice needs
@@ -129,10 +156,10 @@ const StorePublicationPaymentDialog = ({
       });
       if (!result?.success) return;
       paidSignature = result.signature;
-      savePaidPublicationFee({
-        intentId: intent.intentId,
-        txSignature: result.signature,
-      });
+      savePaidPublicationFee(
+        { intentId: intent.intentId, txSignature: result.signature },
+        owner,
+      );
 
       setProcessingStep("verifying");
       const customer = { name: "WRHSE merchant", email: "" };
@@ -162,7 +189,7 @@ const StorePublicationPaymentDialog = ({
         intentId: intent.intentId,
         txSignature: result.signature,
       });
-      clearPaidPublicationFee();
+      clearPaidPublicationFee(owner);
       setStep("SUCCESS");
     } catch (paymentError) {
       // Once the wallet has paid, "try again" invites a second payment.
@@ -191,7 +218,7 @@ const StorePublicationPaymentDialog = ({
     setProcessingStep("verifying");
     try {
       await onPaid(paidFee);
-      clearPaidPublicationFee();
+      clearPaidPublicationFee(owner);
       setStep("SUCCESS");
     } catch (paymentError) {
       setError(

@@ -30,6 +30,35 @@ describe("pendingPayment", () => {
     expect(readPendingPayment("checkout")).toBeNull();
   });
 
+  it("hides one owner's attempt from another without removing it", () => {
+    savePendingPayment("intent", {
+      owner: "user-A:shop",
+      intentId: "intent-1",
+      signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "USDC",
+    });
+
+    expect(readPendingPayment("intent", "user-B:shop")).toBeNull();
+    expect(readPendingPayment("intent", "user-A:shop")).toMatchObject({
+      intentId: "intent-1",
+    });
+    // A flow that doesn't use owners still sees it.
+    expect(readPendingPayment("intent")).toMatchObject({
+      intentId: "intent-1",
+    });
+  });
+
+  it("shows an attempt saved before owners existed to every owner", () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.intent",
+      JSON.stringify({ intentId: "old", signature: "sig-old" }),
+    );
+    expect(readPendingPayment("intent", "user-B:shop")).toMatchObject({
+      intentId: "old",
+    });
+  });
+
   it("ignores malformed stored JSON", () => {
     sessionStorage.setItem("wrhse.pending-payment.checkout", "{");
     expect(readPendingPayment("checkout")).toBeNull();

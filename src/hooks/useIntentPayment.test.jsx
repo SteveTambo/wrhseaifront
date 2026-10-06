@@ -3,6 +3,7 @@ import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
+  get: vi.fn(),
   ensureConnected: vi.fn(),
   getStoredWalletId: vi.fn(),
   showToast: vi.fn(),
@@ -17,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../makePaymentsRequest", () => ({
-  makePaymentsRequest: { post: mocks.post },
+  makePaymentsRequest: { post: mocks.post, get: mocks.get },
 }));
 vi.mock("../lib/recoverPendingPayment", () => ({
   recoverPendingPayment: mocks.recover,
@@ -242,5 +243,85 @@ describe("useIntentPayment", () => {
         txSignature: "sig-7",
       }),
     );
+  });
+
+  it("saves the fee for its owner when a later check finds the payment completed", async () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.intent",
+      JSON.stringify({
+        owner: "u1:shop",
+        intentId: "intent-7",
+        signature: "sig-7",
+        walletAddress: "wallet-1",
+        paymentMethod: "USDC",
+      }),
+    );
+    mocks.recover.mockResolvedValue("completed");
+    renderHook(() => useIntentPayment({ owner: "u1:shop" }));
+
+    await waitFor(() =>
+      expect(
+        JSON.parse(
+          sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+        ),
+      ).toEqual({
+        intentId: "intent-7",
+        txSignature: "sig-7",
+        owner: "u1:shop",
+      }),
+    );
+  });
+
+  it("does not check another account's saved attempt", async () => {
+    sessionStorage.setItem(
+      "wrhse.pending-payment.intent",
+      JSON.stringify({ owner: "u1:shop", intentId: "i", signature: "s" }),
+    );
+    const { result } = renderHook(() => useIntentPayment({ owner: "u2:shop" }));
+
+    await act(async () => {});
+    expect(mocks.recover).not.toHaveBeenCalled();
+    expect(result.current.recovered).toBeNull();
+  });
+
+  it("flags an unpaid intent whose build the service refuses to repeat", async () => {
+    mocks.post.mockReset();
+    mocks.post.mockRejectedValueOnce(
+      Object.assign(new Error("400"), {
+        response: { status: 400, data: { message: "already issued" } },
+      }),
+    );
+    mocks.get.mockResolvedValue({ data: { status: "created" } });
+    const { result } = renderHook(() => useIntentPayment());
+
+    await act(async () => {
+      await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+      });
+    });
+
+    expect(result.current.staleIntent).toBe("intent-1");
+    expect(result.current.error).toMatch(/Press Pay again/);
+  });
+
+  it("keeps an intent that may already be paid when the build is refused", async () => {
+    mocks.post.mockReset();
+    mocks.post.mockRejectedValueOnce(
+      Object.assign(new Error("400"), {
+        response: { status: 400, data: { message: "already used" } },
+      }),
+    );
+    mocks.get.mockResolvedValue({ data: { status: "completed" } });
+    const { result } = renderHook(() => useIntentPayment());
+
+    await act(async () => {
+      await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+      });
+    });
+
+    expect(result.current.staleIntent).toBeNull();
   });
 });

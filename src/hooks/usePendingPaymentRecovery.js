@@ -27,6 +27,7 @@ const STILL_CHECKING_MESSAGE =
  * @param {(message: string) => void} options.setError for background checks
  * @param {(message: string) => void} [options.showError] for the pre-payment check; defaults to setError
  * @param {import("@solana/web3.js").Connection} [options.connection]
+ * @param {string} [options.owner] only payments saved by this owner are resolved
  */
 export default function usePendingPaymentRecovery(options) {
   // Latest options, so the interval set up on mount never uses stale callbacks.
@@ -64,13 +65,20 @@ export default function usePendingPaymentRecovery(options) {
     let active = true;
     let checking = false;
     const check = async () => {
-      const { flow, connection, submissionRef } = optionsRef.current;
-      const pending = readPendingPayment(flow);
+      const { flow, connection, submissionRef, owner } = optionsRef.current;
+      const pending = readPendingPayment(flow, owner);
       if (checking || submissionRef.current || !pending) return;
       checking = true;
       try {
-        const state = await recoverPendingPayment(flow, connection);
-        if (!active || optionsRef.current.submissionRef.current) return;
+        const state = await recoverPendingPayment(flow, connection, owner);
+        if (!active) {
+          // The check clears the saved payment as it resolves it, so the
+          // flow must still hear that it completed even though nobody is
+          // left to show a message; otherwise what it paid for is lost.
+          if (state === "completed") optionsRef.current.onCompleted?.(pending);
+          return;
+        }
+        if (optionsRef.current.submissionRef.current) return;
         settle(state, optionsRef.current.setError, pending);
       } finally {
         checking = false;
@@ -90,11 +98,12 @@ export default function usePendingPaymentRecovery(options) {
       connection,
       setError,
       showError = setError,
+      owner,
     } = optionsRef.current;
-    const pending = readPendingPayment(flow);
+    const pending = readPendingPayment(flow, owner);
     if (!pending) return true;
     const outcome = settle(
-      await recoverPendingPayment(flow, connection),
+      await recoverPendingPayment(flow, connection, owner),
       showError,
       pending,
     );

@@ -96,6 +96,8 @@ export default function useDonationPayment({
         amount,
         customer,
         detectedCountry,
+        // The intent and its built transaction belong to one wallet.
+        walletAddress,
       });
       if (currentIntentId && intentFingerprintRef.current !== fingerprint) {
         currentIntentId = null;

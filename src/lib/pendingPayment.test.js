@@ -43,9 +43,26 @@ describe("pendingPayment", () => {
     expect(readPendingPayment("intent", "user-A:shop")).toMatchObject({
       intentId: "intent-1",
     });
-    // A flow that doesn't use owners still sees it.
-    expect(readPendingPayment("intent")).toMatchObject({
-      intentId: "intent-1",
+    // A flow that doesn't use owners has its own slot and doesn't see it.
+    expect(readPendingPayment("intent")).toBeNull();
+  });
+
+  it("keeps each owner's attempt when another owner saves and clears theirs", () => {
+    /** @param {string} owner @param {string} intentId */
+    const attempt = (owner, intentId) => ({
+      owner,
+      intentId,
+      signature: `sig-${intentId}`,
+      walletAddress: "wallet-1",
+      paymentMethod: "USDC",
+    });
+    savePendingPayment("intent", attempt("user-A:shop", "a"));
+    savePendingPayment("intent", attempt("user-B:shop", "b"));
+    clearPendingPayment("intent", "user-B:shop");
+
+    expect(readPendingPayment("intent", "user-B:shop")).toBeNull();
+    expect(readPendingPayment("intent", "user-A:shop")).toMatchObject({
+      intentId: "a",
     });
   });
 

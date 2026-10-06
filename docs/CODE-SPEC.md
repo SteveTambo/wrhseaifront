@@ -98,6 +98,20 @@ checks the intent is still unpaid (`created`, or hidden as 404) and exposes
 `staleIntent`, so the dialog asks for a fresh intent; if the lookup fails or
 the intent may be paid, it is kept.
 
+Four more rules from the audit that followed. Each owner has a slot of their
+own for the paid fee and for the pending intent record (`paidPublicationFee.js`,
+`pendingPayment.js`: the key carries the owner), so a second account saving or
+clearing its record can't touch the first one's; only the bare key, from before
+owners, is shared. The wallet address is part of a checkout's and a donation's
+fingerprint, because the intent and its built transaction belong to one wallet:
+cancelling approval and switching wallets starts a new intent (a pending
+payment that may already be on chain still blocks it first). The area removal
+check in the store form counts a product filed under an area through a category
+or, with no category, directly (`product.areaId`), and the API refuses the same
+case with 409 `AREA_HAS_PRODUCTS`. And `package.json` overrides `sharp` to a
+patched version for the Wrangler chain; keep `npm run audit:ci` green before
+`npm run deploy`.
+
 Two consequences of that first rule. When recovery finds an earlier checkout
 payment completed, checkout clears the cart (`onCompleted`) as well as
 warning, because the cart is persisted but the intent is not, and a kept cart

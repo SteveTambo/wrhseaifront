@@ -2,14 +2,17 @@
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-import { Layout, ServerLayout } from "./routesConfig";
+// All router imports come from react-router-dom: react-router has separate
+// CJS and ESM builds, and mixing the two splits the router context.
 import {
+  createMemoryRouter,
   createStaticHandler,
   createStaticRouter,
+  RouterProvider,
   StaticRouterProvider,
-} from "react-router";
+} from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { Layout, ServerLayout } from "./routesConfig";
 
 // Layout hydration must work without payment configuration, including in CI.
 vi.mock("./config", async (importOriginal) => {

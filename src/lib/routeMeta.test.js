@@ -110,3 +110,20 @@ describe("injectRouteMetaIntoHtml", () => {
     expect(html).not.toContain('name="robots"');
   });
 });
+
+describe("route meta hardening", () => {
+  it("keeps account pages out of the index", () => {
+    const meta = getRouteMeta("/account/store/profile");
+    expect(meta.noindex).toBe(true);
+    expect(meta.robots).toBe("noindex, nofollow");
+  });
+
+  it("treats $ sequences in the URL as literal text", () => {
+    const html = injectRouteMetaIntoHtml(
+      '<html><head><title>x</title><link rel="canonical" href="https://www.wrhse.top/"></head></html>',
+      "/store/x$&y$'z",
+    );
+    expect(html).toContain('href="https://www.wrhse.top/store/x$&y$\'z"');
+    expect(html.match(/rel="canonical"/g)).toHaveLength(1);
+  });
+});

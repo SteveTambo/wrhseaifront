@@ -9,9 +9,13 @@ import { config } from "dotenv";
 const mode = process.argv.includes("--mode=production")
   ? "production"
   : "development";
-const envFile = mode === "production" ? ".env.production" : ".env";
+// Vite's own order, highest precedence first (dotenv keeps the first value).
+const envFiles = [`.env.${mode}.local`, ".env.local", `.env.${mode}`, ".env"];
 
-config({ path: envFile });
+config({ path: envFiles });
+
+// Label for messages.
+const envFile = mode === "production" ? ".env.production" : ".env";
 
 const REQUIRED_VARS = [
   "VITE_API_URL",

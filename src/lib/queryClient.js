@@ -48,12 +48,12 @@ export function configureQueryRuntime() {
 
   Network.addListener("networkStatusChange", ({ connected }) => {
     onlineManager.setOnline(connected);
-  });
+  }).catch(() => {});
 
   App.addListener("appStateChange", ({ isActive }) => {
     focusManager.setFocused(isActive);
     if (isActive) {
       queryClient.refetchQueries({ type: "active", stale: true });
     }
-  });
+  }).catch(() => {});
 }

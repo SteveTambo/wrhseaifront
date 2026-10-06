@@ -5,13 +5,24 @@
 const keyFor = (flow) => `wrhse.pending-payment.${flow}`;
 
 /**
+ * A flow that passes `owner` sees only attempts saved by that owner (or saved
+ * before owners existed); another account's attempt is left in place.
  * @param {PaymentFlow} flow
+ * @param {string} [owner]
  * @returns {PendingPayment|null}
  */
-export function readPendingPayment(flow) {
+export function readPendingPayment(flow, owner) {
   try {
     const raw = globalThis.sessionStorage?.getItem(keyFor(flow));
-    return raw ? JSON.parse(raw) : null;
+    const payment = raw ? JSON.parse(raw) : null;
+    if (
+      owner !== undefined &&
+      payment?.owner !== undefined &&
+      payment.owner !== owner
+    ) {
+      return null;
+    }
+    return payment;
   } catch {
     return null;
   }

@@ -59,8 +59,9 @@ async function intentStatus(intentId: string): Promise<string | undefined> {
 export async function recoverPendingPayment(
   flow: PaymentFlow,
   connection?: Connection,
+  owner?: string,
 ): Promise<RecoveryState> {
-  const payment = readPendingPayment(flow) as PendingPayment | null;
+  const payment = readPendingPayment(flow, owner) as PendingPayment | null;
   if (!payment) return "none";
   if (!payment.intentId || !payment.signature) {
     clearPendingPayment(flow);

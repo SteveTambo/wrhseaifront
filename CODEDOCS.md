@@ -263,7 +263,11 @@ contact and support-chat rows matched by email or user id. The store,
 payment key and user then go, and the `User` and `Store` cascades take the
 reviews, shares, team links, conversations and scanner devices. The deletion
 writes no audit event of its own. A pending HBX reward claim blocks it (409
-`REWARD_CLAIM_PENDING`) until it settles.
+`REWARD_CLAIM_PENDING`) until it settles, and so does any order not yet
+collected or unused ticket (409 `ACCOUNT_HAS_OPEN_ORDERS`): buyers hold
+collection codes and tickets for what they paid, and WRHSE holds no funds to
+refund them from. Refunded orders and tickets for events already over do not
+count.
 
 **One record is kept on purpose: the reward ledger's eligibility row
 (`RewardAccount`).** Deleting it would let the same email delete its account,
@@ -357,6 +361,30 @@ so anything that queries the database more often than that keeps it awake.
   `SERVICE_API_TOKEN`.
 - **Operators:** `isAdmin` is re-read from the database on every request and
   can only be granted with database credentials (`scripts/grant-admin.ts`).
+- **Rules that keep limits honest (fifth review).**
+  - A rate-limit key is never something the caller can invent. The checkout
+    limiter keys on IP and adds the wallet only when it is a real base58
+    address, so rotating made-up strings gains nothing and someone else's
+    public address can't spend their budget from another network.
+  - Re-issuing an OTP never hands out a new guess budget
+    (`otpReissue` in `auth.controller.ts`): no new code within 30 seconds, the
+    attempts spent carry over, and a code locked by wrong guesses stays locked
+    until it expires. This applies to login and to sign-up confirmation.
+  - Serializable transactions that a double-click can collide on go through
+    `retrySerializable` (`lib/serializableRetry.ts`); a P2034 is retried, any
+    other error is not.
+  - Scanner devices are recorded by `touchScannerDevice`
+    (`lib/scannerDevice.ts`): validated id, at most 20 per account, and
+    `lastSeenAt` moves at most every 5 minutes. A rejected device never fails
+    the request.
+  - A settlement event's amount must be a finite number that matches the
+    checkout; `NaN` compares false to everything, so a bare difference check
+    would pass it.
+  - An error raised by `verifyPaidIntent` is an `AppError` and carries
+    `statusCode`; only `lib/checkoutLineItems.ts`'s `fail()` uses `status`.
+    Check `instanceof AppError` rather than either field.
+  - Numeric ids in the path are checked with `Number.isSafeInteger`;
+    `isFinite` lets `1.5` through to Prisma, which answers 500.
 
 #### Environments
 

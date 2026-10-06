@@ -93,9 +93,14 @@ export default {
 
       if (document.redirect) {
         return applySecurityHeaders(
-          Response.redirect(
-            new URL(document.redirect.location, request.url),
-            document.redirect.status,
+          // Response.redirect() has immutable headers; copy it so the
+          // security headers can be set.
+          new Response(
+            null,
+            Response.redirect(
+              new URL(document.redirect.location, request.url),
+              document.redirect.status,
+            ),
           ),
           { request },
         );

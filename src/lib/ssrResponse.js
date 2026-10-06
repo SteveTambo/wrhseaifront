@@ -22,15 +22,19 @@ export async function renderSsrDocument({ url, template, render }) {
 
   let html = template.replace(
     '<div id="root"></div>',
-    `<div id="root">${rendered.html || ""}</div>`,
+    () => `<div id="root">${rendered.html || ""}</div>`,
   );
-  if (rendered.css) html = html.replace("</head>", `${rendered.css}</head>`);
+  if (rendered.css)
+    html = html.replace("</head>", () => `${rendered.css}</head>`);
 
   html = injectRouteMetaIntoHtml(html, url);
   const pathname = new URL(url).pathname;
   const headers = { "Content-Type": "text/html; charset=utf-8" };
-  if (NOINDEX_ROUTE.test(pathname))
+  if (NOINDEX_ROUTE.test(pathname)) {
     headers["X-Robots-Tag"] = "noindex, nofollow";
+    // Secret-URL routes (tickets, collection codes, share tokens).
+    headers["Cache-Control"] = "private, no-store";
+  }
 
   return { html, status: rendered.status || 200, headers };
 }

@@ -60,11 +60,17 @@ export function useAsyncAction(
   // No-op guard set synchronously before any `await`, so a second run() call
   // that arrives before the first resolves sees it immediately.
   const inFlightRef = useRef(false);
+  // Bumped by every run and by reset(), so a run that reset() abandoned can't
+  // overwrite the state of a newer one or unlock the guard mid-run.
+  const generationRef = useRef(0);
 
   const run = useCallback(
     async (...args) => {
       if (inFlightRef.current) return;
       inFlightRef.current = true;
+      const generation = ++generationRef.current;
+      const current = () =>
+        mountedRef.current && generation === generationRef.current;
 
       if (mountedRef.current) {
         setLoading(true);
@@ -74,24 +80,24 @@ export function useAsyncAction(
 
       try {
         const result = await fnRef.current(...args);
-        if (mountedRef.current) {
+        if (current()) {
           // `undefined` is indistinguishable from "no result yet"; use `true`
           // as a sentinel for void actions so callers can still branch on
           // `if (state.success)`.
           setSuccess(result !== undefined ? result : true);
           setLoading(false);
+          onSuccessRef.current?.(result);
         }
-        if (mountedRef.current) onSuccessRef.current?.(result);
       } catch (err) {
         const message =
           err?.response?.data?.message || err?.message || fallback;
-        if (mountedRef.current) {
+        if (current()) {
           setError(message);
           setLoading(false);
+          onErrorRef.current?.(err, message);
         }
-        if (mountedRef.current) onErrorRef.current?.(err, message);
       } finally {
-        inFlightRef.current = false;
+        if (generation === generationRef.current) inFlightRef.current = false;
       }
     },
     [fallback],
@@ -103,6 +109,7 @@ export function useAsyncAction(
       setError(null);
       setSuccess(null);
     }
+    generationRef.current += 1;
     inFlightRef.current = false;
   }, []);
 

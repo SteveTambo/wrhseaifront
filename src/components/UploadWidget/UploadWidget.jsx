@@ -52,14 +52,18 @@ function UploadWidget({
     // Listen for script errors so a blocked request is logged.
     const existing = document.getElementById("cloudinary-upload-widget-script");
     if (existing) {
-      existing.addEventListener("load", () => setLoaded(true));
-      existing.addEventListener("error", () =>
+      const onLoad = () => setLoaded(true);
+      const onError = () =>
         console.error(
           "[UploadWidget] Cloudinary widget script failed to load (existing <script> tag). " +
             "Likely an ad-blocker/privacy extension blocking upload-widget.cloudinary.com.",
-        ),
-      );
-      return;
+        );
+      existing.addEventListener("load", onLoad);
+      existing.addEventListener("error", onError);
+      return () => {
+        existing.removeEventListener("load", onLoad);
+        existing.removeEventListener("error", onError);
+      };
     }
 
     const script = document.createElement("script");

@@ -38,6 +38,17 @@ describe("paidPublicationFee", () => {
     expect(readPaidPublicationFee(A)).toBeNull();
   });
 
+  it("keeps A's fee when B saves and then clears theirs", () => {
+    const other = { intentId: "intent-2", txSignature: "sig-2" };
+    savePaidPublicationFee(FEE, A);
+    savePaidPublicationFee(other, B);
+    expect(readPaidPublicationFee(B)).toEqual(other);
+    clearPaidPublicationFee(B);
+
+    expect(readPaidPublicationFee(B)).toBeNull();
+    expect(readPaidPublicationFee(A)).toEqual(FEE);
+  });
+
   it("still returns a fee saved before owners existed", () => {
     sessionStorage.setItem("wrhse.paid-publication-fee", JSON.stringify(FEE));
     expect(readPaidPublicationFee(B)).toEqual(FEE);

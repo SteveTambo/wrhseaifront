@@ -7,10 +7,13 @@
 // succeeds. Never put in a URL.
 //
 // The payment belongs to one merchant and one store (the API binds the intent
-// to both), so the record carries its owner. Another account in the same tab
-// neither sees it nor clears it. Records saved before owners existed carry
-// none and are treated as the current owner's.
+// to both), so each owner has a slot of their own. Another account in the same
+// tab can neither see it, overwrite it nor clear it. A record under the bare
+// key was saved before owners had slots and is treated as the current
+// owner's, as before.
 const KEY = "wrhse.paid-publication-fee";
+const keyFor = (/** @type {string|undefined} */ owner) =>
+  owner === undefined ? KEY : `${KEY}.${owner}`;
 
 /**
  * Who a publication payment belongs to.
@@ -21,30 +24,39 @@ export function publicationFeeOwner(userId, tenantSlug) {
   return `${userId ?? ""}:${tenantSlug ?? ""}`;
 }
 
-const readRecord = () => {
+/** @param {string} key */
+const readKey = (key) => {
   try {
-    return JSON.parse(globalThis.sessionStorage?.getItem(KEY) || "null");
+    return JSON.parse(globalThis.sessionStorage?.getItem(key) || "null");
   } catch {
     return null;
   }
 };
 
 /**
- * @param {{ owner?: string }|null} record
+ * @param {{ owner?: string }|null} record the bare-key record
  * @param {string} [owner]
  */
-const belongsTo = (record, owner) =>
+const legacyBelongsTo = (record, owner) =>
   record?.owner === undefined || record.owner === owner;
+
+/** @param {{ intentId?: string, txSignature?: string }|null} record */
+const asFee = (record) =>
+  record?.intentId && record?.txSignature
+    ? { intentId: record.intentId, txSignature: record.txSignature }
+    : null;
 
 /**
  * @param {string} [owner]
  * @returns {PaidPublicationFee|null}
  */
 export function readPaidPublicationFee(owner) {
-  const parsed = readRecord();
-  return parsed?.intentId && parsed?.txSignature && belongsTo(parsed, owner)
-    ? { intentId: parsed.intentId, txSignature: parsed.txSignature }
-    : null;
+  if (owner !== undefined) {
+    const own = asFee(readKey(keyFor(owner)));
+    if (own) return own;
+  }
+  const bare = readKey(KEY);
+  return legacyBelongsTo(bare, owner) ? asFee(bare) : null;
 }
 
 /**
@@ -54,12 +66,8 @@ export function readPaidPublicationFee(owner) {
 export function savePaidPublicationFee(fee, owner) {
   try {
     globalThis.sessionStorage?.setItem(
-      KEY,
-      JSON.stringify({
-        intentId: fee.intentId,
-        txSignature: fee.txSignature,
-        owner,
-      }),
+      keyFor(owner),
+      JSON.stringify({ intentId: fee.intentId, txSignature: fee.txSignature }),
     );
   } catch {
     // Storage may be disabled; the dialog still holds it in memory.
@@ -69,8 +77,11 @@ export function savePaidPublicationFee(fee, owner) {
 /** @param {string} [owner] only this owner's record is removed */
 export function clearPaidPublicationFee(owner) {
   try {
-    if (!belongsTo(readRecord(), owner)) return;
-    globalThis.sessionStorage?.removeItem(KEY);
+    if (owner !== undefined)
+      globalThis.sessionStorage?.removeItem(keyFor(owner));
+    if (legacyBelongsTo(readKey(KEY), owner)) {
+      globalThis.sessionStorage?.removeItem(KEY);
+    }
   } catch {
     // Storage may be disabled.
   }

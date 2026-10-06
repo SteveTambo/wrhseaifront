@@ -264,13 +264,10 @@ describe("useIntentPayment", () => {
     await waitFor(() =>
       expect(
         JSON.parse(
-          sessionStorage.getItem("wrhse.paid-publication-fee") ?? "null",
+          sessionStorage.getItem("wrhse.paid-publication-fee.u1:shop") ??
+            "null",
         ),
-      ).toEqual({
-        intentId: "intent-7",
-        txSignature: "sig-7",
-        owner: "u1:shop",
-      }),
+      ).toEqual({ intentId: "intent-7", txSignature: "sig-7" }),
     );
   });
 

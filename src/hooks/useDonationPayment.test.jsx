@@ -101,6 +101,44 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("useDonationPayment", () => {
+  it("asks for a new intent when the donor cancels approval and switches wallets", async () => {
+    const cancelled = Object.assign(new Error("rejected"), { code: 4001 });
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi
+        .fn(async (transaction) => transaction)
+        .mockRejectedValueOnce(cancelled),
+    });
+    mocks.createPaymentIntent
+      .mockResolvedValueOnce({
+        intentId: "intent-A",
+        checkoutToken: "token-A",
+        builtTransaction: { transaction: "dHhyQQ==" },
+      })
+      .mockResolvedValueOnce({
+        intentId: "intent-B",
+        checkoutToken: "token-B",
+        builtTransaction: { transaction: "dHhyQg==" },
+      });
+    const { result } = renderHook(() => useDonationPayment(makeProps()));
+
+    await act(async () => {
+      await result.current.pay("wallet-A");
+    });
+    await act(async () => {
+      await result.current.pay("wallet-B");
+    });
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    expect(
+      mocks.createPaymentIntent.mock.calls.map(
+        ([input]) => input.walletAddress,
+      ),
+    ).toEqual(["wallet-A", "wallet-B"]);
+    expect(mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey).not.toBe(
+      mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
+    );
+  });
+
   it("creates, verifies, and records a donation payment", async () => {
     const { result } = renderHook(() => useDonationPayment(makeProps()));
 

@@ -21,13 +21,17 @@ type PendingPayment = {
 // 60–90 seconds; allow a wide margin before considering those attempts expired.
 const LEGACY_EXPIRY_AGE_MS = 5 * 60_000;
 
-function clearIfCurrent(flow: PaymentFlow, payment: PendingPayment) {
-  const current = readPendingPayment(flow);
+function clearIfCurrent(
+  flow: PaymentFlow,
+  payment: PendingPayment,
+  owner?: string,
+) {
+  const current = readPendingPayment(flow, owner);
   if (
     current?.intentId === payment.intentId &&
     current?.signature === payment.signature
   ) {
-    clearPendingPayment(flow);
+    clearPendingPayment(flow, owner);
     return true;
   }
   return false;
@@ -64,14 +68,14 @@ export async function recoverPendingPayment(
   const payment = readPendingPayment(flow, owner) as PendingPayment | null;
   if (!payment) return "none";
   if (!payment.intentId || !payment.signature) {
-    clearPendingPayment(flow);
+    clearPendingPayment(flow, owner);
     return "none";
   }
 
   try {
     const serviceStatus = await intentStatus(payment.intentId);
     if (serviceStatus === "completed") {
-      return clearIfCurrent(flow, payment) ? "completed" : "pending";
+      return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }
     // Expired intents still need verification when their signed transaction
     // landed. The API enforces the registered blockhash window before it can
@@ -89,7 +93,7 @@ export async function recoverPendingPayment(
     });
     const status = response.value[0];
     if (status?.err) {
-      return clearIfCurrent(flow, payment) ? "failed" : "pending";
+      return clearIfCurrent(flow, payment, owner) ? "failed" : "pending";
     }
     if (
       status?.confirmationStatus === "confirmed" ||
@@ -103,7 +107,7 @@ export async function recoverPendingPayment(
         paymentMethod: payment.paymentMethod,
       });
       if (verified.data?.success) {
-        return clearIfCurrent(flow, payment) ? "completed" : "pending";
+        return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
       }
       return "pending";
     }
@@ -132,7 +136,7 @@ export async function recoverPendingPayment(
     if (latestStatus.value[0]) return "pending";
     const latestServiceStatus = await intentStatus(payment.intentId);
     if (latestServiceStatus === "completed") {
-      return clearIfCurrent(flow, payment) ? "completed" : "pending";
+      return clearIfCurrent(flow, payment, owner) ? "completed" : "pending";
     }
     if (
       latestServiceStatus !== "created" &&
@@ -140,7 +144,7 @@ export async function recoverPendingPayment(
     )
       return "pending";
 
-    return clearIfCurrent(flow, payment) ? "expired" : "pending";
+    return clearIfCurrent(flow, payment, owner) ? "expired" : "pending";
   } catch {
     // Any RPC or service failure leaves the payment protected from a resend.
     return "unavailable";

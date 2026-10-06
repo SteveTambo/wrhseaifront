@@ -313,6 +313,34 @@ describe("StoreProfileForm — areas", () => {
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
   });
 
+  it("blocks removing an area that an uncategorised product is filed under directly", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      ...store,
+      areas: [AREAS[0], AREAS[1]],
+      area: AREAS[0],
+    });
+    mocks.fetchMyProducts.mockResolvedValue([
+      { id: 23, title: "Jacket", categories: [], areaId: AREAS[1].id },
+      // In another area, so it doesn't count.
+      { id: 24, title: "Hat", categories: [], areaId: AREAS[0].id },
+    ]);
+
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+    openAreas();
+    await user.click(option(/fashion/i));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /save areas/i }));
+
+    expect(
+      await screen.findByRole("dialog", {
+        name: /delete products before removing this area/i,
+      }),
+    ).toHaveTextContent(/1 product is filed under Fashion/i);
+    expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
+  });
+
   it("gates a private-to-public save behind the 150 USDC payment dialog", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, isPublic: false });

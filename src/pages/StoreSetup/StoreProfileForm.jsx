@@ -521,12 +521,15 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
         savedAreaSlugs.includes(area.slug) &&
         !form.areaSlugs.includes(area.slug),
     );
+    // Filed under a removed area through a category or, for an uncategorised
+    // product, directly (the API enforces the same rule).
+    const inRemovedArea = (areaId) =>
+      areaId != null &&
+      removedAreas.some((area) => Number(areaId) === Number(area.id));
     const affectedProducts = products.filter((product) =>
-      product.categories?.some((category) =>
-        removedAreas.some(
-          (area) => Number(category.areaId) === Number(area.id),
-        ),
-      ),
+      product.categories?.length
+        ? product.categories.some((category) => inRemovedArea(category.areaId))
+        : inRemovedArea(product.areaId),
     );
     if (affectedProducts.length > 0) {
       setAreaRemovalWarning({

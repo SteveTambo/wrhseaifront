@@ -191,6 +191,60 @@ describe("usePaymentFlow", () => {
     ).toBe(2);
   });
 
+  it("builds for the new wallet when the buyer cancels approval and switches wallets", async () => {
+    const cancelled = Object.assign(new Error("rejected"), { code: 4001 });
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi
+        .fn(async (transaction) => transaction)
+        .mockRejectedValueOnce(cancelled),
+    });
+    mocks.createPaymentIntent
+      .mockResolvedValueOnce({
+        intentId: "intent-A",
+        checkoutToken: "token-A",
+      })
+      .mockResolvedValueOnce({
+        intentId: "intent-B",
+        checkoutToken: "token-B",
+      });
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-A", transaction: "dHhyQQ==" },
+      })
+      .mockResolvedValueOnce({
+        data: { orderId: "order-B", transaction: "dHhyQg==" },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+    await act(async () =>
+      result.current.pay({ ...payArgs(), walletAddress: "wallet-B" }),
+    );
+
+    // A new intent for the new wallet, built for that wallet, not A's.
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    expect(mocks.createPaymentIntent.mock.calls[1][0].walletAddress).toBe(
+      "wallet-B",
+    );
+    expect(mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey).not.toBe(
+      mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
+    );
+    const builds = mocks.post.mock.calls.filter(
+      ([path]) => path === "/webthree/build-payment-transaction",
+    );
+    expect(
+      builds.map(([, body]) => [body.intentId, body.walletAddress]),
+    ).toEqual([
+      ["intent-A", "wallet-address"],
+      ["intent-B", "wallet-B"],
+    ]);
+  });
+
   it("returns to the quote before wallet approval when catalog prices change", async () => {
     mocks.createPaymentIntent.mockResolvedValue({
       intentId: "intent-new-price",

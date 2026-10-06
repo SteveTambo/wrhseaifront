@@ -161,7 +161,7 @@ export default function useIntentPayment({ owner } = {}) {
         provider,
         serializedTransaction,
         {
-          onRejected: () => clearPendingPayment("intent"),
+          onRejected: () => clearPendingPayment("intent", owner),
           onSignature: async (signature, latestBlockhash) => {
             await makePaymentsRequest.post(
               "/webthree/register-payment-attempt",
@@ -206,7 +206,7 @@ export default function useIntentPayment({ owner } = {}) {
         );
         return false;
       }
-      clearPendingPayment("intent");
+      clearPendingPayment("intent", owner);
       requestWalletBalanceRefresh();
       return { success: true, signature };
     } catch (caught) {
@@ -227,7 +227,7 @@ export default function useIntentPayment({ owner } = {}) {
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
         );
       } else if (error.code === "SOLANA_TRANSACTION_FAILED") {
-        clearPendingPayment("intent");
+        clearPendingPayment("intent", owner);
         setError(
           "The transaction failed on the Solana network. No payment was completed.",
         );

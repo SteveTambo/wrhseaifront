@@ -13,7 +13,8 @@ export const STORE_MANIFEST_PATH = "/app.webmanifest";
 
 // Only /store/<slug> or /store/private/<token>; no full URLs, queries or
 // protocol-relative paths.
-const STORE_PATH = /^\/store\/(?:private\/)?[A-Za-z0-9._~-]{1,128}$/;
+const STORE_PATH =
+  /^\/store\/(?:private\/)?(?!\.{1,2}$)[A-Za-z0-9._~-]{1,128}$/;
 
 const CLOUDINARY_PREFIX = "https://res.cloudinary.com/";
 const CLOUDINARY_UPLOAD_MARKER = "/upload/";

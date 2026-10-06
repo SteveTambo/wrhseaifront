@@ -36,6 +36,12 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   // Set synchronously before any await.
   const decodingRef = useRef(false);
   const [error, setError] = useState(null);
+  // Parents pass plain closures; keeping the latest in a ref stops every
+  // parent re-render from restarting the camera.
+  const onDetectedRef = useRef(onDetected);
+  useEffect(() => {
+    onDetectedRef.current = onDetected;
+  });
 
   // An open stream keeps the camera light on and blocks other apps.
   const stopCamera = useCallback(() => {
@@ -126,7 +132,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
             if (!value || doneRef.current) return;
             doneRef.current = true;
             stopCamera();
-            onDetected(value);
+            onDetectedRef.current(value);
           } catch {
             // Individual frames fail all the time (blur, focus); ignore them.
           } finally {
@@ -147,7 +153,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
       cancelled = true;
       stopCamera();
     };
-  }, [open, onDetected, stopCamera]);
+  }, [open, stopCamera]);
 
   if (!open) return null;
 

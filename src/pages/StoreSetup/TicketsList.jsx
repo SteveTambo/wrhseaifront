@@ -120,6 +120,7 @@ const TicketsList = () => {
 
   // History for one ticket at a time, loaded on demand.
   const [openHistoryCode, setOpenHistoryCode] = useState(null);
+  const historyRequestRef = useRef(0);
   const [historyState, setHistoryState] = useState(null); // { loading, events, error }
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -302,6 +303,9 @@ const TicketsList = () => {
 
   // Keyed by the row id: the list never has the ticket code.
   const toggleHistory = (id) => {
+    // Only the latest request may write, so a slow response for one row
+    // can't land under another.
+    const request = ++historyRequestRef.current;
     if (openHistoryCode === id) {
       setOpenHistoryCode(null);
       return;
@@ -309,16 +313,18 @@ const TicketsList = () => {
     setOpenHistoryCode(id);
     setHistoryState({ loading: true, events: null, error: null });
     fetchTicketHistory(id)
-      .then((events) =>
-        setHistoryState({ loading: false, events, error: null }),
-      )
-      .catch((err) =>
-        setHistoryState({
-          loading: false,
-          events: null,
-          error: err?.response?.data?.message || "Could not load history.",
-        }),
-      );
+      .then((events) => {
+        if (request === historyRequestRef.current)
+          setHistoryState({ loading: false, events, error: null });
+      })
+      .catch((err) => {
+        if (request === historyRequestRef.current)
+          setHistoryState({
+            loading: false,
+            events: null,
+            error: err?.response?.data?.message || "Could not load history.",
+          });
+      });
   };
 
   // The scanner returns the verify URL; normalise() extracts the code.

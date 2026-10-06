@@ -62,11 +62,15 @@ function publicProduct(product) {
   return result;
 }
 
-function jsonResponse(value, request, status = 200) {
+function jsonResponse(value, request, status = 200, extraHeaders = {}) {
   const origin = request.headers.get("Origin");
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "public, max-age=60, s-maxage=120",
+    // Only successes are shared; a 429 or a transient 502 must not be replayed
+    // to other visitors.
+    "Cache-Control":
+      status === 200 ? "public, max-age=60, s-maxage=120" : "no-store",
+    ...extraHeaders,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     Vary: "Origin",
@@ -104,7 +108,9 @@ export async function handleMuseConnector(request, limiter) {
     return jsonResponse({ error: "Method not allowed" }, request, 405);
   }
   if (!limiter.allowed) {
-    return jsonResponse({ error: "Rate limit exceeded" }, request, 429);
+    return jsonResponse({ error: "Rate limit exceeded" }, request, 429, {
+      "Retry-After": String(limiter.retryAfterSeconds ?? 60),
+    });
   }
 
   const suffix = url.pathname.slice("/muse/v1".length);
@@ -123,7 +129,16 @@ export async function handleMuseConnector(request, limiter) {
     if (!tenantSlug || tenantSlug.includes("/")) {
       return jsonResponse({ error: "Not found" }, request, 404);
     }
-    path = `/stores/${encodeURIComponent(decodeURIComponent(tenantSlug))}`;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(tenantSlug);
+    } catch {
+      return jsonResponse({ error: "Not found" }, request, 404);
+    }
+    if (decoded === "." || decoded === "..") {
+      return jsonResponse({ error: "Not found" }, request, 404);
+    }
+    path = `/stores/${encodeURIComponent(decoded)}`;
     kind = "store";
     query = pickQuery(url.searchParams, ["buyerCountry"]);
   } else if (suffix === "/products") {

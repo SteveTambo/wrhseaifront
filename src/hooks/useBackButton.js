@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { pushBackHandler } from "../lib/native";
 
 /**
@@ -8,11 +8,17 @@ import { pushBackHandler } from "../lib/native";
  * registration wins (native.js). No-op in a browser.
  */
 export default function useBackButton(active, onBack) {
+  // Latest callback by ref: re-registering on every new closure would move an
+  // older layer back to the top of the handler stack.
+  const onBackRef = useRef(onBack);
+  useEffect(() => {
+    onBackRef.current = onBack;
+  });
   useEffect(() => {
     if (!active) return undefined;
     return pushBackHandler(() => {
-      onBack();
+      onBackRef.current();
       return true;
     });
-  }, [active, onBack]);
+  }, [active]);
 }

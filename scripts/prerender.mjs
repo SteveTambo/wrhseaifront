@@ -125,7 +125,7 @@ function setMeta(html, attr, key, value) {
   const re = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"`, "i");
   return html.replace(
     re,
-    `<meta ${attr}="${key}" content="${escapeHtml(value)}"`,
+    () => `<meta ${attr}="${key}" content="${escapeHtml(value)}"`,
   );
 }
 
@@ -146,7 +146,7 @@ function injectMeta(
   if (title) {
     html = html.replace(
       /<title>[\s\S]*?<\/title>/i,
-      `<title>${escapeHtml(title)}</title>`,
+      () => `<title>${escapeHtml(title)}</title>`,
     );
     html = setMeta(html, "property", "og:title", title);
     html = setMeta(html, "name", "twitter:title", title);
@@ -161,7 +161,7 @@ function injectMeta(
   if (url) {
     html = html.replace(
       /<link rel="canonical" href="[^"]*"/i,
-      `<link rel="canonical" href="${escapeHtml(url)}"`,
+      () => `<link rel="canonical" href="${escapeHtml(url)}"`,
     );
     html = setMeta(html, "property", "og:url", url);
   }
@@ -194,7 +194,8 @@ function injectMeta(
     const json = JSON.stringify(block).replace(/</g, "\\u003c");
     html = html.replace(
       "</head>",
-      `  <script type="application/ld+json" data-prerendered>${json}</script>\n</head>`,
+      () =>
+        `  <script type="application/ld+json" data-prerendered>${json}</script>\n</head>`,
     );
   }
 
@@ -256,6 +257,11 @@ async function main() {
       `prerender: Could not reach API (${err.message}). Pre-rendering static routes only.`,
     );
   }
+
+  // Slugs and ids become directory names below, so only accept plain ones.
+  const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
+  stores = stores.filter((st) => SAFE_SEGMENT.test(String(st?.tenantSlug)));
+  products = products.filter((p) => SAFE_SEGMENT.test(String(p?.id)));
 
   const storeBySlug = new Map(stores.map((st) => [st.tenantSlug, st]));
 
@@ -383,12 +389,12 @@ async function main() {
 
     let pageHtml = template.replace(
       '<div id="root"></div>',
-      `<div id="root">${appHtml}</div>`,
+      () => `<div id="root">${appHtml}</div>`,
     );
 
     // Goes in <head> (see src/lib/emotionCache.js).
     if (appCss) {
-      pageHtml = pageHtml.replace("</head>", `${appCss}</head>`);
+      pageHtml = pageHtml.replace("</head>", () => `${appCss}</head>`);
     }
 
     pageHtml = injectMeta(pageHtml, {
@@ -430,4 +436,7 @@ async function main() {
   }
 }
 
-main();
+main().catch((err) => {
+  console.error("prerender: failed:", err?.stack || err);
+  process.exit(1);
+});

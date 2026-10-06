@@ -132,6 +132,8 @@ export function getRouteMeta(url) {
     meta.title = "Account · WRHSE";
     meta.description =
       "Manage your WRHSE account, payments and store settings.";
+    meta.noindex = true;
+    meta.robots = "noindex, nofollow";
     return meta;
   }
 
@@ -146,34 +148,34 @@ export function injectRouteMetaIntoHtml(html, url) {
   let nextHtml = html;
   nextHtml = nextHtml.replace(
     /<title>.*?<\/title>/is,
-    `<title>${meta.title}</title>`,
+    () => `<title>${meta.title}</title>`,
   );
   nextHtml = nextHtml.replace(
     /<meta\s+name="description"\s+content="[^"]*"/i,
-    `<meta name="description" content="${meta.description}"`,
+    () => `<meta name="description" content="${meta.description}"`,
   );
   nextHtml = nextHtml.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"/i,
-    `<link rel="canonical" href="${meta.canonical}"`,
+    () => `<link rel="canonical" href="${meta.canonical}"`,
   );
   nextHtml = nextHtml.replace(
     /<meta\s+property="og:url"\s+content="[^"]*"/i,
-    `<meta property="og:url" content="${meta.canonical}"`,
+    () => `<meta property="og:url" content="${meta.canonical}"`,
   );
   nextHtml = nextHtml.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"/i,
-    `<meta property="og:title" content="${meta.title}"`,
+    () => `<meta property="og:title" content="${meta.title}"`,
   );
   nextHtml = nextHtml.replace(
     /<meta\s+name="robots"\s+content="[^"]*"/i,
-    `<meta name="robots" content="${meta.robots}"`,
+    () => `<meta name="robots" content="${meta.robots}"`,
   );
 
   if (meta.noindex) {
     if (!/<meta\s+name="robots"/i.test(nextHtml)) {
       nextHtml = nextHtml.replace(
         /<head>/i,
-        `<head>\n  <meta name="robots" content="${meta.robots}">`,
+        () => `<head>\n  <meta name="robots" content="${meta.robots}">`,
       );
     }
   }

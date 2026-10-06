@@ -290,3 +290,37 @@ describe("useAsyncAction", () => {
     ).resolves.not.toThrow();
   });
 });
+
+describe("useAsyncAction reset during a run", () => {
+  it("ignores a run that reset() abandoned and keeps the newer run's state", async () => {
+    let resolveFirst;
+    const fn = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (resolveFirst = resolve)),
+      )
+      .mockImplementationOnce(() => new Promise(() => {}));
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useAsyncAction(fn, { onSuccess }));
+
+    act(() => {
+      result.current[0]();
+    });
+    act(() => result.current[1].reset());
+    act(() => {
+      result.current[0]();
+    });
+    expect(result.current[1].loading).toBe(true);
+
+    await act(async () => resolveFirst("stale"));
+
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(result.current[1].success).toBeNull();
+    expect(result.current[1].loading).toBe(true);
+    // The abandoned run's finally must not unlock the guard mid-run.
+    act(() => {
+      result.current[0]();
+    });
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+});

@@ -37,11 +37,16 @@ function xmlEscape(value) {
     .replace(/'/g, "&apos;");
 }
 
+// A missing or unparseable date is left out rather than failing the build.
+function validLastmod(value) {
+  return !!value && !Number.isNaN(new Date(value).getTime());
+}
+
 function urlEntry({ loc, changefreq, priority, lastmod }) {
   return [
     "  <url>",
     `    <loc>${xmlEscape(SITE_URL + loc)}</loc>`,
-    lastmod
+    validLastmod(lastmod)
       ? `    <lastmod>${new Date(lastmod).toISOString()}</lastmod>`
       : null,
     changefreq ? `    <changefreq>${changefreq}</changefreq>` : null,
@@ -73,7 +78,7 @@ async function main() {
   try {
     [products, stores] = await Promise.all([
       fetchAllProducts(fetchJson),
-      fetchJson("/stores").then((r) => r.data),
+      fetchJson("/stores").then((r) => (Array.isArray(r?.data) ? r.data : [])),
     ]);
   } catch (err) {
     console.warn(
@@ -115,4 +120,8 @@ async function main() {
   );
 }
 
-main();
+main().catch((err) => {
+  console.warn(
+    `generate-sitemap: failed (${err?.message}). Keeping the static sitemap.`,
+  );
+});

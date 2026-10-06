@@ -15,6 +15,8 @@ const PRIVATE_KEYS = new Set([
   "merchant-tickets",
   "ticket-reference-data",
   "my-store-profile-for-store-owner-check",
+  "team-workspaces",
+  "team-ticket-context",
 ]);
 
 export const isPrivateQuery = (query: Query) =>
@@ -30,10 +32,14 @@ export function sessionCacheMiddleware(
   return ({ getState }) =>
     (next) =>
     (action) => {
-      const before = getState().auth.user?.id;
+      // "" is signed out, so a user with no id still differs from none.
+      const who = () => {
+        const user = getState().auth.user;
+        return user ? String(user.id ?? "unknown") : "";
+      };
+      const before = who();
       const result = next(action);
-      const after = getState().auth.user?.id;
-      if (String(before) !== String(after)) {
+      if (before !== who()) {
         void client.cancelQueries({ predicate: isPrivateQuery });
         client.removeQueries({ predicate: isPrivateQuery });
       }

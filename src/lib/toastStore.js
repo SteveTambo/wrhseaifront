@@ -38,6 +38,8 @@ export function showToast(message, type = "success", duration = 3500) {
 }
 
 export function hideToast(id) {
+  // Already gone (its timer fired after a manual dismiss): nothing changed.
+  if (!toasts.some((t) => t.id === id)) return;
   toasts = toasts.filter((t) => t.id !== id);
   emitChange();
 }

@@ -150,8 +150,10 @@ recovery feed, so the poller only acknowledges what it accounted for. A paid
 recorded in `StorePublicationPayment`, are refused instead; after
 `PARK_AFTER_ATTEMPTS` polls they are parked unacknowledged and stay in
 Payment Resolution. Events for intents WRHSE didn't create are acknowledged.
-The webhook is only the fast path: it answers 202 for an event it can't apply
-yet and leaves it to the feed. Whether an event is a permanent refusal is
+The webhook is only the fast path: it answers 409 for an event it can't apply
+yet. It must never answer 2xx for one: IVANA acknowledges any 2xx as delivered,
+which removes the event from the feed and from Payment Resolution. A non-2xx
+makes IVANA retry with backoff, and the feed parks it if it never applies. Whether an event is a permanent refusal is
 decided around the whole `createOrder` call: it reports some refusals through
 `next` but throws others (the payment gate's `AppError` carries `statusCode`),
 so both count when they are 4xx. Network, database and 5xx failures, and a
@@ -305,6 +307,14 @@ can't both admit one ticket, and a scan ID tells a resent scan from a second
 scan. Physical orders are collected with a collection code
 (`POST /api/orders/collect/:code`) the same way.
 
+**An order of only tickets has nothing to collect, so its tickets are its
+delivery.** `syncOrderDeliveryFromTickets` (`lib/ticketOrderDelivery.ts`)
+marks it `DELIVERED` once every ticket on it is admitted, and back to
+`PLACED` if an admission is undone. It runs after the admission commits (the
+scan, `markAdmitted` and `unredeem`), never inside it, and a failure never
+fails the admission. An order with physical lines is left to its collection
+scan, and a donation has no tickets.
+
 **Where a buyer's codes live.** The checkout's success screen builds the PDFs
 in the browser: tickets carry one QR each (a `/verify/:code` URL) and the
 receipt carries the collection QR (`/collect/:code`). The same codes are also
@@ -385,6 +395,11 @@ so anything that queries the database more often than that keeps it awake.
     Check `instanceof AppError` rather than either field.
   - Numeric ids in the path are checked with `Number.isSafeInteger`;
     `isFinite` lets `1.5` through to Prisma, which answers 500.
+  - A Prisma filter is only valid for the column's real type. `eventDate` on
+    a ticket is required, so `{ eventDate: null }` is rejected at runtime,
+    which a mocked test can't see: it made every account deletion answer 500
+    "Could not delete your account" until the filter was fixed. Run a new
+    query shape once against a real database before relying on it.
 
 #### Environments
 

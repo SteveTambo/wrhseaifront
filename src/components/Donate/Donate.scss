@@ -209,6 +209,14 @@
   }
 }
 
+// The card holds a single line, so the divider the checkout summary draws
+// above its total has nothing to separate.
+.donationDialogPaper .orderSummaryCard .summaryTotal {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .donationDialogPaper .paymentCancelBtn {
   height: 42px;
   padding: 0 22px !important;
@@ -244,6 +252,54 @@
 
     .paymentDialogActions {
       padding: 12px 20px 20px !important;
+    }
+  }
+
+  // Phone form: labels sit centred in 40px fields (the shared 10.5px input
+  // padding is for taller fields and left them riding high), name, phone and
+  // email take a row each, and province and city share one.
+  .donationDialogPaper {
+    .modernField .MuiOutlinedInput-root {
+      .MuiOutlinedInput-input:not(.MuiInputBase-inputMultiline) {
+        padding-top: 8.5px;
+        padding-bottom: 8.5px;
+      }
+
+      .MuiSelect-select.MuiOutlinedInput-input {
+        padding-right: 30px;
+      }
+    }
+
+    // The autocomplete adds its own 6px root padding on top of the input's,
+    // which made City taller than Province beside it.
+    .modernField .MuiAutocomplete-inputRoot.MuiOutlinedInput-root {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .deliveryFormGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+
+      > :nth-child(-n + 2),
+      .deliveryFormGrid__wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .deliveryConsent .MuiFormControlLabel-label {
+      font-size: 10.5px;
+    }
+
+    // MUI indents every action after the first by 8px, which pushed the full
+    // width Donate button off the form's right edge once the actions stack.
+    .paymentDialogActions > :not(style) {
+      margin-left: 0;
+    }
+
+    .paymentDialogActions .donate-pay-btn {
+      width: 100%;
+      min-height: 44px;
     }
   }
 

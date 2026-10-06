@@ -127,9 +127,9 @@ describe("TicketScanner", () => {
 
     it("uses BarcodeDetector if available natively", async () => {
       const mockDetect = vi.fn().mockResolvedValue([{ rawValue: "QR_123" }]);
-      global.BarcodeDetector = vi.fn().mockImplementation(() => ({
-        detect: mockDetect,
-      }));
+      global.BarcodeDetector = vi.fn().mockImplementation(function () {
+        return { detect: mockDetect };
+      });
 
       const onDetected = vi.fn();
       render(
@@ -216,9 +216,9 @@ describe("TicketScanner", () => {
           setTimeout(() => resolve([{ rawValue: "SLOW_QR" }]), 500);
         });
       });
-      global.BarcodeDetector = vi.fn().mockImplementation(() => ({
-        detect: mockDetect,
-      }));
+      global.BarcodeDetector = vi.fn().mockImplementation(function () {
+        return { detect: mockDetect };
+      });
 
       const onDetected = vi.fn();
       render(

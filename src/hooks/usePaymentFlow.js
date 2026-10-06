@@ -45,8 +45,16 @@ const cents = (amount) => Math.round(Number(amount) * 100);
  * @param {CheckoutCustomer} customer
  * @param {string|undefined} country
  * @param {PaymentMethod} paymentMethod
+ * @param {string|null|undefined} walletAddress an intent and its built
+ *   transaction are made for one wallet, so another wallet needs a new intent
  */
-const checkoutFingerprint = (products, customer, country, paymentMethod) =>
+const checkoutFingerprint = (
+  products,
+  customer,
+  country,
+  paymentMethod,
+  walletAddress,
+) =>
   JSON.stringify({
     items: products
       .map(({ id, title, quantity, price }) => ({
@@ -58,6 +66,7 @@ const checkoutFingerprint = (products, customer, country, paymentMethod) =>
       .sort((a, b) => a.id.localeCompare(b.id)),
     customer: { ...customer, country },
     paymentMethod,
+    walletAddress: walletAddress ?? null,
   });
 
 /**
@@ -179,6 +188,7 @@ export default function usePaymentFlow() {
         customer,
         detectedCountry,
         paymentMethod,
+        walletAddress,
       );
       if (
         currentIntentId &&
@@ -293,6 +303,7 @@ export default function usePaymentFlow() {
               customer,
               detectedCountry,
               paymentMethod,
+              walletAddress,
             );
           }
           setEligibilityStatus(null);

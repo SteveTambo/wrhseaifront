@@ -255,6 +255,29 @@ never the public lists, so they work whether or not the store is listed.
 - **Page metadata** comes from `useDocumentMeta` and `useJsonLd` per page.
 - **Accessibility:** prefer a real `<button>`; otherwise `role`, `tabIndex`
   and a key handler (`src/lib/a11y.js`).
+- **Callbacks that hooks re-register** (`useBackButton`, `TicketScanner`'s
+  `onDetected`) are read through a ref, never an effect dependency. Callers pass
+  plain closures, and re-running the effect moves an older layer to the top of
+  the Android back stack or restarts the camera.
+- **Overlapping async work** carries a generation: `useAsyncAction` bumps one
+  on `reset()`, and the ticket history list keeps the latest request id, so a
+  stale response can't write over a newer one or release its guard.
+- **`String.replace` with built text** (SSR and prerender meta, the root div,
+  critical CSS) always takes a replacer function. A `$&` or `$'` in a URL or
+  store name would otherwise expand into the page.
+- **Private caches:** every account-scoped React Query key's first segment is
+  listed in `src/lib/sessionCache.ts` `PRIVATE_KEYS`, or logout won't purge it.
+- **Responses:** errors from the Muse connector are `no-store` and a 429 carries
+  `Retry-After`; secret-URL SSR pages (`/verify`, `/collect`, private store)
+  are `private, no-store`; `/account` is `noindex`. Cloudflare's
+  `Response.redirect()` has immutable headers, so a redirect is copied before
+  the security headers are set.
+- **`npm run serve`** runs production unless `NODE_ENV=development`; an unset
+  `NODE_ENV` must never mean no CSP or HSTS. Build scripts catch their own
+  failures and skip bad rows (unparseable `lastmod`, unsafe slugs) rather than
+  failing a deploy that already built.
+- **A blocked store** can always leave Store Setup (Contact support, Back to
+  home, Escape); only a rejected store is held until it switches to private.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
 

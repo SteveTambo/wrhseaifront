@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { createSolanaConnection } from "../lib/solanaConnection";
-import { repriceCart, resetCart } from "../redux/cartReducer";
+import { removeItem, repriceCart, resetCart } from "../redux/cartReducer";
 import { makePaymentsRequest } from "../makePaymentsRequest";
 import { createPaymentIntent } from "../createPaymentIntent";
 import { getPaymentErrorMessage } from "../lib/paymentError";
@@ -323,6 +323,29 @@ export default function usePaymentFlow() {
       const err = asPaymentError(caughtError);
       console.error("Payment intent error:", err);
       setEligibilityStatus(null);
+      // The cart outlives the products in it: a seller's deleted listing, or a
+      // deleted store, stays in a saved cart. Drop those lines and say so.
+      const unavailable = err.response?.data?.error;
+      if (
+        unavailable?.code === "CHECKOUT_PRODUCT_UNAVAILABLE" &&
+        Array.isArray(unavailable.details?.productIds)
+      ) {
+        const goneIds = new Set(unavailable.details.productIds.map(String));
+        const gone = products.filter((item) => goneIds.has(String(item.id)));
+        gone.forEach((item) => dispatch(removeItem(item.id)));
+        setIntentId(null);
+        idempotencyKeyRef.current = null;
+        checkoutTokenRef.current = null;
+        checkoutFingerprintRef.current = null;
+        builtTransactionRef.current = null;
+        setPaymentError(
+          gone.length === 1
+            ? `${gone[0].title} is no longer available and was removed from your cart.`
+            : "Some products in your cart are no longer available and were removed.",
+        );
+        onQuoteChanged?.();
+        return null;
+      }
       // A lost response can't be recovered, so the next attempt starts fresh.
       setIntentId(null);
       idempotencyKeyRef.current = null;

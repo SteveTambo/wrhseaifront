@@ -304,6 +304,35 @@ describe("useIntentPayment", () => {
     expect(result.current.error).toMatch(/Press Pay again/);
   });
 
+  it("flags an unpaid intent whose attempt the service refuses to register", async () => {
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({ data: { transaction: "dHhy" } })
+      .mockRejectedValueOnce(
+        Object.assign(new Error("400"), {
+          response: {
+            status: 400,
+            data: {
+              message: "This checkout has expired or is no longer payable.",
+            },
+          },
+        }),
+      );
+    mocks.get.mockResolvedValue({ data: { status: "expired" } });
+    const { result } = renderHook(() => useIntentPayment());
+
+    await act(async () => {
+      await result.current.payIntent({
+        intentId: "intent-1",
+        walletAddress: "wallet-1",
+      });
+    });
+
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+    expect(result.current.staleIntent).toBe("intent-1");
+    expect(result.current.error).toMatch(/Press Pay again/);
+  });
+
   it("keeps an intent that may already be paid when the build is refused", async () => {
     mocks.post.mockReset();
     mocks.post.mockRejectedValueOnce(

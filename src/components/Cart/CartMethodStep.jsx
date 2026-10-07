@@ -113,7 +113,7 @@ export default function CartMethodStep({
           </div>
           {paymentMethod === "HBX" && hbxTotal !== null && (
             <div className="summaryNote">
-              Pay {formatHbx(hbxTotal)} HBX
+              Pay about {formatHbx(hbxTotal)} HBX
               <br />
               USDC equivalent: {formatUsdc(total)} USDC
             </div>

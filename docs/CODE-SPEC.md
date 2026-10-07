@@ -132,6 +132,16 @@ and `paidAmountForOrder` uses it before converting at the bundle's
 "about"). An order recovered after a reload has no `paidAmount` and falls back
 to the estimate.
 
+The cart is persisted, so it can hold products that no longer exist (a
+deleted listing, or a store whose account was deleted). The API refuses them at
+intent creation with code `CHECKOUT_PRODUCT_UNAVAILABLE` and
+`details.productIds`; `usePaymentFlow` removes those lines from the cart,
+toasts which product went and returns to the method step
+(`onQuoteChanged`). The cart is not checked when it opens, because a product
+page 404 cannot tell a deleted product from one in a private store reached by
+share link. The product page asks before replacing a cart that holds another
+store's items, and the API refuses a mixed order regardless.
+
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
 get two linear retries, and the API's own coded 503s (such as "not
@@ -319,6 +329,17 @@ never the public lists, so they work whether or not the store is listed.
   failing a deploy that already built.
 - **A blocked store** can always leave Store Setup (Contact support, Back to
   home, Escape); only a rejected store is held until it switches to private.
+- **Form validation** never relies on the browser's `required` bubble: the
+  Capacitor WebView does not show it, so an incomplete form just did nothing
+  (an event end date left blank on Add Product). Forms set `noValidate` and
+  check in code with `src/lib/formValidation.js` (`requireFields`,
+  `requireEmail`, `failValidation`), which names the blank fields in one error
+  toast and scrolls to the first. Keep the `required` attribute for
+  accessibility. Required on Add Product: title, price (at least 1), quantity
+  (whole, 0 or more), one payment currency, the event end date for a ticket,
+  a store area when there are several and no category, and the supplier
+  wallet for consignment; the API enforces the end date and stage for events.
+  A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
 

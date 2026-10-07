@@ -172,6 +172,18 @@ when its intent is created, and the paid donation is recorded under the
 snapshot's tenant even if the merchant has since turned donations off or the
 store was blocked.
 
+**A saved cart can outlive its products.** The storefront persists the cart,
+so a listing deleted since (or every listing of a deleted store) can still be
+in it. `buildCheckoutLineItems` refuses those, and tells the client which ones:
+a product id it cannot find, or a store row that no longer exists, throws with
+code `CHECKOUT_PRODUCT_UNAVAILABLE` and `details.productIds`, which
+`create-payment-intent` passes through in the error body. The storefront drops
+those lines and says so. A store that is only `PENDING` or `REJECTED` keeps the
+plain 403 and no code, because it may come back and its buyers' carts should
+survive. One store per order is enforced here as well: products from two
+tenants are refused with 400 ("must belong to the same tenant"), whatever the
+client's cart held.
+
 ##### Stores: visibility, review and the publication fee
 
 A store is **private** (reachable only through its private link) or
@@ -291,6 +303,17 @@ what must be touched. Out of the API's reach: images on Cloudinary, IVANA's
 payment records, on-chain transfers, and wallet-keyed bookkeeping with no link
 to an account (`Redemption`, `SupplierPayout`, `VatTransaction`). The
 storefront's Privacy page says so.
+
+**Products carry `tenantSlug` as a plain string, not a foreign key, so
+deleting a store row never removes them.** Before `purgeAccountData` shipped
+(5 October 2026) a deleted account left its products and categories behind
+under the old slug, invisible because no store approved them. A store later
+created under the same slug (it derives from the account) would have inherited
+them. One such product and category were found by a read-only query for
+products whose `tenantSlug` matches no `Store` and deleted by hand on
+7 October after checking the tenant had no orders. If deletion is ever changed
+or a second delete path added, re-run that query (products and categories whose
+slug is absent from `Store`) rather than assuming the purge covered it.
 
 ##### Tickets and collection
 
@@ -1072,6 +1095,16 @@ and `paidAmountForOrder` uses it before converting at the bundle's
 "about"). An order recovered after a reload has no `paidAmount` and falls back
 to the estimate.
 
+The cart is persisted, so it can hold products that no longer exist (a
+deleted listing, or a store whose account was deleted). The API refuses them at
+intent creation with code `CHECKOUT_PRODUCT_UNAVAILABLE` and
+`details.productIds`; `usePaymentFlow` removes those lines from the cart,
+toasts which product went and returns to the method step
+(`onQuoteChanged`). The cart is not checked when it opens, because a product
+page 404 cannot tell a deleted product from one in a private store reached by
+share link. The product page asks before replacing a cart that holds another
+store's items, and the API refuses a mixed order regardless.
+
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
 get two linear retries, and the API's own coded 503s (such as "not
@@ -1259,6 +1292,17 @@ never the public lists, so they work whether or not the store is listed.
   failing a deploy that already built.
 - **A blocked store** can always leave Store Setup (Contact support, Back to
   home, Escape); only a rejected store is held until it switches to private.
+- **Form validation** never relies on the browser's `required` bubble: the
+  Capacitor WebView does not show it, so an incomplete form just did nothing
+  (an event end date left blank on Add Product). Forms set `noValidate` and
+  check in code with `src/lib/formValidation.js` (`requireFields`,
+  `requireEmail`, `failValidation`), which names the blank fields in one error
+  toast and scrolls to the first. Keep the `required` attribute for
+  accessibility. Required on Add Product: title, price (at least 1), quantity
+  (whole, 0 or more), one payment currency, the event end date for a ticket,
+  a store area when there are several and no category, and the supplier
+  wallet for consignment; the API enforces the end date and stage for events.
+  A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
 

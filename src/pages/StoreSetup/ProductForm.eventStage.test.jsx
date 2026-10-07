@@ -28,7 +28,10 @@ const mocks = vi.hoisted(() => ({
   fetchMyProducts: vi.fn(),
   fetchMyCategories: vi.fn(),
   fetchMySubCategories: vi.fn(),
+  showToast: vi.fn(),
 }));
+
+vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
 
 vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: mocks.fetchMyStoreProfile,
@@ -142,6 +145,26 @@ describe("ProductForm — event stage", () => {
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(3));
     expect(mocks.createProduct.mock.calls[2][1]).not.toBe(originalKey);
   });
+  it("toasts the missing end date instead of failing silently", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);
+    renderForm();
+    await screen.findByLabelText(/ticket stage/i);
+    await fillRequired(user);
+    await user.clear(screen.getByLabelText(/event end date/i));
+    await user.click(screen.getByRole("button", { name: /add product/i }));
+
+    expect(mocks.createProduct).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("Please fill in: Event end date."),
+    ).toBeInTheDocument();
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      "Please fill in: Event end date.",
+      "error",
+      5000,
+    );
+  });
+
   it("sends the ticket stage for a store in the events area", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockResolvedValue(eventsStore);

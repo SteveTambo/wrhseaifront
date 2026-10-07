@@ -110,6 +110,7 @@ export default function ProductReviews({ productId }) {
     event.preventDefault();
     if (!rating) {
       setFormError("Choose a star rating before submitting.");
+      showToast("Choose a star rating before submitting.", "error", 5000);
       return;
     }
     setSaving(true);

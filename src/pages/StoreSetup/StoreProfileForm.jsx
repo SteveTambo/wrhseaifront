@@ -1,6 +1,7 @@
 // @ts-nocheck
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { config } from "../../config";
+import { failValidation } from "../../lib/formValidation";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import React, { useCallback, useEffect, useReducer, useState } from "react";
@@ -423,6 +424,12 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     }
   };
 
+  // Inline and as a toast, so it shows even when the message is off screen.
+  const fail = (message) => {
+    setError(message);
+    failValidation(message);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
@@ -441,23 +448,23 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       (form.areaSlugs.length !== savedAreaSlugs.length ||
         form.areaSlugs.some((slug) => !savedAreaSlugs.includes(slug)));
     if (areasChanged) {
-      setError(
+      fail(
         'Your area changes aren\'t saved yet. Use "Save areas" on the Areas tab first.',
       );
       setProfileTab("areas");
       return;
     }
     if (!form.name.trim()) {
-      setError("Please enter a store name.");
+      fail("Please enter a store name.");
       setProfileTab("details");
       return;
     }
     if (areaSlugsToSave.length === 0) {
-      setError("Please choose at least one area.");
+      fail("Please choose at least one area.");
       return;
     }
     if (form.shippingScope === "LOCAL" && !form.country) {
-      setError("Please select a country for local shipping.");
+      fail("Please select a country for local shipping.");
       return;
     }
     const hasLocation = Boolean(
@@ -472,14 +479,14 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       ) &&
       !isUnchangedLegacyLocation(store, form)
     ) {
-      setError(
+      fail(
         "Choose a location country, region, and city, or leave the location blank.",
       );
       setProfileTab("areas");
       return;
     }
     if (form.acceptsDonations && !form.donationReason) {
-      setError("Please choose why you are asking for donations.");
+      fail("Please choose why you are asking for donations.");
       return;
     }
 
@@ -495,7 +502,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setError(null);
     setSuccess(null);
     if (form.areaSlugs.length === 0) {
-      setError("Please choose at least one area.");
+      fail("Please choose at least one area.");
       return;
     }
     const hasLocation = Boolean(
@@ -510,7 +517,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       ) &&
       !isUnchangedLegacyLocation(store, form)
     ) {
-      setError(
+      fail(
         "Choose a location country, region, and city, or leave the location blank.",
       );
       return;

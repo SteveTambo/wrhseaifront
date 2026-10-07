@@ -23,6 +23,7 @@ import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useStoreSession } from "./StoreSessionContext";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import { queryClient } from "../../lib/queryClient";
+import { showToast } from "../../lib/toastStore";
 import { updateProductPriceAndQuantityCaches } from "../../lib/productCache";
 import ProductFormFields from "./ProductFormFields";
 import "./ProductForm.scss";
@@ -283,55 +284,96 @@ const ProductForm = () => {
     dispatchForm({ type: "toggle-id", field, value, checked });
   };
 
+  // Every validation failure shows inline and as a toast. The form has
+  // noValidate: the native "Please fill out this field" bubble never appears
+  // in the Capacitor WebView, so a missing field used to fail silently.
+  const fail = (message, fieldId) => {
+    setError(message);
+    showToast(message, "error", 5000);
+    if (fieldId) {
+      document
+        .getElementById(fieldId)
+        ?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    }
+  };
+
+  // Mirrors the fields marked required in ProductFormFields.jsx, and the
+  // event end date the API demands of every ticket (EVENT_DETAILS_REQUIRED).
+  const findMissingFields = () => {
+    const missing = [];
+    const blank = (value) => String(value ?? "").trim() === "";
+    if (!isEditMode && blank(form.title)) missing.push(["Title", "title"]);
+    if (blank(form.price)) missing.push(["Price", "price"]);
+    if (blank(form.quantity)) missing.push(["Quantity in stock", "quantity"]);
+    if (!isEditMode && isEventListing && blank(form.eventDate)) {
+      missing.push(["Event end date", "eventDate"]);
+    }
+    if (
+      form.categoryIds.length === 0 &&
+      storeAreas.length > 1 &&
+      blank(form.areaId)
+    ) {
+      missing.push(["Store area", "productAreaId"]);
+    }
+    if (form.isConsignment && blank(form.supplierWallet)) {
+      missing.push(["Supplier wallet address", "supplierWallet"]);
+    }
+    return missing;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     if (isEditMode && loadedProductId !== String(id)) {
-      setError(productLoadError || "Load this product before saving changes.");
-      return;
-    }
-
-    if (!e.target.reportValidity()) {
+      fail(productLoadError || "Load this product before saving changes.");
       return;
     }
 
     // Don't save until we know whether this is an event listing, or a
     // ticket could be saved with no stage.
     if (isEventListing === null) {
-      setError("Still loading your store details. Try again in a moment.");
+      fail("Still loading your store details. Try again in a moment.");
       return;
     }
     if (!isEditMode && storeLookupFailed) {
-      setError("Couldn’t load your store profile. Reload before saving.");
+      fail("Couldn’t load your store profile. Reload before saving.");
       return;
     }
 
     if (isUploadingImage) {
-      setError("Still uploading your photo. Try again in a moment.");
+      fail("Still uploading your photo. Try again in a moment.");
       return;
     }
 
-    // `required` accepts whitespace-only input.
-    if (!form.title.trim()) {
-      setError("Title is required.");
+    const missing = findMissingFields();
+    if (missing.length) {
+      fail(
+        `Please fill in: ${missing.map(([label]) => label).join(", ")}.`,
+        missing[0][1],
+      );
       return;
     }
 
-    // Same for the supplier wallet: a consignment payout needs a real address.
-    if (form.isConsignment && !form.supplierWallet.trim()) {
-      setError("A supplier wallet is required for a consignment item.");
+    if (!(Number(form.price) >= 1)) {
+      fail("Price must be at least 1 USDC.", "price");
       return;
     }
+    const quantity = Number(form.quantity);
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      fail("Quantity must be a whole number, 0 or more.", "quantity");
+      return;
+    }
+
     if (form.isConsignment) {
       try {
         new PublicKey(form.supplierWallet.trim());
       } catch {
-        setError("Enter a valid Solana supplier wallet address.");
+        fail("Enter a valid Solana supplier wallet address.", "supplierWallet");
         return;
       }
     }
     if (!form.acceptedPaymentMethods.length) {
-      setError("Choose at least one accepted payment method.");
+      fail("Choose at least one accepted payment method.");
       return;
     }
 
@@ -410,7 +452,7 @@ const ProductForm = () => {
       await queryClient.invalidateQueries({ queryKey: ["product", id] });
       navigate("/account/store/products");
     } catch (err) {
-      setError(
+      fail(
         err?.response?.data?.message ||
           `Could not ${isEditMode ? "update" : "create"} this product.`,
       );
@@ -499,7 +541,7 @@ const ProductForm = () => {
         </div>
 
         <div className="wrapper">
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <ProductFormFields
               isEditMode={isEditMode}
               form={form}

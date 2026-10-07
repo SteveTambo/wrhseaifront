@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Generated 2026-10-06 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+Generated 2026-10-07 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -413,6 +413,27 @@ so anything that queries the database more often than that keeps it awake.
     the store has products filed under it, through a category or directly (an
     uncategorised product keeps its own `areaId`). The storefront asks first;
     the API enforces it from the database.
+  - Deleting a store is refused while a payment could still arrive for it.
+    Beyond uncollected orders and unused tickets (`ACCOUNT_HAS_OPEN_ORDERS`),
+    a checkout snapshot with no order yet and under an hour old blocks it
+    (409 `ACCOUNT_HAS_CHECKOUT_IN_PROGRESS`): the snapshot is what a paid order
+    is built from, and the payment service's intent lives 15 minutes by default.
+    Older abandoned checkouts don't block. An order of only tickets whose events
+    are all over stops counting, as the ticket count does; goods keep blocking
+    until their collection scan.
+  - A new sign-up code for an address is a reissue. Registering again for the
+    same email follows `otpReissue` like a resend: a locked code stays locked
+    until it expires, a code can't follow the last within the gap, and the spent
+    guesses carry to the new row. Only a sign-up whose email never went out
+    (hash and expiry both cleared) starts fresh.
+  - Issuing a code is a guarded write. A resend or a login code writes only if
+    the hash, expiry and attempts are still what it read, and answers "too
+    soon" otherwise, so a guess that locked the code in between is never
+    overwritten with a stale count.
+  - A payment service that can't be asked is not a verdict. The settlement
+    consumer's `next` callback passes `PAYMENT_VERIFICATION_UNAVAILABLE`
+    through unwrapped, like its outer catch, so a provider 404 keeps retrying
+    instead of parking the paid event after three polls.
 
 #### Environments
 
@@ -1037,6 +1058,19 @@ warning, because the cart is persisted but the intent is not, and a kept cart
 would be payable again under a new idempotency key. And every flow builds its
 Solana connection per attempt: a cached promise would keep a failed
 web3.js import (a stale chunk after a deploy) failing until reload.
+
+Two more from the next audit. A payment attempt the service refuses to register
+(expired, or otherwise refused with a 400) comes before the broadcast, so
+nothing was sent: if the intent is unpaid (`lib/intentUnpaid.js`: created,
+expired or hidden as 404) checkout, donations and the publication fee drop the
+intent, its built transaction and the idempotency key, and the next Pay press
+starts a fresh one; an intent that may be paid is kept. And what the buyer
+paid comes from the payment service: the verification's `totalPaid` (or the
+built transaction's own total) is kept on the completed order as `paidAmount`,
+and `paidAmountForOrder` uses it before converting at the bundle's
+`VITE_USDC_TO_HBX_RATE`, which is only an estimate (the method step says
+"about"). An order recovered after a reload has no `paidAmount` and falls back
+to the estimate.
 
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx

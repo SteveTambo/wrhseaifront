@@ -38,7 +38,12 @@ export type PaymentError = Error & {
   cause?: unknown;
   response?: AxiosResponse<{
     message?: string;
-    error?: { code?: string; message?: string; details?: { code?: string } };
+    error?: {
+      code?: string;
+      message?: string;
+      // productIds: CHECKOUT_PRODUCT_UNAVAILABLE, the cart lines now gone.
+      details?: { code?: string; productIds?: Array<number | string> };
+    };
   }>;
   paymentStage?: "sign" | "blockhash";
 };

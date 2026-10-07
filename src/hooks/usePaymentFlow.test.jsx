@@ -155,6 +155,38 @@ describe("usePaymentFlow", () => {
     expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
     expect(second.result.current.error).toMatch(/still being checked/);
   });
+  it("drops a deleted product from the saved cart instead of letting the buyer retry it", async () => {
+    mocks.createPaymentIntent.mockRejectedValueOnce({
+      response: {
+        status: 400,
+        data: {
+          error: {
+            code: "CHECKOUT_PRODUCT_UNAVAILABLE",
+            message: "Product(s) not found: 7.",
+            details: { productIds: [7] },
+          },
+        },
+      },
+    });
+    const store = configureStore({
+      reducer: { cart: cartReducer, auth: authReducer },
+    });
+    store.dispatch(addToCart({ ...products[0], tenantSlug: "gone" }));
+    const onQuoteChanged = vi.fn();
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(store),
+    });
+
+    await act(async () => result.current.pay({ ...payArgs(), onQuoteChanged }));
+
+    expect(store.getState().cart.products).toEqual([]);
+    expect(result.current.error).toBe(
+      "Ticket is no longer available and was removed from your cart.",
+    );
+    expect(onQuoteChanged).toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
   it("creates a new intent if the cart changes before a retry", async () => {
     mocks.post.mockReset();
     mocks.post

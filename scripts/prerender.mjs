@@ -23,7 +23,7 @@ const DEFAULT_IMAGE = "https://www.wrhse.top/og/wrhse-og-black.png";
 const STATIC_ROUTES = [
   {
     path: "/",
-    title: "WRHSE — Global Web3 Retail Platform on Solana",
+    title: "WRHSE · Global Web3 Retail Platform on Solana",
     description:
       "A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
   },

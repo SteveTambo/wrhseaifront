@@ -127,10 +127,16 @@ export function totalSupplierAmount(products) {
 }
 
 /**
- * @param {{ totals?: { total?: number }, paymentMethod?: string }} order
+ * What the buyer paid, in the currency they paid in. The amount the payment
+ * service reported (`paidAmount`) wins: it uses the rate it applied, which the
+ * bundle's rate can differ from. Without it (an order recovered after a
+ * reload) the total is converted at the bundle's rate, which is an estimate.
+ * @param {{ totals?: { total?: number }, paymentMethod?: string, paidAmount?: number }} order
  * @returns {number}
  */
 export function paidAmountForOrder(order) {
+  const reported = Number(order?.paidAmount);
+  if (Number.isFinite(reported) && reported > 0) return reported;
   const total = Number(order?.totals?.total || 0);
   return order?.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0
     ? total * USDC_TO_HBX_RATE

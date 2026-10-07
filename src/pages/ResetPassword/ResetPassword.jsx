@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { resetPassword } from "../../api/authApi";
 import { logout } from "../../redux/authSlice";
+import { failValidation, requireFields } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 
 // Opened from the reset email link, which carries ?token=.
@@ -33,8 +34,20 @@ const ResetPassword = () => {
     e.preventDefault();
     setError(null);
 
+    if (
+      !requireFields([
+        ["New password", form.password, "password"],
+        [
+          "Confirm new password",
+          form.passwordConfirmation,
+          "passwordConfirmation",
+        ],
+      ])
+    )
+      return;
     if (form.password !== form.passwordConfirmation) {
       setError("Passwords don't match.");
+      failValidation("Passwords don't match.", "passwordConfirmation");
       return;
     }
 
@@ -87,7 +100,7 @@ const ResetPassword = () => {
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <TextField
             fullWidth
             margin="normal"

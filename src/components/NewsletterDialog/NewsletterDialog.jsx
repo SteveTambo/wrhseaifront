@@ -7,6 +7,7 @@ import {
   saveNewsletterState,
   subscribeNewsletter,
 } from "../../api/newsletterApi";
+import { requireEmail } from "../../lib/formValidation";
 import "./NewsletterDialog.scss";
 
 const DELAY = 20000;
@@ -89,6 +90,7 @@ export default function NewsletterDialog() {
     event.preventDefault();
     if (sending) return;
     const address = email.trim();
+    if (!requireEmail([["Email", address, "newsletter-email"]], 0)) return;
     setSending(true);
     setError("");
     try {
@@ -158,7 +160,7 @@ export default function NewsletterDialog() {
                 Use the email of your WRHSE account and get{" "}
                 <strong>{REWARD_POINTS} reward points</strong>.
               </p>
-              <form onSubmit={submit}>
+              <form onSubmit={submit} noValidate>
                 <label
                   className="newsletterEmailLabel"
                   htmlFor="newsletter-email"

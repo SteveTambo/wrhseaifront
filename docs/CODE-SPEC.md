@@ -119,6 +119,19 @@ would be payable again under a new idempotency key. And every flow builds its
 Solana connection per attempt: a cached promise would keep a failed
 web3.js import (a stale chunk after a deploy) failing until reload.
 
+Two more from the next audit. A payment attempt the service refuses to register
+(expired, or otherwise refused with a 400) comes before the broadcast, so
+nothing was sent: if the intent is unpaid (`lib/intentUnpaid.js`: created,
+expired or hidden as 404) checkout, donations and the publication fee drop the
+intent, its built transaction and the idempotency key, and the next Pay press
+starts a fresh one; an intent that may be paid is kept. And what the buyer
+paid comes from the payment service: the verification's `totalPaid` (or the
+built transaction's own total) is kept on the completed order as `paidAmount`,
+and `paidAmountForOrder` uses it before converting at the bundle's
+`VITE_USDC_TO_HBX_RATE`, which is only an estimate (the method step says
+"about"). An order recovered after a reload has no `paidAmount` and falls back
+to the estimate.
+
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
 get two linear retries, and the API's own coded 503s (such as "not

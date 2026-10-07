@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { createSolanaConnection } from "../lib/solanaConnection";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import { savePaidPublicationFee } from "../lib/paidPublicationFee";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
@@ -105,6 +106,7 @@ export default function useIntentPayment({ owner } = {}) {
     let provider;
     let confirmationUnknown = false;
     let buildRefused = false;
+    let registrationRefused = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (caught) {
@@ -163,17 +165,25 @@ export default function useIntentPayment({ owner } = {}) {
         {
           onRejected: () => clearPendingPayment("intent", owner),
           onSignature: async (signature, latestBlockhash) => {
-            await makePaymentsRequest.post(
-              "/webthree/register-payment-attempt",
-              {
-                intentId,
-                signature,
-                blockhash: latestBlockhash.blockhash,
-                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-                walletAddress,
-                paymentMethod,
-              },
-            );
+            try {
+              await makePaymentsRequest.post(
+                "/webthree/register-payment-attempt",
+                {
+                  intentId,
+                  signature,
+                  blockhash: latestBlockhash.blockhash,
+                  lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                  walletAddress,
+                  paymentMethod,
+                },
+              );
+            } catch (registerError) {
+              // Registration comes before the broadcast, so a refusal means
+              // nothing was sent.
+              registrationRefused =
+                asPaymentError(registerError).response?.status === 400;
+              throw registerError;
+            }
             savePendingPayment("intent", {
               owner,
               intentId,
@@ -215,9 +225,14 @@ export default function useIntentPayment({ owner } = {}) {
         status: error.response?.status,
         code: error.code,
       });
-      if (buildRefused && (await isUnpaid(intentId))) {
-        // Nothing was signed (the build is what hands over the transaction),
-        // and the intent is unpaid, so a fresh one is safe.
+      if (
+        (buildRefused || registrationRefused) &&
+        (await isIntentUnpaid(intentId))
+      ) {
+        // Nothing was broadcast (a refused build hands over no transaction, and
+        // registration comes before the send) and the intent is unpaid, so a
+        // fresh one is safe.
+        builtTransactionRef.current = null;
         setStaleIntent(intentId);
         setError(
           "That payment attempt can't be continued. Press Pay again to start a fresh one.",
@@ -254,19 +269,4 @@ export default function useIntentPayment({ owner } = {}) {
   };
 
   return { loading, error, payIntent, recovered, staleIntent };
-}
-
-// True only when the payment service answers that the intent was never paid
-// (the provider hides an expired unpaid intent with 404). Any other failure
-// counts as "maybe paid": the caller keeps the intent.
-/** @param {string} intentId */
-async function isUnpaid(intentId) {
-  try {
-    const response = await makePaymentsRequest.get(
-      `/webthree/payment-intents/${encodeURIComponent(intentId)}`,
-    );
-    return response.data?.status === "created";
-  } catch (error) {
-    return asPaymentError(error).response?.status === 404;
-  }
 }

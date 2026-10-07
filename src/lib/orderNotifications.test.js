@@ -22,7 +22,7 @@ describe("orderNotifications", () => {
   it("returns the timestamp when orders are marked seen", () => {
     const now = 1600000000000;
     vi.setSystemTime(now);
-    
+
     markOrdersSeen("user123");
     expect(getLastSeenOrdersAt("user123")).toBe(now);
   });

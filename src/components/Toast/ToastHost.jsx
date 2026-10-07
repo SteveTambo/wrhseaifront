@@ -20,7 +20,11 @@ function ToastHost() {
     >
       {toasts.map((toast) => {
         const severity =
-          toast.type === "error" ? "error" : toast.type === "info" ? "info" : "success";
+          toast.type === "error"
+            ? "error"
+            : toast.type === "info"
+              ? "info"
+              : "success";
 
         return (
           <Alert

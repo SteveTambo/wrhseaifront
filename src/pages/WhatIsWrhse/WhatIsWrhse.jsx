@@ -512,24 +512,26 @@ function WhatIsWrhse() {
         <div className="wiwSectionHead">
           <Reveal className="wiwKicker">Transaction fees</Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            We keep 1.6. <span>You keep 98.4.</span>
+            We take 1.6%. <span>You keep 100%.</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              WRHSE charges a flat 1.6% transaction fee on every sale. Public
-              stores also pay a 150 USDC annual fee, which covers the review and
-              a year of public listing. Private stores pay no listing fee, and
-              there is no monthly subscription, commission band that climbs as
-              you sell more, or charge for leaving a storefront open. Sell
-              nothing in a month and you are charged nothing.
+              WRHSE charges a flat 1.6% transaction fee on every sale. It is
+              added on top of your price and paid by the buyer, so it never
+              comes out of what you earn. Public stores also pay a 150 USDC
+              annual fee, which covers the review and a year of public listing.
+              Private stores pay no listing fee, and there is no monthly
+              subscription, commission band that climbs as you sell more, or
+              charge for leaving a storefront open. Sell nothing in a month and
+              you are charged nothing.
             </p>
           </Reveal>
         </div>
 
         <div className="wiwFeeSplit">
           <Reveal className="wiwFeeCard wiwFeeCard--you" delay={220}>
-            <span className="wiwFeeNum">98.4%</span>
-            <h3>Goes to the store</h3>
+            <span className="wiwFeeNum">100%</span>
+            <h3>Of your price goes to the store</h3>
             <p>
               Paid straight to your own Solana wallet as the transaction
               confirms. It doesn&apos;t sit in a WRHSE account waiting on a
@@ -538,7 +540,7 @@ function WhatIsWrhse() {
           </Reveal>
           <Reveal className="wiwFeeCard wiwFeeCard--us" delay={300}>
             <span className="wiwFeeNum">1.6%</span>
-            <h3>Goes to WRHSE</h3>
+            <h3>Added on top, paid by the buyer</h3>
             <p>
               What keeps the marketplace running: the storefronts, the checkout,
               the order dashboard and the support behind them.
@@ -554,7 +556,7 @@ function WhatIsWrhse() {
             VAT of 16% is shown as its own line at checkout and is collected on
             top of the item price. It is remitted to the tax authority, not to
             WRHSE. It is not part of the 1.6%, and it never comes out of your
-            98.4%.
+            100%.
           </p>
         </Reveal>
       </section>

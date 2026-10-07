@@ -34,8 +34,8 @@ describe("store operation response contracts", () => {
   });
 
   it("accepts backend ticket extension fields", () => {
-    expect(ticketSchema.parse({ id: 2, code: "ABC", eventName: "Launch" })).toEqual(
-      expect.objectContaining({ eventName: "Launch" }),
-    );
+    expect(
+      ticketSchema.parse({ id: 2, code: "ABC", eventName: "Launch" }),
+    ).toEqual(expect.objectContaining({ eventName: "Launch" }));
   });
 });

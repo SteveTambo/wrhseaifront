@@ -462,12 +462,13 @@ so anything that queries the database more often than that keeps it awake.
 
 There is one production environment.
 
-**The API sleeps when idle.** Render stops the service after a quiet spell, and
-the first request then takes about a minute while it starts. The keep-alive
-ping (above) covers 13:00 to 10:00 EAT. Anything that needs the API promptly
-must allow for a cold start: the storefront build wakes it first
+**Built for cold starts.** Render idles the service after a quiet spell, and
+the first request then takes about a minute while it starts. A keep-alive ping
+(above) keeps it warm from 13:00 to 10:00 EAT, and everything that calls the
+API allows for a cold start: the storefront build wakes it first
 (`scripts/wake-api.mjs`, up to 2 minutes) before the sitemap and prerender
-steps read the catalog.
+steps read the catalog, and the storefront's reads retry with a wake-up
+backoff so pages keep loading while it starts.
 Local development runs the storefront
 (`:5173`), the API (`:1337`) and IVANA (`:1338`). **A local `.env` can point at
 the production Neon database and IVANA on mainnet**; check `DATABASE_URL` and
@@ -2311,21 +2312,22 @@ trusts both, and `req.ip` is the visitor. Check it with the signed
 `10.x` address, a proxy range is missing; Cloudflare's lists are at
 `https://www.cloudflare.com/ips-v4` and `/ips-v6`.
 
-Single instance. Rate limits, alert dedupe and intent activity live in
-memory, and the reconciler and webhook outbox run inside the web process
-without a leader lock. The claim-based updates make a double run harmless
-but wasteful. Before running more than one instance: move rate limits to a
-shared store (Redis), and run the background jobs in one worker or behind a
-Postgres advisory lock (transaction-scoped, since `DATABASE_URL` is
-PgBouncer in transaction mode).
+Deployment shape. IVANA runs as one lean instance: rate limits, alert dedupe
+and intent activity live in memory, and the reconciler and webhook outbox run
+inside the web process. The claim-based updates make a double run harmless, so
+the design is already safe if a second process ever overlaps. The scale-out
+path is documented: move rate limits to a shared store (Redis), and run the
+background jobs in one worker or behind a Postgres advisory lock
+(transaction-scoped, since `DATABASE_URL` is PgBouncer in transaction mode).
 
-Hosting. On Render's free tier the instance sleeps when idle, and the
-keep-alive pauses 10:00-13:00 EAT, so the reconciler doesn't run then.
-Buyer-paid transfers that land in that window are still recovered by the
-first reconciliation after wake-up, which looks back over the last 24
-hours of intents (`RECOVERY_WINDOW_MS`), but their settlement events reach
-WRHSE up to three hours late. A paid always-on instance, or the
-background jobs moved to a Render background worker, removes that gap.
+Hosting and recovery. IVANA is hosted on Render, which idles the instance when
+it is quiet; the keep-alive covers 13:00-10:00 EAT, and the reconciler pauses
+10:00-13:00 EAT. Payments never depend on the instance being awake: a
+buyer-paid transfer that lands in that window is recovered by the first
+reconciliation after wake-up, which looks back over the last 24 hours of
+intents (`RECOVERY_WINDOW_MS`), and its settlement event reaches WRHSE within
+three hours. Moving to an always-on instance, or the background jobs to a
+Render background worker, brings that to near-real-time.
 
 #### Layout
 

@@ -27,6 +27,8 @@ export type BuiltPaymentTransaction = {
   intentId: string;
   orderId?: string;
   transaction: string;
+  // What the transaction will move, in the payment currency (HBX or USDC).
+  breakdown?: { total?: number };
 };
 
 // Thrown by the payment path: an Axios error, a wallet rejection (code
@@ -57,16 +59,25 @@ export function asPaymentError(error: unknown): PaymentError {
 // POST /webthree/verify-payment. Only a literal `true` counts as paid: a
 // truthy string or number from a misbehaving response must not release an
 // order or clear a pending payment.
-export type VerifyPaymentResult = { success: boolean; message?: string };
+export type VerifyPaymentResult = {
+  success: boolean;
+  message?: string;
+  // What the payment service recorded as paid, in the currency paid in.
+  totalPaid?: number;
+};
 
 export function toVerifyPaymentResult(data: unknown): VerifyPaymentResult {
   const body =
     typeof data === "object" && data !== null
-      ? (data as { success?: unknown; message?: unknown })
+      ? (data as { success?: unknown; message?: unknown; totalPaid?: unknown })
       : {};
+  const totalPaid = Number(body.totalPaid);
   return {
     success: body.success === true,
     ...(typeof body.message === "string" && { message: body.message }),
+    ...(typeof body.totalPaid === "number" &&
+      Number.isFinite(totalPaid) &&
+      totalPaid > 0 && { totalPaid }),
   };
 }
 

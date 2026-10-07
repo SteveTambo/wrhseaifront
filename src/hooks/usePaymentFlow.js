@@ -12,6 +12,7 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { asPaymentError } from "../lib/paymentTypes";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
@@ -33,9 +34,9 @@ import {
 /** @typedef {import("../createPaymentIntent").PaymentIntentResponse} PaymentIntentResponse */
 /** @typedef {Record<string, unknown>} CheckoutCustomer */
 /** @typedef {"USDC"|"HBX"} PaymentMethod */
-/** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, eventDate?: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
+/** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, eventDate?: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, paidAmount?: number, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
-/** @typedef {{ intentId: string, orderId: string, transaction: string }} BuiltPaymentTransaction */
+/** @typedef {{ intentId: string, orderId: string, transaction: string, breakdown?: { total?: number } }} BuiltPaymentTransaction */
 
 /** @param {number|string} amount */
 const cents = (amount) => Math.round(Number(amount) * 100);
@@ -493,6 +494,9 @@ export default function usePaymentFlow() {
     }
 
     let signatureToVerify = null;
+    /** @type {string|null} */
+    let attemptedIntentId = null;
+    let registrationRefused = false;
     try {
       // This RPC only broadcasts and confirms; amounts are checked server-side.
       const solanaConnection = await createSolanaConnection();
@@ -508,6 +512,7 @@ export default function usePaymentFlow() {
         return;
       }
       const { intentId: currentIntentId, quote } = ensured;
+      attemptedIntentId = currentIntentId;
 
       // Build once; retries may refresh the blockhash but never payment legs.
       let built = /** @type {BuiltPaymentTransaction|null} */ (
@@ -544,17 +549,25 @@ export default function usePaymentFlow() {
             /** @type {string} */ signature,
             /** @type {{blockhash: string, lastValidBlockHeight: number}} */ latestBlockhash,
           ) => {
-            await makePaymentsRequest.post(
-              "/webthree/register-payment-attempt",
-              {
-                intentId: currentIntentId,
-                signature,
-                blockhash: latestBlockhash.blockhash,
-                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-                walletAddress,
-                paymentMethod,
-              },
-            );
+            try {
+              await makePaymentsRequest.post(
+                "/webthree/register-payment-attempt",
+                {
+                  intentId: currentIntentId,
+                  signature,
+                  blockhash: latestBlockhash.blockhash,
+                  lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                  walletAddress,
+                  paymentMethod,
+                },
+              );
+            } catch (registerError) {
+              // Registration comes before the broadcast, so a refusal means
+              // nothing was sent.
+              registrationRefused =
+                asPaymentError(registerError).response?.status === 400;
+              throw registerError;
+            }
             savePendingPayment("checkout", {
               intentId: currentIntentId,
               signature,
@@ -586,6 +599,11 @@ export default function usePaymentFlow() {
 
       setTxSignature(signature);
       requestWalletBalanceRefresh();
+      // What the payment service says was paid, in the currency paid in; the
+      // transaction's own amount if the verification doesn't say.
+      const paidAmount = [verifyRes.data?.totalPaid, built.breakdown?.total]
+        .map(Number)
+        .find((amount) => Number.isFinite(amount) && amount > 0);
       const items = products.map((p) => ({
         productId: p.id,
         title: p.title,
@@ -610,6 +628,7 @@ export default function usePaymentFlow() {
           fee: quote?.transactionFee ?? transactionFee(products),
           total: quote?.total ?? totalAmount(products),
         },
+        ...(paidAmount === undefined ? {} : { paidAmount }),
       };
       setCompletedOrder(orderSnapshot);
       dispatch(resetCart());
@@ -650,6 +669,26 @@ export default function usePaymentFlow() {
       if (signatureToVerify) {
         setPaymentError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+        return;
+      }
+
+      if (
+        registrationRefused &&
+        attemptedIntentId &&
+        (await isIntentUnpaid(attemptedIntentId))
+      ) {
+        // The intent expired (or was otherwise refused) before anything was
+        // sent. Pressing Pay again would repeat the same refusal forever, so
+        // the next press starts a fresh intent and attempt.
+        setIntentId(null);
+        setCheckoutQuote(null);
+        checkoutTokenRef.current = null;
+        idempotencyKeyRef.current = null;
+        checkoutFingerprintRef.current = null;
+        builtTransactionRef.current = null;
+        setPaymentError(
+          "That payment attempt expired. Press Pay again to start a fresh one.",
         );
         return;
       }

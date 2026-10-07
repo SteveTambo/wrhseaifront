@@ -15,6 +15,18 @@ describe("toVerifyPaymentResult", () => {
     expect(toVerifyPaymentResult("ok").success).toBe(false);
   });
 
+  it("keeps the amount the service recorded as paid, only when it is a positive number", () => {
+    expect(toVerifyPaymentResult({ success: true, totalPaid: 35.28 })).toEqual({
+      success: true,
+      totalPaid: 35.28,
+    });
+    for (const totalPaid of ["35.28", 0, -2, NaN, null]) {
+      expect(toVerifyPaymentResult({ success: true, totalPaid })).toEqual({
+        success: true,
+      });
+    }
+  });
+
   it("keeps a string message and drops anything else", () => {
     expect(
       toVerifyPaymentResult({ success: false, message: "Not settled" }),

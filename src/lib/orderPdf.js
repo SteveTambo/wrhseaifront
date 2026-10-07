@@ -230,6 +230,7 @@ export async function buildTicketsPdf(order) {
     store,
     paymentMethod,
     totals,
+    paidAmount,
   } = order;
   // Fetch the logo in parallel with the libraries. null on failure, which
   // gives the plain wordmark header.
@@ -334,7 +335,7 @@ export async function buildTicketsPdf(order) {
     );
     doc.text(
       // The whole order's payment, not this ticket's price.
-      `Order total paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals }))} ${paymentMethod}`,
+      `Order total paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals, paidAmount }))} ${paymentMethod}`,
       10,
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
     );

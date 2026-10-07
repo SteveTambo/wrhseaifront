@@ -147,6 +147,30 @@ describe("paidAmountForOrder", () => {
     }
   });
 
+  it("reports the amount the payment service recorded, not the bundle's rate", () => {
+    // 11.76 USDC at the service's rate of 3 is 35.28 HBX, whatever rate this
+    // bundle was built with.
+    expect(
+      paidAmountForOrder({
+        paymentMethod: "HBX",
+        totals: { total: 11.76 },
+        paidAmount: 35.28,
+      }),
+    ).toBe(35.28);
+  });
+
+  it("ignores a paid amount that isn't a positive number", () => {
+    for (const paidAmount of [0, -1, NaN, undefined]) {
+      expect(
+        paidAmountForOrder({
+          paymentMethod: "USDC",
+          totals: { total: 42 },
+          paidAmount,
+        }),
+      ).toBe(42);
+    }
+  });
+
   it("treats a missing totals object as a zero total", () => {
     expect(paidAmountForOrder({ paymentMethod: "USDC" })).toBe(0);
   });

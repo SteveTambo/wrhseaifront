@@ -9,6 +9,7 @@ import { showToast } from "../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 import { signSendConfirm } from "../lib/signSendConfirm";
 import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
+import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 import {
@@ -248,6 +249,9 @@ export default function useDonationPayment({
     let provider;
     /** @type {string|null} */
     let signatureToVerify = null;
+    /** @type {string|null} */
+    let attemptedIntentId = null;
+    let registrationRefused = false;
     try {
       provider = await ensureConnected(walletId, walletAddress);
     } catch (caught) {
@@ -273,6 +277,7 @@ export default function useDonationPayment({
       const solanaConnection = await createSolanaConnection();
       const currentIntentId = await ensurePaymentIntent(walletAddress);
       if (!currentIntentId) return false;
+      attemptedIntentId = currentIntentId;
 
       let built = builtTransactionRef.current;
       if (!built || built.intentId !== currentIntentId) {
@@ -306,17 +311,25 @@ export default function useDonationPayment({
         {
           onRejected: () => clearPendingPayment("donation"),
           onSignature: async (signature, latestBlockhash) => {
-            await makePaymentsRequest.post(
-              "/webthree/register-payment-attempt",
-              {
-                intentId: currentIntentId,
-                signature,
-                blockhash: latestBlockhash.blockhash,
-                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-                walletAddress,
-                paymentMethod: PAYMENT_METHOD,
-              },
-            );
+            try {
+              await makePaymentsRequest.post(
+                "/webthree/register-payment-attempt",
+                {
+                  intentId: currentIntentId,
+                  signature,
+                  blockhash: latestBlockhash.blockhash,
+                  lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
+                  walletAddress,
+                  paymentMethod: PAYMENT_METHOD,
+                },
+              );
+            } catch (registerError) {
+              // Registration comes before the broadcast, so a refusal means
+              // nothing was sent.
+              registrationRefused =
+                asPaymentError(registerError).response?.status === 400;
+              throw registerError;
+            }
             savePendingPayment("donation", {
               intentId: currentIntentId,
               signature,
@@ -373,6 +386,21 @@ export default function useDonationPayment({
       if (signatureToVerify) {
         showError(
           "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        );
+      } else if (
+        registrationRefused &&
+        attemptedIntentId &&
+        (await isIntentUnpaid(attemptedIntentId))
+      ) {
+        // Expired or refused before anything was sent: the next press starts
+        // a fresh intent instead of repeating the refusal.
+        setIntentId(null);
+        idempotencyKeyRef.current = null;
+        checkoutTokenRef.current = null;
+        intentFingerprintRef.current = null;
+        builtTransactionRef.current = null;
+        showError(
+          "That payment attempt expired. Press Pay again to start a fresh one.",
         );
       } else if (err.code === "SOLANA_TRANSACTION_FAILED") {
         clearPendingPayment("donation");

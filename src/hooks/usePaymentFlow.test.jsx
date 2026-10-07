@@ -245,6 +245,93 @@ describe("usePaymentFlow", () => {
     ]);
   });
 
+  it("starts a fresh intent when the first one expired before its attempt could be registered", async () => {
+    const expired = Object.assign(new Error("400"), {
+      response: {
+        status: 400,
+        data: { message: "This checkout has expired or is no longer payable." },
+      },
+    });
+    mocks.get.mockImplementation(async (path) => ({
+      data: String(path).includes("/payment-intents/")
+        ? { status: "expired" }
+        : { eligible: true },
+    }));
+    mocks.createPaymentIntent
+      .mockResolvedValueOnce({
+        intentId: "intent-old",
+        checkoutToken: "token-old",
+      })
+      .mockResolvedValueOnce({
+        intentId: "intent-new",
+        checkoutToken: "token-new",
+      });
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-old", transaction: "dHhyQQ==" },
+      })
+      .mockRejectedValueOnce(expired)
+      .mockResolvedValueOnce({
+        data: { orderId: "order-new", transaction: "dHhyQg==" },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+    expect(result.current.error).toMatch(
+      /Press Pay again to start a fresh one/,
+    );
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    expect(mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey).not.toBe(
+      mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
+    );
+    const registered = mocks.post.mock.calls
+      .filter(([path]) => path === "/webthree/register-payment-attempt")
+      .map(([, body]) => body.intentId);
+    expect(registered).toEqual(["intent-old", "intent-new"]);
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the intent when a refused registration may still belong to a paid one", async () => {
+    mocks.get.mockImplementation(async (path) => ({
+      data: String(path).includes("/payment-intents/")
+        ? { status: "completed" }
+        : { eligible: true },
+    }));
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-1", transaction: "dHhy" },
+      })
+      .mockRejectedValue(
+        Object.assign(new Error("400"), {
+          response: {
+            status: 400,
+            data: {
+              message: "This checkout has expired or is no longer payable.",
+            },
+          },
+        }),
+      );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
+    expect(result.current.error).not.toMatch(/start a fresh one/);
+  });
+
   it("returns to the quote before wallet approval when catalog prices change", async () => {
     mocks.createPaymentIntent.mockResolvedValue({
       intentId: "intent-new-price",
@@ -558,6 +645,52 @@ describe("usePaymentFlow", () => {
       fee: quoted.transactionFee,
       total: quoted.total,
     });
+  });
+
+  it("records what the payment service says was paid, not a conversion at the bundle's rate", async () => {
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: {
+          orderId: "order-1",
+          transaction: "dHhy",
+          breakdown: { total: 34 },
+        },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true, totalPaid: 35.28 } });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () =>
+      result.current.pay({ ...payArgs(), paymentMethod: "HBX" }),
+    );
+
+    expect(result.current.completedOrder.paidAmount).toBe(35.28);
+  });
+
+  it("falls back to the built transaction's amount when verification doesn't report one", async () => {
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: {
+          orderId: "order-1",
+          transaction: "dHhy",
+          breakdown: { total: 34 },
+        },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () =>
+      result.current.pay({ ...payArgs(), paymentMethod: "HBX" }),
+    );
+
+    expect(result.current.completedOrder.paidAmount).toBe(34);
   });
 
   it("keeps an event's date on the completed order's items, for the ticket PDF", async () => {

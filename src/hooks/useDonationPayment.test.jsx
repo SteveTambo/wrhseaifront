@@ -139,6 +139,55 @@ describe("useDonationPayment", () => {
     );
   });
 
+  it("starts a fresh intent when the first one expired before its attempt could be registered", async () => {
+    const expired = Object.assign(new Error("400"), {
+      response: {
+        status: 400,
+        data: { message: "This checkout has expired or is no longer payable." },
+      },
+    });
+    mocks.get.mockImplementation(async (path) => ({
+      data: String(path).includes("/payment-intents/")
+        ? { status: "expired" }
+        : { eligible: true },
+    }));
+    mocks.createPaymentIntent
+      .mockResolvedValueOnce({
+        intentId: "intent-old",
+        checkoutToken: "token-old",
+        builtTransaction: { orderId: "order-old", transaction: "dHhyQQ==" },
+      })
+      .mockResolvedValueOnce({
+        intentId: "intent-new",
+        checkoutToken: "token-new",
+        builtTransaction: { orderId: "order-new", transaction: "dHhyQg==" },
+      });
+    mocks.post.mockReset();
+    mocks.post
+      .mockRejectedValueOnce(expired)
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { result } = renderHook(() => useDonationPayment(makeProps()));
+
+    await act(async () => {
+      await result.current.pay(walletAddress);
+    });
+    expect(result.current.error).toMatch(
+      /Press Pay again to start a fresh one/,
+    );
+    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.pay(walletAddress);
+    });
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    expect(mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey).not.toBe(
+      mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
+    );
+    expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
+  });
+
   it("creates, verifies, and records a donation payment", async () => {
     const { result } = renderHook(() => useDonationPayment(makeProps()));
 

@@ -33,6 +33,7 @@ import "../Signup/Signup.scss";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
+import { requireFields } from "../../lib/formValidation";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import "../../components/ReportModal/ReportModal.scss";
 
@@ -282,6 +283,8 @@ const Profile = () => {
 
   const handleProfileSubmit = (e) => {
     e.preventDefault();
+    if (!requireFields([["Username", profileForm.username, "username"]]))
+      return;
     runProfileUpdate({ username: profileForm.username });
   };
 
@@ -295,6 +298,18 @@ const Profile = () => {
 
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
+    if (
+      !requireFields([
+        ["Current password", passwordForm.currentPassword, "currentPassword"],
+        ["New password", passwordForm.password, "password"],
+        [
+          "Confirm new password",
+          passwordForm.passwordConfirmation,
+          "passwordConfirmation",
+        ],
+      ])
+    )
+      return;
     runPasswordChange(passwordForm);
   };
 

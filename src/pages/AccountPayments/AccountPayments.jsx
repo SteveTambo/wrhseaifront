@@ -17,6 +17,7 @@ import {
   fetchTenantPaymentConfig,
   setTenantPaymentConfig,
 } from "../../api/tenantConfigApi";
+import { failValidation } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
 
@@ -74,9 +75,12 @@ const AccountPayments = () => {
 
     // Pasted keys often carry a trailing newline or space.
     const trimmedKey = tenantApiKey.trim();
-    const validationError = validateTenantApiKey(trimmedKey);
+    const validationError = trimmedKey
+      ? validateTenantApiKey(trimmedKey)
+      : "Enter your tenant API key.";
     if (validationError) {
       setError(validationError);
+      failValidation(validationError, "tenantApiKey");
       return;
     }
 
@@ -287,7 +291,7 @@ const AccountPayments = () => {
           </Alert>
         )}
 
-        <form onSubmit={handleSave} className="paymentsForm">
+        <form onSubmit={handleSave} className="paymentsForm" noValidate>
           <label className="paymentsFieldLabel" htmlFor="tenantApiKey">
             {result ? "Rotate to a new key" : "Tenant API key"}
           </label>

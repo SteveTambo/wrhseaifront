@@ -9,6 +9,7 @@ import MusicNoteIcon from "@mui/icons-material/MusicNote";
 
 import { subscribeNewsletter } from "../../api/newsletterApi";
 import { showToast } from "../../lib/toastStore";
+import { requireEmail } from "../../lib/formValidation";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -27,6 +28,7 @@ const Contact = () => {
     e.preventDefault();
     if (sending) return;
     const email = formData.email.trim();
+    if (!requireEmail([["Email", email, "email"]], 0)) return;
     setSending(true);
     try {
       await subscribeNewsletter({ email, source: "mailing-list-form" });
@@ -49,7 +51,12 @@ const Contact = () => {
         {" "}
         <span>JOIN OUR MAILING LIST:</span>
         <div className="mailSignup">
-          <form name="newsletter" onSubmit={handleSubmit} className="mail">
+          <form
+            name="newsletter"
+            onSubmit={handleSubmit}
+            className="mail"
+            noValidate
+          >
             <input
               type="email"
               name="email"

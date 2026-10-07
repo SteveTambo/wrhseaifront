@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { sendContactMessage } from "../../api/contactApi";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
+import { requireEmail } from "../../lib/formValidation";
 import "./Contact.scss";
 
 // Shown below the form, so there's a way to reach support if it fails.
@@ -52,8 +53,18 @@ const Contact = () => {
     e.preventDefault();
     if (sending) return;
 
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setError("Please fill in all three fields.");
+    const fields = [
+      ["Your name", form.name, "name"],
+      ["Your email", form.email, "email"],
+      ["Message", form.message, "message"],
+    ];
+    if (!requireEmail(fields, 1)) {
+      // Also inline: a toast alone is easy to miss next to the field.
+      setError(
+        fields.some(([, value]) => !value.trim())
+          ? "Please fill in all three fields."
+          : "Enter a valid email address.",
+      );
       return;
     }
 
@@ -118,7 +129,7 @@ const Contact = () => {
               </p>
             </header>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               <label className="contactField">
                 <span>Your name</span>
                 <input

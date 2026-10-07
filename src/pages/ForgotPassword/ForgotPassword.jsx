@@ -10,6 +10,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { forgotPassword } from "../../api/authApi";
+import { requireEmail } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 
 const ForgotPassword = () => {
@@ -22,6 +23,7 @@ const ForgotPassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    if (!requireEmail([["Email", email, "email"]], 0)) return;
     setLoading(true);
     try {
       await forgotPassword({ email });
@@ -58,7 +60,7 @@ const ForgotPassword = () => {
                 {error}
               </Alert>
             )}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               <TextField
                 fullWidth
                 margin="normal"

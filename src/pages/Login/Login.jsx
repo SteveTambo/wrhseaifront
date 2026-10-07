@@ -16,6 +16,7 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { login, verifyLoginOtp } from "../../api/authApi";
 import { setCredentials } from "../../redux/authSlice";
+import { requireFields } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./Login.scss";
 
@@ -48,6 +49,13 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
+    if (
+      !requireFields([
+        ["Username or email", form.identifier, "identifier"],
+        ["Password", form.password, "password"],
+      ])
+    )
+      return;
     const credentials = {
       identifier: form.identifier.trim().toLowerCase(),
       password: form.password,
@@ -256,7 +264,7 @@ const Login = () => {
             </Alert>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <TextField
               fullWidth
               margin="normal"

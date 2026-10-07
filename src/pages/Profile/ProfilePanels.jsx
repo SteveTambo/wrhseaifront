@@ -35,7 +35,7 @@ export function AccountSettingsTab({
 }) {
   return (
     <Box className="teamPanel accountPanel">
-      <form onSubmit={handleProfileSubmit}>
+      <form onSubmit={handleProfileSubmit} noValidate>
         <TextField
           fullWidth
           margin="dense"
@@ -95,7 +95,7 @@ export function AccountSettingsTab({
         </Alert>
       )}
 
-      <form onSubmit={handlePasswordSubmit}>
+      <form onSubmit={handlePasswordSubmit} noValidate>
         <TextField
           fullWidth
           margin="normal"

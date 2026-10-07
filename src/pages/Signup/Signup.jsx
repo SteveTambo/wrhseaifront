@@ -19,6 +19,7 @@ import {
   signup,
   confirmEmail,
 } from "../../api/authApi";
+import { requireEmail } from "../../lib/formValidation";
 import "./Signup.scss";
 
 const Signup = () => {
@@ -97,6 +98,17 @@ const Signup = () => {
     e.preventDefault();
     setError(null);
     if (loading || checkingAvailability.username || checkingAvailability.email)
+      return;
+    if (
+      !requireEmail(
+        [
+          ["Username", form.username, "username"],
+          ["Email", form.email, "email"],
+          ["Password", form.password, "password"],
+        ],
+        1,
+      )
+    )
       return;
     if (availability.username === false || availability.email === false) {
       setError("Choose a username and email that are not already used.");
@@ -278,7 +290,7 @@ const Signup = () => {
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <TextField
             fullWidth
             margin="normal"

@@ -20,22 +20,24 @@ function collectErrorText(error) {
     data?.code,
   ];
 
-  return values
-    .filter((value) => typeof value === "string")
-    .join(" ");
+  return values.filter((value) => typeof value === "string").join(" ");
 }
 
 /** @param {import("axios").AxiosError} error */
 export function getPaymentErrorMessage(error) {
   const responseError = error?.response?.data?.error;
-  const errorCode = typeof responseError === "object" ? responseError.code : undefined;
+  const errorCode =
+    typeof responseError === "object" ? responseError.code : undefined;
   const errorText = collectErrorText(error);
 
   if (errorCode === "INVALID_TENANT_API_KEY") {
     return INVALID_TENANT_API_KEY_MESSAGE;
   }
 
-  if (typeof responseError === "string" && /invalid tenant api key/i.test(responseError)) {
+  if (
+    typeof responseError === "string" &&
+    /invalid tenant api key/i.test(responseError)
+  ) {
     return INVALID_TENANT_API_KEY_MESSAGE;
   }
 
@@ -56,7 +58,9 @@ export function getPaymentErrorMessage(error) {
 
   return (
     error?.response?.data?.message ||
-    (typeof responseError === "object" ? responseError.message : responseError) ||
+    (typeof responseError === "object"
+      ? responseError.message
+      : responseError) ||
     "Could not verify eligibility. Please try again."
   );
 }

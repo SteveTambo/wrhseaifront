@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { showToast } from "./toastStore";
 
 // The Capacitor WebView never shows the browser's "Please fill out this
@@ -8,11 +7,17 @@ import { showToast } from "./toastStore";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** @param {unknown} value */
 export const isValidEmail = (value) =>
   EMAIL_RE.test(String(value ?? "").trim());
 
 // Error toast, plus scrolling `target` (an element id or a name attribute)
 // into view. Returns false so callers can `return fail(...)`.
+/**
+ * @param {string} message
+ * @param {string} [target]
+ * @returns {false}
+ */
 export function failValidation(message, target) {
   showToast(message, "error", 5000);
   if (target) {
@@ -26,6 +31,10 @@ export function failValidation(message, target) {
 
 // fields: [label, value, idOrName][]. Toasts the blank ones together.
 // Returns true when every field has a value.
+/**
+ * @param {Array<[string, unknown, string]>} fields
+ * @returns {boolean}
+ */
 export function requireFields(fields) {
   const missing = fields.filter(
     ([, value]) => String(value ?? "").trim() === "",
@@ -38,6 +47,11 @@ export function requireFields(fields) {
 }
 
 // requireFields, then an email format check on the field named by `emailIndex`.
+/**
+ * @param {Array<[string, unknown, string]>} fields
+ * @param {number} emailIndex
+ * @returns {boolean}
+ */
 export function requireEmail(fields, emailIndex) {
   if (!requireFields(fields)) return false;
   const [, value, target] = fields[emailIndex];

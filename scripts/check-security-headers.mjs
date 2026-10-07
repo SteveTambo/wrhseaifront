@@ -12,20 +12,36 @@ const errors = [];
 
 for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
   const expected = `${name}: ${value}`;
-  if (!source.includes(expected)) errors.push(`public/_headers is missing ${expected}`);
+  if (!source.includes(expected))
+    errors.push(`public/_headers is missing ${expected}`);
 }
-if (!source.includes("Strict-Transport-Security: max-age=15552000; includeSubDomains")) {
+if (
+  !source.includes(
+    "Strict-Transport-Security: max-age=15552000; includeSubDomains",
+  )
+) {
   errors.push("public/_headers is missing the production HSTS policy");
 }
-if (!worker.includes('import { applySecurityHeaders } from "../src/lib/securityHeaders.js"')) {
-  errors.push("worker/index.js must import applySecurityHeaders from the shared header module");
+if (
+  !worker.includes(
+    'import { applySecurityHeaders } from "../src/lib/securityHeaders.js"',
+  )
+) {
+  errors.push(
+    "worker/index.js must import applySecurityHeaders from the shared header module",
+  );
 }
 if (!worker.includes("return applySecurityHeaders(")) {
-  errors.push("worker/index.js must apply shared headers to every response path");
+  errors.push(
+    "worker/index.js must apply shared headers to every response path",
+  );
 }
 try {
   const generated = await fs.readFile(generatedHeadersPath, "utf8");
-  if (generated !== source) errors.push("dist/_headers does not match public/_headers; rebuild before deploy");
+  if (generated !== source)
+    errors.push(
+      "dist/_headers does not match public/_headers; rebuild before deploy",
+    );
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
@@ -33,5 +49,7 @@ if (errors.length) {
   for (const error of errors) console.error(error);
   process.exitCode = 1;
 } else {
-  console.log("Security headers are synchronized across static and Worker responses.");
+  console.log(
+    "Security headers are synchronized across static and Worker responses.",
+  );
 }

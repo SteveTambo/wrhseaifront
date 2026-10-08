@@ -30,7 +30,9 @@ async function signIn(page) {
     else if (path.endsWith("/tenant-payment-config/my-key"))
       body = { hasKey: true, tenantSlug: "shop" };
     else if (path.endsWith("/stores/me/mine")) body = { data: store };
-    else if (path.endsWith("/categories"))
+    // Merchants read their own categories from /categories/mine; without any,
+    // the store editor shows the onboarding wizard instead of its tabs.
+    else if (path.endsWith("/categories") || path.endsWith("/categories/mine"))
       body = {
         data: [
           {

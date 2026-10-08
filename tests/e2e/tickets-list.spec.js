@@ -64,7 +64,9 @@ test("history names who admitted a ticket, and Used/Unused filter the list", asy
           isPublic: true,
         },
       });
-    if (path.endsWith("/categories"))
+    // Merchants read their own categories from /categories/mine; without any,
+    // the store area shows the onboarding wizard instead of its tabs.
+    if (path.endsWith("/categories") || path.endsWith("/categories/mine"))
       return json(route, { data: [{ id: 1, title: "Events" }] });
     if (path.endsWith("/tickets/events")) return json(route, { data: [EVENT] });
     if (path.endsWith("/tickets/admitters")) return json(route, { data: [] });

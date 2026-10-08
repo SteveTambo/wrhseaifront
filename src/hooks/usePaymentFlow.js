@@ -82,6 +82,14 @@ export default function usePaymentFlow() {
   const dispatch = useDispatch();
 
   const [loading, setLoading] = useState(false);
+  // Where a wallet payment is, so the dialog can show progress after the
+  // buyer leaves for their wallet app and comes back: "preparing" (intent and
+  // transaction), "wallet" (waiting for approval), "confirming" (signed and
+  // sent, waiting on Solana) and "verifying" (the payment service is checking
+  // every leg). null when no wallet payment is running.
+  const [paymentStage, setPaymentStage] = useState(
+    /** @type {"preparing"|"wallet"|"confirming"|"verifying"|null} */ (null),
+  );
   const [error, setError] = useState(/** @type {string|null} */ (null));
   const [eligibilityStatus, setEligibilityStatus] = useState(
     /** @type {"checking"|"approved"|"not_eligible"|"error"|null} */ (null),
@@ -629,6 +637,7 @@ export default function usePaymentFlow() {
     submissionRef.current = true;
 
     setLoading(true);
+    setPaymentStage("preparing");
 
     // Reconfirm the account right before paying. Mobile Wallet Adapter may
     // need to reopen the wallet app after a restart.
@@ -649,6 +658,7 @@ export default function usePaymentFlow() {
           : "Please connect your wallet first.",
       );
       setLoading(false);
+      setPaymentStage(null);
       submissionRef.current = false;
       return;
     }
@@ -699,6 +709,7 @@ export default function usePaymentFlow() {
       const { orderId, transaction: serializedTransaction } = built;
       const currentOrderId = orderId;
       setEligibilityStatus("approved");
+      setPaymentStage("wallet");
       const { signature } = await signSendConfirm(
         solanaConnection,
         provider,
@@ -736,6 +747,8 @@ export default function usePaymentFlow() {
               walletAddress,
               paymentMethod,
             });
+            // The wallet has signed and the payment is about to be sent.
+            setPaymentStage("confirming");
           },
           onRetry: () =>
             showToast("That approval took a little long. Retrying…", "info"),
@@ -744,6 +757,7 @@ export default function usePaymentFlow() {
       builtTransactionRef.current = null;
 
       signatureToVerify = signature;
+      setPaymentStage("verifying");
       const verifyRes = await verifyPaymentWithRetry({
         intentId: currentIntentId,
         signature,
@@ -883,6 +897,7 @@ export default function usePaymentFlow() {
       }
     } finally {
       setLoading(false);
+      setPaymentStage(null);
       submissionRef.current = false;
     }
   };
@@ -905,6 +920,7 @@ export default function usePaymentFlow() {
 
   return {
     loading,
+    paymentStage,
     error,
     eligibilityStatus,
     checkoutQuote,

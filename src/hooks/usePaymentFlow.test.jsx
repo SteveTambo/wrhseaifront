@@ -193,6 +193,25 @@ describe("usePaymentFlow scan checkout", () => {
     },
   );
 
+  it("sizes the QR countdown from the create response, with no extra intent lookup", async () => {
+    const expiresAt = new Date(Date.now() + 600_000).toISOString();
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-1",
+      checkoutToken: "private-checkout-token",
+      expiresAt,
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.scanPay(payArgs()));
+    await waitFor(() => expect(mocks.waitForSolanaPayment).toHaveBeenCalled());
+    expect(mocks.waitForSolanaPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ intentId: "intent-1" }),
+    );
+    // One read, for the "already paid?" check. The expiry fallback would
+    // have made it two.
+    expect(mocks.getPaymentIntent).toHaveBeenCalledTimes(1);
+  });
   it("does not generate a QR until customer validation succeeds", async () => {
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),

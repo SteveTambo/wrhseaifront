@@ -160,6 +160,18 @@ reference checks find nothing (`canReplaceCheckoutScan`). A wallet payment
 cannot start while a scan is pending, and the reverse. Each intent can be paid
 once, so a declined payment needs a new intent.
 
+Wallet payment progress. `usePaymentFlow` reports a `paymentStage` while a
+wallet payment runs (`preparing`, `wallet` while the buyer approves,
+`confirming` once the wallet has signed and the payment is sent, `verifying`
+while IVANA checks it) and clears it when the attempt ends, however it ends.
+The cart replaces the delivery form with `CartProcessingStep` during those
+stages, so a buyer coming back from a wallet app on a phone sees where the
+payment is without scrolling: an animated indicator, the three steps, and,
+once the payment has been sent, a "do not pay again" notice. The success
+screen shows a loader while the order and tickets are saved. All motion stops
+under `prefers-reduced-motion`. Scan to pay has its own status row and does
+not use these stages.
+
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
 get two linear retries, and the API's own coded 503s (such as "not

@@ -128,3 +128,27 @@ describe("CartSuccessStep summary and actions", () => {
     );
   });
 });
+
+describe("CartSuccessStep while the order is being saved", () => {
+  it("shows a progress indicator and holds the Done button", () => {
+    render(
+      <CartSuccessStep
+        {...baseProps}
+        recordingOrder
+        completedOrder={{ items: [{ title: "Pass", eventStage: "advance" }] }}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /creating your tickets/i,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Finalising…" })).toBeDisabled();
+  });
+
+  it("drops the indicator once saving finishes", () => {
+    render(<CartSuccessStep {...baseProps} completedOrder={{ items: [] }} />);
+
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+});

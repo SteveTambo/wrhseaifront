@@ -165,6 +165,16 @@ this flow settled in one transaction, `kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTX
 three transfers (600 to the merchant, 96 VAT, 10 platform fee). The order was
 recorded and its ticket issued.
 
+The What is IVANA page (`/what-is-ivana`) has a "Scan to pay" section
+(`#scan`) that explains the QR flow: an animated illustration of a merchant's
+screen, a phone and the approval (`ScanGraphic` in `IvanaGraphics.jsx`), the
+four steps, and the SDK's two calls (`solanaPayUrl`, `waitForSolanaPayment`).
+The code in the illustration is drawn from a fixed pattern and encodes
+nothing; the caption and the image's accessible name both say it is an
+example, so the page never shows a payable code. The animation plays once and
+stops under `prefers-reduced-motion`. The steps follow ivanaservertenant's
+"In person (Solana Pay)" paragraph and the SDK README; keep them in step.
+
 Wallet payment progress. `usePaymentFlow` reports a `paymentStage` while a
 wallet payment runs (`preparing`, `wallet` while the buyer approves,
 `confirming` once the wallet has signed and the payment is sent, `verifying`

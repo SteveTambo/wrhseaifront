@@ -26,10 +26,13 @@ const mocks = vi.hoisted(() => ({
   getActiveProvider: vi.fn(),
   createPaymentIntent: vi.fn(),
   detectCountry: vi.fn(),
+  isMobileBrowser: vi.fn(() => false),
+  isMwaAvailable: vi.fn(() => false),
 }));
 
 vi.mock("../../walletProviders", () => ({
   getActiveProvider: mocks.getActiveProvider,
+  isMobileBrowser: mocks.isMobileBrowser,
   getStoredWalletId: () => "phantom",
   clearStoredWallet: vi.fn(),
   ensureConnected: vi.fn(),
@@ -37,6 +40,9 @@ vi.mock("../../walletProviders", () => ({
 
 vi.mock("../../createPaymentIntent", () => ({
   createPaymentIntent: mocks.createPaymentIntent,
+}));
+vi.mock("../../lib/mwaBridge", () => ({
+  isMwaAvailable: mocks.isMwaAvailable,
 }));
 
 vi.mock("../../makePaymentsRequest", () => ({ makePaymentsRequest: vi.fn() }));
@@ -46,6 +52,12 @@ vi.mock("../../api/storeApi", () => ({ recordOrder: vi.fn() }));
 // so the delivery fields render rather than the "we don't ship here" alert.
 vi.mock("../../lib/detectCountry", () => ({
   detectCountry: mocks.detectCountry,
+}));
+vi.mock("../../lib/deliveryLocations", async (importOriginal) => ({
+  ...(await importOriginal()),
+  loadDeliveryLocations: async () => ({
+    states: [{ isoCode: "30", name: "Nairobi County", cities: ["Nairobi"] }],
+  }),
 }));
 
 // Constructing a Connection would open a real RPC socket.
@@ -68,7 +80,7 @@ import walletReducer from "../../redux/walletSlice";
 // which has no timeout.
 import Cart from "./Cart";
 
-const makeStore = () =>
+const makeStore = (address = "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6") =>
   configureStore({
     reducer: { cart: cartReducer, auth: authReducer, wallet: walletReducer },
     preloadedState: {
@@ -84,7 +96,7 @@ const makeStore = () =>
         ],
       },
       wallet: {
-        address: "2gtmbCAGS8M2arh5enzLAcvJtpTxToQoTdLknJSR1NS6",
+        address,
       },
     },
   });
@@ -97,6 +109,9 @@ beforeEach(async () => {
   );
   mocks.getActiveProvider.mockReturnValue({ name: "phantom" });
   mocks.detectCountry.mockResolvedValue("KE");
+  mocks.isMobileBrowser.mockReturnValue(false);
+  mocks.isMwaAvailable.mockReturnValue(false);
+  sessionStorage.clear();
 });
 
 // Cart → "Proceed to checkout" → method step → "Continue" → delivery step.
@@ -120,6 +135,53 @@ const openDeliveryStep = async (user) => {
 };
 
 describe("Cart — delivery consent gate", () => {
+  it("lets a desktop buyer enter checkout and delivery without a connected wallet", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem("walletAddress");
+    mocks.getActiveProvider.mockReturnValue(null);
+    render(
+      <Provider store={makeStore(null)}>
+        <MemoryRouter>
+          <Cart onClose={() => {}} />
+        </MemoryRouter>
+      </Provider>,
+    );
+    await user.click(
+      screen.getByRole("button", { name: /proceed to checkout/i }),
+    );
+    const scan = await screen.findByRole("radio", { name: "Scan QR code" });
+    expect(scan).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      await screen.findByRole("button", { name: /Show payment QR/ }),
+    ).toBeDisabled();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it.each(["mobile browser", "native Android app"])(
+    "hides the QR option on %s",
+    async (surface) => {
+      mocks.isMobileBrowser.mockReturnValue(surface === "mobile browser");
+      mocks.isMwaAvailable.mockReturnValue(surface === "native Android app");
+      const user = userEvent.setup();
+      render(
+        <Provider store={makeStore()}>
+          <MemoryRouter>
+            <Cart onClose={() => {}} />
+          </MemoryRouter>
+        </Provider>,
+      );
+      await user.click(
+        screen.getByRole("button", { name: /proceed to checkout/i }),
+      );
+      expect(await screen.findByRole("dialog")).toBeVisible();
+      expect(
+        screen.queryByRole("radio", { name: "Scan QR code" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it("keeps the Pay button disabled until the risk acknowledgement is ticked", async () => {
     const user = userEvent.setup();
     const dialog = await openDeliveryStep(user);

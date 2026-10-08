@@ -59,15 +59,16 @@ headers are defined once (`src/lib/securityHeaders.js`) and mirrored into
 The payment code is shared by purchases, donations and the store publication
 fee, and is type-checked:
 
-| Module                                                                       | Job                                                                                         |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `src/hooks/usePaymentFlow.js`, `src/createPaymentIntent.ts`                  | The purchase flow: creates the intent through the API with one idempotency key per checkout |
-| `src/hooks/useDonationPayment.js`, `useIntentPayment.js`                     | Donations, and paying an intent that already exists (such as the publication fee)           |
-| `src/lib/signSendConfirm.js`                                                 | Build, sign, broadcast and confirm; the signature is known and saved before broadcast       |
-| `src/lib/pendingPayment.js`                                                  | Stores a payment in progress locally (never in a URL)                                       |
-| `src/hooks/usePendingPaymentRecovery.js`, `src/lib/recoverPendingPayment.ts` | On the next visit, re-verify a payment that was sent but not recorded                       |
-| `src/lib/verifyPaymentWithRetry.js`                                          | Retries verification while the transaction isn't indexed yet                                |
-| `src/lib/paymentTypes.ts`                                                    | A verification counts as paid only when `success` is literally `true`                       |
+| Module                                                                                            | Job                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/hooks/usePaymentFlow.js`, `src/createPaymentIntent.ts`                                       | The purchase flow: creates the intent through the API with one idempotency key per checkout                                   |
+| `src/hooks/useCheckoutScan.js`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.jsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
+| `src/hooks/useDonationPayment.js`, `useIntentPayment.js`                                          | Donations, and paying an intent that already exists (such as the publication fee)                                             |
+| `src/lib/signSendConfirm.js`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
+| `src/lib/pendingPayment.js`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
+| `src/hooks/usePendingPaymentRecovery.js`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
+| `src/lib/verifyPaymentWithRetry.js`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
+| `src/lib/paymentTypes.ts`                                                                         | A verification counts as paid only when `success` is literally `true`                                                         |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
 a buyer who may have paid is never asked to pay again; the checkout token is a
@@ -141,6 +142,23 @@ toasts which product went and returns to the method step
 page 404 cannot tell a deleted product from one in a private store reached by
 share link. The product page asks before replacing a cart that holds another
 store's items, and the API refuses a mixed order regardless.
+
+Scan to pay (desktop only: not a mobile browser, not the Android app). The
+buyer picks "Scan QR code" on the method step and enters delivery details, and
+`usePaymentFlow.scanPay` creates the intent with no `walletAddress`, so nothing
+is built until the phone's wallet asks for it. The QR is the SDK's Solana Pay
+URL, drawn with `qrcode`; the SDK's `waitForSolanaPayment` finds the payment by
+the intent's reference key and verifies it, and the paying wallet and signature
+come from the chain, not the browser. The intent, checkout token and receipt
+snapshot are kept in session storage (`wrhse.pending-payment.checkout-scan`)
+so reopening the cart after a reload resumes the same payment, and a payment
+the buyer's screen missed is still settled by IVANA's reconciler and the
+settlement webhook. Closing the dialog only stops checking; it never cancels
+what the phone may still send. A new QR is offered only after the old intent
+has expired, its blockhash window has passed on finalized blocks, and two
+reference checks find nothing (`canReplaceCheckoutScan`). A wallet payment
+cannot start while a scan is pending, and the reverse. Each intent can be paid
+once, so a declined payment needs a new intent.
 
 GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx

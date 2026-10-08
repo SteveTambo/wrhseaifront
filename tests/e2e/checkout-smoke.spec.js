@@ -16,13 +16,21 @@ function buildUnsignedTransaction() {
     .toString("base64");
 }
 
-for (const loseResponse of [false, true]) {
-  test(`browse → cart → pay${loseResponse ? " with a lost broadcast response" : ""}`, async ({
+for (const { loseResponse, scan, paymentMethod } of [
+  { loseResponse: false, scan: false, paymentMethod: "USDC" },
+  { loseResponse: true, scan: false, paymentMethod: "USDC" },
+  { loseResponse: false, scan: true, paymentMethod: "USDC" },
+  { loseResponse: false, scan: true, paymentMethod: "HBX" },
+]) {
+  test(`browse → cart → ${scan ? `scan ${paymentMethod}${paymentMethod === "HBX" ? " after reload" : ""}` : "pay"}${loseResponse ? " with a lost broadcast response" : ""}`, async ({
     page,
   }) => {
     const unexpected = [];
     let recordedOrder = null;
     let sends = 0;
+    let scanned = false;
+    let intentRequest = null;
+    let scanBuilds = 0;
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
       if (url.origin === "http://127.0.0.1:4173") return route.continue();
@@ -55,26 +63,27 @@ for (const loseResponse of [false, true]) {
         });
       },
     );
-    await page.addInitScript((wallet) => {
-      const provider = {
-        isPhantom: true,
-        publicKey: {
-          toString: () => wallet,
-          toBase58: () => wallet,
-          toBuffer: () => new Uint8Array(32),
-        },
-        async connect() {
-          return { publicKey: this.publicKey };
-        },
-        async signTransaction() {
-          return {
-            signature: new Uint8Array(64).fill(1),
-            serialize: () => new Uint8Array([1, 2, 3]),
-          };
-        },
-      };
-      window.phantom = { solana: provider };
-    }, WALLET);
+    if (!scan)
+      await page.addInitScript((wallet) => {
+        const provider = {
+          isPhantom: true,
+          publicKey: {
+            toString: () => wallet,
+            toBase58: () => wallet,
+            toBuffer: () => new Uint8Array(32),
+          },
+          async connect() {
+            return { publicKey: this.publicKey };
+          },
+          async signTransaction() {
+            return {
+              signature: new Uint8Array(64).fill(1),
+              serialize: () => new Uint8Array([1, 2, 3]),
+            };
+          },
+        };
+        window.phantom = { solana: provider };
+      }, WALLET);
 
     await page.route("**/delivery-locations/ke.json", (route) =>
       route.fulfill({
@@ -149,7 +158,15 @@ for (const loseResponse of [false, true]) {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify({
-            data: [{ id: 7, title: "Smoke Test Pass", price: 5, quantity: 10 }],
+            data: [
+              {
+                id: 7,
+                title: "Smoke Test Pass",
+                price: 5,
+                quantity: 10,
+                acceptedPaymentMethods: ["USDC", "HBX"],
+              },
+            ],
           }),
         });
       }
@@ -161,6 +178,7 @@ for (const loseResponse of [false, true]) {
           body: JSON.stringify({
             data: {
               id: 7,
+              acceptedPaymentMethods: ["USDC", "HBX"],
               title: "Smoke Test Pass",
               description: "A purchasable E2E fixture.",
               price: 5,
@@ -181,13 +199,37 @@ for (const loseResponse of [false, true]) {
       }
 
       if (path.includes("/create-payment-intent")) {
+        intentRequest = route.request().postDataJSON();
         return route.fulfill({
           status: 200,
           contentType: "application/json",
           body: JSON.stringify({
             intentId: "intent-e2e",
             checkoutToken: "checkout-e2e",
+            expiresAt: new Date(Date.now() + 900_000).toISOString(),
           }),
+        });
+      }
+
+      if (path.includes("/payment-intents/")) {
+        return route.fulfill({
+          json: {
+            intentId: "intent-e2e",
+            status: scanned ? "completed" : "created",
+            expiresAt: new Date(Date.now() + 900_000).toISOString(),
+          },
+        });
+      }
+
+      if (path.includes("/solana-pay/")) {
+        scanBuilds += 1;
+        expect(route.request().postDataJSON()).toEqual({ account: WALLET });
+        scanned = true;
+        return route.fulfill({
+          json: {
+            transaction: buildUnsignedTransaction(),
+            message: `Pay with ${paymentMethod}`,
+          },
         });
       }
 
@@ -246,6 +288,48 @@ for (const loseResponse of [false, true]) {
             value: { blockhash: BLOCKHASH, lastValidBlockHeight: 100 },
           };
         if (body.method === "getBlockHeight") result = 1;
+        if (body.method === "getSignaturesForAddress")
+          result = scanned
+            ? [
+                {
+                  signature: SIGNATURE,
+                  slot: 1,
+                  err: null,
+                  memo: null,
+                  blockTime: Math.floor(Date.now() / 1000),
+                  confirmationStatus: "confirmed",
+                },
+              ]
+            : [];
+        if (body.method === "getTransaction")
+          result = {
+            slot: 1,
+            blockTime: Math.floor(Date.now() / 1000),
+            meta: {
+              err: null,
+              fee: 5000,
+              preBalances: [100000],
+              postBalances: [95000],
+              innerInstructions: null,
+              logMessages: [],
+              preTokenBalances: [],
+              postTokenBalances: [],
+              rewards: [],
+            },
+            transaction: {
+              signatures: [SIGNATURE],
+              message: {
+                accountKeys: [WALLET],
+                header: {
+                  numRequiredSignatures: 1,
+                  numReadonlySignedAccounts: 0,
+                  numReadonlyUnsignedAccounts: 0,
+                },
+                instructions: [],
+                recentBlockhash: BLOCKHASH,
+              },
+            },
+          };
         if (body.method === "getTokenAccountsByOwner")
           result = { context: { slot: 1 }, value: [] };
         if (body.method === "getSignatureStatuses") {
@@ -289,14 +373,24 @@ for (const loseResponse of [false, true]) {
     await expect(cartButton).toBeVisible();
     await cartButton.click();
 
-    await page.getByRole("button", { name: "Close cart" }).click();
-    await page.getByRole("button", { name: "Connect Wallet" }).click();
-    await expect(page.getByText("Phantom")).toBeVisible();
-    await page.getByRole("button", { name: /Phantom/ }).click();
-
-    await cartButton.click();
+    if (!scan) {
+      await page.getByRole("button", { name: "Close cart" }).click();
+      await page.getByRole("button", { name: "Connect Wallet" }).click();
+      await expect(page.getByText("Phantom")).toBeVisible();
+      await page.getByRole("button", { name: /Phantom/ }).click();
+      await cartButton.click();
+    }
     await page.getByRole("button", { name: /Proceed to checkout/i }).click();
     const checkout = page.getByRole("dialog");
+    if (scan) {
+      await expect(
+        checkout.getByRole("radio", { name: "Scan QR code" }),
+      ).toBeChecked();
+      if (paymentMethod === "HBX") {
+        await checkout.getByRole("combobox", { name: "Pay with" }).click();
+        await page.getByRole("option", { name: "$HBX", exact: true }).click();
+      }
+    }
     await checkout.getByRole("button", { name: /Continue|Next/ }).click();
 
     await expect(page.getByLabel(/Full name/i)).toBeVisible();
@@ -312,9 +406,44 @@ for (const loseResponse of [false, true]) {
     await page.getByRole("checkbox").check();
 
     await expect(
-      checkout.getByRole("button", { name: /Pay & confirm/i }),
+      checkout.getByRole("button", {
+        name: scan ? /Show payment QR/i : /Pay & confirm/i,
+      }),
     ).toBeEnabled();
-    await checkout.getByRole("button", { name: /Pay & confirm/i }).click();
+    await checkout
+      .getByRole("button", {
+        name: scan ? /Show payment QR/i : /Pay & confirm/i,
+      })
+      .click();
+    if (scan) {
+      await expect(
+        checkout.getByRole("img", { name: /Scan to pay/ }),
+      ).toBeVisible();
+      await page.screenshot({ path: `test-results/scan-${paymentMethod}.png` });
+      expect(intentRequest.walletAddress).toBeUndefined();
+      expect(intentRequest.paymentMethod).toBe(paymentMethod);
+      if (paymentMethod === "HBX") {
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.getByRole("button", { name: /Cart \(1 items\)/ }).click();
+        await expect(
+          page.getByRole("img", { name: /Scan to pay/ }),
+        ).toBeVisible();
+      }
+      await page.evaluate(
+        async ({ account, method }) => {
+          const response = await fetch(
+            `http://127.0.0.1:1338/api/webthree/solana-pay/intent-e2e?method=${method}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ account }),
+            },
+          );
+          if (!response.ok) throw new Error("Phone payment build failed");
+        },
+        { account: WALLET, method: paymentMethod },
+      );
+    }
 
     await expect(
       page.getByRole("heading", { name: "Payment Successful!" }),
@@ -326,7 +455,7 @@ for (const loseResponse of [false, true]) {
       .toMatchObject({
         checkoutToken: "checkout-e2e",
         txSignature: SIGNATURE,
-        externalOrderId: "order-e2e",
+        externalOrderId: scan ? "intent-e2e" : "order-e2e",
       });
     await page
       .getByRole("dialog")
@@ -335,7 +464,8 @@ for (const loseResponse of [false, true]) {
     await expect(
       page.getByRole("button", { name: "Cart (0 items)" }),
     ).toBeVisible();
-    expect(sends).toBe(1);
+    expect(sends).toBe(scan ? 0 : 1);
+    expect(scanBuilds).toBe(scan ? 1 : 0);
     expect(unexpected).toEqual([]);
   });
 }

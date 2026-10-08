@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   getStoredWalletId: vi.fn(),
   showToast: vi.fn(),
   transaction: vi.fn(),
+  waitForSolanaPayment: vi.fn(),
+  getPaymentIntent: vi.fn(),
+  canReplaceScan: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
     sendRawTransaction: vi.fn(),
@@ -36,6 +39,19 @@ vi.mock("../lib/solanaConnection", () => ({
   createSolanaConnection: async () => mocks.connection,
 }));
 vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../lib/checkoutScan", async (importOriginal) => ({
+  ...(await importOriginal()),
+  createScanCheckout: async () => ({
+    connection: mocks.connection,
+    checkout: {
+      getPaymentIntent: mocks.getPaymentIntent,
+      solanaPayUrl: (id, method) =>
+        `solana:https://payments.test/${id}?method=${method}`,
+      waitForSolanaPayment: mocks.waitForSolanaPayment,
+    },
+  }),
+  canReplaceCheckoutScan: mocks.canReplaceScan,
+}));
 vi.mock("../walletProviders", () => ({
   ensureConnected: mocks.ensureConnected,
   getStoredWalletId: mocks.getStoredWalletId,
@@ -115,10 +131,285 @@ beforeEach(() => {
   Connection.mockImplementation(() => mocks.connection);
   vi.spyOn(console, "error").mockImplementation(() => {});
   settlePayment();
+  mocks.getPaymentIntent.mockResolvedValue({
+    status: "created",
+    expiresAt: new Date(Date.now() + 900_000).toISOString(),
+  });
+  mocks.waitForSolanaPayment.mockResolvedValue({
+    signature: "scan-signature",
+    walletAddress: "phone-wallet",
+    verification: { success: true, totalPaid: 11.76 },
+  });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe("usePaymentFlow scan checkout", () => {
+  it("does not expose a QR when browser storage cannot preserve it across reloads", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.scanPay(payArgs()));
+    expect(result.current.error).toMatch(/session storage/);
+    expect(result.current.scan).toBeNull();
+    expect(mocks.waitForSolanaPayment).not.toHaveBeenCalled();
+  });
+  it.each(["USDC", "HBX"])(
+    "records a %s phone payment without connecting or building for a desktop wallet",
+    async (paymentMethod) => {
+      const { result } = renderHook(() => usePaymentFlow(), {
+        wrapper: makeWrapper(),
+      });
+      await act(async () =>
+        result.current.scanPay({
+          ...payArgs(),
+          walletAddress: null,
+          paymentMethod,
+        }),
+      );
+      expect(mocks.createPaymentIntent).toHaveBeenCalledWith(
+        expect.objectContaining({ walletAddress: undefined, paymentMethod }),
+      );
+      expect(mocks.ensureConnected).not.toHaveBeenCalled();
+      expect(mocks.post).not.toHaveBeenCalled();
+      expect(mocks.recordOrder).toHaveBeenCalledWith(
+        expect.objectContaining({
+          checkoutToken: "private-checkout-token",
+          externalOrderId: "intent-1",
+          txSignature: "scan-signature",
+          walletAddress: "phone-wallet",
+          paymentMethod,
+        }),
+      );
+      expect(result.current.completedOrder.paidAmount).toBe(11.76);
+      expect(
+        sessionStorage.getItem("wrhse.pending-payment.checkout-scan"),
+      ).toBeNull();
+    },
+  );
+
+  it("sizes the QR countdown from the create response, with no extra intent lookup", async () => {
+    const expiresAt = new Date(Date.now() + 600_000).toISOString();
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-1",
+      checkoutToken: "private-checkout-token",
+      expiresAt,
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.scanPay(payArgs()));
+    await waitFor(() => expect(mocks.waitForSolanaPayment).toHaveBeenCalled());
+    expect(mocks.waitForSolanaPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ intentId: "intent-1" }),
+    );
+    // One read, for the "already paid?" check. The expiry fallback would
+    // have made it two.
+    expect(mocks.getPaymentIntent).toHaveBeenCalledTimes(1);
+  });
+  it("does not generate a QR until customer validation succeeds", async () => {
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () =>
+      result.current.scanPay({
+        ...payArgs(),
+        validationError: "Please accept the terms.",
+      }),
+    );
+    expect(result.current.error).toBe("Please accept the terms.");
+    expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+    expect(mocks.waitForSolanaPayment).not.toHaveBeenCalled();
+  });
+
+  it("returns to review when the server reprices the cart", async () => {
+    mocks.createPaymentIntent.mockResolvedValue({
+      intentId: "intent-1",
+      checkoutToken: "token",
+      breakdown: { total: 100 },
+    });
+    const onQuoteChanged = vi.fn();
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () =>
+      result.current.scanPay({ ...payArgs(), onQuoteChanged }),
+    );
+    expect(onQuoteChanged).toHaveBeenCalledOnce();
+    expect(mocks.waitForSolanaPayment).not.toHaveBeenCalled();
+    expect(result.current.scan).toBeNull();
+  });
+
+  it.each(["TIMEOUT", "SOLANA_TRANSACTION_FAILED"])(
+    "keeps a %s scan protected until it is safe to replace",
+    async (code) => {
+      mocks.waitForSolanaPayment.mockRejectedValue(
+        Object.assign(new Error(code), { code }),
+      );
+      const { result } = renderHook(() => usePaymentFlow(), {
+        wrapper: makeWrapper(),
+      });
+      await act(async () => result.current.scanPay(payArgs()));
+      expect(result.current.loading).toBe(false);
+      expect(result.current.scanWaiting).toBe(false);
+      expect(result.current.completedOrder).toBeNull();
+      expect(
+        sessionStorage.getItem("wrhse.pending-payment.checkout-scan"),
+      ).not.toBeNull();
+      await act(async () => expect(await result.current.newScan()).toBe(false));
+      expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("rejects an SDK result that has not verified the payment", async () => {
+    mocks.waitForSolanaPayment.mockResolvedValue({
+      signature: "sig",
+      walletAddress: "phone",
+      verification: { success: false },
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.scanPay(payArgs()));
+    expect(mocks.recordOrder).not.toHaveBeenCalled();
+    expect(result.current.completedOrder).toBeNull();
+    expect(result.current.hasPendingScan()).toBe(true);
+  });
+
+  it("blocks overlapping wallet and scan submissions, and ignores a late result after cancellation", async () => {
+    let resolvePayment;
+    mocks.waitForSolanaPayment.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePayment = resolve;
+      }),
+    );
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    let work;
+    await act(async () => {
+      work = result.current.scanPay(payArgs());
+    });
+    await waitFor(() => expect(result.current.scanWaiting).toBe(true));
+    await act(async () => {
+      await result.current.pay(payArgs());
+      await result.current.scanPay(payArgs());
+    });
+    expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+    expect(mocks.ensureConnected).not.toHaveBeenCalled();
+    act(() => result.current.cancelScan());
+    expect(mocks.waitForSolanaPayment.mock.calls[0][0].signal.aborted).toBe(
+      true,
+    );
+    await act(async () => {
+      resolvePayment({
+        signature: "late",
+        walletAddress: "phone",
+        verification: { success: true },
+      });
+      await work;
+    });
+    expect(result.current.completedOrder).toBeNull();
+    expect(result.current.hasPendingScan()).toBe(true);
+  });
+
+  it("resumes the same intent and original receipt after remounting", async () => {
+    mocks.waitForSolanaPayment.mockReturnValueOnce(new Promise(() => {}));
+    const first = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => {
+      void first.result.current.scanPay(payArgs());
+    });
+    await waitFor(() => expect(first.result.current.scan).not.toBeNull());
+    first.unmount();
+    const second = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() =>
+      expect(second.result.current.completedOrder?.txSignature).toBe(
+        "scan-signature",
+      ),
+    );
+    expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+    expect(second.result.current.completedOrder.customer).toMatchObject(
+      customer,
+    );
+    expect(mocks.waitForSolanaPayment.mock.calls[1][0].intentId).toBe(
+      "intent-1",
+    );
+  });
+
+  it("recovers an already settled order after remounting without waiting on RPC history", async () => {
+    mocks.waitForSolanaPayment.mockReturnValueOnce(new Promise(() => {}));
+    const first = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => {
+      void first.result.current.scanPay(payArgs());
+    });
+    await waitFor(() => expect(first.result.current.scan).not.toBeNull());
+    first.unmount();
+    mocks.getPaymentIntent.mockResolvedValue({ status: "completed" });
+    mocks.recordOrder.mockResolvedValue({
+      txSignature: "server-signature",
+      walletAddress: "server-wallet",
+    });
+    const second = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() =>
+      expect(second.result.current.completedOrder?.txSignature).toBe(
+        "server-signature",
+      ),
+    );
+    expect(mocks.waitForSolanaPayment).toHaveBeenCalledOnce();
+    expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
+  });
+
+  it("uses a new idempotency key when switching from an extension to scan", async () => {
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error("cancelled"), { code: 4001 }),
+        ),
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.pay(payArgs()));
+    await act(async () => result.current.scanPay(payArgs()));
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(2);
+    const [wallet, scan] = mocks.createPaymentIntent.mock.calls.map(
+      ([args]) => args,
+    );
+    expect(wallet.idempotencyKey).not.toBe(scan.idempotencyKey);
+    expect(scan.walletAddress).toBeUndefined();
+  });
+
+  it("creates a fresh intent only after a protected scan can be safely released", async () => {
+    mocks.waitForSolanaPayment.mockRejectedValueOnce(
+      Object.assign(new Error("timeout"), { code: "TIMEOUT" }),
+    );
+    mocks.canReplaceScan.mockResolvedValue(true);
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    await act(async () => result.current.scanPay(payArgs()));
+    await act(async () => expect(await result.current.newScan()).toBe(true));
+    await act(async () => result.current.scanPay(payArgs()));
+    const keys = mocks.createPaymentIntent.mock.calls.map(
+      ([args]) => args.idempotencyKey,
+    );
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).not.toBe(keys[1]);
+  });
 });
 
 describe("usePaymentFlow", () => {

@@ -16,6 +16,8 @@ import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { asPaymentError } from "../lib/paymentTypes";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
+import useCheckoutScan from "./useCheckoutScan";
+import { createScanCheckout } from "../lib/checkoutScan";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -37,6 +39,7 @@ import {
 /** @typedef {{ intentId: string, checkoutToken: string, orderId: string, date: Date, paymentMethod: PaymentMethod, txSignature: string, walletAddress: string, customer: CheckoutCustomer, items: Array<{ productId: number|string, title: string, eventStage: string|null, eventDate?: string|null, quantity: number, unitPriceUsdc: number }>, totals: { subtotal: number, vat: number, fee: number, total: number }, paidAmount?: number, tickets?: unknown[], collectionCode?: string|null, store?: unknown }} CompletedOrder */
 /** @typedef {{ tickets?: unknown[], collectionCode?: string, store?: unknown }} SavedOrderDetails */
 /** @typedef {{ intentId: string, orderId: string, transaction: string, breakdown?: { total?: number } }} BuiltPaymentTransaction */
+/** @typedef {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress?: string|null, paymentMethod: PaymentMethod, validationError: string|null, onSuccess?: () => void, onQuoteChanged?: () => void }} CheckoutInput */
 
 /** @param {number|string} amount */
 const cents = (amount) => Math.round(Number(amount) * 100);
@@ -74,29 +77,6 @@ const checkoutFingerprint = (
  * Buyer-paid checkout: create the intent, build and sign the transaction,
  * confirm it, verify settlement, then record the order.
  *
- * @returns {{
- *   loading: boolean,
- *   error: string|null,
- *   eligibilityStatus: 'checking'|'approved'|'not_eligible'|'error'|null,
- *   checkoutQuote: PaymentIntentResponse['breakdown']|null,
- *   txSignature: string|null,
- *   completedOrder: CompletedOrder|null,
- *   orderRecordFailed: boolean,
- *   recordingOrder: boolean,
- *   pay: (args: {
- *     products: CheckoutProduct[],
- *     customer: CheckoutCustomer,
- *     detectedCountry: string|undefined,
- *     walletAddress: string|null,
- *     paymentMethod: PaymentMethod,
- *     validationError: string|null,
- *     onSuccess?: () => void,
- *     onQuoteChanged?: () => void,
- *   }) => Promise<void>,
- *   retrySaveOrder: () => void,
- *   reset: () => void,
- *   showError: (message: string) => void,
- * }}
  */
 export default function usePaymentFlow() {
   const dispatch = useDispatch();
@@ -130,6 +110,7 @@ export default function usePaymentFlow() {
     /** @type {BuiltPaymentTransaction|null} */ (null),
   );
   const submissionRef = useRef(false);
+  const intentExpiryRef = useRef(/** @type {string|undefined} */ (undefined));
 
   /** @param {string} message */
   const setPaymentError = (message) => {
@@ -168,7 +149,7 @@ export default function usePaymentFlow() {
   // Create or reuse the payment intent. The builder runs AML screening.
   /**
    * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, onQuoteChanged?: () => void }} input
-   * @returns {Promise<{ intentId: string, quote: PaymentIntentResponse["breakdown"]|null }|null>}
+   * @returns {Promise<{ intentId: string, quote: PaymentIntentResponse["breakdown"]|null, expiresAt?: string }|null>}
    */
   const ensurePaymentIntent = async ({
     products,
@@ -230,6 +211,7 @@ export default function usePaymentFlow() {
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
+        intentExpiryRef.current = intent.expiresAt;
         if (!intent.checkoutToken)
           throw new Error(
             "Checkout access was not returned. Refresh the app before paying.",
@@ -317,7 +299,11 @@ export default function usePaymentFlow() {
       }
 
       return currentIntentId
-        ? { intentId: currentIntentId, quote: currentQuote }
+        ? {
+            intentId: currentIntentId,
+            quote: currentQuote,
+            expiresAt: intentExpiryRef.current,
+          }
         : null;
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
@@ -455,6 +441,149 @@ export default function usePaymentFlow() {
     );
   };
 
+  /** @param {CompletedOrder} order @param {(() => void)|undefined} [onSuccess] */
+  const completeConfirmedCheckout = (order, onSuccess) => {
+    setTxSignature(order.txSignature);
+    setCheckoutQuote(null);
+    setCompletedOrder(order);
+    requestWalletBalanceRefresh();
+    dispatch(resetCart());
+    onSuccess?.();
+    void finalizeConfirmedOrder(
+      order,
+      {
+        intentId: order.intentId,
+        signature: order.txSignature,
+        walletAddress: order.walletAddress,
+        paymentMethod: order.paymentMethod,
+      },
+      true,
+    );
+  };
+
+  const scanFlow = useCheckoutScan({
+    submissionRef,
+    setLoading,
+    showError: setPaymentError,
+    onPaid: (pending, payment) => {
+      setEligibilityStatus("approved");
+      const paidAmount = Number(payment.verification.totalPaid);
+      completeConfirmedCheckout({
+        ...pending.order,
+        date: new Date(pending.order.date),
+        txSignature: payment.signature,
+        walletAddress: payment.walletAddress,
+        ...(Number.isFinite(paidAmount) && paidAmount > 0
+          ? { paidAmount }
+          : {}),
+      });
+    },
+    recoverPaid: async (pending) => {
+      const saved =
+        /** @type {{ txSignature?: string, walletAddress?: string }} */ (
+          await recordOrder({
+            checkoutToken: pending.checkoutToken,
+            externalOrderId: pending.intentId,
+            productIds: pending.order.items.map((item) => item.productId),
+            items: pending.order.items,
+          })
+        );
+      if (!saved.txSignature || !saved.walletAddress)
+        throw new Error("Order settlement is still finalizing.");
+      return {
+        signature: saved.txSignature,
+        walletAddress: saved.walletAddress,
+        verification: { success: true },
+      };
+    },
+  });
+
+  /** @param {CheckoutInput} input */
+  const scanPay = async ({
+    products,
+    customer,
+    detectedCountry,
+    paymentMethod,
+    validationError,
+    onQuoteChanged,
+  }) => {
+    if (submissionRef.current) return;
+    setError(null);
+    if (!(await checkBeforePaying())) return;
+    if (scanFlow.hasPendingScan()) {
+      scanFlow.resumeScan();
+      return;
+    }
+    if (validationError) {
+      setPaymentError(validationError);
+      return;
+    }
+    await scanFlow.startScan(async () => {
+      const ensured = await ensurePaymentIntent({
+        products,
+        customer,
+        detectedCountry,
+        walletAddress: null,
+        paymentMethod,
+        onQuoteChanged,
+      });
+      if (!ensured) return null;
+      const { intentId: currentIntentId, quote } = ensured;
+      const expiresAt =
+        ensured.expiresAt ||
+        (
+          await (
+            await createScanCheckout()
+          ).checkout.getPaymentIntent(currentIntentId)
+        ).expiresAt;
+      if (!Number.isFinite(Date.parse(expiresAt)))
+        throw new Error("Checkout expiry was not returned.");
+      setEligibilityStatus(null);
+      return {
+        intentId: currentIntentId,
+        checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
+        paymentMethod,
+        expiresAt,
+        quote,
+        order: {
+          intentId: currentIntentId,
+          checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
+          orderId: currentIntentId,
+          date: new Date().toISOString(),
+          paymentMethod,
+          customer: { ...customer, country: detectedCountry },
+          items: products.map((p) => ({
+            productId: p.id,
+            title: p.title,
+            eventStage: p.eventStage || null,
+            eventDate: p.eventDate || null,
+            quantity: p.quantity,
+            unitPriceUsdc: p.price,
+          })),
+          totals: {
+            subtotal: quote?.netAmount ?? netAmount(products),
+            vat: quote?.vatAmount ?? vatAmount(products),
+            fee: quote?.transactionFee ?? transactionFee(products),
+            total: quote?.total ?? totalAmount(products),
+          },
+        },
+      };
+    });
+  };
+
+  const newScan = async () => {
+    scanFlow.cancelScan();
+    if (!(await scanFlow.releaseScan())) return false;
+    setIntentId(null);
+    setCheckoutQuote(null);
+    idempotencyKeyRef.current = null;
+    checkoutTokenRef.current = null;
+    checkoutFingerprintRef.current = null;
+    builtTransactionRef.current = null;
+    setError(null);
+    return true;
+  };
+
   /**
    * @param {{ products: CheckoutProduct[], customer: CheckoutCustomer, detectedCountry: string|undefined, walletAddress: string|null, paymentMethod: PaymentMethod, validationError: string|null, onSuccess?: () => void, onQuoteChanged?: () => void }} input
    * @returns {Promise<void>}
@@ -469,9 +598,17 @@ export default function usePaymentFlow() {
     onSuccess,
     onQuoteChanged,
   }) => {
+    if (submissionRef.current) return;
     setError(null);
 
     if (!(await checkBeforePaying())) return;
+    if (scanFlow.hasPendingScan()) {
+      setPaymentError(
+        "Your QR payment is still active or being checked. Reopen it before starting another payment.",
+      );
+      scanFlow.resumeScan();
+      return;
+    }
 
     if (!walletAddress) {
       setPaymentError("Please connect your wallet first.");
@@ -620,8 +757,6 @@ export default function usePaymentFlow() {
         return;
       }
 
-      setTxSignature(signature);
-      requestWalletBalanceRefresh();
       // What the payment service says was paid, in the currency paid in; the
       // transaction's own amount if the verification doesn't say.
       const paidAmount = [verifyRes.data?.totalPaid, built.breakdown?.total]
@@ -653,19 +788,7 @@ export default function usePaymentFlow() {
         },
         ...(paidAmount === undefined ? {} : { paidAmount }),
       };
-      setCompletedOrder(orderSnapshot);
-      dispatch(resetCart());
-      onSuccess?.();
-      void finalizeConfirmedOrder(
-        orderSnapshot,
-        {
-          intentId: currentIntentId,
-          signature,
-          walletAddress,
-          paymentMethod,
-        },
-        true,
-      );
+      completeConfirmedCheckout(orderSnapshot, onSuccess);
     } catch (caughtError) {
       const err = asPaymentError(caughtError);
       console.error("Payment error:", {
@@ -765,6 +888,7 @@ export default function usePaymentFlow() {
   };
 
   const reset = () => {
+    scanFlow.cancelScan();
     setError(null);
     setTxSignature(null);
     setEligibilityStatus(null);
@@ -789,6 +913,13 @@ export default function usePaymentFlow() {
     orderRecordFailed,
     recordingOrder,
     pay,
+    scan: scanFlow.scan,
+    scanWaiting: scanFlow.scanWaiting,
+    scanPay,
+    cancelScan: scanFlow.cancelScan,
+    resumeScan: scanFlow.resumeScan,
+    hasPendingScan: scanFlow.hasPendingScan,
+    newScan,
     retrySaveOrder,
     reset,
     // Same Alert + toast as pay(), for errors outside it (e.g. no wallet yet).

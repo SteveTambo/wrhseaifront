@@ -13,6 +13,7 @@ import "./Cart.scss";
 import CartMethodStep from "./CartMethodStep";
 import CartDetailsStep from "./CartDetailsStep";
 import CartSuccessStep from "./CartSuccessStep";
+import CartScanStep from "./CartScanStep";
 import { formatUsdc } from "../../lib/money";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -27,6 +28,7 @@ import { Alert, Button, Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 
 import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
+import { isMwaAvailable } from "../../lib/mwaBridge";
 import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
@@ -52,7 +54,12 @@ import {
 } from "../../lib/orderPdf";
 
 // Checkout steps: payment method, then delivery details, then success.
-const STEP = { METHOD: "METHOD", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
+const STEP = {
+  METHOD: "METHOD",
+  DETAILS: "DETAILS",
+  SCAN: "SCAN",
+  SUCCESS: "SUCCESS",
+};
 const CART_PAYMENT_METHODS = ["USDC", "HBX"];
 
 const acceptedMethodsForProduct = (product) =>
@@ -84,6 +91,20 @@ const Cart = ({ onClose }) => {
   const [staleBuild, setStaleBuild] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
+  const scanAvailable = !isMobileBrowser() && !isMwaAvailable();
+  const [paymentMode, setPaymentMode] = useState(
+    scanAvailable && !walletAddress ? "scan" : "wallet",
+  );
+
+  useEffect(() => {
+    if (paymentFlow.completedOrder) {
+      setStep(STEP.SUCCESS);
+      setOpen(true);
+    } else if (paymentFlow.scan) {
+      setStep(STEP.SCAN);
+      setOpen(true);
+    }
+  }, [paymentFlow.completedOrder, paymentFlow.scan]);
   const availablePaymentMethods = products.reduce(
     (common, product) =>
       common.filter((method) =>
@@ -195,7 +216,7 @@ const Cart = ({ onClose }) => {
   };
 
   const handleClose = useCallback(() => {
-    if (loading) return;
+    if (loading && step !== STEP.SCAN) return;
     // Escape, backdrop click and Android back all come through here, so
     // guard here rather than only hiding the close button.
     if (recordingOrder) return;
@@ -206,6 +227,7 @@ const Cart = ({ onClose }) => {
       !ticketPdfFailed
     )
       return;
+    if (step === STEP.SCAN) paymentFlow.cancelScan();
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -216,6 +238,7 @@ const Cart = ({ onClose }) => {
     }, 300);
   }, [
     loading,
+    step,
     recordingOrder,
     completedOrder,
     ticketsDownloaded,
@@ -234,7 +257,7 @@ const Cart = ({ onClose }) => {
       );
       return;
     }
-    if (!walletAddress) {
+    if (paymentMode !== "scan" && !walletAddress) {
       paymentFlow.showError("Please connect your wallet first.");
       return;
     }
@@ -243,8 +266,10 @@ const Cart = ({ onClose }) => {
 
   // Collects form state and hands off to usePaymentFlow.pay.
   const handlePayment = () => {
-    const validationError = !walletAddress ? null : validateForm();
-    return paymentFlow.pay({
+    const validationError =
+      paymentMode === "scan" || walletAddress ? validateForm() : null;
+    const pay = paymentMode === "scan" ? paymentFlow.scanPay : paymentFlow.pay;
+    return pay({
       products,
       customer,
       detectedCountry,
@@ -327,7 +352,10 @@ const Cart = ({ onClose }) => {
   };
 
   const handleCheckoutClick = () => {
-    if (!getActiveProvider() || !walletAddress) {
+    if (paymentFlow.hasPendingScan()) {
+      setStep(STEP.SCAN);
+      paymentFlow.resumeScan();
+    } else if (!scanAvailable && (!getActiveProvider() || !walletAddress)) {
       showToast("Please connect your wallet first.", "error");
       return;
     }
@@ -491,7 +519,7 @@ const Cart = ({ onClose }) => {
             recordingOrder={recordingOrder}
             mustDownloadFirst={mustDownloadFirst}
             handleClose={handleClose}
-            customer={customer}
+            customer={completedOrder?.customer || customer}
             txSignature={txSignature}
             orderRecordFailed={orderRecordFailed}
             retrySaveOrder={paymentFlow.retrySaveOrder}
@@ -514,6 +542,9 @@ const Cart = ({ onClose }) => {
             error={error}
             handleClose={handleClose}
             handleNext={handleNext}
+            scanAvailable={scanAvailable}
+            paymentMode={paymentMode}
+            setPaymentMode={setPaymentMode}
           />
         )}
         {step === STEP.DETAILS && (
@@ -532,6 +563,24 @@ const Cart = ({ onClose }) => {
             handlePayment={handlePayment}
             error={error}
             eligibilityStatus={eligibilityStatus}
+            scanMode={paymentMode === "scan"}
+          />
+        )}
+        {step === STEP.SCAN && paymentFlow.scan && (
+          <CartScanStep
+            scan={paymentFlow.scan}
+            waiting={paymentFlow.scanWaiting}
+            loading={loading}
+            error={error}
+            onClose={handleClose}
+            onRecheck={paymentFlow.resumeScan}
+            onNewCode={async () => {
+              if (await paymentFlow.newScan()) {
+                setPaymentMode("scan");
+                setConsentAccepted(false);
+                setStep(STEP.METHOD);
+              }
+            }}
           />
         )}
       </Dialog>

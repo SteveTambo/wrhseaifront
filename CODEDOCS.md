@@ -1124,6 +1124,11 @@ reference checks find nothing (`canReplaceCheckoutScan`). A wallet payment
 cannot start while a scan is pending, and the reverse. Each intent can be paid
 once, so a declined payment needs a new intent.
 
+Verified live on Solana mainnet on October 8, 2026: a 706 HBX order paid through
+this flow settled in one transaction, `kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku`, with
+three transfers (600 to the merchant, 96 VAT, 10 platform fee). The order was
+recorded and its ticket issued.
+
 Wallet payment progress. `usePaymentFlow` reports a `paymentStage` while a
 wallet payment runs (`preparing`, `wallet` while the buyer approves,
 `confirming` once the wallet has signed and the payment is sent, `verifying`
@@ -1805,6 +1810,11 @@ The unsigned intent and receipt snapshot are kept in session storage so reopenin
 the cart after a reload resumes that payment. Closing the dialog pauses checking;
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
+
+This has been run end to end on Solana mainnet: a 706 HBX order settled in one
+transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three
+transfers (600 to the merchant, 96 VAT, 10 platform fee), then the order was
+recorded and the ticket issued.
 
 #### Architecture
 

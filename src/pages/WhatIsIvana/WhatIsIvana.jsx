@@ -6,9 +6,13 @@ import { TagGlyph } from "../WhatIsWrhse/WhatIsWrhseGraphics";
 import {
   SettlementGraphic,
   SplitGraphic,
+  ScanGraphic,
   KeyGraphic,
   IVANA_POINTS,
   PAYMENT_STEPS,
+  SCAN_STEPS,
+  SCAN_USES,
+  SCAN_SNIPPET,
   KEY_STEPS,
   SAFEGUARDS,
   DASHBOARD_POINTS,
@@ -18,6 +22,7 @@ import "../WhatIsWrhse/WhatIsWrhse.scss";
 import "./WhatIsIvana.scss";
 
 const IVANA_DASHBOARD_URL = "https://ivanabeta.habixgroup.top";
+const CHECKOUT_SDK_URL = "https://github.com/SteveTambo/ivana-checkout-sdk";
 
 // Shares What is WRHSE's stylesheet and reveal motion, so the two read as
 // one set. Claims follow ivanaservertenant's README and the IVANA
@@ -156,6 +161,83 @@ function WhatIsIvana() {
             </ol>
           </Reveal>
         </div>
+      </section>
+
+      {/* ------------------------------------------------------ Scan to pay */}
+      <section className="wiwSection wivSection--scan" id="scan">
+        <div className="wivScanGrid">
+          <div className="wiwSectionHead wiwSectionHead--left">
+            <Reveal className="wiwKicker">Scan to pay</Reveal>
+            <Reveal as="h2" className="wiwTitle" delay={80}>
+              No wallet on the screen? <span>Scan the code.</span>
+            </Reveal>
+            <Reveal className="wiwLead" delay={160}>
+              <p>
+                IVANA also takes payment by Solana Pay QR code. The buyer scans
+                it with the wallet on their phone and approves there, so the
+                device at the till never needs a wallet. WRHSE desktop checkout
+                uses it today.
+              </p>
+            </Reveal>
+            <Reveal className="wiwLead" delay={220}>
+              <p>
+                It is the same payment underneath: the same prices, the same
+                wallet screening, the same legs and the same on-chain check.
+                Only the way the buyer reaches the wallet is different.
+              </p>
+            </Reveal>
+
+            <Reveal className="wiwWalletRow" delay={300}>
+              {SCAN_USES.map((use) => (
+                <span className="wiwWalletChip" key={use}>
+                  {use}
+                </span>
+              ))}
+            </Reveal>
+          </div>
+
+          <Reveal className="wivScanStage" delay={120}>
+            <ScanGraphic />
+          </Reveal>
+        </div>
+
+        <ol className="wiwDoorSteps wivScanSteps">
+          {SCAN_STEPS.map((step, i) => (
+            <Reveal
+              as="li"
+              key={step.title}
+              className="wiwDoorStep"
+              delay={120 + i * 70}
+            >
+              <span className="wiwDoorNum" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+
+        <Reveal className="wivScanDev" delay={200}>
+          <h3>Building on IVANA?</h3>
+          <p>
+            The open checkout SDK, <code>@habix/ivana-checkout</code>, does the
+            same in two calls. See{" "}
+            <a
+              href={CHECKOUT_SDK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              the SDK on GitHub
+            </a>{" "}
+            for the full flow.
+          </p>
+          <pre className="wivCode">
+            <code>{SCAN_SNIPPET}</code>
+          </pre>
+        </Reveal>
       </section>
 
       {/* ---------------------------------------------------- The split */}

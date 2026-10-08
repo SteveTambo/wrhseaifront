@@ -7,6 +7,7 @@ import {
   Typography,
   Box,
   Alert,
+  CircularProgress,
   Link,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -116,6 +117,17 @@ export default function CartSuccessStep({
                 : "Your order has been confirmed. Your receipt was sent to "}
             <strong>{customer.email}.</strong>
           </Typography>
+          {recordingOrder && (
+            <div className="paymentFinalising" role="status" aria-live="polite">
+              <CircularProgress size={20} thickness={5} />
+              <span>
+                {includesTickets
+                  ? "Saving your order and creating your tickets…"
+                  : "Saving your order…"}{" "}
+                This takes a few seconds.
+              </span>
+            </div>
+          )}
           {(completedOrder?.totals || txSignature) && (
             <dl className="paymentSuccessDetails">
               {completedOrder?.totals && (

@@ -14,6 +14,7 @@ import CartMethodStep from "./CartMethodStep";
 import CartDetailsStep from "./CartDetailsStep";
 import CartSuccessStep from "./CartSuccessStep";
 import CartScanStep from "./CartScanStep";
+import CartProcessingStep from "./CartProcessingStep";
 import { formatUsdc } from "../../lib/money";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -45,6 +46,7 @@ import {
   totalAmount,
   isConsignmentOrder,
   totalSupplierAmount,
+  USDC_TO_HBX_RATE,
 } from "../../lib/orderTotals";
 import {
   buildReceiptPdf,
@@ -547,7 +549,20 @@ const Cart = ({ onClose }) => {
             setPaymentMode={setPaymentMode}
           />
         )}
-        {step === STEP.DETAILS && (
+        {step === STEP.DETAILS && paymentFlow.paymentStage && (
+          <CartProcessingStep
+            stage={paymentFlow.paymentStage}
+            total={paymentFlow.checkoutQuote?.total ?? totalAmount(products)}
+            paymentMethod={paymentMethod}
+            hbxTotal={
+              USDC_TO_HBX_RATE > 0
+                ? (paymentFlow.checkoutQuote?.total ?? totalAmount(products)) *
+                  USDC_TO_HBX_RATE
+                : null
+            }
+          />
+        )}
+        {step === STEP.DETAILS && !paymentFlow.paymentStage && (
           <CartDetailsStep
             customer={customer}
             setCustomer={setCustomer}

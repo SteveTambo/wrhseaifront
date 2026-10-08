@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { Connection, SendTransactionError } from "@solana/web3.js";
+import bs58 from "bs58";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -697,6 +698,81 @@ describe("usePaymentFlow", () => {
 
     expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
     expect(mocks.get).not.toHaveBeenCalled();
+  });
+
+  it("reports each stage of a wallet payment while it is waiting, then clears it", async () => {
+    /** @returns {{ promise: Promise<any>, resolve: (value?: any) => void }} */
+    const deferred = () => {
+      let resolve = () => {};
+      const promise = new Promise((done) => {
+        resolve = done;
+      });
+      return { promise, resolve };
+    };
+    const approval = deferred();
+    const confirmation = deferred();
+    const verification = deferred();
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi.fn(async (transaction) => {
+        await approval.promise;
+        return transaction;
+      }),
+    });
+    // signSendConfirm only waits on confirmation when the node echoes the
+    // transaction's own signature back.
+    mocks.connection.sendRawTransaction.mockResolvedValue(
+      bs58.encode(new Uint8Array(64).fill(1)),
+    );
+    mocks.connection.confirmTransaction.mockImplementation(
+      () => confirmation.promise,
+    );
+    mocks.post.mockReset();
+    mocks.post
+      .mockResolvedValueOnce({
+        data: { orderId: "order-1", transaction: "dHhy" },
+      })
+      .mockResolvedValueOnce({ data: { registered: true } })
+      .mockImplementationOnce(() => verification.promise);
+
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+    expect(result.current.paymentStage).toBeNull();
+
+    let payment;
+    act(() => {
+      payment = result.current.pay(payArgs());
+    });
+    await waitFor(() => expect(result.current.paymentStage).toBe("wallet"));
+
+    await act(async () => approval.resolve());
+    await waitFor(() => expect(result.current.paymentStage).toBe("confirming"));
+
+    await act(async () => confirmation.resolve({ value: { err: null } }));
+    await waitFor(() => expect(result.current.paymentStage).toBe("verifying"));
+
+    await act(async () => {
+      verification.resolve({ data: { success: true } });
+      await payment;
+    });
+    expect(result.current.paymentStage).toBeNull();
+    expect(result.current.txSignature).not.toBeNull();
+  });
+
+  it("clears the stage when the buyer rejects the wallet approval", async () => {
+    mocks.ensureConnected.mockResolvedValue({
+      signTransaction: vi.fn(async () => {
+        throw Object.assign(new Error("User rejected"), { code: 4001 });
+      }),
+    });
+    const { result } = renderHook(() => usePaymentFlow(), {
+      wrapper: makeWrapper(),
+    });
+
+    await act(async () => result.current.pay(payArgs()));
+
+    expect(result.current.paymentStage).toBeNull();
+    expect(result.current.error).toBe("Transaction cancelled.");
   });
 
   it("requests a wallet balance refresh after payment verification", async () => {

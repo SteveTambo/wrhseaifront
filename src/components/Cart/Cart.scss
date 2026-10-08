@@ -781,6 +781,253 @@
   }
 }
 
+// Full-panel progress view for a wallet payment (CartProcessingStep). It
+// replaces the delivery form while a payment runs, so the buyer coming back
+// from their wallet app sees where things are without scrolling.
+.paymentProcessingPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px !important;
+  padding-bottom: 18px !important;
+  text-align: center;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.processingOrb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.processingOrb__core,
+.processingOrb__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.processingOrb__core {
+  inset: 22px;
+  background: var(--color-ink);
+  animation: processingBreathe 1.8s var(--motion-ease-standard) infinite;
+}
+.processingOrb__ring {
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-ink);
+  animation: processingSpin 1s linear infinite;
+}
+.processingOrb__ring--slow {
+  inset: 8px;
+  border-width: 2px;
+  border-top-color: var(--color-accent);
+  animation-duration: 1.7s;
+  animation-direction: reverse;
+}
+@keyframes processingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes processingBreathe {
+  50% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+}
+
+.processingHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.processingHeadline {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.processingHint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.processingAmount {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--color-surface-soft);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.processingSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  text-align: left;
+}
+.processingStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--color-ink-faint);
+  transition: color var(--motion-duration-base) var(--motion-ease-out);
+}
+.processingStep__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  font-size: 14px;
+  line-height: 1;
+  transition:
+    background-color var(--motion-duration-base) var(--motion-ease-out),
+    border-color var(--motion-duration-base) var(--motion-ease-out);
+}
+.processingStep__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+.processingStep--active {
+  color: var(--color-ink);
+  font-weight: 600;
+
+  .processingStep__mark {
+    border-color: var(--color-ink);
+  }
+  .processingStep__dot {
+    background: var(--color-ink);
+    animation: processingBreathe 1.2s var(--motion-ease-standard) infinite;
+  }
+}
+.processingStep--done {
+  color: var(--color-ink-light);
+
+  .processingStep__mark {
+    border-color: var(--color-success);
+    background: var(--color-success);
+    color: var(--color-paper);
+    animation: processingPop var(--motion-duration-slow) var(--motion-ease-out);
+  }
+}
+@keyframes processingPop {
+  from {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+// Indeterminate: the payment has no knowable percentage.
+.processingBar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border-light);
+
+  span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--color-ink);
+    animation: processingSlide 1.4s var(--motion-ease-standard) infinite;
+  }
+}
+@keyframes processingSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.processingNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+
+  &.is-sent {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+}
+
+// Shown on the success screen while the order is being saved.
+.paymentFinalising {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  font-size: 13px;
+  text-align: left;
+  color: var(--color-ink-light);
+
+  .MuiCircularProgress-root {
+    flex-shrink: 0;
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .processingOrb__ring,
+  .processingOrb__core,
+  .processingStep__dot,
+  .processingStep--done .processingStep__mark {
+    animation: none;
+  }
+  // Keep a visible "working" cue without motion across the screen.
+  .processingBar span {
+    width: 100%;
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+@media (max-height: 560px) {
+  // Landscape phones: keep the stage list and the note in view.
+  .processingOrb {
+    width: 52px;
+    height: 52px;
+    margin-top: 0;
+  }
+  .processingOrb__core {
+    inset: 15px;
+  }
+  .processingHint,
+  .processingAmount {
+    display: none;
+  }
+}
+
 .walletStatusRow {
   display: flex;
   align-items: center;

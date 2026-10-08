@@ -61,6 +61,11 @@ the cart after a reload resumes that payment. Closing the dialog pauses checking
 it does not cancel a transaction on the phone. A replacement QR requires the old
 intent to expire and final network checks to show it cannot still be paid.
 
+This has been run end to end on Solana mainnet: a 706 HBX order settled in one
+transaction ([`kM1ano…WHsRku`](https://solscan.io/tx/kM1anovpExt32wHUHzsS3x71Rkdsmz87yVjLnVxTXpH5AgZ8HsNqYc9kbpPd4aotZWnSFmiQ27amYnj4eWHsRku)) with three
+transfers (600 to the merchant, 96 VAT, 10 platform fee), then the order was
+recorded and the ticket issued.
+
 ## Architecture
 
 | Piece                       | Repo           | Role                                                                                          |

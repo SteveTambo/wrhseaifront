@@ -52,6 +52,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/server": "^11.11.0",
     "@emotion/styled": "^11.14.1",
+    "@habix/ivana-checkout": "0.5.0",
     "@mui/icons-material": "^7.3.6",
     "@mui/material": "^7.3.11",
     "@reduxjs/toolkit": "^2.12.0",

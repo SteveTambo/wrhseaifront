@@ -63,26 +63,28 @@ export default function CartMethodStep({
         {scanAvailable && (
           <fieldset className="checkoutPaymentMode">
             <legend>Pay using</legend>
-            <label>
-              <input
-                type="radio"
-                name="checkout-payment-mode"
-                value="wallet"
-                checked={paymentMode === "wallet"}
-                onChange={() => setPaymentMode("wallet")}
-              />
-              Wallet extension
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="checkout-payment-mode"
-                value="scan"
-                checked={paymentMode === "scan"}
-                onChange={() => setPaymentMode("scan")}
-              />
-              Scan QR code
-            </label>
+            <div className="checkoutPaymentModeOptions">
+              <label className={paymentMode === "wallet" ? "is-selected" : ""}>
+                <input
+                  type="radio"
+                  name="checkout-payment-mode"
+                  value="wallet"
+                  checked={paymentMode === "wallet"}
+                  onChange={() => setPaymentMode("wallet")}
+                />
+                <span>Wallet extension</span>
+              </label>
+              <label className={paymentMode === "scan" ? "is-selected" : ""}>
+                <input
+                  type="radio"
+                  name="checkout-payment-mode"
+                  value="scan"
+                  checked={paymentMode === "scan"}
+                  onChange={() => setPaymentMode("scan")}
+                />
+                <span>Scan QR code</span>
+              </label>
+            </div>
           </fieldset>
         )}
         <Box className="walletStatusRow">

@@ -39,7 +39,8 @@ import {
  * handleBack: () => void,
  * handlePayment: () => void,
  * error: string|null,
- * eligibilityStatus: string|null
+ * eligibilityStatus: string|null,
+ * scanMode?: boolean
  * }} CartDetailsStepProps */
 
 export default function CartDetailsStep(
@@ -58,6 +59,7 @@ export default function CartDetailsStep(
     handlePayment,
     error,
     eligibilityStatus,
+    scanMode = false,
   },
 ) {
   return (
@@ -266,7 +268,11 @@ export default function CartDetailsStep(
             )
           }
         >
-          {loading ? "Processing…" : "Pay & confirm"}
+          {loading
+            ? "Processing…"
+            : scanMode
+              ? "Show payment QR"
+              : "Pay & confirm"}
         </Button>
       </DialogActions>
     </>

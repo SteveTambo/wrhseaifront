@@ -5,6 +5,63 @@
   z-index: 1098;
 }
 
+.checkoutPaymentMode {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-ink);
+
+  legend {
+    padding: 0 6px;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  input {
+    accent-color: var(--color-ink);
+  }
+}
+
+.scanPaymentContent {
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.scanPaymentTotal {
+  display: block;
+  font-size: 24px;
+  margin: 16px 0;
+}
+.scanPaymentQr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+.scanPaymentNote {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.scanPaymentLink {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.scanPaymentActions {
+  flex-wrap: wrap;
+}
+
 .cart {
   position: fixed;
   right: 20px;

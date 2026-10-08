@@ -52,6 +52,15 @@ Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
 and **Solana Mobile Wallet Adapter** inside the Android app
 (`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.js`).
 
+Desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
+their delivery details, then approve a Solana Pay transaction on their phone;
+no browser wallet is required. The published `@habix/ivana-checkout` SDK watches
+and verifies the payment, and the same checkout flow saves the order and tickets.
+The unsigned intent and receipt snapshot are kept in session storage so reopening
+the cart after a reload resumes that payment. Closing the dialog pauses checking;
+it does not cancel a transaction on the phone. A replacement QR requires the old
+intent to expire and final network checks to show it cannot still be paid.
+
 ## Architecture
 
 | Piece                       | Repo           | Role                                                                                          |

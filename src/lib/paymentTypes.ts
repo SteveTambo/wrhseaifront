@@ -3,7 +3,7 @@ import type { AxiosResponse } from "axios";
 // Shared by every payment flow: checkout (usePaymentFlow), donations
 // (useDonationPayment) and store publication fees (useIntentPayment).
 
-export type PaymentFlow = "checkout" | "donation" | "intent";
+export type PaymentFlow = "checkout" | "donation" | "intent" | "checkout-scan";
 
 // What a flow saves to sessionStorage once the wallet has signed, so a
 // reload or lost response can be checked before paying again
@@ -34,6 +34,7 @@ export type BuiltPaymentTransaction = {
 // Thrown by the payment path: an Axios error, a wallet rejection (code
 // 4001), or signSendConfirm's own SOLANA_TRANSACTION_FAILED.
 export type PaymentError = Error & {
+  status?: number;
   code?: string | number;
   cause?: unknown;
   response?: AxiosResponse<{

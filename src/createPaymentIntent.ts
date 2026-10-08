@@ -53,6 +53,7 @@ const builtTransactionSchema = z
 export const paymentIntentResponseSchema = z
   .object({
     intentId: z.string().trim().min(1),
+    expiresAt: z.string().datetime({ offset: true }).optional(),
     checkoutToken: z.string().min(1).optional(),
     builtTransaction: builtTransactionSchema.optional(),
     breakdown: breakdownSchema.optional(),

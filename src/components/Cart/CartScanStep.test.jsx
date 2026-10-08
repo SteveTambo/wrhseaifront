@@ -1,0 +1,119 @@
+import React from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import CartScanStep from "./CartScanStep";
+
+const mocks = vi.hoisted(() => ({ toDataURL: vi.fn() }));
+vi.mock("qrcode", () => ({ default: { toDataURL: mocks.toDataURL } }));
+
+/** @returns {import("../../lib/checkoutScan").PendingCheckoutScan & { qrUrl: string }} */
+const scan = () => ({
+  intentId: "intent",
+  checkoutToken: "token",
+  paymentMethod: "USDC",
+  expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  quote: null,
+  qrUrl:
+    "solana:https://payments.test/api/webthree/solana-pay/intent?method=USDC",
+  order: {
+    intentId: "intent",
+    checkoutToken: "token",
+    orderId: "intent",
+    date: new Date().toISOString(),
+    paymentMethod: "USDC",
+    customer: {},
+    items: [],
+    totals: { subtotal: 10, vat: 1.6, fee: 0.16, total: 11.76 },
+  },
+});
+const callbacks = () => ({
+  onClose: vi.fn(),
+  onNewCode: vi.fn(),
+  onRecheck: vi.fn(),
+});
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.toDataURL.mockResolvedValue("data:image/png;base64,cXI=");
+});
+afterEach(() => vi.useRealTimers());
+
+describe("CartScanStep", () => {
+  it("renders the exact payment URL and amount, with no new code while the old one is live", async () => {
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting
+        loading
+        error={null}
+        {...callbacks()}
+      />,
+    );
+    expect(
+      await screen.findByAltText("Scan to pay 11.76 USDC"),
+    ).toHaveAttribute("src", "data:image/png;base64,cXI=");
+    expect(mocks.toDataURL).toHaveBeenCalledWith(
+      expect.stringContaining("method=USDC"),
+      expect.objectContaining({ width: 280, margin: 4 }),
+    );
+    expect(screen.getByRole("button", { name: "New QR code" })).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting for payment");
+  });
+  it("removes an expired QR and permits a guarded replacement check", async () => {
+    vi.useFakeTimers();
+    const pending = scan();
+    const handlers = callbacks();
+    render(
+      <CartScanStep
+        scan={pending}
+        waiting
+        loading
+        error={null}
+        {...handlers}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(screen.getByAltText("Scan to pay 11.76 USDC")).toBeVisible();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(61_000);
+    });
+    expect(
+      screen.queryByAltText("Scan to pay 11.76 USDC"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("This QR code has expired.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "New QR code" }));
+    expect(handlers.onNewCode).toHaveBeenCalledOnce();
+  });
+  it("keeps Cancel available while a phone payment is being watched", () => {
+    const handlers = callbacks();
+    render(
+      <CartScanStep scan={scan()} waiting loading error={null} {...handlers} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(handlers.onClose).toHaveBeenCalledOnce();
+  });
+  it("shows a selectable payment link if QR rendering fails and allows rechecking", async () => {
+    mocks.toDataURL.mockRejectedValue(new Error("canvas failed"));
+    const handlers = callbacks();
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting={false}
+        loading={false}
+        error="Please recheck payment."
+        {...handlers}
+      />,
+    );
+    const link = await screen.findByRole("textbox", {
+      name: "Solana Pay payment link",
+    });
+    expect(link).toHaveValue(scan().qrUrl);
+    fireEvent.focus(link);
+    fireEvent.click(screen.getByRole("button", { name: "Recheck payment" }));
+    expect(handlers.onRecheck).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Please recheck payment.",
+    );
+  });
+});

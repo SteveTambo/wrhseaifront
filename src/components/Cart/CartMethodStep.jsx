@@ -35,6 +35,9 @@ export default function CartMethodStep({
   error,
   handleClose,
   handleNext,
+  scanAvailable,
+  paymentMode,
+  setPaymentMode,
 }) {
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
@@ -57,12 +60,41 @@ export default function CartMethodStep({
         </button>
       </div>
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+        {scanAvailable && (
+          <fieldset className="checkoutPaymentMode">
+            <legend>Pay using</legend>
+            <label>
+              <input
+                type="radio"
+                name="checkout-payment-mode"
+                value="wallet"
+                checked={paymentMode === "wallet"}
+                onChange={() => setPaymentMode("wallet")}
+              />
+              Wallet extension
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="checkout-payment-mode"
+                value="scan"
+                checked={paymentMode === "scan"}
+                onChange={() => setPaymentMode("scan")}
+              />
+              Scan QR code
+            </label>
+          </fieldset>
+        )}
         <Box className="walletStatusRow">
-          <span className="walletStatusLabel">Wallet</span>
+          <span className="walletStatusLabel">
+            {paymentMode === "scan" ? "Pay on your phone" : "Wallet"}
+          </span>
           <span className="walletStatusValue">
-            {walletAddress
-              ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-              : "Not connected"}
+            {paymentMode === "scan"
+              ? "No desktop wallet needed"
+              : walletAddress
+                ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
+                : "Not connected"}
           </span>
         </Box>
 
@@ -150,7 +182,10 @@ export default function CartMethodStep({
         </Button>
         <Button
           className="paymentDoneBtn"
-          disabled={!walletAddress || !availablePaymentMethods.length}
+          disabled={
+            (paymentMode !== "scan" && !walletAddress) ||
+            !availablePaymentMethods.length
+          }
           onClick={handleNext}
         >
           Next

@@ -25,7 +25,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { removeItem, resetCart, updateQuantity } from "../../redux/cartReducer";
 import { selectWalletAddress } from "../../redux/walletSlice";
 
-import { Alert, Button, Dialog } from "@mui/material";
+import { Alert, Button, CircularProgress, Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 
 import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
@@ -94,9 +94,20 @@ const Cart = ({ onClose }) => {
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
   const scanAvailable = !isMobileBrowser() && !isMwaAvailable();
-  const [paymentMode, setPaymentMode] = useState(
+  const [paymentMode, setPaymentModeState] = useState(
     scanAvailable && !walletAddress ? "scan" : "wallet",
   );
+  // Follow the wallet (connected: pay with it; none: scan) until the buyer
+  // picks a mode themselves.
+  const modeChosenRef = useRef(false);
+  const setPaymentMode = (mode) => {
+    modeChosenRef.current = true;
+    setPaymentModeState(mode);
+  };
+  useEffect(() => {
+    if (modeChosenRef.current) return;
+    setPaymentModeState(scanAvailable && !walletAddress ? "scan" : "wallet");
+  }, [walletAddress, scanAvailable]);
 
   useEffect(() => {
     if (paymentFlow.completedOrder) {
@@ -580,6 +591,12 @@ const Cart = ({ onClose }) => {
             eligibilityStatus={eligibilityStatus}
             scanMode={paymentMode === "scan"}
           />
+        )}
+        {step === STEP.SCAN && !paymentFlow.scan && (
+          <div className="paymentFinalising" role="status" aria-live="polite">
+            <CircularProgress size={20} thickness={5} />
+            <span>Reopening your QR payment…</span>
+          </div>
         )}
         {step === STEP.SCAN && paymentFlow.scan && (
           <CartScanStep

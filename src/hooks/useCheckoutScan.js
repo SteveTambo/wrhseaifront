@@ -179,7 +179,7 @@ export default function useCheckoutScan(options) {
     try {
       if (!(await canReplaceCheckoutScan(pending))) {
         latest.current.showError(
-          "The previous QR payment is still active or being checked. Recheck payment before starting another.",
+          "We are still checking the previous QR payment. Wait a few seconds, then choose New QR code again. Do not pay twice.",
         );
         return false;
       }

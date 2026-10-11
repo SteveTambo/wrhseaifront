@@ -39,6 +39,19 @@ const messageFor = (error: unknown) =>
     ? error.message
     : "Payment could not be checked. Retain the current attempt and retry.";
 
+/**
+ * The same four progress stages the Solana flow reports (see CartProcessingStep), so an EVM
+ * payment shows the same animated screen. The flow's own wording is kept as the detail line.
+ */
+export type PaymentStage = "preparing" | "wallet" | "confirming" | "verifying";
+export function evmPaymentStage(text: string | null): PaymentStage | null {
+  if (!text) return null;
+  if (/^Confirm payment/i.test(text)) return "wallet";
+  if (/^Waiting for payment/i.test(text)) return "confirming";
+  if (/^Checking (payment|whether)/i.test(text)) return "verifying";
+  return "preparing";
+}
+
 export default function useEvmPaymentFlow() {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false),
@@ -324,6 +337,8 @@ export default function useEvmPaymentFlow() {
     error,
     eligibilityStatus: null,
     stage,
+    // Non-null while a payment is in progress, like usePaymentFlow's paymentStage.
+    paymentStage: loading ? (evmPaymentStage(stage) ?? "preparing") : null,
     recordingOrder,
     completedOrder,
     orderRecordFailed,

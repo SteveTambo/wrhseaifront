@@ -709,6 +709,12 @@ const Cart = ({ onClose }) => {
         {step === STEP.DETAILS && paymentFlow.paymentStage && (
           <CartProcessingStep
             stage={paymentFlow.paymentStage}
+            network={
+              isEvm
+                ? chains.find((chain) => chain.chain === paymentChain)?.name
+                : undefined
+            }
+            detail={isEvm ? paymentFlow.stage : null}
             total={paymentFlow.checkoutQuote?.total ?? totalAmount(products)}
             paymentMethod={paymentMethod}
             hbxTotal={

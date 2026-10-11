@@ -74,3 +74,25 @@ describe("What is IVANA: scan to pay", () => {
     }
   });
 });
+
+describe("What is IVANA: more networks", () => {
+  it("explains paying on Base and Polygon with Phantom, USDC only", () => {
+    renderPage();
+    const section = document.getElementById("networks");
+    expect(section).not.toBeNull();
+    const scoped = within(/** @type {HTMLElement} */ (section));
+    expect(
+      scoped.getByRole("heading", { level: 2, name: /Base and Polygon too/ }),
+    ).toBeVisible();
+    for (const step of [
+      "Connect Phantom",
+      "Pick a network",
+      "Approve each share",
+      "Checked transfer by transfer",
+    ]) {
+      expect(scoped.getByRole("heading", { name: step })).toBeVisible();
+    }
+    expect(scoped.getByText("USDC only")).toBeVisible();
+    expect(scoped.getByText(/test networks for now/)).toBeVisible();
+  });
+});

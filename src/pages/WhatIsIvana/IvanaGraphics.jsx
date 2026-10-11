@@ -652,7 +652,7 @@ const IVANA_POINTS = [
   },
   {
     title: "Paid in what buyers already hold",
-    body: "USDC, USDT or $HBX, approved from the buyer's own Solana wallet. Settlement takes seconds and costs a fraction of a cent in network fees.",
+    body: "USDC, USDT or $HBX, approved from the buyer's own Solana wallet. Settlement takes seconds and costs a fraction of a cent in network fees. Buyers with Phantom can also pay in USDC on Base or Polygon.",
   },
   {
     title: "Every party paid in the same moment",
@@ -731,7 +731,7 @@ const KEY_STEPS = [
   },
   {
     title: "Set your treasury wallet",
-    body: "Under Wallets & mints, add the Solana wallet your sales should settle to. Every wallet on that page has to be distinct. If you sell consignment items, set the supplier payout rate there too. Payments can't settle without a treasury wallet, so do this first.",
+    body: "Under Wallets & mints, add the Solana wallet your sales should settle to. Every wallet on that page has to be distinct. If you sell consignment items, set the supplier payout rate there too. Payments can't settle without a treasury wallet, so do this first. To accept USDC on Base and Polygon as well, add one EVM receiving address there too.",
   },
   {
     title: "Issue your tenant API key",
@@ -766,6 +766,35 @@ const SAFEGUARDS = [
   },
 ];
 
+// Matches ivanaservertenant's evm/README and the storefront's EVM checkout
+// (Phantom-only picker, USDC only). Keep in step.
+const CHAIN_STEPS = [
+  {
+    title: "Connect Phantom",
+    body: "Phantom holds a Solana account and an EVM account under one wallet. With Phantom connected, checkout offers Base and Polygon beside Solana. Solflare and the Android wallet stay on Solana.",
+  },
+  {
+    title: "Pick a network",
+    body: "Solana is selected by default. Choosing Base or Polygon connects Phantom's EVM account and switches it to that network. Those networks take USDC only, so $HBX is not offered there.",
+  },
+  {
+    title: "Approve each share",
+    body: "Each share is a standard USDC transfer from the buyer's wallet: the store, any supplier, the VAT and the platform fee. No custom contract is involved. Where the wallet can bundle the transfers, it asks once; otherwise it asks once per share.",
+  },
+  {
+    title: "Checked transfer by transfer",
+    body: "IVANA reads the token's own records and counts each transfer once, for one order only. If a payment stops part-way or arrives after the quote expired, no order is made and the merchant sees it as a refund to make.",
+  },
+];
+
+const CHAIN_CHIPS = [
+  "USDC only",
+  "Base",
+  "Polygon",
+  "Phantom",
+  "One 0x address",
+];
+
 const DASHBOARD_POINTS = [
   {
     title: "Home",
@@ -773,7 +802,7 @@ const DASHBOARD_POINTS = [
   },
   {
     title: "Orders",
-    body: "Every payment with its VAT, platform fee and supplier payouts, each linked to its transaction on Solscan.",
+    body: "Every payment with its VAT, platform fee and supplier payouts, the network it was paid on, and a link to its transaction on that network's explorer.",
   },
   {
     title: "VAT and supplier payouts",
@@ -797,5 +826,7 @@ export {
   SCAN_SNIPPET,
   KEY_STEPS,
   SAFEGUARDS,
+  CHAIN_STEPS,
+  CHAIN_CHIPS,
   DASHBOARD_POINTS,
 };

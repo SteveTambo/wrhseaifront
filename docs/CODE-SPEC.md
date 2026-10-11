@@ -196,6 +196,16 @@ Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
 
+### EVM checkout rules
+
+EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app makes no EVM request and shows no EVM UI.
+
+- **Who sees the network picker.** `showChainPicker` (`src/lib/evmFeature.ts`): only when the merchant accepts an EVM chain and the connected Solana wallet is Phantom, or the buyer is already on an EVM chain so they can switch back. Solflare, the mobile wallet and scan-to-pay stay Solana-only. Only Phantom is offered for EVM, and HBX is hidden on any EVM chain.
+- **Connecting.** Choosing a chain connects Phantom's EVM account first, then switches its network, then polls `eth_chainId` and compares it as a number (wallets spell the id differently). A switch made before the site is connected is ignored by Phantom. After a reload the already-approved account is restored without a popup (`restoreEvmAccount`), and the network is re-verified when the buyer presses Pay.
+- **Progress.** `useEvmPaymentFlow` reports the same stages as the Solana flow (preparing, wallet, confirming, verifying) so `CartProcessingStep` shows the same animated screen; the flow's own wording is the detail line (for example "Confirm payment 2 of 3 in your wallet").
+- **Saved attempt.** The attempt is kept in browser storage until the order is saved. A quote that has timed out, with nothing sent from this browser and no leg paid on chain, is discarded and replaced; if any transfer was sent, it is kept and the chain is checked instead, so a leg is never paid twice.
+- **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
+
 ## Checkout success, receipts and tickets
 
 `src/components/Cart/Cart.jsx` builds the receipt and ticket PDFs in the

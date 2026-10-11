@@ -194,6 +194,15 @@ const Cart = ({ onClose }) => {
         : "wallet",
     );
     setPaymentMethod("USDC");
+    // Phantom is already connected for Solana, so connect its EVM side and switch it to
+    // the chosen network without another click. Failures leave the Connect button.
+    if (chain.startsWith("evm:")) {
+      const target = chains.find((option) => option.chain === chain);
+      const [phantom] = (await discoverEvmWallets()).filter(
+        (wallet) => wallet.recommended,
+      );
+      if (target && phantom) await connectEvm(phantom, target);
+    }
   };
   const [evmWallets, setEvmWallets] = useState([]);
   useEffect(() => {
@@ -212,14 +221,12 @@ const Cart = ({ onClose }) => {
       cancelled = true;
     };
   }, [isEvm]);
-  const connectEvm = async (wallet) => {
+  const connectEvm = async (
+    wallet,
+    target = chains.find((chain) => chain.chain === paymentChain),
+  ) => {
     try {
-      setEvmWalletAddress(
-        await connectEvmWallet(
-          chains.find((chain) => chain.chain === paymentChain),
-          wallet,
-        ),
-      );
+      setEvmWalletAddress(await connectEvmWallet(target, wallet));
     } catch (error) {
       paymentFlow.showError(error.message);
     }

@@ -9,8 +9,15 @@ import React, {
 import { createPortal } from "react-dom";
 import useBackButton from "../../hooks/useBackButton";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
+import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
+import { fetchCheckoutChains } from "../../api/multichainApi";
+import { connectEvmWallet, discoverEvmWallets } from "../../lib/evmWallet";
+import { readPendingPayment } from "../../lib/pendingPayment";
+import { readEvmAttempt } from "../../lib/evmPending";
+import { EVM_CHECKOUT_ENABLED, showChainPicker } from "../../lib/evmFeature";
 import "./Cart.scss";
 import CartMethodStep from "./CartMethodStep";
+import EvmMethodPanel from "./EvmMethodPanel";
 import CartDetailsStep from "./CartDetailsStep";
 import CartSuccessStep from "./CartSuccessStep";
 import CartScanStep from "./CartScanStep";
@@ -28,7 +35,11 @@ import { selectWalletAddress } from "../../redux/walletSlice";
 import { Alert, Button, Dialog } from "@mui/material";
 import { showToast } from "../../lib/toastStore";
 
-import { getActiveProvider, isMobileBrowser } from "../../walletProviders";
+import {
+  getActiveProvider,
+  getStoredWalletId,
+  isMobileBrowser,
+} from "../../walletProviders";
 import { isMwaAvailable } from "../../lib/mwaBridge";
 import { savePdf } from "../../lib/savePdf";
 import { detectCountry } from "../../lib/detectCountry";
@@ -75,10 +86,22 @@ const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
   const dispatch = useDispatch();
 
-  const walletAddress = useSelector(selectWalletAddress);
+  const solanaWalletAddress = useSelector(selectWalletAddress);
+  const [paymentChain, setPaymentChain] = useState(
+    () => readEvmAttempt()?.request.paymentChain || "solana",
+  );
+  // EVM chains the merchant accepts. Empty for Solana-only merchants, in which
+  // case none of the EVM UI appears and checkout behaves exactly as before.
+  const [chains, setChains] = useState([]);
+  const [evmWalletAddress, setEvmWalletAddress] = useState(null);
+  const isEvm = paymentChain.startsWith("evm:");
+  const walletAddress = isEvm ? evmWalletAddress : solanaWalletAddress;
 
   // Intent, AML check, sign/send, verification and order recording.
-  const paymentFlow = usePaymentFlow();
+  const solanaPaymentFlow = usePaymentFlow();
+  const evmPaymentFlow = useEvmPaymentFlow();
+  const paymentFlow =
+    isEvm || evmPaymentFlow.completedOrder ? evmPaymentFlow : solanaPaymentFlow;
   const {
     loading,
     error,
@@ -93,7 +116,7 @@ const Cart = ({ onClose }) => {
   const [staleBuild, setStaleBuild] = useState(false);
   const [step, setStep] = useState(STEP.METHOD);
   const [paymentMethod, setPaymentMethod] = useState("USDC"); // "HBX" | "USDC"
-  const scanAvailable = !isMobileBrowser() && !isMwaAvailable();
+  const scanAvailable = !isEvm && !isMobileBrowser() && !isMwaAvailable();
   const [paymentMode, setPaymentMode] = useState(
     scanAvailable && !walletAddress ? "scan" : "wallet",
   );
@@ -112,7 +135,8 @@ const Cart = ({ onClose }) => {
       common.filter((method) =>
         acceptedMethodsForProduct(product).includes(method),
       ),
-    CART_PAYMENT_METHODS,
+    // EVM chains carry USDC only; HBX is a Solana token.
+    CART_PAYMENT_METHODS.filter((method) => !isEvm || method === "USDC"),
   );
 
   useEffect(() => {
@@ -121,14 +145,95 @@ const Cart = ({ onClose }) => {
     }
   }, [availablePaymentMethods, paymentMethod]);
 
-  const [customer, setCustomer] = useState({
+  const productKey = products.map((product) => product.id).join(",");
+  const catalogCurrency = "USDC";
+  useEffect(() => {
+    // Opt-in: with the flag off, Solana checkout makes no extra request.
+    if (!EVM_CHECKOUT_ENABLED || !productKey) return;
+    const controller = new AbortController();
+    fetchCheckoutChains(productKey.split(","), controller.signal)
+      .then((ready) => {
+        if (!controller.signal.aborted)
+          setChains(ready.filter((chain) => chain.chain.startsWith("evm:")));
+      })
+      // Solana checkout never depends on this lookup, so a failure shows nothing.
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [productKey]);
+  const evmAvailable = chains.length > 0;
+  const chainOptions = [{ chain: "solana", name: "Solana" }, ...chains];
+  // Solana stays the default. Other networks are offered only to a buyer whose
+  // connected wallet is Phantom, the one wallet that holds Solana and EVM
+  // accounts together; Solflare and the mobile wallet are Solana-only. A buyer
+  // already on an EVM network (or resuming one) keeps the picker.
+  const showPicker = showChainPicker({
+    evmAvailable,
+    solanaAddress: solanaWalletAddress,
+    walletId: getStoredWalletId(),
+    onEvm: isEvm,
+  });
+
+  const changeChain = async (chain) => {
+    if (chain === paymentChain || loading) return;
+    if (readPendingPayment("checkout") || solanaPaymentFlow.hasPendingScan()) {
+      paymentFlow.showError(
+        "Resolve your previous Solana payment before changing chains.",
+      );
+      return;
+    }
+    if (!(await evmPaymentFlow.checkBeforeSwitch())) return;
+    setPaymentChain(chain);
+    setEvmWalletAddress(null);
+    // Back on Solana, restore its usual default.
+    setPaymentMode(
+      chain === "solana" &&
+        !isMobileBrowser() &&
+        !isMwaAvailable() &&
+        !solanaWalletAddress
+        ? "scan"
+        : "wallet",
+    );
+    setPaymentMethod("USDC");
+  };
+  const [evmWallets, setEvmWallets] = useState([]);
+  useEffect(() => {
+    if (!isEvm) return;
+    let cancelled = false;
+    discoverEvmWallets().then((found) => {
+      // Phantom is the only wallet offered for EVM payments.
+      if (!cancelled)
+        setEvmWallets(
+          found.filter(
+            (wallet) => wallet.recommended || wallet.id === "local-test",
+          ),
+        );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isEvm]);
+  const connectEvm = async (wallet) => {
+    try {
+      setEvmWalletAddress(
+        await connectEvmWallet(
+          chains.find((chain) => chain.chain === paymentChain),
+          wallet,
+        ),
+      );
+    } catch (error) {
+      paymentFlow.showError(error.message);
+    }
+  };
+
+  const [customer, setCustomer] = useState(() => ({
     name: "",
     email: "",
     phone: "",
     province: "",
     city: "",
     address: "", // street, complex, unit (free text)
-  });
+    ...readEvmAttempt()?.request.customer,
+  }));
 
   // Ticket codes are never sent again after this dialog closes, so the
   // success screen can't be dismissed until they've been downloaded once.
@@ -229,7 +334,7 @@ const Cart = ({ onClose }) => {
       !ticketPdfFailed
     )
       return;
-    if (step === STEP.SCAN) paymentFlow.cancelScan();
+    if (step === STEP.SCAN) solanaPaymentFlow.cancelScan();
     setOpen(false);
     setTimeout(() => {
       setStep(STEP.METHOD);
@@ -246,6 +351,7 @@ const Cart = ({ onClose }) => {
     ticketsDownloaded,
     ticketPdfFailed,
     paymentFlow,
+    solanaPaymentFlow,
   ]);
 
   // Android back closes the dialog like Escape. handleClose ignores it
@@ -268,15 +374,25 @@ const Cart = ({ onClose }) => {
 
   // Collects form state and hands off to usePaymentFlow.pay.
   const handlePayment = () => {
+    if (!isEvm && readEvmAttempt()) {
+      solanaPaymentFlow.showError(
+        "Resolve your previous EVM payment before starting another payment.",
+      );
+      return;
+    }
     const validationError =
       paymentMode === "scan" || walletAddress ? validateForm() : null;
-    const pay = paymentMode === "scan" ? paymentFlow.scanPay : paymentFlow.pay;
+    const pay =
+      !isEvm && paymentMode === "scan"
+        ? solanaPaymentFlow.scanPay
+        : paymentFlow.pay;
     return pay({
       products,
       customer,
       detectedCountry,
       walletAddress,
       paymentMethod,
+      ...(isEvm ? { paymentChain } : {}),
       validationError,
       onSuccess: () => setStep(STEP.SUCCESS),
       onQuoteChanged: () => setStep(STEP.METHOD),
@@ -354,10 +470,15 @@ const Cart = ({ onClose }) => {
   };
 
   const handleCheckoutClick = () => {
-    if (paymentFlow.hasPendingScan()) {
+    if (solanaPaymentFlow.hasPendingScan()) {
       setStep(STEP.SCAN);
-      paymentFlow.resumeScan();
-    } else if (!scanAvailable && (!getActiveProvider() || !walletAddress)) {
+      solanaPaymentFlow.resumeScan();
+    } else if (
+      !scanAvailable &&
+      // A merchant that accepts EVM chains lets the buyer choose one before connecting.
+      !evmAvailable &&
+      (!getActiveProvider() || !walletAddress)
+    ) {
       showToast("Please connect your wallet first.", "error");
       return;
     }
@@ -443,7 +564,9 @@ const Cart = ({ onClose }) => {
                         <AddIcon fontSize="inherit" />
                       </button>
                     </div>
-                    <div className="price">${formatUsdc(item.price)} USDC</div>
+                    <div className="price">
+                      ${formatUsdc(item.price)} {catalogCurrency}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -460,25 +583,36 @@ const Cart = ({ onClose }) => {
             <div className="totals">
               <div className="total">
                 <span>Subtotal</span>
-                <span>${formatUsdc(netAmount(products))} USDC</span>
+                <span>
+                  ${formatUsdc(netAmount(products))} {catalogCurrency}
+                </span>
               </div>
               <div className="total">
                 <span>VAT (16%)</span>
-                <span>${formatUsdc(vatAmount(products))} USDC</span>
+                <span>
+                  ${formatUsdc(vatAmount(products))} {catalogCurrency}
+                </span>
               </div>
               <div className="total">
                 <span>Transaction fee (1.6%)</span>
-                <span>${formatUsdc(transactionFee(products))} USDC</span>
+                <span>
+                  ${formatUsdc(transactionFee(products))} {catalogCurrency}
+                </span>
               </div>
               {isConsignmentOrder(products) && (
                 <div className="total">
                   <span>Supplier settlement (est.)</span>
-                  <span>${formatUsdc(totalSupplierAmount(products))} USDC</span>
+                  <span>
+                    ${formatUsdc(totalSupplierAmount(products))}{" "}
+                    {catalogCurrency}
+                  </span>
                 </div>
               )}
               <div className="total grandTotal">
                 <span>Total</span>
-                <span>${formatUsdc(totalAmount(products))} USDC</span>
+                <span>
+                  ${formatUsdc(totalAmount(products))} {catalogCurrency}
+                </span>
               </div>
             </div>
 
@@ -538,6 +672,22 @@ const Cart = ({ onClose }) => {
             walletAddress={walletAddress}
             products={products}
             checkoutQuote={paymentFlow.checkoutQuote}
+            topSlot={
+              showPicker ? (
+                <EvmMethodPanel
+                  options={chainOptions}
+                  paymentChain={paymentChain}
+                  onChangeChain={changeChain}
+                  isEvm={isEvm}
+                  evmChain={chains.find(
+                    (chain) => chain.chain === paymentChain,
+                  )}
+                  wallets={evmWallets}
+                  walletAddress={evmWalletAddress}
+                  onConnect={connectEvm}
+                />
+              ) : null
+            }
             availablePaymentMethods={availablePaymentMethods}
             paymentMethod={paymentMethod}
             setPaymentMethod={setPaymentMethod}
@@ -577,6 +727,7 @@ const Cart = ({ onClose }) => {
             handleBack={() => setStep(STEP.METHOD)}
             handlePayment={handlePayment}
             error={error}
+            paymentStage={paymentFlow.stage}
             eligibilityStatus={eligibilityStatus}
             scanMode={paymentMode === "scan"}
           />

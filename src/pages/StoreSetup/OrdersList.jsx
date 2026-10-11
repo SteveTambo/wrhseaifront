@@ -17,7 +17,7 @@ import TicketScanner, {
 } from "../../components/TicketScanner/TicketScanner";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ListPager from "./ListPager";
-import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { buildPaymentExplorerUrl } from "../../lib/paymentExplorer";
 import { formatUsdc } from "../../lib/money";
 import { useOrdersPageData } from "./hooks/useOrdersData";
 import { useOptionalStoreSession } from "./StoreSessionContext";
@@ -514,7 +514,12 @@ const OrdersList = () => {
                       <div className="storeSetupOrderTx" title={o.txSignature}>
                         Tx:{" "}
                         <a
-                          href={buildSolscanTxUrl(o.txSignature)}
+                          href={
+                            buildPaymentExplorerUrl(
+                              o.txSignature,
+                              o.paymentChain,
+                            ) || undefined
+                          }
                           target="_blank"
                           rel="noopener noreferrer"
                         >

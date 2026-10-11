@@ -40,6 +40,7 @@ import {
  * handlePayment: () => void,
  * error: string|null,
  * eligibilityStatus: string|null,
+ * paymentStage?: string|null,
  * scanMode?: boolean
  * }} CartDetailsStepProps */
 
@@ -60,6 +61,7 @@ export default function CartDetailsStep(
     error,
     eligibilityStatus,
     scanMode = false,
+    paymentStage,
   },
 ) {
   return (
@@ -80,6 +82,11 @@ export default function CartDetailsStep(
       </div>
 
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+        {paymentStage && (
+          <Alert severity="info" role="status">
+            {paymentStage}
+          </Alert>
+        )}
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {error}

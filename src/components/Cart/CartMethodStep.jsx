@@ -38,6 +38,7 @@ export default function CartMethodStep({
   scanAvailable,
   paymentMode,
   setPaymentMode,
+  topSlot = null,
 }) {
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
@@ -60,6 +61,7 @@ export default function CartMethodStep({
         </button>
       </div>
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+        {topSlot}
         {scanAvailable && (
           <fieldset className="checkoutPaymentMode">
             <legend>Pay using</legend>

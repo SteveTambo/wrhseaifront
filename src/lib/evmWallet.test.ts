@@ -1,0 +1,189 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sendAtomicBatch, waitUntilWalletIdle } from "./evmWallet";
+
+const account = "0x1111111111111111111111111111111111111111";
+const intent = {
+  chainId: 8453,
+  tokenIdentifier: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  transfers: [
+    {
+      to: "0x2222222222222222222222222222222222222222",
+      amountUnits: "5000000",
+    },
+    { to: "0x3333333333333333333333333333333333333333", amountUnits: "800000" },
+    { to: "0x4444444444444444444444444444444444444444", amountUnits: "80000" },
+  ],
+} as never;
+const legs = [0, 1, 2];
+const supported = { "0x2105": { atomic: { status: "supported" } } };
+
+function wallet(handlers: Record<string, (params?: unknown[]) => unknown>) {
+  const calls: Array<{ method: string; params?: unknown[] }> = [];
+  return {
+    calls,
+    request: vi.fn(
+      async ({ method, params }: { method: string; params?: unknown[] }) => {
+        calls.push({ method, params });
+        const handler = handlers[method];
+        if (!handler)
+          throw Object.assign(new Error("unsupported"), { code: 4200 });
+        return handler(params);
+      },
+    ),
+  };
+}
+
+describe("atomic batch (EIP-5792)", () => {
+  it("uses separate transfers when the wallet has no batching", async () => {
+    const rpc = wallet({});
+    const sent = vi.fn();
+    expect(
+      await sendAtomicBatch(rpc, intent, legs, account, vi.fn(), sent),
+    ).toBeNull();
+    expect(rpc.calls.map((call) => call.method)).toEqual([
+      "wallet_getCapabilities",
+    ]);
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it("does not ask the buyer to upgrade their account", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => ({
+        "0x2105": { atomic: { status: "ready" } },
+      }),
+    });
+    expect(
+      await sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
+    ).toBeNull();
+    expect(rpc.calls.some((call) => call.method === "wallet_sendCalls")).toBe(
+      false,
+    );
+  });
+
+  it("sends every leg as one atomic batch and records the shared hash", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => ({ id: "batch-1" }),
+      wallet_getCallsStatus: () => ({
+        status: 200,
+        receipts: [{ transactionHash: "0xbatch" }],
+      }),
+    });
+    const sent = vi.fn();
+    const hashes = await sendAtomicBatch(
+      rpc,
+      intent,
+      legs,
+      account,
+      vi.fn(),
+      sent,
+    );
+    expect(hashes).toEqual(["0xbatch"]);
+    expect(sent.mock.calls).toEqual([
+      [0, "0xbatch"],
+      [1, "0xbatch"],
+      [2, "0xbatch"],
+    ]);
+    const request = rpc.calls.find(
+      (call) => call.method === "wallet_sendCalls",
+    );
+    const batch = (request?.params?.[0] ?? {}) as {
+      atomicRequired: boolean;
+      chainId: string;
+      calls: Array<{ to: string; data: string }>;
+    };
+    expect(batch.atomicRequired).toBe(true);
+    expect(batch.chainId).toBe("0x2105");
+    expect(batch.calls).toHaveLength(3);
+    for (const call of batch.calls) {
+      expect(call.to).toBe("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913");
+      expect(call.data.startsWith("0xa9059cbb")).toBe(true); // ERC-20 transfer
+    }
+  });
+
+  it("never falls back after the buyer declines", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => {
+        throw Object.assign(new Error("rejected"), { code: 4001 });
+      },
+    });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
+    ).rejects.toThrow("rejected");
+  });
+
+  it("falls back when the wallet refuses atomic execution before submitting", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => {
+        throw Object.assign(new Error("atomic not supported"), { code: 5750 });
+      },
+    });
+    expect(
+      await sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
+    ).toBeNull();
+  });
+
+  it("reports a failed batch as unpaid", async () => {
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => "batch-2",
+      wallet_getCallsStatus: () => ({ status: 500 }),
+    });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn()),
+    ).rejects.toThrow(/Nothing was paid/);
+  });
+});
+
+describe("waiting for the wallet to be idle", () => {
+  let counts: { latest: number; pending: number };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    counts = { latest: 7, pending: 7 };
+    (window as unknown as { ethereum: unknown }).ethereum = {
+      request: async ({
+        method,
+        params,
+      }: {
+        method: string;
+        params: string[];
+      }) => {
+        if (method !== "eth_getTransactionCount")
+          throw new Error(`unexpected ${method}`);
+        return `0x${counts[params[1] as "latest" | "pending"].toString(16)}`;
+      },
+    };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete (window as unknown as { ethereum?: unknown }).ethereum;
+  });
+
+  it("returns at once when nothing is in flight", async () => {
+    await expect(waitUntilWalletIdle(account)).resolves.toBeUndefined();
+  });
+
+  it("waits for an unconfirmed transaction to mine before letting a payment start", async () => {
+    counts.pending = 8; // broadcast, answer lost, not yet mined
+    let done = false;
+    const idle = waitUntilWalletIdle(account).then(() => {
+      done = true;
+    });
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(done).toBe(false);
+    counts.latest = 8; // it mined
+    await vi.advanceTimersByTimeAsync(2000);
+    await idle;
+    expect(done).toBe(true);
+  });
+
+  it("gives up with a clear message if the transaction never mines", async () => {
+    counts.pending = 9;
+    const idle = waitUntilWalletIdle(account, 6000);
+    const assertion = expect(idle).rejects.toThrow(/still pending/);
+    await vi.advanceTimersByTimeAsync(10000);
+    await assertion;
+  });
+});

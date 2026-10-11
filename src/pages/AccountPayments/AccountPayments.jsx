@@ -20,6 +20,8 @@ import {
 import { failValidation } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
+import PaymentChains from "../../components/PaymentChains/PaymentChains";
+import { EVM_CHECKOUT_ENABLED } from "../../lib/evmFeature";
 
 // Keys are 32 random bytes as base64url (43 chars) today. Check a minimum
 // length and charset rather than an exact length, so a longer key format
@@ -336,6 +338,7 @@ const AccountPayments = () => {
             )}
           </button>
         </form>
+        {result && EVM_CHECKOUT_ENABLED && <PaymentChains />}
       </Box>
     </Box>
   );

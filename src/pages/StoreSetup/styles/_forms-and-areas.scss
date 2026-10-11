@@ -789,15 +789,136 @@
       gap: 20px;
     }
   }
+  // The workspace card border is drawn on every side, but the generic list
+  // rule removes the last row's bottom border, which clipped the final card
+  // in each group.
+  .storeSetupList li:last-child {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+  }
+  // Only shown when the form is stacked below the list.
+  // Beats ".storeSetupPanelHeader > div" (which makes the text block grow),
+  // so the count chip keeps its natural width beside the text.
+  .storeSetupPanelHeader .storeCategoryHeaderMeta {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .storeCategoryJump {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-paper);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+  }
+  @media (max-width: 800px) {
+    .storeCategoryJump {
+      display: inline-flex;
+    }
+  }
+  // Phone layout: a category is a compact two-line row, not a stack of
+  // full-width controls. Line one is the thumbnail and name with Delete at the
+  // right; line two is the area picker and Edit image. The actions wrapper
+  // dissolves (display: contents) so each button can sit in that grid.
   @media (max-width: 560px) {
+    .storeSetupPanelHeader {
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .storeSetupPanelHeader .storeCategoryHeaderMeta {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
     .storeCategoryComposer {
-      padding: 20px 16px;
+      padding: 16px;
+    }
+    .storeCategoryComposerHeading {
+      margin-bottom: 14px;
+      p {
+        display: none;
+      }
+    }
+    .storeSetupAreaGroup + .storeSetupAreaGroup {
+      margin-top: 16px;
+    }
+    .storeSetupAreaGroupHeading {
+      margin-bottom: 8px;
     }
     .storeSetupList li {
-      padding: 14px;
+      padding: 12px;
+    }
+    .storeSetupListItemRow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "main delete"
+        "edit edit";
+      align-items: center;
+      gap: 8px 10px;
+    }
+    .storeSetupListItemRow:has(.storeSetupAreaSelect) {
+      grid-template-areas:
+        "main delete"
+        "area edit";
+    }
+    .storeSetupListItemMain {
+      grid-area: main;
+      flex-basis: auto;
     }
     .storeSetupRowActions {
-      gap: 8px;
+      display: contents;
+    }
+    // Scoped to the row: the add form reuses the area select and must not
+    // pick up these grid placements.
+    .storeSetupListItemRow .storeSetupDeleteBtn {
+      grid-area: delete;
+      justify-self: end;
+    }
+    .storeSetupListItemRow .storeSetupAreaSelect {
+      grid-area: area;
+      width: 100%;
+    }
+    .storeSetupListItemRow .storeSetupEditImageBtn {
+      grid-area: edit;
+      justify-self: start;
+    }
+    .storeSetupListItemRow:has(.storeSetupAreaSelect) .storeSetupEditImageBtn {
+      justify-self: end;
+    }
+    .storeSetupListItemRow .storeSetupAreaSaving {
+      grid-column: 1 / -1;
+    }
+    // A short, quiet note instead of a tall empty card.
+    .storeCategoryEmpty {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      text-align: left;
+      > .MuiSvgIcon-root.MuiSvgIcon-root {
+        grid-row: 1 / span 2;
+        padding: 10px;
+        border-radius: 12px;
+        font-size: 22px;
+        box-shadow: none;
+      }
+      h3 {
+        margin: 0 0 2px;
+        font-size: 15px;
+      }
     }
     .MuiInputBase-input {
       font-size: 16px;

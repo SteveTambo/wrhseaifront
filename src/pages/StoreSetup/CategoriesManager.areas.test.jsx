@@ -281,4 +281,28 @@ describe("CategoriesManager — refined editor", () => {
       ).toBeInTheDocument(),
     );
   });
+
+  it("offers a jump link to the add form, which the form's id matches", async () => {
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+
+    const jump = within(categoriesPanel()).getByRole("link", {
+      name: "Add category",
+    });
+    expect(jump).toHaveAttribute("href", "#add-category");
+    expect(categoriesPanel().querySelector("#add-category")).not.toBeNull();
+    // Sub-categories have their own, so the two never share an id.
+    expect(document.querySelectorAll("#add-category")).toHaveLength(1);
+  });
+
+  it("marks each row's Delete so the phone layout can place it", async () => {
+    render(<CategoriesManager />);
+    await waitFor(() => group("Events"));
+
+    for (const button of within(categoriesPanel()).getAllByRole("button", {
+      name: "Delete",
+    })) {
+      expect(button).toHaveClass("storeSetupDeleteBtn");
+    }
+  });
 });

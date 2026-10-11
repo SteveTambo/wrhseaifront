@@ -15,6 +15,12 @@ export type EvmWallet = {
 // offers chains a merchant has enabled; this is a second, client-side guard.
 export const SUPPORTED_EVM_CHAIN_IDS = [8453, 137, 84532, 80002, 31337, 31338];
 const PHANTOM_RDNS = "app.phantom";
+const NETWORK_NAMES: Record<number, string> = {
+  8453: "Base",
+  137: "Polygon",
+  84532: "Base Sepolia",
+  80002: "Polygon Amoy",
+};
 
 const LOCAL_WALLET_ID = "local-test";
 const localWalletEnabled = () =>
@@ -342,7 +348,8 @@ export async function sendEvmTransfers(
   onStage: (stage: string) => void,
   onSent: (index: number, hash: string) => void,
 ) {
-  const { BrowserProvider, Contract, parseUnits } = await import("ethers");
+  const { BrowserProvider, Contract, formatUnits, parseUnits } =
+    await import("ethers");
   const provider = new BrowserProvider(injected());
   const signer = await provider.getSigner();
   const account = await signer.getAddress();
@@ -362,6 +369,29 @@ export async function sendEvmTransfers(
   if (Date.parse(intent.expiresAt) <= Date.now())
     throw new Error(
       "This payment intent has expired. Recheck it before starting another payment.",
+    );
+  // Say so plainly before the wallet shows a failed gas estimate: no USDC is the usual cause.
+  const reader = new Contract(
+    intent.tokenIdentifier,
+    ["function balanceOf(address) view returns (uint256)"],
+    provider,
+  );
+  const owed = legs.reduce(
+    (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
+    0n,
+  );
+  const [usdc, gas] = await Promise.all([
+    reader.balanceOf(account) as Promise<bigint>,
+    provider.getBalance(account),
+  ]);
+  const place = NETWORK_NAMES[intent.chainId] || "this network";
+  if (usdc < owed)
+    throw new Error(
+      `Your wallet has ${formatUnits(usdc, 6)} USDC on ${place} but this payment needs ${formatUnits(owed, 6)}. Test USDC for ${place} is free at faucet.circle.com.`,
+    );
+  if (gas === 0n)
+    throw new Error(
+      `Your wallet has no gas on ${place}. Get a little free test ETH or POL for it from a faucet, then try again.`,
     );
   if (legs.length > 1) {
     const batched = await sendAtomicBatch(

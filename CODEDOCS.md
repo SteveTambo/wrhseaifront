@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Generated 2026-10-08 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+Generated 2026-10-11 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -359,6 +359,15 @@ mailing list (`lib/newsletter.ts`) and operator awards in BigB. A claim
 converts points to HBX through IVANA's rewards service
 (`IVANA_REWARDS_URL`, `IVANA_REWARDS_SERVICE_KEY`); claims are keyed by
 signature and claim ID so a retry can't pay twice.
+
+##### Paying on another chain (EVM)
+
+Solana stays the default and its flow is not touched. A buyer on an EVM network (Base, Polygon, or their test networks Base Sepolia and Polygon Amoy) pays USDC only: one ERC-20 transfer per settlement leg (merchant, each supplier, VAT, platform fee), checked by IVANA from the token's own `Transfer` events. There is no custom contract, and HBX is Solana-only.
+
+- The checkout snapshot and the order record the chain (`paymentChain`, default `solana`), so old rows and the previous API version stay correct. A durable `EvmCheckoutAttempt` row, keyed by the client's idempotency key, lets a lost response retry the same attempt.
+- A chain is offered for a product's merchants only when each has saved an EVM receiving address (one `0x` address serves every EVM chain) and the chain is ready on IVANA. Consignment items additionally need the supplier's EVM wallet.
+- Legs are separate transactions unless the wallet batches them (EIP-5792), so a buyer can stop part-way. IVANA reports which legs are paid; a part-paid or late intent becomes `underpaid`, is never replaceable, and appears on the merchant's Wallets & mints page for a refund. Only an intent with nothing on chain, past its expiry at the chain's configured finality, is `expired` and safe to replace.
+- Completed EVM payments are also written into IVANA's payment, VAT and supplier-payout tables with `chain = evm:<chainId>`, which is what the merchant dashboard's Chain column shows.
 
 #### Background work in the API
 
@@ -737,6 +746,14 @@ whether `KEEP_DB_WARM` is set.
 
 Rotate it (section 6), then check Sentry and Render logs for misuse from the
 time of the leak.
+
+##### EVM payments and the devnet deployment
+
+- **Network.** There are no live stores and no registered company, so the whole deployment runs on Solana devnet and EVM test networks. The storefront's `VITE_SOLANA_CLUSTER`, RPC and USDC/HBX mints (`.env.production`, checked by `scripts/validate-env.mjs`) and IVANA's `SOLANA_RPC_URL`, `USDC_MINT_ADDRESS` and `HBX_MINT_ADDRESS` on Render must all name the same network. The previous mainnet values are kept as comments in `.env.production`. A new RPC host must also be added to the Content Security Policy (`src/lib/securityHeaders.js` and `public/_headers`), or the browser silently blocks it: the navbar balance stays blank and checkout cannot reach the cluster.
+- **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per chain. Use `"finality":"sequencer"` on test networks: with `finalized` a payment waits many minutes for the finalized block and a 15-minute quote can expire first. The engine starts only when this is set; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
+- **RPC limits.** Public RPCs cap `eth_getLogs` ranges (Base Sepolia's allows 200 blocks; some free plans allow far more but others refuse). The engine queries in chunks and halves the chunk on a range error. A dead RPC host shows as `getaddrinfo ENOTFOUND` in the log.
+- **Test funds.** A payer needs the network's test USDC (Circle's faucet) and a little gas (ETH or POL) on the same network; the checkout checks both before sending and says which is missing.
+- **Render hides current values.** Updating a variable replaces only that key, and the old value cannot be read back, so keep the previous value somewhere before changing a mainnet RPC.
 
 #### 6. Secrets and rotation
 
@@ -1159,6 +1176,16 @@ configured") are not retried because they cannot fix themselves.
 Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
 deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
 Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
+
+##### EVM checkout rules
+
+EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app makes no EVM request and shows no EVM UI.
+
+- **Who sees the network picker.** `showChainPicker` (`src/lib/evmFeature.ts`): only when the merchant accepts an EVM chain and the connected Solana wallet is Phantom, or the buyer is already on an EVM chain so they can switch back. Solflare, the mobile wallet and scan-to-pay stay Solana-only. Only Phantom is offered for EVM, and HBX is hidden on any EVM chain.
+- **Connecting.** Choosing a chain connects Phantom's EVM account first, then switches its network, then polls `eth_chainId` and compares it as a number (wallets spell the id differently). A switch made before the site is connected is ignored by Phantom. After a reload the already-approved account is restored without a popup (`restoreEvmAccount`), and the network is re-verified when the buyer presses Pay.
+- **Progress.** `useEvmPaymentFlow` reports the same stages as the Solana flow (preparing, wallet, confirming, verifying) so `CartProcessingStep` shows the same animated screen; the flow's own wording is the detail line (for example "Confirm payment 2 of 3 in your wallet").
+- **Saved attempt.** The attempt is kept in browser storage until the order is saved. A quote that has timed out, with nothing sent from this browser and no leg paid on chain, is discarded and replaced; if any transfer was sent, it is kept and the chain is checked instead, so a leg is never paid twice.
+- **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
 
 #### Checkout success, receipts and tickets
 

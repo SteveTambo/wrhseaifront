@@ -34,7 +34,9 @@
     "test:e2e:install": "playwright install chromium",
     "postinstall": "node scripts/patch-braces.mjs",
     "patch:dependencies": "node scripts/patch-braces.mjs",
-    "check:type-suppressions": "node scripts/check-type-suppressions.mjs"
+    "check:type-suppressions": "node scripts/check-type-suppressions.mjs",
+    "dev:multichain": "node scripts/local-multichain.mjs",
+    "test:multichain": "playwright test --config playwright.multichain.config.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -66,6 +68,7 @@
     "buffer": "^6.0.3",
     "compression": "^1.8.1",
     "dotenv": "^17.4.2",
+    "ethers": "6.15.0",
     "express": "^5.1.0",
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",

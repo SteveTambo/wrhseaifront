@@ -4,7 +4,7 @@ import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
 import { formatUsdc } from "./money";
-import { buildSolscanTxUrl } from "./solanaCluster";
+import { buildPaymentExplorerUrl } from "./paymentExplorer";
 
 // Public site for ticket QR links. window.location.origin would be
 // localhost in dev and https://localhost in the Android app, neither of
@@ -160,7 +160,7 @@ export async function buildReceiptPdf(order) {
   row("Subtotal", `$${formatUsdc(totals.subtotal)}`);
   row("VAT (16%)", `$${formatUsdc(totals.vat)}`);
   row("Transaction fee (1.6%)", `$${formatUsdc(totals.fee)}`);
-  row("Total", `$${formatUsdc(totals.total)} USDC`, true);
+  row("Total", `$${formatUsdc(totals.total)} ${method}`, true);
   row("Total paid", `${formatUsdc(paidAmountForOrder(order))} ${method}`, true);
 
   if (sig) {
@@ -169,7 +169,8 @@ export async function buildReceiptPdf(order) {
     doc.setFontSize(9);
     doc.text(`Transaction signature: ${sig}`, left, y);
     y += 5;
-    doc.text(buildSolscanTxUrl(sig), left, y);
+    const explorerUrl = buildPaymentExplorerUrl(sig, order.paymentChain);
+    if (explorerUrl) doc.text(explorerUrl, left, y);
   }
 
   // Collection QR. The merchant scans it at the stall to mark the order

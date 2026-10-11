@@ -161,37 +161,49 @@ export async function connectEvmWallet(
   if (wallet) selected = wallet.provider;
   const provider = injected();
   const chainId = `0x${chain.chainId!.toString(16)}`;
-  try {
-    await provider.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId }],
-    });
-  } catch (error) {
-    if ((error as { code?: number }).code !== 4902) throw error;
-    await provider.request({
-      method: "wallet_addEthereumChain",
-      params: [
-        {
-          chainId,
-          chainName: chain.name,
-          nativeCurrency: chain.nativeCurrency ?? {
-            name: "Ether",
-            symbol: "ETH",
-            decimals: 18,
-          },
-          rpcUrls: [chain.rpcUrl],
-          ...(chain.explorerUrl
-            ? { blockExplorerUrls: [chain.explorerUrl] }
-            : {}),
-        },
-      ],
-    });
-  }
+  // Connect first: Phantom ignores a network switch until the site has been approved.
   const accounts = await provider.request({ method: "eth_requestAccounts" });
   if (!Array.isArray(accounts) || !/^0x[0-9a-fA-F]{40}$/.test(accounts[0]))
     throw new Error("No EVM wallet account was returned.");
-  if ((await provider.request({ method: "eth_chainId" })) !== chainId)
-    throw new Error("Your wallet is on a different network.");
+  if ((await provider.request({ method: "eth_chainId" })) !== chainId) {
+    try {
+      await provider.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId }],
+      });
+    } catch (error) {
+      if ((error as { code?: number }).code !== 4902) throw error;
+      await provider.request({
+        method: "wallet_addEthereumChain",
+        params: [
+          {
+            chainId,
+            chainName: chain.name,
+            nativeCurrency: chain.nativeCurrency ?? {
+              name: "Ether",
+              symbol: "ETH",
+              decimals: 18,
+            },
+            rpcUrls: [chain.rpcUrl],
+            ...(chain.explorerUrl
+              ? { blockExplorerUrls: [chain.explorerUrl] }
+              : {}),
+          },
+        ],
+      });
+    }
+    // The wallet reports its new network a moment after the switch is approved.
+    for (let attempt = 0; attempt < 10; attempt++) {
+      if ((await provider.request({ method: "eth_chainId" })) === chainId)
+        return accounts[0] as string;
+      await sleep(250);
+    }
+    throw new Error(
+      chain.testnet
+        ? `Switch your wallet to ${chain.name}. In Phantom, turn on Testnet Mode (Settings, Developer Settings), then try again.`
+        : `Switch your wallet to ${chain.name} and try again.`,
+    );
+  }
   return accounts[0] as string;
 }
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

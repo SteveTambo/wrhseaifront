@@ -162,6 +162,45 @@ function localTestProvider(): InjectedProvider {
  * The account a wallet has already approved for this site, without opening any popup. Used to
  * restore the connection after a reload.
  */
+/** A failure before anything was sent to the wallet: no money can have moved. */
+export class NothingSentError extends Error {
+  readonly notSent = true;
+}
+
+/**
+ * Throws, with a plain message, unless `account` holds `neededUnits` of the chain's USDC and
+ * some gas. Read through the buyer's own wallet, so it needs no extra network access. Checkout
+ * runs it first, before a quote is requested or anything is shown as sent.
+ */
+export async function checkEvmFunds(
+  chain: { chainId?: number; tokenIdentifier?: string; name?: string },
+  account: string,
+  neededUnits: bigint,
+) {
+  const { BrowserProvider, Contract, formatUnits } = await import("ethers");
+  if (!chain.tokenIdentifier) return;
+  const provider = new BrowserProvider(injected());
+  const reader = new Contract(
+    chain.tokenIdentifier,
+    ["function balanceOf(address) view returns (uint256)"],
+    provider,
+  );
+  const [usdc, gas] = await Promise.all([
+    reader.balanceOf(account) as Promise<bigint>,
+    provider.getBalance(account),
+  ]);
+  const place =
+    chain.name || NETWORK_NAMES[chain.chainId || 0] || "this network";
+  if (usdc < neededUnits)
+    throw new NothingSentError(
+      `Your wallet has ${formatUnits(usdc, 6)} USDC on ${place} but this payment needs ${formatUnits(neededUnits, 6)}. Test USDC for ${place} is free at faucet.circle.com.`,
+    );
+  if (gas === 0n)
+    throw new NothingSentError(
+      `Your wallet has no gas on ${place}. Get a little free test ETH or POL for it from a faucet, then try again.`,
+    );
+}
+
 export async function restoreEvmAccount(wallet: EvmWallet) {
   selected = wallet.provider;
   const accounts = await wallet.provider.request({ method: "eth_accounts" });
@@ -391,8 +430,7 @@ export async function sendEvmTransfers(
   onSent: (index: number, hash: string) => void,
   batch?: BatchRecord,
 ) {
-  const { BrowserProvider, Contract, formatUnits, parseUnits } =
-    await import("ethers");
+  const { BrowserProvider, Contract, parseUnits } = await import("ethers");
   const provider = new BrowserProvider(injected());
   const signer = await provider.getSigner();
   const account = await signer.getAddress();
@@ -406,11 +444,11 @@ export async function sendEvmTransfers(
     total !== BigInt(intent.amountUnits) ||
     total !== parseUnits(intent.breakdown.total.toFixed(6), 6)
   )
-    throw new Error(
+    throw new NothingSentError(
       "Wallet, network or payment terms changed. Reconnect the original account before continuing.",
     );
   if (Date.parse(intent.expiresAt) <= Date.now())
-    throw new Error(
+    throw new NothingSentError(
       "This payment intent has expired. Recheck it before starting another payment.",
     );
   // A batch already requested from this browser is followed, not paid again (and its USDC may
@@ -427,29 +465,16 @@ export async function sendEvmTransfers(
     );
     if (followed) return followed;
   }
-  // Say so plainly before the wallet shows a failed gas estimate: no USDC is the usual cause.
-  const reader = new Contract(
-    intent.tokenIdentifier,
-    ["function balanceOf(address) view returns (uint256)"],
-    provider,
+  // Checked again here (checkout also checks before asking for a quote), because the
+  // wallet may have been spent from since.
+  await checkEvmFunds(
+    { chainId: intent.chainId, tokenIdentifier: intent.tokenIdentifier },
+    account,
+    legs.reduce(
+      (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
+      0n,
+    ),
   );
-  const owed = legs.reduce(
-    (sum, index) => sum + BigInt(intent.transfers[index].amountUnits),
-    0n,
-  );
-  const [usdc, gas] = await Promise.all([
-    reader.balanceOf(account) as Promise<bigint>,
-    provider.getBalance(account),
-  ]);
-  const place = NETWORK_NAMES[intent.chainId] || "this network";
-  if (usdc < owed)
-    throw new Error(
-      `Your wallet has ${formatUnits(usdc, 6)} USDC on ${place} but this payment needs ${formatUnits(owed, 6)}. Test USDC for ${place} is free at faucet.circle.com.`,
-    );
-  if (gas === 0n)
-    throw new Error(
-      `Your wallet has no gas on ${place}. Get a little free test ETH or POL for it from a faucet, then try again.`,
-    );
   if (legs.length > 1) {
     const batched = await sendAtomicBatch(
       injected(),

@@ -15,6 +15,8 @@ import {
   SCAN_SNIPPET,
   KEY_STEPS,
   SAFEGUARDS,
+  CHAIN_STEPS,
+  CHAIN_CHIPS,
   DASHBOARD_POINTS,
 } from "./IvanaGraphics";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
@@ -31,7 +33,7 @@ function WhatIsIvana() {
   useDocumentMeta({
     title: "What is IVANA",
     description:
-      "IVANA is the non-custodial Solana payments engine behind WRHSE checkout. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+      "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
     path: "/what-is-ivana",
   });
 
@@ -142,7 +144,7 @@ function WhatIsIvana() {
               <span className="wiwWalletChip">USDC</span>
               <span className="wiwWalletChip">USDT</span>
               <span className="wiwWalletChip">$HBX</span>
-              <span className="wiwWalletChip">Solana mainnet</span>
+              <span className="wiwWalletChip">Solana</span>
             </Reveal>
           </div>
 
@@ -237,6 +239,66 @@ function WhatIsIvana() {
           <pre className="wivCode">
             <code>{SCAN_SNIPPET}</code>
           </pre>
+        </Reveal>
+      </section>
+
+      {/* -------------------------------------------------- More networks */}
+      <section className="wiwSection wiwSection--door" id="networks">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">More networks</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Solana first. <span>Base and Polygon too.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              Buyers who use Phantom can also pay in USDC on Base or Polygon.
+              The merchant adds one 0x address in the IVANA dashboard, and the
+              same address receives on every one of those networks. The payment
+              is still split at checkout and paid straight to each party, and
+              IVANA still holds nothing.
+            </p>
+          </Reveal>
+          <Reveal className="wiwLead" delay={220}>
+            <p>
+              The difference is the number of approvals. On Solana the whole
+              split is one transaction and one signature. On Base and Polygon
+              each share is its own transfer, so most wallets ask once per
+              share. That is why Solana stays the default.
+            </p>
+          </Reveal>
+          <Reveal className="wiwWalletRow" delay={300}>
+            {CHAIN_CHIPS.map((chip) => (
+              <span className="wiwWalletChip" key={chip}>
+                {chip}
+              </span>
+            ))}
+          </Reveal>
+        </div>
+
+        <ol className="wiwDoorSteps">
+          {CHAIN_STEPS.map((step, i) => (
+            <Reveal
+              as="li"
+              key={step.title}
+              className="wiwDoorStep"
+              delay={120 + i * 70}
+            >
+              <span className="wiwDoorNum" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+
+        <Reveal className="wiwFeeNote" delay={200}>
+          <p>
+            WRHSE runs on test networks for now (Solana devnet, Base Sepolia and
+            Polygon Amoy), so no real money moves.
+          </p>
         </Reveal>
       </section>
 

@@ -331,7 +331,10 @@ export default function useEvmPaymentFlow() {
           // A wallet can broadcast and then fail to answer. Unless the buyer simply
           // declined, look at the chain before letting them try again.
           const code = (error as { code?: number | string })?.code;
-          if (code !== 4001 && code !== "ACTION_REJECTED") {
+          // Only something that reached the wallet can have been paid.
+          const nothingSent =
+            (error as { notSent?: boolean })?.notSent === true;
+          if (!nothingSent && code !== 4001 && code !== "ACTION_REJECTED") {
             setStage("Checking whether your payment went through");
             for (let count = 0; count < 5; count++) {
               await new Promise((resolve) => setTimeout(resolve, 2000));

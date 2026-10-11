@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     id: "confirming",
-    label: "Confirming on Solana",
+    label: "Confirming on {network}",
     hint: "Your payment was sent. This usually takes a few seconds.",
   },
   {
@@ -32,6 +32,8 @@ const HEADLINES = {
 
 /** @param {{
  * stage: "preparing"|"wallet"|"confirming"|"verifying",
+ * network?: string,
+ * detail?: string|null,
  * total: number,
  * paymentMethod: "USDC"|"HBX",
  * hbxTotal?: number|null,
@@ -41,12 +43,16 @@ export default function CartProcessingStep({
   total,
   paymentMethod,
   hbxTotal = null,
+  network = "Solana",
+  detail = null,
 }) {
   const activeIndex = STEPS.findIndex((step) => step.id === stage);
+  // On EVM networks the flow also says which transfer it is on ("Confirm payment 2 of 3").
   const hint =
-    activeIndex >= 0
+    detail ||
+    (activeIndex >= 0
       ? STEPS[activeIndex].hint
-      : "Setting up your order. This takes a moment.";
+      : "Setting up your order. This takes a moment.");
   // After the wallet has signed, the money may already be moving.
   const sent = activeIndex >= 1;
   return (
@@ -95,7 +101,9 @@ export default function CartProcessingStep({
                     <span className="processingStep__dot" />
                   )}
                 </span>
-                <span className="processingStep__label">{step.label}</span>
+                <span className="processingStep__label">
+                  {step.label.replace("{network}", network)}
+                </span>
                 <span className="srOnly">
                   {state === "done"
                     ? " (done)"

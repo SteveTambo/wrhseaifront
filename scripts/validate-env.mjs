@@ -68,24 +68,42 @@ const cluster = String(process.env.VITE_SOLANA_CLUSTER || "")
 const rpc = String(process.env.VITE_SOLANA_RPC || "").trim();
 const mint = String(process.env.VITE_USDC_MINT_ADDRESS || "").trim();
 const mainnetMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const devnetMint = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 
-if (cluster !== "mainnet") {
+// The cluster, the RPC and the USDC mint must all name the same network, or the wallet and the
+// app disagree. Mainnet or devnet are both allowed (devnet is the test deployment).
+if (!["mainnet", "devnet"].includes(cluster)) {
   console.error(
-    `env validation (${envFile}): VITE_SOLANA_CLUSTER must be "mainnet".`,
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER must be "mainnet" or "devnet".`,
   );
   process.exit(1);
 }
 
-if (!rpc.startsWith("https://") || /devnet/i.test(rpc)) {
+if (!rpc.startsWith("https://")) {
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_RPC must be an HTTPS URL.`,
+  );
+  process.exit(1);
+}
+
+if (cluster === "mainnet" && /devnet|testnet/i.test(rpc)) {
   console.error(
     `env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires a mainnet HTTPS VITE_SOLANA_RPC URL.`,
   );
   process.exit(1);
 }
 
-if (mint !== mainnetMint) {
+if (cluster === "devnet" && /mainnet/i.test(rpc)) {
   console.error(
-    `env validation (${envFile}): VITE_SOLANA_CLUSTER=mainnet requires VITE_USDC_MINT_ADDRESS=${mainnetMint}.`,
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=devnet requires a devnet VITE_SOLANA_RPC URL.`,
+  );
+  process.exit(1);
+}
+
+const expectedMint = cluster === "mainnet" ? mainnetMint : devnetMint;
+if (mint !== expectedMint) {
+  console.error(
+    `env validation (${envFile}): VITE_SOLANA_CLUSTER=${cluster} requires VITE_USDC_MINT_ADDRESS=${expectedMint}.`,
   );
   process.exit(1);
 }

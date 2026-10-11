@@ -7,7 +7,9 @@ const limits = {
   // the largest chunk. Keep roughly 15% headroom so these limits catch drift.
   // (CSS grew about 12 KB when px became rem for desktop scaling: same rules,
   // longer numbers.)
-  jsTotal: 3.45 * 1024 * 1024,
+  // Raised from 3.45 MB on 2026-10-12 for EVM checkout: ethers is a ~260 KB chunk loaded
+  // only when a buyer pays on Base or Polygon, so first-page load is unchanged.
+  jsTotal: 3.8 * 1024 * 1024,
   cssTotal: 410 * 1024,
   largestJs: 550 * 1024,
 };

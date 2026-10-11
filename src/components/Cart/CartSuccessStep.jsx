@@ -13,7 +13,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
-import { buildSolscanTxUrl } from "../../lib/solanaCluster";
+import { buildPaymentExplorerUrl } from "../../lib/paymentExplorer";
 import { paidAmountForOrder } from "../../lib/orderTotals";
 import { formatHbx, formatUsdc } from "../../lib/money";
 
@@ -59,6 +59,10 @@ export default function CartSuccessStep({
   // From the cart, since tickets only come back once the order is saved.
   const includesTickets = Boolean(
     completedOrder?.items?.some((item) => item.eventStage),
+  );
+  const explorerUrl = buildPaymentExplorerUrl(
+    txSignature,
+    completedOrder?.paymentChain,
   );
   const doneButton = (className) => (
     <Button
@@ -136,7 +140,7 @@ export default function CartSuccessStep({
                   <dd className="paymentSuccessAmount">
                     {completedOrder.paymentMethod === "HBX"
                       ? `${formatHbx(paidAmountForOrder(completedOrder))} HBX`
-                      : `$${formatUsdc(paidAmountForOrder(completedOrder))} USDC`}
+                      : `$${formatUsdc(paidAmountForOrder(completedOrder))} ${completedOrder.paymentMethod || "USDC"}`}
                   </dd>
                 </div>
               )}
@@ -144,18 +148,25 @@ export default function CartSuccessStep({
                 <div className="paymentSuccessRow">
                   <dt>Transaction</dt>
                   <dd>
-                    <Link
-                      href={buildSolscanTxUrl(txSignature)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={txSignature}
-                      underline="hover"
-                      className="paymentSuccessTx"
-                    >
-                      {txSignature.slice(0, 6)}…{txSignature.slice(-6)}
-                      <OpenInNewIcon aria-hidden="true" />
-                      <span className="srOnly"> (opens Solscan)</span>
-                    </Link>
+                    {explorerUrl ? (
+                      <Link
+                        href={explorerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={txSignature}
+                        underline="hover"
+                        className="paymentSuccessTx"
+                      >
+                        {txSignature.slice(0, 6)}…{txSignature.slice(-6)}
+                        <OpenInNewIcon aria-hidden="true" />
+                        <span className="srOnly"> (opens block explorer)</span>
+                      </Link>
+                    ) : (
+                      <span title={txSignature}>
+                        {txSignature.slice(0, 6)}…{txSignature.slice(-6)} (local
+                        test)
+                      </span>
+                    )}
                   </dd>
                 </div>
               )}

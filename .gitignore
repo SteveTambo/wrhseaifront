@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 .wrangler
+.local/
+test-results-multichain/
 coverage
 
 # Editor directories and files

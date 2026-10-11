@@ -270,9 +270,18 @@ export async function sendAtomicBatch(
   account: string,
   onStage: (stage: string) => void,
   onSent: (index: number, hash: string) => void,
+  batch?: BatchRecord,
 ): Promise<string[] | null> {
   const { Interface } = await import("ethers");
   const chainId = `0x${intent.chainId.toString(16)}`;
+  // A batch was already requested from this browser: follow it, never send another.
+  if (batch?.saved) {
+    if (!batch.saved.id)
+      throw new Error(
+        "Your wallet may still be processing an earlier payment request. Do not pay again; it will be rechecked.",
+      );
+    return followBatch(rpc, batch.saved.id, legs, onStage, onSent);
+  }
   let atomic: unknown;
   try {
     const capabilities = (await rpc.request({
@@ -295,6 +304,7 @@ export async function sendAtomicBatch(
     ]),
   }));
   onStage("Confirm the payment in your wallet");
+  batch?.save({}); // before the request, so a lost answer is never paid twice
   let started: unknown;
   try {
     started = await rpc.request({
@@ -310,12 +320,33 @@ export async function sendAtomicBatch(
       ],
     });
   } catch (error) {
-    if (BATCH_UNSUPPORTED.includes(codeOf(error) ?? 0)) return null;
+    const code = codeOf(error) ?? 0;
+    // Refused or not supported: the wallet sent nothing, so the marker can go.
+    if (BATCH_UNSUPPORTED.includes(code) || code === 4001)
+      batch?.save(undefined);
+    if (BATCH_UNSUPPORTED.includes(code)) return null;
     throw error;
   }
   const id =
     typeof started === "string" ? started : (started as { id?: string })?.id;
   if (!id) throw new Error("Your wallet did not return a payment reference.");
+  batch?.save({ id });
+  return followBatch(rpc, id, legs, onStage, onSent);
+}
+
+export type BatchRecord = {
+  saved?: { id?: string };
+  save: (batch: { id?: string } | undefined) => void;
+};
+
+/** Polls a wallet batch until it settles or fails. */
+async function followBatch(
+  rpc: Rpc,
+  id: string,
+  legs: number[],
+  onStage: (stage: string) => void,
+  onSent: (index: number, hash: string) => void,
+): Promise<string[]> {
   onStage("Waiting for your payment to confirm");
   const deadline = Date.now() + 180000;
   while (Date.now() < deadline) {
@@ -358,6 +389,7 @@ export async function sendEvmTransfers(
   sent: Record<string, string>,
   onStage: (stage: string) => void,
   onSent: (index: number, hash: string) => void,
+  batch?: BatchRecord,
 ) {
   const { BrowserProvider, Contract, formatUnits, parseUnits } =
     await import("ethers");
@@ -381,6 +413,20 @@ export async function sendEvmTransfers(
     throw new Error(
       "This payment intent has expired. Recheck it before starting another payment.",
     );
+  // A batch already requested from this browser is followed, not paid again (and its USDC may
+  // already have left the wallet, so the balance check below would be wrong for it).
+  if (batch?.saved) {
+    const followed = await sendAtomicBatch(
+      injected(),
+      intent,
+      legs,
+      account,
+      onStage,
+      onSent,
+      batch,
+    );
+    if (followed) return followed;
+  }
   // Say so plainly before the wallet shows a failed gas estimate: no USDC is the usual cause.
   const reader = new Contract(
     intent.tokenIdentifier,
@@ -412,6 +458,7 @@ export async function sendEvmTransfers(
       account,
       onStage,
       onSent,
+      batch,
     );
     if (batched) return batched;
   }
@@ -423,15 +470,18 @@ export async function sendEvmTransfers(
   const hashes: string[] = [];
   for (const [position, index] of legs.entries()) {
     const leg = intent.transfers[index];
-    // Already submitted from this browser: wait for it instead of paying again.
+    // Already submitted from this browser: wait for it instead of paying again. A transfer
+    // that reverted moved no money, so that leg is paid again below.
     const earlier = sent[String(index)];
     if (earlier && (await provider.getTransaction(earlier))) {
       onStage(
         `Waiting for payment ${position + 1} of ${legs.length} to confirm`,
       );
-      await provider.waitForTransaction(earlier);
-      hashes.push(earlier);
-      continue;
+      const receipt = await provider.waitForTransaction(earlier);
+      if (receipt?.status !== 0) {
+        hashes.push(earlier);
+        continue;
+      }
     }
     // Refuse an account or network switch between legs.
     const [accounts, chain] = await Promise.all([

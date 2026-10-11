@@ -214,6 +214,34 @@ describe("EVM recovery", () => {
     expect(mocks.post).not.toHaveBeenCalled();
     expect(readEvmAttempt()?.key).toBe("old-attempt");
   });
+  it("a failure before anything reached the wallet is reported at once, never as a payment in flight", async () => {
+    mocks.status.mockResolvedValue({
+      success: false,
+      status: "pending",
+      safeToReplace: false,
+      legs: [{ paid: false }],
+    });
+    mocks.send.mockRejectedValue(
+      Object.assign(
+        new Error(
+          "Your wallet has 8.24 USDC on Base Sepolia but this payment needs 23.52.",
+        ),
+        { notSent: true },
+      ),
+    );
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    const stages = [];
+    const before = mocks.status.mock.calls.length;
+    await act(async () => {
+      const done = result.current.pay(props);
+      stages.push(result.current.stage);
+      await done;
+    });
+    expect(result.current.error).toMatch(/8.24 USDC/);
+    // No "checking whether it went through" polling: nothing was sent.
+    expect(mocks.status.mock.calls.length - before).toBeLessThanOrEqual(1);
+    expect(result.current.paymentStage).toBeNull();
+  });
   it("blocks another chain until the engine proves expiry", async () => {
     mocks.status.mockResolvedValue({
       success: false,

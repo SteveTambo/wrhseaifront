@@ -12,6 +12,7 @@ import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
 import { fetchCheckoutChains } from "../../api/multichainApi";
 import {
+  checkEvmFunds,
   connectEvmWallet,
   discoverEvmWallets,
   restoreEvmAccount,
@@ -374,7 +375,13 @@ const Cart = ({ onClose }) => {
   // while a payment is in flight.
   useBackButton(open, handleClose);
 
-  const handleNext = () => {
+  const evmFundsCheck = async () => {
+    const target = chains.find((chain) => chain.chain === paymentChain);
+    const total = paymentFlow.checkoutQuote?.total ?? totalAmount(products);
+    await checkEvmFunds(target, walletAddress, BigInt(Math.round(total * 1e6)));
+  };
+
+  const handleNext = async () => {
     if (!availablePaymentMethods.length) {
       paymentFlow.showError(
         "These products do not share an accepted payment currency. Remove one product before checkout.",
@@ -385,6 +392,17 @@ const Cart = ({ onClose }) => {
       paymentFlow.showError("Please connect your wallet first.");
       return;
     }
+    // On an EVM network, say now if the wallet cannot cover the total, before the buyer
+    // fills in delivery details. (A payment being resumed is checked per leg later.)
+    if (isEvm && !readEvmAttempt()) {
+      try {
+        await evmFundsCheck();
+      } catch (error) {
+        paymentFlow.showError(error.message);
+        return;
+      }
+    }
+    if (isEvm) paymentFlow.showError(null);
     setStep(STEP.DETAILS);
   };
 
@@ -396,13 +414,16 @@ const Cart = ({ onClose }) => {
       );
       return;
     }
-    if (isEvm && walletAddress) {
+    // A saved attempt being resumed may already have paid some legs; it is checked per leg later.
+    if (isEvm && walletAddress && !validateForm() && !readEvmAttempt()) {
       // Make sure the wallet is still on the chosen network (it may have been switched
-      // since connecting); this opens no popup when it already is.
+      // since connecting; no popup when it already is), then check it can pay, before a
+      // quote is requested or anything is shown as in progress.
       try {
         await connectEvmWallet(
           chains.find((chain) => chain.chain === paymentChain),
         );
+        await evmFundsCheck();
       } catch (error) {
         paymentFlow.showError(error.message);
         return;

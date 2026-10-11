@@ -82,6 +82,8 @@ function EntitySection({
     crypto.randomUUID(),
   );
 
+  // Anchor for the header's jump link, one per list on the page.
+  const composerId = itemLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const areaList = areas || [];
   const knownAreaIds = new Set(areaList.map((a) => a.id));
   const pickArea = areaList.length > 1;
@@ -190,6 +192,7 @@ function EntitySection({
           )}
           <button
             type="button"
+            className="storeSetupDeleteBtn"
             onClick={() => onDelete(item)}
             disabled={deletingId === item.id}
           >
@@ -223,10 +226,16 @@ function EntitySection({
           )}
         </div>
         {items !== null && (
-          <span className="storeCategoryCount">
-            {items.length}{" "}
-            {items.length === 1 ? itemLabel : label.toLowerCase()}
-          </span>
+          <div className="storeCategoryHeaderMeta">
+            <span className="storeCategoryCount">
+              {items.length}{" "}
+              {items.length === 1 ? itemLabel : label.toLowerCase()}
+            </span>
+            {/* On a phone the form sits below the whole list; this jumps to it. */}
+            <a className="storeCategoryJump" href={`#add-${composerId}`}>
+              Add {itemLabel}
+            </a>
+          </div>
         )}
       </div>
 
@@ -280,7 +289,7 @@ function EntitySection({
             <ul className="storeSetupList">{items.map(renderItem)}</ul>
           )}
         </div>
-        <div className="storeCategoryComposer">
+        <div className="storeCategoryComposer" id={`add-${composerId}`}>
           <div className="storeCategoryComposerHeading">
             <span className="storeEditorGraphic" aria-hidden="true">
               <AddCircleOutlineIcon />

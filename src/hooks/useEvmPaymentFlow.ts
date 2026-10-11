@@ -146,6 +146,7 @@ export default function useEvmPaymentFlow() {
       !attempt.intent ||
       Date.parse(attempt.intent.expiresAt) > Date.now() ||
       attempt.signature ||
+      attempt.batch ||
       Object.keys(attempt.sent || {}).length
     )
       return false;
@@ -317,6 +318,13 @@ export default function useEvmPaymentFlow() {
               attempt.sent = { ...attempt.sent, [index]: hash };
               attempt.signature ??= hash;
               saveEvmAttempt(attempt);
+            },
+            {
+              saved: attempt.batch,
+              save: (batch) => {
+                attempt.batch = batch;
+                saveEvmAttempt(attempt);
+              },
             },
           );
         } catch (error) {

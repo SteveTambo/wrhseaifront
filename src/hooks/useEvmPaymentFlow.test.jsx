@@ -156,6 +156,64 @@ describe("EVM recovery", () => {
     expect(result.current.completedOrder).toBeTruthy();
     expect(mocks.send).toHaveBeenCalledTimes(1);
   });
+  it("starts a fresh quote when the saved one ran out of time and nothing was sent from here", async () => {
+    const stale = {
+      ...intent,
+      expiresAt: new Date(Date.now() - 60000).toISOString(),
+    };
+    saveEvmAttempt({
+      key: "old-attempt",
+      fingerprint: "saved",
+      request: {},
+      intent: stale,
+    });
+    // The engine still says pending (its expiry waits on chain finality), with no leg paid.
+    mocks.status
+      .mockResolvedValueOnce({
+        success: false,
+        status: "pending",
+        safeToReplace: false,
+        legs: [{ paid: false }],
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        status: "pending",
+        safeToReplace: false,
+        legs: [{ paid: false }],
+      })
+      .mockResolvedValue(settled);
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+    await act(() => result.current.pay(props));
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(mocks.post.mock.calls[0][1].idempotencyKey).not.toBe("old-attempt");
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+  it("keeps a timed-out quote when a transfer was already sent for it", async () => {
+    const stale = {
+      ...intent,
+      expiresAt: new Date(Date.now() - 60000).toISOString(),
+    };
+    saveEvmAttempt({
+      key: "old-attempt",
+      fingerprint: "saved",
+      request: {},
+      intent: stale,
+      sent: { 0: "0xsent" },
+    });
+    mocks.status.mockResolvedValue({
+      success: false,
+      status: "pending",
+      safeToReplace: false,
+      legs: [{ paid: false }],
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+    await act(() => result.current.pay(props));
+    expect(mocks.status.mock.calls.length).toBeGreaterThan(1);
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(readEvmAttempt()?.key).toBe("old-attempt");
+  });
   it("blocks another chain until the engine proves expiry", async () => {
     mocks.status.mockResolvedValue({
       success: false,

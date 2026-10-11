@@ -158,6 +158,17 @@ function localTestProvider(): InjectedProvider {
     };
   }
 }
+/**
+ * The account a wallet has already approved for this site, without opening any popup. Used to
+ * restore the connection after a reload.
+ */
+export async function restoreEvmAccount(wallet: EvmWallet) {
+  selected = wallet.provider;
+  const accounts = await wallet.provider.request({ method: "eth_accounts" });
+  return Array.isArray(accounts) && /^0x[0-9a-fA-F]{40}$/.test(accounts[0])
+    ? (accounts[0] as string)
+    : null;
+}
 export async function connectEvmWallet(
   chain: PaymentChain,
   wallet?: EvmWallet,

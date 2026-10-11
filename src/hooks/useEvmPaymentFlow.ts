@@ -140,6 +140,23 @@ export default function useEvmPaymentFlow() {
     [dispatch],
   );
 
+  /** An attempt that has run out of time, with nothing sent from here and nothing paid on chain. */
+  const abandonable = async (attempt: EvmAttempt) => {
+    if (
+      !attempt.intent ||
+      Date.parse(attempt.intent.expiresAt) > Date.now() ||
+      attempt.signature ||
+      Object.keys(attempt.sent || {}).length
+    )
+      return false;
+    try {
+      const progress = await getEvmCheckoutStatus(attempt.intent);
+      return !progress.legs?.some((leg) => leg.paid);
+    } catch {
+      return false;
+    }
+  };
+
   const checkBeforeSwitch = async () => {
     if (busy.current) return false;
     const attempt = readEvmAttempt();
@@ -233,7 +250,14 @@ export default function useEvmPaymentFlow() {
         const state = await recover(attempt);
         if (state === "completed") return;
         if (state === "expired") attempt = null;
-        else if (attempt.fingerprint !== fingerprint) {
+        else if (await abandonable(attempt)) {
+          // Past its time, and this browser never sent anything for it: nothing can be
+          // in flight, so start a fresh quote instead of leaving the buyer stuck. The
+          // engine retires the old unpaid intent when the new one is created.
+          clearEvmAttempt();
+          setQuote(null);
+          attempt = null;
+        } else if (attempt.fingerprint !== fingerprint) {
           setError(
             "Your previous payment is still in progress. Keep its original cart, chain and wallet to finish it; do not start a new payment.",
           );

@@ -84,7 +84,7 @@ for (const ticket of [false, true]) {
     await page.getByRole("option", { name: chain.name }).click();
     await checkout
       .getByRole("button", {
-        name: /^Connect (wallet|Local test account)$/,
+        name: /^(Re)?connect (wallet|Local test account)$/i,
       })
       .click();
     await checkout.getByRole("button", { name: "Next", exact: true }).click();

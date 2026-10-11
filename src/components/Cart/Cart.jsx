@@ -11,7 +11,11 @@ import useBackButton from "../../hooks/useBackButton";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
 import { fetchCheckoutChains } from "../../api/multichainApi";
-import { connectEvmWallet, discoverEvmWallets } from "../../lib/evmWallet";
+import {
+  connectEvmWallet,
+  discoverEvmWallets,
+  restoreEvmAccount,
+} from "../../lib/evmWallet";
 import { readPendingPayment } from "../../lib/pendingPayment";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { EVM_CHECKOUT_ENABLED, showChainPicker } from "../../lib/evmFeature";
@@ -208,14 +212,19 @@ const Cart = ({ onClose }) => {
   useEffect(() => {
     if (!isEvm) return;
     let cancelled = false;
-    discoverEvmWallets().then((found) => {
+    discoverEvmWallets().then(async (found) => {
       // Phantom is the only wallet offered for EVM payments.
-      if (!cancelled)
-        setEvmWallets(
-          found.filter(
-            (wallet) => wallet.recommended || wallet.id === "local-test",
-          ),
-        );
+      const offered = found.filter(
+        (wallet) => wallet.recommended || wallet.id === "local-test",
+      );
+      if (cancelled) return;
+      setEvmWallets(offered);
+      // After a reload, pick up the account Phantom already approved (no popup).
+      if (offered[0]) {
+        const restored = await restoreEvmAccount(offered[0]).catch(() => null);
+        if (restored && !cancelled)
+          setEvmWalletAddress((current) => current || restored);
+      }
     });
     return () => {
       cancelled = true;
@@ -380,12 +389,24 @@ const Cart = ({ onClose }) => {
   };
 
   // Collects form state and hands off to usePaymentFlow.pay.
-  const handlePayment = () => {
+  const handlePayment = async () => {
     if (!isEvm && readEvmAttempt()) {
       solanaPaymentFlow.showError(
         "Resolve your previous EVM payment before starting another payment.",
       );
       return;
+    }
+    if (isEvm && walletAddress) {
+      // Make sure the wallet is still on the chosen network (it may have been switched
+      // since connecting); this opens no popup when it already is.
+      try {
+        await connectEvmWallet(
+          chains.find((chain) => chain.chain === paymentChain),
+        );
+      } catch (error) {
+        paymentFlow.showError(error.message);
+        return;
+      }
     }
     const validationError =
       paymentMode === "scan" || walletAddress ? validateForm() : null;
@@ -482,6 +503,8 @@ const Cart = ({ onClose }) => {
       solanaPaymentFlow.resumeScan();
     } else if (
       !scanAvailable &&
+      // A buyer on an EVM network connects that wallet on the next step.
+      !isEvm &&
       // A merchant that accepts EVM chains lets the buyer choose one before connecting.
       !evmAvailable &&
       (!getActiveProvider() || !walletAddress)

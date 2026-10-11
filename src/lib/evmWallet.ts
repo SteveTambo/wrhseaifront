@@ -165,7 +165,10 @@ export async function connectEvmWallet(
   const accounts = await provider.request({ method: "eth_requestAccounts" });
   if (!Array.isArray(accounts) || !/^0x[0-9a-fA-F]{40}$/.test(accounts[0]))
     throw new Error("No EVM wallet account was returned.");
-  if ((await provider.request({ method: "eth_chainId" })) !== chainId) {
+  // Wallets differ in how they spell the id (0x14a34, 0x14A34, 84532), so compare numbers.
+  const onChain = async () =>
+    Number(await provider.request({ method: "eth_chainId" })) === chain.chainId;
+  if (!(await onChain())) {
     try {
       await provider.request({
         method: "wallet_switchEthereumChain",
@@ -194,14 +197,12 @@ export async function connectEvmWallet(
     }
     // The wallet reports its new network a moment after the switch is approved.
     for (let attempt = 0; attempt < 10; attempt++) {
-      if ((await provider.request({ method: "eth_chainId" })) === chainId)
-        return accounts[0] as string;
+      if (await onChain()) return accounts[0] as string;
       await sleep(250);
     }
+    const reported = await provider.request({ method: "eth_chainId" });
     throw new Error(
-      chain.testnet
-        ? `Switch your wallet to ${chain.name}. In Phantom, turn on Testnet Mode (Settings, Developer Settings), then try again.`
-        : `Switch your wallet to ${chain.name} and try again.`,
+      `Your wallet is on network ${String(reported)}, not ${chain.name} (${chainId}). Switch to ${chain.name} in the wallet, then try again.`,
     );
   }
   return accounts[0] as string;

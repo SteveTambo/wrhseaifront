@@ -242,3 +242,73 @@ describe("connecting a wallet to a network", () => {
     vi.useRealTimers();
   });
 });
+
+describe("a wallet batch whose answer is lost", () => {
+  it("records the request before sending, and keeps the record if the answer never comes", async () => {
+    const saves: unknown[] = [];
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => {
+        throw new Error("connection lost");
+      },
+    });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn(), {
+        save: (b) => saves.push(b),
+      }),
+    ).rejects.toThrow(/connection lost/);
+    expect(saves).toEqual([{}]); // marker kept: the wallet may still send it
+  });
+
+  it("never sends a second batch while the first one's reference is unknown", async () => {
+    const rpc = wallet({ wallet_getCapabilities: () => supported });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn(), {
+        saved: {},
+        save: vi.fn(),
+      }),
+    ).rejects.toThrow(/earlier payment request/);
+    expect(rpc.calls.some((c) => c.method === "wallet_sendCalls")).toBe(false);
+  });
+
+  it("follows a saved batch reference instead of sending again", async () => {
+    const sent = vi.fn();
+    const rpc = wallet({
+      wallet_getCallsStatus: () => ({
+        status: 200,
+        receipts: [{ transactionHash: "0xbatch" }],
+      }),
+    });
+    const hashes = await sendAtomicBatch(
+      rpc,
+      intent,
+      legs,
+      account,
+      vi.fn(),
+      sent,
+      {
+        saved: { id: "batch-1" },
+        save: vi.fn(),
+      },
+    );
+    expect(hashes).toEqual(["0xbatch"]);
+    expect(rpc.calls.some((c) => c.method === "wallet_sendCalls")).toBe(false);
+    expect(sent).toHaveBeenCalledTimes(3);
+  });
+
+  it("clears the record when the buyer declines, since nothing was sent", async () => {
+    const saves: unknown[] = [];
+    const rpc = wallet({
+      wallet_getCapabilities: () => supported,
+      wallet_sendCalls: () => {
+        throw Object.assign(new Error("rejected"), { code: 4001 });
+      },
+    });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn(), {
+        save: (b) => saves.push(b),
+      }),
+    ).rejects.toThrow(/rejected/);
+    expect(saves).toEqual([{}, undefined]);
+  });
+});

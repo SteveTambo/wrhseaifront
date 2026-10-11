@@ -8,6 +8,12 @@ export type EvmAttempt = {
   signature?: string;
   /** Transfer hashes this browser has submitted, by leg index, so a retry never pays a leg twice. */
   sent?: Record<string, string>;
+  /**
+   * A wallet batch (EIP-5792) this browser asked for. Saved before the request goes to the
+   * wallet, then with its reference once known: if the answer is lost, a retry must follow the
+   * first batch instead of sending a second one.
+   */
+  batch?: { id?: string };
   unreadable?: boolean;
 };
 const KEY = "wrhse.multichain.checkout";

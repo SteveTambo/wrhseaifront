@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendAtomicBatch, waitUntilWalletIdle } from "./evmWallet";
+import {
+  connectEvmWallet,
+  sendAtomicBatch,
+  waitUntilWalletIdle,
+} from "./evmWallet";
 
 const account = "0x1111111111111111111111111111111111111111";
 const intent = {
@@ -185,5 +189,56 @@ describe("waiting for the wallet to be idle", () => {
     const assertion = expect(idle).rejects.toThrow(/still pending/);
     await vi.advanceTimersByTimeAsync(10000);
     await assertion;
+  });
+});
+
+describe("connecting a wallet to a network", () => {
+  const base = {
+    chainId: 84532,
+    name: "Base Sepolia",
+    rpcUrl: "https://sepolia.base.org",
+    testnet: true,
+  } as never;
+
+  it("connects first, then switches, and accepts any spelling of the chain id", async () => {
+    let current = "0x1";
+    const rpc = wallet({
+      eth_requestAccounts: () => [account],
+      wallet_switchEthereumChain: () => {
+        current = "0x14A34"; // upper-case hex, as some wallets report it
+        return null;
+      },
+      eth_chainId: () => current,
+    });
+    const found = await connectEvmWallet(base, {
+      id: "phantom",
+      name: "Phantom",
+      provider: rpc,
+    });
+    expect(found).toBe(account);
+    const order = rpc.calls.map((c) => c.method);
+    expect(order.indexOf("eth_requestAccounts")).toBeLessThan(
+      order.indexOf("wallet_switchEthereumChain"),
+    );
+  });
+
+  it("says which network the wallet is on when it will not switch", async () => {
+    vi.useFakeTimers();
+    const rpc = wallet({
+      eth_requestAccounts: () => [account],
+      wallet_switchEthereumChain: () => null,
+      eth_chainId: () => "0x1",
+    });
+    const result = connectEvmWallet(base, {
+      id: "phantom",
+      name: "Phantom",
+      provider: rpc,
+    });
+    const expectation = expect(result).rejects.toThrow(
+      /network 0x1, not Base Sepolia/,
+    );
+    await vi.advanceTimersByTimeAsync(5000);
+    await expectation;
+    vi.useRealTimers();
   });
 });

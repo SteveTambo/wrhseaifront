@@ -205,6 +205,7 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 - **Progress.** `useEvmPaymentFlow` reports the same stages as the Solana flow (preparing, wallet, confirming, verifying) so `CartProcessingStep` shows the same animated screen; the flow's own wording is the detail line (for example "Confirm payment 2 of 3 in your wallet").
 - **Saved attempt.** The attempt is kept in browser storage until the order is saved. A quote that has timed out, with nothing sent from this browser and no leg paid on chain, is discarded and replaced; if any transfer was sent, it is kept and the chain is checked instead, so a leg is never paid twice.
 - **Never pay twice.** A wallet batch is recorded in the saved attempt before the request goes to the wallet, and again with its reference; a retry follows that batch and never sends another. A saved transfer whose receipt reports a revert moved no money and is paid again.
+- **Funds first.** The wallet's USDC and gas are checked when the buyer presses Next on the network step and again before a quote is requested (`checkEvmFunds`, read through the wallet so no extra host is needed). A failure before anything reaches the wallet is a `NothingSentError` and is reported at once; only a failure after the wallet was asked may be treated as possibly broadcast.
 - **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
 
 ## Checkout success, receipts and tickets

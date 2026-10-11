@@ -331,6 +331,16 @@ every catalog read. The merchant's own lists (`fetchMyCategories`,
 `fetchMySubCategories`, `fetchMyProducts`) use the signed-in `/mine` routes,
 never the public lists, so they work whether or not the store is listed.
 
+The Categories tab (`CategoriesManager.jsx`) is laid out for a phone first. At
+560px and below a category is a compact two-line row: thumbnail and name with
+Delete at the right, then the area picker and Edit image. The actions wrapper
+uses `display: contents` so each button takes its own grid cell, and those
+placements are scoped to `.storeSetupListItemRow` because the add form reuses
+the same area select. A header "Add category" link jumps to the form, which
+otherwise sits below the whole list (`#add-category`, `#add-sub-category`); an
+empty area shows as a short note, not a tall card. The cards keep their
+bottom border (the generic list rule used to remove it from the last row).
+
 ## Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.

@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { couldBeSolanaAddress, isSolanaAddress } from "../../lib/solanaAddress";
 
 // The supplier's payout wallet on a consignment product. IVANA pays the supplier's share of
 // a Solana payment straight to it, so only a Solana address works here; EVM payouts are
 // mapped separately on IVANA's Wallets & mints page. Input that can't be part of a Solana
-// address (an 0x address, a stray character, too long) is refused as it is typed or pasted.
+// address (an 0x address, a stray character, too long) is shown with the reason and cannot be saved.
 /**
  * @param {{
  *   value: string,
@@ -13,25 +13,21 @@ import { couldBeSolanaAddress, isSolanaAddress } from "../../lib/solanaAddress";
  * }} props
  */
 export default function SupplierWalletField({ value, setField, hint }) {
-  const [rejected, setRejected] = useState("");
-
   /** @param {{ target: { value: string } }} e */
-  const handleChange = (e) => {
-    const next = e.target.value.trim();
-    if (!couldBeSolanaAddress(next)) {
-      setRejected(
-        /^0x/i.test(next)
-          ? "That's an EVM (0x) address. Only Solana wallet addresses are allowed here."
-          : "Only Solana wallet addresses are allowed: letters and digits without 0, O, I or l, up to 44 characters.",
-      );
-      return;
-    }
-    setRejected("");
-    setField("supplierWallet")({ target: { value: next } });
-  };
+  const handleChange = (e) =>
+    setField("supplierWallet")({ target: { value: e.target.value.trim() } });
 
-  // Below 32 characters it may simply be unfinished; from there it should be a real address.
-  const incomplete = value.length >= 32 && !rejected && !isSolanaAddress(value);
+  // What the merchant typed stays visible; a non-Solana address is explained here, and
+  // the form refuses to save it (ProductForm's submit check).
+  let problem = "";
+  if (!couldBeSolanaAddress(value)) {
+    problem = /^0x/i.test(value)
+      ? "That's an EVM (0x) address. Only Solana wallet addresses are allowed here."
+      : "Not a Solana address. Solana addresses use letters and digits without 0, O, I or l, up to 44 characters.";
+  } else if (value.length >= 32 && !isSolanaAddress(value)) {
+    // Below 32 characters it may simply be unfinished.
+    problem = "This is not a valid Solana address.";
+  }
 
   return (
     <div className="item">
@@ -61,22 +57,19 @@ export default function SupplierWalletField({ value, setField, hint }) {
       </label>
       <input
         id="supplierWallet"
+        className="supplierWalletInput"
         type="text"
         value={value}
         onChange={handleChange}
         aria-describedby="supplierWalletBadge supplierWalletHelp"
-        aria-invalid={Boolean(rejected || incomplete)}
+        aria-invalid={Boolean(problem)}
         autoComplete="off"
         spellCheck={false}
         required
       />
-      {rejected ? (
+      {problem ? (
         <span className="fieldError" id="supplierWalletHelp" role="alert">
-          {rejected}
-        </span>
-      ) : incomplete ? (
-        <span className="fieldError" id="supplierWalletHelp">
-          This is not a valid Solana address.
+          {problem}
         </span>
       ) : (
         <span className="fieldHint" id="supplierWalletHelp">

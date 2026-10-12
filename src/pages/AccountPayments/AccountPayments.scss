@@ -435,3 +435,16 @@
     padding: 15px 14px 10px;
   }
 }
+
+// The key card and the payment networks card, one above the other.
+.paymentsStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+
+  > .paymentsCard {
+    width: 100%;
+  }
+}

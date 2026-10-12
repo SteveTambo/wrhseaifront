@@ -1396,6 +1396,13 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
+  The supplier wallet (`SupplierWalletField`, used by both product layouts)
+  takes only a Solana address: IVANA pays the supplier's share of a Solana
+  payment straight to it, while EVM supplier payouts are mapped separately on
+  IVANA's Wallets & mints. Input that can't be part of a Solana address (an
+  `0x` address, a character base58 never uses, more than 44 characters) is
+  refused as typed or pasted (`src/lib/solanaAddress.ts`), and submit still
+  checks it with `PublicKey`.
   A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
@@ -2390,7 +2397,17 @@ the following:
   keep-alive ping (`lib/keepAlivePing.js`) hits `/health` to keep Render
   awake, not Neon.
 - The reconciler queries only while an intent is outstanding
-  (`lib/intentActivity.js`), then stops.
+  (`lib/intentActivity.js`), then stops. "Outstanding" must mean work this
+  timer will actually do: an unacknowledged settlement event counts only if
+  the WRHSE webhook still owes its delivery
+  (`countPendingSettlementWebhooks`). Counting every tenant's unread events
+  once kept the timer running every 2 minutes for 10 days, because one
+  tenant (`osx`) never reads its feed.
+- Clients that poll the settlement feed wake the database too. The WRHSE
+  API polls every 15 minutes when idle, and a second consumer polls
+  `ivana-dev`'s feed on its own 15-minute schedule; out of step, the two
+  wake Neon about every 7 minutes. Look at `api_request_logs` (requests per
+  10-minute window, by tenant) before blaming the server.
 - Request logs (`middleware/requestLog.js`) are pruned daily, not hourly.
 
 Before adding a timer, a poll or a health probe, check it against that

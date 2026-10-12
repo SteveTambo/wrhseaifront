@@ -436,7 +436,8 @@
   }
 }
 
-// The key card and the payment networks card, one above the other.
+// The key card and the payment networks card: side by side on a desktop, so the
+// page needs no long scroll; one above the other on smaller screens.
 .paymentsStack {
   display: flex;
   flex-direction: column;
@@ -446,5 +447,17 @@
 
   > .paymentsCard {
     width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+
+    > .paymentsCard {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
 }

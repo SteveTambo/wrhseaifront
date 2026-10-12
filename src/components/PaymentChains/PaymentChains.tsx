@@ -1,9 +1,62 @@
 import { useEffect, useState } from "react";
 import { Alert, Button } from "@mui/material";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import {
   fetchMerchantChains,
   type PaymentChain,
 } from "../../api/multichainApi";
+import "./PaymentChains.scss";
+
+// Simplified network marks, drawn here so nothing is fetched from a third party.
+function NetworkMark({ chain }: { chain: string }) {
+  if (chain === "solana")
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="pc-solana" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#9945ff" />
+            <stop offset="1" stopColor="#14f195" />
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="12" fill="#111" />
+        <g fill="url(#pc-solana)">
+          <path d="M13 12.5h16.5l-2.5 3H10.5z" />
+          <path d="M10.5 18.5H27l2.5 3H13z" />
+          <path d="M13 24.5h16.5l-2.5 3H10.5z" />
+        </g>
+      </svg>
+    );
+  if (/^evm:(8453|84532)$/.test(chain))
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#0052ff" />
+        <circle cx="20" cy="20" r="10" fill="#fff" />
+        <rect x="9" y="18.5" width="12" height="3" fill="#0052ff" />
+      </svg>
+    );
+  if (/^evm:(137|80002)$/.test(chain))
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#8247e5" />
+        <path
+          d="M16 14.5l-5 2.9v5.8l5 2.9 5-2.9v-2.6l3-1.7 3 1.7v3.5l-3 1.7-2.2-1.3v2.3l2.2 1.3 5-2.9v-5.8l-5-2.9-5 2.9v2.6l-3 1.7-3-1.7v-3.5l3-1.7 2.2 1.3v-2.3z"
+          fill="#fff"
+        />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#999" />
+    </svg>
+  );
+}
+
+const DETAIL: Record<string, string> = {
+  solana: "Default · USDC, USDT or $HBX · one approval",
+};
+const EVM_DETAIL = "USDC · Phantom buyers · one approval per share";
 
 export default function PaymentChains() {
   const dashboardUrl =
@@ -21,30 +74,72 @@ export default function PaymentChains() {
   useEffect(() => {
     load();
   }, []);
+  const needsAddress = chains.some(
+    (chain) => chain.chain !== "solana" && !(chain.ready && chain.enabled),
+  );
   return (
-    <section aria-label="Merchant payment networks">
-      <h2>Payment networks</h2>
-      <p>
-        Add one EVM address under Wallets &amp; mints in IVANA and buyers can
-        also pay you in USDC on the networks below. Your existing tenant key
-        connects it to WRHSE.
+    <section className="paymentNetworks" aria-label="Merchant payment networks">
+      <span className="paymentNetworksEyebrow">Payment networks</span>
+      <h2 className="paymentNetworksTitle">Where buyers can pay you</h2>
+      <p className="paymentNetworksLead">
+        Solana is always on. Add one EVM address (it starts with 0x) under
+        Wallets &amp; mints in IVANA and buyers using Phantom can also pay you
+        in USDC on Base and Polygon. Your tenant key already connects it to
+        WRHSE.
       </p>
       {error && (
-        <Alert severity="info">
+        <Alert severity="info" className="paymentNetworksAlert">
           Could not check network readiness.{" "}
-          <Button onClick={load}>Try again</Button>
+          <Button onClick={load} size="small">
+            Try again
+          </Button>
         </Alert>
       )}
-      {chains.map((chain) => (
-        <p key={chain.chain}>
-          <strong>{chain.name}</strong>:{" "}
-          {chain.ready && chain.enabled
-            ? "Ready for checkout"
-            : "Add your EVM address"}
-        </p>
-      ))}
-      <a href={dashboardUrl} target="_blank" rel="noopener noreferrer">
-        Open IVANA Wallets &amp; mints
+      {chains.length > 0 && (
+        <ul className="paymentNetworksList">
+          {chains.map((chain) => {
+            const ready = chain.ready && chain.enabled;
+            return (
+              <li key={chain.chain} className="paymentNetwork">
+                <span className="paymentNetworkMark">
+                  <NetworkMark chain={chain.chain} />
+                </span>
+                <span className="paymentNetworkText">
+                  <span className="paymentNetworkName">
+                    {chain.name}
+                    {chain.testnet && (
+                      <span className="paymentNetworkTag">Test network</span>
+                    )}
+                  </span>
+                  <span className="paymentNetworkDetail">
+                    {DETAIL[chain.chain] || EVM_DETAIL}
+                  </span>
+                </span>
+                <span
+                  className={`paymentNetworkStatus${ready ? " is-ready" : ""}`}
+                >
+                  {ready ? (
+                    <CheckRoundedIcon fontSize="inherit" />
+                  ) : (
+                    <ScheduleRoundedIcon fontSize="inherit" />
+                  )}
+                  {ready ? "Ready" : "Needs EVM address"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <a
+        className="paymentNetworksLink"
+        href={dashboardUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {needsAddress
+          ? "Add your EVM address in IVANA"
+          : "Open IVANA Wallets & mints"}
+        <OpenInNewRoundedIcon fontSize="inherit" />
       </a>
     </section>
   );

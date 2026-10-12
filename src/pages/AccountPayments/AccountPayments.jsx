@@ -105,241 +105,248 @@ const AccountPayments = () => {
 
   return (
     <Box className="authPage">
-      <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
-        <div className="paymentsHeader">
-          <span className="paymentsHeaderIcon">
-            <KeyOutlinedIcon />
-          </span>
-          <div>
-            <Typography variant="h5" className="paymentsHeaderTitle">
-              Connect your store&apos;s payments
-            </Typography>
-            <Typography variant="body2" className="paymentsHeaderSubtitle">
-              Paste the IVANA API key you already use for your product catalog.
-              This registers it so your storefront can create payment intents
-              under your own account.
-            </Typography>
-          </div>
-        </div>
-
-        <Box className="paymentsInfoCard">
-          <div className="paymentsInfoCardIcon">
-            <InfoOutlinedIcon fontSize="small" />
-          </div>
-          <div>
-            <Typography variant="subtitle2" className="paymentsInfoCardTitle">
-              Don't have a tenant API key yet?
-            </Typography>
-            <Typography variant="body2" className="paymentsInfoCardBody">
-              Register your store at{" "}
-              <a
-                href="https://ivanabeta.habixgroup.top"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ivanabeta.habixgroup.top
-              </a>{" "}
-              to get one. Before saving it here, make sure you've also
-              configured your treasury wallet in the IVANA wallet config
-              section. Payments can't settle without one.
-            </Typography>
-          </div>
-        </Box>
-
-        {loadingConfig && (
-          <Alert severity="info" className="paymentsAlert">
-            Checking your saved payments connection…
-          </Alert>
-        )}
-        {configError && (
-          <Alert severity="warning" className="paymentsAlert">
-            {configError}{" "}
-            <Button onClick={loadConfig} size="small">
-              Try again
-            </Button>
-          </Alert>
-        )}
-        {result && (
-          <div className="paymentsResult">
-            <span className="paymentsResultIcon">
-              <CheckCircleOutlinedIcon fontSize="small" />
+      {/* The key setup, then (once connected) the payment networks as a second card. */}
+      <div className="paymentsStack">
+        <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
+          <div className="paymentsHeader">
+            <span className="paymentsHeaderIcon">
+              <KeyOutlinedIcon />
             </span>
-            <div className="paymentsResultBody">
-              <div className="paymentsResultHeading">
-                <strong>IVANA tenant key saved</strong>
-                <span className="paymentsResultBadge">
-                  <CheckCircleOutlinedIcon />
-                  Connected
-                </span>
-              </div>
-              <dl className="paymentsResultDetails">
-                <div>
-                  <dt>Tenant</dt>
-                  <dd>{result.tenantSlug}</dd>
-                </div>
-                {result.keyPreview && (
-                  <div>
-                    <dt>Key on file</dt>
-                    <dd className="paymentsResultKey">{result.keyPreview}</dd>
-                  </div>
-                )}
-                {result.updatedAt && (
-                  <div>
-                    <dt>Last updated</dt>
-                    <dd>{new Date(result.updatedAt).toLocaleString()}</dd>
-                  </div>
-                )}
-              </dl>
+            <div>
+              <Typography variant="h5" className="paymentsHeaderTitle">
+                Connect your store&apos;s payments
+              </Typography>
+              <Typography variant="body2" className="paymentsHeaderSubtitle">
+                Paste the IVANA API key you already use for your product
+                catalog. This registers it so your storefront can create payment
+                intents under your own account.
+              </Typography>
             </div>
           </div>
-        )}
-        {result && result.paymentSetup?.status === "ready" && (
-          <section className="paymentsReadyCard" aria-live="polite">
-            <div className="paymentsReadyContent">
-              <span className="paymentsReadyIcon">
-                <CheckCircleOutlinedIcon />
-              </span>
-              <div className="paymentsReadyMessage">
-                <strong>Payments are ready</strong>
-                <p>
-                  IVANA confirms your tenant configuration and treasury wallet
-                  are ready for payments.
-                </p>
-                <Button
-                  component={Link}
-                  to="/account/store/profile"
-                  size="small"
-                  className="paymentsReadyLink"
-                >
-                  Continue to store setup
-                </Button>
-              </div>
+
+          <Box className="paymentsInfoCard">
+            <div className="paymentsInfoCardIcon">
+              <InfoOutlinedIcon fontSize="small" />
             </div>
-            <svg
-              className="paymentsFlowGraphic"
-              viewBox="0 0 360 76"
-              aria-hidden="true"
-            >
-              <path d="M40 24H320" />
-              <circle cx="40" cy="24" r="8" />
-              <circle cx="180" cy="24" r="8" />
-              <circle cx="320" cy="24" r="8" />
-              <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
-              <text x="40" y="59">
-                YOUR STORE
-              </text>
-              <text x="180" y="59">
-                IVANA
-              </text>
-              <text x="320" y="59">
-                TREASURY
-              </text>
-            </svg>
-          </section>
-        )}
-        {result && result.paymentSetup?.status === "incomplete" && (
-          <Alert severity="warning" className="paymentsAlert">
-            Your key is saved, but IVANA needs a valid treasury wallet before
-            checkout can work. Finish setup in the IVANA Wallets &amp; Mints
-            dashboard, then refresh this status.
-            <Button
-              component="a"
-              href="https://ivanabeta.habixgroup.top"
-              target="_blank"
-              rel="noopener noreferrer"
-              size="small"
-            >
-              Open IVANA
-            </Button>
-            <Button onClick={loadConfig} size="small">
-              Refresh status
-            </Button>
-          </Alert>
-        )}
-        {result && result.paymentSetup?.status === "invalid_key" && (
-          <Alert severity="error" className="paymentsAlert">
-            IVANA no longer accepts this saved key. Rotate or issue a new key in
-            IVANA, then save it here again.
-            <Button
-              component="a"
-              href="https://ivanabeta.habixgroup.top"
-              target="_blank"
-              rel="noopener noreferrer"
-              size="small"
-            >
-              Open IVANA
-            </Button>
-          </Alert>
-        )}
-        {result &&
-          !["ready", "incomplete", "invalid_key"].includes(
-            result.paymentSetup?.status,
-          ) && (
+            <div>
+              <Typography variant="subtitle2" className="paymentsInfoCardTitle">
+                Don't have a tenant API key yet?
+              </Typography>
+              <Typography variant="body2" className="paymentsInfoCardBody">
+                Register your store at{" "}
+                <a
+                  href="https://ivanabeta.habixgroup.top"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ivanabeta.habixgroup.top
+                </a>{" "}
+                to get one. Before saving it here, make sure you've also
+                configured your treasury wallet in the IVANA wallet config
+                section. Payments can't settle without one.
+              </Typography>
+            </div>
+          </Box>
+
+          {loadingConfig && (
             <Alert severity="info" className="paymentsAlert">
-              The key is saved, but WRHSE could not confirm wallet readiness.
+              Checking your saved payments connection…
+            </Alert>
+          )}
+          {configError && (
+            <Alert severity="warning" className="paymentsAlert">
+              {configError}{" "}
               <Button onClick={loadConfig} size="small">
-                Check again
+                Try again
               </Button>
             </Alert>
           )}
-        {error && (
-          <Alert severity="error" className="paymentsAlert">
-            {error}
-          </Alert>
-        )}
-        {success && (
-          <Alert severity="success" className="paymentsAlert">
-            {success}
-          </Alert>
-        )}
+          {result && (
+            <div className="paymentsResult">
+              <span className="paymentsResultIcon">
+                <CheckCircleOutlinedIcon fontSize="small" />
+              </span>
+              <div className="paymentsResultBody">
+                <div className="paymentsResultHeading">
+                  <strong>IVANA tenant key saved</strong>
+                  <span className="paymentsResultBadge">
+                    <CheckCircleOutlinedIcon />
+                    Connected
+                  </span>
+                </div>
+                <dl className="paymentsResultDetails">
+                  <div>
+                    <dt>Tenant</dt>
+                    <dd>{result.tenantSlug}</dd>
+                  </div>
+                  {result.keyPreview && (
+                    <div>
+                      <dt>Key on file</dt>
+                      <dd className="paymentsResultKey">{result.keyPreview}</dd>
+                    </div>
+                  )}
+                  {result.updatedAt && (
+                    <div>
+                      <dt>Last updated</dt>
+                      <dd>{new Date(result.updatedAt).toLocaleString()}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </div>
+          )}
+          {result && result.paymentSetup?.status === "ready" && (
+            <section className="paymentsReadyCard" aria-live="polite">
+              <div className="paymentsReadyContent">
+                <span className="paymentsReadyIcon">
+                  <CheckCircleOutlinedIcon />
+                </span>
+                <div className="paymentsReadyMessage">
+                  <strong>Payments are ready</strong>
+                  <p>
+                    IVANA confirms your tenant configuration and treasury wallet
+                    are ready for payments.
+                  </p>
+                  <Button
+                    component={Link}
+                    to="/account/store/profile"
+                    size="small"
+                    className="paymentsReadyLink"
+                  >
+                    Continue to store setup
+                  </Button>
+                </div>
+              </div>
+              <svg
+                className="paymentsFlowGraphic"
+                viewBox="0 0 360 76"
+                aria-hidden="true"
+              >
+                <path d="M40 24H320" />
+                <circle cx="40" cy="24" r="8" />
+                <circle cx="180" cy="24" r="8" />
+                <circle cx="320" cy="24" r="8" />
+                <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
+                <text x="40" y="59">
+                  YOUR STORE
+                </text>
+                <text x="180" y="59">
+                  IVANA
+                </text>
+                <text x="320" y="59">
+                  TREASURY
+                </text>
+              </svg>
+            </section>
+          )}
+          {result && result.paymentSetup?.status === "incomplete" && (
+            <Alert severity="warning" className="paymentsAlert">
+              Your key is saved, but IVANA needs a valid treasury wallet before
+              checkout can work. Finish setup in the IVANA Wallets &amp; Mints
+              dashboard, then refresh this status.
+              <Button
+                component="a"
+                href="https://ivanabeta.habixgroup.top"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="small"
+              >
+                Open IVANA
+              </Button>
+              <Button onClick={loadConfig} size="small">
+                Refresh status
+              </Button>
+            </Alert>
+          )}
+          {result && result.paymentSetup?.status === "invalid_key" && (
+            <Alert severity="error" className="paymentsAlert">
+              IVANA no longer accepts this saved key. Rotate or issue a new key
+              in IVANA, then save it here again.
+              <Button
+                component="a"
+                href="https://ivanabeta.habixgroup.top"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="small"
+              >
+                Open IVANA
+              </Button>
+            </Alert>
+          )}
+          {result &&
+            !["ready", "incomplete", "invalid_key"].includes(
+              result.paymentSetup?.status,
+            ) && (
+              <Alert severity="info" className="paymentsAlert">
+                The key is saved, but WRHSE could not confirm wallet readiness.
+                <Button onClick={loadConfig} size="small">
+                  Check again
+                </Button>
+              </Alert>
+            )}
+          {error && (
+            <Alert severity="error" className="paymentsAlert">
+              {error}
+            </Alert>
+          )}
+          {success && (
+            <Alert severity="success" className="paymentsAlert">
+              {success}
+            </Alert>
+          )}
 
-        <form onSubmit={handleSave} className="paymentsForm" noValidate>
-          <label className="paymentsFieldLabel" htmlFor="tenantApiKey">
-            {result ? "Rotate to a new key" : "Tenant API key"}
-          </label>
-          <div className="paymentsFieldRow">
-            <input
-              id="tenantApiKey"
-              className="paymentsFieldInput"
-              type={showKey ? "text" : "password"}
-              value={tenantApiKey}
-              onChange={(e) => setTenantApiKeyInput(e.target.value)}
-              placeholder="Paste your tenant API key"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck="false"
-              required
-            />
+          <form onSubmit={handleSave} className="paymentsForm" noValidate>
+            <label className="paymentsFieldLabel" htmlFor="tenantApiKey">
+              {result ? "Rotate to a new key" : "Tenant API key"}
+            </label>
+            <div className="paymentsFieldRow">
+              <input
+                id="tenantApiKey"
+                className="paymentsFieldInput"
+                type={showKey ? "text" : "password"}
+                value={tenantApiKey}
+                onChange={(e) => setTenantApiKeyInput(e.target.value)}
+                placeholder="Paste your tenant API key"
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck="false"
+                required
+              />
+              <button
+                type="button"
+                className="paymentsFieldToggle"
+                onClick={() => setShowKey((v) => !v)}
+                aria-label={showKey ? "Hide key" : "Show key"}
+                tabIndex={-1}
+              >
+                {showKey ? (
+                  <VisibilityOffOutlinedIcon fontSize="small" />
+                ) : (
+                  <VisibilityOutlinedIcon fontSize="small" />
+                )}
+              </button>
+            </div>
+
             <button
-              type="button"
-              className="paymentsFieldToggle"
-              onClick={() => setShowKey((v) => !v)}
-              aria-label={showKey ? "Hide key" : "Show key"}
-              tabIndex={-1}
+              type="submit"
+              className="paymentsSaveBtn"
+              disabled={saving || !tenantApiKey.trim()}
             >
-              {showKey ? (
-                <VisibilityOffOutlinedIcon fontSize="small" />
+              {saving ? (
+                <CircularProgress size={20} color="inherit" />
               ) : (
-                <VisibilityOutlinedIcon fontSize="small" />
+                "Save key"
               )}
             </button>
-          </div>
-
-          <button
-            type="submit"
-            className="paymentsSaveBtn"
-            disabled={saving || !tenantApiKey.trim()}
-          >
-            {saving ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              "Save key"
-            )}
-          </button>
-        </form>
-        {result && EVM_CHECKOUT_ENABLED && <PaymentChains />}
-      </Box>
+          </form>
+        </Box>
+        {result && EVM_CHECKOUT_ENABLED && (
+          <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
+            <PaymentChains />
+          </Box>
+        )}
+      </div>
     </Box>
   );
 };

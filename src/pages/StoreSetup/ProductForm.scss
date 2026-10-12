@@ -257,6 +257,10 @@
             gap: 6px 10px;
           }
 
+          .supplierWalletInput[aria-invalid="true"] {
+            border-color: var(--color-error);
+          }
+
           .solanaOnlyBadge {
             display: inline-flex;
             align-items: center;

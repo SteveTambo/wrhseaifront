@@ -14,6 +14,13 @@ export type EvmAttempt = {
    * first batch instead of sending a second one.
    */
   batch?: { id?: string };
+  /**
+   * Set when the attempt is created and removed (and saved) just before its first transfer is
+   * handed to the wallet. While set, nothing can have been sent for it from this browser, so it
+   * can be replaced at once, e.g. after a price change sends the buyer back to edit the cart.
+   * Attempts saved before this field existed lack it and are treated as possibly sent.
+   */
+  beforeWallet?: true;
   unreadable?: boolean;
 };
 const KEY = "wrhse.multichain.checkout";

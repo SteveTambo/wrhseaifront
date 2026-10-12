@@ -21,6 +21,8 @@ export type EvmAttempt = {
    * Attempts saved before this field existed lack it and are treated as possibly sent.
    */
   beforeWallet?: true;
+  /** The attempt key of this browser's own unpaid quote that this attempt replaces (an edited cart). */
+  replaces?: string;
   unreadable?: boolean;
 };
 const KEY = "wrhse.multichain.checkout";

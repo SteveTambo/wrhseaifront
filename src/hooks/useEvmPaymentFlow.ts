@@ -254,6 +254,10 @@ export default function useEvmPaymentFlow() {
       };
       const fingerprint = JSON.stringify(request);
       let attempt = readEvmAttempt();
+      // The attempt key of an unpaid quote this browser opened and an edited cart now replaces.
+      // The engine closes that quote only for its own key and only if nothing was sent for it;
+      // otherwise a cart with the same transfers would be refused until the old quote expired.
+      let replaces: string | undefined;
       if (attempt) {
         const state = await recover(attempt);
         if (state === "completed") return;
@@ -271,6 +275,7 @@ export default function useEvmPaymentFlow() {
         ) {
           // Quoted but never handed to the wallet (typically a price change sent the buyer back
           // to review the cart): nothing was sent for it, so the edited cart gets a fresh quote.
+          replaces = attempt.key;
           clearEvmAttempt();
           setQuote(null);
           attempt = null;
@@ -287,11 +292,13 @@ export default function useEvmPaymentFlow() {
           fingerprint,
           request,
           beforeWallet: true,
+          ...(replaces ? { replaces } : {}),
         };
         saveEvmAttempt(attempt); // required before requesting a payable intent
         const { data } = await http.post("/webthree/create-payment-intent", {
           ...request,
           idempotencyKey: attempt.key,
+          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
         });
         attempt.intent = evmIntentSchema.parse(data);
         saveEvmAttempt(attempt);

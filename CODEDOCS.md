@@ -368,6 +368,8 @@ Solana stays the default and its flow is not touched. A buyer on an EVM network 
 - A chain is offered for a product's merchants only when each has saved an EVM receiving address (one `0x` address serves every EVM chain) and the chain is ready on IVANA. Consignment items additionally need the supplier's EVM wallet.
 - Legs are separate transactions unless the wallet batches them (EIP-5792), so a buyer can stop part-way. IVANA reports which legs are paid; a part-paid or late intent becomes `underpaid`, is never replaceable, and appears on the merchant's Wallets & mints page for a refund. Only an intent with nothing on chain, past its expiry at the chain's configured finality, is `expired` and safe to replace.
 - Plain transfers cannot say which quote they pay, so two open quotes with the same chain, payer, recipients and amounts would compete for one payment. The older quote always keeps it: a twin is refused until the older has expired on chain with nothing paid. Never let a newer quote replace an older one; a wallet address and a cart are public, so that would let anyone redirect a buyer's payment and order to their own checkout.
+- The one-open-quote rule is enforced by the database (a partial unique index on the legs key over open quotes), not only checked in code, because a check followed by an insert lets two simultaneous requests both through.
+- An expired quote can still receive money (a wallet can broadcast late). It is never counted as a payment, but IVANA keeps looking for an hour after expiry; anything found moves it to `underpaid`, which the merchant refunds.
 - A transaction hash does not identify one payment (a smart-wallet bundle can carry several buyers' transfers); payments are identified by their transfers (transaction hash plus log index).
 - Completed EVM payments are also written into IVANA's payment, VAT and supplier-payout tables with `chain = evm:<chainId>`, which is what the merchant dashboard's Chain column shows.
 
@@ -1188,6 +1190,7 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 - **Progress.** `useEvmPaymentFlow` reports the same stages as the Solana flow (preparing, wallet, confirming, verifying) so `CartProcessingStep` shows the same animated screen; the flow's own wording is the detail line (for example "Confirm payment 2 of 3 in your wallet").
 - **Saved attempt.** The attempt is kept in browser storage until the order is saved. A quote that has timed out, with nothing sent from this browser and no leg paid on chain, is discarded and replaced; if any transfer was sent, it is kept and the chain is checked instead, so a leg is never paid twice.
 - **Never pay twice.** A wallet batch is recorded in the saved attempt before the request goes to the wallet, and again with its reference; a retry follows that batch and never sends another. A saved transfer whose receipt reports a revert moved no money and is paid again.
+- **A failed batch is forgotten.** A wallet batch the wallet reports as failed for good (status 400 or above) has its saved reference cleared, so a retry can pay afresh; what did land is read from the chain.
 - **Funds first.** The wallet's USDC and gas are checked when the buyer presses Next on the network step and again before a quote is requested (`checkEvmFunds`, read through the wallet so no extra host is needed). A failure before anything reaches the wallet is a `NothingSentError` and is reported at once; only a failure after the wallet was asked may be treated as possibly broadcast.
 - **Before sending.** The wallet's USDC and gas on the chain are checked and a plain message names what is missing; a raw gas-estimate failure with no revert data usually means no USDC on that network.
 
@@ -2604,7 +2607,11 @@ Neither IVANA nor this SDK ever holds funds or keys.
 IVANA powers checkout on [WRHSE](https://www.wrhse.top). The engine itself
 is a hosted service; this SDK is the open, Apache-2.0 client for it.
 
-- Payments in USDC, USDT or HBX (SPL tokens on Solana mainnet)
+- Payments in USDC, USDT or HBX (SPL tokens on Solana). The network, mainnet
+  or devnet, is whichever one the IVANA deployment runs on; nothing in the SDK
+  is tied to either
+- For USDC on Base and Polygon, use the companion package
+  [`@habix/ivana-evm-checkout`](https://github.com/SteveTambo/ivana-evm-checkout-sdk)
 - Works with any wallet that supports `signTransaction` (Phantom, Solflare,
   Mobile Wallet Adapter)
 - Zero runtime dependencies beyond `@solana/web3.js`

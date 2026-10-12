@@ -1,0 +1,166 @@
+// The networks a merchant can be paid on: the second card on Payments setup.
+// Matches the page's field labels and cards (AccountPayments.scss).
+.paymentNetworks {
+  // Its own card on the Payments setup page.
+  margin: 0;
+}
+
+.paymentNetworksEyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-faintest);
+}
+
+.paymentNetworksTitle {
+  margin: 6px 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.paymentNetworksLead {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.paymentNetworksAlert {
+  margin-bottom: 12px;
+}
+
+.paymentNetworksList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.paymentNetwork {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-surface-neutral);
+}
+
+.paymentNetworkMark {
+  display: flex;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.paymentNetworkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.paymentNetworkName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.paymentNetworkTag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.paymentNetworkDetail {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-ink-faint);
+}
+
+.paymentNetworkStatus {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  svg {
+    font-size: 14px;
+  }
+
+  &.is-ready {
+    border-color: var(--color-payment-success-border);
+    background: var(--color-payment-success-surface);
+    color: var(--color-payment-success-ink);
+  }
+}
+
+.paymentNetworksLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 8px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  svg {
+    font-size: 16px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-surface-soft);
+    }
+  }
+}
+
+// On a phone the status goes under the name, so the text keeps the full width.
+@media (max-width: 480px) {
+  .paymentNetwork {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+
+  .paymentNetworkStatus {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

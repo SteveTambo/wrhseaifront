@@ -319,7 +319,7 @@ export async function sendAtomicBatch(
       throw new Error(
         "Your wallet may still be processing an earlier payment request. Do not pay again; it will be rechecked.",
       );
-    return followBatch(rpc, batch.saved.id, legs, onStage, onSent);
+    return followAndForget(rpc, batch.saved.id, legs, onStage, onSent, batch);
   }
   let atomic: unknown;
   try {
@@ -370,7 +370,26 @@ export async function sendAtomicBatch(
     typeof started === "string" ? started : (started as { id?: string })?.id;
   if (!id) throw new Error("Your wallet did not return a payment reference.");
   batch?.save({ id });
-  return followBatch(rpc, id, legs, onStage, onSent);
+  return followAndForget(rpc, id, legs, onStage, onSent, batch);
+}
+
+/** Follows a batch; one the wallet reports as failed is forgotten, so a retry can pay afresh. */
+async function followAndForget(
+  rpc: Rpc,
+  id: string,
+  legs: number[],
+  onStage: (stage: string) => void,
+  onSent: (index: number, hash: string) => void,
+  batch?: BatchRecord,
+) {
+  try {
+    return await followBatch(rpc, id, legs, onStage, onSent);
+  } catch (error) {
+    // A final failure moved nothing as a batch; what (if anything) landed is read from the chain.
+    if ((error as { batchFailed?: boolean }).batchFailed)
+      batch?.save(undefined);
+    throw error;
+  }
 }
 
 export type BatchRecord = {
@@ -406,8 +425,11 @@ async function followBatch(
       return hashes;
     }
     if (typeof status?.status === "number" && status.status >= 400)
-      throw new Error(
-        "Your wallet could not complete the payment. Nothing was paid.",
+      throw Object.assign(
+        new Error(
+          "Your wallet could not complete the payment. Nothing was paid.",
+        ),
+        { batchFailed: true },
       );
     await sleep(2000);
   }

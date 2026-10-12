@@ -312,3 +312,17 @@ describe("a wallet batch whose answer is lost", () => {
     expect(saves).toEqual([{}, undefined]);
   });
 });
+
+describe("a wallet batch that failed for good", () => {
+  it("forgets the failed batch, so a retry can pay afresh", async () => {
+    const saves: unknown[] = [];
+    const rpc = wallet({ wallet_getCallsStatus: () => ({ status: 500 }) });
+    await expect(
+      sendAtomicBatch(rpc, intent, legs, account, vi.fn(), vi.fn(), {
+        saved: { id: "batch-1" },
+        save: (b) => saves.push(b),
+      }),
+    ).rejects.toThrow(/Nothing was paid/);
+    expect(saves).toEqual([undefined]);
+  });
+});

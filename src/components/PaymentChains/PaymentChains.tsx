@@ -59,18 +59,24 @@ const DETAIL: Record<string, string> = {
 };
 const EVM_DETAIL = "USDC · Phantom buyers · one approval per share";
 
-export default function PaymentChains() {
+/** `waiting`: the page is still checking the saved key, so show placeholders. */
+export default function PaymentChains({
+  waiting = false,
+}: { waiting?: boolean } = {}) {
   const dashboardUrl =
     import.meta.env.DEV && import.meta.env.VITE_LOCAL_EVM_WALLET === "true"
       ? "http://localhost:5174/wallets-mints"
       : "https://ivanabeta.habixgroup.top/wallets-mints";
   const [chains, setChains] = useState<PaymentChain[]>([]);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
   const load = () => {
     setError(false);
+    setLoading(true);
     fetchMerchantChains()
       .then(setChains)
-      .catch(() => setError(true));
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   };
   useEffect(() => {
     load();
@@ -96,7 +102,27 @@ export default function PaymentChains() {
           </Button>
         </Alert>
       )}
-      {chains.length > 0 && (
+      {(waiting || loading) && chains.length === 0 && !error && (
+        <div
+          className="paymentNetworksLoading"
+          role="status"
+          aria-label="Loading payment networks"
+        >
+          <div className="paymentsLoadingBar" aria-hidden="true">
+            <span />
+          </div>
+          {[0, 1, 2].map((row) => (
+            <div className="paymentsSkeleton" key={row} aria-hidden="true">
+              <span className="paymentsSkeletonIcon" />
+              <span className="paymentsSkeletonLines">
+                <span />
+                <span />
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {!waiting && chains.length > 0 && (
         <ul className="paymentNetworksList">
           {chains.map((chain) => {
             const ready = chain.ready && chain.enabled;

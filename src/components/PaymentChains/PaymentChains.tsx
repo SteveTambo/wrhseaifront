@@ -7,6 +7,7 @@ import {
   fetchMerchantChains,
   type PaymentChain,
 } from "../../api/multichainApi";
+import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import "./PaymentChains.scss";
 
 // Simplified network marks, drawn here so nothing is fetched from a third party.
@@ -99,6 +100,11 @@ export default function PaymentChains() {
         <ul className="paymentNetworksList">
           {chains.map((chain) => {
             const ready = chain.ready && chain.enabled;
+            // The API does not flag Solana; it is a test network while the site runs on devnet.
+            const testnet =
+              chain.chain === "solana"
+                ? SOLANA_CLUSTER === "devnet"
+                : chain.testnet;
             return (
               <li key={chain.chain} className="paymentNetwork">
                 <span className="paymentNetworkMark">
@@ -107,7 +113,7 @@ export default function PaymentChains() {
                 <span className="paymentNetworkText">
                   <span className="paymentNetworkName">
                     {chain.name}
-                    {chain.testnet && (
+                    {testnet && (
                       <span className="paymentNetworkTag">Test network</span>
                     )}
                   </span>

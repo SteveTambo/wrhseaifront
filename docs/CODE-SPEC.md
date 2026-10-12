@@ -320,7 +320,8 @@ own success, before any `close` arrives.
 
 ## Store profile
 
-`src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
+- **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.
+  `src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
 
 - **Areas** are saved only by **Save areas**, which first refuses to remove
   an area that still has categorised products. For an existing store, **Save

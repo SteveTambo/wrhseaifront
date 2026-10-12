@@ -653,3 +653,23 @@ describe("StoreProfileForm — refined tabs", () => {
     );
   });
 });
+
+describe("StoreProfileForm — public store link", () => {
+  it("gives a live public store its own link and QR code", async () => {
+    render(<StoreProfileForm />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Store details" }));
+    const link = await screen.findByRole("textbox", { name: "Store link" });
+    expect(/** @type {HTMLInputElement} */ (link).value).toMatch(
+      /\/store\/shop-a$/,
+    );
+    expect(screen.getByRole("button", { name: "QR code" })).toBeVisible();
+  });
+
+  it("shows no public link while the store is still private", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({ ...store, isPublic: false });
+    render(<StoreProfileForm />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Store details" }));
+    await screen.findByRole("tabpanel", { name: "Store details" });
+    expect(screen.queryByRole("textbox", { name: "Store link" })).toBeNull();
+  });
+});

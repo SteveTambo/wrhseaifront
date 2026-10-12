@@ -4,6 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+    # Docs-only pushes (and the APK download) change nothing CI checks; skipping them
+    # saves Actions minutes. Pull requests always run, so required checks still report.
+    paths-ignore: ["**.md", "docs/**", "public/downloads/**"]
+
+# A newer push to the same branch supersedes a run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:

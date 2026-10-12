@@ -40,3 +40,13 @@ describe("payment networks card", () => {
     ).toBeTruthy();
   });
 });
+
+describe("payment networks card while the page is still loading", () => {
+  it("shows placeholders and a progress bar instead of the list", () => {
+    render(<PaymentChains waiting />);
+    expect(
+      screen.getByRole("status", { name: "Loading payment networks" }),
+    ).toBeTruthy();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+});

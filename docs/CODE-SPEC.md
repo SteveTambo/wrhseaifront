@@ -408,6 +408,13 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
+  The supplier wallet (`SupplierWalletField`, used by both product layouts)
+  takes only a Solana address: IVANA pays the supplier's share of a Solana
+  payment straight to it, while EVM supplier payouts are mapped separately on
+  IVANA's Wallets & mints. Input that can't be part of a Solana address (an
+  `0x` address, a character base58 never uses, more than 44 characters) is
+  refused as typed or pasted (`src/lib/solanaAddress.ts`), and submit still
+  checks it with `PublicKey`.
   A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.

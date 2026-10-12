@@ -36,22 +36,23 @@ describe("SupplierWalletField", () => {
     expect(input()).toHaveAttribute("aria-invalid", "false");
   });
 
-  it("refuses an EVM address and keeps the previous value", () => {
-    render(<Harness initial="9xQe" />);
+  it("keeps an EVM address visible and says why it is not allowed", () => {
+    render(<Harness />);
     fireEvent.change(input(), { target: { value: EVM } });
-    expect(input()).toHaveValue("9xQe");
+    expect(input()).toHaveValue(EVM);
+    expect(input()).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("alert")).toHaveTextContent("EVM (0x) address");
   });
 
-  it("refuses characters Solana addresses never use, and over-long input", () => {
+  it("flags characters Solana addresses never use, and over-long input", () => {
     render(<Harness />);
     fireEvent.change(input(), { target: { value: "abcO" } });
-    expect(input()).toHaveValue("");
+    expect(input()).toHaveValue("abcO");
+    expect(screen.getByRole("alert")).toHaveTextContent("Not a Solana address");
     fireEvent.change(input(), { target: { value: SOLANA + "AB" } });
-    expect(input()).toHaveValue("");
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Only Solana wallet addresses are allowed",
-    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Not a Solana address");
+    fireEvent.change(input(), { target: { value: "9xQe" } });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("flags a full-length string that is not a real address", () => {

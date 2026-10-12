@@ -412,9 +412,10 @@ bottom border (the generic list rule used to remove it from the last row).
   takes only a Solana address: IVANA pays the supplier's share of a Solana
   payment straight to it, while EVM supplier payouts are mapped separately on
   IVANA's Wallets & mints. Input that can't be part of a Solana address (an
-  `0x` address, a character base58 never uses, more than 44 characters) is
-  refused as typed or pasted (`src/lib/solanaAddress.ts`), and submit still
-  checks it with `PublicKey`.
+  `0x` address, a character base58 never uses, more than 44 characters) stays
+  visible with a red error saying why (`src/lib/solanaAddress.ts`); submit
+  refuses it (`PublicKey`). Erasing refused input as it was typed looked like
+  a broken field, so the text is kept.
   A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.

@@ -140,6 +140,13 @@ export default function useEvmPaymentFlow() {
     [dispatch],
   );
 
+  /** Never handed to the wallet: nothing can have been sent for it from this browser. */
+  const neverOffered = (attempt: EvmAttempt) =>
+    attempt.beforeWallet === true &&
+    !attempt.signature &&
+    !attempt.batch &&
+    !Object.keys(attempt.sent || {}).length;
+
   /** An attempt that has run out of time, with nothing sent from here and nothing paid on chain. */
   const abandonable = async (attempt: EvmAttempt) => {
     if (
@@ -258,6 +265,15 @@ export default function useEvmPaymentFlow() {
           clearEvmAttempt();
           setQuote(null);
           attempt = null;
+        } else if (
+          attempt.fingerprint !== fingerprint &&
+          neverOffered(attempt)
+        ) {
+          // Quoted but never handed to the wallet (typically a price change sent the buyer back
+          // to review the cart): nothing was sent for it, so the edited cart gets a fresh quote.
+          clearEvmAttempt();
+          setQuote(null);
+          attempt = null;
         } else if (attempt.fingerprint !== fingerprint) {
           setError(
             "Your previous payment is still in progress. Keep its original cart, chain and wallet to finish it; do not start a new payment.",
@@ -266,7 +282,12 @@ export default function useEvmPaymentFlow() {
         }
       }
       if (!attempt) {
-        attempt = { key: crypto.randomUUID(), fingerprint, request };
+        attempt = {
+          key: crypto.randomUUID(),
+          fingerprint,
+          request,
+          beforeWallet: true,
+        };
         saveEvmAttempt(attempt); // required before requesting a payable intent
         const { data } = await http.post("/webthree/create-payment-intent", {
           ...request,
@@ -308,6 +329,12 @@ export default function useEvmPaymentFlow() {
         .map((_, index) => index)
         .filter((index) => !progress.legs?.[index]?.paid);
       if (unpaid.length) {
+        // Saved before the wallet is asked: from here a transfer may be in flight, so the attempt
+        // is never again replaced without the chain's proof.
+        if (attempt.beforeWallet) {
+          delete attempt.beforeWallet;
+          saveEvmAttempt(attempt);
+        }
         try {
           await sendEvmTransfers(
             intent,

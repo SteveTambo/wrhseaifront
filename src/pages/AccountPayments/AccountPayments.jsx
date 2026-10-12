@@ -149,9 +149,25 @@ const AccountPayments = () => {
           </Box>
 
           {loadingConfig && (
-            <Alert severity="info" className="paymentsAlert">
-              Checking your saved payments connection…
-            </Alert>
+            <div className="paymentsLoading" role="status" aria-live="polite">
+              <div className="paymentsLoadingBar" aria-hidden="true">
+                <span />
+              </div>
+              <span className="paymentsLoadingText">
+                <span className="paymentsLoadingPulse" aria-hidden="true" />
+                Checking your saved payments connection…
+              </span>
+              {/* First load: a placeholder where the saved-key card will appear. */}
+              {!result && (
+                <div className="paymentsSkeleton" aria-hidden="true">
+                  <span className="paymentsSkeletonIcon" />
+                  <span className="paymentsSkeletonLines">
+                    <span />
+                    <span />
+                  </span>
+                </div>
+              )}
+            </div>
           )}
           {configError && (
             <Alert severity="warning" className="paymentsAlert">
@@ -341,9 +357,9 @@ const AccountPayments = () => {
             </button>
           </form>
         </Box>
-        {result && EVM_CHECKOUT_ENABLED && (
+        {EVM_CHECKOUT_ENABLED && (result || loadingConfig) && (
           <Box className="authCard paymentsCard" sx={{ maxWidth: 520 }}>
-            <PaymentChains />
+            <PaymentChains waiting={loadingConfig && !result} />
           </Box>
         )}
       </div>

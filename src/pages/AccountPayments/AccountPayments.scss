@@ -461,3 +461,149 @@
     }
   }
 }
+
+// Loading: a sliding progress bar, a pulsing status line and placeholder rows
+// with a soft shimmer, shared with the payment networks card. Still under
+// reduced motion.
+.paymentsLoading,
+.paymentNetworksLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.paymentsLoadingBar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border-light);
+
+  span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--color-ink);
+    animation: paymentsLoadingSlide 1.3s var(--motion-ease-out) infinite;
+  }
+}
+
+.paymentsLoadingText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.paymentsLoadingPulse {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: paymentsLoadingPulse 1.2s ease-in-out infinite;
+}
+
+.paymentsSkeleton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-surface-neutral);
+}
+
+.paymentsSkeletonIcon,
+.paymentsSkeletonLines span {
+  background: linear-gradient(
+    90deg,
+    var(--color-border) 25%,
+    var(--color-surface-neutral) 50%,
+    var(--color-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: paymentsShimmer 1.4s linear infinite;
+}
+
+.paymentsSkeletonIcon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.paymentsSkeletonLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+
+  span {
+    height: 10px;
+    border-radius: 999px;
+
+    &:first-child {
+      width: 55%;
+      height: 12px;
+    }
+
+    &:last-child {
+      width: 80%;
+    }
+  }
+}
+
+@keyframes paymentsLoadingSlide {
+  from {
+    left: -40%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes paymentsLoadingPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes paymentsShimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paymentsLoadingBar span,
+  .paymentsLoadingPulse,
+  .paymentsSkeletonIcon,
+  .paymentsSkeletonLines span {
+    animation: none;
+  }
+
+  .paymentsLoadingBar span {
+    left: 0;
+    width: 100%;
+    opacity: 0.3;
+  }
+}

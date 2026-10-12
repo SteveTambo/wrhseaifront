@@ -248,6 +248,29 @@
             color: #888;
           }
 
+          // Label row for the supplier wallet: the name, then a badge saying only Solana works.
+          .supplierWalletLabel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 10px;
+          }
+
+          .solanaOnlyBadge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--color-accent-soft);
+            color: var(--color-accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+          }
+
           .fieldError {
             color: #ef4444;
             font-weight: 600;

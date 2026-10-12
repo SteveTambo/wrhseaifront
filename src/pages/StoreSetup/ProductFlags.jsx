@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { IconFlag } from "./ProductFormIcons";
+import SupplierWalletField from "./SupplierWalletField";
 export default function ProductFlags({ form, setChecked, setField }) {
   return (
     <div className="formSection">
@@ -43,22 +44,11 @@ export default function ProductFlags({ form, setChecked, setField }) {
         </div>
 
         {form.isConsignment && (
-          <div className="item">
-            <label htmlFor="supplierWallet">
-              Supplier wallet address <span className="required">*</span>
-            </label>
-            <input
-              id="supplierWallet"
-              type="text"
-              value={form.supplierWallet}
-              onChange={setField("supplierWallet")}
-              required
-            />
-            <span className="fieldHint">
-              Must be different from your own treasury wallet and every other
-              settlement wallet.
-            </span>
-          </div>
+          <SupplierWalletField
+            value={form.supplierWallet}
+            setField={setField}
+            hint="Must be different from your own treasury wallet and every other settlement wallet."
+          />
         )}
       </div>
     </div>

@@ -20,6 +20,7 @@ import {
 import { readPendingPayment } from "../../lib/pendingPayment";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { EVM_CHECKOUT_ENABLED, showChainPicker } from "../../lib/evmFeature";
+import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import "./Cart.scss";
 import CartMethodStep from "./CartMethodStep";
 import EvmMethodPanel from "./EvmMethodPanel";
@@ -166,7 +167,11 @@ const Cart = ({ onClose }) => {
     return () => controller.abort();
   }, [productKey]);
   const evmAvailable = chains.length > 0;
-  const chainOptions = [{ chain: "solana", name: "Solana" }, ...chains];
+  // Solana is tagged as a test network too while the site runs on devnet.
+  const chainOptions = [
+    { chain: "solana", name: "Solana", testnet: SOLANA_CLUSTER === "devnet" },
+    ...chains,
+  ];
   // Solana stays the default. Other networks are offered only to a buyer whose
   // connected wallet is Phantom, the one wallet that holds Solana and EVM
   // accounts together; Solflare and the mobile wallet are Solana-only. A buyer

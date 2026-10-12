@@ -21,6 +21,8 @@ vi.mock("../../api/multichainApi", () => ({
   ],
 }));
 
+vi.mock("../../lib/solanaCluster", () => ({ SOLANA_CLUSTER: "devnet" }));
+
 import PaymentChains from "./PaymentChains";
 
 describe("payment networks card", () => {
@@ -29,6 +31,8 @@ describe("payment networks card", () => {
     const items = await screen.findAllByRole("listitem");
     expect(items).toHaveLength(3);
     expect(within(items[0]).getByText("Ready")).toBeTruthy();
+    // On devnet, Solana is a test network too.
+    expect(within(items[0]).getByText("Test network")).toBeTruthy();
     expect(within(items[1]).getByText("Test network")).toBeTruthy();
     expect(within(items[2]).getByText("Needs EVM address")).toBeTruthy();
     expect(

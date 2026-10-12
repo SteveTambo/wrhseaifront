@@ -756,6 +756,8 @@ time of the leak.
 - **Network.** There are no live stores and no registered company, so the whole deployment runs on Solana devnet and EVM test networks. The storefront's `VITE_SOLANA_CLUSTER`, RPC and USDC/HBX mints (`.env.production`, checked by `scripts/validate-env.mjs`) and IVANA's `SOLANA_RPC_URL`, `USDC_MINT_ADDRESS` and `HBX_MINT_ADDRESS` on Render must all name the same network. The previous mainnet values are kept as comments in `.env.production`. A new RPC host must also be added to the Content Security Policy (`src/lib/securityHeaders.js` and `public/_headers`), or the browser silently blocks it: the navbar balance stays blank and checkout cannot reach the cluster.
 - **`EVM_CHAINS` (IVANA, Render).** A JSON array, one entry per chain. Use `"finality":"sequencer"` on test networks: with `finalized` a payment waits many minutes for the finalized block and a 15-minute quote can expire first. The engine starts only when this is set; one unreachable chain is left out and retried every two minutes without stopping the server. Check the Render log for `EVM chain ready: <name>`.
 - **RPC limits.** Public RPCs cap `eth_getLogs` ranges (Base Sepolia's allows 200 blocks; some free plans allow far more but others refuse). The engine queries in chunks and halves the chunk on a range error. A dead RPC host shows as `getaddrinfo ENOTFOUND` in the log.
+- **`IVANA_EVM_ENABLED` (WRHSE API, Render).** Set it to `true`. It makes the API read IVANA's EVM settlement feed as well as Solana's, so a paid EVM order is created even if the buyer closes the page, and each EVM settlement is acknowledged. Without it, EVM orders depend on the buyer's browser and every completed EVM payment shows in BigB's Payment Resolution as unacknowledged (use Acknowledge there; WRHSE already has those orders).
+- **Refunds owed.** A part-paid or late EVM payment is held: no order, and the buyer is owed what arrived. BigB's Payment Resolution lists it under Refunds owed with the transfers and the wallet to refund. Refund from the receiving wallets on that network, then Mark refunded (it moves no funds).
 - **Test funds.** A payer needs the network's test USDC (Circle's faucet) and a little gas (ETH or POL) on the same network; the checkout checks both before sending and says which is missing.
 - **Render hides current values.** Updating a variable replaces only that key, and the old value cannot be read back, so keep the previous value somewhere before changing a mainnet RPC.
 
@@ -1467,18 +1469,18 @@ protection reject its requests.
 
 #### Screens
 
-| File                        | Screen                                                     | Writes                                                                                       |
-| --------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `src/StoreReview.tsx`       | Approve or reject stores applying to go public             | Store status, with an audit event                                                            |
-| `src/StoreHistory.jsx`      | A store's audit trail                                      | —                                                                                            |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents, late payments | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed |
-| `src/Accounts.tsx`          | Find accounts, change an email on request                  | Account email                                                                                |
-| `src/Rewards.jsx`           | Award points, award audit, claim history                   | Points, with an idempotency key per award                                                    |
-| `src/Reviews.jsx`           | Product review moderation                                  | Deletes with a reason                                                                        |
-| `src/Reports.jsx`           | User reports                                               | Report status                                                                                |
-| `src/Support.jsx`           | Live support chat                                          | Messages, with a client ID per message                                                       |
-| `src/ContactMessages.jsx`   | Contact form inbox                                         | Deletes                                                                                      |
-| `src/MailingList.jsx`       | Mailing list search and CSV export                         | —                                                                                            |
+| File                        | Screen                                                                                                                                                    | Writes                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                            | Store status, with an audit event                                                                                                                                           |
+| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                     | —                                                                                                                                                                           |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                 | Account email                                                                                                                                                               |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                  | Points, with an idempotency key per award                                                                                                                                   |
+| `src/Reviews.jsx`           | Product review moderation                                                                                                                                 | Deletes with a reason                                                                                                                                                       |
+| `src/Reports.jsx`           | User reports                                                                                                                                              | Report status                                                                                                                                                               |
+| `src/Support.jsx`           | Live support chat                                                                                                                                         | Messages, with a client ID per message                                                                                                                                      |
+| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                        | Deletes                                                                                                                                                                     |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                        | —                                                                                                                                                                           |
 
 `src/api.ts` holds every API call on one axios client.
 
@@ -1507,6 +1509,10 @@ so run `npm run typecheck` and `npm test` before pushing to `main`.
 Tests mock `src/api.ts` per screen. Polling screens (Support) run on fake
 timers; a countdown or poll that re-arms its timer after each render needs
 the clock advanced one step at a time, letting React commit in between.
+
+#### Explorer links
+
+`src/explorer.ts` builds every transaction and wallet link: Solscan for Solana, with `?cluster=devnet` unless `VITE_SOLANA_CLUSTER=mainnet` (WRHSE runs on devnet until a company exists), and Basescan or Polygonscan (their testnet sites for Base Sepolia and Polygon Amoy) for EVM rows, by the row's `chain`. A payment that shares a transaction is stored as `<hash>#<intent>`; links use the hash. Never hard-code an explorer URL in a page.
 
 ### IVANA: payment contract v2
 

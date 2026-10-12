@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Generated 2026-10-11 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+Generated 2026-10-12 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -1303,7 +1303,8 @@ own success, before any `close` arrives.
 
 #### Store profile
 
-`src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
+- **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.
+  `src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
 
 - **Areas** are saved only by **Save areas**, which first refuses to remove
   an area that still has categorised products. For an existing store, **Save

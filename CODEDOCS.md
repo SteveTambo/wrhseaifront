@@ -391,6 +391,17 @@ startup, it sets a timer for the earliest waiting retry or leftover lease
 (`nextEmailJobDelay`), so jobs from before a restart are still sent; with
 nothing waiting it sets none.
 
+The settlement consumer keeps its place in each IVANA feed per **IVANA
+tenant**, not per API key (`PaymentEventCursor.tenantKeyHash` holds a hash of
+the engine and tenant slug, which `GET /tenants/me` resolves once per key).
+IVANA's feed returns every event after the cursor, acknowledged or not, so
+when the place was keyed by the API key, rotating a key restarted the feed
+from the tenant's first event and re-applied its whole payment history.
+Orders survived that (`externalOrderId` is unique), but an old payment with
+nothing to apply to raised alerts, and a checkout that had been closed
+without an order on purpose would have gained one. The first poll for a
+tenant carries over the cursor its key had before this change.
+
 Neon suspends compute after 5 minutes idle and the plan has a compute budget,
 so anything that queries the database more often than that keeps it awake.
 `GET /health` never touches the database; `GET /health/db` does.
@@ -2404,6 +2415,8 @@ the following:
   (`countPendingSettlementWebhooks`). Counting every tenant's unread events
   once kept the timer running every 2 minutes for 10 days, because one
   tenant (`osx`) never reads its feed.
+- The payment-health check (`lib/paymentAlerts.js`) runs every 2 minutes
+  during a checkout and hourly when idle; it only logs.
 - Clients that poll the settlement feed wake the database too. The WRHSE
   API polls every 15 minutes when idle, and a second consumer polls
   `ivana-dev`'s feed on its own 15-minute schedule; out of step, the two

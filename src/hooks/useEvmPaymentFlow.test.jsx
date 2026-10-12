@@ -273,4 +273,88 @@ describe("EVM recovery", () => {
     expect(allowed).toBe(true);
     expect(readEvmAttempt()).toBeNull();
   });
+  it("after a price change, an edited cart gets a fresh quote instead of being blocked", async () => {
+    const pending = {
+      success: false,
+      status: "pending",
+      safeToReplace: false,
+      legs: [],
+    };
+    mocks.status.mockResolvedValue(pending);
+    // The first quote comes back at a new price, so checkout stops for the buyer to review it.
+    mocks.post.mockResolvedValueOnce({
+      data: {
+        ...intent,
+        catalogItems: [{ ...intent.catalogItems[0], unitPriceUsdc: 6 }],
+      },
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await act(() => result.current.pay(props));
+    expect(result.current.error).toMatch(/Prices changed/);
+    expect(mocks.send).not.toHaveBeenCalled();
+    const firstKey = mocks.post.mock.calls[0][1].idempotencyKey;
+
+    // The buyer changes the cart and pays again. The first quote is still open, unpaid.
+    mocks.status.mockResolvedValueOnce(pending).mockResolvedValue(settled);
+    await act(() =>
+      result.current.pay({
+        ...props,
+        products: [{ id: 1, quantity: 2, price: 5 }],
+      }),
+    );
+    expect(result.current.error).toBeNull();
+    expect(mocks.post).toHaveBeenCalledTimes(2);
+    expect(mocks.post.mock.calls[1][1].idempotencyKey).not.toBe(firstKey);
+    expect(mocks.post.mock.calls[1][1].lineItems).toEqual([
+      { productId: 1, quantity: 2 },
+    ]);
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(result.current.completedOrder).toBeTruthy();
+  });
+  it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {
+    mocks.status.mockResolvedValue({
+      success: false,
+      status: "pending",
+      safeToReplace: false,
+      legs: [],
+    });
+    mocks.send.mockRejectedValueOnce(
+      Object.assign(new Error("declined"), { code: 4001 }),
+    );
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await act(() => result.current.pay(props));
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(readEvmAttempt()?.beforeWallet).toBeUndefined();
+    await act(() =>
+      result.current.pay({
+        ...props,
+        products: [{ id: 1, quantity: 2, price: 5 }],
+      }),
+    );
+    expect(result.current.error).toMatch(/still in progress/);
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+  it("an attempt saved before this release is treated as possibly sent", async () => {
+    mocks.status.mockResolvedValue({
+      success: false,
+      status: "pending",
+      safeToReplace: false,
+      legs: [],
+    });
+    saveEvmAttempt({
+      key: "legacy-attempt",
+      fingerprint: "an older cart",
+      request: {},
+      intent,
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    // Let the on-mount recovery check finish; pay() waits for no other check.
+    await waitFor(() => expect(mocks.status).toHaveBeenCalled());
+    await act(async () => {});
+    await act(() => result.current.pay(props));
+    expect(result.current.error).toMatch(/still in progress/);
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
 });

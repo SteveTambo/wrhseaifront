@@ -280,17 +280,17 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     dispatchForm({ type: "field", field, value });
 
   const showQrCode = async () => {
-    if (!privateStoreUrl) return;
+    if (!storeLink) return;
 
     setQrDialogOpen(true);
     setQrError(null);
     setQrCodeUrl(null);
     setQrGenerating(true);
     try {
-      // Share tokens are unique per store, so the QR is too.
+      // Share tokens and store slugs are unique per store, so the QR is too.
       const QRCode = await import("qrcode");
       setQrCodeUrl(
-        await QRCode.toDataURL(privateStoreUrl, {
+        await QRCode.toDataURL(storeLink.url, {
           width: 320,
           margin: 2,
           errorCorrectionLevel: "M",
@@ -596,6 +596,23 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
   const awaitingReview = reviewState === "pending";
   const showPrivateAccess =
     Boolean(shareToken) && (!form.isPublic || awaitingReview);
+  // A live public store gets its public link and QR code instead (for posters, stalls and
+  // social posts). Only once it is actually public: not while saving it public, nor in review.
+  const storeSlug = store?.tenantSlug || tenantSlug;
+  const showPublicAccess =
+    Boolean(storeSlug) &&
+    store?.isPublic === true &&
+    form.isPublic &&
+    !awaitingReview;
+  const storeLink = showPrivateAccess
+    ? { kind: "private", url: privateStoreUrl }
+    : showPublicAccess
+      ? {
+          kind: "public",
+          url: `${publicSiteUrl}/store/${encodeURIComponent(storeSlug)}`,
+        }
+      : null;
+  const qrIsPublic = storeLink?.kind === "public";
   const visibilityHint = form.isPublic
     ? reapplyingAfterRejection
       ? "Your store was not approved. Saving changes will submit a new paid review application."
@@ -773,8 +790,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
           setField={setField}
           store={store}
           visibilityHint={visibilityHint}
-          showPrivateAccess={showPrivateAccess}
-          privateStoreUrl={privateStoreUrl}
+          storeLink={storeLink}
           showQrCode={showQrCode}
           supportedCountries={SUPPORTED_COUNTRIES}
           getCountryName={getCountryName}
@@ -825,7 +841,9 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             <span className="reportModalIcon reportModalIcon--neutral">
               <QrCode2OutlinedIcon fontSize="small" />
             </span>
-            <h3 id="private-store-qr-title">Private store QR code</h3>
+            <h3 id="private-store-qr-title">
+              {qrIsPublic ? "Store QR code" : "Private store QR code"}
+            </h3>
           </div>
           <button
             type="button"
@@ -835,14 +853,22 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
             ×
           </button>
         </div>
-        <p>Scan this code to open your private store link on another device.</p>
+        <p>
+          {qrIsPublic
+            ? "Scan this code to open your store. Print it or share it so buyers can find you."
+            : "Scan this code to open your private store link on another device."}
+        </p>
         <div className="qrModalBody">
           {qrGenerating && <CircularProgress aria-label="Generating QR code" />}
           {qrError && <Alert severity="error">{qrError}</Alert>}
           {!qrGenerating && qrCodeUrl && (
             <img
               src={qrCodeUrl}
-              alt="QR code for your private store link"
+              alt={
+                qrIsPublic
+                  ? "QR code for your store link"
+                  : "QR code for your private store link"
+              }
               width="320"
               height="320"
               className="qrModalImage"

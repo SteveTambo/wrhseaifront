@@ -2,6 +2,7 @@
 import React from "react";
 import CategoryPicker from "./CategoryPicker";
 import ProductFlags from "./ProductFlags";
+import SupplierWalletField from "./SupplierWalletField";
 import { IconTag, IconAlignLeft, IconGrid } from "./ProductFormIcons";
 
 const EVENT_STAGES = [
@@ -156,21 +157,11 @@ export default function ProductFormFields({
             )}
           </div>
           {form.isConsignment && (
-            <div className="item">
-              <label htmlFor="supplierWallet">
-                Supplier wallet address <span className="required">*</span>
-              </label>
-              <input
-                id="supplierWallet"
-                type="text"
-                value={form.supplierWallet}
-                onChange={setField("supplierWallet")}
-                required
-              />
-              <span className="fieldHint">
-                Enter a valid Solana address for supplier payouts.
-              </span>
-            </div>
+            <SupplierWalletField
+              value={form.supplierWallet}
+              setField={setField}
+              hint="The supplier's Solana wallet; their share of each sale is paid to it."
+            />
           )}
         </div>
       ) : (

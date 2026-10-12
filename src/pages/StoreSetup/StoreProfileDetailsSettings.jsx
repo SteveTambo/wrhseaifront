@@ -23,8 +23,7 @@ export default function StoreProfileDetailsSettings({
   setField,
   store,
   visibilityHint,
-  showPrivateAccess,
-  privateStoreUrl,
+  storeLink,
   showQrCode,
   supportedCountries,
   getCountryName,
@@ -121,14 +120,22 @@ export default function StoreProfileDetailsSettings({
             </FormHelperText>
           </FormControl>
 
-          {showPrivateAccess && (
+          {storeLink && (
             <div className="storeProfilePrivateAccess">
               <TextField
                 fullWidth
                 margin="normal"
-                label="Private store link"
-                value={privateStoreUrl}
-                helperText="Share this unique link with people you want to visit your store."
+                label={
+                  storeLink.kind === "public"
+                    ? "Store link"
+                    : "Private store link"
+                }
+                value={storeLink.url}
+                helperText={
+                  storeLink.kind === "public"
+                    ? "Anyone can open your store with this link. Share it, or print the QR code for your stall or poster."
+                    : "Share this unique link with people you want to visit your store."
+                }
                 InputProps={{ readOnly: true }}
               />
               <div className="storeProfileShareActions">
@@ -140,12 +147,15 @@ export default function StoreProfileDetailsSettings({
                     // Clipboard access can be missing or refused (insecure
                     // origin, permissions), so say what happened either way.
                     Promise.resolve()
-                      .then(() =>
-                        navigator.clipboard.writeText(privateStoreUrl),
-                      )
+                      .then(() => navigator.clipboard.writeText(storeLink.url))
                       .then(
                         () =>
-                          showToast("Private store link copied.", "success"),
+                          showToast(
+                            storeLink.kind === "public"
+                              ? "Store link copied."
+                              : "Private store link copied.",
+                            "success",
+                          ),
                         () =>
                           showToast(
                             "Couldn't copy the link. Select it and copy it instead.",

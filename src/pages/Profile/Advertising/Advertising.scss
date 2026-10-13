@@ -1,0 +1,286 @@
+// Monochrome, to sit with the editorial look of the homepage it feeds.
+.adTab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--color-ink);
+
+  .adIntro,
+  .adMeta,
+  .adEmpty {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .adFee {
+    margin: 12px 0 0;
+    font-size: 0.92rem;
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .adSubtabs .MuiTab-root {
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-size: 0.74rem;
+    min-height: 40px;
+    color: var(--color-ink-muted);
+    &.Mui-selected {
+      color: var(--color-ink);
+    }
+  }
+  .adSubtabs .MuiTabs-indicator {
+    background: var(--color-ink);
+  }
+
+  .adPanel {
+    border: 1px solid var(--color-chat-border-strong);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .adAdd {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .adChecklist {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .adDrop {
+    border: 1px dashed var(--color-ink);
+    background: var(--color-surface-neutral);
+    padding: 36px 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    font: inherit;
+    color: var(--color-ink);
+    span {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+    small {
+      color: var(--color-ink-muted);
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    &:hover:not(:disabled) {
+      background: var(--color-border-light);
+    }
+  }
+
+  .adCropper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .adCropFrame {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-ink);
+    touch-action: none;
+    cursor: grab;
+    border: 1px solid var(--color-ink);
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: grayscale(0);
+    }
+  }
+  .adHint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .adPhotoGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .adPhotoCard {
+    margin: 0;
+    border: 1px solid var(--color-chat-border-strong);
+    display: flex;
+    flex-direction: column;
+    img {
+      width: 100%;
+      aspect-ratio: 1600 / 1896;
+      object-fit: cover;
+      display: block;
+      background: var(--color-border-subtle);
+    }
+    figcaption {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      min-height: 0;
+    }
+    figcaption:empty {
+      display: none;
+    }
+  }
+
+  .adPreviews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--color-ink-muted);
+    }
+    .adPreview {
+      overflow: hidden;
+      border: 1px solid var(--color-ink);
+      background: var(--color-border-subtle);
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+    .adPreview--desktop {
+      width: min(420px, 80vw);
+      aspect-ratio: 16 / 7;
+    }
+    .adPreview--mobile {
+      width: 120px;
+      aspect-ratio: 9 / 17;
+    }
+  }
+
+  .adList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .adSubmission {
+    border: 1px solid var(--color-chat-border-strong);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      h3 {
+        margin: 0;
+      }
+    }
+  }
+  .adReceipt {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-ink-muted);
+    a {
+      color: inherit;
+    }
+  }
+  .adReason {
+    font-size: 0.8rem;
+    color: var(--color-ink);
+  }
+  .adDates {
+    color: var(--color-ink-muted);
+  }
+
+  .adBadge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-ink);
+  }
+  .adBadge--ok {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .adBadge--live {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-width: 2px;
+  }
+  .adBadge--pending {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-style: dashed;
+  }
+  .adBadge--no {
+    background: var(--color-paper);
+    color: var(--color-ink-muted);
+    border-color: var(--color-ink-faintest);
+  }
+
+  .adActions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .adPrimary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    box-shadow: none;
+    &:hover {
+      background: var(--color-ink-light);
+    }
+    &.Mui-disabled {
+      background: var(--color-ink-faintest);
+      color: var(--color-paper);
+    }
+  }
+  .adLink {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-ink);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+}

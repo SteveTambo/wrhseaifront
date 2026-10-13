@@ -1,0 +1,164 @@
+// @ts-nocheck
+import React from "react";
+import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
+import {
+  DISPLAY_LABEL,
+  PHOTO_LABEL,
+  lastDisplayDay,
+  monthLabel,
+  nairobiDate,
+} from "../../../lib/adMonths";
+
+const EMPTY = {
+  submitted:
+    "Nothing is waiting for review. Photos you submit appear here until we have looked at them.",
+  accepted: "No accepted photos yet.",
+  rejected: "No rejected submissions.",
+};
+
+function Badge({ tone, children }) {
+  return <span className={`adBadge adBadge--${tone}`}>{children}</span>;
+}
+
+function PhotoCard({ photo, children }) {
+  return (
+    <figure className="adPhotoCard">
+      <img src={photo.url} alt="" loading="lazy" />
+      <figcaption>{children}</figcaption>
+    </figure>
+  );
+}
+
+function Receipt({ payment }) {
+  if (!payment) return null;
+  return (
+    <p className="adReceipt">
+      Paid {payment.amountUsdc} USDC on {nairobiDate(payment.paidAt)}
+      {payment.txSignature && (
+        <>
+          {" "}
+          ·{" "}
+          <a
+            href={buildSolscanTxUrl(payment.txSignature)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Receipt {payment.txSignature.slice(0, 8)}…
+          </a>
+        </>
+      )}
+    </p>
+  );
+}
+
+function SubmittedCard({ submission }) {
+  return (
+    <article className="adSubmission">
+      <header>
+        <h3>{monthLabel(submission.month)}</h3>
+        <Badge tone="pending">In review</Badge>
+      </header>
+      <p className="adMeta">Submitted {nairobiDate(submission.submittedAt)}</p>
+      <div className="adPhotoGrid">
+        {submission.photos.map((photo) => (
+          <PhotoCard key={photo.id} photo={photo} />
+        ))}
+      </div>
+      <Receipt payment={submission.payment} />
+    </article>
+  );
+}
+
+function AcceptedCard({ submission }) {
+  return (
+    <article className="adSubmission">
+      <header>
+        <h3>{monthLabel(submission.month)}</h3>
+        <Badge tone="ok">Accepted</Badge>
+      </header>
+      <p className="adMeta">Added {nairobiDate(submission.reviewedAt)}</p>
+      <div className="adPhotoGrid">
+        {submission.photos.map((photo) => (
+          <PhotoCard key={photo.id} photo={photo}>
+            {photo.status === "ACCEPTED" && photo.placement ? (
+              <>
+                <Badge
+                  tone={
+                    photo.placement.displayStatus === "LIVE" ? "live" : "ok"
+                  }
+                >
+                  {DISPLAY_LABEL[photo.placement.displayStatus] ?? "Accepted"}
+                </Badge>
+                <span className="adDates">
+                  {nairobiDate(photo.placement.startsAt)} –{" "}
+                  {lastDisplayDay(photo.placement.endsAt)}
+                </span>
+              </>
+            ) : (
+              <>
+                <Badge tone="no">{PHOTO_LABEL[photo.status]}</Badge>
+                {photo.reviewNote && (
+                  <span className="adReason">{photo.reviewNote}</span>
+                )}
+              </>
+            )}
+          </PhotoCard>
+        ))}
+      </div>
+      <Receipt payment={submission.payment} />
+    </article>
+  );
+}
+
+function RejectedCard({ submission }) {
+  return (
+    <article className="adSubmission">
+      <header>
+        <h3>{monthLabel(submission.month)}</h3>
+        <Badge tone="no">Rejected</Badge>
+      </header>
+      <p className="adMeta">Rejected {nairobiDate(submission.reviewedAt)}</p>
+      <div className="adPhotoGrid">
+        {submission.photos.map((photo) => (
+          <PhotoCard key={photo.id} photo={photo}>
+            {photo.reviewNote && (
+              <span className="adReason">{photo.reviewNote}</span>
+            )}
+          </PhotoCard>
+        ))}
+      </div>
+      {submission.reviewNote && (
+        <p className="adReason">{submission.reviewNote}</p>
+      )}
+      <p className="adMeta">
+        The fee is non-refundable. You can submit new photos for any month still
+        open.
+      </p>
+    </article>
+  );
+}
+
+const CARD = {
+  submitted: SubmittedCard,
+  accepted: AcceptedCard,
+  rejected: RejectedCard,
+};
+const STATUS = {
+  submitted: "SUBMITTED",
+  accepted: "ACCEPTED",
+  rejected: "REJECTED",
+};
+
+// One of the three history lists, newest first.
+export default function SubmissionList({ kind, submissions }) {
+  const rows = submissions.filter((row) => row.status === STATUS[kind]);
+  const Card = CARD[kind];
+  if (!rows.length) return <p className="adEmpty">{EMPTY[kind]}</p>;
+  return (
+    <div className="adList">
+      {rows.map((row) => (
+        <Card key={row.id} submission={row} />
+      ))}
+    </div>
+  );
+}

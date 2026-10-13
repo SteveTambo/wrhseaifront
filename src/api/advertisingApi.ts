@@ -1,0 +1,156 @@
+import { z } from "zod";
+import { http as client } from "./httpClient";
+
+// Homepage advertising: a merchant's monthly submissions (profile → Advertising)
+// and the public carousel the homepage slider reads. The rules live in
+// wrhseapi's lib/advertising.ts; the form shows what config returns.
+
+const photoSchema = z
+  .object({
+    id: z.string(),
+    position: z.number(),
+    url: z.string(),
+    width: z.number(),
+    height: z.number(),
+    status: z.enum(["PENDING", "ACCEPTED", "REJECTED"]),
+    reviewNote: z.string().nullable().optional(),
+    placement: z
+      .object({
+        slot: z.number(),
+        month: z.string(),
+        startsAt: z.string(),
+        endsAt: z.string(),
+        displayStatus: z.enum(["SCHEDULED", "LIVE", "ENDED"]).nullable(),
+      })
+      .loose()
+      .nullable()
+      .optional(),
+  })
+  .loose();
+
+export const submissionSchema = z
+  .object({
+    id: z.string(),
+    month: z.string(),
+    status: z.enum(["DRAFT", "SUBMITTED", "ACCEPTED", "REJECTED"]),
+    createdAt: z.string(),
+    submittedAt: z.string().nullable().optional(),
+    reviewedAt: z.string().nullable().optional(),
+    reviewNote: z.string().nullable().optional(),
+    payment: z
+      .object({
+        intentId: z.string(),
+        txSignature: z.string().nullable().optional(),
+        amountUsdc: z.number(),
+        paidAt: z.string(),
+      })
+      .loose()
+      .nullable()
+      .optional(),
+    photos: z.array(photoSchema),
+  })
+  .loose();
+
+const configSchema = z.object({
+  feeUsdc: z.number(),
+  maxPhotos: z.number(),
+  image: z.object({
+    width: z.number(),
+    height: z.number(),
+    maxBytes: z.number(),
+    formats: z.array(z.string()),
+  }),
+  months: z.array(
+    z.object({
+      month: z.string(),
+      deadline: z.string(),
+      startsAt: z.string(),
+      endsAt: z.string(),
+    }),
+  ),
+});
+
+const slidesSchema = z.object({
+  slides: z.array(
+    z.object({
+      slot: z.number(),
+      url: z.string(),
+      alt: z.string().optional(),
+      endsAt: z.string().optional(),
+    }),
+  ),
+});
+
+export type AdSubmission = z.infer<typeof submissionSchema>;
+export type AdPhoto = z.infer<typeof photoSchema>;
+export type AdvertisingConfig = z.infer<typeof configSchema>;
+export type CarouselSlide = z.infer<typeof slidesSchema>["slides"][number];
+
+export async function fetchAdvertisingConfig(): Promise<AdvertisingConfig> {
+  const { data } = await client.get("/advertising/config");
+  return configSchema.parse(data);
+}
+
+export async function fetchMyAdSubmissions(): Promise<AdSubmission[]> {
+  const { data } = await client.get("/advertising/submissions");
+  return z.array(submissionSchema).parse(data.submissions);
+}
+
+export async function createAdDraft(input: {
+  month: string;
+  photoUrls: string[];
+  termsAccepted: true;
+}): Promise<AdSubmission> {
+  const { data } = await client.post("/advertising/submissions", {
+    month: input.month,
+    photos: input.photoUrls.map((url) => ({ url })),
+    termsAccepted: input.termsAccepted,
+  });
+  return submissionSchema.parse(data.submission);
+}
+
+export async function deleteAdDraft(id: string): Promise<void> {
+  await client.delete(`/advertising/submissions/${encodeURIComponent(id)}`);
+}
+
+// The 5 USDC intent is built by the API: only the draft's id is sent.
+export async function createAdvertisingFeeIntent(
+  submissionId: string,
+  idempotencyKey: string,
+): Promise<{ intentId: string }> {
+  const { data } = await client.post(
+    "/webthree/create-advertising-fee-intent",
+    {
+      submissionId,
+      idempotencyKey,
+    },
+  );
+  return z
+    .object({ intentId: z.string().trim().min(1) })
+    .loose()
+    .parse(data);
+}
+
+export async function submitAdSubmission(
+  id: string,
+  fee: { intentId: string; txSignature?: string },
+): Promise<AdSubmission> {
+  const { data } = await client.post(
+    `/advertising/submissions/${encodeURIComponent(id)}/submit`,
+    fee,
+  );
+  return submissionSchema.parse(data.submission);
+}
+
+// Public, no login: what the homepage carousel shows now. Never throws; an
+// empty list keeps the default photos.
+export async function fetchCarouselSlides(): Promise<CarouselSlide[]> {
+  try {
+    const { data } = await client.get("/advertising/carousel", {
+      keepSessionOnExpiry: true,
+    });
+    return slidesSchema.parse(data).slides;
+  } catch {
+    return [];
+  }
+}

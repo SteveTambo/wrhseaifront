@@ -41,7 +41,8 @@ import {
  * error: string|null,
  * eligibilityStatus: string|null,
  * paymentStage?: string|null,
- * scanMode?: boolean
+ * scanMode?: boolean,
+ * invalidFields?: string[]
  * }} CartDetailsStepProps */
 
 export default function CartDetailsStep(
@@ -62,8 +63,10 @@ export default function CartDetailsStep(
     eligibilityStatus,
     scanMode = false,
     paymentStage,
+    invalidFields = [],
   },
 ) {
+  const invalid = (/** @type {string} */ key) => invalidFields.includes(key);
   return (
     <>
       <div className="paymentDialogHeader">
@@ -128,6 +131,8 @@ export default function CartDetailsStep(
               <TextField
                 className="modernField"
                 size="small"
+                id="checkout-name"
+                error={invalid("name")}
                 label="Full Name"
                 autoComplete="name"
                 fullWidth
@@ -140,6 +145,8 @@ export default function CartDetailsStep(
               <TextField
                 className="modernField"
                 size="small"
+                id="checkout-phone"
+                error={invalid("phone")}
                 label="Phone Number"
                 type="tel"
                 autoComplete="tel"
@@ -154,6 +161,8 @@ export default function CartDetailsStep(
               <TextField
                 className="modernField deliveryFormGrid__wide"
                 size="small"
+                id="checkout-email"
+                error={invalid("email")}
                 label="Email Address"
                 type="email"
                 autoComplete="email"
@@ -170,6 +179,7 @@ export default function CartDetailsStep(
                 size="small"
                 className="modernField"
                 disabled={loading}
+                error={invalid("province")}
               >
                 <InputLabel id="province-label">Province / State</InputLabel>
                 <Select
@@ -202,13 +212,20 @@ export default function CartDetailsStep(
                 }
                 disabled={loading || !customer.province}
                 renderInput={(params) => (
-                  <TextField {...params} label="City / Town" fullWidth />
+                  <TextField
+                    {...params}
+                    label="City / Town"
+                    fullWidth
+                    error={invalid("city")}
+                  />
                 )}
               />
 
               <TextField
                 className="modernField deliveryFormGrid__wide"
                 size="small"
+                id="checkout-address"
+                error={invalid("address")}
                 label="Street Address"
                 autoComplete="street-address"
                 placeholder="Street, building/complex, unit number"

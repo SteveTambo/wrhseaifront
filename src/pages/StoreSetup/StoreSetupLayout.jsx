@@ -1,6 +1,8 @@
 // @ts-nocheck
 import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAccountScope } from "../../lib/accountQueryScope";
+import { fetchShared } from "../../lib/sharedFetch";
 import {
   Box,
   Button,
@@ -62,6 +64,7 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // them, but it would never show up in the marketplace. Re-checked on
 // every mount, so removing the last category brings the step back.
 const StoreSetupLayout = () => {
+  const accountScope = useAccountScope();
   const location = useLocation();
   const navigate = useNavigate();
   const [session, setSession] = useState(null); // { tenantSlug }
@@ -95,7 +98,9 @@ const StoreSetupLayout = () => {
     setCheckingSaved(true);
     setCheckSavedFailed(false);
     let cancelled = false;
-    fetchMySavedTenantApiKey()
+    fetchShared(accountScope, "saved-tenant-key", () =>
+      fetchMySavedTenantApiKey(),
+    )
       .then(({ hasKey, tenantSlug }) => {
         if (cancelled) return;
         if (hasKey && tenantSlug) {
@@ -114,14 +119,17 @@ const StoreSetupLayout = () => {
     };
   };
 
-  useEffect(loadSavedKey, []);
+  useEffect(loadSavedKey, [accountScope]);
 
   const loadOnboardingState = () => {
     if (!session) return undefined;
     let cancelled = false;
     setCheckingOnboarding(true);
     setOnboardingError(null);
-    Promise.all([fetchMyStoreProfile(), fetchMyCategories()])
+    Promise.all([
+      fetchShared(accountScope, "my-store", () => fetchMyStoreProfile()),
+      fetchMyCategories(),
+    ])
       .then(([store, categories]) => {
         if (cancelled) return;
         setMyStore(store);
@@ -147,7 +155,7 @@ const StoreSetupLayout = () => {
     };
   };
 
-  useEffect(loadOnboardingState, [session]);
+  useEffect(loadOnboardingState, [session, accountScope]);
 
   const handleSkipCategories = () => {
     localStore.set(skipKey(session.tenantSlug), "1");

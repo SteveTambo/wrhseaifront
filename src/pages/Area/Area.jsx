@@ -17,7 +17,7 @@ import {
   fetchProducts,
   fetchStores,
 } from "../../api/marketplaceApi";
-import { detectCountry } from "../../lib/detectCountry";
+import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
@@ -36,7 +36,9 @@ const Area = () => {
   // Local stores only show to buyers in their country; global stores to any
   // served country. undefined until detected, and the store fetch waits so
   // it only runs once.
-  const [buyerCountry, setBuyerCountry] = useState(undefined);
+  const [buyerCountry, setBuyerCountry] = useState(() =>
+    cachedCountry()?.toUpperCase(),
+  );
 
   useEffect(() => {
     let cancelled = false;

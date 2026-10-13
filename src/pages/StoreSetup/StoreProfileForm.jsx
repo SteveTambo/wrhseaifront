@@ -4,7 +4,13 @@ import { config } from "../../config";
 import { failValidation } from "../../lib/formValidation";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
-import React, { useCallback, useEffect, useReducer, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 import {
@@ -31,6 +37,7 @@ import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useStoreProfileData } from "./hooks/useStoreProfileData";
 import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
+import UnsavedChangesGuard from "../../components/UnsavedChangesGuard/UnsavedChangesGuard";
 import "../../components/ReportModal/ReportModal.scss";
 
 // A public store can pay for its next year this long before the current one
@@ -581,6 +588,18 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
     setFeeDialogOpen(true);
   };
 
+  // Whether the form differs from the saved store, so leaving the page can
+  // warn before edits are lost. The baseline is retaken after the load and
+  // after every save (`store` changes), once the form has been refilled.
+  const formSnapshot = JSON.stringify(form);
+  const snapshotRef = useRef(formSnapshot);
+  snapshotRef.current = formSnapshot;
+  const [savedSnapshot, setSavedSnapshot] = useState(null);
+  useEffect(() => {
+    setSavedSnapshot(loading ? null : snapshotRef.current);
+  }, [loading, store]);
+  const dirty = savedSnapshot !== null && formSnapshot !== savedSnapshot;
+
   if (loading) {
     return <CircularProgress size={28} />;
   }
@@ -629,6 +648,7 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
 
   return (
     <div className="storeSetupPanel storeProfileEditor">
+      <UnsavedChangesGuard dirty={dirty} />
       {!hideIntro && (
         <>
           <h2>Store Profile</h2>

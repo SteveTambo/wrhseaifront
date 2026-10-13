@@ -1,7 +1,12 @@
+// @ts-nocheck
 import React from "react";
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Slider from "./Slider";
+import { fetchCarouselSlides } from "../../api/advertisingApi";
+
+vi.mock("../../api/advertisingApi", () => ({ fetchCarouselSlides: vi.fn() }));
+beforeEach(() => vi.mocked(fetchCarouselSlides).mockResolvedValue([]));
 
 /** @param {HTMLElement} root */
 const track = (root) =>
@@ -53,5 +58,57 @@ describe("Slider", () => {
       key: " ",
     });
     expect(track(container)).toHaveClass("container--slide-0");
+  });
+
+  describe("advertising", () => {
+    const ad = (slot, name = "Brand") => ({
+      slot,
+      url:
+        "https://res.cloudinary.com/demo/image/upload/v1/ads/p" + slot + ".jpg",
+      alt: name,
+    });
+
+    it("puts a live advertisement in its slot and keeps the default photos elsewhere", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(2), ad(4, "Other")]);
+      const { container } = render(<Slider />);
+      await waitFor(() =>
+        expect(container.querySelectorAll("img.slider__ad")).toHaveLength(2),
+      );
+      const images = container.querySelectorAll("img");
+      expect(images).toHaveLength(5);
+      expect(images[0]).toHaveAttribute("src", "/img/hero-1-1600.jpg");
+      expect(images[1]).toHaveAttribute("alt", "Brand");
+      expect(images[1].getAttribute("src")).toContain(
+        "/upload/w_1600,q_auto,f_auto/v1/ads/p2.jpg",
+      );
+      expect(images[1].getAttribute("srcset")).toContain("w_800");
+      expect(images[3]).toHaveAttribute("alt", "Other");
+      expect(images[4]).toHaveAttribute("src", "/img/hero-5-1600.jpg");
+    });
+
+    it("falls back to the default photo when an advertisement will not load", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(1)]);
+      const { container } = render(<Slider />);
+      const broken = await waitFor(() => {
+        const img = container.querySelector("img.slider__ad");
+        expect(img).not.toBeNull();
+        return img;
+      });
+      fireEvent.error(broken);
+      await waitFor(() =>
+        expect(container.querySelector("img.slider__ad")).toBeNull(),
+      );
+      expect(container.querySelectorAll("img")[0]).toHaveAttribute(
+        "src",
+        "/img/hero-1-1600.jpg",
+      );
+    });
+
+    it("ignores slots outside the five the carousel has", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(9)]);
+      const { container } = render(<Slider />);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(container.querySelector("img.slider__ad")).toBeNull();
+    });
   });
 });

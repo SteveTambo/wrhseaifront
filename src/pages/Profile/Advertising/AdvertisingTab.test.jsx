@@ -9,6 +9,7 @@ import AdvertisingTab from "./AdvertisingTab";
 import walletReducer, { setWalletAddress } from "../../../redux/walletSlice";
 
 const mocks = vi.hoisted(() => ({
+  cropUrl: undefined,
   fetchAdvertisingConfig: vi.fn(),
   fetchMyAdSubmissions: vi.fn(),
   createAdDraft: vi.fn(),
@@ -47,7 +48,9 @@ vi.mock("./PhotoCropper", () => ({
       <button
         onClick={() =>
           onDone({
-            url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+            url:
+              mocks.cropUrl ??
+              "https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
             preview: "blob:a",
           })
         }
@@ -61,7 +64,7 @@ vi.mock("./PhotoCropper", () => ({
 
 const CONFIG = {
   feeUsdc: 5,
-  maxPhotos: 5,
+  maxPhotos: 3,
   image: {
     width: 1600,
     height: 1896,
@@ -133,6 +136,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   mocks.recovered = null;
+  mocks.cropUrl = undefined;
   mocks.fetchAdvertisingConfig.mockResolvedValue(CONFIG);
   mocks.fetchMyAdSubmissions.mockResolvedValue([]);
 });
@@ -248,6 +252,22 @@ describe("Advertising tab", () => {
     expect(await screen.findByText("Submitted for review")).toBeInTheDocument();
     expect(mocks.payIntent).toHaveBeenCalledTimes(1);
     expect(mocks.createAdvertisingFeeIntent).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops at three photos and says one will be selected", async () => {
+    const user = userEvent.setup();
+    renderTab();
+    expect(
+      await screen.findByText(/Submit up to 3 photos. We select one of them/),
+    ).toBeInTheDocument();
+    for (let n = 0; n < 3; n += 1) {
+      mocks.cropUrl = `https://res.cloudinary.com/demo/image/upload/v1/p${n}.jpg`;
+      await addPhoto(user);
+    }
+    expect(screen.getByText("Photos (3/3)")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Photo limit reached/ }),
+    ).toBeDisabled();
   });
 
   it("an unpaid draft offers payment or deletion instead of a second form", async () => {

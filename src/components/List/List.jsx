@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from "react";
+import React, { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import "./List.scss";
 import Card from "../Card/Card";
@@ -51,7 +51,10 @@ const List = ({
     ]),
     retry: false,
   });
-  const data = productsQuery.data?.pages.flat();
+  const data = useMemo(
+    () => productsQuery.data?.pages.flat(),
+    [productsQuery.data],
+  );
   const loading = productsQuery.isPending;
   const error = productsQuery.isError && !data;
   const updating = productsQuery.isPlaceholderData;
@@ -62,7 +65,11 @@ const List = ({
       aria-busy={updating}
     >
       {error ? (
-        <ErrorState compact message="Please try again in a moment." />
+        <ErrorState compact message="Please try again in a moment.">
+          <button type="button" onClick={() => productsQuery.refetch()}>
+            Try again
+          </button>
+        </ErrorState>
       ) : loading ? (
         Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
       ) : data?.length === 0 ? (
@@ -83,7 +90,9 @@ const List = ({
               >
                 {productsQuery.isFetchingNextPage
                   ? "Loading…"
-                  : "Load more products"}
+                  : productsQuery.isFetchNextPageError
+                    ? "Couldn't load more. Try again"
+                    : "Load more products"}
               </button>
             )}
         </>

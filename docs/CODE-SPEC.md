@@ -471,6 +471,26 @@ bottom border (the generic list rule used to remove it from the last row).
   A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
+- **Page chrome and navigation.** `routesConfig.jsx`'s layout renders the page
+  inside `<main id="main-content">` with a skip link before the navbar. A
+  change of pathname scrolls to the top, except back/forward (the browser's
+  own restoration), a `#fragment`, and a query-string-only change (filters and
+  tabs). The toast stack's live region stays mounted while empty so screen
+  readers announce what is added to it; error toasts use `role="alert"`.
+- **Homepage rows load when near view.** `FeaturedProducts` waits for an
+  `IntersectionObserver` (400px margin) before asking for the country and its
+  products, so the rows below the fold don't all hit a sleeping API at once.
+  Without `IntersectionObserver` it loads immediately. Anything that sets a
+  row's query must keep `enabled` false until then.
+- **Key a list's remount on the settled value.** A table keyed on raw search
+  input remounts on every keystroke; key it on the debounced value
+  (`settledSearch` in `ProductsList`). Build `Intl` formatters once at module
+  scope, not per call. A store request that fails for any reason other than
+  404 or 403 offers "Try again" rather than "couldn't be found".
+- **Edit a product from `/products/mine`, not `/products/:id`.** The public
+  `GET /products/:id` answers 404 for products of private or pending stores,
+  which is where new merchants start, so `ProductForm` must keep using the
+  owner's list.
 
 ## Configuration
 

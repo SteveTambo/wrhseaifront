@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
 import NewsletterDialog from "./components/NewsletterDialog/NewsletterDialog";
@@ -79,13 +79,31 @@ const StoreProfileForm = lazyRoute(
 const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
 const Messages = lazyRoute(() => import("./pages/StoreSetup/Messages"));
 
+// Moves keyboard focus into the page without adding a history entry, which
+// a plain #fragment link would.
+const skipToContent = (event) => {
+  const main = document.getElementById("main-content");
+  if (!main) return;
+  event.preventDefault();
+  main.focus();
+  main.scrollIntoView();
+};
+
 const LayoutShell = ({ routeViewRef }) => (
   <div className="app">
+    <a className="skipLink" href="#main-content" onClick={skipToContent}>
+      Skip to main content
+    </a>
     <Navbar />
     <Suspense fallback={<RouteSkeleton />}>
-      <div className="routeView" ref={routeViewRef}>
+      <main
+        className="routeView"
+        id="main-content"
+        tabIndex={-1}
+        ref={routeViewRef}
+      >
         <Outlet />
-      </div>
+      </main>
     </Suspense>
     <Footer />
     <NewsletterDialog />
@@ -98,8 +116,20 @@ const LayoutShell = ({ routeViewRef }) => (
 
 export const Layout = () => {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const routeViewRef = useRef(null);
   const previousLocationKeyRef = useRef(location.key);
+  const previousPathnameRef = useRef(location.pathname);
+
+  // A new page starts at the top. Back and forward keep the browser's own
+  // restoration, a #fragment keeps its anchor, and a change to only the
+  // query string (a filter or tab) stays where the shopper is.
+  useLayoutEffect(() => {
+    const changedPage = previousPathnameRef.current !== location.pathname;
+    previousPathnameRef.current = location.pathname;
+    if (!changedPage || navigationType === "POP" || location.hash) return;
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash, navigationType]);
 
   // Hide the floating discovery controls while the shopper scrolls down,
   // and bring them back as soon as they scroll up. This keeps the viewport

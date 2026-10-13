@@ -17,6 +17,7 @@ import { Box, Typography, Alert, Tabs, Tab } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
+import CampaignRounded from "@mui/icons-material/CampaignRounded";
 import {
   fetchAccount,
   updateAccount,
@@ -31,6 +32,7 @@ import { fetchMyProducts } from "../../api/storeApi";
 import { refreshCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
+import AdvertisingTab from "./Advertising/AdvertisingTab";
 import "./Profile.scss";
 import { showToast } from "../../lib/toastStore";
 import { requireFields } from "../../lib/formValidation";
@@ -134,7 +136,7 @@ const Profile = () => {
   // ── Team tab ──────────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState(
-    ["team", "wallet"].includes(searchParams.get("tab"))
+    ["team", "wallet", "advertising"].includes(searchParams.get("tab"))
       ? searchParams.get("tab")
       : "account",
   );
@@ -216,7 +218,7 @@ const Profile = () => {
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
-    const nextTab = ["team", "wallet"].includes(requestedTab)
+    const nextTab = ["team", "wallet", "advertising"].includes(requestedTab)
       ? requestedTab
       : "account";
     if (activeTab !== nextTab) {
@@ -498,6 +500,12 @@ const Profile = () => {
             iconPosition="start"
             label="Wallet"
           />
+          <Tab
+            value="advertising"
+            icon={<CampaignRounded />}
+            iconPosition="start"
+            label="Advertising"
+          />
         </Tabs>
 
         {profileAction.error && (
@@ -536,6 +544,8 @@ const Profile = () => {
               )
             }
           />
+        ) : activeTab === "advertising" ? (
+          <AdvertisingTab />
         ) : (
           <TeamManagementTab
             teamError={teamError}

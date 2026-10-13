@@ -319,6 +319,34 @@ button while an upload runs relies on that: the product form hides the
 uploader once it has two photos, which unmounts it during the second photo's
 own success, before any `close` arrives.
 
+## Homepage advertising
+
+Profile → **Advertising** (`src/pages/Profile/Advertising/`): four subtabs,
+Add submission, Submitted, Accepted and Rejected. The rules (fee, photo
+standard, open months) come from `GET /advertising/config`; they are enforced
+by the API, and the form only mirrors them.
+
+- **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
+  original inside a frame with the 1600 × 1896 proportions and uploads exactly
+  that crop (`src/lib/adImage.js`: `cropGeometry` is the tested maths,
+  `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
+  the unsigned preset). A crop whose source is under 1200 px across is refused
+  as too small to stay sharp. Originals may be up to 15 MB.
+- **Pay 5 USDC & Submit** stays disabled until there is a photo and the
+  requirements/permission/no-refund acknowledgement is ticked. It saves a
+  draft (`POST /advertising/submissions`), then `AdvertisingPaymentDialog`
+  creates the intent (`/webthree/create-advertising-fee-intent`), pays it with
+  `useIntentPayment` and submits the receipt. A payment that landed but whose
+  submit failed (or a reload mid-way) shows **Finish submission** instead of
+  the pay button, kept in session storage under an `advertising:<user>:<draft>`
+  owner, so the merchant is never asked to pay twice. An unpaid draft shows
+  Pay/Delete instead of a second form; a month with a paid entry shows a note.
+- **Homepage slider** (`src/components/Slider/Slider.jsx`) fetches
+  `GET /advertising/carousel` after mount and swaps the live photos into
+  their slots (1 to 5), through `cloudinaryUrl` at 800 and 1600 wide. A slot
+  without one, an empty or failed response, and a photo that errors, all keep
+  the default `hero-N` photo.
+
 ## Store profile
 
 - **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.

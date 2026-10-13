@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../../redux/authSlice";
 
@@ -47,12 +48,16 @@ function renderSidebar() {
       },
     },
   });
+  // A fresh client per render so no test sees another's cached lists.
+  const queryClient = new QueryClient();
   return render(
-    <Provider store={store}>
-      <MemoryRouter initialEntries={["/account/store/products"]}>
-        <MerchantSidebar />
-      </MemoryRouter>
-    </Provider>,
+    <QueryClientProvider client={queryClient}>
+      <Provider store={store}>
+        <MemoryRouter initialEntries={["/account/store/products"]}>
+          <MerchantSidebar />
+        </MemoryRouter>
+      </Provider>
+    </QueryClientProvider>,
   );
 }
 

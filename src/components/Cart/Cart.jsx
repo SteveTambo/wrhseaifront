@@ -71,6 +71,7 @@ import {
   isStaleBuildError,
   preloadPdfTools,
 } from "../../lib/orderPdf";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 // Checkout steps: payment method, then delivery details, then success.
 const STEP = {
@@ -592,7 +593,13 @@ const Cart = ({ onClose }) => {
             <div className="cartItems">
               {products.map((item) => (
                 <div className="item" key={item.id}>
-                  <img src={item.img || ""} alt="" />
+                  <img
+                    src={cloudinaryUrl(item.img, 168) || ""}
+                    alt=""
+                    width={56}
+                    height={68}
+                    loading="lazy"
+                  />
                   <div className="details">
                     <h2>{item.title}</h2>
                     {EVENT_STAGE_LABELS[item.eventStage] && (

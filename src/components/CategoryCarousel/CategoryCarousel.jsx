@@ -3,6 +3,7 @@ import React, { useRef } from "react";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./CategoryCarousel.scss";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 // Scrolling strip of category tiles above a product list, shared by Store
 // and Area. Tiles toggle a filter; "All" comes first to clear it.
@@ -111,7 +112,11 @@ const CategoryCarousel = ({
                 onClick={() => onSelect(activeId === item.id ? null : item.id)}
               >
                 {item.img ? (
-                  <img src={item.img} alt="" />
+                  <img
+                    src={cloudinaryUrl(item.img, 320)}
+                    alt=""
+                    loading="lazy"
+                  />
                 ) : (
                   <span className="categoryTilePlaceholder">
                     {item.title?.[0]}

@@ -30,7 +30,7 @@ describe("PhotoCropper", () => {
 });
 
 describe("PhotoCropper and the Content-Security-Policy", () => {
-  it("reads the chosen file as a data URL, never a blob: URL (the page's img-src forbids blob:)", async () => {
+  it("reads the chosen file as a data URL, never a blob: URL (older CSPs, and some still cached, forbade blob: images)", async () => {
     const createObjectURL = vi.spyOn(URL, "createObjectURL");
     const read = vi.spyOn(FileReader.prototype, "readAsDataURL");
     render(

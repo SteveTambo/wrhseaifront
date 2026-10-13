@@ -14,7 +14,7 @@ export const SECURITY_HEADERS = {
     "camera=(self), geolocation=(), microphone=(), payment=(self)",
   "Content-Security-Policy": [
     "default-src 'self'",
-    "img-src 'self' data: https:",
+    "img-src 'self' data: blob: https:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     // upload-widget.cloudinary.com: the upload widget script (UploadWidget).

@@ -24,8 +24,8 @@ export default function PhotoCropper({ file, onDone, onCancel }) {
   const [busy, setBusy] = useState(false);
   const drag = useRef(null);
 
-  // The page's Content-Security-Policy allows data: and https: images but not
-  // blob:, so the chosen file is read as a data URL rather than an object URL.
+  // Read as a data URL, not an object URL: the CSP only allowed blob: images
+  // from 2026-10-13, and a browser can keep an older policy cached.
   const [url, setUrl] = useState(null);
   useEffect(() => {
     if (!file || validateSourceFile(file)) return;

@@ -8,6 +8,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const captureError = vi.hoisted(() => vi.fn());
 vi.mock("../lib/errorTracking", () => ({ captureError }));
+const reloadPage = vi.hoisted(() => vi.fn());
+vi.mock("../lib/reloadPage", () => ({ reloadPage }));
 
 import ErrorBoundary from "./ErrorBoundary";
 import ProtectedRoute from "./Auth/ProtectedRoute";
@@ -39,11 +41,6 @@ describe("ErrorBoundary", () => {
   });
 
   it("shows a fallback with a reload button and reports the crash", () => {
-    const reload = vi.fn();
-    Object.defineProperty(window, "location", {
-      value: { ...window.location, reload },
-      configurable: true,
-    });
     render(
       <ErrorBoundary>
         <Boom />
@@ -56,7 +53,7 @@ describe("ErrorBoundary", () => {
       expect.objectContaining({ componentStack: expect.any(String) }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
-    expect(reload).toHaveBeenCalled();
+    expect(reloadPage).toHaveBeenCalled();
   });
 });
 

@@ -22,6 +22,7 @@ vi.mock("../../api/marketplaceApi", () => ({
 }));
 
 vi.mock("../../lib/detectCountry", () => ({
+  cachedCountry: () => undefined,
   detectCountry: (...args) => mocks.detectCountry(...args),
 }));
 

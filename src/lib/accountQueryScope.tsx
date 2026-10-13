@@ -22,3 +22,9 @@ export function useAccountQueryKey(key: readonly unknown[]) {
     return accountId === null ? base : [...base, { accountId }];
   }, [accountId, serialized]);
 }
+
+// The signed-in account's id as the query scope sees it (null when signed
+// out or outside the provider).
+export function useAccountScope() {
+  return useContext(AccountQueryScope);
+}

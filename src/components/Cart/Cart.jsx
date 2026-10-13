@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import useBackButton from "../../hooks/useBackButton";
+import useFocusTrap from "../../hooks/useFocusTrap";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
 import { fetchCheckoutChains } from "../../api/multichainApi";
@@ -72,6 +73,23 @@ import {
   preloadPdfTools,
 } from "../../lib/orderPdf";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+
+// The delivery fields a buyer must fill in, in form order: [key, label].
+const REQUIRED_CUSTOMER_FIELDS = [
+  ["name", "Full name"],
+  ["email", "Email"],
+  ["phone", "Phone number"],
+  ["province", "Province/State"],
+  ["city", "City"],
+  ["address", "Street address"],
+];
+// The input ids in CartDetailsStep that can take focus.
+const CUSTOMER_FIELD_IDS = {
+  name: "checkout-name",
+  email: "checkout-email",
+  phone: "checkout-phone",
+  address: "checkout-address",
+};
 
 // Checkout steps: payment method, then delivery details, then success.
 const STEP = {
@@ -342,15 +360,20 @@ const Cart = ({ onClose }) => {
     [countryEligible, detectedCountry, customer.province, locationData],
   );
 
+  // Every blank required field at once, in form order, so one attempt shows
+  // the buyer everything left to fill in rather than one field per tap.
+  const missingFields = REQUIRED_CUSTOMER_FIELDS.filter(
+    ([key]) => !String(customer[key] ?? "").trim(),
+  );
+  // Fields are marked only after a failed attempt, then clear as they fill.
+  const [attemptedPay, setAttemptedPay] = useState(false);
+  const invalidFields = attemptedPay ? missingFields.map(([key]) => key) : [];
+
   const validateForm = () => {
     if (!countryEligible)
       return "WRHSE does not currently deliver to your location.";
-    if (!customer.name.trim()) return "Full name is required.";
-    if (!customer.email.trim()) return "Email is required.";
-    if (!customer.phone.trim()) return "Phone number is required.";
-    if (!customer.province.trim()) return "Province/State is required.";
-    if (!customer.city.trim()) return "City is required.";
-    if (!customer.address.trim()) return "Street address is required.";
+    if (missingFields.length)
+      return `Please fill in: ${missingFields.map(([, label]) => label).join(", ")}.`;
     if (!consentAccepted)
       return "Please confirm you understand the payment is final before continuing.";
     return null;
@@ -391,6 +414,30 @@ const Cart = ({ onClose }) => {
   // Android back closes the dialog like Escape. handleClose ignores it
   // while a payment is in flight.
   useBackButton(open, handleClose);
+
+  // The drawer is a modal: keyboard focus stays inside it, Escape closes it
+  // and the page behind doesn't scroll. While the checkout dialog is open
+  // that dialog owns all three, so the drawer steps aside.
+  const drawerRef = useRef(null);
+  useFocusTrap(drawerRef, !open);
+  useEffect(() => {
+    if (open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawerRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, []);
 
   const evmFundsCheck = async () => {
     const target = chains.find((chain) => chain.chain === paymentChain);
@@ -448,6 +495,15 @@ const Cart = ({ onClose }) => {
     }
     const validationError =
       paymentMode === "scan" || walletAddress ? validateForm() : null;
+    if (validationError) {
+      setAttemptedPay(true);
+      // Bring the first blank field into view. The province and city
+      // pickers have no text input to focus, so those are marked only.
+      const first = missingFields.find(([key]) => CUSTOMER_FIELD_IDS[key]);
+      document
+        .getElementById(first ? CUSTOMER_FIELD_IDS[first[0]] : "")
+        ?.focus?.();
+    }
     const pay =
       !isEvm && paymentMode === "scan"
         ? solanaPaymentFlow.scanPay
@@ -569,9 +625,18 @@ const Cart = ({ onClose }) => {
   return createPortal(
     <>
       <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
-      <div className="cart">
+      <div
+        className="cart"
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-title"
+        tabIndex={-1}
+      >
         <div className="cartHeader">
-          <h2>Your cart{!isEmpty && ` (${products.length})`}</h2>
+          <h2 id="cart-title">
+            Your cart{!isEmpty && ` (${products.length})`}
+          </h2>
           <button
             type="button"
             className="cartClose"
@@ -810,6 +875,7 @@ const Cart = ({ onClose }) => {
             paymentStage={paymentFlow.stage}
             eligibilityStatus={eligibilityStatus}
             scanMode={paymentMode === "scan"}
+            invalidFields={invalidFields}
           />
         )}
         {step === STEP.SCAN && !paymentFlow.scan && (

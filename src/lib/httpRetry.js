@@ -27,6 +27,16 @@ function failureKind(error) {
   if (error.code === "ERR_CANCELED" || error.config?.signal?.aborted) {
     return null;
   }
+  // No response and the browser knows it is offline: waiting for a server to
+  // wake would only show "waking up" for a dead connection. Fail at once so
+  // the page can say so and offer a retry.
+  if (
+    !error.response &&
+    typeof navigator !== "undefined" &&
+    navigator.onLine === false
+  ) {
+    return null;
+  }
   // No response: network failure or timeout, e.g. a request held while the
   // server boots.
   if (!error.response) return "waking";

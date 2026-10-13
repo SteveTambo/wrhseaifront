@@ -21,6 +21,8 @@ import {
   startSupportChat,
 } from "../../api/supportApi";
 import { fetchMySavedTenantApiKey } from "../../api/storeApi";
+import { useAccountScope } from "../../lib/accountQueryScope";
+import { fetchShared } from "../../lib/sharedFetch";
 import {
   selectCurrentUser,
   selectIsAuthenticated,
@@ -86,6 +88,7 @@ function mergeMessages(prev, incoming) {
 // time. When an admin is online, "Talk to a person" switches to a live
 // chat, which is deleted when either side ends it.
 const AssistantWidget = () => {
+  const accountScope = useAccountScope();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const currentUser = useSelector(selectCurrentUser);
   const accountId = currentUser?.id == null ? "guest" : String(currentUser.id);
@@ -135,7 +138,9 @@ const AssistantWidget = () => {
       return undefined;
     }
     let cancelled = false;
-    fetchMySavedTenantApiKey()
+    fetchShared(accountScope, "saved-tenant-key", () =>
+      fetchMySavedTenantApiKey(),
+    )
       .then(({ hasKey }) => {
         if (!cancelled) setMerchantMode(!!hasKey);
       })
@@ -145,7 +150,7 @@ const AssistantWidget = () => {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, accountId]);
+  }, [isAuthenticated, accountId, accountScope]);
 
   useEffect(() => {
     const refreshMerchantMode = () => {

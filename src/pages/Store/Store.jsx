@@ -15,7 +15,7 @@ import {
   fetchStore,
 } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
-import { detectCountry } from "../../lib/detectCountry";
+import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ReportModal from "../../components/ReportModal/ReportModal";
@@ -75,7 +75,9 @@ const Store = () => {
   // A local store outside the buyer's country returns 404 like a missing
   // one, which the error branch already handles. Wait for the country before
   // fetching.
-  const [buyerCountry, setBuyerCountry] = useState(undefined);
+  const [buyerCountry, setBuyerCountry] = useState(() =>
+    cachedCountry()?.toUpperCase(),
+  );
 
   useEffect(() => {
     let cancelled = false;

@@ -134,6 +134,30 @@ const openDeliveryStep = async (user) => {
   return screen.findByRole("dialog");
 };
 
+describe("Cart — drawer as a modal", () => {
+  it("is a labelled dialog that takes focus, locks scrolling and closes on Escape", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <Provider store={makeStore()}>
+        <MemoryRouter>
+          <Cart onClose={onClose} />
+        </MemoryRouter>
+      </Provider>,
+    );
+    const drawer = await screen.findByRole("dialog", { name: /your cart/i });
+    expect(drawer).toHaveAttribute("aria-modal", "true");
+    expect(drawer).toHaveFocus();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
+});
+
 describe("Cart — delivery consent gate", () => {
   it("lets a desktop buyer enter checkout and delivery without a connected wallet", async () => {
     const user = userEvent.setup();
@@ -215,6 +239,31 @@ describe("Cart — delivery consent gate", () => {
     );
 
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+  }, 15000);
+
+  it("lists every blank delivery field at once, marks them and focuses the first", async () => {
+    const user = userEvent.setup();
+    const dialog = await openDeliveryStep(user);
+    await user.click(within(dialog).getByRole("checkbox"));
+    await user.click(
+      within(dialog).getByRole("button", { name: /pay & confirm/i }),
+    );
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Please fill in: Full name, Email, Phone number, Province/State, City, Street address.",
+    );
+    const name = within(dialog).getByLabelText("Full Name");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(within(dialog).getByLabelText("Street Address")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(name).toHaveFocus();
+    expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+
+    // The mark clears as soon as the field has a value.
+    await user.type(name, "Amina");
+    expect(name).toHaveAttribute("aria-invalid", "false");
   }, 15000);
 
   it("states the three things the buyer is accepting", async () => {

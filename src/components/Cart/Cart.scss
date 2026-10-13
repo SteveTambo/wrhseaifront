@@ -1760,3 +1760,9 @@
     }
   }
 }
+
+// The drawer takes focus when it opens (so keyboard users start inside it);
+// the ring belongs on the controls, not on the whole panel.
+.cart:focus {
+  outline: none;
+}

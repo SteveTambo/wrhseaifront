@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Button, CircularProgress } from "@mui/material";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
+import { useAccountScope } from "../../lib/accountQueryScope";
+import { fetchShared } from "../../lib/sharedFetch";
 import { formatUsdc } from "../../lib/money";
 import { saveTextFile } from "../../lib/saveTextFile";
 import { showToast } from "../../lib/toastStore";
@@ -218,6 +220,7 @@ function TrendChart({ timeline }) {
 }
 
 const Analytics = () => {
+  const accountScope = useAccountScope();
   const [days, setDays] = useState(30);
   const [scope, setScope] = useState("ALL");
   const [data, setData] = useState(null);
@@ -255,7 +258,7 @@ const Analytics = () => {
 
   useEffect(() => {
     let active = true;
-    fetchMyStoreProfile()
+    fetchShared(accountScope, "my-store", () => fetchMyStoreProfile())
       .then((store) => {
         if (active) setStoreStartedAt(store?.createdAt || null);
       })
@@ -265,7 +268,7 @@ const Analytics = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [accountScope]);
 
   const areaTotal = useMemo(
     () =>

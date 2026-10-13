@@ -79,6 +79,20 @@ describe("httpRetry", () => {
     expect(adapter).toHaveBeenCalledTimes(2);
   });
 
+  it("does not retry, or call it a waking server, when the browser is offline", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    adapter.mockImplementation(mockNetworkError());
+
+    let caught;
+    await client.get("/test").catch((e) => {
+      caught = e;
+    });
+
+    expect(caught).toBeDefined();
+    expect(adapter).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
   it("fails after reaching the maximum number of retries", async () => {
     adapter.mockImplementation(mockErrorResponse(500));
 

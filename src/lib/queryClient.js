@@ -25,6 +25,11 @@ export const queryClient = new QueryClient({
         ),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
+      // The default pauses a query while the browser reports offline, which
+      // leaves its page on a skeleton forever. Run it anyway: it fails at
+      // once (httpRetry.js) and the page shows its retry state. Mutations
+      // keep the default.
+      networkMode: "always",
     },
     // Writes in this app include payments, scans and account changes. Retrying
     // them invisibly at the UI layer is unsafe even when some endpoints have

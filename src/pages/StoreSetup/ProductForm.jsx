@@ -8,6 +8,7 @@ import {
 import { config } from "../../config";
 import React, { useEffect, useReducer, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import UnsavedChangesGuard from "../../components/UnsavedChangesGuard/UnsavedChangesGuard";
 import Dialog from "@mui/material/Dialog";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
@@ -450,6 +451,7 @@ const ProductForm = () => {
         queryKey: ["merchant-products-overview"],
       });
       await queryClient.invalidateQueries({ queryKey: ["product", id] });
+      leavingRef.current = true;
       navigate("/account/store/products");
     } catch (err) {
       fail(
@@ -471,6 +473,18 @@ const ProductForm = () => {
       setIsSubmitting(false);
     }
   };
+
+  // Whether the form differs from what was loaded (or from the blank new
+  // form), so leaving the page can warn before edits are lost.
+  const formSnapshot = JSON.stringify({ form, images });
+  const snapshotRef = useRef(formSnapshot);
+  snapshotRef.current = formSnapshot;
+  const [savedSnapshot, setSavedSnapshot] = useState(null);
+  const leavingRef = useRef(false);
+  useEffect(() => {
+    setSavedSnapshot(isLoadingProduct ? null : snapshotRef.current);
+  }, [isLoadingProduct, loadedProductId, id]);
+  const dirty = savedSnapshot !== null && formSnapshot !== savedSnapshot;
 
   if (isEditMode && (isLoadingProduct || loadedProductId !== String(id))) {
     return (
@@ -509,6 +523,7 @@ const ProductForm = () => {
 
   return (
     <div className={`productFormPage ${isSubmitting ? "isSubmitting" : ""}`}>
+      <UnsavedChangesGuard dirty={dirty} bypassRef={leavingRef} />
       <div className="formContainer">
         <div className="formHeader">
           <span className="formHeader__badge">

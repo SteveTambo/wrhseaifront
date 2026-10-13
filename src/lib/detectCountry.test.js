@@ -27,6 +27,22 @@ describe("detectCountry", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("reads a fresh cached country synchronously, and nothing once it has expired", async () => {
+    vi.resetModules();
+    const { cachedCountry } = await import("./detectCountry");
+    expect(cachedCountry()).toBeUndefined();
+    localStorage.setItem(
+      "wrhse_country",
+      JSON.stringify({ country: "ug", at: Date.now() }),
+    );
+    expect(cachedCountry()).toBe("ug");
+    localStorage.setItem(
+      "wrhse_country",
+      JSON.stringify({ country: "ug", at: Date.now() - 25 * 3600 * 1000 }),
+    );
+    expect(cachedCountry()).toBeUndefined();
+  });
+
   it("re-fetches once the 24h cache has expired", async () => {
     const dayAgo = Date.now() - 25 * 60 * 60 * 1000;
     localStorage.setItem(

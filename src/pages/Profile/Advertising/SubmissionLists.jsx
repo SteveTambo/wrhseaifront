@@ -5,7 +5,6 @@ import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
 import {
   DISPLAY_LABEL,
   PHOTO_LABEL,
-  lastDisplayDay,
   monthLabel,
   nairobiDate,
 } from "../../../lib/adMonths";
@@ -91,8 +90,9 @@ function AcceptedCard({ submission }) {
                   {DISPLAY_LABEL[photo.placement.displayStatus] ?? "Accepted"}
                 </Badge>
                 <span className="adDates">
-                  {nairobiDate(photo.placement.startsAt)} –{" "}
-                  {lastDisplayDay(photo.placement.endsAt)}
+                  {photo.placement.endedAt
+                    ? `${nairobiDate(photo.placement.startsAt)} – ${nairobiDate(photo.placement.endedAt)}`
+                    : `From ${nairobiDate(photo.placement.startsAt)}, until a new photo takes this slot`}
                 </span>
               </>
             ) : (

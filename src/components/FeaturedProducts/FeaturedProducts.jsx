@@ -164,7 +164,11 @@ const FeaturedProducts = ({
       </div>
 
       {error ? (
-        <ErrorState compact message="Please try again in a moment." />
+        <ErrorState compact message="Please try again in a moment.">
+          <button type="button" onClick={() => productsQuery.refetch()}>
+            Try again
+          </button>
+        </ErrorState>
       ) : (
         <div
           className={`bottom${scrollable ? " bottomScrollable" : ""}`}

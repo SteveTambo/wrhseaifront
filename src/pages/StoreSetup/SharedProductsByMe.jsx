@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { formatUsdc } from "../../lib/money";
@@ -18,6 +19,7 @@ export const SharedProductsByMe = ({
   items,
   tab,
   search,
+  settledSearch = search,
   unsharingKeys,
   handleUnshare,
 }) => {
@@ -27,13 +29,14 @@ export const SharedProductsByMe = ({
         items={items}
         mode="sharedByMe"
         search={search}
+        settledSearch={settledSearch}
         tab={tab}
       />
     );
   }
 
   return (
-    <div className="storeSetupSharedProducts" key={`${tab}-${search}`}>
+    <div className="storeSetupSharedProducts" key={`${tab}-${settledSearch}`}>
       <div className="storeSetupSharedProductsIntro">
         <span
           className="storeSetupSharedProductsIntroGraphic"
@@ -95,7 +98,11 @@ export const SharedProductsByMe = ({
             <article className="storeSetupSharedProductCard" key={product.id}>
               <div className="storeSetupSharedProductVisual">
                 {product.img ? (
-                  <img src={product.img} alt="" loading="lazy" />
+                  <img
+                    src={cloudinaryUrl(product.img, 144)}
+                    alt=""
+                    loading="lazy"
+                  />
                 ) : (
                   <span className="storeSetupThumbEmpty" aria-hidden="true" />
                 )}

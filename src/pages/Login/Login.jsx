@@ -270,6 +270,7 @@ const Login = () => {
               margin="normal"
               label="Username or email"
               name="identifier"
+              autoComplete="username"
               value={form.identifier}
               onChange={handleChange}
               disabled={loading}
@@ -281,6 +282,7 @@ const Login = () => {
               margin="normal"
               label="Password"
               name="password"
+              autoComplete="current-password"
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={handleChange}

@@ -257,9 +257,9 @@ in it.
 
 ##### Homepage advertising
 
-A merchant pays **5 USDC** for one monthly submission of up to five photos; an
-admin chooses which photos fill the homepage carousel's five slots for that
-month. Code: `lib/advertising.ts`, `controllers/advertising.controller.ts`,
+A merchant pays **5 USDC** for one monthly submission of up to **three**
+photos; an admin chooses **one** of them to run in one of the homepage
+carousel's five slots for that month (the other two are "Not selected"). Code: `lib/advertising.ts`, `controllers/advertising.controller.ts`,
 tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
 (migration `20261013120000_homepage_advertising`).
 
@@ -282,7 +282,7 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
 - **Photos are exactly 1600 × 1896**, JPEG, PNG or WebP, up to 5 MB. The
   storefront crops the merchant's original to that size in the browser and
   uploads the result to Cloudinary; the API accepts only an untransformed
-  upload in WRHSE's own account (`CLOUDINARY_CLOUD_NAME`) and checks its
+  upload in WRHSE's own account (`CLOUDINARY_NAME`) and checks its
   dimensions, format and size against Cloudinary's own record (`fl_getinfo`),
   never the client's claim. The admin therefore reviews the very file the
   carousel shows, resized per screen by Cloudinary's delivery transforms
@@ -301,10 +301,12 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   its own wording. Solana only, like the store fee; the wallet's network fee
   is shown separately by the wallet.
 - **Review** (admin only, `requireAdmin`; there is no narrower "super admin"
-  role, so any `isAdmin` account can review). One decision per photo: accept
-  into a slot 1-5, or reject with a reason the merchant sees. Approval creates
-  the placements in the same serializable transaction. A partial partition
-  index allows one live placement per month and slot. Taking a photo down
+  role, so any `isAdmin` account can review). One decision per photo, and
+  at most one photo is accepted (into a slot 1-5). The others are "Not
+  selected" and need no reason; if none is chosen, each needs a reason the
+  merchant sees. Approval creates the placement in the same serializable
+  transaction. A partial unique index allows one live placement per month and
+  slot. Taking a photo down
   early frees its slot and keeps the record. Accepting needs the store to be
   approved and public; a month that has ended cannot be scheduled.
 - **Public carousel.** `GET /api/advertising/carousel` returns the photos
@@ -858,7 +860,7 @@ them means a redeploy or restart.
 | `DATABASE_URL`, `DIRECT_DATABASE_URL`                      | Database access                                                                                                                          | Reset the role's password in Neon, update both                                                                                                   |
 | `SENTRY_DSN`                                               | Error reporting only                                                                                                                     | Replace                                                                                                                                          |
 
-Homepage advertising also needs `CLOUDINARY_CLOUD_NAME` on the API: the same
+Homepage advertising also needs `CLOUDINARY_NAME` on the API: the same
 cloud name as the storefront's `VITE_CLOUDINARY_CLOUD_NAME`. It is not a
 secret, but without it advertising uploads answer 503 (the API will not trust
 a photo URL it cannot tie to WRHSE's own account). The migration
@@ -1399,6 +1401,11 @@ Add submission, Submitted, Accepted and Rejected. The rules (fee, photo
 standard, open months) come from `GET /advertising/config`; they are enforced
 by the API, and the form only mirrors them.
 
+- **Three photos, one winner.** A submission holds up to 3 photos (`maxPhotos`
+  from the config); the admin selects one of them to run, and the others show
+  as "Not selected" under Accepted. The panel styling (`Advertising.scss`)
+  follows the other profile panels: rounded cards, the raised-tab look for the
+  subtabs, the red gradient on the main action.
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
   original inside a frame with the 1600 × 1896 proportions and uploads exactly
   that crop (`src/lib/adImage.js`: `cropGeometry` is the tested maths,
@@ -1591,19 +1598,19 @@ protection reject its requests.
 
 #### Screens
 
-| File                        | Screen                                                                                                                                                                                       | Writes                                                                                                                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                               | Store status, with an audit event                                                                                                                                           |
-| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                        | —                                                                                                                                                                           |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                    | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
-| `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection), schedule accepted photos into the carousel's five slots, a monthly schedule, take-downs | Review (a slot per accepted photo, a reason per rejected one) and placement removal; admin only                                                                             |
-| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                    | Account email                                                                                                                                                               |
-| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                     | Points, with an idempotency key per award                                                                                                                                   |
-| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                    | Deletes with a reason                                                                                                                                                       |
-| `src/Reports.jsx`           | User reports                                                                                                                                                                                 | Report status                                                                                                                                                               |
-| `src/Support.jsx`           | Live support chat                                                                                                                                                                            | Messages, with a client ID per message                                                                                                                                      |
-| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                           | Deletes                                                                                                                                                                     |
-| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                           | —                                                                                                                                                                           |
+| File                        | Screen                                                                                                                                                                                                    | Writes                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                                            | Store status, with an audit event                                                                                                                                           |
+| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                                     | —                                                                                                                                                                           |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                                 | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection), select one photo per submission for one of the carousel's five slots, a monthly schedule, take-downs | Review (one selected photo and its slot; a reason per photo only when none is selected) and placement removal; admin only                                                   |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                                 | Account email                                                                                                                                                               |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                                  | Points, with an idempotency key per award                                                                                                                                   |
+| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                                 | Deletes with a reason                                                                                                                                                       |
+| `src/Reports.jsx`           | User reports                                                                                                                                                                                              | Report status                                                                                                                                                               |
+| `src/Support.jsx`           | Live support chat                                                                                                                                                                                         | Messages, with a client ID per message                                                                                                                                      |
+| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                                        | Deletes                                                                                                                                                                     |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                                        | —                                                                                                                                                                           |
 
 `src/api.ts` holds every API call on one axios client.
 

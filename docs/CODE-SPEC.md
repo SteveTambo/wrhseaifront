@@ -99,6 +99,23 @@ checks the intent is still unpaid (`created`, or hidden as 404) and exposes
 `staleIntent`, so the dialog asks for a fresh intent; if the lookup fails or
 the intent may be paid, it is kept.
 
+Fee payments by QR add three rules. The API keeps one active fee intent per
+store and per advertising draft and hands it back to a second tab, so the
+dialogs never assume a new key means a new intent (`createStorePublicationFeeIntent`
+and `createAdvertisingFeeIntent` return `alreadyPaid` when the fee landed and
+only needs applying, which is finished from the retry step with no signature).
+A wallet approval that is cancelled or refused after the transaction was built
+leaves an intent no phone can build again, so the dialog names it as
+`replaceIntentId` on the next create (unless a pending payment record says it
+may have been signed); "New QR code" does the same for the code it just proved
+dead. A replacement donation QR is built from the saved code's own snapshot
+(`scan.payload`), not the form, because closing the dialog clears the form but
+keeps the pending code; if no code results, `Donate` goes back to the details
+step instead of staying on an empty QR step. And `useCheckoutScan` gives each
+scope a generation: a replacement check that finishes after the account or
+store changed records its answer for the old owner's storage only and never
+touches the current owner's QR, loading state or lock.
+
 Four more rules from the audit that followed. Each owner has a slot of their
 own for the paid fee and for the pending intent record (`paidPublicationFee.js`,
 `pendingPayment.js`: the key carries the owner), so a second account saving or

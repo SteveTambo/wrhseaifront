@@ -209,6 +209,7 @@ describe("Advertising tab", () => {
     expect(mocks.createAdvertisingFeeIntent).toHaveBeenCalledWith(
       "s1",
       expect.any(String),
+      null,
     );
     expect(mocks.payIntent).toHaveBeenCalledWith({
       intentId: "i1",

@@ -451,6 +451,8 @@ const Profile = () => {
         <Tabs
           className="profileTabs"
           value={activeTab}
+          variant="scrollable"
+          scrollButtons={false}
           onChange={(_, value) => {
             setActiveTab(value);
             setSearchParams({ tab: value }, { replace: true });

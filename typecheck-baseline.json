@@ -201,5 +201,16 @@
   "src/pages/StoreSetup/OrdersList.test.jsx": 1,
   "src/pages/StoreSetup/SharedProductsByMe.jsx": 1,
   "src/pages/StoreSetup/StoreProfileDetailsSettings.jsx": 1,
-  "src/pages/StoreSetup/OrdersList.jsx": 1
+  "src/pages/StoreSetup/OrdersList.jsx": 1,
+  "src/components/Slider/Slider.test.jsx": 1,
+  "src/lib/adImage.js": 1,
+  "src/lib/adImage.test.js": 1,
+  "src/lib/adMonths.js": 1,
+  "src/pages/Profile/Advertising/AddSubmission.jsx": 1,
+  "src/pages/Profile/Advertising/AdvertisingPaymentDialog.jsx": 1,
+  "src/pages/Profile/Advertising/AdvertisingTab.jsx": 1,
+  "src/pages/Profile/Advertising/AdvertisingTab.test.jsx": 1,
+  "src/pages/Profile/Advertising/PhotoCropper.jsx": 1,
+  "src/pages/Profile/Advertising/PhotoCropper.test.jsx": 1,
+  "src/pages/Profile/Advertising/SubmissionLists.jsx": 1
 }

@@ -344,7 +344,9 @@ describe("Advertising tab", () => {
     renderTab();
     await user.click(await screen.findByRole("tab", { name: /Accepted/ }));
     expect(await screen.findByText("Scheduled")).toBeInTheDocument();
-    expect(screen.getByText("1 Nov 2026 – 30 Nov 2026")).toBeInTheDocument();
+    expect(
+      screen.getByText("From 1 Nov 2026, until a new photo takes this slot"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Logo is hidden")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /Rejected/ }));
     expect(await screen.findByText("Not black and white")).toBeInTheDocument();

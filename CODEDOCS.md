@@ -291,7 +291,11 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   `advertisingFee` intent (IVANA: exactly 5, flat, to the treasury, no VAT or
   processing fee) with reference `ad-submission:<tenantSlug>:<submissionId>`.
   It is a different line item type from the 150 USDC `applicationFee`, so one
-  can never satisfy the other. `POST /advertising/submissions/:id/submit`
+  can never satisfy the other. The API keeps one active intent per draft
+  (`FeeIntentReservation`, the same for the store fee): a second tab gets the
+  first's back, a paid-but-unfinished one answers `FEE_ALREADY_PAID`, and a
+  cancelled wallet attempt's intent is replaced by name (`replaceIntentId`).
+  `POST /advertising/submissions/:id/submit`
   verifies it the same two-sided way as the store fee (the public intent and
   WRHSE's own tenant's settlement read) and marks the draft SUBMITTED. The
   settlement consumer does the same from IVANA's feed, so a merchant who paid

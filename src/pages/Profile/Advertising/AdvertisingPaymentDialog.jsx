@@ -20,6 +20,7 @@ import PaymentModeChoice from "../../../components/Cart/PaymentModeChoice";
 import useFeeScan from "../../../hooks/useFeeScan";
 import useIntentPayment from "../../../hooks/useIntentPayment";
 import useBackButton from "../../../hooks/useBackButton";
+import { readPendingPayment } from "../../../lib/pendingPayment";
 import {
   clearPaidPublicationFee,
   readPaidPublicationFee,
@@ -75,6 +76,33 @@ export default function AdvertisingPaymentDialog({
   const holdPaidFee = (fee) => {
     savePaidPublicationFee(fee, owner);
     setPaidFee(fee);
+    setError(null);
+    setStep("SAVE_PENDING");
+  };
+
+  // The API keeps one active fee intent per draft. A wallet attempt cancelled
+  // after its transaction was built leaves an intent that no phone can build
+  // again, so the next intent must replace it by name. An attempt that may have
+  // been signed (a saved pending payment) is never given up.
+  const abandonedRef = useRef(null);
+  const abandon = (intentId) => {
+    if (!intentId || readPendingPayment("intent", owner)) return;
+    abandonedRef.current = intentId;
+    setIdempotencyKey(null);
+  };
+  const newIntent = async (key) => {
+    const intent = await createAdvertisingFeeIntent(
+      submission.id,
+      key,
+      abandonedRef.current,
+    );
+    abandonedRef.current = null;
+    return intent;
+  };
+  // The fee was already paid and only needs applying; there is no signature to
+  // show, and nothing more to pay.
+  const holdAlreadyPaid = (intentId) => {
+    setPaidFee({ intentId });
     setError(null);
     setStep("SAVE_PENDING");
   };
@@ -137,7 +165,12 @@ export default function AdvertisingPaymentDialog({
       await scanFlow.pay(async () => {
         const key = idempotencyKey || crypto.randomUUID();
         setIdempotencyKey(key);
-        return createAdvertisingFeeIntent(submission.id, key);
+        const intent = await newIntent(key);
+        if (intent.alreadyPaid) {
+          holdAlreadyPaid(intent.intentId);
+          return null;
+        }
+        return intent;
       }, "USDC");
       return;
     }
@@ -147,7 +180,11 @@ export default function AdvertisingPaymentDialog({
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
-      const intent = await createAdvertisingFeeIntent(submission.id, key);
+      const intent = await newIntent(key);
+      if (intent.alreadyPaid) {
+        holdAlreadyPaid(intent.intentId);
+        return;
+      }
       intentId = intent.intentId;
       setProcessing("wallet");
       const result = await paymentFlow.payIntent({
@@ -155,7 +192,10 @@ export default function AdvertisingPaymentDialog({
         walletAddress,
         paymentMethod: "USDC",
       });
-      if (!result?.success) return;
+      if (!result?.success) {
+        abandon(intentId);
+        return;
+      }
       signature = result.signature;
       savePaidPublicationFee({ intentId, txSignature: signature }, owner);
       setProcessing("verifying");
@@ -169,6 +209,7 @@ export default function AdvertisingPaymentDialog({
         );
         setStep("SAVE_PENDING");
       } else {
+        abandon(intentId);
         setError(
           caught?.response?.data?.message ||
             "Could not start the payment. Please try again.",
@@ -212,13 +253,20 @@ export default function AdvertisingPaymentDialog({
           onClose={close}
           onRecheck={scanFlow.resumeScan}
           onNewCode={async () => {
+            const released = scanFlow.scan.intentId;
             if (!(await scanFlow.newCode())) return;
             const key = crypto.randomUUID();
             setIdempotencyKey(key);
-            await scanFlow.pay(
-              () => createAdvertisingFeeIntent(submission.id, key),
-              "USDC",
-            );
+            // The old code is past its finality check, so it is safe to replace.
+            abandonedRef.current = released;
+            await scanFlow.pay(async () => {
+              const intent = await newIntent(key);
+              if (intent.alreadyPaid) {
+                holdAlreadyPaid(intent.intentId);
+                return null;
+              }
+              return intent;
+            }, "USDC");
           }}
           confirmationText="Keep this tab open. Your submission confirmation appears here."
         />

@@ -84,15 +84,13 @@ beforeEach(() => {
 });
 
 describe("Donate", () => {
-  it("asks for a wallet before opening", () => {
+  it("opens without a connected wallet and offers scan to pay", async () => {
     renderDonate({ walletAddress: null });
     fireEvent.click(screen.getByRole("button", { name: /donate/i }));
 
-    expect(mocks.showToast).toHaveBeenCalledWith(
-      "Please connect your wallet first.",
-      "error",
-    );
-    expect(screen.queryByText("Donate to VIPWC")).toBeNull();
+    expect(await screen.findByText("Donate to VIPWC")).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Scan to pay" })).toBeChecked();
+    expect(mocks.showToast).not.toHaveBeenCalled();
   });
 
   it("won't continue with an invalid custom amount", async () => {
@@ -144,8 +142,7 @@ describe("Donate", () => {
   });
 
   it("shows the thank-you step with a transaction link once paid", async () => {
-    mocks.payment.txSignature = "5pe6ADnP";
-    renderDonate();
+    const view = renderDonate();
     await openAndChoose("$10");
     await screen.findByLabelText("Full Name");
     fireEvent.click(screen.getByRole("checkbox"));
@@ -153,6 +150,8 @@ describe("Donate", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Donate 10 USDC" }));
     });
+    mocks.payment.txSignature = "5pe6ADnP";
+    view.refresh();
 
     expect(mocks.payment.pay).toHaveBeenCalledWith("wallet-1");
     expect(await screen.findByText("Thank you!")).toBeInTheDocument();

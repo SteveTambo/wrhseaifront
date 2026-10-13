@@ -21,11 +21,15 @@ export type ScanOrder = {
   totals: { subtotal: number; vat: number; fee: number; total: number };
 };
 
-export type PendingCheckoutScan = {
+export type ScanPaymentIntent = {
   intentId: string;
-  checkoutToken: string;
   paymentMethod: "USDC" | "HBX";
   expiresAt: string;
+  expiryBlockHeight?: number;
+};
+
+export type PendingCheckoutScan = ScanPaymentIntent & {
+  checkoutToken: string;
   order: ScanOrder;
   quote: PaymentIntentResponse["breakdown"] | null;
   // Captured after expiry: once finalized height passes this value, no
@@ -79,7 +83,10 @@ export async function createScanCheckout() {
 
 /** Only release an old QR after expiry, finalized blockhash expiry and two
  * empty reference checks. A cancelled browser wait never cancels a wallet. */
-export async function canReplaceCheckoutScan(scan: PendingCheckoutScan) {
+export async function canReplaceCheckoutScan(
+  scan: ScanPaymentIntent,
+  persist?: () => void,
+) {
   if (Date.now() < Date.parse(scan.expiresAt)) return false;
   const { checkout, connection } = await createScanCheckout();
   const unpaid = async () => {
@@ -96,7 +103,9 @@ export async function canReplaceCheckoutScan(scan: PendingCheckoutScan) {
     scan.expiryBlockHeight = (
       await connection.getLatestBlockhash("confirmed")
     ).lastValidBlockHeight;
-    if (readCheckoutScan()?.intentId === scan.intentId) saveCheckoutScan(scan);
+    if (persist) persist();
+    else if (readCheckoutScan()?.intentId === scan.intentId)
+      saveCheckoutScan(scan as PendingCheckoutScan);
     return false;
   }
   if ((await connection.getBlockHeight("finalized")) <= scan.expiryBlockHeight)

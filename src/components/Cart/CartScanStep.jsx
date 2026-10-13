@@ -11,9 +11,11 @@ import { formatHbx, formatUsdc } from "../../lib/money";
 import { USDC_TO_HBX_RATE } from "../../lib/orderTotals";
 
 /** @param {{
- * scan: import("../../lib/checkoutScan").PendingCheckoutScan & { qrUrl: string },
+ * scan: import("../../lib/checkoutScan").ScanPaymentIntent & { qrUrl: string, totalUsdc?: number, order?: { totals: { total: number } } },
  * waiting: boolean, loading: boolean, error: string|null,
  * onClose: () => void, onNewCode: () => void, onRecheck: () => void,
+ * confirmationText?: string,
+ * titleId?: string,
  * }} props */
 export default function CartScanStep({
   scan,
@@ -23,6 +25,8 @@ export default function CartScanStep({
   onClose,
   onNewCode,
   onRecheck,
+  confirmationText = "Keep this tab open. Your receipt appears here.",
+  titleId,
 }) {
   const [qrImage, setQrImage] = useState("");
   const [qrFailed, setQrFailed] = useState(false);
@@ -61,11 +65,12 @@ export default function CartScanStep({
   }, [scan.expiresAt]);
   const expired = remaining === 0;
   const urgent = !expired && remaining <= 60;
-  const total = formatUsdc(scan.order.totals.total);
+  const totalUsdc = scan.totalUsdc ?? scan.order?.totals.total ?? 0;
+  const total = formatUsdc(totalUsdc);
   return (
     <>
       <div className="paymentDialogHeader">
-        <Typography variant="h6" className="paymentDialogTitle">
+        <Typography variant="h6" className="paymentDialogTitle" id={titleId}>
           Scan to pay
         </Typography>
         <button
@@ -83,8 +88,8 @@ export default function CartScanStep({
           <strong className="scanPaymentTotal">{total} USDC</strong>
           {scan.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
             <span className="scanPaymentHbx">
-              About {formatHbx(scan.order.totals.total * USDC_TO_HBX_RATE)} HBX.
-              Your wallet shows the exact amount.
+              About {formatHbx(totalUsdc * USDC_TO_HBX_RATE)} HBX. Your wallet
+              shows the exact amount.
             </span>
           )}
         </div>
@@ -154,7 +159,7 @@ export default function CartScanStep({
         <ol className="scanPaymentSteps">
           <li>Open a Solana Pay wallet, such as Phantom, on your phone.</li>
           <li>Scan this code and approve the payment there.</li>
-          <li>Keep this tab open. Your receipt appears here.</li>
+          <li>{confirmationText}</li>
         </ol>
         <p className="scanPaymentNote">
           Closing this window stops checking here; it does not cancel a payment

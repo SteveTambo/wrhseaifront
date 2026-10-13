@@ -268,5 +268,12 @@ export default function useIntentPayment({ owner } = {}) {
     }
   };
 
-  return { loading, error, payIntent, recovered, staleIntent };
+  return {
+    loading,
+    error,
+    payIntent,
+    recovered,
+    staleIntent,
+    checkBeforePaying,
+  };
 }

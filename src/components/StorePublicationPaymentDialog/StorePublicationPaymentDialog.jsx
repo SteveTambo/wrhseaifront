@@ -21,6 +21,9 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useSelector } from "react-redux";
 import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
 import { selectWalletAddress } from "../../redux/walletSlice";
+import CartScanStep from "../Cart/CartScanStep";
+import PaymentModeChoice from "../Cart/PaymentModeChoice";
+import useFeeScan from "../../hooks/useFeeScan";
 import useIntentPayment from "../../hooks/useIntentPayment";
 import useBackButton from "../../hooks/useBackButton";
 import {
@@ -55,6 +58,7 @@ const StorePublicationPaymentDialog = ({
   const owner = publicationFeeOwner(userId, tenantSlug);
   const paymentFlow = useIntentPayment({ owner });
   const walletAddress = useSelector(selectWalletAddress);
+  const [paymentMode, setPaymentMode] = useState("wallet");
   const [step, setStep] = useState("METHOD");
   const [paymentMethod, setPaymentMethod] = useState("USDC");
   const [error, setError] = useState(null);
@@ -64,7 +68,52 @@ const StorePublicationPaymentDialog = ({
   const [downloadingReceipt, setDownloadingReceipt] = useState(false);
   const [paidFee, setPaidFee] = useState(null);
 
-  const isProcessing = paymentFlow.loading || Boolean(processingStep);
+  const scanFlow = useFeeScan({
+    owner,
+    open,
+    checkBeforePaying: paymentFlow.checkBeforePaying,
+    onPaid: (fee, payment, scan) => {
+      holdPaidFee(fee);
+      setPaymentMethod(scan.paymentMethod);
+      setReceipt({
+        orderId: scan.intentId,
+        date: new Date(),
+        paymentMethod: scan.paymentMethod,
+        txSignature: fee.txSignature,
+        walletAddress: payment.walletAddress,
+        customer: { name: "WRHSE merchant", email: "" },
+        items: [
+          {
+            quantity: 1,
+            title: "Public store annual fee",
+            unitPriceUsdc: PUBLICATION_FEE_USDC,
+          },
+        ],
+        totals: {
+          subtotal: PUBLICATION_FEE_USDC,
+          vat: 0,
+          fee: scan.totalUsdc - PUBLICATION_FEE_USDC,
+          total: scan.totalUsdc,
+        },
+      });
+      setProcessingStep("verifying");
+      void Promise.resolve()
+        .then(() => onPaid(fee))
+        .then(() => {
+          clearPaidPublicationFee(owner);
+          setStep("SUCCESS");
+        })
+        .catch((caught) =>
+          setError(
+            caught?.response?.data?.message ||
+              "Payment confirmed, but the store update did not finish. Retry below without paying again.",
+          ),
+        )
+        .finally(() => setProcessingStep(null));
+    },
+  });
+  const isProcessing =
+    paymentFlow.loading || scanFlow.loading || Boolean(processingStep);
 
   // A fee that was paid on chain but not yet applied to the store waits here,
   // and in session storage across a reload, until the store update succeeds.
@@ -117,7 +166,13 @@ const StorePublicationPaymentDialog = ({
   }, [walletAddress]);
 
   const close = () => {
-    if (isProcessing) return;
+    if (
+      processingStep ||
+      paymentFlow.loading ||
+      (scanFlow.loading && !scanFlow.scan)
+    )
+      return;
+    scanFlow.cancelScan();
     // Keep the paid transaction and retry action if the merchant closes the
     // dialog while the profile update is still pending. Reopening it resumes
     // the update instead of presenting another payment button.
@@ -139,7 +194,16 @@ const StorePublicationPaymentDialog = ({
   useBackButton(open, close);
 
   const pay = async () => {
+    if (isProcessing) return;
     setError(null);
+    if (paymentMode === "scan" || scanFlow.hasPendingScan()) {
+      await scanFlow.pay(async () => {
+        const key = idempotencyKey || crypto.randomUUID();
+        setIdempotencyKey(key);
+        return createStorePublicationFeeIntent(key);
+      }, paymentMethod);
+      return;
+    }
     setProcessingStep("preparing");
     let paidSignature = null;
     let paidIntentId = null;
@@ -250,10 +314,37 @@ const StorePublicationPaymentDialog = ({
       PaperProps={{ className: "paymentDialogPaper" }}
       aria-labelledby="public-store-payment-title"
     >
-      {step === "METHOD" && (
+      {step === "METHOD" && scanFlow.scan && (
+        <CartScanStep
+          titleId="public-store-payment-title"
+          scan={scanFlow.scan}
+          waiting={scanFlow.scanWaiting}
+          loading={scanFlow.loading}
+          error={scanFlow.error || error}
+          onClose={close}
+          onRecheck={scanFlow.resumeScan}
+          onNewCode={async () => {
+            if (!(await scanFlow.newCode())) return;
+            const key = crypto.randomUUID();
+            const method = scanFlow.scan.paymentMethod;
+            setIdempotencyKey(key);
+            setPaymentMethod(method);
+            await scanFlow.pay(
+              () => createStorePublicationFeeIntent(key),
+              method,
+            );
+          }}
+          confirmationText="Keep this tab open. Your public store payment confirmation appears here."
+        />
+      )}
+      {step === "METHOD" && !scanFlow.scan && (
         <>
           <div className="paymentDialogHeader">
-            <Typography variant="h6" className="paymentDialogTitle">
+            <Typography
+              variant="h6"
+              className="paymentDialogTitle"
+              id="public-store-payment-title"
+            >
               WRHSE Payment Checkout
             </Typography>
             <button
@@ -272,9 +363,15 @@ const StorePublicationPaymentDialog = ({
               </span>
               <span className="walletStatusValue">Public store listing</span>
             </Box>
-            {(error || paymentFlow.error) && (
+            <PaymentModeChoice
+              name="publication-payment-mode"
+              value={paymentMode}
+              onChange={setPaymentMode}
+              disabled={isProcessing}
+            />
+            {(error || paymentFlow.error || scanFlow.error) && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {error || paymentFlow.error}
+                {error || paymentFlow.error || scanFlow.error}
               </Alert>
             )}
             {isProcessing && (
@@ -358,6 +455,8 @@ const StorePublicationPaymentDialog = ({
             >
               {isProcessing ? (
                 <CircularProgress size={16} color="inherit" />
+              ) : paymentMode === "scan" ? (
+                "Scan to pay"
               ) : (
                 `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
               )}

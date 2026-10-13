@@ -24,12 +24,12 @@ import {
   ToggleButtonGroup,
   Autocomplete,
 } from "@mui/material";
-import { showToast } from "../../lib/toastStore";
 import useBackButton from "../../hooks/useBackButton";
-import { getActiveProvider } from "../../walletProviders";
 import { useSelector } from "react-redux";
 import { selectWalletAddress } from "../../redux/walletSlice";
 import useDonationPayment from "../../hooks/useDonationPayment";
+import CartScanStep from "../Cart/CartScanStep";
+import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import DonationDialog from "./DonationDialog";
 import { detectCountry } from "../../lib/detectCountry";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
@@ -45,13 +45,19 @@ import "./Donate.scss";
 
 const PRESET_AMOUNTS = [5, 10, 25, 50];
 
-const STEP = { AMOUNT: "AMOUNT", DETAILS: "DETAILS", SUCCESS: "SUCCESS" };
+const STEP = {
+  AMOUNT: "AMOUNT",
+  DETAILS: "DETAILS",
+  SUCCESS: "SUCCESS",
+  SCAN: "SCAN",
+};
 
 // Store donation checkout. Separate from Cart (no items, delivery or
 // tickets) but uses the same dialog and payment flow. The API resolves the
 // tenant from storeId for { type: "donation" } payloads.
 const Donate = ({ store }) => {
   const walletAddress = useSelector(selectWalletAddress);
+  const [paymentMode, setPaymentMode] = useState("wallet");
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
@@ -116,14 +122,8 @@ const Donate = ({ store }) => {
     };
   }, [open, countryEligible, detectedCountry, locationData]);
 
-  // Navbar writes this value after a wallet connection, but localStorage
-  // does not trigger a React re-render in this component. Read it at the
-  // moment an action occurs so a just-connected wallet works immediately.
   const handleOpen = () => {
-    if (!getActiveProvider() || !walletAddress) {
-      showToast("Please connect your wallet first.", "error");
-      return;
-    }
+    setPaymentMode(walletAddress ? "wallet" : "scan");
     setOpen(true);
   };
 
@@ -131,7 +131,8 @@ const Donate = ({ store }) => {
     // Escape, backdrop and Android back all land here. Closing mid-payment
     // reset the flow while the wallet was still signing, and closing while
     // the paid donation is being recorded dropped its retry.
-    if (loading || finalizing) return;
+    if (finalizing || (loading && step !== STEP.SCAN)) return;
+    cancelScan?.();
     setOpen(false);
     setStep(STEP.AMOUNT);
     setAmount("10");
@@ -166,13 +167,21 @@ const Donate = ({ store }) => {
     loading,
     error,
     txSignature,
+    paidAmount,
     pendingRecord,
     finalizing,
     pay,
     recordDonation,
     reset: resetPayment,
+    scan,
+    scanWaiting,
+    scanPay,
+    newScan,
+    cancelScan,
+    resumeScan,
   } = useDonationPayment({
     store,
+    open,
     amount: parsedAmount,
     customer,
     detectedCountry,
@@ -180,10 +189,20 @@ const Donate = ({ store }) => {
       !amountValid ? "Enter a valid donation amount." : validateForm(),
   });
 
+  useEffect(() => {
+    if (!open) return;
+    if (txSignature) setStep(STEP.SUCCESS);
+    else if (scan) setStep(STEP.SCAN);
+  }, [open, txSignature, scan]);
+
   // Without this, Android back navigated the store page away mid-payment.
   useBackButton(open, handleClose);
 
   const handlePayment = async () => {
+    if (paymentMode === "scan") {
+      await scanPay();
+      return;
+    }
     const paid = await pay(walletAddress);
     if (paid) setStep(STEP.SUCCESS);
   };
@@ -220,6 +239,12 @@ const Donate = ({ store }) => {
                 </Alert>
               )}
 
+              <PaymentModeChoice
+                name="donation-payment-mode"
+                value={paymentMode}
+                onChange={setPaymentMode}
+                disabled={loading}
+              />
               <ToggleButtonGroup
                 className="donateAmountPresets"
                 exclusive
@@ -459,7 +484,8 @@ const Donate = ({ store }) => {
                   loading ||
                   !countryEligible ||
                   !consentAccepted ||
-                  Boolean(pendingRecord)
+                  Boolean(pendingRecord) ||
+                  (paymentMode === "wallet" && !walletAddress)
                 }
                 onClick={handlePayment}
                 startIcon={
@@ -488,6 +514,19 @@ const Donate = ({ store }) => {
           </>
         )}
 
+        {step === STEP.SCAN && scan && (
+          <CartScanStep
+            scan={scan}
+            waiting={scanWaiting}
+            loading={loading}
+            error={error}
+            onClose={handleClose}
+            onNewCode={newScan}
+            onRecheck={resumeScan}
+            confirmationText="Keep this tab open. Your donation confirmation appears here."
+          />
+        )}
+
         {step === STEP.SUCCESS && (
           <>
             <DialogContent className="paymentDialogContent paymentSuccessContent">
@@ -498,8 +537,8 @@ const Donate = ({ store }) => {
                 sx={{ opacity: 0.75, textAlign: "center" }}
               >
                 {finalizing
-                  ? `Payment confirmed. Your ${formatUsdc(parsedAmount)} USDC donation is being finalized.`
-                  : `Your ${formatUsdc(parsedAmount)} USDC donation to ${store?.name} is confirmed.`}
+                  ? `Payment confirmed. Your ${formatUsdc(paidAmount ?? parsedAmount)} USDC donation is being finalized.`
+                  : `Your ${formatUsdc(paidAmount ?? parsedAmount)} USDC donation to ${store?.name} is confirmed.`}
               </Typography>
               {pendingRecord && !finalizing && error && (
                 <Alert severity="info" sx={{ textAlign: "left" }}>

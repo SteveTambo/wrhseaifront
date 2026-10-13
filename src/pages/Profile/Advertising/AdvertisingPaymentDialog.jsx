@@ -15,6 +15,9 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useSelector } from "react-redux";
 import { createAdvertisingFeeIntent } from "../../../api/advertisingApi";
 import { selectWalletAddress } from "../../../redux/walletSlice";
+import CartScanStep from "../../../components/Cart/CartScanStep";
+import PaymentModeChoice from "../../../components/Cart/PaymentModeChoice";
+import useFeeScan from "../../../hooks/useFeeScan";
 import useIntentPayment from "../../../hooks/useIntentPayment";
 import useBackButton from "../../../hooks/useBackButton";
 import {
@@ -44,12 +47,30 @@ export default function AdvertisingPaymentDialog({
   const owner = `advertising:${userId ?? ""}:${submission?.id ?? ""}`;
   const paymentFlow = useIntentPayment({ owner });
   const walletAddress = useSelector(selectWalletAddress);
+  const [paymentMode, setPaymentMode] = useState("wallet");
   const [step, setStep] = useState("PAY");
   const [error, setError] = useState(null);
   const [idempotencyKey, setIdempotencyKey] = useState(null);
   const [processing, setProcessing] = useState(null);
   const [paidFee, setPaidFee] = useState(null);
-  const busy = paymentFlow.loading || Boolean(processing);
+  const scanFlow = useFeeScan({
+    owner,
+    open,
+    checkBeforePaying: paymentFlow.checkBeforePaying,
+    onPaid: (fee) => {
+      holdPaidFee(fee);
+      setProcessing("verifying");
+      void finish(fee)
+        .catch((caught) =>
+          setError(
+            caught?.response?.data?.message ||
+              "Payment confirmed, but the submission did not finish. Retry below; you will not be asked to pay again.",
+          ),
+        )
+        .finally(() => setProcessing(null));
+    },
+  });
+  const busy = paymentFlow.loading || scanFlow.loading || Boolean(processing);
 
   const holdPaidFee = (fee) => {
     savePaidPublicationFee(fee, owner);
@@ -86,7 +107,13 @@ export default function AdvertisingPaymentDialog({
   }, [walletAddress]);
 
   const close = () => {
-    if (busy) return;
+    if (
+      processing ||
+      paymentFlow.loading ||
+      (scanFlow.loading && !scanFlow.scan)
+    )
+      return;
+    scanFlow.cancelScan();
     if (step !== "SAVE_PENDING") {
       setStep("PAY");
       setError(null);
@@ -104,7 +131,16 @@ export default function AdvertisingPaymentDialog({
   };
 
   const pay = async () => {
+    if (busy) return;
     setError(null);
+    if (paymentMode === "scan" || scanFlow.hasPendingScan()) {
+      await scanFlow.pay(async () => {
+        const key = idempotencyKey || crypto.randomUUID();
+        setIdempotencyKey(key);
+        return createAdvertisingFeeIntent(submission.id, key);
+      }, "USDC");
+      return;
+    }
     setProcessing("preparing");
     let signature = null;
     let intentId = null;
@@ -166,7 +202,28 @@ export default function AdvertisingPaymentDialog({
       PaperProps={{ className: "paymentDialogPaper" }}
       aria-labelledby="ad-payment-title"
     >
-      {step === "PAY" && (
+      {step === "PAY" && scanFlow.scan && (
+        <CartScanStep
+          titleId="ad-payment-title"
+          scan={scanFlow.scan}
+          waiting={scanFlow.scanWaiting}
+          loading={scanFlow.loading}
+          error={scanFlow.error || error}
+          onClose={close}
+          onRecheck={scanFlow.resumeScan}
+          onNewCode={async () => {
+            if (!(await scanFlow.newCode())) return;
+            const key = crypto.randomUUID();
+            setIdempotencyKey(key);
+            await scanFlow.pay(
+              () => createAdvertisingFeeIntent(submission.id, key),
+              "USDC",
+            );
+          }}
+          confirmationText="Keep this tab open. Your submission confirmation appears here."
+        />
+      )}
+      {step === "PAY" && !scanFlow.scan && (
         <>
           <div className="paymentDialogHeader">
             <Typography
@@ -192,12 +249,18 @@ export default function AdvertisingPaymentDialog({
                 {submission ? monthLabel(submission.month) : ""}
               </span>
             </Box>
-            {(error || paymentFlow.error) && (
+            <PaymentModeChoice
+              name="advertising-payment-mode"
+              value={paymentMode}
+              onChange={setPaymentMode}
+              disabled={busy}
+            />
+            {(error || paymentFlow.error || scanFlow.error) && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {error || paymentFlow.error}
+                {error || paymentFlow.error || scanFlow.error}
               </Alert>
             )}
-            {!walletAddress && (
+            {paymentMode === "wallet" && !walletAddress && (
               <Alert severity="info" sx={{ mb: 2 }}>
                 Connect your Solana wallet first, then pay.
               </Alert>
@@ -254,10 +317,12 @@ export default function AdvertisingPaymentDialog({
             <Button
               className="paymentDoneBtn"
               onClick={pay}
-              disabled={busy || !walletAddress}
+              disabled={busy || (paymentMode === "wallet" && !walletAddress)}
             >
               {busy ? (
                 <CircularProgress size={16} color="inherit" />
+              ) : paymentMode === "scan" ? (
+                "Scan to pay"
               ) : (
                 `Pay ${formatUsdc(ADVERTISING_FEE_USDC)} USDC`
               )}

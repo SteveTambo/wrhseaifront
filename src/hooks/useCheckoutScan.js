@@ -9,11 +9,13 @@ import {
 } from "../lib/checkoutScan";
 import { asPaymentError } from "../lib/paymentTypes";
 
-/** @typedef {import("../lib/checkoutScan").PendingCheckoutScan} PendingScan */
 /** @typedef {{ signature: string, walletAddress: string, verification: Record<string, unknown> }} ScanPayment */
 
 /**
+ * @template {import("../lib/checkoutScan").ScanPaymentIntent} [PendingScan=import("../lib/checkoutScan").PendingCheckoutScan]
  * @param {{
+ * storage?: { read: () => PendingScan|null, save: (scan: PendingScan) => boolean, clear: () => void },
+ * scope?: string, enabled?: boolean,
  * submissionRef: { current: boolean },
  * setLoading: (value: boolean) => void,
  * showError: (message: string) => void,
@@ -22,6 +24,15 @@ import { asPaymentError } from "../lib/paymentTypes";
  * }} options
  */
 export default function useCheckoutScan(options) {
+  const storage =
+    options.storage ||
+    /** @type {{ read: () => PendingScan|null, save: (scan: PendingScan) => boolean, clear: () => void }} */ (
+      /** @type {unknown} */ ({
+        read: readCheckoutScan,
+        save: saveCheckoutScan,
+        clear: clearCheckoutScan,
+      })
+    );
   const latest = useRef(options);
   latest.current = options;
   const [scan, setScan] = useState(
@@ -44,8 +55,11 @@ export default function useCheckoutScan(options) {
   /** @param {PendingScan} pending @param {AbortController} controller */
   const watch = async (pending, controller) => {
     let expiryTimer;
+    const scope = options.scope;
     const active = () =>
-      controllerRef.current === controller && !controller.signal.aborted;
+      controllerRef.current === controller &&
+      !controller.signal.aborted &&
+      latest.current.scope === scope;
     try {
       const { checkout } = await createScanCheckout();
       if (!active()) return;
@@ -57,7 +71,11 @@ export default function useCheckoutScan(options) {
       // payment that landed just before the QR expired.
       expiryTimer = setTimeout(
         () => {
-          if (active()) void canReplaceCheckoutScan(pending).catch(() => {});
+          if (active())
+            void canReplaceCheckoutScan(pending, () => {
+              if (storage.read()?.intentId === pending.intentId)
+                storage.save(pending);
+            }).catch(() => {});
         },
         Math.max(0, Date.parse(pending.expiresAt) - Date.now()),
       );
@@ -93,7 +111,7 @@ export default function useCheckoutScan(options) {
         );
       }
       latest.current.onPaid(pending, payment);
-      clearCheckoutScan();
+      storage.clear();
       pendingRef.current = null;
       setScan(null);
     } catch (error) {
@@ -119,7 +137,7 @@ export default function useCheckoutScan(options) {
   };
 
   const resumeScan = () => {
-    const pending = pendingRef.current || readCheckoutScan();
+    const pending = pendingRef.current || storage.read();
     if (!pending || latest.current.submissionRef.current) return;
     pendingRef.current = pending;
     const controller = new AbortController();
@@ -134,7 +152,7 @@ export default function useCheckoutScan(options) {
   /** @param {() => Promise<PendingScan|null>} create */
   const startScan = async (create) => {
     if (latest.current.submissionRef.current) return;
-    if (pendingRef.current || readCheckoutScan()) {
+    if (pendingRef.current || storage.read()) {
       resumeScan();
       return;
     }
@@ -145,7 +163,7 @@ export default function useCheckoutScan(options) {
     try {
       const pending = await create();
       if (!pending || controller.signal.aborted) return;
-      if (!saveCheckoutScan(pending)) {
+      if (!storage.save(pending)) {
         latest.current.showError(
           "Your browser cannot save this checkout for recovery. Allow session storage or use a connected wallet.",
         );
@@ -171,19 +189,24 @@ export default function useCheckoutScan(options) {
 
   // A new QR is offered only after the old intent can no longer be paid.
   const releaseScan = async () => {
-    const pending = pendingRef.current || readCheckoutScan();
+    const pending = pendingRef.current || storage.read();
     if (!pending) return true;
     if (latest.current.submissionRef.current) return false;
     latest.current.submissionRef.current = true;
     latest.current.setLoading(true);
     try {
-      if (!(await canReplaceCheckoutScan(pending))) {
+      if (
+        !(await canReplaceCheckoutScan(pending, () => {
+          if (storage.read()?.intentId === pending.intentId)
+            storage.save(pending);
+        }))
+      ) {
         latest.current.showError(
           "We are still checking the previous QR payment. Wait a few seconds, then choose New QR code again. Do not pay twice.",
         );
         return false;
       }
-      clearCheckoutScan();
+      storage.clear();
       pendingRef.current = null;
       setScan(null);
       return true;
@@ -199,13 +222,18 @@ export default function useCheckoutScan(options) {
   };
 
   useEffect(() => {
-    actionsRef.current?.resume();
+    setScan(null);
+    setScanWaiting(false);
+    latest.current.setLoading(false);
+    pendingRef.current = null;
+    if (options.enabled !== false) actionsRef.current?.resume();
     return () => {
       controllerRef.current?.abort();
       controllerRef.current = null;
       latest.current.submissionRef.current = false;
     };
-  }, []);
+    // The scope identifies the account/store; reopening resumes its saved QR.
+  }, [options.scope, options.enabled]);
 
   return {
     scan,
@@ -214,6 +242,6 @@ export default function useCheckoutScan(options) {
     resumeScan,
     cancelScan,
     releaseScan,
-    hasPendingScan: () => !!(pendingRef.current || readCheckoutScan()),
+    hasPendingScan: () => !!(pendingRef.current || storage.read()),
   };
 }

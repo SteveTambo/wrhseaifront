@@ -1,0 +1,53 @@
+import { useRef, useState } from "react";
+import useCheckoutScan from "./useCheckoutScan";
+import {
+  paymentScanStorage,
+  preparePaymentScan,
+  recoverScanPayment,
+} from "../lib/paymentScan";
+import { savePaidPublicationFee } from "../lib/paidPublicationFee";
+import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
+
+/**
+ * @param {{ owner: string, open: boolean, checkBeforePaying?: () => Promise<boolean>, onPaid: (fee: { intentId: string, txSignature: string }, payment: { walletAddress: string }, scan: import("../lib/paymentScan").PendingPaymentScan<Record<string, never>>) => void }} options
+ */
+export default function useFeeScan({ owner, open, onPaid, checkBeforePaying }) {
+  const submissionRef = useRef(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
+  const scanFlow = useCheckoutScan({
+    scope: owner,
+    enabled: open,
+    storage: paymentScanStorage(`fee:${owner}`),
+    submissionRef,
+    setLoading,
+    showError: setError,
+    recoverPaid: recoverScanPayment,
+    onPaid: (scan, payment) => {
+      const fee = { intentId: scan.intentId, txSignature: payment.signature };
+      savePaidPublicationFee(fee, owner);
+      requestWalletBalanceRefresh();
+      onPaid(fee, payment, scan);
+    },
+  });
+  /** @param {() => Promise<{ intentId: string }>} create @param {"USDC"|"HBX"} method */
+  const pay = async (create, method) => {
+    setError(null);
+    if (
+      !scanFlow.hasPendingScan() &&
+      checkBeforePaying &&
+      !(await checkBeforePaying())
+    )
+      return;
+    await scanFlow.startScan(async () => {
+      const intent = await create();
+      return preparePaymentScan(intent.intentId, method, {});
+    });
+  };
+  const newCode = async () => {
+    scanFlow.cancelScan();
+    setError(null);
+    return scanFlow.releaseScan();
+  };
+  return { ...scanFlow, loading, error, pay, newCode };
+}

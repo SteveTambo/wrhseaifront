@@ -12,6 +12,12 @@ import { verifyPaymentWithRetry } from "../lib/verifyPaymentWithRetry";
 import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
+import useCheckoutScan from "./useCheckoutScan";
+import {
+  paymentScanStorage,
+  preparePaymentScan,
+  recoverScanPayment,
+} from "../lib/paymentScan";
 import {
   getStoredWalletId,
   clearStoredWallet,
@@ -24,7 +30,8 @@ const DELAYED_RECORD_MESSAGE =
 
 /** @typedef {import("../lib/paymentTypes").BuiltPaymentTransaction} BuiltPaymentTransaction */
 /** @typedef {Extract<import("../api/requestTypes").OrderCreateInput, { type: "donation" }> & { intentId: string, txSignature: string, walletAddress: string }} DonationRecord */
-/** @typedef {{ store: { id: string|number, name: string }, amount: number, customer: Record<string, string|undefined>, detectedCountry: string|undefined, validateForm: () => string|null|undefined }} DonationInput */
+/** @typedef {Omit<DonationRecord, "txSignature"|"walletAddress">} ScanDonationRecord */
+/** @typedef {{ store: { id: string|number, name: string }, amount: number, customer: Record<string, string|undefined>, detectedCountry: string|undefined, validateForm: () => string|null|undefined, open?: boolean }} DonationInput */
 
 /**
  * Handles donation intents, signing, verification, and record-only retries.
@@ -36,6 +43,7 @@ export default function useDonationPayment({
   customer,
   detectedCountry,
   validateForm,
+  open = true,
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(/** @type {string|null} */ (null));
@@ -47,6 +55,9 @@ export default function useDonationPayment({
     /** @type {DonationRecord|null} */ (null),
   );
   const [finalizing, setFinalizing] = useState(false);
+  const [paidAmount, setPaidAmount] = useState(
+    /** @type {number|null} */ (null),
+  );
   const idempotencyKeyRef = useRef(/** @type {string|null} */ (null));
   const checkoutTokenRef = useRef(/** @type {string|null} */ (null));
   const intentFingerprintRef = useRef(/** @type {string|null} */ (null));
@@ -78,9 +89,11 @@ export default function useDonationPayment({
   });
 
   const reset = () => {
+    scanFlow.cancelScan();
     setError(null);
     setIntentId(null);
     setTxSignature(null);
+    setPaidAmount(null);
     setPendingRecord(null);
     idempotencyKeyRef.current = null;
     checkoutTokenRef.current = null;
@@ -88,7 +101,7 @@ export default function useDonationPayment({
     builtTransactionRef.current = null;
   };
 
-  /** @param {string} walletAddress @returns {Promise<string|null>} */
+  /** @param {string|undefined} walletAddress @returns {Promise<string|null>} */
   const ensurePaymentIntent = async (walletAddress) => {
     try {
       let currentIntentId = intentId;
@@ -174,6 +187,7 @@ export default function useDonationPayment({
       if (!verified.data.success)
         throw new Error("Payment settlement is still finalizing.");
       clearPendingPayment("donation");
+      setPaidAmount(Number(payload.amountUsdc));
       await recordOrder(payload);
       setTxSignature(payload.txSignature);
       setPendingRecord(null);
@@ -211,6 +225,7 @@ export default function useDonationPayment({
           throw new Error("Payment settlement is still finalizing.");
       }
       clearPendingPayment("donation");
+      setPaidAmount(Number(payload.amountUsdc));
       await recordOrder(payload);
       setPendingRecord(null);
     } catch (error) {
@@ -225,8 +240,74 @@ export default function useDonationPayment({
     }
   };
 
+  const scanScope = `donation:${store.id}`;
+  const scanFlow = useCheckoutScan({
+    scope: scanScope,
+    enabled: open,
+    storage:
+      /** @type {ReturnType<typeof paymentScanStorage<ScanDonationRecord>>} */ (
+        paymentScanStorage(scanScope)
+      ),
+    submissionRef,
+    setLoading,
+    showError,
+    recoverPaid: recoverScanPayment,
+    onPaid: (scan, payment) => {
+      const payload = {
+        ...scan.payload,
+        txSignature: payment.signature,
+        walletAddress: payment.walletAddress,
+      };
+      setTxSignature(payment.signature);
+      setPaidAmount(Number(payload.amountUsdc));
+      setPendingRecord(payload);
+      requestWalletBalanceRefresh();
+      void finalizeConfirmedDonation(payload, true);
+    },
+  });
+
+  const scanPay = async () => {
+    if (submissionRef.current) return;
+    setError(null);
+    if (scanFlow.hasPendingScan()) {
+      scanFlow.resumeScan();
+      return;
+    }
+    if (!(await checkBeforePaying())) return;
+    const formError = validateForm();
+    if (formError) {
+      showError(formError);
+      return;
+    }
+    await scanFlow.startScan(async () => {
+      const currentIntentId = await ensurePaymentIntent(undefined);
+      if (!currentIntentId) return null;
+      return preparePaymentScan(currentIntentId, PAYMENT_METHOD, {
+        intentId: currentIntentId,
+        checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
+        externalOrderId: currentIntentId,
+        type: "donation",
+        storeId: store.id,
+        amountUsdc: amount,
+        paymentMethod: PAYMENT_METHOD,
+        customer: { ...customer, country: detectedCountry },
+      });
+    });
+  };
+
+  const newScan = async () => {
+    scanFlow.cancelScan();
+    if (!(await scanFlow.releaseScan())) return;
+    reset();
+    await scanPay();
+  };
+
   /** @param {string|null|undefined} walletAddress @returns {Promise<boolean>} */
   const pay = async (walletAddress) => {
+    if (scanFlow.hasPendingScan()) {
+      scanFlow.resumeScan();
+      return false;
+    }
     if (!(await checkBeforePaying())) return false;
     const formError = validateForm();
     if (formError) {
@@ -431,10 +512,17 @@ export default function useDonationPayment({
     loading,
     error,
     txSignature,
+    paidAmount,
     pendingRecord,
     finalizing,
     pay,
     recordDonation,
     reset,
+    scan: scanFlow.scan,
+    scanWaiting: scanFlow.scanWaiting,
+    scanPay,
+    newScan,
+    cancelScan: scanFlow.cancelScan,
+    resumeScan: scanFlow.resumeScan,
   };
 }

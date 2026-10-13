@@ -270,13 +270,31 @@ describe("Store", () => {
   });
 
   it("shows the not-found state when the store request fails", async () => {
-    mocks.fetchStore.mockRejectedValueOnce(new Error("404"));
+    mocks.fetchStore.mockRejectedValueOnce(
+      Object.assign(new Error("404"), { response: { status: 404 } }),
+    );
     renderStore();
 
     expect(
       await screen.findByText("This store couldn't be found."),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("list")).not.toBeInTheDocument();
+  });
+
+  it("offers a retry, not a not-found message, when the connection fails", async () => {
+    mocks.fetchStore.mockRejectedValueOnce(new Error("Network Error"));
+    renderStore();
+
+    expect(
+      await screen.findByText("We couldn't load this store right now."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("This store couldn't be found."),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(
+      await screen.findByRole("heading", { name: "Acme Market" }),
+    ).toBeInTheDocument();
   });
 
   it("redirects unauthenticated buyers to login with the current location", async () => {

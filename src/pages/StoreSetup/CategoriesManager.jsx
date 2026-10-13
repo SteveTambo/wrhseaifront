@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import React, { useEffect, useState } from "react";
@@ -137,7 +138,12 @@ function EntitySection({
         <div className="storeSetupListItemMain">
           {withImage &&
             (item.img ? (
-              <img src={item.img} alt="" className="storeSetupListItemThumb" />
+              <img
+                src={cloudinaryUrl(item.img, 160)}
+                alt=""
+                className="storeSetupListItemThumb"
+                loading="lazy"
+              />
             ) : (
               <span className="storeSetupListItemThumb storeSetupListItemThumb--empty">
                 <ImageOutlinedIcon fontSize="inherit" />

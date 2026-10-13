@@ -48,6 +48,7 @@
     // vh fallback for browsers without dvh.
     max-height: calc(100vh - 140px);
     max-height: calc(100dvh - 140px);
+    max-height: calc(100dvh - 140px);
     background: var(--color-paper);
     border-radius: 16px;
     box-shadow:
@@ -360,5 +361,13 @@ body.hasBottomBar .assistantWidget {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// Touch screens: a finger-sized close target.
+@media (pointer: coarse) {
+  .assistantClose {
+    width: 44px;
+    height: 44px;
   }
 }

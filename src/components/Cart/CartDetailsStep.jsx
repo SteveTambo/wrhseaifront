@@ -129,6 +129,7 @@ export default function CartDetailsStep(
                 className="modernField"
                 size="small"
                 label="Full Name"
+                autoComplete="name"
                 fullWidth
                 value={customer.name}
                 onChange={(e) =>
@@ -140,6 +141,8 @@ export default function CartDetailsStep(
                 className="modernField"
                 size="small"
                 label="Phone Number"
+                type="tel"
+                autoComplete="tel"
                 fullWidth
                 value={customer.phone}
                 onChange={(e) =>
@@ -153,6 +156,7 @@ export default function CartDetailsStep(
                 size="small"
                 label="Email Address"
                 type="email"
+                autoComplete="email"
                 fullWidth
                 value={customer.email}
                 onChange={(e) =>
@@ -206,6 +210,7 @@ export default function CartDetailsStep(
                 className="modernField deliveryFormGrid__wide"
                 size="small"
                 label="Street Address"
+                autoComplete="street-address"
                 placeholder="Street, building/complex, unit number"
                 fullWidth
                 multiline

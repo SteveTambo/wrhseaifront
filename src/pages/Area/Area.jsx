@@ -256,7 +256,11 @@ const Area = () => {
           <div className="right">
             <h2>Products</h2>
             {productsError ? (
-              <ErrorState compact message="Please try again in a moment." />
+              <ErrorState compact message="Please try again in a moment.">
+                <button type="button" onClick={() => productsQuery.refetch()}>
+                  Try again
+                </button>
+              </ErrorState>
             ) : productsLoading ? (
               <div className="areaProductGrid">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -290,7 +294,9 @@ const Area = () => {
                     >
                       {productsQuery.isFetchingNextPage
                         ? "Loading…"
-                        : "Load more products"}
+                        : productsQuery.isFetchNextPageError
+                          ? "Couldn't load more. Try again"
+                          : "Load more products"}
                     </button>
                   )}
               </>

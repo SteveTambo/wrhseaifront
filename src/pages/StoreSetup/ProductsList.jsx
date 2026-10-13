@@ -552,6 +552,7 @@ const ProductsList = () => {
       items={items}
       mode={mode}
       search={search}
+      settledSearch={debouncedSearch}
       tab={tab}
       shareSuccessId={shareSuccessId}
       pinningId={pinningId}
@@ -572,6 +573,7 @@ const ProductsList = () => {
       items={items}
       tab={tab}
       search={search}
+      settledSearch={debouncedSearch}
       unsharingKeys={unsharingKeys}
       handleUnshare={handleUnshare}
     />

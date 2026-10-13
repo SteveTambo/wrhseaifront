@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import React from "react";
 import { Link } from "react-router-dom";
 import { MenuItem, Select } from "@mui/material";
@@ -9,6 +10,9 @@ export const ProductsTable = ({
   items,
   mode = "owned",
   search,
+  // The search the list was last fetched for. Keying on the raw input would
+  // remount the whole table on every keystroke.
+  settledSearch = search,
   tab,
   shareSuccessId,
   pinningId,
@@ -63,7 +67,7 @@ export const ProductsTable = ({
   }
 
   return (
-    <div key={`${tab}-${search}`} className="storeSetupFilteredContent">
+    <div key={`${tab}-${settledSearch}`} className="storeSetupFilteredContent">
       <table className="storeSetupTable storeSetupProductsTable">
         <thead>
           <tr>
@@ -91,7 +95,11 @@ export const ProductsTable = ({
               <td className="storeSetupThumb" data-label="">
                 <span className="storeSetupProductThumb">
                   {p.img ? (
-                    <img src={p.img} alt="" loading="lazy" />
+                    <img
+                      src={cloudinaryUrl(p.img, 144)}
+                      alt=""
+                      loading="lazy"
+                    />
                   ) : (
                     <span className="storeSetupThumbEmpty" />
                   )}

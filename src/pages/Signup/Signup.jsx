@@ -296,6 +296,7 @@ const Signup = () => {
             margin="normal"
             label="Username"
             name="username"
+            autoComplete="username"
             value={form.username}
             onChange={handleChange}
             error={availability.username === false}
@@ -311,6 +312,7 @@ const Signup = () => {
             margin="normal"
             label="Email"
             name="email"
+            autoComplete="email"
             type="email"
             value={form.email}
             onChange={handleChange}
@@ -325,6 +327,7 @@ const Signup = () => {
             margin="normal"
             label="Password"
             name="password"
+            autoComplete="new-password"
             type={showPassword ? "text" : "password"}
             value={form.password}
             onChange={handleChange}

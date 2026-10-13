@@ -47,12 +47,18 @@ const ICONS = {
 // The app's single toast stack, mounted once in Layout (toastStore.js).
 function Toast() {
   const toasts = useToasts();
-  if (toasts.length === 0) return null;
 
+  // The live region stays mounted while empty: screen readers announce text
+  // added to a region that already exists, and often skip one that appears
+  // together with its content. Errors are announced at once.
   return (
     <div className="toastStack" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`toast toast--${t.type}`}>
+        <div
+          key={t.id}
+          className={`toast toast--${t.type}`}
+          role={t.type === "error" ? "alert" : undefined}
+        >
           <span className="toast__icon" aria-hidden="true">
             {ICONS[t.type] || ICONS.success}
           </span>

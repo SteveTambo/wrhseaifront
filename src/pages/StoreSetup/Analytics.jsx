@@ -37,12 +37,14 @@ function maxOf(values) {
   return Math.max(...values, 1);
 }
 
+const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(value);
+  return DATE_FORMAT.format(value);
 }
 
 function changeLabel(current, previous) {

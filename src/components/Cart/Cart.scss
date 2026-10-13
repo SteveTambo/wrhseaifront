@@ -271,6 +271,7 @@
   max-width: calc(100vw - 40px);
   // vh fallback for browsers without dvh.
   max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
   // --navTotalH: measured navbar height incl. status bar (Navbar.jsx).
   max-height: calc(100dvh - var(--navTotalH, 100px) - 30px);
   overflow-y: auto;
@@ -1733,6 +1734,29 @@
 
     &.Mui-selected {
       background: var(--color-surface-soft);
+    }
+  }
+}
+
+// Touch screens: the quantity, remove and close buttons are the purchase
+// path's smallest targets. Grow them to a finger-sized hit area; mouse and
+// trackpad users keep the compact layout.
+@media (pointer: coarse) {
+  .cart {
+    .cartClose,
+    .delete {
+      width: 44px;
+      height: 44px;
+    }
+
+    .qtyStepper {
+      gap: 4px;
+
+      button {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+      }
     }
   }
 }

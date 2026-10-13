@@ -192,9 +192,10 @@ export default function AddSubmission({
       </TextField>
       {period && (
         <p className="adMeta">
-          Photos run {nairobiDate(period.startsAt)} to{" "}
-          {nairobiDate(new Date(new Date(period.endsAt).getTime() - 1))}.
-          Submissions close{" "}
+          {new Date(period.startsAt) <= new Date()
+            ? "This month is under way: a selected photo goes up as soon as it is approved,"
+            : `A selected photo goes up on ${nairobiDate(period.startsAt)},`}{" "}
+          and stays until a new photo takes its slot. Submissions close{" "}
           {nairobiDate(new Date(new Date(period.deadline).getTime() - 1))}.
           Africa/Nairobi time.
         </p>

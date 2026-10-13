@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import PhotoCropper from "./PhotoCropper";
 
 describe("PhotoCropper", () => {
@@ -26,5 +26,21 @@ describe("PhotoCropper", () => {
     Object.defineProperty(big, "size", { value: 16 * 1024 * 1024 });
     render(<PhotoCropper file={big} onDone={() => {}} onCancel={() => {}} />);
     expect(screen.getByText(/over 15 MB/)).toBeInTheDocument();
+  });
+});
+
+describe("PhotoCropper and the Content-Security-Policy", () => {
+  it("reads the chosen file as a data URL, never a blob: URL (the page's img-src forbids blob:)", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL");
+    const read = vi.spyOn(FileReader.prototype, "readAsDataURL");
+    render(
+      <PhotoCropper
+        file={new File(["x"], "a.jpg", { type: "image/jpeg" })}
+        onDone={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    expect(createObjectURL).not.toHaveBeenCalled();
   });
 });

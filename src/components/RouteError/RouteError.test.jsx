@@ -6,6 +6,8 @@ import RouteError from "./RouteError";
 
 const captureError = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/errorTracking", () => ({ captureError }));
+const reloadPage = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/reloadPage", () => ({ reloadPage }));
 
 /**
  * Renders RouteError as the error element of a route that failed with
@@ -77,33 +79,18 @@ describe("RouteError", () => {
 
   it("reports a real crash and offers a reload and a way home", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const reload = vi.fn();
-    const originalLocation = window.location;
-    Object.defineProperty(window, "location", {
-      configurable: true,
-      value: { ...originalLocation, reload },
-    });
-    try {
-      const crash = new Error("boom");
-      renderWithError(crash);
-      expect(
-        await screen.findByText("Something went wrong"),
-      ).toBeInTheDocument();
-      expect(captureError).toHaveBeenCalledWith(crash);
+    const crash = new Error("boom");
+    renderWithError(crash);
+    expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
+    expect(captureError).toHaveBeenCalledWith(crash);
 
-      fireEvent.click(screen.getByRole("button", { name: "Reload" }));
-      expect(reload).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+    expect(reloadPage).toHaveBeenCalled();
 
-      // Checked by its target rather than clicked: a data-router navigation
-      // builds a Request, which hits the same Node 24 AbortSignal problem.
-      expect(
-        screen.getByRole("link", { name: "Back to the marketplace" }),
-      ).toHaveAttribute("href", "/");
-    } finally {
-      Object.defineProperty(window, "location", {
-        configurable: true,
-        value: originalLocation,
-      });
-    }
+    // Checked by its target rather than clicked: a data-router navigation
+    // builds a Request, which hits the same Node 24 AbortSignal problem.
+    expect(
+      screen.getByRole("link", { name: "Back to the marketplace" }),
+    ).toHaveAttribute("href", "/");
   });
 });

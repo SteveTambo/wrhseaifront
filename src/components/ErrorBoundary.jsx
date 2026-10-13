@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { Component } from "react";
+import { reloadPage } from "../lib/reloadPage";
 import { captureError } from "../lib/errorTracking";
 import ErrorState from "./ErrorState/ErrorState";
 
@@ -25,7 +26,7 @@ class ErrorBoundary extends Component {
   }
 
   handleReload = () => {
-    window.location.reload();
+    reloadPage();
   };
 
   render() {

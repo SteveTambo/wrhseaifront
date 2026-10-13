@@ -1,3 +1,4 @@
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { defineConfig, loadEnv } from "vite";
@@ -241,8 +242,16 @@ export default defineConfig((configEnv) => {
       // individual test timeout aligned with the hook timeout so coverage
       // runs do not fail before the coverage gate is evaluated.
       testTimeout: 30_000,
-      // Avoid oversubscribing small CI hosts with many cold React/MUI graphs.
-      maxWorkers: 2,
+      // vmThreads reuses one jsdom per worker instead of building one per test
+      // file, which was over half of every run (334s at 6 workers, 124s with
+      // this pool). Tests that need to fake window.location mock
+      // lib/reloadPage instead: under this pool jsdom's location can't be
+      // redefined.
+      pool: "vmThreads",
+      // CI hosts are small; locally use the cores there are, leaving two free.
+      maxWorkers: process.env.CI
+        ? 2
+        : Math.max(2, Math.min(6, os.cpus().length - 2)),
       minWorkers: 1,
       coverage: {
         provider: "v8",

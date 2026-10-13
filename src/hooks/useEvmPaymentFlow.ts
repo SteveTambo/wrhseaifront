@@ -76,6 +76,9 @@ export default function useEvmPaymentFlow() {
         const { data } = await http.post("/webthree/create-payment-intent", {
           ...attempt.request,
           idempotencyKey: attempt.key,
+          // A replacement whose first request never got an answer must keep saying what it
+          // replaces, or the engine refuses every retry while the old quote is still open.
+          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
         });
         attempt.intent = evmIntentSchema.parse(data);
         saveEvmAttempt(attempt);

@@ -308,8 +308,27 @@ describe("EVM recovery", () => {
     expect(mocks.post.mock.calls[1][1].lineItems).toEqual([
       { productId: 1, quantity: 2 },
     ]);
+    // The replacement names the unpaid quote it replaces, so the engine can close it.
+    expect(mocks.post.mock.calls[1][1].replacesAttemptKey).toBe(firstKey);
     expect(mocks.send).toHaveBeenCalledTimes(1);
     expect(result.current.completedOrder).toBeTruthy();
+  });
+  it("a replacement whose first request got no answer keeps naming the quote it replaces on retry", async () => {
+    saveEvmAttempt({
+      key: "replacement-attempt",
+      fingerprint: "saved",
+      request: { customer: props.customer },
+      replaces: "replaced-attempt",
+    });
+    const { result } = renderHook(() => useEvmPaymentFlow());
+    await waitFor(() => expect(result.current.completedOrder).toBeTruthy());
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/webthree/create-payment-intent",
+      expect.objectContaining({
+        idempotencyKey: "replacement-attempt",
+        replacesAttemptKey: "replaced-attempt",
+      }),
+    );
   });
   it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {
     mocks.status.mockResolvedValue({

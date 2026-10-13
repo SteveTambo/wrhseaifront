@@ -13,6 +13,8 @@ import ProfileSkeleton from "./ProfileSkeleton";
 import { getInitials } from "./profileAvatar";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAccountScope } from "../../lib/accountQueryScope";
+import { fetchShared } from "../../lib/sharedFetch";
 import { Box, Typography, Alert, Tabs, Tab } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
@@ -72,6 +74,7 @@ function accountFormsReducer(state, action) {
 }
 
 const Profile = () => {
+  const accountScope = useAccountScope();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -239,7 +242,7 @@ const Profile = () => {
   // Load the latest account rather than the copy cached at login.
   useEffect(() => {
     let cancelled = false;
-    fetchAccount()
+    fetchShared(accountScope, "account", () => fetchAccount())
       .then((data) => {
         if (cancelled) return;
         dispatchAccountForms({

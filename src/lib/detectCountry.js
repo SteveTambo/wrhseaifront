@@ -9,7 +9,10 @@ const FALLBACK_COUNTRY = "ke";
 // request on a cache miss.
 let inFlight = null;
 
-export async function detectCountry() {
+// The country detected within the last day, or undefined. Synchronous, so a
+// page can start its first request in its first render instead of waiting a
+// tick for detectCountry()'s promise on every visit after the first.
+export function cachedCountry() {
   try {
     const cached = JSON.parse(localStore.get(CACHE_KEY, "null"));
     if (
@@ -24,6 +27,12 @@ export async function detectCountry() {
   } catch {
     // Bad cache entry; refetch.
   }
+  return undefined;
+}
+
+export async function detectCountry() {
+  const known = cachedCountry();
+  if (known) return known;
 
   if (typeof window === "undefined") {
     return FALLBACK_COUNTRY;

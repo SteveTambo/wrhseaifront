@@ -491,6 +491,35 @@ bottom border (the generic list rule used to remove it from the last row).
   `GET /products/:id` answers 404 for products of private or pending stores,
   which is where new merchants start, so `ProductForm` must keep using the
   owner's list.
+- **The cart drawer is a modal.** `Cart.jsx` gives the drawer `role="dialog"`,
+  `aria-modal`, a focus trap (`hooks/useFocusTrap.js`), Escape to close, a body
+  scroll lock and focus restore. While the checkout `Dialog` is open that
+  dialog owns all of it, so the drawer's trap and Escape step aside. Because it
+  is a real dialog, the newsletter popup's `[role="dialog"]` guard now sees it.
+- **Checkout validation reports every blank field at once.** `validateForm`
+  lists them in form order, the fields are marked after the first failed
+  attempt (and clear as they fill) and the first one with a text input takes
+  focus. Donate keeps its own one-message-at-a-time check.
+- **Countries are read synchronously when cached.** `cachedCountry()` lets
+  Store, Area and the homepage rows start their first request in their first
+  render; `detectCountry()` is only awaited on a cache miss.
+- **Offline is not a sleeping server.** With `navigator.onLine === false`,
+  `httpRetry.js` fails a GET at once instead of retrying through the "waking
+  up" budget, and queries run with `networkMode: "always"` so a page reaches
+  its error state (with its retry button) rather than staying on a skeleton.
+  Mutations keep React Query's default.
+- **Share overlapping reads with `fetchShared`.** Screens that mount together
+  and ask for the same thing (account, store profile, saved payment key) call
+  `lib/sharedFetch.js`, which collapses them into one request and keeps
+  nothing once it settles. The scope is the account id, so a pending answer
+  never crosses accounts.
+- **Unsaved edits are guarded.** `UnsavedChangesGuard` warns on tab close and
+  on moving to another page (a query-string-only change stays on the form). A
+  form passes whether it differs from what was loaded or last saved, and sets
+  `bypassRef.current` just before a deliberate navigation after saving. It
+  needs a data router, so it renders nothing on the server or under a plain
+  `MemoryRouter`. `ProductForm` and `StoreProfileForm` use it; the account
+  profile and password forms do not yet.
 
 ## Configuration
 

@@ -237,6 +237,7 @@ const Area = () => {
       <CategoryCarousel
         variant="area"
         categories={categories}
+        loading={categories === undefined && !categoriesQuery.isError}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
       />

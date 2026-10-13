@@ -158,6 +158,30 @@ describe("Cart — drawer as a modal", () => {
   });
 });
 
+describe("Cart — emptying the cart", () => {
+  it("asks first, keeps the items when declined and clears them when confirmed", async () => {
+    const user = userEvent.setup();
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter>
+          <Cart onClose={() => {}} />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Reset cart" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Empty your cart?" }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText("Your cart is empty")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reset cart" }));
+    await user.click(await screen.findByRole("button", { name: "Empty cart" }));
+    expect(await screen.findByText("Your cart is empty")).toBeInTheDocument();
+  });
+});
+
 describe("Cart — delivery consent gate", () => {
   it("lets a desktop buyer enter checkout and delivery without a connected wallet", async () => {
     const user = userEvent.setup();

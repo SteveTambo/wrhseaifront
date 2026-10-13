@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Button, CircularProgress } from "@mui/material";
+import { Alert, Button } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import { fetchAnalyticsSummary } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useAccountScope } from "../../lib/accountQueryScope";
@@ -353,7 +354,7 @@ const Analytics = () => {
       {loading || dataKey !== selectionKey ? (
         <div className="analyticsLoading">
           {loading ? (
-            <CircularProgress size={28} />
+            <PanelSkeleton rows={4} />
           ) : error ? (
             <Button
               variant="outlined"

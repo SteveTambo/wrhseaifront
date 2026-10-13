@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useQuery } from "@tanstack/react-query";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Skeleton from "react-loading-skeleton";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import List from "../../components/List/List";
@@ -219,7 +220,7 @@ const Store = () => {
             />
           )}
           <div>
-            <h1>{store?.name || "…"}</h1>
+            <h1>{store?.name || <Skeleton width={220} />}</h1>
             {store?.description && <p>{store.description}</p>}
             <div className="storeContactActions">
               <button
@@ -266,6 +267,7 @@ const Store = () => {
 
       <CategoryCarousel
         categories={categories}
+        loading={categories === undefined && !categoriesQuery.isError}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
         onAddCategory={() => navigate("/account/store/categories")}

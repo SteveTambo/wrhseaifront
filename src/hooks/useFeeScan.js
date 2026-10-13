@@ -30,7 +30,7 @@ export default function useFeeScan({ owner, open, onPaid, checkBeforePaying }) {
       onPaid(fee, payment, scan);
     },
   });
-  /** @param {() => Promise<{ intentId: string }>} create @param {"USDC"|"HBX"} method */
+  /** @param {() => Promise<{ intentId: string }|null>} create null: nothing to scan (the payment already landed) @param {"USDC"|"HBX"} method */
   const pay = async (create, method) => {
     setError(null);
     if (
@@ -41,6 +41,7 @@ export default function useFeeScan({ owner, open, onPaid, checkBeforePaying }) {
       return;
     await scanFlow.startScan(async () => {
       const intent = await create();
+      if (!intent) return null;
       return preparePaymentScan(intent.intentId, method, {});
     });
   };

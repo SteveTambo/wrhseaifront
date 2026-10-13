@@ -631,7 +631,12 @@
   color: var(--color-paper);
   font-size: 14px;
   font-weight: 800;
-  transition: 180ms ease;
+  // Only what the hover and selected states change, not every property.
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
 }
 
 .storeMapMarkerLabel {
@@ -648,7 +653,10 @@
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
 }
 
 .storeMapLoading,

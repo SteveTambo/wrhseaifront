@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { http as client } from "./httpClient";
+import { alreadyPaidIntentId } from "./feeIntent";
 
 const identifierSchema = z.union([z.string(), z.number()]);
 const nullableString = z.string().nullable().optional();
@@ -96,12 +97,25 @@ export async function renewStorePublication(fee: {
   return storeProfileSchema.parse(data.data);
 }
 
+// The API keeps one active fee intent per store, so a second tab gets the
+// first's back. `replaceIntentId` names the intent a cancelled wallet attempt
+// was using, so a QR code can get a fresh one. `alreadyPaid`: the fee landed
+// and only needs applying to the store.
 export async function createStorePublicationFeeIntent(
   idempotencyKey: string,
-): Promise<z.infer<typeof publicationIntentSchema>> {
-  const { data } = await client.post(
-    "/webthree/create-store-publication-fee-intent",
-    { idempotencyKey },
-  );
-  return publicationIntentSchema.parse(data);
+  replaceIntentId?: string | null,
+): Promise<
+  z.infer<typeof publicationIntentSchema> & { alreadyPaid?: boolean }
+> {
+  try {
+    const { data } = await client.post(
+      "/webthree/create-store-publication-fee-intent",
+      { idempotencyKey, replaceIntentId: replaceIntentId || undefined },
+    );
+    return publicationIntentSchema.parse(data);
+  } catch (error) {
+    const paid = alreadyPaidIntentId(error);
+    if (paid) return { intentId: paid, alreadyPaid: true };
+    throw error;
+  }
 }

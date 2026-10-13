@@ -361,3 +361,39 @@ describe("Advertising tab", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("the months on offer", () => {
+  it("offers the month under way, and says its photo goes up on approval", async () => {
+    const user = userEvent.setup();
+    mocks.fetchAdvertisingConfig.mockResolvedValue({
+      ...CONFIG,
+      months: [
+        {
+          month: "2026-10",
+          deadline: "2026-10-20T21:00:00Z",
+          startsAt: "2026-09-30T21:00:00Z",
+          endsAt: "2026-10-31T21:00:00Z",
+        },
+        ...CONFIG.months,
+      ],
+    });
+    renderTab();
+    expect(
+      await screen.findByText(
+        /This month is under way: a selected photo goes up as soon as it is approved, and stays until a new photo takes its slot./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Submissions close\s+20 Oct 2026/),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("combobox", { name: "Advertising month" }),
+    );
+    expect(
+      screen.getByRole("option", { name: "October 2026" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "November 2026" }),
+    ).toBeInTheDocument();
+  });
+});

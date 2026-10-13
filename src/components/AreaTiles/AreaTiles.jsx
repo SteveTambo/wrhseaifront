@@ -1,4 +1,5 @@
 import React from "react";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "./AreaTiles.scss";
@@ -26,7 +27,12 @@ const AreaTiles = () => {
         <Link className="areaTile" to={`/area/${area.slug}`} key={area.id}>
           {/* Below the hero, so no need to load these on first paint. */}
           {area.imageUrl && (
-            <img src={area.imageUrl} alt="" loading="lazy" decoding="async" />
+            <img
+              src={cloudinaryUrl(area.imageUrl, 800)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           )}
           <span className="areaTileLabel">{area.name}</span>
         </Link>

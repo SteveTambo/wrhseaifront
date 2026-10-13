@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useQuery } from "@tanstack/react-query";
+import ErrorState from "../../components/ErrorState/ErrorState";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import List from "../../components/List/List";
@@ -172,6 +173,20 @@ const Store = () => {
   const subCategories = subCategoriesQuery.data;
 
   if (storeError) {
+    // Only a 404 means the store is gone; a dropped connection or a server
+    // error is worth retrying rather than reporting as a missing store.
+    const missing = storeQuery.error?.response?.status === 404;
+    if (!missing && storeQuery.error?.response?.status !== 403) {
+      return (
+        <div className="storePage storeNotFound">
+          <ErrorState message="We couldn't load this store right now.">
+            <button type="button" onClick={() => storeQuery.refetch()}>
+              Try again
+            </button>
+          </ErrorState>
+        </div>
+      );
+    }
     return (
       <div className="storePage storeNotFound">
         This store couldn't be found.

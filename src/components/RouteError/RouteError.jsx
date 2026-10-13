@@ -2,6 +2,7 @@
 import React, { useEffect } from "react";
 import { Link, useRouteError } from "react-router-dom";
 import { captureError } from "../../lib/errorTracking";
+import { reloadPage } from "../../lib/reloadPage";
 import ErrorState from "../ErrorState/ErrorState";
 import "./RouteError.scss";
 
@@ -46,7 +47,7 @@ const RouteError = () => {
           }
         >
           {!notFound && (
-            <button type="button" onClick={() => window.location.reload()}>
+            <button type="button" onClick={reloadPage}>
               Reload
             </button>
           )}

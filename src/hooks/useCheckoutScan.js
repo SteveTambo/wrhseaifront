@@ -42,6 +42,10 @@ export default function useCheckoutScan(options) {
   const pendingRef = useRef(/** @type {PendingScan|null} */ (null));
   const controllerRef = useRef(/** @type {AbortController|null} */ (null));
   const actionsRef = useRef(/** @type {{ resume: () => void }|null} */ (null));
+  // Bumped whenever the scope or visibility changes, so an operation that was
+  // started for the previous account/store can tell it no longer owns the
+  // shared refs and state.
+  const generationRef = useRef(0);
 
   const cancelScan = () => {
     controllerRef.current?.abort();
@@ -192,15 +196,23 @@ export default function useCheckoutScan(options) {
     const pending = pendingRef.current || storage.read();
     if (!pending) return true;
     if (latest.current.submissionRef.current) return false;
+    const generation = generationRef.current;
+    const owns = () => generationRef.current === generation;
     latest.current.submissionRef.current = true;
     latest.current.setLoading(true);
     try {
-      if (
-        !(await canReplaceCheckoutScan(pending, () => {
-          if (storage.read()?.intentId === pending.intentId)
-            storage.save(pending);
-        }))
-      ) {
+      const replaceable = await canReplaceCheckoutScan(pending, () => {
+        if (storage.read()?.intentId === pending.intentId)
+          storage.save(pending);
+      });
+      if (!owns()) {
+        // The account or store changed during the check. The answer is about
+        // the previous owner's code (this storage is theirs), so it may be
+        // recorded there, but nothing of the current owner's is touched.
+        if (replaceable) storage.clear();
+        return false;
+      }
+      if (!replaceable) {
         latest.current.showError(
           "We are still checking the previous QR payment. Wait a few seconds, then choose New QR code again. Do not pay twice.",
         );
@@ -211,17 +223,21 @@ export default function useCheckoutScan(options) {
       setScan(null);
       return true;
     } catch {
-      latest.current.showError(
-        "Could not check the previous payment. Please wait and recheck; do not pay again yet.",
-      );
+      if (owns())
+        latest.current.showError(
+          "Could not check the previous payment. Please wait and recheck; do not pay again yet.",
+        );
       return false;
     } finally {
-      latest.current.submissionRef.current = false;
-      latest.current.setLoading(false);
+      if (owns()) {
+        latest.current.submissionRef.current = false;
+        latest.current.setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
+    generationRef.current += 1;
     setScan(null);
     setScanWaiting(false);
     latest.current.setLoading(false);

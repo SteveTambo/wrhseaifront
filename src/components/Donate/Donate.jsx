@@ -193,7 +193,12 @@ const Donate = ({ store }) => {
     if (!open) return;
     if (txSignature) setStep(STEP.SUCCESS);
     else if (scan) setStep(STEP.SCAN);
-  }, [open, txSignature, scan]);
+    // A code that is gone and not replaced (its replacement could not be
+    // prepared) must not leave the dialog on a step with nothing to show: back
+    // to the details, where the error is.
+    else if (step === STEP.SCAN && !loading) setStep(STEP.DETAILS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, txSignature, scan, loading]);
 
   // Without this, Android back navigated the store page away mid-payment.
   useBackButton(open, handleClose);

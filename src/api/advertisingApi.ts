@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { http as client } from "./httpClient";
+import { alreadyPaidIntentId } from "./feeIntent";
 
 // Homepage advertising: a merchant's monthly submissions (profile → Advertising)
 // and the public carousel the homepage slider reads. The rules live in
@@ -115,22 +116,34 @@ export async function deleteAdDraft(id: string): Promise<void> {
   await client.delete(`/advertising/submissions/${encodeURIComponent(id)}`);
 }
 
-// The 5 USDC intent is built by the API: only the draft's id is sent.
+// The 5 USDC intent is built by the API: only the draft's id is sent. The API
+// keeps one active intent per draft, so a second tab gets the first's back.
+// `replaceIntentId` names the intent a cancelled wallet attempt was using, so
+// a QR code can get a fresh one. `alreadyPaid`: this draft's payment landed
+// and only needs finishing.
 export async function createAdvertisingFeeIntent(
   submissionId: string,
   idempotencyKey: string,
-): Promise<{ intentId: string }> {
-  const { data } = await client.post(
-    "/webthree/create-advertising-fee-intent",
-    {
-      submissionId,
-      idempotencyKey,
-    },
-  );
-  return z
-    .object({ intentId: z.string().trim().min(1) })
-    .loose()
-    .parse(data);
+  replaceIntentId?: string | null,
+): Promise<{ intentId: string; alreadyPaid?: boolean }> {
+  try {
+    const { data } = await client.post(
+      "/webthree/create-advertising-fee-intent",
+      {
+        submissionId,
+        idempotencyKey,
+        replaceIntentId: replaceIntentId || undefined,
+      },
+    );
+    return z
+      .object({ intentId: z.string().trim().min(1) })
+      .loose()
+      .parse(data);
+  } catch (error) {
+    const paid = alreadyPaidIntentId(error);
+    if (paid) return { intentId: paid, alreadyPaid: true };
+    throw error;
+  }
 }
 
 export async function submitAdSubmission(

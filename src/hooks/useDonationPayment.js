@@ -101,15 +101,22 @@ export default function useDonationPayment({
     builtTransactionRef.current = null;
   };
 
-  /** @param {string|undefined} walletAddress @returns {Promise<string|null>} */
-  const ensurePaymentIntent = async (walletAddress) => {
+  /**
+   * @param {string|undefined} walletAddress
+   * @param {{ amount: number, customer: Record<string, string|undefined>, detectedCountry: string|undefined }} [input] the donation to pay; the form's, unless a replacement QR re-uses the details of the code it replaces
+   * @returns {Promise<string|null>}
+   */
+  const ensurePaymentIntent = async (
+    walletAddress,
+    input = { amount, customer, detectedCountry },
+  ) => {
     try {
       let currentIntentId = intentId;
       const fingerprint = JSON.stringify({
         storeId: store.id,
-        amount,
-        customer,
-        detectedCountry,
+        amount: input.amount,
+        customer: input.customer,
+        detectedCountry: input.detectedCountry,
         // The intent and its built transaction belong to one wallet.
         walletAddress,
       });
@@ -125,13 +132,13 @@ export default function useDonationPayment({
           idempotencyKeyRef.current = crypto.randomUUID();
         }
         const intent = await createPaymentIntent({
-          customer: { ...customer, country: detectedCountry },
+          customer: { ...input.customer, country: input.detectedCountry },
           lineItems: [
             {
               type: "donation",
               storeId: store.id,
               title: `Donation to ${store.name}`,
-              unitPriceUsdc: amount,
+              unitPriceUsdc: input.amount,
               quantity: 1,
             },
           ],
@@ -266,6 +273,25 @@ export default function useDonationPayment({
     },
   });
 
+  /**
+   * @param {{ amount: number, customer: Record<string, string|undefined>, detectedCountry: string|undefined }} [input] see ensurePaymentIntent
+   */
+  const startDonationScan = (input = { amount, customer, detectedCountry }) =>
+    scanFlow.startScan(async () => {
+      const currentIntentId = await ensurePaymentIntent(undefined, input);
+      if (!currentIntentId) return null;
+      return preparePaymentScan(currentIntentId, PAYMENT_METHOD, {
+        intentId: currentIntentId,
+        checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
+        externalOrderId: currentIntentId,
+        type: "donation",
+        storeId: store.id,
+        amountUsdc: input.amount,
+        paymentMethod: PAYMENT_METHOD,
+        customer: { ...input.customer, country: input.detectedCountry },
+      });
+    });
+
   const scanPay = async () => {
     if (submissionRef.current) return;
     setError(null);
@@ -279,27 +305,32 @@ export default function useDonationPayment({
       showError(formError);
       return;
     }
-    await scanFlow.startScan(async () => {
-      const currentIntentId = await ensurePaymentIntent(undefined);
-      if (!currentIntentId) return null;
-      return preparePaymentScan(currentIntentId, PAYMENT_METHOD, {
-        intentId: currentIntentId,
-        checkoutToken: /** @type {string} */ (checkoutTokenRef.current),
-        externalOrderId: currentIntentId,
-        type: "donation",
-        storeId: store.id,
-        amountUsdc: amount,
-        paymentMethod: PAYMENT_METHOD,
-        customer: { ...customer, country: detectedCountry },
-      });
-    });
+    await startDonationScan();
   };
 
+  // A replacement QR pays the same donation as the one it replaces. The form
+  // may no longer hold it (closing the dialog clears the form but keeps a
+  // pending code), so the saved snapshot is used rather than validating
+  // whatever the form holds now.
   const newScan = async () => {
+    const saved = scanFlow.scan?.payload;
     scanFlow.cancelScan();
     if (!(await scanFlow.releaseScan())) return;
     reset();
-    await scanPay();
+    if (!saved) {
+      await scanPay();
+      return;
+    }
+    if (!(await checkBeforePaying())) return;
+    /** @type {Record<string, string|undefined>} */
+    const details = { ...saved.customer };
+    const country = details.country;
+    delete details.country;
+    await startDonationScan({
+      amount: Number(saved.amountUsdc),
+      customer: details,
+      detectedCountry: country,
+    });
   };
 
   /** @param {string|null|undefined} walletAddress @returns {Promise<boolean>} */

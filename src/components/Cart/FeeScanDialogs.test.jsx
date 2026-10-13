@@ -6,7 +6,7 @@ import { Provider } from "react-redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import StorePublicationPaymentDialog from "../StorePublicationPaymentDialog/StorePublicationPaymentDialog";
 import AdvertisingPaymentDialog from "../../pages/Profile/Advertising/AdvertisingPaymentDialog";
-import walletReducer from "../../redux/walletSlice";
+import walletReducer, { setWalletAddress } from "../../redux/walletSlice";
 
 const mocks = vi.hoisted(() => ({
   createPublication: vi.fn(),
@@ -124,3 +124,92 @@ describe.each([
     ).toBe(1);
   });
 });
+
+// The API keeps one active fee intent per store or draft, and a phone cannot
+// build a transaction that a wallet attempt already built.
+describe.each([
+  {
+    name: "public store",
+    walletPay: "Pay with USDC",
+    amount: 150,
+    intentId: "public-intent",
+    retry: "Retry store update",
+    replaceAt: 1,
+  },
+  {
+    name: "advertising",
+    walletPay: "Pay 5 USDC",
+    amount: 5,
+    intentId: "ad-intent",
+    retry: "Finish submission",
+    replaceAt: 2,
+  },
+])(
+  "$name one active intent",
+  ({ name, walletPay, amount, intentId, retry, replaceAt }) => {
+    const create = () =>
+      name === "public store" ? mocks.createPublication : mocks.createAd;
+    const renderDialog = (onPaid = vi.fn().mockResolvedValue(undefined)) => {
+      const store = configureStore({ reducer: { wallet: walletReducer } });
+      store.dispatch(setWalletAddress("wallet-1"));
+      render(
+        <Provider store={store}>
+          {name === "public store" ? (
+            <StorePublicationPaymentDialog
+              open
+              onPaid={onPaid}
+              onClose={vi.fn()}
+            />
+          ) : (
+            <AdvertisingPaymentDialog
+              open
+              submission={{ id: "draft-1", month: "2026-11" }}
+              onPaid={onPaid}
+              onClose={vi.fn()}
+            />
+          )}
+        </Provider>,
+      );
+      return onPaid;
+    };
+
+    it("replaces the intent a cancelled wallet approval used before showing a QR", async () => {
+      const user = userEvent.setup();
+      mocks.walletPay.mockResolvedValue(false);
+      create().mockResolvedValueOnce({ intentId: "wallet-intent" });
+      renderDialog();
+      await user.click(screen.getByRole("button", { name: walletPay }));
+      await waitFor(() => expect(mocks.walletPay).toHaveBeenCalledTimes(1));
+
+      await user.click(screen.getByRole("radio", { name: "Scan to pay" }));
+      await user.click(screen.getByRole("button", { name: "Scan to pay" }));
+
+      expect(
+        await screen.findByAltText(`Scan to pay ${amount} USDC`),
+      ).toBeVisible();
+      expect(create()).toHaveBeenCalledTimes(2);
+      expect(create().mock.calls[1][replaceAt]).toBe("wallet-intent");
+      expect(create().mock.calls[0][replaceAt] ?? null).toBeNull();
+    });
+
+    it("finishes a payment the API reports as already made instead of showing a QR", async () => {
+      const user = userEvent.setup();
+      create().mockResolvedValueOnce({
+        intentId: "paid-intent",
+        alreadyPaid: true,
+      });
+      const onPaid = renderDialog();
+
+      await user.click(screen.getByRole("radio", { name: "Scan to pay" }));
+      await user.click(screen.getByRole("button", { name: "Scan to pay" }));
+      await user.click(await screen.findByRole("button", { name: retry }));
+
+      await waitFor(() =>
+        expect(onPaid).toHaveBeenCalledWith({ intentId: "paid-intent" }),
+      );
+      expect(screen.queryByAltText(`Scan to pay ${amount} USDC`)).toBeNull();
+      expect(mocks.walletPay).not.toHaveBeenCalled();
+      expect(intentId).toBeTruthy();
+    });
+  },
+);

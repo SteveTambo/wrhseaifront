@@ -26,6 +26,7 @@ import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import useFeeScan from "../../hooks/useFeeScan";
 import useIntentPayment from "../../hooks/useIntentPayment";
 import useBackButton from "../../hooks/useBackButton";
+import { readPendingPayment } from "../../lib/pendingPayment";
 import {
   clearPaidPublicationFee,
   publicationFeeOwner,
@@ -125,6 +126,32 @@ const StorePublicationPaymentDialog = ({
     setStep("SAVE_PENDING");
   };
 
+  // The API keeps one active fee intent per store. A wallet attempt cancelled
+  // after its transaction was built leaves an intent that no phone can build
+  // again, so the next intent must replace it by name. An attempt that may have
+  // been signed (a saved pending payment) is never given up.
+  const abandonedRef = useRef(null);
+  const abandon = (intentId) => {
+    if (!intentId || readPendingPayment("intent", owner)) return;
+    abandonedRef.current = intentId;
+    setIdempotencyKey(null);
+  };
+  const newIntent = async (key) => {
+    const intent = await createStorePublicationFeeIntent(
+      key,
+      abandonedRef.current,
+    );
+    abandonedRef.current = null;
+    return intent;
+  };
+  // The fee was already paid and only needs applying; there is no signature to
+  // show, and nothing more to pay.
+  const holdAlreadyPaid = (intentId) => {
+    setPaidFee({ intentId });
+    setError(null);
+    setStep("SAVE_PENDING");
+  };
+
   // A reload, or reopening the dialog, after a payment the store never heard of.
   // When the account or store changes under an open dialog, what it holds
   // belongs to the previous one: drop it from view (the saved record stays for
@@ -200,7 +227,12 @@ const StorePublicationPaymentDialog = ({
       await scanFlow.pay(async () => {
         const key = idempotencyKey || crypto.randomUUID();
         setIdempotencyKey(key);
-        return createStorePublicationFeeIntent(key);
+        const intent = await newIntent(key);
+        if (intent.alreadyPaid) {
+          holdAlreadyPaid(intent.intentId);
+          return null;
+        }
+        return intent;
       }, paymentMethod);
       return;
     }
@@ -210,7 +242,11 @@ const StorePublicationPaymentDialog = ({
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
-      const intent = await createStorePublicationFeeIntent(key);
+      const intent = await newIntent(key);
+      if (intent.alreadyPaid) {
+        holdAlreadyPaid(intent.intentId);
+        return;
+      }
       paidIntentId = intent.intentId;
       setProcessingStep("wallet");
       const result = await paymentFlow.payIntent({
@@ -218,7 +254,10 @@ const StorePublicationPaymentDialog = ({
         walletAddress,
         paymentMethod,
       });
-      if (!result?.success) return;
+      if (!result?.success) {
+        abandon(paidIntentId);
+        return;
+      }
       paidSignature = result.signature;
       savePaidPublicationFee(
         { intentId: intent.intentId, txSignature: result.signature },
@@ -266,6 +305,7 @@ const StorePublicationPaymentDialog = ({
         );
         setStep("SAVE_PENDING");
       } else {
+        abandon(paidIntentId);
         setError(
           paymentError?.response?.data?.message ||
             "Could not start the payment. Please try again.",
@@ -324,15 +364,21 @@ const StorePublicationPaymentDialog = ({
           onClose={close}
           onRecheck={scanFlow.resumeScan}
           onNewCode={async () => {
+            const { intentId: released, paymentMethod: method } = scanFlow.scan;
             if (!(await scanFlow.newCode())) return;
             const key = crypto.randomUUID();
-            const method = scanFlow.scan.paymentMethod;
             setIdempotencyKey(key);
             setPaymentMethod(method);
-            await scanFlow.pay(
-              () => createStorePublicationFeeIntent(key),
-              method,
-            );
+            // The old code is past its finality check, so it is safe to replace.
+            abandonedRef.current = released;
+            await scanFlow.pay(async () => {
+              const intent = await newIntent(key);
+              if (intent.alreadyPaid) {
+                holdAlreadyPaid(intent.intentId);
+                return null;
+              }
+              return intent;
+            }, method);
           }}
           confirmationText="Keep this tab open. Your public store payment confirmation appears here."
         />

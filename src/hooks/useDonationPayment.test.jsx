@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   scanIntent: vi.fn(),
   scanWait: vi.fn(),
+  canReplace: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
     sendRawTransaction: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock("../createPaymentIntent", () => ({
 vi.mock("../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
 vi.mock("../lib/checkoutScan", async (original) => ({
   ...(await original()),
+  canReplaceCheckoutScan: mocks.canReplace,
   createScanCheckout: vi.fn(async () => ({
     checkout: {
       getPaymentIntent: mocks.scanIntent,
@@ -119,11 +121,70 @@ beforeEach(() => {
     walletAddress: "phone-wallet",
     verification: { success: true },
   });
+  mocks.canReplace.mockResolvedValue(false);
 });
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("useDonationPayment", () => {
+  it("replaces an expired restored QR with the same donation, though the form was cleared", async () => {
+    paymentScanStorage("donation:4").save({
+      intentId: "expired-intent",
+      paymentMethod: "USDC",
+      totalUsdc: 25,
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      payload: {
+        intentId: "expired-intent",
+        checkoutToken: "expired-token",
+        externalOrderId: "expired-intent",
+        type: "donation",
+        storeId: 4,
+        amountUsdc: 25,
+        paymentMethod: "USDC",
+        customer: {
+          name: "Original donor",
+          email: "o@example.com",
+          country: "KE",
+        },
+      },
+    });
+    mocks.scanWait.mockImplementation(() => new Promise(() => {}));
+    mocks.canReplace.mockResolvedValue(true);
+    // Closing the dialog cleared the form: nothing here would pass validation.
+    const emptyForm = {
+      ...makeProps(() => "Full name is required."),
+      amount: 10,
+      customer: {},
+      detectedCountry: undefined,
+    };
+    const { result } = renderHook(() => useDonationPayment(emptyForm));
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("expired-intent"),
+    );
+
+    // The new code is then watched until paid, so this is not awaited.
+    act(() => {
+      void result.current.newScan();
+    });
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("donation-intent"),
+    );
+
+    expect(mocks.createPaymentIntent).toHaveBeenCalledTimes(1);
+    const [input] = mocks.createPaymentIntent.mock.calls[0];
+    expect(input.customer).toEqual({
+      name: "Original donor",
+      email: "o@example.com",
+      country: "KE",
+    });
+    expect(input.lineItems[0].unitPriceUsdc).toBe(25);
+    expect(result.current.error).toBeNull();
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("donation-intent"),
+    );
+    expect(result.current.scan?.payload.amountUsdc).toBe(25);
+  });
+
   it("recovers the original donation snapshot after reopening with different form values", async () => {
     paymentScanStorage("donation:4").save({
       intentId: "original-intent",

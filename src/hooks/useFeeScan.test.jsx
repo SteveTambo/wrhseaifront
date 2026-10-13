@@ -188,4 +188,49 @@ describe("fee scan payment", () => {
     act(() => result.current.resumeScan());
     await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1));
   });
+
+  it("does not let an old owner's replacement check touch the next owner's QR", async () => {
+    const saved = (/** @type {string} */ intentId) => ({
+      intentId,
+      paymentMethod: /** @type {"USDC"} */ ("USDC"),
+      expiresAt: expiresAt(),
+      totalUsdc: 5,
+      payload: {},
+    });
+    paymentScanStorage("fee:A").save(saved("a-intent"));
+    paymentScanStorage("fee:B").save(saved("b-intent"));
+    let finishCheck = /** @type {(replaceable: boolean) => void} */ (() => {});
+    mocks.replace.mockImplementation(
+      () => new Promise((resolve) => (finishCheck = resolve)),
+    );
+    const onPaid = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ owner }) => useFeeScan({ owner, open: true, onPaid }),
+      { initialProps: { owner: "A" } },
+    );
+    await waitFor(() => expect(result.current.scan?.intentId).toBe("a-intent"));
+
+    // A asks for a new code; while the finality check runs, the account changes.
+    let released = /** @type {Promise<boolean>|null} */ (null);
+    act(() => {
+      result.current.cancelScan();
+      released = result.current.releaseScan();
+    });
+    rerender({ owner: "B" });
+    await waitFor(() => expect(result.current.scan?.intentId).toBe("b-intent"));
+    expect(result.current.scanWaiting).toBe(true);
+
+    await act(async () => {
+      finishCheck(true);
+      expect(await released).toBe(false);
+    });
+
+    // B keeps its visible QR, its saved code and its busy state.
+    expect(result.current.scan?.intentId).toBe("b-intent");
+    expect(result.current.scanWaiting).toBe(true);
+    expect(result.current.loading).toBe(true);
+    expect(paymentScanStorage("fee:B").read()?.intentId).toBe("b-intent");
+    // The answer was about A's code, which A's storage records as released.
+    expect(paymentScanStorage("fee:A").read()).toBeNull();
+  });
 });

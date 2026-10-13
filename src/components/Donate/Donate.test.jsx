@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
 vi.mock("../../hooks/useBackButton", () => ({ default: vi.fn() }));
+vi.mock("qrcode", () => ({
+  default: { toDataURL: vi.fn(async () => "data:image/png;base64,qr") },
+}));
 vi.mock("../../walletProviders", () => ({
   getActiveProvider: mocks.getActiveProvider,
 }));
@@ -84,6 +87,32 @@ beforeEach(() => {
 });
 
 describe("Donate", () => {
+  it("returns to the details with the error when a replacement QR code can't be prepared", async () => {
+    const { refresh } = renderDonate({ walletAddress: null });
+    await openAndChoose("$25");
+    expect(await screen.findByText("Confirm Donation")).toBeInTheDocument();
+
+    mocks.payment.scan = {
+      intentId: "old-intent",
+      paymentMethod: "USDC",
+      totalUsdc: 25,
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      qrUrl: "solana:old",
+      payload: {},
+    };
+    refresh();
+    expect(
+      await screen.findByRole("button", { name: "New QR code" }),
+    ).toBeVisible();
+
+    // The code is released but its replacement could not be made.
+    mocks.payment.scan = null;
+    mocks.payment.error = "Could not prepare the QR code. Please try again.";
+    refresh();
+    expect(await screen.findByText("Confirm Donation")).toBeInTheDocument();
+    expect(screen.getByText(/Could not prepare the QR code/)).toBeVisible();
+  });
+
   it("opens without a connected wallet and offers scan to pay", async () => {
     renderDonate({ walletAddress: null });
     fireEvent.click(screen.getByRole("button", { name: /donate/i }));

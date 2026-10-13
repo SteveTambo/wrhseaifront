@@ -27,6 +27,10 @@ export function Requirements({ config }) {
   const { width, height, formats, maxBytes } = config.image;
   return (
     <ul className="adChecklist">
+      <li>
+        Submit up to {config.maxPhotos} photos. We select one of them to run on
+        the homepage for the month; the others are not used.
+      </li>
       <li>Black-and-white photography that matches WRHSE's editorial look.</li>
       <li>
         High-quality apparel photography with your brand logo clearly visible.

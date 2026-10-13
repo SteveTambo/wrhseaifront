@@ -1,4 +1,6 @@
-// Monochrome, to sit with the editorial look of the homepage it feeds.
+// Profile → Advertising. Follows the other profile panels: rounded white cards
+// on the soft rose surface, the red gradient for the main action, and the same
+// raised-tab treatment for the subtabs.
 .adTab {
   display: flex;
   flex-direction: column;
@@ -6,6 +8,7 @@
   padding: 26px 30px 32px;
   color: var(--color-ink);
   min-width: 0;
+  animation: tabPanelIn var(--motion-duration-base) var(--motion-ease-out);
 
   @media (max-width: 600px) {
     padding: 22px 17px 26px;
@@ -14,64 +17,133 @@
   .MuiFormControlLabel-root {
     align-items: flex-start;
     margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--color-profile-border);
+    border-radius: 13px;
+    background: var(--color-profile-tone-42);
     .MuiCheckbox-root {
       padding: 2px 10px 2px 0;
+      color: var(--color-profile-text-muted);
+      &.Mui-checked {
+        color: var(--color-primary);
+      }
     }
     .MuiFormControlLabel-label {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.5;
     }
+  }
+
+  // Same fields as the account form.
+  .MuiOutlinedInput-root {
+    border-radius: 13px;
+    background: linear-gradient(
+      180deg,
+      var(--color-profile-tone-41),
+      var(--color-profile-tone-42)
+    );
+    &.Mui-focused {
+      box-shadow: 0 0 0 4px var(--color-profile-tone-43);
+    }
+    &.Mui-focused fieldset {
+      border-color: var(--color-profile-tone-44);
+    }
+  }
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-profile-tone-45);
   }
 
   .adIntro,
   .adMeta,
   .adEmpty {
     margin: 0;
-    color: var(--color-ink-muted);
-    font-size: 0.9rem;
-    line-height: 1.5;
+    color: var(--color-profile-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .adEmpty {
+    padding: 28px 16px;
+    text-align: center;
+    border: 1px dashed var(--color-profile-border);
+    border-radius: 14px;
+    background: var(--color-profile-tone-42);
   }
   .adFee {
-    margin: 12px 0 0;
-    font-size: 0.92rem;
+    margin: 4px 0 0;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: var(--color-primary-glow);
+    border: 1px solid var(--color-profile-tone-36);
+    font-size: 0.88rem;
+    line-height: 1.5;
   }
   h3 {
-    margin: 0 0 8px;
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    color: var(--color-profile-text-muted);
   }
 
-  .adSubtabs .MuiTab-root {
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    font-size: 0.74rem;
-    min-height: 40px;
-    color: var(--color-ink-muted);
-    &.Mui-selected {
-      color: var(--color-ink);
+  // Subtabs: the profile's raised-tab look, one level down.
+  .adSubtabs {
+    min-height: 0;
+    padding: 6px;
+    border: 1px solid var(--color-profile-divider);
+    border-radius: 14px;
+    background: var(--color-profile-tone-28);
+    .MuiTabs-flexContainer {
+      gap: 4px;
+    }
+    .MuiTabs-indicator {
+      display: none;
+    }
+    .MuiTab-root {
+      flex: none;
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--color-profile-text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition:
+        background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        color var(--motion-duration-fast) var(--motion-ease-standard),
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+      &:hover {
+        background: var(--color-profile-tone-31);
+      }
+      &.Mui-selected {
+        color: var(--color-profile-tone-35);
+        background: var(--color-profile-tone-33);
+        border-color: var(--color-profile-tone-36);
+        box-shadow: 0 4px 14px var(--color-profile-shadow-soft);
+      }
     }
   }
-  .adSubtabs .MuiTab-root {
-    flex: none;
-    padding-inline: 14px;
-  }
-  .adSubtabs .MuiTabs-indicator {
-    background: var(--color-ink);
-  }
 
-  .adPanel {
-    border: 1px solid var(--color-chat-border-strong);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
   .adAdd {
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  .adPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--color-profile-border);
+    border-radius: 16px;
+    background: linear-gradient(
+      180deg,
+      var(--color-profile-tone-41),
+      var(--color-profile-tone-42)
+    );
+    box-shadow: 0 6px 18px var(--color-profile-shadow-soft);
   }
   .adChecklist {
     margin: 0;
@@ -79,36 +151,45 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 0.9rem;
-    line-height: 1.45;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    li::marker {
+      color: var(--color-primary);
+    }
   }
 
   .adDrop {
-    border: 1px dashed var(--color-ink);
-    background: var(--color-surface-neutral);
-    padding: 36px 16px;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 6px;
     align-items: center;
-    font: inherit;
+    gap: 6px;
+    padding: 30px 16px;
+    border: 1.5px dashed var(--color-profile-tone-36);
+    border-radius: 14px;
+    background: var(--color-primary-glow);
     color: var(--color-ink);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-standard),
+      border-color var(--motion-duration-fast) var(--motion-ease-standard);
     span {
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-profile-tone-35);
     }
     small {
-      color: var(--color-ink-muted);
+      color: var(--color-profile-text-muted);
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--color-profile-tone-44);
+      background: var(--color-profile-tone-36);
     }
     &:disabled {
       cursor: not-allowed;
       opacity: 0.5;
-    }
-    &:hover:not(:disabled) {
-      background: var(--color-border-light);
     }
   }
 
@@ -121,10 +202,12 @@
   .adCropFrame {
     position: relative;
     overflow: hidden;
+    border: 1px solid var(--color-profile-border);
+    border-radius: 12px;
     background: var(--color-ink);
+    box-shadow: 0 10px 28px var(--color-profile-shadow-soft);
     touch-action: none;
     cursor: grab;
-    border: 1px solid var(--color-ink);
     img {
       position: absolute;
       top: 0;
@@ -132,14 +215,16 @@
       max-width: none;
       user-select: none;
       -webkit-user-drag: none;
-      filter: grayscale(0);
     }
   }
   .adHint {
     margin: 0;
-    font-size: 0.85rem;
-    color: var(--color-ink-muted);
+    font-size: 0.84rem;
+    color: var(--color-profile-text-muted);
     text-align: center;
+  }
+  .MuiSlider-root {
+    color: var(--color-primary);
   }
 
   .adPhotoGrid {
@@ -149,23 +234,26 @@
   }
   .adPhotoCard {
     margin: 0;
-    border: 1px solid var(--color-chat-border-strong);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-profile-border);
+    border-radius: 13px;
+    background: var(--color-paper);
+    box-shadow: 0 4px 14px var(--color-profile-shadow-soft);
     img {
+      display: block;
       width: 100%;
       aspect-ratio: 1600 / 1896;
       object-fit: cover;
-      display: block;
       background: var(--color-border-subtle);
     }
     figcaption {
-      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      padding: 9px 10px;
       font-size: 0.78rem;
-      min-height: 0;
     }
     figcaption:empty {
       display: none;
@@ -175,25 +263,30 @@
   .adPreviews {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
     align-items: flex-end;
+    gap: 18px;
     figure {
       margin: 0;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.78rem;
-      color: var(--color-ink-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-profile-text-muted);
     }
     .adPreview {
       overflow: hidden;
-      border: 1px solid var(--color-ink);
+      border: 1px solid var(--color-profile-border);
+      border-radius: 12px;
       background: var(--color-border-subtle);
+      box-shadow: 0 6px 18px var(--color-profile-shadow-soft);
       img {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        display: block;
       }
     }
     .adPreview--desktop {
@@ -203,6 +296,7 @@
     .adPreview--mobile {
       width: 120px;
       aspect-ratio: 9 / 17;
+      border-radius: 16px;
     }
   }
 
@@ -212,97 +306,120 @@
     gap: 16px;
   }
   .adSubmission {
-    border: 1px solid var(--color-chat-border-strong);
-    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--color-profile-border);
+    border-radius: 16px;
+    background: linear-gradient(
+      180deg,
+      var(--color-profile-tone-41),
+      var(--color-profile-tone-42)
+    );
+    box-shadow: 0 6px 18px var(--color-profile-shadow-soft);
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       h3 {
-        margin: 0;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: var(--color-ink);
       }
     }
   }
   .adReceipt {
     margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-profile-divider);
     font-size: 0.82rem;
-    color: var(--color-ink-muted);
+    color: var(--color-profile-text-muted);
     a {
-      color: inherit;
+      color: var(--color-primary);
+      font-weight: 700;
     }
   }
   .adReason {
     font-size: 0.8rem;
-    color: var(--color-ink);
+    line-height: 1.4;
+    color: var(--color-error);
   }
   .adDates {
-    color: var(--color-ink-muted);
+    color: var(--color-profile-text-muted);
   }
 
   .adBadge {
     display: inline-block;
     align-self: flex-start;
-    padding: 2px 8px;
-    font-size: 0.68rem;
-    font-weight: 700;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    font-size: 0.66rem;
+    font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    border: 1px solid var(--color-ink);
   }
   .adBadge--ok {
-    background: var(--color-ink);
+    background: var(--color-success);
     color: var(--color-paper);
   }
   .adBadge--live {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border-width: 2px;
+    background: var(--color-primary);
+    color: var(--color-paper);
+    box-shadow: 0 0 0 4px var(--color-primary-glow);
   }
   .adBadge--pending {
     background: var(--color-paper);
-    color: var(--color-ink);
-    border-style: dashed;
+    border-color: var(--color-profile-tone-36);
+    color: var(--color-profile-tone-35);
   }
   .adBadge--no {
-    background: var(--color-paper);
-    color: var(--color-ink-muted);
-    border-color: var(--color-ink-faintest);
+    background: var(--color-surface-soft);
+    border-color: var(--color-profile-border);
+    color: var(--color-profile-text-muted);
   }
 
   .adActions {
     display: flex;
-    gap: 8px;
-    justify-content: flex-end;
     flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    .MuiButton-root {
+      min-height: 40px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-transform: none;
+    }
   }
   .adPrimary {
-    background: var(--color-ink);
+    background: linear-gradient(
+      135deg,
+      var(--color-profile-tone-47),
+      var(--color-profile-tone-48)
+    );
     color: var(--color-paper);
-    border-radius: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-weight: 700;
-    box-shadow: none;
+    box-shadow: 0 8px 20px var(--color-profile-tone-49);
     &:hover {
-      background: var(--color-ink-light);
+      filter: brightness(1.06);
     }
     &.Mui-disabled {
-      background: var(--color-ink-faintest);
-      color: var(--color-paper);
+      background: var(--color-border-subtle);
+      color: var(--color-ink-faintest);
+      box-shadow: none;
     }
   }
   .adLink {
-    background: none;
-    border: 0;
     padding: 0;
-    color: var(--color-ink);
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
     text-decoration: underline;
     cursor: pointer;
-    font: inherit;
-    text-align: left;
   }
 }

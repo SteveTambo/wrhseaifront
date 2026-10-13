@@ -227,7 +227,7 @@ export default function AdvertisingPaymentDialog({
             )}
             <Box className="orderSummaryCard">
               <div className="summaryRow">
-                <span>Monthly submission, up to 5 photos</span>
+                <span>Monthly submission, up to 3 photos</span>
                 <span>{formatUsdc(ADVERTISING_FEE_USDC)} USDC</span>
               </div>
               <div className="summaryRow summaryTotal">

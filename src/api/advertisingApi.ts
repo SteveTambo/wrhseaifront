@@ -21,6 +21,9 @@ const photoSchema = z
         startsAt: z.string(),
         endsAt: z.string(),
         displayStatus: z.enum(["SCHEDULED", "LIVE", "ENDED"]).nullable(),
+        // When it left the homepage (replaced by a newer photo, or taken
+        // down); null while it is scheduled or live.
+        endedAt: z.string().nullable().optional(),
       })
       .loose()
       .nullable()
@@ -76,7 +79,6 @@ const slidesSchema = z.object({
       slot: z.number(),
       url: z.string(),
       alt: z.string().optional(),
-      endsAt: z.string().optional(),
     }),
   ),
 });

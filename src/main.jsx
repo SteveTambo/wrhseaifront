@@ -47,10 +47,22 @@ restoreHandedOffCart({ store, persistor });
 // and a cached shell could keep overriding app updates with no way for the
 // user to clear it. Registered here instead of via injectRegister, which
 // can't tell it's running natively. Failure is harmless.
+// Registered once the page has loaded and the browser is idle: installing it
+// starts downloading the precache, which shouldn't compete with the first
+// paint for bandwidth.
 if (!isNative() && "serviceWorker" in navigator) {
-  import("virtual:pwa-register")
-    .then(({ registerSW }) => registerSW({ immediate: true }))
-    .catch((err) => console.warn("Service worker registration skipped:", err));
+  const register = () =>
+    import("virtual:pwa-register")
+      .then(({ registerSW }) => registerSW({ immediate: true }))
+      .catch((err) =>
+        console.warn("Service worker registration skipped:", err),
+      );
+  const whenIdle = () =>
+    typeof window.requestIdleCallback === "function"
+      ? window.requestIdleCallback(register, { timeout: 5000 })
+      : setTimeout(register, 2000);
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
 }
 
 // Same cache key as the server, so Emotion reuses the styles

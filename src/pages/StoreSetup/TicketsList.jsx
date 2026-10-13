@@ -3,7 +3,8 @@ import TicketRow from "./TicketRow";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { Alert, Button, CircularProgress } from "@mui/material";
+import { Alert, Button } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import {
   archiveUsedTickets,
   archiveUnusedTickets,
@@ -672,7 +673,7 @@ const TicketsList = () => {
       </div>
 
       {tickets === null ? (
-        !error && !loadError && <CircularProgress size={28} />
+        !error && !loadError && <PanelSkeleton />
       ) : tickets.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL" || eventFilter !== "ALL"

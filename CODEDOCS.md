@@ -1580,6 +1580,33 @@ bottom border (the generic list rule used to remove it from the last row).
   needs a data router, so it renders nothing on the server or under a plain
   `MemoryRouter`. `ProductForm` and `StoreProfileForm` use it; the account
   profile and password forms do not yet.
+- **The service worker precaches the shopper path only.** `vite.config.js`'s
+  `globIgnores` leaves out sign-in, the merchant console, shared merchant
+  helpers and Capacitor's web shims (`web-*.js`); a `CacheFirst` rule keeps
+  them after first use ("lazy-assets", hashed names, so never stale). That cut
+  the precache from 67 files / 686 KB to 24 files / 563 KB gzip, and the worker
+  registers once the page has loaded and the browser is idle, so installing it
+  doesn't compete with the first paint. A new merchant or auth route chunk
+  must be added to `globIgnores` or it is precached for every visitor.
+- **`build.target` pins Chrome 80** (the APK's `minWebViewVersion`), so syntax
+  newer than that (`??=`, `||=`) is lowered rather than crashing an old
+  WebView. Output size was unchanged when it was set.
+- **One retry layer.** `httpRetry.js` retries a failing GET itself, so React
+  Query doesn't retry a request that was already retried (`_retryCount`) or
+  waited out (`_waking`); stacking both made up to six requests for one read.
+- **Loading is never shown as "none yet".** The category strip takes a
+  `loading` prop and shows placeholders until its categories arrive (it used
+  to render "Coming Soon" tiles), the store title shows a skeleton instead of
+  "…", and the merchant tables use `PanelSkeleton` rather than a small spinner.
+- **Emptying the cart asks first** (`ConfirmDialog`), and the drawer's Escape
+  and focus trap step aside while that dialog is open.
+- **Measured and left alone.** Splitting MUI out of `manualChunks` saved about
+  23 KB gzip on first visit but made every deploy re-download MUI for
+  returning visitors (it changes with the entry), so `vendor-mui` stays its own
+  chunk. The support-chat poll is already tuned to the API's rate limits,
+  slows when hidden or closed, and only runs while a chat exists. Browsers
+  fetch a font weight only when a page uses it, so unused Open Sans weights in
+  the Google Fonts request cost nothing.
 
 #### Configuration
 

@@ -326,6 +326,11 @@ Add submission, Submitted, Accepted and Rejected. The rules (fee, photo
 standard, open months) come from `GET /advertising/config`; they are enforced
 by the API, and the form only mirrors them.
 
+- **Three photos, one winner.** A submission holds up to 3 photos (`maxPhotos`
+  from the config); the admin selects one of them to run, and the others show
+  as "Not selected" under Accepted. The panel styling (`Advertising.scss`)
+  follows the other profile panels: rounded cards, the raised-tab look for the
+  subtabs, the red gradient on the main action.
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
   original inside a frame with the 1600 × 1896 proportions and uploads exactly
   that crop (`src/lib/adImage.js`: `cropGeometry` is the tested maths,

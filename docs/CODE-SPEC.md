@@ -328,7 +328,9 @@ by the API, and the form only mirrors them.
 
 - **Three photos, one winner.** A submission holds up to 3 photos (`maxPhotos`
   from the config); the admin selects one of them to run, and the others show
-  as "Not selected" under Accepted. The panel styling (`Advertising.scss`)
+  as "Not selected" under Accepted. A selected photo runs on a rolling basis:
+  "From <date>, until a new photo takes this slot", and once replaced or
+  taken down it shows the dates it ran. The panel styling (`Advertising.scss`)
   follows the other profile panels: rounded cards, the raised-tab look for the
   subtabs, the red gradient on the main action.
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an

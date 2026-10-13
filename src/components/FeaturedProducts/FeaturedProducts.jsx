@@ -34,7 +34,31 @@ const FeaturedProducts = ({
   // The row only shows what this buyer's country can be sold to, as the area
   // and store pages do; hold the request until the country is known.
   const [buyerCountry, setBuyerCountry] = useState(undefined);
+  // Rows below the fold wait until they are about to scroll into view, so the
+  // homepage doesn't send every row's request at once (the API may be waking
+  // from a cold start). Without IntersectionObserver the row loads at once.
+  const rootRef = useRef(null);
+  const [nearView, setNearView] = useState(false);
   useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!nearView) return undefined;
     let cancelled = false;
     detectCountry().then((code) => {
       if (!cancelled) setBuyerCountry(code.toUpperCase());
@@ -42,7 +66,7 @@ const FeaturedProducts = ({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [nearView]);
   const productsQuery = useQuery({
     queryKey: ["products", "featured", query, buyerCountry],
     queryFn: () => fetchProducts({ ...query, buyerCountry, pageSize: 12 }),
@@ -86,7 +110,13 @@ const FeaturedProducts = ({
     if (!el) return;
     // A viewport-relative step rather than a card count, so one press
     // advances by what the reader can currently see at any breakpoint.
-    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      left: direction * el.clientWidth * 0.8,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   };
 
   const isEmpty = !loading && !error && data?.length === 0;
@@ -95,7 +125,10 @@ const FeaturedProducts = ({
   const scrollable = !(atStart && atEnd);
 
   return (
-    <div className={`featuredProducts${className ? ` ${className}` : ""}`}>
+    <div
+      ref={rootRef}
+      className={`featuredProducts${className ? ` ${className}` : ""}`}
+    >
       <div className="top">
         <div className="featuredHeading">
           {eyebrow && <span className="featuredEyebrow">{eyebrow}</span>}

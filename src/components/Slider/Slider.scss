@@ -97,3 +97,28 @@
     }
   }
 }
+
+// A paid photo replaces the default one once the API answers; fading it in
+// avoids a hard swap of the hero image.
+@keyframes sliderAdIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slider .slider__ad {
+  animation: sliderAdIn 0.4s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider .container {
+    transition: none;
+  }
+
+  .slider .slider__ad {
+    animation: none;
+  }
+}

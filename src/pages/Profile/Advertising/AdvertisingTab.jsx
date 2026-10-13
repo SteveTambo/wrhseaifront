@@ -16,8 +16,8 @@ const SUBTABS = [
   ["rejected", "Rejected"],
 ];
 
-// Profile → Advertising: pay 5 USDC a month to put up to five photos in the
-// homepage carousel. Past months stay as history.
+// Profile → Advertising: pay 5 USDC a month to submit up to three photos, one of which
+// runs in the homepage carousel. Past months stay as history.
 export default function AdvertisingTab() {
   const [sub, setSub] = useState("add");
   const [config, setConfig] = useState(null);
@@ -56,7 +56,8 @@ export default function AdvertisingTab() {
     <section className="adTab" aria-label="Advertising">
       <p className="adIntro">
         Feature your brand on the WRHSE homepage. One monthly submission of up
-        to five photos is {config?.feeUsdc ?? 5} USDC.
+        to {config?.maxPhotos ?? 3} photos is {config?.feeUsdc ?? 5} USDC. We
+        choose one of them to run in the carousel.
       </p>
       <Tabs
         value={sub}

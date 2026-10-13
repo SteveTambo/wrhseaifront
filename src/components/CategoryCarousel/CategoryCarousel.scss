@@ -263,3 +263,11 @@
     }
   }
 }
+
+// Stand-in tile while the categories load; the shimmer fills it.
+.categoryTile--skeleton {
+  display: block;
+  line-height: 1;
+  overflow: hidden;
+  pointer-events: none;
+}

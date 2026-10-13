@@ -15,14 +15,17 @@ export const queryClient = new QueryClient({
       // they change, while reconnect/resume still refreshes stale data.
       staleTime: 60_000,
       gcTime: 10 * 60_000,
-      // One retry, unless the request already waited for a sleeping server
-      // (httpRetry.js); that has had its full chance.
-      retry: (failureCount, error) =>
-        failureCount < 1 &&
-        !(
-          /** @type {{ config?: { _waking?: boolean } }} */ (error).config
-            ?._waking
-        ),
+      // One retry, unless the request was already retried underneath
+      // (httpRetry.js retries a failing GET itself, or waited out a sleeping
+      // server): stacking a second round multiplied the requests, up to six
+      // for one failing read.
+      retry: (failureCount, error) => {
+        const config =
+          /** @type {{ config?: { _waking?: boolean, _retryCount?: number } }} */ (
+            error
+          ).config;
+        return failureCount < 1 && !config?._waking && !config?._retryCount;
+      },
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       // The default pauses a query while the browser reports offline, which

@@ -132,6 +132,37 @@ export default defineConfig((configEnv) => {
               // Error-reporting SDK: fetched on demand when a DSN is set, and
               // not worth pre-downloading for every visitor either way.
               "**/vendor-sentry*",
+              // Sign-in and merchant-console routes. Most visitors only shop,
+              // and precaching these competed with the first page for
+              // bandwidth. They are cached when first opened instead (the
+              // "lazy-assets" rule below). Capacitor's web shims are the same:
+              // inert in a browser.
+              "**/Login-*",
+              "**/Signup-*",
+              "**/ForgotPassword-*",
+              "**/ResetPassword-*",
+              "**/AccountPayments-*",
+              "**/Profile-*",
+              "**/TeamWorkspaceLayout-*",
+              "**/StoreSetup*",
+              "**/StoreSessionContext-*",
+              "**/StoreProfileForm-*",
+              "**/ProductForm-*",
+              "**/ProductsList-*",
+              "**/OrdersList-*",
+              "**/TicketsList-*",
+              "**/CategoriesManager-*",
+              "**/Analytics-*",
+              "**/Messages-*",
+              "**/ListPager-*",
+              "**/UploadWidget-*",
+              "**/ImageField-*",
+              "**/UnsavedChangesGuard-*",
+              "**/merchantMessageApi-*",
+              "**/merchantNotifications-*",
+              "**/orderNotifications-*",
+              "**/storeTicketApi-*",
+              "**/web-*.js",
             ],
             runtimeCaching: [
               {
@@ -143,6 +174,25 @@ export default defineConfig((configEnv) => {
                   cacheName: "pages",
                   expiration: { maxEntries: 50 },
                   cacheableResponse: { statuses: [0, 200] },
+                },
+              },
+              {
+                // Hashed build files left out of the precache above. The name
+                // changes with the content, so a cached copy is never stale.
+                // Only real 200s are kept, so a chunk removed by a newer
+                // deploy is not remembered as a failure.
+                urlPattern: ({ url, sameOrigin }) =>
+                  sameOrigin &&
+                  url.pathname.startsWith("/assets/") &&
+                  /\.(?:js|css)$/.test(url.pathname),
+                handler: "CacheFirst",
+                options: {
+                  cacheName: "lazy-assets",
+                  expiration: {
+                    maxEntries: 80,
+                    maxAgeSeconds: 30 * 24 * 60 * 60,
+                  },
+                  cacheableResponse: { statuses: [200] },
                 },
               },
               {
@@ -181,6 +231,7 @@ export default defineConfig((configEnv) => {
         }),
     ].filter(Boolean),
     build: {
+      target: ["es2020", "chrome80", "safari14", "firefox78", "edge88"],
       // Opt in for private Sentry upload; normal deployments contain no source maps.
       sourcemap: env.VITE_SENTRY_SOURCEMAPS === "true" ? "hidden" : false,
       rollupOptions: {

@@ -3,7 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import {
   archiveDeliveredOrders,
   restoreArchivedOrders,
@@ -442,7 +443,7 @@ const OrdersList = () => {
 
       {orders === null ? (
         // Don't spin under an error; a failed load leaves orders null.
-        ordersQuery.isPending && !error && <CircularProgress size={28} />
+        ordersQuery.isPending && !error && <PanelSkeleton />
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL"

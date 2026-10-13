@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import React from "react";
 import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
 import {
@@ -23,7 +24,7 @@ function Badge({ tone, children }) {
 function PhotoCard({ photo, children }) {
   return (
     <figure className="adPhotoCard">
-      <img src={photo.url} alt="" loading="lazy" />
+      <img src={cloudinaryUrl(photo.url, 400)} alt="" loading="lazy" />
       <figcaption>{children}</figcaption>
     </figure>
   );

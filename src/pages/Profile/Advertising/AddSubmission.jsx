@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import React, { useRef, useState } from "react";
 import {
   Alert,
@@ -218,7 +219,7 @@ export default function AddSubmission({
           <div className="adPhotoGrid">
             {draft.photos.map((photo) => (
               <figure key={photo.id} className="adPhotoCard">
-                <img src={photo.url} alt="" />
+                <img src={cloudinaryUrl(photo.url, 400)} alt="" />
               </figure>
             ))}
           </div>
@@ -284,7 +285,7 @@ export default function AddSubmission({
                 {photos.map((photo, index) => (
                   <figure key={photo.url} className="adPhotoCard">
                     <img
-                      src={photo.preview || photo.url}
+                      src={cloudinaryUrl(photo.preview || photo.url, 400)}
                       alt={`Selected ${index + 1} of ${photos.length}`}
                     />
                     <figcaption>
@@ -305,7 +306,9 @@ export default function AddSubmission({
               </div>
             )}
           </section>
-          <Previews src={photos[0]?.preview || photos[0]?.url} />
+          <Previews
+            src={cloudinaryUrl(photos[0]?.preview || photos[0]?.url, 800)}
+          />
           <FormControlLabel
             control={
               <Checkbox

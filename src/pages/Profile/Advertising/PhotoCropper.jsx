@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Alert, Button, CircularProgress, Slider } from "@mui/material";
 import {
   AD_HEIGHT,
@@ -24,12 +24,21 @@ export default function PhotoCropper({ file, onDone, onCancel }) {
   const [busy, setBusy] = useState(false);
   const drag = useRef(null);
 
-  const url = useMemo(
-    () =>
-      file && !validateSourceFile(file) ? URL.createObjectURL(file) : null,
-    [file],
-  );
-  useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
+  // The page's Content-Security-Policy allows data: and https: images but not
+  // blob:, so the chosen file is read as a data URL rather than an object URL.
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    if (!file || validateSourceFile(file)) return;
+    let cancelled = false;
+    const reader = new FileReader();
+    reader.onload = () => !cancelled && setUrl(String(reader.result));
+    reader.onerror = () =>
+      !cancelled && setError("That file could not be read. Try another.");
+    reader.readAsDataURL(file);
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
   useEffect(() => {
     if (!url) return;
     const img = new Image();
@@ -79,7 +88,7 @@ export default function PhotoCropper({ file, onDone, onCancel }) {
     try {
       const blob = await renderCrop(image, geometry.source);
       const photoUrl = await uploadAdPhoto(blob);
-      onDone({ url: photoUrl, preview: URL.createObjectURL(blob) });
+      onDone({ url: photoUrl, preview: photoUrl });
     } catch (caught) {
       setError(caught.message || "The upload failed. Please try again.");
     } finally {

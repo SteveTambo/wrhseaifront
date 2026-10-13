@@ -9,7 +9,7 @@ import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
-import { detectCountry } from "../../lib/detectCountry";
+import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { Link } from "react-router-dom";
 
 // How many placeholders stand in for an empty row. Enough to fill the
@@ -33,7 +33,9 @@ const FeaturedProducts = ({
 }) => {
   // The row only shows what this buyer's country can be sold to, as the area
   // and store pages do; hold the request until the country is known.
-  const [buyerCountry, setBuyerCountry] = useState(undefined);
+  const [buyerCountry, setBuyerCountry] = useState(() =>
+    cachedCountry()?.toUpperCase(),
+  );
   // Rows below the fold wait until they are about to scroll into view, so the
   // homepage doesn't send every row's request at once (the API may be waking
   // from a cold start). Without IntersectionObserver the row loads at once.
@@ -70,7 +72,7 @@ const FeaturedProducts = ({
   const productsQuery = useQuery({
     queryKey: ["products", "featured", query, buyerCountry],
     queryFn: () => fetchProducts({ ...query, buyerCountry, pageSize: 12 }),
-    enabled: buyerCountry !== undefined,
+    enabled: nearView && buyerCountry !== undefined,
     retry: false,
   });
   const data = productsQuery.data;

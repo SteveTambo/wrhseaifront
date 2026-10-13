@@ -10,6 +10,7 @@ vi.mock("@tanstack/react-query", () => ({
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchProducts: vi.fn() }));
 vi.mock("../../lib/detectCountry", () => ({
+  cachedCountry: () => undefined,
   detectCountry: vi.fn(async () => "us"),
 }));
 

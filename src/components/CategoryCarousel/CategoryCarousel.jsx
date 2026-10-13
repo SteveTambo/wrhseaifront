@@ -2,6 +2,7 @@
 import React, { useRef } from "react";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
+import Skeleton from "react-loading-skeleton";
 import "./CategoryCarousel.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
@@ -17,6 +18,9 @@ const CategoryCarousel = ({
   onAddCategory,
   variant = "store",
   canAddCategory = true,
+  // True while the categories are still being fetched, so the strip shows
+  // placeholders instead of tiles that claim there are none ("Coming Soon").
+  loading = false,
 }) => {
   const scrollerRef = useRef(null);
   const visibleCategories = categories || [];
@@ -71,61 +75,74 @@ const CategoryCarousel = ({
           >
             <span className="categoryTileLabel">All</span>
           </button>
-          {displayCategories.map((item) => {
-            if (item.isPlaceholder) {
-              const isAddPlaceholder = showAddPlaceholder;
+          {loading &&
+            Array.from({ length: MIN_CATEGORY_SLOT_COUNT }).map((_, index) => (
+              <span
+                key={`category-skeleton-${index}`}
+                className="categoryTile categoryTile--skeleton"
+                aria-hidden="true"
+              >
+                <Skeleton width="100%" height="100%" />
+              </span>
+            ))}
+          {!loading &&
+            displayCategories.map((item) => {
+              if (item.isPlaceholder) {
+                const isAddPlaceholder = showAddPlaceholder;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={`categoryTile categoryTile--placeholder ${
+                      isAddPlaceholder
+                        ? "categoryTile--placeholder-add"
+                        : "categoryTile--placeholder-area"
+                    }`}
+                    onClick={isAddPlaceholder ? onAddCategory : undefined}
+                    disabled={!isAddPlaceholder}
+                    aria-label={item.title}
+                  >
+                    <span
+                      className={`categoryTilePlaceholder ${
+                        isAddPlaceholder
+                          ? "categoryTilePlaceholder--add"
+                          : "categoryTilePlaceholder--coming-soon"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isAddPlaceholder ? "+" : "Coming Soon"}
+                    </span>
+                    {!isAreaVariant && (
+                      <span className="categoryTileLabel">{item.title}</span>
+                    )}
+                  </button>
+                );
+              }
+
               return (
                 <button
                   type="button"
                   key={item.id}
-                  className={`categoryTile categoryTile--placeholder ${
-                    isAddPlaceholder
-                      ? "categoryTile--placeholder-add"
-                      : "categoryTile--placeholder-area"
-                  }`}
-                  onClick={isAddPlaceholder ? onAddCategory : undefined}
-                  disabled={!isAddPlaceholder}
-                  aria-label={item.title}
+                  className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
+                  onClick={() =>
+                    onSelect(activeId === item.id ? null : item.id)
+                  }
                 >
-                  <span
-                    className={`categoryTilePlaceholder ${
-                      isAddPlaceholder
-                        ? "categoryTilePlaceholder--add"
-                        : "categoryTilePlaceholder--coming-soon"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {isAddPlaceholder ? "+" : "Coming Soon"}
-                  </span>
-                  {!isAreaVariant && (
-                    <span className="categoryTileLabel">{item.title}</span>
+                  {item.img ? (
+                    <img
+                      src={cloudinaryUrl(item.img, 320)}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="categoryTilePlaceholder">
+                      {item.title?.[0]}
+                    </span>
                   )}
+                  <span className="categoryTileLabel">{item.title}</span>
                 </button>
               );
-            }
-
-            return (
-              <button
-                type="button"
-                key={item.id}
-                className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
-                onClick={() => onSelect(activeId === item.id ? null : item.id)}
-              >
-                {item.img ? (
-                  <img
-                    src={cloudinaryUrl(item.img, 320)}
-                    alt=""
-                    loading="lazy"
-                  />
-                ) : (
-                  <span className="categoryTilePlaceholder">
-                    {item.title?.[0]}
-                  </span>
-                )}
-                <span className="categoryTileLabel">{item.title}</span>
-              </button>
-            );
-          })}
+            })}
         </div>
         {displayCategories.length > 3 && (
           <button

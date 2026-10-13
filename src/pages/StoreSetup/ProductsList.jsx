@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, CircularProgress } from "@mui/material";
+import { Alert } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import {
   deleteProduct,
   fetchMyProducts,
@@ -680,7 +681,7 @@ const ProductsList = () => {
       {failedTab
         ? null
         : products === null
-          ? !error && <CircularProgress size={28} />
+          ? !error && <PanelSkeleton />
           : tab === "owned"
             ? renderTable(filteredOwned, "owned")
             : tab === "shared"

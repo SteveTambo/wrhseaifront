@@ -9,6 +9,7 @@ import React, {
 import { createPortal } from "react-dom";
 import useBackButton from "../../hooks/useBackButton";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import usePaymentFlow from "../../hooks/usePaymentFlow";
 import useEvmPaymentFlow from "../../hooks/useEvmPaymentFlow";
 import { fetchCheckoutChains } from "../../api/multichainApi";
@@ -419,15 +420,18 @@ const Cart = ({ onClose }) => {
   // and the page behind doesn't scroll. While the checkout dialog is open
   // that dialog owns all three, so the drawer steps aside.
   const drawerRef = useRef(null);
-  useFocusTrap(drawerRef, !open);
+  // Emptying the cart asks first; that dialog owns the keyboard meanwhile.
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const drawerOwnsKeyboard = !open && !confirmingReset;
+  useFocusTrap(drawerRef, drawerOwnsKeyboard);
   useEffect(() => {
-    if (open) return undefined;
+    if (!drawerOwnsKeyboard) return undefined;
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [drawerOwnsKeyboard, onClose]);
   useEffect(() => {
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
@@ -759,12 +763,24 @@ const Cart = ({ onClose }) => {
               Proceed to checkout
             </button>
 
-            <button className="reset" onClick={() => dispatch(resetCart())}>
+            <button className="reset" onClick={() => setConfirmingReset(true)}>
               Reset cart
             </button>
           </>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmingReset}
+        title="Empty your cart?"
+        message="Every item will be removed from your cart."
+        confirmLabel="Empty cart"
+        onConfirm={() => {
+          dispatch(resetCart());
+          setConfirmingReset(false);
+        }}
+        onClose={() => setConfirmingReset(false)}
+      />
 
       {/* ── CHECKOUT DIALOG ── */}
       <Dialog

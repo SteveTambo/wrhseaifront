@@ -193,7 +193,10 @@ describe("Store", () => {
   it("loads a public store only after country detection and renders its catalog context", async () => {
     renderStore();
 
-    expect(screen.getByRole("heading", { name: "…" })).toBeInTheDocument();
+    // A skeleton stands in for the name until the store arrives.
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent(
+      /w/,
+    );
     expect(mocks.fetchStore).not.toHaveBeenCalled();
 
     expect(

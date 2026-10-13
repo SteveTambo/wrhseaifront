@@ -20,6 +20,7 @@ import {
   getLastSeenMerchantActivity,
   markMerchantActivitySeen,
 } from "../../lib/merchantNotifications";
+import { useQueryClient } from "@tanstack/react-query";
 import { prefetchRoute } from "../../lib/routePrefetch";
 import "./MerchantSidebar.scss";
 
@@ -73,16 +74,31 @@ const ITEMS = [
 function MerchantSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const currentUser = useSelector(selectCurrentUser);
+  const queryClient = useQueryClient();
   const [counts, setCounts] = useState({ orders: 0, tickets: 0, messages: 0 });
 
   useEffect(() => {
     let cancelled = false;
+    // These three lists only feed the badge counts, so leaving and re-entering
+    // the workspace shouldn't download them again within a few minutes.
+    const cachedFetch = (name, queryFn) =>
+      queryClient.fetchQuery({
+        queryKey: ["merchantSidebar", currentUser?.id, name],
+        queryFn,
+        staleTime: 5 * 60 * 1000,
+      });
     const refresh = async () => {
+      // A hidden tab doesn't need fresh badges; the next tick catches up.
+      if (typeof document !== "undefined" && document.hidden) return;
       const [ordersResult, ticketsResult, messagesResult] =
         await Promise.allSettled([
-          fetchMyOrders(),
-          fetchMyTickets({ page: 1, pageSize: 100 }),
-          fetchMerchantConversations({ page: 1, pageSize: 50 }),
+          cachedFetch("orders", () => fetchMyOrders()),
+          cachedFetch("tickets", () =>
+            fetchMyTickets({ page: 1, pageSize: 100 }),
+          ),
+          cachedFetch("messages", () =>
+            fetchMerchantConversations({ page: 1, pageSize: 50 }),
+          ),
         ]);
       if (cancelled) return;
       const orders =
@@ -122,7 +138,7 @@ function MerchantSidebar() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [currentUser?.id]);
+  }, [currentUser?.id, queryClient]);
 
   const handleNavigation = (kind) => {
     if (!kind) return;

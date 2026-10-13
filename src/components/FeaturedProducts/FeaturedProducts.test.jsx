@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import FeaturedProducts from "./FeaturedProducts";
 
 vi.mock("@tanstack/react-query", () => ({
@@ -90,5 +90,49 @@ describe("FeaturedProducts country", () => {
     const later = calls.at(-1);
     expect(later.enabled).toBe(true);
     expect(later.queryKey.at(-1)).toBe("US");
+  });
+});
+
+describe("FeaturedProducts lazy loading", () => {
+  it("holds its request until the row nears the viewport", async () => {
+    const calls = [];
+    vi.spyOn(
+      await import("@tanstack/react-query"),
+      "useQuery",
+    ).mockImplementation((options) => {
+      calls.push(options);
+      return { data: [], isPending: false, isError: false };
+    });
+    let notify;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <FeaturedProducts
+        title="Events"
+        description="Row"
+        query={{ eventStage: "any" }}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls.every((call) => call.enabled === false)).toBe(true);
+
+    await act(async () => notify([{ isIntersecting: true }]));
+    await waitFor(() => expect(calls.at(-1).enabled).toBe(true));
+    vi.unstubAllGlobals();
   });
 });

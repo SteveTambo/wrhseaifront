@@ -255,6 +255,65 @@ is its primary area. Removing an area that still has categorised products is
 refused in the console. When the Events area is added, the console also creates a `Tickets` category
 in it.
 
+##### Homepage advertising
+
+A merchant pays **5 USDC** for one monthly submission of up to five photos; an
+admin chooses which photos fill the homepage carousel's five slots for that
+month. Code: `lib/advertising.ts`, `controllers/advertising.controller.ts`,
+tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
+(migration `20261013120000_homepage_advertising`).
+
+- **Three separate states.** Payment (a verified `AdSubmissionPayment`),
+  review (`AdSubmission.status`: DRAFT, SUBMITTED, ACCEPTED, REJECTED, and
+  per-photo PENDING/ACCEPTED/REJECTED) and display (Scheduled, Live or Ended,
+  derived from the placement's dates, never stored). An accepted submission
+  can be any of the three display states.
+- **Months are Africa/Nairobi calendar months.** Photos run from the first
+  instant of the month to the first instant of the next. Submissions for a
+  month close at the end of the 20th of the month before. The deadline is
+  enforced when the draft is created; a payment already on its way is still
+  completed. Two months are open at a time. A submission still unreviewed when
+  its month starts can be approved late: the placement then runs from approval
+  to month end.
+- **One open submission per store and month**, a partial unique index
+  (`WHERE status <> 'REJECTED'`), so a store that was rejected may pay again.
+  An unpaid draft is replaced by a new one unless a payment was started in the
+  last 2 hours (`pendingIntentId`), because that payment may still land.
+- **Photos are exactly 1600 × 1896**, JPEG, PNG or WebP, up to 5 MB. The
+  storefront crops the merchant's original to that size in the browser and
+  uploads the result to Cloudinary; the API accepts only an untransformed
+  upload in WRHSE's own account (`CLOUDINARY_CLOUD_NAME`) and checks its
+  dimensions, format and size against Cloudinary's own record (`fl_getinfo`),
+  never the client's claim. The admin therefore reviews the very file the
+  carousel shows, resized per screen by Cloudinary's delivery transforms
+  (800 and 1600 wide).
+- **Payment.** `POST /webthree/create-advertising-fee-intent` builds a 5 USDC
+  `advertisingFee` intent (IVANA: exactly 5, flat, to the treasury, no VAT or
+  processing fee) with reference `ad-submission:<tenantSlug>:<submissionId>`.
+  It is a different line item type from the 150 USDC `applicationFee`, so one
+  can never satisfy the other. `POST /advertising/submissions/:id/submit`
+  verifies it the same two-sided way as the store fee (the public intent and
+  WRHSE's own tenant's settlement read) and marks the draft SUBMITTED. The
+  settlement consumer does the same from IVANA's feed, so a merchant who paid
+  and closed the tab still ends up SUBMITTED. The unique `intentId` stops one
+  payment buying two submissions. A paid event nothing can apply (draft
+  deleted, already paid with another payment) parks in Payment Resolution with
+  its own wording. Solana only, like the store fee; the wallet's network fee
+  is shown separately by the wallet.
+- **Review** (admin only, `requireAdmin`; there is no narrower "super admin"
+  role, so any `isAdmin` account can review). One decision per photo: accept
+  into a slot 1-5, or reject with a reason the merchant sees. Approval creates
+  the placements in the same serializable transaction. A partial partition
+  index allows one live placement per month and slot. Taking a photo down
+  early frees its slot and keeps the record. Accepting needs the store to be
+  approved and public; a month that has ended cannot be scheduled.
+- **Public carousel.** `GET /api/advertising/carousel` returns the photos
+  live now, for stores still approved and public, with
+  `Cache-Control: max-age` of at most 60 seconds and never past the next
+  month boundary. The storefront slider fills each slot it gets and keeps the
+  default photo for the rest (and for a photo that fails to load), so the
+  prerendered homepage needs no rebuild when a month changes.
+
 ##### Usernames
 
 Login resolves an identifier as `username OR email`, so a username must never
@@ -793,11 +852,19 @@ them means a redeploy or restart.
 | `REWARD_EMAIL_HASH_SECRET`                                 | Must stay stable: the reward ledger finds accounts by this hash                                                                          | Don't rotate without re-keying (`npm run rewards:rehash-identities`); read that script first                                                     |
 | `SETTLEMENT_WEBHOOK_SECRET`                                | Must match IVANA's value                                                                                                                 | Change both services together; in between, pushes fail and the poll covers                                                                       |
 | `SERVICE_API_TOKEN`                                        | Service-to-service routes                                                                                                                | Change here and in the calling service together                                                                                                  |
-| `WRHSE_IVANA_TENANT_API_KEY`                               | WRHSE's own IVANA tenant, used for publication fees                                                                                      | Rotate in the IVANA dashboard, then update here                                                                                                  |
+| `WRHSE_IVANA_TENANT_API_KEY`                               | WRHSE's own IVANA tenant, used for publication and advertising fees                                                                      | Rotate in the IVANA dashboard, then update here                                                                                                  |
 | `IVANA_REWARDS_SERVICE_KEY`                                | Reward claims                                                                                                                            | Change on both services together                                                                                                                 |
 | `RESEND_API_KEY`                                           | Email delivery                                                                                                                           | Create a new key in Resend, replace, revoke the old one                                                                                          |
 | `DATABASE_URL`, `DIRECT_DATABASE_URL`                      | Database access                                                                                                                          | Reset the role's password in Neon, update both                                                                                                   |
 | `SENTRY_DSN`                                               | Error reporting only                                                                                                                     | Replace                                                                                                                                          |
+
+Homepage advertising also needs `CLOUDINARY_CLOUD_NAME` on the API: the same
+cloud name as the storefront's `VITE_CLOUDINARY_CLOUD_NAME`. It is not a
+secret, but without it advertising uploads answer 503 (the API will not trust
+a photo URL it cannot tie to WRHSE's own account). The migration
+`20261013120000_homepage_advertising` must be applied before the carousel
+endpoint is relied on; until then the storefront simply keeps its default
+photos.
 
 The storefront and BigB have no runtime secrets. Their `VITE_*` values are
 public and built into the bundle; they live in each repo's `.env.production`
@@ -1325,6 +1392,34 @@ button while an upload runs relies on that: the product form hides the
 uploader once it has two photos, which unmounts it during the second photo's
 own success, before any `close` arrives.
 
+#### Homepage advertising
+
+Profile → **Advertising** (`src/pages/Profile/Advertising/`): four subtabs,
+Add submission, Submitted, Accepted and Rejected. The rules (fee, photo
+standard, open months) come from `GET /advertising/config`; they are enforced
+by the API, and the form only mirrors them.
+
+- **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
+  original inside a frame with the 1600 × 1896 proportions and uploads exactly
+  that crop (`src/lib/adImage.js`: `cropGeometry` is the tested maths,
+  `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
+  the unsigned preset). A crop whose source is under 1200 px across is refused
+  as too small to stay sharp. Originals may be up to 15 MB.
+- **Pay 5 USDC & Submit** stays disabled until there is a photo and the
+  requirements/permission/no-refund acknowledgement is ticked. It saves a
+  draft (`POST /advertising/submissions`), then `AdvertisingPaymentDialog`
+  creates the intent (`/webthree/create-advertising-fee-intent`), pays it with
+  `useIntentPayment` and submits the receipt. A payment that landed but whose
+  submit failed (or a reload mid-way) shows **Finish submission** instead of
+  the pay button, kept in session storage under an `advertising:<user>:<draft>`
+  owner, so the merchant is never asked to pay twice. An unpaid draft shows
+  Pay/Delete instead of a second form; a month with a paid entry shows a note.
+- **Homepage slider** (`src/components/Slider/Slider.jsx`) fetches
+  `GET /advertising/carousel` after mount and swaps the live photos into
+  their slots (1 to 5), through `cloudinaryUrl` at 800 and 1600 wide. A slot
+  without one, an empty or failed response, and a photo that errors, all keep
+  the default `hero-N` photo.
+
 #### Store profile
 
 - **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.
@@ -1496,18 +1591,19 @@ protection reject its requests.
 
 #### Screens
 
-| File                        | Screen                                                                                                                                                    | Writes                                                                                                                                                                      |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                            | Store status, with an audit event                                                                                                                                           |
-| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                     | —                                                                                                                                                                           |
-| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
-| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                 | Account email                                                                                                                                                               |
-| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                  | Points, with an idempotency key per award                                                                                                                                   |
-| `src/Reviews.jsx`           | Product review moderation                                                                                                                                 | Deletes with a reason                                                                                                                                                       |
-| `src/Reports.jsx`           | User reports                                                                                                                                              | Report status                                                                                                                                                               |
-| `src/Support.jsx`           | Live support chat                                                                                                                                         | Messages, with a client ID per message                                                                                                                                      |
-| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                        | Deletes                                                                                                                                                                     |
-| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                        | —                                                                                                                                                                           |
+| File                        | Screen                                                                                                                                                                                       | Writes                                                                                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/StoreReview.tsx`       | Approve or reject stores applying to go public                                                                                                                                               | Store status, with an audit event                                                                                                                                           |
+| `src/StoreHistory.jsx`      | A store's audit trail                                                                                                                                                                        | —                                                                                                                                                                           |
+| `src/PaymentResolution.tsx` | Unacknowledged settlements, hanging intents and late payments, on Solana and on Base and Polygon (EVM); EVM payments held for a refund under Refunds owed                                    | Retry a settlement, create an order from it, abandon an intent, mark a late payment reviewed; for EVM: acknowledge, create order, mark refunded (moves no funds), check now |
+| `src/Advertising.tsx`       | Homepage advertising: review paid photo submissions (full-size, desktop and mobile crop inspection), schedule accepted photos into the carousel's five slots, a monthly schedule, take-downs | Review (a slot per accepted photo, a reason per rejected one) and placement removal; admin only                                                                             |
+| `src/Accounts.tsx`          | Find accounts, change an email on request                                                                                                                                                    | Account email                                                                                                                                                               |
+| `src/Rewards.jsx`           | Award points, award audit, claim history                                                                                                                                                     | Points, with an idempotency key per award                                                                                                                                   |
+| `src/Reviews.jsx`           | Product review moderation                                                                                                                                                                    | Deletes with a reason                                                                                                                                                       |
+| `src/Reports.jsx`           | User reports                                                                                                                                                                                 | Report status                                                                                                                                                               |
+| `src/Support.jsx`           | Live support chat                                                                                                                                                                            | Messages, with a client ID per message                                                                                                                                      |
+| `src/ContactMessages.jsx`   | Contact form inbox                                                                                                                                                                           | Deletes                                                                                                                                                                     |
+| `src/MailingList.jsx`       | Mailing list search and CSV export                                                                                                                                                           | —                                                                                                                                                                           |
 
 `src/api.ts` holds every API call on one axios client.
 

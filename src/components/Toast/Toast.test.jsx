@@ -20,9 +20,17 @@ afterEach(() => {
 });
 
 describe("Toast", () => {
-  it("renders nothing until a toast is shown", () => {
+  it("keeps an empty live region mounted until a toast is shown", () => {
     const { container } = render(<Toast />);
-    expect(container).toBeEmptyDOMElement();
+    const region = screen.getByRole("status");
+    expect(container).toContainElement(region);
+    expect(region).toBeEmptyDOMElement();
+  });
+
+  it("announces errors as alerts", () => {
+    render(<Toast />);
+    show("Could not save.", "error");
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save.");
   });
 
   it("shows each message with its type and dismisses on request", async () => {

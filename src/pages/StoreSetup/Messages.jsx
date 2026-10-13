@@ -56,16 +56,19 @@ function StoreAvatar({ store, size = 40, className = "" }) {
   );
 }
 
+// Building a formatter is costly, so make it once rather than per message.
+const TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 function formatMessageTimestamp(value) {
   if (!value) return "";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  return TIME_FORMAT.format(date);
 }
 
 function MessageGraphic() {

@@ -1,5 +1,5 @@
 import React from "react";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "./AreaTiles.scss";
@@ -29,6 +29,8 @@ const AreaTiles = () => {
           {area.imageUrl && (
             <img
               src={cloudinaryUrl(area.imageUrl, 800)}
+              srcSet={cloudinarySrcSet(area.imageUrl, [400, 800])}
+              sizes="(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px"
               alt=""
               loading="lazy"
               decoding="async"

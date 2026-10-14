@@ -72,6 +72,7 @@ vi.mock("../../components/List/List", () => ({
     <div data-testid="list">
       <span data-testid="list-tenant">{props.tenantSlug}</span>
       <span data-testid="list-share">{props.shareToken || ""}</span>
+      <span data-testid="list-area">{props.areaSlug || ""}</span>
       <span data-testid="list-categories">
         {JSON.stringify(props.categories)}
       </span>
@@ -88,6 +89,14 @@ vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
       <span data-testid="active-category">{String(activeId)}</span>
       <span data-testid="can-add-category">{String(canAddCategory)}</span>
       <span>{categories?.map((c) => c.title).join(",")}</span>
+      <span data-testid="category-filter-ids">
+        {JSON.stringify(
+          categories?.map((category) => category.categoryIds || [category.id]),
+        )}
+      </span>
+      <button type="button" onClick={() => onSelect(categories?.[0]?.id)}>
+        Select first category
+      </button>
       <button type="button" onClick={() => onSelect(7)}>
         Select category 7
       </button>
@@ -417,6 +426,59 @@ describe("Store", () => {
     expect(screen.getByTestId("list-max")).toHaveTextContent("25");
     expect(screen.getByTestId("list-sort")).toHaveTextContent("desc");
     expect(screen.getByTestId("active-category")).toHaveTextContent("7");
+  });
+
+  it("keeps every store area reachable after Cinema is added and groups duplicate categories", async () => {
+    const multiAreaStore = {
+      ...STORE,
+      areaId: 1,
+      areas: [
+        { id: 1, slug: "fashion", name: "Fashion" },
+        { id: 2, slug: "events", name: "Events" },
+        { id: 3, slug: "cinema", name: "Cinema" },
+        { id: 4, slug: "food", name: "Food" },
+      ],
+    };
+    mocks.fetchStore.mockResolvedValueOnce(multiAreaStore);
+    mocks.fetchCatalog.mockImplementation((path) =>
+      Promise.resolve(
+        path === "/categories"
+          ? [
+              { id: 1, title: "Apparel", areaId: 1 },
+              { id: 2, title: "APPAREL", areaId: 1 },
+              { id: 3, title: "Tickets", areaId: 2 },
+              { id: 4, title: "Screenings", areaId: 3 },
+              { id: 5, title: "Snacks", areaId: 4 },
+            ]
+          : [],
+      ),
+    );
+
+    renderStore();
+
+    await screen.findByRole("heading", { name: "Acme Market" });
+    expect(await screen.findByText("Apparel")).toBeInTheDocument();
+    expect(screen.queryByText("APPAREL")).not.toBeInTheDocument();
+    expect(screen.getByTestId("category-filter-ids")).toHaveTextContent(
+      "[[1,2]]",
+    );
+    expect(screen.getByTestId("list-area")).toHaveTextContent("fashion");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Select first category" }),
+    );
+    expect(screen.getByTestId("list-categories")).toHaveTextContent("[1,2]");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Movies & screenings" }),
+    );
+    expect(await screen.findByText("Screenings")).toBeInTheDocument();
+    expect(screen.queryByText("Apparel")).not.toBeInTheDocument();
+    expect(screen.getByTestId("list-area")).toHaveTextContent("cinema");
+
+    await userEvent.click(screen.getByRole("button", { name: "Events" }));
+    expect(await screen.findByText("Tickets")).toBeInTheDocument();
+    expect(screen.queryByText("Screenings")).not.toBeInTheDocument();
+    expect(screen.getByTestId("list-area")).toHaveTextContent("events");
   });
 
   it("publishes document metadata and a store manifest once the store exists", async () => {

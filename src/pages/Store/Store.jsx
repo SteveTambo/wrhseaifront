@@ -25,6 +25,7 @@ import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { storeDescription } from "../../lib/seoText";
 import useAppManifest from "../../hooks/useAppManifest";
 import { storeManifestHref } from "../../lib/storeManifest";
+import { groupStoreCategories } from "../../lib/storeCategories";
 import "./Store.scss";
 
 const STORE_REPORT_REASONS = [
@@ -47,7 +48,7 @@ const Store = () => {
   // Single category (tiles act as tabs); sub-categories stay multi-select.
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
-  const [cinemaSection, setCinemaSection] = useState("cinema");
+  const [activeAreaSlug, setActiveAreaSlug] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
 
   const { isAuthenticated } = useHydratedAuth();
@@ -70,7 +71,7 @@ const Store = () => {
   // when moving between stores (the map links straight to another store).
   // A carried-over filter matched nothing in the new store.
   useEffect(() => {
-    setCinemaSection("cinema");
+    setActiveAreaSlug(null);
     setActiveCategoryId(null);
     setSelectedSubCats([]);
   }, [storePath]);
@@ -176,6 +177,27 @@ const Store = () => {
   });
   const categories = categoriesQuery.data;
   const subCategories = subCategoriesQuery.data;
+  const storeAreas = store?.areas || [];
+  const hasCinemaArea = storeAreas.some((area) => area.slug === "cinema");
+  const primaryArea =
+    storeAreas.find((area) => Number(area.id) === Number(store?.areaId)) ||
+    store?.area ||
+    storeAreas[0];
+  const activeStoreArea =
+    storeAreas.find((area) => area.slug === activeAreaSlug) || primaryArea;
+  const currentAreaSlug = activeStoreArea?.slug || "cinema";
+  const scopedCategories =
+    hasCinemaArea && activeStoreArea?.id != null
+      ? categories?.filter(
+          (category) =>
+            category.areaId == null ||
+            Number(category.areaId) === Number(activeStoreArea.id),
+        )
+      : categories;
+  const visibleCategories = groupStoreCategories(scopedCategories);
+  const selectedCategory = visibleCategories.find(
+    (category) => String(category.id) === String(activeCategoryId),
+  );
 
   if (storeError) {
     // Only a 404 means the store is gone; a dropped connection or a server
@@ -267,40 +289,37 @@ const Store = () => {
         />
       )}
 
-      {store?.areas?.some((area) => area.slug === "cinema") && (
-        <nav className="cinemaSections" aria-label="Cinema purchases">
-          {[
-            ["cinema", "Movies & screenings"],
-            ...(store.areas.some((area) => area.slug === "food")
-              ? [["food", "Snacks & drinks"]]
-              : []),
-          ].map(([slug, label]) => (
-            <button
-              type="button"
-              key={slug}
-              aria-pressed={cinemaSection === slug}
-              onClick={() => {
-                setCinemaSection(slug);
-                setActiveCategoryId(null);
-                setSelectedSubCats([]);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          <p>Tickets and snacks use separate checkouts.</p>
+      {hasCinemaArea && (
+        <nav className="cinemaSections" aria-label="Store areas">
+          {storeAreas.map((area) => {
+            const label =
+              area.slug === "cinema"
+                ? "Movies & screenings"
+                : area.slug === "food"
+                  ? "Snacks & drinks"
+                  : area.name;
+            return (
+              <button
+                type="button"
+                key={area.id}
+                aria-pressed={currentAreaSlug === area.slug}
+                onClick={() => {
+                  setActiveAreaSlug(area.slug);
+                  setActiveCategoryId(null);
+                  setSelectedSubCats([]);
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+          {storeAreas.some((area) => area.slug === "food") && (
+            <p>Tickets and snacks use separate checkouts.</p>
+          )}
         </nav>
       )}
       <CategoryCarousel
-        categories={
-          store?.areas?.some((area) => area.slug === "cinema")
-            ? categories?.filter(
-                (c) =>
-                  Number(c.areaId) ===
-                  Number(store.areas.find((a) => a.slug === cinemaSection)?.id),
-              )
-            : categories
-        }
+        categories={visibleCategories}
         loading={categories === undefined && !categoriesQuery.isError}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
@@ -325,12 +344,12 @@ const Store = () => {
           <List
             tenantSlug={storeTenantSlug}
             shareToken={shareToken}
-            areaSlug={
-              store?.areas?.some((area) => area.slug === "cinema")
-                ? cinemaSection
-                : undefined
+            areaSlug={hasCinemaArea ? currentAreaSlug : undefined}
+            categories={
+              activeCategoryId !== null
+                ? selectedCategory?.categoryIds || [activeCategoryId]
+                : []
             }
-            categories={activeCategoryId !== null ? [activeCategoryId] : []}
             subCats={selectedSubCats}
             maxPrice={maxPrice}
             sort={sort}

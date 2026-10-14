@@ -35,6 +35,25 @@ describe("Card hover image", () => {
     );
   });
 
+  it("offers responsive Cloudinary variants without changing the fallback URL", () => {
+    const { container } = renderCard({
+      img: "https://res.cloudinary.com/demo/image/upload/v1/products/front.jpg",
+    });
+    const image = container.querySelector(".mainImg");
+    expect(image).toHaveAttribute(
+      "src",
+      "https://res.cloudinary.com/demo/image/upload/w_400,q_auto,f_auto/v1/products/front.jpg",
+    );
+    expect(image).toHaveAttribute("sizes", "195px");
+    expect(image.getAttribute("srcset")).toContain("w_240");
+    expect(image.getAttribute("srcset")).toContain("w_400");
+  });
+
+  it("does not add a misleading srcset for non-Cloudinary images", () => {
+    const { container } = renderCard({ img: "https://example.com/front.jpg" });
+    expect(container.querySelector(".mainImg")).not.toHaveAttribute("srcset");
+  });
+
   it.each([
     ["no second photo", { img: "front.jpg", img2: null }],
     ["the same photo twice", { img: "front.jpg", img2: "front.jpg" }],

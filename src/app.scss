@@ -135,6 +135,24 @@ a,
   touch-action: manipulation;
 }
 
+// Give taps a clear response across page actions without assigning transforms
+// that could conflict with component-specific motion or fixed-position UI.
+:where(
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"])
+) {
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+:where(
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"])
+):active {
+  opacity: 0.78;
+}
+
 // Text still has to be selectable where selecting it is the point.
 input,
 textarea,

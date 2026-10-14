@@ -950,10 +950,13 @@ IVANA dashboard and saves the new one in the WRHSE console.
 
 #### 8. Demo storefronts
 
-Five demo stores are seeded on the live database so the marketplace can be
+Seven demo stores are seeded on the live database so the marketplace can be
 shown with content: two cinemas (Nova Cinemas Westlands and Orbit Screen
-Kilimani, each with screenings, snacks and space-saga merchandise) and three
-beauty stores (Velvet & Co Skincare, Glow Lab Nairobi, Botanica Body & Hair).
+Kilimani, each with screenings, snacks and space-saga merchandise), two event
+organisers (Afterglow Live and Spark Nairobi Events, with nine mock events in
+every ticket stage, one sold out) and three beauty stores (Velvet & Co
+Skincare, Glow Lab Nairobi, Botanica Body & Hair). Every one is a GLOBAL store,
+so it is visible to a buyer in any country.
 The code is `lib/demoCatalog.ts`; the command is `scripts/seed-demo-stores.ts`.
 The artwork is original (drawn by `wrhseclient/scripts/generate-demo-art.mjs`
 into `public/img/demo`) and nothing in the catalog uses a studio's titles,
@@ -970,9 +973,9 @@ logos or characters.
   demo stores. Deploy the storefront before applying, because the images are
   served from `www.wrhse.top/img/demo`.
 - **Re-running replaces, it never duplicates.** Screening dates are computed
-  from the day you run it (the next seven days, Nairobi time), so apply again
-  to refresh them.
-- **Removal is exact.** It deletes only the five slugs in `DEMO_SLUGS`
+  from the day you run it (screenings in the next seven days, events over the
+  next four weeks, Nairobi time), so apply again to refresh them.
+- **Removal is exact.** It deletes only the seven slugs in `DEMO_SLUGS`
   (`wrhse-demo-*`), and only stores whose `reviewedBy` is `system:demo-seed`;
   a real store that happens to use one of those slugs is refused, never
   deleted. It also refuses while a demo cinema has a reservation.

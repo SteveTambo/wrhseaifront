@@ -28,6 +28,7 @@ import CartMethodStep from "./CartMethodStep";
 import EvmMethodPanel from "./EvmMethodPanel";
 import { isAdmission } from "../../lib/cinema";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
+import { seatsLabel } from "../../lib/cinemaSeats";
 import CartDetailsStep from "./CartDetailsStep";
 import CartSuccessStep from "./CartSuccessStep";
 import CartScanStep from "./CartScanStep";
@@ -683,37 +684,44 @@ const Cart = ({ onClose }) => {
                         Ticket stage: {EVENT_STAGE_LABELS[item.eventStage]}
                       </div>
                     )}
-                    <div className="qtyStepper">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          dispatch(
-                            updateQuantity({
-                              id: item.id,
-                              quantity: item.quantity - 1,
-                            }),
-                          )
-                        }
-                        aria-label={`Decrease quantity of ${item.title}`}
-                      >
-                        <RemoveIcon fontSize="inherit" />
-                      </button>
-                      <span>{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          dispatch(
-                            updateQuantity({
-                              id: item.id,
-                              quantity: item.quantity + 1,
-                            }),
-                          )
-                        }
-                        aria-label={`Increase quantity of ${item.title}`}
-                      >
-                        <AddIcon fontSize="inherit" />
-                      </button>
-                    </div>
+                    {item.seatIds ? (
+                      <div className="ticketType">
+                        {item.seatIds.length === 1 ? "Seat" : "Seats"}:{" "}
+                        {seatsLabel(item.seatIds)}
+                      </div>
+                    ) : (
+                      <div className="qtyStepper">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            dispatch(
+                              updateQuantity({
+                                id: item.id,
+                                quantity: item.quantity - 1,
+                              }),
+                            )
+                          }
+                          aria-label={`Decrease quantity of ${item.title}`}
+                        >
+                          <RemoveIcon fontSize="inherit" />
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            dispatch(
+                              updateQuantity({
+                                id: item.id,
+                                quantity: item.quantity + 1,
+                              }),
+                            )
+                          }
+                          aria-label={`Increase quantity of ${item.title}`}
+                        >
+                          <AddIcon fontSize="inherit" />
+                        </button>
+                      </div>
+                    )}
                     <div className="price">
                       ${formatUsdc(item.price)} {catalogCurrency}
                     </div>

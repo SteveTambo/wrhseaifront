@@ -15,3 +15,25 @@ export function cloudinaryUrl(url, width) {
   const splitAt = markerIndex + CLOUDINARY_UPLOAD_MARKER.length;
   return `${url.slice(0, splitAt)}w_${Math.round(width)},q_auto,f_auto/${url.slice(splitAt)}`;
 }
+
+/**
+ * Build a responsive srcSet for Cloudinary images. Leave pasted/non-Cloudinary
+ * URLs on the plain `src` fallback instead of listing the same URL at every
+ * width, which would make browser candidate selection misleading.
+ * @param {string | undefined | null} url
+ * @param {number[]} widths
+ */
+export function cloudinarySrcSet(url, widths) {
+  if (!url || !Array.isArray(widths) || widths.length < 2) return undefined;
+
+  const candidates = [
+    ...new Set(widths.map((width) => Math.round(width))),
+  ].sort((a, b) => a - b);
+  const urls = candidates.map((width) => cloudinaryUrl(url, width));
+  if (urls.some((candidate) => candidate === url) || new Set(urls).size < 2)
+    return undefined;
+
+  return candidates
+    .map((width, index) => `${urls[index]} ${width}w`)
+    .join(", ");
+}

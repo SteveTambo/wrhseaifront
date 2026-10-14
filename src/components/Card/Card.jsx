@@ -4,13 +4,14 @@ import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import React from "react";
 import "./Card.scss";
 import { formatUsdc } from "../../lib/money";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 
 // At least 2x the 195px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
+const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 
 const Card = ({ item, storeName, shareToken }) => {
   const mainImage = item?.img || "";
@@ -50,6 +51,8 @@ const Card = ({ item, storeName, shareToken }) => {
           )}
           <img
             src={cloudinaryUrl(mainImage, CARD_IMAGE_WIDTH)}
+            srcSet={cloudinarySrcSet(mainImage, CARD_IMAGE_SRCSET)}
+            sizes="195px"
             alt=""
             className="mainImg"
             loading="lazy"
@@ -59,6 +62,8 @@ const Card = ({ item, storeName, shareToken }) => {
           {secondaryImage && (
             <img
               src={cloudinaryUrl(secondaryImage, CARD_IMAGE_WIDTH)}
+              srcSet={cloudinarySrcSet(secondaryImage, CARD_IMAGE_SRCSET)}
+              sizes="195px"
               alt=""
               className="secondImg"
               loading="lazy"

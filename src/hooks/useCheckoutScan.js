@@ -214,7 +214,7 @@ export default function useCheckoutScan(options) {
       }
       if (!replaceable) {
         latest.current.showError(
-          "We are still checking the previous QR payment. Wait a few seconds, then choose New QR code again. Do not pay twice.",
+          "We are still checking the previous QR payment. This can take a minute or two while the network settles; the code clears on its own, or choose New QR code again. Do not pay twice.",
         );
         return false;
       }

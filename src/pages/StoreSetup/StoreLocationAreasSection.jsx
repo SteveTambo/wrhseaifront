@@ -238,6 +238,12 @@ export default function StoreLocationAreasSection({
                 ? "Pick every area your store sells in."
                 : "Pick every area your store sells in. Saved along with the rest of this form below."}
             </FormHelperText>
+            {form.areaSlugs.includes("cinema") && (
+              <FormHelperText>
+                Select Food as well to offer snacks and drinks. Tickets and
+                concessions use separate checkouts.
+              </FormHelperText>
+            )}
             {store && (
               <Button
                 type="button"

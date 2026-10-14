@@ -14,6 +14,19 @@ export interface ProductCreateInput {
   acceptedPaymentMethods?: ProductPaymentMethod[];
   isNew?: boolean | null;
   type?: "normal" | "featured" | "trending" | null;
+  admissionKind?: "CINEMA" | null;
+  cinemaScreening?: {
+    movieTitle: string;
+    auditorium: string;
+    venueAddress: string;
+    timezone: string;
+    capacity: number;
+    startsAt: string;
+    endsAt: string;
+    salesCloseAt: string;
+    admissionOpensAt: string;
+    admissionClosesAt: string;
+  };
   eventStage?: EventStage | null;
   eventDate?: string | null;
   vendor?: string | null;

@@ -32,7 +32,7 @@ import {
 } from "../lib/orderTotals";
 
 /** @typedef {import("../lib/orderTotals").CartProduct} CartProduct */
-/** @typedef {CartProduct & { eventStage?: string|null, eventDate?: string|null }} CheckoutProduct */
+/** @typedef {CartProduct & { eventStage?: string|null, eventDate?: string|null, admissionKind?: string|null, cinema?: import("../lib/cinema").CinemaDetails|null }} CheckoutProduct */
 /** @typedef {import("../createPaymentIntent").PaymentIntentResponse} PaymentIntentResponse */
 /** @typedef {Record<string, unknown>} CheckoutCustomer */
 /** @typedef {"USDC"|"HBX"} PaymentMethod */
@@ -212,6 +212,7 @@ export default function usePaymentFlow() {
         }
 
         const intent = await createPaymentIntent({
+          cinemaCheckout: products.some((p) => p.admissionKind === "CINEMA"),
           customer: { ...customer, country: detectedCountry },
           lineItems,
           paymentMethod,
@@ -564,6 +565,8 @@ export default function usePaymentFlow() {
             productId: p.id,
             title: p.title,
             eventStage: p.eventStage || null,
+            admissionKind: p.admissionKind || null,
+            cinema: p.cinema || null,
             eventDate: p.eventDate || null,
             quantity: p.quantity,
             unitPriceUsdc: p.price,
@@ -780,6 +783,8 @@ export default function usePaymentFlow() {
         productId: p.id,
         title: p.title,
         eventStage: p.eventStage || null,
+        admissionKind: p.admissionKind || null,
+        cinema: p.cinema || null,
         eventDate: p.eventDate || null,
         quantity: p.quantity,
         unitPriceUsdc: p.price,

@@ -47,6 +47,7 @@ const Store = () => {
   // Single category (tiles act as tabs); sub-categories stay multi-select.
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [selectedSubCats, setSelectedSubCats] = useState([]);
+  const [cinemaSection, setCinemaSection] = useState("cinema");
   const [showReportModal, setShowReportModal] = useState(false);
 
   const { isAuthenticated } = useHydratedAuth();
@@ -69,6 +70,7 @@ const Store = () => {
   // when moving between stores (the map links straight to another store).
   // A carried-over filter matched nothing in the new store.
   useEffect(() => {
+    setCinemaSection("cinema");
     setActiveCategoryId(null);
     setSelectedSubCats([]);
   }, [storePath]);
@@ -265,8 +267,40 @@ const Store = () => {
         />
       )}
 
+      {store?.areas?.some((area) => area.slug === "cinema") && (
+        <nav className="cinemaSections" aria-label="Cinema purchases">
+          {[
+            ["cinema", "Movies & screenings"],
+            ...(store.areas.some((area) => area.slug === "food")
+              ? [["food", "Snacks & drinks"]]
+              : []),
+          ].map(([slug, label]) => (
+            <button
+              type="button"
+              key={slug}
+              aria-pressed={cinemaSection === slug}
+              onClick={() => {
+                setCinemaSection(slug);
+                setActiveCategoryId(null);
+                setSelectedSubCats([]);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+          <p>Tickets and snacks use separate checkouts.</p>
+        </nav>
+      )}
       <CategoryCarousel
-        categories={categories}
+        categories={
+          store?.areas?.some((area) => area.slug === "cinema")
+            ? categories?.filter(
+                (c) =>
+                  Number(c.areaId) ===
+                  Number(store.areas.find((a) => a.slug === cinemaSection)?.id),
+              )
+            : categories
+        }
         loading={categories === undefined && !categoriesQuery.isError}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
@@ -291,6 +325,11 @@ const Store = () => {
           <List
             tenantSlug={storeTenantSlug}
             shareToken={shareToken}
+            areaSlug={
+              store?.areas?.some((area) => area.slug === "cinema")
+                ? cinemaSection
+                : undefined
+            }
             categories={activeCategoryId !== null ? [activeCategoryId] : []}
             subCats={selectedSubCats}
             maxPrice={maxPrice}

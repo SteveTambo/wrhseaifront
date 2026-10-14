@@ -43,7 +43,12 @@ export async function fetchMyTickets({
 
 export async function fetchTicketEvents(teamTenantSlug?: string) {
   const { data } = await writeClient.get<{
-    data: { productId: number | null; productTitle: string }[];
+    data: {
+      productId: number | null;
+      productTitle: string;
+      admissionKind?: string | null;
+      cinema?: import("../lib/cinema").CinemaDetails | null;
+    }[];
   }>("/tickets/events", { ...withAccount, params: { teamTenantSlug } });
   return data.data;
 }
@@ -102,11 +107,12 @@ export async function fetchTicketHistory(code: string) {
   return data.data;
 }
 
-export async function redeemTicket(code: string) {
+export async function redeemTicket(code: string, productId?: string) {
   return postScan(
     "redeem",
     code,
     `/tickets/${encodeURIComponent(code)}/redeem`,
+    productId,
   );
 }
 
@@ -128,11 +134,20 @@ export async function unredeemTicket(code: string) {
   return parseScanResponse(data);
 }
 
-async function postScan(kind: string, code: string, path: string) {
+async function postScan(
+  kind: string,
+  code: string,
+  path: string,
+  productId?: string,
+) {
   const key = `${kind}:${code}`;
   const scanId = scanIds.begin(key);
   try {
-    const { data } = await writeClient.post(path, { scanId }, withAccount);
+    const { data } = await writeClient.post(
+      path,
+      { scanId, ...(productId && productId !== "ALL" ? { productId } : {}) },
+      withAccount,
+    );
     scanIds.settle(key);
     return parseScanResponse(data);
   } catch (error) {

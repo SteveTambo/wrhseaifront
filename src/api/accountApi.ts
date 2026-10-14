@@ -18,7 +18,12 @@ export type TeamWorkspace = {
   tenantSlug: string;
   name: string;
   isOwner: boolean;
-  products: { id: number; title: string | null; eventStage: string | null }[];
+  products: {
+    id: number;
+    title: string | null;
+    eventStage: string | null;
+    admissionKind?: string | null;
+  }[];
 };
 
 export async function fetchTeamWorkspaces({

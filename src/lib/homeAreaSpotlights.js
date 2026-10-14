@@ -1,5 +1,13 @@
 export const HOME_AREA_SPOTLIGHTS = [
   {
+    slug: "cinema",
+    name: "Cinema",
+    eyebrow: "MOVIES · TICKETS · ADMISSION",
+    description:
+      "Find a screening, buy your movie tickets and scan at the door. Order cinema snacks separately from the same storefront.",
+    browseLabel: "Explore Cinema",
+  },
+  {
     slug: "beauty",
     name: "Beauty",
     eyebrow: "THE BEAUTY EDIT",

@@ -1,0 +1,10 @@
+.cinemaScreening {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0.25rem 0;
+    color: var(--color-ink-muted);
+  }
+}

@@ -70,6 +70,32 @@ function unpackItem(raw) {
     img: isHttpUrl(raw.img) ? raw.img : undefined,
     price,
     eventStage: isShortString(raw.eventStage, 100) ? raw.eventStage : null,
+    ...(raw.admissionKind === "CINEMA"
+      ? {
+          admissionKind: "CINEMA",
+          cinema:
+            raw.admissionKind === "CINEMA" &&
+            raw.cinema &&
+            typeof raw.cinema === "object"
+              ? Object.fromEntries(
+                  [
+                    "id",
+                    "movieTitle",
+                    "auditorium",
+                    "venueAddress",
+                    "timezone",
+                    "startsAt",
+                    "endsAt",
+                    "salesCloseAt",
+                    "admissionOpensAt",
+                    "admissionClosesAt",
+                  ]
+                    .filter((key) => isShortString(raw.cinema[key], 500))
+                    .map((key) => [key, raw.cinema[key]]),
+                )
+              : null,
+        }
+      : {}),
     isConsignment: raw.isConsignment === true,
     supplierWallet: isShortString(raw.supplierWallet, 64)
       ? raw.supplierWallet

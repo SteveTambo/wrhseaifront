@@ -1,9 +1,10 @@
+import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { ticketStageLabel } from "../../lib/eventStage";
 /**
  * @param {{
- *   ticket: { id: string | number, ref?: string, productTitle?: string, status: string, eventStage?: string | null, eventDate?: string | null, customerName?: string | null, customerEmail?: string | null, redeemedAt?: string | null },
+ *   ticket: { id: string | number, ref?: string, productTitle?: string, status: string, eventStage?: string | null, eventDate?: string | null, admissionKind?: string | null, cinema?: object | null, customerName?: string | null, customerEmail?: string | null, redeemedAt?: string | null },
  *   toggleHistory: (id: string | number) => void,
  *   openHistoryCode?: string | number | null,
  *   historyState?: { loading?: boolean, error?: string, events?: { id: string, type: "REDEEMED" | "UNREDEEMED", createdAt: string, actorName?: string | null }[] }
@@ -20,14 +21,17 @@ export default function TicketRow({
       <tr>
         <td className="storeSetupTitleCol" data-label="">
           <div className="ticketTitle">{t.productTitle}</div>
-          {t.eventDate && (
+          <CinemaScreening cinema={t.cinema} compact />
+          {!t.cinema && t.eventDate && (
             <div className="storeSetupOrderMeta">
               Event ends: {new Date(t.eventDate).toLocaleDateString()}
             </div>
           )}
-          <div className="storeSetupOrderMeta ticketStage">
-            Ticket stage: {ticketStageLabel(t)}
-          </div>
+          {!t.cinema && (
+            <div className="storeSetupOrderMeta ticketStage">
+              Ticket stage: {ticketStageLabel(t)}
+            </div>
+          )}
           {t.customerName && (
             <div className="storeSetupOrderMeta">{t.customerName}</div>
           )}

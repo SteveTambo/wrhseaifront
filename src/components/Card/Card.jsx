@@ -1,4 +1,6 @@
 // @ts-nocheck
+import CinemaScreening from "../CinemaScreening/CinemaScreening";
+
 import React from "react";
 import "./Card.scss";
 import { formatUsdc } from "../../lib/money";
@@ -65,6 +67,7 @@ const Card = ({ item, storeName, shareToken }) => {
         </div>
         {storeName && <span className="storeLabel">{storeName}</span>}
         <h2>{item.title}</h2>
+        <CinemaScreening cinema={item.cinemaScreening} compact />
         <div className="prices">
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>

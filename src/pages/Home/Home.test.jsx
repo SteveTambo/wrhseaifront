@@ -49,8 +49,9 @@ describe("Home area spotlights", () => {
     );
     const food = sections.find((section) => section.dataset.title === "Food");
 
-    expect(titles.slice(trendingIndex, trendingIndex + 4)).toEqual([
+    expect(titles.slice(trendingIndex, trendingIndex + 5)).toEqual([
       "Trending products",
+      "Cinema",
       "Beauty",
       "Food",
       "Events",

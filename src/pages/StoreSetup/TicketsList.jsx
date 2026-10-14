@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { screeningLabel } from "../../lib/cinema";
 import TicketRow from "./TicketRow";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -227,14 +228,18 @@ const TicketsList = () => {
     setChecking(true);
     setResult(null);
     try {
-      const res = await redeemTicket(code);
+      const res = await (eventFilter === "ALL"
+        ? redeemTicket(code)
+        : redeemTicket(code, eventFilter));
       setResult({ kind: "admitted", message: res.message, ticket: res.data });
       setCodeInput("");
       load();
     } catch (err) {
       const status = err?.response?.status;
       const data = err?.response?.data;
-      if (status === 409) {
+      if (status === 409 && data?.code?.startsWith("CINEMA_")) {
+        setResult({ kind: "error", message: data.message });
+      } else if (status === 409) {
         setResult({ kind: "used", message: data?.message, ticket: data?.data });
         load();
       } else if (status === 404) {
@@ -464,18 +469,21 @@ const TicketsList = () => {
       )}
 
       <div className="ticketFilters">
-        {events.length > 1 && (
+        {events.length > 0 && (
           <>
-            <label htmlFor="ticketEventFilter">Event</label>
+            <label htmlFor="ticketEventFilter">Event / screening</label>
             <select
               id="ticketEventFilter"
               value={eventFilter}
               onChange={(e) => handleEventFilterChange(e.target.value)}
             >
-              <option value="ALL">All events</option>
+              <option value="ALL">All events and screenings</option>
               {events.map((e) => (
                 <option key={e.productId} value={e.productId}>
                   {e.productTitle}
+                  {e.cinema
+                    ? ` · ${screeningLabel(e.cinema)} · ${e.cinema.auditorium}`
+                    : ""}
                 </option>
               ))}
             </select>
@@ -586,9 +594,11 @@ const TicketsList = () => {
           </strong>
           {result.ticket && (
             <span className="ticketResultMeta">
-              {result.ticket.productTitle} · Ticket stage:{" "}
-              {ticketStageLabel(result.ticket)}
-              {result.ticket.eventDate
+              {result.ticket.productTitle}
+              {result.ticket.cinema
+                ? ` · ${screeningLabel(result.ticket.cinema)} · ${result.ticket.cinema.auditorium}`
+                : ` · Ticket stage: ${ticketStageLabel(result.ticket)}`}
+              {!result.ticket.cinema && result.ticket.eventDate
                 ? ` · Event ends ${new Date(result.ticket.eventDate).toLocaleDateString()}`
                 : ""}
               {result.ticket.customerName

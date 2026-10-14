@@ -8,6 +8,7 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -178,7 +179,10 @@ const Product = () => {
 
   // Sold-out tickets can't be bought whatever the stock (the API refuses them
   // at checkout).
-  const isSoldOut = data?.eventStage === "sold_out";
+  const isSoldOut =
+    data?.eventStage === "sold_out" ||
+    (data?.admissionKind === "CINEMA" &&
+      Date.now() >= Date.parse(data.cinemaScreening?.salesCloseAt));
   const eventEndDate = data?.eventDate ? new Date(data.eventDate) : null;
   const today = new Date();
   const eventHasPassed =
@@ -251,6 +255,8 @@ const Product = () => {
     desc: data.description,
     price: data.price,
     img: data.img,
+    admissionKind: data.admissionKind,
+    cinema: data.cinemaScreening,
     eventStage: data.eventStage,
     eventDate: data.eventDate,
     isConsignment: data.isConsignment,
@@ -295,6 +301,21 @@ const Product = () => {
             (areaId) => String(areaId) === String(foodAreaId),
           )),
       );
+    const screeningConflict = cartProducts.some(
+      (item) =>
+        (item.admissionKind === "CINEMA" ||
+          product.admissionKind === "CINEMA") &&
+        String(item.id) !== String(product.id) &&
+        !isFoodItem(item) &&
+        !isFoodItem(product),
+    );
+    if (screeningConflict) {
+      showToast(
+        "Buy one screening per ticket checkout. Complete or clear the current cart first.",
+        "info",
+      );
+      return;
+    }
     const foodAreaConflict = cartProducts.some(
       (item) => isFoodItem(item) !== isFoodItem(product),
     );
@@ -401,6 +422,7 @@ const Product = () => {
                   {resolvedStore.name}
                 </Link>
               )}
+              <CinemaScreening cinema={data?.cinemaScreening} />
               {EVENT_STAGE_LABELS[data?.eventStage] && (
                 <span className={`stageBadge stageBadge--${data.eventStage}`}>
                   <ConfirmationNumberOutlinedIcon fontSize="inherit" />

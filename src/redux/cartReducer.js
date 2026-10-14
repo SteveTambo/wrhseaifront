@@ -9,6 +9,8 @@ import { createSlice } from "@reduxjs/toolkit";
  * @property {string} [img]
  * @property {number} price
  * @property {string|null} [eventStage]
+ * @property {string|null} [admissionKind]
+ * @property {Record<string, unknown>|null} [cinema]
  * @property {boolean} isConsignment
  * @property {string|null} supplierWallet
  * @property {number} quantity
@@ -52,6 +54,8 @@ export const cartSlice = createSlice({
         desc,
         img,
         price,
+        admissionKind = null,
+        cinema = null,
         eventStage = null,
         isConsignment = false,
         supplierWallet = null,
@@ -74,6 +78,14 @@ export const cartSlice = createSlice({
       );
       if (changesFoodArea) state.products = [];
 
+      if (
+        state.products.some(
+          (item) =>
+            (item.admissionKind === "CINEMA" || admissionKind === "CINEMA") &&
+            String(item.id) !== String(id),
+        )
+      )
+        return;
       const existing = state.products.find(
         (item) => String(item.id) === String(id),
       );
@@ -83,6 +95,10 @@ export const cartSlice = createSlice({
         // changed since it was first added.
         existing.isConsignment = isConsignment;
         existing.supplierWallet = supplierWallet;
+        if (admissionKind === "CINEMA") {
+          existing.admissionKind = admissionKind;
+          existing.cinema = cinema;
+        }
         existing.eventStage = eventStage;
         existing.tenantSlug = tenantSlug;
         existing.areaIds = safeAreaIds;
@@ -97,6 +113,7 @@ export const cartSlice = createSlice({
           desc,
           img,
           price,
+          ...(admissionKind === "CINEMA" ? { admissionKind, cinema } : {}),
           eventStage,
           isConsignment,
           supplierWallet,

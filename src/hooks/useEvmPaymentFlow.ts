@@ -17,7 +17,12 @@ import {
 } from "../lib/evmPending";
 import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
 
-type Product = { id: string | number; quantity: number; price: number };
+type Product = {
+  id: string | number;
+  quantity: number;
+  price: number;
+  admissionKind?: string | null;
+};
 type Completed = {
   intentId: string;
   orderId: string;
@@ -246,6 +251,9 @@ export default function useEvmPaymentFlow() {
     try {
       const request = {
         checkoutProtocol: 1,
+        ...(products.some((p) => p.admissionKind === "CINEMA")
+          ? { cinemaCheckout: true }
+          : {}),
         customer: { ...customer, country: detectedCountry },
         lineItems: products.map((item) => ({
           productId: item.id,

@@ -364,6 +364,35 @@ const StoreProfileForm = ({ onSaved, hideIntro }) => {
       }
       if (saveAreas) {
         setSavedAreaSlugs(areaSlugs);
+        if (areaSlugs.includes("cinema") && tenantSlug) {
+          try {
+            const existing = await fetchMyCategories();
+            for (const [slug, titles] of [
+              ["cinema", ["Screenings"]],
+              ["food", ["Snacks", "Drinks"]],
+            ]) {
+              const area = areas.find((a) => a.slug === slug);
+              if (!area || !areaSlugs.includes(slug)) continue;
+              for (const title of titles) {
+                if (
+                  !existing.some(
+                    (c) =>
+                      c.title.trim().toLowerCase() === title.toLowerCase() &&
+                      Number(c.areaId) === Number(area.id),
+                  )
+                )
+                  await createCategory(
+                    { title, areaId: area.id },
+                    `cinema-default:${tenantSlug}:${area.id}:${title}`,
+                  );
+              }
+            }
+          } catch {
+            setError(
+              "Areas were saved, but Cinema categories could not be created. Add them from Categories.",
+            );
+          }
+        }
         const eventsArea = areas.find((area) => area.slug === "events");
         if (eventsArea && areaSlugs.includes("events") && tenantSlug) {
           try {

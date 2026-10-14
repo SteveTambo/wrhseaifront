@@ -79,8 +79,9 @@ function WhatIsWrhse() {
               collect, deliver or admit with payments settled instantly in
               stablecoins through native blockchain wallet integration. Built by
               Habix Group, it covers Fashion, Merchandise, Accessories, Beauty,
-              Food and Events, and buyers pay in $USDC (or $HBX) from their own
-              Solana wallet, straight to the people who made or ran the thing.
+              Food, Cinema and Events, and buyers pay in $USDC (or $HBX) from
+              their own Solana wallet, straight to the people who made or ran
+              the thing.
             </p>
           </Reveal>
 
@@ -160,8 +161,9 @@ function WhatIsWrhse() {
           <Reveal className="wiwLead" delay={160}>
             <p>
               It&apos;s split into areas: Fashion, Merchandise, Accessories,
-              Beauty, Food and Events. Each holds the storefronts trading in it,
-              and each storefront is run by whoever is actually behind the work.
+              Beauty, Food, Cinema and Events. Each holds the storefronts
+              trading in it, and each storefront is run by whoever is actually
+              behind the work.
             </p>
           </Reveal>
         </div>

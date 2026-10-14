@@ -22,6 +22,7 @@ const STATIC_URLS = [
   { loc: "/area/accessories", changefreq: "daily", priority: "0.7" },
   { loc: "/area/beauty", changefreq: "daily", priority: "0.7" },
   { loc: "/area/food", changefreq: "daily", priority: "0.7" },
+  { loc: "/area/cinema", changefreq: "daily", priority: "0.7" },
   { loc: "/area/events", changefreq: "daily", priority: "0.7" },
   { loc: "/contact", changefreq: "yearly", priority: "0.3" },
   { loc: "/terms", changefreq: "yearly", priority: "0.1" },

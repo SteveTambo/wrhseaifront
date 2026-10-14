@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { isAdmission } from "../../lib/cinema";
+
 import React from "react";
 import {
   DialogContent,
@@ -57,9 +59,7 @@ export default function CartSuccessStep({
   handleDownloadReceipt,
 }) {
   // From the cart, since tickets only come back once the order is saved.
-  const includesTickets = Boolean(
-    completedOrder?.items?.some((item) => item.eventStage),
-  );
+  const includesTickets = Boolean(completedOrder?.items?.some(isAdmission));
   const explorerUrl = buildPaymentExplorerUrl(
     txSignature,
     completedOrder?.paymentChain,

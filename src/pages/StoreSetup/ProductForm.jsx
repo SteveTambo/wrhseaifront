@@ -301,6 +301,12 @@ const ProductForm = () => {
           (String(form.areaId) === String(cinemaArea.id) ||
             storeAreas.length === 1))),
     ) || Boolean(cinemaForm.id);
+  const hasCinemaCategory =
+    Boolean(cinemaArea) &&
+    selectedCategoryAreas.includes(String(cinemaArea.id));
+  const hasNonCinemaCategory =
+    Boolean(cinemaArea) &&
+    selectedCategoryAreas.some((areaId) => areaId !== String(cinemaArea.id));
   const setField = (field) => (e) =>
     dispatchForm({ type: "set-field", field, value: e.target.value });
   const setChecked = (field) => (e) =>
@@ -370,6 +376,13 @@ const ProductForm = () => {
 
     if (isUploadingImage) {
       fail("Still uploading your photo. Try again in a moment.");
+      return;
+    }
+
+    if (hasCinemaCategory && hasNonCinemaCategory) {
+      fail(
+        "Cinema screenings can only use Cinema categories. Remove the selection from the other area before continuing.",
+      );
       return;
     }
 

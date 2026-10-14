@@ -32,7 +32,10 @@ export function Requirements({ config }) {
         Submit up to {config.maxPhotos} photos. We select one of them to run on
         the homepage for the month; the others are not used.
       </li>
-      <li>Black-and-white photography that matches WRHSE's editorial look.</li>
+      <li>
+        Colour or black-and-white photography. Bold, vibrant colour is welcome
+        and stands out on the homepage.
+      </li>
       <li>
         High-quality apparel photography with your brand logo clearly visible.
       </li>

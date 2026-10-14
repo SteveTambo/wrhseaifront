@@ -74,6 +74,9 @@ export const evmIntentSchema = z
         unitPriceUsdc: z.number(),
         eventStage: z.string().nullable().optional(),
         eventDate: z.string().nullable().optional(),
+        admissionKind: z.string().nullable().optional(),
+        cinema: z.record(z.string(), z.unknown()).nullable().optional(),
+        seatIds: z.array(z.string()).optional(),
       }),
     ),
   })

@@ -442,9 +442,15 @@
     .areaPageHeader {
       padding: 20px 20px 16px;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .areaPageTitle {
+      flex: 1 0 100%;
     }
 
     .areaPoweredBy {
+      margin-left: auto;
       gap: 4px;
 
       .areaPoweredByLabel {

@@ -204,6 +204,7 @@ const ProductForm = () => {
       dispatchForm({ type: "replace", form: emptyForm });
       setImages([]);
       setWasEventListing(false);
+      setCinemaForm(screeningInput());
       return;
     }
     let cancelled = false;
@@ -218,6 +219,10 @@ const ProductForm = () => {
     dispatchForm({ type: "replace", form: emptyForm });
     setImages([]);
     setWasEventListing(false);
+    // The editor stays mounted when :id changes, so the previous product's
+    // screening must not outlive it (it would keep the movie fields up and
+    // stock locked on an ordinary product).
+    setCinemaForm(screeningInput());
     fetchMyProducts()
       .then((products) => {
         const product = products.find(

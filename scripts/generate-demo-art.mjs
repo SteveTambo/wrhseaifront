@@ -84,7 +84,18 @@ const add = (name, content) => {
 };
 
 // ------------------------------------------------------------ movie posters
-function poster({ name, title, tagline, bg, accent, motif, seed }) {
+function poster({
+  name,
+  title,
+  tagline,
+  bg,
+  accent,
+  motif,
+  seed,
+  starCount = 110,
+  kicker = "A WRHSE DEMO FEATURE",
+  footer = "NOW SHOWING",
+}) {
   const W = 600;
   const H = 900;
   const rows = lines(title.toUpperCase(), 11);
@@ -118,10 +129,10 @@ function poster({ name, title, tagline, bg, accent, motif, seed }) {
         [1, accent, 0],
       ])}</defs>
 <rect width="${W}" height="${H}" fill="url(#bg)"/>
-${stars(seed, 110, W, 620)}
+${starCount ? stars(seed, starCount, W, 620) : ""}
 ${motif({ W, H, accent })}
 <rect y="420" width="${W}" height="480" fill="url(#fade)"/>
-<text x="300" y="${titleY - size - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="${accent}">A WRHSE DEMO FEATURE</text>
+<text x="300" y="${titleY - size - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="${accent}">${esc(kicker)}</text>
 ${text}
 ${lines(tagline.toUpperCase(), 24)
   .map(
@@ -130,7 +141,7 @@ ${lines(tagline.toUpperCase(), 24)
   )
   .join("")}
 <rect x="${300 - SAFE_WIDTH / 2 + 20}" y="842" width="${SAFE_WIDTH - 40}" height="2" fill="${accent}" opacity="0.7"/>
-<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">NOW SHOWING</text>`,
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">${esc(footer)}</text>`,
     ),
   );
 }
@@ -212,6 +223,159 @@ poster({
 ${[0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${300 + 70 * Math.cos((a * Math.PI) / 180)}" cy="${290 + 70 * Math.sin((a * Math.PI) / 180)}" r="26" fill="#0b0713"/>`).join("")}
 <circle cx="300" cy="290" r="26" fill="#0b0713" stroke="#fff" stroke-width="5"/>
 <rect x="0" y="470" width="600" height="60" fill="#0b0713" opacity="0.85"/>${Array.from({ length: 12 }, (_, i) => `<rect x="${14 + i * 50}" y="484" width="26" height="32" rx="4" fill="${accent}" opacity="0.7"/>`).join("")}`,
+});
+
+// ------------------------------------------------------------ event posters
+// Original posters for the demo events. Red, black and warm colours, to sit
+// beside the red-and-black event tickets. No stars; each has its own motif.
+const eventPoster = (o) =>
+  poster({
+    starCount: 0,
+    kicker: "A WRHSE DEMO EVENT",
+    footer: "TICKETS ON WRHSE",
+    ...o,
+  });
+
+const note = (x, y, s = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><ellipse cx="0" cy="40" rx="20" ry="14" transform="rotate(-20 0 40)"/><rect x="14" y="-48" width="7" height="86"/><path d="M14 -48C40 -40 52 -24 48 -4C40 -22 28 -26 14 -26Z"/></g>`;
+
+eventPoster({
+  name: "event-afrobeats-night",
+  title: "Afrobeats Rooftop Night",
+  tagline: "Sunset, skyline and a dancefloor",
+  bg: ["#1a0408", "#7a1a14"],
+  accent: "#ffb23d",
+  seed: 101,
+  motif: ({ accent }) => `
+<circle cx="300" cy="230" r="130" fill="${accent}"/>
+${[262, 284, 306, 328, 350].map((y, i) => `<rect x="160" y="${y}" width="280" height="${4 + i * 2}" fill="#2a0608" opacity="0.85"/>`).join("")}
+<path d="M60 430V330H110V290H150V360H200V250H255V330H300V300H360V270H410V350H460V310H520V430Z" fill="#12040a"/>
+${note(130, 150, 0.9)}${note(470, 120, 0.75)}`,
+});
+
+eventPoster({
+  name: "event-sunset-jazz",
+  title: "Sunset Jazz Sessions",
+  tagline: "Live trio on the lawn",
+  bg: ["#0a1224", "#6a2a3a"],
+  accent: "#ffd58a",
+  seed: 103,
+  motif: ({ accent }) => `
+<circle cx="300" cy="220" r="105" fill="${accent}"/><circle cx="300" cy="220" r="150" fill="url(#glow)" opacity="0.5"/>
+<path d="M0 330C100 300 200 360 300 330S500 300 600 340V430H0Z" fill="#14305a"/><path d="M0 370C120 340 220 400 320 370S520 345 600 380V430H0Z" fill="#0d2243"/>
+<g transform="translate(300 250)" stroke="#2a1018" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 -90C-10 -30 -50 -10 -50 30S-10 60 0 40"/><path d="M-10 -90 30 -100"/></g>
+${note(110, 130, 0.8)}${note(500, 170, 0.7)}`,
+});
+
+eventPoster({
+  name: "event-amapiano-pool",
+  title: "Amapiano Pool Party",
+  tagline: "Deep house, cold drinks, warm night",
+  bg: ["#04202b", "#0c6a7a"],
+  accent: "#ff5cb8",
+  seed: 107,
+  motif: ({ accent }) => `
+<circle cx="300" cy="190" r="95" fill="#e8f6ff"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${205 + i * 38} 100V280" stroke="#6aa7c0" stroke-width="3" opacity="0.8"/>`).join("")}${Array.from({ length: 5 }, (_, i) => `<path d="M210 ${130 + i * 34}H390" stroke="#6aa7c0" stroke-width="3" opacity="0.8"/>`).join("")}
+<path d="M300 90V40" stroke="#e8f6ff" stroke-width="6"/><circle cx="170" cy="120" r="9" fill="${accent}"/><circle cx="440" cy="250" r="12" fill="${accent}"/><circle cx="430" cy="110" r="7" fill="#fff"/>
+<path d="M0 350C80 320 160 380 240 350S400 320 480 350 560 360 600 340V430H0Z" fill="#12a3c0" opacity="0.8"/><path d="M0 385C90 358 170 410 250 385S410 358 490 385 560 392 600 375V430H0Z" fill="#0b7a96"/>`,
+});
+
+eventPoster({
+  name: "event-listening-party",
+  title: "Midnight Echoes Listening Party",
+  tagline: "One room. One door. Press play",
+  bg: ["#0a0a12", "#3a1020"],
+  accent: "#ff4d4d",
+  seed: 109,
+  motif: ({ accent }) => `
+<circle cx="300" cy="250" r="140" fill="#101018" stroke="#2a2a38" stroke-width="4"/>
+${[120, 100, 80, 60].map((r) => `<circle cx="300" cy="250" r="${r}" fill="none" stroke="#2c2c3c" stroke-width="2"/>`).join("")}
+<circle cx="300" cy="250" r="44" fill="${accent}"/><circle cx="300" cy="250" r="8" fill="#101018"/>
+<path d="M130 250C130 90 470 90 470 250" fill="none" stroke="#e6e6ee" stroke-width="18" stroke-linecap="round"/><rect x="110" y="235" width="36" height="76" rx="16" fill="#e6e6ee"/><rect x="454" y="235" width="36" height="76" rx="16" fill="#e6e6ee"/>`,
+});
+
+eventPoster({
+  name: "event-vinyl-sunday",
+  title: "Vinyl & Chill Sunday",
+  tagline: "Records, coffee and slow afternoons",
+  bg: ["#241008", "#8a4a24"],
+  accent: "#f2c27a",
+  seed: 113,
+  motif: ({ accent }) => `
+<rect x="150" y="90" width="260" height="260" rx="10" fill="#f2e2c4" stroke="#5a3a1c" stroke-width="5"/><circle cx="280" cy="220" r="70" fill="${accent}"/><text x="280" y="228" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#5a3a1c" letter-spacing="3">VINYL</text>
+<circle cx="360" cy="260" r="120" fill="#16100c" stroke="#3a2a1c" stroke-width="4"/>${[100, 80, 60].map((r) => `<circle cx="360" cy="260" r="${r}" fill="none" stroke="#2c2018" stroke-width="2"/>`).join("")}<circle cx="360" cy="260" r="34" fill="${accent}"/><circle cx="360" cy="260" r="7" fill="#16100c"/>`,
+});
+
+eventPoster({
+  name: "event-builders-night",
+  title: "Nairobi Builders Night",
+  tagline: "Web3 meetup: demos, talks and pizza",
+  bg: ["#0a1020", "#2a1a5a"],
+  accent: "#7dffb2",
+  seed: 127,
+  motif: ({ accent }) => `
+${[
+  [300, 150],
+  [380, 196],
+  [380, 288],
+  [300, 334],
+  [220, 288],
+  [220, 196],
+]
+  .map(
+    ([x, y]) =>
+      `<polygon points="${[0, 60, 120, 180, 240, 300].map((a) => `${x + 44 * Math.cos((a * Math.PI) / 180)},${y + 44 * Math.sin((a * Math.PI) / 180)}`).join(" ")}" fill="#121a3a" stroke="${accent}" stroke-width="3"/>`,
+  )
+  .join("")}
+<path d="M300 194V290M256 218L344 266M344 218L256 266" stroke="${accent}" stroke-width="2" opacity="0.5"/>
+<polygon points="${[0, 60, 120, 180, 240, 300].map((a) => `${300 + 60 * Math.cos((a * Math.PI) / 180)},${242 + 60 * Math.sin((a * Math.PI) / 180)}`).join(" ")}" fill="${accent}"/>
+<path d="M276 226 252 242 276 258M324 226 348 242 324 258M310 220 290 264" fill="none" stroke="#0a1020" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+});
+
+eventPoster({
+  name: "event-comedy-night",
+  title: "Open Mic Comedy Night",
+  tagline: "Five minutes each. No mercy",
+  bg: ["#1a0610", "#5a1230"],
+  accent: "#ffd34d",
+  seed: 131,
+  motif: ({ accent }) => `
+<rect x="40" y="0" width="90" height="430" fill="#7a1020" opacity="0.9"/><rect x="470" y="0" width="90" height="430" fill="#7a1020" opacity="0.9"/>${[70, 100].map((x) => `<rect x="${x}" y="0" width="6" height="430" fill="#4a0a14" opacity="0.7"/>`).join("")}${[500, 530].map((x) => `<rect x="${x}" y="0" width="6" height="430" fill="#4a0a14" opacity="0.7"/>`).join("")}
+<path d="M300 0 160 430H440Z" fill="${accent}" opacity="0.18"/>
+<circle cx="300" cy="170" r="42" fill="#d8d8e0" stroke="#2a2a38" stroke-width="5"/><rect x="292" y="212" width="16" height="130" fill="#2a2a38"/><rect x="250" y="340" width="100" height="14" rx="7" fill="#2a2a38"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${262 + i * 15} 138V200" stroke="#8a8a98" stroke-width="2"/>`).join("")}`,
+});
+
+eventPoster({
+  name: "event-street-food-festival",
+  title: "Street Food & Art Festival",
+  tagline: "Forty stalls. One long weekend",
+  bg: ["#2a0e04", "#b8451a"],
+  accent: "#ffe08a",
+  seed: 137,
+  motif: ({ accent }) => `
+<path d="M60 80C200 150 400 150 540 80" fill="none" stroke="#fff" stroke-width="3"/>${Array.from(
+    { length: 9 },
+    (_, i) => {
+      const x = 90 + i * 52;
+      const y = 96 + Math.sin((i / 8) * Math.PI) * 38;
+      return `<polygon points="${x - 18},${y} ${x + 18},${y} ${x},${y + 40}" fill="${["#ffe08a", "#ff5c5c", "#7dffb2", "#7ad7ff", "#ff9bd0"][i % 5]}"/>`;
+    },
+  ).join("")}
+<g transform="rotate(-35 300 270)"><rect x="296" y="120" width="8" height="300" rx="4" fill="#e8d8b8"/>${[160, 220, 280].map((y, i) => `<circle cx="300" cy="${y}" r="26" fill="${["#c0392b", "#f1c40f", "#27ae60"][i]}" stroke="#4a2a14" stroke-width="3"/>`).join("")}</g>
+<circle cx="150" cy="330" r="38" fill="#ff9bd0"/><circle cx="460" cy="320" r="30" fill="#7ad7ff"/><circle cx="420" cy="230" r="18" fill="${accent}"/>`,
+});
+
+eventPoster({
+  name: "event-sip-and-paint",
+  title: "Sip & Paint Evening",
+  tagline: "Wine, brushes and a blank canvas",
+  bg: ["#1a0c20", "#6a2a5a"],
+  accent: "#ffb3d9",
+  seed: 139,
+  motif: ({ accent }) => `
+<path d="M220 110H340L332 250C330 290 312 306 280 306S230 290 228 250Z" fill="#8a1c3a" opacity="0.92" stroke="#fff" stroke-width="5"/><path d="M226 180H334L332 250C330 290 312 306 280 306S230 290 228 250Z" fill="#c2284f"/><rect x="274" y="306" width="12" height="70" fill="#fff"/><ellipse cx="280" cy="380" rx="56" ry="10" fill="#fff"/>
+<ellipse cx="440" cy="290" rx="86" ry="64" fill="#e8c88a" stroke="#6a4a1a" stroke-width="5"/><circle cx="410" cy="266" r="16" fill="#e84a4a"/><circle cx="452" cy="256" r="16" fill="#3a8ae8"/><circle cx="478" cy="298" r="14" fill="#f2d03a"/><circle cx="426" cy="320" r="13" fill="#3ac27a"/><ellipse cx="392" cy="304" rx="11" ry="9" fill="#6a4a1a"/>
+<path d="M120 380 250 120" stroke="${accent}" stroke-width="9" stroke-linecap="round"/><path d="M250 120 262 96 282 116Z" fill="#e84a4a"/>`,
 });
 
 // ---------------------------------------------------------- product scenes
@@ -589,6 +753,8 @@ logo("logo-orbit-screen", "O", ["#06222b", "#14a3b8"]);
 logo("logo-velvet-skin", "V&C", ["#a8506f", "#e9a1b6"]);
 logo("logo-glow-lab", "GL", ["#3a1780", "#c4202f"]);
 logo("logo-botanica", "B", ["#3f7a55", "#a8c27a"]);
+logo("logo-afterglow", "AL", ["#7a1a14", "#ffb23d"]);
+logo("logo-spark-nairobi", "SN", ["#0a0a12", "#d92d2d"]);
 banner(
   "banner-nova-cinemas",
   ["#0b0713", "#3a1780"],
@@ -601,6 +767,16 @@ banner(
 );
 banner("banner-velvet-skin", ["#ffd3dc", "#f3a6bb"], dots(71, "#fff", 18));
 banner("banner-glow-lab", ["#e0cdf2", "#ff9bb0"], dots(73, "#fff", 16));
+banner(
+  "banner-afterglow",
+  ["#1a0408", "#b8451a"],
+  `<circle cx="900" cy="220" r="140" fill="#ffb23d" opacity="0.85"/>${[170, 195, 220, 245].map((y, i) => `<rect x="740" y="${y}" width="320" height="${4 + i * 2}" fill="#1a0408" opacity="0.7"/>`).join("")}<path d="M0 400V320H80V280H150V340H230V250H300V330H380V300H460V400Z" fill="#12040a"/>`,
+);
+banner(
+  "banner-spark-nairobi",
+  ["#0a0a12", "#5a1230"],
+  `${dots(83, "#d92d2d", 14)}<path d="M600 0 480 400H720Z" fill="#fff" opacity="0.08"/>`,
+);
 banner("banner-botanica", ["#cfe5d3", "#8fbf8f"], dots(79, "#fff", 18));
 
 fs.mkdirSync(OUT, { recursive: true });

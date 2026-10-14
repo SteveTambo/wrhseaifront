@@ -72,16 +72,16 @@ const renderList = async () => {
   await screen.findByText("Warehouse Session — Early Bird");
 };
 
-describe("ProductsList — delete confirmation", () => {
+describe("ProductsList — archive confirmation", () => {
   it("asks before deleting instead of calling the API on the first click", async () => {
     const user = userEvent.setup();
     await renderList();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
 
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText("Delete this product?"),
+      within(dialog).getByText("Archive this product?"),
     ).toBeInTheDocument();
     // Names the row, so the merchant can tell which listing they hit —
     // scoped to the dialog, since the table behind it shows the title too.
@@ -95,7 +95,7 @@ describe("ProductsList — delete confirmation", () => {
     const user = userEvent.setup();
     await renderList();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 
     await waitFor(() =>
@@ -112,9 +112,9 @@ describe("ProductsList — delete confirmation", () => {
     const user = userEvent.setup();
     await renderList();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
     await user.click(
-      await screen.findByRole("button", { name: "Delete product" }),
+      await screen.findByRole("button", { name: "Archive product" }),
     );
 
     await waitFor(() => expect(mocks.deleteProduct).toHaveBeenCalledWith(7));
@@ -133,9 +133,9 @@ describe("ProductsList — delete confirmation", () => {
     const user = userEvent.setup();
     await renderList();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
     await user.click(
-      await screen.findByRole("button", { name: "Delete product" }),
+      await screen.findByRole("button", { name: "Archive product" }),
     );
 
     // The page-level Alert is what carries the message, so the dialog has

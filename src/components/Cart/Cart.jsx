@@ -882,11 +882,15 @@ const Cart = ({ onClose }) => {
         )}
         {step === STEP.DETAILS && !paymentFlow.paymentStage && (
           <>
-            {cinemaAttendance && (
-              <CinemaScreening cinema={products[0].cinema} />
-            )}
             <CartDetailsStep
               attendanceOnly={cinemaAttendance}
+              summary={
+                cinemaAttendance ? (
+                  <div className="cinemaCheckoutSummary">
+                    <CinemaScreening cinema={products[0].cinema} />
+                  </div>
+                ) : null
+              }
               customer={customer}
               setCustomer={setCustomer}
               countryEligible={countryEligible}

@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
 import { UNSAFE_DataRouterContext, useBlocker } from "react-router-dom";
-
-const MESSAGE = "You have unsaved changes. Leave this page and lose them?";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 
 // In-app navigation to another page. A change of query string alone (a tab,
 // a filter) stays on the same form, so it is not a way to lose edits.
@@ -13,12 +12,19 @@ function BlockLeaving({ dirtyRef, bypassRef }) {
       !bypassRef?.current &&
       currentLocation.pathname !== nextLocation.pathname,
   );
-  useEffect(() => {
-    if (blocker.state !== "blocked") return;
-    if (window.confirm(MESSAGE)) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
-  return null;
+  // The app's own dialog rather than the browser's confirm(), which can't be
+  // styled and looks like a different site.
+  return (
+    <ConfirmDialog
+      open={blocker.state === "blocked"}
+      title="Leave this page?"
+      message="You have unsaved changes. If you leave now they will be lost."
+      confirmLabel="Leave page"
+      cancelLabel="Keep editing"
+      onConfirm={() => blocker.proceed?.()}
+      onClose={() => blocker.reset?.()}
+    />
+  );
 }
 
 // Warns before unsaved edits are lost: on closing or reloading the tab, and on

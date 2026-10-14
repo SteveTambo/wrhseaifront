@@ -35,39 +35,45 @@ const renderForm = (dirty) => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("UnsavedChangesGuard", () => {
-  it("asks before leaving a form with unsaved changes, and stays when declined", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("asks in the app's own dialog before leaving a form with unsaved changes, and stays when asked to", async () => {
+    const confirm = vi.spyOn(window, "confirm");
     const router = renderForm(true);
     await userEvent.click(screen.getByText("Leave"));
 
-    expect(confirm).toHaveBeenCalledTimes(1);
+    const dialog = await screen.findByRole("dialog", {
+      name: "Leave this page?",
+    });
+    expect(dialog).toHaveTextContent("unsaved changes");
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+
     expect(router.state.location.pathname).toBe("/form");
+    expect(confirm, "never the browser's own confirm()").not.toHaveBeenCalled();
   });
 
-  it("leaves when the visitor accepts", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("leaves when the visitor chooses to", async () => {
     renderForm(true);
     await userEvent.click(screen.getByText("Leave"));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Leave page" }),
+    );
 
     expect(await screen.findByText("Elsewhere")).toBeInTheDocument();
   });
 
   it("never asks when nothing has changed", async () => {
-    const confirm = vi.spyOn(window, "confirm");
     renderForm(false);
     await userEvent.click(screen.getByText("Leave"));
 
     expect(await screen.findByText("Elsewhere")).toBeInTheDocument();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("lets a change of query string through, since the form stays open", async () => {
-    const confirm = vi.spyOn(window, "confirm");
     const router = renderForm(true);
     await userEvent.click(screen.getByText("Other tab"));
 
     expect(router.state.location.search).toBe("?tab=2");
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("warns before the tab is closed only while there are unsaved changes", () => {

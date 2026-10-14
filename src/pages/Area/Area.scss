@@ -94,14 +94,41 @@
     }
   }
 
+  .areaPageHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--color-paper);
+    padding: 28px 50px 20px;
+  }
+
   .areaPageTitle {
     text-transform: uppercase;
     font-weight: 800;
     letter-spacing: -0.01em;
     color: var(--color-ink);
-    background: var(--color-paper);
-    padding: 28px 50px 20px;
     margin: 0;
+    min-width: 0;
+  }
+
+  .areaPoweredBy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+
+    .areaPoweredByLabel {
+      font-size: 11px;
+      color: gray;
+      white-space: nowrap;
+    }
+
+    img {
+      display: block;
+      width: 103px;
+      height: auto;
+    }
   }
 
   section {
@@ -412,8 +439,21 @@
   }
 
   @media (max-width: 768px) {
-    .areaPageTitle {
+    .areaPageHeader {
       padding: 20px 20px 16px;
+      gap: 10px;
+    }
+
+    .areaPoweredBy {
+      gap: 4px;
+
+      .areaPoweredByLabel {
+        font-size: 10px;
+      }
+
+      img {
+        width: 72px;
+      }
     }
 
     .areaHero {

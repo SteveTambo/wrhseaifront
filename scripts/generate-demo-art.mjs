@@ -9,6 +9,11 @@ import path from "node:path";
 
 const OUT = path.join(process.cwd(), "public", "img", "demo");
 
+// Product cards crop every image to a 1:2 portrait with object-fit: cover, so
+// only the central 75% of a 2:3 canvas (450 of 600 units) is always visible.
+// Titles, labels and the main subject stay inside that safe width.
+const SAFE_WIDTH = 450;
+
 const esc = (text) =>
   String(text)
     .replaceAll("&", "&amp;")
@@ -82,13 +87,13 @@ const add = (name, content) => {
 function poster({ name, title, tagline, bg, accent, motif, seed }) {
   const W = 600;
   const H = 900;
-  const rows = lines(title.toUpperCase(), 14);
+  const rows = lines(title.toUpperCase(), 11);
   // Size the title to its longest line (about 0.68em per letter plus the
   // letter-spacing) so no poster runs off its edges.
   const longest = Math.max(...rows.map((row) => row.length));
   const size = Math.min(
     rows.length > 2 ? 46 : 56,
-    Math.floor((500 / longest - 5) / 0.68),
+    Math.floor((400 / longest - 5) / 0.68),
   );
   const titleY = 700 - (rows.length - 1) * (size + 6);
   const text = rows
@@ -116,11 +121,16 @@ function poster({ name, title, tagline, bg, accent, motif, seed }) {
 ${stars(seed, 110, W, 620)}
 ${motif({ W, H, accent })}
 <rect y="420" width="${W}" height="480" fill="url(#fade)"/>
-<text x="300" y="${titleY - size - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="8" fill="${accent}">A WRHSE DEMO FEATURE</text>
+<text x="300" y="${titleY - size - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="${accent}">A WRHSE DEMO FEATURE</text>
 ${text}
-<text x="300" y="${titleY + rows.length * (size + 8) + 6}" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" letter-spacing="3" fill="#fff" opacity="0.85">${esc(tagline.toUpperCase())}</text>
-<rect x="40" y="842" width="520" height="2" fill="${accent}" opacity="0.7"/>
-<text x="300" y="878" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="6" fill="#fff" opacity="0.7">IN CINEMAS NOW  ·  ORIGINAL ARTWORK</text>`,
+${lines(tagline.toUpperCase(), 24)
+  .map(
+    (row, i) =>
+      `<text x="300" y="${titleY + rows.length * (size + 8) + 6 + i * 26}" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">${esc(row)}</text>`,
+  )
+  .join("")}
+<rect x="${300 - SAFE_WIDTH / 2 + 20}" y="842" width="${SAFE_WIDTH - 40}" height="2" fill="${accent}" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">NOW SHOWING</text>`,
     ),
   );
 }
@@ -205,14 +215,15 @@ ${[0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${300 + 70 * Math.cos((a *
 });
 
 // ---------------------------------------------------------- product scenes
+// A 600x600 scene centred on a 600x900 canvas, so the card's crop keeps it.
 const SCENE = (body, [c1, c2] = ["#f4f1ff", "#ddd5ff"]) =>
   svg(
     600,
-    600,
+    900,
     `<defs>${gradient("bg", [
       [0, c1],
       [1, c2],
-    ])}</defs><rect width="600" height="600" fill="url(#bg)"/><ellipse cx="300" cy="520" rx="170" ry="26" fill="#000" opacity="0.14"/>${body}`,
+    ])}</defs><rect width="600" height="900" fill="url(#bg)"/><g transform="translate(0 150)"><ellipse cx="300" cy="520" rx="170" ry="26" fill="#000" opacity="0.14"/>${body}</g>`,
   );
 
 // Merchandise (space-saga inspired, original)
@@ -405,11 +416,11 @@ function beauty(name, kind, color, label, sub, bg) {
     name,
     svg(
       600,
-      600,
+      900,
       `<defs>${gradient("bg", [
         [0, bg[0]],
         [1, bg[1]],
-      ])}</defs><rect width="600" height="600" fill="url(#bg)"/><ellipse cx="300" cy="548" rx="170" ry="22" fill="#000" opacity="0.13"/><circle cx="470" cy="130" r="70" fill="#fff" opacity="0.35"/>${shapes[kind]}`,
+      ])}</defs><rect width="600" height="900" fill="url(#bg)"/><g transform="translate(0 150)"><ellipse cx="300" cy="548" rx="170" ry="22" fill="#000" opacity="0.13"/><circle cx="440" cy="130" r="70" fill="#fff" opacity="0.35"/>${shapes[kind]}</g>`,
     ),
   );
 }

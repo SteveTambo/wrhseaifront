@@ -8,8 +8,8 @@
 <ellipse cx="300" cy="520" rx="330" ry="46" fill="none" stroke="#ffb347" stroke-width="5" opacity="0.8" transform="rotate(-14 300 520)"/>
 <g transform="translate(210 330) scale(1.1)" fill="#e8ecff"><path d="M0-60 14-20 70 30 70 44 22 30 12 60 0 52-12 60-22 30-70 44-70 30-14-20Z"/><rect x="-5" y="-30" width="10" height="46" fill="#000" opacity="0.35"/></g><g transform="translate(380 270) scale(0.7)" fill="#cfd6ff"><path d="M0-60 14-20 70 30 70 44 22 30 12 60 0 52-12 60-22 30-70 44-70 30-14-20Z"/><rect x="-5" y="-30" width="10" height="46" fill="#000" opacity="0.35"/></g>
 <rect y="420" width="600" height="480" fill="url(#fade)"/>
-<text x="300" y="554" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="8" fill="#ffb347">A WRHSE DEMO FEATURE</text>
-<text x="300" y="638" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="56" letter-spacing="5" fill="#fff">GALAXY WARS</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="56" letter-spacing="5" fill="#fff">REBEL DAWN</text>
-<text x="300" y="772" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" letter-spacing="3" fill="#fff" opacity="0.85">THE REBELLION RISES AT FIRST LIGHT</text>
-<rect x="40" y="842" width="520" height="2" fill="#ffb347" opacity="0.7"/>
-<text x="300" y="878" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="6" fill="#fff" opacity="0.7">IN CINEMAS NOW  ·  ORIGINAL ARTWORK</text></svg>
+<text x="300" y="574" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="#ffb347">A WRHSE DEMO FEATURE</text>
+<text x="300" y="648" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">GALAXY WARS</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">REBEL DAWN</text>
+<text x="300" y="762" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">THE REBELLION RISES AT</text><text x="300" y="788" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">FIRST LIGHT</text>
+<rect x="95" y="842" width="410" height="2" fill="#ffb347" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">NOW SHOWING</text></svg>

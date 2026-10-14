@@ -8,8 +8,8 @@
 <circle cx="238" cy="480" r="18" fill="#4de1ff"/><circle cx="362" cy="480" r="18" fill="#4de1ff"/>
 <circle cx="238" cy="480" r="46" fill="url(#glow)"/><circle cx="362" cy="480" r="46" fill="url(#glow)"/>
 <rect y="420" width="600" height="480" fill="url(#fade)"/>
-<text x="300" y="554" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="8" fill="#4de1ff">A WRHSE DEMO FEATURE</text>
-<text x="300" y="638" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="56" letter-spacing="5" fill="#fff">STARFIGHTER</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="56" letter-spacing="5" fill="#fff">RISING</text>
-<text x="300" y="772" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" letter-spacing="3" fill="#fff" opacity="0.85">ONE PILOT. ONE CHANCE. NO WAY BACK</text>
-<rect x="40" y="842" width="520" height="2" fill="#4de1ff" opacity="0.7"/>
-<text x="300" y="878" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="6" fill="#fff" opacity="0.7">IN CINEMAS NOW  ·  ORIGINAL ARTWORK</text></svg>
+<text x="300" y="574" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="#4de1ff">A WRHSE DEMO FEATURE</text>
+<text x="300" y="648" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">STARFIGHTER</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">RISING</text>
+<text x="300" y="762" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">ONE PILOT. ONE CHANCE.</text><text x="300" y="788" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">NO WAY BACK</text>
+<rect x="95" y="842" width="410" height="2" fill="#4de1ff" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">NOW SHOWING</text></svg>

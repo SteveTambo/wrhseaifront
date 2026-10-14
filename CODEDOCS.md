@@ -1607,6 +1607,29 @@ bottom border (the generic list rule used to remove it from the last row).
   slows when hidden or closed, and only runs while a chat exists. Browsers
   fetch a font weight only when a page uses it, so unused Open Sans weights in
   the Google Fonts request cost nothing.
+- **The hero shows a paid photo from the first paint, never default-then-paid.**
+  The prerendered page always carries the default photos, and the API's answer
+  arrives after React has loaded. So: `src/lib/carouselCache.js` remembers the
+  last answer (6-hour limit, written on every answer including "none live",
+  never on a failed request); the slider applies it before the first paint
+  (`useLayoutEffect`, so no hydration mismatch); `lib/carouselPrefetch.js`
+  starts the request when the bundle runs on `/` and the slider takes it over
+  rather than sending a second; and `public/early-carousel.js` (a same-origin
+  file, since the CSP forbids inline script) marks `<html data-hero-ad>` so the
+  stylesheet hides the default first photo and preloads the paid one. The
+  slider clears the mark once the paid photo is up or the API says there isn't
+  one, and the stylesheet reveals the default after 4 seconds regardless. The
+  paid photo is laid over the default (never swapped for it) and fades in once
+  loaded, or appears at once if the browser already had it. The cache key, age
+  limit and Cloudinary transform exist in both the script and the library;
+  `src/lib/earlyCarousel.test.js` runs the script against the library. Not
+  done on purpose: injecting ads into the HTML from the Worker, because `/` is
+  a prerendered asset served ahead of the Worker and would have to be routed
+  through it, with an API call, on every home page request.
+- **A ref that sets state must be idempotent.** An inline `ref` callback runs
+  again on every render, so a setter that always builds a new object loops
+  ("Maximum update depth exceeded"). jsdom never reports an image as complete,
+  so only a test that stubs `complete` and `naturalWidth` can catch it.
 
 #### Configuration
 

@@ -40,6 +40,9 @@ const catalogItemSchema = z.object({
   title: z.string().optional(),
   quantity: z.number().int().positive(),
   unitPriceUsdc: z.number().finite().nonnegative(),
+  admissionKind: z.string().nullable().optional(),
+  cinema: z.record(z.string(), z.unknown()).nullable().optional(),
+  seatIds: z.array(z.string()).optional(),
 });
 
 const builtTransactionSchema = z

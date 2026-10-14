@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { saveEvmAttempt, readEvmAttempt } from "../lib/evmPending";
 import { evmIntentSchema } from "../api/multichainApi";
+import { saveCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
   status: vi.fn(),
@@ -83,7 +84,16 @@ beforeEach(() => {
     id: "order-1",
     tickets: [{ code: "code-1" }],
   });
-  mocks.status.mockResolvedValue(settled);
+  mocks.status.mockImplementation(async () =>
+    mocks.send.mock.calls.length
+      ? settled
+      : {
+          success: false,
+          status: "pending",
+          safeToReplace: false,
+          legs: [{ paid: false }, { paid: false }, { paid: false }],
+        },
+  );
 });
 describe("EVM recovery", () => {
   it("blocks a new charge when the previous payment record is damaged", async () => {
@@ -132,6 +142,7 @@ describe("EVM recovery", () => {
     expect(result.current.completedOrder).toBeTruthy();
   });
   it("recovers a lost creation response using the original attempt key without broadcasting", async () => {
+    mocks.status.mockResolvedValue(settled);
     saveEvmAttempt({
       key: "original-attempt",
       fingerprint: "saved",
@@ -169,6 +180,18 @@ describe("EVM recovery", () => {
     });
     // The engine still says pending (its expiry waits on chain finality), with no leg paid.
     mocks.status
+      .mockResolvedValueOnce({
+        success: false,
+        status: "pending",
+        safeToReplace: false,
+        legs: [{ paid: false }],
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        status: "pending",
+        safeToReplace: false,
+        legs: [{ paid: false }],
+      })
       .mockResolvedValueOnce({
         success: false,
         status: "pending",
@@ -295,7 +318,10 @@ describe("EVM recovery", () => {
     const firstKey = mocks.post.mock.calls[0][1].idempotencyKey;
 
     // The buyer changes the cart and pays again. The first quote is still open, unpaid.
-    mocks.status.mockResolvedValueOnce(pending).mockResolvedValue(settled);
+    mocks.status
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValue(settled);
     await act(() =>
       result.current.pay({
         ...props,
@@ -314,6 +340,7 @@ describe("EVM recovery", () => {
     expect(result.current.completedOrder).toBeTruthy();
   });
   it("a replacement whose first request got no answer keeps naming the quote it replaces on retry", async () => {
+    mocks.status.mockResolvedValue(settled);
     saveEvmAttempt({
       key: "replacement-attempt",
       fingerprint: "saved",
@@ -375,5 +402,177 @@ describe("EVM recovery", () => {
     expect(result.current.error).toMatch(/still in progress/);
     expect(mocks.post).not.toHaveBeenCalled();
     expect(mocks.send).not.toHaveBeenCalled();
+  });
+});
+
+it("rejects taken seats before payment and lets an edited cart start a fresh attempt", async () => {
+  mocks.post.mockRejectedValueOnce(
+    Object.assign(new Error("Pick other seats"), {
+      response: { status: 409, data: { error: { code: "CINEMA_SEAT_TAKEN" } } },
+    }),
+  );
+  const a = {
+    ...props,
+    products: [
+      { ...props.products[0], admissionKind: "CINEMA", seatIds: ["A1"] },
+    ],
+  };
+  const view = renderHook(() => useEvmPaymentFlow());
+  await act(() => view.result.current.pay(a));
+  const firstKey = mocks.post.mock.calls[0][1].idempotencyKey;
+  expect(readEvmAttempt()).toBeNull();
+  expect(mocks.send).not.toHaveBeenCalled();
+  await act(() =>
+    view.result.current.pay({
+      ...a,
+      products: [{ ...a.products[0], seatIds: ["B1"] }],
+    }),
+  );
+  expect(mocks.post.mock.calls[1][1].idempotencyKey).not.toBe(firstKey);
+  expect(mocks.post.mock.calls[1][1].lineItems[0].seatIds).toEqual(["B1"]);
+  expect(view.result.current.completedOrder).toBeTruthy();
+});
+it("discards a definitively rejected lost-creation retry on mount", async () => {
+  saveEvmAttempt({
+    key: "rejected-attempt",
+    fingerprint: "saved",
+    request: props,
+    beforeWallet: true,
+  });
+  mocks.post.mockRejectedValueOnce(
+    Object.assign(new Error("Pick other seats"), {
+      response: { status: 409, data: { error: { code: "CINEMA_SEAT_TAKEN" } } },
+    }),
+  );
+  const view = renderHook(() => useEvmPaymentFlow());
+  await waitFor(() => expect(readEvmAttempt()).toBeNull());
+  expect(view.result.current.error).toMatch(/Pick other seats/);
+  expect(mocks.send).not.toHaveBeenCalled();
+  await act(() => view.result.current.pay(props));
+  expect(view.result.current.completedOrder).toBeTruthy();
+});
+it("keeps an uncertain creation response and its original key on retry", async () => {
+  mocks.post.mockRejectedValueOnce(new Error("provider timeout"));
+  const view = renderHook(() => useEvmPaymentFlow());
+  await act(() => view.result.current.pay(props));
+  const firstKey = readEvmAttempt()?.key;
+  mocks.status.mockResolvedValue(settled);
+  await act(() => view.result.current.pay(props));
+  expect(mocks.post.mock.calls[1][1].idempotencyKey).toBe(firstKey);
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(view.result.current.completedOrder).toBeTruthy();
+});
+function savedRequest() {
+  return {
+    checkoutProtocol: 1,
+    customer: { ...props.customer, country: "KE" },
+    lineItems: [{ productId: 1, quantity: 1 }],
+    walletAddress: payer,
+    paymentChain: "evm:8453",
+    paymentMethod: "USDC",
+  };
+}
+it("never sends remaining legs for an underpaid payment, and preserves its refund context", async () => {
+  const request = savedRequest();
+  saveEvmAttempt({
+    key: "held-payment",
+    fingerprint: JSON.stringify(request),
+    request,
+    intent,
+    signature: "0xpaid",
+  });
+  mocks.status.mockResolvedValue({
+    success: false,
+    status: "underpaid",
+    safeToReplace: false,
+    legs: [{ paid: true }, { paid: false }, { paid: false }],
+  });
+  const view = renderHook(() => useEvmPaymentFlow());
+  await waitFor(() => expect(view.result.current.error).toMatch(/refund/));
+  await act(() => view.result.current.pay(props));
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(readEvmAttempt()?.key).toBe("held-payment");
+});
+it("clears an operator-refunded payment and allows chain switching without another transfer", async () => {
+  const request = savedRequest();
+  saveEvmAttempt({
+    key: "refunded-payment",
+    fingerprint: JSON.stringify(request),
+    request,
+    intent,
+    signature: "0xpaid",
+  });
+  mocks.status.mockResolvedValue({
+    success: false,
+    status: "refunded",
+    safeToReplace: false,
+    legs: [{ paid: true }, { paid: false }, { paid: false }],
+  });
+  const view = renderHook(() => useEvmPaymentFlow());
+  await waitFor(() => expect(readEvmAttempt()).toBeNull());
+  let allowed;
+  await act(async () => {
+    allowed = await view.result.current.checkBeforeSwitch();
+  });
+  expect(allowed).toBe(true);
+  expect(mocks.send).not.toHaveBeenCalled();
+});
+it.each(["underpaid", "refunded", "expired", "confirming", "completed"])(
+  "a status race to %s before the wallet sends nothing",
+  async (status) => {
+    mocks.status.mockResolvedValue({
+      success: false,
+      status,
+      safeToReplace: false,
+      legs: [{ paid: true }, { paid: false }, { paid: false }],
+    });
+    const view = renderHook(() => useEvmPaymentFlow());
+    await act(() => view.result.current.pay(props));
+    expect(mocks.send).not.toHaveBeenCalled();
+  },
+);
+it("does not offer transfers past a quote's expiry while finality is pending", async () => {
+  mocks.post.mockResolvedValue({
+    data: { ...intent, expiresAt: new Date(Date.now() - 1000).toISOString() },
+  });
+  const view = renderHook(() => useEvmPaymentFlow());
+  await act(() => view.result.current.pay(props));
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(view.result.current.error).toMatch(/expired/);
+  expect(readEvmAttempt()).toBeTruthy();
+});
+it("blocks EVM while a Solana cinema creation may still hold seats", async () => {
+  saveCinemaCheckoutAttempt(
+    {
+      cinemaCheckout: true,
+      customer: props.customer,
+      lineItems: [{ productId: 1, quantity: 1, seatIds: ["A1"] }],
+      paymentMethod: "USDC",
+    },
+    "solana-held-key",
+  );
+  const view = renderHook(() => useEvmPaymentFlow());
+  await act(() => view.result.current.pay(props));
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(view.result.current.error).toMatch(/Solana cinema/);
+});
+it("preserves cinema admission and assigned seats in the EVM quote", () => {
+  const cinema = { movieTitle: "Film", startsAt: "2030-01-01T16:30:00Z" };
+  const parsed = evmIntentSchema.parse({
+    ...intent,
+    catalogItems: [
+      {
+        ...intent.catalogItems[0],
+        admissionKind: "CINEMA",
+        cinema,
+        seatIds: ["A1"],
+      },
+    ],
+  });
+  expect(parsed.catalogItems[0]).toMatchObject({
+    admissionKind: "CINEMA",
+    cinema,
+    seatIds: ["A1"],
   });
 });

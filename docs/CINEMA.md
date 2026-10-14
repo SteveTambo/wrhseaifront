@@ -48,3 +48,11 @@ A screening can sell numbered seats instead of anonymous admissions. wrhseapi im
 - **Buyer.** The product page shows the seat map (up to 10 seats per checkout). Add to cart stores `seatIds` and sets `quantity` to their count; picking again replaces the seats. Checkout sends `lineItems[].seatIds` on both the Solana and EVM intents.
 - **The API** holds the chosen seats under the same row lock and reservation as capacity, reject a taken or non-existent seat with 409 and a message, issue one ticket per seat, and return the seat on each ticket as `seat` (printed on the PDF ticket). The API stays the authority: a map that was fresh when it loaded can be stale at checkout.
 - **Not included yet.** Aisles, unavailable seats and accessible seating, scanner display of the seat, and showing `seat` on emails.
+
+## Checkout recovery
+
+A Solana cinema checkout saves its original creation request and idempotency key in browser storage before calling the API. A timeout or lost response retries that same draft, including after reload; closing the dialog does not abandon held seats. A changed cart recovers only the original request and waits for confirmed inventory release before taking another hold. Storage that cannot preserve the draft blocks creation before any reservation is requested. Completed payments clear the saved draft.
+
+Definite seat/validation rejections before reservation let the buyer choose again with a new key. The API adds `details.inventoryReleased: true` to `CINEMA_ATTEMPT_CONFLICT` only for a reservation already released by its authoritative reconciliation path; uncertain or still-held drafts do not carry that verdict. Clients must not infer safe release from elapsed time, an outage or a missing response.
+
+EVM retries include the selected seats in immutable attempt terms. Older drafts remain recoverable only for their original snapshot seats. `underpaid` is held for refund and must never offer more wallet transfers; an operator-confirmed `refunded` intent is closed and its browser attempt can be cleared. Check provider status again immediately before the wallet sends, and never offer transfers after the quote expires. Cinema metadata and seat selections are preserved in EVM quote items and receipts.

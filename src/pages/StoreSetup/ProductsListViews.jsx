@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { MenuItem, Select } from "@mui/material";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import { formatUsdc } from "../../lib/money";
+import { archiveBlockedReason } from "../../lib/archiveEligibility";
 
 export const ProductsTable = ({
   items,
@@ -164,7 +165,11 @@ export const ProductsTable = ({
                         onClick={() =>
                           setPendingDelete({ id: p.id, title: p.title })
                         }
-                        disabled={isDeleting && pendingDelete?.id === p.id}
+                        disabled={
+                          (isDeleting && pendingDelete?.id === p.id) ||
+                          Boolean(archiveBlockedReason(p))
+                        }
+                        title={archiveBlockedReason(p) ?? undefined}
                       >
                         {isDeleting && pendingDelete?.id === p.id
                           ? "Archiving…"

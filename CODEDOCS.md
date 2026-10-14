@@ -1804,6 +1804,16 @@ bottom border (the generic list rule used to remove it from the last row).
   scenes are drawn on a 2:3 canvas and every title and subject stays inside
   the central 450 of 600 units; an image that ignores that loses its edges on
   the card (a first poster lost the sides of "MIDNIGHT REEL").
+- **Dialogs use the app's own components, never the browser's.** A confirmation
+  is `ConfirmDialog` (or `SharedDialog`), not `window.confirm()`, which can't be
+  styled and looks like another site: the unsaved-changes warning and the
+  cinema "Cancel this screening?" check both use it. Anything shown inside a
+  dialog goes in its padded content, not beside it: the cinema attendee dialog
+  passes the screening summary to `CartDetailsStep` as `summary`, and it sits
+  on a purple plate under the header (a first version rendered it above the
+  header, flush against the edge). A merchant panel that does something
+  irreversible (cancelling a screening) is a styled danger panel with a
+  confirmation dialog, not bare form controls.
 
 #### Configuration
 

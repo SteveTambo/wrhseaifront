@@ -122,22 +122,22 @@ Browsing works with just wrhseapi; checkout needs all three.
 
 ## Scripts
 
-| Command                          | What it does                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                    | Vite dev server                                                              |
-| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                          |
-| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                  |
-| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)   |
-| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)   |
-| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)   |
-| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                      |
-| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                 |
-| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`     |
-| `npm run check:bundle`           | Fails if JS/CSS totals or the largest chunk exceed the limits                |
-| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted       |
-| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list |
-| `npm run serve`                  | Serve the production build through `server.js`                               |
-| `npm run cap:sync`               | Build and copy web assets into the Android project                           |
+| Command                          | What it does                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                    | Vite dev server                                                                                                             |
+| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                                                                         |
+| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                                                                 |
+| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)                                                  |
+| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)                                                  |
+| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)                                                  |
+| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                                                                     |
+| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                                                                |
+| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`                                                    |
+| `npm run check:bundle`           | Fails if JS total or its largest chunk, the main stylesheet (gzipped) or any route stylesheet (gzipped) exceed their limits |
+| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted                                                      |
+| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list                                                |
+| `npm run serve`                  | Serve the production build through `server.js`                                                                              |
+| `npm run cap:sync`               | Build and copy web assets into the Android project                                                                          |
 
 `npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
 bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests

@@ -1,0 +1,109 @@
+// The size budgets `npm run check:bundle` enforces, and the arithmetic, kept
+// apart from the command so a test can drive it.
+//
+// What a visitor pays is not the raw size of every file in dist/. The main
+// stylesheet blocks the first paint of every page and is sent compressed, and
+// each route's own stylesheet loads only on that route. So the budgets measure
+// that:
+//   - the stylesheet(s) index.html links, compressed, because every page waits
+//     for it;
+//   - each other stylesheet, compressed, because a route that loads it pays for
+//     it once, and one page ballooning shows here;
+//   - JavaScript, raw, as before (total, and the largest chunk).
+// A total of raw CSS across all routes used to be the gate. It fired on
+// harmless growth in pages most visitors never open and said little about
+// speed.
+
+export const KB = 1024;
+
+export const LIMITS = {
+  // Current production output is about 3.5 MB JS and a 522 KB largest chunk.
+  // Raised from 3.45 MB on 2026-10-12 for EVM checkout: ethers is a ~260 KB
+  // chunk loaded only when a buyer pays on Base or Polygon, so first-page load
+  // is unchanged.
+  jsTotal: 3.8 * KB * KB,
+  largestJs: 550 * KB,
+  // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
+  // real features and fails on a doubling.
+  cssMainGzip: 50 * KB,
+  // Compressed. The largest route stylesheet is about 8 KB today.
+  cssChunkGzip: 15 * KB,
+};
+
+/**
+ * @typedef {{ path: string, size: number, gzipSize?: number }} AssetFile
+ */
+
+/** @param {string} path */
+const nameOf = (path) => path.split(/[\\/]/).pop() ?? path;
+/** @param {number} bytes */
+const kb = (bytes) => (bytes / KB).toFixed(1);
+
+/**
+ * The local stylesheets a page links: what it must load before it paints.
+ * @param {string} html
+ */
+export function linkedStylesheets(html) {
+  /** @type {Set<string>} */
+  const names = new Set();
+  for (const match of html.matchAll(/<link\b[^>]*>/g)) {
+    const tag = match[0];
+    if (!/rel=["']stylesheet["']/.test(tag)) continue;
+    const href = /href=["']([^"']+)["']/.exec(tag)?.[1];
+    // Third-party sheets (fonts) are not ours to budget.
+    if (href && !/^(https?:)?\/\//.test(href)) names.add(nameOf(href));
+  }
+  return names;
+}
+
+/**
+ * @param {{ files: AssetFile[], mainCss: Set<string>, limits?: typeof LIMITS }} input
+ */
+export function evaluateBudgets({ files, mainCss, limits = LIMITS }) {
+  const js = files.filter(({ path }) => path.endsWith(".js"));
+  const css = files.filter(({ path }) => path.endsWith(".css"));
+  /** @param {AssetFile} file */
+  const gzipOf = (file) => file.gzipSize ?? file.size;
+  const jsTotal = js.reduce((sum, file) => sum + file.size, 0);
+  const largestJs = Math.max(0, ...js.map((file) => file.size));
+  const main = css.filter((file) => mainCss.has(nameOf(file.path)));
+  const routes = css.filter((file) => !mainCss.has(nameOf(file.path)));
+  const mainGzip = main.reduce((sum, file) => sum + gzipOf(file), 0);
+  const largestRoute = routes.reduce(
+    (best, file) => (gzipOf(file) > gzipOf(best) ? file : best),
+    routes[0] ?? { path: "", size: 0 },
+  );
+
+  const summary = [
+    `JS ${(jsTotal / KB / KB).toFixed(2)} MB total, largest chunk ${kb(largestJs)} KB`,
+    `CSS main stylesheet ${kb(mainGzip)} KB gzipped (${kb(main.reduce((s, f) => s + f.size, 0))} KB raw)`,
+    routes.length
+      ? `CSS largest route stylesheet ${nameOf(largestRoute.path)} ${kb(gzipOf(largestRoute))} KB gzipped, ${routes.length} route stylesheets`
+      : "CSS no route stylesheets",
+  ];
+
+  const failures = [];
+  if (jsTotal > limits.jsTotal)
+    failures.push(
+      `JS total ${(jsTotal / KB / KB).toFixed(2)} MB exceeds ${limits.jsTotal / KB / KB} MB`,
+    );
+  if (largestJs > limits.largestJs)
+    failures.push(
+      `largest JS chunk ${kb(largestJs)} KB exceeds ${limits.largestJs / KB} KB`,
+    );
+  if (!main.length)
+    failures.push(
+      "index.html links no stylesheet of ours, so the main stylesheet could not be measured",
+    );
+  if (mainGzip > limits.cssMainGzip)
+    failures.push(
+      `main stylesheet ${kb(mainGzip)} KB gzipped exceeds ${limits.cssMainGzip / KB} KB (every page waits for it)`,
+    );
+  for (const file of routes) {
+    if (gzipOf(file) > limits.cssChunkGzip)
+      failures.push(
+        `route stylesheet ${nameOf(file.path)} ${kb(gzipOf(file))} KB gzipped exceeds ${limits.cssChunkGzip / KB} KB`,
+      );
+  }
+  return { summary, failures };
+}

@@ -596,6 +596,14 @@ bottom border (the generic list rule used to remove it from the last row).
   Food order, the purple and black A5 pass, choosing the screening at the door,
   and cancellation with an owner-confirmed refund. Change a rule there and this
   section changes with it.
+- **Demo artwork is generated and cropped for the card.** `scripts/generate-demo-art.mjs`
+  draws the original posters, merchandise, food, beauty products and store
+  logos and banners into `public/img/demo` (re-run it to regenerate; the file
+  names are the contract with wrhseapi's `lib/demoCatalog.ts`). Product cards
+  crop every image to a 1:2 portrait with `object-fit: cover`, so product
+  scenes are drawn on a 2:3 canvas and every title and subject stays inside
+  the central 450 of 600 units; an image that ignores that loses its edges on
+  the card (a first poster lost the sides of "MIDNIGHT REEL").
 
 ## Configuration
 

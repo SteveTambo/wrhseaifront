@@ -948,6 +948,35 @@ IVANA dashboard and saves the new one in the WRHSE console.
 - Know which of the "never roll back below" rules in section 2 the change
   adds to, and update that list.
 
+#### 8. Demo storefronts
+
+Five demo stores are seeded on the live database so the marketplace can be
+shown with content: two cinemas (Nova Cinemas Westlands and Orbit Screen
+Kilimani, each with screenings, snacks and space-saga merchandise) and three
+beauty stores (Velvet & Co Skincare, Glow Lab Nairobi, Botanica Body & Hair).
+The code is `lib/demoCatalog.ts`; the command is `scripts/seed-demo-stores.ts`.
+The artwork is original (drawn by `wrhseclient/scripts/generate-demo-art.mjs`
+into `public/img/demo`) and nothing in the catalog uses a studio's titles,
+logos or characters.
+
+- **They cannot take a payment.** The stores have no owner account and no
+  payment key, and every description says "Demo storefront". Screenings also
+  stay unbuyable while `CINEMA_SALES_ENABLED` is off.
+- **Check, apply, remove.** From `wrhseapi`, with `.env` pointing at the
+  database you mean (the command prints the host first):
+  `node --import tsx --env-file-if-exists=.env scripts/seed-demo-stores.ts`
+  runs everything inside a transaction against the real schema and rolls it
+  back (the default); add `--apply` to save it, or `--remove` to delete the
+  demo stores. Deploy the storefront before applying, because the images are
+  served from `www.wrhse.top/img/demo`.
+- **Re-running replaces, it never duplicates.** Screening dates are computed
+  from the day you run it (the next seven days, Nairobi time), so apply again
+  to refresh them.
+- **Removal is exact.** It deletes only the five slugs in `DEMO_SLUGS`
+  (`wrhse-demo-*`), and only stores whose `reviewedBy` is `system:demo-seed`;
+  a real store that happens to use one of those slugs is refused, never
+  deleted. It also refuses while a demo cinema has a reservation.
+
 ---
 
 ## Code specs
@@ -1745,6 +1774,14 @@ bottom border (the generic list rule used to remove it from the last row).
   Food order, the purple and black A5 pass, choosing the screening at the door,
   and cancellation with an owner-confirmed refund. Change a rule there and this
   section changes with it.
+- **Demo artwork is generated and cropped for the card.** `scripts/generate-demo-art.mjs`
+  draws the original posters, merchandise, food, beauty products and store
+  logos and banners into `public/img/demo` (re-run it to regenerate; the file
+  names are the contract with wrhseapi's `lib/demoCatalog.ts`). Product cards
+  crop every image to a 1:2 portrait with `object-fit: cover`, so product
+  scenes are drawn on a 2:3 canvas and every title and subject stays inside
+  the central 450 of 600 units; an image that ignores that loses its edges on
+  the card (a first poster lost the sides of "MIDNIGHT REEL").
 
 #### Configuration
 

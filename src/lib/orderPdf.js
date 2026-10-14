@@ -223,6 +223,25 @@ export async function buildReceiptPdf(order) {
  * @param {object} order
  * @returns {Promise<{ doc: import("jspdf").jsPDF, filename: string }>}
  */
+// Admission tickets share one layout (a black band with a coloured rule, a
+// coloured title, a plate for the details, a framed code and a black footer
+// band) and differ by colour, so the door can tell them apart at a glance:
+// cinema is purple and black, events are red and black. RGB for jsPDF.
+export const CINEMA_PDF_COLORS = {
+  black: [11, 7, 19],
+  accent: [108, 60, 233],
+  light: [166, 123, 255],
+  deep: [58, 23, 128],
+  tint: [241, 235, 255],
+};
+export const EVENT_PDF_COLORS = {
+  black: [17, 17, 17],
+  accent: [217, 45, 45],
+  light: [255, 122, 122],
+  deep: [139, 16, 16],
+  tint: [255, 238, 238],
+};
+
 export async function buildTicketsPdf(order) {
   const {
     orderId,
@@ -270,13 +289,20 @@ export async function buildTicketsPdf(order) {
       errorCorrectionLevel: "M",
     });
 
-    doc.setFillColor(0, 0, 0);
+    const C = cinema ? CINEMA_PDF_COLORS : EVENT_PDF_COLORS;
+    doc.setFillColor(...C.black);
     doc.rect(0, 0, W, 18, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(16);
     doc.text("WRHSE", 10, 12);
     doc.setFontSize(8);
-    doc.text("ADMIT ONE", W - 10, 12, { align: "right" });
+    // A coloured rule under the black band, and the band's own wording.
+    doc.setFillColor(...C.accent);
+    doc.rect(0, 18, W, 2.2, "F");
+    doc.setTextColor(...C.light);
+    doc.text(`${cinema ? "CINEMA" : "EVENT"}  ·  ADMIT ONE`, W - 10, 12, {
+      align: "right",
+    });
 
     doc.setTextColor(0, 0, 0);
 
@@ -314,12 +340,16 @@ export async function buildTicketsPdf(order) {
     }
     doc.setFontSize(titleLines.length > 2 ? 10 : 13);
     const titleY = headerBottom + 6;
+    doc.setTextColor(...C.deep);
     doc.text(titleLines, 10, titleY);
 
     const ticketTypeY = titleY + titleLines.length * 6 + 1;
     if (ticketStage !== "Unknown") {
+      // The stage sits on a tinted plate, like the cinema screening details.
+      doc.setFillColor(...C.tint);
+      doc.roundedRect(8, ticketTypeY - 5.5, W - 16, 8, 2, 2, "F");
       doc.setFontSize(10);
-      doc.setTextColor(26, 156, 77);
+      doc.setTextColor(...C.deep);
       doc.text(`Ticket stage: ${ticketStage}`, 10, ticketTypeY);
       doc.setTextColor(0, 0, 0);
     }
@@ -361,8 +391,12 @@ export async function buildTicketsPdf(order) {
         W - 20,
       );
       const start = ticketInfoY + 25;
+      // The screening details sit on a light purple plate, in deep purple.
+      doc.setFillColor(...C.tint);
+      doc.roundedRect(8, start - 4, W - 16, lines.length * 4 + 6, 2, 2, "F");
+      doc.setTextColor(...C.deep);
       doc.text(lines, 10, start);
-      cinemaBottom = start + lines.length * 4 + 6;
+      cinemaBottom = start + lines.length * 4 + 8;
     }
     // Lay out from headerBottom so a logo pushes everything down instead of
     // overlapping. Unbranded tickets keep the original positions.
@@ -373,9 +407,23 @@ export async function buildTicketsPdf(order) {
     const pageBottom = doc.internal.pageSize.getHeight() - 8;
     const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
     doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
+    // A coloured frame around the code, and a black band closing the ticket.
+    doc.setDrawColor(...C.accent);
+    doc.setLineWidth(0.8);
+    doc.roundedRect(
+      (W - qrSize) / 2 - 2,
+      qrTop - 2,
+      qrSize + 4,
+      qrSize + 4,
+      2,
+      2,
+      "S",
+    );
+    doc.setFillColor(...C.black);
+    doc.rect(0, doc.internal.pageSize.getHeight() - 8, W, 8, "F");
 
     doc.setFontSize(7);
-    doc.setTextColor(140, 140, 140);
+    doc.setTextColor(...C.deep);
     // Printed under the QR so the door can type it if scanning fails.
     doc.text(t.code, W / 2, qrTop + qrSize + 6, { align: "center" });
     doc.text(`Order ${orderId}`, W / 2, qrTop + qrSize + 11, {

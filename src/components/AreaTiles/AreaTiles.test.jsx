@@ -18,7 +18,13 @@ describe("AreaTiles", () => {
     client.setQueryData(
       ["areas"],
       [
-        { id: 1, slug: "fashion", name: "Fashion" },
+        {
+          id: 1,
+          slug: "fashion",
+          name: "Fashion",
+          imageUrl:
+            "https://res.cloudinary.com/demo/image/upload/v1/areas/fashion.jpg",
+        },
         { id: 2, slug: "beauty", name: "Beauty" },
         { id: 3, slug: "food", name: "Food" },
       ],
@@ -32,9 +38,23 @@ describe("AreaTiles", () => {
       </QueryClientProvider>,
     );
 
-    expect(
-      await screen.findByRole("link", { name: "Fashion" }),
-    ).toHaveAttribute("href", "/area/fashion");
+    const fashion = await screen.findByRole("link", { name: "Fashion" });
+    expect(fashion).toHaveAttribute("href", "/area/fashion");
+    const image = fashion.querySelector("img");
+    expect(image).not.toBeNull();
+    if (!image) throw new Error("Fashion tile image was not rendered");
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(image).toHaveAttribute("decoding", "async");
+    expect(image).toHaveAttribute(
+      "src",
+      "https://res.cloudinary.com/demo/image/upload/w_800,q_auto,f_auto/v1/areas/fashion.jpg",
+    );
+    expect(image.getAttribute("srcset")).toContain("w_400");
+    expect(image.getAttribute("srcset")).toContain("w_800");
+    expect(image).toHaveAttribute(
+      "sizes",
+      "(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px",
+    );
     expect(
       screen.queryByRole("link", { name: "Beauty" }),
     ).not.toBeInTheDocument();

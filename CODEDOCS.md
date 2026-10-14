@@ -1726,6 +1726,17 @@ bottom border (the generic list rule used to remove it from the last row).
   dropdown still lists them. The areas query still runs (search and the
   dropdown use it); its retry-on-open now fires when search or the Shop
   dropdown opens, not the mobile menu.
+- **Cinema is purple and black, events are red and black.** Cinema has its own
+  tokens (`--color-cinema-*` in `styles/_tokens.scss`): the homepage row is a
+  lavender section with a black top rule, its empty-state cards are black with
+  purple light and four illustrations (ticket, popcorn, clapper, film reel),
+  and a real screening card carries a black "Screening" badge. Admission
+  tickets share one PDF layout (black band with a coloured rule, coloured
+  title, tinted plate, framed code, black footer band) in
+  `lib/orderPdf.js`: purple for cinema (`CINEMA_PDF_COLORS`), red for events
+  (`EVENT_PDF_COLORS`). The two palettes must stay distinct so the door can
+  tell the tickets apart; a test checks neither ticket uses the other's
+  colour. The CSS tokens and the PDF's RGB values are the same purple.
 
 #### Configuration
 

@@ -167,8 +167,8 @@ export const ProductsTable = ({
                         disabled={isDeleting && pendingDelete?.id === p.id}
                       >
                         {isDeleting && pendingDelete?.id === p.id
-                          ? "Deleting…"
-                          : "Delete"}
+                          ? "Archiving…"
+                          : "Archive"}
                       </button>
                     </div>
                     <div className="storeSetupProductShare">

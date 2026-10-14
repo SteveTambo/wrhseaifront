@@ -153,7 +153,7 @@ describe("ProductsList", () => {
       screen.queryByRole("link", { name: "Edit" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Delete" }),
+      screen.queryByRole("button", { name: "Archive" }),
     ).not.toBeInTheDocument();
   });
 

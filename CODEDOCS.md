@@ -973,23 +973,29 @@ logos or characters.
   demo stores. Deploy the storefront before applying, because the images are
   served from `www.wrhse.top/img/demo`.
 - **Making a demo store payable (devnet).** The stores start with no payment
-  key. Each needs an IVANA tenant whose slug is exactly the store's slug
-  (`wrhse-demo-...`), because IVANA names the tenant a key belongs to and WRHSE
-  files the key under that name. Create the tenant in the IVANA dashboard, set
-  its treasury wallet and mint (IVANA owns that setup), then run
-  `node --import tsx --env-file-if-exists=.env scripts/set-demo-tenant-key.ts`
-  in your own terminal and paste the tenant API key at the hidden prompt. It
-  does what `PUT /webthree/tenant-payment-config/me` does without a login: IVANA
-  confirms the tenant, the slug must be a seeded demo store, the key is
-  encrypted like any other and no account owns it. `--status` shows which demo
-  stores have a key. Never pass the key as an argument, and re-running replaces
-  the key it stored but never one an account registered. Screenings also need
-  `CINEMA_SALES_ENABLED=true`. Re-running the seed keeps stored keys.
+  key, so they can't take a payment. WRHSE files a key under the slug IVANA
+  reports for it, so a store only works if its slug is an IVANA tenant's slug.
+  The least work: take a tenant you already have in IVANA (one with no WRHSE
+  store yet, whose wallet and mint are already set up), run
+  `node --import tsx --env-file-if-exists=.env scripts/set-demo-tenant-key.ts --adopt`
+  in your own terminal and paste that tenant's API key at the hidden prompt. The
+  script asks IVANA which tenant the key belongs to, re-points the Nova Cinemas
+  demo store (its categories, products, screenings and audit rows) at that
+  slug, and stores the key encrypted with no owning account. `--store
+wrhse-demo-orbit-screen` picks another demo store. Without `--adopt` the key
+  must belong to a tenant named exactly like a demo store. `--status` shows each
+  demo store's current slug and whether it has a key. The key is never taken as
+  an argument, a tenant that already has a WRHSE store, catalog or key is
+  refused, and a key an account registered is never overwritten. Screenings also
+  need `CINEMA_SALES_ENABLED=true`. Re-running the seed keeps an adopted slug
+  and its key (the store is recognised by a `[demo-key:...]` marker in its review
+  note, not by its slug).
 - **Re-running replaces, it never duplicates.** Screening dates are computed
   from the day you run it (screenings in the next seven days, events over the
   next four weeks, Nairobi time), so apply again to refresh them.
 - **Removal is exact.** It deletes only the seven slugs in `DEMO_SLUGS`
-  (`wrhse-demo-*`), and only stores whose `reviewedBy` is `system:demo-seed`;
+  (`wrhse-demo-*`) and any demo store re-pointed at another slug, and only stores
+  whose `reviewedBy` is `system:demo-seed`;
   a real store that happens to use one of those slugs is refused, never
   deleted. It also refuses while a demo cinema has a reservation.
 

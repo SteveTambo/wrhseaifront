@@ -22,6 +22,7 @@ import {
 } from "./hooks/useProductsListData";
 import { ProductsTable } from "./ProductsListViews";
 import { SharedProductsByMe } from "./SharedProductsByMe";
+import ArchivedProducts, { ARCHIVED_PRODUCTS_KEY } from "./ArchivedProducts";
 import "./ProductsList.scss";
 
 // Icons for the three view tabs.
@@ -120,10 +121,37 @@ const TAB_ICONS = {
   ),
 };
 
+TAB_ICONS.archived = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 14 14"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect
+      x="1.5"
+      y="2"
+      width="11"
+      height="3"
+      rx="0.8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+    />
+    <path
+      d="M2.5 5v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5M5.5 8h3"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const TABS = [
   { key: "owned", label: "Products" },
   { key: "shared", label: "Shared with me" },
   { key: "sharedByMe", label: "Products I shared" },
+  { key: "archived", label: "Archived" },
 ];
 
 // Same toolbar and table as Orders and Tickets; Products-only styling is
@@ -311,6 +339,7 @@ const ProductsList = () => {
       await queryClient.invalidateQueries({
         queryKey: ["merchant-products-overview"],
       });
+      queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] });
       setProducts((prev) => prev.filter((p) => p.id !== id));
       // Also drop it here: once "Load more" has run on that tab, the refresh
       // above keeps previously loaded rows, including this deleted one.
@@ -665,7 +694,7 @@ const ProductsList = () => {
         </Alert>
       )}
 
-      {products !== null && (
+      {products !== null && tab !== "archived" && (
         <div className="storeSetupListToolbar">
           <input
             type="search"
@@ -678,15 +707,17 @@ const ProductsList = () => {
         </div>
       )}
 
-      {failedTab
-        ? null
-        : products === null
-          ? !error && <PanelSkeleton />
-          : tab === "owned"
-            ? renderTable(filteredOwned, "owned")
-            : tab === "shared"
-              ? renderTable(filteredShared, "shared")
-              : renderSharedByMe(filteredSharedByMe)}
+      {tab === "archived" ? (
+        <ArchivedProducts />
+      ) : failedTab ? null : products === null ? (
+        !error && <PanelSkeleton />
+      ) : tab === "owned" ? (
+        renderTable(filteredOwned, "owned")
+      ) : tab === "shared" ? (
+        renderTable(filteredShared, "shared")
+      ) : (
+        renderSharedByMe(filteredSharedByMe)
+      )}
 
       {!failedTab && products !== null && hasMore[tab] && (
         <button

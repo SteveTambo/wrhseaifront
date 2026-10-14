@@ -1,0 +1,138 @@
+// @ts-nocheck
+import React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Alert } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
+import { fetchArchivedProducts, restoreProduct } from "../../api/storeApi";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { formatUsdc } from "../../lib/money";
+import { showToast } from "../../lib/toastStore";
+import { useAccountQueryKey } from "../../lib/accountQueryScope";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
+
+export const ARCHIVED_PRODUCTS_KEY = "merchant-archived-products";
+
+// Products the merchant archived. They are hidden from the storefront but
+// keep their orders and tickets; Restore puts one back on sale.
+export default function ArchivedProducts() {
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: useAccountQueryKey([ARCHIVED_PRODUCTS_KEY]),
+    queryFn: fetchArchivedProducts,
+  });
+  const [error, setError] = React.useState(null);
+  const [restoringId, setRestoringId] = React.useState(null);
+
+  const [restore] = useAsyncAction(
+    async (product) => {
+      setRestoringId(product.id);
+      setError(null);
+      try {
+        await restoreProduct(product.id);
+      } finally {
+        setRestoringId(null);
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] }),
+        queryClient.invalidateQueries({
+          queryKey: ["merchant-products-overview"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["products"] }),
+      ]);
+      showToast(`"${product.title}" is back on your storefront.`);
+    },
+    { onError: (_err, msg) => setError(msg) },
+  );
+
+  if (query.isError)
+    return (
+      <Alert severity="error" sx={{ mb: 2 }}>
+        Could not load archived products.{" "}
+        <button type="button" onClick={() => query.refetch()}>
+          Retry
+        </button>
+      </Alert>
+    );
+  if (query.isPending) return <PanelSkeleton />;
+
+  const items = query.data ?? [];
+  if (!items.length)
+    return (
+      <div className="storeSetupEmpty">
+        <p>No archived products.</p>
+        <p>
+          Archived products are hidden from your storefront. Their orders and
+          tickets are kept.
+        </p>
+      </div>
+    );
+
+  return (
+    <div className="storeSetupFilteredContent">
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      <table className="storeSetupTable storeSetupProductsTable">
+        <thead>
+          <tr>
+            <th className="storeSetupThumbCol">
+              <span className="storeSetupVisuallyHidden">Image</span>
+            </th>
+            <th className="storeSetupTitleCol">Title</th>
+            <th className="storeSetupPriceCol">Price (USDC)</th>
+            <th className="storeSetupActionsCol">
+              <span className="storeSetupVisuallyHidden">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((p) => (
+            <tr key={p.id}>
+              <td className="storeSetupThumb" data-label="">
+                <span className="storeSetupProductThumb">
+                  {p.img ? (
+                    <img
+                      src={cloudinaryUrl(p.img, 144)}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="storeSetupThumbEmpty" />
+                  )}
+                </span>
+              </td>
+              <td className="storeSetupTitleCol" data-label="">
+                <span className="storeSetupProductTitle" title={p.title}>
+                  {p.title}
+                </span>
+                {p.archivedAt && (
+                  <div className="storeSetupProductMeta">
+                    <span>
+                      Archived {new Date(p.archivedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                )}
+              </td>
+              <td className="storeSetupPriceCol" data-label="Price">
+                ${formatUsdc(p.price)}
+              </td>
+              <td className="storeSetupActionsCol" data-label="">
+                <div className="storeSetupRowActions">
+                  <button
+                    type="button"
+                    onClick={() => restore(p)}
+                    disabled={restoringId === p.id}
+                  >
+                    {restoringId === p.id ? "Restoring…" : "Restore"}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -337,7 +337,7 @@ describe("Advertising tab", () => {
           photo({
             id: "z",
             status: "REJECTED",
-            reviewNote: "Not black and white",
+            reviewNote: "Image too dark to read",
           }),
         ],
       }),
@@ -350,7 +350,9 @@ describe("Advertising tab", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Logo is hidden")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /Rejected/ }));
-    expect(await screen.findByText("Not black and white")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Image too dark to read"),
+    ).toBeInTheDocument();
     expect(screen.getByText(/non-refundable/)).toBeInTheDocument();
   });
 

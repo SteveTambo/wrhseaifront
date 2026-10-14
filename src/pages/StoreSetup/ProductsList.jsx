@@ -701,13 +701,13 @@ const ProductsList = () => {
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}
-        title="Delete this product?"
+        title="Archive this product?"
         message={
           pendingDelete?.title
-            ? `"${pendingDelete.title}" will be removed from your store. This can't be undone.`
-            : "This product will be removed from your store. This can't be undone."
+            ? `"${pendingDelete.title}" will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them.`
+            : "This product will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them."
         }
-        confirmLabel="Delete product"
+        confirmLabel="Archive product"
         busy={isDeleting}
         onConfirm={handleDelete}
         onClose={() => setPendingDelete(null)}

@@ -274,7 +274,7 @@ export default function StoreLocationAreasSection({
             <div className="reportModalTitle">
               <span className="reportModalIcon">!</span>
               <h3 id="area-removal-warning-title">
-                Delete products before removing this area
+                Archive products before removing this area
               </h3>
             </div>
             <button

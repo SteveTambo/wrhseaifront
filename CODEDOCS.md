@@ -1748,7 +1748,19 @@ bottom border (the generic list rule used to remove it from the last row).
   chunk. The support-chat poll is already tuned to the API's rate limits,
   slows when hidden or closed, and only runs while a chat exists. Browsers
   fetch a font weight only when a page uses it, so unused Open Sans weights in
-  the Google Fonts request cost nothing.
+  the Google Fonts request cost nothing. (Superseded: Open Sans is now
+  self-hosted, see the next bullet.)
+- **Open Sans is self-hosted, and image files keep their URLs.** The font is two
+  variable woff2 files (latin, plus latin-ext behind `unicode-range`) in
+  `public/fonts`, declared with `@font-face` in `index.html`'s inline `<style>`
+  and the latin file preloaded with `crossorigin` (font fetches are CORS even
+  same-origin). That removed a render-blocking Google stylesheet and two
+  origins, so the CSP no longer allows `fonts.googleapis.com` or
+  `fonts.gstatic.com` (keep `public/_headers` and `src/lib/securityHeaders.js`
+  in sync). `/fonts/*` is cached immutable, so change a font by changing its
+  filename. Oversized unreferenced images in `public/img` (`ken.png`, `en.png`,
+  `vipwclogo.png`) were re-encoded in place rather than deleted, because a
+  store's logo URL in the database may point at them.
 - **The hero shows a paid photo from the first paint, never default-then-paid.**
   The prerendered page always carries the default photos, and the API's answer
   arrives after React has loaded. So: `src/lib/carouselCache.js` remembers the

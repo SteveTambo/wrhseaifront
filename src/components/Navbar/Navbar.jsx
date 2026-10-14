@@ -189,16 +189,17 @@ const Navbar = () => {
 
   const closeMobileMenu = useCallback(() => setMenuOpen(false), []);
 
-  // An earlier failure (e.g. the API was asleep) would otherwise leave Shop
-  // empty for as long as the page stays open, so opening the menu retries.
+  // An earlier failure (e.g. the API was asleep) would otherwise leave the
+  // areas empty for as long as the page stays open, so opening the Shop menu
+  // or search (the two places that list them) retries.
   useEffect(() => {
-    if (!menuOpen && !areasMenuOpen) {
+    if (!searchOpen && !areasMenuOpen) {
       areasRetryForMenuRef.current = false;
     } else if (areasFailed && !areasLoading && !areasRetryForMenuRef.current) {
       areasRetryForMenuRef.current = true;
       refetchAreas();
     }
-  }, [menuOpen, areasMenuOpen, areasFailed, areasLoading, refetchAreas]);
+  }, [searchOpen, areasMenuOpen, areasFailed, areasLoading, refetchAreas]);
 
   // Shadow when scrolled. Passive listener since it never prevents default.
   useEffect(() => {
@@ -354,49 +355,8 @@ const Navbar = () => {
           // readers while closed.
           inert={menuOpen ? undefined : ""}
         >
-          {/* Grouped and two-up so the menu fits on screen as areas are added. */}
-          <div className="mobileMenuGroup">
-            <span className="mobileMenuLabel">Shop</span>
-            {areas.length === 0 &&
-              (areasLoading ? (
-                <p className="mobileMenuStatus" role="status">
-                  Loading…
-                </p>
-              ) : (
-                areasFailed && (
-                  <p className="mobileMenuStatus" role="status">
-                    Couldn&apos;t load the shop.{" "}
-                    <button
-                      type="button"
-                      className="mobileMenuRetry"
-                      onClick={() => refetchAreas()}
-                    >
-                      Retry
-                    </button>
-                  </p>
-                )
-              ))}
-            <div className="mobileMenuGrid">
-              {areas.map((area) => {
-                const path = `/area/${area.slug}`;
-                const active = location.pathname === path;
-                return (
-                  <Link
-                    className={`link${active ? " mobileMenuLinkActive" : ""}`}
-                    to={path}
-                    key={area.id}
-                    aria-current={active ? "page" : undefined}
-                    onClick={closeMobileMenu}
-                  >
-                    {area.name}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mobileMenuDivider" />
-
+          {/* The areas are not listed here: search already offers them, and
+              this menu is kept to account, cart and information links. */}
           <div className="mobileMenuGroup">
             <span className="mobileMenuLabel">
               {isAuthenticated ? currentUser?.username : "Account"}

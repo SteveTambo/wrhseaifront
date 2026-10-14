@@ -918,6 +918,18 @@ a photo URL it cannot tie to WRHSE's own account). The migration
 endpoint is relied on; until then the storefront simply keeps its default
 photos.
 
+Cinema ticket sales need one variable on the API, `CINEMA_SALES_ENABLED`: set
+it to `true` on the Render service that serves api.wrhse.top. IVANA and the
+storefront need nothing new. Unset (or anything other than `true`) keeps new
+sales off: the Cinema area and pages still show, and starting a ticket checkout
+answers 503 `CINEMA_SALES_DISABLED`. Paid orders, recovery, admission and
+cancellations never depend on it, so setting it back to anything else stops new
+sales safely. Apply migration `20261014120000_cinema_screenings` before the API
+that reads it is deployed, and only turn the flag on after the checks in the
+storefront's `docs/CINEMA.md`. The reservation worker reads the database every
+15 minutes while idle (5 while holds exist), which keeps Neon awake on that
+cadence; see the compute-budget notes above.
+
 The storefront and BigB have no runtime secrets. Their `VITE_*` values are
 public and built into the bundle; they live in each repo's `.env.production`
 and change only with a rebuild.

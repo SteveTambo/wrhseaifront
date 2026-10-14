@@ -43,7 +43,8 @@ import {
  * paymentStage?: string|null,
  * scanMode?: boolean,
  * attendanceOnly?: boolean,
- * invalidFields?: string[]
+ * invalidFields?: string[],
+ * summary?: React.ReactNode
  * }} CartDetailsStepProps */
 
 export default function CartDetailsStep(
@@ -65,6 +66,7 @@ export default function CartDetailsStep(
     scanMode = false,
     paymentStage,
     invalidFields = [],
+    summary = null,
     attendanceOnly = false,
   },
 ) {
@@ -87,6 +89,7 @@ export default function CartDetailsStep(
       </div>
 
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
+        {summary}
         {paymentStage && (
           <Alert severity="info" role="status">
             {paymentStage}

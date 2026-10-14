@@ -1,16 +1,18 @@
 import React, { useState } from "react";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import {
   cancelCinemaScreening,
   recordCinemaRefund,
   type CinemaRefundOrder,
 } from "../../api/cinemaApi";
+import "./CinemaCancellationPanel.scss";
 
 export default function CinemaCancellationPanel({
   productId,
 }: {
   productId: string;
 }) {
-  const [confirmed, setConfirmed] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [orders, setOrders] = useState<CinemaRefundOrder[] | null>(null);
   const [signatures, setSignatures] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
@@ -26,6 +28,7 @@ export default function CinemaCancellationPanel({
       );
     } finally {
       setBusy(false);
+      setAsking(false);
     }
   };
   const refund = async (order: CinemaRefundOrder) => {
@@ -48,72 +51,97 @@ export default function CinemaCancellationPanel({
     }
   };
   return (
-    <section className="formSection" aria-label="Screening cancellation">
-      <h2>Cancel screening</h2>
-      <p>
-        Stops sales and admission and queues notices for paid buyers. You must
-        send refunds from your own wallet. This action records no automatic
-        payment.
+    <section className="cinemaCancel" aria-label="Screening cancellation">
+      <div className="cinemaCancelHead">
+        <h2>Cancel screening</h2>
+        {orders && <span className="cinemaCancelBadge">Cancelled</span>}
+      </div>
+      <p className="cinemaCancelText">
+        Stops ticket sales and admission and emails every paid buyer. WRHSE
+        never holds anyone&apos;s money, so you refund buyers from your own
+        wallet and record each refund here.
       </p>
-      <label>
-        <input
-          type="checkbox"
-          checked={confirmed}
-          onChange={(event) => setConfirmed(event.target.checked)}
-          disabled={busy}
-        />{" "}
-        I will arrange refunds for paid orders.
-      </label>
-      <button type="button" disabled={!confirmed || busy} onClick={cancel}>
+      <button
+        type="button"
+        className="cinemaCancelButton"
+        disabled={busy}
+        onClick={() => (orders ? cancel() : setAsking(true))}
+      >
         {orders ? "Refresh refund list" : "Cancel screening"}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="cinemaCancelError" role="alert">
+          {error}
+        </p>
+      )}
+      <ConfirmDialog
+        open={asking}
+        title="Cancel this screening?"
+        message="Ticket sales and admission stop now and every paid buyer is emailed. This can't be undone. You will refund buyers yourself from your own wallet."
+        confirmLabel="Cancel screening"
+        cancelLabel="Keep screening"
+        busy={busy}
+        onConfirm={cancel}
+        onClose={() => setAsking(false)}
+      />
       {orders && (
-        <>
-          <p>
+        <div className="cinemaRefunds">
+          <p className="cinemaCancelNote">
             Screening cancelled. Payments still in progress will be added to
             this list when they settle.
           </p>
-          {orders.length === 0 && <p>No paid orders recorded yet.</p>}
+          {orders.length === 0 && (
+            <p className="cinemaCancelNote">No paid orders recorded yet.</p>
+          )}
           {orders.map((order) => (
-            <div className="item" key={order.id}>
-              <strong>Order {order.reference}</strong>
+            <div className="cinemaRefund" key={order.id}>
+              <div className="cinemaRefundTop">
+                <strong>Order {order.reference}</strong>
+                <span className="cinemaRefundAmount">
+                  {order.netAmountUsdc.toFixed(2)} USDC net
+                </span>
+              </div>
               <p>
-                {order.customerName} · {order.netAmountUsdc.toFixed(2)} USDC
-                net. Check the original payment receipt before refunding,
-                including its paid currency and charges.
+                {order.customerName || "Buyer"}. Check the original payment
+                receipt before refunding, including its paid currency and
+                charges.
               </p>
               {order.refunded ? (
-                <p>Merchant-confirmed refund recorded</p>
+                <span className="cinemaRefundDone">
+                  Merchant-confirmed refund recorded
+                </span>
               ) : (
                 <>
                   <label htmlFor={`cinema-refund-${order.id}`}>
                     Transaction signature / hash after you have refunded the
                     buyer
                   </label>
-                  <input
-                    id={`cinema-refund-${order.id}`}
-                    value={signatures[order.id] || ""}
-                    onChange={(event) =>
-                      setSignatures((current) => ({
-                        ...current,
-                        [order.id]: event.target.value,
-                      }))
-                    }
-                    disabled={busy}
-                  />
-                  <button
-                    type="button"
-                    disabled={busy || !signatures[order.id]?.trim()}
-                    onClick={() => refund(order)}
-                  >
-                    Record completed refund
-                  </button>
+                  <div className="cinemaRefundRow">
+                    <input
+                      id={`cinema-refund-${order.id}`}
+                      value={signatures[order.id] || ""}
+                      onChange={(event) =>
+                        setSignatures((current) => ({
+                          ...current,
+                          [order.id]: event.target.value,
+                        }))
+                      }
+                      disabled={busy}
+                    />
+                    <button
+                      type="button"
+                      className="cinemaRefundButton"
+                      disabled={busy || !signatures[order.id]?.trim()}
+                      onClick={() => refund(order)}
+                    >
+                      Record refund
+                    </button>
+                  </div>
                 </>
               )}
             </div>
           ))}
-        </>
+        </div>
       )}
     </section>
   );

@@ -157,15 +157,20 @@ export async function submitAdSubmission(
   return submissionSchema.parse(data.submission);
 }
 
-// Public, no login: what the homepage carousel shows now. Never throws; an
-// empty list keeps the default photos.
-export async function fetchCarouselSlides(): Promise<CarouselSlide[]> {
+// Public, no login: what the homepage carousel shows now. By default it never
+// throws; an empty list keeps the default photos. With `throwOnFailure` a
+// failed request rejects instead, so a caller that remembers the answer can
+// tell "no ads are live" from "could not ask".
+export async function fetchCarouselSlides({
+  throwOnFailure = false,
+}: { throwOnFailure?: boolean } = {}): Promise<CarouselSlide[]> {
   try {
     const { data } = await client.get("/advertising/carousel", {
       keepSessionOnExpiry: true,
     });
     return slidesSchema.parse(data).slides;
-  } catch {
+  } catch (error) {
+    if (throwOnFailure) throw error;
     return [];
   }
 }

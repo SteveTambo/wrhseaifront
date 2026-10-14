@@ -18,8 +18,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient, configureQueryRuntime } from "./lib/queryClient";
 import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
+import { startCarouselPrefetch } from "./lib/carouselPrefetch";
 
 validateConfig();
+
+// The homepage slider needs the live advertisements; ask for them now rather
+// than after React has hydrated (lib/carouselPrefetch.js).
+if (window.location.pathname === "/") startCarouselPrefetch();
 
 // Native setup (lib/native.js); a no-op in the browser. Started before
 // React mounts so the first inset read is already under way.

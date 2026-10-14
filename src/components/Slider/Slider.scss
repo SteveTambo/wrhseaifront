@@ -100,19 +100,33 @@
   }
 }
 
-// A paid photo replaces the default one once the API answers; fading it in
-// avoids a hard swap of the hero image.
-@keyframes sliderAdIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+// One 100vw cell per slide. A paid photo is laid over the default photo and
+// fades in once it has loaded, so the slot is never empty and never snaps
+// from one picture to another. A photo the browser already had (the usual
+// repeat visit) is shown at once, with no fade.
+.slider .container .slider__slot {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  overflow: hidden;
 }
 
-.slider .slider__ad {
-  animation: sliderAdIn 0.4s ease both;
+.slider .container .slider__ad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+
+  &.isLoaded {
+    opacity: 1;
+  }
+
+  &.isInstant {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,7 +134,23 @@
     transition: none;
   }
 
-  .slider .slider__ad {
-    animation: none;
+  .slider .container .slider__ad {
+    transition: none;
   }
+}
+
+// public/early-carousel.js sets data-hero-ad on <html> when a paid first photo
+// is remembered, so the default one isn't painted just to be replaced. The
+// slider clears the mark once the paid photo is up; this animation reveals the
+// default after four seconds regardless, so a missing script or a photo that
+// never loads can't leave the hero empty.
+@keyframes sliderHeroReveal {
+  to {
+    visibility: visible;
+  }
+}
+
+html[data-hero-ad] .slider .container .slider__slot:first-child picture img {
+  visibility: hidden;
+  animation: sliderHeroReveal 0s 4s forwards;
 }

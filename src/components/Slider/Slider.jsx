@@ -1,11 +1,13 @@
 // @ts-nocheck
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import "./Slider.scss";
 import { activateOnKey } from "../../lib/a11y";
 import { fetchCarouselSlides } from "../../api/advertisingApi";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { readCarouselCache, writeCarouselCache } from "../../lib/carouselCache";
+import { takeCarouselPrefetch } from "../../lib/carouselPrefetch";
 
 // Homepage hero. The hero-* images in public/img are 1600w and 800w WebP
 // with a 1600w JPEG fallback. Only the first slide loads up front (58KB
@@ -17,34 +19,90 @@ import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 // the prerendered page needs no rebuild when a month turns over.
 const SLIDES = [1, 2, 3, 4, 5];
 
+// useLayoutEffect on the server only logs a warning; it never runs there.
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** @param {Array<{ slot: number }>} slides */
+const bySlot = (slides) =>
+  Object.fromEntries(
+    slides
+      .filter((slide) => SLIDES.includes(slide.slot))
+      .map((slide) => [slide.slot, slide]),
+  );
+
 const Slider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   // slot number -> { url, alt } for each slot a live advertisement fills.
   const [ads, setAds] = useState({});
 
+  // slot -> true once that advertisement's photo has loaded. Until then the
+  // default photo stays on screen underneath, so the slot is never blank.
+  const [loadedAds, setLoadedAds] = useState({});
+  const [instantAds, setInstantAds] = useState({});
+  // True once the API has answered (or failed), so "no advertisement for the
+  // first slot" is a fact and not just "not here yet".
+  const [settled, setSettled] = useState(false);
+
+  // The prerendered page always carries the default photos. If this browser
+  // remembers what was live last time, put it in before the first paint, so a
+  // returning visitor doesn't see the default photo and then the paid one.
+  useBeforePaint(() => {
+    const remembered = readCarouselCache();
+    if (remembered?.length) setAds(bySlot(remembered));
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    fetchCarouselSlides().then((slides) => {
-      if (cancelled || !slides.length) return;
-      setAds(
-        Object.fromEntries(
-          slides
-            .filter((slide) => SLIDES.includes(slide.slot))
-            .map((slide) => [slide.slot, slide]),
-        ),
-      );
-    });
+    // Started before hydration when the page was opened on "/".
+    const request =
+      takeCarouselPrefetch() ?? fetchCarouselSlides({ throwOnFailure: true });
+    request
+      .then((slides) => {
+        // An answer, even "none are live", replaces what was remembered. A
+        // failed request leaves it alone: not knowing isn't "no ads".
+        writeCarouselCache(slides);
+        if (cancelled) return;
+        setAds(bySlot(slides));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setSettled(true);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const dropAd = (slot) =>
+  // public/early-carousel.js hides the default first photo (html[data-hero-ad])
+  // when a paid one is remembered. Show the default again only once the paid
+  // one is up, or it is known there isn't one; the stylesheet also reveals it
+  // after a few seconds on its own.
+  const firstAd = ads[SLIDES[0]];
+  const firstAdLoaded = Boolean(loadedAds[SLIDES[0]]);
+  useEffect(() => {
+    if (firstAdLoaded || (settled && !firstAd))
+      document.documentElement.removeAttribute("data-hero-ad");
+  }, [firstAdLoaded, firstAd, settled]);
+
+  const markLoaded = (slot, instant) => {
+    setLoadedAds((current) =>
+      current[slot] ? current : { ...current, [slot]: true },
+    );
+    if (instant)
+      setInstantAds((current) =>
+        current[slot] ? current : { ...current, [slot]: true },
+      );
+  };
+
+  const dropAd = (slot) => {
     setAds((current) =>
       Object.fromEntries(
         Object.entries(current).filter(([key]) => Number(key) !== slot),
       ),
     );
+    setLoadedAds((current) => ({ ...current, [slot]: false }));
+  };
 
   const prevSlide = () =>
     setCurrentSlide((prev) => (prev === 0 ? SLIDES.length - 1 : prev - 1));
@@ -54,38 +112,54 @@ const Slider = () => {
   return (
     <div className="slider">
       <div className={`container container--slide-${currentSlide}`}>
-        {SLIDES.map((n, i) =>
-          ads[n] ? (
-            <img
-              key={`ad-${ads[n].url}`}
-              className="slider__ad"
-              src={cloudinaryUrl(ads[n].url, 1600)}
-              srcSet={`${cloudinaryUrl(ads[n].url, 800)} 800w, ${cloudinaryUrl(ads[n].url, 1600)} 1600w`}
-              sizes="100vw"
-              alt={ads[n].alt || ""}
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding={i === 0 ? "sync" : "async"}
-              onError={() => dropAd(n)}
-            />
-          ) : (
-            <picture key={n}>
-              <source
-                type="image/webp"
-                srcSet={`/img/hero-${n}-800.webp 800w, /img/hero-${n}-1600.webp 1600w`}
-                sizes="100vw"
-              />
-              <img
-                src={`/img/hero-${n}-1600.jpg`}
-                alt=""
-                // Only the visible slide is worth the bandwidth up front;
-                // the rest are behind an arrow tap that may never come.
-                loading={i === 0 ? "eager" : "lazy"}
-                fetchpriority={i === 0 ? "high" : "low"}
-                decoding={i === 0 ? "sync" : "async"}
-              />
-            </picture>
-          ),
-        )}
+        {SLIDES.map((n, i) => {
+          const ad = ads[n];
+          // The first slide keeps its default photo under the advertisement
+          // for good; the others, off screen, swap it outright.
+          const showDefault = i === 0 || !ad;
+          return (
+            <div className="slider__slot" key={n}>
+              {showDefault && (
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcSet={`/img/hero-${n}-800.webp 800w, /img/hero-${n}-1600.webp 1600w`}
+                    sizes="100vw"
+                  />
+                  <img
+                    src={`/img/hero-${n}-1600.jpg`}
+                    alt=""
+                    // Only the visible slide is worth the bandwidth up front;
+                    // the rest are behind an arrow tap that may never come.
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchpriority={i === 0 ? "high" : "low"}
+                    decoding={i === 0 ? "sync" : "async"}
+                  />
+                </picture>
+              )}
+              {ad && (
+                <img
+                  key={`ad-${ad.url}`}
+                  className={`slider__ad${loadedAds[n] ? " isLoaded" : ""}${instantAds[n] ? " isInstant" : ""}`}
+                  src={cloudinaryUrl(ad.url, 1600)}
+                  srcSet={`${cloudinaryUrl(ad.url, 800)} 800w, ${cloudinaryUrl(ad.url, 1600)} 1600w`}
+                  sizes="100vw"
+                  alt={ad.alt || ""}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding={i === 0 ? "sync" : "async"}
+                  // Already in the browser's cache: it can show with the very
+                  // first paint, with no fade.
+                  ref={(el) => {
+                    if (!loadedAds[n] && el?.complete && el.naturalWidth > 0)
+                      markLoaded(n, true);
+                  }}
+                  onLoad={() => markLoaded(n, false)}
+                  onError={() => dropAd(n)}
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
       <div className="icons">
         <div

@@ -4,9 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Slider from "./Slider";
 import { fetchCarouselSlides } from "../../api/advertisingApi";
+import { startCarouselPrefetch } from "../../lib/carouselPrefetch";
 
 vi.mock("../../api/advertisingApi", () => ({ fetchCarouselSlides: vi.fn() }));
-beforeEach(() => vi.mocked(fetchCarouselSlides).mockResolvedValue([]));
+beforeEach(() => {
+  // The slider remembers the last answer in localStorage.
+  vi.mocked(fetchCarouselSlides).mockClear();
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-hero-ad");
+  vi.mocked(fetchCarouselSlides).mockResolvedValue([]);
+});
 
 /** @param {HTMLElement} root */
 const track = (root) =>
@@ -101,6 +108,143 @@ describe("Slider", () => {
       expect(container.querySelectorAll("img")[0]).toHaveAttribute(
         "src",
         "/img/hero-1-1600.jpg",
+      );
+    });
+
+    it("shows the remembered advertisement before the API has answered", async () => {
+      localStorage.setItem(
+        "wrhse_carousel",
+        JSON.stringify({ at: Date.now(), slides: [ad(1, "Remembered")] }),
+      );
+      // The request never settles: only the remembered answer can be on screen.
+      vi.mocked(fetchCarouselSlides).mockReturnValue(new Promise(() => {}));
+      const { container } = render(<Slider />);
+
+      const shown = container.querySelector("img.slider__ad");
+      expect(shown).toHaveAttribute("alt", "Remembered");
+    });
+
+    it("keeps the default photo under the first slot's advertisement", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(1)]);
+      const { container } = render(<Slider />);
+      await waitFor(() =>
+        expect(container.querySelector("img.slider__ad")).not.toBeNull(),
+      );
+      const firstSlot = container.querySelector(".slider__slot");
+      expect(firstSlot.querySelector("img.slider__ad")).not.toBeNull();
+      expect(firstSlot.querySelector("picture img")).toHaveAttribute(
+        "src",
+        "/img/hero-1-1600.jpg",
+      );
+    });
+
+    it("fades the photo in once it has loaded", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(1)]);
+      const { container } = render(<Slider />);
+      const img = await waitFor(() => {
+        const found = container.querySelector("img.slider__ad");
+        expect(found).not.toBeNull();
+        return found;
+      });
+      expect(img).not.toHaveClass("isLoaded");
+      fireEvent.load(img);
+      await waitFor(() => expect(img).toHaveClass("isLoaded"));
+      expect(img).not.toHaveClass("isInstant");
+    });
+
+    it("remembers each answer, including that none are live", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(2)]);
+      render(<Slider />);
+      await waitFor(() =>
+        expect(
+          JSON.parse(localStorage.getItem("wrhse_carousel")).slides,
+        ).toHaveLength(1),
+      );
+
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([]);
+      render(<Slider />);
+      await waitFor(() =>
+        expect(
+          JSON.parse(localStorage.getItem("wrhse_carousel")).slides,
+        ).toHaveLength(0),
+      );
+    });
+
+    it("does not treat a failed request as 'no advertisements'", async () => {
+      localStorage.setItem(
+        "wrhse_carousel",
+        JSON.stringify({ at: Date.now(), slides: [ad(1)] }),
+      );
+      vi.mocked(fetchCarouselSlides).mockRejectedValue(new Error("offline"));
+      const { container } = render(<Slider />);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(container.querySelector("img.slider__ad")).not.toBeNull();
+      expect(
+        JSON.parse(localStorage.getItem("wrhse_carousel")).slides,
+      ).toHaveLength(1);
+    });
+
+    it("takes over the request the page started before hydration instead of sending a second", async () => {
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(2)]);
+      startCarouselPrefetch();
+      const { container } = render(<Slider />);
+      await waitFor(() =>
+        expect(container.querySelector("img.slider__ad")).not.toBeNull(),
+      );
+      expect(fetchCarouselSlides).toHaveBeenCalledTimes(1);
+    });
+
+    it("brings the default first photo back when the API says no ad is live", async () => {
+      document.documentElement.setAttribute("data-hero-ad", "1");
+      localStorage.setItem(
+        "wrhse_carousel",
+        JSON.stringify({ at: Date.now(), slides: [ad(1)] }),
+      );
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([]);
+      render(<Slider />);
+
+      await waitFor(() =>
+        expect(document.documentElement).not.toHaveAttribute("data-hero-ad"),
+      );
+    });
+
+    it("shows a photo the browser already has at once, without looping on renders", async () => {
+      // jsdom never loads images, so say this one is already complete: the
+      // ref callback then reports it loaded on every commit, which must settle.
+      const complete = vi
+        .spyOn(HTMLImageElement.prototype, "complete", "get")
+        .mockReturnValue(true);
+      const width = vi
+        .spyOn(HTMLImageElement.prototype, "naturalWidth", "get")
+        .mockReturnValue(1600);
+      localStorage.setItem(
+        "wrhse_carousel",
+        JSON.stringify({ at: Date.now(), slides: [ad(1)] }),
+      );
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(1)]);
+      const { container } = render(<Slider />);
+      const img = container.querySelector("img.slider__ad");
+      await waitFor(() => expect(img).toHaveClass("isLoaded", "isInstant"));
+      complete.mockRestore();
+      width.mockRestore();
+    });
+
+    it("keeps the default hidden until the remembered photo has loaded", async () => {
+      document.documentElement.setAttribute("data-hero-ad", "1");
+      localStorage.setItem(
+        "wrhse_carousel",
+        JSON.stringify({ at: Date.now(), slides: [ad(1)] }),
+      );
+      vi.mocked(fetchCarouselSlides).mockResolvedValue([ad(1)]);
+      const { container } = render(<Slider />);
+      const img = container.querySelector("img.slider__ad");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(document.documentElement).toHaveAttribute("data-hero-ad", "1");
+
+      fireEvent.load(img);
+      await waitFor(() =>
+        expect(document.documentElement).not.toHaveAttribute("data-hero-ad"),
       );
     });
 

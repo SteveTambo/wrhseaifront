@@ -15,8 +15,8 @@ export const SECURITY_HEADERS = {
   "Content-Security-Policy": [
     "default-src 'self'",
     "img-src 'self' data: blob: https:",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     // upload-widget.cloudinary.com: the upload widget script (UploadWidget).
     "script-src 'self' https://upload-widget.cloudinary.com https://static.cloudflareinsights.com",
     "frame-src https://upload-widget.cloudinary.com",

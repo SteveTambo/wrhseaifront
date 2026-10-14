@@ -35,6 +35,19 @@ export async function fetchMyProducts(params?: ProductPageParams) {
   return parseList(data, merchantProductSchema);
 }
 
+// Products the merchant archived (DELETE /products/:id), newest first.
+export async function fetchArchivedProducts() {
+  const { data } = await writeClient.get("/products/mine", {
+    ...withAccount,
+    params: { archived: "true" },
+  });
+  return parseList(data, merchantProductSchema);
+}
+
+export async function restoreProduct(id: Identifier) {
+  await writeClient.post(`/products/${id}/restore`, {}, withAccount);
+}
+
 export async function fetchSharedProducts(params?: ProductPageParams) {
   const { data } = await writeClient.get(
     "/products/shared",

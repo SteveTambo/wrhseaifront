@@ -9,7 +9,7 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 
-// 2x the 200px display width for high-DPI screens.
+// At least 2x the 198px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
 
 const Card = ({ item, storeName, shareToken }) => {
@@ -53,8 +53,8 @@ const Card = ({ item, storeName, shareToken }) => {
             alt=""
             className="mainImg"
             loading="lazy"
-            width={200}
-            height={400}
+            width={198}
+            height={398}
           />
           {secondaryImage && (
             <img
@@ -62,8 +62,8 @@ const Card = ({ item, storeName, shareToken }) => {
               alt=""
               className="secondImg"
               loading="lazy"
-              width={200}
-              height={400}
+              width={198}
+              height={398}
             />
           )}
         </div>

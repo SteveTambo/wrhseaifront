@@ -1814,6 +1814,14 @@ bottom border (the generic list rule used to remove it from the last row).
   header, flush against the edge). A merchant panel that does something
   irreversible (cancelling a screening) is a styled danger panel with a
   confirmation dialog, not bare form controls.
+- **Size budgets measure what a visitor pays.** `scripts/bundle-budget.mjs`
+  (run by `npm run check:bundle`, which `build:deploy` ends with) limits the
+  stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
+  40 KB today), each route's stylesheet to 15 KB gzipped (about 8 KB for the
+  largest), the JavaScript total to 3.8 MB and the largest chunk to 550 KB. A
+  total of raw CSS across all routes used to be the gate; it blocked a deploy
+  over harmless growth in pages most visitors never open, so it was replaced.
+  Raise a limit with a written reason, as the JS one was for the EVM chunk.
 
 #### Configuration
 

@@ -21,6 +21,7 @@ import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
+import { AREA_SCENES } from "./areaScenes";
 
 // Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
@@ -157,7 +158,7 @@ const Area = () => {
     <div className="areaPage">
       <h1 className="areaPageTitle">{area?.name || slug}</h1>
 
-      <div className="areaHero">
+      <div className="areaHero" style={AREA_SCENES[slug]}>
         <section className="areaStores">
           <div className="areaSectionHead">
             <h2>Stores</h2>

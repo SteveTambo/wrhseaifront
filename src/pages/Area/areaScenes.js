@@ -4,6 +4,11 @@
 // and an optional texture drawn over the ledge. Nothing here adds to the
 // stylesheet, and an area with no entry keeps the default shelf.
 
+/**
+ * @param {string} name SVG file name in public/img/area
+ * @param {string[]} colors the nine --color-shelf-* values, in the order below
+ * @param {[string, string]} [ledge] a ledge texture and its background-size
+ */
 const scene = (name, colors, ledge) => ({
   "--area-scene": `url(/img/area/${name}.svg)`,
   "--area-scene-size": "auto 100%",

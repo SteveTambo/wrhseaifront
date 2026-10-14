@@ -222,4 +222,29 @@ describe("cartReducer", () => {
     );
     expect(state.products).toEqual([{ ...baseItem, id: "p2", quantity: 3 }]);
   });
+
+  it("replaces the seats of a reserved-seating item instead of adding to them", () => {
+    const item = {
+      id: 9,
+      title: "Film",
+      price: 5,
+      admissionKind: "CINEMA",
+      cinema: { id: "s1" },
+      tenantSlug: "cine",
+    };
+    let state = cartReducer(
+      undefined,
+      addToCart({ ...item, seatIds: ["A1", "A2"], quantity: 2 }),
+    );
+    state = cartReducer(
+      state,
+      addToCart({ ...item, seatIds: ["B4"], quantity: 1 }),
+    );
+    expect(state.products).toHaveLength(1);
+    expect(state.products[0].seatIds).toEqual(["B4"]);
+    expect(state.products[0].quantity).toBe(1);
+
+    state = cartReducer(state, updateQuantity({ id: 9, quantity: 5 }));
+    expect(state.products[0].quantity).toBe(1);
+  });
 });

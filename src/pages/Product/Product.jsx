@@ -9,6 +9,8 @@ import RemoveIcon from "@mui/icons-material/Remove";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
+import SeatPicker from "../../components/SeatPicker/SeatPicker";
+import { isValidSeating } from "../../lib/cinemaSeats";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -47,6 +49,7 @@ const Product = () => {
   const shareToken = searchParams.get("store");
   const [selectedImg, setSelectedImg] = React.useState("img");
   const [qty, setQty] = React.useState(1);
+  const [seatIds, setSeatIds] = React.useState([]);
   const [showReportModal, setShowReportModal] = React.useState(false);
   const [pendingCartProduct, setPendingCartProduct] = React.useState(null);
 
@@ -132,7 +135,23 @@ const Product = () => {
   // covers the id param changing while this component stays mounted).
   React.useEffect(() => {
     setQty(1);
+    setSeatIds([]);
   }, [data?.id]);
+
+  // A reserved-seating screening sells the seats picked, not a quantity.
+  const seating = isValidSeating(data?.cinemaScreening?.seating)
+    ? data.cinemaScreening.seating
+    : null;
+  const takenSeats = data?.cinemaScreening?.takenSeats;
+  // Seats someone else took since this page loaded drop out of the selection.
+  React.useEffect(() => {
+    if (!takenSeats?.length) return;
+    setSeatIds((current) =>
+      current.some((id) => takenSeats.includes(id))
+        ? current.filter((id) => !takenSeats.includes(id))
+        : current,
+    );
+  }, [takenSeats]);
 
   const maxQty = data?.quantity > 0 ? data.quantity : 1;
   React.useEffect(() => {
@@ -267,7 +286,8 @@ const Product = () => {
       : ["unassigned"],
     areaSlugs: [...new Set(productAreaSlugs)],
     foodAreaId,
-    quantity: Math.min(qty, maxQty),
+    ...(seating ? { seatIds } : {}),
+    quantity: seating ? seatIds.length : Math.min(qty, maxQty),
     acceptedPaymentMethods: data.acceptedPaymentMethods,
   });
 
@@ -281,6 +301,7 @@ const Product = () => {
       resetForFood ? "info" : "success",
     );
     setQty(1);
+    setSeatIds([]);
   };
 
   const handleAddToCart = () => {
@@ -289,6 +310,11 @@ const Product = () => {
         "Product area details are still loading. Try again shortly.",
         "error",
       );
+      return;
+    }
+
+    if (seating && seatIds.length === 0) {
+      showToast("Pick your seats first.", "info");
       return;
     }
 
@@ -437,9 +463,18 @@ const Product = () => {
               <span className="price">${formatUsdc(data?.price)} USDC</span>
               <p>{data?.description}</p>
 
+              {seating && hasActionBar && (
+                <SeatPicker
+                  seating={seating}
+                  taken={takenSeats}
+                  selected={seatIds}
+                  onChange={setSeatIds}
+                />
+              )}
+
               {hasActionBar ? (
                 <div className="addRow productActionBar" ref={actionBarRef}>
-                  <div className="qtyStepper">
+                  <div className="qtyStepper" hidden={Boolean(seating)}>
                     <button
                       type="button"
                       onClick={decrementQty}
@@ -461,7 +496,9 @@ const Product = () => {
                   <button
                     className="add"
                     onClick={handleAddToCart}
-                    disabled={!areaMetadataReady}
+                    disabled={
+                      !areaMetadataReady || (seating && seatIds.length === 0)
+                    }
                   >
                     <AddShoppingCartIcon fontSize="small" /> Add to cart
                   </button>

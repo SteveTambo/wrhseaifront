@@ -1,3 +1,6 @@
+import { seatingFromInput, seatingCapacity } from "./cinemaSeats";
+import type { CinemaSeating } from "./cinemaSeats";
+
 export type CinemaDetails = {
   id?: string;
   movieTitle?: string;
@@ -10,6 +13,10 @@ export type CinemaDetails = {
   admissionOpensAt?: string;
   admissionClosesAt?: string;
   capacity?: number | string;
+  // Present when the screening sells named seats (see cinemaSeats.ts).
+  seating?: CinemaSeating | null;
+  // Seats already sold or held by someone else, from the API.
+  takenSeats?: string[];
 };
 const timeFields = [
   "startsAt",
@@ -18,7 +25,13 @@ const timeFields = [
   "admissionOpensAt",
   "admissionClosesAt",
 ] as const;
-export type CinemaForm = Required<Omit<CinemaDetails, "id">> & { id?: string };
+export type SeatingForm = {
+  rows: number | string;
+  seatsPerRow: number | string;
+};
+export type CinemaForm = Required<
+  Omit<CinemaDetails, "id" | "seating" | "takenSeats">
+> & { id?: string; seating: SeatingForm | null };
 
 export const isAdmission = (item: unknown) => {
   if (!item || typeof item !== "object") return false;
@@ -82,13 +95,17 @@ export function screeningInput(cinema: CinemaDetails = {}): CinemaForm {
     venueAddress = "",
     timezone = "Africa/Nairobi",
     capacity = "",
+    seating = null,
   } = cinema;
   const input: CinemaForm = {
     movieTitle,
     auditorium,
     venueAddress,
     timezone,
-    capacity,
+    capacity: seating ? seatingCapacity(seating) : capacity,
+    seating: seating
+      ? { rows: seating.rows, seatsPerRow: seating.seatsPerRow }
+      : null,
     startsAt: "",
     endsAt: "",
     salesCloseAt: "",
@@ -120,7 +137,14 @@ export function screeningInput(cinema: CinemaDetails = {}): CinemaForm {
 }
 
 export function screeningPayload(input: CinemaForm) {
-  const result = { ...input, capacity: Number(input.capacity) };
+  const { seating: seatingInput, ...rest } = input;
+  const seating = seatingInput ? seatingFromInput(seatingInput) : null;
+  // General-admission screenings send no `seating` key at all.
+  const result = {
+    ...rest,
+    ...(seating ? { seating } : {}),
+    capacity: seating ? seatingCapacity(seating) : Number(input.capacity),
+  };
   for (const key of timeFields)
     result[key] = screeningInstant(input[key], input.timezone);
   if (

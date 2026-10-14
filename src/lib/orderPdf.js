@@ -387,6 +387,7 @@ export async function buildTicketsPdf(order) {
           screeningLabel(cinema) + " · " + cinema.timezone,
           cinema.auditorium,
           cinema.venueAddress,
+          ...(t.seat ? [`Seat ${t.seat}`] : []),
         ].join("\n"),
         W - 20,
       );

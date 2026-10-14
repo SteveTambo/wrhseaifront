@@ -22,7 +22,10 @@ export default function CinemaScreening({
         {!compact && ` · ${cinema.venueAddress}`}
       </p>
       {!compact && (
-        <p>General admission. Snacks and drinks are purchased separately.</p>
+        <p>
+          {cinema.seating ? "Reserved seating" : "General admission"}. Snacks
+          and drinks are purchased separately.
+        </p>
       )}
     </div>
   );

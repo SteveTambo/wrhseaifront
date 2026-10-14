@@ -239,6 +239,8 @@ const TicketsList = () => {
       const data = err?.response?.data;
       if (status === 409 && data?.code?.startsWith("CINEMA_")) {
         setResult({ kind: "error", message: data.message });
+      } else if (status === 409 && data?.code === "ORDER_REFUNDED") {
+        setResult({ kind: "error", message: data.message });
       } else if (status === 409) {
         setResult({ kind: "used", message: data?.message, ticket: data?.data });
         load();
@@ -279,6 +281,15 @@ const TicketsList = () => {
         const ticket = await fetchTicketByCode(code);
         if (String(ticket.productId) !== String(eventFilter)) {
           setChecking(false);
+          if (ticket.admissionKind === "CINEMA" || ticket.cinema) {
+            setResult({
+              kind: "error",
+              message:
+                "This ticket is for a different screening. Select its screening before scanning again.",
+              ticket,
+            });
+            return;
+          }
           setEventMismatch({ code, ticket });
           return;
         }
@@ -688,7 +699,7 @@ const TicketsList = () => {
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL" || eventFilter !== "ALL"
             ? "No tickets match this view."
-            : "No tickets yet. They're created automatically when someone buys an event listing."}
+            : "No tickets yet. They're created automatically when someone buys an event ticket or screening."}
         </p>
       ) : (
         <div

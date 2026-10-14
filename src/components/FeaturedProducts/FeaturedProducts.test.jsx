@@ -28,6 +28,11 @@ describe("FeaturedProducts specialty placeholders", () => {
       slug: "food",
       illustrations: ["burger", "drink", "fries", "wrap"],
     },
+    {
+      name: "Cinema",
+      slug: "cinema",
+      illustrations: ["ticket", "popcorn", "clapper", "reel"],
+    },
   ])(
     "uses $name artwork when its product row is empty",
     ({ name, slug, illustrations }) => {

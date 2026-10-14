@@ -34,6 +34,8 @@ const Card = ({ item, storeName, shareToken }) => {
             <span className={`stageBadge stageBadge--${item.eventStage}`}>
               {stageLabel}
             </span>
+          ) : item.admissionKind === "CINEMA" ? (
+            <span className="stageBadge stageBadge--cinema">Screening</span>
           ) : (
             item.isNew && <span>New Season</span>
           )}

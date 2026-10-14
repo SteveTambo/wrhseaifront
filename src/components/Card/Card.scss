@@ -88,6 +88,11 @@
     .stageBadge--early_bird {
       background: var(--color-success);
     }
+    .stageBadge--cinema {
+      background: var(--color-cinema-black);
+      color: var(--color-cinema-violet);
+      border: 1px solid var(--color-cinema-purple);
+    }
     .stageBadge--sold_out {
       background: var(--color-ink);
       color: var(--color-paper);
@@ -465,6 +470,197 @@
       stroke: var(--food-ink);
       stroke-linejoin: round;
       stroke-width: 2;
+    }
+  }
+}
+
+// Cinema: black poster cards with purple light, so the row is unmistakably
+// not Beauty (pink) or Food (green).
+.cardPlaceholder--cinema {
+  .cardPlaceholderImage {
+    border-color: var(--color-cinema-purple);
+    background: radial-gradient(
+      circle at 50% 42%,
+      var(--color-cinema-night) 0,
+      var(--color-cinema-black) 72%
+    );
+  }
+
+  .cardPlaceholderMark,
+  .cardPlaceholderNumber {
+    z-index: 1;
+    color: var(--color-cinema-violet);
+  }
+
+  .storeLabel,
+  .cardPlaceholderMeta span:last-child {
+    color: var(--color-cinema-purple);
+  }
+
+  .cardPlaceholderArt {
+    --cin-black: var(--color-cinema-black);
+    --cin-night: var(--color-cinema-night);
+    --cin-deep: var(--color-cinema-deep);
+    --cin-purple: var(--color-cinema-purple);
+    --cin-violet: var(--color-cinema-violet);
+    --cin-tint: var(--color-cinema-tint);
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    .cinemaBeam {
+      fill: color-mix(in srgb, var(--cin-violet) 14%, transparent);
+    }
+
+    .cinemaFilm rect {
+      fill: color-mix(in srgb, var(--cin-purple) 55%, transparent);
+    }
+
+    .artHalo {
+      fill: color-mix(in srgb, var(--cin-purple) 38%, transparent);
+    }
+
+    .artShadow {
+      fill: color-mix(in srgb, var(--cin-black) 70%, transparent);
+    }
+
+    .artSparkle {
+      fill: none;
+      stroke: var(--cin-violet);
+      stroke-linecap: round;
+      stroke-width: 2.5;
+    }
+
+    .artBubble {
+      fill: var(--cin-violet);
+      stroke: var(--cin-purple);
+      stroke-width: 2;
+    }
+
+    .cinemaTicket {
+      fill: var(--cin-purple);
+      stroke: var(--cin-violet);
+      stroke-width: 3;
+    }
+
+    .cinemaPerf {
+      fill: none;
+      stroke: var(--cin-tint);
+      stroke-dasharray: 4 5;
+      stroke-linecap: round;
+      stroke-width: 2.5;
+    }
+
+    .cinemaStar {
+      fill: var(--cin-black);
+      stroke: var(--cin-violet);
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .popKernel {
+      fill: var(--cin-tint);
+      stroke: var(--cin-violet);
+      stroke-width: 3;
+    }
+
+    .popBucket {
+      fill: var(--cin-tint);
+    }
+
+    .popStripe {
+      fill: var(--cin-purple);
+    }
+
+    .popOutline {
+      fill: none;
+      stroke: var(--cin-violet);
+      stroke-linejoin: round;
+      stroke-width: 3;
+    }
+
+    .cinemaPlate {
+      fill: var(--cin-black);
+      stroke: var(--cin-violet);
+      stroke-width: 2;
+    }
+
+    .clapBody {
+      fill: var(--cin-black);
+      stroke: var(--cin-violet);
+      stroke-width: 3;
+    }
+
+    .clapBar {
+      fill: var(--cin-night);
+      stroke: var(--cin-violet);
+      stroke-linejoin: round;
+      stroke-width: 3;
+    }
+
+    .clapStripe {
+      fill: var(--cin-purple);
+    }
+
+    .reelDisc {
+      fill: var(--cin-purple);
+      stroke: var(--cin-violet);
+      stroke-width: 4;
+    }
+
+    .reelRing {
+      fill: none;
+      stroke: var(--cin-black);
+      stroke-width: 3;
+    }
+
+    .reelHole {
+      fill: var(--cin-black);
+      stroke: var(--cin-violet);
+      stroke-width: 2;
+    }
+
+    .reelHub {
+      fill: var(--cin-black);
+      stroke: var(--cin-tint);
+      stroke-width: 3;
+    }
+
+    .reelStrip {
+      fill: var(--cin-night);
+      stroke: var(--cin-violet);
+      stroke-linejoin: round;
+      stroke-width: 3;
+    }
+
+    .reelStripHole {
+      fill: var(--cin-violet);
+    }
+
+    .artLabel,
+    .artSubLabel {
+      fill: var(--cin-tint);
+      font-family: inherit;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .artLabel {
+      font-size: 13px;
+      letter-spacing: 1.6px;
+    }
+
+    .artSubLabel {
+      font-size: 7px;
+      letter-spacing: 1.2px;
+    }
+
+    // The popcorn and clapper labels sit on dark plates: keep them readable.
+    .cinemaPlate + .artLabel {
+      font-size: 8px;
+      letter-spacing: 1px;
     }
   }
 }

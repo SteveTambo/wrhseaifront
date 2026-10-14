@@ -160,7 +160,7 @@ function TicketGraphic() {
       className="wiwTicketSvg"
       viewBox="0 0 300 420"
       role="img"
-      aria-label="An example WRHSE admission ticket: a black ADMIT ONE header above the event name, the ticket holder, a QR code, and the ticket code printed underneath."
+      aria-label="An example WRHSE admission ticket: a black EVENT ADMIT ONE header with a red rule above the event name, the ticket holder, a QR code in a red frame, and the ticket code printed underneath."
     >
       <rect width="300" height="420" rx="10" fill="var(--color-paper)" />
 
@@ -169,6 +169,8 @@ function TicketGraphic() {
         d="M0 10a10 10 0 0 1 10-10h280a10 10 0 0 1 10 10v46H0z"
         fill="#0a0a0a"
       />
+      {/* Events are red and black; cinema tickets are purple and black. */}
+      <rect y="56" width="300" height="4" fill="var(--color-primary)" />
       <text
         x="22"
         y="36"
@@ -182,16 +184,22 @@ function TicketGraphic() {
       <text
         x="278"
         y="34"
-        fill="var(--color-paper)"
+        fill="var(--color-profile-tone-69)"
         fontSize="10.5"
         fontWeight="700"
         textAnchor="end"
       >
-        ADMIT ONE
+        EVENT · ADMIT ONE
       </text>
 
       {/* Event + holder */}
-      <text x="22" y="92" fill="#0a0a0a" fontSize="15" fontWeight="800">
+      <text
+        x="22"
+        y="92"
+        fill="var(--color-profile-tone-70)"
+        fontSize="15"
+        fontWeight="800"
+      >
         Habix WRHSE Giveaway
       </text>
       <text x="22" y="119" fill="#8a8a8a" fontSize="10.5">
@@ -206,6 +214,16 @@ function TicketGraphic() {
 
       {/* QR code, 25 modules at 6px, centred */}
       <g transform="translate(75 176)">
+        <rect
+          x="-9"
+          y="-9"
+          width="168"
+          height="168"
+          rx="6"
+          fill="none"
+          stroke="var(--color-primary)"
+          strokeWidth="2.5"
+        />
         <rect
           x="-6"
           y="-6"

@@ -309,6 +309,29 @@
   }
 }
 
+// Cinema: lavender light with black and purple accents, apart from Beauty's
+// pink and Food's green.
+.featuredProducts--cinema {
+  --spotlight-accent: var(--color-cinema-deep);
+  --spotlight-glow: var(--color-cinema-wash);
+  border-color: var(--color-cinema-border);
+  border-top: 4px solid var(--color-cinema-black);
+  background: linear-gradient(
+    120deg,
+    var(--color-cinema-tint),
+    var(--color-cinema-wash) 58%,
+    var(--color-cinema-border)
+  );
+
+  .top p {
+    color: var(--color-ink-muted);
+  }
+
+  .featuredEyebrow {
+    color: var(--color-cinema-purple);
+  }
+}
+
 @media (max-width: 1024px) {
   .featuredProducts--spotlight {
     margin: 60px 40px;

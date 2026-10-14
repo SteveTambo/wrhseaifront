@@ -283,4 +283,16 @@
   --z-modal: 1300;
   --z-toast: 1400;
   --z-tooltip: 1500;
+
+  // Cinema: purple and black, so screenings and their tickets read as their
+  // own thing next to Beauty (pink) and Food (green). lib/orderPdf.js carries
+  // the same palette as RGB for the printed ticket.
+  --color-cinema-black: #0b0713;
+  --color-cinema-night: #1a0f33;
+  --color-cinema-deep: #3a1780;
+  --color-cinema-purple: #6c3ce9;
+  --color-cinema-violet: #a67bff;
+  --color-cinema-tint: #f1ebff;
+  --color-cinema-wash: #e3d7ff;
+  --color-cinema-border: #cdbbff;
 }

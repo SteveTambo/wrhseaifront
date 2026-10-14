@@ -39,8 +39,15 @@ vi.mock("jspdf", () => {
     }
     setFontSize() {}
     setTextColor() {}
-    setFillColor() {}
+    setFillColor(...rgb) {
+      (this.fills ??= []).push(rgb.join(","));
+    }
+    setDrawColor(...rgb) {
+      (this.draws ??= []).push(rgb.join(","));
+    }
+    setLineWidth() {}
     rect() {}
+    roundedRect() {}
     line() {}
   }
   return { default: FakePdf };
@@ -53,6 +60,8 @@ vi.mock("qrcode", () => ({ default: qr, ...qr }));
 import {
   buildReceiptPdf,
   buildTicketsPdf,
+  CINEMA_PDF_COLORS,
+  EVENT_PDF_COLORS,
   isStaleBuildError,
   loadLogoDataUrl,
 } from "./orderPdf";
@@ -197,6 +206,91 @@ describe("buildTicketsPdf", () => {
       "https://www.wrhse.top/verify/TKT-9?date=",
       expect.any(Object),
     );
+  });
+});
+
+describe("buildTicketsPdf: cinema tickets", () => {
+  const PURPLE = CINEMA_PDF_COLORS.accent.join(",");
+  const BLACK = CINEMA_PDF_COLORS.black.join(",");
+  const RED = EVENT_PDF_COLORS.accent.join(",");
+  const cinema = {
+    movieTitle: "Midnight Reel",
+    auditorium: "Screen 2",
+    venueAddress: "Kenyatta Avenue",
+    timezone: "Africa/Nairobi",
+    startsAt: "2030-01-01T16:30:00Z",
+  };
+  const cinemaOrder = () => ({
+    orderId: "ord_9",
+    date: "2026-10-02T09:00:00Z",
+    customer: { name: "Ada" },
+    paymentMethod: "USDC",
+    totals: { total: 8 },
+    items: [{ title: "Midnight Reel", cinema }],
+    tickets: [
+      {
+        code: "CIN-1",
+        productTitle: "Midnight Reel",
+        admissionKind: "CINEMA",
+        cinema,
+      },
+    ],
+    store: { name: "Reel House" },
+  });
+
+  it("is purple and black, with the screening details on the ticket", async () => {
+    const { doc } = await buildTicketsPdf(cinemaOrder());
+
+    expect(doc.fills).toContain(BLACK);
+    expect(doc.fills).toContain(PURPLE);
+    expect(doc.draws).toContain(PURPLE);
+    expect(doc.pages[0]).toContain("CINEMA  ·  ADMIT ONE");
+    expect(allText(doc)).toContain("Midnight Reel");
+    expect(allText(doc)).toContain("Screen 2");
+  });
+
+  it("is not drawn in the event colours", async () => {
+    const { doc } = await buildTicketsPdf(cinemaOrder());
+    expect(doc.fills).not.toContain(RED);
+    expect(doc.draws).not.toContain(RED);
+  });
+});
+
+describe("buildTicketsPdf: event tickets", () => {
+  const PURPLE = CINEMA_PDF_COLORS.accent.join(",");
+  const RED = EVENT_PDF_COLORS.accent.join(",");
+  const BLACK = EVENT_PDF_COLORS.black.join(",");
+  const eventOrder = () => ({
+    orderId: "ord_7",
+    date: "2026-10-02T09:00:00Z",
+    customer: { name: "Ada" },
+    paymentMethod: "USDC",
+    totals: { total: 20 },
+    items: [{ title: "Gate pass", eventStage: "early_bird" }],
+    tickets: [{ code: "TKT-1", productTitle: "Gate pass" }],
+    store: { name: "VIPWC" },
+  });
+
+  it("uses the cinema layout in red and black", async () => {
+    const { doc } = await buildTicketsPdf(eventOrder());
+
+    expect(doc.fills).toContain(BLACK);
+    expect(doc.fills).toContain(RED);
+    expect(doc.draws).toContain(RED);
+    expect(doc.pages[0]).toContain("EVENT  ·  ADMIT ONE");
+  });
+
+  it("never uses the cinema purple", async () => {
+    const { doc } = await buildTicketsPdf(eventOrder());
+    expect(doc.fills).not.toContain(PURPLE);
+    expect(doc.draws).not.toContain(PURPLE);
+  });
+
+  it("keeps the stage, organiser and code on the ticket", async () => {
+    const { doc } = await buildTicketsPdf(eventOrder());
+    expect(doc.pages[0]).toContain("Ticket stage: Early bird");
+    expect(doc.pages[0]).toContain("VIPWC");
+    expect(doc.pages[0]).toContain("TKT-1");
   });
 });
 

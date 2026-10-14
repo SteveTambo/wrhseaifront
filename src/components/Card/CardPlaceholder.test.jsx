@@ -18,6 +18,12 @@ describe("CardPlaceholder", () => {
       title: "Food stalls are coming soon",
       accessibleName: "Illustration of burger from a food stall",
     },
+    {
+      theme: "cinema",
+      illustration: "ticket",
+      title: "Tonight's screenings, soon",
+      accessibleName: "Illustration of a cinema ticket",
+    },
   ])(
     "shows $theme artwork and copy",
     ({ theme, illustration, title, accessibleName }) => {
@@ -31,6 +37,29 @@ describe("CardPlaceholder", () => {
       expect(screen.getByText("SOON")).toBeInTheDocument();
     },
   );
+
+  it("cycles the four cinema illustrations: ticket, popcorn, clapper and reel", () => {
+    const names = [0, 1, 2, 3, 4].map((index) => {
+      const { container, unmount } = render(
+        <CardPlaceholder theme="cinema" category="Cinema" index={index} />,
+      );
+      const name = container
+        .querySelector("svg")
+        .getAttribute("data-illustration");
+      unmount();
+      return name;
+    });
+    expect(names).toEqual(["ticket", "popcorn", "clapper", "reel", "ticket"]);
+  });
+
+  it("styles the cinema card with its own class, apart from beauty and food", () => {
+    const { container } = render(
+      <CardPlaceholder theme="cinema" category="Cinema" />,
+    );
+    expect(container.firstChild).toHaveClass("cardPlaceholder--cinema");
+    expect(container.firstChild).not.toHaveClass("cardPlaceholder--beauty");
+    expect(container.firstChild).not.toHaveClass("cardPlaceholder--food");
+  });
 
   it("keeps the generic placeholder for other product rows", () => {
     render(<CardPlaceholder category="Events" />);

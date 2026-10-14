@@ -31,6 +31,24 @@ const THEMED_PLACEHOLDERS = {
     details: ["Fresh picks", "Drinks", "Street food", "Made nearby"],
     illustrations: ["burger", "drink", "fries", "wrap"],
   },
+  cinema: {
+    label: "CINEMA",
+    collection: "MOVIES & SCREENINGS",
+    titles: [
+      "Tonight's screenings, soon",
+      "Movie nights are on the way",
+      "Grab your tickets, soon",
+      "More to watch, coming soon",
+    ],
+    details: ["Now showing", "Late show", "Matinee", "Premieres"],
+    illustrations: ["ticket", "popcorn", "clapper", "reel"],
+  },
+};
+
+const ART_LABELS = {
+  beauty: (item) => `Illustration of a ${item} beauty product`,
+  food: (item) => `Illustration of ${item} from a food stall`,
+  cinema: (item) => `Illustration of a cinema ${item}`,
 };
 
 function PlaceholderArtwork({ theme, index }) {
@@ -44,13 +62,24 @@ function PlaceholderArtwork({ theme, index }) {
       className={`cardPlaceholderArt cardPlaceholderArt--${theme}`}
       viewBox="0 0 240 280"
       role="img"
-      aria-label={
-        theme === "beauty"
-          ? `Illustration of a ${item} beauty product`
-          : `Illustration of ${item} from a food stall`
-      }
+      aria-label={ART_LABELS[theme](item)}
       data-illustration={item}
     >
+      {theme === "cinema" && (
+        <>
+          {/* A projector beam from the top edge, and film-strip holes down
+              both sides. */}
+          <path className="cinemaBeam" d="M104 0h32l78 238H26z" />
+          <g className="cinemaFilm">
+            {Array.from({ length: 10 }, (_, row) => (
+              <g key={row}>
+                <rect x="7" y={22 + row * 25} width="8" height="13" rx="2" />
+                <rect x="225" y={22 + row * 25} width="8" height="13" rx="2" />
+              </g>
+            ))}
+          </g>
+        </>
+      )}
       <ellipse className="artShadow" cx="120" cy="234" rx="76" ry="13" />
       <circle className="artHalo" cx="120" cy="142" r="91" />
       <path className="artSparkle" d="M47 92v18m-9-9h18m124 54v14m-7-7h14" />
@@ -254,6 +283,123 @@ function PlaceholderArtwork({ theme, index }) {
             d="M70 157h101l-12 54a13 13 0 0 1-13 10H95a13 13 0 0 1-13-10l-12-54Z"
           />
           <path className="friesStripe" d="M115 164h12v54h-12z" />
+        </g>
+      )}
+
+      {theme === "cinema" && item === "ticket" && (
+        <g className="cinemaProduct" transform="rotate(-9 120 144)">
+          <path
+            className="cinemaTicket"
+            d="M52 100h136a8 8 0 0 1 8 8v22a14 14 0 0 0 0 28v22a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8v-22a14 14 0 0 0 0-28v-22a8 8 0 0 1 8-8Z"
+          />
+          <path className="cinemaPerf" d="M154 108v72" />
+          <text className="artLabel" x="99" y="140">
+            ADMIT
+          </text>
+          <text className="artLabel" x="99" y="158">
+            ONE
+          </text>
+          <path
+            className="cinemaStar"
+            d="m175 131 4.5 9.5 10.5 1.4-7.7 7.2 2 10.4-9.3-5.1-9.3 5.1 2-10.4-7.7-7.2 10.5-1.4z"
+          />
+        </g>
+      )}
+
+      {theme === "cinema" && item === "popcorn" && (
+        <g className="cinemaProduct">
+          <circle className="popKernel" cx="92" cy="104" r="17" />
+          <circle className="popKernel" cx="148" cy="104" r="17" />
+          <circle className="popKernel" cx="120" cy="90" r="20" />
+          <circle className="popKernel" cx="104" cy="78" r="14" />
+          <circle className="popKernel" cx="137" cy="76" r="14" />
+          <circle className="popKernel" cx="76" cy="122" r="13" />
+          <circle className="popKernel" cx="164" cy="122" r="13" />
+          <path
+            className="popBucket"
+            d="M72 118h96l-12 100a10 10 0 0 1-10 9H94a10 10 0 0 1-10-9L72 118Z"
+          />
+          <path
+            className="popStripe"
+            d="M72 118H88L96 227H84ZM104 118H120L120 227H108ZM136 118H152L144 227H132Z"
+          />
+          <path
+            className="popOutline"
+            d="M72 118h96l-12 100a10 10 0 0 1-10 9H94a10 10 0 0 1-10-9L72 118Z"
+          />
+          <rect
+            className="cinemaPlate"
+            x="93"
+            y="158"
+            width="54"
+            height="28"
+            rx="6"
+          />
+          <text className="artLabel" x="120" y="176">
+            POPCORN
+          </text>
+        </g>
+      )}
+
+      {theme === "cinema" && item === "clapper" && (
+        <g className="cinemaProduct">
+          <rect
+            className="clapBody"
+            x="60"
+            y="132"
+            width="120"
+            height="86"
+            rx="8"
+          />
+          <g transform="rotate(-13 62 132)">
+            <rect
+              className="clapBar"
+              x="60"
+              y="106"
+              width="120"
+              height="24"
+              rx="5"
+            />
+            <path
+              className="clapStripe"
+              d="M78 106 66 130h18l12-24ZM108 106l-12 24h18l12-24ZM138 106l-12 24h18l12-24Z"
+            />
+          </g>
+          <rect
+            className="clapBar"
+            x="60"
+            y="132"
+            width="120"
+            height="16"
+            rx="3"
+          />
+          <path
+            className="clapStripe"
+            d="M60 132h16l-10 16H60ZM90 132h16l-10 16H80ZM120 132h16l-10 16h-16ZM150 132h16l-10 16h-16Z"
+          />
+          <text className="artLabel" x="120" y="186">
+            SCENE 1
+          </text>
+          <text className="artSubLabel" x="120" y="202">
+            TAKE 1 · ACTION
+          </text>
+        </g>
+      )}
+
+      {theme === "cinema" && item === "reel" && (
+        <g className="cinemaProduct">
+          <path className="reelStrip" d="m156 188 38 36-17 10-42-34z" />
+          <circle className="reelStripHole" cx="172" cy="212" r="2.4" />
+          <circle className="reelStripHole" cx="183" cy="222" r="2.4" />
+          <circle className="reelDisc" cx="120" cy="140" r="64" />
+          <circle className="reelRing" cx="120" cy="140" r="52" />
+          <circle className="reelHole" cx="154" cy="140" r="13" />
+          <circle className="reelHole" cx="137" cy="169.4" r="13" />
+          <circle className="reelHole" cx="103" cy="169.4" r="13" />
+          <circle className="reelHole" cx="86" cy="140" r="13" />
+          <circle className="reelHole" cx="103" cy="110.6" r="13" />
+          <circle className="reelHole" cx="137" cy="110.6" r="13" />
+          <circle className="reelHub" cx="120" cy="140" r="14" />
         </g>
       )}
 

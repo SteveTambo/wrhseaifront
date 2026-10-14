@@ -933,6 +933,8 @@ const Cart = ({ onClose }) => {
             error={error}
             onClose={handleClose}
             onRecheck={paymentFlow.resumeScan}
+            // Clearing an expired code only returns to the cart, so it can retry itself.
+            autoReleaseMs={20_000}
             onNewCode={async () => {
               if (await paymentFlow.newScan()) {
                 setPaymentMode("scan");

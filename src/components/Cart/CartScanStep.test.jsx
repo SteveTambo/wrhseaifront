@@ -85,6 +85,55 @@ describe("CartScanStep", () => {
     fireEvent.click(screen.getByRole("button", { name: "New QR code" }));
     expect(handlers.onNewCode).toHaveBeenCalledOnce();
   });
+  it("retries the guarded release by itself once expired, only when asked to", async () => {
+    vi.useFakeTimers();
+    const handlers = callbacks();
+    const { unmount } = render(
+      <CartScanStep
+        scan={scan()}
+        waiting
+        loading={false}
+        error={null}
+        autoReleaseMs={20_000}
+        {...handlers}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(55_000);
+    });
+    expect(handlers.onNewCode, "not before expiry").not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    expect(screen.getByText("This QR code has expired.")).toBeVisible();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+    expect(handlers.onNewCode).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(40_000);
+    });
+    expect(handlers.onNewCode).toHaveBeenCalledTimes(3);
+    unmount();
+
+    const quiet = callbacks();
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting={false}
+        loading={false}
+        error={null}
+        {...quiet}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200_000);
+    });
+    expect(
+      quiet.onNewCode,
+      "fee and donation dialogs never auto-start a payment",
+    ).not.toHaveBeenCalled();
+  });
   it("keeps Cancel available while a phone payment is being watched", () => {
     const handlers = callbacks();
     render(

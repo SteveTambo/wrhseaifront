@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Generated 2026-10-13 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+Generated 2026-10-14 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -41,6 +41,16 @@ rollbacks and incident runbooks see [OPERATIONS.md](OPERATIONS.md); for the
 API's internals see [API-SPEC.md](API-SPEC.md).
 
 #### Components
+
+##### Cinema
+
+The Cinema area adds one general-admission Product per CinemaScreening, with an explicit `admissionKind: CINEMA`. Events retain their existing stage-based admission classification. A cinema can also join Food to offer concessions, but tickets and Food use separate checkouts and orders.
+
+CinemaReservation stores a durable draft before calling IVANA. Screening row locks and database capacity constraints prevent two checkouts reserving the final place. Verified order creation consumes the reservation and issues snapshot tickets atomically; ordinary stock deduction skips Cinema. The recovery worker retains uncertain holds, using IVANA's tenant-scoped inventory-release verdict for Solana and final expired verdict for EVM. Nominal expiry or a provider 404 is not sufficient. Its cadence is five minutes active, fifteen minutes idle.
+
+Cinema admission checks the selected product, exact snapshot window and cancellation status while retaining staff permissions and scan idempotency. Cancellation before the screening starts stops sales/admission, queues outbox notices and retains paid or still-settling orders for owner-confirmed refunds. Unresolved holds and cancelled orders awaiting refunds protect account deletion. Capacity and scheduling metadata are locked after publication.
+
+Deploy IVANA support and migration `20261014120000_cinema_screenings` before enabling `CINEMA_SALES_ENABLED=true`. The flag defaults off; disable new sales without disabling paid fulfilment/recovery. See the storefront's `docs/CINEMA.md` for the full rollout and merchant journey.
 
 | Component                       | Repo (GitHub)                   | Local checkout                               | Runs on                                                | Address                                    |
 | ------------------------------- | ------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
@@ -255,6 +265,32 @@ is its primary area. Removing an area that still has categorised products is
 refused in the console. When the Events area is added, the console also creates a `Tickets` category
 in it.
 
+##### One active fee intent per purpose
+
+The store publication fee and an advertising draft's fee each have at most one
+payable intent at a time (`lib/feeIntentReservation.ts`, table
+`FeeIntentReservation`, migration `20261013210000_fee_intent_reservation`).
+A browser's idempotency key only protects that tab's retries: a second tab or
+device sent its own key, got its own intent, and both could be paid while only
+one fee was applied, with no refund.
+
+- The scope is `store-fee:<tenantSlug>:<userId>` or `ad:<submissionId>`. The
+  reservation names the current intent; a live, unpaid one is handed back
+  (`reused: true`) instead of creating another.
+- A paid intent that was never applied answers `FEE_ALREADY_PAID` with its id,
+  so the client finishes it rather than paying again. A paid one that was applied
+  (a store's year extended) lets the next year start a new intent.
+- A replacement is made only when the old intent can no longer be paid: gone,
+  `expired`, or past its expiry by five minutes (a built transaction's blockhash
+  window), or the merchant's own cancelled wallet attempt, which the browser
+  names in `replaceIntentId` (it must be the intent the reservation holds, and
+  still unpaid). A payment service that can't be asked fails closed.
+- The payment service's idempotency key is derived from the scope and the intent
+  being replaced, not taken from the browser, so two requests racing for the same
+  replacement get the same intent.
+- Until the migration is applied the endpoints behave as before (the browser's
+  key) and log a warning; they don't fail.
+
 ##### Homepage advertising
 
 A merchant pays **5 USDC** for one monthly submission of up to **three**
@@ -266,15 +302,26 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
 - **Three separate states.** Payment (a verified `AdSubmissionPayment`),
   review (`AdSubmission.status`: DRAFT, SUBMITTED, ACCEPTED, REJECTED, and
   per-photo PENDING/ACCEPTED/REJECTED) and display (Scheduled, Live or Ended,
-  derived from the placement's dates, never stored). An accepted submission
-  can be any of the three display states.
+  derived from all placements, never stored). An accepted submission can be
+  any of the three display states.
+- **Photos roll on.** A placement starts at its month (or at approval, if
+  later) and stays in its slot until a newer placement in the same slot
+  starts, or an admin or editor takes it down. A take-down (or the store no
+  longer being approved) leaves the slot to the default photo
+  until the next placement there starts: the photo it had replaced never
+  comes back. A month ending never takes a photo
+  down, so a slot is never emptied for lack of a new selection.
+  `AdPlacement.endsAt` only records the end of the paid month.
+  `placementStates` in `lib/advertising.ts` derives Scheduled / Live / Ended
+  and when each ended; the schedule view shows a photo that carries over as
+  "Continues from <month>".
 - **Months are Africa/Nairobi calendar months.** Photos run from the first
   instant of the month to the first instant of the next. Submissions for a
   month close at the end of the 20th of the month before. The deadline is
   enforced when the draft is created; a payment already on its way is still
   completed. Two months are open at a time. A submission still unreviewed when
-  its month starts can be approved late: the placement then runs from approval
-  to month end.
+  its month starts can be approved late: the placement then starts at
+  approval.
 - **One open submission per store and month**, a partial unique index
   (`WHERE status <> 'REJECTED'`), so a store that was rejected may pay again.
   An unpaid draft is replaced by a new one unless a payment was started in the
@@ -291,11 +338,7 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   `advertisingFee` intent (IVANA: exactly 5, flat, to the treasury, no VAT or
   processing fee) with reference `ad-submission:<tenantSlug>:<submissionId>`.
   It is a different line item type from the 150 USDC `applicationFee`, so one
-  can never satisfy the other. The API keeps one active intent per draft
-  (`FeeIntentReservation`, the same for the store fee): a second tab gets the
-  first's back, a paid-but-unfinished one answers `FEE_ALREADY_PAID`, and a
-  cancelled wallet attempt's intent is replaced by name (`replaceIntentId`).
-  `POST /advertising/submissions/:id/submit`
+  can never satisfy the other. `POST /advertising/submissions/:id/submit`
   verifies it the same two-sided way as the store fee (the public intent and
   WRHSE's own tenant's settlement read) and marks the draft SUBMITTED. The
   settlement consumer does the same from IVANA's feed, so a merchant who paid
@@ -304,19 +347,22 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   deleted, already paid with another payment) parks in Payment Resolution with
   its own wording. Solana only, like the store fee; the wallet's network fee
   is shown separately by the wallet.
-- **Review** (admin only, `requireAdmin`; there is no narrower "super admin"
-  role, so any `isAdmin` account can review). One decision per photo, and
+- **Review** (admins and editors, `requireEditor`: the `EDITOR` staff role
+  opens BigB's Advertising section and nothing else; a field agent has no
+  part in it. Granted with `scripts/grant-role.ts <email> editor`). One decision per photo, and
   at most one photo is accepted (into a slot 1-5). The others are "Not
   selected" and need no reason; if none is chosen, each needs a reason the
   merchant sees. Approval creates the placement in the same serializable
   transaction. A partial unique index allows one live placement per month and
   slot. Taking a photo down
   early frees its slot and keeps the record. Accepting needs the store to be
-  approved and public; a month that has ended cannot be scheduled.
-- **Public carousel.** `GET /api/advertising/carousel` returns the photos
-  live now, for stores still approved and public, with
-  `Cache-Control: max-age` of at most 60 seconds and never past the next
-  month boundary. The storefront slider fills each slot it gets and keeps the
+  approved. Listed or private does not matter: a private store (reachable
+  only by its share link) can submit and run too. A month that has ended
+  cannot be scheduled.
+- **Public carousel.** `GET /api/advertising/carousel` returns, for each
+  slot, the newest started photo whose store is still approved (listed or private),
+  with `Cache-Control: max-age` of at most 60 seconds and never past the next
+  scheduled start. The storefront slider fills each slot it gets and keeps the
   default photo for the rest (and for a photo that fails to load), so the
   prerendered homepage needs no rebuild when a month changes.
 
@@ -903,6 +949,15 @@ stack see [ARCHITECTURE.md](ARCHITECTURE.md); for running it in production see
 [OPERATIONS.md](OPERATIONS.md); for security controls see
 [SECURITY-HARDENING.md](../SECURITY-HARDENING.md).
 
+#### Cinema endpoints and data
+
+- `Product.admissionKind = CINEMA` and its one-to-one `CinemaScreening` hold the screening metadata. Create through the existing product endpoint with `cinemaScreening`; scheduling and capacity are immutable on ordinary updates. The public product quantity is derived from capacity minus sold and held places.
+- `CinemaReservation` stores the checkout draft, provider request, fingerprint, intent binding and HELD/CONSUMED/RELEASED state. Order creation consumes it atomically, retaining cinema metadata on `Ticket.cinema` and paid order snapshots.
+- `POST /products/:id/cinema-cancel` is owner/tenant scoped. It cancels an unstarted/unadmitted screening, preserves paid orders, queues cancellation notices and returns the refund list. Repeats are safe.
+- `POST /orders/:id/cinema-refund` accepts `{ signature }` for an owned cancelled Cinema order. It records an owner-confirmed refund reference; it neither sends funds nor independently verifies the transfer. `cinemaCancelledAt`, `cinemaRefundedAt` and `cinemaRefundSignature` retain resolution state.
+- Cinema door scans use the existing ticket redeem route with `{ scanId, productId }`; productId identifies the selected screening. Wrong screening, closed admission window and cancelled screenings return explicit `CINEMA_*` errors. Legacy Events scans do not require this extra selection.
+- `cinemaCheckout: true` on create-payment-intent allows retries to use the original reservation draft rather than edited catalog terms. Classification and pricing always come from server data. `CINEMA_SALES_ENABLED` gates new reservations only; paid order fulfilment does not depend on it.
+
 #### Stack
 
 Express 5 and Prisma 7 (with the `@prisma/adapter-pg` driver, pool of 10) on
@@ -1022,12 +1077,13 @@ A new write route needs one of these, and a test that sends it twice.
 
 #### Data model
 
-38 models, by area:
+46 models, by area:
 
 - **Accounts and access:** `User`, `TeamMember`, `ScannerDevice`,
   `AccountSecurityEvent`, `AdminAuditEvent`
 - **Catalog:** `Area`, `Store`, `StorePublicationPayment`, `Category`,
   `SubCategory`, `Product`, `ProductReview`, `ProductShare`, `StoreAuditEvent`
+- **Cinema:** `CinemaScreening`, `CinemaReservation`
 - **Checkout and orders:** `CheckoutSnapshot`, `Order`, `OrderEmailOutbox`,
   `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`
 - **Payment bookkeeping:** `Redemption`, `SupplierPayout`, `VatTransaction`,
@@ -1089,6 +1145,8 @@ their code follows. The stack-wide documents live in the API repository
 Scripts and local setup are in the [README](../README.md).
 
 #### Stack
+
+Cinema screening, reservation, admission, cancellation and separate concession flows are documented in [CINEMA.md](CINEMA.md). Cinema extends the existing storefront and ticket paths; Food retains its separate checkout.
 
 React 18 with Vite, server-side rendering, Redux (cart, auth, wallet) and
 TanStack Query (server data). Deployed as the Cloudflare Worker
@@ -1177,6 +1235,23 @@ refuses a second build of an intent whose first response was lost, the hook
 checks the intent is still unpaid (`created`, or hidden as 404) and exposes
 `staleIntent`, so the dialog asks for a fresh intent; if the lookup fails or
 the intent may be paid, it is kept.
+
+Fee payments by QR add three rules. The API keeps one active fee intent per
+store and per advertising draft and hands it back to a second tab, so the
+dialogs never assume a new key means a new intent (`createStorePublicationFeeIntent`
+and `createAdvertisingFeeIntent` return `alreadyPaid` when the fee landed and
+only needs applying, which is finished from the retry step with no signature).
+A wallet approval that is cancelled or refused after the transaction was built
+leaves an intent no phone can build again, so the dialog names it as
+`replaceIntentId` on the next create (unless a pending payment record says it
+may have been signed); "New QR code" does the same for the code it just proved
+dead. A replacement donation QR is built from the saved code's own snapshot
+(`scan.payload`), not the form, because closing the dialog clears the form but
+keeps the pending code; if no code results, `Donate` goes back to the details
+step instead of staying on an empty QR step. And `useCheckoutScan` gives each
+scope a generation: a replacement check that finishes after the account or
+store changed records its answer for the old owner's storage only and never
+touches the current owner's QR, loading state or lock.
 
 Four more rules from the audit that followed. Each owner has a slot of their
 own for the paid fee and for the pending intent record (`paidPublicationFee.js`,
@@ -1407,7 +1482,9 @@ by the API, and the form only mirrors them.
 
 - **Three photos, one winner.** A submission holds up to 3 photos (`maxPhotos`
   from the config); the admin selects one of them to run, and the others show
-  as "Not selected" under Accepted. The panel styling (`Advertising.scss`)
+  as "Not selected" under Accepted. A selected photo runs on a rolling basis:
+  "From <date>, until a new photo takes this slot", and once replaced or
+  taken down it shows the dates it ran. The panel styling (`Advertising.scss`)
   follows the other profile panels: rounded cards, the raised-tab look for the
   subtabs, the red gradient on the main action.
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an

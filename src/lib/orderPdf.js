@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { screeningLabel } from "./cinema";
+
 import { config } from "../config";
 import { cloudinaryUrl } from "./cloudinaryImage";
 import { ticketStageLabel } from "./eventStage";
@@ -241,17 +243,23 @@ export async function buildTicketsPdf(order) {
     loadLogoDataUrl(store?.logoUrl),
   ]);
 
-  const doc = new jsPDF({ unit: "mm", format: "a6" });
+  const doc = new jsPDF({
+    unit: "mm",
+    format: tickets.some((t) => t.admissionKind === "CINEMA") ? "a5" : "a6",
+  });
   const W = doc.internal.pageSize.getWidth();
 
   for (let i = 0; i < tickets.length; i += 1) {
     const t = tickets[i];
     if (i > 0) doc.addPage();
     const matchingItem = items.find((item) => item.title === t.productTitle);
-    const ticketStage = ticketStageLabel({
-      ...t,
-      eventStage: t.eventStage || matchingItem?.eventStage,
-    });
+    const cinema = t.cinema || matchingItem?.cinema;
+    const ticketStage = cinema
+      ? "Unknown"
+      : ticketStageLabel({
+          ...t,
+          eventStage: t.eventStage || matchingItem?.eventStage,
+        });
 
     // A verify URL rather than the bare code, so a phone camera can open it.
     // The merchant's scanner reads the code from the path.
@@ -322,7 +330,7 @@ export async function buildTicketsPdf(order) {
       ticketStage !== "Unknown" ? ticketTypeY + 8 : headerBottom + 18;
     doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
     if (buyer?.name) doc.text(buyer.name, 10, ticketInfoY + 5);
-    if (t.eventDate || matchingItem?.eventDate) {
+    if (!cinema && (t.eventDate || matchingItem?.eventDate)) {
       doc.text(
         `Event ends: ${new Date(t.eventDate || matchingItem.eventDate).toLocaleDateString()}`,
         10,
@@ -341,10 +349,27 @@ export async function buildTicketsPdf(order) {
       ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
     );
 
+    let cinemaBottom = 0;
+    if (cinema) {
+      const lines = doc.splitTextToSize(
+        [
+          cinema.movieTitle,
+          screeningLabel(cinema) + " · " + cinema.timezone,
+          cinema.auditorium,
+          cinema.venueAddress,
+        ].join("\n"),
+        W - 20,
+      );
+      const start = ticketInfoY + 25;
+      doc.text(lines, 10, start);
+      cinemaBottom = start + lines.length * 4 + 6;
+    }
     // Lay out from headerBottom so a logo pushes everything down instead of
     // overlapping. Unbranded tickets keep the original positions.
-    const qrTop =
-      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21);
+    const qrTop = Math.max(
+      cinemaBottom,
+      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21),
+    );
     const pageBottom = doc.internal.pageSize.getHeight() - 8;
     const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
     doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);

@@ -107,6 +107,12 @@ export function getRouteMeta(url) {
     return meta;
   }
 
+  if (normalized === "/area/cinema") {
+    meta.title = "Cinema · WRHSE";
+    meta.description =
+      "Find cinema screenings and buy movie tickets. Order snacks separately from the same cinema storefront.";
+    return meta;
+  }
   if (/^\/area\//.test(normalized)) {
     meta.title = "Area · WRHSE";
     meta.description = "Browse stores in this area on WRHSE.";

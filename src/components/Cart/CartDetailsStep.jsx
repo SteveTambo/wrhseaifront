@@ -42,6 +42,7 @@ import {
  * eligibilityStatus: string|null,
  * paymentStage?: string|null,
  * scanMode?: boolean,
+ * attendanceOnly?: boolean,
  * invalidFields?: string[]
  * }} CartDetailsStepProps */
 
@@ -64,6 +65,7 @@ export default function CartDetailsStep(
     scanMode = false,
     paymentStage,
     invalidFields = [],
+    attendanceOnly = false,
   },
 ) {
   const invalid = (/** @type {string} */ key) => invalidFields.includes(key);
@@ -71,7 +73,7 @@ export default function CartDetailsStep(
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle">
-          Delivery Details
+          {attendanceOnly ? "Attendee Details" : "Delivery Details"}
         </Typography>
         <button
           type="button"
@@ -119,7 +121,7 @@ export default function CartDetailsStep(
           </Alert>
         ) : (
           <>
-            {locationsFailed && (
+            {locationsFailed && !attendanceOnly && (
               <Alert severity="error" sx={{ mb: 1 }}>
                 Couldn&apos;t load the delivery location list. Check your
                 connection and reopen the cart — you can&apos;t complete an
@@ -174,70 +176,76 @@ export default function CartDetailsStep(
                 disabled={loading}
               />
 
-              <FormControl
-                fullWidth
-                size="small"
-                className="modernField"
-                disabled={loading}
-                error={invalid("province")}
-              >
-                <InputLabel id="province-label">Province / State</InputLabel>
-                <Select
-                  labelId="province-label"
-                  label="Province / State"
-                  value={customer.province}
-                  onChange={(e) =>
-                    setCustomer((c) => ({
-                      ...c,
-                      province: e.target.value,
-                      city: "",
-                    }))
-                  }
-                >
-                  {provinces.map((p) => (
-                    <MenuItem key={p.isoCode} value={p.isoCode}>
-                      {p.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <Autocomplete
-                className="modernField"
-                size="small"
-                options={cities}
-                value={customer.city || null}
-                onChange={(_e, newValue) =>
-                  setCustomer((c) => ({ ...c, city: newValue || "" }))
-                }
-                disabled={loading || !customer.province}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="City / Town"
+              {!attendanceOnly && (
+                <>
+                  <FormControl
                     fullWidth
-                    error={invalid("city")}
-                  />
-                )}
-              />
+                    size="small"
+                    className="modernField"
+                    disabled={loading}
+                    error={invalid("province")}
+                  >
+                    <InputLabel id="province-label">
+                      Province / State
+                    </InputLabel>
+                    <Select
+                      labelId="province-label"
+                      label="Province / State"
+                      value={customer.province}
+                      onChange={(e) =>
+                        setCustomer((c) => ({
+                          ...c,
+                          province: e.target.value,
+                          city: "",
+                        }))
+                      }
+                    >
+                      {provinces.map((p) => (
+                        <MenuItem key={p.isoCode} value={p.isoCode}>
+                          {p.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
 
-              <TextField
-                className="modernField deliveryFormGrid__wide"
-                size="small"
-                id="checkout-address"
-                error={invalid("address")}
-                label="Street Address"
-                autoComplete="street-address"
-                placeholder="Street, building/complex, unit number"
-                fullWidth
-                multiline
-                rows={2}
-                value={customer.address}
-                onChange={(e) =>
-                  setCustomer((c) => ({ ...c, address: e.target.value }))
-                }
-                disabled={loading}
-              />
+                  <Autocomplete
+                    className="modernField"
+                    size="small"
+                    options={cities}
+                    value={customer.city || null}
+                    onChange={(_e, newValue) =>
+                      setCustomer((c) => ({ ...c, city: newValue || "" }))
+                    }
+                    disabled={loading || !customer.province}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="City / Town"
+                        fullWidth
+                        error={invalid("city")}
+                      />
+                    )}
+                  />
+
+                  <TextField
+                    className="modernField deliveryFormGrid__wide"
+                    size="small"
+                    id="checkout-address"
+                    error={invalid("address")}
+                    label="Street Address"
+                    autoComplete="street-address"
+                    placeholder="Street, building/complex, unit number"
+                    fullWidth
+                    multiline
+                    rows={2}
+                    value={customer.address}
+                    onChange={(e) =>
+                      setCustomer((c) => ({ ...c, address: e.target.value }))
+                    }
+                    disabled={loading}
+                  />
+                </>
+              )}
             </div>
 
             <FormControlLabel

@@ -1,0 +1,40 @@
+# Cinema
+
+Cinema is a marketplace area at `/area/cinema`. One merchant storefront can offer screenings and concessions, with separate **Movies & screenings** and **Snacks & drinks** sections. Concessions are Food products; the existing Food/non-Food cart separation stays in force. Tickets and concessions never share a Cinema checkout, payment, order or QR entitlement.
+
+## Merchant setup
+
+Choose Cinema in Store Setup → Areas. Choose Food as well to offer concessions. Saving these areas creates missing Screenings, Snacks and Drinks categories without automatically adding Food to the store.
+
+Create one Cinema product for each general-admission screening. Supply movie title, auditorium, venue address, IANA timezone, start/end instants, sales cutoff, admission window and capacity. Venue-local input is converted independently of the browser timezone; ambiguous/skipped daylight-saving times are rejected. Screening details and capacity are fixed after publication; price, photos and accepted currencies can be edited. Publish a new screening for another session.
+
+Cinema products use `admissionKind: CINEMA`, not Events sale stages. Existing Events continue using `eventStage`. One screening is allowed per Cinema ticket checkout. The attendee form collects name, email and phone without street-delivery fields; existing country/payment eligibility checks still apply.
+
+## Capacity, payment and fulfilment
+
+The API owns a `CinemaScreening` ledger and durable `CinemaReservation` drafts. A row lock reserves capacity before the provider call. Capacity, held places and sold tickets have a database check constraint preventing overselling. The original draft and idempotency key survive lost provider responses.
+
+The shared verified order-creation path consumes the reservation, creates the order and issues individual ticket QRs in one transaction. Admission stock is not also decremented through normal product inventory. Ticket snapshots retain film, venue, auditorium, timezone and admission instants. Ticket-only orders have no collection QR; separate Food orders retain their collection QR.
+
+The reservation worker reconciles at startup, every five minutes while holds exist and every fifteen minutes while idle. Closing a browser does not release a hold. Provider errors and unknown payment state keep it held. For Solana, IVANA's tenant-authenticated inventory-release endpoint waits for intent expiry, a post-expiry blockhash and registered attempts to expire at finalized height, and two reference-history checks without successful payments. It persists `inventory_released` as a terminal intent status. Cinema builds and verification require the inventory reference. EVM reservations release only on the existing engine's final expired verdict; underpaid intents retain their holds for payment resolution.
+
+The door must select the correct screening. The API enforces selection, the snapshot admission window, staff/tenant access, one-time admission and refunded-order guards. Admission and cancellation lock the same screening row. Same-scan retry behaviour remains; manual post-event admission is disabled for Cinema.
+
+## Cancellation and refunds
+
+The merchant's screening edit screen contains a cancellation panel. Before the film starts and before any patrons have been admitted, cancellation stops new sales and admission, preserves paid orders and queues one cancellation notice per paid order through the durable email outbox. Existing held payments remain recoverable; a payment settling after cancellation is recorded and added to the refund list.
+
+The merchant sends refunds from their own wallet, then records the transaction reference in the cancellation panel. This is an owner-confirmed refund record, not an automated or independently verified transfer. Check the original receipt's paid currency and charges when refunding; the list's USDC figure is the order's net amount. Pending cancellation refunds and unresolved reservations block account deletion. Started/admitted screenings require support rather than ordinary cancellation.
+
+Reserved seats, multiple admission tiers sharing one capacity pool and multi-venue chain management are not in this general-admission release.
+
+## Rollout
+
+1. Deploy IVANA's inventory-release endpoint and Cinema transaction-reference support first. Existing checkout types are unchanged.
+2. Apply API migration `20261014120000_cinema_screenings` and regenerate Prisma. The migration also upserts the Cinema area. Do not enable Cinema sales on an API instance with the old schema/client.
+3. Deploy the API and client. `CINEMA_SALES_ENABLED` defaults to disabled; set it to `true` only after private-store end-to-end payment/recovery/admission checks and real concurrent Postgres reservation testing.
+4. To stop new Cinema sales, disable the flag. Keep recovery, existing paid orders, admission and cancellation/refund records operational. Do not roll back by deleting the new data.
+
+Verification includes client/API/IVANA regression suites, hermetic browser tests for discovery, storefront separation, cart persistence and attendee fields, plus migration/constraint checks in an embedded PostgreSQL engine. No live migration, real payment or deployment is performed by those tests. Real multi-connection PostgreSQL and live payment-provider finality must be checked before enabling sales.
+
+For the real concurrency check, set `CINEMA_TEST_DATABASE_URL` to a local database whose name includes `cinema` and `test`, then run `node --import tsx scripts/test-cinema-capacity.ts` in wrhseapi. It creates and removes only its own isolated test schema and exercises simultaneous reservations for the final place using the actual Prisma transaction path. It refuses hosted/production database URLs.

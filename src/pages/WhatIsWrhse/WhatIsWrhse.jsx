@@ -12,6 +12,7 @@ import {
   HomeScreenGraphic,
   PIN_STEPS,
   DOOR_STEPS,
+  CINEMA_STEPS,
   COLLECT_STEPS,
   PUBLIC_STORE_POINTS,
   PRIVATE_STORE_POINTS,
@@ -662,6 +663,64 @@ function WhatIsWrhse() {
             </ul>
           </Reveal>
         </div>
+      </section>
+
+      {/* Cinema. Matches docs/CINEMA.md: general admission with a fixed
+          capacity, places held at checkout, one screening per ticket
+          checkout, the door selecting the screening, and cancellation with an
+          owner-confirmed refund. Keep in step. */}
+      <section className="wiwSection wiwSection--cinema">
+        <div className="wiwSectionHead">
+          <Reveal className="wiwKicker">Cinema &amp; screenings</Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            Selling seats to a film? <span>Same phone, same door.</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>
+              Cinemas, film clubs and screening nights list each showing as its
+              own ticket, with a set number of places and a door that checks
+              it&apos;s the right film. No box-office system, no scanner rental,
+              and your snack counter keeps its own separate orders.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="wiwDoorGrid">
+          <Reveal className="wiwTicketFigure" delay={200}>
+            <TicketGraphic variant="cinema" />
+            <span className="wiwTicketCaption">
+              One page per seat, with the screening on it.
+            </span>
+          </Reveal>
+
+          <ol className="wiwDoorSteps">
+            {CINEMA_STEPS.map((step, i) => (
+              <Reveal
+                as="li"
+                key={step.title}
+                className="wiwDoorStep"
+                delay={220 + i * 70}
+              >
+                <span className="wiwDoorNum" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+
+        <Reveal className="wiwFeeNote" delay={560}>
+          <p>
+            A screening&apos;s film, time, venue and capacity are locked once
+            it&apos;s published, so what a buyer paid for can&apos;t change
+            underneath them: publish another listing for another session. Seats
+            aren&apos;t assigned by number; this release is general admission.
+          </p>
+        </Reveal>
       </section>
 
       {/* Collecting goods. Matches the code: the collection code is created

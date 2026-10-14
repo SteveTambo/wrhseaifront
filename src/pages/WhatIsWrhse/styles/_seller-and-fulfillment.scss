@@ -402,6 +402,35 @@
     font-variant-numeric: tabular-nums;
   }
 
+  // Cinema. Lavender, with black and purple accents. Reuses the door
+  // section's layout classes.
+  .wiwSection--cinema {
+    background: var(--color-cinema-tint);
+    border-bottom: 1px solid var(--color-cinema-border);
+
+    .wiwKicker {
+      color: var(--color-cinema-purple);
+    }
+
+    .wiwTitle span {
+      color: var(--color-cinema-purple);
+    }
+
+    .wiwDoorStep + .wiwDoorStep {
+      border-top-color: var(--color-cinema-border);
+    }
+
+    .wiwDoorNum {
+      background: var(--color-cinema-black);
+      color: var(--color-cinema-violet);
+    }
+
+    .wiwTicketSvg {
+      box-shadow: 0 18px 44px
+        color-mix(in srgb, var(--color-cinema-deep) 28%, transparent);
+    }
+  }
+
   // Collecting an order. White. Reuses the door section's layout classes.
   .wiwSection--collect {
     background: var(--color-paper);

@@ -142,6 +142,15 @@ const Product = () => {
   const seating = isValidSeating(data?.cinemaScreening?.seating)
     ? data.cinemaScreening.seating
     : null;
+  const isCinemaListing = data?.admissionKind === "CINEMA";
+  const cinemaCancelled =
+    isCinemaListing && data?.cinemaScreening?.status === "CANCELLED";
+  const cinemaSalesClosed =
+    isCinemaListing &&
+    Date.now() >= Date.parse(data?.cinemaScreening?.salesCloseAt);
+  const cinemaSoldOut =
+    isCinemaListing && Number(data?.quantity) <= 0 && !cinemaCancelled;
+  const isSoldOut = data?.eventStage === "sold_out" || cinemaSoldOut;
   const takenSeats = data?.cinemaScreening?.takenSeats;
   // Seats someone else took since this page loaded drop out of the selection.
   React.useEffect(() => {
@@ -188,7 +197,10 @@ const Product = () => {
             priceCurrency: "USD",
             price: data.price,
             availability:
-              data.quantity > 0
+              data.quantity > 0 &&
+              data.eventStage !== "sold_out" &&
+              !cinemaSalesClosed &&
+              !cinemaCancelled
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",
           },
@@ -196,12 +208,6 @@ const Product = () => {
       : null,
   );
 
-  // Sold-out tickets can't be bought whatever the stock (the API refuses them
-  // at checkout).
-  const isSoldOut =
-    data?.eventStage === "sold_out" ||
-    (data?.admissionKind === "CINEMA" &&
-      Date.now() >= Date.parse(data.cinemaScreening?.salesCloseAt));
   const eventEndDate = data?.eventDate ? new Date(data.eventDate) : null;
   const today = new Date();
   const eventHasPassed =
@@ -213,7 +219,12 @@ const Product = () => {
       eventEndDate.getUTCMonth(),
       eventEndDate.getUTCDate(),
     ) < Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const hasActionBar = data?.quantity > 0 && !isSoldOut && !eventHasPassed;
+  const hasActionBar =
+    data?.quantity > 0 &&
+    !isSoldOut &&
+    !cinemaSalesClosed &&
+    !cinemaCancelled &&
+    !eventHasPassed;
   const actionBarRef = React.useRef(null);
 
   React.useEffect(() => {
@@ -519,11 +530,18 @@ const Product = () => {
                 <span className="out-of-stock">
                   {productUnavailable
                     ? "Product unavailable"
-                    : eventHasPassed
-                      ? "Event ended"
-                      : isSoldOut
-                        ? "Sold out"
-                        : "No units available"}
+                    : cinemaCancelled
+                      ? "Screening cancelled"
+                      : eventHasPassed
+                        ? "Event ended"
+                        : isSoldOut
+                          ? "Sold out"
+                          : cinemaSalesClosed
+                            ? Date.now() >=
+                              Date.parse(data.cinemaScreening?.startsAt)
+                              ? "Ticket sales closed · screening started"
+                              : "Ticket sales closed"
+                            : "No units available"}
                 </span>
               )}
 

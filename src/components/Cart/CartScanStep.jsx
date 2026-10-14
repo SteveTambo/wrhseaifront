@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -15,6 +15,7 @@ import { USDC_TO_HBX_RATE } from "../../lib/orderTotals";
  * waiting: boolean, loading: boolean, error: string|null,
  * onClose: () => void, onNewCode: () => void, onRecheck: () => void,
  * confirmationText?: string,
+ * autoReleaseMs?: number,
  * titleId?: string,
  * }} props */
 export default function CartScanStep({
@@ -26,6 +27,10 @@ export default function CartScanStep({
   onNewCode,
   onRecheck,
   confirmationText = "Keep this tab open. Your receipt appears here.",
+  // When set, an expired code re-runs the guarded "New QR code" check on this
+  // interval, so the stale code clears itself once it is safe. Only for flows
+  // where that check merely returns to the cart (it must not start a payment).
+  autoReleaseMs = 0,
   titleId,
 }) {
   const [qrImage, setQrImage] = useState("");
@@ -64,6 +69,14 @@ export default function CartScanStep({
     return () => clearInterval(timer);
   }, [scan.expiresAt]);
   const expired = remaining === 0;
+  const onNewCodeRef = useRef(onNewCode);
+  onNewCodeRef.current = onNewCode;
+  const checking = loading && !waiting;
+  useEffect(() => {
+    if (!autoReleaseMs || !expired || checking) return undefined;
+    const timer = setInterval(() => void onNewCodeRef.current(), autoReleaseMs);
+    return () => clearInterval(timer);
+  }, [autoReleaseMs, expired, checking]);
   const urgent = !expired && remaining <= 60;
   const totalUsdc = scan.totalUsdc ?? scan.order?.totals.total ?? 0;
   const total = formatUsdc(totalUsdc);
@@ -148,7 +161,8 @@ export default function CartScanStep({
         </div>
         {expired && (
           <p className="scanPaymentHint">
-            Checking for a payment made before expiry.
+            Checking for a payment made before expiry. This takes a minute or
+            two, and the code clears on its own once it is safe.
           </p>
         )}
         {error && (

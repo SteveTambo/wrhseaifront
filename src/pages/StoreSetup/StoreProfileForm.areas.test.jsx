@@ -307,7 +307,7 @@ describe("StoreProfileForm — areas", () => {
 
     expect(
       await screen.findByRole("dialog", {
-        name: /delete products before removing this area/i,
+        name: /archive products before removing this area/i,
       }),
     ).toHaveTextContent(/1 product is filed under Fashion/i);
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();
@@ -335,7 +335,7 @@ describe("StoreProfileForm — areas", () => {
 
     expect(
       await screen.findByRole("dialog", {
-        name: /delete products before removing this area/i,
+        name: /archive products before removing this area/i,
       }),
     ).toHaveTextContent(/1 product is filed under Fashion/i);
     expect(mocks.setMyStoreProfile).not.toHaveBeenCalled();

@@ -12,6 +12,20 @@ const renderCard = (item) =>
     </MemoryRouter>,
   );
 
+describe("Card cinema badge", () => {
+  it("marks a screening with the purple and black badge", () => {
+    const { container } = renderCard({ admissionKind: "CINEMA" });
+    expect(container.querySelector(".stageBadge--cinema")).toHaveTextContent(
+      "Screening",
+    );
+  });
+
+  it("does not badge ordinary products as screenings", () => {
+    const { container } = renderCard({ isNew: true });
+    expect(container.querySelector(".stageBadge--cinema")).toBeNull();
+  });
+});
+
 describe("Card hover image", () => {
   it("renders a hover image only for a distinct second photo", () => {
     const { container } = renderCard({ img: "front.jpg", img2: "back.jpg" });

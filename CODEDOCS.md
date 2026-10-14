@@ -1737,6 +1737,14 @@ bottom border (the generic list rule used to remove it from the last row).
   (`EVENT_PDF_COLORS`). The two palettes must stay distinct so the door can
   tell the tickets apart; a test checks neither ticket uses the other's
   colour. The CSS tokens and the PDF's RGB values are the same purple.
+- **What is WRHSE has a Cinema section** (between Events and Collecting an
+  order) that reuses the door layout with a purple cinema ticket graphic
+  (`TicketGraphic variant="cinema"`; events keep the red one). Its six steps
+  (`CINEMA_STEPS`) restate `docs/CINEMA.md`: one listing per screening, places
+  held while a buyer pays, one screening per checkout with snacks as a separate
+  Food order, the purple and black A5 pass, choosing the screening at the door,
+  and cancellation with an owner-confirmed refund. Change a rule there and this
+  section changes with it.
 
 #### Configuration
 

@@ -55,6 +55,60 @@ describe("static pages", () => {
   });
 });
 
+describe("What is WRHSE: cinema section", () => {
+  it("explains screenings, held places, the door and cancellation", () => {
+    const { container } = page(<WhatIsWrhse />);
+    const section = /** @type {HTMLElement} */ (
+      container.querySelector(".wiwSection--cinema")
+    );
+    expect(section).not.toBeNull();
+    expect(
+      screen.getByRole("heading", { name: /Selling seats to a film/ }),
+    ).toBeInTheDocument();
+    const steps = section.querySelectorAll(".wiwDoorStep h3");
+    expect(Array.from(steps).map((step) => step.textContent)).toEqual([
+      "List each screening",
+      "Places are held while someone pays",
+      "One screening per checkout",
+      "A purple and black pass for every seat",
+      "Choose the screening, then scan",
+      "If a screening is cancelled",
+    ]);
+    // WRHSE never holds money, so refunds come from the merchant.
+    expect(section.textContent).toMatch(/refund from your own wallet/);
+  });
+
+  it("shows a purple cinema ticket here and a red event ticket in the events section", () => {
+    const { container } = page(<WhatIsWrhse />);
+    const cinema = /** @type {Element} */ (
+      container.querySelector(".wiwSection--cinema .wiwTicketSvg")
+    );
+    const events = /** @type {Element} */ (
+      container.querySelector(".wiwSection--door .wiwTicketSvg")
+    );
+    expect(cinema).toHaveAttribute(
+      "aria-label",
+      expect.stringContaining("cinema ticket"),
+    );
+    expect(cinema.innerHTML).toContain("CINEMA · ADMIT ONE");
+    expect(cinema.innerHTML).toContain("--color-cinema-purple");
+    expect(events.innerHTML).toContain("EVENT · ADMIT ONE");
+    expect(events.innerHTML).not.toContain("--color-cinema");
+  });
+
+  it("sits between the events and collecting sections", () => {
+    const { container } = page(<WhatIsWrhse />);
+    const order = Array.from(container.querySelectorAll("section")).map(
+      (el) => el.className,
+    );
+    const door = order.findIndex((c) => c.includes("wiwSection--door"));
+    const cinema = order.findIndex((c) => c.includes("wiwSection--cinema"));
+    const collect = order.findIndex((c) => c.includes("wiwSection--collect"));
+    expect(door).toBeLessThan(cinema);
+    expect(cinema).toBeLessThan(collect);
+  });
+});
+
 // What the legal pages promise has to match what the platform does.
 describe("legal page content", () => {
   it("the Terms state the transaction fee and the annual public store fee", () => {

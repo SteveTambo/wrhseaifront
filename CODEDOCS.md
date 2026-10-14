@@ -972,6 +972,19 @@ logos or characters.
   back (the default); add `--apply` to save it, or `--remove` to delete the
   demo stores. Deploy the storefront before applying, because the images are
   served from `www.wrhse.top/img/demo`.
+- **Making a demo store payable (devnet).** The stores start with no payment
+  key. Each needs an IVANA tenant whose slug is exactly the store's slug
+  (`wrhse-demo-...`), because IVANA names the tenant a key belongs to and WRHSE
+  files the key under that name. Create the tenant in the IVANA dashboard, set
+  its treasury wallet and mint (IVANA owns that setup), then run
+  `node --import tsx --env-file-if-exists=.env scripts/set-demo-tenant-key.ts`
+  in your own terminal and paste the tenant API key at the hidden prompt. It
+  does what `PUT /webthree/tenant-payment-config/me` does without a login: IVANA
+  confirms the tenant, the slug must be a seeded demo store, the key is
+  encrypted like any other and no account owns it. `--status` shows which demo
+  stores have a key. Never pass the key as an argument, and re-running replaces
+  the key it stored but never one an account registered. Screenings also need
+  `CINEMA_SALES_ENABLED=true`. Re-running the seed keeps stored keys.
 - **Re-running replaces, it never duplicates.** Screening dates are computed
   from the day you run it (screenings in the next seven days, events over the
   next four weeks, Nairobi time), so apply again to refresh them.

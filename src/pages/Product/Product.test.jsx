@@ -602,6 +602,40 @@ describe("Product", () => {
     expect(screen.getByText("No units available")).toBeInTheDocument();
   });
 
+  it("shows closed sales instead of sold out when a Cinema screening still has seats", () => {
+    const now = vi
+      .spyOn(Date, "now")
+      .mockReturnValue(Date.parse("2030-10-15T16:19:00.000Z"));
+    productResult = {
+      ...PRODUCT,
+      quantity: 100,
+      eventStage: null,
+      eventDate: null,
+      admissionKind: "CINEMA",
+      cinemaScreening: {
+        startsAt: "2030-10-15T16:11:00.000Z",
+        salesCloseAt: "2030-10-15T16:11:00.000Z",
+        timezone: "Africa/Nairobi",
+        auditorium: "Screen 2A",
+        venueAddress: "Junction Mall",
+        seating: { rows: 10, seatsPerRow: 10 },
+        takenSeats: [],
+        status: "ACTIVE",
+      },
+    };
+
+    renderProduct();
+
+    expect(
+      screen.getByText("Ticket sales closed · screening started"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Sold out")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to cart" }),
+    ).not.toBeInTheDocument();
+    now.mockRestore();
+  });
+
   it("shows the report action for authenticated users and opens the listing report", async () => {
     const user = userEvent.setup();
     authenticated = true;

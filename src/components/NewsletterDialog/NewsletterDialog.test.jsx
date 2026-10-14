@@ -44,6 +44,9 @@ describe("newsletter invitation", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     advance(1);
     expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: "WRHSE events ticket" }),
+    ).toHaveAttribute("src", "/img/tile-events-soft.webp");
     fireEvent.click(
       screen.getByRole("button", { name: "Close newsletter dialog" }),
     );

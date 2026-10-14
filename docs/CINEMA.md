@@ -39,12 +39,12 @@ Verification includes client/API/IVANA regression suites, hermetic browser tests
 
 For the real concurrency check, set `CINEMA_TEST_DATABASE_URL` to a local database whose name includes `cinema` and `test`, then run `node --import tsx scripts/test-cinema-capacity.ts` in wrhseapi. It creates and removes only its own isolated test schema and exercises simultaneous reservations for the final place using the actual Prisma transaction path. It refuses hosted/production database URLs.
 
-## Reserved seating (client ready, API pending)
+## Reserved seating (client and API live)
 
-A screening can sell numbered seats instead of anonymous admissions. The storefront is built and inert until wrhseapi supports the contract below; general-admission screenings are unchanged.
+A screening can sell numbered seats instead of anonymous admissions. wrhseapi implements the contract below (migration `20261014160000_cinema_seating`); a screening without a seat map stays general admission. Every seeded demo screening is seated. The buyer's seat map shows for any screening that has one; `VITE_CINEMA_SEATING` only controls whether merchants can create a seated screening.
 
 - **Merchant setup.** With `VITE_CINEMA_SEATING=true`, the new-screening form offers **Reserved seating**: rows (A-Z, up to 26) and seats per row (up to 40). Capacity is rows x seats and is not typed. The grid is fixed after publication, like capacity.
 - **Screening shape.** `cinemaScreening.seating = { rows, seatsPerRow }` on create and read. `cinemaScreening.takenSeats` lists seats sold or held. Seat ids are `A1`..`Z40` (row letter, 1-based number).
 - **Buyer.** The product page shows the seat map (up to 10 seats per checkout). Add to cart stores `seatIds` and sets `quantity` to their count; picking again replaces the seats. Checkout sends `lineItems[].seatIds` on both the Solana and EVM intents.
-- **API must** hold the chosen seats under the same row lock and reservation as capacity, reject a taken or non-existent seat with 409 and a message, issue one ticket per seat, and return the seat on each ticket as `seat` (printed on the PDF ticket). The API stays the authority: a map that was fresh when it loaded can be stale at checkout.
+- **The API** holds the chosen seats under the same row lock and reservation as capacity, reject a taken or non-existent seat with 409 and a message, issue one ticket per seat, and return the seat on each ticket as `seat` (printed on the PDF ticket). The API stays the authority: a map that was fresh when it loaded can be stale at checkout.
 - **Not included yet.** Aisles, unavailable seats and accessible seating, scanner display of the seat, and showing `seat` on emails.

@@ -6,6 +6,24 @@
   position: relative;
   overflow: hidden;
 
+  .slider__editorPick {
+    position: absolute;
+    z-index: 2;
+    top: 24px;
+    left: 24px;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    color: var(--color-paper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
   .container {
     width: 500vw;
     height: 100%;
@@ -69,6 +87,13 @@
   .slider {
     height: calc(100vh - 50px);
     height: calc(100dvh - 50px);
+
+    .slider__editorPick {
+      top: 16px;
+      left: 16px;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
 
     .icons {
       bottom: 60px;

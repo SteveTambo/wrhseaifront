@@ -13,7 +13,9 @@
     color: var(--color-paper);
     // A back wall: a warm wash from overhead lighting over faint vertical
     // slats.
+    // Areas with a scene (areaScenes.js) lay a themed backdrop over it.
     background:
+      var(--area-scene, none) 0 0 / var(--area-scene-size, auto) repeat-x,
       radial-gradient(
         ellipse 70% 60% at 50% -15%,
         var(--color-shelf-wall-wash),
@@ -58,6 +60,8 @@
     // Top surface (lit toward the front), a sheen just under the front
     // edge, then the face.
     background:
+      var(--area-ledge, none) 0 var(--shelf-top) / var(--area-ledge-size, auto)
+        repeat-x,
       linear-gradient(180deg, var(--color-shelf-edge), transparent) 0
         var(--shelf-top) / 100% 10px no-repeat,
       linear-gradient(

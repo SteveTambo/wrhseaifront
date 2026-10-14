@@ -70,6 +70,12 @@ const STATIC_ROUTES = [
       "Browse Food storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
+    path: "/area/cinema",
+    title: "Cinema · WRHSE",
+    description:
+      "Find cinema screenings and buy movie tickets on WRHSE. Cinema snacks use a separate Food checkout.",
+  },
+  {
     path: "/area/events",
     title: "Events · WRHSE",
     description:

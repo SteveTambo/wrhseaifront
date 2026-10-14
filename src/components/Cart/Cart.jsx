@@ -26,6 +26,8 @@ import { SOLANA_CLUSTER } from "../../lib/solanaCluster";
 import "./Cart.scss";
 import CartMethodStep from "./CartMethodStep";
 import EvmMethodPanel from "./EvmMethodPanel";
+import { isAdmission } from "../../lib/cinema";
+import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import CartDetailsStep from "./CartDetailsStep";
 import CartSuccessStep from "./CartSuccessStep";
 import CartScanStep from "./CartScanStep";
@@ -111,6 +113,8 @@ const acceptedMethodsForProduct = (product) =>
 const Cart = ({ onClose }) => {
   const products = useSelector((state) => state.cart.products);
   const dispatch = useDispatch();
+  const cinemaAttendance =
+    products.length > 0 && products.every((p) => p.admissionKind === "CINEMA");
 
   const solanaWalletAddress = useSelector(selectWalletAddress);
   const [paymentChain, setPaymentChain] = useState(
@@ -327,7 +331,8 @@ const Cart = ({ onClose }) => {
   const [locationsFailed, setLocationsFailed] = useState(false);
 
   useEffect(() => {
-    if (!open || !countryEligible || locationData) return undefined;
+    if (cinemaAttendance || !open || !countryEligible || locationData)
+      return undefined;
     let alive = true;
     setLocationsFailed(false);
     loadDeliveryLocations(detectedCountry)
@@ -343,7 +348,7 @@ const Cart = ({ onClose }) => {
     return () => {
       alive = false;
     };
-  }, [open, countryEligible, detectedCountry, locationData]);
+  }, [open, countryEligible, detectedCountry, locationData, cinemaAttendance]);
 
   const provinces = useMemo(
     () =>
@@ -363,9 +368,11 @@ const Cart = ({ onClose }) => {
 
   // Every blank required field at once, in form order, so one attempt shows
   // the buyer everything left to fill in rather than one field per tap.
-  const missingFields = REQUIRED_CUSTOMER_FIELDS.filter(
-    ([key]) => !String(customer[key] ?? "").trim(),
-  );
+  const missingFields = (
+    cinemaAttendance
+      ? REQUIRED_CUSTOMER_FIELDS.slice(0, 3)
+      : REQUIRED_CUSTOMER_FIELDS
+  ).filter(([key]) => !String(customer[key] ?? "").trim());
   // Fields are marked only after a failed attempt, then clear as they fill.
   const [attemptedPay, setAttemptedPay] = useState(false);
   const invalidFields = attemptedPay ? missingFields.map(([key]) => key) : [];
@@ -621,7 +628,7 @@ const Cart = ({ onClose }) => {
 
   // Based on the tickets returned, so we never offer an empty download.
   const hasTickets = completedOrder?.tickets?.length > 0;
-  const hasProducts = completedOrder?.items?.some((item) => !item.eventStage);
+  const hasProducts = completedOrder?.items?.some((item) => !isAdmission(item));
   // Only tickets are downloaded here; receipts are emailed.
   const mustDownloadFirst =
     hasTickets && !ticketsDownloaded && !ticketPdfFailed;
@@ -874,25 +881,31 @@ const Cart = ({ onClose }) => {
           />
         )}
         {step === STEP.DETAILS && !paymentFlow.paymentStage && (
-          <CartDetailsStep
-            customer={customer}
-            setCustomer={setCustomer}
-            countryEligible={countryEligible}
-            locationsFailed={locationsFailed}
-            loading={loading}
-            provinces={provinces}
-            cities={cities}
-            consentAccepted={consentAccepted}
-            setConsentAccepted={setConsentAccepted}
-            handleClose={handleClose}
-            handleBack={() => setStep(STEP.METHOD)}
-            handlePayment={handlePayment}
-            error={error}
-            paymentStage={paymentFlow.stage}
-            eligibilityStatus={eligibilityStatus}
-            scanMode={paymentMode === "scan"}
-            invalidFields={invalidFields}
-          />
+          <>
+            {cinemaAttendance && (
+              <CinemaScreening cinema={products[0].cinema} />
+            )}
+            <CartDetailsStep
+              attendanceOnly={cinemaAttendance}
+              customer={customer}
+              setCustomer={setCustomer}
+              countryEligible={countryEligible}
+              locationsFailed={locationsFailed}
+              loading={loading}
+              provinces={provinces}
+              cities={cities}
+              consentAccepted={consentAccepted}
+              setConsentAccepted={setConsentAccepted}
+              handleClose={handleClose}
+              handleBack={() => setStep(STEP.METHOD)}
+              handlePayment={handlePayment}
+              error={error}
+              paymentStage={paymentFlow.stage}
+              eligibilityStatus={eligibilityStatus}
+              scanMode={paymentMode === "scan"}
+              invalidFields={invalidFields}
+            />
+          </>
         )}
         {step === STEP.SCAN && !paymentFlow.scan && (
           <div className="paymentFinalising" role="status" aria-live="polite">

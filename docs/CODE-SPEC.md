@@ -11,6 +11,8 @@ Scripts and local setup are in the [README](../README.md).
 
 ## Stack
 
+Cinema screening, reservation, admission, cancellation and separate concession flows are documented in [CINEMA.md](CINEMA.md). Cinema extends the existing storefront and ticket paths; Food retains its separate checkout.
+
 React 18 with Vite, server-side rendering, Redux (cart, auth, wallet) and
 TanStack Query (server data). Deployed as the Cloudflare Worker
 `wrhseaifront`; packaged for Android with Capacitor 8.

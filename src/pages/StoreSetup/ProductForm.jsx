@@ -26,6 +26,9 @@ import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { updateProductPriceAndQuantityCaches } from "../../lib/productCache";
+import { screeningInput, screeningPayload } from "../../lib/cinema";
+import CinemaScreeningFields from "./CinemaScreeningFields";
+import CinemaCancellationPanel from "./CinemaCancellationPanel";
 import ProductFormFields from "./ProductFormFields";
 import "./ProductForm.scss";
 
@@ -249,6 +252,11 @@ const ProductForm = () => {
             ),
           },
         });
+        if (product.admissionKind === "CINEMA")
+          setCinemaForm({
+            ...screeningInput(product.cinemaScreening),
+            id: product.cinemaScreening.id,
+          });
         setImages([product.img, product.img2].filter(Boolean));
         setWasEventListing(Boolean(product.eventStage));
         setLoadedQuantity(product.quantity ?? null);
@@ -275,6 +283,19 @@ const ProductForm = () => {
     };
   }, [id, isEditMode, tenantSlug, loadAttempt]);
 
+  const [cinemaForm, setCinemaForm] = useState(() => screeningInput());
+  const selectedCategoryAreas = categories
+    .filter((c) => form.categoryIds.includes(String(c.id)))
+    .map((c) => String(c.areaId));
+  const cinemaArea = storeAreas.find((area) => area.slug === "cinema");
+  const isCinemaListing =
+    Boolean(
+      cinemaArea &&
+      (selectedCategoryAreas.includes(String(cinemaArea.id)) ||
+        (!form.categoryIds.length &&
+          (String(form.areaId) === String(cinemaArea.id) ||
+            storeAreas.length === 1))),
+    ) || Boolean(cinemaForm.id);
   const setField = (field) => (e) =>
     dispatchForm({ type: "set-field", field, value: e.target.value });
   const setChecked = (field) => (e) =>
@@ -305,7 +326,8 @@ const ProductForm = () => {
     const blank = (value) => String(value ?? "").trim() === "";
     if (!isEditMode && blank(form.title)) missing.push(["Title", "title"]);
     if (blank(form.price)) missing.push(["Price", "price"]);
-    if (blank(form.quantity)) missing.push(["Quantity in stock", "quantity"]);
+    if (!isCinemaListing && blank(form.quantity))
+      missing.push(["Quantity in stock", "quantity"]);
     if (!isEditMode && isEventListing && blank(form.eventDate)) {
       missing.push(["Event end date", "eventDate"]);
     }
@@ -359,7 +381,16 @@ const ProductForm = () => {
       fail("Price must be at least 1 USDC.", "price");
       return;
     }
-    const quantity = Number(form.quantity);
+    let cinemaScreening;
+    if (isCinemaListing && !isEditMode) {
+      try {
+        cinemaScreening = screeningPayload(cinemaForm);
+      } catch (error) {
+        fail(error.message, "cinema-movieTitle");
+        return;
+      }
+    }
+    const quantity = isCinemaListing ? 0 : Number(form.quantity);
     if (!Number.isInteger(quantity) || quantity < 0) {
       fail("Quantity must be a whole number, 0 or more.", "quantity");
       return;
@@ -386,7 +417,7 @@ const ProductForm = () => {
     const fields = isEditMode
       ? {
           price: form.price === "" ? null : Number(form.price),
-          ...(quantityChanged
+          ...(!isCinemaListing && quantityChanged
             ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
             : {}),
           acceptedPaymentMethods: form.acceptedPaymentMethods,
@@ -408,7 +439,11 @@ const ProductForm = () => {
           price: form.price === "" ? null : Number(form.price),
           // Number() rather than parseInt(), so "5.5" reaches the server and is
           // rejected instead of silently becoming 5.
-          quantity: form.quantity === "" ? null : Number(form.quantity),
+          quantity: isCinemaListing
+            ? null
+            : form.quantity === ""
+              ? null
+              : Number(form.quantity),
           acceptedPaymentMethods: form.acceptedPaymentMethods,
           // Send both fields on every write so a product that stops being an event
           // has its old stage cleared.
@@ -419,6 +454,9 @@ const ProductForm = () => {
               : "normal",
           eventStage: isEventListing ? form.eventStage : null,
           eventDate: isEventListing ? form.eventDate : null,
+          ...(isCinemaListing
+            ? { admissionKind: "CINEMA", cinemaScreening }
+            : {}),
           vendor: form.vendor,
           isNew: form.isNew,
           isConsignment: form.isConsignment,
@@ -556,7 +594,17 @@ const ProductForm = () => {
         </div>
 
         <div className="wrapper">
+          {isCinemaListing && isEditMode && (
+            <CinemaCancellationPanel productId={String(id)} />
+          )}
           <form onSubmit={handleSubmit} noValidate>
+            {isCinemaListing && (
+              <CinemaScreeningFields
+                value={cinemaForm}
+                onChange={setCinemaForm}
+                readOnly={isEditMode}
+              />
+            )}
             <ProductFormFields
               isEditMode={isEditMode}
               form={form}
@@ -564,6 +612,7 @@ const ProductForm = () => {
               toggleId={toggleId}
               storeLookupFailed={storeLookupFailed}
               isEventListing={isEventListing}
+              isCinemaListing={isCinemaListing}
               wasEventListing={wasEventListing}
               isPublicStore={isPublicStore}
               categories={categories}

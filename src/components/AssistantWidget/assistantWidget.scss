@@ -315,14 +315,26 @@
 
     right: max(12px, var(--sar));
 
+    .assistantHeader {
+      padding: 10px 14px;
+    }
+
+    .assistantMessages {
+      padding: 12px 14px;
+    }
+
+    .assistantInputRow {
+      padding: 8px;
+    }
+
     .assistantPanel {
-      width: calc(100vw - 24px);
+      width: min(calc(100vw - 24px), 300px);
       // Sized to the conversation rather than the screen, so the page stays
       // visible behind it. Messages scroll as the chat grows.
-      height: 46dvh;
+      height: 34dvh;
       // Keep this low: min-height beats max-height, so a higher floor would push
       // the panel off short landscape screens.
-      min-height: 240px;
+      min-height: 220px;
       // The real ceiling: whatever is left between the status bar and the
       // launcher. --assistantBottom is the launcher's own offset, 68px is
       // the panel's gap above it, 12px keeps it off the status bar.

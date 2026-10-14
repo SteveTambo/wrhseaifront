@@ -24,6 +24,7 @@ export default function ProductFormFields({
   toggleId,
   storeLookupFailed,
   isEventListing,
+  isCinemaListing = false,
   wasEventListing = false,
   isPublicStore,
   categories,
@@ -79,14 +80,18 @@ export default function ProductFormFields({
 
             <div className="item">
               <label htmlFor="quantity">
-                Quantity in stock <span className="required">*</span>
+                {isCinemaListing
+                  ? "Available places (managed automatically)"
+                  : "Quantity in stock"}{" "}
+                <span className="required">*</span>
               </label>
               <input
                 id="quantity"
                 type="number"
                 min={0}
                 step={1}
-                value={form.quantity}
+                value={isCinemaListing ? "" : form.quantity}
+                disabled={isCinemaListing}
                 onChange={setField("quantity")}
                 required
               />
@@ -145,8 +150,9 @@ export default function ProductFormFields({
                       value={area.id}
                       key={area.id}
                       disabled={
-                        isEditMode &&
-                        (area.slug === "events") !== wasEventListing
+                        (isEditMode &&
+                          (area.slug === "events") !== wasEventListing) ||
+                        (area.slug === "cinema") !== isCinemaListing
                       }
                     >
                       {area.name}
@@ -212,14 +218,18 @@ export default function ProductFormFields({
                     up looking fine and could never be bought. */}
               <div className="item">
                 <label htmlFor="quantity">
-                  Quantity in stock <span className="required">*</span>
+                  {isCinemaListing
+                    ? "Available places (managed automatically)"
+                    : "Quantity in stock"}{" "}
+                  <span className="required">*</span>
                 </label>
                 <input
                   id="quantity"
                   type="number"
                   min={0}
                   step={1}
-                  value={form.quantity}
+                  value={isCinemaListing ? "" : form.quantity}
+                  disabled={isCinemaListing}
                   onChange={setField("quantity")}
                   required
                 />

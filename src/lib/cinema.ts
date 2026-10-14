@@ -1,0 +1,147 @@
+export type CinemaDetails = {
+  id?: string;
+  movieTitle?: string;
+  auditorium?: string;
+  venueAddress?: string;
+  timezone?: string;
+  startsAt?: string;
+  endsAt?: string;
+  salesCloseAt?: string;
+  admissionOpensAt?: string;
+  admissionClosesAt?: string;
+  capacity?: number | string;
+};
+const timeFields = [
+  "startsAt",
+  "endsAt",
+  "salesCloseAt",
+  "admissionOpensAt",
+  "admissionClosesAt",
+] as const;
+export type CinemaForm = Required<Omit<CinemaDetails, "id">> & { id?: string };
+
+export const isAdmission = (item: unknown) => {
+  if (!item || typeof item !== "object") return false;
+  return (
+    ("admissionKind" in item && item.admissionKind === "CINEMA") ||
+    ("eventStage" in item && item.eventStage != null)
+  );
+};
+
+export function screeningLabel(cinema?: CinemaDetails | null) {
+  if (!cinema?.startsAt || !cinema?.timezone) return "";
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      timeZone: cinema.timezone,
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(cinema.startsAt));
+  } catch {
+    return "Screening time unavailable";
+  }
+}
+
+// Convert the merchant's venue-local input independently of the browser's zone.
+// Reject skipped/repeated DST times rather than silently selling a different time.
+export function screeningInstant(value: string, timezone: string) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value || ""))
+    throw new Error("Enter the screening date and time.");
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const desired = Date.parse(`${value}:00Z`);
+  const matches = [];
+  for (let offset = -14 * 60; offset <= 14 * 60; offset += 15) {
+    const date = new Date(desired + offset * 60000);
+    const parts = Object.fromEntries(
+      formatter.formatToParts(date).map((p) => [p.type, p.value]),
+    );
+    if (
+      `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}` ===
+      value
+    )
+      matches.push(date.toISOString());
+  }
+  if (matches.length !== 1)
+    throw new Error(
+      "This venue-local time is skipped or repeated by daylight saving. Choose an unambiguous time.",
+    );
+  return matches[0];
+}
+
+export function screeningInput(cinema: CinemaDetails = {}): CinemaForm {
+  const {
+    movieTitle = "",
+    auditorium = "",
+    venueAddress = "",
+    timezone = "Africa/Nairobi",
+    capacity = "",
+  } = cinema;
+  const input: CinemaForm = {
+    movieTitle,
+    auditorium,
+    venueAddress,
+    timezone,
+    capacity,
+    startsAt: "",
+    endsAt: "",
+    salesCloseAt: "",
+    admissionOpensAt: "",
+    admissionClosesAt: "",
+  };
+  for (const key of timeFields) {
+    if (!cinema[key]) {
+      input[key] = "";
+      continue;
+    }
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(new Date(cinema[key]))
+        .map((p) => [p.type, p.value]),
+    );
+    input[key] =
+      `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  }
+  return input;
+}
+
+export function screeningPayload(input: CinemaForm) {
+  const result = { ...input, capacity: Number(input.capacity) };
+  for (const key of timeFields)
+    result[key] = screeningInstant(input[key], input.timezone);
+  if (
+    !String(result.movieTitle).trim() ||
+    !String(result.auditorium).trim() ||
+    !String(result.venueAddress).trim() ||
+    !Number.isInteger(result.capacity) ||
+    result.capacity < 1
+  )
+    throw new Error(
+      "Enter the movie title, auditorium, venue address and a positive whole-number capacity.",
+    );
+  if (!(
+    result.startsAt < result.endsAt &&
+    result.salesCloseAt <= result.startsAt &&
+    result.admissionOpensAt <= result.startsAt &&
+    result.admissionClosesAt >= result.startsAt &&
+    result.admissionClosesAt <= result.endsAt
+  ))
+    throw new Error(
+      "Check the screening, sales and admission times are in order.",
+    );
+  return result;
+}

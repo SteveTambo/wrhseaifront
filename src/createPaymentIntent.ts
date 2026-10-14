@@ -64,6 +64,7 @@ export const paymentIntentResponseSchema = z
 export type PaymentIntentResponse = z.infer<typeof paymentIntentResponseSchema>;
 
 export interface CreatePaymentIntentInput {
+  cinemaCheckout?: boolean;
   customer: Record<string, unknown>;
   lineItems: Array<Record<string, unknown>>;
   paymentMethod?: "HBX" | "USDC";
@@ -76,6 +77,7 @@ const client = axios.create({ timeout: 20000 });
 attachApiErrorNormalizer(client);
 
 export async function createPaymentIntent({
+  cinemaCheckout,
   customer,
   lineItems,
   paymentMethod = "USDC",
@@ -91,6 +93,7 @@ export async function createPaymentIntent({
   }
 
   const request = {
+    ...(cinemaCheckout ? { cinemaCheckout } : {}),
     checkoutProtocol: 1,
     customer: customerSchema.parse(customer),
     lineItems: z.array(lineItemSchema).parse(lineItems),

@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 const areas = [
   { id: 7, slug: "cinema", name: "Cinema" },
   { id: 3, slug: "food", name: "Food" },
+  { id: 11, slug: "merchandise", name: "Merchandise" },
 ];
 const cinema = {
   id: "screen-1",
@@ -108,6 +109,30 @@ test("Cinema discovery and storefront separate screenings from concessions", asy
   await expect(
     page.getByRole("heading", { name: film.title }),
   ).not.toBeVisible();
+});
+
+test("the mobile area heading and Powered by brand occupy separate rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/area/merchandise");
+
+  const heading = page.getByRole("heading", {
+    level: 1,
+    name: "Merchandise",
+  });
+  const brand = page.locator(".areaPoweredBy");
+  await expect(heading).toBeVisible();
+  await expect(brand).toBeVisible();
+
+  const headingBox = await heading.boundingBox();
+  const brandBox = await brand.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(brandBox).not.toBeNull();
+  expect(brandBox.y).toBeGreaterThanOrEqual(
+    headingBox.y + headingBox.height - 1,
+  );
+  expect(brandBox.x + brandBox.width).toBeLessThanOrEqual(393);
 });
 
 test("Cinema tickets and Food stay separate through navigation and reload", async ({

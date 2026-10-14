@@ -151,4 +151,25 @@ describe("ProductsList — archive confirmation", () => {
       screen.getByText("Warehouse Session — Early Bird"),
     ).toBeInTheDocument();
   });
+
+  it("does not offer Archive for an event that has not ended yet", async () => {
+    mocks.fetchMyProducts.mockResolvedValue([
+      {
+        id: 8,
+        title: "Warehouse Session — Early Bird",
+        price: "25",
+        quantity: 100,
+        eventStage: "advance",
+        eventDate: new Date(Date.now() + 3 * 86400000).toISOString(),
+      },
+    ]);
+    await renderList();
+
+    const archive = screen.getByRole("button", { name: "Archive" });
+    expect(archive).toBeDisabled();
+    expect(archive).toHaveAttribute(
+      "title",
+      "An event can only be archived after it has ended.",
+    );
+  });
 });

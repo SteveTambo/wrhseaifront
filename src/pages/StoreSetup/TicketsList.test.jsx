@@ -238,4 +238,81 @@ describe("TicketsList", () => {
     expect(mockFetchTicketByCode).not.toHaveBeenCalled();
     localStorage.removeItem(key);
   });
+
+  it("does not offer an Admit anyway override for a ticket from another screening", async () => {
+    const key = "wrhse_ticket_event_filter_merchant-tenant";
+    localStorage.setItem(key, "8");
+    mockFetchTicketEvents.mockResolvedValue([
+      {
+        productId: 7,
+        productTitle: "Matinee",
+        admissionKind: "CINEMA",
+        cinema: {
+          startsAt: "2030-01-01T16:00:00.000Z",
+          timezone: "Africa/Nairobi",
+          auditorium: "Screen 1",
+        },
+      },
+      {
+        productId: 8,
+        productTitle: "Evening show",
+        admissionKind: "CINEMA",
+        cinema: {
+          startsAt: "2030-01-01T19:00:00.000Z",
+          timezone: "Africa/Nairobi",
+          auditorium: "Screen 2",
+        },
+      },
+    ]);
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    mockFetchTicketByCode.mockResolvedValue({
+      productId: 7,
+      productTitle: "Matinee",
+      admissionKind: "CINEMA",
+      cinema: { auditorium: "Screen 1" },
+    });
+
+    renderList();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Event / screening")).toHaveValue("8"),
+    );
+    fireEvent.change(screen.getByLabelText("Check a ticket"), {
+      target: { value: "cinema-ticket" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Admit" }));
+
+    expect(
+      await screen.findByText(/Select its screening before scanning again/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Wrong event?" })).toBeNull();
+    expect(mockRedeemTicket).not.toHaveBeenCalled();
+    localStorage.removeItem(key);
+  });
+
+  it("reports refunded Cinema tickets as invalid instead of already used", async () => {
+    mockFetchMyTickets.mockResolvedValue({ tickets: [], totalCount: 0 });
+    mockRedeemTicket.mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          code: "ORDER_REFUNDED",
+          message:
+            "This ticket's order was refunded, so it is no longer valid.",
+        },
+      },
+    });
+
+    renderList();
+    fireEvent.change(screen.getByLabelText("Check a ticket"), {
+      target: { value: "refunded-cinema-ticket" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Admit" }));
+
+    expect(
+      await screen.findByText(
+        "This ticket's order was refunded, so it is no longer valid.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Already used")).not.toBeInTheDocument();
+  });
 });

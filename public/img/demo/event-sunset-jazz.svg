@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" role="img"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1224" stop-opacity="1"/><stop offset="1" stop-color="#6a2a3a" stop-opacity="1"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.82"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="900" fill="url(#bg)"/>
+
+
+<circle cx="300" cy="220" r="105" fill="#ffd58a"/><circle cx="300" cy="220" r="150" fill="url(#glow)" opacity="0.5"/>
+<path d="M0 330C100 300 200 360 300 330S500 300 600 340V430H0Z" fill="#14305a"/><path d="M0 370C120 340 220 400 320 370S520 345 600 380V430H0Z" fill="#0d2243"/>
+<g transform="translate(300 250)" stroke="#2a1018" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 -90C-10 -30 -50 -10 -50 30S-10 60 0 40"/><path d="M-10 -90 30 -100"/></g>
+<g transform="translate(110 130) scale(0.8)" fill="#fff"><ellipse cx="0" cy="40" rx="20" ry="14" transform="rotate(-20 0 40)"/><rect x="14" y="-48" width="7" height="86"/><path d="M14 -48C40 -40 52 -24 48 -4C40 -22 28 -26 14 -26Z"/></g><g transform="translate(500 170) scale(0.7)" fill="#fff"><ellipse cx="0" cy="40" rx="20" ry="14" transform="rotate(-20 0 40)"/><rect x="14" y="-48" width="7" height="86"/><path d="M14 -48C40 -40 52 -24 48 -4C40 -22 28 -26 14 -26Z"/></g>
+<rect y="420" width="600" height="480" fill="url(#fade)"/>
+<text x="300" y="574" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="#ffd58a">A WRHSE DEMO EVENT</text>
+<text x="300" y="648" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">SUNSET JAZZ</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">SESSIONS</text>
+<text x="300" y="762" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">LIVE TRIO ON THE LAWN</text>
+<rect x="95" y="842" width="410" height="2" fill="#ffd58a" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">TICKETS ON WRHSE</text></svg>

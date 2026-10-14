@@ -42,6 +42,7 @@ vi.mock("../../components/ImageField/ImageField", () => ({
 const EVENTS = { id: 1, slug: "events", name: "Events" };
 const FASHION = { id: 2, slug: "fashion", name: "Fashion" };
 const MERCH = { id: 3, slug: "merchandise", name: "Merchandise" };
+const CINEMA = { id: 4, slug: "cinema", name: "Cinema" };
 
 const TICKETS = { id: 10, title: "Tickets", areaId: EVENTS.id };
 const HOODIES = { id: 11, title: "Hoodies", areaId: FASHION.id };
@@ -140,6 +141,32 @@ describe("ProductForm — area toggle", () => {
     expect(
       screen.queryByRole("group", { name: "Area" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("blocks a Cinema screening with a category selected from another area", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      tenantSlug: "shop-a",
+      areas: [CINEMA, FASHION],
+    });
+    mocks.fetchMyCategories.mockResolvedValue([
+      { id: 12, title: "Screenings", areaId: CINEMA.id },
+      HOODIES,
+    ]);
+    const user = userEvent.setup();
+    renderForm();
+
+    await waitFor(() => expect(toggle("Cinema")).toBeInTheDocument());
+    await user.click(screen.getByLabelText("Screenings"));
+    await user.click(toggle("Fashion"));
+    await user.click(screen.getByLabelText("Hoodies"));
+    await user.click(screen.getByRole("button", { name: /add product/i }));
+
+    expect(
+      await screen.findByText(
+        /Cinema screenings can only use Cinema categories/i,
+      ),
+    ).toBeInTheDocument();
+    expect(mocks.createProduct).not.toHaveBeenCalled();
   });
 });
 

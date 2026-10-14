@@ -26,7 +26,7 @@ The merchant's screening edit screen contains a cancellation panel. Before the f
 
 The merchant sends refunds from their own wallet, then records the transaction reference in the cancellation panel. This is an owner-confirmed refund record, not an automated or independently verified transfer. Check the original receipt's paid currency and charges when refunding; the list's USDC figure is the order's net amount. Pending cancellation refunds and unresolved reservations block account deletion. Started/admitted screenings require support rather than ordinary cancellation.
 
-Reserved seats, multiple admission tiers sharing one capacity pool and multi-venue chain management are not in this general-admission release.
+Multiple admission tiers sharing one capacity pool and multi-venue chain management are not in this general-admission release.
 
 ## Rollout
 
@@ -38,3 +38,13 @@ Reserved seats, multiple admission tiers sharing one capacity pool and multi-ven
 Verification includes client/API/IVANA regression suites, hermetic browser tests for discovery, storefront separation, cart persistence and attendee fields, plus migration/constraint checks in an embedded PostgreSQL engine. No live migration, real payment or deployment is performed by those tests. Real multi-connection PostgreSQL and live payment-provider finality must be checked before enabling sales.
 
 For the real concurrency check, set `CINEMA_TEST_DATABASE_URL` to a local database whose name includes `cinema` and `test`, then run `node --import tsx scripts/test-cinema-capacity.ts` in wrhseapi. It creates and removes only its own isolated test schema and exercises simultaneous reservations for the final place using the actual Prisma transaction path. It refuses hosted/production database URLs.
+
+## Reserved seating (client ready, API pending)
+
+A screening can sell numbered seats instead of anonymous admissions. The storefront is built and inert until wrhseapi supports the contract below; general-admission screenings are unchanged.
+
+- **Merchant setup.** With `VITE_CINEMA_SEATING=true`, the new-screening form offers **Reserved seating**: rows (A-Z, up to 26) and seats per row (up to 40). Capacity is rows x seats and is not typed. The grid is fixed after publication, like capacity.
+- **Screening shape.** `cinemaScreening.seating = { rows, seatsPerRow }` on create and read. `cinemaScreening.takenSeats` lists seats sold or held. Seat ids are `A1`..`Z40` (row letter, 1-based number).
+- **Buyer.** The product page shows the seat map (up to 10 seats per checkout). Add to cart stores `seatIds` and sets `quantity` to their count; picking again replaces the seats. Checkout sends `lineItems[].seatIds` on both the Solana and EVM intents.
+- **API must** hold the chosen seats under the same row lock and reservation as capacity, reject a taken or non-existent seat with 409 and a message, issue one ticket per seat, and return the seat on each ticket as `seat` (printed on the PDF ticket). The API stays the authority: a map that was fresh when it loaded can be stale at checkout.
+- **Not included yet.** Aisles, unavailable seats and accessible seating, scanner display of the seat, and showing `seat` on emails.

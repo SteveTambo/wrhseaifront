@@ -79,7 +79,7 @@ function renderNavbar() {
 }
 
 describe("Navbar", () => {
-  it("links Beauty and Food in the desktop Shop menu and mobile menu", async () => {
+  it("links Beauty and Food in the desktop Shop menu, not the mobile menu", async () => {
     fetchAreas.mockResolvedValueOnce([
       { id: 1, slug: "fashion", name: "Fashion" },
       { id: 2, slug: "beauty", name: "Beauty" },
@@ -97,14 +97,16 @@ describe("Navbar", () => {
       within(desktopMenu).getByRole("link", { name: "Food" }),
     ).toHaveAttribute("href", "/area/food");
 
+    // The mobile menu doesn't list the areas: search already does.
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const mobileMenu = document.querySelector(".mobileMenu");
     expect(
-      within(mobileMenu).getByRole("link", { name: "Beauty" }),
-    ).toHaveAttribute("href", "/area/beauty");
+      within(mobileMenu).queryByRole("link", { name: "Beauty" }),
+    ).not.toBeInTheDocument();
     expect(
-      within(mobileMenu).getByRole("link", { name: "Food" }),
-    ).toHaveAttribute("href", "/area/food");
+      within(mobileMenu).queryByRole("link", { name: "Food" }),
+    ).not.toBeInTheDocument();
+    expect(within(mobileMenu).queryByText("Shop")).not.toBeInTheDocument();
   });
 
   it("links both info pages from the Store information menu and the mobile menu", async () => {

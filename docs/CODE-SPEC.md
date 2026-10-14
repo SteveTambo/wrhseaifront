@@ -570,6 +570,11 @@ bottom border (the generic list rule used to remove it from the last row).
   again on every render, so a setter that always builds a new object loops
   ("Maximum update depth exceeded"). jsdom never reports an image as complete,
   so only a test that stubs `complete` and `naturalWidth` can catch it.
+- **The mobile menu doesn't list the areas.** Search already offers them, and
+  the menu is kept to account, cart and information links. The desktop Shop
+  dropdown still lists them. The areas query still runs (search and the
+  dropdown use it); its retry-on-open now fires when search or the Shop
+  dropdown opens, not the mobile menu.
 
 ## Configuration
 

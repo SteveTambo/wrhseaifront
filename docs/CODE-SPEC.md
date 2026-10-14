@@ -109,8 +109,10 @@ only needs applying, which is finished from the retry step with no signature).
 A wallet approval that is cancelled or refused after the transaction was built
 leaves an intent no phone can build again, so the dialog names it as
 `replaceIntentId` on the next create (unless a pending payment record says it
-may have been signed); "New QR code" does the same for the code it just proved
-dead. A replacement donation QR is built from the saved code's own snapshot
+may have been signed) and IVANA agrees to retire the old one; if it can't yet
+(a transaction was built in the last three minutes, or a signed attempt exists)
+the create answers `FEE_INTENT_STILL_SETTLING` and the dialog shows the message;
+"New QR code" does the same for the code it just proved dead. A replacement donation QR is built from the saved code's own snapshot
 (`scan.payload`), not the form, because closing the dialog clears the form but
 keeps the pending code; if no code results, `Donate` goes back to the details
 step instead of staying on an empty QR step. And `useCheckoutScan` gives each

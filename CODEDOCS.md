@@ -46,7 +46,7 @@ API's internals see [API-SPEC.md](API-SPEC.md).
 
 The Cinema area adds one general-admission Product per CinemaScreening, with an explicit `admissionKind: CINEMA`. Events retain their existing stage-based admission classification. A cinema can also join Food to offer concessions, but tickets and Food use separate checkouts and orders.
 
-CinemaReservation stores a durable draft before calling IVANA. Screening row locks and database capacity constraints prevent two checkouts reserving the final place. Verified order creation consumes the reservation and issues snapshot tickets atomically; ordinary stock deduction skips Cinema. The recovery worker retains uncertain holds, using IVANA's tenant-scoped inventory-release verdict for Solana and final expired verdict for EVM. Nominal expiry or a provider 404 is not sufficient. Its cadence is five minutes active, fifteen minutes idle.
+CinemaReservation stores a durable draft before calling IVANA. Screening row locks and database capacity constraints prevent two checkouts reserving the final place. Verified order creation consumes the reservation and issues snapshot tickets atomically; ordinary stock deduction skips Cinema. The recovery worker retains uncertain holds, using IVANA's tenant-scoped inventory-release verdict for Solana and a final `expired` or `refunded` status for EVM (`refunded` is set only once an operator has repaid a partial payment, so its places are free; `underpaid`, money held and still owed, keeps them). Nominal expiry or a provider 404 is not sufficient. Its cadence is five minutes active, fifteen minutes idle.
 
 Cinema admission checks the selected product, exact snapshot window and cancellation status while retaining staff permissions and scan idempotency. Cancellation before the screening starts stops sales/admission, queues outbox notices and retains paid or still-settling orders for owner-confirmed refunds. Unresolved holds and cancelled orders awaiting refunds protect account deletion. Capacity and scheduling metadata are locked after publication.
 
@@ -284,7 +284,17 @@ one fee was applied, with no refund.
   `expired`, or past its expiry by five minutes (a built transaction's blockhash
   window), or the merchant's own cancelled wallet attempt, which the browser
   names in `replaceIntentId` (it must be the intent the reservation holds, and
-  still unpaid). A payment service that can't be asked fails closed.
+  still unpaid). The browser's word covers only its own tab, since another
+  device may have signed the same intent, so the API first asks IVANA to retire
+  the old intent (`POST /webthree/payment-intents/:id/retire`, tenant key).
+  IVANA retires it only when nothing can be in flight: still `created`, no
+  registered signed attempt, and no transaction built within the last three
+  minutes (its blockhash window), in one conditional write. A refusal answers
+  `409 FEE_INTENT_STILL_SETTLING` and the old intent stays the only payable one
+  (the merchant retries in a few minutes); an unreachable or older IVANA fails
+  closed. A retired intent is stored `expired` with its expiry moved to now, so
+  money that still arrives is a late payment for review, never credited or lost.
+  Rule: never create a second payable intent on the browser's say-so alone.
 - The payment service's idempotency key is derived from the scope and the intent
   being replaced, not taken from the browser, so two requests racing for the same
   replacement get the same intent.
@@ -1309,8 +1319,10 @@ only needs applying, which is finished from the retry step with no signature).
 A wallet approval that is cancelled or refused after the transaction was built
 leaves an intent no phone can build again, so the dialog names it as
 `replaceIntentId` on the next create (unless a pending payment record says it
-may have been signed); "New QR code" does the same for the code it just proved
-dead. A replacement donation QR is built from the saved code's own snapshot
+may have been signed) and IVANA agrees to retire the old one; if it can't yet
+(a transaction was built in the last three minutes, or a signed attempt exists)
+the create answers `FEE_INTENT_STILL_SETTLING` and the dialog shows the message;
+"New QR code" does the same for the code it just proved dead. A replacement donation QR is built from the saved code's own snapshot
 (`scan.payload`), not the form, because closing the dialog clears the form but
 keeps the pending code; if no code results, `Donate` goes back to the details
 step instead of staying on an empty QR step. And `useCheckoutScan` gives each

@@ -111,6 +111,7 @@ const Slider = () => {
 
   return (
     <div className="slider">
+      <span className="slider__editorPick">Editor&apos;s pick</span>
       <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => {
           const ad = ads[n];

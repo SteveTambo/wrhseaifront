@@ -22,6 +22,7 @@ const track = (root) =>
 describe("Slider", () => {
   it("loads only the first slide eagerly", () => {
     const { container } = render(<Slider />);
+    expect(screen.getByText("Editor's pick")).toHaveClass("slider__editorPick");
     const images = container.querySelectorAll("img");
     expect(images).toHaveLength(5);
     expect(images[0]).toHaveAttribute("loading", "eager");

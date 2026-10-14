@@ -11,6 +11,7 @@ import { createSlice } from "@reduxjs/toolkit";
  * @property {string|null} [eventStage]
  * @property {string|null} [admissionKind]
  * @property {Record<string, unknown>|null} [cinema]
+ * @property {string[]} [seatIds] Reserved-seating screenings: the seats held for this item; quantity is their count.
  * @property {boolean} isConsignment
  * @property {string|null} supplierWallet
  * @property {number} quantity
@@ -56,6 +57,7 @@ export const cartSlice = createSlice({
         price,
         admissionKind = null,
         cinema = null,
+        seatIds,
         eventStage = null,
         isConsignment = false,
         supplierWallet = null,
@@ -89,7 +91,12 @@ export const cartSlice = createSlice({
       const existing = state.products.find(
         (item) => String(item.id) === String(id),
       );
-      if (existing) {
+      if (existing && seatIds) {
+        // Seats are chosen, not counted: the new pick replaces the old one.
+        existing.seatIds = seatIds;
+        existing.quantity = seatIds.length;
+        existing.cinema = cinema;
+      } else if (existing) {
         // Add to the existing quantity. Stock is enforced server-side at payment.
         existing.quantity += quantity;
         // changed since it was first added.
@@ -114,6 +121,7 @@ export const cartSlice = createSlice({
           img,
           price,
           ...(admissionKind === "CINEMA" ? { admissionKind, cinema } : {}),
+          ...(seatIds ? { seatIds } : {}),
           eventStage,
           isConsignment,
           supplierWallet,
@@ -136,7 +144,8 @@ export const cartSlice = createSlice({
       const existing = state.products.find(
         (item) => String(item.id) === String(id),
       );
-      if (existing) existing.quantity = quantity;
+      // A seated item's quantity is its seat count; change it by re-picking.
+      if (existing && !existing.seatIds) existing.quantity = quantity;
     },
     repriceCart: (state, action) => {
       const quoted = new Map(

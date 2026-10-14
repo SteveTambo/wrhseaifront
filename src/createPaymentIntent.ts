@@ -13,6 +13,7 @@ const lineItemSchema = z
     title: z.string().optional(),
     unitPriceUsdc: z.number().finite().optional(),
     quantity: z.number().finite().optional(),
+    seatIds: z.array(z.string()).optional(),
   })
   .loose();
 

@@ -8,6 +8,7 @@
 // its own catalog (price, consignment, supplier wallet) when the payment
 // intent is created, so a tampered link can only change what the cart shows.
 
+import { sanitizeSeatIds } from "./cinemaSeats";
 import { replaceCart } from "../redux/cartReducer";
 
 export const CART_PARAM = "cart";
@@ -96,11 +97,18 @@ function unpackItem(raw) {
               : null,
         }
       : {}),
+    ...(raw.admissionKind === "CINEMA" && sanitizeSeatIds(raw.seatIds).length
+      ? { seatIds: sanitizeSeatIds(raw.seatIds) }
+      : {}),
     isConsignment: raw.isConsignment === true,
     supplierWallet: isShortString(raw.supplierWallet, 64)
       ? raw.supplierWallet
       : null,
-    quantity,
+    // A seated item is its seats; the count cannot disagree with them.
+    quantity:
+      raw.admissionKind === "CINEMA" && sanitizeSeatIds(raw.seatIds).length
+        ? sanitizeSeatIds(raw.seatIds).length
+        : quantity,
     ...(Array.isArray(raw.acceptedPaymentMethods)
       ? { acceptedPaymentMethods: strings(raw.acceptedPaymentMethods) }
       : {}),

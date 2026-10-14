@@ -16,6 +16,7 @@ export type ScanOrder = {
     eventStage: string | null;
     admissionKind?: string | null;
     cinema?: Record<string, unknown> | null;
+    seatIds?: string[];
     eventDate?: string | null;
     quantity: number;
     unitPriceUsdc: number;

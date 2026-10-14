@@ -496,13 +496,14 @@ Solana stays the default and its flow is not touched. A buyer on an EVM network 
 
 Started in `app.ts` when the server starts, stopped on shutdown:
 
-| Job                     | File                               | Interval                                           | Purpose                                                                  |
-| ----------------------- | ---------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
-| Settlement consumer     | `lib/paymentSettlementConsumer.ts` | 1 min with events, 15 min idle, backoff on failure | Fallback for the settlement webhook                                      |
-| Order email worker      | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs        | Sends order and ticket emails; up to 8 attempts within 23 h              |
-| Publication lapse sweep | `lib/publicationLapse.ts`          | Daily                                              | Makes stores whose fee lapsed private                                    |
-| Keep-alive ping         | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                             | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set |
-| Database recovery       | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff            | Reconnects after Neon suspends or drops                                  |
+| Job                       | File                               | Interval                                                                                                                      | Purpose                                                                   |
+| ------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 15 min idle, backoff on failure                                                                            | Fallback for the settlement webhook                                       |
+| Order email worker        | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs                                                                                   | Sends order and ticket emails; up to 8 attempts within 23 h               |
+| Publication lapse sweep   | `lib/publicationLapse.ts`          | Daily                                                                                                                         | Makes stores whose fee lapsed private                                     |
+| Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                                                                                                        | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set  |
+| Database recovery         | `lib/databaseRecovery.ts`          | On connection loss, 5 s to 60 s backoff                                                                                       | Reconnects after Neon suspends or drops                                   |
+| Cinema reservation worker | `lib/cinemaReservations.ts`        | One read at startup, then only while a hold exists (sleeps to the earliest hold's next change, 1-30 min); woken by a new hold | Releases or settles held screening places; idle API makes no Cinema reads |
 
 The email worker doesn't poll. After each run, including the one at
 startup, it sets a timer for the earliest waiting retry or leftover lease
@@ -926,9 +927,10 @@ answers 503 `CINEMA_SALES_DISABLED`. Paid orders, recovery, admission and
 cancellations never depend on it, so setting it back to anything else stops new
 sales safely. Apply migration `20261014120000_cinema_screenings` before the API
 that reads it is deployed, and only turn the flag on after the checks in the
-storefront's `docs/CINEMA.md`. The reservation worker reads the database every
-15 minutes while idle (5 while holds exist), which keeps Neon awake on that
-cadence; see the compute-budget notes above.
+storefront's `docs/CINEMA.md`. The reservation worker reads the database once at
+startup and then only while a hold exists (it sleeps until the earliest hold
+can next change, 1 to 30 minutes, and a new hold wakes it), so an idle API makes
+no Cinema reads and doesn't keep Neon awake.
 
 The storefront and BigB have no runtime secrets. Their `VITE_*` values are
 public and built into the bundle; they live in each repo's `.env.production`

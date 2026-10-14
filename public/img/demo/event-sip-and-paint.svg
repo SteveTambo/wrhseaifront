@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" role="img"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0c20" stop-opacity="1"/><stop offset="1" stop-color="#6a2a5a" stop-opacity="1"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.82"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb3d9" stop-opacity="0.9"/><stop offset="1" stop-color="#ffb3d9" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="900" fill="url(#bg)"/>
+
+
+<path d="M220 110H340L332 250C330 290 312 306 280 306S230 290 228 250Z" fill="#8a1c3a" opacity="0.92" stroke="#fff" stroke-width="5"/><path d="M226 180H334L332 250C330 290 312 306 280 306S230 290 228 250Z" fill="#c2284f"/><rect x="274" y="306" width="12" height="70" fill="#fff"/><ellipse cx="280" cy="380" rx="56" ry="10" fill="#fff"/>
+<ellipse cx="440" cy="290" rx="86" ry="64" fill="#e8c88a" stroke="#6a4a1a" stroke-width="5"/><circle cx="410" cy="266" r="16" fill="#e84a4a"/><circle cx="452" cy="256" r="16" fill="#3a8ae8"/><circle cx="478" cy="298" r="14" fill="#f2d03a"/><circle cx="426" cy="320" r="13" fill="#3ac27a"/><ellipse cx="392" cy="304" rx="11" ry="9" fill="#6a4a1a"/>
+<path d="M120 380 250 120" stroke="#ffb3d9" stroke-width="9" stroke-linecap="round"/><path d="M250 120 262 96 282 116Z" fill="#e84a4a"/>
+<rect y="420" width="600" height="480" fill="url(#fade)"/>
+<text x="300" y="574" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="#ffb3d9">A WRHSE DEMO EVENT</text>
+<text x="300" y="648" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">SIP &amp; PAINT</text><text x="300" y="702" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">EVENING</text>
+<text x="300" y="762" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">WINE, BRUSHES AND A</text><text x="300" y="788" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">BLANK CANVAS</text>
+<rect x="95" y="842" width="410" height="2" fill="#ffb3d9" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">TICKETS ON WRHSE</text></svg>

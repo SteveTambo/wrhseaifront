@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" role="img"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0a12" stop-opacity="1"/><stop offset="1" stop-color="#3a1020" stop-opacity="1"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.82"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ff4d4d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff4d4d" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="900" fill="url(#bg)"/>
+
+
+<circle cx="300" cy="250" r="140" fill="#101018" stroke="#2a2a38" stroke-width="4"/>
+<circle cx="300" cy="250" r="120" fill="none" stroke="#2c2c3c" stroke-width="2"/><circle cx="300" cy="250" r="100" fill="none" stroke="#2c2c3c" stroke-width="2"/><circle cx="300" cy="250" r="80" fill="none" stroke="#2c2c3c" stroke-width="2"/><circle cx="300" cy="250" r="60" fill="none" stroke="#2c2c3c" stroke-width="2"/>
+<circle cx="300" cy="250" r="44" fill="#ff4d4d"/><circle cx="300" cy="250" r="8" fill="#101018"/>
+<path d="M130 250C130 90 470 90 470 250" fill="none" stroke="#e6e6ee" stroke-width="18" stroke-linecap="round"/><rect x="110" y="235" width="36" height="76" rx="16" fill="#e6e6ee"/><rect x="454" y="235" width="36" height="76" rx="16" fill="#e6e6ee"/>
+<rect y="420" width="600" height="480" fill="url(#fade)"/>
+<text x="300" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="6" fill="#ff4d4d">A WRHSE DEMO EVENT</text>
+<text x="300" y="544" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">MIDNIGHT</text><text x="300" y="598" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">ECHOES</text><text x="300" y="652" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">LISTENING</text><text x="300" y="706" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="46" letter-spacing="5" fill="#fff">PARTY</text>
+<text x="300" y="766" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">ONE ROOM. ONE DOOR.</text><text x="300" y="792" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#fff" opacity="0.85">PRESS PLAY</text>
+<rect x="95" y="842" width="410" height="2" fill="#ff4d4d" opacity="0.7"/>
+<text x="300" y="876" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="5" fill="#fff" opacity="0.7">TICKETS ON WRHSE</text></svg>

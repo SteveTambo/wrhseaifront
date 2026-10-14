@@ -10,7 +10,11 @@ const limits = {
   // Raised from 3.45 MB on 2026-10-12 for EVM checkout: ethers is a ~260 KB chunk loaded
   // only when a buyer pays on Base or Polygon, so first-page load is unchanged.
   jsTotal: 3.8 * 1024 * 1024,
-  cssTotal: 410 * 1024,
+  // Raised from 410 KB on 2026-10-14 (the build measured 413 KB) for the Cinema
+  // storefront: its purple theme and placeholder art, the cinema ticket and
+  // attendee styles, and the restyled cancel-screening panel and confirmation
+  // dialogs. About 10 KB, and still about 4% under this limit.
+  cssTotal: 430 * 1024,
   largestJs: 550 * 1024,
 };
 

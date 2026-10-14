@@ -118,8 +118,8 @@ export const Layout = () => {
   const location = useLocation();
   const navigationType = useNavigationType();
   const routeViewRef = useRef(null);
-  const previousLocationKeyRef = useRef(location.key);
   const previousPathnameRef = useRef(location.pathname);
+  const previousAnimatedPathnameRef = useRef(location.pathname);
 
   // A new page starts at the top. Back and forward keep the browser's own
   // restoration, a #fragment keeps its anchor, and a change to only the
@@ -182,11 +182,15 @@ export const Layout = () => {
     };
   }, [location.key]);
 
-  // Animate the outlet rather than keying it by location, which would remount
-  // layouts and lose form state. Browser only; SSR uses LayoutShell.
+  // Animate only when the page changes, rather than on query-only navigation
+  // such as filters and tabs. Animate the outlet instead of keying it by
+  // location, which would remount layouts and lose form state. Browser only;
+  // SSR uses LayoutShell.
   useLayoutEffect(() => {
-    if (previousLocationKeyRef.current === location.key) return undefined;
-    previousLocationKeyRef.current = location.key;
+    const changedPage =
+      previousAnimatedPathnameRef.current !== location.pathname;
+    previousAnimatedPathnameRef.current = location.pathname;
+    if (!changedPage) return undefined;
 
     const routeView = routeViewRef.current;
     if (
@@ -196,14 +200,14 @@ export const Layout = () => {
     )
       return undefined;
 
-    const animation = routeView.animate([{ opacity: 0.72 }, { opacity: 1 }], {
-      duration: 180,
+    const animation = routeView.animate([{ opacity: 0.82 }, { opacity: 1 }], {
+      duration: 240,
       easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       fill: "both",
     });
 
     return () => animation.cancel();
-  }, [location.key]);
+  }, [location.pathname]);
 
   return <LayoutShell routeViewRef={routeViewRef} />;
 };

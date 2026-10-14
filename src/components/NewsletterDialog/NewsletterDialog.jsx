@@ -226,7 +226,7 @@ export default function NewsletterDialog() {
         <div className="newsletterVisual">
           <img
             className="newsletterImage"
-            src="/img/tile-merchandise-color.jpg"
+            src="/img/tile-merchandise-soft.webp"
             alt="WRHSE merchandise"
           />
         </div>

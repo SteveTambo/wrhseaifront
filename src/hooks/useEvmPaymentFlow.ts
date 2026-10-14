@@ -16,6 +16,8 @@ import {
   type EvmAttempt,
 } from "../lib/evmPending";
 import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
+import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
+import { readCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
 
 type Product = {
   id: string | number;
@@ -72,20 +74,31 @@ export default function useEvmPaymentFlow() {
   const recover = useCallback(
     async (
       attempt: EvmAttempt,
-    ): Promise<"completed" | "expired" | "pending"> => {
+    ): Promise<"completed" | "expired" | "pending" | "rejected"> => {
       // Lost creation responses retry the SAME server attempt, even after a reload.
       if (attempt.unreadable)
         throw new Error(
           "Your saved payment could not be read. Restore browser storage or contact support before paying again.",
         );
       if (!attempt.intent) {
-        const { data } = await http.post("/webthree/create-payment-intent", {
-          ...attempt.request,
-          idempotencyKey: attempt.key,
-          // A replacement whose first request never got an answer must keep saying what it
-          // replaces, or the engine refuses every retry while the old quote is still open.
-          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
-        });
+        let data;
+        try {
+          ({ data } = await http.post("/webthree/create-payment-intent", {
+            ...attempt.request,
+            idempotencyKey: attempt.key,
+            // A replacement whose first request never got an answer must keep saying what it
+            // replaces, or the engine refuses every retry while the old quote is still open.
+            ...(attempt.replaces
+              ? { replacesAttemptKey: attempt.replaces }
+              : {}),
+          }));
+        } catch (error) {
+          if (!isUnstartedCheckoutRejection(error)) throw error;
+          clearEvmAttempt();
+          setQuote(null);
+          setError(messageFor(error));
+          return "rejected";
+        }
         attempt.intent = evmIntentSchema.parse(data);
         saveEvmAttempt(attempt);
       }
@@ -139,11 +152,18 @@ export default function useEvmPaymentFlow() {
           setRecordingOrder(false);
         }
       }
-      if (result.safeToReplace === true && result.status === "expired") {
+      if (
+        result.status === "refunded" ||
+        (result.safeToReplace === true && result.status === "expired")
+      ) {
         clearEvmAttempt();
         setQuote(null);
         return "expired";
       }
+      if (result.status === "underpaid")
+        throw new Error(
+          "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds.",
+        );
       return "pending";
     },
     [dispatch],
@@ -186,7 +206,7 @@ export default function useEvmPaymentFlow() {
         setError(
           "The previous payment is still active. Retry or wait for its confirmed expiry before changing chains.",
         );
-      return state === "expired";
+      return state === "expired" || state === "rejected";
     } catch (error) {
       setError(messageFor(error));
       return false;
@@ -240,6 +260,17 @@ export default function useEvmPaymentFlow() {
       setError("Connect an EVM wallet before continuing.");
       return;
     }
+    try {
+      if (readCinemaCheckoutAttempt()) {
+        setError(
+          "Resolve the previous Solana cinema checkout before starting a payment on another chain.",
+        );
+        return;
+      }
+    } catch (error) {
+      setError(messageFor(error));
+      return;
+    }
     if (readPendingPayment("checkout") || readPendingPayment("checkout-scan")) {
       setError(
         "Resolve the previous Solana payment before starting a payment on another chain.",
@@ -274,7 +305,7 @@ export default function useEvmPaymentFlow() {
       if (attempt) {
         const state = await recover(attempt);
         if (state === "completed") return;
-        if (state === "expired") attempt = null;
+        if (state === "expired" || state === "rejected") attempt = null;
         else if (await abandonable(attempt)) {
           // Past its time, and this browser never sent anything for it: nothing can be
           // in flight, so start a fresh quote instead of leaving the buyer stuck. The
@@ -308,11 +339,19 @@ export default function useEvmPaymentFlow() {
           ...(replaces ? { replaces } : {}),
         };
         saveEvmAttempt(attempt); // required before requesting a payable intent
-        const { data } = await http.post("/webthree/create-payment-intent", {
-          ...request,
-          idempotencyKey: attempt.key,
-          ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
-        });
+        let data;
+        try {
+          ({ data } = await http.post("/webthree/create-payment-intent", {
+            ...request,
+            idempotencyKey: attempt.key,
+            ...(attempt.replaces
+              ? { replacesAttemptKey: attempt.replaces }
+              : {}),
+          }));
+        } catch (error) {
+          if (isUnstartedCheckoutRejection(error)) clearEvmAttempt();
+          throw error;
+        }
         attempt.intent = evmIntentSchema.parse(data);
         saveEvmAttempt(attempt);
         setQuote(attempt.intent.breakdown);
@@ -345,6 +384,28 @@ export default function useEvmPaymentFlow() {
       setStage("Checking your wallet for unconfirmed payments");
       await waitUntilWalletIdle(walletAddress);
       const progress = await getEvmCheckoutStatus(intent, attempt.signature);
+      if (progress.status === "completed" || progress.status === "confirming") {
+        await recover(attempt);
+        return;
+      }
+      if (progress.status !== "pending") {
+        if (
+          progress.status === "refunded" ||
+          (progress.status === "expired" && progress.safeToReplace)
+        ) {
+          clearEvmAttempt();
+          setQuote(null);
+        }
+        throw new Error(
+          progress.status === "underpaid"
+            ? "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds."
+            : "This payment is no longer payable. Recheck its status before trying again.",
+        );
+      }
+      if (Date.parse(intent.expiresAt) <= Date.now())
+        throw new Error(
+          "This quote has expired. Wait for confirmed expiry before paying again.",
+        );
       const unpaid = intent.transfers
         .map((_, index) => index)
         .filter((index) => !progress.legs?.[index]?.paid);

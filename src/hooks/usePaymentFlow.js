@@ -16,6 +16,14 @@ import { isIntentUnpaid } from "../lib/intentUnpaid";
 import { asPaymentError } from "../lib/paymentTypes";
 import { clearPendingPayment, savePendingPayment } from "../lib/pendingPayment";
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
+import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
+import {
+  cinemaCreationFingerprint,
+  readCinemaCheckoutAttempt,
+  saveCinemaCheckoutAttempt,
+  clearCinemaCheckoutAttempt,
+  CinemaCheckoutRecoveryError,
+} from "../lib/cinemaCheckoutAttempt";
 import useCheckoutScan from "./useCheckoutScan";
 import { createScanCheckout } from "../lib/checkoutScan";
 import {
@@ -61,11 +69,12 @@ const checkoutFingerprint = (
 ) =>
   JSON.stringify({
     items: products
-      .map(({ id, title, quantity, price }) => ({
+      .map(({ id, title, quantity, price, seatIds }) => ({
         id: String(id),
         title,
         quantity,
         price: cents(price),
+        ...(seatIds?.length ? { seatIds: [...seatIds].sort() } : {}),
       }))
       .sort((a, b) => a.id.localeCompare(b.id)),
     customer: { ...customer, country },
@@ -134,6 +143,7 @@ export default function usePaymentFlow() {
     // The cart outlives a reload but the intent doesn't, so without this the
     // same cart could be paid a second time under a fresh idempotency key.
     onCompleted: () => {
+      clearCinemaCheckoutAttempt();
       dispatch(resetCart());
       setIntentId(null);
       setCheckoutQuote(null);
@@ -208,16 +218,43 @@ export default function usePaymentFlow() {
           ...(p.seatIds?.length ? { seatIds: p.seatIds } : {}),
         }));
 
-        if (!idempotencyKeyRef.current) {
-          idempotencyKeyRef.current = crypto.randomUUID();
-        }
-
-        const intent = await createPaymentIntent({
-          cinemaCheckout: products.some((p) => p.admissionKind === "CINEMA"),
+        const cinemaCheckout = products.some(
+          (p) => p.admissionKind === "CINEMA",
+        );
+        const request = {
+          cinemaCheckout,
           customer: { ...customer, country: detectedCountry },
           lineItems,
           paymentMethod,
           walletAddress: walletAddress ?? undefined,
+        };
+        const previousCinema = readCinemaCheckoutAttempt();
+        if (previousCinema) {
+          if (
+            !cinemaCheckout ||
+            previousCinema.fingerprint !== cinemaCreationFingerprint(request)
+          ) {
+            // Recover only the original draft: a changed cart must never take another hold.
+            // A released draft returns an explicit inventory verdict, allowing the next retry.
+            await createPaymentIntent({
+              ...previousCinema.request,
+              idempotencyKey: previousCinema.key,
+            });
+            setEligibilityStatus(null);
+            setPaymentError(
+              "Your previous cinema checkout still holds its seats. Restore its original cart and customer, or wait for confirmed release before starting another checkout.",
+            );
+            return null;
+          }
+          idempotencyKeyRef.current = previousCinema.key;
+        }
+        if (!idempotencyKeyRef.current) {
+          idempotencyKeyRef.current = crypto.randomUUID();
+        }
+        if (cinemaCheckout && !previousCinema)
+          saveCinemaCheckoutAttempt(request, idempotencyKeyRef.current);
+        const intent = await createPaymentIntent({
+          ...request,
           idempotencyKey: idempotencyKeyRef.current,
         });
         currentIntentId = intent.intentId;
@@ -329,6 +366,7 @@ export default function usePaymentFlow() {
         const goneIds = new Set(unavailable.details.productIds.map(String));
         const gone = products.filter((item) => goneIds.has(String(item.id)));
         gone.forEach((item) => dispatch(removeItem(item.id)));
+        clearCinemaCheckoutAttempt();
         setIntentId(null);
         idempotencyKeyRef.current = null;
         checkoutTokenRef.current = null;
@@ -342,7 +380,10 @@ export default function usePaymentFlow() {
         onQuoteChanged?.();
         return null;
       }
-      // A lost response can't be recovered, so the next attempt starts fresh.
+      // Cinema holds precede the provider call. An uncertain response must keep
+      // its durable browser key; only a definite rejection/release may discard it.
+      if (isUnstartedCheckoutRejection(caughtError))
+        clearCinemaCheckoutAttempt();
       setIntentId(null);
       idempotencyKeyRef.current = null;
       checkoutTokenRef.current = null;
@@ -351,11 +392,13 @@ export default function usePaymentFlow() {
       // wrhseapi errors are { message }; proxied payment-service errors are
       // { error: { message } }.
       setPaymentError(
-        getPaymentErrorMessage(
-          /** @type {import("axios").AxiosError} */ (
-            /** @type {unknown} */ (err)
-          ),
-        ),
+        caughtError instanceof CinemaCheckoutRecoveryError
+          ? caughtError.message
+          : getPaymentErrorMessage(
+              /** @type {import("axios").AxiosError} */ (
+                /** @type {unknown} */ (err)
+              ),
+            ),
       );
       return null;
     }
@@ -453,6 +496,7 @@ export default function usePaymentFlow() {
 
   /** @param {CompletedOrder} order @param {(() => void)|undefined} [onSuccess] */
   const completeConfirmedCheckout = (order, onSuccess) => {
+    clearCinemaCheckoutAttempt();
     setTxSignature(order.txSignature);
     setCheckoutQuote(null);
     setCompletedOrder(order);
@@ -587,6 +631,7 @@ export default function usePaymentFlow() {
   const newScan = async () => {
     scanFlow.cancelScan();
     if (!(await scanFlow.releaseScan())) return false;
+    clearCinemaCheckoutAttempt();
     setIntentId(null);
     setCheckoutQuote(null);
     idempotencyKeyRef.current = null;

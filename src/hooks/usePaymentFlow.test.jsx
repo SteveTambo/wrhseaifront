@@ -129,6 +129,7 @@ function payArgs() {
 beforeEach(() => {
   vi.resetAllMocks();
   sessionStorage.clear();
+  localStorage.clear();
   Connection.mockImplementation(() => mocks.connection);
   vi.spyOn(console, "error").mockImplementation(() => {});
   settlePayment();
@@ -1170,4 +1171,156 @@ describe("usePaymentFlow", () => {
     expect(mocks.post).not.toHaveBeenCalled();
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
+});
+
+it("keeps the same cinema key after a timeout, including across a remount", async () => {
+  mocks.createPaymentIntent.mockRejectedValueOnce(
+    new Error("provider timeout after reserving A1"),
+  );
+  const args = {
+    ...payArgs(),
+    products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+  };
+  const first = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => first.result.current.pay(args));
+  const key = mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey;
+  first.unmount();
+  const second = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => second.result.current.pay(args));
+  expect(mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey).toBe(key);
+  expect(second.result.current.completedOrder).toBeTruthy();
+  expect(localStorage.getItem("wrhse.cinema.checkout")).toBeNull();
+});
+it("retries an uncertain cinema creation in the same mount without taking another hold", async () => {
+  mocks.createPaymentIntent.mockRejectedValueOnce(new Error("lost response"));
+  const args = {
+    ...payArgs(),
+    products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+  };
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => view.result.current.pay(args));
+  await act(async () => view.result.current.pay(args));
+  expect(mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey).toBe(
+    mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey,
+  );
+});
+it("does not create a different cinema hold after an uncertain response", async () => {
+  const args = {
+    ...payArgs(),
+    products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+  };
+  mocks.createPaymentIntent.mockRejectedValueOnce(new Error("lost response"));
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => view.result.current.pay(args));
+  await act(async () =>
+    view.result.current.pay({
+      ...args,
+      products: [{ ...args.products[0], seatIds: ["B1"] }],
+    }),
+  );
+  expect(
+    mocks.createPaymentIntent.mock.calls[1][0].lineItems[0].seatIds,
+  ).toEqual(["A1"]);
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(view.result.current.error).toMatch(/previous cinema checkout/);
+});
+it.each([
+  { code: "CINEMA_SEAT_TAKEN" },
+  { code: "CINEMA_ATTEMPT_CONFLICT", details: { inventoryReleased: true } },
+])(
+  "starts a fresh cinema key only after a definite rejection or confirmed release: $code",
+  async (error) => {
+    const args = {
+      ...payArgs(),
+      products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+    };
+    mocks.createPaymentIntent.mockRejectedValueOnce({
+      response: { status: 409, data: { error } },
+    });
+    const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+    await act(async () => view.result.current.pay(args));
+    const key = mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey;
+    expect(localStorage.getItem("wrhse.cinema.checkout")).toBeNull();
+    await act(async () => view.result.current.pay(args));
+    expect(mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey).not.toBe(
+      key,
+    );
+  },
+);
+it("makes no cinema request when its durable attempt cannot be stored", async () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("storage denied");
+  });
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () =>
+    view.result.current.pay({
+      ...payArgs(),
+      products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+    }),
+  );
+  expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+  expect(mocks.post).not.toHaveBeenCalled();
+});
+
+it("blocks checkout when a saved cinema draft is damaged instead of replacing it", async () => {
+  localStorage.setItem("wrhse.cinema.checkout", "corrupt");
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () =>
+    view.result.current.pay({
+      ...payArgs(),
+      products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+    }),
+  );
+  expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
+  expect(view.result.current.error).toMatch(
+    /saved cinema checkout.*could not be read/,
+  );
+  expect(localStorage.getItem("wrhse.cinema.checkout")).toBe("corrupt");
+});
+it("allows a different cart after the original cinema hold is authoritatively released", async () => {
+  const args = {
+    ...payArgs(),
+    products: [{ ...products[0], admissionKind: "CINEMA", seatIds: ["A1"] }],
+  };
+  mocks.createPaymentIntent.mockRejectedValueOnce(new Error("lost response"));
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => view.result.current.pay(args));
+  const original = mocks.createPaymentIntent.mock.calls[0][0].idempotencyKey;
+  mocks.createPaymentIntent.mockRejectedValueOnce({
+    response: {
+      status: 409,
+      data: {
+        error: {
+          code: "CINEMA_ATTEMPT_CONFLICT",
+          message: "Seats released",
+          details: { inventoryReleased: true },
+        },
+      },
+    },
+  });
+  const edited = {
+    ...args,
+    products: [{ ...args.products[0], seatIds: ["B1"] }],
+  };
+  await act(async () => view.result.current.pay(edited));
+  expect(localStorage.getItem("wrhse.cinema.checkout")).toBeNull();
+  await act(async () => view.result.current.pay(edited));
+  expect(mocks.createPaymentIntent.mock.calls[2][0].idempotencyKey).not.toBe(
+    original,
+  );
+  expect(
+    mocks.createPaymentIntent.mock.calls[2][0].lineItems[0].seatIds,
+  ).toEqual(["B1"]);
+  expect(view.result.current.completedOrder).toBeTruthy();
+});
+
+it("still completes a confirmed checkout when browser cleanup becomes unavailable", async () => {
+  vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+    throw new Error("storage unavailable");
+  });
+  const view = renderHook(() => usePaymentFlow(), { wrapper: makeWrapper() });
+  await act(async () => view.result.current.pay(payArgs()));
+  expect(view.result.current.completedOrder?.intentId).toBe("intent-1");
+  expect(view.result.current.error).toBeNull();
+  expect(mocks.recordOrder).toHaveBeenCalled();
 });

@@ -156,7 +156,19 @@ const Area = () => {
 
   return (
     <div className="areaPage">
-      <h1 className="areaPageTitle">{area?.name || slug}</h1>
+      <div className="areaPageHeader">
+        <h1 className="areaPageTitle">{area?.name || slug}</h1>
+        <div className="areaPoweredBy">
+          <span className="areaPoweredByLabel">Powered by</span>
+          <img
+            src="/img/newivanalogo.png"
+            alt="ivana"
+            width={103}
+            height={34}
+            decoding="async"
+          />
+        </div>
+      </div>
 
       <div className="areaHero" style={AREA_SCENES[slug]}>
         <section className="areaStores">

@@ -21,6 +21,8 @@ export interface ProductCreateInput {
     venueAddress: string;
     timezone: string;
     capacity: number;
+    // Reserved seating: capacity is rows x seatsPerRow. Omitted for general admission.
+    seating?: { rows: number; seatsPerRow: number };
     startsAt: string;
     endsAt: string;
     salesCloseAt: string;

@@ -22,6 +22,7 @@ type Product = {
   quantity: number;
   price: number;
   admissionKind?: string | null;
+  seatIds?: string[];
 };
 type Completed = {
   intentId: string;
@@ -258,6 +259,7 @@ export default function useEvmPaymentFlow() {
         lineItems: products.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
+          ...(item.seatIds?.length ? { seatIds: item.seatIds } : {}),
         })),
         walletAddress,
         paymentChain,

@@ -1,10 +1,9 @@
 # Large-component refactor
 
-Status: workstreams 1–5 are complete; workstreams 6–8 still have required
-items. Optional platform and product work has been moved to the deferred list at
-the end of this document. The sandbox blocks loopback connections needed by
-three SSR coverage tests and the browser E2E runner, so those checks must be
-confirmed by GitHub Actions after push.
+Status: workstreams 1–5 are complete. Workstream 7's code and automated
+accessibility checks are complete, with real-iPhone verification still required.
+Workstreams 6 and 8 still have required items. Optional platform and product
+work is recorded in the deferred list below.
 
 ## Result
 
@@ -41,10 +40,12 @@ npm run check:bundle
 ```
 
 Focused tests passed, including the payment, cart, store editor, ticket and
-navbar suites. The complete coverage run passed 1,285 tests; three SSR tests
-could not open localhost sockets in this sandbox. Browser E2E likewise could
-not reach its local Vite server. The workflow runs both checks on GitHub and
-remains the final confirmation for those environment-dependent tests.
+navbar suites. In the latest local run, all 1,361 executed unit tests passed,
+but the complete coverage command exited before reporting coverage because
+Vite hit a Windows `realpath` error while collecting `auditReport.test.js`;
+that file passed when rerun directly. The accessibility and cinema Playwright
+suite passed all 14 tests, and the production build and bundle check passed.
+Safari and installed-PWA zoom behavior still needs a real iPhone check.
 
 ## Follow-up status
 
@@ -75,16 +76,16 @@ are complete, unless product or operations needs bring one forward sooner.
   helpers are TypeScript with typed option contracts; the product-list and
   message action hooks are split into focused hooks.
 - Colour-contrast failures on every public page are fixed with tokens
-  (`--color-ink-muted`, `--color-brand-blue`). The only remaining axe
-  exception is the assistant panel's `maximum-scale=1` viewport workaround.
+  (`--color-ink-muted`, `--color-brand-blue`). The assistant no longer changes
+  the viewport scale, and the axe exception list is empty.
 - Coverage floors exist for `useWalletConnection.ts` and `mwaBridge.ts`.
 
 ### Still required
 
 - Complete workstream 6 file splits and shrink-only file-size/complexity
   baselines.
-- Remove the assistant zoom lock, clear the accessibility exception, and
-  verify Safari and installed-PWA behavior on a real iPhone.
+- Verify assistant input focus and pinch zoom in Safari and the installed PWA
+  on a real iPhone.
 - Complete required platform/process checks, validate public build-time env
   values, and review `CODEDOCS.md`, `docs/CODE-SPEC.md` and
   `docs/ARCHITECTURE.md` against the final code.

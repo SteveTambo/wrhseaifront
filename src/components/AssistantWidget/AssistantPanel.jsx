@@ -41,16 +41,6 @@ export default function AssistantPanel({
     if (window.matchMedia?.("(pointer: fine)").matches)
       inputRef.current?.focus();
   }, []);
-  // iOS Safari zooms into a focused field even at 16px on some builds. Cap the
-  // scale only while the chat is open so pinch zoom stays available elsewhere.
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="viewport"]');
-    if (!meta) return undefined;
-    const original = meta.getAttribute("content");
-    if (!original || /maximum-scale/.test(original)) return undefined;
-    meta.setAttribute("content", `${original}, maximum-scale=1`);
-    return () => meta.setAttribute("content", original);
-  }, []);
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key === "Escape" && !scannerOpen) {

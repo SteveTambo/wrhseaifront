@@ -271,3 +271,22 @@
   overflow: hidden;
   pointer-events: none;
 }
+
+@media (max-width: 768px) {
+  // The cards already show the next tile at the edge as a swipe cue. Keep
+  // carousel arrows out of the touch targets and category labels.
+  .categoryCarouselNav {
+    display: none;
+  }
+
+  .categoryCarouselTrack {
+    padding-right: 16px;
+    padding-left: 16px;
+    scroll-padding-inline: 16px;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-brand-orange);
+      outline-offset: -4px;
+    }
+  }
+}

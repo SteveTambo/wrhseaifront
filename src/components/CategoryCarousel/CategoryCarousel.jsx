@@ -67,7 +67,12 @@ const CategoryCarousel = ({
           </button>
         )}
 
-        <div className="categoryCarouselTrack" ref={scrollerRef}>
+        <div
+          className="categoryCarouselTrack"
+          ref={scrollerRef}
+          role="group"
+          aria-label="Product categories"
+        >
           <button
             type="button"
             className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}

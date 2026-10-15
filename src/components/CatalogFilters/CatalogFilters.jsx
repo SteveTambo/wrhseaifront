@@ -48,7 +48,7 @@ const CatalogFilters = ({
   return (
     <>
       {subCategories?.length > 0 && (
-        <div className="filterItem">
+        <div className="filterItem filterItemSubcategories">
           <h2>Sub-categories</h2>
           {subCategories.map((item) => (
             <div className="inputItem" key={item.id}>
@@ -67,7 +67,7 @@ const CatalogFilters = ({
         </div>
       )}
 
-      <div className="filterItem">
+      <div className="filterItem filterItemPrice">
         <h2>Price</h2>
         <div className="priceFilter">
           <input
@@ -89,7 +89,7 @@ const CatalogFilters = ({
         </div>
       </div>
 
-      <div className="filterItem">
+      <div className="filterItem filterItemSort">
         <h2>Sort by</h2>
         <div className="inputItem">
           <input

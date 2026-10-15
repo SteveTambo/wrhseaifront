@@ -332,14 +332,17 @@
       width: min(calc(100vw - 24px), 300px);
       // Sized to the conversation rather than the screen, so the page stays
       // visible behind it. Messages scroll as the chat grows.
-      height: 34dvh;
-      // Keep this low: min-height beats max-height, so a higher floor would push
-      // the panel off short landscape screens.
-      min-height: 220px;
+      height: min(440px, 48dvh);
       // The real ceiling: whatever is left between the status bar and the
       // launcher. --assistantBottom is the launcher's own offset, 68px is
       // the panel's gap above it, 12px keeps it off the status bar.
       max-height: calc(100dvh - var(--sat) - var(--assistantBottom) - 80px);
+      // CSS lets min-height win over max-height, so cap the floor too on short
+      // landscape screens where the safe-area ceiling is less than 220px.
+      min-height: min(
+        220px,
+        calc(100dvh - var(--sat) - var(--assistantBottom) - 80px)
+      );
     }
   }
 }

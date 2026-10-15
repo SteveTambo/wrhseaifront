@@ -245,26 +245,130 @@
 
   @media (max-width: 768px) {
     .cinemaSections {
-      margin: 0 20px 20px;
-      padding: 14px;
+      margin: 0 20px 14px;
+      padding: 12px;
+
+      .cinemaSectionsLabel {
+        margin-bottom: 8px;
+      }
+
+      .cinemaSectionsTabs {
+        gap: 8px;
+      }
+
+      p {
+        margin-top: 8px;
+      }
     }
 
     .storeBanner .storeBannerContent {
-      padding: 16px 20px;
+      align-items: flex-start;
       flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px;
+
+      > div:first-of-type {
+        flex: 1 1 180px;
+        min-width: 0;
+
+        h1 {
+          margin: 0;
+          font-size: clamp(1.25rem, 6vw, 1.55rem);
+          line-height: 1.12;
+          overflow-wrap: anywhere;
+        }
+
+        p {
+          line-height: 1.4;
+        }
+      }
+
+      .storeLogo {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+      }
 
       .storeBannerActions {
+        flex-basis: 100%;
         margin-left: 0;
       }
     }
 
+    .storeBanner {
+      height: auto;
+      min-height: 172px;
+      margin-bottom: 16px;
+    }
+
+    .categoryCarousel {
+      padding-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cinemaSectionsTabs {
+      flex-wrap: wrap;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .cinemaSections button {
+      flex: 0 1 auto;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+    }
+
     .storeBody {
       flex-direction: column;
+      gap: 16px;
       padding: 0 20px 20px;
 
       .left {
+        display: flex;
+        flex-direction: column;
         position: static;
         width: 100%;
+        padding: 16px 18px;
+
+        .filterItem {
+          padding-bottom: 16px;
+          margin-bottom: 16px;
+
+          h2 {
+            margin-bottom: 10px;
+          }
+        }
+
+        .filterItemPrice {
+          order: 0;
+        }
+
+        .filterItemSubcategories {
+          order: 1;
+        }
+
+        .filterItemSort {
+          order: 2;
+        }
+      }
+    }
+
+    // Keep the store-map shortcut beside chat, where it cannot cover filter
+    // chips in the first mobile viewport.
+    @at-root {
+      .app:has(.storePage) .storeMapLauncher {
+        right: calc(max(20px, var(--sar, env(safe-area-inset-right))) + 64px);
+        left: auto;
+        width: 48px;
+        height: 48px;
+        min-height: 48px;
+        padding: 0;
+        border-radius: 50%;
+
+        span {
+          display: none;
+        }
       }
     }
   }

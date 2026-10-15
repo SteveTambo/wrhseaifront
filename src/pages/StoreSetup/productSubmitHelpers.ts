@@ -1,8 +1,43 @@
 import { PublicKey } from "@solana/web3.js";
 import { screeningPayload } from "../../lib/cinema";
+import { asApiError } from "../../lib/apiErrorMessage";
+import type { CinemaForm } from "../../lib/cinema";
+import type { ProductDraft } from "./useProductDraft";
 
-/** @param {any} options */
-export function validateProductSubmission(options) {
+/** What the form must supply to validate a submission. */
+export interface ProductValidationContext {
+  isEditMode: boolean;
+  loadedProductId: string | null;
+  id: string | undefined;
+  productLoadError: string;
+  /** null until the store profile has loaded. */
+  isEventListing: boolean | null;
+  storeLookupFailed: boolean;
+  isUploadingImage: boolean;
+  hasCinemaCategory: boolean;
+  hasNonCinemaCategory: boolean;
+  findMissingFields: () => Array<[string, string]>;
+  fail: (message: string, fieldId?: string) => void;
+  isCinemaListing: boolean;
+  cinemaForm: CinemaForm;
+  form: ProductDraft;
+}
+
+/** What the form must supply to build the create/update payload. */
+export interface ProductFieldsContext {
+  isEditMode: boolean;
+  isCinemaListing: boolean;
+  form: ProductDraft;
+  loadedQuantity: number | null;
+  loadedAreaId: string | number | null;
+  storeAreas: unknown[];
+  images: string[];
+  isEventListing: boolean | null;
+  isPublicStore: boolean | null;
+  cinemaScreening: ReturnType<typeof screeningPayload> | undefined;
+}
+
+export function validateProductSubmission(options: ProductValidationContext) {
   const {
     isEditMode,
     loadedProductId,
@@ -43,7 +78,7 @@ export function validateProductSubmission(options) {
     return { valid: false };
   }
 
-  const missing = /** @type {Array<[string,string]>} */ (findMissingFields());
+  const missing = findMissingFields() as Array<[string, string]>;
   if (missing.length) {
     fail(
       `Please fill in: ${missing.map(([label]) => label).join(", ")}.`,
@@ -61,8 +96,11 @@ export function validateProductSubmission(options) {
     try {
       cinemaScreening = screeningPayload(cinemaForm);
     } catch (caught) {
-      const error = /** @type {any} */ (caught);
-      fail(error.message, "cinema-movieTitle");
+      const error = asApiError(caught);
+      fail(
+        error.message || "Check the screening details.",
+        "cinema-movieTitle",
+      );
       return { valid: false };
     }
   }
@@ -86,8 +124,7 @@ export function validateProductSubmission(options) {
   return { valid: true, cinemaScreening };
 }
 
-/** @param {any} options */
-export function buildProductFields(options) {
+export function buildProductFields(options: ProductFieldsContext) {
   const {
     isEditMode,
     isCinemaListing,

@@ -2,22 +2,26 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchTicketAdmitters, fetchTicketEvents } from "../../api/storeApi";
 import { localStore } from "../../lib/safeStorage";
 
-/** @typedef {Awaited<ReturnType<typeof fetchTicketEvents>>[number]} TicketEvent */
-/** @typedef {Awaited<ReturnType<typeof fetchTicketAdmitters>>[number]} TicketAdmitter */
+type TicketEvent = Awaited<ReturnType<typeof fetchTicketEvents>>[number];
+type TicketAdmitter = Awaited<ReturnType<typeof fetchTicketAdmitters>>[number];
 
 /** @param {string} tenantSlug */
-const eventFilterKey = (tenantSlug) =>
+const eventFilterKey = (tenantSlug: string) =>
   `wrhse_ticket_event_filter_${tenantSlug}`;
 
 /** @param {{ tenantSlug: string, teamTenantSlug: string|undefined }} options */
-export default function useTicketEvents({ tenantSlug, teamTenantSlug }) {
-  const [events, setEvents] = useState(/** @type {TicketEvent[]} */ ([]));
+export default function useTicketEvents({
+  tenantSlug,
+  teamTenantSlug,
+}: {
+  tenantSlug: string;
+  teamTenantSlug: string | undefined;
+}) {
+  const [events, setEvents] = useState<TicketEvent[]>([]);
   const [eventFilter, setEventFilter] = useState(
     () => localStore.get(eventFilterKey(tenantSlug), "ALL") || "ALL",
   );
-  const [admitters, setAdmitters] = useState(
-    /** @type {TicketAdmitter[]} */ ([]),
-  );
+  const [admitters, setAdmitters] = useState<TicketAdmitter[]>([]);
 
   useEffect(() => {
     fetchTicketEvents(teamTenantSlug)
@@ -46,7 +50,7 @@ export default function useTicketEvents({ tenantSlug, teamTenantSlug }) {
   );
 
   /** @param {string} value */
-  const handleEventFilterChange = (value) => {
+  const handleEventFilterChange = (value: string) => {
     setEventFilter(value);
     localStore.set(eventFilterKey(tenantSlug), value);
   };

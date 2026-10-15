@@ -17,13 +17,7 @@ import AxeBuilder from "@axe-core/playwright";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** @type {Record<string, string[]>} page name -> axe rule ids to tolerate */
-const KNOWN_VIOLATIONS = {
-  // AssistantPanel.jsx adds maximum-scale=1 to the viewport while the chat is
-  // open, a deliberate workaround for iOS Safari zooming into the focused
-  // field. It blocks pinch-zoom (WCAG 1.4.4); remove it once the field no
-  // longer triggers that zoom.
-  assistant: ["meta-viewport"],
-};
+const KNOWN_VIOLATIONS = {};
 
 function json(route, body, status = 200) {
   return route.fulfill({
@@ -93,9 +87,8 @@ const PUBLIC_PAGES = [
 
 for (const [name, path] of PUBLIC_PAGES) {
   test(`${name} has no new accessibility violations`, async ({ page }) => {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("main, #root").first()).toBeVisible();
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main").first()).toBeVisible();
     await scan(page, name);
   });
 }
@@ -103,7 +96,7 @@ for (const [name, path] of PUBLIC_PAGES) {
 test("the wallet picker dialog has no new accessibility violations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Connect Wallet" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await scan(page, "wallet picker");
@@ -112,10 +105,31 @@ test("the wallet picker dialog has no new accessibility violations", async ({
 test("the assistant panel has no new accessibility violations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Open assistant" }).click();
   await expect(
     page.getByRole("dialog", { name: "WRHSE assistant" }),
   ).toBeVisible();
   await scan(page, "assistant");
+});
+
+test("the assistant keeps mobile zoom available while its input is focused", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const viewport = page.locator('meta[name="viewport"]');
+  const originalViewport = await viewport.getAttribute("content");
+  expect(originalViewport).toBeTruthy();
+  await page.getByRole("button", { name: "Open assistant" }).click();
+  const input = page.getByRole("textbox", { name: "Your question" });
+  await expect(input).toHaveCSS("font-size", "16px");
+  await expect(input).toHaveCSS("touch-action", "manipulation");
+  await input.focus();
+  await expect(viewport).toHaveAttribute("content", originalViewport);
+  await page
+    .getByRole("dialog", { name: "WRHSE assistant" })
+    .getByRole("button", { name: "Close assistant" })
+    .click();
+  await expect(viewport).toHaveAttribute("content", originalViewport);
 });

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useState } from "react";
+import React, { useState, type ChangeEvent, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
@@ -16,6 +15,7 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { login, verifyLoginOtp } from "../../api/authApi";
 import { setCredentials } from "../../redux/authSlice";
+import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { requireFields } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./Login.scss";
@@ -28,25 +28,28 @@ const Login = () => {
   const location = useLocation();
 
   const [form, setForm] = useState({ identifier: "", password: "" });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // A correct password sends a login code; the cookie is set once it's
   // verified. The code is entered inline so login stays in the app.
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
-  const challengeCredentialsRef = React.useRef(null);
+  const challengeCredentialsRef = React.useRef<{
+    identifier: string;
+    password: string;
+  } | null>(null);
   const stepGenerationRef = React.useRef(0);
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
     if (
@@ -70,16 +73,18 @@ const Login = () => {
       if (generation !== stepGenerationRef.current) return;
       setCodeSent(true);
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not log in. Check your username/email and password.";
-      setError(message);
+      setError(
+        apiErrorMessage(
+          err,
+          "Could not log in. Check your username/email and password.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVerify = async (e) => {
+  const handleVerify = async (e: FormEvent) => {
     e.preventDefault();
     if (verifying || resending || code.length !== 6) return;
     const generation = stepGenerationRef.current;
@@ -100,10 +105,12 @@ const Login = () => {
         { replace: true },
       );
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "This code is invalid or has expired. Please request a new one.";
-      setCodeError(message);
+      setCodeError(
+        apiErrorMessage(
+          err,
+          "This code is invalid or has expired. Please request a new one.",
+        ),
+      );
     } finally {
       setVerifying(false);
     }
@@ -111,7 +118,7 @@ const Login = () => {
 
   // Links to "#" would navigate, and the new history entry drops
   // location.state.from, so a resend sent the user to Payments afterwards.
-  const handleResend = async (e) => {
+  const handleResend = async (e?: { preventDefault(): void }) => {
     e?.preventDefault();
     if (resending || verifying || !challengeCredentialsRef.current) return;
     setCodeError(null);
@@ -122,10 +129,9 @@ const Login = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not resend the code. Please try again.";
-      setCodeError(message);
+      setCodeError(
+        apiErrorMessage(err, "Could not resend the code. Please try again."),
+      );
     } finally {
       setResending(false);
     }

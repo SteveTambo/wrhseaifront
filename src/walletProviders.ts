@@ -1,9 +1,50 @@
-// @ts-nocheck
 // Registry of supported Solana wallets, shared by Navbar, Cart and the
 // reconnect-on-load logic. Add injected wallets (Backpack, Glow...) here.
 
+import type {
+  PublicKey,
+  Transaction,
+  VersionedTransaction,
+} from "@solana/web3.js";
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
 import { localStore, sessionStore } from "./lib/safeStorage";
+
+/** The shape shared by the injected wallets (Phantom, Solflare) and the MWA bridge. */
+export interface WalletProvider {
+  publicKey: PublicKey | null;
+  isPhantom?: boolean;
+  isSolflare?: boolean;
+  connect(options?: {
+    onlyIfTrusted?: boolean;
+  }): Promise<{ publicKey?: PublicKey } | undefined | void>;
+  disconnect(): Promise<void>;
+  signTransaction<T extends Transaction | VersionedTransaction>(
+    transaction: T,
+  ): Promise<T>;
+  /** Event API of the injected wallets; the MWA bridge has none. */
+  on?(event: string, handler: (...args: never[]) => void): void;
+  off?(event: string, handler: (...args: never[]) => void): void;
+  removeListener?(event: string, handler: (...args: never[]) => void): void;
+}
+
+export type WalletId = "phantom" | "solflare" | "mwa";
+
+export interface WalletConfig {
+  id: WalletId;
+  name: string;
+  icon: string;
+  downloadUrl: string | null;
+  getProvider: () => WalletProvider | null;
+  openInAppUrl?: (href?: string) => string | null;
+}
+
+// Wallet extensions inject themselves on window.
+interface InjectedWindow {
+  phantom?: { solana?: WalletProvider };
+  solana?: WalletProvider;
+  solflare?: WalletProvider;
+}
+const injected = (): InjectedWindow => window as unknown as InjectedWindow;
 
 // Phone or tablet browser, including an installed PWA, but not the
 // Android app (which uses MWA). Mobile browsers never have an injected
@@ -31,7 +72,7 @@ export function solflareBrowseUrl(href = window.location.href) {
   return `https://solflare.com/ul/v1/browse/${encodeURIComponent(href)}?ref=${encodeURIComponent(origin)}`;
 }
 
-export const WALLET_PROVIDERS = {
+export const WALLET_PROVIDERS: Record<WalletId, WalletConfig> = {
   phantom: {
     id: "phantom",
     name: "Phantom",
@@ -41,14 +82,16 @@ export const WALLET_PROVIDERS = {
     // wallet. Never present in the Android WebView.
     getProvider: () => {
       if (typeof window === "undefined") return null;
-      if (window?.phantom?.solana?.isPhantom) return window.phantom.solana;
-      if (window?.solana?.isPhantom) return window.solana;
+      if (injected().phantom?.solana?.isPhantom)
+        return injected().phantom!.solana!;
+      if (injected().solana?.isPhantom) return injected().solana!;
       return null;
     },
     // On mobile browsers, reopen this page inside Phantom rather than linking
     // to a download. `href` defaults to the current page; useWalletConnection
     // passes one carrying the cart (lib/cartHandoff.js).
-    openInAppUrl: (href) => (isMobileBrowser() ? phantomBrowseUrl(href) : null),
+    openInAppUrl: (href?: string) =>
+      isMobileBrowser() ? phantomBrowseUrl(href) : null,
   },
   solflare: {
     id: "solflare",
@@ -58,11 +101,11 @@ export const WALLET_PROVIDERS = {
     // Solflare injects at window.solflare. Same story as Phantom above.
     getProvider: () => {
       if (typeof window === "undefined") return null;
-      if (window?.solflare?.isSolflare) return window.solflare;
+      if (injected().solflare?.isSolflare) return injected().solflare!;
       return null;
     },
     // Same reasoning as Phantom's openInAppUrl above.
-    openInAppUrl: (href) =>
+    openInAppUrl: (href?: string) =>
       isMobileBrowser() ? solflareBrowseUrl(href) : null,
   },
   mwa: {
@@ -72,14 +115,15 @@ export const WALLET_PROVIDERS = {
     // Connecting opens the OS wallet picker.
     downloadUrl: null,
     // Only available in the Android app (mwaBridge.js).
-    getProvider: () => (isMwaAvailable() ? getMwaProvider() : null),
+    getProvider: () =>
+      isMwaAvailable() ? (getMwaProvider() as WalletProvider) : null,
   },
 };
 
 // Wallets for the current platform with an `installed` flag. The Android
 // app only offers MWA; everywhere else gets injected wallets.
 export function listWalletProviders() {
-  const ids = isMwaAvailable() ? ["mwa"] : ["phantom", "solflare"];
+  const ids: WalletId[] = isMwaAvailable() ? ["mwa"] : ["phantom", "solflare"];
   return ids.map((id) => {
     const w = WALLET_PROVIDERS[id];
     const installed = !!w.getProvider();
@@ -90,12 +134,12 @@ export function listWalletProviders() {
 }
 
 // Remember the chosen wallet across reloads and components.
-export function setStoredWalletId(id) {
+export function setStoredWalletId(id: string) {
   localStore.set("walletProviderId", id);
 }
 
-export function getStoredWalletId() {
-  return localStore.get("walletProviderId");
+export function getStoredWalletId(): string | null {
+  return localStore.get("walletProviderId") as string | null;
 }
 
 // The address ties a person to an on-chain identity, so it is kept for the
@@ -103,16 +147,17 @@ export function getStoredWalletId() {
 // wallet silently in a new session. The one exception is the Android mobile
 // wallet adapter, which cannot reconnect without a saved address and whose
 // WebView loses sessionStorage between launches.
-export function saveWalletAddress(address) {
+export function saveWalletAddress(address: string) {
   sessionStore.set("walletAddress", address);
   if (getStoredWalletId() === "mwa") localStore.set("walletAddress", address);
   else localStore.remove("walletAddress");
 }
 
-export function readSavedWalletAddress() {
-  const tabAddress = sessionStore.get("walletAddress");
+export function readSavedWalletAddress(): string | null {
+  const tabAddress = sessionStore.get("walletAddress") as string | null;
   if (tabAddress) return tabAddress;
-  if (getStoredWalletId() === "mwa") return localStore.get("walletAddress");
+  if (getStoredWalletId() === "mwa")
+    return localStore.get("walletAddress") as string | null;
   // Saved by an earlier version: drop it rather than keep it around.
   localStore.remove("walletAddress");
   return null;
@@ -132,7 +177,7 @@ export function clearStoredWallet() {
 // Use this instead of window.solana. null if the saved wallet isn't
 // available.
 export function getActiveProvider() {
-  const id = getStoredWalletId();
+  const id = getStoredWalletId() as WalletId | null;
   if (!id || !WALLET_PROVIDERS[id]) return null;
   return WALLET_PROVIDERS[id].getProvider();
 }
@@ -144,8 +189,13 @@ export function getActiveProvider() {
 // Extensions honour { onlyIfTrusted: true } and stay silent, but MWA
 // always shows the wallet picker. That's why this runs at checkout and
 // Navbar's reconnect-on-load skips MWA.
-export async function ensureConnected(walletId, expectedAddress) {
-  const walletConfig = WALLET_PROVIDERS[walletId];
+export async function ensureConnected(
+  walletId: string,
+  expectedAddress: string,
+) {
+  // Callers pass whatever was stored; an unknown id falls through to the throw.
+  const walletConfig = WALLET_PROVIDERS[walletId as WalletId] as
+    WalletConfig | undefined;
   const provider = walletConfig?.getProvider();
   if (!provider) {
     throw new Error("wallet_not_installed");

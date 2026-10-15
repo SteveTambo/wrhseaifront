@@ -1,13 +1,12 @@
 import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import { resetCart } from "../../redux/cartReducer";
-import type { CartItem } from "../../redux/cartReducer";
 import type { Dispatch, UnknownAction } from "@reduxjs/toolkit";
 import type { RefObject } from "react";
 import CartDrawer from "./CartDrawer";
 import CartCheckoutDialog from "./CartCheckoutDialog";
+import type { CartCheckoutDialogProps } from "./CartCheckoutDialog";
 
-type CartContentsProps = Record<string, unknown> & {
-  products: CartItem[];
+type CartContentsProps = CartCheckoutDialogProps & {
   catalogCurrency: string;
   drawerRef: RefObject<HTMLDivElement | null>;
   isEmpty: boolean;

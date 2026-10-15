@@ -338,6 +338,20 @@ export default defineConfig((configEnv) => {
             functions: 82,
             lines: 89,
           },
+          // Refactored UI areas; prevent coverage regressions as these files
+          // continue to be extracted into smaller components and hooks.
+          "src/components/Cart/**": {
+            statements: 73,
+            branches: 67,
+            functions: 71,
+            lines: 74,
+          },
+          "src/components/Navbar/**": {
+            statements: 79,
+            branches: 69,
+            functions: 77,
+            lines: 81,
+          },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {
             statements: 98,
@@ -348,8 +362,8 @@ export default defineConfig((configEnv) => {
           // Code that moves money or decides who is signed in. A regression
           // here costs more than anywhere else, so these get their own bars
           // instead of sharing the repo-wide floor. Measured as one group each.
-          "src/hooks/{usePaymentFlow,useIntentPayment,useDonationPayment,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
-            { statements: 78, branches: 72, functions: 75, lines: 80 },
+          "src/hooks/{usePaymentFlow,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
+            { statements: 79, branches: 74, functions: 81, lines: 80 },
           // Checkout's extracted modules remain part of the same money-path
           // gate instead of falling out of coverage when the hook was split.
           "src/{hooks/payment,lib/checkout}/**": {
@@ -370,19 +384,19 @@ export default defineConfig((configEnv) => {
             functions: 90,
             lines: 94,
           },
-          // Checkout UI. Measured low (the step views are mostly markup), so
-          // this only stops it sliding further; raise it as tests are added.
-          "src/components/Cart/**": {
-            statements: 59,
-            branches: 56,
-            functions: 55,
-            lines: 60,
+          // Wallet connection and the Android bridge. Their tests did not load
+          // before the uuid override, so these are first measured floors.
+          "src/hooks/useWalletConnection.ts": {
+            statements: 70,
+            branches: 48,
+            functions: 86,
+            lines: 73,
           },
-          "src/components/Navbar/**": {
-            statements: 68,
-            branches: 59,
-            functions: 62,
-            lines: 70,
+          "src/lib/mwaBridge.ts": {
+            statements: 95,
+            branches: 90,
+            functions: 95,
+            lines: 95,
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {
@@ -390,6 +404,14 @@ export default defineConfig((configEnv) => {
             branches: 65,
             functions: 70,
             lines: 72,
+          },
+          // Merchant flow helpers are a focused subset of the broader page
+          // group above; these are their measured Vitest 5 floors minus 3.
+          "src/pages/StoreSetup/{use*,productSubmit*,storeProfileActions}.*": {
+            statements: 62,
+            branches: 58,
+            functions: 64,
+            lines: 64,
           },
         },
       },

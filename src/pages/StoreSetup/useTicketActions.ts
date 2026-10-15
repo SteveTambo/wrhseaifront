@@ -8,21 +8,14 @@ import {
   unredeemTicket,
 } from "../../api/storeApi";
 import { asApiError } from "../../lib/apiErrorMessage";
+import type { HistoryState, Ticket } from "./TicketRow";
 
-/** Enough of a ticket to show and to undo an admission. */
-export type TicketSummary = { code?: string; [key: string]: unknown };
-
-export type TicketCheckResult =
-  | { kind: "admitted"; message: string; ticket: TicketSummary }
-  | { kind: "used"; message?: string; ticket?: TicketSummary }
-  | { kind: "unknown"; message: string }
-  | { kind: "error"; message: string; ticket?: TicketSummary };
-
-export type TicketHistoryState = {
-  loading: boolean;
-  events: Awaited<ReturnType<typeof fetchTicketHistory>> | null;
-  error: string | null;
-} | null;
+export type TicketCheckResult = {
+  kind: "admitted" | "used" | "unknown" | "error";
+  message?: string;
+  ticket?: Ticket;
+};
+export type TicketEventMismatch = { code: string; ticket: Ticket };
 
 export interface TicketActionOptions {
   eventFilter: string;
@@ -31,15 +24,13 @@ export interface TicketActionOptions {
   setResult: (value: TicketCheckResult | null) => void;
   setCodeInput: (value: string) => void;
   load: () => void;
-  setEventMismatch: (
-    value: { code: string; ticket: TicketSummary } | null,
-  ) => void;
-  eventMismatch: { code: string; ticket: TicketSummary } | null;
+  setEventMismatch: (value: TicketEventMismatch | null) => void;
+  eventMismatch: TicketEventMismatch | null;
   setAdmittingAnyway: (value: boolean) => void;
   openHistoryCode: string | number | null;
   setOpenHistoryCode: (value: string | number | null) => void;
   historyRequestRef: { current: number };
-  setHistoryState: (value: TicketHistoryState) => void;
+  setHistoryState: (value: HistoryState | null) => void;
   setScannerOpen: (value: boolean) => void;
   result: TicketCheckResult | null;
   undoing: boolean;
@@ -120,7 +111,7 @@ export default function useTicketActions(options: TicketActionOptions) {
       options.setResult({
         kind: "admitted",
         message: res.message as string,
-        ticket: res.data as TicketSummary,
+        ticket: res.data as Ticket,
       });
       options.setCodeInput("");
       options.load();
@@ -136,7 +127,7 @@ export default function useTicketActions(options: TicketActionOptions) {
         options.setResult({
           kind: "used",
           message: data?.message,
-          ticket: data?.data as TicketSummary | undefined,
+          ticket: data?.data as Ticket | undefined,
         });
         options.load();
       } else if (status === 404) {

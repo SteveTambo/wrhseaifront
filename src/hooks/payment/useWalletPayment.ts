@@ -1,18 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
 import { createSolanaConnection } from "../../lib/solanaConnection";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
-import { asPaymentError } from "../../lib/paymentTypes";
 import {
-  clearPendingPayment,
-  savePendingPayment,
-} from "../../lib/pendingPayment";
-import { signSendConfirm } from "../../lib/signSendConfirm";
-import { verifyPaymentWithRetry } from "../../lib/verifyPaymentWithRetry";
-import {
-  clearStoredWallet,
-  ensureConnected,
-  getStoredWalletId,
-} from "../../walletProviders";
+  connectPaymentWallet,
+  walletConnectionFailureMessage,
+} from "./walletConnection";
 import {
   totalAmount,
   transactionFee,
@@ -22,6 +14,7 @@ import {
 import { createPaymentAttempt } from "../../lib/checkout/paymentAttempt";
 import { usePaymentIntent } from "./usePaymentIntent";
 import { handleWalletPaymentError } from "./walletPaymentErrors";
+import { executeSolanaIntentPayment } from "./executeSolanaIntentPayment";
 import type {
   CheckoutCustomer,
   CheckoutProduct,
@@ -93,32 +86,22 @@ export function useWalletPayment(dependencies: Dependencies) {
       dependencies.setPaymentError(validationError);
       return;
     }
-    const walletId = getStoredWalletId();
-    if (!walletId) {
-      dependencies.setPaymentError("Please connect your wallet first.");
-      return;
-    }
     if (attempt.submissionRef.current) return;
     attempt.submissionRef.current = true;
     dependencies.setLoading(true);
     dependencies.setPaymentStage("preparing");
-
-    let provider: Awaited<ReturnType<typeof ensureConnected>>;
+    let provider: Awaited<ReturnType<typeof connectPaymentWallet>>;
     try {
-      provider = await ensureConnected(walletId, walletAddress);
+      provider = await connectPaymentWallet(walletAddress);
     } catch (caughtError) {
-      const error = asPaymentError(caughtError);
-      if (
-        error.message === "wallet_account_mismatch" ||
-        error.message === "wallet_not_installed"
-      ) {
-        clearStoredWallet();
-      }
-      dependencies.setPaymentError(
-        error.message === "wallet_account_mismatch"
-          ? "Your wallet's active account has changed. Please reconnect and try again."
-          : "Please connect your wallet first.",
-      );
+      dependencies.setPaymentError(walletConnectionFailureMessage(caughtError));
+      dependencies.setLoading(false);
+      dependencies.setPaymentStage(null);
+      attempt.submissionRef.current = false;
+      return;
+    }
+    if (!provider) {
+      dependencies.setPaymentError("Please connect your wallet first.");
       dependencies.setLoading(false);
       dependencies.setPaymentStage(null);
       attempt.submissionRef.current = false;
@@ -136,7 +119,7 @@ export function useWalletPayment(dependencies: Dependencies) {
 
 async function performWalletPayment(
   input: WalletReadyInput,
-  provider: Awaited<ReturnType<typeof ensureConnected>>,
+  provider: NonNullable<Awaited<ReturnType<typeof connectPaymentWallet>>>,
   dependencies: Dependencies,
 ): Promise<void> {
   const {
@@ -179,56 +162,31 @@ async function performWalletPayment(
     const currentOrderId = built.orderId;
     dependencies.setEligibilityStatus("approved");
     dependencies.setPaymentStage("wallet");
-    const { signature } = await signSendConfirm(
-      solanaConnection,
+    const { confirmation, verification } = await executeSolanaIntentPayment({
+      connection: solanaConnection,
       provider,
-      built.transaction,
-      {
-        onRejected: () => clearPendingPayment("checkout"),
-        onSignature: async (signature, latestBlockhash) => {
-          try {
-            await makePaymentsRequest.post(
-              "/webthree/register-payment-attempt",
-              {
-                intentId,
-                signature,
-                blockhash: latestBlockhash.blockhash,
-                lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-                walletAddress,
-                paymentMethod,
-              },
-            );
-          } catch (registerError) {
-            registrationRefused =
-              asPaymentError(registerError).response?.status === 400;
-            throw registerError;
-          }
-          savePendingPayment("checkout", {
-            intentId,
-            signature,
-            lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-            checkoutToken: attempt.checkoutTokenRef.current,
-            walletAddress,
-            paymentMethod,
-          });
-          dependencies.setPaymentStage("confirming");
-        },
-        onRetry: () =>
-          dependencies.showToast(
-            "That approval took a little long. Retrying…",
-            "info",
-          ),
-      },
-    );
-    attempt.builtTransactionRef.current = null;
-    signatureToVerify = signature;
-    dependencies.setPaymentStage("verifying");
-    const verification = await verifyPaymentWithRetry({
+      transaction: built.transaction,
+      flow: "checkout",
       intentId,
-      signature,
       walletAddress,
       paymentMethod,
+      checkoutToken: attempt.checkoutTokenRef.current,
+      onRegistrationRefused: (refused) => {
+        registrationRefused = refused;
+      },
+      onRegistered: () => dependencies.setPaymentStage("confirming"),
+      onSigned: ({ signature }) => {
+        attempt.builtTransactionRef.current = null;
+        signatureToVerify = signature;
+        dependencies.setPaymentStage("verifying");
+      },
+      onRetry: () =>
+        dependencies.showToast(
+          "That approval took a little long. Retrying…",
+          "info",
+        ),
     });
+    const { signature } = confirmation;
     if (!verification.data?.success) {
       dependencies.setPaymentError(
         "Your payment may have been sent and is still being checked. Please do not pay again yet.",

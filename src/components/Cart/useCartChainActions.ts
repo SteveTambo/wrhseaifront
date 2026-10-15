@@ -25,12 +25,12 @@ type Options = {
 
 export default function useCartChainActions(options: Options) {
   const connectEvm = async (
-    wallet: EvmWallet,
+    wallet?: EvmWallet,
     target = options.chains.find(
       (chain) => chain.chain === options.paymentChain,
     ),
   ) => {
-    if (!target) return;
+    if (!target || !wallet) return;
     try {
       options.setEvmWalletAddress(await connectEvmWallet(target, wallet));
     } catch (error) {

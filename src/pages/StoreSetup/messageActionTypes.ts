@@ -1,18 +1,11 @@
-export type Message = {
-  id: string | number;
-  createdAt: string;
-  [key: string]: unknown;
-};
-export type ConversationSummary = {
-  id: string | number;
-  [key: string]: unknown;
-};
-export type Conversation = {
-  id: string | number;
-  messages: Message[];
-  hasOlderMessages?: boolean;
-  [key: string]: unknown;
-};
+import type {
+  Conversation,
+  ConversationSummary,
+  MerchantMessage,
+} from "./messageTypes";
+
+export type { Conversation, ConversationSummary };
+export type Message = MerchantMessage;
 export type ConversationListSetter = (
   value:
     | ConversationSummary[]
@@ -33,7 +26,7 @@ export type MessageActionOptions = {
   conversations: ConversationSummary[];
   selected: Conversation | null;
   page: number;
-  currentUser: { id?: string } | null;
+  currentUser: { id?: string | number } | null;
   setDeleting: (value: boolean) => void;
   setError: (value: string | null) => void;
   setConversations: ConversationListSetter;

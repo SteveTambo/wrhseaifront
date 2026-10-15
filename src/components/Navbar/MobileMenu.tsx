@@ -1,9 +1,35 @@
 import { Link } from "react-router-dom";
+import type { Location } from "react-router-dom";
+import type { Dispatch, HTMLAttributes, SetStateAction } from "react";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import WalletButton from "./WalletButton";
+import type { CartItem } from "../../redux/cartReducer";
 
-/** @param {{props: any}} param0 */
-export default function MobileMenu({ props }) {
+interface InfoLink {
+  to: string;
+  label: string;
+}
+
+interface MobileMenuProps {
+  menuOpen: boolean;
+  closeMobileMenu: () => void;
+  isAuthenticated: boolean;
+  currentUser: { username?: string | null } | null;
+  handleLogout: () => void;
+  loggingOut: boolean;
+  logoutPending: boolean;
+  handleWalletButtonClick: () => void;
+  shownWalletAddress: string | null;
+  formatBalance: (balance: number | null) => string;
+  usdcBalance: number | null;
+  setOpen: Dispatch<SetStateAction<boolean>>;
+  persistedStateReady: boolean;
+  products: CartItem[];
+  location: Pick<Location, "pathname">;
+  infoLinks: InfoLink[];
+}
+
+export default function MobileMenu({ props }: { props: MobileMenuProps }) {
   const {
     menuOpen,
     closeMobileMenu,
@@ -22,10 +48,9 @@ export default function MobileMenu({ props }) {
     location,
     infoLinks,
   } = props;
-  const inertProps = /** @type {any} */ ({
+  const inertProps: HTMLAttributes<HTMLDivElement> & { inert?: string } = {
     inert: menuOpen ? undefined : "",
-  });
-
+  };
   return (
     <>
       {menuOpen && (

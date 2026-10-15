@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Button from "@mui/material/Button";
+import ProductLoadState from "./ProductLoadState";
 import {
   fetchMyCategories,
   fetchMySubCategories,
@@ -328,36 +328,11 @@ const ProductForm = () => {
 
   if (isEditMode && (isLoadingProduct || loadedProductId !== String(id))) {
     return (
-      <div className="productFormPage">
-        <div className="formContainer">
-          <h1>Edit Product</h1>
-          {!isLoadingProduct && (
-            <div role="alert" className="error">
-              {productLoadError || "Product details were not loaded."}
-              <Button
-                size="small"
-                color="inherit"
-                onClick={() => setLoadAttempt((count) => count + 1)}
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-          <div className="wrapper productSkeleton">
-            <div className="skeletonFields">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div className="skeletonItem" key={i}>
-                  <div className="skeletonLabel" />
-                  <div className="skeletonInput" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="sideContainer">
-          <div className="skeletonImage" />
-        </div>
-      </div>
+      <ProductLoadState
+        isLoadingProduct={isLoadingProduct}
+        productLoadError={productLoadError}
+        onRetry={() => setLoadAttempt((count) => count + 1)}
+      />
     );
   }
 

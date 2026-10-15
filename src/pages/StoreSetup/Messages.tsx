@@ -21,6 +21,37 @@ import type {
 } from "./messageTypes";
 import "./Messages.scss";
 
+function MessagesHeader({
+  isMerchantView,
+  onCompose,
+}: {
+  isMerchantView: boolean;
+  onCompose: () => void;
+}) {
+  return (
+    <div className="merchantMessagesHeader">
+      <div>
+        <span className="merchantMessagesKicker">Merchant inbox</span>
+        <h2>Messages</h2>
+      </div>
+      <div className="merchantMessagesHeaderActions">
+        {isMerchantView && (
+          <button
+            type="button"
+            className="merchantNewMessageBtn"
+            onClick={onCompose}
+            aria-label="Message a buyer"
+            title="Message a buyer"
+          >
+            <PersonAddAltOutlinedIcon fontSize="inherit" /> New message
+          </button>
+        )}
+        <ForumOutlinedIcon aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
 function Messages() {
   const PAGE_SIZE = 10;
   const location = useLocation();
@@ -153,26 +184,10 @@ function Messages() {
 
   return (
     <section className="merchantMessages merchantMessages--inbox">
-      <div className="merchantMessagesHeader">
-        <div>
-          <span className="merchantMessagesKicker">Merchant inbox</span>
-          <h2>Messages</h2>
-        </div>
-        <div className="merchantMessagesHeaderActions">
-          {isMerchantView && (
-            <button
-              type="button"
-              className="merchantNewMessageBtn"
-              onClick={() => setComposeOpen(true)}
-              aria-label="Message a buyer"
-              title="Message a buyer"
-            >
-              <PersonAddAltOutlinedIcon fontSize="inherit" /> New message
-            </button>
-          )}
-          <ForumOutlinedIcon aria-hidden="true" />
-        </div>
-      </div>
+      <MessagesHeader
+        isMerchantView={isMerchantView}
+        onCompose={() => setComposeOpen(true)}
+      />
       {error && (
         <div className="merchantMessagesError" role="alert">
           <ErrorOutlineOutlinedIcon />

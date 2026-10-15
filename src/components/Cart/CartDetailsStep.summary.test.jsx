@@ -82,4 +82,23 @@ describe("CartDetailsStep: the cinema summary", () => {
     expect(container.querySelector(".cinemaCheckoutSummary")).toBeNull();
     expect(screen.getByText("Delivery Details")).toBeInTheDocument();
   });
+
+  it("shows the compact contact form for a food order", () => {
+    render(
+      <CartDetailsStep
+        {...base}
+        quickOrder
+        summary={<div>2 × Ugali and stew</div>}
+      />,
+    );
+
+    expect(screen.getByText("Order Details")).toBeInTheDocument();
+    expect(screen.getByText("2 × Ugali and stew")).toBeInTheDocument();
+    expect(screen.getByLabelText("Full Name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Phone Number")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email Address")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Province / State")).toBeNull();
+    expect(screen.queryByLabelText("City / Town")).toBeNull();
+    expect(screen.queryByLabelText("Street Address")).toBeNull();
+  });
 });

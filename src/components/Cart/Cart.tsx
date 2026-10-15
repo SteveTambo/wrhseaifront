@@ -11,12 +11,12 @@ import useCheckoutSteps from "./useCheckoutSteps";
 import CartContents from "./CartContents";
 import useCartActions from "./useCartActions";
 import { STEP } from "./cartConstants";
+import { isCinemaCart, isFoodCart } from "../../redux/cartReducer";
 /** @param {{ onClose: () => void }} props */
 const Cart = ({ onClose }: { onClose: () => void }) => {
   const products = useSelector((state: RootState) => state.cart.products);
   const dispatch = useDispatch();
-  const cinemaAttendance =
-    products.length > 0 && products.every((p) => p.admissionKind === "CINEMA");
+  const cinemaAttendance = isCinemaCart(products);
 
   const solanaWalletAddress = useSelector(selectWalletAddress);
   const [open, setOpen] = useState(false);
@@ -77,6 +77,7 @@ const Cart = ({ onClose }: { onClose: () => void }) => {
     detailsStep: STEP.DETAILS,
     open,
     cinemaAttendance,
+    foodOrder: !cinemaAttendance && isFoodCart(products),
   });
   // Ticket codes are never sent again after this dialog closes, so the
   // success screen can't be dismissed until they've been downloaded once.
@@ -134,7 +135,7 @@ const Cart = ({ onClose }: { onClose: () => void }) => {
     });
 
   // ─── Render ───────────────────────────────────────────────────────────────
-  const isEmpty = !products || products.length === 0;
+  const isEmpty = products.length === 0;
 
   // Based on the tickets returned, so we never offer an empty download.
   const hasTickets = (completedOrder?.tickets?.length || 0) > 0;

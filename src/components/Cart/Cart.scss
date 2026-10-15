@@ -1794,3 +1794,26 @@
     }
   }
 }
+
+.foodCheckoutSummary {
+  margin: 6px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-brand-orange-soft);
+  border-left: 4px solid var(--color-brand-orange);
+  border-radius: 12px;
+  background: var(--color-brand-orange-softer);
+  color: var(--color-ink-light);
+  font-size: 13px;
+  line-height: 1.5;
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-ink);
+    font-size: 15px;
+  }
+
+  p {
+    margin: 2px 0;
+  }
+}

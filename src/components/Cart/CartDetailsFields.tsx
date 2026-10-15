@@ -155,7 +155,7 @@ export function DeliveryFields({
   );
 }
 
-export function AttendeeFields({
+export function ContactFields({
   customer,
   setCustomer,
   loading,

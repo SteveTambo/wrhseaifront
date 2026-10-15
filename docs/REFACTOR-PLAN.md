@@ -46,3 +46,37 @@ navbar suites. The complete coverage run passed 1,285 tests; three SSR tests
 could not open localhost sockets in this sandbox. Browser E2E likewise could
 not reach its local Vite server. The workflow runs both checks on GitHub and
 remains the final confirmation for those environment-dependent tests.
+
+## Follow-up status
+
+Completed after the first extraction pass:
+
+- The extracted cart, ticket, product, message and store-profile hooks and
+  helpers are TypeScript with typed option contracts (no `any`).
+- `useProductListActions` and `useMessageActions` are split into focused hooks
+  (deletion, pinning, sharing, unsharing; selection, compose, send).
+- Coverage floors cover the payment hooks (including `src/hooks/payment`),
+  `src/lib/checkout`, Cart and Navbar.
+- Axe accessibility checks run in the browser suite. Colour-contrast failures
+  on every public page are fixed with tokens (`--color-ink-muted`,
+  `--color-brand-blue`). The one known violation is the assistant panel's
+  `maximum-scale=1` viewport workaround, listed in
+  `tests/e2e/accessibility.spec.js`.
+
+Still open:
+
+- Nine unit tests fail in some environments with
+  `SyntaxError: Unexpected token 'export'`: `rpc-websockets` requires `uuid@14`,
+  which is ESM-only, and the `vmThreads` pool cannot load it. This blocks the
+  wallet hook and MWA bridge tests where it occurs. Pin `uuid` for
+  `rpc-websockets` with an npm override and re-lock, after confirming on CI.
+- Merge `useIntentPayment` and `useDonationPayment` into `src/hooks/payment`
+  (they have the weakest coverage), and share one hook between
+  `StorePublicationPaymentDialog` and `AdvertisingPaymentDialog`.
+- Oversized files still in `file-size-baseline.json`, notably `Analytics`,
+  `AssistantWidget`, `Product`, `OrdersList`, `CategoriesManager`, `Profile`,
+  `Donate`, `useDonationPayment` and `evmWallet`.
+- Convert the remaining `.jsx` extractions and the files in
+  `typecheck-baseline.json` to TypeScript.
+- Raise the Cart (about 62%) and Navbar (about 71%) coverage floors as tests
+  are added.

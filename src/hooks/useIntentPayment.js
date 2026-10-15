@@ -78,7 +78,7 @@ export default function useIntentPayment({ owner } = {}) {
   });
 
   /**
-   * @param {{ intentId: string, walletAddress: string, paymentMethod?: "USDC"|"HBX" }} input
+   * @param {{ intentId: string, walletAddress: string|null, paymentMethod?: "USDC"|"HBX" }} input
    * @returns {Promise<{ success: true, signature: string }|false>}
    */
   const payIntent = async ({

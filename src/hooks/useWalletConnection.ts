@@ -1,11 +1,12 @@
-// @ts-nocheck
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
+import type { PublicKey } from "@solana/web3.js";
 import {
   clearWalletAddress,
   selectWalletAddress,
   setWalletAddress,
 } from "../redux/walletSlice";
+import type { RootState } from "../redux/store";
 import { showToast } from "../lib/toastStore";
 import { withCartParam } from "../lib/cartHandoff";
 import { config } from "../config";
@@ -19,7 +20,13 @@ import {
   saveWalletAddress,
   setStoredWalletId,
   WALLET_PROVIDERS,
+  type WalletId,
 } from "../walletProviders";
+import { asApiError } from "../lib/apiErrorMessage";
+
+/** A wallet address, or the PublicKey a provider hands back. */
+type AddressLike =
+  string | PublicKey | { toString(): string } | null | undefined;
 
 // Several screens own this hook at once. A single generation keeps an old
 // trusted reconnect or another screen's pending connect from undoing the
@@ -28,16 +35,16 @@ let walletConnectionGeneration = 0;
 
 export default function useWalletConnection() {
   const dispatch = useDispatch();
-  const store = useStore();
+  const store = useStore<RootState>();
   const walletAddress = useSelector(selectWalletAddress);
-  const [usdcBalance, setUsdcBalance] = useState(null);
-  const [hbxBalance, setHbxBalance] = useState(null);
+  const [usdcBalance, setUsdcBalance] = useState<number | null>(null);
+  const [hbxBalance, setHbxBalance] = useState<number | null>(null);
   const [hbxBalanceLoading, setHbxBalanceLoading] = useState(false);
-  const [hbxBalanceError, setHbxBalanceError] = useState(null);
+  const [hbxBalanceError, setHbxBalanceError] = useState<string | null>(null);
   const activeAddressRef = useRef(walletAddress);
 
   const setActiveAddress = useCallback(
-    (address) => {
+    (address: string | null) => {
       const addressChanged = activeAddressRef.current !== address;
       activeAddressRef.current = address;
       dispatch(setWalletAddress(address));
@@ -55,37 +62,40 @@ export default function useWalletConnection() {
     [dispatch],
   );
 
-  const getUsdcBalance = useCallback(async (addressOrPublicKey) => {
-    const ownerAddress = addressOrPublicKey?.toString?.();
-    try {
-      const { Connection, PublicKey } = await import("@solana/web3.js");
-      const owner = new PublicKey(ownerAddress);
-      const connection = new Connection(config.solanaRpc, "confirmed");
-      const accounts = await connection.getParsedTokenAccountsByOwner(
-        owner,
-        {
-          mint: new PublicKey(config.usdcMintAddress),
-        },
-        "confirmed",
-      );
-      if (owner.toString() !== activeAddressRef.current) return;
-      const total = accounts.value.reduce(
-        (sum, item) =>
-          sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
-        0,
-      );
-      setUsdcBalance(total);
-      return total;
-    } catch (error) {
-      console.error(error);
-      if (ownerAddress === activeAddressRef.current) {
-        setUsdcBalance(null);
+  const getUsdcBalance = useCallback(
+    async (addressOrPublicKey: AddressLike) => {
+      const ownerAddress = addressOrPublicKey?.toString?.();
+      try {
+        const { Connection, PublicKey } = await import("@solana/web3.js");
+        const owner = new PublicKey(ownerAddress as string);
+        const connection = new Connection(config.solanaRpc, "confirmed");
+        const accounts = await connection.getParsedTokenAccountsByOwner(
+          owner,
+          {
+            mint: new PublicKey(config.usdcMintAddress),
+          },
+          "confirmed",
+        );
+        if (owner.toString() !== activeAddressRef.current) return;
+        const total = accounts.value.reduce(
+          (sum: number, item) =>
+            sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
+          0,
+        );
+        setUsdcBalance(total);
+        return total;
+      } catch (error) {
+        console.error(error);
+        if (ownerAddress === activeAddressRef.current) {
+          setUsdcBalance(null);
+        }
+        return null;
       }
-      return null;
-    }
-  }, []);
+    },
+    [],
+  );
 
-  const getHbxBalance = useCallback(async (addressOrPublicKey) => {
+  const getHbxBalance = useCallback(async (addressOrPublicKey: AddressLike) => {
     const ownerAddress = addressOrPublicKey?.toString?.();
     if (!config.hbxMintAddress) {
       if (ownerAddress === activeAddressRef.current) {
@@ -97,7 +107,7 @@ export default function useWalletConnection() {
     setHbxBalanceError(null);
     try {
       const { Connection, PublicKey } = await import("@solana/web3.js");
-      const owner = new PublicKey(ownerAddress);
+      const owner = new PublicKey(ownerAddress as string);
       const connection = new Connection(config.solanaRpc, "confirmed");
       const accounts = await connection.getParsedTokenAccountsByOwner(
         owner,
@@ -107,7 +117,7 @@ export default function useWalletConnection() {
         "confirmed",
       );
       const total = accounts.value.reduce(
-        (sum, item) =>
+        (sum: number, item) =>
           sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
         0,
       );
@@ -130,7 +140,7 @@ export default function useWalletConnection() {
   }, []);
 
   const refreshBalances = useCallback(
-    async (addressOrPublicKey) => {
+    async (addressOrPublicKey: AddressLike) => {
       await Promise.all([
         getUsdcBalance(addressOrPublicKey),
         getHbxBalance(addressOrPublicKey),
@@ -140,7 +150,7 @@ export default function useWalletConnection() {
   );
 
   const connectWallet = useCallback(
-    async (walletId) => {
+    async (walletId: WalletId) => {
       const walletConfig = WALLET_PROVIDERS[walletId];
       const provider = walletConfig?.getProvider();
       if (!provider) {
@@ -181,14 +191,15 @@ export default function useWalletConnection() {
         return true;
       } catch (error) {
         console.error(error);
+        const { name, message } = asApiError(error);
         const securityError =
-          error?.name === "SecurityError" ||
-          /operation is insecure/i.test(error?.message || "");
+          name === "SecurityError" ||
+          /operation is insecure/i.test(message || "");
         showToast(
           securityError
             ? "Your browser blocked secure wallet access. Open WRHSE over HTTPS in the wallet's browser and allow site data, then try again."
-            : error?.message?.includes("wallet app")
-              ? error.message
+            : message?.includes("wallet app")
+              ? message
               : "Couldn't connect to that wallet. Please try again.",
           "error",
         );
@@ -200,7 +211,7 @@ export default function useWalletConnection() {
 
   const disconnectWallet = useCallback(async () => {
     walletConnectionGeneration += 1;
-    const walletId = getStoredWalletId();
+    const walletId = getStoredWalletId() as WalletId | null;
     const provider = walletId
       ? WALLET_PROVIDERS[walletId]?.getProvider()
       : null;
@@ -221,7 +232,7 @@ export default function useWalletConnection() {
   useEffect(() => {
     // An extension wallet reconnects from its provider id alone; only the
     // mobile wallet adapter needs the saved address (see walletProviders.js).
-    const savedWalletId = getStoredWalletId();
+    const savedWalletId = getStoredWalletId() as WalletId | null;
     const savedAddress = readSavedWalletAddress();
     if (!savedWalletId) return undefined;
     if (savedWalletId === "mwa") {
@@ -238,7 +249,7 @@ export default function useWalletConnection() {
       const connectionGeneration = ++walletConnectionGeneration;
       provider
         .connect({ onlyIfTrusted: true })
-        .then((response) => {
+        .then((response?: { publicKey?: PublicKey } | void) => {
           if (connectionGeneration !== walletConnectionGeneration) return;
           const publicKey = response?.publicKey ?? provider.publicKey;
           if (!publicKey) return;
@@ -271,13 +282,13 @@ export default function useWalletConnection() {
 
   useEffect(() => {
     if (!walletAddress) return undefined;
-    const walletId = getStoredWalletId();
+    const walletId = getStoredWalletId() as WalletId | null;
     const provider = walletId
       ? WALLET_PROVIDERS[walletId]?.getProvider()
       : null;
     if (!provider?.on) return undefined;
 
-    const handleAccountChanged = (publicKey) => {
+    const handleAccountChanged = (publicKey?: PublicKey | null) => {
       walletConnectionGeneration += 1;
       const address = publicKey?.toString?.() || null;
       if (!address) {

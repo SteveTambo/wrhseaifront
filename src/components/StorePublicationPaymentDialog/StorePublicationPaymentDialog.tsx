@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { config } from "../../config";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -21,6 +20,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useSelector } from "react-redux";
 import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
 import { selectWalletAddress } from "../../redux/walletSlice";
+import type { RootState } from "../../redux/store";
+import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import CartScanStep from "../Cart/CartScanStep";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import useFeeScan from "../../hooks/useFeeScan";
@@ -44,6 +45,35 @@ import "../Cart/Cart.scss";
 export const PUBLICATION_FEE_USDC = 150;
 const USDC_TO_HBX_RATE = Number(config.usdcToHbxRate);
 
+type PaidPublicationFee =
+  import("../../lib/paidPublicationFee").PaidPublicationFee;
+
+/** A fee that was paid; the signature is absent when the API reported it already paid. */
+interface HeldFee {
+  intentId: string | null;
+  txSignature?: string;
+}
+
+interface PublicationReceipt {
+  orderId: string | null;
+  date: Date;
+  paymentMethod: string;
+  txSignature?: string;
+  walletAddress: string | null;
+  customer: { name: string; email: string };
+  items: { quantity: number; title: string; unitPriceUsdc: number }[];
+  totals: { subtotal: number; vat: number; fee: number; total: number };
+}
+
+type ProcessingStep = "preparing" | "wallet" | "verifying";
+
+interface StorePublicationPaymentDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onPaid: (fee: HeldFee) => Promise<unknown> | unknown;
+  renewal?: boolean;
+}
+
 // `renewal` is a store that has been approved before paying for another
 // year: it is listed as soon as the payment verifies, with no review.
 const StorePublicationPaymentDialog = ({
@@ -51,23 +81,25 @@ const StorePublicationPaymentDialog = ({
   onClose,
   onPaid,
   renewal = false,
-}) => {
+}: StorePublicationPaymentDialogProps) => {
   // The saved payment belongs to this merchant and store; another account in
   // the same tab must not be handed it.
-  const userId = useSelector((state) => state.auth?.user?.id);
+  const userId = useSelector((state: RootState) => state.auth?.user?.id);
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const owner = publicationFeeOwner(userId, tenantSlug);
   const paymentFlow = useIntentPayment({ owner });
   const walletAddress = useSelector(selectWalletAddress);
   const [paymentMode, setPaymentMode] = useState("wallet");
   const [step, setStep] = useState("METHOD");
-  const [paymentMethod, setPaymentMethod] = useState("USDC");
-  const [error, setError] = useState(null);
-  const [receipt, setReceipt] = useState(null);
-  const [idempotencyKey, setIdempotencyKey] = useState(null);
-  const [processingStep, setProcessingStep] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState<"HBX" | "USDC">("USDC");
+  const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<PublicationReceipt | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
+  const [processingStep, setProcessingStep] = useState<ProcessingStep | null>(
+    null,
+  );
   const [downloadingReceipt, setDownloadingReceipt] = useState(false);
-  const [paidFee, setPaidFee] = useState(null);
+  const [paidFee, setPaidFee] = useState<HeldFee | null>(null);
 
   const scanFlow = useFeeScan({
     owner,
@@ -106,8 +138,10 @@ const StorePublicationPaymentDialog = ({
         })
         .catch((caught) =>
           setError(
-            caught?.response?.data?.message ||
+            apiErrorMessage(
+              caught,
               "Payment confirmed, but the store update did not finish. Retry below without paying again.",
+            ),
           ),
         )
         .finally(() => setProcessingStep(null));
@@ -119,7 +153,7 @@ const StorePublicationPaymentDialog = ({
   // A fee that was paid on chain but not yet applied to the store waits here,
   // and in session storage across a reload, until the store update succeeds.
   // Showing the retry instead of the pay button is what stops a second payment.
-  const holdPaidFee = (fee) => {
+  const holdPaidFee = (fee: PaidPublicationFee) => {
     savePaidPublicationFee(fee, owner);
     setPaidFee(fee);
     setError(null);
@@ -130,13 +164,13 @@ const StorePublicationPaymentDialog = ({
   // after its transaction was built leaves an intent that no phone can build
   // again, so the next intent must replace it by name. An attempt that may have
   // been signed (a saved pending payment) is never given up.
-  const abandonedRef = useRef(null);
-  const abandon = (intentId) => {
+  const abandonedRef = useRef<string | null>(null);
+  const abandon = (intentId: string | null) => {
     if (!intentId || readPendingPayment("intent", owner)) return;
     abandonedRef.current = intentId;
     setIdempotencyKey(null);
   };
-  const newIntent = async (key) => {
+  const newIntent = async (key: string) => {
     const intent = await createStorePublicationFeeIntent(
       key,
       abandonedRef.current,
@@ -146,7 +180,7 @@ const StorePublicationPaymentDialog = ({
   };
   // The fee was already paid and only needs applying; there is no signature to
   // show, and nothing more to pay.
-  const holdAlreadyPaid = (intentId) => {
+  const holdAlreadyPaid = (intentId: string) => {
     setPaidFee({ intentId });
     setError(null);
     setStep("SAVE_PENDING");
@@ -237,8 +271,8 @@ const StorePublicationPaymentDialog = ({
       return;
     }
     setProcessingStep("preparing");
-    let paidSignature = null;
-    let paidIntentId = null;
+    let paidSignature: string | null = null;
+    let paidIntentId: string | null = null;
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
@@ -254,7 +288,7 @@ const StorePublicationPaymentDialog = ({
         walletAddress,
         paymentMethod,
       });
-      if (!result?.success) {
+      if (!result || !result.success) {
         abandon(paidIntentId);
         return;
       }
@@ -300,15 +334,19 @@ const StorePublicationPaymentDialog = ({
         const fee = { intentId: paidIntentId, txSignature: paidSignature };
         setPaidFee(fee);
         setError(
-          paymentError?.response?.data?.message ||
+          apiErrorMessage(
+            paymentError,
             `Payment ${paidSignature} is confirmed but the store update failed. Retry the update without paying again.`,
+          ),
         );
         setStep("SAVE_PENDING");
       } else {
         abandon(paidIntentId);
         setError(
-          paymentError?.response?.data?.message ||
+          apiErrorMessage(
+            paymentError,
             "Could not start the payment. Please try again.",
+          ),
         );
       }
     } finally {
@@ -326,8 +364,10 @@ const StorePublicationPaymentDialog = ({
       setStep("SUCCESS");
     } catch (paymentError) {
       setError(
-        paymentError?.response?.data?.message ||
+        apiErrorMessage(
+          paymentError,
           `Payment ${paidFee.txSignature} is confirmed. The store update still failed; contact support with this transaction signature.`,
+        ),
       );
     } finally {
       setProcessingStep(null);
@@ -364,6 +404,7 @@ const StorePublicationPaymentDialog = ({
           onClose={close}
           onRecheck={scanFlow.resumeScan}
           onNewCode={async () => {
+            if (!scanFlow.scan) return;
             const { intentId: released, paymentMethod: method } = scanFlow.scan;
             if (!(await scanFlow.newCode())) return;
             const key = crypto.randomUUID();

@@ -34,7 +34,36 @@ await inspect("src");
 const extra = Object.entries(found).filter(
   ([filename, count]) => count > (baseline[filename] || 0),
 );
-if (extra.length || lineSuppressions.length) {
+// The baseline only shrinks. An entry that is gone or lower than the baseline
+// means a file was fixed, renamed or deleted; leaving the slack in place would
+// let the suppression come back unnoticed.
+const stale = Object.entries(baseline).filter(
+  ([filename, count]) => (found[filename] || 0) < count,
+);
+
+if (process.argv.includes("--write-baseline")) {
+  if (extra.length || lineSuppressions.length) {
+    console.error(
+      "Refusing to write the baseline while new suppressions exist; fix them first:",
+      [...extra.map(([filename]) => filename), ...lineSuppressions].join(", "),
+    );
+    process.exitCode = 1;
+  } else {
+    await fs.writeFile(
+      baselinePath,
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries(found).sort(([a], [b]) => a.localeCompare(b)),
+        ),
+        null,
+        2,
+      ) + "\n",
+    );
+    console.log(
+      `Type suppression baseline rewritten: ${Object.keys(found).length} files (was ${Object.keys(baseline).length}).`,
+    );
+  }
+} else if (extra.length || lineSuppressions.length || stale.length) {
   if (extra.length)
     console.error(
       "New unchecked source files/directives are forbidden:",
@@ -44,6 +73,12 @@ if (extra.length || lineSuppressions.length) {
     console.error(
       "@ts-ignore is forbidden, and @ts-expect-error is only allowed in *.typecheck.ts type tests:",
       lineSuppressions.join(", "),
+    );
+  if (stale.length)
+    console.error(
+      `${stale.length} baseline entries no longer match a @ts-nocheck (fixed, renamed or deleted). ` +
+        "Shrink the baseline with: node scripts/check-type-suppressions.mjs --write-baseline\n  " +
+        stale.map(([filename]) => filename).join("\n  "),
     );
   process.exitCode = 1;
 } else {

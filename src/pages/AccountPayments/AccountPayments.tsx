@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -14,9 +13,12 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import {
+  type SavedTenantPaymentConfig,
+  type TenantPaymentConfig,
   fetchTenantPaymentConfig,
   setTenantPaymentConfig,
 } from "../../api/tenantConfigApi";
+import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { failValidation } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
@@ -29,7 +31,7 @@ import { EVM_CHECKOUT_ENABLED } from "../../lib/evmFeature";
 const MIN_TENANT_API_KEY_LENGTH = 40;
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 
-function validateTenantApiKey(key) {
+function validateTenantApiKey(key: string) {
   if (key.length < MIN_TENANT_API_KEY_LENGTH) {
     return "That doesn't look like a full tenant API key. Check that you copied the whole thing.";
   }
@@ -46,12 +48,14 @@ function validateTenantApiKey(key) {
 const AccountPayments = () => {
   const [tenantApiKey, setTenantApiKeyInput] = useState("");
   const [showKey, setShowKey] = useState(false);
-  const [result, setResult] = useState(null); // { tenantSlug, configured, keyPreview, updatedAt }
+  const [result, setResult] = useState<
+    SavedTenantPaymentConfig | TenantPaymentConfig | null
+  >(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [loadingConfig, setLoadingConfig] = useState(true);
-  const [configError, setConfigError] = useState(null);
+  const [configError, setConfigError] = useState<string | null>(null);
 
   const loadConfig = useCallback(async () => {
     setLoadingConfig(true);
@@ -70,7 +74,7 @@ const AccountPayments = () => {
     loadConfig();
   }, [loadConfig]);
 
-  const handleSave = async (e) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -94,10 +98,12 @@ const AccountPayments = () => {
       setShowKey(false);
       setSuccess("Tenant payments API key saved.");
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not save that tenant API key. Check it's correct and try again.";
-      setError(message);
+      setError(
+        apiErrorMessage(
+          err,
+          "Could not save that tenant API key. Check it's correct and try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -290,9 +296,9 @@ const AccountPayments = () => {
             </Alert>
           )}
           {result &&
-            !["ready", "incomplete", "invalid_key"].includes(
-              result.paymentSetup?.status,
-            ) && (
+            !(
+              ["ready", "incomplete", "invalid_key"] as (string | undefined)[]
+            ).includes(result.paymentSetup?.status) && (
               <Alert severity="info" className="paymentsAlert">
                 The key is saved, but WRHSE could not confirm wallet readiness.
                 <Button onClick={loadConfig} size="small">

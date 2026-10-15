@@ -21,6 +21,9 @@ const MIN_QUERY_LENGTH = 2;
 // fuzzy catalog index the assistant uses. Rendered into <body> because the
 // navbar's backdrop-filter would otherwise trap a fixed overlay inside it.
 // `areas` (from the Navbar, which already loads them) fill the empty state.
+/**
+ * @param {{ open: boolean, onClose: () => void, areas?: import("../../api/marketplaceApi").Area[] }} props
+ */
 const SearchPanel = ({ open, onClose, areas = [] }) => {
   const navigate = useNavigate();
   const location = useLocation();

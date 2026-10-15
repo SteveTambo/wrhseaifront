@@ -25,17 +25,19 @@ type Customer = {
   address: string;
 };
 
-/** @param {{ step: string, detailsStep: string, open: boolean, cinemaAttendance: boolean }} options */
+/** @param {{ step: string, detailsStep: string, open: boolean, cinemaAttendance: boolean, foodOrder: boolean }} options */
 export default function useDeliveryForm({
   step,
   detailsStep,
   open,
   cinemaAttendance,
+  foodOrder,
 }: {
   step: string;
   detailsStep: string;
   open: boolean;
   cinemaAttendance: boolean;
+  foodOrder: boolean;
 }) {
   const [customer, setCustomer] = useState<Customer>(() => ({
     name: "",
@@ -64,7 +66,7 @@ export default function useDeliveryForm({
   const countryEligible =
     detectedCountry === undefined
       ? null
-      : SUPPORTED_COUNTRIES.includes(detectedCountry);
+      : foodOrder || SUPPORTED_COUNTRIES.includes(detectedCountry);
   const [locationData, setLocationData] = useState<{
     states: Array<{ name: string; isoCode: string; cities?: string[] }>;
   } | null>(null);
@@ -72,6 +74,7 @@ export default function useDeliveryForm({
   useEffect(() => {
     if (
       cinemaAttendance ||
+      foodOrder ||
       !open ||
       !countryEligible ||
       !detectedCountry ||
@@ -91,7 +94,14 @@ export default function useDeliveryForm({
     return () => {
       alive = false;
     };
-  }, [open, countryEligible, detectedCountry, locationData, cinemaAttendance]);
+  }, [
+    open,
+    countryEligible,
+    detectedCountry,
+    locationData,
+    cinemaAttendance,
+    foodOrder,
+  ]);
 
   const provinces = useMemo(
     () =>
@@ -106,7 +116,7 @@ export default function useDeliveryForm({
     [countryEligible, detectedCountry, customer.province, locationData],
   );
   const missingFields = (
-    cinemaAttendance
+    cinemaAttendance || foodOrder
       ? REQUIRED_CUSTOMER_FIELDS.slice(0, 3)
       : REQUIRED_CUSTOMER_FIELDS
   ).filter(
@@ -115,7 +125,7 @@ export default function useDeliveryForm({
   const [attemptedPay, setAttemptedPay] = useState(false);
   const invalidFields = attemptedPay ? missingFields.map(([key]) => key) : [];
   const validateForm = () => {
-    if (!countryEligible)
+    if (!foodOrder && !countryEligible)
       return "WRHSE does not currently deliver to your location.";
     if (missingFields.length)
       return `Please fill in: ${missingFields.map(([, label]) => label).join(", ")}.`;

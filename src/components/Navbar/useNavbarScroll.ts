@@ -3,17 +3,15 @@ import { useEffect, useRef, useState } from "react";
 /** Owns navbar scroll styling and the measured height consumed by the cart. */
 export default function useNavbarScroll() {
   const [scrolled, setScrolled] = useState(false);
-  const navRef = useRef(/** @type {HTMLElement | null} */ (null));
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return undefined;
-    const publish = (/** @type {number} */ height) =>
+    const publish = (height: number) =>
       document.documentElement.style.setProperty("--navTotalH", `${height}px`);
     publish(nav.offsetHeight);
-    const observer = new ResizeObserver(([entry]) =>
-      publish(/** @type {HTMLElement} */ (entry.target).offsetHeight),
-    );
+    const observer = new ResizeObserver(() => publish(nav.offsetHeight));
     observer.observe(nav);
     return () => observer.disconnect();
   }, []);

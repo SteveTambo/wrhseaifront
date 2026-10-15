@@ -19,6 +19,25 @@ export default function useCheckoutSteps({
   paymentFlow,
   solanaPaymentFlow,
   onClose,
+}: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  step: string;
+  setStep: (step: string) => void;
+  loading: boolean;
+  recordingOrder: boolean;
+  completedOrder:
+    | import("../../hooks/payment/types").CompletedOrder
+    | import("../../hooks/useEvmPaymentFlow").Completed
+    | null;
+  ticketsDownloaded: boolean;
+  setTicketsDownloaded: (value: boolean) => void;
+  ticketPdfFailed: boolean;
+  setTicketPdfFailed: (value: boolean) => void;
+  setConsentAccepted: (accepted: boolean) => void;
+  paymentFlow: { reset: () => void };
+  solanaPaymentFlow: { cancelScan: () => void };
+  onClose: () => void;
 }) {
   const handleClose = useCallback(() => {
     if (loading && step !== "SCAN") return;
@@ -55,14 +74,14 @@ export default function useCheckoutSteps({
   ]);
   useBackButton(open, handleClose);
 
-  const drawerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+  const drawerRef = useRef<HTMLDivElement | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const drawerOwnsKeyboard = !open && !confirmingReset;
   useFocusTrap(drawerRef, drawerOwnsKeyboard);
   useEffect(() => {
     if (!drawerOwnsKeyboard) return undefined;
     /** @param {KeyboardEvent} event */
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKeyDown);

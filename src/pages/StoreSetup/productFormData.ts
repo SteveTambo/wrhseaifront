@@ -1,10 +1,28 @@
 /** @param {string | Date | null | undefined} value */
-export function dateInputValue(value) {
+export function dateInputValue(value: string | Date | null | undefined) {
   return value ? new Date(value).toISOString().slice(0, 10) : "";
 }
 
-/** @param {any} product */
-export function productDraftFromListing(product) {
+/** The listing fields the edit form starts from. */
+export interface ProductListing {
+  title?: string;
+  description?: string;
+  price?: number | string | null;
+  quantity?: number | string | null;
+  acceptedPaymentMethods?: string[];
+  type?: string;
+  eventStage?: string;
+  eventDate?: string | Date | null;
+  vendor?: string;
+  isNew?: boolean;
+  isConsignment?: boolean;
+  supplierWallet?: string | null;
+  areaId?: string | number | null;
+  categories?: Array<{ id: string | number }>;
+  subCategories?: Array<{ id: string | number }>;
+}
+
+export function productDraftFromListing(product: ProductListing) {
   return {
     title: product.title || "",
     description: product.description || "",
@@ -22,11 +40,10 @@ export function productDraftFromListing(product) {
     supplierWallet: product.supplierWallet || "",
     areaId: product.areaId == null ? "" : String(product.areaId),
     categoryIds: (product.categories || []).map(
-      (/** @type {{id: string | number}} */ category) => String(category.id),
+      (category: { id: string | number }) => String(category.id),
     ),
     subCategoryIds: (product.subCategories || []).map(
-      (/** @type {{id: string | number}} */ subcategory) =>
-        String(subcategory.id),
+      (subcategory: { id: string | number }) => String(subcategory.id),
     ),
   };
 }

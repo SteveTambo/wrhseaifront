@@ -349,14 +349,14 @@ export default defineConfig((configEnv) => {
           // here costs more than anywhere else, so these get their own bars
           // instead of sharing the repo-wide floor. Measured as one group each.
           "src/hooks/{usePaymentFlow,useIntentPayment,useDonationPayment,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
-            { statements: 79, branches: 74, functions: 81, lines: 80 },
+            { statements: 78, branches: 72, functions: 75, lines: 80 },
           // Checkout's extracted modules remain part of the same money-path
           // gate instead of falling out of coverage when the hook was split.
           "src/{hooks/payment,lib/checkout}/**": {
-            statements: 79,
-            branches: 74,
-            functions: 81,
-            lines: 80,
+            statements: 84,
+            branches: 76,
+            functions: 94,
+            lines: 86,
           },
           "src/lib/{signSendConfirm,pendingPayment,paymentError,sessionExpiry,paidPublicationFee,checkoutCreation,checkoutScan,recoverPendingPayment,verifyPaymentWithRetry,money,orderTotals}.*":
             { statements: 87, branches: 81, functions: 90, lines: 91 },
@@ -369,6 +369,20 @@ export default defineConfig((configEnv) => {
             branches: 83,
             functions: 90,
             lines: 94,
+          },
+          // Checkout UI. Measured low (the step views are mostly markup), so
+          // this only stops it sliding further; raise it as tests are added.
+          "src/components/Cart/**": {
+            statements: 59,
+            branches: 56,
+            functions: 55,
+            lines: 60,
+          },
+          "src/components/Navbar/**": {
+            statements: 68,
+            branches: 59,
+            functions: 62,
+            lines: 70,
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {

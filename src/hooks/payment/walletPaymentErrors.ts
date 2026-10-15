@@ -29,6 +29,32 @@ type Context = {
   paymentMethod: PaymentMethod;
 };
 
+/** Common wallet and Solana failures shared by checkout, donations, and fees. */
+export function walletPaymentFailureMessage(
+  error: PaymentError,
+): string | null {
+  const code = error.response?.data?.error?.details?.code;
+  const serverMessage =
+    error.response?.data?.error?.message || error.response?.data?.message;
+  if (code === "INSUFFICIENT_SOL") {
+    return (
+      serverMessage ||
+      "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again."
+    );
+  }
+  if (error.code === "SOLANA_TRANSACTION_FAILED") {
+    return "The transaction failed on the Solana network. No payment was completed.";
+  }
+  if (error.code === 4001) return "Transaction cancelled.";
+  if (error.paymentStage === "sign") {
+    return "Could not sign the transaction. Please try again.";
+  }
+  if (error.paymentStage === "blockhash") {
+    return "That approval took too long. Please try again.";
+  }
+  return null;
+}
+
 export async function handleWalletPaymentError(
   caughtError: unknown,
   context: Context,
@@ -82,31 +108,16 @@ export async function handleWalletPaymentError(
     return;
   }
 
-  const code = error.response?.data?.error?.details?.code;
   const serverMessage =
     error.response?.data?.error?.message ||
     error.response?.data?.message ||
     null;
-  if (code === "INSUFFICIENT_SOL") {
-    dependencies.setPaymentError(
-      serverMessage ||
-        "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
-    );
-  } else if (error.code === "SOLANA_TRANSACTION_FAILED") {
-    clearPendingPayment("checkout");
-    dependencies.setPaymentError(
-      "The transaction failed on the Solana network. No payment was completed.",
-    );
-  } else if (error.code === 4001) {
-    dependencies.setPaymentError("Transaction cancelled.");
-  } else if (error.paymentStage === "sign") {
-    dependencies.setPaymentError(
-      "Could not sign the transaction. Please try again.",
-    );
-  } else if (error.paymentStage === "blockhash") {
-    dependencies.setPaymentError(
-      "That approval took too long. Please try again.",
-    );
+  const walletFailure = walletPaymentFailureMessage(error);
+  if (walletFailure) {
+    if (error.code === "SOLANA_TRANSACTION_FAILED") {
+      clearPendingPayment("checkout");
+    }
+    dependencies.setPaymentError(walletFailure);
   } else if (serverMessage) {
     dependencies.setPaymentError(serverMessage);
   } else {

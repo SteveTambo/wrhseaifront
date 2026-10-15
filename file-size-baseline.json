@@ -6,8 +6,6 @@
   "src/components/Navbar/Navbar.jsx": 416,
   "src/components/StoreMap/StoreMapDialog.jsx": 535,
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.jsx": 427,
-  "src/hooks/useDonationPayment.js": 560,
-  "src/hooks/useDonationPayment.test.jsx": 447,
   "src/hooks/useEvmPaymentFlow.test.jsx": 579,
   "src/hooks/useEvmPaymentFlow.ts": 501,
   "src/hooks/usePaymentFlow.test.jsx": 1327,

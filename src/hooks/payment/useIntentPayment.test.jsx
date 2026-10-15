@@ -6,28 +6,30 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   ensureConnected: vi.fn(),
   getStoredWalletId: vi.fn(),
+  clearStoredWallet: vi.fn(),
   showToast: vi.fn(),
   transaction: vi.fn(),
   Connection: vi.fn(),
   recover: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
+    getSignatureStatuses: vi.fn(),
     sendRawTransaction: vi.fn(),
     confirmTransaction: vi.fn(),
   },
 }));
 
-vi.mock("../makePaymentsRequest", () => ({
+vi.mock("../../makePaymentsRequest", () => ({
   makePaymentsRequest: { post: mocks.post, get: mocks.get },
 }));
-vi.mock("../lib/recoverPendingPayment", () => ({
+vi.mock("../../lib/recoverPendingPayment", () => ({
   recoverPendingPayment: mocks.recover,
 }));
-vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
-vi.mock("../walletProviders", () => ({
+vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../../walletProviders", () => ({
   ensureConnected: mocks.ensureConnected,
   getStoredWalletId: mocks.getStoredWalletId,
-  clearStoredWallet: vi.fn(),
+  clearStoredWallet: mocks.clearStoredWallet,
 }));
 vi.mock("@solana/web3.js", () => ({
   Connection: mocks.Connection,
@@ -66,6 +68,7 @@ beforeEach(() => {
     blockhash: "fresh-blockhash",
     lastValidBlockHeight: 100,
   });
+  mocks.connection.getSignatureStatuses.mockResolvedValue({ value: [null] });
   sessionStorage.clear();
 });
 

@@ -17,7 +17,7 @@ export const initialStoreProfileForm = {
 };
 
 export type StoreProfileDraft = typeof initialStoreProfileForm;
-type StoreProfileAction =
+export type StoreProfileAction =
   | { type: "replace"; form: StoreProfileDraft }
   | {
       type: "store-saved";
@@ -27,7 +27,7 @@ type StoreProfileAction =
   | { type: "field"; field: keyof StoreProfileDraft; value: unknown }
   | { type: "location-country"; value: string }
   | { type: "location-region"; value: string }
-  | { type: "location-city"; city: string; region?: string }
+  | { type: "location-city"; city: string; region?: string | null }
   | { type: "area-slugs"; value: string[] }
   | { type: "shipping-scope"; value: string }
   | { type: "visibility"; value: "public" | "private" }

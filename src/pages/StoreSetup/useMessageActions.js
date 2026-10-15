@@ -7,13 +7,13 @@ import {
 } from "../../api/merchantMessageApi";
 import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 
-/** @typedef {{ id: string|number, createdAt: string, [key: string]: any }} Message */
-/** @typedef {{ id: string|number, [key: string]: any }} ConversationSummary */
-/** @typedef {{ id: string|number, messages: Message[], hasOlderMessages?: boolean, [key: string]: any }} Conversation */
+/** @typedef {import("./messageTypes").MerchantMessage} Message */
+/** @typedef {import("./messageTypes").ConversationSummary} ConversationSummary */
+/** @typedef {import("./messageTypes").Conversation} Conversation */
 /** @typedef {(value: ConversationSummary[] | ((previous: ConversationSummary[]) => ConversationSummary[])) => void} ConversationListSetter */
 /** @typedef {(value: Conversation | null | ((previous: Conversation | null) => Conversation | null)) => void} SelectedConversationSetter */
 /** @typedef {(value: number | ((previous: number) => number)) => void} NumberSetter */
-/** @typedef {{ pendingDelete: ConversationSummary|null, deleting: boolean, conversations: ConversationSummary[], selected: Conversation|null, page: number, currentUser: { id?: string }|null, setDeleting: (value: boolean) => void, setError: (value: string|null) => void, setConversations: ConversationListSetter, setTotalCount: NumberSetter, selectedIdRef: { current: string|number|null }, autoSelectOnPageLoadRef: { current: boolean }, selectionRequestRef: { current: number }, setSelected: SelectedConversationSetter, setDraft: (value: string) => void, draftsRef: { current: Map<string|number,string> }, pendingMessageIdsRef: { current: Map<string|number,{text:string,clientId:string}> }, setPendingDelete: (value: ConversationSummary|null) => void, setPage: NumberSetter, setListRefresh: NumberSetter, setOpening: (value: boolean) => void, composeUsername: string, composing: boolean, setComposeOpen: (value: boolean) => void, setComposeUsername: (value: string) => void, setComposeError: (value: string|null) => void, setComposing: (value: boolean) => void, sending: boolean, draft: string, setSending: (value: boolean) => void }} MessageActionOptions */
+/** @typedef {{ pendingDelete: ConversationSummary|null, deleting: boolean, conversations: ConversationSummary[], selected: Conversation|null, page: number, currentUser: { id?: string|number }|null, setDeleting: (value: boolean) => void, setError: (value: string|null) => void, setConversations: ConversationListSetter, setTotalCount: NumberSetter, selectedIdRef: { current: string|number|null }, autoSelectOnPageLoadRef: { current: boolean }, selectionRequestRef: { current: number }, setSelected: SelectedConversationSetter, setDraft: (value: string) => void, draftsRef: { current: Map<string|number,string> }, pendingMessageIdsRef: { current: Map<string|number,{text:string,clientId:string}> }, setPendingDelete: (value: ConversationSummary|null) => void, setPage: NumberSetter, setListRefresh: NumberSetter, setOpening: (value: boolean) => void, composeUsername: string, composing: boolean, setComposeOpen: (value: boolean) => void, setComposeUsername: (value: string) => void, setComposeError: (value: string|null) => void, setComposing: (value: boolean) => void, sending: boolean, draft: string, setSending: (value: boolean) => void }} MessageActionOptions */
 /** @param {MessageActionOptions} options */
 export default function useMessageActions(options) {
   const handleDeleteConversation = async () => {

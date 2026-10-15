@@ -171,7 +171,7 @@ const Cart = ({ onClose }: { onClose: () => void }) => {
       ticketPdfFailed={ticketPdfFailed}
       handleDownloadTickets={handleDownloadTickets}
       handleDownloadReceipt={handleDownloadReceipt}
-      customer={completedOrder?.customer || customer}
+      customer={customer}
       walletAddress={walletAddress}
       showPicker={showPicker}
       chainOptions={chainOptions}

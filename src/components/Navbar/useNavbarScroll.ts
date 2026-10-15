@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /** Owns navbar scroll styling and the measured height consumed by the cart. */
 export default function useNavbarScroll() {
   const [scrolled, setScrolled] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const nav = navRef.current;

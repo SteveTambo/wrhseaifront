@@ -10,7 +10,7 @@ import KeyboardArrowDownRounded from "@mui/icons-material/KeyboardArrowDownRound
 import type { PaymentChain } from "../../api/multichainApi";
 import type { EvmWallet } from "../../lib/evmWallet";
 
-interface ChainOption {
+export interface ChainOption {
   chain: string;
   name: string;
   testnet?: boolean;

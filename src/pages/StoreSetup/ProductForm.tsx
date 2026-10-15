@@ -376,6 +376,7 @@ const ProductForm = () => {
         handleSubmit,
         storeLookupFailed,
         isEventListing,
+        wasEventListing,
         isPublicStore,
         categories,
         subCategories,

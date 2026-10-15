@@ -18,20 +18,11 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** @type {Record<string, string[]>} page name -> axe rule ids to tolerate */
 const KNOWN_VIOLATIONS = {
-  // Shared chrome: the Navbar's .devnetBadge and low-contrast footer text,
-  // plus page-specific muted text (featured product captions, contact fallback).
-  home: ["color-contrast"],
-  login: ["color-contrast"],
-  signup: ["color-contrast"],
-  "forgot password": ["color-contrast"],
-  contact: ["color-contrast"],
-  terms: ["color-contrast"],
-  "what is WRHSE": ["color-contrast"],
-  "wallet picker": ["color-contrast"],
-  // AssistantPanel.jsx adds maximum-scale=1 to the viewport while open, which
-  // stops pinch-zoom (WCAG 1.4.4). Fix by giving its input a 16px font size,
-  // the reason it exists, and removing that workaround.
-  assistant: ["color-contrast", "meta-viewport"],
+  // AssistantPanel.jsx adds maximum-scale=1 to the viewport while the chat is
+  // open, a deliberate workaround for iOS Safari zooming into the focused
+  // field. It blocks pinch-zoom (WCAG 1.4.4); remove it once the field no
+  // longer triggers that zoom.
+  assistant: ["meta-viewport"],
 };
 
 function json(route, body, status = 200) {

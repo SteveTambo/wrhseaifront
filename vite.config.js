@@ -350,6 +350,14 @@ export default defineConfig((configEnv) => {
           // instead of sharing the repo-wide floor. Measured as one group each.
           "src/hooks/{usePaymentFlow,useIntentPayment,useDonationPayment,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
             { statements: 79, branches: 74, functions: 81, lines: 80 },
+          // Checkout's extracted modules remain part of the same money-path
+          // gate instead of falling out of coverage when the hook was split.
+          "src/{hooks/payment,lib/checkout}/**": {
+            statements: 79,
+            branches: 74,
+            functions: 81,
+            lines: 80,
+          },
           "src/lib/{signSendConfirm,pendingPayment,paymentError,sessionExpiry,paidPublicationFee,checkoutCreation,checkoutScan,recoverPendingPayment,verifyPaymentWithRetry,money,orderTotals}.*":
             { statements: 87, branches: 81, functions: 90, lines: 91 },
           "src/{components/StorePublicationPaymentDialog/StorePublicationPaymentDialog,pages/Profile/Advertising/AdvertisingPaymentDialog}.tsx":

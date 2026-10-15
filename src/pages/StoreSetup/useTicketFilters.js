@@ -1,19 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  fetchMyTickets,
-  fetchTicketEvents,
-  fetchTicketAdmitters,
-} from "../../api/storeApi";
-import { localStore } from "../../lib/safeStorage";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchMyTickets } from "../../api/storeApi";
+import useTicketEvents from "./useTicketEvents";
 
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 350;
-/** @typedef {Awaited<ReturnType<typeof fetchTicketEvents>>[number]} TicketEvent */
-/** @typedef {Awaited<ReturnType<typeof fetchTicketAdmitters>>[number]} TicketAdmitter */
 /** @typedef {Awaited<ReturnType<typeof fetchMyTickets>>["tickets"][number]} Ticket */
-/** @param {string} tenantSlug */
-const eventFilterKey = (tenantSlug) =>
-  `wrhse_ticket_event_filter_${tenantSlug}`;
 
 /** @param {{ tenantSlug: string, teamTenantSlug: string|undefined, archived: boolean }} options */
 export default function useTicketFilters({
@@ -28,9 +19,14 @@ export default function useTicketFilters({
   const [filter, setFilter] = useState("ALL");
   const [stageFilter, setStageFilter] = useState("ALL");
   const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
-  const [admitters, setAdmitters] = useState(
-    /** @type {TicketAdmitter[]} */ ([]),
-  );
+  const {
+    events,
+    eventFilter,
+    setEventFilter,
+    admitters,
+    selectedEventTitle,
+    handleEventFilterChange,
+  } = useTicketEvents({ tenantSlug, teamTenantSlug });
   const [filterRequest, setFilterRequest] = useState(0);
   const [isFiltering, setIsFiltering] = useState(false);
   const [appliedFilters, setAppliedFilters] = useState({
@@ -42,30 +38,7 @@ export default function useTicketFilters({
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [events, setEvents] = useState(/** @type {TicketEvent[]} */ ([]));
-  const [eventFilter, setEventFilter] = useState(
-    () => localStore.get(eventFilterKey(tenantSlug), "ALL") || "ALL",
-  );
   const loadRequestRef = useRef(0);
-
-  useEffect(() => {
-    fetchTicketEvents(teamTenantSlug)
-      .then((list) => {
-        setEvents(list);
-        const saved = localStore.get(eventFilterKey(tenantSlug), "ALL");
-        if (
-          saved !== "ALL" &&
-          !list.some((event) => String(event.productId) === String(saved))
-        ) {
-          setEventFilter("ALL");
-          localStore.set(eventFilterKey(tenantSlug), "ALL");
-        }
-      })
-      .catch(() => {});
-    Promise.resolve(fetchTicketAdmitters?.(teamTenantSlug))
-      .then(setAdmitters)
-      .catch(() => setAdmitters([]));
-  }, [tenantSlug, teamTenantSlug]);
 
   useEffect(() => {
     const next = searchInput.trim();
@@ -131,17 +104,6 @@ export default function useTicketFilters({
 
   useEffect(load, [load, filterRequest]);
 
-  const selectedEventTitle = useMemo(
-    () =>
-      events.find((event) => String(event.productId) === String(eventFilter))
-        ?.productTitle,
-    [events, eventFilter],
-  );
-  /** @param {string} value */
-  const handleEventFilterChange = (value) => {
-    setEventFilter(value);
-    localStore.set(eventFilterKey(tenantSlug), value);
-  };
   /** @param {string} value */
   const handleFilterChange = (value) => {
     setFilter(value);

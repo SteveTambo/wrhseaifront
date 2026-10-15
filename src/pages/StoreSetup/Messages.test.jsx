@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchMerchantConversation: vi.fn(),
   deleteMerchantConversation: vi.fn(),
   sendMerchantMessage: vi.fn(),
+  markMerchantConversationRead: vi.fn(),
 }));
 
 vi.mock("../../api/merchantMessageApi", () => mocks);
@@ -88,6 +89,55 @@ describe("Messages", () => {
       expect.stringContaining("res.cloudinary.com"),
     );
   });
+
+  it("retries opening a URL conversation after a failed request", async () => {
+    mocks.fetchMerchantConversation.mockRejectedValueOnce(new Error("Offline"));
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/messages?username=stevetambo"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const retry = await screen.findByRole("button", {
+      name: /retry opening conversation/i,
+    });
+    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(1);
+    fireEvent.click(retry);
+
+    await screen.findByText("Hi there", { selector: ".merchantMessageBubble" });
+    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("retries creating a URL conversation after a failed request", async () => {
+    mocks.createMerchantConversation
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce({
+        id: "conversation-77",
+        store: { id: 77, name: "New Shop" },
+        messages: [],
+      });
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/messages?storeId=77"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /retry opening conversation/i,
+      }),
+    );
+
+    await screen.findByText("New Shop", { selector: "strong" });
+    expect(mocks.createMerchantConversation).toHaveBeenCalledTimes(2);
+    expect(mocks.createMerchantConversation).toHaveBeenLastCalledWith(77);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
   it("renders a timestamp below each dated message", async () => {
     render(
       <Provider store={makeStore()}>
@@ -155,9 +205,9 @@ describe("Messages", () => {
         "newbuyer",
       ),
     );
-    expect(
-      screen.queryByRole("button", { name: /message a buyer/i }),
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
   });
 
   it("opens a ?storeId= conversation once, without duplicating it, across page changes", async () => {

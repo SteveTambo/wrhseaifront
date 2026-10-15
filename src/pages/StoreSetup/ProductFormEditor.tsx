@@ -23,7 +23,7 @@ interface ProductFormEditorProps {
   handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
   storeLookupFailed: boolean;
   isEventListing: boolean | null;
-  wasEventListing?: boolean;
+  wasEventListing: boolean;
   isPublicStore: boolean | null;
   categories: MerchantCategory[];
   subCategories: MerchantSubCategory[];

@@ -81,6 +81,35 @@ const toggle = (name) =>
   screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
 describe("ProductForm — area toggle", () => {
+  it("keeps event areas enabled and ordinary areas disabled when editing a ticket", async () => {
+    mocks.fetchMyProducts.mockResolvedValue([
+      {
+        id: 77,
+        tenantSlug: "shop-a",
+        title: "Club night",
+        price: 20,
+        quantity: 10,
+        areaId: EVENTS.id,
+        eventStage: "upcoming",
+        categories: [],
+        subCategories: [],
+      },
+    ]);
+    render(
+      <MemoryRouter initialEntries={["/account/store/products/77"]}>
+        <Routes>
+          <Route path="/account/store/products/:id" element={<ProductForm />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const area = await screen.findByLabelText(/store area/i);
+    expect(area).toHaveValue(String(EVENTS.id));
+    expect(screen.getByRole("option", { name: "Events" })).toBeEnabled();
+    expect(screen.getByRole("option", { name: "Fashion" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "Merchandise" })).toBeDisabled();
+  });
+
   it("toggles between the areas that have categories, showing each one's own", async () => {
     const user = userEvent.setup();
     renderForm();

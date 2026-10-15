@@ -1,6 +1,6 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
-  AttendeeFields,
+  ContactFields,
   DeliveryFields,
   type CartCustomer,
   type CartProvince,
@@ -41,6 +41,7 @@ interface CartDetailsStepProps {
   paymentStage?: string | null;
   scanMode?: boolean;
   attendanceOnly?: boolean;
+  quickOrder?: boolean;
   invalidFields?: string[];
   summary?: ReactNode;
 }
@@ -54,6 +55,7 @@ interface CartDetailsContentProps extends Pick<
   | "countryEligible"
   | "locationsFailed"
   | "attendanceOnly"
+  | "quickOrder"
   | "customer"
   | "setCustomer"
   | "provinces"
@@ -73,6 +75,7 @@ function CartDetailsContent({
   countryEligible,
   locationsFailed,
   attendanceOnly,
+  quickOrder,
   customer,
   setCustomer,
   provinces,
@@ -118,15 +121,15 @@ function CartDetailsContent({
         </Alert>
       ) : (
         <>
-          {locationsFailed && !attendanceOnly && (
+          {locationsFailed && !attendanceOnly && !quickOrder && (
             <Alert severity="error" sx={{ mb: 1 }}>
               Couldn&apos;t load the delivery location list. Check your
               connection and reopen the cart — you can&apos;t complete an order
               without picking a province and city.
             </Alert>
           )}
-          {attendanceOnly ? (
-            <AttendeeFields
+          {attendanceOnly || quickOrder ? (
+            <ContactFields
               customer={customer}
               setCustomer={setCustomer}
               loading={loading}
@@ -197,13 +200,18 @@ export default function CartDetailsStep({
   invalidFields = [],
   summary = null,
   attendanceOnly = false,
+  quickOrder = false,
 }: CartDetailsStepProps) {
   const invalid = (key: string) => invalidFields.includes(key);
   return (
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle">
-          {attendanceOnly ? "Attendee Details" : "Delivery Details"}
+          {attendanceOnly
+            ? "Attendee Details"
+            : quickOrder
+              ? "Order Details"
+              : "Delivery Details"}
         </Typography>
         <button
           type="button"
@@ -224,6 +232,7 @@ export default function CartDetailsStep({
         countryEligible={countryEligible}
         locationsFailed={locationsFailed}
         attendanceOnly={attendanceOnly}
+        quickOrder={quickOrder}
         customer={customer}
         setCustomer={setCustomer}
         provinces={provinces}

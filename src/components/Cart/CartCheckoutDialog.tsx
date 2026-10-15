@@ -19,7 +19,7 @@ import type { PaymentChain } from "../../api/multichainApi";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
 import type { ChainOption } from "./EvmMethodPanel";
 import type { CinemaDetails } from "../../lib/cinema";
-import type { CartItem } from "../../redux/cartReducer";
+import { isFoodCart, type CartItem } from "../../redux/cartReducer";
 
 interface Customer {
   name: string;
@@ -178,6 +178,39 @@ function StaleBuildAlert({
   );
 }
 
+function FoodOrderSummary({ products }: { products: CartItem[] }) {
+  return (
+    <div className="foodCheckoutSummary" aria-label="Food order summary">
+      <strong>Food order</strong>
+      {products.map((product) => (
+        <p key={product.id}>
+          {product.quantity > 1 ? `${product.quantity} × ` : ""}
+          {product.title}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function CheckoutSummary({
+  products,
+  cinemaAttendance,
+}: {
+  products: CartItem[];
+  cinemaAttendance: boolean;
+}) {
+  if (cinemaAttendance) {
+    return (
+      <div className="cinemaCheckoutSummary">
+        <CinemaScreening
+          cinema={products[0].cinema as CinemaDetails | null | undefined}
+        />
+      </div>
+    );
+  }
+  return isFoodCart(products) ? <FoodOrderSummary products={products} /> : null;
+}
+
 export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
   const {
     open,
@@ -268,16 +301,12 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
       {step === STEP.DETAILS && !paymentFlow.paymentStage && (
         <CartDetailsStep
           attendanceOnly={cinemaAttendance}
+          quickOrder={!cinemaAttendance && isFoodCart(products)}
           summary={
-            cinemaAttendance ? (
-              <div className="cinemaCheckoutSummary">
-                <CinemaScreening
-                  cinema={
-                    products[0].cinema as CinemaDetails | null | undefined
-                  }
-                />
-              </div>
-            ) : null
+            <CheckoutSummary
+              products={products}
+              cinemaAttendance={cinemaAttendance}
+            />
           }
           customer={customer}
           setCustomer={setCustomer}

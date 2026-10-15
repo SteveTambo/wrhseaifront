@@ -56,6 +56,11 @@ const isFoodItem = (
   );
 };
 
+export const isFoodCart = (items: CartItem[]) =>
+  items.length > 0 && items.every((item) => isFoodItem(item));
+export const isCinemaCart = (items: CartItem[]) =>
+  items.length > 0 && items.every((item) => item.admissionKind === "CINEMA");
+
 export const cartSlice = createSlice({
   name: "cart",
   initialState,

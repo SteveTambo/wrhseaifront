@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -9,15 +9,74 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import { USDC_TO_HBX_RATE } from "../../lib/orderTotals";
+import type { ScanPaymentIntent } from "../../lib/checkoutScan";
 
-/** @param {{
- * scan: import("../../lib/checkoutScan").ScanPaymentIntent & { qrUrl: string, totalUsdc?: number, order?: { totals: { total: number } } },
- * waiting: boolean, loading: boolean, error: string|null,
- * onClose: () => void, onNewCode: () => void, onRecheck: () => void,
- * confirmationText?: string,
- * autoReleaseMs?: number,
- * titleId?: string,
- * }} props */
+interface CartScanStepProps {
+  scan: ScanPaymentIntent & {
+    qrUrl: string;
+    totalUsdc?: number;
+    order?: { totals: { total: number } };
+  };
+  waiting: boolean;
+  loading: boolean;
+  error: string | null;
+  onClose: () => void;
+  onNewCode: () => void;
+  onRecheck: () => void;
+  confirmationText?: string;
+  autoReleaseMs?: number;
+  titleId?: string;
+}
+
+function useQrImage(url: string) {
+  const [image, setImage] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setImage("");
+    setFailed(false);
+    import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(url, {
+          width: 280,
+          margin: 4,
+          errorCorrectionLevel: "M",
+        }),
+      )
+      .then((value) => {
+        if (active) setImage(value);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [url]);
+  return { image, failed };
+}
+
+function ScanPaymentHeader({
+  onClose,
+  titleId,
+}: Pick<CartScanStepProps, "onClose" | "titleId">) {
+  return (
+    <div className="paymentDialogHeader">
+      <Typography variant="h6" className="paymentDialogTitle" id={titleId}>
+        Scan to pay
+      </Typography>
+      <button
+        type="button"
+        className="paymentDialogClose"
+        onClick={onClose}
+        aria-label="Close"
+      >
+        <CloseIcon fontSize="small" />
+      </button>
+    </div>
+  );
+}
+
 export default function CartScanStep({
   scan,
   waiting,
@@ -32,37 +91,14 @@ export default function CartScanStep({
   // where that check merely returns to the cart (it must not start a payment).
   autoReleaseMs = 0,
   titleId,
-}) {
-  const [qrImage, setQrImage] = useState("");
-  const [qrFailed, setQrFailed] = useState(false);
+}: CartScanStepProps) {
+  const { image: qrImage, failed: qrFailed } = useQrImage(scan.qrUrl);
   const [now, setNow] = useState(Date.now());
   const remaining = Math.max(
     0,
     Math.ceil((Date.parse(scan.expiresAt) - now) / 1000),
   );
   const expiresIn = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
-  useEffect(() => {
-    let active = true;
-    setQrImage("");
-    setQrFailed(false);
-    import("qrcode")
-      .then(({ default: QRCode }) =>
-        QRCode.toDataURL(scan.qrUrl, {
-          width: 280,
-          margin: 4,
-          errorCorrectionLevel: "M",
-        }),
-      )
-      .then((image) => {
-        if (active) setQrImage(image);
-      })
-      .catch(() => {
-        if (active) setQrFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [scan.qrUrl]);
   useEffect(() => {
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -82,19 +118,7 @@ export default function CartScanStep({
   const total = formatUsdc(totalUsdc);
   return (
     <>
-      <div className="paymentDialogHeader">
-        <Typography variant="h6" className="paymentDialogTitle" id={titleId}>
-          Scan to pay
-        </Typography>
-        <button
-          type="button"
-          className="paymentDialogClose"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          <CloseIcon fontSize="small" />
-        </button>
-      </div>
+      <ScanPaymentHeader onClose={onClose} titleId={titleId} />
       <DialogContent className="paymentDialogContent scanPaymentContent">
         <div className="scanPaymentAmount">
           <span className="scanPaymentAmountLabel">Total to pay</span>

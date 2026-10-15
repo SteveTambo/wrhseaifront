@@ -1,20 +1,25 @@
-import React from "react";
+interface PaymentModeChoiceProps {
+  value: "wallet" | "scan";
+  onChange: (value: "wallet" | "scan") => void;
+  name: string;
+  disabled?: boolean;
+}
 
-/** @param {{ value: string, onChange: (value: string) => void, name: string, disabled?: boolean }} props */
 export default function PaymentModeChoice({
   value,
   onChange,
   name,
   disabled = false,
-}) {
+}: PaymentModeChoiceProps) {
+  const modes = [
+    ["wallet", "Connected wallet"],
+    ["scan", "Scan to pay"],
+  ] as const;
   return (
     <fieldset className="checkoutPaymentMode" disabled={disabled}>
       <legend>Pay using</legend>
       <div className="checkoutPaymentModeOptions">
-        {[
-          ["wallet", "Connected wallet"],
-          ["scan", "Scan to pay"],
-        ].map(([mode, label]) => (
+        {modes.map(([mode, label]) => (
           <label key={mode} className={value === mode ? "is-selected" : ""}>
             <input
               type="radio"

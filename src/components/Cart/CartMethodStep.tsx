@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React from "react";
+import type { ReactNode } from "react";
 import {
   DialogContent,
   DialogActions,
@@ -24,6 +23,79 @@ import {
   totalSupplierAmount,
   USDC_TO_HBX_RATE,
 } from "../../lib/orderTotals";
+import type { CheckoutProduct, PaymentMethod } from "../../hooks/payment/types";
+
+interface CartMethodStepProps {
+  walletAddress: string | null;
+  products: CheckoutProduct[];
+  checkoutQuote?: {
+    netAmount?: number;
+    vatAmount?: number;
+    transactionFee?: number;
+    total?: number;
+  } | null;
+  availablePaymentMethods: PaymentMethod[];
+  paymentMethod: PaymentMethod;
+  setPaymentMethod: (method: PaymentMethod) => void;
+  error: string | null;
+  handleClose: () => void;
+  handleNext: () => void;
+  scanAvailable: boolean;
+  paymentMode: "wallet" | "scan";
+  setPaymentMode: (mode: "wallet" | "scan") => void;
+  topSlot?: ReactNode;
+}
+
+function CheckoutModeSelector({
+  paymentMode,
+  setPaymentMode,
+}: Pick<CartMethodStepProps, "paymentMode" | "setPaymentMode">) {
+  return (
+    <fieldset className="checkoutPaymentMode">
+      <legend>Pay using</legend>
+      <div className="checkoutPaymentModeOptions">
+        <label className={paymentMode === "wallet" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="checkout-payment-mode"
+            value="wallet"
+            checked={paymentMode === "wallet"}
+            onChange={() => setPaymentMode("wallet")}
+          />
+          <span>Wallet extension</span>
+        </label>
+        <label className={paymentMode === "scan" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="checkout-payment-mode"
+            value="scan"
+            checked={paymentMode === "scan"}
+            onChange={() => setPaymentMode("scan")}
+          />
+          <span>Scan QR code</span>
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
+function CheckoutHeader({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="paymentDialogHeader">
+      <Typography variant="h6" className="paymentDialogTitle">
+        WRHSE Payment Checkout
+      </Typography>
+      <button
+        type="button"
+        className="paymentDialogClose"
+        onClick={onClose}
+        aria-label="Close"
+      >
+        <CloseIcon fontSize="small" />
+      </button>
+    </div>
+  );
+}
 
 export default function CartMethodStep({
   walletAddress,
@@ -39,7 +111,7 @@ export default function CartMethodStep({
   paymentMode,
   setPaymentMode,
   topSlot = null,
-}) {
+}: CartMethodStepProps) {
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
   const fee = checkoutQuote?.transactionFee ?? transactionFee(products);
@@ -47,47 +119,14 @@ export default function CartMethodStep({
   const hbxTotal = USDC_TO_HBX_RATE > 0 ? total * USDC_TO_HBX_RATE : null;
   return (
     <>
-      <div className="paymentDialogHeader">
-        <Typography variant="h6" className="paymentDialogTitle">
-          WRHSE Payment Checkout
-        </Typography>
-        <button
-          type="button"
-          className="paymentDialogClose"
-          onClick={handleClose}
-          aria-label="Close"
-        >
-          <CloseIcon fontSize="small" />
-        </button>
-      </div>
+      <CheckoutHeader onClose={handleClose} />
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
         {topSlot}
         {scanAvailable && (
-          <fieldset className="checkoutPaymentMode">
-            <legend>Pay using</legend>
-            <div className="checkoutPaymentModeOptions">
-              <label className={paymentMode === "wallet" ? "is-selected" : ""}>
-                <input
-                  type="radio"
-                  name="checkout-payment-mode"
-                  value="wallet"
-                  checked={paymentMode === "wallet"}
-                  onChange={() => setPaymentMode("wallet")}
-                />
-                <span>Wallet extension</span>
-              </label>
-              <label className={paymentMode === "scan" ? "is-selected" : ""}>
-                <input
-                  type="radio"
-                  name="checkout-payment-mode"
-                  value="scan"
-                  checked={paymentMode === "scan"}
-                  onChange={() => setPaymentMode("scan")}
-                />
-                <span>Scan QR code</span>
-              </label>
-            </div>
-          </fieldset>
+          <CheckoutModeSelector
+            paymentMode={paymentMode}
+            setPaymentMode={setPaymentMode}
+          />
         )}
         <Box className="walletStatusRow">
           <span className="walletStatusLabel">
@@ -116,11 +155,19 @@ export default function CartMethodStep({
 
         <Box className="orderSummaryCard">
           {products.map((item) =>
-            EVENT_STAGE_LABELS[item.eventStage] ? (
+            item.eventStage &&
+            EVENT_STAGE_LABELS[
+              item.eventStage as keyof typeof EVENT_STAGE_LABELS
+            ] ? (
               <div className="summaryRow ticketSummaryRow" key={item.id}>
                 <span>{item.title}</span>
                 <strong>
-                  Ticket stage: {EVENT_STAGE_LABELS[item.eventStage]}
+                  Ticket stage:{" "}
+                  {
+                    EVENT_STAGE_LABELS[
+                      item.eventStage as keyof typeof EVENT_STAGE_LABELS
+                    ]
+                  }
                 </strong>
               </div>
             ) : null,

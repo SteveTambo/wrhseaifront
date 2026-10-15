@@ -29,7 +29,7 @@ function fromMinorUnits(value) {
  * @property {number} price - unit price in USDC
  * @property {number} quantity
  * @property {boolean} [isConsignment]
- * @property {string} [supplierWallet]
+ * @property {string|null} [supplierWallet]
  */
 
 /**

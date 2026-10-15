@@ -7,11 +7,15 @@ import {
   vatAmount,
 } from "../../lib/orderTotals";
 import { formatUsdc } from "../../lib/money";
+import type { CartItem } from "../../redux/cartReducer";
 
-/** @param {{ products: import("../../redux/cartReducer").CartItem[], currency: string }} props */
-export default function CartTotals({ products, currency }) {
-  const totalProducts =
-    /** @type {import("../../lib/orderTotals").CartProduct[]} */ (products);
+interface CartTotalsProps {
+  products: CartItem[];
+  currency: string;
+}
+
+export default function CartTotals({ products, currency }: CartTotalsProps) {
+  const totalProducts = products;
   return (
     <div className="totals">
       <div className="total">

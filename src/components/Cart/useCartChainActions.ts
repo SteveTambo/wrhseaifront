@@ -1,0 +1,78 @@
+import type { PaymentChain } from "../../api/multichainApi";
+import { connectEvmWallet, discoverEvmWallets } from "../../lib/evmWallet";
+import type { EvmWallet } from "../../lib/evmWallet";
+import { readPendingPayment } from "../../lib/pendingPayment";
+import { isMobileBrowser } from "../../walletProviders";
+import { isMwaAvailable } from "../../lib/mwaBridge";
+
+type PaymentFlow = {
+  showError: (message: string) => void;
+};
+type ChainOption = PaymentChain;
+type Options = {
+  chains: ChainOption[];
+  paymentChain: string;
+  setPaymentChain: (chain: string) => void;
+  loading: boolean;
+  paymentFlow: PaymentFlow;
+  evmPaymentFlow: PaymentFlow & { checkBeforeSwitch: () => Promise<boolean> };
+  solanaPaymentFlow: PaymentFlow & { hasPendingScan: () => boolean };
+  solanaWalletAddress: string | null;
+  setEvmWalletAddress: (address: string | null) => void;
+  setPaymentMode: (mode: "scan" | "wallet") => void;
+  setPaymentMethod: (method: "USDC" | "HBX") => void;
+};
+
+export default function useCartChainActions(options: Options) {
+  const connectEvm = async (
+    wallet: EvmWallet,
+    target = options.chains.find(
+      (chain) => chain.chain === options.paymentChain,
+    ),
+  ) => {
+    if (!target) return;
+    try {
+      options.setEvmWalletAddress(await connectEvmWallet(target, wallet));
+    } catch (error) {
+      options.paymentFlow.showError(
+        error instanceof Error
+          ? error.message
+          : "Could not connect this wallet.",
+      );
+    }
+  };
+
+  const changeChain = async (chain: string) => {
+    if (chain === options.paymentChain || options.loading) return;
+    if (
+      readPendingPayment("checkout") ||
+      options.solanaPaymentFlow.hasPendingScan()
+    ) {
+      options.paymentFlow.showError(
+        "Resolve your previous Solana payment before changing chains.",
+      );
+      return;
+    }
+    if (!(await options.evmPaymentFlow.checkBeforeSwitch())) return;
+    options.setPaymentChain(chain);
+    options.setEvmWalletAddress(null);
+    options.setPaymentMode(
+      chain === "solana" &&
+        !isMobileBrowser() &&
+        !isMwaAvailable() &&
+        !options.solanaWalletAddress
+        ? "scan"
+        : "wallet",
+    );
+    options.setPaymentMethod("USDC");
+    if (chain.startsWith("evm:")) {
+      const target = options.chains.find((item) => item.chain === chain);
+      const [phantom] = (await discoverEvmWallets()).filter(
+        (wallet) => wallet.recommended,
+      );
+      if (target && phantom) await connectEvm(phantom, target);
+    }
+  };
+
+  return { connectEvm, changeChain };
+}

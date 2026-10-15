@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Generated 2026-10-14 from each repository's own files, which remain the source of truth: edit those and regenerate this, rather than editing it here. Relative links inside a section point into that section's repository.
+Refreshed 2026-10-15 from repository documentation, which remains the source of truth. The storefront architecture and code-spec sections below reflect `wrhseclient`'s current module layout; other repositories' sections retain their own source links. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -1258,13 +1258,44 @@ headers are defined once (`src/lib/securityHeaders.js`) and mirrored into
 | `src/routesConfig.jsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, payments, team), `/messages` |
 | `src/pages/`, `src/components/` | Screens and shared components                                                                                                                                                                                                                                                                    |
 | `src/api/`                      | One wrapper module per API area, all on the single client in `httpClient.ts`                                                                                                                                                                                                                     |
-| `src/hooks/`                    | Payment flows, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                                                  |
+| `src/hooks/`                    | Payment flows, merchant-page actions and drafts, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                |
+| `src/hooks/payment/`            | Purchase checkout composition, payment state, intent, scan and order-recording hooks; shared Solana/EVM contract                                                                                                                                                                                 |
+| `src/lib/checkout/`             | Pure checkout fingerprint and payment-attempt helpers                                                                                                                                                                                                                                            |
 | `src/lib/`                      | Payment, money, PDFs, scan IDs, native and MWA bridges, SEO text, rate limiting                                                                                                                                                                                                                  |
 | `src/redux/`                    | Cart, auth and wallet state (persisted)                                                                                                                                                                                                                                                          |
 | `worker/index.js`               | The Cloudflare Worker                                                                                                                                                                                                                                                                            |
-| `scripts/`                      | Sitemap, prerender, build checks                                                                                                                                                                                                                                                                 |
+| `scripts/`                      | Sitemap, prerender, build checks, file-size and complexity ratchets                                                                                                                                                                                                                              |
 | `android/`                      | Capacitor project; release steps in [android/RELEASE.md](../android/RELEASE.md)                                                                                                                                                                                                                  |
 | `tests/e2e/`                    | Playwright: site smoke, checkout smoke, store editors, team workspace, tickets                                                                                                                                                                                                                   |
+
+#### Client architecture and refactor boundaries
+
+The large checkout and merchant screens are compositions of smaller hooks and
+presentation components. The purchase hook preserves its public return
+contract while payment intent creation, scan payment, and order recording are
+isolated under `src/hooks/payment/`. `src/lib/checkout/` holds the pure
+fingerprint and payment-attempt helpers. Solana and EVM hooks satisfy the same
+`PaymentFlow` interface in `src/hooks/payment/types.ts`; keep cart callers
+independent of either implementation.
+
+`src/components/Cart/Cart.tsx` composes the drawer, checkout dialog, item and
+totals views, delivery form, payment-chain actions, scan state and PDF
+generation. Keep dependent effects together in their owning hook and preserve
+the persisted-state hydration gate: the server and first browser render must
+agree on cart, account and wallet state.
+
+Merchant screens keep route-level composition small. Ticket filters and
+actions, product drafts and submission, product-list actions, store-profile
+drafts and persistence, and messaging actions are isolated in focused hooks or
+helpers. Their view components receive values and callbacks. The navbar keeps
+effect ordering in `Navbar.jsx` while its scroll state and menu/action views
+are extracted. See the storefront's [architecture notes](docs/ARCHITECTURE.md)
+and [refactor plan](docs/REFACTOR-PLAN.md) for module ownership and the
+completed extraction inventory.
+
+`npm run check:file-size` and `npm run check:complexity` are shrink-only CI
+ratchets. They prevent the extracted modules from growing back into large,
+hard-to-review files.
 
 #### Payments in the client
 
@@ -1273,7 +1304,8 @@ fee, and is type-checked:
 
 | Module                                                                                            | Job                                                                                                                           |
 | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/hooks/usePaymentFlow.js`, `src/createPaymentIntent.ts`                                       | The purchase flow: creates the intent through the API with one idempotency key per checkout                                   |
+| `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                       | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract           |
+| `src/hooks/payment/`, `src/lib/checkout/`                                                         | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                             |
 | `src/hooks/useCheckoutScan.js`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.jsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/useDonationPayment.js`, `useIntentPayment.js`                                          | Donations, and paying an intent that already exists (such as the publication fee)                                             |
 | `src/lib/signSendConfirm.js`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
@@ -1442,7 +1474,7 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 
 #### Checkout success, receipts and tickets
 
-`src/components/Cart/Cart.jsx` builds the receipt and ticket PDFs in the
+`src/components/Cart/useCartPdf.js` builds the receipt and ticket PDFs in the
 browser (`src/lib/orderPdf.js`) from the order snapshot, with totals from the
 server's quote. On phones the PDF is built as the success screen appears, so
 the share sheet opens straight after the tap.
@@ -1588,7 +1620,7 @@ by the API, and the form only mirrors them.
 #### Store profile
 
 - **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.
-  `src/pages/StoreSetup/StoreProfileForm.jsx` edits the store across two tabs:
+  `src/pages/StoreSetup/StoreProfileForm.jsx` composes the store editor across two tabs, with draft, action, dialog and section logic extracted:
 
 - **Areas** are saved only by **Save areas**, which first refuses to remove
   an area that still has categorised products. For an existing store, **Save
@@ -1705,7 +1737,7 @@ bottom border (the generic list rule used to remove it from the last row).
   `GET /products/:id` answers 404 for products of private or pending stores,
   which is where new merchants start, so `ProductForm` must keep using the
   owner's list.
-- **The cart drawer is a modal.** `Cart.jsx` gives the drawer `role="dialog"`,
+- **The cart drawer is a modal.** `CartDrawer.jsx` gives the drawer `role="dialog"`,
   `aria-modal`, a focus trap (`hooks/useFocusTrap.js`), Escape to close, a body
   scroll lock and focus restore. While the checkout `Dialog` is open that
   dialog owns all of it, so the drawer's trap and Escape step aside. Because it
@@ -2297,8 +2329,9 @@ funds never pass through an account WRHSE controls.
    the actual on-chain balance change for each leg, and only then is the
    order recorded and any tickets minted.
 
-The full flow is documented above `handlePayment` in
-`src/components/Cart/Cart.jsx`.
+The payment hook boundaries and checkout invariants are documented in the
+storefront's [architecture notes](docs/ARCHITECTURE.md) and the payments
+section of its [code specification](docs/CODE-SPEC.md).
 
 Public stores pay a fixed 150 USDC annual fee through a separate payment
 intent. The merchant dashboard obtains that intent from wrhseapi, signs the

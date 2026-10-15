@@ -9,20 +9,26 @@ import {
 } from "../../lib/orderPdf";
 import { isAdmission } from "../../lib/cinema";
 
-/** @typedef {typeof buildTicketsPdf} PdfBuilder */
-/** @typedef {Awaited<ReturnType<PdfBuilder>>} BuiltPdf */
+type PdfBuilder = typeof buildTicketsPdf;
+type BuiltPdf = Awaited<ReturnType<PdfBuilder>>;
 
 /** @param {{ completedOrder: import("../../hooks/payment/types").CompletedOrder|import("../../hooks/useEvmPaymentFlow").Completed|null, setTicketsDownloaded: (value: boolean) => void, setTicketPdfFailed: (value: boolean) => void }} options */
 export default function useCartPdf({
   completedOrder,
   setTicketsDownloaded,
   setTicketPdfFailed,
+}: {
+  completedOrder:
+    | import("../../hooks/payment/types").CompletedOrder
+    | import("../../hooks/useEvmPaymentFlow").Completed
+    | null;
+  setTicketsDownloaded: (value: boolean) => void;
+  setTicketPdfFailed: (value: boolean) => void;
 }) {
-  const pdfRef = useRef(
-    /** @type {{ build: PdfBuilder, pending: Promise<BuiltPdf> }|null} */ (
-      null
-    ),
-  );
+  const pdfRef = useRef<{
+    build: PdfBuilder;
+    pending: Promise<BuiltPdf>;
+  } | null>(null);
   const hasProducts = completedOrder?.items?.some((item) => !isAdmission(item));
 
   useEffect(() => {
@@ -37,7 +43,11 @@ export default function useCartPdf({
   }, [completedOrder]);
 
   /** @param {PdfBuilder} build @param {() => void} onSaved @param {() => void} [onBuildFailed] */
-  const downloadPdf = async (build, onSaved, onBuildFailed = () => {}) => {
+  const downloadPdf = async (
+    build: PdfBuilder,
+    onSaved: () => void,
+    onBuildFailed: () => void = () => {},
+  ) => {
     if (!completedOrder) return;
     let pdf;
     try {

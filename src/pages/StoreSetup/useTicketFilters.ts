@@ -4,18 +4,25 @@ import useTicketEvents from "./useTicketEvents";
 
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 350;
-/** @typedef {Awaited<ReturnType<typeof fetchMyTickets>>["tickets"][number]} Ticket */
+type TicketStageFilter = NonNullable<
+  Parameters<typeof fetchMyTickets>[0]
+>["eventStage"];
+type Ticket = Awaited<ReturnType<typeof fetchMyTickets>>["tickets"][number];
 
 /** @param {{ tenantSlug: string, teamTenantSlug: string|undefined, archived: boolean }} options */
 export default function useTicketFilters({
   tenantSlug,
   teamTenantSlug,
   archived,
+}: {
+  tenantSlug: string;
+  teamTenantSlug: string | undefined;
+  archived: boolean;
 }) {
-  const [tickets, setTickets] = useState(/** @type {Ticket[]|null} */ (null));
+  const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [totalCount, setTotalCount] = useState(0);
-  const [error, setError] = useState(/** @type {string|null} */ (null));
-  const [loadError, setLoadError] = useState(/** @type {string|null} */ (null));
+  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState("ALL");
   const [stageFilter, setStageFilter] = useState("ALL");
   const [admittedByFilter, setAdmittedByFilter] = useState("ALL");
@@ -62,7 +69,7 @@ export default function useTicketFilters({
       status:
         appliedFilters.filter === "ALL"
           ? undefined
-          : /** @type {"VALID"|"REDEEMED"} */ (appliedFilters.filter),
+          : (appliedFilters.filter as "VALID" | "REDEEMED"),
       productId:
         appliedFilters.eventFilter === "ALL"
           ? undefined
@@ -70,7 +77,7 @@ export default function useTicketFilters({
       eventStage:
         appliedFilters.stageFilter === "ALL"
           ? undefined
-          : /** @type {any} */ (appliedFilters.stageFilter),
+          : (appliedFilters.stageFilter as TicketStageFilter),
       admittedBy:
         appliedFilters.admittedByFilter === "ALL"
           ? undefined
@@ -105,7 +112,7 @@ export default function useTicketFilters({
   useEffect(load, [load, filterRequest]);
 
   /** @param {string} value */
-  const handleFilterChange = (value) => {
+  const handleFilterChange = (value: string) => {
     setFilter(value);
     setAppliedFilters((current) => ({ ...current, filter: value }));
     setPage(1);

@@ -2,8 +2,20 @@ import CloseIcon from "@mui/icons-material/Close";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import CartItemList from "./CartItemList";
 import CartTotals from "./CartTotals";
+import type { CartItem } from "../../redux/cartReducer";
+import type { AppDispatch } from "../../redux/store";
 
-/** @param {{ products: import("../../redux/cartReducer").CartItem[], catalogCurrency: string, drawerRef: { current: HTMLDivElement|null }, isEmpty: boolean, onClose: () => void, dispatch: (action:any)=>void, handleCheckoutClick: () => void, setConfirmingReset: (show:boolean)=>void }} props */
+interface CartDrawerProps {
+  products: CartItem[];
+  catalogCurrency: string;
+  drawerRef: React.RefObject<HTMLDivElement | null>;
+  isEmpty: boolean;
+  onClose: () => void;
+  dispatch: AppDispatch;
+  handleCheckoutClick: () => void;
+  setConfirmingReset: (show: boolean) => void;
+}
+
 export default function CartDrawer({
   products,
   catalogCurrency,
@@ -13,13 +25,13 @@ export default function CartDrawer({
   dispatch,
   handleCheckoutClick,
   setConfirmingReset,
-}) {
+}: CartDrawerProps) {
   return (
     <>
       <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
       <div
         className="cart"
-        ref={drawerRef}
+        ref={drawerRef as React.Ref<HTMLDivElement>}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"

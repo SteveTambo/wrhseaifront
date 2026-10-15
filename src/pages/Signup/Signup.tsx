@@ -1,5 +1,9 @@
-// @ts-nocheck
-import React, { useEffect, useState } from "react";
+import React, {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -19,14 +23,18 @@ import {
   signup,
   confirmEmail,
 } from "../../api/authApi";
+import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { requireEmail } from "../../lib/formValidation";
 import "./Signup.scss";
 
 const Signup = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [availability, setAvailability] = useState({
+  const [availability, setAvailability] = useState<{
+    username: boolean | null;
+    email: boolean | null;
+  }>({
     username: null,
     email: null,
   });
@@ -38,9 +46,9 @@ const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   // Sign-up sends a confirmation code, entered inline like Login's, so the
   // user stays in the app.
-  const [submittedEmail, setSubmittedEmail] = useState(null);
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [resending, setResending] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -67,13 +75,15 @@ const Signup = () => {
         const [usernameResult, emailResult] = await Promise.all([
           usernameReady
             ? checkSignupAvailability({ username })
-            : Promise.resolve({}),
-          emailReady ? checkSignupAvailability({ email }) : Promise.resolve({}),
+            : Promise.resolve(null),
+          emailReady
+            ? checkSignupAvailability({ email })
+            : Promise.resolve(null),
         ]);
         if (!cancelled) {
           setAvailability({
-            username: usernameReady ? usernameResult.usernameAvailable : null,
-            email: emailReady ? emailResult.emailAvailable : null,
+            username: usernameResult ? usernameResult.usernameAvailable : null,
+            email: emailResult ? emailResult.emailAvailable : null,
           });
         }
       } catch {
@@ -90,11 +100,11 @@ const Signup = () => {
     };
   }, [form.username, form.email]);
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     if (loading || checkingAvailability.username || checkingAvailability.email)
@@ -121,17 +131,21 @@ const Signup = () => {
       await signup(submittedForm);
       setSubmittedEmail(submittedForm.email.trim().toLowerCase());
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not create your account. Please try again.";
-      setError(message);
+      setError(
+        apiErrorMessage(
+          err,
+          "Could not create your account. Please try again.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleConfirm = async (e) => {
+  const handleConfirm = async (e: FormEvent) => {
     e.preventDefault();
+    // The confirm form only renders once an email has been submitted.
+    if (!submittedEmail) return;
     setCodeError(null);
     setConfirming(true);
 
@@ -140,17 +154,19 @@ const Signup = () => {
       await confirmEmail({ email, code });
       setConfirmed(true);
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "This code is invalid or has expired. Please request a new one.";
-      setCodeError(message);
+      setCodeError(
+        apiErrorMessage(
+          err,
+          "This code is invalid or has expired. Please request a new one.",
+        ),
+      );
     } finally {
       setConfirming(false);
     }
   };
 
   const handleResend = async () => {
-    if (resending || confirming) return;
+    if (resending || confirming || !submittedEmail) return;
     setCodeError(null);
     setResent(false);
     setResending(true);
@@ -159,10 +175,9 @@ const Signup = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        "Could not resend the code. Please try again.";
-      setCodeError(message);
+      setCodeError(
+        apiErrorMessage(err, "Could not resend the code. Please try again."),
+      );
     } finally {
       setResending(false);
     }

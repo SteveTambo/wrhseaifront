@@ -1,10 +1,20 @@
-// @ts-nocheck
 import "./WalletDialog.scss";
 import React, { useEffect, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
-import { listWalletProviders } from "../../walletProviders";
-export default function WalletDialog({ open, onClose, connectWallet }) {
-  const [connectingId, setConnectingId] = useState(null);
+import { listWalletProviders, type WalletId } from "../../walletProviders";
+
+interface WalletDialogProps {
+  open: boolean;
+  onClose: () => void;
+  connectWallet: (walletId: WalletId) => Promise<boolean | void>;
+}
+
+export default function WalletDialog({
+  open,
+  onClose,
+  connectWallet,
+}: WalletDialogProps) {
+  const [connectingId, setConnectingId] = useState<WalletId | null>(null);
   // A wallet hand-off that never answers would otherwise leave every option
   // disabled the next time the dialog opens.
   useEffect(() => {

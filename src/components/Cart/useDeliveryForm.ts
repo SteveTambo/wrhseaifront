@@ -8,7 +8,7 @@ import {
   loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
 
-const REQUIRED_CUSTOMER_FIELDS = [
+const REQUIRED_CUSTOMER_FIELDS: Array<[string, string]> = [
   ["name", "Full name"],
   ["email", "Email"],
   ["phone", "Phone number"],
@@ -16,7 +16,14 @@ const REQUIRED_CUSTOMER_FIELDS = [
   ["city", "City"],
   ["address", "Street address"],
 ];
-/** @typedef {{ name:string, email:string, phone:string, province:string, city:string, address:string }} Customer */
+type Customer = {
+  name: string;
+  email: string;
+  phone: string;
+  province: string;
+  city: string;
+  address: string;
+};
 
 /** @param {{ step: string, detailsStep: string, open: boolean, cinemaAttendance: boolean }} options */
 export default function useDeliveryForm({
@@ -24,22 +31,24 @@ export default function useDeliveryForm({
   detailsStep,
   open,
   cinemaAttendance,
+}: {
+  step: string;
+  detailsStep: string;
+  open: boolean;
+  cinemaAttendance: boolean;
 }) {
-  /** @type {[Customer, import("react").Dispatch<import("react").SetStateAction<Customer>>]} */
-  const [customer, setCustomer] = useState(() => ({
+  const [customer, setCustomer] = useState<Customer>(() => ({
     name: "",
     email: "",
     phone: "",
     province: "",
     city: "",
     address: "",
-    .../** @type {Record<string, string>} */ (
-      readEvmAttempt()?.request.customer || {}
-    ),
+    ...(readEvmAttempt()?.request.customer || ({} as Record<string, string>)),
   }));
   const [consentAccepted, setConsentAccepted] = useState(false);
-  const [detectedCountry, setDetectedCountry] = useState(
-    /** @type {string|undefined} */ (undefined),
+  const [detectedCountry, setDetectedCountry] = useState<string | undefined>(
+    undefined,
   );
   useEffect(() => {
     if (step !== detailsStep || detectedCountry !== undefined) return;
@@ -56,11 +65,9 @@ export default function useDeliveryForm({
     detectedCountry === undefined
       ? null
       : SUPPORTED_COUNTRIES.includes(detectedCountry);
-  const [locationData, setLocationData] = useState(
-    /** @type {{ states: Array<{ name: string, isoCode: string, cities?: string[] }> }|null} */ (
-      null
-    ),
-  );
+  const [locationData, setLocationData] = useState<{
+    states: Array<{ name: string; isoCode: string; cities?: string[] }>;
+  } | null>(null);
   const [locationsFailed, setLocationsFailed] = useState(false);
   useEffect(() => {
     if (
@@ -103,10 +110,7 @@ export default function useDeliveryForm({
       ? REQUIRED_CUSTOMER_FIELDS.slice(0, 3)
       : REQUIRED_CUSTOMER_FIELDS
   ).filter(
-    ([key]) =>
-      !String(
-        /** @type {Record<string,string>} */ (customer)[key] ?? "",
-      ).trim(),
+    ([key]) => !String((customer as Record<string, string>)[key] ?? "").trim(),
   );
   const [attemptedPay, setAttemptedPay] = useState(false);
   const invalidFields = attemptedPay ? missingFields.map(([key]) => key) : [];

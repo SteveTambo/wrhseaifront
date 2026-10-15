@@ -367,10 +367,10 @@ export default defineConfig((configEnv) => {
           // Checkout's extracted modules remain part of the same money-path
           // gate instead of falling out of coverage when the hook was split.
           "src/{hooks/payment,lib/checkout}/**": {
-            statements: 79,
-            branches: 74,
-            functions: 81,
-            lines: 80,
+            statements: 84,
+            branches: 76,
+            functions: 94,
+            lines: 86,
           },
           "src/lib/{signSendConfirm,pendingPayment,paymentError,sessionExpiry,paidPublicationFee,checkoutCreation,checkoutScan,recoverPendingPayment,verifyPaymentWithRetry,money,orderTotals}.*":
             { statements: 87, branches: 81, functions: 90, lines: 91 },
@@ -383,6 +383,20 @@ export default defineConfig((configEnv) => {
             branches: 83,
             functions: 90,
             lines: 94,
+          },
+          // Wallet connection and the Android bridge. Their tests did not load
+          // before the uuid override, so these are first measured floors.
+          "src/hooks/useWalletConnection.ts": {
+            statements: 70,
+            branches: 48,
+            functions: 86,
+            lines: 73,
+          },
+          "src/lib/mwaBridge.ts": {
+            statements: 95,
+            branches: 90,
+            functions: 95,
+            lines: 95,
           },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {

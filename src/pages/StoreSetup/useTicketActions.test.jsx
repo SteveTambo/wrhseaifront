@@ -42,6 +42,12 @@ function makeOptions(overrides = {}) {
   };
 }
 
+/** These tests pass only the fields each case exercises. */
+const asOptions = (/** @type {object} */ options) =>
+  /** @type {import("./useTicketActions").TicketActionOptions} */ (
+    /** @type {unknown} */ (options)
+  );
+
 describe("useTicketActions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -62,7 +68,7 @@ describe("useTicketActions", () => {
 
   it("admits a ticket and uses the selected event filter", async () => {
     const options = makeOptions({ eventFilter: "selected-event" });
-    await useTicketActions(options).checkCode(
+    await useTicketActions(asOptions(options)).checkCode(
       "  /verify/ticket-code?source=qr  ",
     );
     expect(mocks.fetchTicketByCode).toHaveBeenCalledWith("ticket-code");
@@ -83,7 +89,7 @@ describe("useTicketActions", () => {
       code: "screening-ticket",
     });
     const options = makeOptions({ eventFilter: "selected-event" });
-    await useTicketActions(options).checkCode("screening-ticket");
+    await useTicketActions(asOptions(options)).checkCode("screening-ticket");
     expect(options.setResult).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "error", ticket: expect.any(Object) }),
     );
@@ -97,7 +103,7 @@ describe("useTicketActions", () => {
       admissionKind: "STANDARD",
     });
     const options = makeOptions({ eventFilter: "selected-event" });
-    const actions = useTicketActions(options);
+    const actions = useTicketActions(asOptions(options));
     await actions.checkCode("ticket-code");
     expect(options.setEventMismatch).toHaveBeenCalledWith({
       code: "ticket-code",
@@ -117,7 +123,7 @@ describe("useTicketActions", () => {
     mocks.redeemTicket.mockRejectedValueOnce({
       response: { status: 404, data: { message: "No ticket" } },
     });
-    await useTicketActions(options).checkCode("missing");
+    await useTicketActions(asOptions(options)).checkCode("missing");
     expect(options.setResult).toHaveBeenCalledWith({
       kind: "unknown",
       message: "No ticket",
@@ -133,7 +139,7 @@ describe("useTicketActions", () => {
         },
       },
     });
-    await useTicketActions(options).checkCode("used");
+    await useTicketActions(asOptions(options)).checkCode("used");
     expect(options.setResult).toHaveBeenLastCalledWith(
       expect.objectContaining({ kind: "used", message: "Already used" }),
     );
@@ -143,7 +149,7 @@ describe("useTicketActions", () => {
     const options = makeOptions({
       result: { kind: "used", ticket: { code: "ticket-code" } },
     });
-    await useTicketActions(options).handleUndo();
+    await useTicketActions(asOptions(options)).handleUndo();
     expect(mocks.unredeemTicket).toHaveBeenCalledWith("ticket-code");
     expect(options.load).toHaveBeenCalledOnce();
     expect(options.setResult).toHaveBeenCalledWith(null);
@@ -152,7 +158,7 @@ describe("useTicketActions", () => {
 
   it("clears used tickets and resets the list page", async () => {
     const options = makeOptions();
-    await useTicketActions(options).handleClearUsed();
+    await useTicketActions(asOptions(options)).handleClearUsed();
     expect(mocks.archiveUsedTickets).toHaveBeenCalledOnce();
     expect(options.setPage).toHaveBeenCalledWith(1);
     expect(options.setConfirmingArchive).toHaveBeenCalledWith(false);

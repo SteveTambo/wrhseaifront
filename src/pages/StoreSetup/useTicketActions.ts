@@ -7,9 +7,47 @@ import {
   redeemTicket,
   unredeemTicket,
 } from "../../api/storeApi";
+import { asApiError } from "../../lib/apiErrorMessage";
+import type { HistoryState, Ticket } from "./TicketRow";
+
+export type TicketCheckResult = {
+  kind: "admitted" | "used" | "unknown" | "error";
+  message?: string;
+  ticket?: Ticket;
+};
+export type TicketEventMismatch = { code: string; ticket: Ticket };
+
+export interface TicketActionOptions {
+  eventFilter: string;
+  checking: boolean;
+  setChecking: (value: boolean) => void;
+  setResult: (value: TicketCheckResult | null) => void;
+  setCodeInput: (value: string) => void;
+  load: () => void;
+  setEventMismatch: (value: TicketEventMismatch | null) => void;
+  eventMismatch: TicketEventMismatch | null;
+  setAdmittingAnyway: (value: boolean) => void;
+  openHistoryCode: string | number | null;
+  setOpenHistoryCode: (value: string | number | null) => void;
+  historyRequestRef: { current: number };
+  setHistoryState: (value: HistoryState | null) => void;
+  setScannerOpen: (value: boolean) => void;
+  result: TicketCheckResult | null;
+  undoing: boolean;
+  setUndoing: (value: boolean) => void;
+  setConfirmingUndo: (value: boolean) => void;
+  setArchiving: (value: boolean) => void;
+  setPage: (value: number) => void;
+  setError: (value: string | null) => void;
+  setConfirmingArchive: (value: boolean) => void;
+  codeInput: string;
+}
 
 /** @param {any} options @param {"used"|"unused"|"restore"} archive */
-async function clearTicketBatch(options, archive) {
+async function clearTicketBatch(
+  options: TicketActionOptions,
+  archive: "used" | "unused" | "restore",
+) {
   options.setArchiving(true);
   try {
     if (archive === "unused") await archiveUnusedTickets();
@@ -18,7 +56,7 @@ async function clearTicketBatch(options, archive) {
     options.setPage(1);
     options.load();
   } catch (err) {
-    const error = /** @type {any} */ (err);
+    const error = asApiError(err);
     const message =
       archive === "unused"
         ? "Could not clear unused tickets."
@@ -33,7 +71,10 @@ async function clearTicketBatch(options, archive) {
 }
 
 /** @param {any} options @param {string|number} id */
-function toggleTicketHistory(options, id) {
+function toggleTicketHistory(
+  options: TicketActionOptions,
+  id: string | number,
+) {
   const request = ++options.historyRequestRef.current;
   if (options.openHistoryCode === id) {
     options.setOpenHistoryCode(null);
@@ -47,7 +88,7 @@ function toggleTicketHistory(options, id) {
         options.setHistoryState({ loading: false, events, error: null });
     })
     .catch((err) => {
-      const error = /** @type {any} */ (err);
+      const error = asApiError(err);
       if (request === options.historyRequestRef.current)
         options.setHistoryState({
           loading: false,
@@ -58,9 +99,9 @@ function toggleTicketHistory(options, id) {
 }
 
 /** @param {any} options */
-export default function useTicketActions(options) {
+export default function useTicketActions(options: TicketActionOptions) {
   /** @param {string} code */
-  const admit = async (code) => {
+  const admit = async (code: string) => {
     options.setChecking(true);
     options.setResult(null);
     try {
@@ -69,24 +110,24 @@ export default function useTicketActions(options) {
         : redeemTicket(code, options.eventFilter));
       options.setResult({
         kind: "admitted",
-        message: res.message,
-        ticket: res.data,
+        message: res.message as string,
+        ticket: res.data as Ticket,
       });
       options.setCodeInput("");
       options.load();
     } catch (err) {
-      const error = /** @type {any} */ (err);
+      const error = asApiError(err);
       const status = error?.response?.status;
       const data = error?.response?.data;
       if (status === 409 && data?.code?.startsWith("CINEMA_")) {
-        options.setResult({ kind: "error", message: data.message });
+        options.setResult({ kind: "error", message: data.message ?? "" });
       } else if (status === 409 && data?.code === "ORDER_REFUNDED") {
-        options.setResult({ kind: "error", message: data.message });
+        options.setResult({ kind: "error", message: data.message ?? "" });
       } else if (status === 409) {
         options.setResult({
           kind: "used",
           message: data?.message,
-          ticket: data?.data,
+          ticket: data?.data as Ticket | undefined,
         });
         options.load();
       } else if (status === 404) {
@@ -106,7 +147,7 @@ export default function useTicketActions(options) {
   };
 
   /** @param {string} raw */
-  const checkCode = async (raw) => {
+  const checkCode = async (raw: string) => {
     if (options.checking) return;
     const value = raw.trim();
     const match = value.match(/\/verify\/([^/?#\s]+)/);
@@ -145,7 +186,7 @@ export default function useTicketActions(options) {
   };
 
   /** @param {import("react").FormEvent} event */
-  const handleCheck = (event) => {
+  const handleCheck = (event: import("react").FormEvent) => {
     event.preventDefault();
     void checkCode(options.codeInput);
   };
@@ -161,19 +202,23 @@ export default function useTicketActions(options) {
   };
   /** @param {string|number} id */
   /** @param {string} value */
-  const handleScanned = (value) => {
+  const handleScanned = (value: string) => {
     options.setScannerOpen(false);
     void checkCode(value);
   };
   const handleUndo = async () => {
-    if (!options.result?.ticket?.code || options.undoing) return;
+    const ticketCode =
+      options.result && "ticket" in options.result
+        ? options.result.ticket?.code
+        : undefined;
+    if (!ticketCode || options.undoing) return;
     options.setUndoing(true);
     try {
-      await unredeemTicket(options.result.ticket.code);
+      await unredeemTicket(ticketCode);
       options.load();
       options.setResult(null);
     } catch (err) {
-      const error = /** @type {any} */ (err);
+      const error = asApiError(err);
       options.setResult({
         kind: "error",
         message:
@@ -188,8 +233,7 @@ export default function useTicketActions(options) {
     checkCode,
     handleCheck,
     handleAdmitAnyway,
-    toggleHistory: (/** @type {string|number} */ id) =>
-      toggleTicketHistory(options, id),
+    toggleHistory: (id: string | number) => toggleTicketHistory(options, id),
     handleScanned,
     handleUndo,
     handleClearUsed: () => clearTicketBatch(options, "used"),

@@ -26,50 +26,50 @@ const makeStore = () =>
     },
   });
 
-describe("Messages", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mocks.fetchMerchantConversations.mockResolvedValue({
-      conversations: [
-        {
-          id: "conversation-1",
-          store: {
-            id: "store-1",
-            name: "Urban Revolt",
-            logoUrl: "https://res.cloudinary.com/example/upload/v123/logo.png",
-          },
-          buyer: {
-            id: "buyer-1",
-            username: "stevetambo",
-          },
-          lastMessage: { text: "Hi there" },
-          updatedAt: "2025-01-01T00:00:00.000Z",
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.fetchMerchantConversations.mockResolvedValue({
+    conversations: [
+      {
+        id: "conversation-1",
+        store: {
+          id: "store-1",
+          name: "Urban Revolt",
+          logoUrl: "https://res.cloudinary.com/example/upload/v123/logo.png",
         },
-      ],
-      totalCount: 1,
-    });
-    mocks.fetchMerchantConversation.mockResolvedValue({
-      id: "conversation-1",
-      store: {
-        id: "store-1",
-        name: "Urban Revolt",
-        logoUrl: "https://res.cloudinary.com/example/upload/v123/logo.png",
-      },
-      buyer: {
-        id: "buyer-1",
-        username: "stevetambo",
-      },
-      messages: [
-        {
-          id: "message-1",
-          senderId: "buyer-1",
-          text: "Hi there",
-          createdAt: "2025-01-01T10:30:00.000Z",
+        buyer: {
+          id: "buyer-1",
+          username: "stevetambo",
         },
-      ],
-    });
+        lastMessage: { text: "Hi there" },
+        updatedAt: "2025-01-01T00:00:00.000Z",
+      },
+    ],
+    totalCount: 1,
   });
+  mocks.fetchMerchantConversation.mockResolvedValue({
+    id: "conversation-1",
+    store: {
+      id: "store-1",
+      name: "Urban Revolt",
+      logoUrl: "https://res.cloudinary.com/example/upload/v123/logo.png",
+    },
+    buyer: {
+      id: "buyer-1",
+      username: "stevetambo",
+    },
+    messages: [
+      {
+        id: "message-1",
+        senderId: "buyer-1",
+        text: "Hi there",
+        createdAt: "2025-01-01T10:30:00.000Z",
+      },
+    ],
+  });
+});
 
+describe("Messages", () => {
   it("renders the store avatar for the selected conversation", async () => {
     render(
       <Provider store={makeStore()}>
@@ -90,54 +90,6 @@ describe("Messages", () => {
     );
   });
 
-  it("retries opening a URL conversation after a failed request", async () => {
-    mocks.fetchMerchantConversation.mockRejectedValueOnce(new Error("Offline"));
-    render(
-      <Provider store={makeStore()}>
-        <MemoryRouter initialEntries={["/messages?username=stevetambo"]}>
-          <Messages />
-        </MemoryRouter>
-      </Provider>,
-    );
-
-    const retry = await screen.findByRole("button", {
-      name: /retry opening conversation/i,
-    });
-    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(1);
-    fireEvent.click(retry);
-
-    await screen.findByText("Hi there", { selector: ".merchantMessageBubble" });
-    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
-
-  it("retries creating a URL conversation after a failed request", async () => {
-    mocks.createMerchantConversation
-      .mockRejectedValueOnce(new Error("Offline"))
-      .mockResolvedValueOnce({
-        id: "conversation-77",
-        store: { id: 77, name: "New Shop" },
-        messages: [],
-      });
-    render(
-      <Provider store={makeStore()}>
-        <MemoryRouter initialEntries={["/messages?storeId=77"]}>
-          <Messages />
-        </MemoryRouter>
-      </Provider>,
-    );
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: /retry opening conversation/i,
-      }),
-    );
-
-    await screen.findByText("New Shop", { selector: "strong" });
-    expect(mocks.createMerchantConversation).toHaveBeenCalledTimes(2);
-    expect(mocks.createMerchantConversation).toHaveBeenLastCalledWith(77);
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
   it("renders a timestamp below each dated message", async () => {
     render(
       <Provider store={makeStore()}>
@@ -256,5 +208,56 @@ describe("Messages", () => {
     );
     await screen.findByText("Page 2 of 2");
     expect(mocks.createMerchantConversation).not.toHaveBeenCalled();
+  });
+});
+
+describe("Messages URL retries", () => {
+  it("retries opening a URL conversation after a failed request", async () => {
+    mocks.fetchMerchantConversation.mockRejectedValueOnce(new Error("Offline"));
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/messages?username=stevetambo"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const retry = await screen.findByRole("button", {
+      name: /retry opening conversation/i,
+    });
+    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(1);
+    fireEvent.click(retry);
+
+    await screen.findByText("Hi there", { selector: ".merchantMessageBubble" });
+    expect(mocks.fetchMerchantConversation).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("retries creating a URL conversation after a failed request", async () => {
+    mocks.createMerchantConversation
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce({
+        id: "conversation-77",
+        store: { id: 77, name: "New Shop" },
+        messages: [],
+      });
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/messages?storeId=77"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /retry opening conversation/i,
+      }),
+    );
+
+    await screen.findByText("New Shop", { selector: "strong" });
+    expect(mocks.createMerchantConversation).toHaveBeenCalledTimes(2);
+    expect(mocks.createMerchantConversation).toHaveBeenLastCalledWith(77);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

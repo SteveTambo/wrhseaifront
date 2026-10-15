@@ -1,0 +1,117 @@
+import type { Dispatch, SetStateAction } from "react";
+import type { AxiosError } from "axios";
+import { getPaymentErrorMessage } from "../../lib/paymentError";
+import { asPaymentError, type PaymentError } from "../../lib/paymentTypes";
+import { clearPendingPayment } from "../../lib/pendingPayment";
+import { isIntentUnpaid } from "../../lib/intentUnpaid";
+import { createPaymentAttempt } from "../../lib/checkout/paymentAttempt";
+import type { PaymentMethod } from "./types";
+
+type EligibilityStatus =
+  "checking" | "approved" | "not_eligible" | "error" | null;
+type PaymentAttempt = ReturnType<typeof createPaymentAttempt>;
+type Dependencies = {
+  attempt: PaymentAttempt;
+  setPaymentError: (message: string) => void;
+  setEligibilityStatus: Dispatch<SetStateAction<EligibilityStatus>>;
+  setIntentId: Dispatch<SetStateAction<string | null>>;
+  setCheckoutQuote: Dispatch<
+    SetStateAction<
+      | import("../../createPaymentIntent").PaymentIntentResponse["breakdown"]
+      | null
+    >
+  >;
+};
+type Context = {
+  signatureToVerify: string | null;
+  attemptedIntentId: string | null;
+  registrationRefused: boolean;
+  paymentMethod: PaymentMethod;
+};
+
+export async function handleWalletPaymentError(
+  caughtError: unknown,
+  context: Context,
+  dependencies: Dependencies,
+): Promise<void> {
+  const error: PaymentError = asPaymentError(caughtError);
+  console.error("Payment error:", {
+    status: error.response?.status,
+    code: error.code,
+  });
+  if (error.response?.status === 403) {
+    const message = getPaymentErrorMessage(error as unknown as AxiosError);
+    dependencies.setEligibilityStatus(
+      /not eligible/i.test(message) ? "not_eligible" : "error",
+    );
+  } else {
+    dependencies.setEligibilityStatus((status) =>
+      status === "checking" ? null : status,
+    );
+  }
+
+  if (context.signatureToVerify) {
+    dependencies.setPaymentError(
+      "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+    );
+    return;
+  }
+  if (
+    context.registrationRefused &&
+    context.attemptedIntentId &&
+    (await isIntentUnpaid(context.attemptedIntentId))
+  ) {
+    dependencies.setIntentId(null);
+    dependencies.setCheckoutQuote(null);
+    dependencies.attempt.checkoutTokenRef.current = null;
+    dependencies.attempt.idempotencyKeyRef.current = null;
+    dependencies.attempt.checkoutFingerprintRef.current = null;
+    dependencies.attempt.builtTransactionRef.current = null;
+    dependencies.setPaymentError(
+      "That payment attempt expired. Press Pay again to start a fresh one.",
+    );
+    return;
+  }
+  if (
+    context.paymentMethod === "HBX" &&
+    error.response?.config?.url?.includes("build-payment-transaction")
+  ) {
+    dependencies.setPaymentError(
+      getPaymentErrorMessage(error as unknown as AxiosError),
+    );
+    return;
+  }
+
+  const code = error.response?.data?.error?.details?.code;
+  const serverMessage =
+    error.response?.data?.error?.message ||
+    error.response?.data?.message ||
+    null;
+  if (code === "INSUFFICIENT_SOL") {
+    dependencies.setPaymentError(
+      serverMessage ||
+        "Your wallet needs a small amount of SOL (about $0.01 worth) to cover the Solana network fee. Add some and try again.",
+    );
+  } else if (error.code === "SOLANA_TRANSACTION_FAILED") {
+    clearPendingPayment("checkout");
+    dependencies.setPaymentError(
+      "The transaction failed on the Solana network. No payment was completed.",
+    );
+  } else if (error.code === 4001) {
+    dependencies.setPaymentError("Transaction cancelled.");
+  } else if (error.paymentStage === "sign") {
+    dependencies.setPaymentError(
+      "Could not sign the transaction. Please try again.",
+    );
+  } else if (error.paymentStage === "blockhash") {
+    dependencies.setPaymentError(
+      "That approval took too long. Please try again.",
+    );
+  } else if (serverMessage) {
+    dependencies.setPaymentError(serverMessage);
+  } else {
+    dependencies.setPaymentError(
+      `Payment failed: ${error.message || "Unknown error"}`,
+    );
+  }
+}

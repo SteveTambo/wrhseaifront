@@ -35,6 +35,8 @@
     "postinstall": "node scripts/patch-braces.mjs",
     "patch:dependencies": "node scripts/patch-braces.mjs",
     "check:type-suppressions": "node scripts/check-type-suppressions.mjs",
+    "check:file-size": "node scripts/check-file-size.mjs",
+    "check:complexity": "node scripts/check-complexity.mjs",
     "dev:multichain": "node scripts/local-multichain.mjs",
     "test:multichain": "playwright test --config playwright.multichain.config.js"
   },

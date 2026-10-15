@@ -1,8 +1,21 @@
 import { Link } from "react-router-dom";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import type { RefObject } from "react";
 
-/** @param {{props: any}} param0 */
-export default function AccountMenu({ props }) {
+interface AccountMenuProps {
+  accountMenuRef: RefObject<HTMLDivElement | null>;
+  accountTriggerRef: RefObject<HTMLButtonElement | null>;
+  isAuthenticated: boolean;
+  currentUser: { username?: string | null } | null;
+  accountMenuOpen: boolean;
+  handleAccountIconClick: () => void;
+  loggingOut: boolean;
+  logoutPending: boolean;
+  handleLogout: () => void;
+  closeAccountMenu: () => void;
+}
+
+export default function AccountMenu({ props }: { props: AccountMenuProps }) {
   const {
     accountMenuRef,
     accountTriggerRef,
@@ -18,16 +31,18 @@ export default function AccountMenu({ props }) {
 
   return (
     <div className="accountIconWrapper">
-      <div ref={accountMenuRef}>
+      <div ref={accountMenuRef as React.Ref<HTMLDivElement>}>
         <button
           type="button"
           className="accountIcon"
-          ref={accountTriggerRef}
+          ref={accountTriggerRef as React.Ref<HTMLButtonElement>}
           aria-label={isAuthenticated ? "Account menu" : "Account"}
           aria-haspopup="menu"
           aria-expanded={accountMenuOpen}
           onClick={handleAccountIconClick}
-          title={isAuthenticated ? currentUser?.username : "Account"}
+          title={
+            isAuthenticated ? (currentUser?.username ?? undefined) : "Account"
+          }
         >
           <PersonOutlineOutlinedIcon />
         </button>

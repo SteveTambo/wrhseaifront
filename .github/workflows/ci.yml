@@ -60,6 +60,12 @@ jobs:
       - name: Reject new unchecked source files
         run: npm run check:type-suppressions
 
+      - name: Check source file sizes
+        run: npm run check:file-size
+
+      - name: Check function complexity and size
+        run: npm run check:complexity
+
       - name: Build client
         run: npm run build:client
 

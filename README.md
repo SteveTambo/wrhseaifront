@@ -37,8 +37,9 @@ funds never pass through an account WRHSE controls.
    the actual on-chain balance change for each leg, and only then is the
    order recorded and any tickets minted.
 
-The full flow is documented above `handlePayment` in
-`src/components/Cart/Cart.jsx`.
+The payment hook boundaries and checkout invariants are documented in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
+[`docs/CODE-SPEC.md`](docs/CODE-SPEC.md).
 
 Public stores pay a fixed 150 USDC annual fee through a separate payment
 intent. The merchant dashboard obtains that intent from wrhseapi, signs the

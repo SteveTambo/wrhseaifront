@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -12,6 +11,7 @@ import CardGiftcardRounded from "@mui/icons-material/CardGiftcardRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import WalletDialog from "../../components/Navbar/WalletDialog";
 import useWalletConnection from "../../hooks/useWalletConnection";
+import { asApiError } from "../../lib/apiErrorMessage";
 import { showToast } from "../../lib/toastStore";
 import {
   checkRewardClaimRequirements,
@@ -20,18 +20,28 @@ import {
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 import { createHbxTokenAccount } from "../../lib/rewardsAta";
 
-const formatAmount = (value) =>
+const formatAmount = (value?: number | null) =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(
     value || 0,
   );
 
-export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
+interface WalletPanelProps {
+  rewardPoints?: number;
+  onRewardsClaimed?: (result: { hbxAmount: number }) => void;
+}
+
+export default function WalletPanel({
+  rewardPoints = 0,
+  onRewardsClaimed,
+}: WalletPanelProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [claimStep, setClaimStep] = useState(0);
-  const [lastClaim, setLastClaim] = useState(null);
+  const [lastClaim, setLastClaim] = useState<number | null>(null);
   const [emptyClaimPulse, setEmptyClaimPulse] = useState(false);
-  const emptyClaimPulseTimer = useRef(null);
+  const emptyClaimPulseTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const {
     walletAddress,
     hbxBalance,
@@ -258,10 +268,11 @@ export default function WalletPanel({ rewardPoints = 0, onRewardsClaimed }) {
               onRewardsClaimed?.(result);
             } catch (err) {
               setClaimStep(0);
+              const { response, message } = asApiError(err);
               showToast(
-                err?.response?.data?.message ||
-                  err?.response?.data?.error ||
-                  err?.message ||
+                response?.data?.message ||
+                  (response?.data?.error as string | undefined) ||
+                  message ||
                   "Could not claim rewards.",
                 "error",
               );

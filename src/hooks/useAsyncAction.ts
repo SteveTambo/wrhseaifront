@@ -1,5 +1,20 @@
-// @ts-nocheck
 import { useState, useCallback, useRef, useEffect } from "react";
+import { asApiError } from "../lib/apiErrorMessage";
+
+export interface AsyncActionState<TResult> {
+  loading: boolean;
+  error: string | null;
+  /** The result; `true` for void actions; null until one succeeds. */
+  success: TResult | true | null;
+  reset: () => void;
+}
+
+interface AsyncActionOptions<TResult> {
+  /** Error shown when the server gives none. */
+  fallback?: string;
+  onSuccess?: (result: TResult) => void;
+  onError?: (err: unknown, message: string) => void;
+}
 
 /**
  * Wraps an async action in { loading, error, success, reset } state with a
@@ -19,17 +34,17 @@ import { useState, useCallback, useRef, useEffect } from "react";
  * Error message: err.response.data.message, then err.message, then
  * opts.fallback.
  */
-export function useAsyncAction(
-  fn,
+export function useAsyncAction<TArgs extends unknown[], TResult = void>(
+  fn: (...args: TArgs) => Promise<TResult>,
   {
     fallback = "Something went wrong. Please try again.",
     onSuccess,
     onError,
-  } = {},
-) {
+  }: AsyncActionOptions<TResult> = {},
+): [(...args: TArgs) => Promise<void>, AsyncActionState<TResult>] {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<TResult | true | null>(null);
 
   // Always holds the latest fn/callback so `run` never needs to be
   // re-created just because an inline closure changed identity on re-render.
@@ -65,7 +80,7 @@ export function useAsyncAction(
   const generationRef = useRef(0);
 
   const run = useCallback(
-    async (...args) => {
+    async (...args: TArgs) => {
       if (inFlightRef.current) return;
       inFlightRef.current = true;
       const generation = ++generationRef.current;
@@ -89,8 +104,8 @@ export function useAsyncAction(
           onSuccessRef.current?.(result);
         }
       } catch (err) {
-        const message =
-          err?.response?.data?.message || err?.message || fallback;
+        const { response, message: errMessage } = asApiError(err);
+        const message = response?.data?.message || errMessage || fallback;
         if (current()) {
           setError(message);
           setLoading(false);

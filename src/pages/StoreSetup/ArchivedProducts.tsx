@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@mui/material";
@@ -10,6 +9,10 @@ import { showToast } from "../../lib/toastStore";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 
+type ArchivedProduct = Awaited<
+  ReturnType<typeof fetchArchivedProducts>
+>[number];
+
 export const ARCHIVED_PRODUCTS_KEY = "merchant-archived-products";
 
 // Products the merchant archived. They are hidden from the storefront but
@@ -20,11 +23,13 @@ export default function ArchivedProducts() {
     queryKey: useAccountQueryKey([ARCHIVED_PRODUCTS_KEY]),
     queryFn: fetchArchivedProducts,
   });
-  const [error, setError] = React.useState(null);
-  const [restoringId, setRestoringId] = React.useState(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [restoringId, setRestoringId] = React.useState<
+    ArchivedProduct["id"] | null
+  >(null);
 
   const [restore] = useAsyncAction(
-    async (product) => {
+    async (product: ArchivedProduct) => {
       setRestoringId(product.id);
       setError(null);
       try {
@@ -107,10 +112,11 @@ export default function ArchivedProducts() {
                 <span className="storeSetupProductTitle" title={p.title}>
                   {p.title}
                 </span>
-                {p.archivedAt && (
+                {Boolean(p.archivedAt) && (
                   <div className="storeSetupProductMeta">
                     <span>
-                      Archived {new Date(p.archivedAt).toLocaleDateString()}
+                      Archived{" "}
+                      {new Date(p.archivedAt as string).toLocaleDateString()}
                     </span>
                   </div>
                 )}

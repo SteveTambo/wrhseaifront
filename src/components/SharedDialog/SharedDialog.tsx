@@ -1,7 +1,14 @@
-// @ts-nocheck
 import React, { useCallback } from "react";
-import Dialog from "@mui/material/Dialog";
+import Dialog, { type DialogProps } from "@mui/material/Dialog";
 import useBackButton from "../../hooks/useBackButton";
+
+export interface SharedDialogProps extends Omit<DialogProps, "onClose"> {
+  /** While true the dialog ignores Escape, backdrop and Android back. */
+  busy?: boolean;
+  onClose?: () => void;
+  /** Applied to the paper element, which is what carries role="dialog". */
+  PaperProps?: Record<string, unknown>;
+}
 
 // One owner for focus trapping, focus restoration, Escape, backdrop and Android back.
 export default function SharedDialog({
@@ -13,7 +20,7 @@ export default function SharedDialog({
   slotProps = {},
   PaperProps,
   ...props
-}) {
+}: SharedDialogProps) {
   const close = useCallback(() => {
     if (!busy) onClose?.();
   }, [busy, onClose]);
@@ -28,7 +35,7 @@ export default function SharedDialog({
         ...slotProps,
         paper: {
           ...PaperProps,
-          ...slotProps.paper,
+          ...(slotProps.paper as Record<string, unknown> | undefined),
           ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         },
       }}

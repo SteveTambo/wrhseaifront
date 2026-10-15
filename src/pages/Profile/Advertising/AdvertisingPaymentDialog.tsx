@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -15,6 +14,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useSelector } from "react-redux";
 import { createAdvertisingFeeIntent } from "../../../api/advertisingApi";
 import { selectWalletAddress } from "../../../redux/walletSlice";
+import type { RootState } from "../../../redux/store";
+import { apiErrorMessage } from "../../../lib/apiErrorMessage";
 import CartScanStep from "../../../components/Cart/CartScanStep";
 import PaymentModeChoice from "../../../components/Cart/PaymentModeChoice";
 import useFeeScan from "../../../hooks/useFeeScan";
@@ -30,6 +31,23 @@ import { formatUsdc } from "../../../lib/money";
 import { monthLabel } from "../../../lib/adMonths";
 import "../../../components/Cart/Cart.scss";
 
+type PaidPublicationFee =
+  import("../../../lib/paidPublicationFee").PaidPublicationFee;
+
+/** A paid fee; the signature is absent when the API reported it already paid. */
+interface HeldFee {
+  intentId: string;
+  txSignature?: string;
+}
+
+interface AdvertisingPaymentDialogProps {
+  open: boolean;
+  submission: { id: string; month: string } | null;
+  /** `submitted` is true once the paid submission went through. */
+  onClose: (submitted: boolean) => void;
+  onPaid: (fee: HeldFee) => Promise<unknown> | unknown;
+}
+
 // Per month. Must match wrhseapi's ADVERTISING_FEE_USDC.
 export const ADVERTISING_FEE_USDC = 5;
 
@@ -43,29 +61,33 @@ export default function AdvertisingPaymentDialog({
   submission,
   onClose,
   onPaid,
-}) {
-  const userId = useSelector((state) => state.auth?.user?.id);
+}: AdvertisingPaymentDialogProps) {
+  const userId = useSelector((state: RootState) => state.auth?.user?.id);
   const owner = `advertising:${userId ?? ""}:${submission?.id ?? ""}`;
   const paymentFlow = useIntentPayment({ owner });
   const walletAddress = useSelector(selectWalletAddress);
   const [paymentMode, setPaymentMode] = useState("wallet");
   const [step, setStep] = useState("PAY");
-  const [error, setError] = useState(null);
-  const [idempotencyKey, setIdempotencyKey] = useState(null);
-  const [processing, setProcessing] = useState(null);
-  const [paidFee, setPaidFee] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
+  const [processing, setProcessing] = useState<
+    "preparing" | "wallet" | "verifying" | null
+  >(null);
+  const [paidFee, setPaidFee] = useState<HeldFee | null>(null);
   const scanFlow = useFeeScan({
     owner,
     open,
     checkBeforePaying: paymentFlow.checkBeforePaying,
-    onPaid: (fee) => {
+    onPaid: (fee: PaidPublicationFee) => {
       holdPaidFee(fee);
       setProcessing("verifying");
       void finish(fee)
         .catch((caught) =>
           setError(
-            caught?.response?.data?.message ||
+            apiErrorMessage(
+              caught,
               "Payment confirmed, but the submission did not finish. Retry below; you will not be asked to pay again.",
+            ),
           ),
         )
         .finally(() => setProcessing(null));
@@ -73,7 +95,7 @@ export default function AdvertisingPaymentDialog({
   });
   const busy = paymentFlow.loading || scanFlow.loading || Boolean(processing);
 
-  const holdPaidFee = (fee) => {
+  const holdPaidFee = (fee: PaidPublicationFee) => {
     savePaidPublicationFee(fee, owner);
     setPaidFee(fee);
     setError(null);
@@ -84,15 +106,15 @@ export default function AdvertisingPaymentDialog({
   // after its transaction was built leaves an intent that no phone can build
   // again, so the next intent must replace it by name. An attempt that may have
   // been signed (a saved pending payment) is never given up.
-  const abandonedRef = useRef(null);
-  const abandon = (intentId) => {
+  const abandonedRef = useRef<string | null>(null);
+  const abandon = (intentId: string | null) => {
     if (!intentId || readPendingPayment("intent", owner)) return;
     abandonedRef.current = intentId;
     setIdempotencyKey(null);
   };
-  const newIntent = async (key) => {
+  const newIntent = async (key: string) => {
     const intent = await createAdvertisingFeeIntent(
-      submission.id,
+      submission!.id,
       key,
       abandonedRef.current,
     );
@@ -101,7 +123,7 @@ export default function AdvertisingPaymentDialog({
   };
   // The fee was already paid and only needs applying; there is no signature to
   // show, and nothing more to pay.
-  const holdAlreadyPaid = (intentId) => {
+  const holdAlreadyPaid = (intentId: string) => {
     setPaidFee({ intentId });
     setError(null);
     setStep("SAVE_PENDING");
@@ -152,7 +174,7 @@ export default function AdvertisingPaymentDialog({
   };
   useBackButton(open, close);
 
-  const finish = async (fee) => {
+  const finish = async (fee: HeldFee) => {
     await onPaid(fee);
     clearPaidPublicationFee(owner);
     setStep("SUCCESS");
@@ -175,8 +197,8 @@ export default function AdvertisingPaymentDialog({
       return;
     }
     setProcessing("preparing");
-    let signature = null;
-    let intentId = null;
+    let signature: string | null = null;
+    let intentId: string | null = null;
     try {
       const key = idempotencyKey || crypto.randomUUID();
       setIdempotencyKey(key);
@@ -192,7 +214,7 @@ export default function AdvertisingPaymentDialog({
         walletAddress,
         paymentMethod: "USDC",
       });
-      if (!result?.success) {
+      if (!result || !result.success) {
         abandon(intentId);
         return;
       }
@@ -201,18 +223,22 @@ export default function AdvertisingPaymentDialog({
       setProcessing("verifying");
       await finish({ intentId, txSignature: signature });
     } catch (caught) {
-      if (signature) {
+      if (signature && intentId) {
         setPaidFee({ intentId, txSignature: signature });
         setError(
-          caught?.response?.data?.message ||
+          apiErrorMessage(
+            caught,
             "Payment confirmed, but the submission did not finish. Retry below; you will not be asked to pay again.",
+          ),
         );
         setStep("SAVE_PENDING");
       } else {
         abandon(intentId);
         setError(
-          caught?.response?.data?.message ||
+          apiErrorMessage(
+            caught,
             "Could not start the payment. Please try again.",
+          ),
         );
       }
     } finally {
@@ -228,8 +254,10 @@ export default function AdvertisingPaymentDialog({
       await finish(paidFee);
     } catch (caught) {
       setError(
-        caught?.response?.data?.message ||
+        apiErrorMessage(
+          caught,
           "Payment confirmed. The submission still did not finish; contact support with this transaction signature.",
+        ),
       );
     } finally {
       setProcessing(null);
@@ -253,6 +281,7 @@ export default function AdvertisingPaymentDialog({
           onClose={close}
           onRecheck={scanFlow.resumeScan}
           onNewCode={async () => {
+            if (!scanFlow.scan) return;
             const released = scanFlow.scan.intentId;
             if (!(await scanFlow.newCode())) return;
             const key = crypto.randomUUID();

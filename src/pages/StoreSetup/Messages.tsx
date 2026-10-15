@@ -183,6 +183,7 @@ function Messages() {
               color="inherit"
               onClick={() => {
                 setError(null);
+                handledRequestRef.current = null;
                 setRequestRetry((value) => value + 1);
               }}
             >

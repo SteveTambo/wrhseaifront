@@ -26,7 +26,8 @@ type Product = {
   admissionKind?: string | null;
   seatIds?: string[];
 };
-type Completed = {
+
+export type Completed = {
   intentId: string;
   orderId: string;
   checkoutToken: string;
@@ -70,7 +71,6 @@ export default function useEvmPaymentFlow() {
   const [quote, setQuote] = useState<EvmIntent["breakdown"] | null>(null);
   const [orderRecordFailed, setOrderRecordFailed] = useState(false);
   const busy = useRef(false);
-
   const recover = useCallback(
     async (
       attempt: EvmAttempt,

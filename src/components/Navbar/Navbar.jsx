@@ -7,12 +7,6 @@ import React, {
   lazy,
   Suspense,
 } from "react";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
-import SearchIcon from "@mui/icons-material/Search";
-import MenuIcon from "@mui/icons-material/Menu";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -37,6 +31,10 @@ import WalletDialog from "./WalletDialog";
 import SearchPanel from "../SearchPanel/SearchPanel";
 import useWalletConnection from "../../hooks/useWalletConnection";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
+import useNavbarScroll from "./useNavbarScroll";
+import MobileMenu from "./MobileMenu";
+import DesktopNavLinks from "./DesktopNavLinks";
+import NavbarActionControls from "./NavbarActionControls";
 
 import "./Navbar.scss";
 
@@ -163,23 +161,7 @@ const Navbar = () => {
   }, []);
 
   const location = useLocation();
-  const [scrolled, setScrolled] = useState(false);
-  const navRef = useRef(null);
-
-  // Measure the navbar height (it changes with the status bar and
-  // breakpoint) for the cart panel's position.
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return undefined;
-    const publish = (h) =>
-      document.documentElement.style.setProperty("--navTotalH", `${h}px`);
-    publish(nav.offsetHeight);
-    const observer = new ResizeObserver(([entry]) =>
-      publish(entry.target.offsetHeight),
-    );
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, []);
+  const { scrolled, navRef } = useNavbarScroll();
 
   const handleAccountIconClick = () => {
     setAreasMenuOpen(false);
@@ -200,14 +182,6 @@ const Navbar = () => {
       refetchAreas();
     }
   }, [searchOpen, areasMenuOpen, areasFailed, areasLoading, refetchAreas]);
-
-  // Shadow when scrolled. Passive listener since it never prevents default.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Close panels on navigation.
   useEffect(() => {
@@ -342,241 +316,47 @@ const Navbar = () => {
   return (
     <div className={`navbar${scrolled ? " navbarScrolled" : ""}`} ref={navRef}>
       <div className="wrapper">
-        {menuOpen && (
-          <div
-            className="mobileMenuScrim"
-            onClick={closeMobileMenu}
-            aria-hidden="true"
-          />
-        )}
-        <div
-          className={`mobileMenu ${menuOpen ? "active" : ""}`}
-          // Stays mounted for the transition, so hide it from focus and screen
-          // readers while closed.
-          inert={menuOpen ? undefined : ""}
-        >
-          {/* The areas are not listed here: search already offers them, and
-              this menu is kept to account, cart and information links. */}
-          <div className="mobileMenuGroup">
-            <span className="mobileMenuLabel">
-              {isAuthenticated ? currentUser?.username : "Account"}
-            </span>
-            <div className="mobileMenuGrid">
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    className="link"
-                    to="/account/profile"
-                    onClick={closeMobileMenu}
-                  >
-                    Settings
-                  </Link>
-                  <Link
-                    className="link"
-                    to="/account/payments"
-                    onClick={closeMobileMenu}
-                  >
-                    Payments
-                  </Link>
-                  <Link
-                    className="link"
-                    to="/account/store"
-                    onClick={closeMobileMenu}
-                  >
-                    My Profile
-                  </Link>
-                  <button
-                    className="mobileMenuButton"
-                    onClick={handleLogout}
-                    disabled={loggingOut || logoutPending}
-                  >
-                    {loggingOut || logoutPending ? "Logging out…" : "Log out"}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link className="link" to="/login" onClick={closeMobileMenu}>
-                    Log in
-                  </Link>
-                  <Link className="link" to="/signup" onClick={closeMobileMenu}>
-                    Sign up
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="mobileMenuDivider" />
-
-          <div className="mobileMenuSection mobileMenuActions">
-            <button className="walletBtn" onClick={handleWalletButtonClick}>
-              {shownWalletAddress
-                ? `${formatBalance(usdcBalance)} USDC`
-                : "Connect Wallet"}
-            </button>
-            <button
-              className="mobileMenuButton"
-              onClick={() => {
-                setOpen(true);
-                closeMobileMenu();
-              }}
-            >
-              <ShoppingCartOutlinedIcon fontSize="small" />
-              Cart ({persistedStateReady ? products.length : 0})
-            </button>
-          </div>
-
-          <div className="mobileMenuDivider" />
-
-          {/* The desktop "Store information" menu, as its own group. */}
-          <div className="mobileMenuGroup">
-            <span className="mobileMenuLabel">Store information</span>
-            <div className="mobileMenuGrid">
-              {[...INFO_LINKS, { to: "/contact", label: "Contact" }].map(
-                (link) => {
-                  const active = location.pathname === link.to;
-                  return (
-                    <Link
-                      key={link.to}
-                      className={`link${active ? " mobileMenuLinkActive" : ""}`}
-                      to={link.to}
-                      aria-current={active ? "page" : undefined}
-                      onClick={closeMobileMenu}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                },
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="left">
-          <div className="item">
-            {/* Served from public/flags rather than a third-party CDN, which
-                ad blockers and some networks block. */}
-            {!flagFailed && (
-              <img
-                src={`/flags/${countryCode}.png`}
-                alt={countryCode.toUpperCase()}
-                width={24}
-                height={18}
-                onError={() => setFlagFailed(true)}
-              />
-            )}
-          </div>
-
-          {/* Areas behind one trigger so the wordmark stays centred however many
-              the server seeds. .item lets the mobile rule hide it (phones get the
-              areas in the mobile menu). */}
-          <div className="item areasMenuWrapper" ref={areasMenuRef}>
-            <button
-              type="button"
-              className={`areasMenuTrigger${areasMenuOpen ? " areasMenuTriggerOpen" : ""}`}
-              onClick={() => {
-                setInfoMenuOpen(false);
-                setAccountMenuOpen(false);
-                setAreasMenuOpen((prev) => !prev);
-              }}
-              aria-expanded={areasMenuOpen}
-              aria-haspopup="true"
-            >
-              Shop
-              <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
-            </button>
-
-            {areasMenuOpen && (
-              <div className="areasMenu">
-                {areas.length === 0 && areasLoading && (
-                  <p className="areasMenuStatus" role="status">
-                    Loading shop areas…
-                  </p>
-                )}
-                {areas.length === 0 && areasFailed && (
-                  <p className="areasMenuStatus" role="status">
-                    Couldn&apos;t load shop areas.{" "}
-                    <button
-                      type="button"
-                      className="mobileMenuRetry"
-                      onClick={() => refetchAreas()}
-                    >
-                      Retry
-                    </button>
-                  </p>
-                )}
-                {areas.map((area) => {
-                  const path = `/area/${area.slug}`;
-                  const active = location.pathname === path;
-                  return (
-                    <Link
-                      key={area.id}
-                      to={path}
-                      className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      onClick={closeAreasMenu}
-                    >
-                      {area.name}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* About WRHSE rather than shopping, so beside Shop; the right side
-              keeps the wallet and icons. */}
-          <div className="item areasMenuWrapper" ref={infoMenuRef}>
-            <button
-              type="button"
-              className={`areasMenuTrigger${infoMenuOpen ? " areasMenuTriggerOpen" : ""}`}
-              onClick={() => {
-                setAreasMenuOpen(false);
-                setAccountMenuOpen(false);
-                setInfoMenuOpen((prev) => !prev);
-              }}
-              aria-expanded={infoMenuOpen}
-              aria-haspopup="true"
-              aria-label="Store information"
-            >
-              <span className="navInfoLabel">Store information</span>
-              <span className="navInfoLabelShort">Info</span>
-            </button>
-
-            {infoMenuOpen && (
-              <div className="areasMenu">
-                {INFO_LINKS.map((link) => {
-                  const active = location.pathname === link.to;
-                  return (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      onClick={closeInfoMenu}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                })}
-                {/* Narrow desktops fold Contact in here to keep the
-                    wordmark clear; see .navInfoContact in Navbar.scss. */}
-                <Link
-                  to="/contact"
-                  className="areasMenuLink navInfoContact"
-                  onClick={closeInfoMenu}
-                >
-                  Contact
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <div className="item navContactItem">
-            <Link className="link" to="/contact">
-              Contact
-            </Link>
-          </div>
-        </div>
+        <MobileMenu
+          props={{
+            menuOpen,
+            closeMobileMenu,
+            isAuthenticated,
+            currentUser,
+            handleLogout,
+            loggingOut,
+            logoutPending,
+            handleWalletButtonClick,
+            shownWalletAddress,
+            formatBalance,
+            usdcBalance,
+            setOpen,
+            persistedStateReady,
+            products,
+            location,
+            infoLinks: [...INFO_LINKS, { to: "/contact", label: "Contact" }],
+          }}
+        />
+        <DesktopNavLinks
+          props={{
+            countryCode,
+            flagFailed,
+            setFlagFailed,
+            areasMenuRef,
+            areasMenuOpen,
+            setAreasMenuOpen,
+            setInfoMenuOpen,
+            setAccountMenuOpen,
+            areas,
+            areasLoading,
+            areasFailed,
+            refetchAreas,
+            closeAreasMenu,
+            infoMenuRef,
+            infoMenuOpen,
+            infoLinks: INFO_LINKS,
+            closeInfoMenu,
+          }}
+        />{" "}
         <div className="center">
           <div className="logoLockup">
             <Link className="link" to="/">
@@ -587,133 +367,32 @@ const Navbar = () => {
             </span>
           </div>
         </div>
-        <div className="right">
-          <div className="icons">
-            <button className="walletBtn" onClick={handleWalletButtonClick}>
-              {shownWalletAddress
-                ? `${formatBalance(usdcBalance)} USDC`
-                : "Connect Wallet"}
-            </button>
-            <div className="accountIconWrapper">
-              <div ref={accountMenuRef}>
-                <button
-                  type="button"
-                  className="accountIcon"
-                  ref={accountTriggerRef}
-                  aria-label={isAuthenticated ? "Account menu" : "Account"}
-                  aria-haspopup="menu"
-                  aria-expanded={accountMenuOpen}
-                  onClick={handleAccountIconClick}
-                  title={isAuthenticated ? currentUser?.username : "Account"}
-                >
-                  <PersonOutlineOutlinedIcon />
-                </button>
-                {accountMenuOpen && (
-                  <div
-                    className={`accountMenu${loggingOut ? " accountMenuClosing" : ""}`}
-                  >
-                    {isAuthenticated ? (
-                      <>
-                        <span className="accountMenuLabel">
-                          {currentUser?.username}
-                        </span>
-                        <Link
-                          className="link"
-                          to="/account/profile"
-                          onClick={() => setAccountMenuOpen(false)}
-                        >
-                          Account settings
-                        </Link>
-                        <Link
-                          className="link"
-                          to="/account/payments"
-                          onClick={() => setAccountMenuOpen(false)}
-                        >
-                          Payments setup
-                        </Link>
-                        <Link
-                          className="link"
-                          to="/account/store"
-                          onClick={() => setAccountMenuOpen(false)}
-                        >
-                          My Profile
-                        </Link>
-                        <button
-                          className="accountMenuLogout"
-                          onClick={handleLogout}
-                          disabled={loggingOut || logoutPending}
-                        >
-                          {loggingOut || logoutPending
-                            ? "Logging out…"
-                            : "Log out"}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <Link
-                          className="link"
-                          to="/login"
-                          onClick={() => setAccountMenuOpen(false)}
-                        >
-                          Log in
-                        </Link>
-                        <Link
-                          className="link"
-                          to="/signup"
-                          onClick={() => setAccountMenuOpen(false)}
-                        >
-                          Sign up
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              className="searchIcon"
-              onClick={openSearch}
-              aria-label="Search products"
-            >
-              <SearchIcon />
-            </button>
-            <button
-              type="button"
-              className="cartIcon"
-              onClick={() => setOpen((prev) => !prev)}
-              aria-label={`Cart (${persistedStateReady ? products.length : 0} items)`}
-            >
-              <ShoppingCartOutlinedIcon />
-              <span>{persistedStateReady ? products.length : 0}</span>
-            </button>
-          </div>
-          {/* Phones hide .icons, so search gets its own button here. */}
-          <button
-            type="button"
-            className="mobileSearchBtn"
-            onClick={() => {
-              tapFeedback();
-              openSearch();
-            }}
-            aria-label="Search products"
-          >
-            <SearchIcon />
-          </button>
-          <button
-            type="button"
-            className="hamburger"
-            ref={menuTriggerRef}
-            onClick={() => {
-              tapFeedback();
-              setMenuOpen((prev) => !prev);
-            }}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
+        <NavbarActionControls
+          props={{
+            handleWalletButtonClick,
+            shownWalletAddress,
+            formatBalance,
+            usdcBalance,
+            accountMenuRef,
+            accountTriggerRef,
+            isAuthenticated,
+            currentUser,
+            accountMenuOpen,
+            handleAccountIconClick,
+            loggingOut,
+            logoutPending,
+            handleLogout,
+            closeAccountMenu,
+            openSearch,
+            setOpen,
+            persistedStateReady,
+            products,
+            menuOpen,
+            menuTriggerRef,
+            setMenuOpen,
+            tapFeedback,
+          }}
+        />
       </div>
 
       {open && (

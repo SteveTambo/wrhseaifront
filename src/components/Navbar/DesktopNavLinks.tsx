@@ -1,8 +1,38 @@
 import { Link, useLocation } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import type { Dispatch, RefObject, SetStateAction } from "react";
+import type { Area } from "../../api/marketplaceApi";
 
-/** @param {{props: any}} param0 */
-export default function DesktopNavLinks({ props }) {
+interface InfoLink {
+  to: string;
+  label: string;
+}
+
+interface DesktopNavLinksProps {
+  countryCode: string;
+  flagFailed: boolean;
+  setFlagFailed: (failed: boolean) => void;
+  areasMenuRef: RefObject<HTMLDivElement | null>;
+  areasMenuOpen: boolean;
+  setAreasMenuOpen: Dispatch<SetStateAction<boolean>>;
+  setInfoMenuOpen: Dispatch<SetStateAction<boolean>>;
+  setAccountMenuOpen: Dispatch<SetStateAction<boolean>>;
+  areas: Area[];
+  areasLoading: boolean;
+  areasFailed: boolean;
+  refetchAreas: () => unknown;
+  closeAreasMenu: () => void;
+  infoMenuRef: RefObject<HTMLDivElement | null>;
+  infoMenuOpen: boolean;
+  infoLinks: InfoLink[];
+  closeInfoMenu: () => void;
+}
+
+export default function DesktopNavLinks({
+  props,
+}: {
+  props: DesktopNavLinksProps;
+}) {
   const {
     countryCode,
     flagFailed,
@@ -37,7 +67,10 @@ export default function DesktopNavLinks({ props }) {
           />
         )}
       </div>
-      <div className="item areasMenuWrapper" ref={areasMenuRef}>
+      <div
+        className="item areasMenuWrapper"
+        ref={areasMenuRef as React.Ref<HTMLDivElement>}
+      >
         <button
           type="button"
           className={`areasMenuTrigger${areasMenuOpen ? " areasMenuTriggerOpen" : ""}`}
@@ -93,7 +126,10 @@ export default function DesktopNavLinks({ props }) {
           </div>
         )}
       </div>
-      <div className="item areasMenuWrapper" ref={infoMenuRef}>
+      <div
+        className="item areasMenuWrapper"
+        ref={infoMenuRef as React.Ref<HTMLDivElement>}
+      >
         <button
           type="button"
           className={`areasMenuTrigger${infoMenuOpen ? " areasMenuTriggerOpen" : ""}`}

@@ -1,29 +1,71 @@
 .storePage {
   .cinemaSections {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 0;
+    margin: 0 50px 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--color-cinema-border);
+    border-radius: 18px;
+    background: var(--color-cinema-tint);
+
+    .cinemaSectionsLabel {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--color-cinema-deep);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cinemaSectionsTabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px;
+      scroll-snap-type: x proximity;
+    }
 
     button {
-      border: 1px solid var(--color-border);
-      border-radius: 0.5rem;
-      padding: 0.65rem 1rem;
+      flex: 0 0 auto;
+      min-height: 44px;
+      border: 1px solid var(--color-cinema-border);
+      border-radius: 999px;
+      padding: 0.65rem 1.1rem;
       background: var(--color-paper);
       color: var(--color-ink);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
+      scroll-snap-align: start;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+
+      &:focus-visible {
+        outline: 3px solid var(--color-cinema-purple);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) {
+        &:hover:not([aria-pressed="true"]) {
+          border-color: var(--color-cinema-purple);
+          background: var(--color-paper);
+        }
+      }
 
       &[aria-pressed="true"] {
-        background: var(--color-ink);
+        border-color: var(--color-cinema-night);
+        background: var(--color-cinema-night);
         color: var(--color-paper);
       }
     }
 
     p {
-      flex-basis: 100%;
-      margin: 0;
+      margin: 10px 2px 0;
       color: var(--color-ink-muted);
+      font-size: 0.8rem;
     }
   }
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
@@ -202,6 +244,11 @@
   }
 
   @media (max-width: 768px) {
+    .cinemaSections {
+      margin: 0 20px 20px;
+      padding: 14px;
+    }
+
     .storeBanner .storeBannerContent {
       padding: 16px 20px;
       flex-wrap: wrap;

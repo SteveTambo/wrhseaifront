@@ -35,6 +35,35 @@ const STORE_REPORT_REASONS = [
   "Inappropriate content",
 ];
 
+const StoreAreaNav = ({ storeAreas, currentAreaSlug, onSelect }) => (
+  <nav className="cinemaSections" aria-label="Store areas">
+    <span className="cinemaSectionsLabel">Explore this store</span>
+    <div className="cinemaSectionsTabs">
+      {storeAreas.map((area) => {
+        const label =
+          area.slug === "cinema"
+            ? "Movies & screenings"
+            : area.slug === "food"
+              ? "Snacks & drinks"
+              : area.name;
+        return (
+          <button
+            type="button"
+            key={area.id}
+            aria-pressed={currentAreaSlug === area.slug}
+            onClick={() => onSelect(area.slug)}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+    {storeAreas.some((area) => area.slug === "food") && (
+      <p>Tickets and snacks use separate checkouts.</p>
+    )}
+  </nav>
+);
+
 // A store's page. Category and sub-category filters are page state, not
 // routes: category tiles are single-select, sub-category chips multi-select.
 const Store = () => {
@@ -290,33 +319,15 @@ const Store = () => {
       )}
 
       {hasCinemaArea && (
-        <nav className="cinemaSections" aria-label="Store areas">
-          {storeAreas.map((area) => {
-            const label =
-              area.slug === "cinema"
-                ? "Movies & screenings"
-                : area.slug === "food"
-                  ? "Snacks & drinks"
-                  : area.name;
-            return (
-              <button
-                type="button"
-                key={area.id}
-                aria-pressed={currentAreaSlug === area.slug}
-                onClick={() => {
-                  setActiveAreaSlug(area.slug);
-                  setActiveCategoryId(null);
-                  setSelectedSubCats([]);
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-          {storeAreas.some((area) => area.slug === "food") && (
-            <p>Tickets and snacks use separate checkouts.</p>
-          )}
-        </nav>
+        <StoreAreaNav
+          storeAreas={storeAreas}
+          currentAreaSlug={currentAreaSlug}
+          onSelect={(slug) => {
+            setActiveAreaSlug(slug);
+            setActiveCategoryId(null);
+            setSelectedSubCats([]);
+          }}
+        />
       )}
       <CategoryCarousel
         categories={visibleCategories}

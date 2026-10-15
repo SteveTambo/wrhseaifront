@@ -10,8 +10,10 @@ import walletReducer, { setWalletAddress } from "../../../redux/walletSlice";
 const mocks = vi.hoisted(() => ({
   createIntent: vi.fn(),
   payIntent: vi.fn(),
-  recovered: null,
-  staleIntent: null,
+  recovered: /** @type {{ intentId: string, txSignature: string }|null} */ (
+    null
+  ),
+  staleIntent: /** @type {string|null} */ (null),
 }));
 
 vi.mock("../../../api/advertisingApi", () => ({
@@ -77,7 +79,7 @@ describe("AdvertisingPaymentDialog payment state", () => {
 
   it("ignores close while the wallet is processing", async () => {
     const user = userEvent.setup();
-    let approve = () => {};
+    let approve = /** @type {(value: unknown) => void} */ (() => {});
     mocks.payIntent.mockReturnValue(
       new Promise((resolve) => {
         approve = resolve;

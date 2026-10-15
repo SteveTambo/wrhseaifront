@@ -1,11 +1,10 @@
 # Large-component refactor
 
-Status: implementation is complete in the client workspace. The extractions
-preserve the public component and payment-hook contracts while moving checkout,
-merchant-page and navigation concerns into focused modules. CI-compatible
-checks and both production bundles pass locally. The sandbox blocks loopback
-connections needed by three SSR coverage tests and the browser E2E runner, so
-those checks must be confirmed by GitHub Actions after push.
+Status: workstreams 1–5 are complete; workstreams 6–8 still have required
+items. Optional platform and product work has been moved to the deferred list at
+the end of this document. The sandbox blocks loopback connections needed by
+three SSR coverage tests and the browser E2E runner, so those checks must be
+confirmed by GitHub Actions after push.
 
 ## Result
 
@@ -49,34 +48,45 @@ remains the final confirmation for those environment-dependent tests.
 
 ## Follow-up status
 
-Completed after the first extraction pass:
+### Deferred by user direction
+
+These items remain recorded for later and are outside the active implementation
+sequence. Revisit them after the required refactor and accessibility workstreams
+are complete, unless product or operations needs bring one forward sooner.
+
+- **Whole-repo Prettier pass:** keep formatting changes out of the active
+  refactor diffs; run as one isolated commit when no other PRs are open.
+- **Web Vitals reporting and alerting:** add LCP, INP and CLS reporting to
+  Sentry, then set the INP dashboard alert after the reporting is deployed.
+- **Lighthouse CI:** add route-level performance and accessibility budgets after
+  the current component and accessibility work settles.
+- **Visual regression screenshots:** add Playwright baselines for home, cart,
+  wallet and store-editor viewports after the UI refactors settle.
+- **i18n and Storybook:** product-driven follow-ups; start with checkout/auth
+  strings and the shared dialog/payment components when those needs arise.
+- **Repository cleanup:** move `audit/2026-10-14/` and `BusinessDocs/` out of
+  the app repository during a dedicated hygiene change.
+- **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
+  Actions billing is available again; local checks continue to run meanwhile.
+
+### Completed on the type-and-contrast branch
 
 - The extracted cart, ticket, product, message and store-profile hooks and
-  helpers are TypeScript with typed option contracts (no `any`).
-- `useProductListActions` and `useMessageActions` are split into focused hooks
-  (deletion, pinning, sharing, unsharing; selection, compose, send).
-- Coverage floors cover the payment hooks (including `src/hooks/payment`),
-  `src/lib/checkout`, Cart and Navbar.
-- Axe accessibility checks run in the browser suite. Colour-contrast failures
-  on every public page are fixed with tokens (`--color-ink-muted`,
-  `--color-brand-blue`). The one known violation is the assistant panel's
-  `maximum-scale=1` viewport workaround, listed in
-  `tests/e2e/accessibility.spec.js`.
+  helpers are TypeScript with typed option contracts; the product-list and
+  message action hooks are split into focused hooks.
+- Colour-contrast failures on every public page are fixed with tokens
+  (`--color-ink-muted`, `--color-brand-blue`). The only remaining axe
+  exception is the assistant panel's `maximum-scale=1` viewport workaround.
+- Coverage floors exist for `useWalletConnection.ts` and `mwaBridge.ts`.
 
-Still open:
+### Still required
 
-- Nine unit tests fail in some environments with
-  `SyntaxError: Unexpected token 'export'`: `rpc-websockets` requires `uuid@14`,
-  which is ESM-only, and the `vmThreads` pool cannot load it. This blocks the
-  wallet hook and MWA bridge tests where it occurs. Pin `uuid` for
-  `rpc-websockets` with an npm override and re-lock, after confirming on CI.
-- Merge `useIntentPayment` and `useDonationPayment` into `src/hooks/payment`
-  (they have the weakest coverage), and share one hook between
-  `StorePublicationPaymentDialog` and `AdvertisingPaymentDialog`.
-- Oversized files still in `file-size-baseline.json`, notably `Analytics`,
-  `AssistantWidget`, `Product`, `OrdersList`, `CategoriesManager`, `Profile`,
-  `Donate`, `useDonationPayment` and `evmWallet`.
-- Convert the remaining `.jsx` extractions and the files in
-  `typecheck-baseline.json` to TypeScript.
-- Raise the Cart (about 62%) and Navbar (about 71%) coverage floors as tests
-  are added.
+- Complete workstream 6 file splits and shrink-only file-size/complexity
+  baselines.
+- Remove the assistant zoom lock, clear the accessibility exception, and
+  verify Safari and installed-PWA behavior on a real iPhone.
+- Complete required platform/process checks, validate public build-time env
+  values, and review `CODEDOCS.md`, `docs/CODE-SPEC.md` and
+  `docs/ARCHITECTURE.md` against the final code.
+- Run the full local gate. Confirm GitHub Actions after the billing block is
+  resolved; hosted CI cannot be claimed green until then.

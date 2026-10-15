@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Wraps the native Android Mwa plugin (MwaPlugin.kt, using Solana Mobile's
 // mobile-wallet-adapter) in the same shape as the injected providers in
 // walletProviders.js: { publicKey, connect(), disconnect(),
@@ -7,9 +6,16 @@
 
 import { registerPlugin, Capacitor } from "@capacitor/core";
 import { Buffer } from "buffer";
+import type { PublicKey, Transaction } from "@solana/web3.js";
 import { localStore } from "./safeStorage";
 
-const Mwa = registerPlugin("Mwa");
+const Mwa = registerPlugin<{
+  connect(): Promise<{ publicKey: string }>;
+  disconnect(): Promise<void>;
+  signTransaction(options: {
+    transaction: string;
+  }): Promise<{ signedTransaction: string }>;
+}>("Mwa");
 
 // MWA authorization tokens are network-bound. Keep them only in the native
 // adapter instance for the current app process; never revive a token saved by
@@ -26,7 +32,12 @@ export function isMwaAvailable() {
 
 // A singleton object shaped like the Phantom/Solflare provider so it can
 // drop straight into WALLET_PROVIDERS.mwa.getProvider().
-const mwaProvider = {
+const mwaProvider: {
+  publicKey: PublicKey | null;
+  connect(): Promise<{ publicKey: PublicKey }>;
+  disconnect(): Promise<void>;
+  signTransaction(transaction: Transaction): Promise<Transaction>;
+} = {
   publicKey: null,
 
   async connect() {
@@ -34,8 +45,9 @@ const mwaProvider = {
     const result = await Mwa.connect();
     // result: { publicKey: "<base58>" }
     const { PublicKey } = await import("@solana/web3.js");
-    this.publicKey = new PublicKey(result.publicKey);
-    return { publicKey: this.publicKey };
+    const publicKey = new PublicKey(result.publicKey);
+    this.publicKey = publicKey;
+    return { publicKey };
   },
 
   async disconnect() {
@@ -49,7 +61,7 @@ const mwaProvider = {
 
   // Same contract as the injected providers: returns the transaction with
   // this wallet's signature added. Signs only; the caller sends it.
-  async signTransaction(transaction) {
+  async signTransaction(transaction: Transaction) {
     const serialized = transaction.serialize({
       requireAllSignatures: false,
       verifySignatures: false,

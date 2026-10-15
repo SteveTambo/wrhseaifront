@@ -345,6 +345,23 @@ export default defineConfig((configEnv) => {
             functions: 98,
             lines: 98,
           },
+          // Code that moves money or decides who is signed in. A regression
+          // here costs more than anywhere else, so these get their own bars
+          // instead of sharing the repo-wide floor. Measured as one group each.
+          "src/hooks/{usePaymentFlow,useIntentPayment,useDonationPayment,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
+            { statements: 79, branches: 74, functions: 81, lines: 80 },
+          "src/lib/{signSendConfirm,pendingPayment,paymentError,sessionExpiry,paidPublicationFee,checkoutCreation,checkoutScan,recoverPendingPayment,verifyPaymentWithRetry,money,orderTotals}.*":
+            { statements: 87, branches: 81, functions: 90, lines: 91 },
+          "src/{components/StorePublicationPaymentDialog/StorePublicationPaymentDialog,pages/Profile/Advertising/AdvertisingPaymentDialog}.tsx":
+            { statements: 80, branches: 78, functions: 85, lines: 83 },
+          "src/{pages/Login/Login,pages/Signup/Signup,pages/AccountPayments/AccountPayments,api/authApi,api/accountApi,api/httpClient}.*":
+            { statements: 78, branches: 77, functions: 80, lines: 81 },
+          "src/walletProviders.ts": {
+            statements: 90,
+            branches: 83,
+            functions: 90,
+            lines: 94,
+          },
           // The merchant flows that do have component tests.
           "src/pages/StoreSetup/**": {
             statements: 70,

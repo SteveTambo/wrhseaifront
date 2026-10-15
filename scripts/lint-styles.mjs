@@ -40,21 +40,50 @@ for (const file of result.results) {
     });
   }
 }
+const readBaseline = async () =>
+  JSON.parse(await fs.readFile(baselinePath, "utf8"));
+
 if (process.argv.includes("--write-baseline")) {
-  await fs.writeFile(baselinePath, JSON.stringify(counts, null, 2) + "\n");
-  console.log(
-    "Recorded existing color declarations. Review baseline changes before committing.",
+  // Growing the baseline defeats it, so that needs an explicit flag.
+  const previous = await readBaseline();
+  const grown = Object.entries(counts).filter(
+    ([key, count]) => count > (previous[key] || 0),
   );
+  if (grown.length && !process.argv.includes("--allow-growth")) {
+    console.error(
+      `Refusing to write ${grown.length} new or increased entries. Use a token from src/styles/_tokens.scss, or pass --allow-growth if this is deliberate.`,
+    );
+    process.exitCode = 1;
+  } else {
+    await fs.writeFile(baselinePath, JSON.stringify(counts, null, 2) + "\n");
+    console.log(
+      `Recorded ${Object.keys(counts).length} baseline entries (was ${Object.keys(previous).length}).`,
+    );
+  }
 } else {
-  const baseline = JSON.parse(await fs.readFile(baselinePath, "utf8"));
+  const baseline = await readBaseline();
   const added = findings.filter(
     ({ key, occurrence }) => occurrence > (baseline[key] || 0),
+  );
+  // The baseline only shrinks: a colour that was replaced with a token must
+  // leave it, or its slack would let the same colour back in.
+  const stale = Object.entries(baseline).filter(
+    ([key, count]) => (counts[key] || 0) < count,
   );
   for (const finding of added)
     console.error(
       `${finding.location}: ${finding.text} Use a token from src/styles/_tokens.scss.`,
     );
-  if (added.length || result.results.some((file) => file.parseErrors?.length))
+  if (stale.length)
+    console.error(
+      `${stale.length} baseline entries no longer match a hard-coded colour (fixed or removed). ` +
+        "Shrink the baseline with: node scripts/lint-styles.mjs --write-baseline",
+    );
+  if (
+    added.length ||
+    stale.length ||
+    result.results.some((file) => file.parseErrors?.length)
+  )
     process.exitCode = 1;
   else console.log("Stylelint: no new hard-coded colors.");
 }

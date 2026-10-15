@@ -65,6 +65,32 @@ export default function useMessageConversationLoader(options: Options) {
 
   useEffect(() => {
     let cancelled = false;
+    const openConversation = async (target: ConversationSummary) => {
+      setOpening(true);
+      const requestId = ++selectionRequestRef.current;
+      const opened = (await fetchMerchantConversation(
+        target.id,
+      )) as Conversation;
+      if (!cancelled && requestId === selectionRequestRef.current) {
+        selectedIdRef.current = target.id;
+        autoSelectOnPageLoadRef.current = false;
+        setSelected(opened);
+        setDraft(draftsRef.current.get(target.id) || "");
+        await markMerchantConversationRead(target.id);
+        markMerchantConversationSeen(target.id, userId);
+      }
+    };
+    const refreshFirstPage = async () => {
+      const refreshed = await fetchMerchantConversations({
+        page: 1,
+        pageSize,
+      });
+      if (!cancelled) {
+        setPage(1);
+        setConversations(refreshed.conversations || []);
+        setTotalCount(refreshed.totalCount || 0);
+      }
+    };
     const listRequestId = ++listRequestRef.current;
     setLoading(true);
     fetchMerchantConversations({ page, pageSize })
@@ -92,81 +118,29 @@ export default function useMessageConversationLoader(options: Options) {
         if (requested || requestedByUsername) {
           const target = requested || requestedByUsername;
           if (!target) return;
+          await openConversation(target);
+        } else if (requestedStoreId > 0 || requestedUsername) {
           setOpening(true);
           const requestId = ++selectionRequestRef.current;
-          const opened = (await fetchMerchantConversation(
-            target.id,
-          )) as Conversation;
-          if (!cancelled && requestId === selectionRequestRef.current) {
-            selectedIdRef.current = target.id;
-            autoSelectOnPageLoadRef.current = false;
-            setSelected(opened);
-            setDraft(draftsRef.current.get(target.id) || "");
-            await markMerchantConversationRead(target.id);
-            markMerchantConversationSeen(target.id, userId);
-          }
-        } else if (requestedStoreId > 0) {
-          setOpening(true);
-          const requestId = ++selectionRequestRef.current;
-          const created = (await createMerchantConversation(
-            requestedStoreId,
-          )) as Conversation;
+          const created = (await (requestedStoreId > 0
+            ? createMerchantConversation(requestedStoreId)
+            : createMerchantConversationForUser(
+                requestedUsername!,
+              ))) as Conversation;
           if (cancelled || requestId !== selectionRequestRef.current) return;
           selectedIdRef.current = created.id;
           autoSelectOnPageLoadRef.current = false;
           setSelected(created);
           await markMerchantConversationRead(created.id);
           markMerchantConversationSeen(created.id, userId);
-          const refreshed = await fetchMerchantConversations({
-            page: 1,
-            pageSize,
-          });
-          if (!cancelled) {
-            setPage(1);
-            setConversations(refreshed.conversations || []);
-            setTotalCount(refreshed.totalCount || 0);
-          }
-        } else if (requestedUsername) {
-          setOpening(true);
-          const requestId = ++selectionRequestRef.current;
-          const created = (await createMerchantConversationForUser(
-            requestedUsername,
-          )) as Conversation;
-          if (cancelled || requestId !== selectionRequestRef.current) return;
-          selectedIdRef.current = created.id;
-          autoSelectOnPageLoadRef.current = false;
-          setSelected(created);
-          await markMerchantConversationRead(created.id);
-          markMerchantConversationSeen(created.id, userId);
-          const refreshed = (await fetchMerchantConversations({
-            page: 1,
-            pageSize,
-          })) as ConversationPage;
-          if (!cancelled) {
-            setPage(1);
-            setConversations(refreshed.conversations || []);
-            setTotalCount(refreshed.totalCount || 0);
-          }
+          await refreshFirstPage();
         } else if (
           items[0] &&
           page === 1 &&
           !hasRequest &&
           autoSelectOnPageLoadRef.current
         ) {
-          const first = items[0];
-          setOpening(true);
-          const requestId = ++selectionRequestRef.current;
-          const opened = (await fetchMerchantConversation(
-            first.id,
-          )) as Conversation;
-          if (!cancelled && requestId === selectionRequestRef.current) {
-            selectedIdRef.current = first.id;
-            autoSelectOnPageLoadRef.current = false;
-            setSelected(opened);
-            setDraft(draftsRef.current.get(first.id) || "");
-            await markMerchantConversationRead(first.id);
-            markMerchantConversationSeen(first.id, userId);
-          }
+          await openConversation(items[0]);
         }
       })
       .catch((loadError) => {

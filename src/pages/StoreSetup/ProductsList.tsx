@@ -42,6 +42,32 @@ const pinnedFirst = (items: ProductItem[] = []) =>
       Number(right?.isPinned === true) - Number(left?.isPinned === true),
   );
 
+function ProductsListHeader() {
+  return (
+    <div className="storeSetupPanelHeader">
+      <h2>Products</h2>
+      <Link to="/account/store/products/new" className="storeSetupProductsAdd">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M7 1.5v11M1.5 7h11"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+        Add product
+      </Link>
+    </div>
+  );
+}
+
 const ProductsList = () => {
   const [tab, setTab] = useState<ProductTab>("owned");
   const [products, setProducts] = useState<ProductItem[] | null>(null);
@@ -291,30 +317,7 @@ const ProductsList = () => {
 
   return (
     <div className="storeSetupPanel storeSetupProducts">
-      <div className="storeSetupPanelHeader">
-        <h2>Products</h2>
-        <Link
-          to="/account/store/products/new"
-          className="storeSetupProductsAdd"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M7 1.5v11M1.5 7h11"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-          Add product
-        </Link>
-      </div>
+      <ProductsListHeader />
 
       <ProductsListTabs tab={tab} setTab={setTab} tabRefs={tabRefs} />
 

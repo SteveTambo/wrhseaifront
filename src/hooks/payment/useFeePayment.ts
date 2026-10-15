@@ -7,7 +7,7 @@ import {
   savePaidPublicationFee,
 } from "../../lib/paidPublicationFee";
 import useFeeScan from "../useFeeScan";
-import useIntentPayment from "../useIntentPayment";
+import useIntentPayment from "./useIntentPayment";
 import useFeePaymentActions from "./useFeePaymentActions";
 import useFeePaymentRecovery from "./useFeePaymentRecovery";
 import useFeePaymentClose from "./useFeePaymentClose";

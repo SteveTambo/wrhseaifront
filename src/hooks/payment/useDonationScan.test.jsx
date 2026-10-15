@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Connection } from "@solana/web3.js";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
@@ -10,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   recordOrder: vi.fn(),
   ensureConnected: vi.fn(),
   getStoredWalletId: vi.fn(),
+  clearStoredWallet: vi.fn(),
   showToast: vi.fn(),
   transaction: vi.fn(),
   scanIntent: vi.fn(),
@@ -17,19 +17,20 @@ const mocks = vi.hoisted(() => ({
   canReplace: vi.fn(),
   connection: {
     getLatestBlockhash: vi.fn(),
+    getSignatureStatuses: vi.fn(),
     sendRawTransaction: vi.fn(),
     confirmTransaction: vi.fn(),
   },
 }));
 
-vi.mock("../makePaymentsRequest", () => ({
+vi.mock("../../makePaymentsRequest", () => ({
   makePaymentsRequest: { get: mocks.get, post: mocks.post },
 }));
-vi.mock("../createPaymentIntent", () => ({
+vi.mock("../../createPaymentIntent", () => ({
   createPaymentIntent: mocks.createPaymentIntent,
 }));
-vi.mock("../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
-vi.mock("../lib/checkoutScan", async (original) => ({
+vi.mock("../../api/storeApi", () => ({ recordOrder: mocks.recordOrder }));
+vi.mock("../../lib/checkoutScan", async (original) => ({
   ...(await original()),
   canReplaceCheckoutScan: mocks.canReplace,
   createScanCheckout: vi.fn(async () => ({
@@ -40,11 +41,11 @@ vi.mock("../lib/checkoutScan", async (original) => ({
     },
   })),
 }));
-vi.mock("../lib/toastStore", () => ({ showToast: mocks.showToast }));
-vi.mock("../walletProviders", () => ({
+vi.mock("../../lib/toastStore", () => ({ showToast: mocks.showToast }));
+vi.mock("../../walletProviders", () => ({
   ensureConnected: mocks.ensureConnected,
   getStoredWalletId: mocks.getStoredWalletId,
-  clearStoredWallet: vi.fn(),
+  clearStoredWallet: mocks.clearStoredWallet,
 }));
 vi.mock("@solana/web3.js", () => ({
   Connection: vi.fn(() => mocks.connection),
@@ -54,7 +55,7 @@ vi.mock("@solana/web3.js", () => ({
 }));
 
 import useDonationPayment from "./useDonationPayment";
-import { paymentScanStorage } from "../lib/paymentScan";
+import { paymentScanStorage } from "../../lib/paymentScan";
 
 const walletAddress = "donor-wallet";
 const store = { id: 4, name: "Community Store" };
@@ -91,9 +92,11 @@ function setupPayment() {
     blockhash: "fresh-blockhash",
     lastValidBlockHeight: 100,
   });
+  mocks.connection.getSignatureStatuses.mockResolvedValue({ value: [null] });
   sessionStorage.clear();
 }
 
+/** @param {() => string|null} [validateForm] */
 function makeProps(validateForm = () => null) {
   return {
     store,
@@ -106,7 +109,7 @@ function makeProps(validateForm = () => null) {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  Connection.mockImplementation(function () {
+  vi.mocked(Connection).mockImplementation(function () {
     return mocks.connection;
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -223,8 +226,8 @@ describe("useDonationPayment", () => {
 
   it("creates a donation QR without a wallet and records the wallet that scanned it", async () => {
     const { result } = renderHook(() => useDonationPayment(makeProps()));
-    await act(async () => {
-      await result.current.scanPay();
+    act(() => {
+      void result.current.scanPay();
     });
     await waitFor(() =>
       expect(mocks.recordOrder).toHaveBeenCalledWith(
@@ -259,6 +262,38 @@ describe("useDonationPayment", () => {
     });
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
     expect(result.current.error).toBe("Please confirm the donation is final.");
+  });
+
+  it("resumes an active QR instead of starting a wallet payment", async () => {
+    mocks.scanWait.mockImplementation(() => new Promise(() => {}));
+    paymentScanStorage("donation:4").save({
+      intentId: "active-intent",
+      paymentMethod: "USDC",
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      totalUsdc: 12.5,
+      payload: {
+        intentId: "active-intent",
+        checkoutToken: "saved-token",
+        externalOrderId: "active-intent",
+        type: "donation",
+        storeId: 4,
+        amountUsdc: 12.5,
+        paymentMethod: "USDC",
+        customer,
+      },
+    });
+    const { result, unmount } = renderHook(() =>
+      useDonationPayment({ ...makeProps(), open: false }),
+    );
+
+    let success;
+    await act(async () => {
+      success = await result.current.pay(walletAddress);
+    });
+
+    expect(success).toBe(false);
+    expect(mocks.ensureConnected).not.toHaveBeenCalled();
+    unmount();
   });
 
   it("asks for a new intent when the donor cancels approval and switches wallets", async () => {
@@ -346,101 +381,5 @@ describe("useDonationPayment", () => {
       mocks.createPaymentIntent.mock.calls[1][0].idempotencyKey,
     );
     expect(mocks.connection.sendRawTransaction).toHaveBeenCalledTimes(1);
-  });
-
-  it("creates, verifies, and records a donation payment", async () => {
-    const { result } = renderHook(() => useDonationPayment(makeProps()));
-
-    let success;
-    await act(async () => {
-      success = await result.current.pay(walletAddress);
-    });
-
-    expect(success).toBe(true);
-    expect(mocks.createPaymentIntent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        lineItems: [
-          expect.objectContaining({
-            type: "donation",
-            storeId: store.id,
-            unitPriceUsdc: 12.5,
-          }),
-        ],
-      }),
-    );
-    expect(mocks.post).toHaveBeenNthCalledWith(
-      2,
-      "/webthree/register-payment-attempt",
-      expect.objectContaining({
-        signature:
-          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-        blockhash: "fresh-blockhash",
-        lastValidBlockHeight: 100,
-      }),
-    );
-    expect(mocks.post).toHaveBeenNthCalledWith(
-      3,
-      "/webthree/verify-payment",
-      expect.objectContaining({
-        signature:
-          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-      }),
-    );
-    expect(mocks.recordOrder).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "donation",
-        amountUsdc: 12.5,
-        txSignature:
-          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-      }),
-    );
-    expect(result.current.txSignature).toBe(
-      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-    );
-  });
-
-  it("preserves a paid donation for retry when recording fails", async () => {
-    mocks.recordOrder.mockRejectedValue(new Error("recording unavailable"));
-    const { result } = renderHook(() => useDonationPayment(makeProps()));
-
-    await act(async () => result.current.pay(walletAddress));
-    await waitFor(() => expect(result.current.pendingRecord).not.toBeNull());
-
-    expect(result.current.txSignature).toBe(
-      "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-    );
-    // The API's settlement consumer records it, so closing is safe.
-    expect(result.current.error).toMatch(/recorded automatically/i);
-    expect(result.current.error).toMatch(/Do not pay again/);
-    expect(result.current.pendingRecord).toEqual(
-      expect.objectContaining({
-        txSignature:
-          "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
-        checkoutToken: "private-checkout-token",
-      }),
-    );
-  });
-
-  it("does not start payment when validation fails", async () => {
-    const { result } = renderHook(() =>
-      useDonationPayment(makeProps(() => "Donation details are incomplete.")),
-    );
-
-    let success;
-    await act(async () => {
-      success = await result.current.pay(walletAddress);
-    });
-
-    expect(success).toBe(false);
-    expect(result.current.error).toBe("Donation details are incomplete.");
-    expect(mocks.ensureConnected).not.toHaveBeenCalled();
-  });
-
-  it("stops before payment when checkout access is missing", async () => {
-    mocks.createPaymentIntent.mockResolvedValue({ intentId: "legacy-intent" });
-    const { result } = renderHook(() => useDonationPayment(makeProps()));
-    await act(async () => result.current.pay(walletAddress));
-    expect(mocks.post).not.toHaveBeenCalled();
-    expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
 });

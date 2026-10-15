@@ -26,6 +26,13 @@ const STATUS_FILTERS = [
 
 // Door list and admission control. The check box stays focused and the
 // result is one large banner, so a scan gets a yes or no at a glance.
+type TicketCheckResult = {
+  kind: "admitted" | "used" | "unknown" | "error";
+  message?: string;
+  ticket?: Ticket;
+};
+type TicketEventMismatch = { code: string; ticket: Ticket };
+
 const TicketsList = () => {
   const { tenantSlug, teamAccess = false } = useStoreSession();
   const teamTenantSlug = teamAccess ? tenantSlug : undefined;
@@ -34,11 +41,7 @@ const TicketsList = () => {
   const [codeInput, setCodeInput] = useState("");
   const [checking, setChecking] = useState(false);
   // { kind: "admitted" | "used" | "unknown" | "error", message, ticket }
-  const [result, setResult] = useState<{
-    kind: "admitted" | "used" | "unknown" | "error";
-    message?: string;
-    ticket?: Ticket;
-  } | null>(null);
+  const [result, setResult] = useState<TicketCheckResult | null>(null);
   const [undoing, setUndoing] = useState(false);
   // Undo un-admits a guest immediately, so confirm first.
   const [confirmingUndo, setConfirmingUndo] = useState(false);
@@ -52,10 +55,8 @@ const TicketsList = () => {
 
   // Set before redeeming so a ticket for the wrong event is caught first.
   // { code, ticket } | null
-  const [eventMismatch, setEventMismatch] = useState<{
-    code: string;
-    ticket: Ticket;
-  } | null>(null);
+  const [eventMismatch, setEventMismatch] =
+    useState<TicketEventMismatch | null>(null);
   const [admittingAnyway, setAdmittingAnyway] = useState(false);
 
   const [confirmingArchive, setConfirmingArchive] = useState(false);

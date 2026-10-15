@@ -1,0 +1,84 @@
+import { unshareProduct } from "../../api/storeApi";
+import { queryClient } from "../../lib/queryClient";
+import { showToast } from "../../lib/toastStore";
+import { asApiError } from "../../lib/apiErrorMessage";
+import type {
+  Product,
+  ProductsOverview,
+  ProductListActionOptions,
+} from "./productListActionTypes";
+
+export default function useProductUnsharing(options: ProductListActionOptions) {
+  const handleUnshare = async (
+    product: Product,
+    recipient: { id?: string | number; username?: string },
+  ) => {
+    if (!recipient.id) return;
+    const key = `${product.id}:${recipient.id}`;
+    options.setUnsharingKeys((previous) => [...previous, key]);
+    try {
+      await unshareProduct(product.id, String(recipient.id));
+      queryClient.setQueriesData<ProductsOverview>(
+        { queryKey: ["merchant-products-overview"] },
+        (overview) =>
+          overview
+            ? {
+                ...overview,
+                productsSharedByMe: overview.productsSharedByMe
+                  .map((item: Product) =>
+                    item.id === product.id
+                      ? {
+                          ...item,
+                          sharedWith: (item.sharedWith || []).filter(
+                            (sharedUser: { id: string | number }) =>
+                              String(sharedUser.id) !== String(recipient.id),
+                          ),
+                        }
+                      : item,
+                  )
+                  .filter((item: Product) => item.sharedWith?.length),
+              }
+            : overview,
+      );
+      options.setProductsSharedByMe((previous) =>
+        previous
+          .map((item: Product) =>
+            item.id === product.id
+              ? {
+                  ...item,
+                  sharedWith: (item.sharedWith || []).filter(
+                    (sharedUser: { id: string | number }) =>
+                      String(sharedUser.id) !== String(recipient.id),
+                  ),
+                }
+              : item,
+          )
+          .filter((item: Product) => item.sharedWith?.length),
+      );
+      options.setError(null);
+      showToast(
+        'Sharing "' +
+          (product.title || "Product") +
+          '" with ' +
+          recipient.username +
+          " was removed.",
+        "success",
+      );
+      await queryClient.invalidateQueries({
+        queryKey: ["merchant-products-overview"],
+      });
+    } catch (caught) {
+      const error = asApiError(caught);
+      const message =
+        error?.response?.data?.message || "Could not remove product sharing.";
+      options.setError(message);
+      showToast(message, "error", 5000);
+    } finally {
+      options.setUnsharingKeys((previous) =>
+        previous.filter((item) => item !== key),
+      );
+    }
+  };
+
+  return { handleUnshare };
+}

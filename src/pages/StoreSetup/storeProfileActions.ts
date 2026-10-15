@@ -4,9 +4,24 @@ import {
 } from "../../api/storeProfileApi";
 import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
+import { asApiError } from "../../lib/apiErrorMessage";
+import type { FormEvent } from "react";
+import type {
+  AreaId,
+  PaidStoreFee,
+  PersistStore,
+  PersistStoreOptions,
+  StoreProfileActionContext,
+} from "./storeProfileActionTypes";
 
-/** @param {any} options */
-export async function persistStoreProfile(options) {
+export type {
+  PaidStoreFee,
+  PendingStoreSave,
+  StoreArea,
+  StoreProfileActionContext,
+} from "./storeProfileActionTypes";
+
+export async function persistStoreProfile(options: PersistStoreOptions) {
   const {
     areaSlugs,
     saveAreas,
@@ -61,19 +76,18 @@ export async function persistStoreProfile(options) {
       if (areaSlugs.includes("cinema") && tenantSlug) {
         try {
           const existing = await fetchMyCategories();
-          for (const [slug, titles] of [
+          const defaultCategories: Array<[string, string[]]> = [
             ["cinema", ["Screenings"]],
             ["food", ["Snacks", "Drinks"]],
-          ]) {
-            const area = areas.find(
-              (/** @type {any} */ item) => item.slug === slug,
-            );
+          ];
+          for (const [slug, titles] of defaultCategories) {
+            const area = areas.find((item) => item.slug === slug);
             if (!area || !areaSlugs.includes(slug)) continue;
             for (const title of titles) {
               if (
                 !existing.some(
-                  (/** @type {any} */ category) =>
-                    category.title.trim().toLowerCase() ===
+                  (category) =>
+                    (category.title ?? "").trim().toLowerCase() ===
                       title.toLowerCase() &&
                     Number(category.areaId) === Number(area.id),
                 )
@@ -90,15 +104,13 @@ export async function persistStoreProfile(options) {
           );
         }
       }
-      const eventsArea = areas.find(
-        (/** @type {any} */ area) => area.slug === "events",
-      );
+      const eventsArea = areas.find((area) => area.slug === "events");
       if (eventsArea && areaSlugs.includes("events") && tenantSlug) {
         try {
           const categories = await fetchMyCategories();
           const hasTicketsCategory = categories.some(
-            (/** @type {any} */ category) =>
-              category.title.trim().toLowerCase() === "tickets" &&
+            (category) =>
+              (category.title ?? "").trim().toLowerCase() === "tickets" &&
               Number(category.areaId) === Number(eventsArea.id),
           );
           if (!hasTicketsCategory) {
@@ -122,14 +134,12 @@ export async function persistStoreProfile(options) {
       saveAreas && !saved.areas?.length
         ? {
             ...saved,
-            areas: areas.filter((/** @type {any} */ area) =>
-              areaSlugs.includes(area.slug),
-            ),
+            areas: areas.filter((area) => areaSlugs.includes(area.slug)),
           }
         : saved;
     updateProfileCache(savedWithAreas);
     setStore(savedWithAreas);
-    setShareToken(saved.shareToken || null);
+    setShareToken((saved.shareToken as string | undefined) || null);
     setSuccess(
       reviewStateOf(saved) === "pending" && !wasPending
         ? "Saved. Your store has been sent for review. Its status is shown above."
@@ -144,7 +154,7 @@ export async function persistStoreProfile(options) {
       new CustomEvent(STORE_SAVED_EVENT, { detail: savedWithAreas }),
     );
   } catch (caught) {
-    const error = /** @type {any} */ (caught);
+    const error = asApiError(caught);
     setError(
       error?.response?.data?.message ||
         (saveAreas
@@ -159,8 +169,10 @@ export async function persistStoreProfile(options) {
   }
 }
 
-/** @param {import("react").FormEvent} event @param {any} options */
-export async function submitStoreProfile(event, options) {
+export async function submitStoreProfile(
+  event: FormEvent,
+  options: StoreProfileActionContext & { persistStore: PersistStore },
+) {
   const {
     store,
     savedAreaSlugs,
@@ -183,9 +195,7 @@ export async function submitStoreProfile(event, options) {
   const areasChanged =
     store &&
     (form.areaSlugs.length !== savedAreaSlugs.length ||
-      form.areaSlugs.some(
-        (/** @type {string} */ slug) => !savedAreaSlugs.includes(slug),
-      ));
+      form.areaSlugs.some((slug: string) => !savedAreaSlugs.includes(slug)));
   if (areasChanged) {
     fail(
       'Your area changes aren\'t saved yet. Use "Save areas" on the Areas tab first.',
@@ -236,8 +246,9 @@ export async function submitStoreProfile(event, options) {
   await persistStore(areaSlugsToSave, false, undefined);
 }
 
-/** @param {any} options */
-export async function saveStoreProfileAreas(options) {
+export async function saveStoreProfileAreas(
+  options: StoreProfileActionContext & { persistStore: PersistStore },
+) {
   const {
     form,
     fail,
@@ -278,19 +289,15 @@ export async function saveStoreProfileAreas(options) {
     return;
   }
   const removedAreas = areas.filter(
-    (/** @type {any} */ area) =>
+    (area) =>
       savedAreaSlugs.includes(area.slug) && !form.areaSlugs.includes(area.slug),
   );
-  const inRemovedArea = (/** @type {any} */ areaId) =>
+  const inRemovedArea = (areaId: AreaId) =>
     areaId != null &&
-    removedAreas.some(
-      (/** @type {any} */ area) => Number(areaId) === Number(area.id),
-    );
-  const affectedProducts = products.filter((/** @type {any} */ product) =>
+    removedAreas.some((area) => Number(areaId) === Number(area.id));
+  const affectedProducts = products.filter((product) =>
     product.categories?.length
-      ? product.categories.some((/** @type {any} */ category) =>
-          inRemovedArea(category.areaId),
-        )
+      ? product.categories.some((category) => inRemovedArea(category.areaId))
       : inRemovedArea(product.areaId),
   );
   if (affectedProducts.length > 0) {
@@ -308,8 +315,10 @@ export async function saveStoreProfileAreas(options) {
   await persistStore(form.areaSlugs, true, undefined);
 }
 
-/** @param {any} publicationFee @param {any} options */
-export async function handlePaidStorePublication(publicationFee, options) {
+export async function handlePaidStorePublication(
+  publicationFee: PaidStoreFee,
+  options: StoreProfileActionContext & { persistStore: PersistStore },
+) {
   const {
     renewingListing,
     updateProfileCache,

@@ -1,16 +1,37 @@
+import type { FormEvent } from "react";
 import { createProduct, updateProduct } from "../../api/storeApi";
 import { updateProductPriceAndQuantityCaches } from "../../lib/productCache";
 import {
   buildProductFields,
   validateProductSubmission,
 } from "./productSubmitHelpers";
+import type { QueryClient } from "@tanstack/react-query";
+import { asApiError } from "../../lib/apiErrorMessage";
+import type {
+  ProductFieldsContext,
+  ProductValidationContext,
+} from "./productSubmitHelpers";
 
-/** @typedef {import("../../api/requestTypes").ProductCreateInput} ProductCreateInput */
-/** @typedef {import("../../api/requestTypes").ProductUpdateInput} ProductUpdateInput */
-/** @param {any} options */
-export default function useProductSubmit(options) {
-  /** @param {import("react").FormEvent} event */
-  return async (event) => {
+type ProductCreateInput = import("../../api/requestTypes").ProductCreateInput;
+type ProductUpdateInput = import("../../api/requestTypes").ProductUpdateInput;
+export interface ProductSubmitOptions
+  extends
+    ProductValidationContext,
+    Omit<ProductFieldsContext, "cinemaScreening"> {
+  isSubmitting: boolean;
+  creationAttempt: {
+    keyFor: (fingerprint: string) => string;
+    clear: () => void;
+  };
+  setIsSubmitting: (value: boolean) => void;
+  setError: (value: string) => void;
+  queryCache: QueryClient;
+  leavingRef: { current: boolean };
+  navigate: (to: string) => void;
+}
+
+export default function useProductSubmit(options: ProductSubmitOptions) {
+  return async (event: FormEvent) => {
     event.preventDefault();
     const {
       isSubmitting,
@@ -77,19 +98,19 @@ export default function useProductSubmit(options) {
 
     try {
       if (isEditMode) {
+        // Edit mode is only reachable from a /:id route, and validation has
+        // already matched the loaded product to it.
+        const productId = id as string;
         const savedProduct =
-          (await updateProduct(
-            id,
-            /** @type {ProductUpdateInput} */ (fields),
-          )) || {};
-        await updateProductPriceAndQuantityCaches(queryCache, id, {
+          (await updateProduct(productId, fields as ProductUpdateInput)) || {};
+        await updateProductPriceAndQuantityCaches(queryCache, productId, {
           price: savedProduct.price ?? fields.price,
           quantity: savedProduct.quantity ?? fields.quantity,
         });
       } else {
         const fingerprint = JSON.stringify(fields);
         await createProduct(
-          /** @type {ProductCreateInput} */ (fields),
+          fields as ProductCreateInput,
           creationAttempt.keyFor(fingerprint),
         );
       }
@@ -101,17 +122,19 @@ export default function useProductSubmit(options) {
       leavingRef.current = true;
       navigate("/account/store/products");
     } catch (caught) {
-      const error = /** @type {any} */ (caught);
+      const error = asApiError(caught);
       fail(
         error?.response?.data?.message ||
           `Could not ${isEditMode ? "update" : "create"} this product.`,
       );
+      const status = error.response?.status;
       if (
         !isEditMode &&
-        error?.response?.status >= 400 &&
-        error.response.status < 500 &&
-        error.response.status !== 408 &&
-        error.response.status !== 429
+        status !== undefined &&
+        status >= 400 &&
+        status < 500 &&
+        status !== 408 &&
+        status !== 429
       ) {
         creationAttempt.clear();
       }

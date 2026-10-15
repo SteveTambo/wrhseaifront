@@ -69,6 +69,16 @@ are complete, unless product or operations needs bring one forward sooner.
 - **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
   Actions billing is available again; local checks continue to run meanwhile.
 
+### Completed on the type-and-contrast branch
+
+- The extracted cart, ticket, product, message and store-profile hooks and
+  helpers are TypeScript with typed option contracts; the product-list and
+  message action hooks are split into focused hooks.
+- Colour-contrast failures on every public page are fixed with tokens
+  (`--color-ink-muted`, `--color-brand-blue`). The only remaining axe
+  exception is the assistant panel's `maximum-scale=1` viewport workaround.
+- Coverage floors exist for `useWalletConnection.ts` and `mwaBridge.ts`.
+
 ### Still required
 
 - Complete workstream 6 file splits and shrink-only file-size/complexity

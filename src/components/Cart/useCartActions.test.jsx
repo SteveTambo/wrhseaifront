@@ -62,6 +62,12 @@ function makeOptions(overrides = {}) {
   };
 }
 
+/** These tests pass only the fields each case exercises. */
+const asOptions = (/** @type {object} */ options) =>
+  /** @type {import("./useCartActions").CartActionsOptions} */ (
+    /** @type {unknown} */ (options)
+  );
+
 describe("useCartActions", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -77,7 +83,7 @@ describe("useCartActions", () => {
 
   it("stops at the method step when the cart has no common payment method", async () => {
     const options = makeOptions({ availablePaymentMethods: [] });
-    await useCartActions(options).handleNext();
+    await useCartActions(asOptions(options)).handleNext();
     expect(options.paymentFlow.showError).toHaveBeenCalledWith(
       expect.stringContaining("do not share an accepted payment currency"),
     );
@@ -86,7 +92,7 @@ describe("useCartActions", () => {
 
   it("requires a wallet before moving from methods to details", async () => {
     const options = makeOptions({ walletAddress: null });
-    await useCartActions(options).handleNext();
+    await useCartActions(asOptions(options)).handleNext();
     expect(options.paymentFlow.showError).toHaveBeenCalledWith(
       "Please connect your wallet first.",
     );
@@ -96,7 +102,7 @@ describe("useCartActions", () => {
   it("keeps the details step closed when the EVM balance check fails", async () => {
     mocks.checkEvmFunds.mockRejectedValue(new Error("Not enough USDC"));
     const options = makeOptions({ isEvm: true });
-    await useCartActions(options).handleNext();
+    await useCartActions(asOptions(options)).handleNext();
     expect(options.paymentFlow.showError).toHaveBeenCalledWith(
       "Not enough USDC",
     );
@@ -111,7 +117,7 @@ describe("useCartActions", () => {
       missingFields: [["email", "Email"]],
       validateForm: () => "Please fill in: Email.",
     });
-    await useCartActions(options).handlePayment();
+    await useCartActions(asOptions(options)).handlePayment();
     expect(options.setAttemptedPay).toHaveBeenCalledWith(true);
     expect(focus).toHaveBeenCalledOnce();
     expect(options.paymentFlow.pay).toHaveBeenCalledWith(
@@ -124,7 +130,7 @@ describe("useCartActions", () => {
     mocks.preloadPdfTools.mockRejectedValue(staleError);
     mocks.isStaleBuildError.mockReturnValue(true);
     const options = makeOptions({ scanAvailable: true });
-    useCartActions(options).handleCheckoutClick();
+    useCartActions(asOptions(options)).handleCheckoutClick();
     await vi.waitFor(() => {
       expect(options.setStaleBuild).toHaveBeenCalledWith(true);
     });

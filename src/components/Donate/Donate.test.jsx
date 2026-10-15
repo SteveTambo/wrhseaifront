@@ -38,7 +38,7 @@ vi.mock("../../lib/deliveryLocations", () => ({
   getCitiesOfState: () => ["Nairobi"],
   loadDeliveryLocations: vi.fn(async () => ({})),
 }));
-vi.mock("../../hooks/useDonationPayment", () => ({
+vi.mock("../../hooks/payment/useDonationPayment", () => ({
   default: (args) => {
     mocks.hookArgs = args;
     return mocks.payment;

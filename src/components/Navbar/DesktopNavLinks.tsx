@@ -8,6 +8,47 @@ interface InfoLink {
   label: string;
 }
 
+interface MenuLinksProps {
+  links: InfoLink[];
+  onNavigate: () => void;
+  includeContact?: boolean;
+}
+
+function MenuLinks({
+  links,
+  onNavigate,
+  includeContact = false,
+}: MenuLinksProps) {
+  const location = useLocation();
+  return (
+    <>
+      {links.map(({ to, label }) => {
+        const active = location.pathname === to;
+        return (
+          <Link
+            key={to}
+            to={to}
+            className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
+            aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
+          >
+            {label}
+          </Link>
+        );
+      })}
+      {includeContact && (
+        <Link
+          to="/contact"
+          className="areasMenuLink navInfoContact"
+          onClick={onNavigate}
+        >
+          Contact
+        </Link>
+      )}
+    </>
+  );
+}
+
 interface DesktopNavLinksProps {
   countryCode: string;
   flagFailed: boolean;
@@ -52,8 +93,6 @@ export default function DesktopNavLinks({
     infoLinks,
     closeInfoMenu,
   } = props;
-  const location = useLocation();
-
   return (
     <div className="left">
       <div className="item">
@@ -104,25 +143,13 @@ export default function DesktopNavLinks({
                 </button>
               </p>
             )}
-            {areas.map(
-              (
-                /** @type {{id: string | number, slug: string, name: string}} */ area,
-              ) => {
-                const path = `/area/${area.slug}`;
-                const active = location.pathname === path;
-                return (
-                  <Link
-                    key={area.id}
-                    to={path}
-                    className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
-                    aria-current={active ? "page" : undefined}
-                    onClick={closeAreasMenu}
-                  >
-                    {area.name}
-                  </Link>
-                );
-              },
-            )}
+            <MenuLinks
+              links={areas.map((area) => ({
+                to: `/area/${area.slug}`,
+                label: area.name,
+              }))}
+              onNavigate={closeAreasMenu}
+            />
           </div>
         )}
       </div>
@@ -147,29 +174,11 @@ export default function DesktopNavLinks({
         </button>
         {infoMenuOpen && (
           <div className="areasMenu">
-            {infoLinks.map(
-              (/** @type {{to: string, label: string}} */ link) => {
-                const active = location.pathname === link.to;
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
-                    aria-current={active ? "page" : undefined}
-                    onClick={closeInfoMenu}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              },
-            )}
-            <Link
-              to="/contact"
-              className="areasMenuLink navInfoContact"
-              onClick={closeInfoMenu}
-            >
-              Contact
-            </Link>
+            <MenuLinks
+              links={infoLinks}
+              onNavigate={closeInfoMenu}
+              includeContact
+            />
           </div>
         )}
       </div>

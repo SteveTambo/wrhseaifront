@@ -5,13 +5,48 @@ import { getActiveProvider } from "../../walletProviders";
 import { showToast } from "../../lib/toastStore";
 import { isStaleBuildError, preloadPdfTools } from "../../lib/orderPdf";
 import { STEP, CUSTOMER_FIELD_IDS } from "./cartConstants";
+import type useCartPaymentChain from "./useCartPaymentChain";
+import type useDeliveryForm from "./useDeliveryForm";
+import type {
+  CheckoutInput,
+  CheckoutProduct,
+  PaymentMethod,
+} from "../../hooks/payment/types";
 
-/** @param {any} options */
-export default function useCartActions(options) {
+type PaymentChainState = ReturnType<typeof useCartPaymentChain>;
+type DeliveryFormState = ReturnType<typeof useDeliveryForm>;
+
+export interface CartActionsOptions {
+  products: CheckoutProduct[];
+  chains: PaymentChainState["chains"];
+  paymentChain: PaymentChainState["paymentChain"];
+  paymentFlow: PaymentChainState["paymentFlow"];
+  solanaPaymentFlow: PaymentChainState["solanaPaymentFlow"];
+  walletAddress: string | null;
+  paymentMode: string;
+  availablePaymentMethods: PaymentMethod[];
+  isEvm: boolean;
+  evmAvailable: boolean;
+  scanAvailable: boolean;
+  customer: DeliveryFormState["customer"];
+  detectedCountry: DeliveryFormState["detectedCountry"];
+  paymentMethod: PaymentMethod;
+  validateForm: DeliveryFormState["validateForm"];
+  setAttemptedPay: DeliveryFormState["setAttemptedPay"];
+  missingFields: DeliveryFormState["missingFields"];
+  setStep: (step: string) => void;
+  setOpen: (open: boolean) => void;
+  setStaleBuild: (stale: boolean) => void;
+}
+
+export default function useCartActions(options: CartActionsOptions) {
   const evmFundsCheck = async () => {
     const target = options.chains.find(
-      /** @param {any} chain */ (chain) => chain.chain === options.paymentChain,
+      (chain: { chain: string }) => chain.chain === options.paymentChain,
     );
+    if (!target) throw new Error("Choose a payment network first.");
+    if (!options.walletAddress)
+      throw new Error("Please connect your wallet first.");
     const total =
       options.paymentFlow.checkoutQuote?.total ?? totalAmount(options.products);
     await checkEvmFunds(
@@ -44,7 +79,9 @@ export default function useCartActions(options) {
         return;
       }
     }
-    if (options.isEvm) options.paymentFlow.showError(null);
+    // Only the EVM flow's showError accepts null to clear the message.
+    if (options.isEvm)
+      (options.paymentFlow.showError as (message: string | null) => void)(null);
     options.setStep(STEP.DETAILS);
   };
 
@@ -62,12 +99,11 @@ export default function useCartActions(options) {
       !readEvmAttempt()
     ) {
       try {
-        await connectEvmWallet(
-          options.chains.find(
-            /** @param {any} chain */ (chain) =>
-              chain.chain === options.paymentChain,
-          ),
+        const target = options.chains.find(
+          (chain: { chain: string }) => chain.chain === options.paymentChain,
         );
+        if (!target) throw new Error("Choose a payment network first.");
+        await connectEvmWallet(target);
         await evmFundsCheck();
       } catch (error) {
         options.paymentFlow.showError(
@@ -85,15 +121,11 @@ export default function useCartActions(options) {
     if (validationError) {
       options.setAttemptedPay(true);
       const first = options.missingFields.find(
-        /** @param {[string,string]} field */ ([key]) =>
-          CUSTOMER_FIELD_IDS[
-            /** @type {keyof typeof CUSTOMER_FIELD_IDS} */ (key)
-          ],
+        ([key]: [string, string]) =>
+          CUSTOMER_FIELD_IDS[key as keyof typeof CUSTOMER_FIELD_IDS],
       );
       const fieldId = first
-        ? CUSTOMER_FIELD_IDS[
-            /** @type {keyof typeof CUSTOMER_FIELD_IDS} */ (first[0])
-          ]
+        ? CUSTOMER_FIELD_IDS[first[0] as keyof typeof CUSTOMER_FIELD_IDS]
         : "";
       document.getElementById(fieldId)?.focus?.();
     }
@@ -101,7 +133,9 @@ export default function useCartActions(options) {
       !options.isEvm && options.paymentMode === "scan"
         ? options.solanaPaymentFlow.scanPay
         : options.paymentFlow.pay;
-    return pay({
+    // The EVM variant of `pay` also needs paymentChain, which is only sent
+    // (below) when isEvm, so the two signatures are called through one shape.
+    return (pay as (input: CheckoutInput) => Promise<void>)({
       products: options.products,
       customer: options.customer,
       detectedCountry: options.detectedCountry,

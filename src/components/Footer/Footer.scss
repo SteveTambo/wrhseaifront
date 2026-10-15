@@ -22,7 +22,7 @@
       }
 
       span {
-        color: gray;
+        color: var(--color-ink-muted);
       }
 
       // Pill button like .wiwBtn--primary.
@@ -83,7 +83,7 @@
       }
 
       .logo {
-        color: #2879fe;
+        color: var(--color-brand-blue);
         font-weight: bold;
         font-size: 23px;
       }
@@ -91,7 +91,7 @@
       .copyright {
         margin-left: 20px;
         font-size: 11px;
-        color: gray;
+        color: var(--color-ink-muted);
       }
     }
 
@@ -102,7 +102,7 @@
 
       .poweredBy {
         font-size: 11px;
-        color: gray;
+        color: var(--color-ink-muted);
         white-space: nowrap;
       }
 
@@ -126,7 +126,7 @@
     font-size: 11px;
 
     a {
-      color: gray;
+      color: var(--color-ink-muted);
       text-decoration: none;
       transition: color 0.15s ease;
 

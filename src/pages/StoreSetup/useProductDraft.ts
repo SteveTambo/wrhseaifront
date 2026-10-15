@@ -3,8 +3,9 @@ import { useReducer } from "react";
 export const emptyProductForm = {
   title: "",
   description: "",
-  price: "",
-  quantity: "",
+  // Numbers when loaded from a listing, strings while the merchant types.
+  price: "" as string | number,
+  quantity: "" as string | number,
   acceptedPaymentMethods: ["USDC"],
   type: "normal",
   eventStage: "upcoming",

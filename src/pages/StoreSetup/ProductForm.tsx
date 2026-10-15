@@ -56,9 +56,7 @@ const ProductForm = () => {
   const [subCategories, setSubCategories] = useState<MerchantSubCategory[]>([]);
   const [isLoadingProduct, setIsLoadingProduct] = useState(isEditMode);
   const [loadedProductId, setLoadedProductId] = useState<string | null>(null);
-  const [loadedQuantity, setLoadedQuantity] = useState<number | string | null>(
-    null,
-  );
+  const [loadedQuantity, setLoadedQuantity] = useState<number | null>(null);
   const [loadedAreaId, setLoadedAreaId] = useState<string | number | null>(
     null,
   );

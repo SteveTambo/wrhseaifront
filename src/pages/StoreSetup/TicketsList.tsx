@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import TicketRow from "./TicketRow";
-import type { HistoryState, Ticket } from "./TicketRow";
+import type { HistoryState } from "./TicketRow";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
@@ -12,7 +12,10 @@ import ListPager from "./ListPager";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
 import { selectCurrentUser } from "../../redux/authSlice";
 import useTicketFilters from "./useTicketFilters";
-import useTicketActions from "./useTicketActions";
+import useTicketActions, {
+  type TicketCheckResult,
+  type TicketEventMismatch,
+} from "./useTicketActions";
 import TicketFilters from "./TicketFilters";
 import TicketCheckPanel from "./TicketCheckPanel";
 
@@ -26,12 +29,6 @@ const STATUS_FILTERS = [
 
 // Door list and admission control. The check box stays focused and the
 // result is one large banner, so a scan gets a yes or no at a glance.
-type TicketCheckResult = {
-  kind: "admitted" | "used" | "unknown" | "error";
-  message?: string;
-  ticket?: Ticket;
-};
-type TicketEventMismatch = { code: string; ticket: Ticket };
 
 const TicketsList = () => {
   const { tenantSlug, teamAccess = false } = useStoreSession();

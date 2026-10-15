@@ -8,7 +8,13 @@ export interface ApiErrorLike {
   code?: string;
   response?: {
     status?: number;
-    data?: { message?: string; code?: string; [detail: string]: unknown };
+    data?: {
+      message?: string;
+      code?: string;
+      /** Some endpoints nest the message under the standard error envelope. */
+      error?: { message?: string };
+      [detail: string]: unknown;
+    };
   };
 }
 

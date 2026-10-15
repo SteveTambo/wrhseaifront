@@ -204,7 +204,9 @@ describe("useDonationPayment", () => {
       expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
     },
   );
+});
 
+describe("useDonationPayment recovery safety", () => {
   it("stops before signing if the payment service omits the order reference", async () => {
     mocks.post.mockReset();
     mocks.post.mockResolvedValueOnce({

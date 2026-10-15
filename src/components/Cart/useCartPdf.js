@@ -28,13 +28,13 @@ export default function useCartPdf({
   useEffect(() => {
     pdfRef.current = null;
     if (!completedOrder || !isMobileBrowser()) return;
-    const build = completedOrder.tickets?.length
-      ? buildTicketsPdf
-      : buildReceiptPdf;
+    const hasTickets = Boolean(completedOrder.tickets?.length);
+    if (!hasTickets && !hasProducts) return;
+    const build = hasTickets ? buildTicketsPdf : buildReceiptPdf;
     const pending = build(completedOrder);
     pending.catch(() => {});
     pdfRef.current = { build, pending };
-  }, [completedOrder]);
+  }, [completedOrder, hasProducts]);
 
   /** @param {PdfBuilder} build @param {() => void} onSaved @param {() => void} [onBuildFailed] */
   const downloadPdf = async (build, onSaved, onBuildFailed = () => {}) => {

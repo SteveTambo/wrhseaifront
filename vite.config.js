@@ -338,6 +338,20 @@ export default defineConfig((configEnv) => {
             functions: 82,
             lines: 89,
           },
+          // Refactored UI areas; prevent coverage regressions as these files
+          // continue to be extracted into smaller components and hooks.
+          "src/components/Cart/**": {
+            statements: 73,
+            branches: 67,
+            functions: 71,
+            lines: 74,
+          },
+          "src/components/Navbar/**": {
+            statements: 79,
+            branches: 69,
+            functions: 77,
+            lines: 81,
+          },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {
             statements: 98,
@@ -376,6 +390,14 @@ export default defineConfig((configEnv) => {
             branches: 65,
             functions: 70,
             lines: 72,
+          },
+          // Merchant flow helpers are a focused subset of the broader page
+          // group above; these are their measured Vitest 5 floors minus 3.
+          "src/pages/StoreSetup/{use*,productSubmit*,storeProfileActions}.*": {
+            statements: 62,
+            branches: 58,
+            functions: 64,
+            lines: 64,
           },
         },
       },

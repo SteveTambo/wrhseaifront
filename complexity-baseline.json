@@ -22,7 +22,6 @@
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 193,
   "src/components/TicketScanner/TicketScanner.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 177,
   "src/components/UploadWidget/UploadWidget.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 180,
-  "src/hooks/payment/useDonationPaymentSafety.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 161,
   "src/hooks/payment/useDonationScan.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 237,
   "src/hooks/payment/useIntentPayment.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 253,
   "src/hooks/useAsyncAction.test.js|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 213,

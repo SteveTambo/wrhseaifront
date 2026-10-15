@@ -4,6 +4,7 @@ import { CircularProgress } from "@mui/material";
 import { ticketStageLabel } from "../../lib/eventStage";
 export type Ticket = {
   id?: string | number;
+  code?: string;
   ref?: string;
   productTitle?: string;
   status?: string;
@@ -18,7 +19,7 @@ export type Ticket = {
 
 export type HistoryState = {
   loading?: boolean;
-  error?: string;
+  error?: string | null;
   events?:
     | {
         id: string;

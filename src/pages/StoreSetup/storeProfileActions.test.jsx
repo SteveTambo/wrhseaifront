@@ -17,6 +17,12 @@ vi.mock("../../api/storeApi", () => ({
   fetchMyCategories: mocks.fetchMyCategories,
 }));
 
+/** These tests pass only the fields each case exercises. */
+const asOptions = (/** @type {object} */ options) =>
+  /** @type {import("./storeProfileActionTypes").PersistStoreOptions} */ (
+    /** @type {unknown} */ (options)
+  );
+
 describe("persistStoreProfile", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -51,7 +57,7 @@ describe("persistStoreProfile", () => {
       setSuccess: vi.fn(),
     };
 
-    await persistStoreProfile(options);
+    await persistStoreProfile(asOptions(options));
 
     expect(mocks.setMyStoreProfile).toHaveBeenCalledWith(
       expect.objectContaining({ areaSlugs: ["cinema", "food"] }),

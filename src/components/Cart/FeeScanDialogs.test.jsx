@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   createAd: vi.fn(),
   wait: vi.fn(),
   walletPay: vi.fn(),
+  canReplace: vi.fn(),
+  expired: false,
   resolve:
     /** @type {((payment: { signature: string, walletAddress: string, verification: { success: boolean } }) => void)|null} */ (
       null
@@ -25,19 +27,28 @@ vi.mock("../../api/advertisingApi", () => ({
   createAdvertisingFeeIntent: mocks.createAd,
 }));
 vi.mock("../../hooks/useIntentPayment", () => ({
-  default: () => ({ loading: false, error: null, payIntent: mocks.walletPay }),
+  default: () => ({
+    loading: false,
+    error: null,
+    payIntent: mocks.walletPay,
+    staleIntent: null,
+    recovered: null,
+  }),
 }));
 vi.mock("qrcode", () => ({
   default: { toDataURL: vi.fn(async () => "data:image/png;base64,qr") },
 }));
 vi.mock("../../lib/checkoutScan", async (original) => ({
   ...(await original()),
+  canReplaceCheckoutScan: mocks.canReplace,
   createScanCheckout: vi.fn(async () => ({
     checkout: {
       getPaymentIntent: vi.fn(async (id) => ({
         status: "created",
         total: id === "public-intent" ? 150 : 5,
-        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        expiresAt: new Date(
+          Date.now() + (mocks.expired ? -60_000 : 60_000),
+        ).toISOString(),
       })),
       solanaPayUrl: (/** @type {string} */ id) => `solana:${id}`,
       waitForSolanaPayment: mocks.wait,
@@ -49,6 +60,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   mocks.resolve = null;
+  mocks.expired = false;
+  mocks.canReplace.mockReset();
   mocks.createPublication.mockResolvedValue({ intentId: "public-intent" });
   mocks.createAd.mockResolvedValue({ intentId: "ad-intent" });
   mocks.wait.mockImplementation(
@@ -213,3 +226,54 @@ describe.each([
     });
   },
 );
+
+describe.each([
+  {
+    name: "public store",
+    oldIntentId: "old-public-intent",
+    create: () => mocks.createPublication,
+    replaceAt: 1,
+  },
+  {
+    name: "advertising",
+    oldIntentId: "old-ad-intent",
+    create: () => mocks.createAd,
+    replaceAt: 2,
+  },
+])("$name expired QR", ({ name, oldIntentId, create, replaceAt }) => {
+  it("replaces the old intent only after the scan is safe to release", async () => {
+    const user = userEvent.setup();
+    mocks.expired = true;
+    mocks.canReplace.mockResolvedValue(true);
+    create()
+      .mockResolvedValueOnce({ intentId: oldIntentId })
+      .mockResolvedValueOnce({ intentId: `new-${oldIntentId}` });
+    render(
+      <Provider store={configureStore({ reducer: { wallet: walletReducer } })}>
+        {name === "public store" ? (
+          <StorePublicationPaymentDialog
+            open
+            onPaid={vi.fn().mockResolvedValue(undefined)}
+            onClose={vi.fn()}
+          />
+        ) : (
+          <AdvertisingPaymentDialog
+            open
+            submission={{ id: "draft-1", month: "2026-11" }}
+            onPaid={vi.fn().mockResolvedValue(undefined)}
+            onClose={vi.fn()}
+          />
+        )}
+      </Provider>,
+    );
+
+    await user.click(screen.getByRole("radio", { name: "Scan to pay" }));
+    await user.click(screen.getByRole("button", { name: "Scan to pay" }));
+    expect(await screen.findByText("This QR code has expired.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "New QR code" }));
+
+    await waitFor(() => expect(create()).toHaveBeenCalledTimes(2));
+    expect(create().mock.calls[1][replaceAt]).toBe(oldIntentId);
+    expect(screen.getByText("This QR code has expired.")).toBeVisible();
+  });
+});

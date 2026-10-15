@@ -67,7 +67,7 @@
   .contactCharCount {
     font-style: normal;
     font-weight: 500;
-    color: #bbb;
+    color: var(--color-ink-muted);
   }
 
   input,
@@ -157,7 +157,7 @@
 .contactFallback {
   margin: 18px 0 0;
   font-size: 13px;
-  color: #888;
+  color: var(--color-ink-muted);
   text-align: center;
 
   a {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect, useRef } from "react";
 import { pushBackHandler } from "../lib/native";
 
@@ -7,7 +6,7 @@ import { pushBackHandler } from "../lib/native";
  * on top of the page (cart, wallet picker, menu, modals). The newest
  * registration wins (native.js). No-op in a browser.
  */
-export default function useBackButton(active, onBack) {
+export default function useBackButton(active: boolean, onBack: () => void) {
   // Latest callback by ref: re-registering on every new closure would move an
   // older layer back to the top of the handler stack.
   const onBackRef = useRef(onBack);

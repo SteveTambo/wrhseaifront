@@ -1,4 +1,3 @@
-// @ts-nocheck
 import cartReducer from "./cartReducer";
 import authReducer from "./authSlice";
 import walletReducer from "./walletSlice";
@@ -14,6 +13,7 @@ import {
   REGISTER,
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
+import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "../lib/queryClient";
 import { sessionCacheMiddleware } from "../lib/sessionCache";
 
@@ -38,27 +38,45 @@ export const rootReducer = combineReducers({
   wallet: walletReducer,
 });
 
-/** @param {{ preloadedState?: ReturnType<typeof rootReducer>, persist?: boolean, queryCache?: import("@tanstack/react-query").QueryClient }} options */
+export type RootState = ReturnType<typeof rootReducer>;
+
+interface AppStoreOptions {
+  preloadedState?: Partial<RootState>;
+  persist?: boolean;
+  queryCache?: QueryClient;
+}
+
 export function createAppStore({
   preloadedState,
   persist = false,
   queryCache,
-} = {}) {
-  const reducer = persist
-    ? persistReducer(persistConfig, rootReducer)
-    : rootReducer;
+}: AppStoreOptions = {}) {
+  // persistReducer wraps the state with redux-persist's `_persist` key, which
+  // nothing outside this file reads, so both branches share one type.
+  const reducer = (
+    persist ? persistReducer(persistConfig, rootReducer) : rootReducer
+  ) as typeof rootReducer;
 
   return configureStore({
     reducer,
     preloadedState,
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware({
+    middleware: (getDefaultMiddleware) => {
+      const defaults = getDefaultMiddleware({
         serializableCheck: {
           ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         },
-      }).concat(queryCache ? [sessionCacheMiddleware(queryCache)] : []),
+      });
+      return (
+        queryCache
+          ? defaults.concat(sessionCacheMiddleware(queryCache))
+          : defaults
+      ) as typeof defaults;
+    },
   });
 }
+
+export type AppStore = ReturnType<typeof createAppStore>;
+export type AppDispatch = AppStore["dispatch"];
 
 const isBrowser = typeof window !== "undefined";
 

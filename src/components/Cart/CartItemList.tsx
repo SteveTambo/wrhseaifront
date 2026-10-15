@@ -6,10 +6,21 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { seatsLabel } from "../../lib/cinemaSeats";
 import { formatUsdc } from "../../lib/money";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import type { AppDispatch } from "../../redux/store";
 
-/** @typedef {import("../../redux/cartReducer").CartItem} CartItem */
-/** @param {{ products: CartItem[], currency: string, dispatch: (action: any) => void }} props */
-export default function CartItemList({ products, currency, dispatch }) {
+import type { CartItem } from "../../redux/cartReducer";
+
+interface CartItemListProps {
+  products: CartItem[];
+  currency: string;
+  dispatch: AppDispatch;
+}
+
+export default function CartItemList({
+  products,
+  currency,
+  dispatch,
+}: CartItemListProps) {
   return (
     <div className="cartItems">
       {products.map((item) => (
@@ -25,15 +36,13 @@ export default function CartItemList({ products, currency, dispatch }) {
             <h2>{item.title}</h2>
             {item.eventStage &&
               EVENT_STAGE_LABELS[
-                /** @type {keyof typeof EVENT_STAGE_LABELS} */ (item.eventStage)
+                item.eventStage as keyof typeof EVENT_STAGE_LABELS
               ] && (
                 <div className="ticketType">
                   Ticket stage:{" "}
                   {
                     EVENT_STAGE_LABELS[
-                      /** @type {keyof typeof EVENT_STAGE_LABELS} */ (
-                        item.eventStage
-                      )
+                      item.eventStage as keyof typeof EVENT_STAGE_LABELS
                     ]
                   }
                 </div>

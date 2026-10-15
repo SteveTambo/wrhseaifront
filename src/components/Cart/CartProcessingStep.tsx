@@ -1,4 +1,3 @@
-import React from "react";
 import { DialogContent, Typography } from "@mui/material";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { formatHbx, formatUsdc } from "../../lib/money";
@@ -30,14 +29,15 @@ const HEADLINES = {
   verifying: "Verifying your payment",
 };
 
-/** @param {{
- * stage: "preparing"|"wallet"|"confirming"|"verifying",
- * network?: string,
- * detail?: string|null,
- * total: number,
- * paymentMethod: "USDC"|"HBX",
- * hbxTotal?: number|null,
- * }} props */
+interface CartProcessingStepProps {
+  stage: "preparing" | "wallet" | "confirming" | "verifying";
+  network?: string;
+  detail?: string | null;
+  total: number;
+  paymentMethod: "USDC" | "HBX";
+  hbxTotal?: number | null;
+}
+
 export default function CartProcessingStep({
   stage,
   total,
@@ -45,7 +45,7 @@ export default function CartProcessingStep({
   hbxTotal = null,
   network = "Solana",
   detail = null,
-}) {
+}: CartProcessingStepProps) {
   const activeIndex = STEPS.findIndex((step) => step.id === stage);
   // On EVM networks the flow also says which transfer it is on ("Confirm payment 2 of 3").
   const hint =

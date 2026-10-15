@@ -1,36 +1,50 @@
-// @ts-nocheck
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-/**
- * @typedef {Object} CartItem
- * @property {string|number} id
- * @property {string} title
- * @property {string} [desc]
- * @property {string} [img]
- * @property {number} price
- * @property {string|null} [eventStage]
- * @property {string|null} [admissionKind]
- * @property {Record<string, unknown>|null} [cinema]
- * @property {string[]} [seatIds] Reserved-seating screenings: the seats held for this item; quantity is their count.
- * @property {boolean} isConsignment
- * @property {string|null} supplierWallet
- * @property {number} quantity
- * @property {string[]} [acceptedPaymentMethods]
- * @property {string|null} tenantSlug
- * @property {(string|number)[]} areaIds
- * @property {string[]} [areaSlugs]
- */
+export interface CartItem {
+  id: string | number;
+  title: string;
+  desc?: string;
+  img?: string;
+  price: number;
+  eventStage?: string | null;
+  admissionKind?: string | null;
+  cinema?: Record<string, unknown> | null;
+  /** Reserved-seating screenings: the seats held for this item; quantity is their count. */
+  seatIds?: string[];
+  isConsignment: boolean;
+  supplierWallet: string | null;
+  quantity: number;
+  acceptedPaymentMethods?: string[];
+  tenantSlug: string | null;
+  areaIds: (string | number)[];
+  areaSlugs?: string[];
+}
 
-/** @typedef {Object} CartState
- * @property {CartItem[]} products
- */
+export interface CartState {
+  products: CartItem[];
+}
 
-/** @type {CartState} */
-const initialState = {
+/** What addToCart accepts: the defaults below fill the optional fields. */
+export type AddToCartPayload = Pick<CartItem, "id" | "title" | "price"> &
+  Partial<Omit<CartItem, "id" | "title" | "price">> & {
+    foodAreaId?: string | number | null;
+  };
+
+/** A line from the price quote (repriceCart). */
+export interface QuotedItem {
+  productId: string | number;
+  unitPriceUsdc: number;
+  title?: string;
+}
+
+const initialState: CartState = {
   products: [],
 };
 
-const isFoodItem = (item, foodAreaId) => {
+const isFoodItem = (
+  item: Pick<CartItem, "areaIds" | "areaSlugs">,
+  foodAreaId?: string | number | null,
+) => {
   const areaSlugs = Array.isArray(item.areaSlugs) ? item.areaSlugs : [];
   const areaIds = Array.isArray(item.areaIds) ? item.areaIds : [];
   if (areaSlugs.some((slug) => String(slug).toLowerCase() === "food")) {
@@ -46,7 +60,7 @@ export const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    addToCart: (state, action) => {
+    addToCart: (state, action: PayloadAction<AddToCartPayload>) => {
       // Explicit fields so isConsignment and supplierWallet always have
       // defaults.
       const {
@@ -133,7 +147,10 @@ export const cartSlice = createSlice({
         });
       }
     },
-    updateQuantity: (state, action) => {
+    updateQuantity: (
+      state,
+      action: PayloadAction<{ id: string | number; quantity: number }>,
+    ) => {
       const { id, quantity } = action.payload;
       if (quantity <= 0) {
         state.products = state.products.filter(
@@ -147,7 +164,7 @@ export const cartSlice = createSlice({
       // A seated item's quantity is its seat count; change it by re-picking.
       if (existing && !existing.seatIds) existing.quantity = quantity;
     },
-    repriceCart: (state, action) => {
+    repriceCart: (state, action: PayloadAction<QuotedItem[]>) => {
       const quoted = new Map(
         action.payload.map((item) => [String(item.productId), item]),
       );
@@ -158,7 +175,7 @@ export const cartSlice = createSlice({
         if (current.title) item.title = current.title;
       }
     },
-    removeItem: (state, action) => {
+    removeItem: (state, action: PayloadAction<string | number>) => {
       state.products = state.products.filter(
         (item) => String(item.id) !== String(action.payload),
       );
@@ -167,7 +184,7 @@ export const cartSlice = createSlice({
       state.products = [];
     },
     // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).
-    replaceCart: (state, action) => {
+    replaceCart: (state, action: PayloadAction<CartItem[]>) => {
       state.products = action.payload;
     },
   },

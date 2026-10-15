@@ -1,8 +1,19 @@
-// @ts-nocheck
 import React from "react";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
+
+interface DeleteAccountDialogProps {
+  deleteOpen: boolean;
+  closeDeleteDialog: () => void;
+  deleteAction: { loading: boolean; error: string | null };
+  deletePassword: string;
+  setDeletePassword: (value: string) => void;
+  deleteConfirmWord: string;
+  setDeleteConfirmWord: (value: string) => void;
+  canConfirmDelete: boolean;
+  handleDeleteAccount: () => void;
+}
 
 export default function DeleteAccountDialog({
   deleteOpen,
@@ -14,7 +25,7 @@ export default function DeleteAccountDialog({
   setDeleteConfirmWord,
   canConfirmDelete,
   handleDeleteAccount,
-}) {
+}: DeleteAccountDialogProps) {
   return (
     <SharedDialog
       open={deleteOpen}

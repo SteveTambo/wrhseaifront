@@ -17,7 +17,6 @@
   "src/components/Card/CardPlaceholder.jsx": 1,
   "src/components/Card/CardPlaceholder.test.jsx": 1,
   "src/components/Cart/Cart.consent.test.jsx": 1,
-  "src/components/Cart/Cart.jsx": 1,
   "src/components/Cart/CartMethodStep.jsx": 1,
   "src/components/Cart/CartSuccessStep.jsx": 1,
   "src/components/Cart/CartSuccessStep.test.jsx": 1,

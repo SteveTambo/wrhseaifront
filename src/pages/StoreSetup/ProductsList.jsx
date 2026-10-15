@@ -4,155 +4,21 @@ import { Link } from "react-router-dom";
 import { Alert } from "@mui/material";
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import {
-  deleteProduct,
   fetchMyProducts,
   fetchSharedProducts,
   fetchProductsSharedByMe,
-  setProductPinned,
-  shareProduct,
-  unshareProduct,
 } from "../../api/storeApi";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
-import { queryClient } from "../../lib/queryClient";
-import { showToast } from "../../lib/toastStore";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
 import {
   PRODUCTS_PAGE_SIZE,
   useProductsListData,
 } from "./hooks/useProductsListData";
 import { ProductsTable } from "./ProductsListViews";
 import { SharedProductsByMe } from "./SharedProductsByMe";
-import ArchivedProducts, { ARCHIVED_PRODUCTS_KEY } from "./ArchivedProducts";
+import ArchivedProducts from "./ArchivedProducts";
+import useProductListActions from "./useProductListActions";
+import ProductsListTabs from "./ProductsListTabs";
 import "./ProductsList.scss";
-
-// Icons for the three view tabs.
-const TAB_ICONS = {
-  owned: (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="1.5"
-        y="1.5"
-        width="5"
-        height="5"
-        rx="1.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <rect
-        x="7.5"
-        y="1.5"
-        width="5"
-        height="5"
-        rx="1.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <rect
-        x="1.5"
-        y="7.5"
-        width="5"
-        height="5"
-        rx="1.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <rect
-        x="7.5"
-        y="7.5"
-        width="5"
-        height="5"
-        rx="1.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-    </svg>
-  ),
-  shared: (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M7 1.5v7M7 8.5 4 5.5M7 8.5l3-3"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  sharedByMe: (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M7 8.5v-7M7 1.5 4 4.5M7 1.5l3 3"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M2 9.5v1.8c0 .66.54 1.2 1.2 1.2h7.6c.66 0 1.2-.54 1.2-1.2V9.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-};
-
-TAB_ICONS.archived = (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 14 14"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect
-      x="1.5"
-      y="2"
-      width="11"
-      height="3"
-      rx="0.8"
-      stroke="currentColor"
-      strokeWidth="1.4"
-    />
-    <path
-      d="M2.5 5v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5M5.5 8h3"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-const TABS = [
-  { key: "owned", label: "Products" },
-  { key: "shared", label: "Shared with me" },
-  { key: "sharedByMe", label: "Products I shared" },
-  { key: "archived", label: "Archived" },
-];
 
 // Same toolbar and table as Orders and Tickets; Products-only styling is
 // in ProductsList.scss under .storeSetupProducts.
@@ -319,263 +185,32 @@ const ProductsList = () => {
       ? "Could not load team members. Sharing is unavailable right now."
       : null;
 
-  const [deleteProductAction, { loading: isDeleting }] = useAsyncAction(
-    async (id) => {
-      await deleteProduct(id);
-      queryClient.setQueriesData(
-        { queryKey: ["merchant-products-overview"] },
-        (overview) =>
-          overview
-            ? {
-                ...overview,
-                products: overview.products.filter((p) => p.id !== id),
-                productsSharedByMe: overview.productsSharedByMe.filter(
-                  (p) => p.id !== id,
-                ),
-              }
-            : overview,
-      );
-      await queryClient.invalidateQueries({ queryKey: ["products"] });
-      await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
-      });
-      queryClient.invalidateQueries({ queryKey: [ARCHIVED_PRODUCTS_KEY] });
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      // Also drop it here: once "Load more" has run on that tab, the refresh
-      // above keeps previously loaded rows, including this deleted one.
-      setProductsSharedByMe((prev) => prev.filter((p) => p.id !== id));
-      setPendingDelete(null);
-    },
-    {
-      onError: (_err, msg) => {
-        setError(msg);
-        setPendingDelete(null);
-      },
-    },
-  );
-
-  const handleDelete = () => {
-    if (!pendingDelete) return;
-    deleteProductAction(pendingDelete.id);
-  };
-
-  const handleTogglePin = async (product) => {
-    if (pinningId !== null) return;
-
-    const nextIsPinned = product.isPinned !== true;
-    const replacePinnedState = (items, isPinned) =>
-      pinnedFirst(
-        (items || []).map((item) =>
-          item.id === product.id ? { ...item, isPinned } : item,
-        ),
-      );
-    const updateVisibleLists = (isPinned) => {
-      setProducts((current) => replacePinnedState(current, isPinned));
-      setSharedProducts((current) => replacePinnedState(current, isPinned));
-      setProductsSharedByMe((current) => replacePinnedState(current, isPinned));
-      queryClient.setQueriesData(
-        { queryKey: ["merchant-products-overview"] },
-        (overview) =>
-          overview
-            ? {
-                ...overview,
-                products: replacePinnedState(overview.products, isPinned),
-                sharedProducts: replacePinnedState(
-                  overview.sharedProducts,
-                  isPinned,
-                ),
-                productsSharedByMe: replacePinnedState(
-                  overview.productsSharedByMe,
-                  isPinned,
-                ),
-              }
-            : overview,
-      );
-    };
-
-    setPinningId(product.id);
-    updateVisibleLists(nextIsPinned);
-
-    try {
-      const savedProduct = await setProductPinned(product.id, {
-        isPinned: nextIsPinned,
-      });
-      const savedIsPinned = savedProduct?.isPinned ?? nextIsPinned;
-      updateVisibleLists(savedIsPinned);
-      setError(null);
-      showToast(
-        savedIsPinned
-          ? '"' + (product.title || "Product") + '" pinned to your storefront.'
-          : '"' +
-              (product.title || "Product") +
-              '" removed from your storefront pins.',
-        "success",
-      );
-      await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
-      });
-      await queryClient.invalidateQueries({ queryKey: ["products"] });
-    } catch (err) {
-      updateVisibleLists(!nextIsPinned);
-      const message =
-        err?.response?.data?.message || "Could not update the storefront pin.";
-      setError(message);
-      showToast(message, "error", 5000);
-    } finally {
-      setPinningId(null);
-    }
-  };
-
-  const handleShare = async (productId) => {
-    const userId = shareTarget[productId];
-    if (!userId || sharingId !== null) return;
-
-    const product = (products || []).find((item) => item.id === productId);
-    const teammate = teamMembers.find((member) => member.userId === userId);
-    setSharingId(productId);
-    setShareSuccessId(null);
-
-    try {
-      await shareProduct(productId, userId);
-      setError(null);
-
-      // The POST is the source of truth. Do not make a second GET request
-      // here: if the follow-up read fails, the old implementation reported
-      // an error even though the share had already been saved successfully.
-      if (product) {
-        const outgoingShare = {
-          ...product,
-          sharedWith: [
-            ...(productsSharedByMe.find((item) => item.id === productId)
-              ?.sharedWith || []),
-            {
-              id: teammate?.userId || userId,
-              username: teammate?.username || "A teammate",
-            },
-          ],
-          isShared: true,
-        };
-
-        setProductsSharedByMe((prev) => [
-          outgoingShare,
-          ...prev.filter((item) => item.id !== productId),
-        ]);
-        queryClient
-          .getQueryCache()
-          .findAll({ queryKey: ["merchant-products-overview"] })
-          .forEach(({ queryKey }) => {
-            const term =
-              typeof queryKey[1] === "string" ? queryKey[1].toLowerCase() : "";
-            if (term && !outgoingShare.title?.toLowerCase().includes(term))
-              return;
-            queryClient.setQueryData(queryKey, (overview) =>
-              overview
-                ? {
-                    ...overview,
-                    productsSharedByMe: [
-                      outgoingShare,
-                      ...overview.productsSharedByMe.filter(
-                        (item) => item.id !== productId,
-                      ),
-                    ],
-                  }
-                : overview,
-            );
-          });
-      }
-
-      await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
-      });
-
-      setShareTarget((prev) => ({ ...prev, [productId]: "" }));
-      setShareSuccessId(productId);
-      showToast(
-        teammate?.username
-          ? '"' +
-              (product?.title || "Product") +
-              '" shared with ' +
-              teammate.username +
-              "."
-          : "Product shared successfully.",
-        "success",
-      );
-      window.setTimeout(() => setShareSuccessId(null), 700);
-    } catch (err) {
-      const message =
-        err?.response?.data?.message || "Could not share that product.";
-      setError(message);
-      showToast(message, "error", 5000);
-    } finally {
-      setSharingId(null);
-    }
-  };
-
-  const handleUnshare = async (product, recipient) => {
-    if (!recipient.id) return;
-    const key = `${product.id}:${recipient.id}`;
-    setUnsharingKeys((prev) => [...prev, key]);
-
-    try {
-      await unshareProduct(product.id, recipient.id);
-      queryClient.setQueriesData(
-        { queryKey: ["merchant-products-overview"] },
-        (overview) =>
-          overview
-            ? {
-                ...overview,
-                productsSharedByMe: overview.productsSharedByMe
-                  .map((item) =>
-                    item.id === product.id
-                      ? {
-                          ...item,
-                          sharedWith: (item.sharedWith || []).filter(
-                            (sharedUser) =>
-                              String(sharedUser.id) !== String(recipient.id),
-                          ),
-                        }
-                      : item,
-                  )
-                  .filter((item) => item.sharedWith?.length),
-              }
-            : overview,
-      );
-      setProductsSharedByMe((prev) =>
-        prev
-          .map((item) =>
-            item.id === product.id
-              ? {
-                  ...item,
-                  sharedWith: (item.sharedWith || []).filter(
-                    (sharedUser) =>
-                      String(sharedUser.id) !== String(recipient.id),
-                  ),
-                }
-              : item,
-          )
-          .filter((item) => item.sharedWith?.length),
-      );
-      setError(null);
-      showToast(
-        'Sharing "' +
-          (product.title || "Product") +
-          '" with ' +
-          recipient.username +
-          " was removed.",
-        "success",
-      );
-      await queryClient.invalidateQueries({
-        queryKey: ["merchant-products-overview"],
-      });
-    } catch (err) {
-      const message =
-        err?.response?.data?.message || "Could not remove product sharing.";
-      setError(message);
-      showToast(message, "error", 5000);
-    } finally {
-      setUnsharingKeys((prev) => prev.filter((item) => item !== key));
-    }
-  };
+  const {
+    handleDelete,
+    handleTogglePin,
+    handleShare,
+    handleUnshare,
+    isDeleting,
+  } = useProductListActions({
+    pendingDelete,
+    setPendingDelete,
+    setProducts,
+    setProductsSharedByMe,
+    setError,
+    pinningId,
+    setPinningId,
+    setSharedProducts,
+    shareTarget,
+    sharingId,
+    setSharingId,
+    setShareSuccessId,
+    products,
+    productsSharedByMe,
+    teamMembers,
+    setShareTarget,
+    setUnsharingKeys,
+    pinnedFirst,
+  });
 
   const renderTable = (items, mode = "owned") => (
     <ProductsTable
@@ -658,26 +293,7 @@ const ProductsList = () => {
         </Link>
       </div>
 
-      <div
-        className="ticketFilters storeSetupSegmented"
-        aria-label="Product view"
-      >
-        {TABS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            ref={(el) => {
-              tabRefs.current[key] = el;
-            }}
-            className={tab === key ? "isActive" : ""}
-            aria-pressed={tab === key}
-            onClick={() => setTab(key)}
-          >
-            <span className="storeSetupSegmentedIcon">{TAB_ICONS[key]}</span>
-            {label}
-          </button>
-        ))}
-      </div>
+      <ProductsListTabs tab={tab} setTab={setTab} tabRefs={tabRefs} />
 
       {(error || loadError) && (
         <Alert severity="error" sx={{ mb: 2 }}>

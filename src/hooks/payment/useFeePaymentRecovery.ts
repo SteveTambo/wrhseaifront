@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 import { readPaidPublicationFee } from "../../lib/paidPublicationFee";
-import useIntentPayment from "../useIntentPayment";
+import useIntentPayment from "./useIntentPayment";
 import type { FeePaymentStep, HeldFee } from "./feePaymentTypes";
 
 interface FeePaymentRecoveryOptions {

@@ -50,7 +50,7 @@ vi.mock("../../api/storeProfileApi", () => ({
   setMyStoreProfile: mocks.setMyStoreProfile,
   renewStorePublication: mocks.renewStorePublication,
 }));
-vi.mock("../../hooks/useIntentPayment", () => ({
+vi.mock("../../hooks/payment/useIntentPayment", () => ({
   default: () => ({ loading: false, error: null, payIntent: mocks.payIntent }),
 }));
 vi.mock("../../api/storeApi", () => ({

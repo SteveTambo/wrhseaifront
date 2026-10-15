@@ -28,7 +28,7 @@ vi.mock("../../../api/advertisingApi", () => ({
   createAdvertisingFeeIntent: mocks.createAdvertisingFeeIntent,
   submitAdSubmission: mocks.submitAdSubmission,
 }));
-vi.mock("../../../hooks/useIntentPayment", () => ({
+vi.mock("../../../hooks/payment/useIntentPayment", () => ({
   default: () => ({
     loading: false,
     error: null,

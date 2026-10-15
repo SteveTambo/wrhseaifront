@@ -67,7 +67,7 @@
   "src/hooks/useAppManifest.test.jsx": 1,
   "src/hooks/useAsyncAction.test.js": 1,
   "src/hooks/useDocumentMeta.js": 1,
-  "src/hooks/useDonationPayment.test.jsx": 1,
+  "src/hooks/payment/useDonationPayment.test.jsx": 1,
   "src/hooks/useFocusTrap.js": 1,
   "src/hooks/useHydratedAuth.test.jsx": 1,
   "src/hooks/useJsonLd.js": 1,

@@ -27,7 +27,7 @@ import {
 import useBackButton from "../../hooks/useBackButton";
 import { useSelector } from "react-redux";
 import { selectWalletAddress } from "../../redux/walletSlice";
-import useDonationPayment from "../../hooks/useDonationPayment";
+import useDonationPayment from "../../hooks/payment/useDonationPayment";
 import CartScanStep from "../Cart/CartScanStep";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import DonationDialog from "./DonationDialog";

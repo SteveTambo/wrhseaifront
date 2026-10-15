@@ -7,7 +7,7 @@ import type {
   HeldFee,
 } from "./feePaymentTypes";
 import useFeeScan from "../useFeeScan";
-import useIntentPayment from "../useIntentPayment";
+import useIntentPayment from "./useIntentPayment";
 import { savePaidPublicationFee } from "../../lib/paidPublicationFee";
 
 interface FeePaymentActionOptions {

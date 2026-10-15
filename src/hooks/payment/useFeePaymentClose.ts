@@ -6,7 +6,7 @@ import type {
   HeldFee,
 } from "./feePaymentTypes";
 import type useFeeScan from "../useFeeScan";
-import type useIntentPayment from "../useIntentPayment";
+import type useIntentPayment from "./useIntentPayment";
 
 interface FeePaymentCloseOptions {
   open: boolean;

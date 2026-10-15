@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import StorePublicationPaymentDialog from "./StorePublicationPaymentDialog";
 import walletReducer from "../../redux/walletSlice";
 
-vi.mock("../../hooks/useIntentPayment", () => ({
+vi.mock("../../hooks/payment/useIntentPayment", () => ({
   default: () => ({ loading: false, error: null, payIntent: vi.fn() }),
 }));
 

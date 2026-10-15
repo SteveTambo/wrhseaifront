@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../../api/advertisingApi", () => ({
   createAdvertisingFeeIntent: mocks.createIntent,
 }));
-vi.mock("../../../hooks/useIntentPayment", () => ({
+vi.mock("../../../hooks/payment/useIntentPayment", () => ({
   default: () => ({
     loading: false,
     error: null,

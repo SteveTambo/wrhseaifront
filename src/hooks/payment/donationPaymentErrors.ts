@@ -1,0 +1,64 @@
+import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import { asPaymentError } from "../../lib/paymentTypes";
+import { clearPendingPayment } from "../../lib/pendingPayment";
+import { isIntentUnpaid } from "../../lib/intentUnpaid";
+import { walletPaymentFailureMessage } from "./walletPaymentErrors";
+
+type Context = {
+  signatureToVerify: string | null;
+  attemptedIntentId: string | null;
+  registrationRefused: boolean;
+};
+type Dependencies = {
+  owner?: string;
+  setIntentId: Dispatch<SetStateAction<string | null>>;
+  idempotencyKeyRef: MutableRefObject<string | null>;
+  checkoutTokenRef: MutableRefObject<string | null>;
+  intentFingerprintRef: MutableRefObject<string | null>;
+  builtTransactionRef: MutableRefObject<unknown | null>;
+  showError: (message: string) => void;
+};
+
+export async function handleDonationPaymentError(
+  caughtError: unknown,
+  context: Context,
+  dependencies: Dependencies,
+): Promise<void> {
+  const error = asPaymentError(caughtError);
+  console.error("Donation payment error:", {
+    status: error.response?.status,
+    code: error.code,
+  });
+  if (context.signatureToVerify) {
+    dependencies.showError(
+      "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+    );
+    return;
+  }
+  if (
+    context.registrationRefused &&
+    context.attemptedIntentId &&
+    (await isIntentUnpaid(context.attemptedIntentId))
+  ) {
+    dependencies.setIntentId(null);
+    dependencies.idempotencyKeyRef.current = null;
+    dependencies.checkoutTokenRef.current = null;
+    dependencies.intentFingerprintRef.current = null;
+    dependencies.builtTransactionRef.current = null;
+    dependencies.showError(
+      "That payment attempt expired. Press Pay again to start a fresh one.",
+    );
+    return;
+  }
+
+  const walletFailure = walletPaymentFailureMessage(error);
+  if (error.code === "SOLANA_TRANSACTION_FAILED") {
+    clearPendingPayment("donation");
+  }
+  dependencies.showError(
+    walletFailure ||
+      error.response?.data?.message ||
+      error.response?.data?.error?.message ||
+      "Payment failed. Please try again.",
+  );
+}

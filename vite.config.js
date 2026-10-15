@@ -348,7 +348,7 @@ export default defineConfig((configEnv) => {
           // Code that moves money or decides who is signed in. A regression
           // here costs more than anywhere else, so these get their own bars
           // instead of sharing the repo-wide floor. Measured as one group each.
-          "src/hooks/{usePaymentFlow,useIntentPayment,useDonationPayment,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
+          "src/hooks/{usePaymentFlow,useFeeScan,usePendingPaymentRecovery,useEvmPaymentFlow}.*":
             { statements: 79, branches: 74, functions: 81, lines: 80 },
           // Checkout's extracted modules remain part of the same money-path
           // gate instead of falling out of coverage when the hook was split.

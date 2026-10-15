@@ -1,0 +1,30 @@
+import { asPaymentError } from "../../lib/paymentTypes";
+import {
+  clearStoredWallet,
+  ensureConnected,
+  getStoredWalletId,
+} from "../../walletProviders";
+
+/** Connect the selected wallet, clearing stale provider preferences on failure. */
+export async function connectPaymentWallet(walletAddress: string) {
+  const walletId = getStoredWalletId();
+  if (!walletId) return null;
+  try {
+    return await ensureConnected(walletId, walletAddress);
+  } catch (caughtError) {
+    const error = asPaymentError(caughtError);
+    if (
+      error.message === "wallet_account_mismatch" ||
+      error.message === "wallet_not_installed"
+    ) {
+      clearStoredWallet();
+    }
+    throw error;
+  }
+}
+
+export function walletConnectionFailureMessage(caughtError: unknown): string {
+  return asPaymentError(caughtError).message === "wallet_account_mismatch"
+    ? "Your wallet's active account has changed. Please reconnect and try again."
+    : "Please connect your wallet first.";
+}

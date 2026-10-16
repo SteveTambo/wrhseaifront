@@ -28,7 +28,7 @@ export const AREA_SCENES = {
   // Red velvet curtains and a film strip; the ledge is a stage lip with
   // footlights.
   cinema: scene(
-    "cinema",
+    "cinema-graffiti",
     [
       "#12040a",
       "#1c050c",
@@ -47,7 +47,7 @@ export const AREA_SCENES = {
   ),
   // Mirror-bulb vanity wall over a rose-marble counter.
   beauty: scene(
-    "beauty",
+    "beauty-graffiti",
     [
       "#240c1b",
       "#33102a",
@@ -78,7 +78,7 @@ export const AREA_SCENES = {
   ]),
   // Pegboard with hooks and merch, plywood shelf.
   merchandise: scene(
-    "merchandise",
+    "merchandise-graffiti",
     [
       "#0f1f22",
       "#16292d",
@@ -97,7 +97,7 @@ export const AREA_SCENES = {
   ),
   // Jewellery case: velvet navy, hanging chains and gems, gold-trimmed glass.
   accessories: scene(
-    "accessories",
+    "accessories-graffiti",
     [
       "#080d1e",
       "#0e1630",
@@ -116,7 +116,7 @@ export const AREA_SCENES = {
   ),
   // Market stall: striped awning over tiled wall, butcher-block counter.
   food: scene(
-    "food",
+    "food-graffiti",
     [
       "#1d0f08",
       "#2a160c",
@@ -135,7 +135,7 @@ export const AREA_SCENES = {
   ),
   // Concert stage: truss, spotlights and beams, LED-lit stage edge.
   events: scene(
-    "events",
+    "events-graffiti",
     [
       "#0b0710",
       "#150a1a",

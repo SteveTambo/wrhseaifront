@@ -22,31 +22,15 @@ import {
   saveStoreProfileAreas,
   submitStoreProfile,
 } from "./storeProfileActions";
+import {
+  formatFeeDate,
+  isUnchangedLegacyLocation,
+  RENEWAL_WINDOW_MS,
+} from "./storeProfileHelpers";
 import "../../components/ReportModal/ReportModal.scss";
-
-// A public store can pay for its next year this long before the current one
-// ends. Mirrors wrhseapi's PUBLICATION_RENEWAL_WINDOW_DAYS.
-const RENEWAL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
-
-const formatFeeDate = (value) =>
-  new Date(value).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 
 // For the "upload not configured" warning.
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
-
-function isUnchangedLegacyLocation(store, form) {
-  return Boolean(
-    store?.locationCountry &&
-    store.locationCountry === form.locationCountry &&
-    store.locationCity === form.locationCity.trim() &&
-    !store.locationRegion &&
-    !form.locationRegion,
-  );
-}
 
 // The store's marketplace profile: areas, name, description, logo and
 // banner. onSaved(store) lets the setup wizard advance without refetching;

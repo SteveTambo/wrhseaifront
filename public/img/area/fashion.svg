@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300"><rect y="36" width="240" height="3" fill="#b9bcc4" opacity=".7"/><g fill="none" stroke="#b9bcc4" stroke-opacity=".7" stroke-width="2"><path d="M40 38v-7a4 4 0 1 1 4 4M120 38v-7a4 4 0 1 1 4 4M200 38v-7a4 4 0 1 1 4 4"/><path d="M40 38l-22 14h44zM120 38l-22 14h44zM200 38l-22 14h44z"/></g><path d="M22 52h36l8 110H14z" fill="#8a3b4a" opacity=".75"/><path d="M100 52h40l-4 40 14 80H90l14-80z" fill="#3f5a78" opacity=".75"/><path d="M180 52h40l12 70-10 4-4 40h-36l-4-40-10-4z" fill="#c9b27a" opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#10121b"/>
+      <stop offset=".63" stop-color="#20202c"/>
+      <stop offset="1" stop-color="#11131c"/>
+    </linearGradient>
+    <linearGradient id="paint" x2="1" y2="1">
+      <stop stop-color="#fc4d78"/>
+      <stop offset=".52" stop-color="#ff9e48"/>
+      <stop offset="1" stop-color="#d9ef68"/>
+    </linearGradient>
+    <pattern id="brick" width="96" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 47.5h96M48 0v24M0 24h96M20 24v24" fill="none" stroke="#afb4c8" stroke-opacity=".09" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-.3" y="-.3" width="1.6" height="1.6">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="640" height="300" fill="url(#wall)"/>
+  <rect width="640" height="300" fill="url(#brick)"/>
+
+  <!-- Oversized layered spray-paint marks, kept abstract so the wall tiles cleanly. -->
+  <path d="M-30 126 40 73l43 33 58-66 48 70 68-31 51 50-61 47-51-25-58 67-48-51-60 31-47-34z" fill="#e73c70" opacity=".76"/>
+  <path d="m-7 111 66-45 43 38 57-66 47 65 59-25 42 39-55 34-48-22-56 65-45-47-55 30-45-31z" fill="none" stroke="#ffd15e" stroke-width="5" stroke-linejoin="round" opacity=".9"/>
+  <path d="m334 63 49 30 50-45 37 43 55-22 48 41 48-31v91l-54 28-52-33-50 38-43-40-55 13-37-51z" fill="#433bb2" opacity=".74"/>
+  <path d="m350 80 39 24 44-39 39 45 52-20 48 39 48-29" fill="none" stroke="#49d8d0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".93"/>
+
+  <!-- Fashion silhouettes worked into the mural. -->
+  <g opacity=".9" stroke="#f4e8df" stroke-width="3" stroke-linejoin="round">
+    <path d="m269 74 22 12 22-12 19 22-13 12-10-9v56h-36V99l-10 9-13-12z" fill="#e9b54c"/>
+    <path d="m484 179 18-9 19 9 15 20-11 8-8-8v51h-30v-51l-8 8-11-8z" fill="#40b7b1"/>
+  </g>
+  <path d="M278 155h42M487 250h37" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
+
+  <!-- Fine spray flecks and paint drips add a hand-painted street texture. -->
+  <g fill="url(#paint)" filter="url(#glow)" opacity=".95">
+    <circle cx="92" cy="180" r="4"/><circle cx="113" cy="196" r="2"/><circle cx="197" cy="60" r="3"/>
+    <circle cx="367" cy="194" r="3"/><circle cx="425" cy="64" r="2"/><circle cx="590" cy="180" r="4"/>
+    <circle cx="563" cy="68" r="3"/><circle cx="236" cy="194" r="2"/>
+  </g>
+  <path d="M72 153v27m10-20v39m452-35v29m11-17v36" stroke="#ff6688" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+  <path d="M0 0h640v300H0z" fill="none" stroke="#080a11" stroke-opacity=".44" stroke-width="18"/>
+</svg>

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { http } from "../api/httpClient";
+
 import {
   evmIntentSchema,
   getEvmCheckoutStatus,
   type EvmIntent,
 } from "../api/multichainApi";
-import { recordOrder } from "../api/storeApi";
-import { resetCart, repriceCart } from "../redux/cartReducer";
+import { repriceCart } from "../redux/cartReducer";
 import { readPendingPayment } from "../lib/pendingPayment";
 import {
   clearEvmAttempt,
@@ -18,48 +18,20 @@ import {
 import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
 import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
 import { readCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
+import {
+  isAbandonableEvmAttempt,
+  recoverEvmPayment,
+} from "./evmPaymentRecovery";
+import {
+  evmPaymentStage,
+  messageFor,
+  type Completed,
+  type PaymentStage,
+  type Product,
+} from "./evmPaymentModel";
 
-type Product = {
-  id: string | number;
-  quantity: number;
-  price: number;
-  admissionKind?: string | null;
-  seatIds?: string[];
-};
-
-export type Completed = {
-  intentId: string;
-  orderId: string;
-  checkoutToken: string;
-  date: Date;
-  paymentMethod: "USDC";
-  paymentChain: string;
-  txSignature: string;
-  walletAddress: string;
-  customer: Record<string, unknown>;
-  items: EvmIntent["catalogItems"];
-  totals: { subtotal: number; vat: number; fee: number; total: number };
-  tickets?: unknown[];
-  collectionCode?: string | null;
-  store?: unknown;
-};
-const messageFor = (error: unknown) =>
-  error instanceof Error
-    ? error.message
-    : "Payment could not be checked. Retain the current attempt and retry.";
-
-/**
- * The same four progress stages the Solana flow reports (see CartProcessingStep), so an EVM
- * payment shows the same animated screen. The flow's own wording is kept as the detail line.
- */
-export type PaymentStage = "preparing" | "wallet" | "confirming" | "verifying";
-export function evmPaymentStage(text: string | null): PaymentStage | null {
-  if (!text) return null;
-  if (/^Confirm payment/i.test(text)) return "wallet";
-  if (/^Waiting for payment/i.test(text)) return "confirming";
-  if (/^Checking (payment|whether)/i.test(text)) return "verifying";
-  return "preparing";
-}
+export { evmPaymentStage };
+export type { Completed, PaymentStage };
 
 export default function useEvmPaymentFlow() {
   const dispatch = useDispatch();
@@ -72,100 +44,16 @@ export default function useEvmPaymentFlow() {
   const [orderRecordFailed, setOrderRecordFailed] = useState(false);
   const busy = useRef(false);
   const recover = useCallback(
-    async (
-      attempt: EvmAttempt,
-    ): Promise<"completed" | "expired" | "pending" | "rejected"> => {
-      // Lost creation responses retry the SAME server attempt, even after a reload.
-      if (attempt.unreadable)
-        throw new Error(
-          "Your saved payment could not be read. Restore browser storage or contact support before paying again.",
-        );
-      if (!attempt.intent) {
-        let data;
-        try {
-          ({ data } = await http.post("/webthree/create-payment-intent", {
-            ...attempt.request,
-            idempotencyKey: attempt.key,
-            // A replacement whose first request never got an answer must keep saying what it
-            // replaces, or the engine refuses every retry while the old quote is still open.
-            ...(attempt.replaces
-              ? { replacesAttemptKey: attempt.replaces }
-              : {}),
-          }));
-        } catch (error) {
-          if (!isUnstartedCheckoutRejection(error)) throw error;
-          clearEvmAttempt();
-          setQuote(null);
-          setError(messageFor(error));
-          return "rejected";
-        }
-        attempt.intent = evmIntentSchema.parse(data);
-        saveEvmAttempt(attempt);
-      }
-      const intent = attempt.intent;
-      setQuote(intent.breakdown);
-      const result = await getEvmCheckoutStatus(intent, attempt.signature);
-      if (
-        result.success === true &&
-        result.status === "completed" &&
-        result.signature
-      ) {
-        setRecordingOrder(true);
-        setOrderRecordFailed(false);
-        try {
-          const saved = await recordOrder({
-            checkoutToken: intent.checkoutToken,
-            externalOrderId: intent.intentId,
-            productIds: intent.catalogItems.map((item) => item.productId),
-            items: intent.catalogItems,
-            paymentMethod: "USDC",
-          });
-          const receipt: Completed = {
-            intentId: intent.intentId,
-            orderId: intent.intentId,
-            checkoutToken: intent.checkoutToken,
-            date: new Date(),
-            paymentMethod: "USDC",
-            paymentChain: intent.chain,
-            txSignature: result.signature,
-            walletAddress: result.walletAddress,
-            customer: attempt.request.customer as Record<string, unknown>,
-            items: intent.catalogItems,
-            totals: {
-              subtotal: intent.breakdown.netAmount,
-              vat: intent.breakdown.vatAmount,
-              fee: intent.breakdown.transactionFee,
-              total: intent.breakdown.total,
-            },
-            ...saved,
-          };
-          clearEvmAttempt();
-          setCompletedOrder(receipt);
-          dispatch(resetCart());
-          setStage(null);
-          setError(null);
-          return "completed";
-        } catch (error) {
-          setOrderRecordFailed(true);
-          throw error;
-        } finally {
-          setRecordingOrder(false);
-        }
-      }
-      if (
-        result.status === "refunded" ||
-        (result.safeToReplace === true && result.status === "expired")
-      ) {
-        clearEvmAttempt();
-        setQuote(null);
-        return "expired";
-      }
-      if (result.status === "underpaid")
-        throw new Error(
-          "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds.",
-        );
-      return "pending";
-    },
+    (attempt: EvmAttempt) =>
+      recoverEvmPayment(attempt, {
+        dispatch,
+        setRecordingOrder,
+        setOrderRecordFailed,
+        setQuote,
+        setError,
+        setCompletedOrder,
+        setStage,
+      }),
     [dispatch],
   );
 
@@ -175,24 +63,6 @@ export default function useEvmPaymentFlow() {
     !attempt.signature &&
     !attempt.batch &&
     !Object.keys(attempt.sent || {}).length;
-
-  /** An attempt that has run out of time, with nothing sent from here and nothing paid on chain. */
-  const abandonable = async (attempt: EvmAttempt) => {
-    if (
-      !attempt.intent ||
-      Date.parse(attempt.intent.expiresAt) > Date.now() ||
-      attempt.signature ||
-      attempt.batch ||
-      Object.keys(attempt.sent || {}).length
-    )
-      return false;
-    try {
-      const progress = await getEvmCheckoutStatus(attempt.intent);
-      return !progress.legs?.some((leg) => leg.paid);
-    } catch {
-      return false;
-    }
-  };
 
   const checkBeforeSwitch = async () => {
     if (busy.current) return false;
@@ -306,7 +176,7 @@ export default function useEvmPaymentFlow() {
         const state = await recover(attempt);
         if (state === "completed") return;
         if (state === "expired" || state === "rejected") attempt = null;
-        else if (await abandonable(attempt)) {
+        else if (await isAbandonableEvmAttempt(attempt)) {
           // Past its time, and this browser never sent anything for it: nothing can be
           // in flight, so start a fresh quote instead of leaving the buyer stuck. The
           // engine retires the old unpaid intent when the new one is created.

@@ -1,0 +1,147 @@
+import { http } from "../api/httpClient";
+import {
+  evmIntentSchema,
+  getEvmCheckoutStatus,
+  type EvmIntent,
+} from "../api/multichainApi";
+import { recordOrder } from "../api/storeApi";
+import { resetCart } from "../redux/cartReducer";
+import {
+  clearEvmAttempt,
+  saveEvmAttempt,
+  type EvmAttempt,
+} from "../lib/evmPending";
+import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
+import type { Completed } from "./evmPaymentModel";
+import type { Dispatch, UnknownAction } from "redux";
+
+type RecoveryState = "completed" | "expired" | "pending" | "rejected";
+export const isAbandonableEvmAttempt = async (attempt: EvmAttempt) => {
+  if (
+    !attempt.intent ||
+    Date.parse(attempt.intent.expiresAt) > Date.now() ||
+    attempt.signature ||
+    attempt.batch ||
+    Object.keys(attempt.sent || {}).length
+  )
+    return false;
+  try {
+    const progress = await getEvmCheckoutStatus(attempt.intent);
+    return !progress.legs?.some((leg) => leg.paid);
+  } catch {
+    return false;
+  }
+};
+
+type RecoverySetters = {
+  dispatch: Dispatch<UnknownAction>;
+  setRecordingOrder: (value: boolean) => void;
+  setOrderRecordFailed: (value: boolean) => void;
+  setQuote: (value: EvmIntent["breakdown"] | null) => void;
+  setError: (value: string | null) => void;
+  setCompletedOrder: (value: Completed | null) => void;
+  setStage: (value: string | null) => void;
+};
+
+export const recoverEvmPayment = async (
+  attempt: EvmAttempt,
+  {
+    dispatch,
+    setRecordingOrder,
+    setOrderRecordFailed,
+    setQuote,
+    setError,
+    setCompletedOrder,
+    setStage,
+  }: RecoverySetters,
+): Promise<RecoveryState> => {
+  if (attempt.unreadable)
+    throw new Error(
+      "Your saved payment could not be read. Restore browser storage or contact support before paying again.",
+    );
+  if (!attempt.intent) {
+    let data;
+    try {
+      ({ data } = await http.post("/webthree/create-payment-intent", {
+        ...attempt.request,
+        idempotencyKey: attempt.key,
+        ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
+      }));
+    } catch (error) {
+      if (!isUnstartedCheckoutRejection(error)) throw error;
+      clearEvmAttempt();
+      setQuote(null);
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Payment could not be checked. Retain the current attempt and retry.",
+      );
+      return "rejected";
+    }
+    attempt.intent = evmIntentSchema.parse(data);
+    saveEvmAttempt(attempt);
+  }
+  const intent = attempt.intent;
+  setQuote(intent.breakdown);
+  const result = await getEvmCheckoutStatus(intent, attempt.signature);
+  if (
+    result.success === true &&
+    result.status === "completed" &&
+    result.signature
+  ) {
+    setRecordingOrder(true);
+    setOrderRecordFailed(false);
+    try {
+      const saved = await recordOrder({
+        checkoutToken: intent.checkoutToken,
+        externalOrderId: intent.intentId,
+        productIds: intent.catalogItems.map((item) => item.productId),
+        items: intent.catalogItems,
+        paymentMethod: "USDC",
+      });
+      const receipt: Completed = {
+        intentId: intent.intentId,
+        orderId: intent.intentId,
+        checkoutToken: intent.checkoutToken,
+        date: new Date(),
+        paymentMethod: "USDC",
+        paymentChain: intent.chain,
+        txSignature: result.signature,
+        walletAddress: result.walletAddress,
+        customer: attempt.request.customer as Record<string, unknown>,
+        items: intent.catalogItems,
+        totals: {
+          subtotal: intent.breakdown.netAmount,
+          vat: intent.breakdown.vatAmount,
+          fee: intent.breakdown.transactionFee,
+          total: intent.breakdown.total,
+        },
+        ...saved,
+      };
+      clearEvmAttempt();
+      setCompletedOrder(receipt);
+      dispatch(resetCart());
+      setStage(null);
+      setError(null);
+      return "completed";
+    } catch (error) {
+      setOrderRecordFailed(true);
+      throw error;
+    } finally {
+      setRecordingOrder(false);
+    }
+  }
+  if (
+    result.status === "refunded" ||
+    (result.safeToReplace === true && result.status === "expired")
+  ) {
+    clearEvmAttempt();
+    setQuote(null);
+    return "expired";
+  }
+  if (result.status === "underpaid")
+    throw new Error(
+      "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds.",
+    );
+  return "pending";
+};

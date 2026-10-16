@@ -11,7 +11,9 @@
  */
 const scene = (name, colors, ledge) => ({
   "--area-scene": `url(/img/area/${name}.svg)`,
-  "--area-scene-size": "auto 100%",
+  // Each panorama fills the strip once, preventing clipped graffiti from
+  // restarting mid-mural as a repeated tile.
+  "--area-scene-size": "100% 100%",
   "--color-shelf-wall": colors[0],
   "--color-shelf-wall-deep": colors[1],
   "--color-shelf-wall-wash": colors[2],

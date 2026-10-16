@@ -21,6 +21,8 @@ import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
+import { groupStoreCategories } from "../../lib/storeCategories";
+import { getAreaCategoryFilter } from "./areaCategoryFilters";
 import { AREA_SCENES } from "./areaScenes";
 
 // Roughly a few store cards per click.
@@ -118,6 +120,7 @@ const Area = () => {
       fetchCatalog("/categories", { areaSlug: slug, sort: "title:asc" }),
     retry: false,
   });
+  const visibleCategories = groupStoreCategories(categoriesQuery.data);
   const subCategoriesQuery = useQuery({
     queryKey: ["subCategories", { areaSlug: slug }],
     queryFn: () =>
@@ -128,7 +131,7 @@ const Area = () => {
   const productParams = {
     areaSlug: slug,
     buyerCountry,
-    ...(activeCategoryId !== null && { categoryIds: activeCategoryId }),
+    ...getAreaCategoryFilter(visibleCategories, activeCategoryId),
     ...(selectedSubCats.length > 0 && {
       subCategoryIds: selectedSubCats.join(","),
     }),
@@ -158,7 +161,6 @@ const Area = () => {
     retry: false,
   });
   const productsUpdating = productsQuery.isPlaceholderData;
-  const categories = categoriesQuery.data;
   const subCategories = subCategoriesQuery.data;
   const products = productsQuery.data?.pages.flat();
   const productsLoading = productsQuery.isPending;
@@ -260,8 +262,8 @@ const Area = () => {
 
       <CategoryCarousel
         variant="area"
-        categories={categories}
-        loading={categories === undefined && !categoriesQuery.isError}
+        categories={visibleCategories}
+        loading={categoriesQuery.data === undefined && !categoriesQuery.isError}
         activeId={activeCategoryId}
         onSelect={setActiveCategoryId}
       />

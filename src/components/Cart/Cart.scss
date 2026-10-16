@@ -291,6 +291,9 @@
     margin-bottom: 18px;
 
     h2 {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       color: var(--color-ink);
       font-family: "08 Underground", sans-serif;
       font-weight: 400;
@@ -298,6 +301,46 @@
       letter-spacing: 0.04em;
       text-transform: lowercase;
       margin: 0;
+    }
+
+    .cartHeaderCount {
+      position: relative;
+      display: inline-grid;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 7px;
+      place-items: center;
+      border: 2px solid var(--color-paper);
+      border-radius: 11px 10px 11px 4px;
+      background: linear-gradient(
+        135deg,
+        var(--color-accent) 0%,
+        var(--color-accent) 55%,
+        var(--color-brand-orange) 100%
+      );
+      box-shadow:
+        0 0 0 1px var(--color-accent),
+        0 4px 10px var(--color-accent-soft);
+      color: var(--color-paper);
+      font-family: "08 Underground", sans-serif;
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: 0;
+      text-align: center;
+      text-transform: none;
+      transform: rotate(-5deg);
+
+      &::after {
+        position: absolute;
+        top: -8px;
+        right: -7px;
+        color: var(--color-brand-orange);
+        content: "✦";
+        font-family: sans-serif;
+        font-size: 12px;
+        line-height: 1;
+        text-shadow: 0 1px 0 var(--color-paper);
+      }
     }
 
     .cartClose {

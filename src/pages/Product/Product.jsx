@@ -13,6 +13,8 @@ import SeatPicker from "../../components/SeatPicker/SeatPicker";
 import { isValidSeating } from "../../lib/cinemaSeats";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import { useParams, Link, useSearchParams } from "react-router-dom";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import ProductHeroImage from "../../components/ProductHeroImage/ProductHeroImage";
 import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, resetCart } from "../../redux/cartReducer";
@@ -31,7 +33,6 @@ import {
 } from "../../api/marketplaceApi";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import "../../components/ReportModal/ReportModal.scss";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { productDescription } from "../../lib/seoText";
 import useJsonLd from "../../hooks/useJsonLd";
@@ -424,13 +425,7 @@ const Product = () => {
 
               <div className="mainImg">
                 {/* Main image loads eagerly; thumbnails are lazy. */}
-                <img
-                  src={cloudinaryUrl(
-                    data?.[selectedImg] || data?.img || "",
-                    1000,
-                  )}
-                  alt={data?.title || ""}
-                />
+                <ProductHeroImage data={data} selectedImg={selectedImg} />
               </div>
             </div>
 

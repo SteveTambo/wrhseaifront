@@ -76,6 +76,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/profile"
                   onClick={closeMobileMenu}
+                  viewTransition
                 >
                   Settings
                 </Link>
@@ -83,6 +84,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/payments"
                   onClick={closeMobileMenu}
+                  viewTransition
                 >
                   Payments
                 </Link>
@@ -90,6 +92,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/store"
                   onClick={closeMobileMenu}
+                  viewTransition
                 >
                   My Profile
                 </Link>
@@ -103,10 +106,20 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
               </>
             ) : (
               <>
-                <Link className="link" to="/login" onClick={closeMobileMenu}>
+                <Link
+                  className="link"
+                  to="/login"
+                  onClick={closeMobileMenu}
+                  viewTransition
+                >
                   Log in
                 </Link>
-                <Link className="link" to="/signup" onClick={closeMobileMenu}>
+                <Link
+                  className="link"
+                  to="/signup"
+                  onClick={closeMobileMenu}
+                  viewTransition
+                >
                   Sign up
                 </Link>
               </>
@@ -148,6 +161,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                     to={link.to}
                     aria-current={active ? "page" : undefined}
                     onClick={closeMobileMenu}
+                    viewTransition
                   >
                     {link.label}
                   </Link>

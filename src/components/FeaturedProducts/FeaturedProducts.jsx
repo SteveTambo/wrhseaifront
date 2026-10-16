@@ -16,6 +16,28 @@ import { Link } from "react-router-dom";
 // scroller at desktop width so the row doesn't look truncated.
 const PLACEHOLDER_COUNT = 4;
 
+const FeaturedProductCards = ({ items }) =>
+  items?.map((item, index) => (
+    <Card item={item} key={item.id} priority={index < 2} />
+  ));
+
+const FeaturedProductsContent = ({ loading, isEmpty, data, title, query }) => {
+  if (loading)
+    return Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
+      <CardSkeleton key={index} />
+    ));
+  if (isEmpty)
+    return Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
+      <CardPlaceholder
+        key={index}
+        index={index}
+        category={title}
+        theme={query.areaSlug}
+      />
+    ));
+  return <FeaturedProductCards items={data} />;
+};
+
 // A homepage product row as a swipeable carousel. `query` goes straight
 // to /products (e.g. { type: "featured" } or { eventStage: "any" }).
 //
@@ -138,7 +160,7 @@ const FeaturedProducts = ({
         </div>
         <p>{description}</p>
         {browseHref && (
-          <Link className="featuredBrowse" to={browseHref}>
+          <Link className="featuredBrowse" to={browseHref} viewTransition>
             {browseLabel || `Explore ${title}`}{" "}
             <span aria-hidden="true">↗</span>
           </Link>
@@ -176,20 +198,13 @@ const FeaturedProducts = ({
           className={`bottom${scrollable ? " bottomScrollable" : ""}`}
           ref={scrollerRef}
         >
-          {loading
-            ? Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
-                <CardSkeleton key={i} />
-              ))
-            : isEmpty
-              ? Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
-                  <CardPlaceholder
-                    key={i}
-                    index={i}
-                    category={title}
-                    theme={query.areaSlug}
-                  />
-                ))
-              : data?.map((item) => <Card item={item} key={item.id} />)}
+          <FeaturedProductsContent
+            loading={loading}
+            isEmpty={isEmpty}
+            data={data}
+            title={title}
+            query={query}
+          />
         </div>
       )}
     </div>

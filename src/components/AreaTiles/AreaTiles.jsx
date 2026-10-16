@@ -24,7 +24,12 @@ const AreaTiles = () => {
   return (
     <div className="areaTiles">
       {tileAreas.map((area) => (
-        <Link className="areaTile" to={`/area/${area.slug}`} key={area.id}>
+        <Link
+          className="areaTile"
+          to={`/area/${area.slug}`}
+          key={area.id}
+          viewTransition
+        >
           {/* Below the hero, so no need to load these on first paint. */}
           {area.imageUrl && (
             <img

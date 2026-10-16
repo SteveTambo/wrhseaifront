@@ -17,7 +17,7 @@ import {
 } from "../../api/marketplaceApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { cachedCountry, detectCountry } from "../../lib/detectCountry";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import Donate from "../../components/Donate/Donate";
@@ -257,8 +257,12 @@ const Store = () => {
           <img
             className="storeBannerImage"
             src={cloudinaryUrl(store.bannerUrl, 1600)}
+            srcSet={cloudinarySrcSet(store.bannerUrl, [800, 1200, 1600])}
+            sizes="100vw"
             alt=""
             aria-hidden="true"
+            fetchPriority="high"
+            decoding="async"
           />
         )}
         <div className="storeBannerContent">

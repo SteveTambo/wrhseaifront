@@ -9,7 +9,7 @@
   "src/hooks/useEvmPaymentFlow.ts": 501,
   "src/hooks/usePaymentFlow.test.jsx": 1327,
   "src/lib/evmWallet.ts": 553,
-  "src/pages/Product/Product.jsx": 631,
+  "src/pages/Product/Product.jsx": 626,
   "src/pages/Product/Product.test.jsx": 689,
   "src/pages/Profile/Advertising/AdvertisingTab.test.jsx": 403,
   "src/pages/Profile/Profile.jsx": 609,

@@ -250,3 +250,37 @@ img {
 .routeView:focus {
   outline: none;
 }
+
+// Native snapshots keep fixed controls in place while route content changes.
+// React Router opts into this for the main shopping and navigation links.
+::view-transition-old(root) {
+  animation: routeSnapshotExit 180ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: routeSnapshotEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes routeSnapshotExit {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes routeSnapshotEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms;
+  }
+}

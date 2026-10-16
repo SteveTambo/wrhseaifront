@@ -31,6 +31,7 @@ function MenuLinks({
             className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
+            viewTransition
           >
             {label}
           </Link>
@@ -41,6 +42,7 @@ function MenuLinks({
           to="/contact"
           className="areasMenuLink navInfoContact"
           onClick={onNavigate}
+          viewTransition
         >
           Contact
         </Link>
@@ -183,7 +185,7 @@ export default function DesktopNavLinks({
         )}
       </div>
       <div className="item navContactItem">
-        <Link className="link" to="/contact">
+        <Link className="link" to="/contact" viewTransition>
           Contact
         </Link>
       </div>

@@ -102,5 +102,15 @@ describe("CategoryCarousel", () => {
     expect(earringsImage.getAttribute("src")).toContain(
       "merchant-earrings.jpg",
     );
+    expect(
+      screen
+        .getByRole("button", { name: "Beaded Necklaces" })
+        .querySelector(".categoryTileBrand"),
+    ).toHaveTextContent("WRHSE");
+    expect(
+      screen
+        .getByRole("button", { name: "Earrings" })
+        .querySelector(".categoryTileBrand"),
+    ).toBeNull();
   });
 });

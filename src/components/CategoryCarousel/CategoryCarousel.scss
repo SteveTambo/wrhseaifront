@@ -172,6 +172,23 @@
     transition: transform 0.25s ease;
   }
 
+  .categoryTileBrand {
+    position: absolute;
+    z-index: 1;
+    top: 7px;
+    left: 7px;
+    padding: 3px 5px;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 26%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    color: var(--color-paper);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.13em;
+    pointer-events: none;
+  }
+
   .categoryTilePlaceholder {
     position: absolute;
     inset: 0;
@@ -237,7 +254,7 @@
 
   @media (hover: hover) {
     &:hover img {
-      transform: scale(1.06);
+      transform: scale(1.06) translateY(-1px);
     }
   }
 

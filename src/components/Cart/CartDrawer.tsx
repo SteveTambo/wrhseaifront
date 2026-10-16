@@ -39,7 +39,16 @@ export default function CartDrawer({
       >
         <div className="cartHeader">
           <h2 id="cart-title">
-            Your cart{!isEmpty && ` (${products.length})`}
+            Your cart
+            {!isEmpty && (
+              <span
+                className="cartHeaderCount"
+                role="img"
+                aria-label={`${products.length} ${products.length === 1 ? "item" : "items"} in cart`}
+              >
+                {products.length}
+              </span>
+            )}
           </h2>
           <button
             type="button"

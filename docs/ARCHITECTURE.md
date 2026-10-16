@@ -31,6 +31,14 @@ the screens and API behavior it describes. The illustrated workflow steps
 reuse the What is WRHSE reveal hook and provide complete text descriptions
 alongside the motion.
 
+The public What is WRHSE page composes intro, assistant, merchant and
+fulfilment sections from `WhatIsWrhseIntro.jsx`,
+`WhatIsWrhseAssistantSection.jsx`, `WhatIsWrhseMerchantSections.jsx` and
+`WhatIsWrhseFulfillmentSections.jsx`. Its SVG illustrations and copy are split
+by discovery, ticketing, order handoff and home-screen topics. What is IVANA
+keeps settlement, key setup and scan illustrations in separate modules;
+`IvanaGraphics.jsx` remains the stable barrel imported by the page.
+
 Ticket filtering and ticket actions are separate hooks. Product editing keeps
 draft state and creation idempotency isolated; submission validation and
 payload construction are pure helpers. Product list actions stay separate from
@@ -39,6 +47,18 @@ publication callbacks are isolated in `storeProfileActions.js`, with their
 dependencies passed from the page. Messaging separates its conversation actions,
 thread, list, composer, and shared primitives so message polling and send
 recovery remain visible and testable.
+
+The product route composes `ProductPageView` with gallery, details, purchase
+controls and overlay presentation from `ProductPageSections.tsx`; route query,
+cart and display state remain in the route and its focused hooks.
+
+Store categories keep area grouping and the add/image-edit drafts in
+`useCategoryEntityDraft.js`; `CategoryEntitySection.jsx` composes the header,
+area-aware collection, item rows, and creation form. Orders keep query and
+collection behavior in `useOrdersPageData` and `OrdersList.jsx`, while
+`OrdersListControls`, `OrdersTable`, and `OrdersCollectionPanel` own their
+respective presentation. Preserve the collection response handling and refresh
+behavior when changing those boundaries.
 
 ## Navbar and server rendering
 

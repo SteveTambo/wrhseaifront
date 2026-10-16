@@ -71,12 +71,12 @@ vi.mock("../../lib/money", () => ({
 
 vi.mock("../../lib/cloudinaryImage", () => ({
   cloudinaryUrl: (url, width) => `cloudinary:${url}:${width}`,
+  cloudinarySrcSet: (url, widths) =>
+    widths.map((width) => `cloudinary:${url}:${width}w`).join(", "),
 }));
-
 vi.mock("../../hooks/useDocumentMeta", () => ({
   default: (...args) => mocks.useDocumentMeta(...args),
 }));
-
 vi.mock("../../hooks/useJsonLd", () => ({
   default: (...args) => mocks.useJsonLd(...args),
 }));

@@ -1,0 +1,120 @@
+import React from "react";
+import { CircularProgress, TextField } from "@mui/material";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import CategoryImageEditor from "./CategoryImageEditor";
+
+/** @typedef {{id: string | number, title: string, img?: string, areaId: number}} EntityItem */
+/** @typedef {{id: number, name: string}} StoreArea */
+/** @param {{item: EntityItem, recentlyMovedId?: string | number | null, movingId?: string | number | null, deletingId?: string | number | null, withImage?: boolean, editingImageId: string | number | null, setEditingImageId: (id: string | number | null) => void, areas: StoreArea[], pickArea: boolean, knownAreaIds: Set<number>, onMoveArea?: (id: string | number, areaId: number) => Promise<void>, updatingImageId?: string | number | null, onSaveImage: (id: string | number, img: string) => Promise<void>, onCancelImage: () => void, onDelete: (item: EntityItem) => void}} props */
+function CategoryEntityItemRow(props) {
+  const {
+    item,
+    recentlyMovedId,
+    movingId,
+    deletingId,
+    withImage,
+    editingImageId,
+    setEditingImageId,
+    areas,
+    pickArea,
+    knownAreaIds,
+    onMoveArea,
+    updatingImageId,
+    onSaveImage,
+    onCancelImage,
+    onDelete,
+  } = props;
+  return (
+    <li
+      key={item.id}
+      className={
+        recentlyMovedId === item.id ? "storeSetupListItem--moved" : undefined
+      }
+      aria-busy={movingId === item.id}
+    >
+      <div className="storeSetupListItemRow">
+        <div className="storeSetupListItemMain">
+          {withImage &&
+            (item.img ? (
+              <img
+                src={cloudinaryUrl(item.img, 160)}
+                alt=""
+                className="storeSetupListItemThumb"
+                loading="lazy"
+              />
+            ) : (
+              <span className="storeSetupListItemThumb storeSetupListItemThumb--empty">
+                <ImageOutlinedIcon fontSize="inherit" />
+              </span>
+            ))}
+          <span>{item.title}</span>
+        </div>
+        <div className="storeSetupRowActions">
+          {/* Only when there's somewhere to move it. */}
+          {areas.length > 0 && (pickArea || !knownAreaIds.has(item.areaId)) && (
+            <>
+              <TextField
+                select
+                size="small"
+                className="storeSetupAreaSelect"
+                SelectProps={{ native: true }}
+                inputProps={{ "aria-label": `Area for "${item.title}"` }}
+                value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
+                onChange={(e) => onMoveArea?.(item.id, Number(e.target.value))}
+                disabled={movingId === item.id}
+              >
+                {!knownAreaIds.has(item.areaId) && (
+                  <option value="" disabled>
+                    Choose an area
+                  </option>
+                )}
+                {areas.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </TextField>
+              {movingId === item.id && (
+                <span className="storeSetupAreaSaving" role="status">
+                  <CircularProgress size={16} aria-label="Saving area" />
+                  <span>Saving area...</span>
+                </span>
+              )}
+            </>
+          )}
+          {withImage && (
+            <button
+              type="button"
+              className="storeSetupEditImageBtn"
+              onClick={() =>
+                setEditingImageId(editingImageId === item.id ? null : item.id)
+              }
+            >
+              {editingImageId === item.id ? "Close" : "Edit image"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="storeSetupDeleteBtn"
+            onClick={() => onDelete(item)}
+            disabled={deletingId === item.id}
+          >
+            {deletingId === item.id ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </div>
+
+      {withImage && editingImageId === item.id && (
+        <CategoryImageEditor
+          category={item}
+          saving={updatingImageId === item.id}
+          onSave={(newImg) => onSaveImage(item.id, newImg)}
+          onCancel={onCancelImage}
+        />
+      )}
+    </li>
+  );
+}
+
+export default CategoryEntityItemRow;

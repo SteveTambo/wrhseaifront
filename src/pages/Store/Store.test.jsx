@@ -36,13 +36,13 @@ vi.mock("../../lib/detectCountry", () => ({
 
 vi.mock("../../lib/cloudinaryImage", () => ({
   cloudinaryUrl: (url, width) => `cloudinary:${url}:${width}`,
+  cloudinarySrcSet: (url, widths) =>
+    widths.map((width) => `cloudinary:${url}:${width}w`).join(", "),
 }));
-
 vi.mock("../../redux/authSlice", () => ({
   selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
   selectCurrentUser: (state) => state?.auth?.user ?? null,
 }));
-
 vi.mock("react-redux", () => ({
   useSelector: (...args) => mocks.useSelector(...args),
 }));

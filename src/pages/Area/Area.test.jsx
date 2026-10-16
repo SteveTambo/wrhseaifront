@@ -2,6 +2,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -35,9 +36,13 @@ vi.mock("../../components/Card/Card", () => ({
 }));
 
 vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
-  default: ({ categories }) => (
+  default: ({ categories, onSelect }) => (
     <div data-testid="categories">
-      {categories?.map((c) => c.title).join(",")}
+      {categories?.map((c) => (
+        <button key={c.id} type="button" onClick={() => onSelect(c.id)}>
+          {c.title}
+        </button>
+      ))}
     </div>
   ),
 }));
@@ -105,6 +110,39 @@ describe("Area", () => {
     );
     await waitFor(() =>
       expect(screen.getByTestId("categories")).toHaveTextContent("Food"),
+    );
+  });
+
+  it("shows repeated category titles once and filters across every matching store category", async () => {
+    mocks.fetchCatalog.mockImplementation((path) =>
+      Promise.resolve(
+        path === "/categories"
+          ? [
+              { id: 11, title: "Bracelets" },
+              { id: 22, title: " bracelets " },
+              { id: 33, title: "Earrings" },
+              { id: 44, title: "Bracelets" },
+            ]
+          : [],
+      ),
+    );
+    const user = userEvent.setup();
+    renderArea();
+
+    const bracelets = await screen.findAllByRole("button", {
+      name: "Bracelets",
+    });
+    expect(bracelets).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Earrings" })).toHaveLength(1);
+
+    await user.click(bracelets[0]);
+    await waitFor(() =>
+      expect(mocks.fetchProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          areaSlug: "westlands",
+          categoryIds: "11,22,44",
+        }),
+      ),
     );
   });
 

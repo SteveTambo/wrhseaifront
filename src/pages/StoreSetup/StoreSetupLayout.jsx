@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
@@ -42,6 +42,55 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
   </div>
 );
 
+const StoreSetupNotices = () => (
+  <div className="storeSetupNoticeGrid">
+    <div
+      className="storeSetupNoticeCard storeSetupNoticeCard--warn"
+      role="note"
+    >
+      <span className="storeSetupNoticeIcon">
+        <AccountBalanceWalletOutlinedIcon fontSize="small" />
+      </span>
+      <div>
+        <strong>Before you can take payments</strong>
+        <p>
+          Sales settle straight to your treasury wallet on Solana. WRHSE never
+          holds your funds, so that wallet must be one you control and it must
+          be set in the IVANA wallet configuration. Do not use a wallet you also
+          buy from: paying yourself nets to zero and the order will be rejected.
+        </p>
+        <p>
+          Your treasury needs some USDC starting balance to receive (ATA
+          account). Buyers pay Solana&apos;s network fee themselves, so they
+          need a small amount of SOL alongside enough USDC to cover the item,
+          VAT and the 1.6% fee — a wallet holding USDC and no SOL cannot check
+          out.
+        </p>
+      </div>
+    </div>
+    <div className="storeSetupNoticeCard" role="note">
+      <span className="storeSetupNoticeIcon">
+        <LocalShippingOutlinedIcon fontSize="small" />
+      </span>
+      <div>
+        <strong>You handle delivery yourself</strong>
+        <p>
+          WRHSE takes the payment and passes you the buyer&apos;s address — it
+          does not ship anything. No couriers, labels, packaging, tracking or
+          insurance are provided. Choosing the courier, covering the cost,
+          meeting the timeline you advertised and sorting out anything lost or
+          damaged are all yours.
+        </p>
+        <p>
+          Say where you deliver to, what it costs and how long it takes in your
+          listings and store description, because we can&apos;t answer that for
+          you.
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
 // Store setup needs a saved tenant key, so this first checks the account
 // for one. Only the tenantSlug is passed down (StoreSessionContext); the
 // key itself is never needed here.
@@ -69,6 +118,8 @@ const StoreSetupLayout = () => {
   const [hasCategories, setHasCategories] = useState(false);
   const [switchingPrivate, setSwitchingPrivate] = useState(false);
   const [switchPrivateError, setSwitchPrivateError] = useState(null);
+  const savedKeyRequest = useRef(0);
+  const onboardingRequest = useRef(0);
 
   // Refresh the review status when the profile form saves, instead of
   // refetching on every tab.
@@ -79,24 +130,32 @@ const StoreSetupLayout = () => {
   }, []);
 
   const loadSavedKey = () => {
+    const request = ++savedKeyRequest.current;
+    let cancelled = false;
     setCheckingSaved(true);
     setCheckSavedFailed(false);
-    let cancelled = false;
+    setSession(null);
+    setMyStore(null);
+    setHasCategories(false);
+    setCategoriesDone(false);
+    setOnboardingError(null);
     fetchShared(accountScope, "saved-tenant-key", () =>
       fetchMySavedTenantApiKey(),
     )
       .then(({ hasKey, tenantSlug }) => {
-        if (cancelled) return;
+        if (cancelled || request !== savedKeyRequest.current) return;
         if (hasKey && tenantSlug) {
           setSession({ tenantSlug });
         }
       })
       .catch(() => {
         // Say the check failed rather than implying no key was saved.
-        if (!cancelled) setCheckSavedFailed(true);
+        if (!cancelled && request === savedKeyRequest.current)
+          setCheckSavedFailed(true);
       })
       .finally(() => {
-        if (!cancelled) setCheckingSaved(false);
+        if (!cancelled && request === savedKeyRequest.current)
+          setCheckingSaved(false);
       });
     return () => {
       cancelled = true;
@@ -107,6 +166,7 @@ const StoreSetupLayout = () => {
 
   const loadOnboardingState = () => {
     if (!session) return undefined;
+    const request = ++onboardingRequest.current;
     let cancelled = false;
     setCheckingOnboarding(true);
     setOnboardingError(null);
@@ -115,7 +175,7 @@ const StoreSetupLayout = () => {
       fetchMyCategories(),
     ])
       .then(([store, categories]) => {
-        if (cancelled) return;
+        if (cancelled || request !== onboardingRequest.current) return;
         setMyStore(store);
         setHasCategories(categories.length > 0);
         if (categories.length > 0) {
@@ -129,10 +189,12 @@ const StoreSetupLayout = () => {
       })
       .catch(() => {
         // Show a retryable error rather than assuming setup is complete.
-        if (!cancelled) setOnboardingError("Could not check your store setup.");
+        if (!cancelled && request === onboardingRequest.current)
+          setOnboardingError("Could not check your store setup.");
       })
       .finally(() => {
-        if (!cancelled) setCheckingOnboarding(false);
+        if (!cancelled && request === onboardingRequest.current)
+          setCheckingOnboarding(false);
       });
     return () => {
       cancelled = true;
@@ -298,58 +360,7 @@ const StoreSetupLayout = () => {
             {!onProfileTab && <StoreReviewStatus store={myStore} compact />}
 
             {/* Above the tabs because both apply to every sale. */}
-            <div className="storeSetupNoticeGrid">
-              {/* Matches what the payment path enforces: the buyer needs enough
-                  USDC and SOL, and the treasury must receive its share. */}
-              <div
-                className="storeSetupNoticeCard storeSetupNoticeCard--warn"
-                role="note"
-              >
-                <span className="storeSetupNoticeIcon">
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" />
-                </span>
-                <div>
-                  <strong>Before you can take payments</strong>
-                  <p>
-                    Sales settle straight to your treasury wallet on Solana.
-                    WRHSE never holds your funds, so that wallet must be one you
-                    control and it must be set in the IVANA wallet
-                    configuration. Do not use a wallet you also buy from: paying
-                    yourself nets to zero and the order will be rejected.
-                  </p>
-                  <p>
-                    Your treasury needs some USDC starting balance to receive
-                    (ATA account). Buyers pay Solana&apos;s network fee
-                    themselves, so they need a small amount of SOL alongside
-                    enough USDC to cover the item, VAT and the 1.6% fee — a
-                    wallet holding USDC and no SOL cannot check out.
-                  </p>
-                </div>
-              </div>
-
-              {/* Stated up front: merchants deliver their own orders. */}
-              <div className="storeSetupNoticeCard" role="note">
-                <span className="storeSetupNoticeIcon">
-                  <LocalShippingOutlinedIcon fontSize="small" />
-                </span>
-                <div>
-                  <strong>You handle delivery yourself</strong>
-                  <p>
-                    WRHSE takes the payment and passes you the buyer&apos;s
-                    address — it does not ship anything. No couriers, labels,
-                    packaging, tracking or insurance are provided. Choosing the
-                    courier, covering the cost, meeting the timeline you
-                    advertised and sorting out anything lost or damaged are all
-                    yours.
-                  </p>
-                  <p>
-                    Say where you deliver to, what it costs and how long it
-                    takes in your listings and store description, because we
-                    can&apos;t answer that for you.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <StoreSetupNotices />
             <div className="storeSetupWorkspace">
               <MerchantSidebar />
               <div className="storeSetupContent">

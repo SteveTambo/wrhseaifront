@@ -144,6 +144,11 @@ const CategoryCarousel = ({
                     loading="lazy"
                     decoding="async"
                   />
+                  {!item.img && (
+                    <span className="categoryTileBrand" aria-hidden="true">
+                      WRHSE
+                    </span>
+                  )}
                   <span className="categoryTileLabel">{item.title}</span>
                 </button>
               );

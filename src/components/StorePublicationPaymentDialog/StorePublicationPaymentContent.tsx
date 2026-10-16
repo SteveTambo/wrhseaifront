@@ -1,20 +1,14 @@
 import React from "react";
 import {
-  Alert,
   Box,
-  Button,
-  CircularProgress,
-  DialogActions,
-  DialogContent,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Typography,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import { formatHbx, formatUsdc } from "../../lib/money";
-import PaymentModeChoice from "../Cart/PaymentModeChoice";
+import FeePaymentCheckoutShell from "../FeePaymentDialog/FeePaymentCheckoutShell";
 import type {
   FeePaymentMethod,
   FeeProcessingStep,
@@ -120,103 +114,49 @@ export default function StorePublicationPaymentContent({
   }
 
   return (
-    <>
-      <div className="paymentDialogHeader">
-        <Typography
-          variant="h6"
-          className="paymentDialogTitle"
-          id="public-store-payment-title"
-        >
-          WRHSE Payment Checkout
-        </Typography>
-        <button
-          type="button"
-          className="paymentDialogClose"
-          onClick={close}
-          aria-label="Close"
-        >
-          <CloseIcon fontSize="small" />
-        </button>
-      </div>
-      <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
-        <Box className="walletStatusRow">
-          <span className="walletStatusLabel">
-            {renewal ? "Renewal" : "Application"}
-          </span>
-          <span className="walletStatusValue">Public store listing</span>
-        </Box>
-        <PaymentModeChoice
-          name="publication-payment-mode"
-          value={paymentMode}
-          onChange={(value) => setPaymentMode(value as "wallet" | "scan")}
+    <FeePaymentCheckoutShell
+      titleId="public-store-payment-title"
+      paymentModeName="publication-payment-mode"
+      statusLabel={renewal ? "Renewal" : "Application"}
+      statusValue="Public store listing"
+      paymentMode={paymentMode}
+      setPaymentMode={setPaymentMode}
+      error={error || paymentError || scanError}
+      busy={busy}
+      processing={processing}
+      onClose={close}
+      pay={pay}
+      paymentLabel={
+        paymentMode === "scan"
+          ? "Scan to pay"
+          : `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
+      }
+    >
+      <PublicationFeeSummary
+        feeAmount={feeAmount}
+        usdcToHbxRate={usdcToHbxRate}
+        paymentMethod={paymentMethod}
+      />
+      <FormControl fullWidth margin="dense" className="modernField">
+        <InputLabel id="publication-payment-method-label">Pay with</InputLabel>
+        <Select
+          labelId="publication-payment-method-label"
+          label="Pay with"
+          value={paymentMethod}
+          onChange={(event) =>
+            setPaymentMethod(event.target.value as FeePaymentMethod)
+          }
           disabled={busy}
-        />
-        {(error || paymentError || scanError) && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error || paymentError || scanError}
-          </Alert>
-        )}
-        {busy && (
-          <Box className="paymentProcessing" role="status" aria-live="polite">
-            <CircularProgress size={28} thickness={4} />
-            <Box>
-              <Typography className="paymentProcessingTitle">
-                {processing === "wallet"
-                  ? "Approve in your wallet"
-                  : processing === "verifying"
-                    ? "Verifying payment"
-                    : "Preparing payment"}
-              </Typography>
-              <Typography className="paymentProcessingText">
-                {processing === "wallet"
-                  ? "Confirm the transaction to continue."
-                  : "Please keep this window open."}
-              </Typography>
-            </Box>
-          </Box>
-        )}
-        <PublicationFeeSummary
-          feeAmount={feeAmount}
-          usdcToHbxRate={usdcToHbxRate}
-          paymentMethod={paymentMethod}
-        />
-        <FormControl fullWidth margin="dense" className="modernField">
-          <InputLabel id="publication-payment-method-label">
-            Pay with
-          </InputLabel>
-          <Select
-            labelId="publication-payment-method-label"
-            label="Pay with"
-            value={paymentMethod}
-            onChange={(event) =>
-              setPaymentMethod(event.target.value as FeePaymentMethod)
-            }
-            disabled={busy}
-          >
-            <MenuItem value="USDC">USDC</MenuItem>
-            {usdcToHbxRate > 0 && <MenuItem value="HBX">$HBX</MenuItem>}
-          </Select>
-        </FormControl>
-        <Typography variant="body2" color="text.secondary">
-          {renewal
-            ? "Your payment is sent to WRHSE and covers your public listing for another year once the transaction is verified."
-            : "Your payment is sent to WRHSE and covers one year of public listing. Your store is submitted for public review after the transaction is verified."}
-        </Typography>
-      </DialogContent>
-      <DialogActions className="paymentDialogActions">
-        <Button className="paymentCancelBtn" onClick={close} disabled={busy}>
-          Cancel
-        </Button>
-        <Button className="paymentDoneBtn" onClick={pay} disabled={busy}>
-          {busy ? (
-            <CircularProgress size={16} color="inherit" />
-          ) : paymentMode === "scan" ? (
-            "Scan to pay"
-          ) : (
-            `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
-          )}
-        </Button>
-      </DialogActions>
-    </>
+        >
+          <MenuItem value="USDC">USDC</MenuItem>
+          {usdcToHbxRate > 0 && <MenuItem value="HBX">$HBX</MenuItem>}
+        </Select>
+      </FormControl>
+      <Typography variant="body2" color="text.secondary">
+        {renewal
+          ? "Your payment is sent to WRHSE and covers your public listing for another year once the transaction is verified."
+          : "Your payment is sent to WRHSE and covers one year of public listing. Your store is submitted for public review after the transaction is verified."}
+      </Typography>
+    </FeePaymentCheckoutShell>
   );
 }

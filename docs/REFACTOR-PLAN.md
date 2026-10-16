@@ -44,14 +44,15 @@ npm run build:server
 npm run check:bundle
 ```
 
-The complete unit suite passes all 1,380 tests across 205 files. Lint,
+The complete unit suite passes all 1,393 tests across 208 files. Coverage is
+84.3% statements, 77.31% branches, 82.77% functions, and 86.26% lines. Lint,
 typecheck, style lint, file-size, complexity, type-suppression, security-header,
 bundle and production environment checks pass. Both client and SSR bundles
-build successfully; the largest client chunk is now 482.5 KB. The catalog
-generation check still requires a reachable API. The complete accessibility
-Playwright batch passes all 10 tests, including the mobile assistant focus and
-zoom check. Safari and installed-PWA zoom behavior still needs a real iPhone
-check.
+build successfully; the largest client chunk is now 482.5 KB. The latest full
+production build woke the configured API, generated a sitemap for 11 stores and
+83 products, and prerendered 108 routes. The catalog-generation gate passes.
+All 29 CI browser E2E tests pass, including the 10 accessibility/mobile zoom
+checks. Safari and installed-PWA zoom behavior still needs a real iPhone check.
 
 Workstream 6 progress (Oct 16): all 20 existing AssistantWidget and support
 interaction tests pass. Product/Store Cloudinary test mocks now include
@@ -102,6 +103,22 @@ security-header checks pass. The complete unit suite passes: 1,380 tests across
 205 files. The accessibility Playwright batch passes all 10 tests, including
 the assistant mobile focus/zoom test; reduced-motion mode makes the axe scan
 evaluate settled page colors instead of reveal-transition frames.
+
+Payment and coverage continuation (Oct 16): publication and advertising fees
+now render their shared wallet/scan checkout through
+`FeePaymentCheckoutShell.tsx`; fee-specific summaries and success states remain
+with their respective flows. Donation and intent-based fee payment also share
+the transaction-build request and response validation in
+`src/lib/checkout/buildPaymentTransaction.ts`, while retaining their distinct
+checkout credentials, recovery rules, and order recording. Characterization,
+shell, helper, and payment-flow tests pass. The shared fee UI has a dedicated
+coverage floor, the transaction helper is covered by the checkout floor, and
+the full suite passes (1,393 tests across 208 files).
+
+CI browser verification (Oct 16): the full 29-test Playwright suite passes in
+CI mode. The area-heading assertion now reflects its current 30px computed
+mobile size. Store-editor checks wait for the lazy editor and category panels
+to finish their first cold-server load before asserting visible content.
 
 ## Follow-up status
 
@@ -163,7 +180,4 @@ are complete, unless product or operations needs bring one forward sooner.
   those suites were kept cohesive while production sources were split. The
   guard still prevents those suites from growing. Current baseline:
   `file-size-baseline.json`.
-- The production build's catalog-generation gate still needs a reachable API.
-  Client and SSR bundles build locally; sitemap/prerender generation correctly
-  refuses to complete without the catalog API.
 - GitHub Actions remains unverified because of the repository billing block.

@@ -185,7 +185,6 @@ const Area = () => {
       <div className="areaHero" style={AREA_SCENES[slug]}>
         <section className="areaStores">
           <div className="areaSectionHead">
-            <h2>Stores</h2>
             {stores?.length > 4 && (
               <div className="areaStoreNav">
                 <button

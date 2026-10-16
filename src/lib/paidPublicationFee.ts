@@ -12,8 +12,9 @@ export interface PaidPublicationFee {
 // The payment belongs to one merchant and one store (the API binds the intent
 // to both), so each owner has a slot of their own. Another account in the same
 // tab can neither see it, overwrite it nor clear it. A record under the bare
-// key was saved before owners had slots and is treated as the current
-// owner's, as before.
+// key may have been saved before owners had slots. Ownerless legacy records
+// remain available to unscoped callers but are never assigned to a signed-in
+// account automatically.
 const KEY = "wrhse.paid-publication-fee";
 const keyFor = (owner?: string) =>
   owner === undefined ? KEY : `${KEY}.${owner}`;
@@ -50,7 +51,7 @@ const readKey = (
  * @param {string} [owner]
  */
 const legacyBelongsTo = (record: { owner?: string } | null, owner?: string) =>
-  record?.owner === undefined || record.owner === owner;
+  owner === undefined || record?.owner === owner;
 
 /** @param {{ intentId?: string, txSignature?: string }|null} record */
 const asFee = (

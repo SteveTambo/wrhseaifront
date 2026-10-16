@@ -100,7 +100,7 @@ export default function StoreProfileFormView({
       <UnsavedChangesGuard dirty={dirty} />
       {!hideIntro && (
         <>
-          <h2>Store Profile</h2>
+          <h2 className="storeProfileTitle">Store Profile</h2>
           <p>
             This is how your store appears when buyers browse the marketplace.
           </p>

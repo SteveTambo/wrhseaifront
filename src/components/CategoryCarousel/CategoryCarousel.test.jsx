@@ -66,4 +66,41 @@ describe("CategoryCarousel", () => {
       screen.queryByRole("button", { name: /add category/i }),
     ).not.toBeInTheDocument();
   });
+
+  it("uses stable generated artwork when a category has no merchant image", () => {
+    render(
+      <CategoryCarousel
+        categories={[
+          { id: "beads", title: "Beaded Necklaces" },
+          { id: "bracelets", title: "Bracelets" },
+          { id: "earrings", title: "Earrings", img: "merchant-earrings.jpg" },
+        ]}
+        activeId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    const beadsImage = screen
+      .getByRole("button", { name: "Beaded Necklaces" })
+      .querySelector("img");
+    const braceletsImage = screen
+      .getByRole("button", { name: "Bracelets" })
+      .querySelector("img");
+    const earringsImage = screen
+      .getByRole("button", { name: "Earrings" })
+      .querySelector("img");
+
+    expect(beadsImage.getAttribute("src")).toMatch(
+      /^\/img\/category-muse-0[1-6]\.webp$/,
+    );
+    expect(braceletsImage.getAttribute("src")).toMatch(
+      /^\/img\/category-muse-0[1-6]\.webp$/,
+    );
+    expect(beadsImage.getAttribute("src")).not.toBe(
+      braceletsImage.getAttribute("src"),
+    );
+    expect(earringsImage.getAttribute("src")).toContain(
+      "merchant-earrings.jpg",
+    );
+  });
 });

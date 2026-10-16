@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useEffect, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
 import {
@@ -65,7 +65,6 @@ const StepCard = ({ icon: Icon, title, description, children, footer }) => (
 // every mount, so removing the last category brings the step back.
 const StoreSetupLayout = () => {
   const accountScope = useAccountScope();
-  const location = useLocation();
   const navigate = useNavigate();
   const [session, setSession] = useState(null); // { tenantSlug }
   const [checkingSaved, setCheckingSaved] = useState(true);

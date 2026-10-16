@@ -1,0 +1,110 @@
+import React from "react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import MerchantDocs from "./MerchantDocs";
+
+vi.mock("../../components/MerchantSidebar/MerchantSidebar", () => ({
+  default: () => <nav aria-label="Merchant workspace">Merchant sidebar</nav>,
+}));
+
+function LocationControls() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return (
+    <div>
+      <output data-testid="location">{location.search}</output>
+      <button type="button" onClick={() => navigate(-1)}>
+        Previous guide
+      </button>
+      <button type="button" onClick={() => navigate(1)}>
+        Next guide
+      </button>
+    </div>
+  );
+}
+
+function renderDocs(initialEntry = "/account/store/docs") {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <LocationControls />
+      <Routes>
+        <Route path="/account/store/docs" element={<MerchantDocs />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe("MerchantDocs", () => {
+  it("opens the default Products guide and canonicalizes the URL", async () => {
+    renderDocs();
+
+    expect(
+      screen.getByRole("heading", { name: "Documents" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Merchant sidebar")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Create and manage products" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "area=products&topic=owned",
+      ),
+    );
+  });
+
+  it("keeps selected area and topic in browser history", async () => {
+    renderDocs("/account/store/docs?area=products&topic=owned");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Shared with me" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Work with products shared to you",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("topic=shared");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Orders" }));
+    expect(
+      await screen.findByRole("heading", { name: "Fulfil current orders" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous guide" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Work with products shared to you",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("falls back from unknown area and topic values", async () => {
+    renderDocs("/account/store/docs?area=unknown&topic=bad");
+
+    expect(
+      screen.getByRole("heading", { name: "Create and manage products" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "area=products&topic=owned",
+      ),
+    );
+  });
+
+  it("supports arrow-key navigation across area tabs", () => {
+    renderDocs("/account/store/docs?area=products&topic=owned");
+    const productsTab = screen.getAllByRole("tab", { name: "Products" })[0];
+
+    fireEvent.keyDown(productsTab, { key: "ArrowRight" });
+
+    expect(screen.getByRole("tab", { name: "Orders" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+});

@@ -102,9 +102,28 @@ describe("merchant messages", () => {
 
 describe("analytics", () => {
   it("requests a window and scope with the account cookie", async () => {
-    mocks.get.mockResolvedValue({ data: { data: { orders: 3 } } });
+    const summary = {
+      range: { days: 7, from: "2026-10-10", to: "2026-10-16" },
+      summary: {
+        sales: 0,
+        grossSales: 0,
+        refunds: 0,
+        netSales: 0,
+        refundedOrders: 0,
+        orders: 0,
+        units: 0,
+      },
+      comparison: { days: 7, previous: { sales: 0, orders: 0, units: 0 } },
+      areas: [],
+      products: [],
+      timeline: [],
+      donations: { amount: 0, count: 0, average: 0 },
+      payments: [],
+      events: [],
+    };
+    mocks.get.mockResolvedValue({ data: { data: summary } });
     await expect(fetchAnalyticsSummary(7, "LOCAL")).resolves.toEqual({
-      orders: 3,
+      ...summary,
     });
     expect(mocks.get).toHaveBeenCalledWith("/analytics/summary", {
       withCredentials: true,

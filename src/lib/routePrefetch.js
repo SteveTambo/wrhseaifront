@@ -12,6 +12,7 @@ const merchantRoutes = {
     import("../pages/StoreSetup/StoreProfileForm"),
   "/account/store/analytics": () => import("../pages/StoreSetup/Analytics"),
   "/account/store/messages": () => import("../pages/StoreSetup/Messages"),
+  "/account/store/docs": () => import("../pages/StoreSetup/MerchantDocs"),
   "/account/profile?tab=team": () => import("../pages/Profile/Profile"),
 };
 

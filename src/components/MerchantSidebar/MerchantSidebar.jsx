@@ -8,6 +8,7 @@ import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import QueryStatsOutlinedIcon from "@mui/icons-material/QueryStatsOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
@@ -68,6 +69,11 @@ const ITEMS = [
     to: "/account/store/messages",
     icon: ForumOutlinedIcon,
     kind: "messages",
+  },
+  {
+    label: "Docs",
+    to: "/account/store/docs",
+    icon: MenuBookOutlinedIcon,
   },
 ];
 

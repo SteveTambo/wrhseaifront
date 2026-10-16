@@ -19,6 +19,18 @@ centralized. Presentation sections receive their current values and callbacks;
 the page owns save and publish sequencing, while persistence helpers receive
 their dependencies from the page.
 
+The merchant workspace Documents page is static and lives at
+`/account/store/docs` as a separate protected route outside
+`StoreSetupLayout`. Its area and topic selection is encoded in query
+parameters so guides can be linked and browser history restores the selected
+guide. It uses the workspace shell and sidebar without the tenant-key and
+catalog-onboarding checks: merchants can read setup guidance before they
+finish setup. Operational store routes keep their existing gates.
+Guide content is maintained in `MerchantDocsContent.ts`; keep it aligned with
+the screens and API behavior it describes. The illustrated workflow steps
+reuse the What is WRHSE reveal hook and provide complete text descriptions
+alongside the motion.
+
 Ticket filtering and ticket actions are separate hooks. Product editing keeps
 draft state and creation idempotency isolated; submission validation and
 payload construction are pure helpers. Product list actions stay separate from

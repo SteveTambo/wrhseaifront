@@ -5,6 +5,7 @@ import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import Skeleton from "react-loading-skeleton";
 import "./CategoryCarousel.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { generatedCategoryArtwork } from "./categoryArtwork";
 
 // Scrolling strip of category tiles above a product list, shared by Store
 // and Area. Tiles toggle a filter; "All" comes first to clear it.
@@ -91,7 +92,7 @@ const CategoryCarousel = ({
               </span>
             ))}
           {!loading &&
-            displayCategories.map((item) => {
+            displayCategories.map((item, categoryPosition) => {
               if (item.isPlaceholder) {
                 const isAddPlaceholder = showAddPlaceholder;
                 return (
@@ -133,17 +134,16 @@ const CategoryCarousel = ({
                     onSelect(activeId === item.id ? null : item.id)
                   }
                 >
-                  {item.img ? (
-                    <img
-                      src={cloudinaryUrl(item.img, 320)}
-                      alt=""
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="categoryTilePlaceholder">
-                      {item.title?.[0]}
-                    </span>
-                  )}
+                  <img
+                    src={
+                      item.img
+                        ? cloudinaryUrl(item.img, 320)
+                        : generatedCategoryArtwork(item, categoryPosition)
+                    }
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="categoryTileLabel">{item.title}</span>
                 </button>
               );

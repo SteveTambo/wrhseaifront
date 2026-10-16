@@ -49,20 +49,6 @@
 
     position: relative;
     margin-top: 0;
-
-    &::before {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      inset: 4px -14px 4px;
-      border: 1px solid var(--color-area-store-glass-border);
-      border-radius: 22px;
-      background: var(--color-area-store-glass);
-      box-shadow: 0 14px 32px var(--color-area-store-glass-shadow);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-    }
   }
 
   .areaShelfLedge {

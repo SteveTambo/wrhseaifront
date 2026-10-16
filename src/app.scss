@@ -1,5 +1,13 @@
 @use "./styles/tokens";
 
+@font-face {
+  font-family: "08 Underground";
+  src: url("/fonts/08-underground.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 // Safe-area insets. Stylesheets use var(--sat)/--sar/--sab/--sal, never
 // env() directly: Android's WebView only reports display cutouts through
 // env(), not the status or gesture bars. native.js overwrites these with

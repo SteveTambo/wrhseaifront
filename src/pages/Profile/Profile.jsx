@@ -1,47 +1,30 @@
 // @ts-nocheck
-import DeleteAccountDialog from "./DeleteAccountDialog";
-import TeamMemberOtpDialog from "./TeamMemberOtpDialog";
-import WalletPanel from "./WalletPanel";
-import React, {
-  useCallback,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+
+import React, { useEffect, useReducer, useState } from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
-import { getInitials } from "./profileAvatar";
+import ProfilePageContent from "./ProfilePageContent";
+import ProfileDialogs from "./ProfileDialogs";
+import useProfileTeamManagement from "./useProfileTeamManagement";
+import {
+  buildEmailChangeRequest,
+  canConfirmAccountDeletion,
+  createProfileFormHandlers,
+} from "./profileFormHandlers";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
-import { Box, Typography, Alert, Tabs, Tab } from "@mui/material";
-import GroupsRounded from "@mui/icons-material/GroupsRounded";
-import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
-import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
-import CampaignRounded from "@mui/icons-material/CampaignRounded";
 import {
   fetchAccount,
   updateAccount,
   changePassword,
   deleteAccount,
-  fetchTeamMembersPage,
-  requestTeamMemberOtp,
-  addTeamMember,
-  removeTeamMember,
 } from "../../api/accountApi";
-import { fetchMyProducts } from "../../api/storeApi";
 import { refreshCredentials, logout } from "../../redux/authSlice";
 import "../Signup/Signup.scss";
-import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
-import AdvertisingTab from "./Advertising/AdvertisingTab";
 import "./Profile.scss";
-import { showToast } from "../../lib/toastStore";
-import { requireFields } from "../../lib/formValidation";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import "../../components/ReportModal/ReportModal.scss";
-
-const DELETE_CONFIRMATION_WORD = "DELETE";
 
 const initialAccountForms = {
   profile: { username: "", email: "" },
@@ -80,8 +63,6 @@ const Profile = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentUser = useSelector((state) => state.auth.user);
 
-  // ── Profile form ─────────────────────────────────────────────────────────
-
   const [accountForms, dispatchAccountForms] = useReducer(
     accountFormsReducer,
     initialAccountForms,
@@ -102,8 +83,6 @@ const Profile = () => {
     { fallback: "Could not update your profile. Please try again." },
   );
 
-  // ── Password form ─────────────────────────────────────────────────────────
-
   const [runPasswordChange, passwordAction] = useAsyncAction(
     async (form) => {
       if (form.password !== form.passwordConfirmation) {
@@ -120,8 +99,6 @@ const Profile = () => {
     { fallback: "Could not change your password. Please try again." },
   );
 
-  // ── Delete account dialog ─────────────────────────────────────────────────
-
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
@@ -136,88 +113,12 @@ const Profile = () => {
     { fallback: "Could not delete your account. Please try again." },
   );
 
-  // ── Team tab ──────────────────────────────────────────────────────────────
-
   const [activeTab, setActiveTab] = useState(
     ["team", "wallet", "advertising"].includes(searchParams.get("tab"))
       ? searchParams.get("tab")
       : "account",
   );
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [teamTotalCount, setTeamTotalCount] = useState(0);
-  const [teamPage, setTeamPage] = useState(1);
-  const [teamProductId, setTeamProductId] = useState("ALL");
-  const [teamProducts, setTeamProducts] = useState([]);
-  const [teamMemberUsername, setTeamMemberUsername] = useState("");
-  const [teamError, setTeamError] = useState(null);
-  const [teamSuccess, setTeamSuccess] = useState(null);
-  const [teamOtpOpen, setTeamOtpOpen] = useState(false);
-  const [teamOtpUsername, setTeamOtpUsername] = useState("");
-  const [teamOtpCode, setTeamOtpCode] = useState("");
-  const [teamOtpSending, setTeamOtpSending] = useState(false);
-  // Row currently animating out, so it can leave smoothly before removal.
-  const [removingId, setRemovingId] = useState(null);
-  const [teamFetching, setTeamFetching] = useState(false);
-  const [teamRefresh, setTeamRefresh] = useState(0);
-  const teamRequestRef = useRef(0);
-  const invalidateTeamRequests = useCallback(() => {
-    ++teamRequestRef.current;
-  }, []);
-  const teamSelectionRef = useRef("");
-  teamSelectionRef.current = `${teamPage}:${teamProductId}`;
-
-  const loadTeamMembers = useCallback(async () => {
-    const requestId = ++teamRequestRef.current;
-    const selection = `${teamPage}:${teamProductId}`;
-    const current = () =>
-      requestId === teamRequestRef.current &&
-      selection === teamSelectionRef.current;
-    setTeamFetching(true);
-    setTeamError(null);
-    try {
-      const result = await fetchTeamMembersPage({
-        page: teamPage,
-        pageSize: 20,
-        productId: teamProductId === "ALL" ? undefined : teamProductId,
-      });
-      if (!current()) return;
-      setTeamMembers(result.members);
-      setTeamTotalCount(result.totalCount);
-    } catch (err) {
-      if (!current()) return;
-      setTeamError(err?.response?.data?.message || "Could not load your team.");
-    } finally {
-      if (current()) setTeamFetching(false);
-    }
-  }, [teamPage, teamProductId]);
-
-  const [runAddTeamMember, teamAddAction] = useAsyncAction(
-    async ({ username, code }) => {
-      const member = await addTeamMember(username, code);
-      setTeamMemberUsername("");
-      setTeamPage(1);
-      setTeamProductId("ALL");
-      ++teamRequestRef.current;
-      setTeamRefresh((value) => value + 1);
-      return `${member.username} added to your team.`;
-    },
-    {
-      fallback: "Could not add that team member.",
-      onSuccess: (message) => {
-        setTeamOtpOpen(false);
-        setTeamOtpCode("");
-        setTeamSuccess(message);
-        showToast(message, "success");
-      },
-      onError: (_, message) => {
-        setTeamError(message);
-        showToast(message, "error", 5000);
-      },
-    },
-  );
-  const { loading: teamLoading } = teamAddAction;
-
-  // ── Effects ───────────────────────────────────────────────────────────────
+  const { teamProps, teamDialogProps } = useProfileTeamManagement(activeTab);
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
@@ -228,16 +129,6 @@ const Profile = () => {
       setActiveTab(nextTab);
     }
   }, [searchParams, activeTab]);
-
-  useEffect(() => {
-    if (activeTab === "team") {
-      loadTeamMembers();
-      fetchMyProducts()
-        .then(setTeamProducts)
-        .catch(() => setTeamProducts([]));
-    }
-    return invalidateTeamRequests;
-  }, [activeTab, loadTeamMembers, teamRefresh, invalidateTeamRequests]);
 
   // Load the latest account rather than the copy cached at login.
   useEffect(() => {
@@ -276,61 +167,24 @@ const Profile = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
-  const handleProfileChange = (e) => {
-    dispatchAccountForms({
-      type: "profile-field",
-      field: e.target.name,
-      value: e.target.value,
-    });
-  };
-
-  const handleProfileSubmit = (e) => {
-    e.preventDefault();
-    if (!requireFields([["Username", profileForm.username, "username"]]))
-      return;
-    runProfileUpdate({ username: profileForm.username });
-  };
-
-  const handlePasswordChange = (e) => {
-    dispatchAccountForms({
-      type: "password-field",
-      field: e.target.name,
-      value: e.target.value,
-    });
-  };
-
-  const handlePasswordSubmit = (e) => {
-    e.preventDefault();
-    if (
-      !requireFields([
-        ["Current password", passwordForm.currentPassword, "currentPassword"],
-        ["New password", passwordForm.password, "password"],
-        [
-          "Confirm new password",
-          passwordForm.passwordConfirmation,
-          "passwordConfirmation",
-        ],
-      ])
-    )
-      return;
-    runPasswordChange(passwordForm);
-  };
+  const {
+    handleProfileChange,
+    handleProfileSubmit,
+    handlePasswordChange,
+    handlePasswordSubmit,
+  } = createProfileFormHandlers({
+    dispatchAccountForms,
+    profileForm,
+    passwordForm,
+    runProfileUpdate,
+    runPasswordChange,
+  });
 
   // Accounts can't change their own email: login codes go there, so someone
   // with a session and the password could take the account over. The owner
   // requests it and an admin confirms. Opens Contact with the request
   // drafted.
-  const emailChangeRequest = {
-    prefill: {
-      name: profileForm.username,
-      email: profileForm.email,
-      message:
-        `Please change the email on my WRHSE account (username: ${profileForm.username}) ` +
-        `from ${profileForm.email} to: `,
-    },
-  };
+  const emailChangeRequest = buildEmailChangeRequest(profileForm);
 
   const closeDeleteDialog = () => {
     if (deleteAction.loading) return; // mid-request: the account may already be gone
@@ -344,264 +198,55 @@ const Profile = () => {
     runDeleteAccount({ password: deletePassword });
   };
 
-  const canConfirmDelete =
-    deletePassword.length > 0 &&
-    deleteConfirmWord.trim() === DELETE_CONFIRMATION_WORD;
-
-  const handleAddTeamMember = (e) => {
-    e.preventDefault();
-    const username = teamMemberUsername.trim();
-    if (!username || teamOtpSending) return;
-    setTeamError(null);
-    setTeamSuccess(null);
-    teamAddAction.reset();
-    setTeamOtpSending(true);
-    requestTeamMemberOtp(username)
-      .then(() => {
-        setTeamOtpUsername(username);
-        setTeamOtpCode("");
-        setTeamOtpOpen(true);
-      })
-      .catch((err) => {
-        const message =
-          err?.response?.data?.message ||
-          "Could not send the verification code. Please try again.";
-        setTeamError(message);
-        showToast(message, "error", 5000);
-      })
-      .finally(() => setTeamOtpSending(false));
-  };
-
-  const closeTeamOtpDialog = () => {
-    if (teamLoading || teamOtpSending) return;
-    setTeamOtpOpen(false);
-    setTeamOtpCode("");
-    teamAddAction.reset();
-  };
-
-  const handleVerifyTeamMemberOtp = (e) => {
-    e.preventDefault();
-    if (teamOtpCode.length !== 6) return;
-    runAddTeamMember({ username: teamOtpUsername, code: teamOtpCode });
-  };
-
-  // Errors are shown inside the dialog (TeamMemberOtpDialog).
-  const handleResendTeamMemberOtp = () => {
-    teamAddAction.reset();
-    setTeamOtpSending(true);
-    return requestTeamMemberOtp(teamOtpUsername).finally(() =>
-      setTeamOtpSending(false),
-    );
-  };
-
-  const handleRemoveTeamMember = async (teamMemberId) => {
-    if (removingId || teamFetching) return;
-    setTeamError(null);
-    setTeamSuccess(null);
-    setRemovingId(teamMemberId);
-    try {
-      await removeTeamMember(teamMemberId);
-      const message = "Team member removed.";
-      setTeamSuccess(message);
-      showToast(message, "success");
-      ++teamRequestRef.current;
-      setTeamMembers((prev) =>
-        prev.filter((member) => member.id !== teamMemberId),
-      );
-      const nextTotal = Math.max(0, teamTotalCount - 1);
-      setTeamTotalCount(nextTotal);
-      setTeamPage((page) =>
-        Math.min(page, Math.max(1, Math.ceil(nextTotal / 20))),
-      );
-      setTeamRefresh((value) => value + 1);
-      setRemovingId(null);
-    } catch (err) {
-      setRemovingId(null);
-      const message =
-        err?.response?.data?.message || "Could not remove that team member.";
-      setTeamError(message);
-      showToast(message, "error", 5000);
-    }
-  };
-
-  // ── Render ────────────────────────────────────────────────────────────────
+  const canConfirmDelete = canConfirmAccountDeletion(
+    deletePassword,
+    deleteConfirmWord,
+  );
 
   if (profileLoading) return <ProfileSkeleton />;
 
   return (
-    <Box className="authPage profilePage">
-      <Box className="authCard profileGlassCard" sx={{ maxWidth: 720 }}>
-        <Box className="profileHero">
-          <Box className="profileHeroGlow profileHeroGlowOne" />
-          <Box className="profileHeroGlow profileHeroGlowTwo" />
-          <Box className="profileAvatarOrb" aria-hidden="true">
-            {getInitials(profileForm.username || currentUser?.username || "WR")}
-          </Box>
-          <Box className="profileHeroCopy">
-            <Typography className="profileEyebrow">WRHSE ACCOUNT</Typography>
-            <Typography variant="h5" className="profileHeroTitle">
-              {profileForm.username || currentUser?.username || "Your account"}
-            </Typography>
-            <Typography className="profileHeroSubtitle">
-              Manage your identity, team access and HBX rewards from one place.
-            </Typography>
-          </Box>
-          <Box className="profileHeroMark" aria-hidden="true">
-            W
-          </Box>
-        </Box>
-
-        <Tabs
-          className="profileTabs"
-          value={activeTab}
-          variant="scrollable"
-          scrollButtons={false}
-          onChange={(_, value) => {
-            setActiveTab(value);
-            setSearchParams({ tab: value }, { replace: true });
-          }}
-          sx={{
-            mb: 3,
-            borderBottom: "1px solid rgba(0,0,0,0.06)",
-            minHeight: 0,
-            ".MuiTabs-flexContainer": {
-              gap: 1,
-            },
-            ".MuiTab-root": {
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              fontSize: "0.78rem",
-              minHeight: 42,
-              color: "rgba(17,17,17,0.56)",
-              padding: "10px 0 12px",
-              transition: "color 180ms ease",
-              "&.Mui-selected": {
-                color: "var(--color-primary)",
-              },
-            },
-            ".MuiTabs-indicator": {
-              backgroundColor: "var(--color-primary)",
-              height: 3,
-              borderRadius: "99px",
-            },
-          }}
-        >
-          <Tab
-            value="account"
-            icon={<ManageAccountsRounded />}
-            iconPosition="start"
-            label="Account"
-          />
-          <Tab
-            value="team"
-            icon={<GroupsRounded />}
-            iconPosition="start"
-            label="My Team"
-          />
-          <Tab
-            value="wallet"
-            icon={<AccountBalanceWalletRounded />}
-            iconPosition="start"
-            label="Wallet"
-          />
-          <Tab
-            value="advertising"
-            icon={<CampaignRounded />}
-            iconPosition="start"
-            label="Advertising"
-          />
-        </Tabs>
-
-        {profileAction.error && (
-          <Alert severity="error" sx={{ my: 2 }}>
-            {profileAction.error}
-          </Alert>
-        )}
-        {profileAction.success && (
-          <Alert severity="success" sx={{ my: 2 }}>
-            {profileAction.success}
-          </Alert>
-        )}
-
-        {activeTab === "account" ? (
-          <AccountSettingsTab
-            profileForm={profileForm}
-            handleProfileSubmit={handleProfileSubmit}
-            handleProfileChange={handleProfileChange}
-            emailChangeRequest={emailChangeRequest}
-            profileAction={profileAction}
-            passwordAction={passwordAction}
-            passwordForm={passwordForm}
-            handlePasswordSubmit={handlePasswordSubmit}
-            handlePasswordChange={handlePasswordChange}
-            setDeleteOpen={setDeleteOpen}
-          />
-        ) : activeTab === "wallet" ? (
-          <WalletPanel
-            rewardPoints={currentUser?.rewardPoints ?? 0}
-            onRewardsClaimed={(result) =>
-              dispatch(
-                refreshCredentials({
-                  user: { ...currentUser, rewardPoints: result.rewardPoints },
-                  expectedUserId: currentUser.id,
-                }),
-              )
-            }
-          />
-        ) : activeTab === "advertising" ? (
-          <AdvertisingTab />
-        ) : (
-          <TeamManagementTab
-            teamError={teamError}
-            teamSuccess={teamSuccess}
-            handleAddTeamMember={handleAddTeamMember}
-            teamProductId={teamProductId}
-            setTeamProductId={setTeamProductId}
-            setTeamPage={setTeamPage}
-            teamProducts={teamProducts}
-            teamMemberUsername={teamMemberUsername}
-            setTeamMemberUsername={setTeamMemberUsername}
-            teamLoading={teamLoading}
-            teamOtpSending={teamOtpSending}
-            teamMembers={teamMembers}
-            removingId={removingId}
-            handleRemoveTeamMember={handleRemoveTeamMember}
-            teamTotalCount={teamTotalCount}
-            teamPage={teamPage}
-            teamFetching={teamFetching}
-          />
-        )}
-      </Box>
-
-      <TeamMemberOtpDialog
-        open={teamOtpOpen}
-        username={teamOtpUsername}
-        ownerEmail={currentUser?.email}
-        code={teamOtpCode}
-        onCodeChange={setTeamOtpCode}
-        verifying={teamLoading}
-        sending={teamOtpSending}
-        error={teamAddAction.error}
-        onClose={closeTeamOtpDialog}
-        onSubmit={handleVerifyTeamMemberOtp}
-        onResend={handleResendTeamMemberOtp}
+    <>
+      <ProfilePageContent
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        setSearchParams={setSearchParams}
+        profileForm={profileForm}
+        currentUser={currentUser}
+        profileAction={profileAction}
+        onRewardsClaimed={(result) =>
+          dispatch(
+            refreshCredentials({
+              user: { ...currentUser, rewardPoints: result.rewardPoints },
+              expectedUserId: currentUser.id,
+            }),
+          )
+        }
+        handleProfileSubmit={handleProfileSubmit}
+        handleProfileChange={handleProfileChange}
+        emailChangeRequest={emailChangeRequest}
+        passwordAction={passwordAction}
+        passwordForm={passwordForm}
+        handlePasswordSubmit={handlePasswordSubmit}
+        handlePasswordChange={handlePasswordChange}
+        setDeleteOpen={setDeleteOpen}
+        teamProps={teamProps}
       />
-
-      {/* accountDialog (Signup.scss): a Dialog is portalled to <body>,
-          outside .authCard, so it needs the card's styles applied itself. */}
-      <DeleteAccountDialog
-        deleteOpen={deleteOpen}
-        closeDeleteDialog={closeDeleteDialog}
-        deleteAction={deleteAction}
-        deletePassword={deletePassword}
-        setDeletePassword={setDeletePassword}
-        deleteConfirmWord={deleteConfirmWord}
-        setDeleteConfirmWord={setDeleteConfirmWord}
-        canConfirmDelete={canConfirmDelete}
-        handleDeleteAccount={handleDeleteAccount}
-      />
-    </Box>
+      <ProfileDialogs
+        team={{ ...teamDialogProps, ownerEmail: currentUser?.email }}
+        account={{
+          deleteOpen,
+          closeDeleteDialog,
+          deleteAction,
+          deletePassword,
+          deleteConfirmWord,
+          setDeletePassword,
+          setDeleteConfirmWord,
+          canConfirmDelete,
+          handleDeleteAccount,
+        }}
+      />{" "}
+    </>
   );
 };
 

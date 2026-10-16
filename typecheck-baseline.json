@@ -133,7 +133,6 @@
   "src/pages/Profile/hooks/useProfileData.js": 1,
   "src/pages/Profile/Profile.emailChange.test.jsx": 1,
   "src/pages/Profile/Profile.jsx": 1,
-  "src/pages/Profile/ProfilePanels.jsx": 1,
   "src/pages/Profile/WalletPanel.test.jsx": 1,
   "src/pages/ResetPassword/ResetPassword.jsx": 1,
   "src/pages/ResetPassword/ResetPassword.test.jsx": 1,

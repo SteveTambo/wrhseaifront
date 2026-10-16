@@ -1,26 +1,13 @@
 // @ts-nocheck
 import React, { useEffect, useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
-import {
-  Box,
-  Button,
-  Typography,
-  Alert,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@mui/material";
+import { Button } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { StoreEnforcementDialog, StoreSetupGate } from "./StoreSetupGates";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
-import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -70,8 +57,6 @@ const StoreSetupLayout = () => {
   const [checkingSaved, setCheckingSaved] = useState(true);
   // The saved-key check itself failed, as opposed to no key being saved.
   const [checkSavedFailed, setCheckSavedFailed] = useState(false);
-  const [error] = useState(null);
-
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   // null | "error". Fails closed so a new merchant can't skip the setup
   // steps on a dropped request.
@@ -216,96 +201,19 @@ const StoreSetupLayout = () => {
     }
   };
 
-  if (checkingSaved) {
+  if (checkingSaved || !session || checkingOnboarding || onboardingError) {
     return (
-      <Box className="authPage">
-        <CircularProgress size={28} />
-      </Box>
+      <StoreSetupGate
+        checkingSaved={checkingSaved}
+        session={session}
+        checkSavedFailed={checkSavedFailed}
+        checkingOnboarding={checkingOnboarding}
+        onboardingError={onboardingError}
+        onRetrySaved={loadSavedKey}
+        onRetryOnboarding={loadOnboardingState}
+      />
     );
   }
-
-  // No key saved: point the merchant to where to add one.
-  if (!session) {
-    return (
-      <Box className="authPage">
-        <Box className="authCard" sx={{ maxWidth: 480 }}>
-          <Typography variant="h5" gutterBottom>
-            Store setup
-          </Typography>
-
-          {checkSavedFailed ? (
-            // The check failed; different from having no key.
-            <Alert severity="warning" sx={{ my: 2 }}>
-              Couldn't check whether you already have a payments key saved.{" "}
-              <button
-                type="button"
-                className="onboardingInlineRetry"
-                onClick={loadSavedKey}
-              >
-                Try again
-              </button>
-              , or head to Payments setup below.
-            </Alert>
-          ) : (
-            <Alert severity="info" sx={{ my: 2 }}>
-              Save your tenant API key once on the{" "}
-              <Link to="/account/payments">Payments setup</Link> page and Store
-              Setup opens here automatically from then on.
-            </Alert>
-          )}
-
-          {error && (
-            <Alert severity="error" sx={{ my: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          <Button
-            component={Link}
-            to="/account/payments"
-            variant="contained"
-            className="storeSetupAddKeyButton"
-            sx={{ mt: 1 }}
-          >
-            Add Key
-          </Button>
-        </Box>
-      </Box>
-    );
-  }
-
-  if (checkingOnboarding) {
-    return (
-      <Box className="authPage">
-        <CircularProgress size={28} />
-      </Box>
-    );
-  }
-
-  if (onboardingError) {
-    return (
-      <Box className="authPage">
-        <Box className="authCard" sx={{ maxWidth: 480 }}>
-          <Typography variant="h5" gutterBottom>
-            Store setup
-          </Typography>
-          <Alert severity="error" sx={{ my: 2 }}>
-            {onboardingError} This determines whether you still need to finish
-            setting up your store — showing your catalog before checking would
-            risk skipping that.
-          </Alert>
-          <Button
-            variant="contained"
-            onClick={loadOnboardingState}
-            sx={{ mt: 1 }}
-          >
-            Try again
-          </Button>
-        </Box>
-      </Box>
-    );
-  }
-
   const storeDone = !!myStore;
   const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
   const fullyOnboarded = activeStepIndex === 2;
@@ -317,97 +225,15 @@ const StoreSetupLayout = () => {
   return (
     <StoreSessionProvider value={session}>
       <div className="storeSetup">
-        <Dialog
-          open={rejectedStore || blockedStore}
-          // A rejected store must act (switch back to private). A blocked one
-          // has nothing to do here, so it can always leave.
-          disableEscapeKeyDown={!blockedStore}
-          onClose={() => {
-            if (blockedStore) navigate("/");
-          }}
-          PaperProps={{ className: "reportModal rejectedStoreDialog" }}
-          aria-labelledby="store-enforcement-title"
-        >
-          <DialogTitle
-            id="store-enforcement-title"
-            className="reportModalHeader"
-          >
-            <div className="reportModalTitle">
-              <span className="reportModalIcon">
-                {blockedStore ? (
-                  <BlockOutlinedIcon fontSize="small" />
-                ) : (
-                  <HighlightOffOutlinedIcon fontSize="small" />
-                )}
-              </span>
-              <h3>{blockedStore ? "Store blocked" : "Store not approved"}</h3>
-            </div>
-          </DialogTitle>
-          <DialogContent className="rejectedStoreDialogContent">
-            <div className="rejectedStoreGraphic" aria-hidden="true">
-              <StorefrontOutlinedIcon className="rejectedStoreGraphicStore" />
-              <span className="rejectedStoreGraphicBadge">
-                <LockOutlinedIcon />
-              </span>
-            </div>
-            <Typography paragraph>
-              {blockedStore
-                ? "This store has been blocked by the WRHSE team. Kindly contact support."
-                : "Your store was rejected and is not visible to buyers. You must switch it back to private before continuing."}
-            </Typography>
-            <div className="rejectedStoreReason">
-              <strong>
-                {blockedStore
-                  ? "Reason from the WRHSE team"
-                  : "Reason from the review team"}
-              </strong>
-              <span>
-                {myStore?.reviewNote ||
-                  "No reason was provided. Please contact support."}
-              </span>
-            </div>
-            {switchPrivateError && (
-              <Alert
-                severity="error"
-                className="rejectedStoreError"
-                sx={{ mt: 2 }}
-              >
-                {switchPrivateError}
-              </Alert>
-            )}
-          </DialogContent>
-          {blockedStore ? (
-            <DialogActions className="reportModalButtons rejectedStoreDialogActions">
-              <Button
-                className="rejectedStoreDialogButton"
-                component={Link}
-                to="/contact"
-              >
-                Contact support
-              </Button>
-              <Button
-                className="rejectedStoreDialogButton"
-                component={Link}
-                to="/"
-              >
-                Back to home
-              </Button>
-            </DialogActions>
-          ) : (
-            <DialogActions className="reportModalButtons rejectedStoreDialogActions">
-              <Button
-                className="rejectedStoreDialogButton"
-                onClick={handleSwitchBackToPrivate}
-                disabled={switchingPrivate}
-                startIcon={
-                  switchingPrivate ? <CircularProgress size={16} /> : null
-                }
-              >
-                Switch back to private
-              </Button>
-            </DialogActions>
-          )}
-        </Dialog>
+        <StoreEnforcementDialog
+          rejectedStore={rejectedStore}
+          blockedStore={blockedStore}
+          myStore={myStore}
+          switchPrivateError={switchPrivateError}
+          switchingPrivate={switchingPrivate}
+          onSwitchPrivate={handleSwitchBackToPrivate}
+          navigate={navigate}
+        />
         <div className="storeSetupHeader">
           <div>
             <h1>My Profile</h1>

@@ -705,6 +705,129 @@ beauty(
   BEAUTY_BG.sage,
 );
 
+// Jewellery (original vector illustrations for the demo accessory stores).
+const JEWELLERY_BG = {
+  gold: ["#fff6df", "#efd8a5"],
+  teal: ["#e4f5f2", "#a8d8ce"],
+  coral: ["#fff0e8", "#efb29d"],
+};
+function jewellery(name, kind, color, label, bg) {
+  const shapes = {
+    pendant: `<path d="M300 120V250" stroke="#b8832f" stroke-width="5"/><path d="M300 248 360 320 300 392 240 320Z" fill="${color}" stroke="#a4772d" stroke-width="7"/><circle cx="300" cy="320" r="25" fill="#fff1b8" opacity="0.8"/><path d="M300 390V480" stroke="#b8832f" stroke-width="4"/>`,
+    hoops: `<circle cx="230" cy="315" r="90" fill="none" stroke="${color}" stroke-width="18"/><circle cx="370" cy="315" r="90" fill="none" stroke="${color}" stroke-width="18"/><path d="M220 215V195M360 215V195" stroke="#fff2c7" stroke-width="9" stroke-linecap="round"/>`,
+    chain: `<path d="M180 175C185 490 415 490 420 175" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="3 14" stroke-linecap="round"/><circle cx="300" cy="455" r="27" fill="#fff1b8" stroke="#b8832f" stroke-width="5"/><circle cx="250" cy="410" r="12" fill="#d58d54"/><circle cx="350" cy="410" r="12" fill="#d58d54"/>`,
+    cuff: `<path d="M180 190C95 330 145 455 260 485M420 190C505 330 455 455 340 485" fill="none" stroke="${color}" stroke-width="28" stroke-linecap="round"/><path d="M180 190 216 222M420 190 384 222" stroke="#fff1b8" stroke-width="9" stroke-linecap="round"/><circle cx="300" cy="492" r="13" fill="#b8832f"/>`,
+    beads: `<path d="M150 205C170 470 430 470 450 205" fill="none" stroke="#b8832f" stroke-width="4"/>${Array.from(
+      { length: 17 },
+      (_, i) => {
+        const a = (Math.PI * i) / 16;
+        const x = 300 - 150 * Math.cos(a);
+        const y = 205 + 250 * Math.sin(a);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${i % 3 === 0 ? "#e7a44f" : color}" stroke="#fff8e9" stroke-width="4"/>`;
+      },
+    ).join(
+      "",
+    )}<circle cx="300" cy="455" r="24" fill="#f7d783" stroke="#b8832f" stroke-width="4"/>`,
+    arc: `<path d="M205 215C115 290 145 430 250 455" fill="none" stroke="${color}" stroke-width="17" stroke-linecap="round"/><path d="M395 215C485 290 455 430 350 455" fill="none" stroke="${color}" stroke-width="17" stroke-linecap="round"/><circle cx="250" cy="455" r="25" fill="#254f70" stroke="#fff" stroke-width="5"/><circle cx="350" cy="455" r="25" fill="#254f70" stroke="#fff" stroke-width="5"/>`,
+    stack: `<path d="M170 250C205 485 395 485 430 250" fill="none" stroke="#d58d54" stroke-width="20" stroke-dasharray="2 20" stroke-linecap="round"/><path d="M195 280C225 455 375 455 405 280" fill="none" stroke="#238f88" stroke-width="19" stroke-dasharray="2 19" stroke-linecap="round"/><path d="M220 310C245 425 355 425 380 310" fill="none" stroke="#e3b94e" stroke-width="18" stroke-dasharray="2 18" stroke-linecap="round"/>`,
+    drops: `<path d="M220 170V260M380 170V260" stroke="#b8832f" stroke-width="7"/><path d="M220 260C155 320 175 435 220 455 265 435 285 320 220 260ZM380 260C315 320 335 435 380 455 425 435 445 320 380 260Z" fill="${color}" stroke="#fff8e9" stroke-width="6"/><circle cx="220" cy="350" r="14" fill="#fff1b8"/><circle cx="380" cy="350" r="14" fill="#fff1b8"/>`,
+    collar: `<path d="M145 180C155 485 445 485 455 180" fill="none" stroke="${color}" stroke-width="28" stroke-dasharray="3 13" stroke-linecap="round"/><path d="M170 225C205 440 395 440 430 225" fill="none" stroke="#e78169" stroke-width="16" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="300" cy="467" r="31" fill="#f1c46c" stroke="#fff8e9" stroke-width="6"/>`,
+    cuffs: `<path d="M180 220C120 360 160 460 280 475M420 220C480 360 440 460 320 475" fill="none" stroke="${color}" stroke-width="24" stroke-dasharray="4 11" stroke-linecap="round"/><path d="M188 250 214 267M412 250 386 267" stroke="#f3c96b" stroke-width="12" stroke-linecap="round"/>`,
+    strand: `<path d="M155 180C105 490 495 490 445 180" fill="none" stroke="#c89543" stroke-width="7" stroke-dasharray="3 12"/><circle cx="300" cy="474" r="23" fill="#f2e5cb" stroke="#c89543" stroke-width="5"/><circle cx="255" cy="455" r="13" fill="#d8a24e"/><circle cx="345" cy="455" r="13" fill="#d8a24e"/>`,
+  };
+  add(
+    name,
+    SCENE(
+      `${shapes[kind]}<text x="300" y="555" text-anchor="middle" font-family="Georgia, serif" font-size="21" letter-spacing="5" fill="#7c5932">${esc(label)}</text>`,
+      bg,
+    ),
+  );
+}
+jewellery(
+  "jewellery-golden-hour-pendant",
+  "pendant",
+  "#d2a443",
+  "SUNRISE",
+  JEWELLERY_BG.gold,
+);
+jewellery(
+  "jewellery-golden-hour-hoops",
+  "hoops",
+  "#d2a443",
+  "MINI HOOPS",
+  JEWELLERY_BG.gold,
+);
+jewellery(
+  "jewellery-golden-hour-chain",
+  "chain",
+  "#d2a443",
+  "DUSK CHAIN",
+  JEWELLERY_BG.gold,
+);
+jewellery(
+  "jewellery-golden-hour-cuff",
+  "cuff",
+  "#d2a443",
+  "SAVANNAH",
+  JEWELLERY_BG.gold,
+);
+jewellery(
+  "jewellery-kioo-turquoise",
+  "beads",
+  "#218c93",
+  "TURQUOISE",
+  JEWELLERY_BG.teal,
+);
+jewellery(
+  "jewellery-kioo-arc",
+  "arc",
+  "#ba7747",
+  "COPPER ARC",
+  JEWELLERY_BG.teal,
+);
+jewellery(
+  "jewellery-kioo-stack",
+  "stack",
+  "#238f88",
+  "COLOUR STACK",
+  JEWELLERY_BG.teal,
+);
+jewellery(
+  "jewellery-kioo-drops",
+  "drops",
+  "#218c93",
+  "LAKE BLUE",
+  JEWELLERY_BG.teal,
+);
+jewellery(
+  "jewellery-amani-collar",
+  "collar",
+  "#318d65",
+  "CORAL GARDEN",
+  JEWELLERY_BG.coral,
+);
+jewellery(
+  "jewellery-amani-cuffs",
+  "cuffs",
+  "#8b4267",
+  "SUNSET CUFFS",
+  JEWELLERY_BG.coral,
+);
+jewellery(
+  "jewellery-amani-drops",
+  "drops",
+  "#dc765f",
+  "MARKET DROPS",
+  JEWELLERY_BG.coral,
+);
+jewellery(
+  "jewellery-amani-strand",
+  "strand",
+  "#d2a443",
+  "SAFI STRAND",
+  JEWELLERY_BG.coral,
+);
+
 // ------------------------------------------------------ store logos + banners
 function logo(name, letters, [a, b], textColor = "#fff") {
   add(
@@ -753,6 +876,9 @@ logo("logo-orbit-screen", "O", ["#06222b", "#14a3b8"]);
 logo("logo-velvet-skin", "V&C", ["#a8506f", "#e9a1b6"]);
 logo("logo-glow-lab", "GL", ["#3a1780", "#c4202f"]);
 logo("logo-botanica", "B", ["#3f7a55", "#a8c27a"]);
+logo("logo-golden-hour-jewellery", "GH", ["#a97928", "#e8c66a"], "#fffdf6");
+logo("logo-kioo-copper", "KC", ["#167a78", "#d18b56"]);
+logo("logo-amani-beads", "AB", ["#a34258", "#e88d6d"]);
 logo("logo-afterglow", "AL", ["#7a1a14", "#ffb23d"]);
 logo("logo-spark-nairobi", "SN", ["#0a0a12", "#d92d2d"]);
 banner(
@@ -778,6 +904,21 @@ banner(
   `${dots(83, "#d92d2d", 14)}<path d="M600 0 480 400H720Z" fill="#fff" opacity="0.08"/>`,
 );
 banner("banner-botanica", ["#cfe5d3", "#8fbf8f"], dots(79, "#fff", 18));
+banner(
+  "banner-golden-hour-jewellery",
+  ["#fff1c7", "#d8a849"],
+  `<circle cx="875" cy="200" r="112" fill="#fff8dc" opacity="0.7"/><ellipse cx="875" cy="200" rx="170" ry="54" fill="none" stroke="#fff8dc" stroke-width="9" transform="rotate(-18 875 200)"/>${dots(149, "#fff", 12)}`,
+);
+banner(
+  "banner-kioo-copper",
+  ["#d5f0e9", "#53aaa2"],
+  `<circle cx="900" cy="210" r="100" fill="#f0c46b"/><circle cx="900" cy="210" r="52" fill="#258a91"/>${dots(151, "#fff", 18)}`,
+);
+banner(
+  "banner-amani-beads",
+  ["#ffe4d3", "#cf6b67"],
+  `<path d="M650 170C760 380 1020 380 1130 170" fill="none" stroke="#fff0cf" stroke-width="18" stroke-dasharray="4 24" stroke-linecap="round"/>${dots(157, "#ffd98a", 16)}`,
+);
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, content] of Object.entries(files)) {

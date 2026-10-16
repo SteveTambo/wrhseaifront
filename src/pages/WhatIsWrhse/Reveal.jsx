@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
+/** @param {IntersectionObserverInit} [options] @returns {[React.RefObject<HTMLElement>, boolean]} */
 export function useReveal(options = {}) {
-  const ref = useRef(null);
+  const ref = useRef(/** @type {HTMLElement | null} */ (null));
   const [shown, setShown] = useState(false);
 
   useEffect(() => {

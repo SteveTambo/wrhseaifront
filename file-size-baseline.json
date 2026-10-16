@@ -1,5 +1,4 @@
 {
-  "src/components/AssistantWidget/AssistantWidget.jsx": 635,
   "src/components/AssistantWidget/AssistantWidget.test.jsx": 603,
   "src/components/Card/CardPlaceholder.jsx": 470,
   "src/components/Donate/Donate.jsx": 590,
@@ -8,15 +7,11 @@
   "src/hooks/useEvmPaymentFlow.test.jsx": 579,
   "src/hooks/useEvmPaymentFlow.ts": 501,
   "src/hooks/usePaymentFlow.test.jsx": 1327,
-  "src/lib/evmWallet.ts": 553,
-  "src/pages/Product/Product.jsx": 626,
   "src/pages/Product/Product.test.jsx": 689,
   "src/pages/Profile/Advertising/AdvertisingTab.test.jsx": 403,
   "src/pages/Profile/Profile.jsx": 609,
   "src/pages/Profile/ProfilePanels.jsx": 522,
   "src/pages/Store/Store.test.jsx": 508,
-  "src/pages/StoreSetup/CategoriesManager.jsx": 623,
-  "src/pages/StoreSetup/OrdersList.jsx": 625,
   "src/pages/StoreSetup/OrdersList.test.jsx": 434,
   "src/pages/StoreSetup/ProductForm.eventStage.test.jsx": 589,
   "src/pages/StoreSetup/ProductFormFields.jsx": 479,
@@ -24,8 +19,5 @@
   "src/pages/StoreSetup/StoreProfileForm.areas.test.jsx": 676,
   "src/pages/StoreSetup/StoreProfileForm.jsx": 407,
   "src/pages/StoreSetup/StoreSetupLayout.jsx": 543,
-  "src/pages/WhatIsIvana/IvanaGraphics.jsx": 833,
-  "src/pages/WhatIsIvana/WhatIsIvana.jsx": 455,
-  "src/pages/WhatIsWrhse/WhatIsWrhse.jsx": 806,
-  "src/pages/WhatIsWrhse/WhatIsWrhseGraphics.jsx": 813
+  "src/pages/WhatIsIvana/WhatIsIvana.jsx": 455
 }

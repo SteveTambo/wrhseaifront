@@ -124,7 +124,7 @@ test("the mobile area heading and Powered by brand occupy separate rows", async 
   const brand = page.locator(".areaPoweredBy");
   await expect(heading).toBeVisible();
   await expect(brand).toBeVisible();
-  await expect(heading).toHaveCSS("font-size", "28px");
+  await expect(heading).toHaveCSS("font-size", "30px");
 
   const headingBox = await heading.boundingBox();
   const brandBox = await brand.boundingBox();

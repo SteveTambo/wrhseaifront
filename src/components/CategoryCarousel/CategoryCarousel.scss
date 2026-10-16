@@ -75,7 +75,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: var(--radius-card-lg);
   background: var(--color-paper);
   box-shadow: 0 8px 24px var(--color-chat-shadow);
 }
@@ -100,7 +100,7 @@
   width: 160px;
   height: 110px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   padding: 0;
   overflow: hidden;
   cursor: pointer;

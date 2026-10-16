@@ -1,7 +1,6 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
-import { makePaymentsRequest } from "../../makePaymentsRequest";
+import { buildPaymentTransaction } from "../../lib/checkout/buildPaymentTransaction";
 import { showToast } from "../../lib/toastStore";
-import { toBuiltPaymentTransaction } from "../../lib/paymentTypes";
 import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 import { createSolanaConnection } from "../../lib/solanaConnection";
@@ -99,16 +98,11 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
 
       let built = intent.builtTransactionRef.current;
       if (!built || built.intentId !== currentIntentId) {
-        const buildResponse = await makePaymentsRequest.post(
-          "/webthree/build-payment-transaction",
-          {
-            intentId: currentIntentId,
-            walletAddress,
-            paymentMethod: PAYMENT_METHOD,
-            feeMode: "buyer",
-          },
-        );
-        built = toBuiltPaymentTransaction(currentIntentId, buildResponse.data);
+        built = await buildPaymentTransaction({
+          intentId: currentIntentId,
+          walletAddress,
+          paymentMethod: PAYMENT_METHOD,
+        });
         intent.builtTransactionRef.current = built;
       }
       const { orderId, transaction: serializedTransaction } = built;

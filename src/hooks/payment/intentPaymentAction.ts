@@ -3,12 +3,9 @@ import type { AxiosError } from "axios";
 import { createSolanaConnection } from "../../lib/solanaConnection";
 import { isIntentUnpaid } from "../../lib/intentUnpaid";
 import { clearPendingPayment } from "../../lib/pendingPayment";
-import { makePaymentsRequest } from "../../makePaymentsRequest";
+import { buildPaymentTransaction } from "../../lib/checkout/buildPaymentTransaction";
 import { getPaymentErrorMessage } from "../../lib/paymentError";
-import {
-  asPaymentError,
-  toBuiltPaymentTransaction,
-} from "../../lib/paymentTypes";
+import { asPaymentError } from "../../lib/paymentTypes";
 import { showToast } from "../../lib/toastStore";
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 import {
@@ -82,17 +79,16 @@ export function createIntentPaymentAction(dependencies: Dependencies) {
         built.intentId !== intentId ||
         builtForRef.current !== builtFor
       ) {
-        let buildRes;
         try {
-          buildRes = await makePaymentsRequest.post(
-            "/webthree/build-payment-transaction",
-            { intentId, walletAddress, paymentMethod, feeMode: "buyer" },
-          );
+          built = await buildPaymentTransaction({
+            intentId,
+            walletAddress,
+            paymentMethod,
+          });
         } catch (buildError) {
           buildRefused = asPaymentError(buildError).response?.status === 400;
           throw buildError;
         }
-        built = toBuiltPaymentTransaction(intentId, buildRes.data);
         builtTransactionRef.current = built;
         builtForRef.current = builtFor;
       }

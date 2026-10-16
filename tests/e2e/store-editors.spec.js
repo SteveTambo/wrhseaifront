@@ -74,8 +74,11 @@ for (const width of [320, 375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await signIn(page);
     await page.goto("/account/store/profile");
+    await expect(page).toHaveURL(/\/account\/store\/profile$/);
     const details = page.getByRole("tabpanel", { name: "Store details" });
-    await expect(details).toBeVisible();
+    // The first lazy merchant-route transform and data load can take longer on
+    // a cold Vite server, so wait for the actual editor panel to render.
+    await expect(details).toBeVisible({ timeout: 20_000 });
     await page.getByLabel(/Store name/).fill("Draft name");
     const save = page.getByRole("button", { name: "Save changes" });
     await expect(save).toHaveCSS("background-color", "rgb(217, 45, 45)");
@@ -126,10 +129,10 @@ for (const width of [320, 375, 1280]) {
     await page.goto("/account/store/categories");
     await expect(
       page.getByRole("heading", { name: "Events", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20_000 });
     await expect(
       page.getByRole("heading", { name: "Add a category", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20_000 });
     await fitsViewport(
       page.locator(
         ".storeCategoryEditor .storeCategoryComposer, .storeCategoryEditor li, .storeCategoryEditor input, .storeCategoryEditor select",

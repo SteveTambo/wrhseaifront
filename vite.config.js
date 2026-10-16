@@ -359,6 +359,14 @@ export default defineConfig((configEnv) => {
             functions: 77,
             lines: 81,
           },
+          // Fee checkout presentation is shared across store publication and
+          // advertising so its wallet/scan/error states stay covered together.
+          "src/components/FeePaymentDialog/**": {
+            statements: 90,
+            branches: 80,
+            functions: 90,
+            lines: 90,
+          },
           // The reducers. Small, fully exercised; keep them that way.
           "src/redux/**": {
             statements: 98,

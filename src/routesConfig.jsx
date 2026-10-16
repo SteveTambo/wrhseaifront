@@ -78,6 +78,7 @@ const StoreProfileForm = lazyRoute(
 );
 const Analytics = lazyRoute(() => import("./pages/StoreSetup/Analytics"));
 const Messages = lazyRoute(() => import("./pages/StoreSetup/Messages"));
+const MerchantDocs = lazyRoute(() => import("./pages/StoreSetup/MerchantDocs"));
 
 // Moves keyboard focus into the page without adding a history entry, which
 // a plain #fragment link would.
@@ -257,6 +258,14 @@ const sharedChildren = [
     element: (
       <ProtectedRoute>
         <Messages />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/account/store/docs",
+    element: (
+      <ProtectedRoute>
+        <MerchantDocs />
       </ProtectedRoute>
     ),
   },

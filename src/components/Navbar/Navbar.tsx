@@ -109,7 +109,7 @@ export default function Navbar() {
         />{" "}
         <div className="center">
           <div className="logoLockup">
-            <Link className="link" to="/">
+            <Link className="link" to="/" viewTransition>
               WRHSE
             </Link>
             <span className="devnetBadge" title="WRHSE BETA">

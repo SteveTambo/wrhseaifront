@@ -1,7 +1,28 @@
+import { useEffect, useState } from "react";
+
 type Category = {
   id: string | number;
   categoryIds?: Array<string | number>;
 };
+
+export function useAreaCategorySelection(slug: string | undefined) {
+  const [activeCategoryId, setActiveCategoryId] = useState<
+    string | number | null
+  >(null);
+  const [selectedSubCats, setSelectedSubCats] = useState<string[]>([]);
+
+  useEffect(() => {
+    setActiveCategoryId(null);
+    setSelectedSubCats([]);
+  }, [slug]);
+
+  return {
+    activeCategoryId,
+    setActiveCategoryId,
+    selectedSubCats,
+    setSelectedSubCats,
+  };
+}
 
 export function getAreaCategoryFilter(
   categories: Category[],

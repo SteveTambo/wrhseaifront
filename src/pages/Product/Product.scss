@@ -189,9 +189,11 @@
     }
 
     .price {
+      font-family: "08 Underground", sans-serif;
       font-size: 26px;
       color: var(--color-ink);
-      font-weight: 800;
+      font-weight: 700;
+      text-transform: lowercase;
     }
 
     p {

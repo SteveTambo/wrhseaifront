@@ -19,7 +19,7 @@
     width: 100%;
     height: 395px;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     position: relative;
     @media (hover: hover) {
       &:hover .secondImg {
@@ -141,7 +141,7 @@
   .cardPlaceholderImage {
     width: 100%;
     height: 395px;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     position: relative;
     overflow: hidden;
     color: var(--color-paper);

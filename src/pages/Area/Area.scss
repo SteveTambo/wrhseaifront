@@ -1,11 +1,3 @@
-@font-face {
-  font-family: "A Dripping Marker";
-  src: url("/fonts/a-dripping-marker.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 .areaPage {
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
@@ -115,10 +107,10 @@
   }
 
   .areaPageTitle {
-    font-family: "A Dripping Marker", sans-serif;
+    font-family: "08 Underground", sans-serif;
     font-size: calc(2em + 2px);
-    text-transform: uppercase;
-    font-weight: 800;
+    text-transform: lowercase;
+    font-weight: 400;
     letter-spacing: -0.01em;
     color: var(--color-ink);
     margin: 0;
@@ -161,9 +153,10 @@
     .categoryTileLabel,
     .categoryTilePlaceholder--coming-soon,
     .categoryTile--all .categoryTileLabel {
-      font-family: "A Dripping Marker", sans-serif;
+      font-family: "08 Underground", sans-serif;
       font-weight: 400;
       letter-spacing: 0.04em;
+      text-transform: lowercase;
     }
   }
 
@@ -346,19 +339,25 @@
     // Puts the name tag on the ledge's face.
     gap: calc(var(--shelf-top) - var(--shelf-sink));
 
+    .areaStoreCardName > span {
+      font-family: "08 Underground", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      text-transform: lowercase;
+    }
+
     &.areaStoreCard--no-logo {
       .areaStoreCardPlaceholder {
-        font-family: "A Dripping Marker", sans-serif;
+        font-family: "08 Underground", sans-serif;
         font-size: 34px;
+        text-transform: lowercase;
         text-shadow:
           2px 2px 0 var(--color-area-graffiti-pink),
           -2px -1px 0 var(--color-area-graffiti-cyan);
       }
 
       .areaStoreCardName > span {
-        font-family: "A Dripping Marker", sans-serif;
-        font-size: 0.76rem;
-        letter-spacing: 0.07em;
         text-shadow:
           1px 1px 0 var(--color-area-graffiti-pink),
           -1px -1px 0 var(--color-area-graffiti-cyan),

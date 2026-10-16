@@ -36,13 +36,15 @@ import React from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { screen, within } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderWithQueryClient as render } from "../../test/renderWithQueryClient";
 import Analytics from "./Analytics";
 
 const mockFetchAnalyticsSummary = vi.fn();
 const mockFetchMyStoreProfile = vi.fn();
+const mockSaveTextFile = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
   fetchAnalyticsSummary: (...args) => mockFetchAnalyticsSummary(...args),
@@ -50,6 +52,10 @@ vi.mock("../../api/storeApi", () => ({
 
 vi.mock("../../api/storeProfileApi", () => ({
   fetchMyStoreProfile: (...args) => mockFetchMyStoreProfile(...args),
+}));
+
+vi.mock("../../lib/saveTextFile", () => ({
+  saveTextFile: (...args) => mockSaveTextFile(...args),
 }));
 
 const SUMMARY = {
@@ -67,10 +73,27 @@ const SUMMARY = {
     },
     { slug: "events", name: "Events", sales: 46.56, units: 8, orders: 4 },
   ],
-  products: [],
-  payments: [],
+  products: [
+    {
+      productId: 12,
+      title: '=Dangerous "product"',
+      sales: 20,
+      units: 2,
+      orders: 1,
+    },
+  ],
+  payments: [{ method: "Solana", sales: 1164, orders: 42 }],
   donations: { amount: 0, count: 0, average: 0 },
-  events: [],
+  events: [
+    {
+      productId: 31,
+      title: "Opening night",
+      eventDate: "2026-09-20T18:00:00.000Z",
+      sold: 10,
+      redeemed: 4,
+      valid: 6,
+    },
+  ],
   timeline: [{ date: "2026-09-20", sales: 100, orders: 3 }],
 };
 
@@ -79,6 +102,7 @@ describe("Analytics — hero controls layout", () => {
     vi.clearAllMocks();
     mockFetchAnalyticsSummary.mockResolvedValue(SUMMARY);
     mockFetchMyStoreProfile.mockResolvedValue({ createdAt: "2026-08-25" });
+    mockSaveTextFile.mockResolvedValue("saved");
   });
 
   it("shows the API's message when analytics fail to load, not axios's", async () => {
@@ -92,6 +116,25 @@ describe("Analytics — hero controls layout", () => {
       await screen.findByText("Analytics are unavailable."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/status code 500/)).not.toBeInTheDocument();
+  });
+
+  it("retries a failed analytics request and shows the recovered result", async () => {
+    const user = userEvent.setup();
+    mockFetchAnalyticsSummary.mockRejectedValueOnce(
+      Object.assign(new Error("Request failed with status code 500"), {
+        response: { data: { message: "Analytics are unavailable." } },
+      }),
+    );
+    render(<Analytics />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Retry analytics" }),
+    );
+
+    expect(
+      await screen.findByRole("img", { name: "Sales trend" }),
+    ).toBeInTheDocument();
+    expect(mockFetchAnalyticsSummary).toHaveBeenLastCalledWith(30, "ALL");
   });
 
   it("groups the date-range and scope selectors into a single controls wrapper, leaving the hero with three flex children instead of four", async () => {
@@ -124,6 +167,41 @@ describe("Analytics — hero controls layout", () => {
     expect(heroText).not.toBeNull();
     expect(heroText.closest(".analyticsHero")).not.toBeNull();
   });
+
+  it("renders analytics sections and changes the requested period and scope", async () => {
+    const user = userEvent.setup();
+    render(<Analytics />);
+
+    expect(
+      await screen.findByRole("img", { name: "Sales trend" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Average order value")).toBeInTheDocument();
+    expect(screen.getByText("Opening night")).toBeInTheDocument();
+    expect(screen.getByText("Solana")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "7 days" }));
+    await waitFor(() =>
+      expect(mockFetchAnalyticsSummary).toHaveBeenLastCalledWith(7, "ALL"),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Local" }));
+    await waitFor(() =>
+      expect(mockFetchAnalyticsSummary).toHaveBeenLastCalledWith(7, "LOCAL"),
+    );
+  });
+
+  it("exports a CSV with spreadsheet formulas neutralized", async () => {
+    const user = userEvent.setup();
+    render(<Analytics />);
+
+    await user.click(await screen.findByRole("button", { name: "Export CSV" }));
+
+    await waitFor(() => expect(mockSaveTextFile).toHaveBeenCalledOnce());
+    const [filename, csv, options] = mockSaveTextFile.mock.calls[0];
+    expect(filename).toBe("wrhse-analytics-2026-08-22-to-2026-09-21.csv");
+    expect(options).toEqual({ type: "text/csv" });
+    expect(csv).toContain(`"'=Dangerous ""product"""`);
+  });
 });
 
 describe("Analytics — marketplace-mix legend layout", () => {
@@ -153,6 +231,32 @@ describe("Analytics — marketplace-mix legend layout", () => {
     const layout = legend.closest(".analyticsDonutLayout");
     expect(layout).not.toBeNull();
     expect(layout.querySelector(".analyticsDonut")).not.toBeNull();
+  });
+
+  it("shows the existing empty states when there are no sales records", async () => {
+    mockFetchAnalyticsSummary.mockResolvedValueOnce({
+      ...SUMMARY,
+      areas: [],
+      products: [],
+      payments: [],
+      events: [],
+      timeline: [],
+    });
+    render(<Analytics />);
+
+    expect(
+      await screen.findByText(
+        "Marketplace-area sales will appear here after your first order.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("No marketplace-area sales to rank yet."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Payment preferences will appear after your first sale.",
+      ),
+    ).toBeInTheDocument();
   });
 });
 

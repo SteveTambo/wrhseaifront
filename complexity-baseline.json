@@ -45,7 +45,6 @@
   "src/pages/Signup/Signup.tsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 341,
   "src/pages/Store/Store.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 270,
   "src/pages/Store/Store.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 276,
-  "src/pages/StoreSetup/Analytics.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 432,
   "src/pages/StoreSetup/CategoriesManager.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 232,
   "src/pages/StoreSetup/CategoriesManager.jsx|max-lines-per-function|Function 'EntitySection' has too many lines (#). Maximum allowed is 150.": 290,
   "src/pages/StoreSetup/CinemaScreeningFields.tsx|max-lines-per-function|Function 'CinemaScreeningFields' has too many lines (#). Maximum allowed is 150.": 242,

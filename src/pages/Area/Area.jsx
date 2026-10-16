@@ -27,6 +27,8 @@ import { AREA_SCENES } from "./areaScenes";
 
 // Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
+const areaStoreCardClassName = (hasLogo) =>
+  hasLogo ? "areaStoreCard" : "areaStoreCard areaStoreCard--no-logo";
 
 const AreaProductCards = ({ products, storeNameByTenant }) =>
   products?.map((item, index) => (
@@ -229,7 +231,7 @@ const Area = () => {
               <div className="areaStoreScroller" ref={storeScrollerRef}>
                 {stores.map((store) => (
                   <Link
-                    className="areaStoreCard"
+                    className={areaStoreCardClassName(store.logoUrl)}
                     to={`/store/${store.tenantSlug}`}
                     title={store.name}
                     key={store.id}

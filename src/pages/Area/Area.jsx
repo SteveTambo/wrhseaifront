@@ -22,11 +22,20 @@ import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
 import { groupStoreCategories } from "../../lib/storeCategories";
-import { getAreaCategoryFilter } from "./areaCategoryFilters";
+import {
+  getAreaCategoryFilter,
+  useAreaCategorySelection,
+} from "./areaCategoryFilters";
 import { AREA_SCENES } from "./areaScenes";
 
 // Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
+const scrollStoreShelf = (scrollerRef, direction) =>
+  scrollerRef.current?.scrollBy({
+    left: direction * STORE_SCROLL_STEP,
+    behavior: "smooth",
+  });
+
 const areaStoreCardClassName = (hasLogo) =>
   hasLogo ? "areaStoreCard" : "areaStoreCard areaStoreCard--no-logo";
 
@@ -69,15 +78,15 @@ const Area = () => {
   // merchant-facing price filter is selected.
   const [maxPrice, setMaxPrice] = useState(null);
   const [sort, setSort] = useState("asc");
-  const [activeCategoryId, setActiveCategoryId] = useState(null);
-  const [selectedSubCats, setSelectedSubCats] = useState([]);
+  const {
+    activeCategoryId,
+    setActiveCategoryId,
+    selectedSubCats,
+    setSelectedSubCats,
+  } = useAreaCategorySelection(slug);
 
-  const scrollStores = (direction) => {
-    storeScrollerRef.current?.scrollBy({
-      left: direction * STORE_SCROLL_STEP,
-      behavior: "smooth",
-    });
-  };
+  const scrollStores = (direction) =>
+    scrollStoreShelf(storeScrollerRef, direction);
 
   const { data: areas = [] } = useQuery({
     queryKey: ["areas"],
@@ -101,12 +110,6 @@ const Area = () => {
     retry: false,
   });
   const stores = useMemo(() => storesQuery.data || [], [storesQuery.data]);
-
-  // Categories are per-tenant, so clear the selection when the area changes.
-  useEffect(() => {
-    setActiveCategoryId(null);
-    setSelectedSubCats([]);
-  }, [slug]);
 
   const storeNameByTenant = useMemo(() => {
     const map = {};
@@ -273,6 +276,9 @@ const Area = () => {
         <div className="areaProductsBody">
           <div className="left">
             <CatalogFilters
+              categories={visibleCategories}
+              activeCategoryId={activeCategoryId}
+              setActiveCategoryId={setActiveCategoryId}
               subCategories={subCategories}
               selectedSubCats={selectedSubCats}
               setSelectedSubCats={setSelectedSubCats}

@@ -76,8 +76,13 @@ const List = ({
         <p>No products match those filters.</p>
       ) : (
         <>
-          {data?.map((item) => (
-            <Card item={item} shareToken={shareToken} key={item.id} />
+          {data?.map((item, index) => (
+            <Card
+              item={item}
+              shareToken={shareToken}
+              key={item.id}
+              priority={index < 2}
+            />
           ))}
           {!updating &&
             (productsQuery.hasNextPage ||

@@ -54,6 +54,25 @@ describe("Card hover image", () => {
     expect(container.querySelector(".mainImg")).not.toHaveAttribute("srcset");
   });
 
+  it("prioritizes initial viewport images and keeps later cards lazy", () => {
+    const { container, rerender } = renderCard({ img: "front.jpg" });
+    let image = container.querySelector(".mainImg");
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(image).toHaveAttribute("decoding", "async");
+
+    rerender(
+      <MemoryRouter>
+        <Card
+          item={{ id: 1, title: "Hoodie", price: 10, img: "front.jpg" }}
+          priority
+        />
+      </MemoryRouter>,
+    );
+    image = container.querySelector(".mainImg");
+    expect(image).toHaveAttribute("loading", "eager");
+    expect(image).toHaveAttribute("fetchpriority", "high");
+  });
+
   it.each([
     ["no second photo", { img: "front.jpg", img2: null }],
     ["the same photo twice", { img: "front.jpg", img2: "front.jpg" }],

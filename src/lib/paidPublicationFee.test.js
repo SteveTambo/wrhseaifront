@@ -49,8 +49,11 @@ describe("paidPublicationFee", () => {
     expect(readPaidPublicationFee(A)).toEqual(FEE);
   });
 
-  it("still returns a fee saved before owners existed", () => {
+  it("does not assign an ownerless legacy fee to a signed-in account", () => {
     sessionStorage.setItem("wrhse.paid-publication-fee", JSON.stringify(FEE));
-    expect(readPaidPublicationFee(B)).toEqual(FEE);
+    expect(readPaidPublicationFee(B)).toBeNull();
+    expect(readPaidPublicationFee()).toEqual(FEE);
+    clearPaidPublicationFee(B);
+    expect(readPaidPublicationFee()).toEqual(FEE);
   });
 });

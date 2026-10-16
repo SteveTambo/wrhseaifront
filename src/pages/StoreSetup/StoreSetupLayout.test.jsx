@@ -25,6 +25,12 @@ const {
   setMyStoreProfile: vi.fn(),
 }));
 
+const accountScope = vi.hoisted(() => ({ current: null }));
+
+vi.mock("../../lib/accountQueryScope", () => ({
+  useAccountScope: () => accountScope.current,
+}));
+
 vi.mock("../../api/storeApi", () => ({
   fetchMySavedTenantApiKey,
   fetchMyCategories,
@@ -124,6 +130,36 @@ describe("StoreSetupLayout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    accountScope.current = null;
+  });
+
+  it("clears the previous store when the signed-in account has no saved key", async () => {
+    accountScope.current = "account-a";
+    fetchMySavedTenantApiKey
+      .mockResolvedValueOnce({ hasKey: true, tenantSlug: "shop-a" })
+      .mockResolvedValueOnce({ hasKey: false, tenantSlug: null });
+    fetchMyStoreProfile.mockResolvedValue({
+      id: 4,
+      name: "Shop A",
+      status: "APPROVED",
+      isPublic: false,
+    });
+    fetchMyCategories.mockResolvedValue([]);
+
+    const page = () => (
+      <MemoryRouter initialEntries={["/account/store"]}>
+        <StoreSetupLayout />
+      </MemoryRouter>
+    );
+    const { rerender } = render(page());
+    expect(await screen.findByText("Tenant: shop-a")).toBeInTheDocument();
+
+    accountScope.current = "account-b";
+    rerender(page());
+    expect(
+      await screen.findByText(/Save your tenant API key once on the/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Tenant: shop-a")).not.toBeInTheDocument();
   });
 
   it("asks the merchant to save a tenant key when none has been stored", async () => {

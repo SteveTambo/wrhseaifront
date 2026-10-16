@@ -66,14 +66,15 @@ describe("pendingPayment", () => {
     });
   });
 
-  it("shows an attempt saved before owners existed to every owner", () => {
+  it("does not assign an ownerless legacy attempt to a signed-in account", () => {
     sessionStorage.setItem(
       "wrhse.pending-payment.intent",
       JSON.stringify({ intentId: "old", signature: "sig-old" }),
     );
-    expect(readPendingPayment("intent", "user-B:shop")).toMatchObject({
-      intentId: "old",
-    });
+    expect(readPendingPayment("intent", "user-B:shop")).toBeNull();
+    expect(readPendingPayment("intent")).toMatchObject({ intentId: "old" });
+    clearPendingPayment("intent", "user-B:shop");
+    expect(readPendingPayment("intent")).toMatchObject({ intentId: "old" });
   });
 
   it("ignores malformed stored JSON", () => {

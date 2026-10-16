@@ -13,7 +13,7 @@ import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 
-const Card = ({ item, storeName, shareToken }) => {
+const Card = ({ item, storeName, shareToken, priority = false }) => {
   const mainImage = item?.img || "";
   // Only a distinct second photo is worth a hover swap.
   const secondaryImage =
@@ -24,6 +24,7 @@ const Card = ({ item, storeName, shareToken }) => {
     <Link
       className="link"
       to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}
+      viewTransition
     >
       <div className="card">
         {/* Event posters are letterboxed, not cropped, to keep their text. */}
@@ -55,7 +56,9 @@ const Card = ({ item, storeName, shareToken }) => {
             sizes="195px"
             alt=""
             className="mainImg"
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
             width={195}
             height={395}
           />

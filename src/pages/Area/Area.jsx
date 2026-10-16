@@ -26,6 +26,16 @@ import { AREA_SCENES } from "./areaScenes";
 // Roughly a few store cards per click.
 const STORE_SCROLL_STEP = 400;
 
+const AreaProductCards = ({ products, storeNameByTenant }) =>
+  products?.map((item, index) => (
+    <Card
+      item={item}
+      storeName={storeNameByTenant[item.tenantSlug]}
+      key={item.id}
+      priority={index < 2}
+    />
+  ));
+
 // Area page: a directory of its stores plus a product feed across them
 // (each card labelled with its store). Filters work like Store.jsx, scoped
 // by areaSlug.
@@ -222,6 +232,7 @@ const Area = () => {
                     to={`/store/${store.tenantSlug}`}
                     title={store.name}
                     key={store.id}
+                    viewTransition
                   >
                     {store.logoUrl ? (
                       <img
@@ -291,13 +302,10 @@ const Area = () => {
                   className={`areaProductGrid${productsUpdating ? " areaProductGridUpdating" : ""}`}
                   aria-busy={productsUpdating}
                 >
-                  {products?.map((item) => (
-                    <Card
-                      item={item}
-                      storeName={storeNameByTenant[item.tenantSlug]}
-                      key={item.id}
-                    />
-                  ))}
+                  <AreaProductCards
+                    products={products}
+                    storeNameByTenant={storeNameByTenant}
+                  />
                 </div>
                 {!productsUpdating &&
                   (productsQuery.hasNextPage ||

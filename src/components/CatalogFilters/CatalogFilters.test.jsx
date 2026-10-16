@@ -25,6 +25,36 @@ describe("CatalogFilters price slider", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it("shows area categories above sub-categories and updates the selected category", () => {
+    const setActiveCategoryId = vi.fn();
+    renderFilters({
+      categories: [
+        { id: 7, title: "Airdrop Campaigns" },
+        { id: 8, title: "Fashion" },
+      ],
+      activeCategoryId: 7,
+      setActiveCategoryId,
+      subCategories: [{ id: 3, title: "Limited editions" }],
+    });
+
+    const categoriesHeading = screen.getByRole("heading", {
+      name: "Categories",
+    });
+    const subCategoriesHeading = screen.getByRole("heading", {
+      name: "Sub-categories",
+    });
+    expect(
+      categoriesHeading.compareDocumentPosition(subCategoriesHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Airdrop Campaigns")).toBeChecked();
+
+    fireEvent.click(screen.getByLabelText("Fashion"));
+    expect(setActiveCategoryId).toHaveBeenCalledWith(8);
+    fireEvent.click(screen.getByLabelText("All"));
+    expect(setActiveCategoryId).toHaveBeenCalledWith(null);
+  });
+
   it("updates the label at once but commits the price only once dragging rests", () => {
     const { setMaxPrice } = renderFilters();
     const slider = screen.getByRole("slider", { name: "Maximum price" });

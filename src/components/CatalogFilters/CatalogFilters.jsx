@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from "react";
 import "./CatalogFilters.scss";
 
-// Filter panel (sub-categories, price, sort) for Store.jsx and Area.jsx.
-// The page owns the state.
+// Filter panel (categories, sub-categories, price, sort) for Store.jsx and
+// Area.jsx. The page owns the state; categories are optional for store pages.
 
 // A range input reports every step of a drag, and each committed price is a
 // new product query. The label follows the thumb at once; the page's price
@@ -11,6 +11,9 @@ import "./CatalogFilters.scss";
 export const PRICE_COMMIT_DELAY_MS = 300;
 
 const CatalogFilters = ({
+  categories,
+  activeCategoryId,
+  setActiveCategoryId,
   subCategories,
   selectedSubCats,
   setSelectedSubCats,
@@ -47,6 +50,34 @@ const CatalogFilters = ({
 
   return (
     <>
+      {categories?.length > 0 && (
+        <div className="filterItem filterItemCategories">
+          <h2>Categories</h2>
+          <div className="inputItem">
+            <input
+              type="radio"
+              id="category-all"
+              name="categoryFilter"
+              checked={activeCategoryId == null}
+              onChange={() => setActiveCategoryId(null)}
+            />
+            <label htmlFor="category-all">All</label>
+          </div>
+          {categories.map((item) => (
+            <div className="inputItem" key={item.id}>
+              <input
+                type="radio"
+                id={`category-${item.id}`}
+                name="categoryFilter"
+                checked={String(activeCategoryId) === String(item.id)}
+                onChange={() => setActiveCategoryId(item.id)}
+              />
+              <label htmlFor={`category-${item.id}`}>{item.title}</label>
+            </div>
+          ))}
+        </div>
+      )}
+
       {subCategories?.length > 0 && (
         <div className="filterItem filterItemSubcategories">
           <h2>Sub-categories</h2>

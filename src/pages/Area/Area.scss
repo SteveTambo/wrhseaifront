@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "A Dripping Marker";
+  src: url("/fonts/a-dripping-marker.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .areaPage {
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
@@ -31,6 +39,8 @@
         var(--color-shelf-wall),
         var(--color-shelf-wall-deep)
       );
+    background-origin: border-box;
+    background-clip: border-box;
 
     section {
       margin-bottom: 0;
@@ -105,6 +115,8 @@
   }
 
   .areaPageTitle {
+    font-family: "A Dripping Marker", sans-serif;
+    font-size: calc(2em + 2px);
     text-transform: uppercase;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -142,6 +154,16 @@
     // The Stores heading gets spacing from .areaSectionHead; this one doesn't.
     h2 {
       margin-bottom: 20px;
+    }
+  }
+
+  .categoryCarousel--area {
+    .categoryTileLabel,
+    .categoryTilePlaceholder--coming-soon,
+    .categoryTile--all .categoryTileLabel {
+      font-family: "A Dripping Marker", sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.04em;
     }
   }
 
@@ -324,6 +346,26 @@
     // Puts the name tag on the ledge's face.
     gap: calc(var(--shelf-top) - var(--shelf-sink));
 
+    &.areaStoreCard--no-logo {
+      .areaStoreCardPlaceholder {
+        font-family: "A Dripping Marker", sans-serif;
+        font-size: 34px;
+        text-shadow:
+          2px 2px 0 var(--color-area-graffiti-pink),
+          -2px -1px 0 var(--color-area-graffiti-cyan);
+      }
+
+      .areaStoreCardName > span {
+        font-family: "A Dripping Marker", sans-serif;
+        font-size: 0.76rem;
+        letter-spacing: 0.07em;
+        text-shadow:
+          1px 1px 0 var(--color-area-graffiti-pink),
+          -1px -1px 0 var(--color-area-graffiti-cyan),
+          0 1px 3px var(--color-shelf-contact);
+      }
+    }
+
     // A pool of light on the wall behind the logo...
     &::before {
       content: "";
@@ -448,7 +490,7 @@
 
     .areaPageTitle {
       flex: 1 0 100%;
-      font-size: 29px;
+      font-size: 31px;
     }
 
     .areaPoweredBy {

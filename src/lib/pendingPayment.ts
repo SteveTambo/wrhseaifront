@@ -1,9 +1,9 @@
 import type { PaymentFlow, PendingPayment } from "./paymentTypes";
 
 // A flow with owners (store publication fees) keeps one attempt per owner, so
-// a second account in the same tab can't overwrite the first one's. A record
-// under the bare key belongs to a flow without owners, or was saved before
-// they existed.
+// a second account in the same tab can't overwrite the first one's. Ownerless
+// legacy records remain available to unscoped flows but aren't assigned to a
+// signed-in account automatically.
 /** @param {PaymentFlow} flow @param {string} [owner] */
 const keyFor = (flow: PaymentFlow, owner?: string) =>
   owner === undefined
@@ -36,11 +36,7 @@ export function readPendingPayment(
     if (own) return own;
   }
   const bare = readKey(keyFor(flow));
-  if (
-    owner !== undefined &&
-    bare?.owner !== undefined &&
-    bare.owner !== owner
-  ) {
+  if (owner !== undefined && bare?.owner !== owner) {
     return null;
   }
   return bare;
@@ -65,11 +61,7 @@ export function clearPendingPayment(flow: PaymentFlow, owner?: string) {
       globalThis.sessionStorage?.removeItem(keyFor(flow, owner));
     }
     const bare = readKey(keyFor(flow));
-    if (
-      owner === undefined ||
-      bare?.owner === undefined ||
-      bare.owner === owner
-    ) {
+    if (owner === undefined || bare?.owner === owner) {
       globalThis.sessionStorage?.removeItem(keyFor(flow));
     }
   } catch {

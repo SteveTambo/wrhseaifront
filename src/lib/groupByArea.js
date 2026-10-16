@@ -25,9 +25,10 @@
  */
 
 /**
- * @param {AreaItem[]} items
+ * @template {AreaItem} T
+ * @param {T[]} items
  * @param {Area[]|null|undefined} areas
- * @returns {AreaGroup[]|null}
+ * @returns {(Omit<AreaGroup, "items"> & {items: T[]})[]|null}
  */
 export function groupByArea(items, areas) {
   if (!areas || areas.length === 0) return null;

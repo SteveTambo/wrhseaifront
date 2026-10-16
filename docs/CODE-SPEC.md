@@ -220,7 +220,7 @@ recorded and its ticket issued.
 
 The What is IVANA page (`/what-is-ivana`) has a "Scan to pay" section
 (`#scan`) that explains the QR flow: an animated illustration of a merchant's
-screen, a phone and the approval (`ScanGraphic` in `IvanaGraphics.jsx`), the
+screen, a phone and the approval (`ScanGraphic` in `IvanaScanGraphic.jsx`), the
 four steps, and the SDK's two calls (`solanaPayUrl`, `waitForSolanaPayment`).
 The code in the illustration is drawn from a fixed pattern and encodes
 nothing; the caption and the image's accessible name both say it is an

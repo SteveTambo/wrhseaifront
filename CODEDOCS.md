@@ -1430,7 +1430,7 @@ recorded and its ticket issued.
 
 The What is IVANA page (`/what-is-ivana`) has a "Scan to pay" section
 (`#scan`) that explains the QR flow: an animated illustration of a merchant's
-screen, a phone and the approval (`ScanGraphic` in `IvanaGraphics.jsx`), the
+screen, a phone and the approval (`ScanGraphic` in `IvanaScanGraphic.jsx`), the
 four steps, and the SDK's two calls (`solanaPayUrl`, `waitForSolanaPayment`).
 The code in the illustration is drawn from a fixed pattern and encodes
 nothing; the caption and the image's accessible name both say it is an
@@ -1497,7 +1497,7 @@ the share sheet opens straight after the tap.
   state with no motion.
 
 The Orders tab lists donations as well as purchases; order lines go through
-`itemsSummaryOf` in `OrdersList.jsx`, which handles the donation line shape.
+`itemsSummaryOf` in `ordersListUtils.js`, which handles the donation line shape.
 
 #### Map, search and assistant
 
@@ -1652,6 +1652,18 @@ the same area select. A header "Add category" link jumps to the form, which
 otherwise sits below the whole list (`#add-category`, `#add-sub-category`); an
 empty area shows as a short note, not a tall card. The cards keep their
 bottom border (the generic list rule used to remove it from the last row).
+
+The category editor now composes `CategoryEntityHeader`, an area-aware
+`CategoryEntityList`, `CategoryEntityItemRow` and `CategoryEntityComposer`.
+`useCategoryEntityDraft.js` owns the add and image-edit drafts, area choice and
+idempotency key. Keep unfiled categories visible so merchants can move them into
+an area; successful creates alone clear the draft and rotate the key.
+
+The orders screen composes `OrdersListControls`, `OrdersTable` and
+`OrdersCollectionPanel` around the existing `useOrdersPageData` hook.
+`ordersListUtils.js` owns row summaries and collection-result presentation
+mapping. Collection responses still refresh the order query; keep pending and
+failure states visible when changing the panel.
 
 #### Conventions
 

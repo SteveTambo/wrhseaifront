@@ -96,7 +96,11 @@ export default function FeePaymentDialog({
             {error && <Alert severity="error">{error}</Alert>}
           </DialogContent>
           <DialogActions className="paymentDialogActions">
-            <Button onClick={onRetry} disabled={busy}>
+            <Button
+              onClick={onRetry}
+              disabled={busy}
+              aria-label={busy ? `${retryLabel} in progress` : undefined}
+            >
               {busy ? <CircularProgress size={16} /> : retryLabel}
             </Button>
             <Button

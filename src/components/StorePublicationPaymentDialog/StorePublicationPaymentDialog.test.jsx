@@ -341,7 +341,7 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
 
   it("opens straight to the retry when a paid fee was left from before a reload", async () => {
     const user = userEvent.setup();
-    sessionStorage.setItem("wrhse.paid-publication-fee", JSON.stringify(FEE));
+    sessionStorage.setItem("wrhse.paid-publication-fee.:", JSON.stringify(FEE));
     const { onPaid } = renderDialog();
 
     expect(
@@ -352,7 +352,7 @@ describe("StorePublicationPaymentDialog paid fee not yet applied", () => {
     );
     await waitFor(() => expect(onPaid).toHaveBeenCalledWith(FEE));
     expect(mocks.createStorePublicationFeeIntent).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem("wrhse.paid-publication-fee")).toBeNull();
+    expect(sessionStorage.getItem("wrhse.paid-publication-fee.:")).toBeNull();
   });
 
   it("applies a payment the recovery check found completed", async () => {

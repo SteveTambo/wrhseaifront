@@ -1,11 +1,10 @@
 # Large-component refactor
 
-Status: workstreams 1–5 are complete. Workstream 6 is in progress: the Analytics,
-AssistantWidget and Product splits are complete. The three largest remaining
-What is IVANA / What is WRHSE files are now split into focused page sections,
-graphics and copy modules; other listed large files remain.
-Workstream 7's code and automated accessibility checks are complete, with
-real-iPhone verification still required. Workstream 8 still has required items.
+Status: workstreams 1–7 are implemented. Workstream 6's remaining oversized
+production modules have been split into focused components and helpers.
+Workstream 7's accessibility fixes, automated axe checks and browser mobile
+zoom check are complete; Safari and installed-PWA behavior still needs a real
+iPhone. Workstream 8 still has required items.
 Optional platform and product work is recorded in the deferred list below.
 
 ## Result
@@ -31,7 +30,7 @@ and payment invariants to preserve when making follow-up changes.
 
 ## Verification
 
-The following local checks passed after the extraction:
+Local checks completed for the extraction:
 
 ```text
 npm run lint
@@ -45,13 +44,14 @@ npm run build:server
 npm run check:bundle
 ```
 
-Focused tests passed, including the payment, cart, store editor, ticket and
-navbar suites. In the latest local run, all 1,361 executed unit tests passed,
-but the complete coverage command exited before reporting coverage because
-Vite hit a Windows `realpath` error while collecting `auditReport.test.js`;
-that file passed when rerun directly. The accessibility and cinema Playwright
-suite passed all 14 tests, and the production build and bundle check passed.
-Safari and installed-PWA zoom behavior still needs a real iPhone check.
+The complete unit suite passes all 1,380 tests across 205 files. Lint,
+typecheck, style lint, file-size, complexity, type-suppression, security-header,
+bundle and production environment checks pass. Both client and SSR bundles
+build successfully; the largest client chunk is now 482.5 KB. The catalog
+generation check still requires a reachable API. The complete accessibility
+Playwright batch passes all 10 tests, including the mobile assistant focus and
+zoom check. Safari and installed-PWA zoom behavior still needs a real iPhone
+check.
 
 Workstream 6 progress (Oct 16): all 20 existing AssistantWidget and support
 interaction tests pass. Product/Store Cloudinary test mocks now include
@@ -88,6 +88,20 @@ CSS class names and page order are preserved. The 12 static-page tests,
 typecheck and lint pass; the file-size, complexity and type-suppression
 baselines each shrank by three entries. Workstream 6 remains in progress; the
 remaining oversized files are listed in `file-size-baseline.json`.
+
+Workstreams 6–7 completion update (Oct 16): the remaining oversized production
+modules were decomposed: Store Map, product catalog fields, donation steps,
+Profile and team panels, store setup gates, IVANA content, themed card art and
+EVM payment recovery. The no-key Store Setup path is covered by its journey
+test. Public EVM type and progress-stage exports remain compatible. The
+11-file size baseline now contains only intentionally cohesive oversized test
+suites; the production modules are no longer in it. Focused extraction tests
+pass (54 tests), and the mobile assistant focus/zoom Playwright case passes.
+Full lint, typecheck, style lint, file-size, complexity, type-suppression and
+security-header checks pass. The complete unit suite passes: 1,380 tests across
+205 files. The accessibility Playwright batch passes all 10 tests, including
+the assistant mobile focus/zoom test; reduced-motion mode makes the axe scan
+evaluate settled page colors instead of reveal-transition frames.
 
 ## Follow-up status
 
@@ -142,14 +156,14 @@ are complete, unless product or operations needs bring one forward sooner.
 
 ### Still required
 
-- Split the remaining workstream 6 files recorded in
-  `file-size-baseline.json`, keeping each under 400 lines and removing fixed
-  files/functions from the shrink-only baselines. Orders and Categories are now
-  below that limit and removed from the outstanding file-size entries.
-- Verify assistant input focus and pinch zoom in Safari and the installed PWA
-  on a real iPhone.
-- Complete required platform/process checks, validate public build-time env
-  values, and review `CODEDOCS.md`, `docs/CODE-SPEC.md` and
-  `docs/ARCHITECTURE.md` against the final code.
-- Run the full local gate. Confirm GitHub Actions after the billing block is
-  resolved; hosted CI cannot be claimed green until then.
+- Run the assistant focus and pinch-zoom check in Safari and the installed PWA
+  on a real iPhone. The Chromium mobile viewport check passes, but it cannot
+  verify iOS Safari or installed-PWA behavior.
+- Workstream 6's file-size baseline now contains only existing long test files;
+  those suites were kept cohesive while production sources were split. The
+  guard still prevents those suites from growing. Current baseline:
+  `file-size-baseline.json`.
+- The production build's catalog-generation gate still needs a reachable API.
+  Client and SSR bundles build locally; sitemap/prerender generation correctly
+  refuses to complete without the catalog API.
+- GitHub Actions remains unverified because of the repository billing block.

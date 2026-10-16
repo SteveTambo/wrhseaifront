@@ -19,6 +19,19 @@ centralized. Presentation sections receive their current values and callbacks;
 the page owns save and publish sequencing, while persistence helpers receive
 their dependencies from the page.
 
+Store setup keeps its route gates in `StoreSetupGates.jsx`; the layout owns the
+saved-key and onboarding queries, while catalog fields, store-profile date and
+legacy-location helpers stay in their own modules. Profile keeps account and
+team request state in the route component, with account/team panels, profile
+dialogs, member rows and form/removal handlers in focused modules. Donation
+checkout composes amount, location/details and success steps; keep consent and
+payment-state decisions in `Donate.jsx` when changing the flow.
+
+The EVM payment flow still owns wallet sequencing and attempt locking.
+`evmPaymentRecovery.ts` owns durable-intent recovery and order recording, while
+`evmPaymentModel.ts` owns the public receipt and progress-stage types. Preserve
+the re-exports from `useEvmPaymentFlow.ts` because checkout views consume them.
+
 The merchant workspace Documents page is static and lives at
 `/account/store/docs` as a separate protected route outside
 `StoreSetupLayout`. Its area and topic selection is encoded in query

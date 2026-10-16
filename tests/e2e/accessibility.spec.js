@@ -28,6 +28,9 @@ function json(route, body, status = 200) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // Scan settled colors, not the intermediate opacity frames of page reveals.
+  // The reduced-motion stylesheet resolves reveal content as fully visible.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin === "http://127.0.0.1:4173") return route.continue();

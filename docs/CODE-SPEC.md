@@ -83,6 +83,14 @@ are extracted. See [ARCHITECTURE.md](ARCHITECTURE.md) and
 [REFACTOR-PLAN.md](REFACTOR-PLAN.md) for module ownership, migration notes and
 the completed extraction inventory.
 
+The store map separates its query/state coordinator from toolbar, map canvas,
+directory and city helpers. Donation dialogs compose amount, delivery details
+and success views while `Donate.jsx` retains payment and consent orchestration.
+Profile's account/team views and dialogs are separate from route-owned account
+state; team rows and form/removal handlers are smaller modules. EVM checkout
+keeps its existing public types and progress-stage export while recovery and
+order recording live in `evmPaymentRecovery.ts`.
+
 `npm run check:file-size` and `npm run check:complexity` are shrink-only CI
 ratchets. They prevent the extracted modules from growing back into large,
 hard-to-review files.

@@ -1,10 +1,9 @@
 // @ts-nocheck
 import React from "react";
-import { Link } from "react-router-dom";
 import Reveal from "../WhatIsWrhse/Reveal";
-import { TagGlyph } from "../WhatIsWrhse/WhatIsWrhseGraphics";
+import IvanaDashboardCta from "./IvanaDashboardCta";
+import IvanaHero from "./IvanaHero";
 import {
-  SettlementGraphic,
   SplitGraphic,
   ScanGraphic,
   KeyGraphic,
@@ -17,13 +16,11 @@ import {
   SAFEGUARDS,
   CHAIN_STEPS,
   CHAIN_CHIPS,
-  DASHBOARD_POINTS,
 } from "./IvanaGraphics";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "../WhatIsWrhse/WhatIsWrhse.scss";
 import "./WhatIsIvana.scss";
 
-const IVANA_DASHBOARD_URL = "https://ivanabeta.habixgroup.top";
 const CHECKOUT_SDK_URL = "https://github.com/SteveTambo/ivana-checkout-sdk";
 
 // Shares What is WRHSE's stylesheet and reveal motion, so the two read as
@@ -39,56 +36,7 @@ function WhatIsIvana() {
 
   return (
     <div className="whatIsWrhse whatIsIvana">
-      {/* ------------------------------------------------------------ Hero */}
-      <section className="wiwHero">
-        <div className="wiwHeroInner">
-          <Reveal className="wiwEyebrow" delay={0}>
-            <TagGlyph className="wiwEyebrowIcon" />
-            <span>What is IVANA</span>
-          </Reveal>
-
-          <h1 className="wiwHeroTitle">
-            <Reveal as="span" className="wiwLine" delay={80}>
-              The engine behind
-            </Reveal>
-            <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
-              every checkout.
-            </Reveal>
-          </h1>
-
-          <Reveal className="wiwHeroLead" delay={300}>
-            <p>
-              IVANA is the payments engine Habix Group built for WRHSE. When a
-              buyer checks out, IVANA prices the order, screens the wallet,
-              writes one Solana transaction that pays everyone owed a share, and
-              checks on chain that it really happened. It never holds the money
-              while it does any of that.
-            </p>
-          </Reveal>
-
-          <Reveal className="wiwHeroActions" delay={420}>
-            <a
-              href={IVANA_DASHBOARD_URL}
-              className="wiwBtn wiwBtn--primary"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open the IVANA dashboard
-            </a>
-            <a href="#how" className="wiwBtn wiwBtn--ghost">
-              How it works
-            </a>
-          </Reveal>
-        </div>
-
-        <Reveal className="wiwHeroStage wivHeroStage" delay={200}>
-          <SettlementGraphic />
-        </Reveal>
-
-        <div className="wiwScrollHint" aria-hidden="true">
-          <span />
-        </div>
-      </section>
+      <IvanaHero />
 
       {/* ------------------------------------------------------ What it is */}
       <section className="wiwSection wiwSection--discover">
@@ -402,51 +350,7 @@ function WhatIsIvana() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------- Dashboard */}
-      <section className="wiwSection wiwSection--solana">
-        <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">The IVANA dashboard</Reveal>
-          <Reveal as="h2" className="wiwTitle" delay={80}>
-            Your payments, <span>and only yours.</span>
-          </Reveal>
-          <Reveal className="wiwLead" delay={160}>
-            <p>
-              Signing in to the dashboard pins every page to your tenant on the
-              server, so a leaked dashboard key can only ever read your own
-              account.
-            </p>
-          </Reveal>
-        </div>
-
-        <div className="wiwFeatureGrid">
-          {DASHBOARD_POINTS.map((card, i) => (
-            <Reveal key={card.title} className="wiwCard" delay={i * 90}>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- CTA */}
-      <section className="wiwSection wiwCta">
-        <Reveal as="h2" className="wiwTitle wiwTitle--cta">
-          Connect your store&apos;s <span>payments.</span>
-        </Reveal>
-        <Reveal className="wiwCtaActions" delay={120}>
-          <a
-            href={IVANA_DASHBOARD_URL}
-            className="wiwBtn wiwBtn--primary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Get your API key
-          </a>
-          <Link to="/account/payments" className="wiwBtn wiwBtn--ghost">
-            Payments setup on WRHSE
-          </Link>
-        </Reveal>
-      </section>
+      <IvanaDashboardCta />
     </div>
   );
 }

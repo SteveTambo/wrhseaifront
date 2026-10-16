@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import Skeleton from "react-loading-skeleton";
@@ -11,6 +11,177 @@ import { generatedCategoryArtwork } from "./categoryArtwork";
 // and Area. Tiles toggle a filter; "All" comes first to clear it.
 const CATEGORY_SCROLL_STEP = 340;
 const MIN_CATEGORY_SLOT_COUNT = 4;
+const MAX_CATEGORY_TILES = 6;
+const ALL_CATEGORY_ARTWORK = "/img/category-muse-11.webp";
+const COMING_SOON_ARTWORK = "/img/category-muse-12.webp";
+
+function assignCategoryArtwork(
+  carouselCategories,
+  displayCategories,
+  showAddPlaceholder,
+) {
+  const usedArtworkNumbers = new Set();
+  const usedImageSources = new Set([ALL_CATEGORY_ARTWORK]);
+  const artworkByCategory = new Map();
+  const artworkByPlaceholder = new Map();
+
+  carouselCategories.forEach((item, categoryPosition) => {
+    const sourceKey = item.img ? String(item.img).trim().toLowerCase() : null;
+    const source = item.img ? cloudinaryUrl(item.img, 320) : null;
+
+    if (source && !usedImageSources.has(sourceKey)) {
+      usedImageSources.add(sourceKey);
+      const generatedArtworkMatch = sourceKey.match(
+        /category-muse-(\d{2})\.webp$/,
+      );
+      if (generatedArtworkMatch) {
+        usedArtworkNumbers.add(Number(generatedArtworkMatch[1]));
+      }
+      artworkByCategory.set(item, { src: source, variation: 0 });
+      return;
+    }
+
+    artworkByCategory.set(
+      item,
+      generatedCategoryArtwork(item, categoryPosition, usedArtworkNumbers),
+    );
+  });
+
+  displayCategories.forEach((item, categoryPosition) => {
+    if (!item.isPlaceholder || showAddPlaceholder) return;
+
+    if (!usedImageSources.has(COMING_SOON_ARTWORK)) {
+      usedImageSources.add(COMING_SOON_ARTWORK);
+      artworkByPlaceholder.set(item, {
+        src: COMING_SOON_ARTWORK,
+        variation: 0,
+      });
+      return;
+    }
+
+    artworkByPlaceholder.set(
+      item,
+      generatedCategoryArtwork(
+        item,
+        carouselCategories.length + categoryPosition,
+        usedArtworkNumbers,
+      ),
+    );
+  });
+
+  return { artworkByCategory, artworkByPlaceholder };
+}
+
+function CategoryTile({
+  item,
+  artwork,
+  isPlaceholder,
+  isAddPlaceholder,
+  activeId,
+  onSelect,
+  onAddCategory,
+}) {
+  if (isPlaceholder) {
+    return (
+      <button
+        type="button"
+        key={item.id}
+        className={`categoryTile categoryTile--placeholder ${
+          isAddPlaceholder
+            ? "categoryTile--placeholder-add"
+            : "categoryTile--placeholder-area"
+        }`}
+        onClick={isAddPlaceholder ? onAddCategory : undefined}
+        disabled={!isAddPlaceholder}
+        aria-label={item.title}
+      >
+        {!isAddPlaceholder && (
+          <img src={artwork?.src} alt="" loading="lazy" decoding="async" />
+        )}
+        {isAddPlaceholder ? (
+          <span
+            className="categoryTilePlaceholder categoryTilePlaceholder--add"
+            aria-hidden="true"
+          >
+            +
+          </span>
+        ) : (
+          <span className="categoryTileLabel">Coming Soon</span>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      key={item.id}
+      className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
+      onClick={() => onSelect(activeId === item.id ? null : item.id)}
+    >
+      <img
+        src={artwork?.src}
+        style={
+          artwork?.variation
+            ? {
+                filter: `hue-rotate(${(artwork.variation * 47) % 360}deg) saturate(1.15)`,
+                objectPosition: `${(artwork.variation * 37) % 100}% ${(artwork.variation * 53) % 100}%`,
+              }
+            : undefined
+        }
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      {!item.img && (
+        <span className="categoryTileBrand" aria-hidden="true">
+          WRHSE
+        </span>
+      )}
+      <span className="categoryTileLabel">{item.title}</span>
+    </button>
+  );
+}
+
+function CategoryMoreDialog({ categories, activeId, onSelect, onClose }) {
+  return (
+    <div className="categoryMoreBackdrop">
+      <section
+        className="categoryMoreDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="categoryMoreTitle"
+      >
+        <div className="categoryMoreHeader">
+          <h2 id="categoryMoreTitle">More Categories</h2>
+          <button
+            type="button"
+            className="categoryMoreClose"
+            aria-label="Close category list"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <div className="categoryMoreList">
+          {categories.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className="categoryMoreOption"
+              onClick={() => {
+                onSelect(activeId === item.id ? null : item.id);
+                onClose();
+              }}
+            >
+              {item.title}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
 
 const CategoryCarousel = ({
   categories,
@@ -24,17 +195,20 @@ const CategoryCarousel = ({
   loading = false,
 }) => {
   const scrollerRef = useRef(null);
+  const [showMoreCategories, setShowMoreCategories] = useState(false);
   const visibleCategories = categories || [];
+  const carouselCategories = visibleCategories.slice(0, MAX_CATEGORY_TILES);
+  const moreCategories = visibleCategories.slice(MAX_CATEGORY_TILES);
   const maxFilledSlots = Math.max(
     MIN_CATEGORY_SLOT_COUNT,
-    visibleCategories.length,
+    carouselCategories.length,
   );
   const isAreaVariant = variant === "area";
   const showAddPlaceholder = !isAreaVariant && canAddCategory;
   const displayCategories = [
-    ...visibleCategories,
+    ...carouselCategories,
     ...Array.from(
-      { length: Math.max(0, maxFilledSlots - visibleCategories.length) },
+      { length: Math.max(0, maxFilledSlots - carouselCategories.length) },
       (_, index) => ({
         id: isAreaVariant
           ? `area-category-placeholder-${index}`
@@ -44,6 +218,11 @@ const CategoryCarousel = ({
       }),
     ),
   ];
+  const { artworkByCategory, artworkByPlaceholder } = assignCategoryArtwork(
+    carouselCategories,
+    displayCategories,
+    showAddPlaceholder,
+  );
 
   const scroll = (direction) => {
     scrollerRef.current?.scrollBy({
@@ -67,7 +246,6 @@ const CategoryCarousel = ({
             <WestOutlinedIcon fontSize="inherit" />
           </button>
         )}
-
         <div
           className="categoryCarouselTrack"
           ref={scrollerRef}
@@ -79,6 +257,15 @@ const CategoryCarousel = ({
             className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
             onClick={() => onSelect(null)}
           >
+            <img
+              src={ALL_CATEGORY_ARTWORK}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="categoryTileBrand" aria-hidden="true">
+              WRHSE
+            </span>
             <span className="categoryTileLabel">All</span>
           </button>
           {loading &&
@@ -92,67 +279,40 @@ const CategoryCarousel = ({
               </span>
             ))}
           {!loading &&
-            displayCategories.map((item, categoryPosition) => {
-              if (item.isPlaceholder) {
-                const isAddPlaceholder = showAddPlaceholder;
-                return (
-                  <button
-                    type="button"
-                    key={item.id}
-                    className={`categoryTile categoryTile--placeholder ${
-                      isAddPlaceholder
-                        ? "categoryTile--placeholder-add"
-                        : "categoryTile--placeholder-area"
-                    }`}
-                    onClick={isAddPlaceholder ? onAddCategory : undefined}
-                    disabled={!isAddPlaceholder}
-                    aria-label={item.title}
-                  >
-                    <span
-                      className={`categoryTilePlaceholder ${
-                        isAddPlaceholder
-                          ? "categoryTilePlaceholder--add"
-                          : "categoryTilePlaceholder--coming-soon"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {isAddPlaceholder ? "+" : "Coming Soon"}
-                    </span>
-                    {!isAreaVariant && (
-                      <span className="categoryTileLabel">{item.title}</span>
-                    )}
-                  </button>
-                );
-              }
-
-              return (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={`categoryTile ${activeId === item.id ? "categoryTile--active" : ""}`}
-                  onClick={() =>
-                    onSelect(activeId === item.id ? null : item.id)
-                  }
-                >
-                  <img
-                    src={
-                      item.img
-                        ? cloudinaryUrl(item.img, 320)
-                        : generatedCategoryArtwork(item, categoryPosition)
-                    }
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  {!item.img && (
-                    <span className="categoryTileBrand" aria-hidden="true">
-                      WRHSE
-                    </span>
-                  )}
-                  <span className="categoryTileLabel">{item.title}</span>
-                </button>
-              );
-            })}
+            displayCategories.map((item) => (
+              <CategoryTile
+                key={item.id}
+                item={item}
+                artwork={
+                  item.isPlaceholder
+                    ? artworkByPlaceholder.get(item)
+                    : artworkByCategory.get(item)
+                }
+                isPlaceholder={item.isPlaceholder}
+                isAddPlaceholder={showAddPlaceholder}
+                activeId={activeId}
+                onSelect={onSelect}
+                onAddCategory={onAddCategory}
+              />
+            ))}
+          {!loading && moreCategories.length > 0 && (
+            <button
+              type="button"
+              className={`categoryTile categoryTile--see-more ${
+                moreCategories.some((item) => item.id === activeId)
+                  ? "categoryTile--active"
+                  : ""
+              }`}
+              onClick={() => setShowMoreCategories(true)}
+              aria-haspopup="dialog"
+              aria-expanded={showMoreCategories}
+            >
+              <span className="categoryTileSeeMoreTitle">See More</span>
+              <span className="categoryTileSeeMoreCount">
+                +{moreCategories.length} categories
+              </span>
+            </button>
+          )}
         </div>
         {displayCategories.length > 3 && (
           <button
@@ -165,6 +325,14 @@ const CategoryCarousel = ({
           </button>
         )}
       </div>
+      {showMoreCategories && (
+        <CategoryMoreDialog
+          categories={moreCategories}
+          activeId={activeId}
+          onSelect={onSelect}
+          onClose={() => setShowMoreCategories(false)}
+        />
+      )}
     </div>
   );
 };

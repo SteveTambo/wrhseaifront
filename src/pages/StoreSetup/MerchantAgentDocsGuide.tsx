@@ -76,10 +76,11 @@ function SharedAgentSetup() {
           </span>
         </div>
         <div className="merchantDocsAgentPermissionNote">
-          <strong>Choose only the access you need.</strong> Read catalog to
-          inspect areas, categories, products, and drafts. Create and edit
-          drafts lets an agent prepare products or events for review. Publishing
-          is a separate permission; leave it off while testing.
+          <strong>Choose only the access you need.</strong> Read store data
+          includes areas, categories, products, drafts, orders, and tickets.
+          Create and edit drafts lets an agent prepare products or events for
+          review. Publishing is a separate permission; leave it off while
+          testing.
         </div>
       </div>
     </section>

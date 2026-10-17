@@ -13,6 +13,7 @@ import type {
   StoreProfileAction,
   StoreProfileDraft,
 } from "./useStoreProfileDraft";
+import type { StoreArea } from "./storeProfileActionTypes";
 
 interface StoreProfileFormViewProps {
   hideIntro: boolean;
@@ -40,7 +41,7 @@ interface StoreProfileFormViewProps {
   saving: boolean;
   areaRemovalWarning: {
     productCount: number;
-    areas: Array<{ name: string }>;
+    areas: StoreArea[];
   } | null;
   setAreaRemovalWarning: (
     warning: StoreProfileFormViewProps["areaRemovalWarning"],

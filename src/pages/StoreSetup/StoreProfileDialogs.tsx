@@ -2,11 +2,12 @@ import SharedDialog from "../../components/SharedDialog/SharedDialog";
 import { Alert, CircularProgress } from "@mui/material";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import StorePublicationPaymentDialog from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
+import type { HeldFee } from "../../hooks/payment/feePaymentTypes";
 
 type StoreProfileDialogsProps = {
   feeDialogOpen: boolean;
   setFeeDialogOpen: (open: boolean) => void;
-  handlePublicationPaid: () => void;
+  handlePublicationPaid: (fee: HeldFee) => Promise<void> | void;
   renewingListing: boolean;
   setRenewingListing: (renewing: boolean) => void;
   relistsLapsed: boolean;

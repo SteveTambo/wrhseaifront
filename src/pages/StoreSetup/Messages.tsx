@@ -1,20 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "../../redux/authSlice";
 import MessagesView from "./MessagesView";
 import useMessageActions from "./useMessageActions";
-import useMessageConversationLoader from "./useMessageConversationLoader";
-import useMessagePolling from "./useMessagePolling";
+import useMessagesPageEffects from "./useMessagesPageEffects";
 import type {
   Conversation,
   ConversationSummary,
   EntityId,
 } from "./messageTypes";
+import {
+  getMessageOpeningRetryProps,
+  getMessagesComposeProps,
+  MESSAGE_PAGE_SIZE,
+} from "./messagesComposeProps";
 import "./Messages.scss";
 
 function Messages() {
-  const PAGE_SIZE = 10;
   const location = useLocation();
   // Merchants can start a conversation by username; buyers message a store
   // through /messages with a storeId.
@@ -50,19 +53,10 @@ function Messages() {
   const [composeError, setComposeError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composeUsernameRef = useRef<HTMLInputElement>(null);
-  // The ?storeId= or ?username= request already acted on. The load effect
-  // reruns on every page change, and acting on the request each time called
-  // the create endpoint again and prepended the conversation a second time.
+  // Prevent repeated create requests when query-string setup reloads the list.
   const handledRequestRef = useRef<string | null>(null);
 
-  const {
-    handleDeleteConversation,
-    selectConversation,
-    loadEarlierMessages,
-    closeCompose,
-    handleCompose,
-    handleSubmit,
-  } = useMessageActions({
+  const actions = useMessageActions({
     pendingDelete,
     deleting,
     conversations,
@@ -95,51 +89,46 @@ function Messages() {
     setSending,
   });
 
-  useEffect(() => {
-    if (composeOpen) composeUsernameRef.current?.focus();
-  }, [composeOpen]);
-
-  useMessageConversationLoader({
-    page,
-    pageSize: PAGE_SIZE,
+  const retryProps = getMessageOpeningRetryProps({
     searchParams,
-    userId: currentUser?.id,
-    listRefresh,
-    requestRetry,
-    setLoading,
-    setHasLoaded,
-    setOpening,
     setError,
-    setConversations,
-    setTotalCount,
-    setSelected,
-    setDraft,
-    setPage,
-    selectedIdRef,
-    selectionRequestRef,
-    autoSelectOnPageLoadRef,
-    listRequestRef,
     handledRequestRef,
-    draftsRef,
+    setRequestRetry,
   });
-
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  useMessagePolling({
+  useMessagesPageEffects({
+    composeOpen,
+    composeUsernameRef,
+    messagesEndRef,
     selected,
+    sending,
     userId: currentUser?.id,
+    loader: {
+      page,
+      pageSize: MESSAGE_PAGE_SIZE,
+      searchParams,
+      userId: currentUser?.id,
+      listRefresh,
+      requestRetry,
+      setLoading,
+      setHasLoaded,
+      setOpening,
+      setError,
+      setConversations,
+      setTotalCount,
+      setSelected,
+      setDraft,
+      setPage,
+      selectedIdRef,
+      selectionRequestRef,
+      autoSelectOnPageLoadRef,
+      listRequestRef,
+      handledRequestRef,
+      draftsRef,
+    },
     selectedIdRef,
     setSelected,
     setListRefresh,
   });
-
-  useEffect(() => {
-    if (typeof messagesEndRef.current?.scrollIntoView === "function") {
-      messagesEndRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-    }
-  }, [selected?.id, selected?.messages?.length, sending]);
 
   return (
     <MessagesView
@@ -147,48 +136,38 @@ function Messages() {
       isMerchantView={isMerchantView}
       onCompose={() => setComposeOpen(true)}
       error={error}
-      canRetryOpening={
-        searchParams.has("storeId") || searchParams.has("username")
-      }
-      onRetryOpening={() => {
-        setError(null);
-        handledRequestRef.current = null;
-        setRequestRetry((value) => value + 1);
-      }}
+      {...retryProps}
       conversations={conversations}
       selected={selected}
       currentUser={currentUser}
-      selectConversation={selectConversation}
+      selectConversation={actions.selectConversation}
       setPendingDelete={setPendingDelete}
-      totalPages={totalPages}
+      totalPages={Math.max(1, Math.ceil(totalCount / MESSAGE_PAGE_SIZE))}
       page={page}
       setPage={setPage}
       opening={opening}
-      loadEarlierMessages={loadEarlierMessages}
+      loadEarlierMessages={actions.loadEarlierMessages}
       sending={sending}
       messagesEndRef={messagesEndRef}
-      handleSubmit={handleSubmit}
+      handleSubmit={actions.handleSubmit}
       draft={draft}
       setDraft={setDraft}
       draftsRef={draftsRef}
       pendingDelete={pendingDelete}
       deleting={deleting}
-      handleDeleteConversation={handleDeleteConversation}
+      handleDeleteConversation={actions.handleDeleteConversation}
       closeDelete={() => setPendingDelete(null)}
-      composeProps={
-        isMerchantView && composeOpen
-          ? {
-              open: composeOpen,
-              composing,
-              onClose: closeCompose,
-              onSubmit: handleCompose,
-              usernameRef: composeUsernameRef,
-              username: composeUsername,
-              setUsername: setComposeUsername,
-              error: composeError,
-            }
-          : null
-      }
+      composeProps={getMessagesComposeProps({
+        isMerchantView,
+        composeOpen,
+        composing,
+        onClose: actions.closeCompose,
+        onSubmit: actions.handleCompose,
+        usernameRef: composeUsernameRef,
+        username: composeUsername,
+        setUsername: setComposeUsername,
+        error: composeError,
+      })}
     />
   );
 }

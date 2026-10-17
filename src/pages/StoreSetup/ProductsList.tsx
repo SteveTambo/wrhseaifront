@@ -1,64 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Alert } from "@mui/material";
-import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
-import {
-  fetchMyProducts,
-  fetchSharedProducts,
-  fetchProductsSharedByMe,
-} from "../../api/storeApi";
-import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
-import {
-  PRODUCTS_PAGE_SIZE,
-  useProductsListData,
-} from "./hooks/useProductsListData";
-import { ProductsTable } from "./ProductsListViews";
-import {
-  ProductListSearch,
-  renderProductsSharedByMe,
-} from "./ProductsListExtras";
-import ArchivedProducts from "./ArchivedProducts";
-import DraftProductsPanel from "./DraftProductsPanel";
+import { useRef, useState } from "react";
+import { useProductsListData } from "./hooks/useProductsListData";
 import useProductListActions from "./useProductListActions";
-import ProductsListTabs from "./ProductsListTabs";
-import { filterProductItems, pinnedFirst } from "./productListHelpers";
-import { apiErrorMessage } from "../../lib/apiErrorMessage";
+import { pinnedFirst } from "./productListHelpers";
+import useProductListPagination from "./useProductListPagination";
+import useProductListSync from "./useProductListSync";
+import useProductListPresentation from "./useProductListPresentation";
+import useProductListSearch from "./useProductListSearch";
+import useProductListTabRefs from "./useProductListTabRefs";
+import ProductsListContent from "./ProductsListContent";
 import type {
-  ListTab,
   ProductItem,
   ProductTab,
   ProductTabFlags,
   TeamMember,
 } from "./productListTypes";
 import "./ProductsList.scss";
-
-// Same toolbar and table as Orders and Tickets; Products-only styling is
-// in ProductsList.scss under .storeSetupProducts.
-function ProductsListHeader() {
-  return (
-    <div className="storeSetupPanelHeader">
-      <h2>Products</h2>
-      <Link to="/account/store/products/new" className="storeSetupProductsAdd">
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 14 14"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M7 1.5v11M1.5 7h11"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-        Add product
-      </Link>
-    </div>
-  );
-}
 
 const ProductsList = () => {
   const [tab, setTab] = useState<ProductTab>("owned");
@@ -77,42 +33,14 @@ const ProductsList = () => {
     null,
   );
   const [pinningId, setPinningId] = useState<string | number | null>(null);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const searchRef = useRef("");
+  const { search, setSearch, debouncedSearch, searchRef } =
+    useProductListSearch();
   const [hasMore, setHasMore] = useState<ProductTabFlags>({
     owned: false,
     shared: false,
     sharedByMe: false,
   });
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(
-      () => setDebouncedSearch(search.trim()),
-      300,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [search]);
-
-  useEffect(() => {
-    searchRef.current = debouncedSearch;
-  }, [debouncedSearch]);
-
-  const tabRefs = useRef<Record<ProductTab, HTMLButtonElement | null>>({
-    owned: null,
-    drafts: null,
-    shared: null,
-    sharedByMe: null,
-    archived: null,
-  });
-
-  useEffect(() => {
-    const activeTab = tabRefs.current[tab];
-    if (typeof activeTab?.scrollIntoView === "function") {
-      activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [tab]);
+  const tabRefs = useProductListTabRefs(tab);
 
   const productsDataQuery = useProductsListData(debouncedSearch);
 
@@ -126,97 +54,33 @@ const ProductsList = () => {
     shared: false,
     sharedByMe: false,
   });
+  const { loadingMore, handleLoadMore } = useProductListPagination({
+    tab,
+    debouncedSearch,
+    products,
+    sharedProducts,
+    productsSharedByMe,
+    hasMore,
+    setProducts,
+    setSharedProducts,
+    setProductsSharedByMe,
+    setHasMore,
+    setError,
+    loadedMoreRef,
+    searchRef,
+  });
 
-  useEffect(() => {
-    if (!productsDataQuery.data) return;
-    const data = productsDataQuery.data;
-    if (listsSearchRef.current !== debouncedSearch) {
-      listsSearchRef.current = debouncedSearch;
-      loadedMoreRef.current = {
-        owned: false,
-        shared: false,
-        sharedByMe: false,
-      };
-    }
-    const loadedMore = loadedMoreRef.current;
-    // Fresh first page, then the loaded-more rows it doesn't already have.
-    const refresh =
-      (key: ListTab, fresh: ProductItem[]) =>
-      (previous: ProductItem[] | null) => {
-        if (!loadedMore[key] || !previous) return pinnedFirst(fresh);
-        const freshIds = new Set(fresh.map((item) => item.id));
-        return pinnedFirst([
-          ...fresh,
-          ...previous.filter((item) => !freshIds.has(item.id)),
-        ]);
-      };
-    setProducts(refresh("owned", data.products));
-    setSharedProducts(refresh("shared", data.sharedProducts));
-    setProductsSharedByMe(refresh("sharedByMe", data.productsSharedByMe));
-    setTeamMembers(data.teamMembers);
-    setHasMore((current) => ({
-      owned: loadedMore.owned
-        ? current.owned
-        : data.products.length === PRODUCTS_PAGE_SIZE,
-      shared: loadedMore.shared
-        ? current.shared
-        : data.sharedProducts.length === PRODUCTS_PAGE_SIZE,
-      sharedByMe: loadedMore.sharedByMe
-        ? current.sharedByMe
-        : data.productsSharedByMe.length === PRODUCTS_PAGE_SIZE,
-    }));
-  }, [productsDataQuery.data, debouncedSearch]);
-
-  const handleLoadMore = async () => {
-    if (tab === "archived" || tab === "drafts" || loadingMore || !hasMore[tab])
-      return;
-    const list: ProductItem[] | null =
-      tab === "owned"
-        ? products
-        : tab === "shared"
-          ? sharedProducts
-          : productsSharedByMe;
-    const last = list?.at(-1);
-    const cursor: string | number | undefined =
-      tab === "shared" ? last?.shareCursor : last?.id;
-    if (!cursor) return;
-    const requestedSearch = debouncedSearch;
-    setLoadingMore(true);
-    try {
-      const params = {
-        pageSize: PRODUCTS_PAGE_SIZE,
-        cursor,
-        search: requestedSearch,
-      };
-      const next = await (tab === "owned"
-        ? fetchMyProducts({ ...params, status: "published" })
-        : tab === "shared"
-          ? fetchSharedProducts(params)
-          : fetchProductsSharedByMe(params));
-      if (searchRef.current !== requestedSearch) return;
-      loadedMoreRef.current = { ...loadedMoreRef.current, [tab]: true };
-      setError(null);
-      const append = (previous: ProductItem[] | null) => {
-        const currentItems = previous || [];
-        const seen = new Set(currentItems.map((item) => item.id));
-        return pinnedFirst([
-          ...currentItems,
-          ...next.filter((item) => !seen.has(item.id)),
-        ]);
-      };
-      if (tab === "owned") setProducts(append);
-      else if (tab === "shared") setSharedProducts(append);
-      else setProductsSharedByMe(append);
-      setHasMore((current) => ({
-        ...current,
-        [tab]: next.length === PRODUCTS_PAGE_SIZE,
-      }));
-    } catch (err) {
-      setError(apiErrorMessage(err, "Could not load more products."));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  useProductListSync({
+    data: productsDataQuery.data,
+    search: debouncedSearch,
+    listsSearchRef,
+    loadedMoreRef,
+    setProducts,
+    setSharedProducts,
+    setProductsSharedByMe,
+    setTeamMembers,
+    setHasMore,
+  });
 
   const failedTab =
     (tab === "owned" && productsDataQuery.data?.ownedFailed) ||
@@ -259,120 +123,55 @@ const ProductsList = () => {
     pinnedFirst,
   });
 
-  const renderTable = (
-    items: ProductItem[],
-    mode: "owned" | "shared" = "owned",
-  ) => (
-    <ProductsTable
-      items={items}
-      mode={mode}
-      search={search}
-      settledSearch={debouncedSearch}
-      tab={tab}
-      shareSuccessId={shareSuccessId}
-      pinningId={pinningId}
-      handleTogglePin={handleTogglePin}
-      isDeleting={isDeleting}
-      pendingDelete={pendingDelete}
-      setPendingDelete={setPendingDelete}
-      shareTarget={shareTarget}
-      setShareTarget={setShareTarget}
-      teamMembers={teamMembers}
-      sharingId={sharingId}
-      handleShare={handleShare}
-    />
-  );
-
-  // Filter the visible page immediately while the debounced server search
-  // loads matching results from the rest of the catalogue.
-  const filteredOwned = useMemo(
-    () => filterProductItems(products || [], search),
-    [products, search],
-  );
-  const filteredShared = useMemo(
-    () => filterProductItems(sharedProducts, search),
-    [sharedProducts, search],
-  );
-  const filteredSharedByMe = useMemo(
-    () => filterProductItems(productsSharedByMe, search),
-    [productsSharedByMe, search],
-  );
+  const { renderTable, filteredOwned, filteredShared, sharedByMeContent } =
+    useProductListPresentation({
+      products,
+      sharedProducts,
+      productsSharedByMe,
+      search,
+      debouncedSearch,
+      tab,
+      shareSuccessId,
+      pinningId,
+      handleTogglePin,
+      isDeleting,
+      pendingDelete,
+      setPendingDelete,
+      shareTarget,
+      setShareTarget,
+      teamMembers,
+      sharingId,
+      handleShare,
+      unsharingKeys,
+      handleUnshare,
+    });
 
   return (
-    <div className="storeSetupPanel storeSetupProducts">
-      <ProductsListHeader />
-
-      <ProductsListTabs tab={tab} setTab={setTab} tabRefs={tabRefs} />
-
-      {(error || loadError) && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error || loadError}{" "}
-          {loadError && (
-            <button
-              type="button"
-              onClick={() => productsDataQuery.refetch()}
-              disabled={productsDataQuery.isFetching}
-            >
-              {productsDataQuery.isFetching ? "Retrying…" : "Retry"}
-            </button>
-          )}
-        </Alert>
-      )}
-
-      {products !== null && tab !== "archived" && (
-        <ProductListSearch value={search} onChange={setSearch} />
-      )}
-
-      {tab === "archived" ? (
-        <ArchivedProducts />
-      ) : failedTab ? null : products === null ? (
-        !error && <PanelSkeleton />
-      ) : tab === "owned" ? (
-        renderTable(filteredOwned, "owned")
-      ) : tab === "drafts" ? (
-        <DraftProductsPanel search={debouncedSearch} />
-      ) : tab === "shared" ? (
-        renderTable(filteredShared, "shared")
-      ) : (
-        renderProductsSharedByMe(
-          filteredSharedByMe,
-          tab,
-          search,
-          debouncedSearch,
-          unsharingKeys,
-          handleUnshare,
-        )
-      )}
-
-      {!failedTab &&
-        products !== null &&
-        tab !== "archived" &&
-        tab !== "drafts" &&
-        hasMore[tab] && (
-          <button
-            type="button"
-            className="storeSetupLoadMore"
-            onClick={handleLoadMore}
-            disabled={loadingMore}
-          >
-            {loadingMore ? "Loading…" : "Load more products"}
-          </button>
-        )}
-
-      <ConfirmDialog
-        open={Boolean(pendingDelete)}
-        title="Archive this product?"
-        message={
-          pendingDelete?.title
-            ? `"${pendingDelete.title}" will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them.`
-            : "This product will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them."
-        }
-        confirmLabel="Archive product"
-        busy={isDeleting}
-        onConfirm={handleDelete}
-        onClose={() => setPendingDelete(null)}
-      />
-    </div>
+    <ProductsListContent
+      tab={tab}
+      setTab={setTab}
+      tabRefs={tabRefs}
+      error={error}
+      loadError={loadError}
+      onRetry={() => productsDataQuery.refetch()}
+      isFetching={productsDataQuery.isFetching}
+      products={products}
+      search={search}
+      onSearchChange={setSearch}
+      debouncedSearch={debouncedSearch}
+      filteredOwned={filteredOwned}
+      filteredShared={filteredShared}
+      renderTable={renderTable}
+      sharedByMeContent={sharedByMeContent}
+      failedTab={Boolean(failedTab)}
+      hasMore={hasMore}
+      loadingMore={loadingMore}
+      onLoadMore={handleLoadMore}
+      pendingDelete={pendingDelete}
+      isDeleting={isDeleting}
+      onDelete={handleDelete}
+      onCloseDelete={() => setPendingDelete(null)}
+    />
   );
 };
 

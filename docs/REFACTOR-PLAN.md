@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 108 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 106 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -275,6 +275,17 @@ component now has typed filter, cursor, and product contracts. Its store/list
 regression tests pass (19 tests), as do typecheck and the shrink-only
 suppression, file-size, and complexity checks. The unchecked-file baseline is
 now 108.
+
+Workstream 5 progress (Oct 18, continued): the forgot-password page is now
+strict TypeScript, including a typed form event and guarded API-error message
+handling. Its existing success and retry tests pass (2 tests); typecheck and
+the unchecked-file baseline pass, leaving 107 baseline entries.
+
+Workstream 5 progress (Oct 18, continued): the reset-password page now uses
+strict TypeScript form and error types. Its existing missing-token,
+password-mismatch and success-navigation tests pass; the token is also checked
+at submit time before the API call. Typecheck passes, with 106 entries left in
+the unchecked-file baseline.
 
 ## Follow-up status
 

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import {
@@ -23,16 +22,20 @@ const ResetPassword = () => {
   const token = searchParams.get("token");
 
   const [form, setForm] = useState({ password: "", passwordConfirmation: "" });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const field = event.target.name;
+    if (field === "password" || field === "passwordConfirmation") {
+      setForm((current) => ({ ...current, [field]: event.target.value }));
+    }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    if (!token) return;
 
     if (
       !requireFields([
@@ -59,10 +62,15 @@ const ResetPassword = () => {
         replace: true,
         state: { message: "Password reset successfully. You can now sign in." },
       });
-    } catch (err) {
+    } catch (err: unknown) {
+      const caught = err as {
+        response?: { data?: { message?: unknown } };
+      };
+      const apiMessage = caught?.response?.data?.message;
       const message =
-        err?.response?.data?.message ||
-        "This reset link is invalid or has expired. Please request a new one.";
+        typeof apiMessage === "string" && apiMessage.trim()
+          ? apiMessage
+          : "This reset link is invalid or has expired. Please request a new one.";
       setError(message);
     } finally {
       setLoading(false);

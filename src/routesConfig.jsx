@@ -34,6 +34,7 @@ const RouteSkeleton = () => (
 
 import WhatIsWrhse from "./pages/WhatIsWrhse/WhatIsWrhse";
 import WhatIsIvana from "./pages/WhatIsIvana/WhatIsIvana";
+import WhatIsAgenticAi from "./pages/WhatIsAgenticAi/WhatIsAgenticAi";
 import Contact from "./pages/Contact/Contact";
 import Terms from "./pages/Legal/Terms";
 import Privacy from "./pages/Legal/Privacy";
@@ -230,6 +231,7 @@ const sharedChildren = [
   { path: "/product/:id", element: <Product /> },
   { path: "/what-is-wrhse", element: <WhatIsWrhse /> },
   { path: "/what-is-ivana", element: <WhatIsIvana /> },
+  { path: "/agentic-ai-integration", element: <WhatIsAgenticAi /> },
   { path: "/contact", element: <Contact /> },
   { path: "/verify/:code", element: <Verify /> },
   { path: "/collect/:code", element: <Verify variant="order" /> },

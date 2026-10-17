@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WhatIsWrhse from "./WhatIsWrhse";
 import WhatIsIvana from "../WhatIsIvana/WhatIsIvana";
+import WhatIsAgenticAi from "../WhatIsAgenticAi/WhatIsAgenticAi";
 import Privacy from "../Legal/Privacy";
 import Terms from "../Legal/Terms";
 import Eula from "../Legal/Eula";
@@ -20,6 +21,7 @@ describe("static pages", () => {
   it.each([
     ["What is WRHSE", <WhatIsWrhse key="w" />, /Buy direct from/],
     ["What is IVANA", <WhatIsIvana key="i" />, /./],
+    ["Agentic AI Integration", <WhatIsAgenticAi key="a" />, /Connect an agent/],
     ["Privacy", <Privacy key="p" />, /Privacy/],
     ["Terms", <Terms key="t" />, /Terms/],
     ["EULA", <Eula key="e" />, /./],

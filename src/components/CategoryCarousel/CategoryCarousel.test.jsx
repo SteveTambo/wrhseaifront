@@ -93,9 +93,12 @@ describe("CategoryCarousel", () => {
     expect(beadsImage.getAttribute("src")).toMatch(
       /^\/img\/category-muse-0[1-6]\.webp$/,
     );
+    expect(beadsImage).toHaveAttribute("loading", "eager");
+    expect(beadsImage).toHaveAttribute("fetchpriority", "high");
     expect(braceletsImage.getAttribute("src")).toMatch(
       /^\/img\/category-muse-0[1-6]\.webp$/,
     );
+    expect(braceletsImage).toHaveAttribute("loading", "lazy");
     expect(beadsImage.getAttribute("src")).not.toBe(
       braceletsImage.getAttribute("src"),
     );

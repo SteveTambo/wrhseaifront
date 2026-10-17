@@ -225,30 +225,41 @@
 @media (max-width: 760px) {
   .newsletterDialog {
     .MuiDialog-paper {
-      margin: 16px;
-      max-width: calc(100% - 32px);
-      max-height: calc(100dvh - 32px);
+      width: min(480px, calc(100% - 48px));
+      max-width: min(480px, calc(100% - 48px));
+      margin: 24px;
+      max-height: min(700px, calc(100dvh - 96px));
     }
     .newsletterLayout {
       grid-template-columns: 1fr;
       min-height: auto;
     }
     .newsletterContent {
-      padding: 28px 24px 30px;
+      padding: 20px 20px 22px;
     }
     .newsletterVisual {
       grid-row: 1;
-      height: clamp(100px, 18dvh, 160px);
+      height: clamp(88px, 14dvh, 120px);
     }
     .newsletterImage {
       object-position: center 22%;
     }
     .newsletterEyebrow {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     h2 {
-      font-size: 30px;
-      margin-bottom: 16px;
+      font-size: 26px;
+      line-height: 1.05;
+      margin-bottom: 12px;
+      // The font has lowercase glyphs only; lowering the whole title prevents
+      // the initial capital from falling back to the system font.
+      text-transform: lowercase;
+    }
+    .newsletterEmailLabel {
+      margin-top: 14px;
+    }
+    fieldset {
+      margin: 14px 0;
     }
     fieldset {
       gap: 18px;

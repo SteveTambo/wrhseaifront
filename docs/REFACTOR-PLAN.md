@@ -248,9 +248,16 @@ are complete, unless product or operations needs bring one forward sooner.
   refactor diffs; run as one isolated commit when no other PRs are open.
 - **Web Vitals reporting and alerting:** add LCP, INP and CLS reporting to
   Sentry, then set the INP dashboard alert after the reporting is deployed.
-- **Lighthouse CI:** implemented as a local route-level audit for home, cinema
-  area, login, and signup. It writes reports under ignored `.lighthouseci/`;
-  review the first run and tune thresholds from repeatable results.
+- **Lighthouse CI:** audits home, cinema area, login, signup, and a deterministic
+  public product fixture in desktop and mobile profiles. Playwright verifies
+  the expected visible route marker before each audit. CI uploads reports from
+  ignored `.lighthouseci/`; accessibility is the only blocking score threshold.
+  Browser page modules are route-split while SSR retains eager route components;
+  the first visible area artwork/store logo and product hero are prioritized.
+  Current local comparisons reduce initial script transfer by about 42 KB on
+  home and 53 KB on login. LCP remains above 4 seconds and score results vary,
+  so keep performance budgets as warnings and defer additional routes until
+  repeat runs establish stable results.
 - **Visual regression screenshots:** add Playwright baselines for home, cart,
   wallet and store-editor viewports after the UI refactors settle.
 - **i18n:** implemented a synchronous SSR-safe foundation and migrated core

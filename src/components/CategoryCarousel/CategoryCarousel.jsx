@@ -77,6 +77,7 @@ function CategoryTile({
   artwork,
   isPlaceholder,
   isAddPlaceholder,
+  prioritizeImage,
   activeId,
   onSelect,
   onAddCategory,
@@ -96,7 +97,13 @@ function CategoryTile({
         aria-label={item.title}
       >
         {!isAddPlaceholder && (
-          <img src={artwork?.src} alt="" loading="lazy" decoding="async" />
+          <img
+            src={artwork?.src}
+            alt=""
+            loading={prioritizeImage ? "eager" : "lazy"}
+            fetchPriority={prioritizeImage ? "high" : "auto"}
+            decoding="async"
+          />
         )}
         {isAddPlaceholder ? (
           <span
@@ -130,7 +137,8 @@ function CategoryTile({
             : undefined
         }
         alt=""
-        loading="lazy"
+        loading={prioritizeImage ? "eager" : "lazy"}
+        fetchPriority={prioritizeImage ? "high" : "auto"}
         decoding="async"
       />
       {!item.img && (
@@ -260,7 +268,7 @@ const CategoryCarousel = ({
             <img
               src={ALL_CATEGORY_ARTWORK}
               alt=""
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
             <span className="categoryTileBrand" aria-hidden="true">
@@ -279,7 +287,7 @@ const CategoryCarousel = ({
               </span>
             ))}
           {!loading &&
-            displayCategories.map((item) => (
+            displayCategories.map((item, index) => (
               <CategoryTile
                 key={item.id}
                 item={item}
@@ -290,6 +298,7 @@ const CategoryCarousel = ({
                 }
                 isPlaceholder={item.isPlaceholder}
                 isAddPlaceholder={showAddPlaceholder}
+                prioritizeImage={index === 0}
                 activeId={activeId}
                 onSelect={onSelect}
                 onAddCategory={onAddCategory}

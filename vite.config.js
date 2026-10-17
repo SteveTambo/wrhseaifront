@@ -241,7 +241,7 @@ export default defineConfig((configEnv) => {
               manualChunks: {
                 "vendor-react": ["react", "react-dom", "react-router-dom"],
                 "vendor-solana": ["@solana/web3.js", "@solana/spl-token"],
-                "vendor-mui": ["@mui/material", "@mui/icons-material"],
+                "vendor-mui": ["@mui/material"],
                 // Loaded only by lib/errorTracking.js's dynamic import, and
                 // only when the build has a Sentry DSN.
                 "vendor-sentry": ["@sentry/react"],

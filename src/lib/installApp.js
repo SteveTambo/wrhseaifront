@@ -5,7 +5,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isNative } from "./native";
 
-/** @typedef {{installed: boolean, ios: boolean, browser?: string|null, inApp?: string|null}} InstallPlatform */
+/** @typedef {{installed: boolean, ios: boolean, browser?: "safari"|"chrome"|"edge"|"firefox"|"opera"|null, inApp?: string|null}} InstallPlatform */
 /** @typedef {Event & {prompt: () => Promise<void>, userChoice: Promise<{outcome: "accepted"|"dismissed"}>}} InstallPromptEvent */
 
 // ─── Platform ───────────────────────────────────────────────────────────
@@ -36,6 +36,7 @@ export function isStandalone() {
 }
 
 // Which iOS browser, so the instructions point at the right Share button.
+/** @returns {"safari"|"chrome"|"edge"|"firefox"|"opera"} */
 export function getIosBrowser() {
   if (typeof navigator === "undefined") return "safari";
   const ua = navigator.userAgent || "";

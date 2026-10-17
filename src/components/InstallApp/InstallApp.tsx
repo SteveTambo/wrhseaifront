@@ -1,6 +1,5 @@
-// @ts-nocheck
 import SharedDialog from "../SharedDialog/SharedDialog";
-import React, { useState } from "react";
+import { useState } from "react";
 import AddToHomeScreenIcon from "@mui/icons-material/AddToHomeScreen";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -106,7 +105,11 @@ const SHARE_HINTS = {
   opera: "Open the browser menu and tap Share",
 };
 
-const HomeScreenSteps = ({ browser }) => (
+const HomeScreenSteps = ({
+  browser,
+}: {
+  browser?: keyof typeof SHARE_HINTS | null;
+}) => (
   <>
     <h3 className="installSheetTitle">Add WRHSE to your Home Screen</h3>
     <p className="installSheetLead">
@@ -116,7 +119,7 @@ const HomeScreenSteps = ({ browser }) => (
       <li>
         <span className="installStepNum">1</span>
         <span className="installStepText">
-          {SHARE_HINTS[browser] ?? SHARE_HINTS.safari}
+          {SHARE_HINTS[browser ?? "safari"]}
           <IosShareIcon className="installStepGlyph" fontSize="small" />
         </span>
       </li>
@@ -138,7 +141,13 @@ const HomeScreenSteps = ({ browser }) => (
 
 // In-app browsers (Instagram, TikTok, Facebook, wallets) have no Add to
 // Home Screen, so the user needs to open the page in a real browser first.
-const InAppSteps = ({ app, onCopy }) => (
+const InAppSteps = ({
+  app,
+  onCopy,
+}: {
+  app: string;
+  onCopy: () => Promise<void>;
+}) => (
   <>
     <h3 className="installSheetTitle">Open WRHSE in Safari first</h3>
     <p className="installSheetLead">

@@ -32,7 +32,7 @@ interface ProductFormEditorProps {
     field: keyof ProductDraft,
   ) => (event: { target: { value: unknown } }) => void;
   toggleId: (
-    field: "categoryIds" | "subCategoryIds",
+    field: "categoryIds" | "subCategoryIds" | "acceptedPaymentMethods",
   ) => (event: { target: { value: string; checked: boolean } }) => void;
   setChecked: (
     field: keyof ProductDraft,

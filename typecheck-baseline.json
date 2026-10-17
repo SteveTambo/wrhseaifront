@@ -10,7 +10,6 @@
   "src/components/Card/CardPlaceholder.test.jsx": 1,
   "src/components/Cart/Cart.consent.test.jsx": 1,
   "src/components/Cart/CartSuccessStep.test.jsx": 1,
-  "src/components/CatalogFilters/CatalogFilters.jsx": 1,
   "src/components/CatalogFilters/CatalogFilters.test.jsx": 1,
   "src/components/CategoryCarousel/CategoryCarousel.jsx": 1,
   "src/components/CategoryCarousel/CategoryCarousel.test.jsx": 1,

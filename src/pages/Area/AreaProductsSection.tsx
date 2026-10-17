@@ -4,14 +4,18 @@ import CardSkeleton from "../../components/Card/CardSkeleton";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
 import type { Product } from "../../api/marketplaceApi";
+import type {
+  MerchantCategory,
+  MerchantSubCategory,
+} from "../../api/storeCatalogSchemas";
 
 type ProductWithTenant = Product & { tenantSlug: string };
 
 interface AreaProductsSectionProps {
-  visibleCategories: Array<Record<string, unknown>>;
+  visibleCategories: MerchantCategory[];
   activeCategoryId: string | number | null;
   setActiveCategoryId: (categoryId: string | number | null) => void;
-  subCategories: Array<Record<string, unknown>> | undefined;
+  subCategories: MerchantSubCategory[] | undefined;
   selectedSubCats: string[];
   setSelectedSubCats: (ids: string[]) => void;
   maxPrice: number | null;

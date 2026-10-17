@@ -180,6 +180,10 @@
 
   .authPageTitle {
     font-family: "08 Underground", sans-serif;
+    // The font's lowercase glyphs are complete, while several uppercase
+    // glyphs (including L) fall back to the system font. Normalize the full
+    // heading so its first character uses the same typeface as the rest.
+    text-transform: lowercase;
   }
 
   @include authControls;

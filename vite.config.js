@@ -394,12 +394,13 @@ export default defineConfig((configEnv) => {
           },
           // Wallet connection and the Android bridge. Their tests did not load
           // before the uuid override, so these are first measured floors.
-          "src/hooks/useWalletConnection.ts": {
-            statements: 70,
-            branches: 48,
-            functions: 86,
-            lines: 73,
-          },
+          "src/hooks/{useWalletConnection,useWalletConnectionBalances,useWalletConnectionEffects,walletConnectionGeneration}.ts":
+            {
+              statements: 70,
+              branches: 48,
+              functions: 86,
+              lines: 73,
+            },
           "src/lib/mwaBridge.ts": {
             statements: 95,
             branches: 90,

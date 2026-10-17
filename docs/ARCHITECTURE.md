@@ -62,6 +62,11 @@ centralized. Presentation sections receive their current values and callbacks;
 the page owns save and publish sequencing, while persistence helpers receive
 their dependencies from the page.
 
+The public store route keeps filtering, area selection and access decisions in
+`Store.jsx`; `StoreBanner.jsx` owns the banner, contact, donation and report
+presentation. Pass actions and report eligibility into the banner from the
+route so ownership and navigation rules remain testable at the page boundary.
+
 Store setup keeps its route gates in `StoreSetupGates.jsx`; the layout owns the
 saved-key and onboarding queries, while `useSwitchStorePrivacy.ts` owns the
 private-store transition. Catalog fields, store-profile date and legacy-location
@@ -148,7 +153,8 @@ desktop links, account actions, wallet button, and action controls are
 presentation components. Preserve the persisted-state hydration gate: server
 render and the first browser render must show the same cart count, account
 state, and wallet label. Verify changes with the navbar and route hydration
-tests. The shared SSR document pipeline is `src/lib/ssrResponse.js`; keep its
+tests. The navbar does not apply a backdrop blur; its scrolled surface is
+opaque. The shared SSR document pipeline is `src/lib/ssrResponse.js`; keep its
 route metadata injection and private/no-store headers for secret URLs aligned
 across the Express and Fetch API adapters.
 `src/lib/securityHeaders.js` owns the shared Express and Worker response

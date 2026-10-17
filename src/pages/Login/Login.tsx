@@ -1,18 +1,6 @@
 import React, { useState, type ChangeEvent, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate, useLocation, Link } from "react-router-dom";
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  Alert,
-  CircularProgress,
-  IconButton,
-  InputAdornment,
-} from "@mui/material";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import { useNavigate, useLocation } from "react-router-dom";
 import { login, verifyLoginOtp } from "../../api/authApi";
 import { setCredentials } from "../../redux/authSlice";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
@@ -20,6 +8,7 @@ import { requireFields } from "../../lib/formValidation";
 import { useTranslation } from "../../i18n";
 import "../Signup/Signup.scss";
 import "./Login.scss";
+import { LoginCredentialsForm, LoginOtpStep } from "./LoginViews";
 
 const Login = () => {
   const { t } = useTranslation();
@@ -145,198 +134,32 @@ const Login = () => {
 
   if (codeSent) {
     return (
-      <Box className="loginPage">
-        <Box className="loginBrandPanel">
-          <Typography className="loginBrandWordmark">WRHSE</Typography>
-          <Typography className="loginBrandTagline">
-            A global Web3 retail business platform built on Solana. Merchants
-            sell ahead, buyers pay directly, and payments settle instantly in
-            stablecoins.
-          </Typography>
-          <Typography className="loginBrandFootnote">
-            Powered by IVANA Engine
-          </Typography>
-        </Box>
-        <Box className="loginFormPanel">
-          <Box className="authCard">
-            <Typography variant="h5" gutterBottom>
-              Enter your code
-            </Typography>
-            <Typography variant="body2" color="text.secondary" gutterBottom>
-              We sent a 6-digit code to the email on that account.
-            </Typography>
-
-            {resent && (
-              <Alert severity="success" sx={{ my: 2 }}>
-                A new code is on its way.
-              </Alert>
-            )}
-            {codeError && (
-              <Alert severity="error" sx={{ my: 2 }}>
-                {codeError}
-              </Alert>
-            )}
-
-            <form onSubmit={handleVerify}>
-              <TextField
-                fullWidth
-                margin="normal"
-                className="authCodeInput"
-                label="6-digit code"
-                name="code"
-                value={code}
-                onChange={(e) =>
-                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                slotProps={{ htmlInput: { maxLength: 6 } }}
-                required
-                // Move focus to the code field when this step appears.
-                // eslint-disable-next-line jsx-a11y/no-autofocus
-                autoFocus
-              />
-              <Button
-                fullWidth
-                type="submit"
-                variant="contained"
-                sx={{ mt: 2 }}
-                disabled={verifying || resending || code.length !== 6}
-              >
-                {verifying ? <CircularProgress size={22} /> : "Verify"}
-              </Button>
-            </form>
-
-            <Typography variant="body2" sx={{ mt: 2 }}>
-              Didn't get a code?{" "}
-              <button
-                type="button"
-                className="authTextButton"
-                onClick={handleResend}
-                disabled={resending || verifying}
-              >
-                Resend code
-              </button>
-            </Typography>
-            <Typography variant="body2" sx={{ mt: 1 }}>
-              <Link
-                to="/login"
-                onClick={(e) => {
-                  e.preventDefault();
-                  returnToCredentials();
-                }}
-              >
-                Back to log in
-              </Link>
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+      <LoginOtpStep
+        code={code}
+        setCode={setCode}
+        codeError={codeError}
+        resent={resent}
+        verifying={verifying}
+        resending={resending}
+        onVerify={handleVerify}
+        onResend={() => void handleResend()}
+        onBack={returnToCredentials}
+      />
     );
   }
 
   return (
-    <Box className="loginPage">
-      <Box className="loginBrandPanel">
-        <Typography className="loginBrandWordmark">WRHSE</Typography>
-        <Typography className="loginBrandTagline">
-          A global Web3 retail business platform built on Solana. Merchants sell
-          ahead, buyers pay directly, and payments settle instantly in
-          stablecoins.
-        </Typography>
-        <Typography className="loginBrandFootnote">
-          Powered by IVANA Engine
-        </Typography>
-      </Box>
-
-      <Box className="loginFormPanel">
-        <Box className="authCard">
-          <Typography variant="h5" className="authPageTitle" gutterBottom>
-            {t("auth.loginTitle")}
-          </Typography>
-
-          {/* Set by ResetPassword after a successful reset. */}
-          {location.state?.message && !error && (
-            <Alert severity="success" sx={{ my: 2 }}>
-              {location.state.message}
-            </Alert>
-          )}
-          {error && (
-            <Alert severity="error" sx={{ my: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <TextField
-              fullWidth
-              margin="normal"
-              label={t("auth.usernameOrEmail")}
-              name="identifier"
-              autoComplete="username"
-              value={form.identifier}
-              onChange={handleChange}
-              disabled={loading}
-              slotProps={{ inputLabel: { shrink: true } }}
-              required
-            />
-            <TextField
-              fullWidth
-              margin="normal"
-              label={t("auth.password")}
-              name="password"
-              autoComplete="current-password"
-              type={showPassword ? "text" : "password"}
-              value={form.password}
-              onChange={handleChange}
-              disabled={loading}
-              required
-              slotProps={{
-                inputLabel: { shrink: true },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        edge="end"
-                        tabIndex={-1}
-                        aria-label={
-                          showPassword
-                            ? t("auth.hidePassword")
-                            : t("auth.showPassword")
-                        }
-                      >
-                        {showPassword ? (
-                          <VisibilityOffOutlinedIcon fontSize="small" />
-                        ) : (
-                          <VisibilityOutlinedIcon fontSize="small" />
-                        )}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <Typography variant="body2" align="right" sx={{ mt: 0.5 }}>
-              <Link to="/forgot-password">{t("auth.forgotPassword")}</Link>
-            </Typography>
-            <Button
-              fullWidth
-              type="submit"
-              variant="contained"
-              sx={{ mt: 2 }}
-              disabled={loading}
-            >
-              {loading ? <CircularProgress size={22} /> : t("auth.loginTitle")}
-            </Button>
-          </form>
-
-          <Typography variant="body2" sx={{ mt: 2 }}>
-            {t("auth.needAccount")} <Link to="/signup">{t("nav.signup")}</Link>
-          </Typography>
-        </Box>
-      </Box>
-    </Box>
+    <LoginCredentialsForm
+      t={t}
+      form={form}
+      error={error}
+      loading={loading}
+      showPassword={showPassword}
+      message={location.state?.message}
+      onChange={handleChange}
+      onTogglePassword={() => setShowPassword((previous) => !previous)}
+      onSubmit={handleSubmit}
+    />
   );
 };
 

@@ -1,10 +1,14 @@
-// @ts-nocheck
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, CircularProgress, Tab, Tabs } from "@mui/material";
 import {
   fetchAdvertisingConfig,
   fetchMyAdSubmissions,
 } from "../../../api/advertisingApi";
+import type {
+  AdSubmission,
+  AdvertisingConfig,
+} from "../../../api/advertisingApi";
+import { apiErrorMessage } from "../../../lib/apiErrorMessage";
 import AddSubmission from "./AddSubmission";
 import SubmissionList from "./SubmissionLists";
 import "./Advertising.scss";
@@ -14,15 +18,18 @@ const SUBTABS = [
   ["submitted", "Submitted"],
   ["accepted", "Accepted"],
   ["rejected", "Rejected"],
-];
+] as const;
+
+type AdvertisingSubtab = (typeof SUBTABS)[number][0];
+type SubmissionStatus = Exclude<Uppercase<AdvertisingSubtab>, "ADD">;
 
 // Profile → Advertising: pay 5 USDC a month to submit up to three photos, one of which
 // runs in the homepage carousel. Past months stay as history.
 export default function AdvertisingTab() {
-  const [sub, setSub] = useState("add");
-  const [config, setConfig] = useState(null);
-  const [submissions, setSubmissions] = useState([]);
-  const [error, setError] = useState(null);
+  const [sub, setSub] = useState<AdvertisingSubtab>("add");
+  const [config, setConfig] = useState<AdvertisingConfig | null>(null);
+  const [submissions, setSubmissions] = useState<AdSubmission[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -33,10 +40,12 @@ export default function AdvertisingTab() {
       setConfig(nextConfig);
       setSubmissions(rows);
       setError(null);
-    } catch (caught) {
+    } catch (caught: unknown) {
       setError(
-        caught?.response?.data?.message ||
+        apiErrorMessage(
+          caught,
           "Could not load advertising. Please try again.",
+        ),
       );
     }
   }, []);
@@ -44,9 +53,9 @@ export default function AdvertisingTab() {
     load();
   }, [load]);
 
-  const count = (status) =>
+  const count = (status: SubmissionStatus) =>
     submissions.filter((row) => row.status === status).length;
-  const badge = {
+  const badge: Partial<Record<AdvertisingSubtab, number>> = {
     submitted: count("SUBMITTED"),
     accepted: count("ACCEPTED"),
     rejected: count("REJECTED"),

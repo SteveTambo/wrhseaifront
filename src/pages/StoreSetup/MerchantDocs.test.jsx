@@ -136,10 +136,16 @@ describe("MerchantDocs", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(".vscode/mcp.json", { selector: "code" }),
+      screen.getByText("%USERPROFILE%\\.copilot\\mcp-config.json", {
+        selector: "code",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Bearer \$\{input:wrhse-agent-key\}/),
+      screen.getByText(/Bearer \$\{WRHSE_AGENT_KEY\}/),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Set the key before starting VS Code/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/tools.*do not appear/i)).toBeInTheDocument();
   });
 });

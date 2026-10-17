@@ -1,23 +1,27 @@
-// @ts-nocheck
 import { useEffect } from "react";
 
 /**
  * Adds a JSON-LD <script> to <head> while mounted and removes it on unmount
  * or change. Pass null until the data is ready.
  */
-export default function useJsonLd(data) {
+export default function useJsonLd(
+  data: Record<string, unknown> | null | undefined,
+): void {
   const json = data ? JSON.stringify(data) : null;
 
   useEffect(() => {
-    if (!json) return undefined;
+    if (!json) return;
     // The prerendered HTML may already carry this block (scripts/
     // prerender.mjs marks those); replace it so crawlers see one, not two.
-    const type = JSON.parse(json)["@type"];
+    const type: unknown = JSON.parse(json)["@type"];
     document
-      .querySelectorAll('script[type="application/ld+json"][data-prerendered]')
-      .forEach((el) => {
+      .querySelectorAll<HTMLScriptElement>(
+        'script[type="application/ld+json"][data-prerendered]',
+      )
+      .forEach((element) => {
         try {
-          if (JSON.parse(el.textContent || "")["@type"] === type) el.remove();
+          if (JSON.parse(element.textContent || "")["@type"] === type)
+            element.remove();
         } catch {
           /* Not ours to judge; leave it. */
         }

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import { lazy } from "react";
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { sessionStore } from "./safeStorage";
 
 // lazy() that survives a deploy under an open tab. Chunk names change on
@@ -20,7 +19,9 @@ function clearFlag() {
   sessionStore.remove(RELOAD_KEY);
 }
 
-export function lazyRoute(factory) {
+export function lazyRoute<T extends ComponentType>(
+  factory: () => Promise<{ default: T }>,
+): LazyExoticComponent<T> {
   return lazy(async () => {
     try {
       const mod = await factory();
@@ -37,7 +38,7 @@ export function lazyRoute(factory) {
       window.location.reload();
 
       // Never settles, so nothing renders while the page reloads.
-      return new Promise(() => {});
+      return new Promise<never>(() => {});
     }
   });
 }

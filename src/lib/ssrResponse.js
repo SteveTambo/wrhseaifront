@@ -1,12 +1,15 @@
-// @ts-nocheck
+// @ts-check
 import { injectRouteMetaIntoHtml } from "./routeMeta.js";
 
 const NOINDEX_ROUTE = /^\/((store\/private\/)|verify\/|collect\/)/;
+
+/** @typedef {{ response?: Response, html?: string, css?: string, status?: number }} SsrRenderResult */
 
 /**
  * Shared post-render pipeline for every SSR runtime. Runtime adapters only
  * provide the template/render function and translate this neutral result to
  * Express or Fetch API responses.
+ * @param {{ url: string, template: string, render: (url: string) => Promise<SsrRenderResult> }} options
  */
 export async function renderSsrDocument({ url, template, render }) {
   const rendered = await render(url);
@@ -29,6 +32,7 @@ export async function renderSsrDocument({ url, template, render }) {
 
   html = injectRouteMetaIntoHtml(html, url);
   const pathname = new URL(url).pathname;
+  /** @type {Record<string, string>} */
   const headers = { "Content-Type": "text/html; charset=utf-8" };
   if (NOINDEX_ROUTE.test(pathname)) {
     headers["X-Robots-Tag"] = "noindex, nofollow";

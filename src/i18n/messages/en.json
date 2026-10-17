@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "shop": "Shop",
+    "storeInformation": "Store information",
+    "contact": "Contact",
+    "login": "Log in",
+    "signup": "Sign up",
+    "retry": "Retry",
+    "loadingAreas": "Loading shop areas…",
+    "areasLoadError": "Couldn’t load shop areas."
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "signupTitle": "Create your account",
+    "signupIntro": "Sign up first. You'll add your tenant payments API key once you're logged in.",
+    "usernameOrEmail": "Username or email",
+    "password": "Password",
+    "forgotPassword": "Forgot your password?",
+    "needAccount": "Need an account?",
+    "alreadyHaveAccount": "Already have an account?",
+    "username": "Username",
+    "email": "Email",
+    "loginError": "Could not log in. Check your username/email and password.",
+    "signupError": "Could not create your account. Please try again.",
+    "usernameTaken": "This username is already used.",
+    "emailTaken": "This email is already used.",
+    "accountUnavailable": "Choose a username and email that are not already used.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  }
+}

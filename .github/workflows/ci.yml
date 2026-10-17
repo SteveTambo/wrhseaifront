@@ -53,6 +53,9 @@ jobs:
       - name: Lint new style colors
         run: npm run lint:styles
 
+      - name: Validate translation resources
+        run: npm run check:i18n
+
       # Check the full src tree; legacy suppressions are capped by the next gate.
       - name: Typecheck
         run: npm run typecheck

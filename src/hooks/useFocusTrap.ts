@@ -1,7 +1,10 @@
-// @ts-nocheck
 import { useEffect } from "react";
+import type { RefObject } from "react";
 
-export default function useFocusTrap(ref, active) {
+export default function useFocusTrap(
+  ref: RefObject<HTMLElement | null>,
+  active: boolean,
+): void {
   useEffect(() => {
     if (!active) return undefined;
 
@@ -11,9 +14,9 @@ export default function useFocusTrap(ref, active) {
     const focusableSelector =
       'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const getFocusable = () =>
-      Array.from(container.querySelectorAll(focusableSelector));
+      Array.from(container.querySelectorAll<HTMLElement>(focusableSelector));
 
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
       const focusable = getFocusable();
       if (focusable.length === 0) {

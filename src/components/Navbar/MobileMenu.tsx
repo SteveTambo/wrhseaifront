@@ -4,6 +4,7 @@ import type { Dispatch, HTMLAttributes, SetStateAction } from "react";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import WalletButton from "./WalletButton";
 import type { CartItem } from "../../redux/cartReducer";
+import { useTranslation } from "../../i18n";
 
 interface InfoLink {
   to: string;
@@ -30,6 +31,7 @@ interface MobileMenuProps {
 }
 
 export default function MobileMenu({ props }: { props: MobileMenuProps }) {
+  const { t } = useTranslation();
   const {
     menuOpen,
     closeMobileMenu,
@@ -114,7 +116,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   onClick={closeMobileMenu}
                   viewTransition
                 >
-                  Log in
+                  {t("nav.login")}
                 </Link>
                 <Link
                   className="link"
@@ -122,7 +124,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   onClick={closeMobileMenu}
                   viewTransition
                 >
-                  Sign up
+                  {t("nav.signup")}
                 </Link>
               </>
             )}
@@ -151,7 +153,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
         </div>
         <div className="mobileMenuDivider" />
         <div className="mobileMenuGroup">
-          <span className="mobileMenuLabel">Store information</span>
+          <span className="mobileMenuLabel">{t("nav.storeInformation")}</span>
           <div className="mobileMenuGrid">
             {infoLinks.map(
               (/** @type {{to: string, label: string}} */ link) => {

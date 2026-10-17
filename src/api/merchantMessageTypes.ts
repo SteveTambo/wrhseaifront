@@ -12,6 +12,7 @@ export interface ConversationSummary {
   store: { id?: EntityId; name: string; logoUrl?: string | null };
   buyer?: { username?: string | null; id?: EntityId } | null;
   lastMessage?: { text?: string | null } | null;
+  unread?: boolean;
 }
 
 export interface Conversation extends ConversationSummary {
@@ -22,6 +23,7 @@ export interface Conversation extends ConversationSummary {
 export interface ConversationPage {
   conversations?: ConversationSummary[];
   totalCount?: number;
+  unreadCount?: number;
 }
 
 export interface ConversationMessagesOptions {

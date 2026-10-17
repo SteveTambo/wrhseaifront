@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -23,10 +22,21 @@ import {
   markMerchantActivitySeen,
 } from "../../lib/merchantNotifications";
 import { useQueryClient } from "@tanstack/react-query";
+import type { RootState } from "../../redux/store";
 import { prefetchRoute } from "../../lib/routePrefetch";
 import "./MerchantSidebar.scss";
 
-const ITEMS = [
+type SidebarKind = "orders" | "tickets" | "messages";
+type SidebarCounts = Record<SidebarKind, number>;
+type SidebarItem = {
+  label: string;
+  to: string;
+  icon: typeof Inventory2OutlinedIcon;
+  end?: boolean;
+  kind?: SidebarKind;
+};
+
+const ITEMS: SidebarItem[] = [
   {
     label: "Products",
     to: "/account/store/products",
@@ -85,15 +95,21 @@ const ITEMS = [
 
 function MerchantSidebar() {
   const [collapsed, setCollapsed] = useState(false);
-  const currentUser = useSelector(selectCurrentUser);
+  const currentUser = useSelector((state: RootState) =>
+    selectCurrentUser(state),
+  );
   const queryClient = useQueryClient();
-  const [counts, setCounts] = useState({ orders: 0, tickets: 0, messages: 0 });
+  const [counts, setCounts] = useState<SidebarCounts>({
+    orders: 0,
+    tickets: 0,
+    messages: 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
     // These three lists only feed the badge counts, so leaving and re-entering
     // the workspace shouldn't download them again within a few minutes.
-    const cachedFetch = (name, queryFn) =>
+    const cachedFetch = <T,>(name: SidebarKind, queryFn: () => Promise<T>) =>
       queryClient.fetchQuery({
         queryKey: ["merchantSidebar", currentUser?.id, name],
         queryFn,
@@ -132,13 +148,14 @@ function MerchantSidebar() {
         orders: orders.filter(
           (item) =>
             item.status === "PLACED" &&
-            new Date(item.createdAt).getTime() > orderSeen,
+            new Date(item.createdAt ?? 0).getTime() > orderSeen,
         ).length,
         tickets: tickets.filter(
-          (item) => new Date(item.createdAt).getTime() > ticketSeen,
+          (item) => new Date(item.createdAt ?? 0).getTime() > ticketSeen,
         ).length,
         messages:
           messagesResult.status === "fulfilled" &&
+          typeof messagesResult.value.unreadCount === "number" &&
           Number.isFinite(messagesResult.value.unreadCount)
             ? messagesResult.value.unreadCount
             : conversations.filter((item) => item.unread).length,
@@ -152,7 +169,7 @@ function MerchantSidebar() {
     };
   }, [currentUser?.id, queryClient]);
 
-  const handleNavigation = (kind) => {
+  const handleNavigation = (kind: SidebarKind | undefined) => {
     if (!kind) return;
     markMerchantActivitySeen(kind, currentUser?.id);
     setCounts((current) => ({ ...current, [kind]: 0 }));

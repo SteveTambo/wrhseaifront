@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { config } from "../../config";
 import { TextField } from "@mui/material";
 import UploadWidget from "../UploadWidget/UploadWidget";
@@ -8,6 +7,9 @@ const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
 // Single-image field: paste a URL or upload through Cloudinary. Used for
 // store logo/banner and category images.
+/**
+ * @param {{label?: string, helperText?: string, value: string, onChange: (value: string) => void, folder?: string}} props
+ */
 function ImageField({ label, helperText, value, onChange, folder }) {
   return (
     <div className="storeImageField">

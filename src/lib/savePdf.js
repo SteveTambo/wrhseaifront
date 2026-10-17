@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Saves a jsPDF document in a way the current browser can keep. doc.save()
 // fails in iPhone wallet browsers (they navigate to the blob URL and show a
 // black screen), so phones use the share sheet instead. The share sheet
@@ -14,6 +13,32 @@
 import { Capacitor } from "@capacitor/core";
 import { isMobileBrowser } from "../walletProviders";
 
+/** @typedef {import("jspdf").jsPDF} JsPdfDocument */
+/** @typedef {"shared"|"saved"|"cancelled"|"retry"} SavePdfResult */
+
+/** @param {unknown} error @returns {string} */
+function errorMessage(error) {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "object" && error !== null && "message" in error) {
+    return String(error.message);
+  }
+  return "";
+}
+
+/** @param {unknown} error @returns {string} */
+function errorName(error) {
+  if (error instanceof Error) return error.name;
+  if (typeof error === "object" && error !== null && "name" in error) {
+    return String(error.name);
+  }
+  return "";
+}
+
+/**
+ * @param {JsPdfDocument} doc
+ * @param {string} filename
+ * @returns {Promise<SavePdfResult>}
+ */
 async function shareNativeFile(doc, filename) {
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([
     import("@capacitor/filesystem"),
@@ -29,11 +54,17 @@ async function shareNativeFile(doc, filename) {
     await Share.share({ title: filename, url: uri });
     return "shared";
   } catch (err) {
-    if (/cancel/i.test(err?.message || "")) return "cancelled";
+    if (/cancel/i.test(errorMessage(err))) return "cancelled";
     throw err;
   }
 }
 
+/**
+ * @param {JsPdfDocument} doc
+ * @param {string} filename
+ * @param {{mobile?: boolean, native?: boolean}} [options]
+ * @returns {Promise<SavePdfResult>}
+ */
 export async function savePdf(
   doc,
   filename,
@@ -53,8 +84,8 @@ export async function savePdf(
         await navigator.share({ files: [file], title: filename });
         return "shared";
       } catch (err) {
-        if (err?.name === "AbortError") return "cancelled";
-        if (err?.name === "NotAllowedError") return "retry";
+        if (errorName(err) === "AbortError") return "cancelled";
+        if (errorName(err) === "NotAllowedError") return "retry";
         // Anything else: fall back to the ordinary download below.
       }
     }

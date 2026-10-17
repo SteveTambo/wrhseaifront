@@ -1,10 +1,12 @@
-// @ts-nocheck
 // Platform detection for components/InstallApp, kept separate so it can be
 // tested. iOS has no install API, so there we can only show where Share >
 // Add to Home Screen is. Chromium can prompt via beforeinstallprompt.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isNative } from "./native";
+
+/** @typedef {{installed: boolean, ios: boolean, browser?: string|null, inApp?: string|null}} InstallPlatform */
+/** @typedef {Event & {prompt: () => Promise<void>, userChoice: Promise<{outcome: "accepted"|"dismissed"}>}} InstallPromptEvent */
 
 // ─── Platform ───────────────────────────────────────────────────────────
 
@@ -20,7 +22,11 @@ export function isIos() {
 export function isStandalone() {
   if (typeof window === "undefined") return false;
   // navigator.standalone covers Safari before 16.4 and is cheaper.
-  if (navigator.standalone === true) return true;
+  if (
+    /** @type {Navigator & {standalone?: boolean}} */ (navigator).standalone ===
+    true
+  )
+    return true;
   try {
     return window.matchMedia("(display-mode: standalone)").matches;
   } catch {
@@ -43,6 +49,7 @@ export function getIosBrowser() {
 // In-app browsers have no Add to Home Screen, so instructions would be
 // wrong. Instagram comes first because its user agent also has the
 // Facebook tokens.
+/** @type {[RegExp, string][]} */
 const IN_APP_BROWSERS = [
   [/Instagram/i, "Instagram"],
   [/FBAN|FBAV|FB_IAB/i, "Facebook"],
@@ -69,8 +76,12 @@ export function getInAppBrowser() {
   // "Open in Phantom" sends buyers). Limited to iOS because on desktop it's
   // just an extension.
   if (typeof window !== "undefined" && isIos()) {
-    if (window.phantom?.solana?.isPhantom) return "Phantom";
-    if (window.solflare?.isSolflare) return "Solflare";
+    const walletWindow = /** @type {Window & {
+      phantom?: {solana?: {isPhantom?: boolean}};
+      solflare?: {isSolflare?: boolean};
+    }} */ (window);
+    if (walletWindow.phantom?.solana?.isPhantom) return "Phantom";
+    if (walletWindow.solflare?.isSolflare) return "Solflare";
   }
   return null;
 }
@@ -79,7 +90,9 @@ export function getInAppBrowser() {
 // the Footer that uses this is on every prerendered page, so answering
 // during render would break hydration.
 export function useInstallPlatform() {
-  const [platform, setPlatform] = useState(null);
+  const [platform, setPlatform] = useState(
+    /** @type {InstallPlatform|null} */ (null),
+  );
 
   useEffect(() => {
     const ios = isIos();
@@ -103,13 +116,16 @@ export function useInstallPlatform() {
 // beforeinstallprompt fires once, usually before React mounts, so listen
 // at module scope (loaded with the Footer) and keep the event.
 
+/** @type {InstallPromptEvent|null} */
 let deferredPrompt = null;
+/** @type {Set<() => void>} */
 const listeners = new Set();
 
 function emitChange() {
   listeners.forEach((listener) => listener());
 }
 
+/** @param {() => void} listener */
 function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -127,7 +143,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
     // Hide Chrome's own install chip so our button is the only prompt.
     event.preventDefault();
-    deferredPrompt = event;
+    deferredPrompt = /** @type {InstallPromptEvent} */ (event);
     emitChange();
   });
 
@@ -142,6 +158,7 @@ export function useCanPromptInstall() {
 }
 
 // "accepted" | "dismissed" | "unavailable".
+/** @returns {Promise<"unavailable"|"accepted"|"dismissed">} */
 export async function promptInstall() {
   const event = deferredPrompt;
   if (!event) return "unavailable";

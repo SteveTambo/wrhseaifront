@@ -41,7 +41,10 @@ export default function ProfilePageContent(props) {
           </Box>
           <Box className="profileHeroCopy">
             <Typography className="profileEyebrow">WRHSE ACCOUNT</Typography>
-            <Typography variant="h5" className="profileHeroTitle">
+            <Typography
+              variant="h5"
+              className="profileHeroTitle profileUndergroundHeading"
+            >
               {profileForm.username || currentUser?.username || "Your account"}
             </Typography>
             <Typography className="profileHeroSubtitle">

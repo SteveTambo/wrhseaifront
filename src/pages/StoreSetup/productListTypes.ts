@@ -1,5 +1,6 @@
-export type ProductTab = "owned" | "shared" | "sharedByMe" | "archived";
-export type ListTab = Exclude<ProductTab, "archived">;
+export type ProductTab =
+  "owned" | "drafts" | "shared" | "sharedByMe" | "archived";
+export type ListTab = Exclude<ProductTab, "archived" | "drafts">;
 export type ProductItem = {
   id: string | number;
   title?: string;

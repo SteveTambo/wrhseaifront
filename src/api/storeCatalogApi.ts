@@ -25,6 +25,7 @@ interface ProductPageParams {
   pageSize?: number;
   cursor?: string | number;
   search?: string;
+  status?: "draft" | "published";
 }
 
 export async function fetchMyProducts(params?: ProductPageParams) {
@@ -108,6 +109,15 @@ export async function updateProduct(
   const { data } = await writeClient.put<{ data: MerchantProduct }>(
     `/products/${id}`,
     { data: fields },
+    withAccount,
+  );
+  return merchantProductSchema.parse(data.data);
+}
+
+export async function publishProductDraft(id: Identifier) {
+  const { data } = await writeClient.post<{ data: MerchantProduct }>(
+    `/products/${id}/publish`,
+    {},
     withAccount,
   );
   return merchantProductSchema.parse(data.data);

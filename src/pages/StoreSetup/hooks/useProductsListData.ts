@@ -25,7 +25,7 @@ export function useProductsListData(search = "") {
       const params = { pageSize: PRODUCTS_PAGE_SIZE, search };
       const [ownedResult, sharedResult, sharedByMeResult, teamResult] =
         await Promise.allSettled([
-          fetchMyProducts(params),
+          fetchMyProducts({ ...params, status: "published" }),
           fetchSharedProducts(params),
           fetchProductsSharedByMe(params),
           fetchTeamMembers(),

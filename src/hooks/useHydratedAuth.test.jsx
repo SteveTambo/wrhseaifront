@@ -5,10 +5,23 @@ import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ user: null }));
+const mocks = vi.hoisted(() => ({
+  user: null,
+  bootstrapped: true,
+  listeners: new Set(),
+}));
 
 vi.mock("react-redux", () => ({
   useSelector: (selector) => selector({ auth: { user: mocks.user } }),
+}));
+vi.mock("../redux/store", () => ({
+  persistor: {
+    getState: () => ({ bootstrapped: mocks.bootstrapped }),
+    subscribe: (listener) => {
+      mocks.listeners.add(listener);
+      return () => mocks.listeners.delete(listener);
+    },
+  },
 }));
 
 import useHydratedAuth from "./useHydratedAuth";
@@ -30,6 +43,7 @@ describe("useHydratedAuth", () => {
     let root;
     try {
       mocks.user = { username: "bryvvn" };
+      mocks.bootstrapped = true;
       await act(async () => {
         root = hydrateRoot(container, <AuthMarkup />, { onRecoverableError });
       });
@@ -41,6 +55,38 @@ describe("useHydratedAuth", () => {
       await act(async () => root?.unmount());
       container.remove();
       mocks.user = null;
+      mocks.bootstrapped = true;
+      mocks.listeners.clear();
+    }
+  });
+
+  it("waits for persisted auth to bootstrap before revealing the signed-in user", async () => {
+    const container = document.createElement("div");
+    mocks.user = { username: "bryvvn" };
+    mocks.bootstrapped = false;
+    container.innerHTML = renderToString(<AuthMarkup />);
+    document.body.appendChild(container);
+
+    let root;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <AuthMarkup />);
+      });
+      expect(container).toHaveTextContent("Sign in");
+      expect(mocks.listeners.size).toBe(1);
+
+      await act(async () => {
+        mocks.bootstrapped = true;
+        mocks.listeners.forEach((listener) => listener());
+      });
+      expect(container).toHaveTextContent("Welcome bryvvn");
+      expect(mocks.listeners.size).toBe(0);
+    } finally {
+      await act(async () => root?.unmount());
+      container.remove();
+      mocks.user = null;
+      mocks.bootstrapped = true;
+      mocks.listeners.clear();
     }
   });
 });

@@ -55,6 +55,9 @@ async function signIn(page) {
   await page.getByLabel(/6-digit code/).fill("123456");
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(page).toHaveURL(/\/account\/payments/);
+  await page.waitForFunction(() =>
+    localStorage.getItem("persist:root")?.includes("owner-1"),
+  );
 }
 
 async function fitsViewport(locator, width) {
@@ -113,9 +116,12 @@ for (const width of [320, 375, 1280]) {
       .getByRole("button", { name: "Close", exact: true })
       .last()
       .click();
-    await expect(qrDialog).toBeHidden();
+    await expect(qrDialog).toHaveCount(0);
     await page.getByRole("tab", { name: "Areas", exact: true }).click();
-    await expect(details).toBeHidden();
+    await expect(
+      page.getByRole("tab", { name: "Areas", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(details).toHaveCount(0);
     await expect(page.getByRole("tabpanel", { name: "Areas" })).toBeVisible();
     await expect(
       page.getByRole("combobox", { name: "Shipping", exact: true }),

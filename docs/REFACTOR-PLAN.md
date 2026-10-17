@@ -4,15 +4,17 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 141 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 128 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
-merchant activity/read markers to strict TypeScript. Workstream 6 has 42 total
-complexity entries: 16 production warnings across 15 modules and 26 test
-warnings. The file-size baseline contains 11 test files; no production file
-remains in it. Workstream 8's optional items remain deferred by the user's
-direction.
+merchant activity/read markers, order notifications, focus trapping, responsive
+Cloudinary image URLs, stale-chunk route loading, and the toast queue to strict
+TypeScript, and adding strict JSDoc types to the shared SSR response pipeline.
+Workstream 6 has 42 total complexity entries: 16 production
+warnings across 15 modules and 26 test warnings. The file-size baseline
+contains 11 test files; no production file remains in it. Workstream 8's
+optional items remain deferred by the user's direction.
 
 The user will handle iPhone Safari and installed-PWA checks. Run local CI and
 do not wait on GitHub Actions billing. The latest recorded full local CI run
@@ -179,6 +181,38 @@ Workstream 5 progress (Oct 17, continued): `useDocumentMeta` and the shared
 cover the closed and busy states; the existing Contact and safety-net suites
 also pass. The unchecked-file baseline is now 161 entries.
 
+Workstream 5 progress (Oct 17, continued): order notification markers,
+focus-trap behavior, Cloudinary image URL transforms and responsive srcsets,
+stale-chunk route recovery, and the external toast queue are now strict
+TypeScript. Their account sidebar/order, focus safety, storefront/product
+image, route hydration, toast, and payment suites pass (140 focused tests in
+the grouped runs). The unchecked-file baseline is now 136 entries; full
+typecheck and lint pass.
+
+Workstream 5 progress (Oct 17, continued): the shared SSR response pipeline
+now has strict JSDoc types while retaining its `.js` module path for the
+Express server runtime. Route metadata and server tests pass (16 tests); the
+unchecked-file baseline is now 135. Typecheck, lint, style lint, complexity,
+and file-size checks pass.
+
+Workstream 5 progress (Oct 17, continued): shared Express/Worker security
+headers and per-store install-manifest validation now have strict JSDoc
+contracts, and the manifest behavior suite is type-checked. Their focused
+server, Worker, CSP, and manifest suites pass (30 tests). Typecheck and lint
+pass; the suppression baseline is now 132.
+
+Workstream 5 progress (Oct 17, continued): cart deeplink parsing and
+persistor-aware restoration now have strict item, store, persistor, and browser
+boundary types; the cart handoff test is also type-checked. Cart handoff and
+wallet-connection tests pass (19 tests), and typecheck, lint, complexity, and
+file-size checks pass. The suppression baseline is now 130.
+
+Workstream 5 progress (Oct 17, continued): product cache updates and their
+behavior test now use checked cache-data and QueryClient contracts. The cache
+suite plus product-form area and event-stage suites pass (24 tests); typecheck,
+lint, and the shrink-only complexity/file-size checks pass. The suppression
+baseline is now 128.
+
 Current local CI verification (Oct 17): lint, style lint, typecheck, unchecked
 source guard, file-size and complexity guards, security-header check, Prettier
 on the changed files, client and SSR builds, bundle-size guard, and dependency
@@ -187,6 +221,20 @@ statements, 77.33% branches, 82.86% functions, 86.31% lines). The full 29-test
 Chromium E2E suite passes, including Contact accessibility and checkout flows.
 This does not replace GitHub Actions, which remains blocked by the repository
 billing state, or iPhone Safari/installed-PWA verification.
+
+Incremental close-out (Oct 17): the checkpoint patch passed its focused
+regressions (146 tests), typecheck, lint, style, suppression, file-size,
+complexity, security-header, catalog, audit, coverage (1,412 tests), production
+build, and bundle checks. The added manifest/security batch passed 30 focused
+tests; cart handoff and wallet connection passed 19. The current E2E rerun is
+not yet completed. The previous cold-cache run passed 26/29; Playwright now
+waits for Vite's transformed app entry because the root HTML can become ready
+before dependency optimization finishes. The three remaining merchant-editor
+failures were a hard-navigation race before Redux auth persistence completed;
+the test now waits for the persisted signed-in account before reloading into
+protected routes. All three editor viewport cases pass sequentially. The full
+29-test browser rerun is in progress; this does not change the separate
+real-iPhone Safari checks.
 
 ## Follow-up status
 
@@ -200,12 +248,15 @@ are complete, unless product or operations needs bring one forward sooner.
   refactor diffs; run as one isolated commit when no other PRs are open.
 - **Web Vitals reporting and alerting:** add LCP, INP and CLS reporting to
   Sentry, then set the INP dashboard alert after the reporting is deployed.
-- **Lighthouse CI:** add route-level performance and accessibility budgets after
-  the current component and accessibility work settles.
+- **Lighthouse CI:** implemented as a local route-level audit for home, cinema
+  area, login, and signup. It writes reports under ignored `.lighthouseci/`;
+  review the first run and tune thresholds from repeatable results.
 - **Visual regression screenshots:** add Playwright baselines for home, cart,
   wallet and store-editor viewports after the UI refactors settle.
-- **i18n and Storybook:** product-driven follow-ups; start with checkout/auth
-  strings and the shared dialog/payment components when those needs arise.
+- **i18n:** implemented a synchronous SSR-safe foundation and migrated core
+  navigation plus login/signup copy to English message resources. Continue the
+  migration across shopping and checkout before adding another locale or a
+  language selector. Storybook remains deferred.
 - **Repository cleanup:** move `audit/2026-10-14/` and `BusinessDocs/` out of
   the app repository during a dedicated hygiene change.
 - **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
@@ -241,7 +292,7 @@ are complete, unless product or operations needs bring one forward sooner.
 
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 141 entries;
+- Workstream 5: reduce the typecheck baseline from its current 135 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - Workstream 6: remove the remaining 16 production entries from

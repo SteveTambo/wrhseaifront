@@ -1,0 +1,18 @@
+{
+  "routes": ["/", "/area/cinema", "/login", "/signup"],
+  "runsPerRoute": 2,
+  "assertions": {
+    "performance": { "minimum": 0.5, "level": "warning" },
+    "accessibility": { "minimum": 0.9, "level": "error" },
+    "best-practices": { "minimum": 0.9, "level": "warning" },
+    "seo": { "minimum": 0.8, "level": "warning" },
+    "largest-contentful-paint": {
+      "maximum": 4000,
+      "level": "warning"
+    },
+    "cumulative-layout-shift": {
+      "maximum": 0.25,
+      "level": "warning"
+    }
+  }
+}

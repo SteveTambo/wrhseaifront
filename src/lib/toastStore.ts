@@ -1,26 +1,39 @@
-// @ts-nocheck
 import { useSyncExternalStore } from "react";
 
 // Tiny toast queue. A module-level array exposed through
 // useSyncExternalStore; no provider or Redux needed.
-let toasts = [];
-let nextId = 1;
-const listeners = new Set();
+export type ToastType = "success" | "error" | "info";
 
-function emitChange() {
+interface ToastMessage {
+  id: number;
+  message: string;
+  type: ToastType;
+}
+
+let toasts: ToastMessage[] = [];
+let nextId = 1;
+const listeners = new Set<() => void>();
+
+function emitChange(): void {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener) {
+function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-function getSnapshot() {
+function getSnapshot(): ToastMessage[] {
   return toasts;
 }
 
-export function showToast(message, type = "success", duration = 3500) {
+export function showToast(
+  message: unknown,
+  type: ToastType = "success",
+  duration = 3500,
+): number {
   const normalizedMessage = String(message ?? "");
   const duplicate = toasts.find(
     (toast) => toast.message === normalizedMessage && toast.type === type,
@@ -37,18 +50,18 @@ export function showToast(message, type = "success", duration = 3500) {
   return id;
 }
 
-export function hideToast(id) {
+export function hideToast(id: number): void {
   // Already gone (its timer fired after a manual dismiss): nothing changed.
   if (!toasts.some((t) => t.id === id)) return;
   toasts = toasts.filter((t) => t.id !== id);
   emitChange();
 }
 
-const EMPTY_TOASTS = [];
-function getServerSnapshot() {
+const EMPTY_TOASTS: ToastMessage[] = [];
+function getServerSnapshot(): ToastMessage[] {
   return EMPTY_TOASTS;
 }
 
-export function useToasts() {
+export function useToasts(): ToastMessage[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

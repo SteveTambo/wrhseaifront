@@ -1,5 +1,27 @@
 # Client architecture notes
 
+## Localization and performance checks
+
+`src/i18n/index.ts` initializes the bundled translation resources synchronously
+and exports the shared React translation hook. Keep initialization synchronous
+and use the same default language during SSR and the first browser render so
+localized pages hydrate without text mismatches. Add UI copy to
+`src/i18n/messages/<locale>.json`; merchant-entered product and store content
+remains data rather than interface copy. `npm run check:i18n` validates the
+required messages and rejects empty or malformed dictionary entries. The
+current migration covers navigation and the login/signup journey; expand it
+screen by screen before offering a locale selector.
+
+`npm run lighthouse:ci` builds and serves the production client locally, then
+audits the home, cinema area, login, and signup routes with Lighthouse CI.
+It uses a local empty-catalog API stub so the audit does not depend on live API
+CORS settings or mutate production data. Reports are written to the ignored
+`.lighthouseci/` directory. The config uses warning thresholds for
+performance, SEO, best practices, LCP, and CLS while accessibility has an
+initial 0.9 error threshold. Tighten budgets after reviewing repeatable local
+results; do not use a Lighthouse score as a replacement for the existing
+behavior and accessibility tests.
+
 ## Checkout and payment flows
 
 The cart composes presentation, checkout state, delivery details, document
@@ -10,6 +32,9 @@ Pure checkout fingerprint and payment-attempt helpers live in
 `src/lib/checkout/`; payment-intent, scan, and order-recording concerns live in
 `src/hooks/payment/`. Keep wallet confirmation and order-recording retries
 covered by the focused payment tests when moving code between these modules.
+`src/lib/cartHandoff.js` validates cart deeplinks and restores the cart only
+after persisted Redux state has bootstrapped; the API remains authoritative for
+all payment prices and product details.
 
 ## Merchant pages
 
@@ -31,6 +56,15 @@ Advertising image rules live in `src/lib/adImage.ts`: it validates source
 files, calculates crop geometry, renders the final-size JPEG, and uploads it to
 Cloudinary. `src/lib/adMonths.ts` owns the Nairobi schedule labels and display
 date boundaries used by the merchant advertising views.
+
+Cloudinary resize URLs and responsive image srcsets live in
+`src/lib/cloudinaryImage.ts`; callers should keep original non-Cloudinary URLs
+as browser fallbacks. `src/lib/orderNotifications.ts` owns the account-scoped
+last-seen order marker, and `src/lib/toastStore.ts` owns the module-level toast
+queue consumed by the accessible toast view and host. `src/hooks/useFocusTrap.ts`
+keeps modal keyboard focus inside its active container. `src/lib/lazyRoute.ts`
+handles stale route chunks by allowing one session-scoped page reload after a
+failed import; preserve its storage-write guard to prevent reload loops.
 
 The EVM payment flow still owns wallet sequencing and attempt locking.
 `evmPaymentRecovery.ts` owns durable-intent recovery and order recording, while
@@ -67,6 +101,8 @@ thread, list, composer, and shared primitives so message polling and send
 recovery remain visible and testable. Message and ticket unread marks are
 account-scoped in `src/lib/merchantNotifications.ts`; unreadable stored JSON is
 treated as an empty mark set.
+`src/lib/productCache.js` updates cached product figures after a confirmed
+merchant price/quantity save and cancels stale reads before applying the update.
 
 The product route composes `ProductPageView` with gallery, details, purchase
 controls and overlay presentation from `ProductPageSections.tsx`; route query,
@@ -88,4 +124,12 @@ desktop links, account actions, wallet button, and action controls are
 presentation components. Preserve the persisted-state hydration gate: server
 render and the first browser render must show the same cart count, account
 state, and wallet label. Verify changes with the navbar and route hydration
-tests.
+tests. The shared SSR document pipeline is `src/lib/ssrResponse.js`; keep its
+route metadata injection and private/no-store headers for secret URLs aligned
+across the Express and Fetch API adapters.
+`src/lib/securityHeaders.js` owns the shared Express and Worker response
+headers; keep its CSP and transport policy aligned with `public/_headers`.
+`src/lib/storeManifest.js` validates store install-link parameters and builds
+the per-store manifest and Cloudinary icons.
+Playwright serves the built client to Chromium rather than transforming lazy
+routes on demand; this avoids cold Vite startup races in browser checks.

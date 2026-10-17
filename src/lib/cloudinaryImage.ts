@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Adds a resize transform to Cloudinary URLs so a 3000px upload isn't sent
 // to a 200px card. Non-Cloudinary URLs (pasted by merchants) are returned
 // unchanged.
@@ -6,8 +5,24 @@ const CLOUDINARY_UPLOAD_MARKER = "/upload/";
 
 // width: the rendered CSS width, doubled for high-DPI screens. Cloudinary's
 // w_ is a pixel cap.
-export function cloudinaryUrl(url, width) {
-  if (!url || !width) return url;
+export function cloudinaryUrl(
+  url: string,
+  width: number | null | undefined,
+): string;
+export function cloudinaryUrl(
+  url: null | undefined,
+  width: number | null | undefined,
+): undefined;
+export function cloudinaryUrl(
+  url: string | null | undefined,
+  width: number | null | undefined,
+): string | undefined;
+export function cloudinaryUrl(
+  url: string | null | undefined,
+  width: number | null | undefined,
+): string | undefined {
+  if (!url) return undefined;
+  if (!width) return url;
 
   const markerIndex = url.indexOf(CLOUDINARY_UPLOAD_MARKER);
   if (!url.includes("res.cloudinary.com") || markerIndex === -1) return url;
@@ -23,7 +38,10 @@ export function cloudinaryUrl(url, width) {
  * @param {string | undefined | null} url
  * @param {number[]} widths
  */
-export function cloudinarySrcSet(url, widths) {
+export function cloudinarySrcSet(
+  url: string | null | undefined,
+  widths: number[],
+): string | undefined {
   if (!url || !Array.isArray(widths) || widths.length < 2) return undefined;
 
   const candidates = [

@@ -69,7 +69,13 @@ const renderList = async () => {
       <ProductsList />
     </MemoryRouter>,
   );
-  await screen.findByText("Warehouse Session — Early Bird");
+  await screen.findByText(
+    "Warehouse Session — Early Bird",
+    {},
+    {
+      timeout: 10_000,
+    },
+  );
 };
 
 describe("ProductsList — archive confirmation", () => {

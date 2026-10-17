@@ -9,7 +9,6 @@ import {
 import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 import type {
   Conversation,
-  ConversationPage,
   ConversationSummary,
   EntityId,
 } from "./messageTypes";
@@ -68,9 +67,7 @@ export default function useMessageConversationLoader(options: Options) {
     const openConversation = async (target: ConversationSummary) => {
       setOpening(true);
       const requestId = ++selectionRequestRef.current;
-      const opened = (await fetchMerchantConversation(
-        target.id,
-      )) as Conversation;
+      const opened = await fetchMerchantConversation(target.id);
       if (!cancelled && requestId === selectionRequestRef.current) {
         selectedIdRef.current = target.id;
         autoSelectOnPageLoadRef.current = false;
@@ -94,7 +91,6 @@ export default function useMessageConversationLoader(options: Options) {
     const listRequestId = ++listRequestRef.current;
     setLoading(true);
     fetchMerchantConversations({ page, pageSize })
-      .then((response: ConversationPage) => response)
       .then(async ({ conversations: items = [], totalCount: total = 0 }) => {
         if (cancelled || listRequestId !== listRequestRef.current) return;
         setConversations(items);
@@ -122,11 +118,9 @@ export default function useMessageConversationLoader(options: Options) {
         } else if (requestedStoreId > 0 || requestedUsername) {
           setOpening(true);
           const requestId = ++selectionRequestRef.current;
-          const created = (await (requestedStoreId > 0
+          const created = await (requestedStoreId > 0
             ? createMerchantConversation(requestedStoreId)
-            : createMerchantConversationForUser(
-                requestedUsername!,
-              ))) as Conversation;
+            : createMerchantConversationForUser(requestedUsername!));
           if (cancelled || requestId !== selectionRequestRef.current) return;
           selectedIdRef.current = created.id;
           autoSelectOnPageLoadRef.current = false;

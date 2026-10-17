@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import useMerchantAgentAccess, { scopeOptions } from "./useMerchantAgentAccess";
@@ -25,14 +26,29 @@ import "./MerchantAgentAccess.scss";
 function NewAgentKeyAlert({ access }) {
   if (!access.newKey) return null;
   return (
-    <Alert severity="success" className="merchantAgentAlert">
-      <Typography fontWeight={700}>
-        Copy this key now. WRHSE will not show it again.
-      </Typography>
+    <Box
+      className="merchantAgentNewKey"
+      role="status"
+      aria-label="New agent key created"
+    >
+      <div className="merchantAgentNewKeyHeader">
+        <CheckCircleOutlineRounded aria-hidden="true" />
+        <div>
+          <Typography className="merchantAgentNewKeyEyebrow">
+            KEY CREATED
+          </Typography>
+          <Typography className="merchantAgentNewKeyTitle">
+            Save your WRHSE key
+          </Typography>
+          <Typography className="merchantAgentNewKeyCopy">
+            Copy this key now. WRHSE will not show it again.
+          </Typography>
+        </div>
+      </div>
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1}
-        className="merchantAgentKeyCopy"
+        className="merchantAgentKeyCopy merchantAgentNewKeyActions"
       >
         <TextField
           fullWidth
@@ -41,14 +57,15 @@ function NewAgentKeyAlert({ access }) {
           inputProps={{ readOnly: true, "aria-label": "New WRHSE agent key" }}
         />
         <Button
-          variant="outlined"
+          variant="contained"
+          className="merchantAgentKeyCopyButton"
           startIcon={<ContentCopyRounded />}
           onClick={() => access.copy(access.newKey)}
         >
           {access.copied ? "Copied" : "Copy key"}
         </Button>
       </Stack>
-    </Alert>
+    </Box>
   );
 }
 

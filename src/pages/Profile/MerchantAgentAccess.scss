@@ -165,9 +165,61 @@
     font-size: 13px;
   }
 
+  .merchantAgentNewKey {
+    margin-top: 14px;
+    padding: 18px;
+    border: 1px solid var(--color-brand-orange-soft);
+    border-radius: 14px;
+    background: linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--color-accent-soft) 43%, var(--color-paper)),
+      var(--color-paper) 74%
+    );
+    box-shadow: 0 8px 24px var(--color-chat-shadow);
+  }
+
+  .merchantAgentNewKeyHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    > svg {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--color-brand-orange-hover);
+      font-size: 21px;
+    }
+  }
+
+  .merchantAgentNewKeyEyebrow {
+    color: var(--color-brand-orange-hover);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.13em;
+  }
+
+  .merchantAgentNewKeyTitle {
+    margin-top: 2px;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .merchantAgentNewKeyCopy {
+    margin-top: 3px;
+    color: var(--color-ink-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
   .merchantAgentKeyCopy,
   .merchantAgentEndpointRow {
     margin-top: 10px;
+  }
+
+  .merchantAgentNewKeyActions {
+    padding-left: 32px;
   }
 
   .merchantAgentKeyCopy .MuiOutlinedInput-root,
@@ -175,6 +227,12 @@
     border-radius: 9px;
     background: var(--color-paper);
     font-size: 12px;
+  }
+
+  .merchantAgentKeyCopy .MuiOutlinedInput-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    text-overflow: ellipsis;
   }
 
   .merchantAgentKeyCopy .MuiButton-root,
@@ -185,6 +243,19 @@
     font-size: 12px;
     font-weight: 750;
     text-transform: none;
+  }
+
+  .merchantAgentKeyCopy .merchantAgentKeyCopyButton {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--color-accent);
+    }
   }
 
   .merchantAgentDivider {
@@ -263,6 +334,18 @@
     }
 
     .merchantAgentCreateButton {
+      width: 100%;
+    }
+
+    .merchantAgentNewKey {
+      padding: 15px;
+    }
+
+    .merchantAgentNewKeyActions {
+      padding-left: 0;
+    }
+
+    .merchantAgentNewKeyActions .merchantAgentKeyCopyButton {
       width: 100%;
     }
 

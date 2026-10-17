@@ -1,4 +1,5 @@
 import { useReducer } from "react";
+import type { StoreProfile } from "../../api/storeProfileApi";
 
 export const initialStoreProfileForm = {
   name: "",
@@ -21,7 +22,7 @@ export type StoreProfileAction =
   | { type: "replace"; form: StoreProfileDraft }
   | {
       type: "store-saved";
-      store: Partial<StoreProfileDraft>;
+      store: StoreProfile;
       areaSlugs: string[];
     }
   | { type: "field"; field: keyof StoreProfileDraft; value: unknown }

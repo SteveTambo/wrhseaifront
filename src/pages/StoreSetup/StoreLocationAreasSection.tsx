@@ -35,7 +35,7 @@ interface StoreLocationAreasSectionProps {
   saving: boolean;
   areaRemovalWarning: {
     productCount: number;
-    areas: Array<{ name: string }>;
+    areas: Area[];
   } | null;
   setAreaRemovalWarning: (
     warning: StoreLocationAreasSectionProps["areaRemovalWarning"],

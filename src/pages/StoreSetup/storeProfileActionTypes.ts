@@ -1,11 +1,8 @@
 import type { StoreProfile } from "../../api/storeProfileApi";
+import type { Area } from "../../api/marketplaceApi";
 import type { StoreProfileDraft } from "./useStoreProfileDraft";
 
-export interface StoreArea {
-  id: string | number;
-  slug: string;
-  [key: string]: unknown;
-}
+export type StoreArea = Area;
 export type AreaId = string | number | null | undefined;
 /** The parts of a listed product that tie it to areas. */
 export interface ProductAreaRefs {
@@ -40,7 +37,7 @@ export interface StoreProfileActionContext {
   setShareToken: (token: string | null) => void;
   onSaved?: (store: StoreProfile) => void;
   fail: (message: string) => void;
-  setProfileTab: (tab: string) => void;
+  setProfileTab: (tab: "details" | "areas") => void;
   isUnchangedLegacyLocation: (
     store: StoreProfile | null,
     form: StoreProfileDraft,

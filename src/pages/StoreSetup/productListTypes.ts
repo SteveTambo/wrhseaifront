@@ -11,8 +11,16 @@ export type ProductItem = {
   eventStage?: string | null;
   isPinned?: boolean;
   isDraft?: boolean;
+  sharedBy?: string;
+  sharedWith?: Array<{ id: string | number; username?: string }>;
+  eventDate?: unknown;
+  cinemaScreening?: { status?: string | null; endsAt?: unknown } | null;
   shareCursor?: string | number;
   [field: string]: unknown;
 };
-export type TeamMember = { userId: string | number; username?: string };
+export type TeamMember = {
+  id?: string | number;
+  userId: string | number;
+  username?: string;
+};
 export type ProductTabFlags = Record<ListTab, boolean>;

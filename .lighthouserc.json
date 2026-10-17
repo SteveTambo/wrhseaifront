@@ -1,6 +1,60 @@
 {
-  "routes": ["/", "/area/cinema", "/login", "/signup"],
-  "runsPerRoute": 2,
+  "routes": [
+    {
+      "path": "/",
+      "marker": { "selector": ".home h1", "text": "WRHSE:" }
+    },
+    {
+      "path": "/area/cinema",
+      "marker": { "selector": ".areaPageTitle", "text": "Cinema" }
+    },
+    {
+      "path": "/login",
+      "marker": { "selector": ".authPageTitle", "text": "Log in" }
+    },
+    {
+      "path": "/signup",
+      "marker": { "selector": ".authPageTitle", "text": "Create your account" }
+    },
+    {
+      "path": "/product/9001",
+      "marker": {
+        "selector": ".product h1",
+        "text": "Lighthouse Sample Product"
+      }
+    }
+  ],
+  "runsPerProfile": 1,
+  "profiles": [
+    {
+      "name": "desktop",
+      "formFactor": "desktop",
+      "viewport": { "width": 1350, "height": 940 },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      }
+    },
+    {
+      "name": "mobile",
+      "formFactor": "mobile",
+      "viewport": { "width": 390, "height": 844 },
+      "deviceScaleFactor": 3,
+      "isMobile": true,
+      "screenEmulation": {
+        "mobile": true,
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3,
+        "disabled": false
+      }
+    }
+  ],
   "assertions": {
     "performance": { "minimum": 0.5, "level": "warning" },
     "accessibility": { "minimum": 0.9, "level": "error" },

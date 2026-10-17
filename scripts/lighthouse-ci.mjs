@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { chromium as playwrightChromium } from "@playwright/test";
 import lighthouse from "lighthouse";
 import { launch } from "chrome-launcher";
 
@@ -15,6 +16,7 @@ const apiPort = 4175;
 const environment = {
   ...process.env,
   VITE_API_URL: `http://127.0.0.1:${apiPort}/api`,
+  VITE_EVM_CHECKOUT: "false",
   VITE_SENTRY_DSN: "",
 };
 
@@ -46,10 +48,44 @@ const mockApi = createServer((request, response) => {
     response.writeHead(204).end();
     return;
   }
+  const path = new URL(request.url, `http://127.0.0.1:${apiPort}`).pathname;
+  let body = { data: [] };
+  if (path === "/api/areas") {
+    body = {
+      data: [{ id: 1, slug: "cinema", name: "Cinema" }],
+    };
+  } else if (path === "/api/products/9001") {
+    body = {
+      data: {
+        id: 9001,
+        title: "Lighthouse Sample Product",
+        description: "A small, deterministic product listing for Lighthouse.",
+        price: 12,
+        quantity: 8,
+        tenantSlug: "lighthouse-shop",
+        img: "/img/hero-1-800.webp",
+        categories: [],
+        acceptedPaymentMethods: ["USDC"],
+      },
+    };
+  } else if (path === "/api/stores/lighthouse-shop") {
+    body = {
+      data: {
+        id: 1,
+        tenantSlug: "lighthouse-shop",
+        name: "Lighthouse Sample Shop",
+        description: "A deterministic public store used for Lighthouse audits.",
+      },
+    };
+  } else if (path === "/api/products/9001/reviews") {
+    body = {
+      data: { reviews: [], averageRating: null, totalCount: 0 },
+    };
+  }
   response.writeHead(200, {
     "Content-Type": "application/json; charset=utf-8",
   });
-  response.end(JSON.stringify({ data: [] }));
+  response.end(JSON.stringify(body));
 });
 
 await new Promise((resolve, reject) => {
@@ -112,66 +148,114 @@ if (!previewReady) {
 const failures = [];
 const timestamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
 let chrome;
+let checkBrowser;
+
+async function verifyRoute(browser, route, profile) {
+  const url = new URL(route.path, previewUrl).href;
+  const context = await browser.newContext({
+    viewport: profile.viewport,
+    deviceScaleFactor: profile.deviceScaleFactor,
+    isMobile: profile.isMobile,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    const marker = page
+      .locator(route.marker.selector)
+      .filter({ hasText: route.marker.text })
+      .first();
+    await marker.waitFor({ state: "visible", timeout: 20_000 });
+    const actualPath = new URL(page.url()).pathname;
+    if (actualPath !== route.path) {
+      throw new Error(`redirected to ${actualPath}`);
+    }
+  } catch (error) {
+    throw new Error(
+      `Lighthouse setup check failed for ${route.path} (${profile.name}): expected visible ${route.marker.selector} containing "${route.marker.text}" at ${url}; current URL is ${context.pages()[0]?.url()}. ${error.message}`,
+      { cause: error },
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 try {
+  checkBrowser = await playwrightChromium.launch({
+    headless: true,
+    args: ["--no-sandbox"],
+  });
+  for (const route of config.routes) {
+    for (const profile of config.profiles) {
+      await verifyRoute(checkBrowser, route, profile);
+      console.log(`Verified ${route.path} (${profile.name})`);
+    }
+  }
+  await checkBrowser.close();
+  checkBrowser = undefined;
+
   chrome = await launch({
     chromeFlags: ["--headless=new", "--no-sandbox"],
   });
   await mkdir(reportDirectory, { recursive: true });
 
   for (const route of config.routes) {
-    for (let run = 1; run <= config.runsPerRoute; run += 1) {
-      const url = new URL(route, previewUrl).href;
-      console.log(`Auditing ${route} (${run}/${config.runsPerRoute})`);
-      const { lhr } = await lighthouse(url, {
-        port: chrome.port,
-        output: "json",
-        logLevel: "error",
-        onlyCategories: [
-          "performance",
-          "accessibility",
-          "best-practices",
-          "seo",
-        ],
-        formFactor: "desktop",
-        screenEmulation: {
-          mobile: false,
-          width: 1350,
-          height: 940,
-          deviceScaleFactor: 1,
-          disabled: false,
-        },
-      });
+    for (const profile of config.profiles) {
+      const url = new URL(route.path, previewUrl).href;
+      for (let run = 1; run <= config.runsPerProfile; run += 1) {
+        console.log(
+          `Auditing ${route.path} (${profile.name}, ${run}/${config.runsPerProfile})`,
+        );
+        const { lhr } = await lighthouse(url, {
+          port: chrome.port,
+          output: "json",
+          logLevel: "error",
+          onlyCategories: [
+            "performance",
+            "accessibility",
+            "best-practices",
+            "seo",
+          ],
+          formFactor: profile.formFactor,
+          screenEmulation: profile.screenEmulation,
+        });
 
-      const reportPath = `${reportDirectory}/${route.replaceAll(/[^a-z0-9]+/gi, "_") || "home"}-${timestamp}-${run}.json`;
-      await writeFile(reportPath, JSON.stringify(lhr, null, 2));
+        const routeName =
+          route.path.replaceAll(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") ||
+          "home";
+        const reportPath = `${reportDirectory}/${routeName}-${profile.name}-${timestamp}-${run}.json`;
+        await writeFile(reportPath, JSON.stringify(lhr, null, 2));
 
-      const categoryScores = Object.fromEntries(
-        Object.entries(config.assertions)
-          .filter(([key]) => lhr.categories[key])
-          .map(([key]) => [key, lhr.categories[key].score ?? 0]),
-      );
-      console.log(
-        `  performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}`,
-      );
+        const categoryScores = Object.fromEntries(
+          Object.entries(config.assertions)
+            .filter(([key]) => lhr.categories[key])
+            .map(([key]) => [key, lhr.categories[key].score ?? 0]),
+        );
+        const lcp = lhr.audits["largest-contentful-paint"]?.numericValue;
+        const cls = lhr.audits["cumulative-layout-shift"]?.numericValue;
+        console.log(
+          `  ${route.path} [${profile.name}] performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}, LCP ${typeof lcp === "number" ? `${Math.round(lcp)} ms` : "unavailable"}, CLS ${typeof cls === "number" ? cls.toFixed(3) : "unavailable"}`,
+        );
 
-      for (const [id, assertion] of Object.entries(config.assertions)) {
-        const category = lhr.categories[id];
-        const value = category
-          ? (category.score ?? 0)
-          : lhr.audits[id]?.numericValue;
-        const failed =
-          typeof value !== "number" ||
-          ("minimum" in assertion && value < assertion.minimum) ||
-          ("maximum" in assertion && value > assertion.maximum);
-        if (!failed) continue;
+        for (const [id, assertion] of Object.entries(config.assertions)) {
+          const category = lhr.categories[id];
+          const value = category
+            ? (category.score ?? 0)
+            : lhr.audits[id]?.numericValue;
+          const failed =
+            typeof value !== "number" ||
+            ("minimum" in assertion && value < assertion.minimum) ||
+            ("maximum" in assertion && value > assertion.maximum);
+          if (!failed) continue;
 
-        const message = `${route}: ${id} ${value ?? "unavailable"} did not meet ${JSON.stringify(assertion)}`;
-        if (assertion.level === "error") failures.push(message);
-        else console.warn(`  Warning: ${message}`);
+          const message = `${route.path} (${profile.name}): ${id} ${value ?? "unavailable"} did not meet ${JSON.stringify(assertion)}`;
+          if (assertion.level === "error") failures.push(message);
+          else console.warn(`  Warning: ${message}`);
+        }
       }
     }
   }
 } finally {
+  await checkBrowser?.close();
   await chrome?.kill();
   stopServers();
 }

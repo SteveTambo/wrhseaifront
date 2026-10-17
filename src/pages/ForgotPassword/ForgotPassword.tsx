@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -16,11 +15,11 @@ import "../Signup/Signup.scss";
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   // Same message whether or not the email has an account.
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     if (!requireEmail([["Email", email, "email"]], 0)) return;
@@ -28,11 +27,16 @@ const ForgotPassword = () => {
     try {
       await forgotPassword({ email });
       setSubmitted(true);
-    } catch (err) {
+    } catch (err: unknown) {
       // A network or server failure; unknown emails don't land here.
+      const caught = err as {
+        response?: { data?: { message?: unknown } };
+      };
+      const apiMessage = caught?.response?.data?.message;
       const message =
-        err?.response?.data?.message ||
-        "Something went wrong. Please try again.";
+        typeof apiMessage === "string" && apiMessage.trim()
+          ? apiMessage
+          : "Something went wrong. Please try again.";
       setError(message);
     } finally {
       setLoading(false);

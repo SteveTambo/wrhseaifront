@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // Per-store web app manifests, so pinning a store opens that store.
 // site.webmanifest starts at "/", and browsers open pinned apps at
 // start_url, not the page they were added from.
@@ -10,6 +10,30 @@
 // a crafted link could put any name and icon into an install prompt.
 
 export const STORE_MANIFEST_PATH = "/app.webmanifest";
+
+/**
+ * @typedef {{
+ *   src: string,
+ *   sizes: string,
+ *   type: "image/png",
+ *   purpose: "any" | "maskable"
+ * }} StoreManifestIcon
+ */
+
+/**
+ * @typedef {{
+ *   id: string,
+ *   name: string,
+ *   short_name: string,
+ *   start_url: string,
+ *   scope: string,
+ *   display: "standalone",
+ *   orientation: "portrait",
+ *   background_color: "#ffffff",
+ *   theme_color: "#000000",
+ *   icons: StoreManifestIcon[]
+ * }} StoreManifest
+ */
 
 // Only /store/<slug> or /store/private/<token>; no full URLs, queries or
 // protocol-relative paths.
@@ -24,7 +48,7 @@ const MAX_NAME = 60;
 const MAX_SHORT_NAME = 12;
 
 // Marketplace icons (site.webmanifest), used when a store has no logo.
-const DEFAULT_ICONS = [
+const DEFAULT_ICONS = /** @type {StoreManifestIcon[]} */ ([
   {
     src: "/icons/icon-192.png",
     sizes: "192x192",
@@ -43,16 +67,18 @@ const DEFAULT_ICONS = [
     type: "image/png",
     purpose: "maskable",
   },
-];
+]);
 
 // c_pad keeps wide logos intact in a square. f_png because icons are
 // decoded outside a normal page load, so f_auto isn't reliable.
+/** @param {string} url @param {number} size */
 function squareIcon(url, size) {
   const markerIndex = url.indexOf(CLOUDINARY_UPLOAD_MARKER);
   const splitAt = markerIndex + CLOUDINARY_UPLOAD_MARKER.length;
   return `${url.slice(0, splitAt)}w_${size},h_${size},c_pad,b_white,q_auto,f_png/${url.slice(splitAt)}`;
 }
 
+/** @param {string | null} icon @returns {StoreManifestIcon[]} */
 function storeIcons(icon) {
   if (!icon || !icon.startsWith(CLOUDINARY_PREFIX)) return DEFAULT_ICONS;
   if (!icon.includes(CLOUDINARY_UPLOAD_MARKER)) return DEFAULT_ICONS;
@@ -79,6 +105,7 @@ function storeIcons(icon) {
   ];
 }
 
+/** @param {string | null} value */
 function cleanName(value) {
   if (!value) return null;
   // Cc: control characters and newlines. Cf: invisible formatting,
@@ -93,6 +120,7 @@ function cleanName(value) {
     : stripped;
 }
 
+/** @param {string} name */
 function shortName(name) {
   if (name.length <= MAX_SHORT_NAME) return name;
   return `${name.slice(0, MAX_SHORT_NAME - 1).trim()}…`;
@@ -101,6 +129,8 @@ function shortName(name) {
 /**
  * href for the store page's manifest link, or null until the store loads.
  * `path` is the store's route, so private stores pin their share link.
+ * @param {{ path?: string | null, name?: string | null, logoUrl?: string | null }} [options]
+ * @returns {string | null}
  */
 export function storeManifestHref({ path, name, logoUrl } = {}) {
   if (!path || !STORE_PATH.test(path)) return null;
@@ -115,6 +145,8 @@ export function storeManifestHref({ path, name, logoUrl } = {}) {
  * (callers return 404).
  *
  * `params` is a URLSearchParams or anything with .get().
+ * @param {Pick<URLSearchParams, "get">} params
+ * @returns {StoreManifest | null}
  */
 export function buildStoreManifest(params) {
   const start = params.get("start");

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, it, expect, vi } from "vitest";
 import {
   CART_PARAM,
@@ -9,6 +8,7 @@ import {
   withCartParam,
 } from "./cartHandoff";
 
+/** @type {import("../redux/cartReducer").CartItem} */
 const ITEM = {
   id: "prod_1",
   title: "Iced coffee ☕",
@@ -26,11 +26,23 @@ const ITEM = {
 };
 
 // Encodes arbitrary JSON the same way encodeCart does, without its packing.
-const encodeRaw = (value) =>
-  btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))))
+/** @param {unknown} value */
+const encodeRaw = (value) => {
+  const serialized = JSON.stringify(value);
+  if (serialized === undefined)
+    throw new Error("Value is not JSON serializable");
+  return btoa(String.fromCharCode(...new TextEncoder().encode(serialized)))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
+};
+
+/** @param {string} value */
+const decodeCartRequired = (value) => {
+  const items = decodeCart(value);
+  if (!items) throw new Error("Expected a valid cart");
+  return items;
+};
 
 describe("encodeCart / decodeCart", () => {
   it("round-trips a cart, dropping the description", () => {
@@ -40,7 +52,9 @@ describe("encodeCart / decodeCart", () => {
   });
 
   it("keeps non-ASCII titles intact", () => {
-    expect(decodeCart(encodeCart([ITEM]))[0].title).toBe("Iced coffee ☕");
+    expect(decodeCartRequired(encodeCart([ITEM]))[0].title).toBe(
+      "Iced coffee ☕",
+    );
   });
 
   it("rejects values that aren't a cart", () => {
@@ -50,7 +64,7 @@ describe("encodeCart / decodeCart", () => {
   });
 
   it("drops items with invalid essentials and strips unknown or bad fields", () => {
-    const items = decodeCart(
+    const items = decodeCartRequired(
       encodeRaw([
         { ...ITEM, quantity: 0 },
         { ...ITEM, id: "prod_2", price: -1 },
@@ -119,7 +133,9 @@ describe("restoreHandedOffCart", () => {
     location: { href: withCartParam("https://www.wrhse.top/", [ITEM]) },
     history: { state: null, replaceState: vi.fn() },
   });
+  /** @param {boolean} bootstrapped */
   const persistorAt = (bootstrapped) => {
+    /** @type {Array<() => void>} */
     const listeners = [];
     const state = { bootstrapped };
     return {

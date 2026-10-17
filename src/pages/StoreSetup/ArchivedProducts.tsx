@@ -97,7 +97,7 @@ export default function ArchivedProducts() {
             <tr key={p.id}>
               <td className="storeSetupThumb" data-label="">
                 <span className="storeSetupProductThumb">
-                  {p.img ? (
+                  {typeof p.img === "string" && p.img ? (
                     <img
                       src={cloudinaryUrl(p.img, 144)}
                       alt=""

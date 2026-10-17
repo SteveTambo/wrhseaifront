@@ -106,6 +106,9 @@ test("history names who admitted a ticket, and Used/Unused filter the list", asy
   await page.getByLabel(/6-digit code/).fill("123456");
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page).toHaveURL(/\/account\/payments/);
+  await page.waitForFunction(() =>
+    localStorage.getItem("persist:root")?.includes("owner-1"),
+  );
 
   await page.goto("/account/store/tickets");
   await expect(page.getByText("Ref used01")).toBeVisible();

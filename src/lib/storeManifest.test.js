@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // storeManifest: the manifest a pinned storefront is installed from.
 //
 // Two things are being pinned down here. One is the behaviour: start_url
@@ -11,14 +11,31 @@ import { describe, it, expect } from "vitest";
 
 import { buildStoreManifest, storeManifestHref } from "./storeManifest";
 
-const build = (query) => buildStoreManifest(new URLSearchParams(query));
+/**
+ * @param {string | Record<string, string>} query
+ * @returns {NonNullable<ReturnType<typeof buildStoreManifest>>}
+ */
+const build = (query) => {
+  const manifest = buildStoreManifest(new URLSearchParams(query));
+  if (!manifest) throw new Error("Expected a valid store manifest");
+  return manifest;
+};
+
+/**
+ * @param {Parameters<typeof storeManifestHref>[0]} options
+ */
+const hrefForStore = (options) => {
+  const href = storeManifestHref(options);
+  if (!href) throw new Error("Expected a valid store manifest URL");
+  return href;
+};
 
 const LOGO =
   "https://res.cloudinary.com/t0aqeu0v/image/upload/v1/store-logo.png";
 
 describe("storeManifestHref", () => {
   it("carries the store's own route, name and logo", () => {
-    const href = storeManifestHref({
+    const href = hrefForStore({
       path: "/store/vip-women-s-club",
       name: "VIP Women's Club",
       logoUrl: LOGO,
@@ -31,7 +48,7 @@ describe("storeManifestHref", () => {
   });
 
   it("round-trips through the builder", () => {
-    const href = storeManifestHref({
+    const href = hrefForStore({
       path: "/store/habix-technoogies",
       name: "VIPWC",
     });
@@ -90,14 +107,26 @@ describe("buildStoreManifest", () => {
 
   describe("untrusted input", () => {
     it("refuses a start_url that isn't a store route", () => {
-      expect(build({ start: "/account/payments" })).toBeNull();
-      expect(build({})).toBeNull();
+      expect(
+        buildStoreManifest(new URLSearchParams({ start: "/account/payments" })),
+      ).toBeNull();
+      expect(buildStoreManifest(new URLSearchParams())).toBeNull();
     });
 
     it("refuses an absolute or protocol-relative start_url", () => {
-      expect(build({ start: "https://evil.example/store/x" })).toBeNull();
-      expect(build({ start: "//evil.example" })).toBeNull();
-      expect(build({ start: "/store/../../account" })).toBeNull();
+      expect(
+        buildStoreManifest(
+          new URLSearchParams({ start: "https://evil.example/store/x" }),
+        ),
+      ).toBeNull();
+      expect(
+        buildStoreManifest(new URLSearchParams({ start: "//evil.example" })),
+      ).toBeNull();
+      expect(
+        buildStoreManifest(
+          new URLSearchParams({ start: "/store/../../account" }),
+        ),
+      ).toBeNull();
     });
 
     it("ignores an icon that isn't a Cloudinary upload", () => {

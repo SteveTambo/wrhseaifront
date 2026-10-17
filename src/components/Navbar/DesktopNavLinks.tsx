@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { Area } from "../../api/marketplaceApi";
+import { useTranslation } from "../../i18n";
 
 interface InfoLink {
   to: string;
@@ -19,6 +20,7 @@ function MenuLinks({
   onNavigate,
   includeContact = false,
 }: MenuLinksProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   return (
     <>
@@ -44,7 +46,7 @@ function MenuLinks({
           onClick={onNavigate}
           viewTransition
         >
-          Contact
+          {t("nav.contact")}
         </Link>
       )}
     </>
@@ -95,6 +97,7 @@ export default function DesktopNavLinks({
     infoLinks,
     closeInfoMenu,
   } = props;
+  const { t } = useTranslation();
   return (
     <div className="left">
       <div className="item">
@@ -123,25 +126,25 @@ export default function DesktopNavLinks({
           aria-expanded={areasMenuOpen}
           aria-haspopup="true"
         >
-          Shop
+          {t("nav.shop")}
           <ExpandMoreIcon fontSize="small" className="areasMenuChevron" />
         </button>
         {areasMenuOpen && (
           <div className="areasMenu">
             {areas.length === 0 && areasLoading && (
               <p className="areasMenuStatus" role="status">
-                Loading shop areas…
+                {t("nav.loadingAreas")}
               </p>
             )}
             {areas.length === 0 && areasFailed && (
               <p className="areasMenuStatus" role="status">
-                Couldn&apos;t load shop areas.{" "}
+                {t("nav.areasLoadError")}{" "}
                 <button
                   type="button"
                   className="mobileMenuRetry"
                   onClick={() => refetchAreas()}
                 >
-                  Retry
+                  {t("nav.retry")}
                 </button>
               </p>
             )}
@@ -169,9 +172,9 @@ export default function DesktopNavLinks({
           }}
           aria-expanded={infoMenuOpen}
           aria-haspopup="true"
-          aria-label="Store information"
+          aria-label={t("nav.storeInformation")}
         >
-          <span className="navInfoLabel">Store information</span>
+          <span className="navInfoLabel">{t("nav.storeInformation")}</span>
           <span className="navInfoLabelShort">Info</span>
         </button>
         {infoMenuOpen && (

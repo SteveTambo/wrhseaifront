@@ -1,0 +1,184 @@
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import lighthouse from "lighthouse";
+import { launch } from "chrome-launcher";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const config = JSON.parse(
+  await readFile(new URL("../.lighthouserc.json", import.meta.url), "utf8"),
+);
+const reportDirectory = `${root}/.lighthouseci`;
+const previewUrl = "http://127.0.0.1:4174/";
+const apiPort = 4175;
+const environment = {
+  ...process.env,
+  VITE_API_URL: `http://127.0.0.1:${apiPort}/api`,
+  VITE_SENTRY_DSN: "",
+};
+
+const build = spawnSync(
+  process.execPath,
+  ["node_modules/vite/bin/vite.js", "build", "--outDir", "dist/lighthouse"],
+  { cwd: root, env: environment, stdio: "inherit" },
+);
+if (build.error) throw build.error;
+if (build.status !== 0) process.exit(build.status ?? 1);
+
+const mockApi = createServer((request, response) => {
+  response.setHeader(
+    "Access-Control-Allow-Origin",
+    request.headers.origin ?? "http://127.0.0.1:4174",
+  );
+  response.setHeader("Access-Control-Allow-Credentials", "true");
+  response.setHeader("Vary", "Origin");
+  response.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  );
+  response.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Requested-With",
+  );
+  response.setHeader("Cache-Control", "no-store");
+  if (request.method === "OPTIONS") {
+    response.writeHead(204).end();
+    return;
+  }
+  response.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8",
+  });
+  response.end(JSON.stringify({ data: [] }));
+});
+
+await new Promise((resolve, reject) => {
+  mockApi.once("error", reject);
+  mockApi.listen(apiPort, "127.0.0.1", resolve);
+});
+
+const preview = spawn(
+  process.execPath,
+  [
+    "node_modules/vite/bin/vite.js",
+    "preview",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "4174",
+    "--strictPort",
+    "--outDir",
+    "dist/lighthouse",
+  ],
+  { cwd: root, env: environment, stdio: "inherit" },
+);
+
+let stopping = false;
+const stopServers = () => {
+  if (stopping) return;
+  stopping = true;
+  preview.kill("SIGTERM");
+  mockApi.close();
+};
+process.once("SIGINT", stopServers);
+process.once("SIGTERM", stopServers);
+preview.once("exit", (code) => {
+  if (stopping) return;
+  stopServers();
+  process.exitCode = code ?? 1;
+});
+
+const readyDeadline = Date.now() + 60_000;
+let previewReady = false;
+while (Date.now() < readyDeadline && !stopping) {
+  try {
+    const response = await fetch(previewUrl);
+    if (response.ok) {
+      previewReady = true;
+      console.log("Lighthouse preview ready at 127.0.0.1:4174");
+      break;
+    }
+  } catch {
+    // Vite is still starting.
+  }
+  await new Promise((resolve) => setTimeout(resolve, 250));
+}
+
+if (!previewReady) {
+  stopServers();
+  throw new Error("Timed out waiting for the Lighthouse preview server.");
+}
+
+const failures = [];
+const timestamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
+let chrome;
+try {
+  chrome = await launch({
+    chromeFlags: ["--headless=new", "--no-sandbox"],
+  });
+  await mkdir(reportDirectory, { recursive: true });
+
+  for (const route of config.routes) {
+    for (let run = 1; run <= config.runsPerRoute; run += 1) {
+      const url = new URL(route, previewUrl).href;
+      console.log(`Auditing ${route} (${run}/${config.runsPerRoute})`);
+      const { lhr } = await lighthouse(url, {
+        port: chrome.port,
+        output: "json",
+        logLevel: "error",
+        onlyCategories: [
+          "performance",
+          "accessibility",
+          "best-practices",
+          "seo",
+        ],
+        formFactor: "desktop",
+        screenEmulation: {
+          mobile: false,
+          width: 1350,
+          height: 940,
+          deviceScaleFactor: 1,
+          disabled: false,
+        },
+      });
+
+      const reportPath = `${reportDirectory}/${route.replaceAll(/[^a-z0-9]+/gi, "_") || "home"}-${timestamp}-${run}.json`;
+      await writeFile(reportPath, JSON.stringify(lhr, null, 2));
+
+      const categoryScores = Object.fromEntries(
+        Object.entries(config.assertions)
+          .filter(([key]) => lhr.categories[key])
+          .map(([key]) => [key, lhr.categories[key].score ?? 0]),
+      );
+      console.log(
+        `  performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}`,
+      );
+
+      for (const [id, assertion] of Object.entries(config.assertions)) {
+        const category = lhr.categories[id];
+        const value = category
+          ? (category.score ?? 0)
+          : lhr.audits[id]?.numericValue;
+        const failed =
+          typeof value !== "number" ||
+          ("minimum" in assertion && value < assertion.minimum) ||
+          ("maximum" in assertion && value > assertion.maximum);
+        if (!failed) continue;
+
+        const message = `${route}: ${id} ${value ?? "unavailable"} did not meet ${JSON.stringify(assertion)}`;
+        if (assertion.level === "error") failures.push(message);
+        else console.warn(`  Warning: ${message}`);
+      }
+    }
+  }
+} finally {
+  await chrome?.kill();
+  stopServers();
+}
+
+if (failures.length > 0) {
+  console.error(`Lighthouse CI failed:\n- ${failures.join("\n- ")}`);
+  process.exitCode = 1;
+} else {
+  console.log(`Lighthouse CI passed. Reports: ${reportDirectory}`);
+}

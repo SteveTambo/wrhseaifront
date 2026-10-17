@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 105 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 104 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -294,6 +294,11 @@ and lint; the unchecked-file baseline is now 105. The full suite passes all
 1,417 tests across 216 files at 83.99% statements, 76.73% branches, 83.05%
 functions and 86.06% lines. Use the process-based Vitest pool on this Windows
 checkout when the VM-thread pool times out workers during coverage.
+
+Workstream 5 progress (Oct 18, continued): the catalog filter panel and its
+area product-section contract now use typed category, sub-category, selection,
+and price props. Catalog filter, area, and store suites pass (24 tests), as do
+typecheck and lint; the unchecked-file baseline is now 104.
 
 ## Follow-up status
 

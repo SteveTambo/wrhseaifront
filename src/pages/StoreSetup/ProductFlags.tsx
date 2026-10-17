@@ -1,8 +1,22 @@
-// @ts-nocheck
-import React from "react";
 import { IconFlag } from "./ProductFormIcons";
 import SupplierWalletField from "./SupplierWalletField";
-export default function ProductFlags({ form, setChecked, setField }) {
+import type {
+  SetProductChecked,
+  SetProductField,
+} from "./ProductFormFields.types";
+import type { ProductDraft } from "./useProductDraft";
+
+interface ProductFlagsProps {
+  form: ProductDraft;
+  setChecked: SetProductChecked;
+  setField: SetProductField;
+}
+
+export default function ProductFlags({
+  form,
+  setChecked,
+  setField,
+}: ProductFlagsProps) {
   return (
     <div className="formSection">
       <div className="formSection__header">

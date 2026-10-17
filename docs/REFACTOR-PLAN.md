@@ -1,41 +1,25 @@
 # Large-component refactor
 
-## Paused checkpoint (2026-10-17)
+## Current checkpoint (2026-10-17)
 
-The user paused implementation here; resume from this checkpoint. Workstreams
-1–4 and 7 are implemented. Workstream 5's unchecked-file baseline is down to
-158 entries (from 161 at the previous checkpoint). Workstream 6's complexity
-baseline has 52 entries total, including 26 production functions over 150
-lines (down from 60 total / 34 production at the previous checkpoint). The
-file-size baseline still contains only the 11 test files documented below.
-Workstream 8's optional items remain deferred by the user's earlier direction.
-The user will handle the real iPhone checks; use local CI and do not wait on
-GitHub Actions.
+The refactor is active and incomplete. Workstreams 1–4 and the automated part
+of 7 are implemented, including the shared fee checkout and payment-hook
+work. Workstream 5 has 141 remaining files in `typecheck-baseline.json` after
+removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
+module; converting the advertising crop/upload and month/date helpers to strict
+TypeScript; adding strict JSDoc checking to route metadata; and converting
+merchant activity/read markers to strict TypeScript. Workstream 6 has 42 total
+complexity entries: 16 production warnings across 15 modules and 26 test
+warnings. The file-size baseline contains 11 test files; no production file
+remains in it. Workstream 8's optional items remain deferred by the user's
+direction.
 
-Since the prior checkpoint, strict-TypeScript hooks/components were added for
-newsletter invitation/submission, Profile account loading/actions and HBX
-reward claims. The Area storefront now delegates its shelf and product/filter
-views to typed components; the legal pages' static content, IVANA explainer,
-and wallet walkthrough were split out of long functions. The wallet panel's
-claim progress is a separate component. Focused checks passed: typecheck,
-Area (6), Profile (10), newsletter (6), static pages (12), and WalletPanel (5).
-The full suite/local CI has not yet been rerun against this uncommitted batch.
-
-The next untouched workstream 6 item is `StoreMapDialog.jsx` (194 lines in the
-complexity baseline): extracting city grouping and map bounds into typed pure
-helpers was inspected but not started. Continue shrinking the 26 production
-complexity warnings and convert or explicitly ticket remaining TypeScript
-suppression entries. Preserve the current uncommitted edits when resuming.
-
-Status (2026-10-17): implementation for workstreams 1–4 and 7 is in place,
-including shared fee-dialog/payment-hook work. The full plan is **not
-complete**. Workstream 5 has 158 remaining type-suppression baseline entries.
-Workstream 6 has 26 production complexity warnings; its file-size baseline
-contains only the 11 test files documented below. Workstream 7's automated
-checks are complete; the user will handle real iPhone checks. The current
-uncommitted checkpoint and next task are recorded above. Workstream 8's
-optional items remain deferred. Run local CI; GitHub Actions is outside the
-verification scope requested by the user.
+The user will handle iPhone Safari and installed-PWA checks. Run local CI and
+do not wait on GitHub Actions billing. The latest recorded full local CI run
+is documented below; rerun it after the remaining refactors. Continue by
+removing or converting unchecked files, then split the remaining oversized
+production functions while preserving the documented payment, hydration, and
+merchant workflow invariants.
 
 ## Result
 
@@ -257,10 +241,10 @@ are complete, unless product or operations needs bring one forward sooner.
 
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 161 entries;
+- Workstream 5: reduce the typecheck baseline from its current 141 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
-- Workstream 6: remove the remaining 34 production entries from
+- Workstream 6: remove the remaining 16 production entries from
   `complexity-baseline.json` so production functions meet the 150-line limit.
 - Run the assistant focus and pinch-zoom check in Safari and the installed PWA
   on a real iPhone. The Chromium mobile viewport check passes, but it cannot

@@ -1,0 +1,61 @@
+import React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const api = vi.hoisted(() => ({
+  createMerchantAgentKey: vi.fn(),
+  fetchMerchantAgentKeys: vi.fn(),
+  revokeMerchantAgentKey: vi.fn(),
+  rotateMerchantAgentKey: vi.fn(),
+}));
+
+vi.mock("../../api/merchantAgentApi", () => api);
+
+import MerchantAgentAccessTab from "./MerchantAgentAccessTab";
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("MerchantAgentAccessTab", () => {
+  it("creates a read/write integration and shows the returned key once", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    api.createMerchantAgentKey.mockResolvedValue({
+      id: "agent-1",
+      name: "Catalog helper",
+      key: "wrhse_agent_secret",
+    });
+    const user = userEvent.setup();
+    render(<MerchantAgentAccessTab />);
+
+    await screen.findByText("No AI integrations yet.");
+    await user.type(
+      screen.getByRole("textbox", { name: /Integration name/ }),
+      "Catalog helper",
+    );
+    await user.click(screen.getByRole("button", { name: "Create agent key" }));
+
+    await waitFor(() =>
+      expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
+        name: "Catalog helper",
+        scopes: ["catalog:read", "catalog:write"],
+      }),
+    );
+    expect(
+      await screen.findByDisplayValue("wrhse_agent_secret"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/will not show it again/i)).toBeInTheDocument();
+  });
+
+  it("requires write permission alongside publish permission", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+    await screen.findByLabelText(/Publish drafts/);
+    const writePermission = screen.getByLabelText(/Create and edit drafts/);
+    await userEvent.setup().click(writePermission);
+    const publishPermission = screen.getByLabelText(/Publish drafts/);
+    expect(publishPermission).toBeDisabled();
+  });
+});

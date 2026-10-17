@@ -7,6 +7,31 @@ import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import { formatUsdc } from "../../lib/money";
 import { archiveBlockedReason } from "../../lib/archiveEligibility";
 
+function ProductMeta({ product }) {
+  if (!(product.type === "featured" || product.sharedBy || product.isDraft))
+    return null;
+  return (
+    <div className="storeSetupProductMeta">
+      {product.isDraft && (
+        <span className="storeSetupProductTag">Draft · private</span>
+      )}
+      {product.type === "featured" && (
+        <span className="storeSetupProductTag">Featured</span>
+      )}
+      {product.sharedBy && <span>Shared by {product.sharedBy}</span>}
+      {product.sharedWith && <span>Shared with {product.sharedWith}</span>}
+    </div>
+  );
+}
+
+function ProductPrice({ price }) {
+  return (
+    <td className="storeSetupPriceCol" data-label="Price">
+      ${formatUsdc(price)}
+    </td>
+  );
+}
+
 export const ProductsTable = ({
   items,
   mode = "owned",
@@ -119,19 +144,9 @@ export const ProductsTable = ({
                 <span className="storeSetupProductTitle" title={p.title}>
                   {p.title}
                 </span>
-                {(p.type === "featured" || p.sharedBy) && (
-                  <div className="storeSetupProductMeta">
-                    {p.type === "featured" && (
-                      <span className="storeSetupProductTag">Featured</span>
-                    )}
-                    {p.sharedBy && <span>Shared by {p.sharedBy}</span>}
-                    {p.sharedWith && <span>Shared with {p.sharedWith}</span>}
-                  </div>
-                )}
+                <ProductMeta product={p} />
               </td>
-              <td className="storeSetupPriceCol" data-label="Price">
-                ${formatUsdc(p.price)}
-              </td>
+              <ProductPrice price={p.price} />
               <td className="storeSetupQtyCol" data-label="Qty">
                 {p.quantity ?? "—"}
               </td>
@@ -145,7 +160,12 @@ export const ProductsTable = ({
                         aria-checked={p.isPinned === true}
                         aria-label={`${p.isPinned === true ? "Unpin" : "Pin"} ${p.title || "product"} to storefront`}
                         className={`storeSetupPinToggle${p.isPinned === true ? " isPinned" : ""}`}
-                        disabled={pinningId === p.id}
+                        disabled={pinningId === p.id || p.isDraft === true}
+                        title={
+                          p.isDraft
+                            ? "Publish this draft before pinning."
+                            : undefined
+                        }
                         onClick={() => handleTogglePin(p)}
                       >
                         <PushPinOutlinedIcon fontSize="small" />
@@ -209,7 +229,11 @@ export const ProductsTable = ({
                         className={`storeSetupProductShareBtn ${
                           sharingId === p.id ? "isSharing" : ""
                         }`}
-                        disabled={!shareTarget[p.id] || sharingId === p.id}
+                        disabled={
+                          !shareTarget[p.id] ||
+                          sharingId === p.id ||
+                          p.isDraft === true
+                        }
                         onClick={() => handleShare(p.id)}
                       >
                         {sharingId === p.id ? "Sharing…" : "Share"}

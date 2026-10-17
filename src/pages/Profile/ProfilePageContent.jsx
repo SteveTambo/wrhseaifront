@@ -4,10 +4,12 @@ import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import CampaignRounded from "@mui/icons-material/CampaignRounded";
+import SmartToyRounded from "@mui/icons-material/SmartToyRounded";
 import { getInitials } from "./profileAvatar";
 import WalletPanel from "./WalletPanel";
 import AdvertisingTab from "./Advertising/AdvertisingTab";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
+import MerchantAgentAccessTab from "./MerchantAgentAccessTab";
 
 /** @param {any} props */
 export default function ProfilePageContent(props) {
@@ -108,6 +110,12 @@ export default function ProfilePageContent(props) {
             iconPosition="start"
             label="Advertising"
           />
+          <Tab
+            value="agents"
+            icon={<SmartToyRounded />}
+            iconPosition="start"
+            label="AI agents"
+          />
         </Tabs>
         {profileAction.error && (
           <Alert severity="error" sx={{ my: 2 }}>
@@ -139,6 +147,8 @@ export default function ProfilePageContent(props) {
           />
         ) : activeTab === "advertising" ? (
           <AdvertisingTab />
+        ) : activeTab === "agents" ? (
+          <MerchantAgentAccessTab />
         ) : (
           <TeamManagementTab {...teamProps} />
         )}

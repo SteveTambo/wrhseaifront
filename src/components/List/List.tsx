@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import "./List.scss";
 import Card from "../Card/Card";
@@ -11,6 +10,16 @@ import { keepFilteredResults } from "../../lib/keepFilteredResults";
 // Scope with either tenantSlug (one store) or areaSlug (an area), not
 // both. categories/subCats are selected ids, matched with OR; omit for no
 // filter.
+interface ListProps {
+  tenantSlug?: string;
+  shareToken?: string;
+  areaSlug?: string;
+  categories?: Array<string | number>;
+  subCats?: Array<string | number>;
+  maxPrice?: number | null;
+  sort?: string | null;
+}
+
 const List = ({
   tenantSlug,
   shareToken,
@@ -19,7 +28,7 @@ const List = ({
   subCats = [],
   maxPrice,
   sort,
-}) => {
+}: ListProps) => {
   const pageSize = 24;
   const productParams = {
     ...(tenantSlug && { tenantSlug }),
@@ -39,7 +48,7 @@ const List = ({
         pageSize,
         ...(pageParam && { cursor: pageParam }),
       }),
-    initialPageParam: null,
+    initialPageParam: null as string | number | null,
     getNextPageParam: (lastPage) =>
       lastPage.length === pageSize ? lastPage.at(-1)?.id : undefined,
     // A new filter keeps the current products on screen, dimmed, instead of

@@ -13,10 +13,15 @@ import {
   useProductsListData,
 } from "./hooks/useProductsListData";
 import { ProductsTable } from "./ProductsListViews";
-import { SharedProductsByMe } from "./SharedProductsByMe";
+import {
+  ProductListSearch,
+  renderProductsSharedByMe,
+} from "./ProductsListExtras";
 import ArchivedProducts from "./ArchivedProducts";
+import DraftProductsPanel from "./DraftProductsPanel";
 import useProductListActions from "./useProductListActions";
 import ProductsListTabs from "./ProductsListTabs";
+import { filterProductItems, pinnedFirst } from "./productListHelpers";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import type {
   ListTab,
@@ -27,21 +32,8 @@ import type {
 } from "./productListTypes";
 import "./ProductsList.scss";
 
-function filterProductItems(items: ProductItem[], search: string) {
-  const query = search.trim().toLowerCase();
-  return query
-    ? items.filter((item) => item.title?.toLowerCase().includes(query))
-    : items;
-}
-
 // Same toolbar and table as Orders and Tickets; Products-only styling is
 // in ProductsList.scss under .storeSetupProducts.
-const pinnedFirst = (items: ProductItem[] = []) =>
-  [...items].sort(
-    (left, right) =>
-      Number(right?.isPinned === true) - Number(left?.isPinned === true),
-  );
-
 function ProductsListHeader() {
   return (
     <div className="storeSetupPanelHeader">
@@ -109,6 +101,7 @@ const ProductsList = () => {
 
   const tabRefs = useRef<Record<ProductTab, HTMLButtonElement | null>>({
     owned: null,
+    drafts: null,
     shared: null,
     sharedByMe: null,
     archived: null,
@@ -175,7 +168,8 @@ const ProductsList = () => {
   }, [productsDataQuery.data, debouncedSearch]);
 
   const handleLoadMore = async () => {
-    if (tab === "archived" || loadingMore || !hasMore[tab]) return;
+    if (tab === "archived" || tab === "drafts" || loadingMore || !hasMore[tab])
+      return;
     const list: ProductItem[] | null =
       tab === "owned"
         ? products
@@ -195,7 +189,7 @@ const ProductsList = () => {
         search: requestedSearch,
       };
       const next = await (tab === "owned"
-        ? fetchMyProducts(params)
+        ? fetchMyProducts({ ...params, status: "published" })
         : tab === "shared"
           ? fetchSharedProducts(params)
           : fetchProductsSharedByMe(params));
@@ -289,17 +283,6 @@ const ProductsList = () => {
     />
   );
 
-  const renderSharedByMe = (items: ProductItem[]) => (
-    <SharedProductsByMe
-      items={items}
-      tab={tab}
-      search={search}
-      settledSearch={debouncedSearch}
-      unsharingKeys={unsharingKeys}
-      handleUnshare={handleUnshare}
-    />
-  );
-
   // Filter the visible page immediately while the debounced server search
   // loads matching results from the rest of the catalogue.
   const filteredOwned = useMemo(
@@ -337,16 +320,7 @@ const ProductsList = () => {
       )}
 
       {products !== null && tab !== "archived" && (
-        <div className="storeSetupListToolbar">
-          <input
-            type="search"
-            className="storeSetupSearch storeSetupSearch--soft"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by product title"
-            aria-label="Search products"
-          />
-        </div>
+        <ProductListSearch value={search} onChange={setSearch} />
       )}
 
       {tab === "archived" ? (
@@ -355,15 +329,25 @@ const ProductsList = () => {
         !error && <PanelSkeleton />
       ) : tab === "owned" ? (
         renderTable(filteredOwned, "owned")
+      ) : tab === "drafts" ? (
+        <DraftProductsPanel search={debouncedSearch} />
       ) : tab === "shared" ? (
         renderTable(filteredShared, "shared")
       ) : (
-        renderSharedByMe(filteredSharedByMe)
+        renderProductsSharedByMe(
+          filteredSharedByMe,
+          tab,
+          search,
+          debouncedSearch,
+          unsharingKeys,
+          handleUnshare,
+        )
       )}
 
       {!failedTab &&
         products !== null &&
         tab !== "archived" &&
+        tab !== "drafts" &&
         hasMore[tab] && (
           <button
             type="button"

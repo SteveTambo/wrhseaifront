@@ -5,6 +5,7 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import type { RefObject } from "react";
+import { useTranslation } from "../../i18n";
 
 interface AccountMenuProps {
   accountMenuRef: RefObject<HTMLDivElement | null>;
@@ -20,6 +21,7 @@ interface AccountMenuProps {
 }
 
 export default function AccountMenu({ props }: { props: AccountMenuProps }) {
+  const { t } = useTranslation();
   const {
     accountMenuRef,
     accountTriggerRef,
@@ -98,10 +100,10 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
             ) : (
               <>
                 <Link className="link" to="/login" onClick={closeAccountMenu}>
-                  Log in
+                  {t("nav.login")}
                 </Link>
                 <Link className="link" to="/signup" onClick={closeAccountMenu}>
-                  Sign up
+                  {t("nav.signup")}
                 </Link>
               </>
             )}

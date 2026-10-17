@@ -17,10 +17,12 @@ import { login, verifyLoginOtp } from "../../api/authApi";
 import { setCredentials } from "../../redux/authSlice";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { requireFields } from "../../lib/formValidation";
+import { useTranslation } from "../../i18n";
 import "../Signup/Signup.scss";
 import "./Login.scss";
 
 const Login = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   // Set by ProtectedRoute. A merchant whose session ended mid-task (see
@@ -54,8 +56,8 @@ const Login = () => {
     if (loading) return;
     if (
       !requireFields([
-        ["Username or email", form.identifier, "identifier"],
-        ["Password", form.password, "password"],
+        [t("auth.usernameOrEmail"), form.identifier, "identifier"],
+        [t("auth.password"), form.password, "password"],
       ])
     )
       return;
@@ -73,12 +75,7 @@ const Login = () => {
       if (generation !== stepGenerationRef.current) return;
       setCodeSent(true);
     } catch (err) {
-      setError(
-        apiErrorMessage(
-          err,
-          "Could not log in. Check your username/email and password.",
-        ),
-      );
+      setError(apiErrorMessage(err, t("auth.loginError")));
     } finally {
       setLoading(false);
     }
@@ -255,7 +252,7 @@ const Login = () => {
       <Box className="loginFormPanel">
         <Box className="authCard">
           <Typography variant="h5" className="authPageTitle" gutterBottom>
-            Log in
+            {t("auth.loginTitle")}
           </Typography>
 
           {/* Set by ResetPassword after a successful reset. */}
@@ -274,7 +271,7 @@ const Login = () => {
             <TextField
               fullWidth
               margin="normal"
-              label="Username or email"
+              label={t("auth.usernameOrEmail")}
               name="identifier"
               autoComplete="username"
               value={form.identifier}
@@ -286,7 +283,7 @@ const Login = () => {
             <TextField
               fullWidth
               margin="normal"
-              label="Password"
+              label={t("auth.password")}
               name="password"
               autoComplete="current-password"
               type={showPassword ? "text" : "password"}
@@ -304,7 +301,9 @@ const Login = () => {
                         edge="end"
                         tabIndex={-1}
                         aria-label={
-                          showPassword ? "Hide password" : "Show password"
+                          showPassword
+                            ? t("auth.hidePassword")
+                            : t("auth.showPassword")
                         }
                       >
                         {showPassword ? (
@@ -319,7 +318,7 @@ const Login = () => {
               }}
             />
             <Typography variant="body2" align="right" sx={{ mt: 0.5 }}>
-              <Link to="/forgot-password">Forgot your password?</Link>
+              <Link to="/forgot-password">{t("auth.forgotPassword")}</Link>
             </Typography>
             <Button
               fullWidth
@@ -328,12 +327,12 @@ const Login = () => {
               sx={{ mt: 2 }}
               disabled={loading}
             >
-              {loading ? <CircularProgress size={22} /> : "Log in"}
+              {loading ? <CircularProgress size={22} /> : t("auth.loginTitle")}
             </Button>
           </form>
 
           <Typography variant="body2" sx={{ mt: 2 }}>
-            Need an account? <Link to="/signup">Sign up</Link>
+            {t("auth.needAccount")} <Link to="/signup">{t("nav.signup")}</Link>
           </Typography>
         </Box>
       </Box>

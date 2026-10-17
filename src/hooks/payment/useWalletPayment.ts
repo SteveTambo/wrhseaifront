@@ -15,6 +15,7 @@ import { createPaymentAttempt } from "../../lib/checkout/paymentAttempt";
 import { usePaymentIntent } from "./usePaymentIntent";
 import { handleWalletPaymentError } from "./walletPaymentErrors";
 import { executeSolanaIntentPayment } from "./executeSolanaIntentPayment";
+import type { ToastType } from "../../lib/toastStore";
 import type {
   CheckoutCustomer,
   CheckoutProduct,
@@ -61,7 +62,7 @@ type Dependencies = {
     order: CompletedOrder,
     onSuccess?: () => void,
   ) => void;
-  showToast: (message: string, severity: string) => void;
+  showToast: (message: string, severity: ToastType) => void;
 };
 
 export function useWalletPayment(dependencies: Dependencies) {

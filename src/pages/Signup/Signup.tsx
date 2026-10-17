@@ -25,9 +25,11 @@ import {
 } from "../../api/authApi";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
 import { requireEmail } from "../../lib/formValidation";
+import { useTranslation } from "../../i18n";
 import "./Signup.scss";
 
 const Signup = () => {
+  const { t } = useTranslation();
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -121,7 +123,7 @@ const Signup = () => {
     )
       return;
     if (availability.username === false || availability.email === false) {
-      setError("Choose a username and email that are not already used.");
+      setError(t("auth.accountUnavailable"));
       return;
     }
     setLoading(true);
@@ -131,12 +133,7 @@ const Signup = () => {
       await signup(submittedForm);
       setSubmittedEmail(submittedForm.email.trim().toLowerCase());
     } catch (err) {
-      setError(
-        apiErrorMessage(
-          err,
-          "Could not create your account. Please try again.",
-        ),
-      );
+      setError(apiErrorMessage(err, t("auth.signupError")));
     } finally {
       setLoading(false);
     }
@@ -203,7 +200,7 @@ const Signup = () => {
                   variant="contained"
                   className="signupLoginButton"
                 >
-                  Log in
+                  {t("nav.login")}
                 </Button>
               </Box>
             </>
@@ -292,11 +289,10 @@ const Signup = () => {
     <Box className="authPage">
       <Box className="authCard">
         <Typography variant="h5" className="authPageTitle" gutterBottom>
-          Create your account
+          {t("auth.signupTitle")}
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Sign up first. You'll add your tenant payments API key once you're
-          logged in.
+          {t("auth.signupIntro")}
         </Typography>
 
         {error && (
@@ -309,23 +305,21 @@ const Signup = () => {
           <TextField
             fullWidth
             margin="normal"
-            label="Username"
+            label={t("auth.username")}
             name="username"
             autoComplete="username"
             value={form.username}
             onChange={handleChange}
             error={availability.username === false}
             helperText={
-              availability.username === false
-                ? "This username is already used."
-                : " "
+              availability.username === false ? t("auth.usernameTaken") : " "
             }
             required
           />
           <TextField
             fullWidth
             margin="normal"
-            label="Email"
+            label={t("auth.email")}
             name="email"
             autoComplete="email"
             type="email"
@@ -333,14 +327,14 @@ const Signup = () => {
             onChange={handleChange}
             error={availability.email === false}
             helperText={
-              availability.email === false ? "This email is already used." : " "
+              availability.email === false ? t("auth.emailTaken") : " "
             }
             required
           />
           <TextField
             fullWidth
             margin="normal"
-            label="Password"
+            label={t("auth.password")}
             name="password"
             autoComplete="new-password"
             type={showPassword ? "text" : "password"}
@@ -356,7 +350,9 @@ const Signup = () => {
                       edge="end"
                       tabIndex={-1}
                       aria-label={
-                        showPassword ? "Hide password" : "Show password"
+                        showPassword
+                          ? t("auth.hidePassword")
+                          : t("auth.showPassword")
                       }
                     >
                       {showPassword ? (
@@ -383,12 +379,13 @@ const Signup = () => {
               availability.email === false
             }
           >
-            {loading ? <CircularProgress size={22} /> : "Sign up"}
+            {loading ? <CircularProgress size={22} /> : t("nav.signup")}
           </Button>
         </form>
 
         <Typography variant="body2" sx={{ mt: 2 }}>
-          Already have an account? <Link to="/login">Log in</Link>
+          {t("auth.alreadyHaveAccount")}{" "}
+          <Link to="/login">{t("nav.login")}</Link>
         </Typography>
       </Box>
     </Box>

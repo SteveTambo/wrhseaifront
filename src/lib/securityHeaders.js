@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // Security headers for SSR responses, used by server.js and the Cloudflare
 // Worker. public/_headers has the same values for prerendered pages served
 // without the Worker; keep all three in sync.
@@ -6,7 +6,7 @@
 // The CSP lists every external origin the app loads from. A new third-party
 // host needs adding here or it will be blocked in production. A wrong CSP
 // can break the wallet hand-off or the image upload widget.
-export const SECURITY_HEADERS = {
+export const SECURITY_HEADERS = /** @type {Record<string, string>} */ ({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -29,11 +29,13 @@ export const SECURITY_HEADERS = {
     "object-src 'none'",
     "form-action 'self'",
   ].join("; "),
-};
+});
 
 /**
  * Express middleware. CSP only in production, because Vite's dev server
  * needs inline scripts and an HMR websocket.
+ * @param {{ isProd?: boolean }} [options]
+ * @returns {import("express").RequestHandler}
  */
 export function securityHeadersMiddleware({ isProd = true } = {}) {
   return function securityHeaders(req, res, next) {
@@ -55,6 +57,9 @@ export function securityHeadersMiddleware({ isProd = true } = {}) {
 /**
  * Applies SECURITY_HEADERS and HSTS to a Response in the Worker, which only
  * runs production builds.
+ * @param {Response} response
+ * @param {{ request?: Request }} [options]
+ * @returns {Response}
  */
 export function applySecurityHeaders(response, { request } = {}) {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

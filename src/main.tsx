@@ -1,4 +1,5 @@
-// @ts-nocheck
+/// <reference types="vite-plugin-pwa/client" />
+
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
@@ -46,7 +47,7 @@ onSessionEnded(() => {
 });
 
 // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).
-restoreHandedOffCart({ store, persistor });
+restoreHandedOffCart({ store, persistor: persistor ?? undefined });
 
 // Service worker for the web only. In the APK the bundle is already local,
 // and a cached shell could keep overriding app updates with no way for the
@@ -62,10 +63,16 @@ if (!isNative() && "serviceWorker" in navigator) {
       .catch((err) =>
         console.warn("Service worker registration skipped:", err),
       );
+  const idleWindow = window as Window & {
+    requestIdleCallback?: (
+      callback: () => void,
+      options?: { timeout: number },
+    ) => number;
+  };
   const whenIdle = () =>
-    typeof window.requestIdleCallback === "function"
-      ? window.requestIdleCallback(register, { timeout: 5000 })
-      : setTimeout(register, 2000);
+    typeof idleWindow.requestIdleCallback === "function"
+      ? idleWindow.requestIdleCallback(register, { timeout: 5000 })
+      : window.setTimeout(register, 2000);
   if (document.readyState === "complete") whenIdle();
   else window.addEventListener("load", whenIdle, { once: true });
 }
@@ -75,6 +82,7 @@ if (!isNative() && "serviceWorker" in navigator) {
 const clientEmotionCache = createEmotionCache();
 
 const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error('Missing client mount element "#root".');
 const appElement = (
   <React.StrictMode>
     <CacheProvider value={clientEmotionCache}>

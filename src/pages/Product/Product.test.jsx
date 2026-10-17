@@ -42,25 +42,25 @@ vi.mock("../../components/ProductReviews/ProductReviews", () => ({
   ),
 }));
 
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal()),
   useQuery: (...args) => mocks.useQuery(...args),
 }));
-
 vi.mock("react-redux", () => ({
   useDispatch: (...args) => mocks.useDispatch(...args),
   useSelector: (...args) => mocks.useSelector(...args),
 }));
 
-vi.mock("../../redux/cartReducer", () => ({
+vi.mock("../../redux/cartReducer", async (importOriginal) => ({
+  ...(await importOriginal()),
   addToCart: (...args) => mocks.addToCart(...args),
   resetCart: (...args) => mocks.resetCart(...args),
 }));
-
-vi.mock("../../redux/authSlice", () => ({
+vi.mock("../../redux/authSlice", async (importOriginal) => ({
+  ...(await importOriginal()),
   selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
   selectCurrentUser: (state) => state?.auth?.user ?? null,
 }));
-
 vi.mock("../../lib/toastStore", () => ({
   showToast: (...args) => mocks.showToast(...args),
 }));

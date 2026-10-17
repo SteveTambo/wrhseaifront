@@ -11,8 +11,9 @@ TypeScript; adding strict JSDoc checking to route metadata; and converting
 merchant activity/read markers, order notifications, focus trapping, responsive
 Cloudinary image URLs, stale-chunk route loading, and the toast queue to strict
 TypeScript, and adding strict JSDoc types to the shared SSR response pipeline.
-Workstream 6 has 36 total complexity entries: 10 production
-warnings across 9 modules and 26 test warnings. The file-size baseline
+Workstream 6's production-function limit is complete: no production warnings
+remain in `complexity-baseline.json`; its 26 remaining entries are test
+functions. The file-size baseline
 contains 11 test files; no production file remains in it. Workstream 8's
 optional items remain deferred by the user's direction.
 
@@ -300,7 +301,7 @@ are complete, unless product or operations needs bring one forward sooner.
   wallet and payment-flow suites pass (43 tests), and the old oversized-file
   baseline entry was removed.
 
-Workstream 6 progress (Oct 17, continued): the Store Setup batch now separates
+Workstream 6 progress (Oct 17, continued): the Store Setup batch separates
 product-form store data, classification and validation; product-list pagination,
 query synchronization and presentation; ticket-page state and controls; category
 and sub-category actions; setup privacy changes; and message-page state effects.
@@ -309,13 +310,23 @@ The six targeted production warnings were removed, shrinking
 warnings). Typecheck, targeted lint, and the focused Store Setup suites pass
 (75 tests). The unchecked-file baseline remains at 128.
 
+Workstream 6 close-out (Oct 17): the remaining cart, donation, checkout-scan,
+EVM payment, wallet-connection, account-payment, login, signup, and storefront
+functions have been split into focused hooks and view modules. The storefront
+banner is now a presentation component. `complexity-baseline.json` contains
+only 26 test-function warnings and no production warnings; the file-size
+baseline remains limited to 11 test suites. Typecheck, lint, the complexity
+and file-size guards, and 1,416 unit tests pass. The sticky navbar keeps its
+solid scrolled surface without a backdrop blur. Run the full browser and
+Lighthouse gates before considering this checkpoint ready to ship.
+
 ### Still required
 
 - Workstream 5: reduce the typecheck baseline from its current 128 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
-- Workstream 6: remove the remaining 10 production entries from
-  `complexity-baseline.json` so production functions meet the 150-line limit.
+- Workstream 6: complete pending full browser/Lighthouse verification for the
+  extraction checkpoint; production complexity is complete.
 - Run the assistant focus and pinch-zoom check in Safari and the installed PWA
   on a real iPhone. The Chromium mobile viewport check passes, but it cannot
   verify iOS Safari or installed-PWA behavior.

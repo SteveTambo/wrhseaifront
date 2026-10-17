@@ -5,7 +5,7 @@
   "src/hooks/usePaymentFlow.test.jsx": 1327,
   "src/pages/Product/Product.test.jsx": 689,
   "src/pages/Profile/Advertising/AdvertisingTab.test.jsx": 403,
-  "src/pages/Store/Store.test.jsx": 508,
+  "src/pages/Store/Store.test.jsx": 507,
   "src/pages/StoreSetup/OrdersList.test.jsx": 434,
   "src/pages/StoreSetup/ProductForm.eventStage.test.jsx": 589,
   "src/pages/StoreSetup/ProductsList.test.jsx": 414,

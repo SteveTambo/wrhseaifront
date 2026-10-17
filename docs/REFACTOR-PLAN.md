@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 103 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 102 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -305,6 +305,11 @@ now a strict TypeScript component, with typed form events and safe handling of
 unknown API errors. The component no longer uses `@ts-nocheck`; typecheck passes
 and the unchecked-file baseline is now 103.
 
+Workstream 5 progress (Oct 18, continued): the install-app prompt and iOS
+instructions are now a typed TSX component, including typed instruction props.
+Its focus-restoration test passes; typecheck and suppression checks pass, with
+102 entries remaining in the unchecked-file baseline.
+
 ## Follow-up status
 
 ### Deferred by user direction
@@ -402,7 +407,7 @@ The no-blur navbar and Workstream 6 refactor are pushed to `main` at
 
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 116 entries;
+- Workstream 5: reduce the typecheck baseline from its current 102 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

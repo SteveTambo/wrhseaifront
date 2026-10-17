@@ -16,6 +16,8 @@ import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import useMerchantAgentAccess, { scopeOptions } from "./useMerchantAgentAccess";
+import "../StoreSetup/MerchantDocs.scss";
+import "./MerchantAgentAccess.scss";
 
 /** @typedef {ReturnType<typeof useMerchantAgentAccess>} AgentAccess */
 
@@ -23,11 +25,15 @@ import useMerchantAgentAccess, { scopeOptions } from "./useMerchantAgentAccess";
 function NewAgentKeyAlert({ access }) {
   if (!access.newKey) return null;
   return (
-    <Alert severity="success" sx={{ mt: 2 }}>
+    <Alert severity="success" className="merchantAgentAlert">
       <Typography fontWeight={700}>
         Copy this key now. WRHSE will not show it again.
       </Typography>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 1 }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1}
+        className="merchantAgentKeyCopy"
+      >
         <TextField
           fullWidth
           size="small"
@@ -49,22 +55,27 @@ function NewAgentKeyAlert({ access }) {
 /** @param {{ access: AgentAccess }} props */
 function AgentKeyForm({ access }) {
   return (
-    <Box component="form" onSubmit={access.createKey} sx={{ mt: 2 }}>
+    <Box
+      component="form"
+      onSubmit={access.createKey}
+      className="merchantAgentForm"
+    >
       <TextField
         fullWidth
         label="Integration name"
+        className="merchantAgentName"
         value={access.name}
         onChange={(event) => access.setName(event.target.value)}
         inputProps={{ maxLength: 80 }}
         required
       />
-      <Typography variant="subtitle2" sx={{ mt: 2 }}>
+      <Typography variant="subtitle2" className="merchantAgentPermissionsTitle">
         Permissions
       </Typography>
       {scopeOptions.map((scope) => (
         <FormControlLabel
           key={scope.id}
-          sx={{ display: "flex", alignItems: "flex-start", mt: 0.5 }}
+          className="merchantAgentPermission"
           control={
             <Checkbox
               checked={access.scopes.includes(scope.id)}
@@ -90,7 +101,7 @@ function AgentKeyForm({ access }) {
       <Button
         type="submit"
         variant="contained"
-        sx={{ mt: 1 }}
+        className="merchantAgentCreateButton"
         disabled={access.saving || !access.name.trim() || !access.scopes.length}
       >
         {access.saving ? (
@@ -107,14 +118,7 @@ function AgentKeyForm({ access }) {
 function AgentKeyCard({ access, agentKey }) {
   const active = !agentKey.revokedAt;
   return (
-    <Box
-      sx={{
-        p: 1.5,
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: 2,
-      }}
-    >
+    <Box className="merchantAgentKeyCard">
       <Stack
         direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
@@ -122,7 +126,9 @@ function AgentKeyCard({ access, agentKey }) {
       >
         <Box>
           <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-            <Typography fontWeight={700}>{agentKey.name}</Typography>
+            <Typography className="merchantAgentKeyName">
+              {agentKey.name}
+            </Typography>
             <Chip
               size="small"
               color={active ? "success" : "default"}
@@ -168,18 +174,18 @@ function AgentKeyCard({ access, agentKey }) {
 function AgentKeyList({ access }) {
   return (
     <>
-      <Divider sx={{ my: 3 }} />
-      <Typography variant="subtitle1" fontWeight={800}>
+      <Divider className="merchantAgentDivider" />
+      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
         Your integrations
       </Typography>
       {access.loading ? (
         <CircularProgress size={24} sx={{ mt: 2 }} />
       ) : access.keys.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant="body2" className="merchantAgentEmpty">
           No AI integrations yet.
         </Typography>
       ) : (
-        <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+        <Stack spacing={1.5} className="merchantAgentKeyList">
           {access.keys.map((agentKey) => (
             <AgentKeyCard
               key={agentKey.id}
@@ -197,15 +203,19 @@ function AgentKeyList({ access }) {
 function McpConnectionPanel({ access }) {
   return (
     <>
-      <Divider sx={{ my: 3 }} />
-      <Typography variant="subtitle1" fontWeight={800}>
+      <Divider className="merchantAgentDivider" />
+      <Typography variant="subtitle1" className="merchantAgentSectionTitle">
         MCP connection
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+      <Typography variant="body2" className="merchantAgentConnectionCopy">
         Use this server endpoint and the WRHSE agent key as a Bearer credential
         in your MCP client.
       </Typography>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 1 }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1}
+        className="merchantAgentEndpointRow"
+      >
         <TextField
           fullWidth
           size="small"
@@ -228,31 +238,61 @@ function McpConnectionPanel({ access }) {
 export default function MerchantAgentAccessTab() {
   const access = useMerchantAgentAccess();
   return (
-    <Box
-      className="teamPanel"
-      component="section"
+    <main
+      className="merchantDocs merchantAgentPage"
       aria-labelledby="agent-access-title"
     >
-      <Typography id="agent-access-title" variant="h6" sx={{ fontWeight: 800 }}>
-        AI agent access
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-        Connect an AI agent to manage catalog drafts through WRHSE MCP. This key
-        is separate from your IVANA payment key.
-      </Typography>
-      <Alert severity="info" sx={{ mt: 2 }}>
-        Product and event uploads start as private drafts. Give an integration
-        “Publish drafts” only if you want that agent to publish listings.
-      </Alert>
-      {access.error && (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {access.error}
-        </Alert>
-      )}
-      <NewAgentKeyAlert access={access} />
-      <AgentKeyForm access={access} />
-      <AgentKeyList access={access} />
-      <McpConnectionPanel access={access} />
-    </Box>
+      <header className="merchantDocsHeader">
+        <div>
+          <span className="merchantDocsEyebrow">MERCHANT WORKSPACE</span>
+          <h1 id="agent-access-title">AI agents</h1>
+          <p>
+            Connect your tools and manage your catalog with a trusted agent.
+          </p>
+        </div>
+        <div className="merchantDocsHeaderArt" aria-hidden="true">
+          <span className="merchantDocsHeaderPlanet" />
+          <span className="merchantDocsHeaderOrbit" />
+          <span className="merchantDocsHeaderSpark merchantDocsHeaderSpark--one">
+            ✦
+          </span>
+          <span className="merchantDocsHeaderSpark merchantDocsHeaderSpark--two">
+            ✦
+          </span>
+          <span className="merchantDocsHeaderMark">W</span>
+        </div>
+      </header>
+      <section className="merchantAgentSetup" aria-label="Agent setup">
+        <div className="merchantAgentIntro">
+          <div>
+            <span className="merchantDocsEyebrow">SECURE CONNECTION</span>
+            <h2>Create an integration</h2>
+            <p>
+              Create a key for an AI agent or integration. It is separate from
+              your IVANA payment key.
+            </p>
+          </div>
+          <span className="merchantAgentIntroMark" aria-hidden="true">
+            ✳
+          </span>
+        </div>
+        <div className="merchantDocsNote merchantAgentDraftNote">
+          <span aria-hidden="true">i</span>
+          <p>
+            Product and event uploads start as private drafts. Grant “Publish
+            drafts” only if you want an agent to make listings visible.
+          </p>
+        </div>
+        {access.error && (
+          <Alert severity="error" className="merchantAgentAlert">
+            {access.error}
+          </Alert>
+        )}
+        <NewAgentKeyAlert access={access} />
+        <AgentKeyForm access={access} />
+        <AgentKeyList access={access} />
+        <McpConnectionPanel access={access} />
+      </section>
+    </main>
   );
 }

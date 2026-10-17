@@ -1,9 +1,13 @@
-// @ts-nocheck
 import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
 import { ensureConnected, getStoredWalletId } from "../walletProviders";
 
 // The connected wallet pays its own ATA rent and signs this transaction.
 // IVANA later sponsors only the HBX token transfer transaction fee.
+/**
+ * @param {string} walletAddress
+ * @param {string|null|undefined} mintAddress
+ * @returns {Promise<string>}
+ */
 export async function createHbxTokenAccount(walletAddress, mintAddress) {
   if (!mintAddress) {
     throw new Error(

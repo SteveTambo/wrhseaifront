@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useToasts, hideToast } from "../../lib/toastStore";
 import "./Toast.scss";
 

@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 128 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 116 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -237,6 +237,15 @@ protected routes. All three editor viewport cases pass sequentially. The full
 29-test browser rerun is in progress; this does not change the separate
 real-iPhone Safari checks.
 
+Workstream 5 progress (Oct 18): twelve remaining production modules now pass
+strict checking without `@ts-nocheck`: delivery-location loading, error-route
+handling, PDF sharing, Sentry scrubbing, app-install detection, native app
+integration, HBX token-account setup, the toast view, footer, placeholder card,
+image field and Cloudinary upload widget. Their focused regressions pass (91
+tests across 13 files); strict typecheck, lint, style, suppression, file-size
+and complexity checks pass. The suppression baseline is now 116 files; the
+remaining conversion work is still open.
+
 ## Follow-up status
 
 ### Deferred by user direction
@@ -334,7 +343,7 @@ The no-blur navbar and Workstream 6 refactor are pushed to `main` at
 
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 128 entries;
+- Workstream 5: reduce the typecheck baseline from its current 116 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

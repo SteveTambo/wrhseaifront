@@ -107,4 +107,26 @@ describe("MerchantDocs", () => {
       "true",
     );
   });
+
+  it("shows WRHSE setup instructions for Codex and Claude Code", async () => {
+    renderDocs("/account/store/docs?area=agents&topic=codex");
+
+    expect(
+      screen.getByRole("heading", { name: "Connect Codex to WRHSE" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/codex mcp add wrhse --url/)).toBeInTheDocument();
+    expect(screen.getByText(/List my WRHSE store areas/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Claude Code" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Connect Claude Code to WRHSE",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Bearer \$\{WRHSE_AGENT_KEY\}/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/claude mcp list/)).toBeInTheDocument();
+  });
 });

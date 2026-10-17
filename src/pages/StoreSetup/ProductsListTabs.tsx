@@ -2,6 +2,28 @@ import type { ReactNode } from "react";
 import type { ProductTab } from "./productListTypes";
 // Icons for the three view tabs.
 const TAB_ICONS: Record<string, ReactNode> = {
+  drafts: (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 1.75h5l3 3v7.5H3z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 1.75v3h3M5 7h4M5 9.5h4"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
   owned: (
     <svg
       width="14"
@@ -124,6 +146,7 @@ TAB_ICONS.archived = (
 
 const TABS = [
   { key: "owned", label: "Products" },
+  { key: "drafts", label: "Drafts" },
   { key: "shared", label: "Shared with me" },
   { key: "sharedByMe", label: "Products I shared" },
   { key: "archived", label: "Archived" },

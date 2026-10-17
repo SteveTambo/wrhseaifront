@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Capacitor Android integration: safe-area insets, keyboard, splash,
 // status bar, back button, external links and haptics.
 //
@@ -24,6 +23,7 @@ export const isNative = () => Capacitor.isNativePlatform();
 // back to env(safe-area-inset-*), so var(--sat) works everywhere. See
 // SafeAreaPlugin.kt for why Android can't rely on env().
 
+/** @param {{top?: number, right?: number, bottom?: number, left?: number, keyboard?: number}} insets */
 function applyInsets({
   top = 0,
   right = 0,
@@ -56,10 +56,12 @@ async function initSafeArea() {
 // router goes back, and at the root a second press within DOUBLE_BACK_MS
 // exits instead of closing the app on the first tap.
 
+/** @type {Array<() => boolean|void>} */
 const backHandlers = [];
 const DOUBLE_BACK_MS = 2000;
 let lastBackAt = 0;
 
+/** @param {() => boolean|void} handler @returns {() => void} */
 export function pushBackHandler(handler) {
   backHandlers.push(handler);
   return () => {
@@ -97,6 +99,7 @@ function initBackButton() {
 // External links open in a Custom Tab so the user stays one swipe from
 // the app, instead of being handed off to another browser.
 
+/** @param {string|null|undefined} url */
 export async function openExternal(url) {
   if (!url) return;
   if (!isNative()) {
@@ -111,7 +114,10 @@ function initExternalLinks() {
   document.addEventListener(
     "click",
     (event) => {
-      const anchor = event.target?.closest?.("a[href]");
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
       if (!anchor) return;
 
       const href = anchor.getAttribute("href");
@@ -195,8 +201,8 @@ export async function initNative() {
   Keyboard.addListener("keyboardWillHide", () => {
     const active = document.activeElement;
     if (
-      active &&
-      (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
+      active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement
     ) {
       active.blur();
     }

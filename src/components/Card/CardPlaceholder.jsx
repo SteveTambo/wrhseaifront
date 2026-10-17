@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import "./Card.scss";
 import PlaceholderArtwork from "./PlaceholderArtwork";
@@ -8,8 +7,11 @@ import { THEMED_PLACEHOLDERS } from "./placeholderThemes";
 // products. Specialty areas get themed artwork while other rows stay quiet.
 const PLACEHOLDERS = ["COMING SOON", "NEW DROP", "IN THE WORKS", "STAY TUNED"];
 
+/**
+ * @param {{index?: number, category?: string, theme?: "beauty"|"food"|"cinema"}} props
+ */
 const CardPlaceholder = ({ index = 0, category = "", theme }) => {
-  const themeContent = THEMED_PLACEHOLDERS[theme];
+  const themeContent = theme ? THEMED_PLACEHOLDERS[theme] : undefined;
   const label = themeContent
     ? themeContent.collection
     : PLACEHOLDERS[index % PLACEHOLDERS.length];
@@ -28,7 +30,10 @@ const CardPlaceholder = ({ index = 0, category = "", theme }) => {
       <div className="cardPlaceholderImage">
         <span className="cardPlaceholderMark">WRHSE</span>
         {themeContent ? (
-          <PlaceholderArtwork theme={theme} index={index} />
+          <PlaceholderArtwork
+            theme={/** @type {"beauty"|"food"|"cinema"} */ (theme)}
+            index={index}
+          />
         ) : (
           <div className="cardPlaceholderCenter">
             <span>{label}</span>

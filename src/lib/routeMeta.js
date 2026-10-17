@@ -1,4 +1,5 @@
-// @ts-nocheck
+// @ts-check
+/** @param {string} url */
 export function getRouteMeta(url) {
   const pathname = new URL(url, "https://www.wrhse.top").pathname;
   const normalized = pathname.replace(/\/+$/, "") || "/";
@@ -155,6 +156,7 @@ export function getRouteMeta(url) {
   return meta;
 }
 
+/** @param {string} html @param {string} url */
 export function injectRouteMetaIntoHtml(html, url) {
   const meta = getRouteMeta(url);
 

@@ -178,6 +178,10 @@
     font-weight: 700;
   }
 
+  .authPageTitle {
+    font-family: "08 Underground", sans-serif;
+  }
+
   @include authControls;
 }
 

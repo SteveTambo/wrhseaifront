@@ -254,7 +254,7 @@ const Login = () => {
 
       <Box className="loginFormPanel">
         <Box className="authCard">
-          <Typography variant="h5" gutterBottom>
+          <Typography variant="h5" className="authPageTitle" gutterBottom>
             Log in
           </Typography>
 

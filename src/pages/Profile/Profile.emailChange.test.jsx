@@ -84,6 +84,18 @@ describe("Profile — email", () => {
     expect(await screen.findByLabelText(/^username/i)).toBeInTheDocument();
   });
 
+  it("finishes loading after refreshing the signed-in account", async () => {
+    renderProfile();
+
+    expect(await screen.findByLabelText(/^username/i)).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(mocks.fetchAccount).toHaveBeenCalledTimes(1);
+    expect(
+      document.querySelector('[aria-busy="true"]'),
+    ).not.toBeInTheDocument();
+  });
+
   it("saving the profile sends the username and never the email", async () => {
     const user = userEvent.setup();
     mocks.updateAccount.mockResolvedValue({ ...USER, username: "alice2" });

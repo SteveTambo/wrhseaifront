@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React from "react";
+import { useState } from "react";
 import "./Product.scss";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -12,17 +11,21 @@ import { fetchStore } from "../../api/marketplaceApi";
 import { useProductListingQueries } from "./useProductListingQueries";
 import { useProductCartActions } from "./useProductCartActions";
 import { useProductPresentation } from "./useProductPresentation";
+import type { AddToCartPayload } from "../../redux/cartReducer";
+import type { RootState } from "../../redux/store";
+
 const Product = () => {
-  const id = useParams().id;
+  const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const shareToken = searchParams.get("store");
-  const [selectedImg, setSelectedImg] = React.useState("img");
-  const [qty, setQty] = React.useState(1);
-  const [seatIds, setSeatIds] = React.useState([]);
-  const [showReportModal, setShowReportModal] = React.useState(false);
-  const [pendingCartProduct, setPendingCartProduct] = React.useState(null);
+  const [selectedImg, setSelectedImg] = useState("img");
+  const [qty, setQty] = useState(1);
+  const [seatIds, setSeatIds] = useState<string[]>([]);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [pendingCartProduct, setPendingCartProduct] =
+    useState<AddToCartPayload | null>(null);
   const { isAuthenticated } = useHydratedAuth();
-  const cartProducts = useSelector((state) => state.cart.products);
+  const cartProducts = useSelector((state: RootState) => state.cart.products);
   const {
     store,
     data,
@@ -58,7 +61,7 @@ const Product = () => {
   // for public links. Private links already resolved their store above.
   const publicStoreQuery = useQuery({
     queryKey: ["store", { tenantSlug: data?.tenantSlug }],
-    queryFn: () => fetchStore(data.tenantSlug),
+    queryFn: () => fetchStore(data!.tenantSlug!),
     enabled: !shareToken && !!data?.tenantSlug,
     retry: false,
   });
@@ -76,7 +79,7 @@ const Product = () => {
   });
   const isOwnProduct =
     Boolean(data?.tenantSlug) &&
-    ownStoreQuery.data?.tenantSlug === data.tenantSlug;
+    ownStoreQuery.data?.tenantSlug === data?.tenantSlug;
 
   const { handleAddToCart, handleStartNewCart } = useProductCartActions({
     data,

@@ -28,6 +28,7 @@ export default function TeamMembersList({
         >
           <Typography
             variant="h5"
+            className="profileUndergroundHeading"
             sx={{
               fontWeight: 800,
               letterSpacing: "-0.03em",

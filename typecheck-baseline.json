@@ -58,7 +58,6 @@
   "src/lib/sessionExpiry.test.js": 1,
   "src/lib/signSendConfirm.test.js": 1,
   "src/pages/AccountPayments/AccountPayments.test.jsx": 1,
-  "src/pages/Area/Area.jsx": 1,
   "src/pages/Area/Area.test.jsx": 1,
   "src/pages/Home/Home.test.jsx": 1,
   "src/pages/Login/Login.test.jsx": 1,

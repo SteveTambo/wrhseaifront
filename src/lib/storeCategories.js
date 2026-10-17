@@ -3,10 +3,12 @@
 // single storefront tile for each visible title while retaining every id so
 // the filter still includes products filed under any duplicate.
 /**
- * @param {Array<{id: string | number, title?: string | null, img?: string, [key: string]: any}>} categories
+ * @template {{id: string | number, title?: string | null, img?: string | null, [key: string]: any}} T
+ * @param {T[]} categories
+ * @returns {(T & {categoryIds: Array<string | number>})[]}
  */
 export function groupStoreCategories(categories = []) {
-  /** @type {Map<string, {categoryIds: Array<string | number>, img?: string, [key: string]: any}>} */
+  /** @type {Map<string, T & {categoryIds: Array<string | number>}>} */
   const groups = new Map();
 
   categories.forEach((category, index) => {

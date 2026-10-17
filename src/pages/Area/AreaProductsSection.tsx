@@ -9,7 +9,7 @@ import type {
   MerchantSubCategory,
 } from "../../api/storeCatalogSchemas";
 
-type ProductWithTenant = Product & { tenantSlug: string };
+type ProductWithTenant = Product & { tenantSlug?: string };
 
 interface AreaProductsSectionProps {
   visibleCategories: MerchantCategory[];
@@ -43,7 +43,9 @@ const AreaProductCards = ({
   products?.map((item, index) => (
     <Card
       item={item}
-      storeName={storeNameByTenant[item.tenantSlug]}
+      storeName={
+        item.tenantSlug ? storeNameByTenant[item.tenantSlug] : undefined
+      }
       shareToken={undefined}
       key={item.id}
       priority={index < 2}

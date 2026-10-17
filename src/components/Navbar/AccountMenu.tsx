@@ -58,7 +58,9 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
               <>
                 <span className="accountMenuLabel">
                   <PersonOutlineOutlinedIcon aria-hidden="true" />
-                  {currentUser?.username}
+                  <span className="accountMenuUsername">
+                    {currentUser?.username}
+                  </span>
                 </span>
                 <Link
                   className="link"

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { renderToString } from "react-dom/server";
 import {
   StaticRouterProvider,
@@ -16,7 +15,11 @@ import { serverRoutes } from "./serverRoutesConfig";
 import { createEmotionCache } from "./lib/emotionCache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-export async function render(url) {
+export async function render(
+  url: string,
+): Promise<
+  { response: Response } | { html: string; css: string; status: number }
+> {
   const handler = createStaticHandler(serverRoutes);
   const fetchRequest = new Request(url);
   const context = await handler.query(fetchRequest);

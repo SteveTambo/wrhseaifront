@@ -19,6 +19,9 @@ const CLAUDE_CONFIG = `{
   }
 }`;
 
+const POWERSHELL_IMAGE_UPLOAD = `$response = Invoke-RestMethod -Uri 'https://api.wrhse.top/api/merchant-agent/images?purpose=product' -Method Post -Headers @{ Authorization = "Bearer $env:WRHSE_AGENT_KEY"; 'X-File-Name' = 'photo.jpg' } -ContentType 'image/jpeg' -InFile 'C:/path/to/photo.jpg'
+$response.imageUrl`;
+
 const COPILOT_CONFIG = `{
   "mcpServers": {
     "wrhse": {
@@ -93,9 +96,26 @@ function SharedAgentSetup() {
           includes areas, categories, products, drafts, orders, tickets, and
           your current store profile. Draft editing, category management, store
           profile edits, and publishing are separate permissions. Image fields
-          accept image URLs; upload the image through WRHSE's existing uploader
-          first, then give the URL to the agent.
+          can use an image URL, or the agent can call <code>upload_image</code>{" "}
+          with the image's raw base64 data and MIME type (up to 5 MB). It
+          returns a WRHSE image URL for a product draft, category, sub-category,
+          or store profile update. Uploading uses the matching existing write
+          permission. The agent must be able to read the file, or you must
+          attach it in the agent's chat; a local path by itself is not file
+          content.
         </div>
+        <p>
+          For a local file, use the binary upload endpoint from the agent's
+          terminal. This sends the file directly instead of placing base64 data
+          in the model conversation. Choose the purpose that matches the field:
+          <code>product</code>, <code>category</code>, <code>subcategory</code>,
+          <code>store_logo</code>, or <code>store_banner</code>. The example
+          below uploads a product photo and prints its URL.
+        </p>
+        <CodeSnippet
+          label="PowerShell · local image file"
+          code={POWERSHELL_IMAGE_UPLOAD}
+        />
       </div>
     </section>
   );

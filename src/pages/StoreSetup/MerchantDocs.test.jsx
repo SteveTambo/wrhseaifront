@@ -127,6 +127,15 @@ describe("MerchantDocs", () => {
     expect(
       screen.getByText(/Bearer \$\{WRHSE_AGENT_KEY\}/),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("upload_image", { selector: "code" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/api\/merchant-agent\/images\?purpose=product/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("upload_image", { selector: "code" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/claude mcp list/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "GitHub Copilot" }));

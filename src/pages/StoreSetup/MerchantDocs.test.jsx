@@ -128,5 +128,18 @@ describe("MerchantDocs", () => {
       screen.getByText(/Bearer \$\{WRHSE_AGENT_KEY\}/),
     ).toBeInTheDocument();
     expect(screen.getByText(/claude mcp list/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "GitHub Copilot" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Connect GitHub Copilot to WRHSE",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(".vscode/mcp.json", { selector: "code" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Bearer \$\{input:wrhse-agent-key\}/),
+    ).toBeInTheDocument();
   });
 });

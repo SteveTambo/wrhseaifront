@@ -392,6 +392,87 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
   }
 
+  // Drafts can sit in a narrower panel than the viewport (for example beside
+  // the workspace navigation). Adapt to the table's available width so the
+  // action links never crowd the quantity column.
+  .storeSetupFilteredContent {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 720px) {
+    .storeSetupDraftsTable {
+      display: block;
+      width: 100%;
+      table-layout: auto;
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: block;
+        width: 100%;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "thumb title price"
+          "thumb title qty"
+          "actions actions actions";
+        align-items: start;
+        column-gap: 14px;
+        row-gap: 3px;
+        padding: 14px 0;
+        border-bottom: 1px solid $hairline-soft;
+      }
+
+      td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .storeSetupThumb {
+        grid-area: thumb;
+      }
+
+      .storeSetupTitleCol {
+        grid-area: title;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .storeSetupPriceCol {
+        grid-area: price;
+        justify-self: end;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .storeSetupQtyCol {
+        grid-area: qty;
+        justify-self: end;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .storeSetupActionsCol {
+        grid-area: actions;
+        margin-top: 8px;
+      }
+
+      .storeSetupRowActions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 0;
+      }
+    }
+  }
+
   .storeSetupThumb {
     img,
     .storeSetupThumbEmpty {

@@ -44,7 +44,7 @@ export default function DraftProductsPanel({ search }: { search: string }) {
         </div>
       ) : (
         <div className="storeSetupFilteredContent">
-          <table className="storeSetupTable storeSetupProductsTable">
+          <table className="storeSetupTable storeSetupProductsTable storeSetupDraftsTable">
             <thead>
               <tr>
                 <th>Image</th>

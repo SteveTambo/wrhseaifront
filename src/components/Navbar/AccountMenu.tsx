@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import type { RefObject } from "react";
 
 interface AccountMenuProps {
@@ -53,6 +57,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
             {isAuthenticated ? (
               <>
                 <span className="accountMenuLabel">
+                  <PersonOutlineOutlinedIcon aria-hidden="true" />
                   {currentUser?.username}
                 </span>
                 <Link
@@ -60,6 +65,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   to="/account/profile"
                   onClick={closeAccountMenu}
                 >
+                  <SettingsOutlinedIcon aria-hidden="true" />
                   Account settings
                 </Link>
                 <Link
@@ -67,6 +73,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   to="/account/payments"
                   onClick={closeAccountMenu}
                 >
+                  <PaymentsOutlinedIcon aria-hidden="true" />
                   Payments setup
                 </Link>
                 <Link
@@ -74,6 +81,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   to="/account/store"
                   onClick={closeAccountMenu}
                 >
+                  <StorefrontOutlinedIcon aria-hidden="true" />
                   My Profile
                 </Link>
                 <button
@@ -81,6 +89,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   onClick={handleLogout}
                   disabled={loggingOut || logoutPending}
                 >
+                  <LogoutOutlinedIcon aria-hidden="true" />
                   {loggingOut || logoutPending ? "Logging out…" : "Log out"}
                 </button>
               </>

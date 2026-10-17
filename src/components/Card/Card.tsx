@@ -1,24 +1,42 @@
-// @ts-nocheck
-import CinemaScreening from "../CinemaScreening/CinemaScreening";
-
-import React from "react";
-import "./Card.scss";
-import { formatUsdc } from "../../lib/money";
+import type { Product } from "../../api/marketplaceApi";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
+import type { CinemaDetails } from "../../lib/cinema";
+import { formatUsdc } from "../../lib/money";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
+import CinemaScreening from "../CinemaScreening/CinemaScreening";
+import "./Card.scss";
+
+type CardProduct = Product & {
+  img?: string | null;
+  img2?: string | null;
+  eventStage?: keyof typeof EVENT_STAGE_LABELS | null;
+  admissionKind?: string | null;
+  isPinned?: boolean;
+  isNew?: boolean;
+  cinemaScreening?: CinemaDetails | null;
+};
+
+interface CardProps {
+  item: CardProduct;
+  storeName?: string;
+  shareToken?: string;
+  priority?: boolean;
+}
 
 // At least 2x the 195px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 
-const Card = ({ item, storeName, shareToken, priority = false }) => {
+const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
   const mainImage = item?.img || "";
   // Only a distinct second photo is worth a hover swap.
   const secondaryImage =
     item?.img2 && item.img2 !== mainImage ? item.img2 : null;
-  const stageLabel = EVENT_STAGE_LABELS[item?.eventStage];
+  const stageLabel = item.eventStage
+    ? EVENT_STAGE_LABELS[item.eventStage]
+    : undefined;
 
   return (
     <Link

@@ -1,8 +1,17 @@
-// @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
-/** @param {IntersectionObserverInit} [options] @returns {[React.RefObject<HTMLElement>, boolean]} */
-export function useReveal(options = {}) {
-  const ref = useRef(/** @type {HTMLElement | null} */ (null));
+type RevealTag = "div" | "h2" | "h3" | "li" | "span";
+
+interface RevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  as?: RevealTag;
+}
+
+export function useReveal(
+  options: IntersectionObserverInit = {},
+): [React.RefObject<HTMLElement>, boolean] {
+  const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -35,11 +44,16 @@ export function useReveal(options = {}) {
 // `delay` staggers siblings. The motion itself is CSS, and the
 // reduced-motion rule in the stylesheet flattens all of it for anyone who
 // has asked their OS for that.
-function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
+function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  as: Tag = "div",
+}: RevealProps): React.ReactElement {
   const [ref, shown] = useReveal();
   return (
     <Tag
-      ref={ref}
+      ref={ref as React.Ref<never>}
       className={`wiwReveal ${shown ? "isVisible" : ""} ${className}`.trim()}
       data-reveal-delay={delay}
     >

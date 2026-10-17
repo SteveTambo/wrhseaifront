@@ -26,7 +26,7 @@ type ProductDraftAction =
   | { type: "set-field"; field: ProductDraftField; value: unknown }
   | {
       type: "toggle-id";
-      field: "categoryIds" | "subCategoryIds";
+      field: "categoryIds" | "subCategoryIds" | "acceptedPaymentMethods";
       checked: boolean;
       value: string;
     };

@@ -242,7 +242,7 @@ const ProductForm = () => {
       dispatchForm({ type: "set-field", field, value: e.target.checked });
 
   const toggleId =
-    (field: "categoryIds" | "subCategoryIds") =>
+    (field: "categoryIds" | "subCategoryIds" | "acceptedPaymentMethods") =>
     (e: { target: { value: string; checked: boolean } }) => {
       const { value, checked } = e.target;
       dispatchForm({ type: "toggle-id", field, value, checked });

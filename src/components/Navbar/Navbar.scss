@@ -411,13 +411,6 @@
               align-items: center;
               gap: 10px;
               min-height: 44px;
-              overflow: hidden;
-              font-family: "08 Underground", sans-serif;
-              font-size: 13px;
-              font-weight: 400;
-              letter-spacing: 0.04em;
-              text-overflow: ellipsis;
-              color: var(--color-ink-faint);
               border-bottom: 1px solid var(--color-nav-border);
               padding: 2px 8px 11px;
               margin: 0 2px 4px;
@@ -432,6 +425,19 @@
                 color: var(--color-accent);
                 background: var(--color-nav-hover);
               }
+            }
+
+            .accountMenuUsername {
+              min-width: 0;
+              overflow: hidden;
+              font-family: "08 Underground", sans-serif;
+              font-size: 15px;
+              font-weight: 700;
+              letter-spacing: 0.04em;
+              line-height: 1.35;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              color: #000;
             }
 
             .accountMenuLogout {

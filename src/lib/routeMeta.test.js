@@ -17,6 +17,7 @@ describe("getRouteMeta", () => {
       ["/area/food", "Area · WRHSE"],
       ["/what-is-wrhse", "What is WRHSE · WRHSE"],
       ["/what-is-ivana", "What is IVANA · WRHSE"],
+      ["/agentic-ai-integration", "Agentic AI Integration · WRHSE"],
     ]) {
       const meta = getRouteMeta(path);
       expect(meta.title).toBe(title);

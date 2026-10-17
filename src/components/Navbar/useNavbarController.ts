@@ -19,6 +19,7 @@ import type { Area } from "../../api/marketplaceApi";
 const INFO_LINKS = [
   { to: "/what-is-wrhse", label: "What is WRHSE" },
   { to: "/what-is-ivana", label: "What is IVANA" },
+  { to: "/agentic-ai-integration", label: "Agentic AI Integration" },
 ];
 
 export default function useNavbarController() {

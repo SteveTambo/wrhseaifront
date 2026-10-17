@@ -61,6 +61,13 @@ export function getRouteMeta(url) {
     return meta;
   }
 
+  if (normalized === "/agentic-ai-integration") {
+    meta.title = "Agentic AI Integration · WRHSE";
+    meta.description =
+      "Connect Codex, Claude Code, and other MCP-compatible AI agents to WRHSE. Read store data, prepare product and event drafts, and choose whether to allow publishing.";
+    return meta;
+  }
+
   if (normalized === "/contact") {
     meta.title = "Contact · WRHSE";
     meta.description = "Get in touch with the WRHSE team.";

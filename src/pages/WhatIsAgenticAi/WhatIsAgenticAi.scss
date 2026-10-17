@@ -1,0 +1,475 @@
+@keyframes waiPacketTravel {
+  0% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+  18%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+}
+
+@keyframes waiSignalPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.whatIsAgenticAi {
+  .waiHero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: clamp(32px, 6vw, 76px);
+    padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 80px);
+    background:
+      radial-gradient(
+        110% 100% at 100% 0%,
+        var(--color-accent-soft),
+        transparent 64%
+      ),
+      var(--color-paper);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .waiHeroCopy {
+    max-width: 660px;
+    margin-left: auto;
+  }
+
+  .waiEyebrowMark {
+    color: var(--color-accent);
+    font-size: 16px;
+  }
+
+  .waiHeroStage {
+    width: 100%;
+    max-width: 580px;
+    margin-right: auto;
+  }
+
+  .waiConnection {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(20px, 3vw, 30px);
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 24px;
+    background:
+      radial-gradient(
+        90% 100% at 100% 0%,
+        var(--color-accent-soft),
+        transparent 68%
+      ),
+      var(--color-paper);
+    box-shadow: 0 22px 60px var(--color-ivana-shadow);
+  }
+
+  .waiConnectionHeader,
+  .waiConnectionFooter {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--color-marketing-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .waiConnectionHeader {
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .waiConnectionSignal,
+  .waiRequestDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-success);
+    box-shadow: 0 0 0 4px var(--color-payment-success-border);
+  }
+
+  .waiConnectionProtocol {
+    margin-left: auto;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: var(--color-surface-soft);
+    color: var(--color-marketing-ink);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .waiConnectionNodes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 0;
+  }
+
+  .waiConnectionNodeGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .waiConnectionNode {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 66px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 14px;
+    background: var(--color-paper);
+    box-shadow: 0 8px 20px var(--color-ivana-shadow-soft);
+
+    strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    > span:last-child {
+      color: var(--color-marketing-muted);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    &--2 {
+      border-color: var(--color-accent-soft);
+      background: var(--color-paper);
+    }
+  }
+
+  .waiConnectionNodeNumber {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+    color: var(--color-accent);
+    font-size: 10px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .waiConnectionLine {
+    display: block;
+    width: 2px;
+    height: 14px;
+    margin-left: 29px;
+    flex: 0 0 14px;
+    overflow: hidden;
+    background: var(--color-marketing-border);
+
+    i {
+      display: block;
+      width: 2px;
+      height: 6px;
+      border-radius: 4px;
+      background: var(--color-accent);
+      animation: waiPacketTravel 1.8s ease-in-out infinite;
+    }
+  }
+
+  .waiConnectionFooter {
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-marketing-border);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .waiCapabilityGrid,
+  .waiSafetyGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .waiCapabilityCard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 100%;
+
+    h3 {
+      margin-top: 8px;
+    }
+
+    p {
+      flex: 1 1 auto;
+    }
+  }
+
+  .waiCardNumber {
+    color: var(--color-accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .waiScopeTag {
+    display: inline-flex;
+    margin-top: 18px;
+    padding: 6px 9px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 999px;
+    background: var(--color-surface-neutral);
+    color: var(--color-accent);
+    font-size: 11px;
+  }
+
+  .waiCapabilityNote,
+  .waiKeyNote {
+    max-width: 920px;
+    margin: 26px auto 0;
+  }
+
+  .waiSection--flow {
+    background: var(--color-surface-neutral);
+    border-top: 1px solid var(--color-marketing-border);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .waiFlowGrid {
+    align-items: center;
+  }
+
+  .waiRequestPanel {
+    max-width: 540px;
+    padding: clamp(20px, 3.4vw, 30px);
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 22px;
+    background: var(--color-paper);
+    box-shadow: 0 20px 54px var(--color-ivana-shadow);
+  }
+
+  .waiRequestPanelTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--color-marketing-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+  }
+
+  .waiRequestDot {
+    animation: waiSignalPulse 2s ease-out infinite;
+  }
+
+  .waiRequestPrompt {
+    margin: 22px 0;
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+  }
+
+  .waiRequestDivider {
+    height: 1px;
+    background: var(--color-marketing-border);
+  }
+
+  .waiRequestSteps {
+    display: grid;
+    gap: 16px;
+    margin: 22px 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    li > span {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--color-surface-soft);
+      color: var(--color-accent);
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    strong,
+    small {
+      display: block;
+    }
+
+    strong {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    small {
+      margin-top: 3px;
+      color: var(--color-marketing-muted);
+      font-size: 12px;
+    }
+  }
+
+  .waiRequestResult {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: var(--color-payment-success-surface);
+    color: var(--color-payment-success-ink);
+    font-size: 13px;
+
+    > span {
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--color-payment-success-surface-strong);
+      font-weight: 900;
+    }
+  }
+
+  .waiSection--steps {
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-marketing-border);
+
+    .waiConnectionSteps {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .wiwDoorStep a {
+      color: var(--color-marketing-ink);
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    .wiwDoorStep code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--color-surface-soft);
+      color: var(--color-marketing-ink);
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .waiSection--safety {
+    background: var(--color-surface-neutral);
+    border-bottom: 1px solid var(--color-marketing-border);
+  }
+
+  .waiSafetyGrid .wiwCard {
+    min-height: 100%;
+  }
+
+  .waiCtaLead {
+    max-width: 580px;
+    margin: 18px auto 0;
+
+    p {
+      margin-right: auto;
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .waiHero {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .waiHeroCopy,
+    .waiHeroStage {
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    .waiHeroActions {
+      justify-content: center;
+    }
+
+    .waiCapabilityGrid,
+    .waiSafetyGrid {
+      grid-template-columns: 1fr;
+      max-width: 620px;
+    }
+
+    .waiFlowGrid {
+      align-items: start;
+    }
+
+    .waiRequestPanel {
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .waiConnection {
+      padding: 17px;
+      border-radius: 18px;
+    }
+
+    .waiConnectionHeader {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .waiConnectionProtocol {
+      font-size: 8px;
+    }
+
+    .waiConnectionNode {
+      grid-template-columns: 30px 1fr;
+
+      > span:last-child {
+        grid-column: 2;
+        text-align: left;
+      }
+    }
+
+    .waiConnectionNodeNumber {
+      grid-row: span 2;
+    }
+
+    .waiConnectionFooter {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .waiConnectionLine {
+      height: 12px;
+      flex-basis: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .waiConnectionLine i,
+    .waiRequestDot {
+      animation: none;
+    }
+  }
+}

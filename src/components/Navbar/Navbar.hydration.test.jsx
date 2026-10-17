@@ -122,12 +122,18 @@ describe("Navbar", () => {
     expect(
       within(infoMenu).getByRole("link", { name: "What is IVANA" }),
     ).toHaveAttribute("href", "/what-is-ivana");
+    expect(
+      within(infoMenu).getByRole("link", { name: "Agentic AI Integration" }),
+    ).toHaveAttribute("href", "/agentic-ai-integration");
 
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const mobileMenu = document.querySelector(".mobileMenu");
     expect(
       within(mobileMenu).getByRole("link", { name: "What is IVANA" }),
     ).toHaveAttribute("href", "/what-is-ivana");
+    expect(
+      within(mobileMenu).getByRole("link", { name: "Agentic AI Integration" }),
+    ).toHaveAttribute("href", "/agentic-ai-integration");
   });
 
   it("serves the country flag from the site itself, not a third-party CDN", async () => {

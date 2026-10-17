@@ -21,7 +21,7 @@ export const emptyProductForm = {
 
 export type ProductDraft = typeof emptyProductForm;
 type ProductDraftField = keyof ProductDraft;
-type ProductDraftAction =
+export type ProductDraftAction =
   | { type: "replace"; form: ProductDraft }
   | { type: "set-field"; field: ProductDraftField; value: unknown }
   | {

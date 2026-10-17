@@ -2,29 +2,40 @@
 
 ## Paused checkpoint (2026-10-17)
 
-The refactor is paused at the user's request and should resume from this
-checkpoint. Workstreams 1–4 and 7 are implemented; workstream 5 still has 161
-unchecked TypeScript files, workstream 6 has 34 production complexity entries
-above the 150-line target, and workstream 8 is unfinished. The immediate next
-refactor task is the remaining workstream 6 complexity cleanup (the Profile
-component was inspected but not changed). Real iPhone Safari/PWA verification
-and GitHub Actions remain external blockers; optional process/product items are
-listed in the deferred section below. Most recent local verification passed 14
-workflow gates, all 1,398 unit tests, and all 29 Chromium E2E tests. This does
-not verify hosted CI or iOS Safari. Preserve the uncommitted TypeScript and
-complexity work in the shared working tree when resuming.
+The user paused implementation here; resume from this checkpoint. Workstreams
+1–4 and 7 are implemented. Workstream 5's unchecked-file baseline is down to
+158 entries (from 161 at the previous checkpoint). Workstream 6's complexity
+baseline has 52 entries total, including 26 production functions over 150
+lines (down from 60 total / 34 production at the previous checkpoint). The
+file-size baseline still contains only the 11 test files documented below.
+Workstream 8's optional items remain deferred by the user's earlier direction.
+The user will handle the real iPhone checks; use local CI and do not wait on
+GitHub Actions.
 
-Status (2026-10-17): the implementation for workstreams 1–4 and 7 is in place,
-and the shared fee-dialog and payment-hook extractions from workstreams 2–3 are
-present. The full plan is **not complete**. Workstream 5 remains open: the
-typecheck baseline has 161 entries. Workstream 6 remains open: the file-size
-baseline contains only tests, but the complexity baseline still has 34
-non-test entries. Workstream 7's code changes and automated axe/mobile zoom
-checks are complete; Safari and installed-PWA behavior still needs a real
-iPhone. Workstream 8 has not been completed. GitHub Actions also remains
-unverified because the repository billing block prevents hosted jobs from
-starting. Optional platform and product work is recorded in the deferred list
-below.
+Since the prior checkpoint, strict-TypeScript hooks/components were added for
+newsletter invitation/submission, Profile account loading/actions and HBX
+reward claims. The Area storefront now delegates its shelf and product/filter
+views to typed components; the legal pages' static content, IVANA explainer,
+and wallet walkthrough were split out of long functions. The wallet panel's
+claim progress is a separate component. Focused checks passed: typecheck,
+Area (6), Profile (10), newsletter (6), static pages (12), and WalletPanel (5).
+The full suite/local CI has not yet been rerun against this uncommitted batch.
+
+The next untouched workstream 6 item is `StoreMapDialog.jsx` (194 lines in the
+complexity baseline): extracting city grouping and map bounds into typed pure
+helpers was inspected but not started. Continue shrinking the 26 production
+complexity warnings and convert or explicitly ticket remaining TypeScript
+suppression entries. Preserve the current uncommitted edits when resuming.
+
+Status (2026-10-17): implementation for workstreams 1–4 and 7 is in place,
+including shared fee-dialog/payment-hook work. The full plan is **not
+complete**. Workstream 5 has 158 remaining type-suppression baseline entries.
+Workstream 6 has 26 production complexity warnings; its file-size baseline
+contains only the 11 test files documented below. Workstream 7's automated
+checks are complete; the user will handle real iPhone checks. The current
+uncommitted checkpoint and next task are recorded above. Workstream 8's
+optional items remain deferred. Run local CI; GitHub Actions is outside the
+verification scope requested by the user.
 
 ## Result
 

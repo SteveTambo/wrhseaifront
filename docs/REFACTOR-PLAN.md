@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 109 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 108 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -269,6 +269,12 @@ Workstream 5 progress (Oct 18, continued): the Home page is now strict
 TypeScript, and `FeaturedProducts` now documents its optional eyebrow and
 browse-link props accurately for checked callers. The homepage spotlight
 regression test and typecheck pass; the unchecked-file baseline is now 109.
+
+Workstream 5 progress (Oct 18, continued): the shared paginated product `List`
+component now has typed filter, cursor, and product contracts. Its store/list
+regression tests pass (19 tests), as do typecheck and the shrink-only
+suppression, file-size, and complexity checks. The unchecked-file baseline is
+now 108.
 
 ## Follow-up status
 

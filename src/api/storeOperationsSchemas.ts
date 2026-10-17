@@ -7,6 +7,8 @@ export const orderSchema = z
   .object({
     id: identifierSchema.optional(),
     totalAmount: z.coerce.number().finite().optional(),
+    status: z.string().optional(),
+    createdAt: z.string().nullable().optional(),
   })
   .loose();
 
@@ -14,6 +16,7 @@ export const ticketSchema = z
   .object({
     id: identifierSchema.optional(),
     code: z.string().optional(),
+    createdAt: z.string().nullable().optional(),
   })
   .loose();
 

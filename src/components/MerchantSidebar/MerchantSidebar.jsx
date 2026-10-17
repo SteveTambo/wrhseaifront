@@ -10,6 +10,7 @@ import QueryStatsOutlinedIcon from "@mui/icons-material/QueryStatsOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import { useSelector } from "react-redux";
@@ -58,6 +59,11 @@ const ITEMS = [
     label: "My Team",
     to: "/account/profile?tab=team",
     icon: GroupsOutlinedIcon,
+  },
+  {
+    label: "AI Agents",
+    to: "/account/store/agents",
+    icon: SmartToyOutlinedIcon,
   },
   {
     label: "Analytics",

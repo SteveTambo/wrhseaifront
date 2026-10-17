@@ -1,10 +1,10 @@
-// @ts-nocheck
-import React, { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import "./Slider.scss";
 import { activateOnKey } from "../../lib/a11y";
 import { fetchCarouselSlides } from "../../api/advertisingApi";
+import type { CarouselSlide } from "../../api/advertisingApi";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { readCarouselCache, writeCarouselCache } from "../../lib/carouselCache";
 import { takeCarouselPrefetch } from "../../lib/carouselPrefetch";
@@ -23,23 +23,26 @@ const SLIDES = [1, 2, 3, 4, 5];
 const useBeforePaint =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** @param {Array<{ slot: number }>} slides */
-const bySlot = (slides) =>
-  Object.fromEntries(
-    slides
-      .filter((slide) => SLIDES.includes(slide.slot))
-      .map((slide) => [slide.slot, slide]),
-  );
+type DisplayCarouselSlide = Omit<CarouselSlide, "alt"> & {
+  alt?: string | null;
+};
+type SlidesBySlot = Partial<Record<number, DisplayCarouselSlide>>;
+
+const bySlot = (slides: DisplayCarouselSlide[]): SlidesBySlot =>
+  slides.reduce<SlidesBySlot>((result, slide) => {
+    if (SLIDES.includes(slide.slot)) result[slide.slot] = slide;
+    return result;
+  }, {});
 
 const Slider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   // slot number -> { url, alt } for each slot a live advertisement fills.
-  const [ads, setAds] = useState({});
+  const [ads, setAds] = useState<SlidesBySlot>({});
 
   // slot -> true once that advertisement's photo has loaded. Until then the
   // default photo stays on screen underneath, so the slot is never blank.
-  const [loadedAds, setLoadedAds] = useState({});
-  const [instantAds, setInstantAds] = useState({});
+  const [loadedAds, setLoadedAds] = useState<Record<number, boolean>>({});
+  const [instantAds, setInstantAds] = useState<Record<number, boolean>>({});
   // True once the API has answered (or failed), so "no advertisement for the
   // first slot" is a fact and not just "not here yet".
   const [settled, setSettled] = useState(false);
@@ -85,7 +88,7 @@ const Slider = () => {
       document.documentElement.removeAttribute("data-hero-ad");
   }, [firstAdLoaded, firstAd, settled]);
 
-  const markLoaded = (slot, instant) => {
+  const markLoaded = (slot: number, instant: boolean) => {
     setLoadedAds((current) =>
       current[slot] ? current : { ...current, [slot]: true },
     );
@@ -95,11 +98,12 @@ const Slider = () => {
       );
   };
 
-  const dropAd = (slot) => {
-    setAds((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([key]) => Number(key) !== slot),
-      ),
+  const dropAd = (slot: number) => {
+    setAds(
+      (current) =>
+        Object.fromEntries(
+          Object.entries(current).filter(([key]) => Number(key) !== slot),
+        ) as SlidesBySlot,
     );
     setLoadedAds((current) => ({ ...current, [slot]: false }));
   };
@@ -133,7 +137,7 @@ const Slider = () => {
                     // Only the visible slide is worth the bandwidth up front;
                     // the rest are behind an arrow tap that may never come.
                     loading={i === 0 ? "eager" : "lazy"}
-                    fetchpriority={i === 0 ? "high" : "low"}
+                    fetchPriority={i === 0 ? "high" : "low"}
                     decoding={i === 0 ? "sync" : "async"}
                   />
                 </picture>

@@ -9,10 +9,6 @@ import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
 import StoreMap from "./components/StoreMap/StoreMap";
 import Toast from "./components/Toast/Toast";
 import ServerWakingNotice from "./components/ServerWakingNotice/ServerWakingNotice";
-import Home from "./pages/Home/Home";
-import Area from "./pages/Area/Area";
-import Store from "./pages/Store/Store";
-import Product from "./pages/Product/Product";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import RouteError from "./components/RouteError/RouteError";
 import { lazyRoute } from "./lib/lazyRoute";
@@ -31,16 +27,6 @@ const RouteSkeleton = () => (
     </div>
   </div>
 );
-
-import WhatIsWrhse from "./pages/WhatIsWrhse/WhatIsWrhse";
-import WhatIsIvana from "./pages/WhatIsIvana/WhatIsIvana";
-import WhatIsAgenticAi from "./pages/WhatIsAgenticAi/WhatIsAgenticAi";
-import Contact from "./pages/Contact/Contact";
-import Terms from "./pages/Legal/Terms";
-import Privacy from "./pages/Legal/Privacy";
-import Eula from "./pages/Legal/Eula";
-// Keep public QR destinations eager so SSR emits their full page content.
-import Verify from "./pages/Verify/Verify";
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
 const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
@@ -103,8 +89,6 @@ const MerchantAgentAccessTab = lazyRoute(
   () => import("./pages/Profile/MerchantAgentAccessTab"),
 );
 
-// Moves keyboard focus into the page without adding a history entry, which
-// a plain #fragment link would.
 const skipToContent = (event) => {
   const main = document.getElementById("main-content");
   if (!main) return;
@@ -242,7 +226,7 @@ export const ServerLayout = () => {
   return <LayoutShell />;
 };
 
-const createSharedChildren = ({
+export const createSharedChildren = ({
   HomePage,
   AreaPage,
   StorePage,
@@ -358,35 +342,11 @@ const clientChildren = createSharedChildren({
   VerifyPage: ClientVerify,
 });
 
-const serverChildren = createSharedChildren({
-  HomePage: Home,
-  AreaPage: Area,
-  StorePage: Store,
-  ProductPage: Product,
-  WhatIsWrhsePage: WhatIsWrhse,
-  WhatIsIvanaPage: WhatIsIvana,
-  WhatIsAgenticAiPage: WhatIsAgenticAi,
-  ContactPage: Contact,
-  TermsPage: Terms,
-  PrivacyPage: Privacy,
-  EulaPage: Eula,
-  VerifyPage: Verify,
-});
-
 export const routes = [
   {
     path: "/",
     element: <Layout />,
     errorElement: <RouteError />,
     children: clientChildren,
-  },
-];
-
-export const serverRoutes = [
-  {
-    path: "/",
-    element: <ServerLayout />,
-    errorElement: <RouteError />,
-    children: serverChildren,
   },
 ];

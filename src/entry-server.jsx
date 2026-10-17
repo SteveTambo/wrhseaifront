@@ -12,7 +12,7 @@ import { muiTheme } from "./lib/muiTheme";
 import createEmotionServer from "@emotion/server/create-instance";
 
 import { createAppStore } from "./redux/store";
-import { serverRoutes } from "./routesConfig";
+import { serverRoutes } from "./serverRoutesConfig";
 import { createEmotionCache } from "./lib/emotionCache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 

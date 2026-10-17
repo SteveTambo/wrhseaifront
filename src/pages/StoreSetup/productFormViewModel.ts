@@ -1,0 +1,98 @@
+import type { MerchantCategory } from "../../api/storeCatalogSchemas";
+import type { StoreProfile } from "../../api/storeProfileApi";
+import type { CinemaForm } from "../../lib/cinema";
+import type { ProductDraft } from "./useProductDraft";
+import { resolveEventListing } from "./productFormClassification";
+
+interface ListingContext {
+  isEventsStore: boolean | null;
+  storeLookupFailed: boolean;
+  wasEventListing: boolean;
+  storeAreas: NonNullable<StoreProfile["areas"]>;
+  categoriesLoaded: boolean;
+  categories: MerchantCategory[];
+  form: ProductDraft;
+  cinemaForm: CinemaForm;
+}
+
+export function getProductListingFlags({
+  isEventsStore,
+  storeLookupFailed,
+  wasEventListing,
+  storeAreas,
+  categoriesLoaded,
+  categories,
+  form,
+  cinemaForm,
+}: ListingContext) {
+  const isEventListing = resolveEventListing({
+    isEventsStore,
+    storeLookupFailed,
+    wasEventListing,
+    storeAreas,
+    categoriesLoaded,
+    categories,
+    form,
+  });
+  const selectedCategoryAreas = categories
+    .filter((category) => form.categoryIds.includes(String(category.id)))
+    .map((category) => String(category.areaId));
+  const cinemaArea = storeAreas.find((area) => area.slug === "cinema");
+  const isCinemaListing =
+    Boolean(
+      cinemaArea &&
+      (selectedCategoryAreas.includes(String(cinemaArea.id)) ||
+        (!form.categoryIds.length &&
+          (String(form.areaId) === String(cinemaArea.id) ||
+            storeAreas.length === 1))),
+    ) || Boolean(cinemaForm.id);
+  const hasCinemaCategory =
+    cinemaArea != null && selectedCategoryAreas.includes(String(cinemaArea.id));
+  const hasNonCinemaCategory =
+    cinemaArea != null &&
+    selectedCategoryAreas.some((areaId) => areaId !== String(cinemaArea.id));
+
+  return {
+    isEventListing,
+    isCinemaListing,
+    hasCinemaCategory,
+    hasNonCinemaCategory,
+  };
+}
+
+interface MissingFieldsOptions {
+  form: ProductDraft;
+  isEditMode: boolean;
+  isCinemaListing: boolean;
+  isEventListing: boolean | null;
+  storeAreas: NonNullable<StoreProfile["areas"]>;
+}
+
+export function findMissingProductFields({
+  form,
+  isEditMode,
+  isCinemaListing,
+  isEventListing,
+  storeAreas,
+}: MissingFieldsOptions): Array<[string, string]> {
+  const missing: Array<[string, string]> = [];
+  const blank = (value: unknown) => String(value ?? "").trim() === "";
+  if (!isEditMode && blank(form.title)) missing.push(["Title", "title"]);
+  if (blank(form.price)) missing.push(["Price", "price"]);
+  if (!isCinemaListing && blank(form.quantity))
+    missing.push(["Quantity in stock", "quantity"]);
+  if (!isEditMode && isEventListing && blank(form.eventDate)) {
+    missing.push(["Event end date", "eventDate"]);
+  }
+  if (
+    form.categoryIds.length === 0 &&
+    storeAreas.length > 1 &&
+    blank(form.areaId)
+  ) {
+    missing.push(["Store area", "productAreaId"]);
+  }
+  if (form.isConsignment && blank(form.supplierWallet)) {
+    missing.push(["Supplier wallet address", "supplierWallet"]);
+  }
+  return missing;
+}

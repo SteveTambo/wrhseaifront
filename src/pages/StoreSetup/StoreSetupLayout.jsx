@@ -1,95 +1,23 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
-import { Button } from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { StoreEnforcementDialog, StoreSetupGate } from "./StoreSetupGates";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import { StoreSetupGate } from "./StoreSetupGates";
 import {
   fetchMySavedTenantApiKey,
   fetchMyCategories,
 } from "../../api/storeApi";
-import {
-  fetchMyStoreProfile,
-  setMyStoreProfile,
-} from "../../api/storeProfileApi";
-import { StoreSessionProvider } from "./StoreSessionContext";
-import StoreProfileForm from "./StoreProfileForm";
-import CategoriesManager from "./CategoriesManager";
-import OnboardingStepper, { STEPS } from "./OnboardingStepper";
-import StoreReviewStatus, { STORE_SAVED_EVENT } from "./StoreReviewStatus";
-import MerchantSidebar from "../../components/MerchantSidebar/MerchantSidebar";
+import { fetchMyStoreProfile } from "../../api/storeProfileApi";
+import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import StoreSetupLayoutView from "./StoreSetupLayoutView";
 import { localStore } from "../../lib/safeStorage";
+import useSwitchStorePrivacy from "./useSwitchStorePrivacy";
 import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
 
 const skipKey = (tenantSlug) => `wrhse_categories_skipped_${tenantSlug}`;
-
-// Step card: icon, heading, description, content and optional footer.
-const StepCard = ({ icon: Icon, title, description, children, footer }) => (
-  <div className="onboardingCard">
-    <div className="onboardingCardIcon">
-      <Icon />
-    </div>
-    <h2>{title}</h2>
-    <p className="onboardingCardDescription">{description}</p>
-    <div className="onboardingCardBody">{children}</div>
-    {footer && <div className="onboardingCardFooter">{footer}</div>}
-  </div>
-);
-
-const StoreSetupNotices = () => (
-  <div className="storeSetupNoticeGrid">
-    <div
-      className="storeSetupNoticeCard storeSetupNoticeCard--warn"
-      role="note"
-    >
-      <span className="storeSetupNoticeIcon">
-        <AccountBalanceWalletOutlinedIcon fontSize="small" />
-      </span>
-      <div>
-        <strong>Before you can take payments</strong>
-        <p>
-          Sales settle straight to your treasury wallet on Solana. WRHSE never
-          holds your funds, so that wallet must be one you control and it must
-          be set in the IVANA wallet configuration. Do not use a wallet you also
-          buy from: paying yourself nets to zero and the order will be rejected.
-        </p>
-        <p>
-          Your treasury needs some USDC starting balance to receive (ATA
-          account). Buyers pay Solana&apos;s network fee themselves, so they
-          need a small amount of SOL alongside enough USDC to cover the item,
-          VAT and the 1.6% fee — a wallet holding USDC and no SOL cannot check
-          out.
-        </p>
-      </div>
-    </div>
-    <div className="storeSetupNoticeCard" role="note">
-      <span className="storeSetupNoticeIcon">
-        <LocalShippingOutlinedIcon fontSize="small" />
-      </span>
-      <div>
-        <strong>You handle delivery yourself</strong>
-        <p>
-          WRHSE takes the payment and passes you the buyer&apos;s address — it
-          does not ship anything. No couriers, labels, packaging, tracking or
-          insurance are provided. Choosing the courier, covering the cost,
-          meeting the timeline you advertised and sorting out anything lost or
-          damaged are all yours.
-        </p>
-        <p>
-          Say where you deliver to, what it costs and how long it takes in your
-          listings and store description, because we can&apos;t answer that for
-          you.
-        </p>
-      </div>
-    </div>
-  </div>
-);
 
 // Store setup needs a saved tenant key, so this first checks the account
 // for one. Only the tenantSlug is passed down (StoreSessionContext); the
@@ -220,48 +148,13 @@ const StoreSetupLayout = () => {
     }
   };
 
-  const handleSwitchBackToPrivate = async () => {
-    if (!myStore || switchingPrivate) return;
-    setSwitchingPrivate(true);
-    setSwitchPrivateError(null);
-    try {
-      const areaSlugs = myStore.areas?.length
-        ? myStore.areas.map((area) => area.slug)
-        : myStore.area?.slug
-          ? [myStore.area.slug]
-          : [];
-      const saved = await setMyStoreProfile({
-        name: myStore.name || "",
-        description: myStore.description || "",
-        logoUrl: myStore.logoUrl || "",
-        bannerUrl: myStore.bannerUrl || "",
-        areaSlugs,
-        shippingScope: myStore.shippingScope || "LOCAL",
-        country: myStore.country || "",
-        locationCountry: myStore.locationCountry || "",
-        locationCity: myStore.locationCity || "",
-        locationRegion: myStore.locationRegion || "",
-        isPublic: false,
-        acceptsDonations: myStore.acceptsDonations || false,
-        donationReason: myStore.donationReason || "",
-      });
-      if (saved?.isPublic !== false) {
-        throw new Error("The server did not save the store as private.");
-      }
-      setMyStore(saved);
-      window.dispatchEvent(
-        new CustomEvent(STORE_SAVED_EVENT, { detail: saved }),
-      );
-    } catch (switchError) {
-      setSwitchPrivateError(
-        switchError?.response?.data?.message ||
-          switchError.message ||
-          "Could not switch the store to private. Please try again.",
-      );
-    } finally {
-      setSwitchingPrivate(false);
-    }
-  };
+  const handleSwitchBackToPrivate = useSwitchStorePrivacy({
+    myStore,
+    setMyStore,
+    switchingPrivate,
+    setSwitchingPrivate,
+    setSwitchPrivateError,
+  });
 
   if (checkingSaved || !session || checkingOnboarding || onboardingError) {
     return (
@@ -281,98 +174,25 @@ const StoreSetupLayout = () => {
   const fullyOnboarded = activeStepIndex === 2;
   const rejectedStore = myStore?.status === "REJECTED";
   const blockedStore = myStore?.status === "BLOCKED";
-  // The Store Profile tab shows the full review card itself.
-  const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
   return (
-    <StoreSessionProvider value={session}>
-      <div className="storeSetup">
-        <StoreEnforcementDialog
-          rejectedStore={rejectedStore}
-          blockedStore={blockedStore}
-          myStore={myStore}
-          switchPrivateError={switchPrivateError}
-          switchingPrivate={switchingPrivate}
-          onSwitchPrivate={handleSwitchBackToPrivate}
-          navigate={navigate}
-        />
-        <div className="storeSetupHeader">
-          <div>
-            <h1>My Profile</h1>
-            <span className="storeSetupTenant">
-              Tenant: {session.tenantSlug}
-            </span>
-          </div>
-        </div>
-
-        {!fullyOnboarded ? (
-          <div className="onboardingWizard">
-            <OnboardingStepper activeIndex={activeStepIndex} />
-
-            {activeStepIndex === 0 && (
-              <StepCard
-                icon={STEPS[0].icon}
-                title="Set up your store"
-                description="This is how your store appears to buyers browsing the marketplace. Pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
-              >
-                <StoreProfileForm
-                  hideIntro
-                  onSaved={(store) => setMyStore(store)}
-                />
-              </StepCard>
-            )}
-
-            {activeStepIndex === 1 && (
-              <StepCard
-                icon={STEPS[1].icon}
-                title="Organize your catalog"
-                description="Add at least one category so buyers can browse your store by type. If you skip, choose an area when adding each uncategorised product. You can add categories later."
-                footer={
-                  <>
-                    <button
-                      type="button"
-                      className="onboardingSkip"
-                      onClick={handleSkipCategories}
-                    >
-                      Skip for now
-                    </button>
-                    <Button
-                      variant="contained"
-                      endIcon={<ArrowForwardIcon />}
-                      disabled={!hasCategories}
-                      onClick={() => setCategoriesDone(true)}
-                    >
-                      Continue
-                    </Button>
-                  </>
-                }
-              >
-                <CategoriesManager
-                  onCategoriesChange={handleCategoriesChanged}
-                />
-              </StepCard>
-            )}
-          </div>
-        ) : (
-          <>
-            {/* Review status on every tab, so hidden products have a visible
-                reason. */}
-            {!onProfileTab && <StoreReviewStatus store={myStore} compact />}
-
-            {/* Above the tabs because both apply to every sale. */}
-            <StoreSetupNotices />
-            <div className="storeSetupWorkspace">
-              <MerchantSidebar />
-              <div className="storeSetupContent">
-                <Outlet
-                  context={{ onCategoriesChange: handleCategoriesChanged }}
-                />
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </StoreSessionProvider>
+    <StoreSetupLayoutView
+      session={session}
+      myStore={myStore}
+      activeStepIndex={activeStepIndex}
+      fullyOnboarded={fullyOnboarded}
+      hasCategories={hasCategories}
+      rejectedStore={rejectedStore}
+      blockedStore={blockedStore}
+      switchPrivateError={switchPrivateError}
+      switchingPrivate={switchingPrivate}
+      onSwitchPrivate={handleSwitchBackToPrivate}
+      onSkipCategories={handleSkipCategories}
+      onContinue={() => setCategoriesDone(true)}
+      onCategoriesChange={handleCategoriesChanged}
+      onStoreSaved={setMyStore}
+      navigate={navigate}
+    />
   );
 };
 

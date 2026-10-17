@@ -245,13 +245,6 @@ export default defineConfig((configEnv) => {
                 // Loaded only by lib/errorTracking.js's dynamic import, and
                 // only when the build has a Sentry DSN.
                 "vendor-sentry": ["@sentry/react"],
-                // These public explainers stay eager for SSR and prerendering,
-                // but keeping their illustrations out of the app entry avoids
-                // pushing the largest shared client chunk over its budget.
-                "marketing-pages": [
-                  "./src/pages/WhatIsWrhse/WhatIsWrhse.jsx",
-                  "./src/pages/WhatIsIvana/WhatIsIvana.jsx",
-                ],
                 "vendor-polyfills": [
                   "vite-plugin-node-polyfills/shims/buffer",
                   "vite-plugin-node-polyfills/shims/process",

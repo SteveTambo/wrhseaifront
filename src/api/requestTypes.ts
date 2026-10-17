@@ -56,7 +56,7 @@ export interface CategoryCreateInput {
   description?: string;
   img?: string;
   subCategories?: Identifier[];
-  areaId?: Identifier;
+  areaId?: Identifier | null;
 }
 export interface SubCategoryCreateInput {
   title: string;

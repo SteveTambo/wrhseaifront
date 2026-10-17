@@ -2,20 +2,13 @@
 import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Alert, Button } from "@mui/material";
-import {
-  fetchMyCategories,
-  createCategory,
-  updateCategory,
-  deleteCategory,
-  fetchMySubCategories,
-  createSubCategory,
-  deleteSubCategory,
-} from "../../api/storeApi";
+import { fetchMyCategories, fetchMySubCategories } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import { useStoreSession } from "./StoreSessionContext";
-import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
-import { queryClient } from "../../lib/queryClient";
 import { EntitySection } from "./CategoryEntitySection";
+import useCategoryManagerActions from "./useCategoryManagerActions";
+import useSubCategoryManagerActions from "./useSubCategoryManagerActions";
+import CategoryDeleteDialog from "./CategoryDeleteDialog";
 
 // onCategoriesChange lets the setup wizard track whether any category
 // exists without fetching again.
@@ -64,6 +57,35 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
         .finally(() => setAreasLoading(false))
     );
   };
+  const {
+    handleCreateCategory,
+    handleUpdateCategoryImage,
+    handleMoveCategoryArea,
+    handleDeleteCategory,
+    retryAreas,
+  } = useCategoryManagerActions({
+    pendingDelete,
+    setPendingDelete,
+    setCategories,
+    setError,
+    loadCategories,
+    loadAreas,
+    setCreatingCategory,
+    setDeletingCategoryId,
+    setUpdatingCategoryImageId,
+    setMovingCategoryId,
+    setRecentlyMovedCategoryId,
+  });
+  const { handleCreateSubCategory, handleDeleteSubCategory } =
+    useSubCategoryManagerActions({
+      pendingDelete,
+      setPendingDelete,
+      setSubCategories,
+      setError,
+      loadSubCategories,
+      setCreatingSubCategory,
+      setDeletingSubCategoryId,
+    });
 
   useEffect(() => {
     Promise.all([loadCategories(), loadSubCategories(), loadAreas()]).catch(
@@ -76,125 +98,6 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
     if (categories !== null) onCategoriesChange?.(categories);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories]);
-
-  const handleCreateCategory = async (fields, idempotencyKey) => {
-    setCreatingCategory(true);
-    setError(null);
-    try {
-      await createCategory(fields, idempotencyKey);
-      await queryClient.invalidateQueries({ queryKey: ["categories"] });
-      await loadCategories();
-    } catch (err) {
-      setError(err?.response?.data?.message || "Could not add that category.");
-      // Rethrow so handleAdd keeps the draft and key.
-      throw err;
-    } finally {
-      setCreatingCategory(false);
-    }
-  };
-
-  const retryAreas = async () => {
-    setError(null);
-    try {
-      await loadAreas();
-    } catch {
-      // The area error stays visible with a retry action.
-    }
-  };
-
-  // Always a string ("" clears it); the API schema doesn't accept null.
-  const handleUpdateCategoryImage = async (id, img) => {
-    setUpdatingCategoryImageId(id);
-    setError(null);
-    try {
-      const updated = await updateCategory(id, { img: img || "" });
-      await queryClient.invalidateQueries({ queryKey: ["categories"] });
-      setCategories((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, img: updated.img } : c)),
-      );
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          "Could not update that category's image.",
-      );
-      // Rethrow so the editor stays open.
-      throw err;
-    } finally {
-      setUpdatingCategoryImageId(null);
-    }
-  };
-
-  const handleMoveCategoryArea = async (id, areaId) => {
-    setMovingCategoryId(id);
-    setError(null);
-    try {
-      const updated = await updateCategory(id, { areaId });
-      await queryClient.invalidateQueries({ queryKey: ["categories"] });
-      setCategories((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, areaId: updated.areaId } : c)),
-      );
-      setRecentlyMovedCategoryId(id);
-      window.setTimeout(() => setRecentlyMovedCategoryId(null), 520);
-    } catch (err) {
-      setError(err?.response?.data?.message || "Could not move that category.");
-    } finally {
-      setMovingCategoryId(null);
-    }
-  };
-
-  const handleDeleteCategory = async () => {
-    if (pendingDelete?.kind !== "category") return;
-    const { id } = pendingDelete;
-    setDeletingCategoryId(id);
-    try {
-      await deleteCategory(id);
-      await queryClient.invalidateQueries({ queryKey: ["categories"] });
-      setCategories((prev) => prev.filter((c) => c.id !== id));
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not delete that category.",
-      );
-    } finally {
-      setDeletingCategoryId(null);
-      // Close either way; the error shows in the Alert behind the dialog.
-      setPendingDelete(null);
-    }
-  };
-
-  const handleCreateSubCategory = async (fields, idempotencyKey) => {
-    setCreatingSubCategory(true);
-    setError(null);
-    try {
-      await createSubCategory(fields, idempotencyKey);
-      await queryClient.invalidateQueries({ queryKey: ["subCategories"] });
-      await loadSubCategories();
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not add that sub-category.",
-      );
-      throw err;
-    } finally {
-      setCreatingSubCategory(false);
-    }
-  };
-
-  const handleDeleteSubCategory = async () => {
-    if (pendingDelete?.kind !== "sub-category") return;
-    const { id } = pendingDelete;
-    setDeletingSubCategoryId(id);
-    try {
-      await deleteSubCategory(id);
-      await queryClient.invalidateQueries({ queryKey: ["subCategories"] });
-      setSubCategories((prev) => prev.filter((s) => s.id !== id));
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || "Could not delete that sub-category.",
-      );
-    } finally {
-      setDeletingSubCategoryId(null);
-      setPendingDelete(null);
-    }
-  };
 
   return (
     <>
@@ -253,17 +156,8 @@ const CategoriesManager = ({ onCategoriesChange: wizardCategoriesChanged }) => {
         deletingId={deletingSubCategoryId}
       />
 
-      <ConfirmDialog
-        open={Boolean(pendingDelete)}
-        title={`Delete this ${pendingDelete?.kind || "item"}?`}
-        message={
-          pendingDelete?.title && pendingDelete.kind === "category"
-            ? `"${pendingDelete.title}" will be removed. Products assigned only to it will remain visible in the same marketplace area(s), without a category. Products with other categories keep those assignments.`
-            : pendingDelete?.title
-              ? `"${pendingDelete.title}" will be removed. Products already filed under it stay in your store, but lose this ${pendingDelete.kind}.`
-              : "This will be removed from your store."
-        }
-        confirmLabel="Delete"
+      <CategoryDeleteDialog
+        pendingDelete={pendingDelete}
         busy={deletingCategoryId !== null || deletingSubCategoryId !== null}
         onConfirm={
           pendingDelete?.kind === "category"

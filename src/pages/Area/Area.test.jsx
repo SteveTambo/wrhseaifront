@@ -113,6 +113,29 @@ describe("Area", () => {
     );
   });
 
+  it("uses the graffiti font fallback with multi-part store initials", async () => {
+    mocks.fetchStores.mockResolvedValue([
+      { id: "gl", tenantSlug: "glow-lab", name: "Glow Lab Nairobi" },
+      { id: "vc", tenantSlug: "velvet-co", name: "Velvet & Co Skincare" },
+    ]);
+
+    renderArea();
+
+    const glowLab = await screen.findByText("GL", {
+      selector: ".areaStoreCardPlaceholder",
+    });
+    const velvet = screen.getByText("V&C", {
+      selector: ".areaStoreCardPlaceholder",
+    });
+
+    expect(glowLab.closest(".areaStoreCard")).toHaveClass(
+      "areaStoreCard--no-logo",
+    );
+    expect(velvet.closest(".areaStoreCard")).toHaveClass(
+      "areaStoreCard--no-logo",
+    );
+  });
+
   it("shows repeated category titles once and filters across every matching store category", async () => {
     mocks.fetchCatalog.mockImplementation((path) =>
       Promise.resolve(

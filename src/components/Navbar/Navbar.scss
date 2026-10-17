@@ -435,6 +435,10 @@
               font-weight: 700;
               letter-spacing: 0.04em;
               line-height: 1.35;
+              // 08 Underground ships lowercase glyphs only. Map capitalized
+              // handles onto its matching glyphs so the first character does
+              // not fall back to the system font.
+              text-transform: lowercase;
               text-overflow: ellipsis;
               white-space: nowrap;
               color: #000;

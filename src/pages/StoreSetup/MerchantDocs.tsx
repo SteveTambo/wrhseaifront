@@ -15,10 +15,12 @@ import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import { useReveal } from "../WhatIsWrhse/Reveal";
 import MerchantDocsShell from "./MerchantDocsShell";
+import MerchantAgentDocsGuide from "./MerchantAgentDocsGuide";
 import { MERCHANT_DOCS } from "./MerchantDocsContent";
-import type { MerchantDocsStep } from "./MerchantDocsTypes";
+import type { MerchantDocsStep, MerchantDocsTopic } from "./MerchantDocsTypes";
 import "./MerchantDocs.scss";
 
 const AREA_ICONS: Record<string, React.ElementType> = {
@@ -33,6 +35,7 @@ const AREA_ICONS: Record<string, React.ElementType> = {
   account: ManageAccountsOutlinedIcon,
   wallet: AccountBalanceWalletOutlinedIcon,
   advertising: CampaignOutlinedIcon,
+  agents: SmartToyOutlinedIcon,
 };
 
 function updateDocsLocation(
@@ -105,6 +108,45 @@ function WorkflowStep({
         </span>
       )}
     </li>
+  );
+}
+
+function MerchantDocsWorkflow({
+  activeTopic,
+}: {
+  activeTopic: MerchantDocsTopic;
+}) {
+  return (
+    <>
+      <div className="merchantDocsFlowHeading">
+        <div>
+          <span className="merchantDocsEyebrow">THE WORKFLOW</span>
+          <h2>How it works</h2>
+        </div>
+        <div className="merchantDocsFlowDecoration" aria-hidden="true">
+          <span />
+          <i />
+          <span />
+        </div>
+      </div>
+
+      <ol className="merchantDocsSteps">
+        {activeTopic.steps.map((step, index) => (
+          <WorkflowStep
+            key={`${activeTopic.id}-${step.title}`}
+            step={step}
+            index={index}
+          />
+        ))}
+      </ol>
+
+      {activeTopic.note && (
+        <aside className="merchantDocsNote" role="note">
+          <span aria-hidden="true">i</span>
+          <p>{activeTopic.note}</p>
+        </aside>
+      )}
+    </>
   );
 }
 
@@ -233,33 +275,14 @@ export function MerchantDocsContent() {
             </Link>
           </div>
 
-          <div className="merchantDocsFlowHeading">
-            <div>
-              <span className="merchantDocsEyebrow">THE WORKFLOW</span>
-              <h2>How it works</h2>
-            </div>
-            <div className="merchantDocsFlowDecoration" aria-hidden="true">
-              <span />
-              <i />
-              <span />
-            </div>
-          </div>
-
-          <ol className="merchantDocsSteps">
-            {activeTopic.steps.map((step, index) => (
-              <WorkflowStep
-                key={`${activeTopic.id}-${step.title}`}
-                step={step}
-                index={index}
-              />
-            ))}
-          </ol>
-
-          {activeTopic.note && (
-            <aside className="merchantDocsNote" role="note">
-              <span aria-hidden="true">i</span>
-              <p>{activeTopic.note}</p>
-            </aside>
+          {area.id === "agents" ? (
+            <MerchantAgentDocsGuide
+              platform={
+                activeTopic.id === "claude-code" ? "claude-code" : "codex"
+              }
+            />
+          ) : (
+            <MerchantDocsWorkflow activeTopic={activeTopic} />
           )}
         </section>
       </div>

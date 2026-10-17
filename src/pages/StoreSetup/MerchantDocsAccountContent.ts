@@ -309,3 +309,25 @@ export const MERCHANT_DOCS_ACCOUNT: MerchantDocsArea[] = [
     ],
   },
 ];
+
+export const MERCHANT_DOCS_AGENTS: MerchantDocsArea = {
+  id: "agents",
+  label: "Agents",
+  href: "/account/store/agents",
+  topics: [
+    topic(
+      "codex",
+      "Codex",
+      "Connect Codex to WRHSE",
+      "Connect Codex CLI or the Codex desktop app to your merchant catalog with a WRHSE agent key.",
+      [],
+    ),
+    topic(
+      "claude-code",
+      "Claude Code",
+      "Connect Claude Code to WRHSE",
+      "Connect Claude Code to your merchant catalog using its remote HTTP MCP support.",
+      [],
+    ),
+  ],
+};

@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 106 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 105 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -286,6 +286,14 @@ strict TypeScript form and error types. Its existing missing-token,
 password-mismatch and success-navigation tests pass; the token is also checked
 at submit time before the API call. Typecheck passes, with 106 entries left in
 the unchecked-file baseline.
+
+Workstream 5 progress (Oct 18, continued): the store/product report dialog is
+now strict TypeScript with a typed target, form event, and safe server-message
+fallback. Its report and shared-dialog suites pass (9 tests), as do typecheck
+and lint; the unchecked-file baseline is now 105. The full suite passes all
+1,417 tests across 216 files at 83.99% statements, 76.73% branches, 83.05%
+functions and 86.06% lines. Use the process-based Vitest pool on this Windows
+checkout when the VM-thread pool times out workers during coverage.
 
 ## Follow-up status
 

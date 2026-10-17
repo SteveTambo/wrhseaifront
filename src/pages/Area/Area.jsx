@@ -39,6 +39,27 @@ const scrollStoreShelf = (scrollerRef, direction) =>
 const areaStoreCardClassName = (hasLogo) =>
   hasLogo ? "areaStoreCard" : "areaStoreCard areaStoreCard--no-logo";
 
+const getStoreInitials = (name) => {
+  const words = String(name || "")
+    .trim()
+    .split(/\s+/);
+  const initials = [];
+  let nameParts = 0;
+
+  for (const word of words) {
+    if (word === "&" && nameParts > 0 && nameParts < 2) {
+      initials.push("&");
+      continue;
+    }
+    if (!/[a-z0-9]/i.test(word)) continue;
+    initials.push(word[0]);
+    nameParts += 1;
+    if (nameParts === 2) break;
+  }
+
+  return initials.join("").toUpperCase();
+};
+
 const AreaProductCards = ({ products, storeNameByTenant }) =>
   products?.map((item, index) => (
     <Card
@@ -250,7 +271,7 @@ const Area = () => {
                       />
                     ) : (
                       <div className="areaStoreCardPlaceholder">
-                        {store.name[0]}
+                        {getStoreInitials(store.name)}
                       </div>
                     )}
                     <span className="areaStoreCardName">

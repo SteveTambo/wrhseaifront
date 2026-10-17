@@ -14,7 +14,12 @@ import type {
   SetStateAction,
 } from "react";
 import { useSelector } from "react-redux";
-import { askAssistant, askMerchantAssistant } from "../../api/assistantApi";
+import {
+  askAssistant,
+  askMerchantAssistant,
+  type AssistantContextMessage,
+  type AssistantReply,
+} from "../../api/assistantApi";
 import { fetchMySavedTenantApiKey } from "../../api/storeApi";
 import {
   selectCurrentUser,
@@ -27,17 +32,6 @@ import { isScanSupported } from "../TicketScanner/TicketScanner";
 import { useAssistantSupport } from "./useAssistantSupport";
 import type { AssistantMessage } from "./assistantSupportSession";
 
-interface AssistantProduct {
-  id: string | number;
-  title?: string;
-  price?: string | number | null;
-}
-
-interface AssistantReply {
-  reply: string;
-  products?: AssistantProduct[];
-}
-
 function getErrorMessage(error: unknown, fallback: string) {
   const message = (error as { response?: { data?: { message?: string } } })
     ?.response?.data?.message;
@@ -48,7 +42,7 @@ function getStatus(error: unknown) {
   return (error as { response?: { status?: number } })?.response?.status;
 }
 
-function getContext(messages: AssistantMessage[]) {
+function getContext(messages: AssistantMessage[]): AssistantContextMessage[] {
   return messages
     .filter((item) => item.role === "buyer" || item.role === "assistant")
     .slice(-6)
@@ -97,13 +91,13 @@ async function sendAssistantQuestion(options: SendAssistantQuestionOptions) {
     let answer: AssistantReply;
     if (options.merchantMode) {
       try {
-        answer = (await askMerchantAssistant(text, context)) as AssistantReply;
+        answer = await askMerchantAssistant(text, context);
       } catch (requestError) {
         if (getStatus(requestError) !== 403) throw requestError;
-        answer = (await askAssistant(text, context)) as AssistantReply;
+        answer = await askAssistant(text, context);
       }
     } else {
-      answer = (await askAssistant(text, context)) as AssistantReply;
+      answer = await askAssistant(text, context);
     }
     if (
       generation !== options.requestGenerationRef.current ||

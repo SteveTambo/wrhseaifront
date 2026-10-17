@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useQuery } from "@tanstack/react-query";
 import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import {
@@ -8,7 +7,7 @@ import {
 } from "../../../api/storeApi";
 import { fetchMyStoreProfile } from "../../../api/storeProfileApi";
 
-export function useProductFormReferenceData(tenantSlug) {
+export function useProductFormReferenceData(tenantSlug: string | undefined) {
   return useQuery({
     queryKey: useAccountQueryKey(["product-form-reference", tenantSlug]),
     queryFn: async () => {
@@ -24,7 +23,10 @@ export function useProductFormReferenceData(tenantSlug) {
   });
 }
 
-export function useEditableProduct(id, tenantSlug) {
+export function useEditableProduct(
+  id: string | number | undefined,
+  tenantSlug: string | undefined,
+) {
   return useQuery({
     queryKey: useAccountQueryKey(["merchant-product", id, tenantSlug]),
     queryFn: async () => {

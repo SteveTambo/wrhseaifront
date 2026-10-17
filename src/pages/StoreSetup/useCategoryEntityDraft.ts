@@ -1,23 +1,41 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { groupByArea } from "../../lib/groupByArea";
 
-/** @typedef {{id: string | number, title: string, img?: string, areaId: number}} EntityItem */
-/** @typedef {{id: number, name: string}} StoreArea */
+type EntityItem = {
+  id: string | number;
+  title: string;
+  img?: string;
+  areaId: number;
+};
 
-/**
- * @param {{itemLabel: string, items: EntityItem[] | null, areas?: StoreArea[] | null, withImage?: boolean, onCreate: (fields: {title: string, img?: string, areaId?: number}, key: string) => Promise<void>, onUpdateImage?: (id: string | number, img: string) => Promise<void>}} options
- */
-function useCategoryEntityDraft(options) {
-  const { itemLabel, items, areas, withImage, onCreate, onUpdateImage } =
-    options;
+type StoreArea = { id: number; name: string };
+
+type CategoryEntityDraftOptions = {
+  itemLabel: string;
+  items: EntityItem[] | null;
+  areas?: StoreArea[] | null;
+  withImage?: boolean;
+  onCreate: (
+    fields: { title: string; img?: string; areaId?: number },
+    key: string,
+  ) => Promise<void>;
+  onUpdateImage?: (id: string | number, img: string) => Promise<void>;
+};
+
+function useCategoryEntityDraft({
+  itemLabel,
+  items,
+  areas,
+  withImage,
+  onCreate,
+  onUpdateImage,
+}: CategoryEntityDraftOptions) {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
-  const [editingImageId, setEditingImageId] = useState(
-    /** @type {string | number | null} */ (null),
+  const [editingImageId, setEditingImageId] = useState<string | number | null>(
+    null,
   );
-  const [newAreaId, setNewAreaId] = useState(
-    /** @type {number | null} */ (null),
-  );
+  const [newAreaId, setNewAreaId] = useState<number | null>(null);
   // Reuse this key when a create request is retried; rotate it only on success.
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
@@ -32,8 +50,7 @@ function useCategoryEntityDraft(options) {
     : areaList[0]?.id;
   const groups = areas && items ? groupByArea(items, areas) : null;
 
-  /** @param {React.FormEvent<HTMLFormElement>} event */
-  const handleAdd = async (event) => {
+  const handleAdd = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!title.trim()) return;
     try {
@@ -56,8 +73,7 @@ function useCategoryEntityDraft(options) {
     setIdempotencyKey(crypto.randomUUID());
   };
 
-  /** @param {string | number} id @param {string} newImg */
-  const handleImageSave = async (id, newImg) => {
+  const handleImageSave = async (id: string | number, newImg: string) => {
     try {
       await onUpdateImage?.(id, newImg);
     } catch {

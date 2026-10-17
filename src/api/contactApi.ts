@@ -1,5 +1,15 @@
-// @ts-nocheck
 import { makeRequest } from "../makeRequest";
+
+export interface ContactMessageInput {
+  name: string;
+  email: string;
+  message: string;
+  idempotencyKey: string;
+}
+
+export interface ContactMessageResponse {
+  message: string;
+}
 
 // POST /contact. No login required, since people who can't sign in most
 // need support. Reuse idempotencyKey when resending the same message so it
@@ -9,12 +19,12 @@ export async function sendContactMessage({
   email,
   message,
   idempotencyKey,
-}) {
-  const { data } = await makeRequest.post("/contact", {
+}: ContactMessageInput): Promise<ContactMessageResponse> {
+  const { data } = await makeRequest.post<ContactMessageResponse>("/contact", {
     name,
     email,
     message,
     idempotencyKey,
   });
-  return data; // { message }
+  return data;
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useCallback, useEffect, useReducer, useState } from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
 import ProfilePageContent from "./ProfilePageContent";
 import ProfileDialogs from "./ProfileDialogs";
@@ -13,17 +13,13 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
-import { fetchShared } from "../../lib/sharedFetch";
-import {
-  fetchAccount,
-  updateAccount,
-  changePassword,
-  deleteAccount,
-} from "../../api/accountApi";
+import { deleteAccount } from "../../api/accountApi";
 import { refreshCredentials, logout } from "../../redux/authSlice";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import "../Signup/Signup.scss";
 import "./Profile.scss";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
+import useProfileAccountData from "./useProfileAccountData";
+import useProfileAccountActions from "./useProfileAccountActions";
 import "../../components/ReportModal/ReportModal.scss";
 
 const initialAccountForms = {
@@ -68,36 +64,29 @@ const Profile = () => {
     initialAccountForms,
   );
   const { profile: profileForm, password: passwordForm } = accountForms;
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [runProfileUpdate, profileAction] = useAsyncAction(
-    async ({ username }) => {
-      const updated = await updateAccount({ username });
+  const refreshAccount = useCallback(
+    (data) => {
+      if (!currentUser) return;
       dispatch(
         refreshCredentials({
-          user: { ...currentUser, ...updated },
+          user: data,
           expectedUserId: currentUser.id,
         }),
       );
-      return "Profile updated.";
     },
-    { fallback: "Could not update your profile. Please try again." },
+    [currentUser, dispatch],
   );
-
-  const [runPasswordChange, passwordAction] = useAsyncAction(
-    async (form) => {
-      if (form.password !== form.passwordConfirmation) {
-        // Plain Error so useAsyncAction shows its message.
-        throw new Error("New password and confirmation don't match.");
-      }
-      await changePassword({
-        currentPassword: form.currentPassword,
-        password: form.password,
-      });
-      dispatchAccountForms({ type: "password-reset" });
-      return "Password updated. You've been signed out on your other devices.";
-    },
-    { fallback: "Could not change your password. Please try again." },
-  );
+  const profileLoading = useProfileAccountData({
+    accountScope,
+    dispatchAccountForms,
+    refreshAccount,
+  });
+  const { runProfileUpdate, profileAction, runPasswordChange, passwordAction } =
+    useProfileAccountActions({
+      currentUser,
+      dispatch,
+      resetPasswordForm: () => dispatchAccountForms({ type: "password-reset" }),
+    });
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -129,33 +118,6 @@ const Profile = () => {
       setActiveTab(nextTab);
     }
   }, [searchParams, activeTab]);
-
-  // Load the latest account rather than the copy cached at login.
-  useEffect(() => {
-    let cancelled = false;
-    fetchShared(accountScope, "account", () => fetchAccount())
-      .then((data) => {
-        if (cancelled) return;
-        dispatchAccountForms({
-          type: "profile-replace",
-          form: { username: data.username, email: data.email },
-        });
-        // Update the cached copy so newer fields (like isAdmin) appear.
-        dispatch(
-          refreshCredentials({ user: data, expectedUserId: currentUser.id }),
-        );
-      })
-      .catch(() => {
-        // Keep the cached copy on failure.
-      })
-      .finally(() => {
-        if (!cancelled) setProfileLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (currentUser && !profileForm.username && !profileForm.email) {

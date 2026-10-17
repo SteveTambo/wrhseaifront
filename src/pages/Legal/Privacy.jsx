@@ -1,8 +1,8 @@
 import React from "react";
 import LegalLayout from "./LegalLayout";
 
-const Privacy = () => (
-  <LegalLayout title="Privacy Policy" updated="October 6, 2026">
+const privacyContent = (
+  <>
     <p className="legalIntro">
       This Privacy Policy explains what information WRHSE (operated by Habix
       Group) collects when you use our website and app, why we collect it, and
@@ -184,6 +184,12 @@ const Privacy = () => (
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
     </section>
+  </>
+);
+
+const Privacy = () => (
+  <LegalLayout title="Privacy Policy" updated="October 6, 2026">
+    {privacyContent}
   </LegalLayout>
 );
 

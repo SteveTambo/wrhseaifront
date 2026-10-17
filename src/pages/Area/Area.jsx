@@ -1,16 +1,12 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
-import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
-import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import "./Area.scss";
-import Card from "../../components/Card/Card";
-import CardSkeleton from "../../components/Card/CardSkeleton";
-import ErrorState from "../../components/ErrorState/ErrorState";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
-import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
+import AreaHeader from "./AreaHeader";
+import AreaStoreShelf from "./AreaStoreShelf";
+import AreaProductsSection from "./AreaProductsSection";
 import {
   fetchAreas,
   fetchCatalog,
@@ -18,7 +14,6 @@ import {
   fetchStores,
 } from "../../api/marketplaceApi";
 import { cachedCountry, detectCountry } from "../../lib/detectCountry";
-import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
 import { groupStoreCategories } from "../../lib/storeCategories";
@@ -35,40 +30,6 @@ const scrollStoreShelf = (scrollerRef, direction) =>
     left: direction * STORE_SCROLL_STEP,
     behavior: "smooth",
   });
-
-const areaStoreCardClassName = (hasLogo) =>
-  hasLogo ? "areaStoreCard" : "areaStoreCard areaStoreCard--no-logo";
-
-const getStoreInitials = (name) => {
-  const words = String(name || "")
-    .trim()
-    .split(/\s+/);
-  const initials = [];
-  let nameParts = 0;
-
-  for (const word of words) {
-    if (word === "&" && nameParts > 0 && nameParts < 2) {
-      initials.push("&");
-      continue;
-    }
-    if (!/[a-z0-9]/i.test(word)) continue;
-    initials.push(word[0]);
-    nameParts += 1;
-    if (nameParts === 2) break;
-  }
-
-  return initials.join("").toUpperCase();
-};
-
-const AreaProductCards = ({ products, storeNameByTenant }) =>
-  products?.map((item, index) => (
-    <Card
-      item={item}
-      storeName={storeNameByTenant[item.tenantSlug]}
-      key={item.id}
-      priority={index < 2}
-    />
-  ));
 
 // Area page: a directory of its stores plus a product feed across them
 // (each card labelled with its store). Filters work like Store.jsx, scoped
@@ -105,9 +66,6 @@ const Area = () => {
     selectedSubCats,
     setSelectedSubCats,
   } = useAreaCategorySelection(slug);
-
-  const scrollStores = (direction) =>
-    scrollStoreShelf(storeScrollerRef, direction);
 
   const { data: areas = [] } = useQuery({
     queryKey: ["areas"],
@@ -194,95 +152,18 @@ const Area = () => {
 
   return (
     <div className="areaPage">
-      <div className="areaPageHeader">
-        <h1 className="areaPageTitle">{area?.name || slug}</h1>
-        <div className="areaPoweredBy">
-          <span className="areaPoweredByLabel">Powered by</span>
-          <img
-            src="/img/newivanalogo.png"
-            alt="ivana"
-            width={103}
-            height={34}
-            decoding="async"
-          />
-        </div>
-      </div>
+      <AreaHeader name={area?.name || slug} />
 
       <div className="areaHero" style={AREA_SCENES[slug]}>
-        <section className="areaStores">
-          <div className="areaSectionHead">
-            {stores?.length > 4 && (
-              <div className="areaStoreNav">
-                <button
-                  type="button"
-                  aria-label="Scroll stores left"
-                  onClick={() => scrollStores(-1)}
-                >
-                  <WestOutlinedIcon fontSize="inherit" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Scroll stores right"
-                  onClick={() => scrollStores(1)}
-                >
-                  <EastOutlinedIcon fontSize="inherit" />
-                </button>
-              </div>
-            )}
-          </div>
-          {buyerCountry === undefined || storesQuery.isPending ? (
-            // Darker skeleton to suit the dark hero.
-            <SkeletonTheme baseColor="#2a1414" highlightColor="#3a1c1c">
-              <div className="areaShelf">
-                <div className="areaShelfLedge" aria-hidden="true" />
-                <div className="areaStoreScroller">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div className="areaStoreCard" key={i}>
-                      <Skeleton circle width={88} height={88} />
-                      <span className="areaStoreCardName">
-                        <Skeleton width={70} height={12} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SkeletonTheme>
-          ) : stores.length === 0 ? (
-            <p className="areaEmpty">No stores here yet. Check back soon.</p>
-          ) : (
-            <div className="areaShelf">
-              <div className="areaShelfLedge" aria-hidden="true" />
-              <div className="areaStoreScroller" ref={storeScrollerRef}>
-                {stores.map((store) => (
-                  <Link
-                    className={areaStoreCardClassName(store.logoUrl)}
-                    to={`/store/${store.tenantSlug}`}
-                    title={store.name}
-                    key={store.id}
-                    viewTransition
-                  >
-                    {store.logoUrl ? (
-                      <img
-                        src={cloudinaryUrl(store.logoUrl, 176)}
-                        alt=""
-                        loading="lazy"
-                        width={88}
-                        height={88}
-                      />
-                    ) : (
-                      <div className="areaStoreCardPlaceholder">
-                        {getStoreInitials(store.name)}
-                      </div>
-                    )}
-                    <span className="areaStoreCardName">
-                      <span>{store.name}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
+        <AreaStoreShelf
+          buyerCountry={buyerCountry}
+          storesQuery={storesQuery}
+          stores={stores}
+          storeScrollerRef={storeScrollerRef}
+          onScrollStores={(direction) =>
+            scrollStoreShelf(storeScrollerRef, direction)
+          }
+        />
       </div>
 
       <CategoryCarousel
@@ -293,71 +174,24 @@ const Area = () => {
         onSelect={setActiveCategoryId}
       />
 
-      <section className="areaProducts">
-        <div className="areaProductsBody">
-          <div className="left">
-            <CatalogFilters
-              categories={visibleCategories}
-              activeCategoryId={activeCategoryId}
-              setActiveCategoryId={setActiveCategoryId}
-              subCategories={subCategories}
-              selectedSubCats={selectedSubCats}
-              setSelectedSubCats={setSelectedSubCats}
-              maxPrice={maxPrice}
-              setMaxPrice={setMaxPrice}
-              sort={sort}
-              setSort={setSort}
-            />
-          </div>
-
-          <div className="right">
-            <h2>Products</h2>
-            {productsError ? (
-              <ErrorState compact message="Please try again in a moment.">
-                <button type="button" onClick={() => productsQuery.refetch()}>
-                  Try again
-                </button>
-              </ErrorState>
-            ) : productsLoading ? (
-              <div className="areaProductGrid">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <CardSkeleton key={i} />
-                ))}
-              </div>
-            ) : products?.length === 0 ? (
-              <p className="areaEmpty">No products match those filters.</p>
-            ) : (
-              <>
-                <div
-                  className={`areaProductGrid${productsUpdating ? " areaProductGridUpdating" : ""}`}
-                  aria-busy={productsUpdating}
-                >
-                  <AreaProductCards
-                    products={products}
-                    storeNameByTenant={storeNameByTenant}
-                  />
-                </div>
-                {!productsUpdating &&
-                  (productsQuery.hasNextPage ||
-                    productsQuery.isFetchNextPageError) && (
-                    <button
-                      type="button"
-                      className="areaProductLoadMore"
-                      onClick={() => productsQuery.fetchNextPage()}
-                      disabled={productsQuery.isFetchingNextPage}
-                    >
-                      {productsQuery.isFetchingNextPage
-                        ? "Loading…"
-                        : productsQuery.isFetchNextPageError
-                          ? "Couldn't load more. Try again"
-                          : "Load more products"}
-                    </button>
-                  )}
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      <AreaProductsSection
+        visibleCategories={visibleCategories}
+        activeCategoryId={activeCategoryId}
+        setActiveCategoryId={setActiveCategoryId}
+        subCategories={subCategories}
+        selectedSubCats={selectedSubCats}
+        setSelectedSubCats={setSelectedSubCats}
+        maxPrice={maxPrice}
+        setMaxPrice={setMaxPrice}
+        sort={sort}
+        setSort={setSort}
+        productsError={productsError}
+        productsQuery={productsQuery}
+        productsLoading={productsLoading}
+        products={products}
+        productsUpdating={productsUpdating}
+        storeNameByTenant={storeNameByTenant}
+      />
     </div>
   );
 };

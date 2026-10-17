@@ -1,8 +1,8 @@
 import React from "react";
 import LegalLayout from "./LegalLayout";
 
-const Terms = () => (
-  <LegalLayout title="Terms of Service" updated="October 5, 2026">
+const termsContent = (
+  <>
     <p className="legalIntro">
       These Terms of Service ("Terms") govern your access to and use of WRHSE.
       The website, mobile app, and any related services (together, the
@@ -192,6 +192,12 @@ const Terms = () => (
         <a href="mailto:main@habixgroup.top">main@habixgroup.top</a>.
       </p>
     </section>
+  </>
+);
+
+const Terms = () => (
+  <LegalLayout title="Terms of Service" updated="October 5, 2026">
+    {termsContent}
   </LegalLayout>
 );
 

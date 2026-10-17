@@ -1,6 +1,20 @@
-// @ts-nocheck
-import React, { useState } from "react";
+import { useState, type ChangeEventHandler } from "react";
 import { groupByArea } from "../../lib/groupByArea";
+import type { MerchantCategory } from "../../api/storeCatalogSchemas";
+import type { StoreAreas } from "./ProductFormFields.types";
+
+interface CategoryPickerProps {
+  categories: MerchantCategory[];
+  areas?: StoreAreas | null;
+  selectedIds: string[];
+  onToggle: ChangeEventHandler<HTMLInputElement>;
+}
+
+interface CategoryGroup {
+  key: string | number | undefined;
+  label: string | undefined;
+  items: MerchantCategory[];
+}
 
 // Category checkboxes for the product form. Multi-area stores get a toggle
 // per area, since a category's area decides which area page the product
@@ -14,13 +28,13 @@ export default function CategoryPicker({
   areas,
   selectedIds,
   onToggle,
-}) {
-  const [activeKey, setActiveKey] = useState(null);
+}: CategoryPickerProps) {
+  const [activeKey, setActiveKey] = useState<string | number | undefined>();
   const groups = groupByArea(categories, areas)?.filter(
     (g) => g.items.length > 0,
-  );
+  ) as CategoryGroup[] | null | undefined;
 
-  const checkbox = (c) => (
+  const checkbox = (c: MerchantCategory) => (
     <label className="checkboxItem" key={c.id}>
       <input
         type="checkbox"
@@ -36,8 +50,9 @@ export default function CategoryPicker({
     return <div className="checkboxList">{categories.map(checkbox)}</div>;
   }
 
-  const tickedIn = (group) =>
-    group.items.filter((c) => selectedIds.includes(String(c.id))).length;
+  const tickedIn = (group: CategoryGroup) =>
+    group.items.filter((category) => selectedIds.includes(String(category.id)))
+      .length;
   // Until the merchant picks one: where the product already has a category
   // (editing an existing product), else the first area.
   const active =

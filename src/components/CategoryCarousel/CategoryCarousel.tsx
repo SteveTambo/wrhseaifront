@@ -1,11 +1,50 @@
-// @ts-nocheck
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import Skeleton from "react-loading-skeleton";
 import "./CategoryCarousel.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { generatedCategoryArtwork } from "./categoryArtwork";
+import type { CategoryArtwork } from "./categoryArtwork";
+
+type CategoryId = string | number;
+
+interface CarouselCategory {
+  id: CategoryId;
+  title?: string | null;
+  img?: string | null;
+  isPlaceholder?: false;
+  [key: string]: unknown;
+}
+
+interface PlaceholderCategory {
+  id: string;
+  title: string;
+  isPlaceholder: true;
+}
+
+type DisplayCategory = CarouselCategory | PlaceholderCategory;
+
+interface CategoryCarouselProps {
+  categories?: CarouselCategory[];
+  activeId: CategoryId | null;
+  onSelect: (id: CategoryId | null) => void;
+  onAddCategory?: () => void;
+  variant?: "store" | "area";
+  canAddCategory?: boolean;
+  loading?: boolean;
+}
+
+interface CategoryTileProps {
+  item: DisplayCategory;
+  artwork?: CategoryArtwork;
+  isPlaceholder: boolean;
+  isAddPlaceholder: boolean;
+  prioritizeImage: boolean;
+  activeId: CategoryId | null;
+  onSelect: (id: CategoryId | null) => void;
+  onAddCategory?: () => void;
+}
 
 // Scrolling strip of category tiles above a product list, shared by Store
 // and Area. Tiles toggle a filter; "All" comes first to clear it.
@@ -16,20 +55,20 @@ const ALL_CATEGORY_ARTWORK = "/img/category-muse-11.webp";
 const COMING_SOON_ARTWORK = "/img/category-muse-12.webp";
 
 function assignCategoryArtwork(
-  carouselCategories,
-  displayCategories,
-  showAddPlaceholder,
+  carouselCategories: CarouselCategory[],
+  displayCategories: DisplayCategory[],
+  showAddPlaceholder: boolean,
 ) {
-  const usedArtworkNumbers = new Set();
-  const usedImageSources = new Set([ALL_CATEGORY_ARTWORK]);
-  const artworkByCategory = new Map();
-  const artworkByPlaceholder = new Map();
+  const usedArtworkNumbers = new Set<number>();
+  const usedImageSources = new Set<string>([ALL_CATEGORY_ARTWORK]);
+  const artworkByCategory = new Map<CarouselCategory, CategoryArtwork>();
+  const artworkByPlaceholder = new Map<DisplayCategory, CategoryArtwork>();
 
   carouselCategories.forEach((item, categoryPosition) => {
     const sourceKey = item.img ? String(item.img).trim().toLowerCase() : null;
     const source = item.img ? cloudinaryUrl(item.img, 320) : null;
 
-    if (source && !usedImageSources.has(sourceKey)) {
+    if (source && sourceKey && !usedImageSources.has(sourceKey)) {
       usedImageSources.add(sourceKey);
       const generatedArtworkMatch = sourceKey.match(
         /category-muse-(\d{2})\.webp$/,
@@ -81,7 +120,7 @@ function CategoryTile({
   activeId,
   onSelect,
   onAddCategory,
-}) {
+}: CategoryTileProps) {
   if (isPlaceholder) {
     return (
       <button
@@ -94,7 +133,7 @@ function CategoryTile({
         }`}
         onClick={isAddPlaceholder ? onAddCategory : undefined}
         disabled={!isAddPlaceholder}
-        aria-label={item.title}
+        aria-label={item.title ?? "Category"}
       >
         {!isAddPlaceholder && (
           <img
@@ -141,7 +180,7 @@ function CategoryTile({
         fetchPriority={prioritizeImage ? "high" : "auto"}
         decoding="async"
       />
-      {!item.img && (
+      {(!("img" in item) || !item.img) && (
         <span className="categoryTileBrand" aria-hidden="true">
           WRHSE
         </span>
@@ -151,7 +190,17 @@ function CategoryTile({
   );
 }
 
-function CategoryMoreDialog({ categories, activeId, onSelect, onClose }) {
+function CategoryMoreDialog({
+  categories,
+  activeId,
+  onSelect,
+  onClose,
+}: {
+  categories: CarouselCategory[];
+  activeId: CategoryId | null;
+  onSelect: (id: CategoryId | null) => void;
+  onClose: () => void;
+}) {
   return (
     <div className="categoryMoreBackdrop">
       <section
@@ -201,8 +250,8 @@ const CategoryCarousel = ({
   // True while the categories are still being fetched, so the strip shows
   // placeholders instead of tiles that claim there are none ("Coming Soon").
   loading = false,
-}) => {
-  const scrollerRef = useRef(null);
+}: CategoryCarouselProps) => {
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [showMoreCategories, setShowMoreCategories] = useState(false);
   const visibleCategories = categories || [];
   const carouselCategories = visibleCategories.slice(0, MAX_CATEGORY_TILES);
@@ -213,7 +262,7 @@ const CategoryCarousel = ({
   );
   const isAreaVariant = variant === "area";
   const showAddPlaceholder = !isAreaVariant && canAddCategory;
-  const displayCategories = [
+  const displayCategories: DisplayCategory[] = [
     ...carouselCategories,
     ...Array.from(
       { length: Math.max(0, maxFilledSlots - carouselCategories.length) },
@@ -222,7 +271,7 @@ const CategoryCarousel = ({
           ? `area-category-placeholder-${index}`
           : `add-category-placeholder-${index}`,
         title: showAddPlaceholder ? "Add Category" : "Coming Soon",
-        isPlaceholder: true,
+        isPlaceholder: true as const,
       }),
     ),
   ];
@@ -232,7 +281,7 @@ const CategoryCarousel = ({
     showAddPlaceholder,
   );
 
-  const scroll = (direction) => {
+  const scroll = (direction: -1 | 1) => {
     scrollerRef.current?.scrollBy({
       left: direction * CATEGORY_SCROLL_STEP,
       behavior: "smooth",
@@ -292,11 +341,11 @@ const CategoryCarousel = ({
                 key={item.id}
                 item={item}
                 artwork={
-                  item.isPlaceholder
+                  item.isPlaceholder === true
                     ? artworkByPlaceholder.get(item)
                     : artworkByCategory.get(item)
                 }
-                isPlaceholder={item.isPlaceholder}
+                isPlaceholder={item.isPlaceholder === true}
                 isAddPlaceholder={showAddPlaceholder}
                 prioritizeImage={index === 0}
                 activeId={activeId}

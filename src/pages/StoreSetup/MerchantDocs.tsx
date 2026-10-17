@@ -278,7 +278,11 @@ export function MerchantDocsContent() {
           {area.id === "agents" ? (
             <MerchantAgentDocsGuide
               platform={
-                activeTopic.id === "claude-code" ? "claude-code" : "codex"
+                activeTopic.id === "claude-code"
+                  ? "claude-code"
+                  : activeTopic.id === "github-copilot"
+                    ? "github-copilot"
+                    : "codex"
               }
             />
           ) : (

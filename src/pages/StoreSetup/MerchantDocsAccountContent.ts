@@ -329,5 +329,12 @@ export const MERCHANT_DOCS_AGENTS: MerchantDocsArea = {
       "Connect Claude Code to your merchant catalog using its remote HTTP MCP support.",
       [],
     ),
+    topic(
+      "github-copilot",
+      "GitHub Copilot",
+      "Connect GitHub Copilot to WRHSE",
+      "Connect GitHub Copilot Chat in VS Code to your WRHSE merchant tools with a scoped agent key.",
+      [],
+    ),
   ],
 };

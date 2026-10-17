@@ -68,4 +68,15 @@ describe("MerchantAgentAccessTab", () => {
       screen.getByText(/products, drafts, orders and tickets/i),
     ).toBeInTheDocument();
   });
+
+  it("offers separate store profile and category permissions", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+
+    expect(
+      await screen.findByLabelText(/Manage categories/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Edit store profile/)).toBeInTheDocument();
+    expect(screen.getByText(/logo or banner image URLs/i)).toBeInTheDocument();
+  });
 });

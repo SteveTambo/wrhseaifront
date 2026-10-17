@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-type AgentPlatform = "codex" | "claude-code";
+type AgentPlatform = "codex" | "claude-code" | "github-copilot";
 
 const CODEX_COMMAND = `codex mcp add wrhse --url "https://api.wrhse.top/mcp" --bearer-token-env-var WRHSE_AGENT_KEY\ncodex mcp list`;
 
@@ -14,6 +14,26 @@ const CLAUDE_CONFIG = `{
       "url": "https://api.wrhse.top/mcp",
       "headers": {
         "Authorization": "Bearer \${WRHSE_AGENT_KEY}"
+      }
+    }
+  }
+}`;
+
+const COPILOT_CONFIG = `{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "wrhse-agent-key",
+      "description": "WRHSE agent key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "wrhse": {
+      "type": "http",
+      "url": "https://api.wrhse.top/mcp",
+      "headers": {
+        "Authorization": "Bearer \${input:wrhse-agent-key}"
       }
     }
   }
@@ -77,10 +97,11 @@ function SharedAgentSetup() {
         </div>
         <div className="merchantDocsAgentPermissionNote">
           <strong>Choose only the access you need.</strong> Read store data
-          includes areas, categories, products, drafts, orders, and tickets.
-          Create and edit drafts lets an agent prepare products or events for
-          review. Publishing is a separate permission; leave it off while
-          testing.
+          includes areas, categories, products, drafts, orders, tickets, and
+          your current store profile. Draft editing, category management, store
+          profile edits, and publishing are separate permissions. Image fields
+          accept image URLs; upload the image through WRHSE's existing uploader
+          first, then give the URL to the agent.
         </div>
       </div>
     </section>
@@ -200,6 +221,61 @@ function ClaudeCodeSetup() {
   );
 }
 
+function GitHubCopilotSetup() {
+  return (
+    <>
+      <section
+        className="merchantDocsAgentInstructions"
+        aria-labelledby="copilot-setup-title"
+      >
+        <div className="merchantDocsAgentSectionHeading">
+          <span>02</span>
+          <div>
+            <span className="merchantDocsAgentKicker">
+              GITHUB COPILOT IN VS CODE
+            </span>
+            <h3 id="copilot-setup-title">Connect through MCP</h3>
+          </div>
+        </div>
+        <p>
+          In VS Code, create <code>.vscode/mcp.json</code> in your project and
+          paste the configuration below. When prompted, enter your WRHSE agent
+          key. VS Code stores the secret input securely instead of putting the
+          key in the file.
+        </p>
+        <CodeSnippet label=".vscode/mcp.json" code={COPILOT_CONFIG} />
+        <p className="merchantDocsAgentRestart">
+          Open Copilot Chat, switch to <strong>Agent</strong> mode, and select
+          the tools icon to verify that WRHSE tools are available. If you use
+          Copilot Business or Enterprise, your organization administrator may
+          need to enable MCP servers in Copilot policy.
+        </p>
+        <a
+          className="merchantDocsAgentReference"
+          href="https://docs.github.com/en/copilot/how-tos/copilot-in-the-ide/customize-copilot/extend-copilot-with-tools-and-context/extend-copilot-chat-with-mcp"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub Copilot MCP documentation <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+      <div className="merchantDocsAgentVerify">
+        <span className="merchantDocsAgentVerifyMark" aria-hidden="true">
+          ✓
+        </span>
+        <div>
+          <strong>Check the connection</strong>
+          <p>
+            In Copilot Chat Agent mode, ask:{" "}
+            <em>“List my WRHSE store areas.”</em>
+            Review the tool call before allowing it.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function MerchantAgentDocsGuide({
   platform,
 }: {
@@ -208,7 +284,13 @@ export default function MerchantAgentDocsGuide({
   return (
     <div className="merchantDocsAgentGuide">
       <SharedAgentSetup />
-      {platform === "codex" ? <CodexSetup /> : <ClaudeCodeSetup />}
+      {platform === "codex" ? (
+        <CodexSetup />
+      ) : platform === "claude-code" ? (
+        <ClaudeCodeSetup />
+      ) : (
+        <GitHubCopilotSetup />
+      )}
       <aside className="merchantDocsAgentSafety" role="note">
         <strong>Keep your key safe.</strong> Never paste it into an AI prompt or
         commit it to a repository. If it is exposed, revoke it from{" "}

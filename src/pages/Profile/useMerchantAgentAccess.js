@@ -26,6 +26,18 @@ export const scopeOptions = [
     title: "Publish drafts",
     description: "Allow this agent to make drafts visible in your store.",
   },
+  {
+    id: "catalog:manage",
+    title: "Manage categories",
+    description:
+      "Create and edit categories and sub-categories, including category image URLs and their links.",
+  },
+  {
+    id: "store:write",
+    title: "Edit store profile",
+    description:
+      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
+  },
 ];
 
 export function getAgentErrorMessage(/** @type {any} */ error) {

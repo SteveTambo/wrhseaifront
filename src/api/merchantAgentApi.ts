@@ -1,7 +1,11 @@
 import { http } from "./httpClient";
 
 export type MerchantAgentScope =
-  "catalog:read" | "catalog:write" | "catalog:publish";
+  | "catalog:read"
+  | "catalog:write"
+  | "catalog:publish"
+  | "catalog:manage"
+  | "store:write";
 
 export interface MerchantAgentKey {
   id: string;

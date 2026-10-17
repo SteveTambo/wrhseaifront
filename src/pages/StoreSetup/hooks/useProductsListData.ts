@@ -1,14 +1,18 @@
-// @ts-nocheck
 import { useQuery } from "@tanstack/react-query";
-import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import { fetchTeamMembers } from "../../../api/accountApi";
 import {
   fetchMyProducts,
   fetchSharedProducts,
   fetchProductsSharedByMe,
 } from "../../../api/storeApi";
+import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 
 export const PRODUCTS_PAGE_SIZE = 30;
+
+type TeamMemberAliases = {
+  memberUserId?: string | null;
+  name?: string | null;
+};
 
 export function useProductsListData(search = "") {
   return useQuery({
@@ -30,11 +34,21 @@ export function useProductsListData(search = "") {
         teamResult.status === "fulfilled" ? (teamResult.value ?? []) : []
       )
         .filter(Boolean)
-        .map((member) => ({
-          ...member,
-          userId: member.userId ?? member.id ?? member.memberUserId ?? "",
-          username: member.username ?? member.name ?? "Unknown team member",
-        }))
+        .map((member) => {
+          const legacyMember = member as typeof member & TeamMemberAliases;
+          return {
+            ...member,
+            userId:
+              legacyMember.userId ??
+              legacyMember.id ??
+              legacyMember.memberUserId ??
+              "",
+            username:
+              legacyMember.username ??
+              legacyMember.name ??
+              "Unknown team member",
+          };
+        })
         .filter((member) => member.userId);
       return {
         products:

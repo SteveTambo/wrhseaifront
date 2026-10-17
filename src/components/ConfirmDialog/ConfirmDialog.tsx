@@ -1,10 +1,22 @@
-// @ts-nocheck
-import React from "react";
+import type { ReactNode } from "react";
 import CircularProgress from "@mui/material/CircularProgress";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import "./ConfirmDialog.scss";
 
-const ConfirmDialog = ({
+interface ConfirmDialogProps {
+  open: boolean;
+  title: string;
+  message?: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  confirmColor?: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+  children?: ReactNode;
+}
+
+export default function ConfirmDialog({
   open,
   title,
   message,
@@ -15,9 +27,8 @@ const ConfirmDialog = ({
   onConfirm,
   onClose,
   children = null,
-}) => {
+}: ConfirmDialogProps) {
   // Android back closes the dialog, except while `busy`.
-
   if (!open) return null;
 
   // A mid-request backdrop click or Escape shouldn't dismiss the dialog
@@ -58,6 +69,4 @@ const ConfirmDialog = ({
       </div>
     </SharedDialog>
   );
-};
-
-export default ConfirmDialog;
+}

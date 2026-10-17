@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useQuery } from "@tanstack/react-query";
 import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import {
@@ -15,7 +14,7 @@ export function useSavedStoreSession() {
   });
 }
 
-export function useOnboardingData(tenantSlug) {
+export function useOnboardingData(tenantSlug: string | undefined) {
   return useQuery({
     queryKey: useAccountQueryKey(["store-onboarding", tenantSlug]),
     queryFn: async () => {

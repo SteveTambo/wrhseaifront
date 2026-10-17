@@ -1,11 +1,30 @@
 # Large-component refactor
 
-Status: workstreams 1–7 are implemented. Workstream 6's remaining oversized
-production modules have been split into focused components and helpers.
-Workstream 7's accessibility fixes, automated axe checks and browser mobile
-zoom check are complete; Safari and installed-PWA behavior still needs a real
-iPhone. Workstream 8 still has required items.
-Optional platform and product work is recorded in the deferred list below.
+## Paused checkpoint (2026-10-17)
+
+The refactor is paused at the user's request and should resume from this
+checkpoint. Workstreams 1–4 and 7 are implemented; workstream 5 still has 161
+unchecked TypeScript files, workstream 6 has 34 production complexity entries
+above the 150-line target, and workstream 8 is unfinished. The immediate next
+refactor task is the remaining workstream 6 complexity cleanup (the Profile
+component was inspected but not changed). Real iPhone Safari/PWA verification
+and GitHub Actions remain external blockers; optional process/product items are
+listed in the deferred section below. Most recent local verification passed 14
+workflow gates, all 1,398 unit tests, and all 29 Chromium E2E tests. This does
+not verify hosted CI or iOS Safari. Preserve the uncommitted TypeScript and
+complexity work in the shared working tree when resuming.
+
+Status (2026-10-17): the implementation for workstreams 1–4 and 7 is in place,
+and the shared fee-dialog and payment-hook extractions from workstreams 2–3 are
+present. The full plan is **not complete**. Workstream 5 remains open: the
+typecheck baseline has 161 entries. Workstream 6 remains open: the file-size
+baseline contains only tests, but the complexity baseline still has 34
+non-test entries. Workstream 7's code changes and automated axe/mobile zoom
+checks are complete; Safari and installed-PWA behavior still needs a real
+iPhone. Workstream 8 has not been completed. GitHub Actions also remains
+unverified because the repository billing block prevents hosted jobs from
+starting. Optional platform and product work is recorded in the deferred list
+below.
 
 ## Result
 
@@ -90,7 +109,7 @@ typecheck and lint pass; the file-size, complexity and type-suppression
 baselines each shrank by three entries. Workstream 6 remains in progress; the
 remaining oversized files are listed in `file-size-baseline.json`.
 
-Workstreams 6–7 completion update (Oct 16): the remaining oversized production
+Workstreams 6–7 progress update (Oct 16): the remaining oversized production
 modules were decomposed: Store Map, product catalog fields, donation steps,
 Profile and team panels, store setup gates, IVANA content, themed card art and
 EVM payment recovery. The no-key Store Setup path is covered by its journey
@@ -98,10 +117,13 @@ test. Public EVM type and progress-stage exports remain compatible. The
 11-file size baseline now contains only intentionally cohesive oversized test
 suites; the production modules are no longer in it. Focused extraction tests
 pass (54 tests), and the mobile assistant focus/zoom Playwright case passes.
-Full lint, typecheck, style lint, file-size, complexity, type-suppression and
-security-header checks pass. The complete unit suite passes: 1,380 tests across
-205 files. The accessibility Playwright batch passes all 10 tests, including
-the assistant mobile focus/zoom test; reduced-motion mode makes the axe scan
+This completes the file-size part of workstream 6, but not its complexity
+acceptance: the tracked complexity baseline still contains production functions
+over 150 lines. Full lint, typecheck, style lint, file-size, complexity,
+type-suppression and security-header checks pass against their current
+shrink-only baselines. The complete unit suite passes: 1,380 tests across 205
+files. The accessibility Playwright batch passes all 10 tests, including the
+assistant mobile focus/zoom test; reduced-motion mode makes the axe scan
 evaluate settled page colors instead of reveal-transition frames.
 
 Payment and coverage continuation (Oct 16): publication and advertising fees
@@ -119,6 +141,57 @@ CI browser verification (Oct 16): the full 29-test Playwright suite passes in
 CI mode. The area-heading assertion now reflects its current 30px computed
 mobile size. Store-editor checks wait for the lazy editor and category panels
 to finish their first cold-server load before asserting visible content.
+
+Local CI verification (Oct 17): all 14 workflow gates passed, including 1,393
+unit tests across 208 files, coverage (84.3% statements, 77.31% branches,
+82.77% functions, 86.26% lines), both production builds, all 29 Playwright
+tests and `audit:ci`. This run used Node 24.11.1; the hosted workflow specifies
+Node 22, so it does not replace a Node 22 or GitHub Actions run. The working
+tree was clean at `938bfb6` (`main` matched `origin/main`).
+
+Workstream 5 progress (Oct 17): `useStoreSetupData.js` is now the strictly
+typed `useStoreSetupData.ts`; its unused `@ts-nocheck` baseline entry was
+removed. Three focused tests cover saved-session loading, onboarding profile
+and category loading, and the missing-tenant disabled state. Typecheck, focused
+tests, lint, suppression and file-size checks pass. The typecheck baseline is
+now 172 entries after also converting the product-form reference/product hooks,
+orders query hook, product-list query hook, and category entity draft hook to
+TypeScript. The existing product-form, product-list, order-list, store-profile
+and area/category tests pass (69 focused tests in that grouped run). Full lint, typecheck,
+suppression and complexity checks pass. The full coverage run passes all 1,396
+tests across 209 files at 84.35% statements, 77.33% branches, 82.89% functions
+and 86.31% lines; the rest of the conversion list remains open.
+
+Workstream 5 progress (Oct 17, continued): strict TypeScript replaced
+`@ts-nocheck` in the contact and report API wrappers, donation dialog, legal
+layout, manifest hook, merchant route prefetcher, JSON-LD hook, and assistant
+API. Assistant reply/context types now come from the API contract instead of
+casts in the widget. ErrorBoundary is also strictly typed. Their existing
+focused suites pass (88 tests across the API, assistant, donation, legal,
+manifest, safety-net and product checks); typecheck, lint, file-size and
+complexity gates pass. The typecheck suppression baseline is 163 files. The
+shared fee-dialog characterization suites also pass (32 tests); these and the
+payment-hook consolidations are already present on main.
+
+Workstreams 5–6 progress (Oct 17, continued): the Contact page now has a typed
+form contract and a separate fields component. Its five behavior tests and the
+typecheck pass; this removes its legacy unchecked-file entry and its 154-line
+component warning. The complexity baseline is down to 60 warnings, including
+34 production functions over the 150-line limit.
+
+Workstream 5 progress (Oct 17, continued): `useDocumentMeta` and the shared
+`ConfirmDialog` are now strict TypeScript. Two new confirmation-dialog tests
+cover the closed and busy states; the existing Contact and safety-net suites
+also pass. The unchecked-file baseline is now 161 entries.
+
+Current local CI verification (Oct 17): lint, style lint, typecheck, unchecked
+source guard, file-size and complexity guards, security-header check, Prettier
+on the changed files, client and SSR builds, bundle-size guard, and dependency
+audit all pass. Coverage passes all 1,398 tests across 210 files (84.34%
+statements, 77.33% branches, 82.86% functions, 86.31% lines). The full 29-test
+Chromium E2E suite passes, including Contact accessibility and checkout flows.
+This does not replace GitHub Actions, which remains blocked by the repository
+billing state, or iPhone Safari/installed-PWA verification.
 
 ## Follow-up status
 
@@ -173,11 +246,17 @@ are complete, unless product or operations needs bring one forward sooner.
 
 ### Still required
 
+- Workstream 5: reduce the typecheck baseline from its current 161 entries;
+  the plan's completion criterion is an empty baseline or explicit conversion
+  tickets for every remaining entry.
+- Workstream 6: remove the remaining 34 production entries from
+  `complexity-baseline.json` so production functions meet the 150-line limit.
 - Run the assistant focus and pinch-zoom check in Safari and the installed PWA
   on a real iPhone. The Chromium mobile viewport check passes, but it cannot
   verify iOS Safari or installed-PWA behavior.
-- Workstream 6's file-size baseline now contains only existing long test files;
-  those suites were kept cohesive while production sources were split. The
-  guard still prevents those suites from growing. Current baseline:
-  `file-size-baseline.json`.
-- GitHub Actions remains unverified because of the repository billing block.
+- The file-size guard still prevents the 11 intentionally cohesive test suites
+  in the root `file-size-baseline.json` from growing; no production file
+  remains in that baseline.
+- Workstream 8 platform/process tasks remain unfinished or intentionally
+  deferred as listed above. GitHub Actions cannot be verified until its
+  external billing block is resolved.

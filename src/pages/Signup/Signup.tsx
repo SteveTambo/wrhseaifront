@@ -291,7 +291,7 @@ const Signup = () => {
   return (
     <Box className="authPage">
       <Box className="authCard">
-        <Typography variant="h5" gutterBottom>
+        <Typography variant="h5" className="authPageTitle" gutterBottom>
           Create your account
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>

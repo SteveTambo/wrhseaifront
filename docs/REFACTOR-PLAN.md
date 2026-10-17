@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 99 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 98 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -323,6 +323,10 @@ the API's validated advertising and submission types and handles unknown API
 errors through the shared error helper. Typecheck passes; the unchecked-file
 baseline is now 99.
 
+Workstream 5 progress (Oct 18, continued): the advertising submission history
+uses typed submission, photo, payment, and badge contracts. Typecheck passes;
+the unchecked-file baseline is now 98.
+
 ## Follow-up status
 
 ### Deferred by user direction
@@ -420,7 +424,7 @@ The no-blur navbar and Workstream 6 refactor are pushed to `main` at
 
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 99 entries;
+- Workstream 5: reduce the typecheck baseline from its current 98 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

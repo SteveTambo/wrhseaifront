@@ -70,7 +70,12 @@ export function AccountSettingsTab(props) {
 
       <Divider sx={{ my: 3 }} />
 
-      <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
+      <Typography
+        variant="h6"
+        className="profileUndergroundHeading"
+        gutterBottom
+        sx={{ fontSize: "1rem" }}
+      >
         Change password
       </Typography>
 
@@ -132,7 +137,12 @@ export function AccountSettingsTab(props) {
 
       <Divider sx={{ my: 3 }} />
 
-      <Typography variant="h6" gutterBottom sx={{ fontSize: "1rem" }}>
+      <Typography
+        variant="h6"
+        className="profileUndergroundHeading"
+        gutterBottom
+        sx={{ fontSize: "1rem" }}
+      >
         Delete account
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>

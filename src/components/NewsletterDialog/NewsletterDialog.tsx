@@ -1,19 +1,13 @@
-// @ts-nocheck
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@mui/material";
-import {
-  newsletterDismissed,
-  saveNewsletterState,
-  subscribeNewsletter,
-} from "../../api/newsletterApi";
-import { requireEmail } from "../../lib/formValidation";
+import { saveNewsletterState } from "../../api/newsletterApi";
+import { useNewsletterInvitation } from "./useNewsletterInvitation";
+import { useNewsletterSubmit } from "./useNewsletterSubmit";
 import "./NewsletterDialog.scss";
 
-const DELAY = 20000;
 // Must match MAILING_LIST_REWARD_POINTS in wrhseapi's lib/newsletter.ts.
 const REWARD_POINTS = 50;
-const SESSION_KEY = "wrhse.newsletter.shown";
 
 export default function NewsletterDialog() {
   const { pathname } = useLocation();
@@ -21,58 +15,11 @@ export default function NewsletterDialog() {
     pathname === "/" || /^\/(area|store|product)\//.test(pathname);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [interests, setInterests] = useState([]);
+  const [interests, setInterests] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  const shown = useRef(false);
-
-  useEffect(() => {
-    if (!eligible || shown.current) return;
-    if (newsletterDismissed()) return;
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-    } catch {
-      /* Optional storage. */
-    }
-    // Count only visible browsing time. Navigation to a non-shopping page resets it.
-    let remaining = DELAY;
-    let started = 0;
-    let timer;
-    const show = () => {
-      // The footer form or another tab may have settled it during the countdown.
-      if (newsletterDismissed()) return;
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) {
-        remaining = 1000;
-        resume();
-        return;
-      }
-      shown.current = true;
-      try {
-        sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        /* Optional storage. */
-      }
-      setOpen(true);
-    };
-    const resume = () => {
-      if (document.hidden) return;
-      started = Date.now();
-      timer = window.setTimeout(show, remaining);
-    };
-    const visibility = () => {
-      window.clearTimeout(timer);
-      if (document.hidden)
-        remaining = Math.max(0, remaining - (Date.now() - started));
-      else resume();
-    };
-    resume();
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, [eligible]);
+  useNewsletterInvitation(eligible, setOpen);
 
   const close = () => {
     if (!sent) saveNewsletterState({ dismissedAt: Date.now() });
@@ -86,28 +33,14 @@ export default function NewsletterDialog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eligible]);
 
-  const submit = async (event) => {
-    event.preventDefault();
-    if (sending) return;
-    const address = email.trim();
-    if (!requireEmail([["Email", address, "newsletter-email"]], 0)) return;
-    setSending(true);
-    setError("");
-    try {
-      await subscribeNewsletter({
-        email: address,
-        interests,
-      });
-      setSent(true);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          "Could not send your signup. Please try again.",
-      );
-    } finally {
-      setSending(false);
-    }
-  };
+  const submit = useNewsletterSubmit({
+    email,
+    interests,
+    sending,
+    setSending,
+    setSent,
+    setError,
+  });
 
   if (!open) return null;
 

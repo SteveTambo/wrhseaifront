@@ -13,14 +13,27 @@ current migration covers navigation and the login/signup journey; expand it
 screen by screen before offering a locale selector.
 
 `npm run lighthouse:ci` builds and serves the production client locally, then
-audits the home, cinema area, login, and signup routes with Lighthouse CI.
-It uses a local empty-catalog API stub so the audit does not depend on live API
-CORS settings or mutate production data. Reports are written to the ignored
-`.lighthouseci/` directory. The config uses warning thresholds for
-performance, SEO, best practices, LCP, and CLS while accessibility has an
-initial 0.9 error threshold. Tighten budgets after reviewing repeatable local
-results; do not use a Lighthouse score as a replacement for the existing
-behavior and accessibility tests.
+audits home, cinema, login, signup, and a fixture-backed public product route
+in desktop and mobile profiles, once per route/profile. A Playwright preflight
+checks each route's visible content marker before Lighthouse runs and reports
+the route/profile if the page is blank, redirected, or shows unexpected
+content. The local API stub serves only the cinema area, sample product, its
+public store, and empty reviews; it uses no account or live catalog data and
+does not mutate production data. Reports are written to the ignored
+`.lighthouseci/` directory with route and profile in each filename and are
+uploaded by CI. Accessibility has an initial 0.9 blocking threshold.
+Performance, SEO, best practices, LCP (4 seconds), and CLS (0.25) are warnings
+until repeatable CI runs establish stable budgets. Do not use Lighthouse scores
+as a replacement for the existing behavior and accessibility tests.
+
+Browser routes load page modules on demand; the server route table keeps its
+eager imports so server-rendered pages remain complete. The first area category
+artwork and store logo are eager, while later carousel and shelf images remain
+lazy; the product hero is eager, high-priority, and responsive. A fresh local
+comparison reduced initial script transfer by about 42 KB on home and 53 KB on
+login, but LCP still ranges from roughly 4.4 to 6.2 seconds and varies between
+runs. Keep performance gates and route coverage unchanged until repeated CI
+results establish stable improvements.
 
 ## Checkout and payment flows
 

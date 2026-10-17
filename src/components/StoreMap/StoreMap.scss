@@ -168,34 +168,106 @@
   padding: 11px 0 14px;
 }
 
-.storeMapAreaFilter {
-  min-width: min(210px, 100%) !important;
+.storeMapFilterCard {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px 11px;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--store-map-accent) 13%, var(--color-border));
+  border-radius: 16px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--store-map-accent-soft) 80%, var(--color-paper)),
+    var(--color-paper) 68%
+  );
+  box-shadow: 0 5px 15px
+    color-mix(in srgb, var(--store-map-accent-deep) 6%, transparent);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 
-  .MuiOutlinedInput-root {
-    min-height: 48px;
-    overflow: hidden;
-    border-radius: 16px;
-    background: color-mix(
+  &::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(
+      180deg,
+      var(--store-map-accent),
+      color-mix(in srgb, var(--store-map-accent) 22%, var(--color-paper))
+    );
+    content: "";
+  }
+
+  &:focus-within {
+    transform: translateY(-1px);
+    border-color: color-mix(
       in srgb,
-      var(--store-map-accent-soft) 24%,
-      var(--color-paper)
+      var(--store-map-accent) 48%,
+      var(--color-border)
     );
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--color-paper) 92%, transparent),
-      0 4px 14px
-        color-mix(in srgb, var(--store-map-accent-deep) 7%, transparent);
+      0 0 0 3px color-mix(in srgb, var(--store-map-accent) 9%, transparent),
+      0 9px 22px
+        color-mix(in srgb, var(--store-map-accent-deep) 9%, transparent);
+  }
+}
+
+.storeMapFilterHeading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+
+  > svg {
+    flex: 0 0 auto;
+    color: var(--store-map-accent-deep);
+    font-size: 15px;
+  }
+}
+
+.storeMapFilterHint {
+  margin-left: auto;
+  color: color-mix(
+    in srgb,
+    var(--store-map-accent-deep) 62%,
+    var(--color-ink-muted)
+  );
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.storeMapAreaFilter {
+  min-width: min(210px, 100%) !important;
+  gap: 6px;
+
+  .MuiOutlinedInput-root {
+    min-height: 42px;
+    overflow: hidden;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--color-paper) 86%, transparent);
     transition:
       box-shadow 180ms ease,
       transform 180ms ease;
 
     .MuiSelect-select {
-      min-height: 48px;
+      min-height: 42px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      padding: 15px 38px 5px 14px;
+      padding: 8px 38px 8px 13px;
       font-size: 13px !important;
-      font-weight: 650;
+      font-weight: 700;
       color: var(--color-ink);
 
       @media (max-width: 768px) {
@@ -240,26 +312,8 @@
         var(--store-map-accent) 15%,
         var(--color-border)
       );
-      border-radius: 16px;
+      border-radius: 11px;
       transition: border-color 160ms ease;
-    }
-  }
-
-  .MuiInputLabel-root {
-    color: var(--color-ink-muted);
-    font-size: 12px;
-    transform: translate(15px, 14px) scale(1);
-    transform-origin: top left;
-    transition:
-      color 160ms ease,
-      transform 160ms ease;
-
-    &.MuiInputLabel-shrink {
-      transform: translate(13px, -6px) scale(0.75);
-      padding: 0 5px;
-      background: var(--color-paper);
-      color: var(--store-map-accent-deep);
-      font-weight: 700;
     }
   }
 }
@@ -305,15 +359,34 @@
 }
 
 .storeMapCountryFilter {
+  gap: 6px;
+
   .MuiOutlinedInput-root {
-    padding-left: 12px;
+    min-height: 42px;
+    padding-left: 9px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--color-paper) 86%, transparent);
+
+    .MuiOutlinedInput-notchedOutline {
+      border-color: color-mix(
+        in srgb,
+        var(--store-map-accent) 15%,
+        var(--color-border)
+      );
+      border-radius: 11px;
+    }
+
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-width: 1px;
+      border-color: var(--store-map-accent);
+    }
   }
 
   .MuiAutocomplete-inputRoot .MuiAutocomplete-input {
     min-width: 0;
-    padding: 12px 4px !important;
+    padding: 8px 4px !important;
     font-size: 13px !important;
-    font-weight: 650;
+    font-weight: 700;
 
     @media (max-width: 768px) {
       font-size: 16px !important;
@@ -332,7 +405,10 @@
       var(--store-map-accent-soft) 60%,
       var(--color-paper)
     );
-    font-size: 16px;
+    color: var(--store-map-accent-deep);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.025em;
     line-height: 1;
   }
 
@@ -411,7 +487,10 @@
       var(--store-map-accent-soft) 60%,
       var(--color-paper)
     );
-    font-size: 16px;
+    color: var(--store-map-accent-deep);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.025em;
     line-height: 1;
   }
 }
@@ -1390,7 +1469,7 @@
 
   .storeMapAreaFilter .MuiOutlinedInput-root {
     .MuiSelect-select {
-      padding: 15px 28px 5px 12px;
+      padding: 8px 28px 8px 12px;
     }
 
     .MuiSelect-icon {

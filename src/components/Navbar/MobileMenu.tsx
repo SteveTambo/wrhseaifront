@@ -66,7 +66,9 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
         {...inertProps}
       >
         <div className="mobileMenuGroup">
-          <span className="mobileMenuLabel">
+          <span
+            className={`mobileMenuLabel${isAuthenticated ? " mobileMenuUsername" : ""}`}
+          >
             {isAuthenticated ? currentUser?.username : "Account"}
           </span>
           <div className="mobileMenuGrid">

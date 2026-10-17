@@ -44,6 +44,17 @@ const FeaturedProductsContent = ({ loading, isEmpty, data, title, query }) => {
 // Native scrolling with scroll-snap rather than a JS drag, so momentum and
 // accessibility work and it can't fight vertical scrolling on touch. The
 // arrows are for pointer devices and hide when there's nothing to scroll.
+/**
+ * @param {{
+ *   title: string,
+ *   description: string,
+ *   query: Record<string, string>,
+ *   className?: string,
+ *   eyebrow?: string,
+ *   browseHref?: string,
+ *   browseLabel?: string,
+ * }} props
+ */
 const FeaturedProducts = ({
   title,
   description,

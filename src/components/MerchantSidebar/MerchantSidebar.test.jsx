@@ -142,4 +142,9 @@ describe("MerchantSidebar badges", () => {
       screen.getByRole("button", { name: "Expand merchant navigation" }),
     ).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("shows AI Agents as a direct workspace destination", () => {
+    renderSidebar();
+    expect(link("AI Agents")).toHaveAttribute("href", "/account/store/agents");
+  });
 });

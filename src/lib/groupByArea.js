@@ -7,19 +7,19 @@
 // no area or one the store has left.
 /**
  * @typedef {Object} AreaItem
- * @property {string|number} areaId
+ * @property {string|number|null} [areaId]
  */
 
 /**
  * @typedef {Object} Area
- * @property {string|number} id
- * @property {string} name
+ * @property {string|number} [id]
+ * @property {string} [name]
  */
 
 /**
  * @typedef {Object} AreaGroup
- * @property {string|number} key
- * @property {string} label
+ * @property {string|number|undefined} key
+ * @property {string|undefined} label
  * @property {AreaItem[]} items
  * @property {boolean} [unfiled]
  */
@@ -32,7 +32,9 @@
  */
 export function groupByArea(items, areas) {
   if (!areas || areas.length === 0) return null;
-  const known = new Set(areas.map((a) => a.id));
+  const known = new Set(
+    /** @type {Array<string|number|null|undefined>} */ (areas.map((a) => a.id)),
+  );
   const unfiled = items.filter((item) => !known.has(item.areaId));
   if (areas.length === 1 && unfiled.length === 0) return null;
   return [

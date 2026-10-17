@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
@@ -17,14 +16,14 @@ const Contact = () => {
   });
   const [sending, setSending] = useState(false);
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (sending) return;
     const email = formData.email.trim();
@@ -34,9 +33,12 @@ const Contact = () => {
       await subscribeNewsletter({ email, source: "mailing-list-form" });
       showToast("Successfully joined our mailing list!", "success");
       setFormData({ email: "" });
-    } catch (err) {
+    } catch (err: unknown) {
       showToast(
-        err?.response?.data?.message || "Submission failed. Please try again.",
+        err && typeof err === "object" && "response" in err
+          ? ((err as { response?: { data?: { message?: string } } }).response
+              ?.data?.message ?? "Submission failed. Please try again.")
+          : "Submission failed. Please try again.",
         "error",
       );
     } finally {

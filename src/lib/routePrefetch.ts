@@ -11,6 +11,8 @@ const merchantRoutes: Record<string, RouteLoader> = {
     import("../pages/StoreSetup/CategoriesManager"),
   "/account/store/profile": () =>
     import("../pages/StoreSetup/StoreProfileForm"),
+  "/account/store/agents": () =>
+    import("../pages/Profile/MerchantAgentAccessTab"),
   "/account/store/analytics": () => import("../pages/StoreSetup/Analytics"),
   "/account/store/messages": () => import("../pages/StoreSetup/Messages"),
   "/account/store/docs": () => import("../pages/StoreSetup/MerchantDocs"),

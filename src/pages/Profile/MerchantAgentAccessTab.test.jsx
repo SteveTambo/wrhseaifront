@@ -58,4 +58,14 @@ describe("MerchantAgentAccessTab", () => {
     const publishPermission = screen.getByLabelText(/Publish drafts/);
     expect(publishPermission).toBeDisabled();
   });
+
+  it("explains that read access includes orders and tickets", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+
+    expect(await screen.findByLabelText(/Read store data/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/products, drafts, orders and tickets/i),
+    ).toBeInTheDocument();
+  });
 });

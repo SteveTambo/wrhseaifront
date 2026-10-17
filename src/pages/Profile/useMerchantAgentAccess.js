@@ -11,8 +11,9 @@ import {
 export const scopeOptions = [
   {
     id: "catalog:read",
-    title: "Read catalog",
-    description: "Read your areas, categories, products and drafts.",
+    title: "Read store data",
+    description:
+      "Read your areas, categories, products, drafts, orders and tickets.",
   },
   {
     id: "catalog:write",

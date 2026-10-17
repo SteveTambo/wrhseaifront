@@ -1,5 +1,8 @@
-// @ts-nocheck
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import type {
+  MerchantCategory,
+  MerchantSubCategory,
+} from "../../api/storeCatalogSchemas";
 import "./CatalogFilters.scss";
 
 // Filter panel (categories, sub-categories, price, sort) for Store.jsx and
@@ -9,6 +12,20 @@ import "./CatalogFilters.scss";
 // new product query. The label follows the thumb at once; the page's price
 // changes once the thumb has rested this long.
 export const PRICE_COMMIT_DELAY_MS = 300;
+
+interface CatalogFiltersProps {
+  categories?: MerchantCategory[];
+  activeCategoryId?: string | number | null;
+  setActiveCategoryId?: (categoryId: string | number | null) => void;
+  subCategories?: MerchantSubCategory[];
+  selectedSubCats: string[];
+  setSelectedSubCats: (ids: string[]) => void;
+  maxPrice: number | null;
+  setMaxPrice: (price: number | null) => void;
+  priceCap?: number;
+  sort: string;
+  setSort: (sort: string) => void;
+}
 
 const CatalogFilters = ({
   categories,
@@ -22,7 +39,7 @@ const CatalogFilters = ({
   priceCap = 1000,
   sort,
   setSort,
-}) => {
+}: CatalogFiltersProps) => {
   const [draftPrice, setDraftPrice] = useState(maxPrice);
 
   // Follow the page's price when it changes from outside (a reset).
@@ -39,8 +56,8 @@ const CatalogFilters = ({
     return () => clearTimeout(timer);
   }, [draftPrice, maxPrice, setMaxPrice]);
 
-  const toggleSubCat = (e) => {
-    const { value, checked } = e.target;
+  const toggleSubCat = (event: ChangeEvent<HTMLInputElement>) => {
+    const { value, checked } = event.target;
     setSelectedSubCats(
       checked
         ? [...selectedSubCats, value]
@@ -50,7 +67,7 @@ const CatalogFilters = ({
 
   return (
     <>
-      {categories?.length > 0 && (
+      {categories && categories.length > 0 && (
         <div className="filterItem filterItemCategories">
           <h2>Categories</h2>
           <div className="inputItem">
@@ -59,7 +76,7 @@ const CatalogFilters = ({
               id="category-all"
               name="categoryFilter"
               checked={activeCategoryId == null}
-              onChange={() => setActiveCategoryId(null)}
+              onChange={() => setActiveCategoryId?.(null)}
             />
             <label htmlFor="category-all">All</label>
           </div>
@@ -70,7 +87,7 @@ const CatalogFilters = ({
                 id={`category-${item.id}`}
                 name="categoryFilter"
                 checked={String(activeCategoryId) === String(item.id)}
-                onChange={() => setActiveCategoryId(item.id)}
+                onChange={() => setActiveCategoryId?.(item.id)}
               />
               <label htmlFor={`category-${item.id}`}>{item.title}</label>
             </div>
@@ -78,7 +95,7 @@ const CatalogFilters = ({
         </div>
       )}
 
-      {subCategories?.length > 0 && (
+      {subCategories && subCategories.length > 0 && (
         <div className="filterItem filterItemSubcategories">
           <h2>Sub-categories</h2>
           {subCategories.map((item) => (

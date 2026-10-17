@@ -1,7 +1,7 @@
-// @ts-nocheck
+import type { ComponentType, ReactNode } from "react";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
-import React from "react";
 import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
+import type { AdPhoto, AdSubmission } from "../../../api/advertisingApi";
 import {
   DISPLAY_LABEL,
   PHOTO_LABEL,
@@ -9,18 +9,27 @@ import {
   nairobiDate,
 } from "../../../lib/adMonths";
 
-const EMPTY = {
+type SubmissionListKind = "submitted" | "accepted" | "rejected";
+type BadgeTone = "pending" | "ok" | "live" | "no";
+
+const EMPTY: Record<SubmissionListKind, string> = {
   submitted:
     "Nothing is waiting for review. Photos you submit appear here until we have looked at them.",
   accepted: "No accepted photos yet.",
   rejected: "No rejected submissions.",
 };
 
-function Badge({ tone, children }) {
+function Badge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
   return <span className={`adBadge adBadge--${tone}`}>{children}</span>;
 }
 
-function PhotoCard({ photo, children }) {
+function PhotoCard({
+  photo,
+  children,
+}: {
+  photo: AdPhoto;
+  children?: ReactNode;
+}) {
   return (
     <figure className="adPhotoCard">
       <img src={cloudinaryUrl(photo.url, 400)} alt="" loading="lazy" />
@@ -29,7 +38,11 @@ function PhotoCard({ photo, children }) {
   );
 }
 
-function Receipt({ payment }) {
+function Receipt({
+  payment,
+}: {
+  payment: NonNullable<AdSubmission["payment"]> | null | undefined;
+}) {
   if (!payment) return null;
   return (
     <p className="adReceipt">
@@ -51,7 +64,7 @@ function Receipt({ payment }) {
   );
 }
 
-function SubmittedCard({ submission }) {
+function SubmittedCard({ submission }: { submission: AdSubmission }) {
   return (
     <article className="adSubmission">
       <header>
@@ -69,7 +82,7 @@ function SubmittedCard({ submission }) {
   );
 }
 
-function AcceptedCard({ submission }) {
+function AcceptedCard({ submission }: { submission: AdSubmission }) {
   return (
     <article className="adSubmission">
       <header>
@@ -87,7 +100,9 @@ function AcceptedCard({ submission }) {
                     photo.placement.displayStatus === "LIVE" ? "live" : "ok"
                   }
                 >
-                  {DISPLAY_LABEL[photo.placement.displayStatus] ?? "Accepted"}
+                  {(photo.placement.displayStatus &&
+                    DISPLAY_LABEL[photo.placement.displayStatus]) ??
+                    "Accepted"}
                 </Badge>
                 <span className="adDates">
                   {photo.placement.endedAt
@@ -111,7 +126,7 @@ function AcceptedCard({ submission }) {
   );
 }
 
-function RejectedCard({ submission }) {
+function RejectedCard({ submission }: { submission: AdSubmission }) {
   return (
     <article className="adSubmission">
       <header>
@@ -139,19 +154,31 @@ function RejectedCard({ submission }) {
   );
 }
 
-const CARD = {
+const CARD: Record<
+  SubmissionListKind,
+  ComponentType<{ submission: AdSubmission }>
+> = {
   submitted: SubmittedCard,
   accepted: AcceptedCard,
   rejected: RejectedCard,
 };
-const STATUS = {
+const STATUS: Record<
+  SubmissionListKind,
+  Extract<AdSubmission["status"], "SUBMITTED" | "ACCEPTED" | "REJECTED">
+> = {
   submitted: "SUBMITTED",
   accepted: "ACCEPTED",
   rejected: "REJECTED",
 };
 
 // One of the three history lists, newest first.
-export default function SubmissionList({ kind, submissions }) {
+export default function SubmissionList({
+  kind,
+  submissions,
+}: {
+  kind: SubmissionListKind;
+  submissions: AdSubmission[];
+}) {
   const rows = submissions.filter((row) => row.status === STATUS[kind]);
   const Card = CARD[kind];
   if (!rows.length) return <p className="adEmpty">{EMPTY[kind]}</p>;

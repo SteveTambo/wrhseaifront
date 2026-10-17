@@ -49,7 +49,9 @@
 .storeMapBody,
 .storeMapDirectory,
 .storeMapAreaMenu,
-.storeMapAreaMenuList {
+.storeMapAreaMenuList,
+.storeMapCountryMenu,
+.storeMapCountryMenuList {
   scrollbar-width: none;
   -ms-overflow-style: none;
 
@@ -170,40 +172,30 @@
   min-width: min(210px, 100%) !important;
 
   .MuiOutlinedInput-root {
-    min-height: 40px;
+    min-height: 48px;
     overflow: hidden;
-    border-radius: 999px;
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--color-paper) 96%, transparent) 0%,
-        color-mix(in srgb, var(--color-paper) 60%, transparent) 34%,
-        transparent 35%
-      ),
-      linear-gradient(
-        135deg,
-        var(--color-paper) 0%,
-        color-mix(in srgb, var(--color-paper) 86%, var(--store-map-accent-soft))
-          56%,
-        color-mix(in srgb, var(--color-paper) 72%, var(--store-map-accent-soft))
-          100%
-      );
+    border-radius: 16px;
+    background: color-mix(
+      in srgb,
+      var(--store-map-accent-soft) 24%,
+      var(--color-paper)
+    );
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--color-paper) 95%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 4%, transparent),
-      0 5px 16px color-mix(in srgb, var(--color-ink) 8%, transparent);
+      inset 0 1px 0 color-mix(in srgb, var(--color-paper) 92%, transparent),
+      0 4px 14px
+        color-mix(in srgb, var(--store-map-accent-deep) 7%, transparent);
     transition:
       box-shadow 180ms ease,
       transform 180ms ease;
 
     .MuiSelect-select {
-      min-height: 40px;
+      min-height: 48px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      padding: 13px 36px 4px 14px;
-      font-size: 11px !important;
-      font-weight: 600;
+      padding: 15px 38px 5px 14px;
+      font-size: 13px !important;
+      font-weight: 650;
       color: var(--color-ink);
 
       @media (max-width: 768px) {
@@ -221,16 +213,16 @@
     &:hover .MuiOutlinedInput-notchedOutline {
       border-color: color-mix(
         in srgb,
-        var(--store-map-accent) 48%,
-        var(--color-paper)
+        var(--store-map-accent) 42%,
+        var(--color-border)
       );
     }
 
     &.Mui-focused {
       box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--color-paper) 95%, transparent),
-        0 0 0 4px color-mix(in srgb, var(--store-map-accent) 14%, transparent),
-        0 9px 24px color-mix(in srgb, var(--color-ink) 12%, transparent);
+        0 0 0 3px color-mix(in srgb, var(--store-map-accent) 12%, transparent),
+        0 8px 20px
+          color-mix(in srgb, var(--store-map-accent-deep) 10%, transparent);
 
       .MuiOutlinedInput-notchedOutline {
         border-width: 1px;
@@ -245,10 +237,10 @@
     .MuiOutlinedInput-notchedOutline {
       border-color: color-mix(
         in srgb,
-        var(--store-map-accent) 20%,
-        var(--color-paper)
+        var(--store-map-accent) 15%,
+        var(--color-border)
       );
-      border-radius: 999px;
+      border-radius: 16px;
       transition: border-color 160ms ease;
     }
   }
@@ -277,7 +269,7 @@
   margin-top: 7px;
   padding: 6px !important;
   border: 1px solid var(--color-border);
-  border-radius: 16px !important;
+  border-radius: 18px !important;
   background: var(--color-paper) !important;
   box-shadow: 0 14px 36px var(--color-nav-shadow-strong) !important;
 }
@@ -309,6 +301,118 @@
     &.Mui-selected:hover {
       background: var(--color-chat-hover);
     }
+  }
+}
+
+.storeMapCountryFilter {
+  .MuiOutlinedInput-root {
+    padding-left: 12px;
+  }
+
+  .MuiAutocomplete-inputRoot .MuiAutocomplete-input {
+    min-width: 0;
+    padding: 12px 4px !important;
+    font-size: 13px !important;
+    font-weight: 650;
+
+    @media (max-width: 768px) {
+      font-size: 16px !important;
+    }
+  }
+
+  .storeMapCountrySelectedFlag {
+    display: inline-grid;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(
+      in srgb,
+      var(--store-map-accent-soft) 60%,
+      var(--color-paper)
+    );
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .storeMapCountrySearchIcon {
+    order: 1;
+    margin-right: 7px;
+    color: var(--color-ink-muted);
+  }
+
+  .MuiAutocomplete-popupIndicator {
+    order: 2;
+    color: var(--store-map-accent-deep);
+  }
+
+  .MuiAutocomplete-clearIndicator {
+    display: none;
+  }
+}
+
+.storeMapCountryMenu {
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(62vh, 440px) !important;
+  margin-top: 7px;
+  overflow: hidden auto;
+  border: 1px solid
+    color-mix(in srgb, var(--store-map-accent) 13%, var(--color-border));
+  border-radius: 20px !important;
+  background: var(--color-paper) !important;
+  box-shadow:
+    0 20px 55px color-mix(in srgb, var(--color-ink) 19%, transparent),
+    0 3px 12px color-mix(in srgb, var(--color-ink) 7%, transparent) !important;
+}
+
+.storeMapCountryMenuList {
+  max-height: min(52vh, 360px);
+  padding: 8px !important;
+
+  .MuiAutocomplete-option {
+    min-height: 44px;
+    gap: 11px;
+    margin: 2px 0;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--color-ink-light);
+    font-size: 14px;
+
+    &:hover {
+      background: color-mix(
+        in srgb,
+        var(--store-map-accent-soft) 72%,
+        var(--color-paper)
+      );
+      color: var(--color-ink);
+    }
+
+    &.Mui-selected {
+      background: color-mix(
+        in srgb,
+        var(--store-map-accent-soft) 82%,
+        var(--color-paper)
+      );
+      color: var(--store-map-accent-deep);
+      font-weight: 700;
+    }
+  }
+
+  .storeMapCountryOptionFlag {
+    display: inline-grid;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(
+      in srgb,
+      var(--store-map-accent-soft) 60%,
+      var(--color-paper)
+    );
+    font-size: 16px;
+    line-height: 1;
   }
 }
 
@@ -1286,7 +1390,7 @@
 
   .storeMapAreaFilter .MuiOutlinedInput-root {
     .MuiSelect-select {
-      padding: 13px 28px 3px 12px;
+      padding: 15px 28px 5px 12px;
     }
 
     .MuiSelect-icon {

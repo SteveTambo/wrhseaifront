@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 104 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 103 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -299,6 +299,11 @@ Workstream 5 progress (Oct 18, continued): the catalog filter panel and its
 area product-section contract now use typed category, sub-category, selection,
 and price props. Catalog filter, area, and store suites pass (24 tests), as do
 typecheck and lint; the unchecked-file baseline is now 104.
+
+Workstream 5 progress (Oct 18, continued): the homepage mailing-list footer is
+now a strict TypeScript component, with typed form events and safe handling of
+unknown API errors. The component no longer uses `@ts-nocheck`; typecheck passes
+and the unchecked-file baseline is now 103.
 
 ## Follow-up status
 

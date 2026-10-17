@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
-import Button from "@mui/material/Button";
-import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
-import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
-import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import { selectCurrentUser } from "../../redux/authSlice";
-import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
-import { formatMessageTimestamp, MessagesSkeleton } from "./MessagePrimitives";
-import MessageConversationList from "./MessageConversationList";
-import MessageThread from "./MessageThread";
-import ComposeBuyerDialog from "./ComposeBuyerDialog";
+import MessagesView from "./MessagesView";
 import useMessageActions from "./useMessageActions";
 import useMessageConversationLoader from "./useMessageConversationLoader";
 import useMessagePolling from "./useMessagePolling";
@@ -20,37 +12,6 @@ import type {
   EntityId,
 } from "./messageTypes";
 import "./Messages.scss";
-
-function MessagesHeader({
-  isMerchantView,
-  onCompose,
-}: {
-  isMerchantView: boolean;
-  onCompose: () => void;
-}) {
-  return (
-    <div className="merchantMessagesHeader">
-      <div>
-        <span className="merchantMessagesKicker">Merchant inbox</span>
-        <h2>Messages</h2>
-      </div>
-      <div className="merchantMessagesHeaderActions">
-        {isMerchantView && (
-          <button
-            type="button"
-            className="merchantNewMessageBtn"
-            onClick={onCompose}
-            aria-label="Message a buyer"
-            title="Message a buyer"
-          >
-            <PersonAddAltOutlinedIcon fontSize="inherit" /> New message
-          </button>
-        )}
-        <ForumOutlinedIcon aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
 
 function Messages() {
   const PAGE_SIZE = 10;
@@ -180,80 +141,55 @@ function Messages() {
     }
   }, [selected?.id, selected?.messages?.length, sending]);
 
-  if (loading && !hasLoaded) return <MessagesSkeleton />;
-
   return (
-    <section className="merchantMessages merchantMessages--inbox">
-      <MessagesHeader
-        isMerchantView={isMerchantView}
-        onCompose={() => setComposeOpen(true)}
-      />
-      {error && (
-        <div className="merchantMessagesError" role="alert">
-          <ErrorOutlineOutlinedIcon />
-          <span>{error}</span>
-          {(searchParams.has("storeId") || searchParams.has("username")) && (
-            <Button
-              size="small"
-              color="inherit"
-              onClick={() => {
-                setError(null);
-                handledRequestRef.current = null;
-                setRequestRetry((value) => value + 1);
-              }}
-            >
-              Retry opening conversation
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="merchantMessagesLayout">
-        <MessageConversationList
-          conversations={conversations}
-          selected={selected}
-          currentUser={currentUser}
-          selectConversation={selectConversation}
-          setPendingDelete={setPendingDelete}
-          totalPages={totalPages}
-          page={page}
-          setPage={setPage}
-        />
-        <MessageThread
-          opening={opening}
-          selected={selected}
-          currentUser={currentUser}
-          loadEarlierMessages={loadEarlierMessages}
-          formatMessageTimestamp={formatMessageTimestamp}
-          sending={sending}
-          messagesEndRef={messagesEndRef}
-          handleSubmit={handleSubmit}
-          draft={draft}
-          setDraft={setDraft}
-          draftsRef={draftsRef}
-        />
-      </div>
-      <ConfirmDialog
-        open={Boolean(pendingDelete)}
-        title="Delete this conversation?"
-        message="This removes the conversation and its messages for both participants. This cannot be undone."
-        confirmLabel="Delete conversation"
-        busy={deleting}
-        onConfirm={handleDeleteConversation}
-        onClose={() => setPendingDelete(null)}
-      />
-      {isMerchantView && composeOpen && (
-        <ComposeBuyerDialog
-          open={composeOpen}
-          composing={composing}
-          onClose={closeCompose}
-          onSubmit={handleCompose}
-          usernameRef={composeUsernameRef}
-          username={composeUsername}
-          setUsername={setComposeUsername}
-          error={composeError}
-        />
-      )}{" "}
-    </section>
+    <MessagesView
+      isLoading={loading && !hasLoaded}
+      isMerchantView={isMerchantView}
+      onCompose={() => setComposeOpen(true)}
+      error={error}
+      canRetryOpening={
+        searchParams.has("storeId") || searchParams.has("username")
+      }
+      onRetryOpening={() => {
+        setError(null);
+        handledRequestRef.current = null;
+        setRequestRetry((value) => value + 1);
+      }}
+      conversations={conversations}
+      selected={selected}
+      currentUser={currentUser}
+      selectConversation={selectConversation}
+      setPendingDelete={setPendingDelete}
+      totalPages={totalPages}
+      page={page}
+      setPage={setPage}
+      opening={opening}
+      loadEarlierMessages={loadEarlierMessages}
+      sending={sending}
+      messagesEndRef={messagesEndRef}
+      handleSubmit={handleSubmit}
+      draft={draft}
+      setDraft={setDraft}
+      draftsRef={draftsRef}
+      pendingDelete={pendingDelete}
+      deleting={deleting}
+      handleDeleteConversation={handleDeleteConversation}
+      closeDelete={() => setPendingDelete(null)}
+      composeProps={
+        isMerchantView && composeOpen
+          ? {
+              open: composeOpen,
+              composing,
+              onClose: closeCompose,
+              onSubmit: handleCompose,
+              usernameRef: composeUsernameRef,
+              username: composeUsername,
+              setUsername: setComposeUsername,
+              error: composeError,
+            }
+          : null
+      }
+    />
   );
 }
 

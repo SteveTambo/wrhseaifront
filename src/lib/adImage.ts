@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { config } from "../config";
 
 // Cropping and uploading homepage advertising photos. The API accepts exactly
@@ -8,9 +7,37 @@ import { config } from "../config";
 export const AD_WIDTH = 1600;
 export const AD_HEIGHT = 1896;
 export const AD_MAX_SOURCE_BYTES = 15 * 1024 * 1024;
-export const AD_SOURCE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const AD_SOURCE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 // Below this many source pixels across the crop, 1600 wide would be a blur.
 export const AD_MIN_CROP_SOURCE_WIDTH = 1200;
+
+export interface CropGeometryOptions {
+  imgW: number;
+  imgH: number;
+  frameW: number;
+  frameH: number;
+  zoom?: number;
+  ox?: number;
+  oy?: number;
+}
+
+export interface CropSource {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CropGeometry {
+  scale: number;
+  ox: number;
+  oy: number;
+  source: CropSource;
+}
 
 /**
  * Where a crop frame sits on an image. The image covers the frame at zoom 1
@@ -26,7 +53,7 @@ export function cropGeometry({
   zoom = 1,
   ox = 0,
   oy = 0,
-}) {
+}: CropGeometryOptions): CropGeometry {
   const scale = Math.max(frameW / imgW, frameH / imgH) * Math.max(1, zoom);
   const minX = frameW - imgW * scale;
   const minY = frameH - imgH * scale;
@@ -45,9 +72,11 @@ export function cropGeometry({
   };
 }
 
-export function validateSourceFile(file) {
+export function validateSourceFile(
+  file: Pick<File, "type" | "size"> | null | undefined,
+): string | null {
   if (!file) return "Choose a photo.";
-  if (!AD_SOURCE_TYPES.includes(file.type))
+  if (!AD_SOURCE_TYPES.some((type) => type === file.type))
     return "Photos must be JPEG, PNG or WebP.";
   if (file.size > AD_MAX_SOURCE_BYTES)
     return "That file is over 15 MB. Choose a smaller one.";
@@ -55,11 +84,16 @@ export function validateSourceFile(file) {
 }
 
 /** Cuts the source rectangle out of the image at the standard size, as a JPEG. */
-export function renderCrop(image, source) {
+export function renderCrop(
+  image: HTMLImageElement,
+  source: CropSource,
+): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = AD_WIDTH;
   canvas.height = AD_HEIGHT;
   const context = canvas.getContext("2d");
+  if (!context)
+    return Promise.reject(new Error("Could not prepare the photo."));
   context.drawImage(
     image,
     source.x,
@@ -83,11 +117,14 @@ export function renderCrop(image, source) {
   );
 }
 
-export const canUploadAdPhotos = () =>
+export const canUploadAdPhotos = (): boolean =>
   Boolean(config.cloudinaryCloudName && config.cloudinaryUploadPreset);
 
 /** Uploads the cropped file to Cloudinary (unsigned) and returns its delivery URL. */
-export async function uploadAdPhoto(blob, fetchImpl = fetch) {
+export async function uploadAdPhoto(
+  blob: Blob,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
   const form = new FormData();
   form.append("file", blob);
   form.append("upload_preset", config.cloudinaryUploadPreset);
@@ -95,11 +132,19 @@ export async function uploadAdPhoto(blob, fetchImpl = fetch) {
     `https://api.cloudinary.com/v1_1/${config.cloudinaryCloudName}/image/upload`,
     { method: "POST", body: form },
   );
-  const result = await response.json().catch(() => null);
-  if (!response.ok || !result?.secure_url) {
+  const result: unknown = await response.json().catch(() => null);
+  const payload =
+    result && typeof result === "object"
+      ? (result as {
+          secure_url?: unknown;
+          error?: { message?: unknown };
+        })
+      : null;
+  if (!response.ok || typeof payload?.secure_url !== "string") {
     throw new Error(
-      result?.error?.message || "The upload failed. Please try again.",
+      (typeof payload?.error?.message === "string" && payload.error.message) ||
+        "The upload failed. Please try again.",
     );
   }
-  return result.secure_url;
+  return payload.secure_url;
 }

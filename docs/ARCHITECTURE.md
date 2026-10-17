@@ -27,6 +27,11 @@ dialogs, member rows and form/removal handlers in focused modules. Donation
 checkout composes amount, location/details and success steps; keep consent and
 payment-state decisions in `Donate.jsx` when changing the flow.
 
+Advertising image rules live in `src/lib/adImage.ts`: it validates source
+files, calculates crop geometry, renders the final-size JPEG, and uploads it to
+Cloudinary. `src/lib/adMonths.ts` owns the Nairobi schedule labels and display
+date boundaries used by the merchant advertising views.
+
 The EVM payment flow still owns wallet sequencing and attempt locking.
 `evmPaymentRecovery.ts` owns durable-intent recovery and order recording, while
 `evmPaymentModel.ts` owns the public receipt and progress-stage types. Preserve
@@ -59,7 +64,9 @@ the tab and list presentation. Store-profile persistence, area validation, and
 publication callbacks are isolated in `storeProfileActions.js`, with their
 dependencies passed from the page. Messaging separates its conversation actions,
 thread, list, composer, and shared primitives so message polling and send
-recovery remain visible and testable.
+recovery remain visible and testable. Message and ticket unread marks are
+account-scoped in `src/lib/merchantNotifications.ts`; unreadable stored JSON is
+treated as an empty mark set.
 
 The product route composes `ProductPageView` with gallery, details, purchase
 controls and overlay presentation from `ProductPageSections.tsx`; route query,

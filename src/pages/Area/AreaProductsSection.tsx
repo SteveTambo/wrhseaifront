@@ -1,0 +1,133 @@
+import React from "react";
+import Card from "../../components/Card/Card";
+import CardSkeleton from "../../components/Card/CardSkeleton";
+import ErrorState from "../../components/ErrorState/ErrorState";
+import CatalogFilters from "../../components/CatalogFilters/CatalogFilters";
+import type { Product } from "../../api/marketplaceApi";
+
+type ProductWithTenant = Product & { tenantSlug: string };
+
+interface AreaProductsSectionProps {
+  visibleCategories: Array<Record<string, unknown>>;
+  activeCategoryId: string | number | null;
+  setActiveCategoryId: (categoryId: string | number | null) => void;
+  subCategories: Array<Record<string, unknown>> | undefined;
+  selectedSubCats: string[];
+  setSelectedSubCats: (ids: string[]) => void;
+  maxPrice: number | null;
+  setMaxPrice: (price: number | null) => void;
+  sort: string;
+  setSort: (sort: string) => void;
+  productsError: boolean;
+  productsQuery: {
+    refetch: () => unknown;
+    hasNextPage: boolean | undefined;
+    isFetchNextPageError: boolean;
+    isFetchingNextPage: boolean;
+    fetchNextPage: () => unknown;
+  };
+  productsLoading: boolean;
+  products: ProductWithTenant[] | undefined;
+  productsUpdating: boolean;
+  storeNameByTenant: Record<string, string>;
+}
+
+const AreaProductCards = ({
+  products,
+  storeNameByTenant,
+}: Pick<AreaProductsSectionProps, "products" | "storeNameByTenant">) =>
+  products?.map((item, index) => (
+    <Card
+      item={item}
+      storeName={storeNameByTenant[item.tenantSlug]}
+      shareToken={undefined}
+      key={item.id}
+      priority={index < 2}
+    />
+  ));
+
+export default function AreaProductsSection({
+  visibleCategories,
+  activeCategoryId,
+  setActiveCategoryId,
+  subCategories,
+  selectedSubCats,
+  setSelectedSubCats,
+  maxPrice,
+  setMaxPrice,
+  sort,
+  setSort,
+  productsError,
+  productsQuery,
+  productsLoading,
+  products,
+  productsUpdating,
+  storeNameByTenant,
+}: AreaProductsSectionProps) {
+  return (
+    <section className="areaProducts">
+      <div className="areaProductsBody">
+        <div className="left">
+          <CatalogFilters
+            categories={visibleCategories}
+            activeCategoryId={activeCategoryId}
+            setActiveCategoryId={setActiveCategoryId}
+            subCategories={subCategories}
+            selectedSubCats={selectedSubCats}
+            setSelectedSubCats={setSelectedSubCats}
+            maxPrice={maxPrice}
+            setMaxPrice={setMaxPrice}
+            sort={sort}
+            setSort={setSort}
+          />
+        </div>
+        <div className="right">
+          <h2>Products</h2>
+          {productsError ? (
+            <ErrorState compact message="Please try again in a moment.">
+              <button type="button" onClick={() => productsQuery.refetch()}>
+                Try again
+              </button>
+            </ErrorState>
+          ) : productsLoading ? (
+            <div className="areaProductGrid">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <CardSkeleton key={index} />
+              ))}
+            </div>
+          ) : products?.length === 0 ? (
+            <p className="areaEmpty">No products match those filters.</p>
+          ) : (
+            <>
+              <div
+                className={`areaProductGrid${productsUpdating ? " areaProductGridUpdating" : ""}`}
+                aria-busy={productsUpdating}
+              >
+                <AreaProductCards
+                  products={products}
+                  storeNameByTenant={storeNameByTenant}
+                />
+              </div>
+              {!productsUpdating &&
+                (productsQuery.hasNextPage ||
+                  productsQuery.isFetchNextPageError) && (
+                  <button
+                    type="button"
+                    className="areaProductLoadMore"
+                    onClick={() => productsQuery.fetchNextPage()}
+                    disabled={productsQuery.isFetchingNextPage}
+                  >
+                    {productsQuery.isFetchingNextPage
+                      ? "Loading…"
+                      : productsQuery.isFetchNextPageError
+                        ? "Couldn't load more. Try again"
+                        : "Load more products"}
+                  </button>
+                )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

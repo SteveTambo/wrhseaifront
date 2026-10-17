@@ -935,11 +935,17 @@
     }
 
     .mobileMenuLabel {
-      font-size: 11px;
+      font-family: "08 Underground", sans-serif;
+      font-size: 13px;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #aaa;
+      line-height: 1.35;
+      text-transform: lowercase;
+      color: #000;
+    }
+
+    .mobileMenuUsername {
+      font-size: 15px;
     }
 
     .mobileMenuButton {

@@ -339,11 +339,11 @@
             box-shadow:
               0 18px 45px var(--color-nav-shadow),
               0 3px 10px var(--color-nav-shadow-soft);
-            padding: 8px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
-            gap: 2px;
-            min-width: 254px;
+            gap: 4px;
+            min-width: 270px;
             z-index: 10;
             animation: navAccountMenuIn var(--motion-duration-fast)
               var(--motion-ease-out);
@@ -371,47 +371,78 @@
             .link {
               display: flex;
               align-items: center;
-              min-height: 42px;
+              gap: 12px;
+              min-height: 46px;
               padding: 0 12px;
-              border-radius: 10px;
+              border-radius: 11px;
               font-size: 15px;
               font-weight: 500;
               color: var(--color-ink-light);
               white-space: nowrap;
+              text-decoration: none;
               transition:
                 color 0.15s ease,
                 background-color 0.15s ease,
                 transform 0.15s ease;
+
+              svg {
+                flex: 0 0 19px;
+                width: 19px;
+                height: 19px;
+                color: var(--color-ink-faint);
+                transition: color 0.15s ease;
+              }
 
               @media (hover: hover) {
                 &:hover {
                   color: var(--color-ink);
                   background-color: var(--color-nav-hover);
                   transform: translateX(2px);
+
+                  svg {
+                    color: var(--color-accent);
+                  }
                 }
               }
             }
 
             .accountMenuLabel {
-              display: block;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              min-height: 44px;
               overflow: hidden;
-              font-size: 11px;
-              font-weight: 700;
-              letter-spacing: 0.08em;
+              font-family: "08 Underground", sans-serif;
+              font-size: 13px;
+              font-weight: 400;
+              letter-spacing: 0.04em;
               text-overflow: ellipsis;
-              text-transform: uppercase;
               color: var(--color-ink-faint);
               border-bottom: 1px solid var(--color-nav-border);
-              padding: 8px 12px 12px;
-              margin-bottom: 4px;
+              padding: 2px 8px 11px;
+              margin: 0 2px 4px;
+
+              svg {
+                flex: 0 0 30px;
+                width: 30px;
+                height: 30px;
+                padding: 6px;
+                box-sizing: border-box;
+                border-radius: 50%;
+                color: var(--color-accent);
+                background: var(--color-nav-hover);
+              }
             }
 
             .accountMenuLogout {
-              background: none;
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              background: transparent;
               border: none;
-              min-height: 42px;
+              min-height: 46px;
               padding: 0 12px;
-              border-radius: 10px;
+              border-radius: 11px;
               text-align: left;
               font-size: 15px;
               font-weight: 500;
@@ -421,10 +452,22 @@
                 color 0.15s ease,
                 background-color 0.15s ease;
 
+              svg {
+                flex: 0 0 19px;
+                width: 19px;
+                height: 19px;
+                color: var(--color-ink-faint);
+                transition: color 0.15s ease;
+              }
+
               @media (hover: hover) {
                 &:hover {
-                  color: var(--color-ink);
-                  background-color: var(--color-nav-hover);
+                  color: #b42318;
+                  background-color: rgba(180, 35, 24, 0.07);
+
+                  svg {
+                    color: #b42318;
+                  }
                 }
               }
 

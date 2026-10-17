@@ -1,6 +1,9 @@
-// @ts-nocheck
 import { useEffect, useRef, useState } from "react";
 import "./UploadWidget.scss";
+
+/** @typedef {{event: string, info?: {secure_url?: string}}} CloudinaryUploadResult */
+/** @typedef {{destroy: () => void, open: () => void}} CloudinaryUploadWidget */
+/** @typedef {{createUploadWidget: (config: Record<string, unknown>, callback: (error: unknown, result?: CloudinaryUploadResult) => void) => CloudinaryUploadWidget}} CloudinaryApi */
 
 // Unsigned Cloudinary upload widget, so no upload credential reaches the
 // browser. Images are stored as plain URLs.
@@ -10,6 +13,9 @@ import "./UploadWidget.scss";
 //   "success", "close", or unmount mid-upload, so it can't get stuck on.
 // hasUrlFallback: the caller also shows a URL field, so the timeout
 //   message can suggest pasting one.
+/**
+ * @param {{uwConfig: Record<string, unknown>, onUpload: (url: string) => void, onUploadStateChange?: (isUploading: boolean) => void, hasUrlFallback?: boolean}} props
+ */
 function UploadWidget({
   uwConfig,
   onUpload,
@@ -23,7 +29,7 @@ function UploadWidget({
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   // Bumped by "try again" to rerun both effects.
   const [retryCount, setRetryCount] = useState(0);
-  const widgetRef = useRef(null);
+  const widgetRef = useRef(/** @type {CloudinaryUploadWidget|null} */ (null));
   const uploadingRef = useRef(false);
 
   useEffect(() => {
@@ -39,7 +45,9 @@ function UploadWidget({
     // Check window.cloudinary, not whether the script tag exists. Under
     // StrictMode the second effect run found the first run's tag still loading
     // and created the widget too early.
-    if (window.cloudinary) {
+    if (
+      /** @type {Window & {cloudinary?: CloudinaryApi}} */ (window).cloudinary
+    ) {
       setLoaded(true);
       return;
     }
@@ -85,7 +93,11 @@ function UploadWidget({
   useEffect(() => {
     if (!loaded) return;
 
-    widgetRef.current = window.cloudinary.createUploadWidget(
+    const cloudinary = /** @type {Window & {cloudinary?: CloudinaryApi}} */ (
+      window
+    ).cloudinary;
+    if (!cloudinary) return;
+    widgetRef.current = cloudinary.createUploadWidget(
       uwConfig,
       (error, result) => {
         if (error) {
@@ -101,7 +113,9 @@ function UploadWidget({
           // never arrives, leaving the form's submit disabled.
           uploadingRef.current = false;
           onUploadStateChange?.(false);
-          onUpload(result.info.secure_url);
+          if (typeof result.info?.secure_url === "string") {
+            onUpload(result.info.secure_url);
+          }
         } else if (result?.event === "close") {
           uploadingRef.current = false;
           onUploadStateChange?.(false);

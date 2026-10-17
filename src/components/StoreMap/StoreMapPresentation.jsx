@@ -1,14 +1,17 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Alert,
+  Autocomplete,
   Button,
   CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
+  TextField,
 } from "@mui/material";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -20,6 +23,7 @@ import { mapPosition } from "./storeMapUtils";
 
 /** @param {{areas:any[],areaSlug:string,setAreaSlug:(slug:string)=>void,country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean},cityCount:number,storeCount:number,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
 export function StoreMapToolbar(props) {
+  const [countrySearch, setCountrySearch] = useState("");
   const {
     areas,
     areaSlug,
@@ -32,6 +36,24 @@ export function StoreMapToolbar(props) {
     areaMenuOpen,
     setAreaMenuOpen,
   } = props;
+  const countries = useMemo(
+    () =>
+      SUPPORTED_COUNTRIES.map((code) => ({
+        code,
+        name: getCountryName(code),
+        flag: String.fromCodePoint(
+          ...code
+            .toUpperCase()
+            .split("")
+            .map((char) => 127397 + char.charCodeAt(0)),
+        ),
+      })),
+    [],
+  );
+  const selectedCountry = countries.find((option) => option.code === country);
+  useEffect(() => {
+    setCountrySearch(selectedCountry?.name || "");
+  }, [selectedCountry?.code, selectedCountry?.name]);
   return (
     <div className="storeMapToolbar">
       <FormControl size="small" className="storeMapAreaFilter">
@@ -60,25 +82,74 @@ export function StoreMapToolbar(props) {
           ))}
         </Select>
       </FormControl>
-      <FormControl size="small" className="storeMapAreaFilter">
-        <InputLabel id="store-map-country-label">Country</InputLabel>
-        <Select
-          labelId="store-map-country-label"
-          label="Country"
-          value={country}
-          onChange={(event) => {
-            countryChosenRef.current = true;
-            setCountry(event.target.value);
-            setAreaSlug("all");
-          }}
-        >
-          {SUPPORTED_COUNTRIES.map((code) => (
-            <MenuItem key={code} value={code}>
-              {getCountryName(code)}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <Autocomplete
+        className="storeMapAreaFilter storeMapCountryFilter"
+        size="small"
+        options={countries}
+        value={selectedCountry || null}
+        inputValue={countrySearch}
+        openOnFocus
+        getOptionLabel={(option) => option.name}
+        isOptionEqualToValue={(option, value) => option.code === value.code}
+        onOpen={() => setCountrySearch("")}
+        onClose={() => setCountrySearch(selectedCountry?.name || "")}
+        onInputChange={(_, value, reason) => {
+          if (reason === "input" || reason === "clear") {
+            setCountrySearch(value);
+          }
+        }}
+        onChange={(_, option) => {
+          if (!option) return;
+          countryChosenRef.current = true;
+          setCountry(option.code);
+          setCountrySearch(option.name);
+          setAreaSlug("all");
+        }}
+        slotProps={{
+          paper: { className: "storeMapCountryMenu" },
+          listbox: { className: "storeMapCountryMenuList" },
+        }}
+        renderOption={(optionProps, option) => (
+          <li {...optionProps} key={option.code}>
+            <span className="storeMapCountryOptionFlag" aria-hidden="true">
+              {option.flag}
+            </span>
+            <span>{option.name}</span>
+          </li>
+        )}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label="Country"
+            placeholder="Search countries"
+            InputProps={{
+              ...params.InputProps,
+              startAdornment: (
+                <>
+                  {selectedCountry && (
+                    <span
+                      className="storeMapCountrySelectedFlag"
+                      aria-hidden="true"
+                    >
+                      {selectedCountry.flag}
+                    </span>
+                  )}
+                  {params.InputProps.startAdornment}
+                </>
+              ),
+              endAdornment: (
+                <>
+                  <SearchOutlinedIcon
+                    className="storeMapCountrySearchIcon"
+                    fontSize="small"
+                  />
+                  {params.InputProps.endAdornment}
+                </>
+              ),
+            }}
+          />
+        )}
+      />
       <span className="storeMapResultCount">
         <span className="storeMapStatusDot" aria-hidden="true" />
         {cityCount} {cityCount === 1 ? "city" : "cities"} · {storeCount}{" "}

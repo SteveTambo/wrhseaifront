@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { config } from "../config";
 // Sentry error reporting, off unless VITE_SENTRY_DSN is set (a DSN is
 // public by design). The SDK loads in its own chunk after first paint, so
@@ -9,7 +8,13 @@ import { config } from "../config";
 
 const DSN = config.sentryDsn;
 
+const loadSentry = () => import("@sentry/react");
+/** @typedef {{captureException: (error: unknown, context?: any) => void}} SentryApi */
+/** @type {Promise<SentryApi|null>|null} */
 let sentry = null;
+
+/** @typedef {import("@sentry/core").Breadcrumb} Breadcrumb */
+/** @typedef {import("@sentry/core").ErrorEvent} ErrorEvent */
 
 // URLs carry credentials: ticket and collection codes, private-store
 // tokens, intent ids, reset tokens. Redact the segment after a known
@@ -25,6 +30,7 @@ const CREDENTIAL_PARENTS = new Set([
 ]);
 const LONG_ID = /^(?=.*\d)[A-Za-z0-9_-]{20,}$/;
 
+/** @param {string|undefined} url @returns {string|undefined} */
 export function scrubUrl(url) {
   if (typeof url !== "string") return url;
   const bare = url.split(/[?#]/)[0];
@@ -45,15 +51,18 @@ export function scrubUrl(url) {
   );
 }
 
+/** @param {Breadcrumb} crumb @returns {Breadcrumb|null} */
 function scrubBreadcrumb(crumb) {
   if (crumb?.data) {
     for (const key of ["url", "from", "to"]) {
-      if (crumb.data[key]) crumb.data[key] = scrubUrl(crumb.data[key]);
+      const value = crumb.data[key];
+      if (typeof value === "string") crumb.data[key] = scrubUrl(value);
     }
   }
   return crumb;
 }
 
+/** @param {ErrorEvent} event @returns {ErrorEvent} */
 export function scrubEvent(event) {
   if (event.request) {
     delete event.request.cookies;
@@ -68,7 +77,7 @@ export function scrubEvent(event) {
 
 export function initErrorTracking() {
   if (!DSN || sentry) return;
-  sentry = import("@sentry/react")
+  sentry = loadSentry()
     .then((Sentry) => {
       Sentry.init({
         dsn: DSN,
@@ -86,6 +95,10 @@ export function initErrorTracking() {
     .catch(() => null);
 }
 
+/**
+ * @param {unknown} error
+ * @param {{componentStack?: string|null}} [options]
+ */
 export function captureError(error, { componentStack } = {}) {
   if (!sentry) return;
   sentry.then((Sentry) => {

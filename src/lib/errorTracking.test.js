@@ -31,6 +31,7 @@ describe("error-report scrubbing", () => {
 
   it("scrubs the event's page URL and its navigation and request breadcrumbs", () => {
     const event = scrubEvent({
+      type: undefined,
       request: {
         url: "https://www.wrhse.top/collect/Zq3v9_Kk2LmN8pQrStUv1w?x=1",
         cookies: { a: "b" },
@@ -51,13 +52,13 @@ describe("error-report scrubbing", () => {
         },
       ],
     });
-    expect(event.request.url).toBe("https://www.wrhse.top/collect/[redacted]");
-    expect(event.request.cookies).toBeUndefined();
-    expect(event.breadcrumbs[0].data).toEqual({
+    expect(event.request?.url).toBe("https://www.wrhse.top/collect/[redacted]");
+    expect(event.request?.cookies).toBeUndefined();
+    expect(event.breadcrumbs?.[0].data).toEqual({
       from: "/reset-password",
       to: "/verify/[redacted]",
     });
-    expect(event.breadcrumbs[1].data.url).toBe(
+    expect(event.breadcrumbs?.[1].data?.url).toBe(
       "https://api.wrhse.top/api/tickets/[redacted]/redeem",
     );
   });

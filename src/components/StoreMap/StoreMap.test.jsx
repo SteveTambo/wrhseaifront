@@ -28,8 +28,9 @@ vi.mock("../../lib/detectCountry", () => ({
 }));
 
 vi.mock("../../lib/deliveryLocations", () => ({
-  SUPPORTED_COUNTRIES: ["KE"],
-  getCountryName: (code) => (code === "KE" ? "Kenya" : code),
+  SUPPORTED_COUNTRIES: ["KE", "US", "CA"],
+  getCountryName: (code) =>
+    ({ KE: "Kenya", US: "United States", CA: "Canada" })[code] || code,
   loadCityMapPoints: (...args) => mocks.loadCityMapPoints(...args),
 }));
 
@@ -255,5 +256,39 @@ describe("StoreMap", () => {
     expect(mocks.fetchStores).toHaveBeenCalledTimes(1);
     expect(mocks.fetchAreas).toHaveBeenCalledTimes(1);
     expect(mocks.loadCityMapPoints).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("StoreMap country selector", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.detectCountry.mockResolvedValue("ke");
+    mocks.fetchAreas.mockResolvedValue([
+      { id: 1, slug: "fashion", name: "Fashion" },
+      { id: 2, slug: "food", name: "Food" },
+    ]);
+    mocks.fetchStores.mockResolvedValue([PUBLIC_NAIROBI_STORE]);
+    mocks.loadCityMapPoints.mockResolvedValue([
+      { name: "Nairobi", latitude: -1.2864, longitude: 36.8172 },
+    ]);
+  });
+
+  it("lets shoppers search and choose a country", async () => {
+    const user = userEvent.setup();
+    renderMap();
+    await openMap(user);
+
+    const countryInput = screen.getByRole("combobox", { name: "Country" });
+    await user.click(countryInput);
+    await user.type(countryInput, "United States");
+    await user.click(
+      await screen.findByRole("option", { name: /United States/ }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.fetchStores).toHaveBeenLastCalledWith({
+        buyerCountry: "US",
+      }),
+    );
   });
 });

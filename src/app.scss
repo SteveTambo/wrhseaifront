@@ -250,7 +250,7 @@ img {
   text-decoration: none;
   transform: translateY(-200%);
 
-  &:focus {
+  &:focus-visible {
     transform: none;
   }
 }

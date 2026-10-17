@@ -1,0 +1,278 @@
+import type { MutableRefObject } from "react";
+import type { Dispatch, UnknownAction } from "redux";
+import { http } from "../api/httpClient";
+import {
+  evmIntentSchema,
+  getEvmCheckoutStatus,
+  type EvmIntent,
+} from "../api/multichainApi";
+import { repriceCart } from "../redux/cartReducer";
+import { readPendingPayment } from "../lib/pendingPayment";
+import {
+  clearEvmAttempt,
+  readEvmAttempt,
+  saveEvmAttempt,
+  type EvmAttempt,
+} from "../lib/evmPending";
+import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
+import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
+import { readCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
+import { isAbandonableEvmAttempt } from "./evmPaymentRecovery";
+import { messageFor, type Product } from "./evmPaymentModel";
+
+type PayInput = {
+  products: Product[];
+  customer: Record<string, unknown>;
+  detectedCountry?: string;
+  walletAddress?: string | null;
+  paymentChain: string;
+  validationError?: string | null;
+  onQuoteChanged?: () => void;
+};
+
+type Recovery = (
+  attempt: EvmAttempt,
+) => Promise<"completed" | "expired" | "pending" | "rejected">;
+
+type Options = {
+  busy: MutableRefObject<boolean>;
+  dispatch: Dispatch<UnknownAction>;
+  recover: Recovery;
+  setLoading: (value: boolean) => void;
+  setError: (value: string | null) => void;
+  setStage: (value: string | null) => void;
+  setQuote: (value: EvmIntent["breakdown"] | null) => void;
+};
+
+const neverOffered = (attempt: EvmAttempt) =>
+  attempt.beforeWallet === true &&
+  !attempt.signature &&
+  !attempt.batch &&
+  !Object.keys(attempt.sent || {}).length;
+
+async function prepareEvmAttempt(
+  input: PayInput,
+  options: Pick<Options, "dispatch" | "recover" | "setError" | "setQuote">,
+) {
+  const request = {
+    checkoutProtocol: 1,
+    ...(input.products.some((product) => product.admissionKind === "CINEMA")
+      ? { cinemaCheckout: true }
+      : {}),
+    customer: { ...input.customer, country: input.detectedCountry },
+    lineItems: input.products.map((item) => ({
+      productId: item.id,
+      quantity: item.quantity,
+      ...(item.seatIds?.length ? { seatIds: item.seatIds } : {}),
+    })),
+    walletAddress: input.walletAddress,
+    paymentChain: input.paymentChain,
+    paymentMethod: "USDC",
+  };
+  const fingerprint = JSON.stringify(request);
+  let attempt = readEvmAttempt();
+  let replaces: string | undefined;
+  if (attempt) {
+    const state = await options.recover(attempt);
+    if (state === "completed") return null;
+    if (state === "expired" || state === "rejected") attempt = null;
+    else if (await isAbandonableEvmAttempt(attempt)) {
+      clearEvmAttempt();
+      options.setQuote(null);
+      attempt = null;
+    } else if (attempt.fingerprint !== fingerprint && neverOffered(attempt)) {
+      replaces = attempt.key;
+      clearEvmAttempt();
+      options.setQuote(null);
+      attempt = null;
+    } else if (attempt.fingerprint !== fingerprint) {
+      options.setError(
+        "Your previous payment is still in progress. Keep its original cart, chain and wallet to finish it; do not start a new payment.",
+      );
+      return null;
+    }
+  }
+  if (!attempt) {
+    attempt = {
+      key: crypto.randomUUID(),
+      fingerprint,
+      request,
+      beforeWallet: true,
+      ...(replaces ? { replaces } : {}),
+    };
+    saveEvmAttempt(attempt);
+    let data;
+    try {
+      ({ data } = await http.post("/webthree/create-payment-intent", {
+        ...request,
+        idempotencyKey: attempt.key,
+        ...(attempt.replaces ? { replacesAttemptKey: attempt.replaces } : {}),
+      }));
+    } catch (error) {
+      if (isUnstartedCheckoutRejection(error)) clearEvmAttempt();
+      throw error;
+    }
+    attempt.intent = evmIntentSchema.parse(data);
+    saveEvmAttempt(attempt);
+    options.setQuote(attempt.intent.breakdown);
+    const quoted = attempt.intent.catalogItems;
+    if (
+      quoted.some(
+        (item) =>
+          input.products.find(
+            (product) => String(product.id) === String(item.productId),
+          )?.price !== item.unitPriceUsdc,
+      )
+    ) {
+      options.dispatch(repriceCart(quoted));
+      options.setError(
+        "Prices changed. Review the updated total before continuing.",
+      );
+      input.onQuoteChanged?.();
+      return null;
+    }
+  }
+  return { attempt, intent: attempt.intent! };
+}
+
+async function settleEvmTransfers(
+  attempt: EvmAttempt,
+  intent: EvmIntent,
+  input: PayInput,
+  options: Pick<Options, "recover" | "setError" | "setQuote" | "setStage">,
+) {
+  if (
+    intent.chain !== input.paymentChain ||
+    intent.payer.toLowerCase() !== input.walletAddress!.toLowerCase()
+  ) {
+    throw new Error("This payment belongs to a different wallet or chain.");
+  }
+  options.setStage("Checking your wallet for unconfirmed payments");
+  await waitUntilWalletIdle(input.walletAddress!);
+  const progress = await getEvmCheckoutStatus(intent, attempt.signature);
+  if (progress.status === "completed" || progress.status === "confirming") {
+    await options.recover(attempt);
+    return;
+  }
+  if (progress.status !== "pending") {
+    if (
+      progress.status === "refunded" ||
+      (progress.status === "expired" && progress.safeToReplace)
+    ) {
+      clearEvmAttempt();
+      options.setQuote(null);
+    }
+    throw new Error(
+      progress.status === "underpaid"
+        ? "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds."
+        : "This payment is no longer payable. Recheck its status before trying again.",
+    );
+  }
+  if (Date.parse(intent.expiresAt) <= Date.now())
+    throw new Error(
+      "This quote has expired. Wait for confirmed expiry before paying again.",
+    );
+  const unpaid = intent.transfers
+    .map((_, index) => index)
+    .filter((index) => !progress.legs?.[index]?.paid);
+  if (unpaid.length) {
+    if (attempt.beforeWallet) {
+      delete attempt.beforeWallet;
+      saveEvmAttempt(attempt);
+    }
+    try {
+      await sendEvmTransfers(
+        intent,
+        unpaid,
+        attempt.sent || {},
+        options.setStage,
+        (index, hash) => {
+          attempt.sent = { ...attempt.sent, [index]: hash };
+          attempt.signature ??= hash;
+          saveEvmAttempt(attempt);
+        },
+        {
+          saved: attempt.batch,
+          save: (batch) => {
+            attempt.batch = batch;
+            saveEvmAttempt(attempt);
+          },
+        },
+      );
+    } catch (error) {
+      const code = (error as { code?: number | string })?.code;
+      const nothingSent = (error as { notSent?: boolean })?.notSent === true;
+      if (!nothingSent && code !== 4001 && code !== "ACTION_REJECTED") {
+        options.setStage("Checking whether your payment went through");
+        for (let count = 0; count < 5; count++) {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          if (
+            (await options.recover(attempt).catch(() => "pending")) ===
+            "completed"
+          )
+            return;
+        }
+      }
+      throw error;
+    }
+  }
+  options.setStage("Checking payment and settlement");
+  for (let count = 0; count < 6; count++) {
+    const state = await options.recover(attempt);
+    if (state !== "pending") return;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  options.setError(
+    "Payment is still being confirmed. We will recheck it automatically; do not pay again.",
+  );
+}
+
+export default function useEvmPaymentAction(options: Options) {
+  return async (input: PayInput) => {
+    if (options.busy.current) return;
+    if (input.validationError) {
+      options.setError(input.validationError);
+      return;
+    }
+    if (!input.walletAddress) {
+      options.setError("Connect an EVM wallet before continuing.");
+      return;
+    }
+    try {
+      if (readCinemaCheckoutAttempt()) {
+        options.setError(
+          "Resolve the previous Solana cinema checkout before starting a payment on another chain.",
+        );
+        return;
+      }
+    } catch (error) {
+      options.setError(messageFor(error));
+      return;
+    }
+    if (readPendingPayment("checkout") || readPendingPayment("checkout-scan")) {
+      options.setError(
+        "Resolve the previous Solana payment before starting a payment on another chain.",
+      );
+      return;
+    }
+    options.busy.current = true;
+    options.setLoading(true);
+    options.setError(null);
+    try {
+      const prepared = await prepareEvmAttempt(input, options);
+      if (prepared)
+        await settleEvmTransfers(
+          prepared.attempt,
+          prepared.intent,
+          input,
+          options,
+        );
+    } catch (error) {
+      options.setError(messageFor(error));
+    } finally {
+      options.busy.current = false;
+      options.setLoading(false);
+      options.setStage(null);
+    }
+  };
+}

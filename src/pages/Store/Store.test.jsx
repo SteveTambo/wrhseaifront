@@ -43,9 +43,8 @@ vi.mock("../../redux/authSlice", () => ({
   selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
   selectCurrentUser: (state) => state?.auth?.user ?? null,
 }));
-vi.mock("react-redux", () => ({
-  useSelector: (...args) => mocks.useSelector(...args),
-}));
+vi.mock("../../redux/store", () => ({ persistor: null }));
+vi.mock("react-redux", () => ({ useSelector: mocks.useSelector }));
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");

@@ -3,11 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   canReplaceCheckoutScan,
   clearCheckoutScan,
-  createScanCheckout,
   readCheckoutScan,
   saveCheckoutScan,
 } from "../lib/checkoutScan";
-import { asPaymentError } from "../lib/paymentTypes";
+import createCheckoutScanWatcher from "./checkoutScanWatcher";
 
 /** @typedef {{ signature: string, walletAddress: string, verification: Record<string, unknown> }} ScanPayment */
 
@@ -46,6 +45,14 @@ export default function useCheckoutScan(options) {
   // started for the previous account/store can tell it no longer owns the
   // shared refs and state.
   const generationRef = useRef(0);
+  const watch = createCheckoutScanWatcher({
+    latest,
+    storage,
+    pendingRef,
+    controllerRef,
+    setScan,
+    setScanWaiting,
+  });
 
   const cancelScan = () => {
     controllerRef.current?.abort();
@@ -54,90 +61,6 @@ export default function useCheckoutScan(options) {
     latest.current.setLoading(false);
     setScanWaiting(false);
     // Keep the intent and receipt snapshot: the phone can still pay it.
-  };
-
-  /** @param {PendingScan} pending @param {AbortController} controller */
-  const watch = async (pending, controller) => {
-    let expiryTimer;
-    const scope = options.scope;
-    const active = () =>
-      controllerRef.current === controller &&
-      !controller.signal.aborted &&
-      latest.current.scope === scope;
-    try {
-      const { checkout } = await createScanCheckout();
-      if (!active()) return;
-      setScan({
-        ...pending,
-        qrUrl: checkout.solanaPayUrl(pending.intentId, pending.paymentMethod),
-      });
-      // Capture a finality boundary even while the SDK keeps looking for a
-      // payment that landed just before the QR expired.
-      expiryTimer = setTimeout(
-        () => {
-          if (active())
-            void canReplaceCheckoutScan(pending, () => {
-              if (storage.read()?.intentId === pending.intentId)
-                storage.save(pending);
-            }).catch(() => {});
-        },
-        Math.max(0, Date.parse(pending.expiresAt) - Date.now()),
-      );
-      let alreadyPaid = false;
-      try {
-        alreadyPaid =
-          (await checkout.getPaymentIntent(pending.intentId)).status ===
-          "completed";
-      } catch (error) {
-        if (asPaymentError(error).status !== 404) throw error;
-      }
-      if (!active()) return;
-      const payment = alreadyPaid
-        ? await latest.current.recoverPaid(pending)
-        : await checkout.waitForSolanaPayment({
-            intentId: pending.intentId,
-            paymentMethod: pending.paymentMethod,
-            // Continue watching through the blockhash validity window after
-            // expiry. The visible QR is hidden as soon as it expires.
-            timeoutMs:
-              Math.max(0, Date.parse(pending.expiresAt) - Date.now()) +
-              5 * 60_000,
-            signal: controller.signal,
-          });
-      if (!active()) return;
-      if (
-        payment.verification.success !== true ||
-        !payment.signature ||
-        !payment.walletAddress
-      ) {
-        throw new Error(
-          "Your payment is still being checked. Please do not pay again.",
-        );
-      }
-      latest.current.onPaid(pending, payment);
-      storage.clear();
-      pendingRef.current = null;
-      setScan(null);
-    } catch (error) {
-      if (!active()) return;
-      const err = asPaymentError(error);
-      if (err.code === "ABORTED") return;
-      latest.current.showError(
-        err.code === "TIMEOUT"
-          ? "This QR code expired. Choose New QR code to check the previous payment before trying again."
-          : err.code === "SOLANA_TRANSACTION_FAILED"
-            ? "The transaction failed on the Solana network. No payment was completed."
-            : "Could not confirm this payment. Recheck payment before trying again.",
-      );
-    } finally {
-      clearTimeout(expiryTimer);
-      if (controllerRef.current === controller) {
-        controllerRef.current = null;
-        latest.current.submissionRef.current = false;
-        latest.current.setLoading(false);
-        setScanWaiting(false);
-      }
-    }
   };
 
   const resumeScan = () => {
@@ -149,7 +72,7 @@ export default function useCheckoutScan(options) {
     latest.current.submissionRef.current = true;
     latest.current.setLoading(true);
     setScanWaiting(true);
-    void watch(pending, controller);
+    void watch(pending, controller, latest.current.scope);
   };
   actionsRef.current = { resume: resumeScan };
 
@@ -175,7 +98,7 @@ export default function useCheckoutScan(options) {
       }
       pendingRef.current = pending;
       setScanWaiting(true);
-      await watch(pending, controller);
+      await watch(pending, controller, latest.current.scope);
     } catch {
       if (!controller.signal.aborted)
         latest.current.showError(

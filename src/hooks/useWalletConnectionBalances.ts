@@ -1,0 +1,132 @@
+import { useCallback, useRef, useState } from "react";
+import { useDispatch } from "react-redux";
+import type { PublicKey } from "@solana/web3.js";
+import { clearSavedWalletAddress, saveWalletAddress } from "../walletProviders";
+import { config } from "../config";
+import { setWalletAddress } from "../redux/walletSlice";
+
+type AddressLike =
+  string | PublicKey | { toString(): string } | null | undefined;
+
+export default function useWalletConnectionBalances(
+  walletAddress: string | null,
+) {
+  const dispatch = useDispatch();
+  const [usdcBalance, setUsdcBalance] = useState<number | null>(null);
+  const [hbxBalance, setHbxBalance] = useState<number | null>(null);
+  const [hbxBalanceLoading, setHbxBalanceLoading] = useState(false);
+  const [hbxBalanceError, setHbxBalanceError] = useState<string | null>(null);
+  const activeAddressRef = useRef(walletAddress);
+
+  const resetBalances = useCallback(() => {
+    setUsdcBalance(null);
+    setHbxBalance(null);
+    setHbxBalanceLoading(false);
+    setHbxBalanceError(null);
+  }, []);
+
+  const setActiveAddress = useCallback(
+    (address: string | null) => {
+      const addressChanged = activeAddressRef.current !== address;
+      activeAddressRef.current = address;
+      dispatch(setWalletAddress(address));
+      if (address) saveWalletAddress(address);
+      if (!address || addressChanged) {
+        if (!address) clearSavedWalletAddress();
+        resetBalances();
+      }
+    },
+    [dispatch, resetBalances],
+  );
+
+  const getUsdcBalance = useCallback(
+    async (addressOrPublicKey: AddressLike) => {
+      const ownerAddress = addressOrPublicKey?.toString?.();
+      try {
+        const { Connection, PublicKey } = await import("@solana/web3.js");
+        const owner = new PublicKey(ownerAddress as string);
+        const connection = new Connection(config.solanaRpc, "confirmed");
+        const accounts = await connection.getParsedTokenAccountsByOwner(
+          owner,
+          { mint: new PublicKey(config.usdcMintAddress) },
+          "confirmed",
+        );
+        if (owner.toString() !== activeAddressRef.current) return;
+        const total = accounts.value.reduce(
+          (sum: number, item) =>
+            sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
+          0,
+        );
+        setUsdcBalance(total);
+        return total;
+      } catch (error) {
+        console.error(error);
+        if (ownerAddress === activeAddressRef.current) setUsdcBalance(null);
+        return null;
+      }
+    },
+    [],
+  );
+
+  const getHbxBalance = useCallback(async (addressOrPublicKey: AddressLike) => {
+    const ownerAddress = addressOrPublicKey?.toString?.();
+    if (!config.hbxMintAddress) {
+      if (ownerAddress === activeAddressRef.current)
+        setHbxBalanceError("HBX balance is not configured.");
+      return null;
+    }
+    setHbxBalanceLoading(true);
+    setHbxBalanceError(null);
+    try {
+      const { Connection, PublicKey } = await import("@solana/web3.js");
+      const owner = new PublicKey(ownerAddress as string);
+      const connection = new Connection(config.solanaRpc, "confirmed");
+      const accounts = await connection.getParsedTokenAccountsByOwner(
+        owner,
+        { mint: new PublicKey(config.hbxMintAddress) },
+        "confirmed",
+      );
+      const total = accounts.value.reduce(
+        (sum: number, item) =>
+          sum + (item.account.data.parsed.info.tokenAmount.uiAmount || 0),
+        0,
+      );
+      if (owner.toString() !== activeAddressRef.current) return;
+      setHbxBalance(total);
+      setHbxBalanceError(null);
+      return total;
+    } catch (error) {
+      console.error(error);
+      if (ownerAddress === activeAddressRef.current) {
+        setHbxBalance(null);
+        setHbxBalanceError("Could not load the HBX balance.");
+      }
+      return null;
+    } finally {
+      if (ownerAddress === activeAddressRef.current)
+        setHbxBalanceLoading(false);
+    }
+  }, []);
+
+  const refreshBalances = useCallback(
+    async (addressOrPublicKey: AddressLike) => {
+      await Promise.all([
+        getUsdcBalance(addressOrPublicKey),
+        getHbxBalance(addressOrPublicKey),
+      ]);
+    },
+    [getHbxBalance, getUsdcBalance],
+  );
+
+  return {
+    activeAddressRef,
+    usdcBalance,
+    hbxBalance,
+    hbxBalanceLoading,
+    hbxBalanceError,
+    resetBalances,
+    setActiveAddress,
+    refreshHbxBalance: getHbxBalance,
+    refreshBalances,
+  };
+}

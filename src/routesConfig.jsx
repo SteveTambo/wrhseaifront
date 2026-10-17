@@ -42,6 +42,25 @@ import Eula from "./pages/Legal/Eula";
 // Keep public QR destinations eager so SSR emits their full page content.
 import Verify from "./pages/Verify/Verify";
 
+const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
+const ClientArea = lazyRoute(() => import("./pages/Area/Area"));
+const ClientStore = lazyRoute(() => import("./pages/Store/Store"));
+const ClientProduct = lazyRoute(() => import("./pages/Product/Product"));
+const ClientWhatIsWrhse = lazyRoute(
+  () => import("./pages/WhatIsWrhse/WhatIsWrhse"),
+);
+const ClientWhatIsIvana = lazyRoute(
+  () => import("./pages/WhatIsIvana/WhatIsIvana"),
+);
+const ClientWhatIsAgenticAi = lazyRoute(
+  () => import("./pages/WhatIsAgenticAi/WhatIsAgenticAi"),
+);
+const ClientContact = lazyRoute(() => import("./pages/Contact/Contact"));
+const ClientTerms = lazyRoute(() => import("./pages/Legal/Terms"));
+const ClientPrivacy = lazyRoute(() => import("./pages/Legal/Privacy"));
+const ClientEula = lazyRoute(() => import("./pages/Legal/Eula"));
+const ClientVerify = lazyRoute(() => import("./pages/Verify/Verify"));
+
 // Sign-in pages are noindex and never prerendered, so they don't need to be
 // in the bundle every visitor downloads.
 const Login = lazyRoute(() => import("./pages/Login/Login"));
@@ -223,25 +242,38 @@ export const ServerLayout = () => {
   return <LayoutShell />;
 };
 
-const sharedChildren = [
-  { path: "/", element: <Home /> },
-  { path: "/area/:slug", element: <Area /> },
-  { path: "/store/private/:shareToken", element: <Store /> },
-  { path: "/store/:tenantSlug", element: <Store /> },
-  { path: "/product/:id", element: <Product /> },
-  { path: "/what-is-wrhse", element: <WhatIsWrhse /> },
-  { path: "/what-is-ivana", element: <WhatIsIvana /> },
-  { path: "/agentic-ai-integration", element: <WhatIsAgenticAi /> },
-  { path: "/contact", element: <Contact /> },
-  { path: "/verify/:code", element: <Verify /> },
-  { path: "/collect/:code", element: <Verify variant="order" /> },
+const createSharedChildren = ({
+  HomePage,
+  AreaPage,
+  StorePage,
+  ProductPage,
+  WhatIsWrhsePage,
+  WhatIsIvanaPage,
+  WhatIsAgenticAiPage,
+  ContactPage,
+  TermsPage,
+  PrivacyPage,
+  EulaPage,
+  VerifyPage,
+}) => [
+  { path: "/", element: <HomePage /> },
+  { path: "/area/:slug", element: <AreaPage /> },
+  { path: "/store/private/:shareToken", element: <StorePage /> },
+  { path: "/store/:tenantSlug", element: <StorePage /> },
+  { path: "/product/:id", element: <ProductPage /> },
+  { path: "/what-is-wrhse", element: <WhatIsWrhsePage /> },
+  { path: "/what-is-ivana", element: <WhatIsIvanaPage /> },
+  { path: "/agentic-ai-integration", element: <WhatIsAgenticAiPage /> },
+  { path: "/contact", element: <ContactPage /> },
+  { path: "/verify/:code", element: <VerifyPage /> },
+  { path: "/collect/:code", element: <VerifyPage variant="order" /> },
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <Signup /> },
   { path: "/forgot-password", element: <ForgotPassword /> },
   { path: "/reset-password", element: <ResetPassword /> },
-  { path: "/terms", element: <Terms /> },
-  { path: "/privacy", element: <Privacy /> },
-  { path: "/eula", element: <Eula /> },
+  { path: "/terms", element: <TermsPage /> },
+  { path: "/privacy", element: <PrivacyPage /> },
+  { path: "/eula", element: <EulaPage /> },
   {
     path: "/account/payments",
     element: (
@@ -311,12 +343,42 @@ const sharedChildren = [
   { path: "*", element: <RouteError /> },
 ];
 
+const clientChildren = createSharedChildren({
+  HomePage: ClientHome,
+  AreaPage: ClientArea,
+  StorePage: ClientStore,
+  ProductPage: ClientProduct,
+  WhatIsWrhsePage: ClientWhatIsWrhse,
+  WhatIsIvanaPage: ClientWhatIsIvana,
+  WhatIsAgenticAiPage: ClientWhatIsAgenticAi,
+  ContactPage: ClientContact,
+  TermsPage: ClientTerms,
+  PrivacyPage: ClientPrivacy,
+  EulaPage: ClientEula,
+  VerifyPage: ClientVerify,
+});
+
+const serverChildren = createSharedChildren({
+  HomePage: Home,
+  AreaPage: Area,
+  StorePage: Store,
+  ProductPage: Product,
+  WhatIsWrhsePage: WhatIsWrhse,
+  WhatIsIvanaPage: WhatIsIvana,
+  WhatIsAgenticAiPage: WhatIsAgenticAi,
+  ContactPage: Contact,
+  TermsPage: Terms,
+  PrivacyPage: Privacy,
+  EulaPage: Eula,
+  VerifyPage: Verify,
+});
+
 export const routes = [
   {
     path: "/",
     element: <Layout />,
     errorElement: <RouteError />,
-    children: sharedChildren,
+    children: clientChildren,
   },
 ];
 
@@ -325,6 +387,6 @@ export const serverRoutes = [
     path: "/",
     element: <ServerLayout />,
     errorElement: <RouteError />,
-    children: sharedChildren,
+    children: serverChildren,
   },
 ];

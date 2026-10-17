@@ -46,6 +46,8 @@ export default function AreaStoreShelf({
   storeScrollerRef,
   onScrollStores,
 }: AreaStoreShelfProps) {
+  const priorityLogoIndex = stores.findIndex((store) => store.logoUrl);
+
   return (
     <section className="areaStores">
       <div className="areaSectionHead">
@@ -90,7 +92,7 @@ export default function AreaStoreShelf({
         <div className="areaShelf">
           <div className="areaShelfLedge" aria-hidden="true" />
           <div className="areaStoreScroller" ref={storeScrollerRef}>
-            {stores.map((store) => (
+            {stores.map((store, index) => (
               <Link
                 className={areaStoreCardClassName(store.logoUrl)}
                 to={`/store/${store.tenantSlug}`}
@@ -102,7 +104,10 @@ export default function AreaStoreShelf({
                   <img
                     src={cloudinaryUrl(store.logoUrl, 176)}
                     alt=""
-                    loading="lazy"
+                    loading={index === priorityLogoIndex ? "eager" : "lazy"}
+                    fetchPriority={
+                      index === priorityLogoIndex ? "high" : "auto"
+                    }
                     width={88}
                     height={88}
                   />

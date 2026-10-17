@@ -9,6 +9,7 @@ const ProductHeroImage = ({ data, selectedImg }) => {
       srcSet={cloudinarySrcSet(image, [500, 800, 1200])}
       sizes="(max-width: 800px) calc(100vw - 32px), 45vw"
       alt={data?.title || ""}
+      loading="eager"
       fetchPriority="high"
       decoding="async"
     />

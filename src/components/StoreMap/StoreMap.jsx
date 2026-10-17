@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { Suspense, lazy, useState } from "react";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import "./StoreMap.scss";

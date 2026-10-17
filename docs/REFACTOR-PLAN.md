@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 111 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 110 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -258,6 +258,12 @@ suites pass (58 focused tests). Full coverage passes all 1,417 tests across
 216 files at 84.00% statements, 76.69% branches, 83.05% functions and 86.06%
 lines. Typecheck, suppression, file-size and complexity checks pass; the
 suppression baseline is now 111 files.
+
+Workstream 5 progress (Oct 18, continued): `CategoryPicker` is now strict
+TypeScript, and the area-group helper types reflect nullable category area IDs
+and the profile API's optional area references. The area-picker and grouping
+suites pass (12 tests), as do typecheck, lint, file-size, complexity and the
+client production build. The unchecked-file baseline is now 110.
 
 ## Follow-up status
 

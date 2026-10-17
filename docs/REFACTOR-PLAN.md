@@ -4,13 +4,16 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 116 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 111 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
 merchant activity/read markers, order notifications, focus trapping, responsive
 Cloudinary image URLs, stale-chunk route loading, and the toast queue to strict
-TypeScript, and adding strict JSDoc types to the shared SSR response pipeline.
+TypeScript, adding strict JSDoc types to the shared SSR response pipeline, and
+converting the shared reveal animation, product flags, onboarding stepper and
+product card to strict TypeScript. The unused Profile `useProfileData.js`
+wrapper was removed.
 Workstream 6's production-function limit is complete: no production warnings
 remain in `complexity-baseline.json`; its 26 remaining entries are test
 functions. The file-size baseline
@@ -245,6 +248,16 @@ image field and Cloudinary upload widget. Their focused regressions pass (91
 tests across 13 files); strict typecheck, lint, style, suppression, file-size
 and complexity checks pass. The suppression baseline is now 116 files; the
 remaining conversion work is still open.
+
+Workstream 5 progress (Oct 18, continued): the shared reveal animation,
+product-form flags, onboarding stepper and catalog product card now have strict
+TypeScript contracts. The unused Profile data-query wrapper was deleted after
+confirming it had no imports or callers; its API functions remain used by other
+modules. Existing reveal, product-form, stepper, card, area and featured-product
+suites pass (58 focused tests). Full coverage passes all 1,417 tests across
+216 files at 84.00% statements, 76.69% branches, 83.05% functions and 86.06%
+lines. Typecheck, suppression, file-size and complexity checks pass; the
+suppression baseline is now 111 files.
 
 ## Follow-up status
 

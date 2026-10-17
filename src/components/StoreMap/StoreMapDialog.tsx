@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -6,12 +5,12 @@ import CloseIcon from "@mui/icons-material/Close";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import useBackButton from "../../hooks/useBackButton";
 import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
-import { detectCountry } from "../../lib/detectCountry";
 import {
   loadCityMapPoints,
   SUPPORTED_COUNTRIES,
 } from "../../lib/deliveryLocations";
-import { normalizeCity, pointsForCity, positionForCity } from "./storeMapUtils";
+import { boundsForCityGroups, groupStoresByCity } from "./storeMapData";
+import { useStoreMapCountry } from "./useStoreMapCountry";
 import {
   StoreMapCanvas,
   StoreMapDirectory,
@@ -22,14 +21,19 @@ import "./StoreMap.scss";
 
 // Keep map data and query lifetime in this coordinator; the presentation
 // components only receive the filtered groups and user actions.
-export default function StoreMapDialog({ open, onClose }) {
+export default function StoreMapDialog({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const location = useLocation();
   const previousLocationKey = useRef(location.key);
-  const [country, setCountry] = useState("");
+  const { country, setCountry, countryChosenRef } = useStoreMapCountry();
   const [areaSlug, setAreaSlug] = useState("all");
   const [selectedCity, setSelectedCity] = useState("");
   const [areaMenuOpen, setAreaMenuOpen] = useState(false);
-  const countryChosenRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -44,21 +48,6 @@ export default function StoreMapDialog({ open, onClose }) {
       if (open) onClose();
     }
   }, [location.key, onClose, open]);
-
-  useEffect(() => {
-    let cancelled = false;
-    detectCountry().then((detectedCountry) => {
-      if (!cancelled && !countryChosenRef.current) {
-        const normalized = String(detectedCountry || "ke").toUpperCase();
-        setCountry(
-          SUPPORTED_COUNTRIES.includes(normalized) ? normalized : "KE",
-        );
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const areasQuery = useQuery({
     queryKey: ["areas"],
@@ -108,51 +97,12 @@ export default function StoreMapDialog({ open, onClose }) {
       ),
     [storesQuery.data, country],
   );
-  const cityGroups = useMemo(() => {
-    const grouped = new Map();
-    stores.forEach((store) => {
-      const city = String(store.locationCity || store.city || "").trim();
-      if (!city) return;
-      const unique = store.locationRegion
-        ? null
-        : pointsForCity(city, "", cityPoints);
-      const regionCode =
-        store.locationRegion ||
-        (unique?.length === 1 ? unique[0].regionCode || "" : "");
-      const key = `${normalizeCity(city)}:${regionCode}`;
-      const group = grouped.get(key) || { name: city, regionCode, stores: [] };
-      group.stores.push(store);
-      grouped.set(key, group);
-    });
-    return [...grouped.values()]
-      .map(({ name, regionCode, stores: cityStores }) => {
-        const point = positionForCity(name, regionCode, cityPoints);
-        return {
-          name,
-          regionCode,
-          regionName: point?.regionName || "",
-          key: `${normalizeCity(name)}:${regionCode}`,
-          stores: cityStores.sort((a, b) => a.name.localeCompare(b.name)),
-          point,
-        };
-      })
-      .sort(
-        (a, b) =>
-          a.name.localeCompare(b.name) ||
-          a.regionName.localeCompare(b.regionName),
-      );
-  }, [cityPoints, stores]);
+  const cityGroups = useMemo(
+    () => groupStoresByCity(stores, cityPoints),
+    [cityPoints, stores],
+  );
   const activeGroup = cityGroups.find(({ key }) => key === selectedCity);
-  const bounds = useMemo(() => {
-    const located = cityGroups.map(({ point }) => point).filter(Boolean);
-    if (!located.length) return null;
-    return {
-      minLatitude: Math.min(...located.map((point) => point.latitude)) - 0.08,
-      maxLatitude: Math.max(...located.map((point) => point.latitude)) + 0.08,
-      minLongitude: Math.min(...located.map((point) => point.longitude)) - 0.08,
-      maxLongitude: Math.max(...located.map((point) => point.longitude)) + 0.08,
-    };
-  }, [cityGroups]);
+  const bounds = useMemo(() => boundsForCityGroups(cityGroups), [cityGroups]);
 
   useBackButton(areaMenuOpen, () => setAreaMenuOpen(false));
 

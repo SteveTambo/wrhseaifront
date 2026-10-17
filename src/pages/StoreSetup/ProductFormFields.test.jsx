@@ -9,11 +9,15 @@ const storeAreas = [
 ];
 const form = {
   title: "Hoodie",
+  description: "",
   price: "10",
   quantity: "3",
   acceptedPaymentMethods: ["USDC"],
+  type: "normal",
   eventStage: "upcoming",
   eventDate: "",
+  vendor: "",
+  isNew: false,
   isConsignment: false,
   supplierWallet: "",
   categoryIds: [],
@@ -28,7 +32,7 @@ const renderEdit = (/** @type {boolean} */ wasEventListing) =>
       storeLookupFailed={false}
       form={form}
       setField={() => () => {}}
-      toggleId={() => {}}
+      toggleId={() => () => {}}
       setChecked={() => () => {}}
       isEventListing={wasEventListing}
       wasEventListing={wasEventListing}

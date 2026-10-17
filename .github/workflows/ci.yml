@@ -95,5 +95,18 @@ jobs:
       - name: Run browser E2E tests
         run: npm run test:e2e
 
+      - name: Run Lighthouse audits
+        run: npm run lighthouse:ci
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/*.json
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 14
+
       - name: Audit dependencies
         run: npm run audit:ci

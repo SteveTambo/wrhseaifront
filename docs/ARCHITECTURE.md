@@ -26,14 +26,19 @@ Performance, SEO, best practices, LCP (4 seconds), and CLS (0.25) are warnings
 until repeatable CI runs establish stable budgets. Do not use Lighthouse scores
 as a replacement for the existing behavior and accessibility tests.
 
-Browser routes load page modules on demand; the server route table keeps its
-eager imports so server-rendered pages remain complete. The first area category
+Browser routes load page modules on demand; the eager SSR route table lives in
+`src/serverRoutesConfig.jsx` and must stay out of the client route graph. The
+explainers also stay route-split: do not add a shared manual chunk that
+preloads their code or styles on unrelated pages. The first area category
 artwork and store logo are eager, while later carousel and shelf images remain
-lazy; the product hero is eager, high-priority, and responsive. A fresh local
-comparison reduced initial script transfer by about 42 KB on home and 53 KB on
-login, but LCP still ranges from roughly 4.4 to 6.2 seconds and varies between
-runs. Keep performance gates and route coverage unchanged until repeated CI
-results establish stable improvements.
+lazy; the product hero is eager, high-priority, and responsive. The latest
+matched local run reduced page-load script transfer by about 23–27 KiB per
+route. Performance and LCP remain warnings, with LCP around 4.0–5.9 seconds,
+so keep the thresholds unchanged until repeat runs establish stable results.
+The Cinema fixture currently returns no stores or categories, making its LCP
+the empty-state hero text rather than an image; the existing shelf test still
+verifies that the first available store logo is eager and high-priority. Do
+not infer an area-image regression from that empty-state audit.
 
 ## Checkout and payment flows
 
@@ -58,8 +63,9 @@ the page owns save and publish sequencing, while persistence helpers receive
 their dependencies from the page.
 
 Store setup keeps its route gates in `StoreSetupGates.jsx`; the layout owns the
-saved-key and onboarding queries, while catalog fields, store-profile date and
-legacy-location helpers stay in their own modules. Profile keeps account and
+saved-key and onboarding queries, while `useSwitchStorePrivacy.ts` owns the
+private-store transition. Catalog fields, store-profile date and legacy-location
+helpers stay in their own modules. Profile keeps account and
 team request state in the route component, with account/team panels, profile
 dialogs, member rows and form/removal handlers in focused modules. Donation
 checkout composes amount, location/details and success steps; keep consent and
@@ -104,10 +110,15 @@ by discovery, ticketing, order handoff and home-screen topics. What is IVANA
 keeps settlement, key setup and scan illustrations in separate modules;
 `IvanaGraphics.jsx` remains the stable barrel imported by the page.
 
-Ticket filtering and ticket actions are separate hooks. Product editing keeps
-draft state and creation idempotency isolated; submission validation and
-payload construction are pure helpers. Product list actions stay separate from
-the tab and list presentation. Store-profile persistence, area validation, and
+Ticket filtering and ticket actions are separate hooks, composed for the page
+by `useTicketsListPage.ts`; ticket controls, results, and confirmation dialogs
+remain presentation modules. Product editing keeps draft state and creation
+idempotency isolated; `useProductFormStoreData.ts` loads the merchant's store
+context, while `productFormViewModel.ts` owns listing classification and
+required-field checks. Product list pagination and query reconciliation live
+in focused hooks, and `useProductListPresentation.tsx` owns filter/table
+composition. Category and sub-category mutations are separated into typed
+action hooks. Store-profile persistence, area validation, and
 publication callbacks are isolated in `storeProfileActions.js`, with their
 dependencies passed from the page. Messaging separates its conversation actions,
 thread, list, composer, and shared primitives so message polling and send

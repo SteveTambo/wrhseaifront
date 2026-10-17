@@ -11,8 +11,8 @@ TypeScript; adding strict JSDoc checking to route metadata; and converting
 merchant activity/read markers, order notifications, focus trapping, responsive
 Cloudinary image URLs, stale-chunk route loading, and the toast queue to strict
 TypeScript, and adding strict JSDoc types to the shared SSR response pipeline.
-Workstream 6 has 42 total complexity entries: 16 production
-warnings across 15 modules and 26 test warnings. The file-size baseline
+Workstream 6 has 36 total complexity entries: 10 production
+warnings across 9 modules and 26 test warnings. The file-size baseline
 contains 11 test files; no production file remains in it. Workstream 8's
 optional items remain deferred by the user's direction.
 
@@ -252,12 +252,15 @@ are complete, unless product or operations needs bring one forward sooner.
   public product fixture in desktop and mobile profiles. Playwright verifies
   the expected visible route marker before each audit. CI uploads reports from
   ignored `.lighthouseci/`; accessibility is the only blocking score threshold.
-  Browser page modules are route-split while SSR retains eager route components;
-  the first visible area artwork/store logo and product hero are prioritized.
-  Current local comparisons reduce initial script transfer by about 42 KB on
-  home and 53 KB on login. LCP remains above 4 seconds and score results vary,
-  so keep performance budgets as warnings and defer additional routes until
-  repeat runs establish stable results.
+  Browser page modules are route-split; eager SSR routes live separately in
+  `src/serverRoutesConfig.jsx`, and explainers are not preloaded on unrelated
+  client routes. The first visible area artwork/store logo and product hero
+  are prioritized. The latest matched local run reduced page-load script
+  transfer by about 23–27 KiB per route. LCP remains roughly 4.0–5.9 seconds
+  and scores vary, so keep performance budgets as warnings and defer additional
+  routes until repeat runs establish stable results. The Cinema mock currently
+  returns no stores or categories, so its LCP is empty-state text rather than
+  the area image path.
 - **Visual regression screenshots:** add Playwright baselines for home, cart,
   wallet and store-editor viewports after the UI refactors settle.
 - **i18n:** implemented a synchronous SSR-safe foundation and migrated core
@@ -297,12 +300,21 @@ are complete, unless product or operations needs bring one forward sooner.
   wallet and payment-flow suites pass (43 tests), and the old oversized-file
   baseline entry was removed.
 
+Workstream 6 progress (Oct 17, continued): the Store Setup batch now separates
+product-form store data, classification and validation; product-list pagination,
+query synchronization and presentation; ticket-page state and controls; category
+and sub-category actions; setup privacy changes; and message-page state effects.
+The six targeted production warnings were removed, shrinking
+`complexity-baseline.json` from 42 to 36 entries (10 production and 26 test
+warnings). Typecheck, targeted lint, and the focused Store Setup suites pass
+(75 tests). The unchecked-file baseline remains at 128.
+
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 135 entries;
+- Workstream 5: reduce the typecheck baseline from its current 128 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
-- Workstream 6: remove the remaining 16 production entries from
+- Workstream 6: remove the remaining 10 production entries from
   `complexity-baseline.json` so production functions meet the 150-line limit.
 - Run the assistant focus and pinch-zoom check in Safari and the installed PWA
   on a real iPhone. The Chromium mobile viewport check passes, but it cannot

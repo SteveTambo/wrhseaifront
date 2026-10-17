@@ -20,21 +20,14 @@ const CLAUDE_CONFIG = `{
 }`;
 
 const COPILOT_CONFIG = `{
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "wrhse-agent-key",
-      "description": "WRHSE agent key",
-      "password": true
-    }
-  ],
-  "servers": {
+  "mcpServers": {
     "wrhse": {
       "type": "http",
       "url": "https://api.wrhse.top/mcp",
       "headers": {
-        "Authorization": "Bearer \${input:wrhse-agent-key}"
-      }
+        "Authorization": "Bearer \${WRHSE_AGENT_KEY}"
+      },
+      "tools": ["*"]
     }
   }
 }`;
@@ -238,17 +231,29 @@ function GitHubCopilotSetup() {
           </div>
         </div>
         <p>
-          In VS Code, create <code>.vscode/mcp.json</code> in your project and
-          paste the configuration below. When prompted, enter your WRHSE agent
-          key. VS Code stores the secret input securely instead of putting the
-          key in the file.
+          GitHub Copilot reads this connection from your user-level MCP config,
+          so it works across projects. Create{" "}
+          <code>%USERPROFILE%\.copilot\mcp-config.json</code> and paste the
+          configuration below. Use this instead of the project{" "}
+          <code>.vscode/mcp.json</code> setup with an interactive key prompt: VS
+          Code may show that server as running while its tools remain
+          unavailable in Copilot Chat.
         </p>
-        <CodeSnippet label=".vscode/mcp.json" code={COPILOT_CONFIG} />
+        <CodeSnippet label="mcp-config.json" code={COPILOT_CONFIG} />
+        <div className="merchantDocsAgentEnvHelp">
+          <strong>Set the key before starting VS Code</strong>
+          <span>
+            Ensure <code>WRHSE_AGENT_KEY</code> is set in Windows environment
+            variables (User or System), using the WRHSE key as its value. Then
+            fully close every VS Code window and reopen VS Code so Copilot can
+            inherit the variable. Keep the key out of the JSON file and your
+            project.
+          </span>
+        </div>
         <p className="merchantDocsAgentRestart">
-          Open Copilot Chat, switch to <strong>Agent</strong> mode, and select
-          the tools icon to verify that WRHSE tools are available. If you use
-          Copilot Business or Enterprise, your organization administrator may
-          need to enable MCP servers in Copilot policy.
+          Start a new Copilot Chat session in <strong>Agent</strong> mode. If
+          you use Copilot Business or Enterprise, your organization
+          administrator may need to enable MCP servers in Copilot policy.
         </p>
         <a
           className="merchantDocsAgentReference"
@@ -266,9 +271,11 @@ function GitHubCopilotSetup() {
         <div>
           <strong>Check the connection</strong>
           <p>
-            In Copilot Chat Agent mode, ask:{" "}
+            In a new Copilot Chat Agent session, ask:{" "}
             <em>“List my WRHSE store areas.”</em>
-            Review the tool call before allowing it.
+            Allow the WRHSE tool call when Copilot requests it. If WRHSE tools
+            do not appear, verify the environment variable, config file path,
+            and JSON syntax, then restart VS Code completely.
           </p>
         </div>
       </div>

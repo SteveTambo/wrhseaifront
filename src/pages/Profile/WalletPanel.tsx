@@ -48,7 +48,9 @@ export default function WalletPanel({
             <span className="walletPulse" />
           </Box>
           <Box className="walletIdentity">
-            <Typography className="walletTitle">HBX Wallet</Typography>
+            <Typography className="walletTitle profileUndergroundHeading">
+              HBX Wallet
+            </Typography>
             <Typography className="walletSubtitle">
               Habix ecosystem rewards
             </Typography>

@@ -26,7 +26,6 @@
   "src/components/SafetyNets.test.jsx": 1,
   "src/components/SearchPanel/SearchPanel.test.jsx": 1,
   "src/components/SharedDialog/SharedDialog.test.jsx": 1,
-  "src/components/Slider/Slider.jsx": 1,
   "src/components/Slider/Slider.test.jsx": 1,
   "src/components/StoreMap/StoreMap.test.jsx": 1,
   "src/components/TicketScanner/TicketScanner.jsx": 1,

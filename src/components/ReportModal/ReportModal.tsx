@@ -1,12 +1,20 @@
-// @ts-nocheck
-import React from "react";
+import { useState, type FormEvent } from "react";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { showToast } from "../../lib/toastStore";
-import { reportTarget } from "../../api/reportApi";
+import { reportTarget, type ReportTargetType } from "../../api/reportApi";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import "./ReportModal.scss";
 
 const REASON_MAX_LENGTH = 300;
+
+interface ReportModalProps {
+  open: boolean;
+  onClose: () => void;
+  targetType: ReportTargetType;
+  targetId: string | number;
+  title: string;
+  reasons: string[];
+}
 
 // Report dialog for products and stores: quick-select chips fill a
 // required reason. Reporting only; there's no block or hide.
@@ -17,12 +25,12 @@ const ReportModal = ({
   targetId,
   title,
   reasons,
-}) => {
-  const [reason, setReason] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
+}: ReportModalProps) => {
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   if (!open) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!reason.trim()) {
       showToast("Please enter a reason for the report.", "error");
@@ -44,9 +52,15 @@ const ReportModal = ({
       );
       setReason("");
       onClose();
-    } catch (err) {
+    } catch (err: unknown) {
+      const caught = err as {
+        response?: { data?: { message?: unknown } };
+      };
+      const apiMessage = caught?.response?.data?.message;
       showToast(
-        err.response?.data?.message || "Failed to submit report.",
+        typeof apiMessage === "string" && apiMessage.trim()
+          ? apiMessage
+          : "Failed to submit report.",
         "error",
       );
     } finally {
@@ -101,8 +115,8 @@ const ReportModal = ({
           <textarea
             id="reportReasonInput"
             value={reason}
-            onChange={(e) =>
-              setReason(e.target.value.slice(0, REASON_MAX_LENGTH))
+            onChange={(event) =>
+              setReason(event.target.value.slice(0, REASON_MAX_LENGTH))
             }
             placeholder="Tell us what's wrong..."
             disabled={submitting}

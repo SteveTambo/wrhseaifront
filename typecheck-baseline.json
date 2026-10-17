@@ -26,7 +26,6 @@
   "src/components/Navbar/Navbar.hydration.test.jsx": 1,
   "src/components/NewsletterDialog/NewsletterDialog.test.jsx": 1,
   "src/components/ProductReviews/ProductReviews.test.jsx": 1,
-  "src/components/ReportModal/ReportModal.jsx": 1,
   "src/components/ReportModal/ReportModal.test.jsx": 1,
   "src/components/SafetyNets.test.jsx": 1,
   "src/components/SearchPanel/SearchPanel.test.jsx": 1,

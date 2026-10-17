@@ -1,6 +1,6 @@
 # Large-component refactor
 
-## Current checkpoint (2026-10-17)
+## Current checkpoint (2026-10-18)
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
@@ -272,6 +272,8 @@ are complete, unless product or operations needs bring one forward sooner.
   the app repository during a dedicated hygiene change.
 - **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
   Actions billing is available again; local checks continue to run meanwhile.
+- **iPhone verification:** the user will check assistant focus and pinch-zoom
+  behavior in Safari and the installed PWA on a real iPhone.
 
 ### Completed on the type-and-contrast branch
 
@@ -317,19 +319,24 @@ banner is now a presentation component. `complexity-baseline.json` contains
 only 26 test-function warnings and no production warnings; the file-size
 baseline remains limited to 11 test suites. Typecheck, lint, the complexity
 and file-size guards, and 1,416 unit tests pass. The sticky navbar keeps its
-solid scrolled surface without a backdrop blur. Run the full browser and
-Lighthouse gates before considering this checkpoint ready to ship.
+solid scrolled surface without a backdrop blur.
+
+Workstream 6 verification close-out (Oct 18): the full 29-test Chromium E2E
+suite and all 10 Lighthouse route/profile audits pass locally. Lighthouse
+accessibility, best-practices and SEO checks meet their configured thresholds;
+performance and LCP remain warnings as intended. The production API requests
+reported as `ERR_CONNECTION_TIMED_OUT` in the attached browser log now return
+HTTP 200 for trending products, event stores, categories, sub-categories and
+the advertising carousel. This indicates a transient API/network reachability
+failure at the time of the log, not a client query or response-shape failure.
+The no-blur navbar and Workstream 6 refactor are pushed to `main` at
+`e7f71b7`.
 
 ### Still required
 
 - Workstream 5: reduce the typecheck baseline from its current 128 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
-- Workstream 6: complete pending full browser/Lighthouse verification for the
-  extraction checkpoint; production complexity is complete.
-- Run the assistant focus and pinch-zoom check in Safari and the installed PWA
-  on a real iPhone. The Chromium mobile viewport check passes, but it cannot
-  verify iOS Safari or installed-PWA behavior.
 - The file-size guard still prevents the 11 intentionally cohesive test suites
   in the root `file-size-baseline.json` from growing; no production file
   remains in that baseline.

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
@@ -9,6 +8,9 @@ import CardSkeleton from "../Card/CardSkeleton";
 import CardPlaceholder from "../Card/CardPlaceholder";
 import ErrorState from "../ErrorState/ErrorState";
 import { fetchProducts } from "../../api/marketplaceApi";
+import type { Product } from "../../api/marketplaceApi";
+import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
+import type { CinemaDetails } from "../../lib/cinema";
 import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { Link } from "react-router-dom";
 
@@ -16,12 +18,52 @@ import { Link } from "react-router-dom";
 // scroller at desktop width so the row doesn't look truncated.
 const PLACEHOLDER_COUNT = 4;
 
-const FeaturedProductCards = ({ items }) =>
+type FeaturedProduct = Product & {
+  img?: string | null;
+  img2?: string | null;
+  eventStage?: keyof typeof EVENT_STAGE_LABELS | null;
+  admissionKind?: string | null;
+  isPinned?: boolean;
+  isNew?: boolean;
+  cinemaScreening?: CinemaDetails | null;
+};
+
+type PlaceholderTheme = "beauty" | "food" | "cinema";
+
+interface FeaturedProductsProps {
+  title: string;
+  description: string;
+  query: Record<string, string>;
+  className?: string;
+  eyebrow?: string;
+  browseHref?: string;
+  browseLabel?: string;
+}
+
+interface FeaturedProductsContentProps {
+  loading: boolean;
+  isEmpty: boolean;
+  data: FeaturedProduct[] | undefined;
+  title: string;
+  query: Record<string, string>;
+}
+
+const FeaturedProductCards = ({
+  items,
+}: {
+  items: FeaturedProduct[] | undefined;
+}) =>
   items?.map((item, index) => (
     <Card item={item} key={item.id} priority={index < 2} />
   ));
 
-const FeaturedProductsContent = ({ loading, isEmpty, data, title, query }) => {
+const FeaturedProductsContent = ({
+  loading,
+  isEmpty,
+  data,
+  title,
+  query,
+}: FeaturedProductsContentProps) => {
   if (loading)
     return Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
       <CardSkeleton key={index} />
@@ -32,7 +74,13 @@ const FeaturedProductsContent = ({ loading, isEmpty, data, title, query }) => {
         key={index}
         index={index}
         category={title}
-        theme={query.areaSlug}
+        theme={
+          query.areaSlug === "beauty" ||
+          query.areaSlug === "food" ||
+          query.areaSlug === "cinema"
+            ? (query.areaSlug satisfies PlaceholderTheme)
+            : undefined
+        }
       />
     ));
   return <FeaturedProductCards items={data} />;
@@ -44,17 +92,6 @@ const FeaturedProductsContent = ({ loading, isEmpty, data, title, query }) => {
 // Native scrolling with scroll-snap rather than a JS drag, so momentum and
 // accessibility work and it can't fight vertical scrolling on touch. The
 // arrows are for pointer devices and hide when there's nothing to scroll.
-/**
- * @param {{
- *   title: string,
- *   description: string,
- *   query: Record<string, string>,
- *   className?: string,
- *   eyebrow?: string,
- *   browseHref?: string,
- *   browseLabel?: string,
- * }} props
- */
 const FeaturedProducts = ({
   title,
   description,
@@ -63,7 +100,7 @@ const FeaturedProducts = ({
   eyebrow,
   browseHref,
   browseLabel,
-}) => {
+}: FeaturedProductsProps) => {
   // The row only shows what this buyer's country can be sold to, as the area
   // and store pages do; hold the request until the country is known.
   const [buyerCountry, setBuyerCountry] = useState(() =>
@@ -72,7 +109,7 @@ const FeaturedProducts = ({
   // Rows below the fold wait until they are about to scroll into view, so the
   // homepage doesn't send every row's request at once (the API may be waking
   // from a cold start). Without IntersectionObserver the row loads at once.
-  const rootRef = useRef(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [nearView, setNearView] = useState(false);
   useEffect(() => {
     const el = rootRef.current;
@@ -81,7 +118,7 @@ const FeaturedProducts = ({
       return undefined;
     }
     const observer = new IntersectionObserver(
-      (entries) => {
+      (entries: IntersectionObserverEntry[]) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setNearView(true);
           observer.disconnect();
@@ -111,7 +148,7 @@ const FeaturedProducts = ({
   const data = productsQuery.data;
   const loading = productsQuery.isPending;
   const error = productsQuery.isError;
-  const scrollerRef = useRef(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
 
@@ -140,7 +177,7 @@ const FeaturedProducts = ({
     };
   }, [syncArrows, data, loading]);
 
-  const scrollBy = (direction) => {
+  const scrollBy = (direction: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
     // A viewport-relative step rather than a card count, so one press

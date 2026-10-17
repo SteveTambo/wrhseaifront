@@ -58,6 +58,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentUser = useSelector((state) => state.auth.user);
+  const currentUserId = currentUser?.id;
 
   const [accountForms, dispatchAccountForms] = useReducer(
     accountFormsReducer,
@@ -66,15 +67,15 @@ const Profile = () => {
   const { profile: profileForm, password: passwordForm } = accountForms;
   const refreshAccount = useCallback(
     (data) => {
-      if (!currentUser) return;
+      if (currentUserId == null) return;
       dispatch(
         refreshCredentials({
           user: data,
-          expectedUserId: currentUser.id,
+          expectedUserId: currentUserId,
         }),
       );
     },
-    [currentUser, dispatch],
+    [currentUserId, dispatch],
   );
   const profileLoading = useProfileAccountData({
     accountScope,

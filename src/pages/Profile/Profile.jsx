@@ -103,9 +103,7 @@ const Profile = () => {
   );
 
   const [activeTab, setActiveTab] = useState(
-    ["team", "wallet", "advertising", "agents"].includes(
-      searchParams.get("tab"),
-    )
+    ["team", "wallet", "advertising"].includes(searchParams.get("tab"))
       ? searchParams.get("tab")
       : "account",
   );
@@ -113,9 +111,7 @@ const Profile = () => {
 
   useEffect(() => {
     const requestedTab = searchParams.get("tab");
-    const nextTab = ["team", "wallet", "advertising", "agents"].includes(
-      requestedTab,
-    )
+    const nextTab = ["team", "wallet", "advertising"].includes(requestedTab)
       ? requestedTab
       : "account";
     if (activeTab !== nextTab) {

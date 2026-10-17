@@ -9,6 +9,7 @@ export type ProductItem = {
   type?: string;
   eventStage?: string | null;
   isPinned?: boolean;
+  isDraft?: boolean;
   shareCursor?: string | number;
   [field: string]: unknown;
 };

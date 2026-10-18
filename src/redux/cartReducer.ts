@@ -3,6 +3,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 export interface CartItem {
   id: string | number;
   title: string;
+  size?: string;
   desc?: string;
   img?: string;
   price: number;
@@ -35,7 +36,14 @@ export interface QuotedItem {
   productId: string | number;
   unitPriceUsdc: number;
   title?: string;
+  size?: string | null;
 }
+
+const sameVariant = (
+  item: Pick<CartItem, "id" | "size">,
+  id: string | number,
+  size?: string | null,
+) => String(item.id) === String(id) && (item.size ?? null) === (size ?? null);
 
 const initialState: CartState = {
   products: [],
@@ -71,6 +79,7 @@ export const cartSlice = createSlice({
       const {
         id,
         title,
+        size,
         desc,
         img,
         price,
@@ -107,8 +116,8 @@ export const cartSlice = createSlice({
         )
       )
         return;
-      const existing = state.products.find(
-        (item) => String(item.id) === String(id),
+      const existing = state.products.find((item) =>
+        sameVariant(item, id, size),
       );
       if (existing && seatIds) {
         // Seats are chosen, not counted: the new pick replaces the old one.
@@ -136,6 +145,7 @@ export const cartSlice = createSlice({
         state.products.push({
           id,
           title,
+          ...(size ? { size } : {}),
           desc,
           img,
           price,
@@ -154,33 +164,53 @@ export const cartSlice = createSlice({
     },
     updateQuantity: (
       state,
-      action: PayloadAction<{ id: string | number; quantity: number }>,
+      action: PayloadAction<{
+        id: string | number;
+        quantity: number;
+        size?: string | null;
+      }>,
     ) => {
-      const { id, quantity } = action.payload;
+      const { id, quantity, size } = action.payload;
       if (quantity <= 0) {
         state.products = state.products.filter(
-          (item) => String(item.id) !== String(id),
+          (item) => !sameVariant(item, id, size),
         );
         return;
       }
-      const existing = state.products.find(
-        (item) => String(item.id) === String(id),
+      const existing = state.products.find((item) =>
+        sameVariant(item, id, size),
       );
       // A seated item's quantity is its seat count; change it by re-picking.
       if (existing && !existing.seatIds) existing.quantity = quantity;
     },
     repriceCart: (state, action: PayloadAction<QuotedItem[]>) => {
       const quoted = new Map(
-        action.payload.map((item) => [String(item.productId), item]),
+        action.payload.map((item) => [
+          `${item.productId}:${item.size ?? ""}`,
+          item,
+        ]),
       );
       for (const item of state.products) {
-        const current = quoted.get(String(item.id));
+        const current = quoted.get(`${item.id}:${item.size ?? ""}`);
         if (!current) continue;
         item.price = current.unitPriceUsdc;
         if (current.title) item.title = current.title;
       }
     },
-    removeItem: (state, action: PayloadAction<string | number>) => {
+    removeItem: (
+      state,
+      action: PayloadAction<
+        string | number | { id: string | number; size?: string | null }
+      >,
+    ) => {
+      const target = action.payload;
+      const id = typeof target === "object" ? target.id : target;
+      const size = typeof target === "object" ? target.size : undefined;
+      state.products = state.products.filter(
+        (item) => !sameVariant(item, id, size),
+      );
+    },
+    removeProduct: (state, action: PayloadAction<string | number>) => {
       state.products = state.products.filter(
         (item) => String(item.id) !== String(action.payload),
       );
@@ -200,6 +230,7 @@ export const {
   updateQuantity,
   repriceCart,
   removeItem,
+  removeProduct,
   resetCart,
   replaceCart,
 } = cartSlice.actions;

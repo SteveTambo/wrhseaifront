@@ -13,6 +13,7 @@ export const merchantProductSchema = z
     // which made the edit form send expectedQuantity: 0 for a product whose
     // stored stock is null, and the API refused it as STOCK_CHANGED.
     quantity: catalogNumberSchema.nullable().optional(),
+    sizes: z.array(z.enum(["S", "M", "L", "XL", "XXL"])).optional(),
     acceptedPaymentMethods: z.array(z.enum(["HBX", "USDC"])).optional(),
     tenantSlug: z.string().optional(),
     categories: z.array(z.record(z.string(), z.unknown())).optional(),

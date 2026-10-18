@@ -4,6 +4,7 @@ export type CheckoutFingerprintProduct = {
   quantity: number;
   price: number | string;
   seatIds?: string[] | null;
+  size?: string | null;
 };
 
 export type CheckoutFingerprintCustomer = Record<string, unknown>;
@@ -21,14 +22,17 @@ export const checkoutFingerprint = (
 ): string =>
   JSON.stringify({
     items: products
-      .map(({ id, title, quantity, price, seatIds }) => ({
+      .map(({ id, title, quantity, price, seatIds, size }) => ({
         id: String(id),
         title,
         quantity,
         price: cents(price),
+        ...(size ? { size } : {}),
         ...(seatIds?.length ? { seatIds: [...seatIds].sort() } : {}),
       }))
-      .sort((a, b) => a.id.localeCompare(b.id)),
+      .sort((a, b) =>
+        `${a.id}:${a.size ?? ""}`.localeCompare(`${b.id}:${b.size ?? ""}`),
+      ),
     customer: { ...customer, country },
     paymentMethod,
     walletAddress: walletAddress ?? null,

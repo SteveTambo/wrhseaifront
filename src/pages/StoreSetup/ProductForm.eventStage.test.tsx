@@ -137,6 +137,7 @@ const LIVE_EDIT_KEYS = [
   "img",
   "img2",
   "price",
+  "sizes",
   "subCategories",
 ];
 

@@ -37,6 +37,7 @@ export interface ProductCreateInput {
   areaId?: Identifier | null;
   categories?: Identifier[];
   subCategories?: Identifier[];
+  sizes?: string[];
 }
 export type ProductUpdateInput = Pick<
   ProductCreateInput,
@@ -50,6 +51,7 @@ export type ProductUpdateInput = Pick<
   | "description"
   | "categories"
   | "subCategories"
+  | "sizes"
 > & { expectedQuantity?: NumericInput | null };
 export interface ProductPinInput {
   isPinned: boolean;

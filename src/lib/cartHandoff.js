@@ -109,6 +109,10 @@ function unpackItem(raw) {
   return {
     id,
     title,
+    ...(typeof item.size === "string" &&
+    ["S", "M", "L", "XL", "XXL"].includes(item.size)
+      ? { size: item.size }
+      : {}),
     img: isHttpUrl(item.img) ? item.img : undefined,
     price,
     eventStage: isShortString(item.eventStage, 100) ? item.eventStage : null,

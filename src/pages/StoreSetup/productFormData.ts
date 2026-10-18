@@ -20,6 +20,7 @@ export interface ProductListing {
   areaId?: string | number | null;
   categories?: Array<Record<string, unknown>> | null;
   subCategories?: Array<Record<string, unknown>> | null;
+  sizes?: string[] | null;
 }
 
 export function productDraftFromListing(product: ProductListing) {
@@ -45,5 +46,6 @@ export function productDraftFromListing(product: ProductListing) {
     subCategoryIds: (product.subCategories || []).map(
       (subcategory: Record<string, unknown>) => String(subcategory.id),
     ),
+    sizes: Array.isArray(product.sizes) ? product.sizes : [],
   };
 }

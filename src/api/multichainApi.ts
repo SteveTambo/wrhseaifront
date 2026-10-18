@@ -72,6 +72,7 @@ export const evmIntentSchema = z
         title: z.string(),
         quantity: z.number(),
         unitPriceUsdc: z.number(),
+        size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
         eventStage: z.string().nullable().optional(),
         eventDate: z.string().nullable().optional(),
         admissionKind: z.string().nullable().optional(),

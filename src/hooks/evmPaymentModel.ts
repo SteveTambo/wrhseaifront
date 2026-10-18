@@ -3,6 +3,7 @@ import type { EvmIntent } from "../api/multichainApi";
 export type Product = {
   id: string | number;
   quantity: number;
+  size?: string;
   price: number;
   admissionKind?: string | null;
   seatIds?: string[];

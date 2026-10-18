@@ -20,7 +20,12 @@ interface PdfOrder {
   txSignature?: string;
   paymentChain?: string;
   customer: ReceiptBuyer;
-  items?: Array<{ title: string; quantity: number; unitPriceUsdc: number }>;
+  items?: Array<{
+    title: string;
+    size?: string;
+    quantity: number;
+    unitPriceUsdc: number;
+  }>;
   totals: { subtotal: number; vat: number; fee: number; total: number };
   paidAmount?: number;
   collectionCode?: string | null;
@@ -128,7 +133,7 @@ export async function buildReceiptPdf(
   items.forEach((item) => {
     // Wrapped short of the price column, so a long title can't run into it.
     const lines = doc.splitTextToSize(
-      `${item.quantity}x ${item.title}`,
+      `${item.quantity}x ${item.title}${item.size ? ` (Size: ${item.size})` : ""}`,
       right - left - 35,
     );
     ensureRoom(lines.length * 5 + 1);

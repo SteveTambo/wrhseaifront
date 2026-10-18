@@ -23,7 +23,7 @@ const itemsSummaryOf = (items) =>
     .map((it) =>
       it?.type === "donation"
         ? `Donation of $${formatUsdc(it.amountUsdc)}`
-        : `${it.quantity}× ${it.title || `#${it.productId}`}`,
+        : `${it.quantity}× ${it.title || `#${it.productId}`}${it.size ? ` (Size ${it.size})` : ""}`,
     )
     .join(", ");
 

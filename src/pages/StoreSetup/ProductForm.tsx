@@ -85,6 +85,7 @@ const ProductForm = () => {
     isCinemaListing,
     hasCinemaCategory,
     hasNonCinemaCategory,
+    isFashionListing,
   } = getProductListingFlags({
     isEventsStore,
     storeLookupFailed,
@@ -95,8 +96,7 @@ const ProductForm = () => {
     form,
     cinemaForm,
   });
-  const { setField, setChecked, toggleId } =
-    useProductDraftControls(dispatchForm);
+  const draftControls = useProductDraftControls(dispatchForm);
 
   const fail = (message: string, fieldId?: string) =>
     reportProductFormFailure(message, fieldId, setError);
@@ -132,6 +132,7 @@ const ProductForm = () => {
     findMissingFields,
     fail,
     isCinemaListing,
+    isFashionListing,
     cinemaForm,
     form,
     loadedQuantity,
@@ -170,6 +171,7 @@ const ProductForm = () => {
         isEditMode,
         id,
         isCinemaListing,
+        isFashionListing,
         form,
         cinemaForm,
         setCinemaForm,
@@ -181,9 +183,7 @@ const ProductForm = () => {
         categories,
         subCategories,
         storeAreas,
-        setField,
-        toggleId,
-        setChecked,
+        ...draftControls,
         isUploadingImage,
         error,
         images,

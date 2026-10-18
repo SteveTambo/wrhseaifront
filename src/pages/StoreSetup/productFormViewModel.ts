@@ -51,12 +51,21 @@ export function getProductListingFlags({
   const hasNonCinemaCategory =
     cinemaArea != null &&
     selectedCategoryAreas.some((areaId) => areaId !== String(cinemaArea.id));
+  const fashionArea = storeAreas.find((area) => area.slug === "fashion");
+  const isFashionListing = Boolean(
+    fashionArea &&
+    (selectedCategoryAreas.includes(String(fashionArea.id)) ||
+      (!form.categoryIds.length &&
+        (String(form.areaId) === String(fashionArea.id) ||
+          (storeAreas.length === 1 && !isCinemaListing)))),
+  );
 
   return {
     isEventListing,
     isCinemaListing,
     hasCinemaCategory,
     hasNonCinemaCategory,
+    isFashionListing,
   };
 }
 

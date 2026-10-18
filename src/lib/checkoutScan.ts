@@ -13,6 +13,7 @@ export type ScanOrder = {
   items: Array<{
     productId: number | string;
     title: string;
+    size?: string;
     eventStage: string | null;
     admissionKind?: string | null;
     cinema?: Record<string, unknown> | null;

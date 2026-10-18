@@ -24,6 +24,7 @@ export interface ProductFormFieldsProps {
   storeLookupFailed: boolean;
   isEventListing: boolean | null;
   isCinemaListing?: boolean;
+  isFashionListing?: boolean;
   wasEventListing?: boolean;
   isPublicStore: boolean | null;
   categories: MerchantCategory[];

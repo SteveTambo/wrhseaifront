@@ -12,12 +12,14 @@ import { IconTag } from "./ProductFormIcons";
 import ProductCatalogFields from "./ProductCatalogFields";
 import SupplierWalletField from "./SupplierWalletField";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
+import ProductSizesField from "./ProductSizesField";
 
 interface Props {
   form: ProductDraft;
   setField: SetProductField;
   toggleId: ToggleProductId;
   isCinemaListing: boolean;
+  isFashionListing: boolean;
   wasEventListing: boolean;
   storeAreas: StoreAreas;
   categories: MerchantCategory[];
@@ -29,6 +31,7 @@ export default function ProductFormEditFields({
   setField,
   toggleId,
   isCinemaListing,
+  isFashionListing,
   wasEventListing,
   storeAreas,
   categories,
@@ -96,6 +99,9 @@ export default function ProductFormEditFields({
             />
           </div>
           <ProductPaymentMethodsField form={form} toggleId={toggleId} />
+          {isFashionListing && (
+            <ProductSizesField sizes={form.sizes} setField={setField} />
+          )}
           {form.categoryIds.length === 0 && storeAreas.length > 1 && (
             <div className="item">
               <label htmlFor="productAreaId">

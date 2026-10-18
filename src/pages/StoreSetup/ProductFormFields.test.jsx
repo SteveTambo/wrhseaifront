@@ -22,6 +22,7 @@ const form = {
   supplierWallet: "",
   categoryIds: [],
   subCategoryIds: [],
+  sizes: [],
   areaId: "",
 };
 
@@ -81,5 +82,29 @@ describe("ProductFormFields store area while editing", () => {
     expect(
       screen.getByRole("checkbox", { name: "Chains" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the S–XXL size options for Fashion listings", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        isFashionListing
+        storeLookupFailed={false}
+        form={{ ...form, categoryIds: ["4"] }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 4, title: "Tops", areaId: 1 }]}
+        subCategories={[]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByText("Available sizes")).toBeInTheDocument();
+    for (const size of ["S", "M", "L", "XL", "XXL"])
+      expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
   });
 });

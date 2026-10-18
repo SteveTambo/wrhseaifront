@@ -17,6 +17,7 @@ interface ProductFormEditorProps {
   isEditMode: boolean;
   id?: string;
   isCinemaListing: boolean;
+  isFashionListing: boolean;
   form: ProductDraft;
   cinemaForm: CinemaForm;
   setCinemaForm: (value: CinemaForm) => void;
@@ -56,6 +57,7 @@ export default function ProductFormEditor({
     isEditMode,
     id,
     isCinemaListing,
+    isFashionListing,
     form,
     cinemaForm,
     setCinemaForm,
@@ -131,6 +133,7 @@ export default function ProductFormEditor({
               storeLookupFailed={storeLookupFailed}
               isEventListing={isEventListing}
               isCinemaListing={isCinemaListing}
+              isFashionListing={isFashionListing}
               wasEventListing={wasEventListing}
               isPublicStore={isPublicStore}
               categories={categories}

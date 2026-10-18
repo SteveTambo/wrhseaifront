@@ -14,6 +14,7 @@ export const SUPPLIER_PAYOUT_RATE = 0.7;
 export interface CartProduct {
   id: number | string;
   title: string;
+  size?: string;
   price: number;
   quantity: number;
   isConsignment?: boolean;

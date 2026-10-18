@@ -3,6 +3,7 @@ import ProductCatalogFields from "./ProductCatalogFields";
 import { IconTag } from "./ProductFormIcons";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductEventListingFields from "./ProductEventListingFields";
+import ProductSizesField from "./ProductSizesField";
 import type { ProductDraft } from "./useProductDraft";
 import type {
   MerchantCategory,
@@ -22,6 +23,7 @@ interface Props {
   storeLookupFailed: boolean;
   isEventListing: boolean | null;
   isCinemaListing: boolean;
+  isFashionListing: boolean;
   isPublicStore: boolean | null;
   categories: MerchantCategory[];
   subCategories: MerchantSubCategory[];
@@ -37,6 +39,7 @@ export default function ProductFormCreateFields(props: Props) {
     storeLookupFailed,
     isEventListing,
     isCinemaListing,
+    isFashionListing,
     isPublicStore,
     categories,
     subCategories,
@@ -114,6 +117,9 @@ export default function ProductFormCreateFields(props: Props) {
             />
           </div>
           <ProductPaymentMethodsField form={form} toggleId={toggleId} />
+          {isFashionListing && (
+            <ProductSizesField sizes={form.sizes} setField={setField} />
+          )}
           {storeLookupFailed && (
             <div className="item">
               <p className="productFormWarning">

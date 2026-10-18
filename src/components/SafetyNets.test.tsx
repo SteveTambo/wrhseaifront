@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -27,7 +26,7 @@ describe("ErrorBoundary", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  function Boom() {
+  function Boom(): React.ReactElement {
     throw new Error("render failed");
   }
 
@@ -58,10 +57,14 @@ describe("ErrorBoundary", () => {
 });
 
 describe("ProtectedRoute", () => {
-  const storeFor = (auth) =>
+  type AuthState = {
+    user: { id: string; username: string } | null;
+    isAuthenticated: boolean;
+  };
+  const storeFor = (auth: AuthState) =>
     configureStore({ reducer: { auth: (state = auth) => state } });
 
-  function renderAt(auth) {
+  function renderAt(auth: AuthState) {
     return render(
       <Provider store={storeFor(auth)}>
         <MemoryRouter initialEntries={["/dashboard"]}>
@@ -103,7 +106,7 @@ describe("ToastHost", () => {
     const { container } = render(<ToastHost />);
     expect(container.firstChild).toBeNull();
 
-    let id;
+    let id = 0;
     act(() => {
       id = showToast("Saved!", "success", 1000);
     });

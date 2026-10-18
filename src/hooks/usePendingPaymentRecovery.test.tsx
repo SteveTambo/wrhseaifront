@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,8 +17,10 @@ vi.mock("../lib/walletBalanceEvents", () => ({
 
 import usePendingPaymentRecovery from "./usePendingPaymentRecovery";
 
-function setup(overrides = {}) {
-  const options = {
+type Options = Parameters<typeof usePendingPaymentRecovery>[0];
+
+function setup(overrides: Partial<Options> = {}) {
+  const options: Options = {
     flow: "checkout",
     submissionRef: { current: false },
     completedMessage: "Already paid.",
@@ -117,11 +118,10 @@ describe("usePendingPaymentRecovery", () => {
 
   it("still hands over a payment that completed after the page was left", async () => {
     mocks.read.mockReturnValue({ intentId: "i1", signature: "s1" });
-    /** @type {(state: string) => void} */
-    let finish = () => {};
+    let finish: (state: string) => void = () => {};
     mocks.recover.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     const onCompleted = vi.fn();
-    const options = {
+    const options: Options = {
       flow: "intent",
       owner: "u1:shop",
       submissionRef: { current: false },

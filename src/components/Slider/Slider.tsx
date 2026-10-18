@@ -46,6 +46,10 @@ const Slider = () => {
   // True once the API has answered (or failed), so "no advertisement for the
   // first slot" is a fact and not just "not here yet".
   const [settled, setSettled] = useState(false);
+  // The photos behind slides 2 to 5 are skipped by the browser until this is
+  // set (see Slider.scss), so they don't compete with the first photo and the
+  // page's scripts. Set a few seconds after load, or on the first arrow tap.
+  const [armed, setArmed] = useState(false);
 
   // The prerendered page always carries the default photos. If this browser
   // remembers what was live last time, put it in before the first paint, so a
@@ -88,6 +92,19 @@ const Slider = () => {
       document.documentElement.removeAttribute("data-hero-ad");
   }, [firstAdLoaded, firstAd, settled]);
 
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      timer = setTimeout(() => setArmed(true), 2500);
+    };
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => {
+      window.removeEventListener("load", arm);
+      clearTimeout(timer);
+    };
+  }, []);
+
   const markLoaded = (slot: number, instant: boolean) => {
     setLoadedAds((current) =>
       current[slot] ? current : { ...current, [slot]: true },
@@ -108,13 +125,17 @@ const Slider = () => {
     setLoadedAds((current) => ({ ...current, [slot]: false }));
   };
 
-  const prevSlide = () =>
+  const prevSlide = () => {
+    setArmed(true);
     setCurrentSlide((prev) => (prev === 0 ? SLIDES.length - 1 : prev - 1));
-  const nextSlide = () =>
+  };
+  const nextSlide = () => {
+    setArmed(true);
     setCurrentSlide((prev) => (prev === SLIDES.length - 1 ? 0 : prev + 1));
+  };
 
   return (
-    <div className="slider">
+    <div className={`slider${armed ? " slider--armed" : ""}`}>
       <span className="slider__editorPick">Editor&apos;s pick</span>
       <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => {

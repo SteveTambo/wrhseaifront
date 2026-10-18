@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import CategoriesManager from "./CategoriesManager.jsx";
+import CategoriesManager from "./CategoriesManager";
 
 // Each category is filed under one of its store's areas (wrhseapi's
 // lib/categoryArea.js). These pin what the merchant sees and what reaches
@@ -182,6 +182,31 @@ describe("CategoriesManager — areas", () => {
     expect(mocks.createCategory.mock.calls[0][0]).toEqual({
       title: "Passes",
       areaId: EVENTS.id,
+    });
+  });
+
+  it("supports legacy single-area profiles with string area identifiers", async () => {
+    const user = userEvent.setup();
+    mocks.fetchMyStoreProfile.mockResolvedValue({
+      area: { id: "legacy-events", slug: "events", name: "Events" },
+    });
+    mocks.fetchMyCategories.mockResolvedValue([
+      { id: 10, title: "Tickets", areaId: "legacy-events" },
+    ]);
+    render(<CategoriesManager />);
+
+    await screen.findByText("Tickets");
+    const panel = categoriesPanel();
+    await user.type(
+      within(panel).getByLabelText(/new category title/i),
+      "Passes",
+    );
+    await user.click(within(panel).getByRole("button", { name: "Add" }));
+
+    await waitFor(() => expect(mocks.createCategory).toHaveBeenCalled());
+    expect(mocks.createCategory.mock.calls[0][0]).toEqual({
+      title: "Passes",
+      areaId: "legacy-events",
     });
   });
 });

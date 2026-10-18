@@ -2,7 +2,7 @@ import React from "react";
 import { AddCircleOutline as AddCircleOutlineIcon } from "@mui/icons-material";
 import { Button, CircularProgress, TextField } from "@mui/material";
 
-/** @param {{composerId: string, itemLabel: string, withImage?: boolean, title: string, setTitle: (value: string) => void, img: string, setImg: (value: string) => void, handleAdd: (event: React.FormEvent<HTMLFormElement>) => void, pickArea: boolean, chosenAreaId?: number | null, setNewAreaId: (value: number) => void, areaList: Array<{id:number,name:string}>, creating: boolean, areasReady?: boolean}} props */
+/** @param {{composerId: string, itemLabel: string, withImage?: boolean, title: string, setTitle: (value: string) => void, img: string, setImg: (value: string) => void, handleAdd: (event: React.FormEvent<HTMLFormElement>) => void, pickArea: boolean, chosenAreaId?: string | number | null, setNewAreaId: (value: string | number) => void, areaList: Array<{id:string | number,name:string}>, creating: boolean, areasReady?: boolean}} props */
 function CategoryEntityComposer(props) {
   const {
     composerId,
@@ -59,7 +59,12 @@ function CategoryEntityComposer(props) {
             SelectProps={{ native: true }}
             InputLabelProps={{ shrink: true }}
             value={chosenAreaId}
-            onChange={(e) => setNewAreaId(Number(e.target.value))}
+            onChange={(e) => {
+              const area = areaList.find(
+                (item) => String(item.id) === e.target.value,
+              );
+              if (area) setNewAreaId(area.id);
+            }}
           >
             {areaList.map((area) => (
               <option key={area.id} value={area.id}>

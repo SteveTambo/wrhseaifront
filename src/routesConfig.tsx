@@ -128,8 +128,8 @@ const LayoutShell = ({
       >
         <Outlet />
       </main>
+      <Footer />
     </Suspense>
-    <Footer />
     <NewsletterDialog />
     <AssistantWidget />
     <StoreMap />

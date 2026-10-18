@@ -48,7 +48,8 @@ const mockApi = createServer((request, response) => {
     response.writeHead(204).end();
     return;
   }
-  const path = new URL(request.url, `http://127.0.0.1:${apiPort}`).pathname;
+  const requestUrl = new URL(request.url, `http://127.0.0.1:${apiPort}`);
+  const path = requestUrl.pathname;
   let body = { data: [] };
   if (path === "/api/areas") {
     body = {
@@ -80,6 +81,45 @@ const mockApi = createServer((request, response) => {
   } else if (path === "/api/products/9001/reviews") {
     body = {
       data: { reviews: [], averageRating: null, totalCount: 0 },
+    };
+  } else if (
+    path === "/api/products" &&
+    requestUrl.searchParams.get("tenantSlug") === "lighthouse-shop"
+  ) {
+    body = {
+      data: Array.from({ length: 6 }, (_, index) => ({
+        id: 9100 + index,
+        title: `Lighthouse Shop Item ${index + 1}`,
+        description: "A deterministic catalog item used for Lighthouse audits.",
+        price: 12 + index,
+        quantity: 8,
+        tenantSlug: "lighthouse-shop",
+        img: "/img/hero-1-800.webp",
+        categories: [{ id: 9201, title: "Apparel" }],
+        acceptedPaymentMethods: ["USDC"],
+      })),
+    };
+  } else if (
+    path === "/api/categories" &&
+    requestUrl.searchParams.get("tenantSlug") === "lighthouse-shop"
+  ) {
+    body = {
+      data: [
+        { id: 9201, title: "Apparel", img: "/img/category-muse-02.webp" },
+        { id: 9202, title: "Accessories", img: "/img/category-muse-04.webp" },
+        { id: 9203, title: "Home goods", img: "/img/category-muse-10.webp" },
+      ],
+    };
+  } else if (
+    path === "/api/sub-categories" &&
+    requestUrl.searchParams.get("tenantSlug") === "lighthouse-shop"
+  ) {
+    body = {
+      data: [
+        { id: 9301, title: "Tops", categoryId: 9201 },
+        { id: 9302, title: "Bags", categoryId: 9202 },
+        { id: 9303, title: "Decor", categoryId: 9203 },
+      ],
     };
   }
   response.writeHead(200, {
@@ -231,9 +271,12 @@ try {
             .map(([key]) => [key, lhr.categories[key].score ?? 0]),
         );
         const lcp = lhr.audits["largest-contentful-paint"]?.numericValue;
+        const observedLcp =
+          lhr.audits.metrics?.details?.items?.[0]
+            ?.observedLargestContentfulPaint;
         const cls = lhr.audits["cumulative-layout-shift"]?.numericValue;
         console.log(
-          `  ${route.path} [${profile.name}] performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}, LCP ${typeof lcp === "number" ? `${Math.round(lcp)} ms` : "unavailable"}, CLS ${typeof cls === "number" ? cls.toFixed(3) : "unavailable"}`,
+          `  ${route.path} [${profile.name}] performance ${categoryScores.performance.toFixed(2)}, accessibility ${categoryScores.accessibility.toFixed(2)}, best practices ${categoryScores["best-practices"].toFixed(2)}, SEO ${categoryScores.seo.toFixed(2)}, simulated LCP ${typeof lcp === "number" ? `${Math.round(lcp)} ms` : "unavailable"}, observed LCP ${typeof observedLcp === "number" ? `${Math.round(observedLcp)} ms` : "unavailable"}, CLS ${typeof cls === "number" ? cls.toFixed(3) : "unavailable"}`,
         );
 
         for (const [id, assertion] of Object.entries(config.assertions)) {

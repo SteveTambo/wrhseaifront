@@ -68,11 +68,25 @@
     .mainImg {
       flex: 5;
 
+      .productHeroFrame {
+        width: 100%;
+        aspect-ratio: 800 / 948;
+        max-height: 800px;
+        overflow: hidden;
+        border-radius: var(--radius-card);
+      }
+
+      .productHeroSkeleton {
+        display: block;
+        width: 100%;
+        height: 100%;
+        line-height: 1;
+      }
+
       img {
         width: 100%;
-        max-height: 800px;
-        object-fit: cover;
-        border-radius: var(--radius-card);
+        height: 100%;
+        object-fit: contain;
         box-shadow: 0 20px 48px rgba(0, 0, 0, 0.1);
       }
     }
@@ -422,8 +436,7 @@
       .mainImg {
         order: 1;
 
-        img {
-          width: 100%;
+        .productHeroFrame {
           max-height: 500px;
         }
       }
@@ -476,7 +489,7 @@
       }
 
       .mainImg {
-        img {
+        .productHeroFrame {
           max-height: 350px;
         }
       }

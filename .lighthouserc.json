@@ -22,6 +22,48 @@
         "selector": ".product h1",
         "text": "Lighthouse Sample Product"
       }
+    },
+    {
+      "path": "/store/lighthouse-shop",
+      "marker": {
+        "selector": ".storePage h1",
+        "text": "Lighthouse Sample Shop"
+      }
+    },
+    {
+      "path": "/what-is-wrhse",
+      "marker": { "selector": ".wiwHeroTitle", "text": "Buy direct from" }
+    },
+    {
+      "path": "/what-is-ivana",
+      "marker": { "selector": ".wiwHeroTitle", "text": "The engine behind" }
+    },
+    {
+      "path": "/agentic-ai-integration",
+      "marker": { "selector": "#wai-page-title", "text": "Connect an agent" }
+    },
+    {
+      "path": "/contact",
+      "marker": { "selector": "h1", "text": "Contact us" }
+    },
+    {
+      "path": "/forgot-password",
+      "marker": { "selector": ".authCard h5", "text": "Forgot your password?" }
+    },
+    {
+      "path": "/terms",
+      "marker": { "selector": ".legalPage h1", "text": "Terms of Service" }
+    },
+    {
+      "path": "/privacy",
+      "marker": { "selector": ".legalPage h1", "text": "Privacy Policy" }
+    },
+    {
+      "path": "/eula",
+      "marker": {
+        "selector": ".legalPage h1",
+        "text": "End User License Agreement"
+      }
     }
   ],
   "runsPerProfile": 1,

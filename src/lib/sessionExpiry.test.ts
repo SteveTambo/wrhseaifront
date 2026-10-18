@@ -1,6 +1,5 @@
-// @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, type AxiosResponse } from "axios";
 import {
   attachSessionExpiry,
   onSessionEnded,
@@ -10,11 +9,11 @@ import {
 
 // A real axios client whose "server" always answers with the given status
 // and body, so the interceptor runs exactly as it does in the app.
-const clientAnswering = (status, data) =>
+const clientAnswering = (status: number, data: unknown) =>
   attachSessionExpiry(
     axios.create({
       adapter: async (config) => {
-        const response = {
+        const response: AxiosResponse = {
           status,
           data,
           statusText: "",

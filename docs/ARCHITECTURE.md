@@ -13,15 +13,17 @@ current migration covers navigation and the login/signup journey; expand it
 screen by screen before offering a locale selector.
 
 `npm run lighthouse:ci` builds and serves the production client locally, then
-audits home, cinema, login, signup, and a fixture-backed public product route
-in desktop and mobile profiles, once per route/profile. A Playwright preflight
-checks each route's visible content marker before Lighthouse runs and reports
-the route/profile if the page is blank, redirected, or shows unexpected
-content. The local API stub serves only the cinema area, sample product, its
-public store, and empty reviews; it uses no account or live catalog data and
-does not mutate production data. Reports are written to the ignored
-`.lighthouseci/` directory with route and profile in each filename and are
-uploaded by CI. Accessibility has an initial 0.9 blocking threshold.
+audits home, cinema, login, signup, product, public store, password recovery,
+contact, legal pages, and the WRHSE, IVANA and agentic-AI explainers in desktop
+and mobile profiles, once per route/profile (14 routes and 28 audits). A
+Playwright preflight checks each route's visible content marker before
+Lighthouse runs and reports the route/profile if the page is blank, redirected,
+or shows unexpected content. The local API stub serves the cinema area, a
+sample product and its reviews, and a populated six-item public store fixture
+with three categories. It uses no account or live catalog data and does not
+mutate production data. Reports are written to the ignored `.lighthouseci/`
+directory with route and profile in each filename and are uploaded by CI.
+Accessibility has an initial 0.9 blocking threshold.
 Performance, SEO, best practices, LCP (4 seconds), and CLS (0.25) are warnings
 until repeatable CI runs establish stable budgets. Do not use Lighthouse scores
 as a replacement for the existing behavior and accessibility tests.
@@ -33,12 +35,22 @@ preloads their code or styles on unrelated pages. The first area category
 artwork and store logo are eager, while later carousel and shelf images remain
 lazy; the product hero is eager, high-priority, and responsive. The latest
 matched local run reduced page-load script transfer by about 23–27 KiB per
-route. Performance and LCP remain warnings, with LCP around 4.0–5.9 seconds,
-so keep the thresholds unchanged until repeat runs establish stable results.
-The Cinema fixture currently returns no stores or categories, making its LCP
-the empty-state hero text rather than an image; the existing shelf test still
-verifies that the first available store logo is eager and high-priority. Do
-not infer an area-image regression from that empty-state audit.
+route. The footer now shares the route's Suspense boundary, so it does not jump
+from beside the route fallback to below a fully rendered catalog. Store CLS
+fell from 0.237 mobile / 0.131 desktop to 0.025 / 0.000; the Cinema route is
+0.000 mobile / 0.036 desktop. The service worker waits ten seconds after page
+load before precaching, so its roughly 2 MiB background download does not
+compete with first-view images.
+
+The Lighthouse runner prints both simulated and observed LCP. In its latest
+local run, simulated LCP ranged from 3.8 to 6.5 seconds, while the browser's
+observed LCP was about 0.3 to 1.0 seconds. The largest modeled delays remain on
+the area, product, and store routes; the Cinema fixture is empty and uses the
+area hero as its LCP element, while the store fixture's LCP is a category image
+on mobile and a product-card image on desktop. Keep the 4-second LCP warning
+threshold until production-like network runs are available; local observed
+timings do not represent a user's network, and the simulated value should not
+be read as a measured production delay.
 
 ## Checkout and payment flows
 

@@ -57,6 +57,11 @@ restoreHandedOffCart({ store, persistor: persistor ?? undefined });
 // starts downloading the precache, which shouldn't compete with the first
 // paint for bandwidth.
 if (!isNative() && "serviceWorker" in navigator) {
+  // requestIdleCallback can run almost immediately after load on a quiet page.
+  // The service worker then starts precaching the whole app while the first
+  // route is still loading its hero/catalog images. Wait until the first-view
+  // content has had time to settle before beginning that background transfer.
+  const FIRST_VIEW_GRACE_MS = 10_000;
   const register = () =>
     import("virtual:pwa-register")
       .then(({ registerSW }) => registerSW({ immediate: true }))
@@ -73,8 +78,9 @@ if (!isNative() && "serviceWorker" in navigator) {
     typeof idleWindow.requestIdleCallback === "function"
       ? idleWindow.requestIdleCallback(register, { timeout: 5000 })
       : window.setTimeout(register, 2000);
-  if (document.readyState === "complete") whenIdle();
-  else window.addEventListener("load", whenIdle, { once: true });
+  const afterFirstView = () => window.setTimeout(whenIdle, FIRST_VIEW_GRACE_MS);
+  if (document.readyState === "complete") afterFirstView();
+  else window.addEventListener("load", afterFirstView, { once: true });
 }
 
 // Same cache key as the server, so Emotion reuses the styles

@@ -10,7 +10,9 @@ const ProductSkeleton = () => (
         <Skeleton height={150} />
       </div>
       <div className="mainImg">
-        <Skeleton height={500} />
+        <div className="productHeroFrame" aria-hidden="true">
+          <Skeleton className="productHeroSkeleton" height="100%" />
+        </div>
       </div>
     </div>
 

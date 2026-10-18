@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **65**.
+Remaining tickets: **62**.
 
 ## `src`
 
@@ -25,8 +25,8 @@ Remaining tickets: **65**.
 
 ## `src/components/Card`
 
-- [ ] `src/components/Card/Card.test.jsx`
-- [ ] `src/components/Card/CardPlaceholder.test.jsx`
+- [x] `src/components/Card/Card.test.tsx` — card image, badge, and priority fixtures are typed.
+- [x] `src/components/Card/CardPlaceholder.test.tsx` — themed placeholder fixtures are typed.
 
 ## `src/components/Cart`
 
@@ -79,7 +79,7 @@ Remaining tickets: **65**.
 
 ## `src/components/SharedDialog`
 
-- [ ] `src/components/SharedDialog/SharedDialog.test.jsx`
+- [x] `src/components/SharedDialog/SharedDialog.test.tsx` — focus, Escape, busy, and paper-prop cases are checked.
 
 ## `src/components/Slider`
 

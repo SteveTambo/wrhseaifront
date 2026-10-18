@@ -1,8 +1,8 @@
 # Strict TypeScript test migration tickets
 
-The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
+Complete. No production or test file has a `@ts-nocheck` entry, and `typecheck-baseline.json` is empty. Each ticket below converted a test to `.ts` or `.tsx`, typed its mocks and fixtures without line-level suppression, and passed its focused test plus `npm run typecheck`. New files must not add `@ts-nocheck`: `npm run check:type-suppressions` fails on any entry outside the empty baseline.
 
-Remaining tickets: **3**.
+Remaining tickets: **0**.
 
 ## `src`
 
@@ -98,7 +98,7 @@ Remaining tickets: **3**.
 - [x] `src/hooks/useAppManifest.test.tsx` — store manifest changes, route updates, and cleanup are checked.
 - [x] `src/hooks/useAsyncAction.test.ts` — async action state and deferred resolvers are typed.
 - [x] `src/hooks/useHydratedAuth.test.tsx` — hydration markup and persisted-auth bootstrap listeners are typed.
-- [ ] `src/hooks/usePaymentFlow.test.jsx`
+- [x] `src/hooks/usePaymentFlow.test.tsx` — payment flow fixtures use the checkout input types and checked completed-order reads.
 - [x] `src/hooks/usePendingPaymentRecovery.test.tsx` — recovery options and deferred-result mocks follow the hook's options.
 - [x] `src/hooks/useWalletConnection.test.tsx` — wallet balance refresh, account-change and cart hand-off paths are typed.
 
@@ -138,7 +138,7 @@ Remaining tickets: **3**.
 
 ## `src/pages/Product`
 
-- [ ] `src/pages/Product/Product.test.jsx`
+- [x] `src/pages/Product/Product.test.tsx` — product page API mocks, cart dispatch and store fixtures are typed.
 
 ## `src/pages/Profile`
 
@@ -167,7 +167,7 @@ Remaining tickets: **3**.
 - [x] `src/pages/StoreSetup/CategoriesManager.areas.test.tsx` — area grouping, filing and move assertions use checked element lookups.
 - [x] `src/pages/StoreSetup/OrdersList.test.tsx` — order list mocks, pager and row lookups are typed with checked elements.
 - [x] `src/pages/StoreSetup/ProductForm.areas.test.tsx` — area toggle helpers and the lazily imported form are typed.
-- [ ] `src/pages/StoreSetup/ProductForm.eventStage.test.jsx`
+- [x] `src/pages/StoreSetup/ProductForm.eventStage.test.tsx` — event-stage submit guards, stage payloads and loading-state checks are typed.
 - [x] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.tsx` — the shared-product title and badge layout checks are typed.
 - [x] `src/pages/StoreSetup/ProductsList.test.tsx` — product list API mocks forward typed arguments and the query cache read is typed.
 - [x] `src/pages/StoreSetup/StoreProfileForm.areas.test.tsx` — area selection, copy-link and render helpers are typed.

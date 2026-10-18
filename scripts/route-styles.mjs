@@ -8,7 +8,7 @@
 // own imports are preloaded too, so hydration doesn't wait on a second round
 // trip.
 
-/** @typedef {{ file: string, css?: string[], imports?: string[], isEntry?: boolean }} ManifestChunk */
+/** @typedef {{ file: string, name?: string, css?: string[], imports?: string[], isEntry?: boolean, isDynamicEntry?: boolean }} ManifestChunk */
 /** @typedef {Record<string, ManifestChunk>} BuildManifest */
 
 // Route -> the page module its lazy route loads (routesConfig.tsx). Covers the

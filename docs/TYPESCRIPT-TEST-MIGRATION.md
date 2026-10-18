@@ -2,13 +2,13 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **30**.
+Remaining tickets: **26**.
 
 ## `src`
 
 - [x] `src/createPaymentIntent.test.ts` — payment-intent request, malformed response, and forward-compatibility cases are checked.
 - [x] `src/routesConfig.hydration.test.tsx` — SSR context and hydration root are typed.
-- [ ] `src/walletProviders.test.js`
+- [x] `src/walletProviders.test.js` — injected-wallet globals, device overrides and open-in-wallet URLs are typed.
 
 ## `src/api`
 
@@ -59,7 +59,7 @@ Remaining tickets: **30**.
 
 ## `src/components/Navbar`
 
-- [ ] `src/components/Navbar/Navbar.hydration.test.jsx`
+- [x] `src/components/Navbar/Navbar.hydration.test.tsx` — store state, area menus, and menu lookups are typed.
 
 ## `src/components/NewsletterDialog`
 
@@ -75,7 +75,7 @@ Remaining tickets: **30**.
 
 ## `src/components/SearchPanel`
 
-- [ ] `src/components/SearchPanel/SearchPanel.test.jsx`
+- [x] `src/components/SearchPanel/SearchPanel.test.tsx` — debounced search, abort and area-link cases are typed.
 
 ## `src/components/SharedDialog`
 
@@ -113,7 +113,7 @@ Remaining tickets: **30**.
 - [x] `src/lib/installApp.test.ts` — browser/platform and install prompt fixtures are typed.
 - [ ] `src/lib/orderPdf.test.js`
 - [x] `src/lib/orderTotals.test.ts` — cart and order totals use checked product/order fixtures.
-- [ ] `src/lib/recoverPendingPayment.test.js`
+- [x] `src/lib/recoverPendingPayment.test.js` — pending-payment fixtures and Solana RPC doubles follow the recovery contracts.
 - [x] `src/lib/rewardsAta.test.ts` — token-program selection, ATA construction, wallet signing, and confirmation use typed mocks.
 - [x] `src/lib/routeMeta.test.ts` — SEO and metadata route assertions are checked.
 - [x] `src/lib/savePdf.test.ts` — browser/native PDF-sharing flows use typed PDF and share fixtures.

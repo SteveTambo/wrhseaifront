@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -40,7 +39,7 @@ function renderPanel(onClose = vi.fn()) {
   return onClose;
 }
 
-const type = (text) =>
+const type = (text: string) =>
   fireEvent.change(screen.getByRole("searchbox", { name: "Search products" }), {
     target: { value: text },
   });

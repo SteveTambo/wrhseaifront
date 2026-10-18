@@ -1,4 +1,3 @@
-// @ts-nocheck
 // installApp: which install offer a given browser can actually honour.
 //
 // The branching here is invisible in development — a desktop Chrome tab
@@ -36,7 +35,15 @@ const UA = {
 
 // Own properties shadow jsdom's prototype getters; deleting them restores
 // the originals. Same approach as walletProviders.test.js.
-function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
+function setDevice({
+  userAgent,
+  platform = "Win32",
+  maxTouchPoints = 0,
+}: {
+  userAgent: string;
+  platform?: string;
+  maxTouchPoints?: number;
+}) {
   Object.defineProperty(navigator, "userAgent", {
     value: userAgent,
     configurable: true,
@@ -51,14 +58,21 @@ function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
   });
 }
 
-const iphone = (userAgent = UA.iphone) =>
+const iphone = (userAgent: string = UA.iphone) =>
   setDevice({ userAgent, platform: "iPhone", maxTouchPoints: 5 });
 
 // The event Chromium hands the page. Dispatched for real rather than
 // stubbed, because the listener that captures it runs at module load —
 // there is no exported seam to inject it through.
-function fireInstallPrompt({ outcome = "accepted" } = {}) {
-  const event = new Event("beforeinstallprompt");
+type InstallPromptEvent = Event & {
+  prompt: ReturnType<typeof vi.fn>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+function fireInstallPrompt({
+  outcome = "accepted",
+}: { outcome?: "accepted" | "dismissed" } = {}): InstallPromptEvent {
+  const event = new Event("beforeinstallprompt") as InstallPromptEvent;
   event.prompt = vi.fn();
   event.userChoice = Promise.resolve({ outcome });
   window.dispatchEvent(event);
@@ -67,15 +81,19 @@ function fireInstallPrompt({ outcome = "accepted" } = {}) {
 
 beforeEach(() => {
   setDevice({ userAgent: UA.desktop });
-  delete window.phantom;
-  delete window.solflare;
+  const walletWindow = window as Window & {
+    phantom?: unknown;
+    solflare?: unknown;
+  };
+  delete walletWindow.phantom;
+  delete walletWindow.solflare;
 });
 
 afterEach(() => {
-  delete navigator.userAgent;
-  delete navigator.platform;
-  delete navigator.maxTouchPoints;
-  delete navigator.standalone;
+  Reflect.deleteProperty(navigator, "userAgent");
+  Reflect.deleteProperty(navigator, "platform");
+  Reflect.deleteProperty(navigator, "maxTouchPoints");
+  Reflect.deleteProperty(navigator, "standalone");
   window.dispatchEvent(new Event("appinstalled"));
 });
 
@@ -125,7 +143,7 @@ describe("isStandalone", () => {
       expect(isStandalone()).toBe(true);
       expect(matchMedia).toHaveBeenCalledWith("(display-mode: standalone)");
     } finally {
-      delete window.matchMedia;
+      Reflect.deleteProperty(window, "matchMedia");
     }
   });
 
@@ -147,6 +165,10 @@ describe("getIosBrowser", () => {
 });
 
 describe("getInAppBrowser", () => {
+  const walletWindow = window as Window & {
+    phantom?: { solana?: { isPhantom?: boolean } };
+  };
+
   it("catches Instagram, whose user agent also carries Facebook's tokens", () => {
     iphone(UA.instagram);
     expect(getInAppBrowser()).toBe("Instagram");
@@ -164,13 +186,13 @@ describe("getInAppBrowser", () => {
 
   it("reads an injected wallet on iOS as the wallet's own browser", () => {
     iphone();
-    window.phantom = { solana: { isPhantom: true } };
+    walletWindow.phantom = { solana: { isPhantom: true } };
     expect(getInAppBrowser()).toBe("Phantom");
   });
 
   it("ignores the same objects on desktop, where they are an extension", () => {
     setDevice({ userAgent: UA.desktop });
-    window.phantom = { solana: { isPhantom: true } };
+    walletWindow.phantom = { solana: { isPhantom: true } };
     expect(getInAppBrowser()).toBeNull();
   });
 });

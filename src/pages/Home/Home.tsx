@@ -1,3 +1,4 @@
+import "./Home.scss";
 import AreaTiles from "../../components/AreaTiles/AreaTiles";
 import Contact from "../../components/Contact/Contact";
 import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts";

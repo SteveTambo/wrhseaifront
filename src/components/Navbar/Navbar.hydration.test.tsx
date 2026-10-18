@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it, vi } from "vitest";
 import {
   fireEvent,
@@ -53,6 +52,12 @@ vi.stubGlobal(
   },
 );
 
+const queryMenu = (selector: string) => {
+  const menu = document.querySelector<HTMLElement>(selector);
+  if (!menu) throw new Error(`${selector} not rendered`);
+  return menu;
+};
+
 function renderNavbar() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -60,7 +65,20 @@ function renderNavbar() {
   const store = configureStore({
     reducer: { cart: cartReducer, auth: authReducer, wallet: walletReducer },
     preloadedState: {
-      cart: { products: [{ id: 1, title: "Saved", price: 5, quantity: 1 }] },
+      cart: {
+        products: [
+          {
+            id: 1,
+            title: "Saved",
+            price: 5,
+            quantity: 1,
+            isConsignment: false,
+            supplierWallet: null,
+            tenantSlug: null,
+            areaIds: [],
+          },
+        ],
+      },
       auth: {
         user: { id: 1, username: "saved-user", email: "saved@example.com" },
       },
@@ -80,7 +98,7 @@ function renderNavbar() {
 
 describe("Navbar", () => {
   it("links Beauty and Food in the desktop Shop menu, not the mobile menu", async () => {
-    fetchAreas.mockResolvedValueOnce([
+    vi.mocked(fetchAreas).mockResolvedValueOnce([
       { id: 1, slug: "fashion", name: "Fashion" },
       { id: 2, slug: "beauty", name: "Beauty" },
       { id: 3, slug: "food", name: "Food" },
@@ -89,7 +107,7 @@ describe("Navbar", () => {
     renderNavbar();
 
     await user.click(await screen.findByRole("button", { name: "Shop" }));
-    const desktopMenu = document.querySelector(".areasMenu");
+    const desktopMenu = queryMenu(".areasMenu");
     expect(
       within(desktopMenu).getByRole("link", { name: "Beauty" }),
     ).toHaveAttribute("href", "/area/beauty");
@@ -99,7 +117,7 @@ describe("Navbar", () => {
 
     // The mobile menu doesn't list the areas: search already does.
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    const mobileMenu = document.querySelector(".mobileMenu");
+    const mobileMenu = queryMenu(".mobileMenu");
     expect(
       within(mobileMenu).queryByRole("link", { name: "Beauty" }),
     ).not.toBeInTheDocument();
@@ -115,7 +133,7 @@ describe("Navbar", () => {
 
     await user.click(screen.getByRole("button", { name: "Store information" }));
     // Beside Shop on the left, with the other non-shopping links.
-    const infoMenu = document.querySelector(".left .areasMenu");
+    const infoMenu = queryMenu(".left .areasMenu");
     expect(
       within(infoMenu).getByRole("link", { name: "What is WRHSE" }),
     ).toHaveAttribute("href", "/what-is-wrhse");
@@ -127,7 +145,7 @@ describe("Navbar", () => {
     ).toHaveAttribute("href", "/agentic-ai-integration");
 
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    const mobileMenu = document.querySelector(".mobileMenu");
+    const mobileMenu = queryMenu(".mobileMenu");
     expect(
       within(mobileMenu).getByRole("link", { name: "What is IVANA" }),
     ).toHaveAttribute("href", "/what-is-ivana");

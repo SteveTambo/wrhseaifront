@@ -285,6 +285,10 @@ describe("StoreMap country selector", () => {
       await screen.findByRole("option", { name: /United States/ }),
     );
 
+    expect(
+      screen.getByRole("combobox", { name: "Country" }).parentElement,
+    ).toHaveTextContent("🇺🇸");
+
     await waitFor(() =>
       expect(mocks.fetchStores).toHaveBeenLastCalledWith({
         buyerCountry: "US",

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, it, expect } from "vitest";
 import {
   netAmount,
@@ -15,9 +14,10 @@ import {
   TRANSACTION_FEE_RATE,
   SUPPLIER_PAYOUT_RATE,
   USDC_TO_HBX_RATE,
+  type CartProduct,
 } from "./orderTotals";
 
-const product = (overrides) => ({
+const product = (overrides: Partial<CartProduct> = {}): CartProduct => ({
   id: 1,
   title: "Item",
   price: 10,

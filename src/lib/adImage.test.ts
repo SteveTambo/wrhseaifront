@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it } from "vitest";
 import {
   AD_HEIGHT,
@@ -75,19 +74,23 @@ describe("validateSourceFile", () => {
 
 describe("uploadAdPhoto", () => {
   it("returns the delivery URL, and an error message when Cloudinary refuses", async () => {
-    const ok = async () => ({
-      ok: true,
-      json: async () => ({
-        secure_url: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
-      }),
-    });
+    const ok = async () =>
+      new Response(
+        JSON.stringify({
+          secure_url: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
+        }),
+        { status: 200 },
+      );
     expect(await uploadAdPhoto(new Blob(["x"]), ok)).toBe(
       "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
     );
-    const refused = async () => ({
-      ok: false,
-      json: async () => ({ error: { message: "Upload preset not found" } }),
-    });
+    const refused = async () =>
+      new Response(
+        JSON.stringify({ error: { message: "Upload preset not found" } }),
+        {
+          status: 400,
+        },
+      );
     await expect(uploadAdPhoto(new Blob(["x"]), refused)).rejects.toThrow(
       "Upload preset not found",
     );

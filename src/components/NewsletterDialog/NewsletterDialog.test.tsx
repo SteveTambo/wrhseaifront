@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   act,
   cleanup,
@@ -13,19 +12,27 @@ import { makeRequest } from "../../makeRequest";
 import { subscribeNewsletter } from "../../api/newsletterApi";
 
 vi.mock("../../makeRequest", () => ({ makeRequest: { post: vi.fn() } }));
-let navigate;
+let navigate: ReturnType<typeof useNavigate>;
 const NavigateProbe = () => {
   navigate = useNavigate();
   return null;
 };
-const mount = (path = "/") =>
+const mount = (path: string = "/") =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <NavigateProbe />
       <NewsletterDialog />
     </MemoryRouter>,
   );
-const advance = (ms) => act(() => vi.advanceTimersByTime(ms));
+const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+const getSignupForm = (): HTMLFormElement => {
+  const form = screen
+    .getByRole("button", { name: "SIGN ME UP" })
+    .closest("form");
+  if (!form) throw new Error("Expected the newsletter sign-up form.");
+  return form;
+};
 beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
@@ -109,23 +116,16 @@ describe("newsletter invitation", () => {
       target: { value: "buyer@example.com" },
     });
     fireEvent.click(screen.getByLabelText("Womens"));
-    await act(async () =>
-      fireEvent.submit(
-        screen.getByRole("button", { name: "SIGN ME UP" }).closest("form"),
-      ),
-    );
+    await act(async () => fireEvent.submit(getSignupForm()));
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(localStorage.getItem("wrhse.newsletter.v1")).toBeNull();
-    await act(async () =>
-      fireEvent.submit(
-        screen.getByRole("button", { name: "SIGN ME UP" }).closest("form"),
-      ),
-    );
+    await act(async () => fireEvent.submit(getSignupForm()));
     const [first, second] = vi.mocked(makeRequest.post).mock.calls;
-    expect(first[1].interests).toContain("Womens");
+    expect(first?.[1]).toMatchObject({ interests: ["Womens"] });
     expect(second).toEqual(first);
     expect(
-      JSON.parse(localStorage.getItem("wrhse.newsletter.v1")).subscribed,
+      JSON.parse(localStorage.getItem("wrhse.newsletter.v1") ?? "{}")
+        .subscribed,
     ).toBe(true);
     cleanup();
     sessionStorage.clear();
@@ -145,11 +145,7 @@ describe("newsletter invitation", () => {
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "buyer@example.com" },
     });
-    await act(async () =>
-      fireEvent.submit(
-        screen.getByRole("button", { name: "SIGN ME UP" }).closest("form"),
-      ),
-    );
+    await act(async () => fireEvent.submit(getSignupForm()));
     expect(
       screen.getByText(
         "If this email has a WRHSE account, we've added 50 reward points to it.",

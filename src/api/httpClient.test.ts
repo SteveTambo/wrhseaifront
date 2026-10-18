@@ -1,17 +1,36 @@
-// @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { onSessionEnded } from "../lib/sessionExpiry";
 import { http } from "./httpClient";
 import { makeRequest } from "../makeRequest";
 import { writeClient } from "./storeApiClient";
 
-const failWith = (status, data) => (config) =>
-  Promise.reject(
-    Object.assign(new Error(String(status)), {
+const failWith =
+  (status: number | undefined, data: unknown): AxiosAdapter =>
+  (config) => {
+    if (status === undefined) {
+      return Promise.reject(
+        new AxiosError("Network Error", AxiosError.ERR_NETWORK, config),
+      );
+    }
+    const response: AxiosResponse = {
+      status,
+      data,
+      statusText: "",
+      headers: {},
       config,
-      response: status === undefined ? undefined : { status, data, config },
-    }),
-  );
+      request: {},
+    };
+    return Promise.reject(
+      new AxiosError(
+        String(status),
+        AxiosError.ERR_BAD_RESPONSE,
+        config,
+        undefined,
+        response,
+      ),
+    );
+  };
 
 describe("shared API client", () => {
   beforeEach(() => onSessionEnded(() => {}));
@@ -24,9 +43,9 @@ describe("shared API client", () => {
   it.each([
     ["makeRequest", makeRequest],
     ["writeClient", writeClient],
-  ])(
+  ] as const)(
     "%s signs the user out when the API answers SESSION_ENDED in its error envelope",
-    async (_name, client) => {
+    async (_name: string, client) => {
       const handler = vi.fn();
       onSessionEnded(handler);
 
@@ -62,14 +81,14 @@ describe("shared API client", () => {
   it("retries a failed GET but never a POST", async () => {
     vi.useFakeTimers();
     try {
-      const getAdapter = vi.fn(failWith(500, {}));
+      const getAdapter = vi.fn<AxiosAdapter>(failWith(500, {}));
       const getResult = http.get("/products", { adapter: getAdapter });
       const assertion = expect(getResult).rejects.toBeTruthy();
       await vi.runAllTimersAsync();
       await assertion;
       expect(getAdapter).toHaveBeenCalledTimes(3);
 
-      const postAdapter = vi.fn(failWith(500, {}));
+      const postAdapter = vi.fn<AxiosAdapter>(failWith(500, {}));
       await expect(
         http.post("/orders", {}, { adapter: postAdapter }),
       ).rejects.toBeTruthy();

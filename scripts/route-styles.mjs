@@ -1,0 +1,111 @@
+// Which stylesheets a server-rendered page needs before its first paint.
+//
+// Every page is a lazy route chunk with its own CSS. The server-rendered HTML
+// is visible as soon as it arrives, but the chunk's CSS was only requested once
+// the entry script had run and the router had asked for the chunk, so each
+// page showed unstyled for a moment. Linking the page's CSS from the HTML head
+// makes it render-blocking, like the entry stylesheet. The page chunk and its
+// own imports are preloaded too, so hydration doesn't wait on a second round
+// trip.
+
+/** @typedef {{ file: string, css?: string[], imports?: string[], isEntry?: boolean }} ManifestChunk */
+/** @typedef {Record<string, ManifestChunk>} BuildManifest */
+
+// Route -> the page module its lazy route loads (routesConfig.tsx). Covers the
+// prerendered pages and the ones the Worker renders at request time.
+/** @type {Array<[RegExp, string]>} */
+export const PAGE_MODULES = [
+  [/^\/$/, "src/pages/Home/Home"],
+  [/^\/area\/[^/]+$/, "src/pages/Area/Area"],
+  [/^\/store\/private\/[^/]+$/, "src/pages/Store/Store"],
+  [/^\/store\/[^/]+$/, "src/pages/Store/Store"],
+  [/^\/product\/[^/]+$/, "src/pages/Product/Product"],
+  [/^\/what-is-wrhse$/, "src/pages/WhatIsWrhse/WhatIsWrhse"],
+  [/^\/what-is-ivana$/, "src/pages/WhatIsIvana/WhatIsIvana"],
+  [/^\/agentic-ai-integration$/, "src/pages/WhatIsAgenticAi/WhatIsAgenticAi"],
+  [/^\/contact$/, "src/pages/Contact/Contact"],
+  [/^\/terms$/, "src/pages/Legal/Terms"],
+  [/^\/privacy$/, "src/pages/Legal/Privacy"],
+  [/^\/eula$/, "src/pages/Legal/Eula"],
+  [/^\/(?:verify|collect)\/[^/]+$/, "src/pages/Verify/Verify"],
+  [/^\/login$/, "src/pages/Login/Login"],
+  [/^\/signup$/, "src/pages/Signup/Signup"],
+  [/^\/forgot-password$/, "src/pages/ForgotPassword/ForgotPassword"],
+  [/^\/reset-password$/, "src/pages/ResetPassword/ResetPassword"],
+];
+
+/**
+ * @param {BuildManifest} manifest
+ * @param {string} base source path without extension
+ * @returns {string | undefined} the manifest key of the page module.
+ */
+export function pageModuleKey(manifest, base) {
+  return Object.keys(manifest).find((key) =>
+    new RegExp(`^${base}\\.(?:[jt]sx?)$`).test(key),
+  );
+}
+
+/**
+ * Stylesheets and chunks to link for a page module. Throws when the module is
+ * missing from the manifest, so a rename can't silently bring back the flash.
+ * @param {BuildManifest} manifest
+ * @param {string} base source path without extension
+ * @returns {{ css: string[], scripts: string[] }}
+ */
+export function moduleAssets(manifest, base) {
+  const key = pageModuleKey(manifest, base);
+  if (!key) {
+    throw new Error(`route-styles: ${base} is not in the build manifest`);
+  }
+
+  /** @param {string} chunkKey @param {Set<string>} into */
+  const collect = (chunkKey, into) => {
+    const chunk = manifest[chunkKey];
+    if (!chunk || into.has(chunkKey)) return;
+    into.add(chunkKey);
+    for (const dep of chunk.imports ?? []) collect(dep, into);
+  };
+
+  // The entry's own CSS and chunks are already linked from the template.
+  const entryKey = Object.keys(manifest).find((k) => manifest[k].isEntry);
+  const inEntry = new Set();
+  if (entryKey) collect(entryKey, inEntry);
+
+  const pageKeys = new Set();
+  collect(key, pageKeys);
+
+  const css = new Set();
+  const scripts = new Set();
+  for (const chunkKey of pageKeys) {
+    if (inEntry.has(chunkKey)) continue;
+    const chunk = manifest[chunkKey];
+    scripts.add(chunk.file);
+    for (const file of chunk.css ?? []) css.add(file);
+  }
+  return { css: [...css], scripts: [...scripts] };
+}
+
+/**
+ * Blocking stylesheet links followed by chunk preloads.
+ * @param {{ css: string[], scripts: string[] }} assets
+ */
+export function headTags({ css, scripts }) {
+  return [
+    ...css.map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`),
+    ...scripts.map(
+      (file) => `<link rel="modulepreload" crossorigin href="/${file}">`,
+    ),
+  ].join("");
+}
+
+/**
+ * The table written to dist/route-head.json: a route pattern and its head tags.
+ * @param {BuildManifest} manifest
+ * @returns {Array<{ pattern: string, tags: string }>}
+ */
+export function buildRouteHeadTable(manifest) {
+  return PAGE_MODULES.map(([pattern, base]) => ({
+    pattern: pattern.source,
+    tags: headTags(moduleAssets(manifest, base)),
+  }));
+}

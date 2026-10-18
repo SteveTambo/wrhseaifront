@@ -1,5 +1,6 @@
 // @ts-check
 import { injectRouteMetaIntoHtml } from "./routeMeta.js";
+import { injectHeadTags, routeHeadTags } from "./routeHead.js";
 
 const NOINDEX_ROUTE = /^\/((store\/private\/)|verify\/|collect\/)/;
 
@@ -9,9 +10,9 @@ const NOINDEX_ROUTE = /^\/((store\/private\/)|verify\/|collect\/)/;
  * Shared post-render pipeline for every SSR runtime. Runtime adapters only
  * provide the template/render function and translate this neutral result to
  * Express or Fetch API responses.
- * @param {{ url: string, template: string, render: (url: string) => Promise<SsrRenderResult> }} options
+ * @param {{ url: string, template: string, render: (url: string) => Promise<SsrRenderResult>, routeHead?: ReadonlyArray<{ pattern: string, tags: string }> }} options
  */
-export async function renderSsrDocument({ url, template, render }) {
+export async function renderSsrDocument({ url, template, render, routeHead }) {
   const rendered = await render(url);
 
   if (rendered.response) {
@@ -30,8 +31,11 @@ export async function renderSsrDocument({ url, template, render }) {
   if (rendered.css)
     html = html.replace("</head>", () => `${rendered.css}</head>`);
 
-  html = injectRouteMetaIntoHtml(html, url);
   const pathname = new URL(url).pathname;
+  // The page's own CSS, render-blocking, so the markup never paints bare.
+  html = injectHeadTags(html, routeHeadTags(routeHead, pathname));
+
+  html = injectRouteMetaIntoHtml(html, url);
   /** @type {Record<string, string>} */
   const headers = { "Content-Type": "text/html; charset=utf-8" };
   if (NOINDEX_ROUTE.test(pathname)) {

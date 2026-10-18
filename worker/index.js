@@ -6,6 +6,7 @@ import { countryResponse } from "./country.js";
 // routes unknown at build time: new products and stores, /verify/:code,
 // /collect/:code, /account/* and the like.
 import ssrTemplate from "../dist/ssr-template.html";
+import routeHead from "../dist/route-head.json";
 import { render } from "../dist/server/entry-server.js";
 import {
   STORE_MANIFEST_CACHE_CONTROL,
@@ -89,6 +90,7 @@ export default {
         url: request.url,
         template: ssrTemplate,
         render,
+        routeHead,
       });
 
       if (document.redirect) {

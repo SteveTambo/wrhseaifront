@@ -90,6 +90,7 @@ export async function createServer({
       try {
         let template;
         let render;
+        let routeHead;
 
         if (!production) {
           template = fs.readFileSync(path.resolve("index.html"), "utf-8");
@@ -104,6 +105,9 @@ export async function createServer({
             "utf-8",
           );
           render = (await import("./dist/server/entry-server.js")).render;
+          routeHead = JSON.parse(
+            fs.readFileSync(path.resolve("dist/route-head.json"), "utf-8"),
+          );
         }
 
         const fullUrl = `${req.protocol}://${req.get("host")}${url}`;
@@ -111,6 +115,7 @@ export async function createServer({
           url: fullUrl,
           template,
           render,
+          routeHead,
         });
 
         if (document.redirect) {

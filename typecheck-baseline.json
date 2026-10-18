@@ -13,7 +13,6 @@
   "src/components/StoreMap/StoreMap.test.jsx": 1,
   "src/components/TicketScanner/TicketScanner.test.jsx": 1,
   "src/hooks/payment/useDonationPayment.test.jsx": 1,
-  "src/hooks/useAppManifest.test.jsx": 1,
   "src/hooks/useAsyncAction.test.js": 1,
   "src/hooks/usePaymentFlow.test.jsx": 1,
   "src/hooks/usePendingPaymentRecovery.test.jsx": 1,

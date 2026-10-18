@@ -234,6 +234,9 @@ export default defineConfig((configEnv) => {
       target: ["es2020", "chrome80", "safari14", "firefox78", "edge88"],
       // Opt in for private Sentry upload; normal deployments contain no source maps.
       sourcemap: env.VITE_SENTRY_SOURCEMAPS === "true" ? "hidden" : false,
+      // scripts/copy-ssr-template.mjs turns it into dist/route-head.json (each
+      // page's CSS links, so server-rendered pages paint styled) and deletes it.
+      manifest: !isSsr,
       rollupOptions: {
         output: isSsr
           ? {}
@@ -266,6 +269,12 @@ export default defineConfig((configEnv) => {
           find: /^(?:\.\.?\/)+dist\/server\/entry-server\.js$/,
           replacement: fileURLToPath(
             new URL("./src/test/fixtures/ssr-entry.js", import.meta.url),
+          ),
+        },
+        {
+          find: /^(?:\.\.?\/)+dist\/route-head\.json$/,
+          replacement: fileURLToPath(
+            new URL("./src/test/fixtures/route-head.json", import.meta.url),
           ),
         },
         {

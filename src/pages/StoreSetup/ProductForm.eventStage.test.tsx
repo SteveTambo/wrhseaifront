@@ -124,10 +124,7 @@ const fashionStore = {
   area: { slug: "fashion" },
   areas: [{ slug: "fashion" }],
 };
-const publicFashionStore = {
-  ...fashionStore,
-  isPublic: true,
-};
+const publicFashionStore = { ...fashionStore, isPublic: true };
 
 // What a live (already published) product's edit may send.
 const LIVE_EDIT_KEYS = [

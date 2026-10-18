@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 26 remaining
+work. Workstream 5 has no unchecked production modules. Its 12 remaining
 test-only suppression entries each have an explicit conversion ticket in
 [TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`

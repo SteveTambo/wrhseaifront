@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 70 remaining
+work. Workstream 5 has no unchecked production modules. Its 67 remaining
 test-only suppression entries each have an explicit conversion ticket in
 [TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
@@ -593,9 +593,23 @@ states, cart outcomes, event details, product metadata, reporting, and the
 cross-store cart warning. Product and i18n tests pass (23 cases), with
 typecheck and the translation guard.
 
+Workstream 5 progress (Oct 18, continued): the advertising image crop and
+upload tests now use strict TypeScript, including `Response` fixtures for the
+Cloudinary upload contract. All six cases pass; typecheck, lint, formatting,
+and the suppression guard pass, with 69 test-only entries remaining.
+
+Workstream 5 progress (Oct 18, continued): order-total tests now use strict
+product and order fixtures. All 17 cases pass; typecheck and suppression
+validation pass, with 68 test-only entries remaining.
+
+Workstream 5 progress (Oct 18, continued): route metadata tests now use strict
+TypeScript for public, private, account and fallback route assertions. Their
+cases pass; typecheck and the suppression guard pass, with 67 test-only entries
+remaining.
+
 ### Still required
 
-- Workstream 5: convert the 70 test-only suppressions tracked in
+- Workstream 5: convert the 67 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

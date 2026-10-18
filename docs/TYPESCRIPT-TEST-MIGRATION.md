@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **36**.
+Remaining tickets: **33**.
 
 ## `src`
 
@@ -51,7 +51,7 @@ Remaining tickets: **36**.
 
 ## `src/components/FeaturedProducts`
 
-- [ ] `src/components/FeaturedProducts/FeaturedProducts.test.jsx`
+- [x] `src/components/FeaturedProducts/FeaturedProducts.test.tsx` — query-option spies and observer stubs are typed.
 
 ## `src/components/List`
 
@@ -143,7 +143,7 @@ Remaining tickets: **36**.
 ## `src/pages/Profile`
 
 - [ ] `src/pages/Profile/Profile.emailChange.test.jsx`
-- [ ] `src/pages/Profile/WalletPanel.test.jsx`
+- [x] `src/pages/Profile/WalletPanel.test.tsx` — reward-claim, ATA-creation and balance-refresh mocks are typed.
 
 ## `src/pages/Profile/Advertising`
 
@@ -155,7 +155,7 @@ Remaining tickets: **36**.
 
 ## `src/pages/Signup`
 
-- [ ] `src/pages/Signup/Signup.test.jsx`
+- [x] `src/pages/Signup/Signup.test.tsx` — availability, duplicate-email and confirmation-error flows use checked form lookups.
 
 ## `src/pages/Store`
 

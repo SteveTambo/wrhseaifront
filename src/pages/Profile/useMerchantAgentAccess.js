@@ -13,7 +13,7 @@ export const scopeOptions = [
     id: "catalog:read",
     title: "Read store data",
     description:
-      "Read areas, categories, products, drafts, orders, tickets, and buyer messages.",
+      "Read your store data and browse public storefronts and live listings, plus orders, tickets, and buyer messages.",
   },
   {
     id: "catalog:write",

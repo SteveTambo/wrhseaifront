@@ -1,0 +1,180 @@
+# Strict TypeScript test migration tickets
+
+The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
+
+Remaining tickets: **70**.
+
+## `src`
+
+- [ ] `src/createPaymentIntent.test.js`
+- [ ] `src/routesConfig.hydration.test.jsx`
+- [ ] `src/walletProviders.test.js`
+
+## `src/api`
+
+- [ ] `src/api/accountApi.test.js`
+- [ ] `src/api/authApi.test.js`
+- [ ] `src/api/httpClient.test.js`
+- [ ] `src/api/smallApis.test.js`
+- [ ] `src/api/storeOrderTicketApi.test.js`
+- [ ] `src/api/supportApi.test.js`
+
+## `src/components`
+
+- [ ] `src/components/SafetyNets.test.jsx`
+
+## `src/components/Card`
+
+- [ ] `src/components/Card/Card.test.jsx`
+- [ ] `src/components/Card/CardPlaceholder.test.jsx`
+
+## `src/components/Cart`
+
+- [ ] `src/components/Cart/Cart.consent.test.jsx`
+- [ ] `src/components/Cart/CartSuccessStep.test.jsx`
+
+## `src/components/CatalogFilters`
+
+- [ ] `src/components/CatalogFilters/CatalogFilters.test.jsx`
+
+## `src/components/CategoryCarousel`
+
+- [ ] `src/components/CategoryCarousel/CategoryCarousel.test.jsx`
+
+## `src/components/Contact`
+
+- [ ] `src/components/Contact/Contact.test.jsx`
+
+## `src/components/Donate`
+
+- [ ] `src/components/Donate/Donate.test.jsx`
+
+## `src/components/FeaturedProducts`
+
+- [ ] `src/components/FeaturedProducts/FeaturedProducts.test.jsx`
+
+## `src/components/List`
+
+- [ ] `src/components/List/List.test.jsx`
+
+## `src/components/Navbar`
+
+- [ ] `src/components/Navbar/Navbar.hydration.test.jsx`
+
+## `src/components/NewsletterDialog`
+
+- [ ] `src/components/NewsletterDialog/NewsletterDialog.test.jsx`
+
+## `src/components/ProductReviews`
+
+- [ ] `src/components/ProductReviews/ProductReviews.test.jsx`
+
+## `src/components/ReportModal`
+
+- [ ] `src/components/ReportModal/ReportModal.test.jsx`
+
+## `src/components/SearchPanel`
+
+- [ ] `src/components/SearchPanel/SearchPanel.test.jsx`
+
+## `src/components/SharedDialog`
+
+- [ ] `src/components/SharedDialog/SharedDialog.test.jsx`
+
+## `src/components/Slider`
+
+- [ ] `src/components/Slider/Slider.test.jsx`
+
+## `src/components/StoreMap`
+
+- [ ] `src/components/StoreMap/StoreMap.test.jsx`
+
+## `src/components/TicketScanner`
+
+- [ ] `src/components/TicketScanner/TicketScanner.test.jsx`
+
+## `src/hooks`
+
+- [ ] `src/hooks/useAppManifest.test.jsx`
+- [ ] `src/hooks/useAsyncAction.test.js`
+- [ ] `src/hooks/useHydratedAuth.test.jsx`
+- [ ] `src/hooks/usePaymentFlow.test.jsx`
+- [ ] `src/hooks/usePendingPaymentRecovery.test.jsx`
+- [ ] `src/hooks/useWalletConnection.test.jsx`
+
+## `src/hooks/payment`
+
+- [ ] `src/hooks/payment/useDonationPayment.test.jsx`
+
+## `src/lib`
+
+- [ ] `src/lib/adImage.test.js`
+- [ ] `src/lib/httpRetry.test.js`
+- [ ] `src/lib/installApp.test.js`
+- [ ] `src/lib/orderPdf.test.js`
+- [ ] `src/lib/orderTotals.test.js`
+- [ ] `src/lib/recoverPendingPayment.test.js`
+- [ ] `src/lib/rewardsAta.test.js`
+- [ ] `src/lib/routeMeta.test.js`
+- [ ] `src/lib/savePdf.test.js`
+- [ ] `src/lib/sessionExpiry.test.js`
+- [ ] `src/lib/signSendConfirm.test.js`
+
+## `src/pages/AccountPayments`
+
+- [ ] `src/pages/AccountPayments/AccountPayments.test.jsx`
+
+## `src/pages/Area`
+
+- [ ] `src/pages/Area/Area.test.jsx`
+
+## `src/pages/Home`
+
+- [ ] `src/pages/Home/Home.test.jsx`
+
+## `src/pages/Login`
+
+- [ ] `src/pages/Login/Login.test.jsx`
+
+## `src/pages/Product`
+
+- [ ] `src/pages/Product/Product.test.jsx`
+
+## `src/pages/Profile`
+
+- [ ] `src/pages/Profile/Profile.emailChange.test.jsx`
+- [ ] `src/pages/Profile/WalletPanel.test.jsx`
+
+## `src/pages/Profile/Advertising`
+
+- [ ] `src/pages/Profile/Advertising/AdvertisingTab.test.jsx`
+
+## `src/pages/ResetPassword`
+
+- [ ] `src/pages/ResetPassword/ResetPassword.test.jsx`
+
+## `src/pages/Signup`
+
+- [ ] `src/pages/Signup/Signup.test.jsx`
+
+## `src/pages/Store`
+
+- [ ] `src/pages/Store/Store.test.jsx`
+
+## `src/pages/StoreSetup`
+
+- [ ] `src/pages/StoreSetup/Analytics.layout.test.jsx`
+- [ ] `src/pages/StoreSetup/CategoriesManager.areas.test.jsx`
+- [ ] `src/pages/StoreSetup/OrdersList.test.jsx`
+- [ ] `src/pages/StoreSetup/ProductForm.areas.test.jsx`
+- [ ] `src/pages/StoreSetup/ProductForm.eventStage.test.jsx`
+- [ ] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.jsx`
+- [ ] `src/pages/StoreSetup/ProductsList.test.jsx`
+- [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
+- [ ] `src/pages/StoreSetup/StoreReviewStatus.test.jsx`
+- [ ] `src/pages/StoreSetup/StoreSetupLayout.test.jsx`
+- [ ] `src/pages/StoreSetup/TicketsList.test.jsx`
+
+## `src/redux`
+
+- [ ] `src/redux/cartReducer.test.js`

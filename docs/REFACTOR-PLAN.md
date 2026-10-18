@@ -4,10 +4,12 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 85 remaining files in `typecheck-baseline.json` after
-removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
-module; converting the advertising crop/upload and month/date helpers to strict
-TypeScript; adding strict JSDoc checking to route metadata; and converting
+work. Workstream 5 has no unchecked production modules. Its 70 remaining
+test-only suppression entries each have an explicit conversion ticket in
+[TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
+removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
+module; converted advertising crop/upload and month/date helpers to strict
+TypeScript; added strict JSDoc checking to route metadata; and converted
 merchant activity/read markers, order notifications, focus trapping, responsive
 Cloudinary image URLs, stale-chunk route loading, and the toast queue to strict
 TypeScript, adding strict JSDoc types to the shared SSR response pipeline, and
@@ -23,15 +25,16 @@ controls. The unused Profile `useProfileData.js` wrapper was removed.
 Workstream 6's production-function limit is complete: no production warnings
 remain in `complexity-baseline.json`; its 26 remaining entries are test
 functions. The file-size baseline
-contains 11 test files; no production file remains in it. Workstream 8's
-optional items remain deferred by the user's direction.
+contains 11 test files; no production file remains in it. Visual regression,
+Storybook, repository cleanup and parallel CI remain deferred by the user's
+direction; i18n migration is active.
 
 The user will handle iPhone Safari and installed-PWA checks. Run local CI and
 do not wait on GitHub Actions billing. The latest recorded full local CI run
-is documented below; rerun it after the remaining refactors. Continue by
-removing or converting unchecked files, then split the remaining oversized
-production functions while preserving the documented payment, hydration, and
-merchant workflow invariants.
+is documented below; rerun it after the remaining refactors. Continue the
+storefront and checkout i18n migration, convert the tracked test-only
+suppression tickets, and rerun local CI while preserving the documented
+payment, hydration, and merchant workflow invariants.
 
 ## Result
 
@@ -348,9 +351,10 @@ are complete, unless product or operations needs bring one forward sooner.
 - **Visual regression screenshots:** add Playwright baselines for home, cart,
   wallet and store-editor viewports after the UI refactors settle.
 - **i18n:** implemented a synchronous SSR-safe foundation and migrated core
-  navigation plus login/signup copy to English message resources. Continue the
-  migration across shopping and checkout before adding another locale or a
-  language selector. Storybook remains deferred.
+  navigation, login/signup, and the cart drawer, totals, payment-method, and
+  customer-detail copy to English message resources. Continue the migration
+  across the remaining shopping and checkout flows before adding another locale
+  or a language selector. Storybook remains deferred.
 - **Repository cleanup:** move `audit/2026-10-14/` and `BusinessDocs/` out of
   the app repository during a dedicated hygiene change.
 - **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
@@ -506,11 +510,94 @@ schemas before rendering. Store route regressions pass (15 tests), as do
 typecheck, ESLint, Prettier and complexity. The unchecked-file baseline is
 now 85.
 
+Workstream 5 progress (Oct 18, continued): the Profile page now uses strict
+TypeScript for its account/password reducer, profile-tab query parsing, signed-in
+user state, reward updates, and account deletion action. The auth-user contract
+now includes its optional reward/admin fields. The Profile behavior suite passes
+(8 tests), as do typecheck and ESLint. The shared query-client test renderer and
+keyboard activation tests are also strictly typed; their dependent behavior
+suites pass (103 tests). The unchecked-file baseline is now 82 and contains only
+test modules; no production module remains suppressed.
+
+Workstream 5 progress (Oct 18, continued): `eventStage`, `scanIds`, and Redux
+store tests are now strictly checked TypeScript. The scan-ID factory accepts a
+typed injectable ID generator, and the Redux preloaded-state fixture now models
+the complete cart item and auth state. Typecheck and the 13 converted test cases
+pass; the suppression baseline is now 79 entries, all in test modules.
+
+Workstream 5 progress (Oct 18, continued): `money` and `groupByArea` tests
+now use checked TypeScript. `formatUsdc` and `formatHbx` accept `unknown`,
+matching their existing runtime behavior for malformed inputs; group tests
+assert the non-null cases explicitly. Typecheck and all 13 converted cases pass.
+The suppression baseline is now 77 and contains only test modules.
+
+Workstream 5 progress (Oct 18, continued): safe-storage and saved-wallet
+storage tests now use checked TypeScript. Typecheck and their eight behavior
+tests pass; the unchecked-file baseline is now 75, still limited to test files.
+
+Workstream 5 progress (Oct 18, continued): the public Verify route, API-error
+normalizer, and payment-error tests now use checked TypeScript. Their 11
+behavior cases pass, and the tests model Axios error payloads explicitly. The
+suppression baseline is now 72 entries, all test files.
+
+Workstream 5 progress (Oct 18, continued): newsletter API tests now use checked
+TypeScript and an isolated typed mock for the shared request client. All three
+signup persistence/consent cases pass; the suppression baseline is now 71 test
+files.
+
+Workstream 5 progress (Oct 18, continued): the advertising photo-cropper
+regression suite now uses checked TypeScript. Its three file-validation and
+content-security-policy cases pass, and the suppression baseline is now 70
+test files.
+
+Workstream 8 progress (Oct 18): the English catalog now covers the cart drawer,
+totals, payment method, and checkout customer fields; those views use the typed
+translation hook. The dictionary guard now requires representative cart and
+checkout messages, and i18n initialization tests cover the new resources. All
+61 cart and i18n tests pass, as do typecheck, ESLint, and the translation guard.
+The shopping/checkout migration remains in progress before any additional
+locale is added.
+
+Workstream 8 progress (Oct 18, continued): the checkout payment-processing
+screen now reads its headlines, step labels, hints, progress announcements,
+amount summaries, and payment safety notes from the English catalog. The
+dictionary guard requires representative processing messages; typecheck,
+translation validation, ESLint, and all seven processing-flow tests pass.
+
+Workstream 8 progress (Oct 18, continued): QR checkout now reads its status,
+expiry, recovery, accessibility, and safety copy from the English catalog; the
+food-order and QR-reopen labels are localized there as well. The 61 cart and
+i18n tests, typecheck, lint, formatting, and 23-message dictionary guard pass.
+
+Workstream 8 progress (Oct 18, continued): the success view now uses catalog
+messages for paid totals, transaction details, ticket/receipt actions, pending
+order recovery, and ticket-download guidance. Email and support address
+emphasis is preserved through translated markup. The success and i18n tests
+pass (10 cases), and the dictionary guard now requires 26 messages.
+
+Workstream 8 progress (Oct 18, continued): storefront and area catalog filters
+now read category, sub-category, price, and sort labels from English resources.
+The i18n dictionary guard now requires 30 messages. Typecheck, translation
+validation, and 45 catalog/store/area/product regression tests pass; the two
+SSR-safe i18n initialization tests also pass.
+
+Workstream 8 progress (Oct 18, continued): the area store shelf and store-area
+navigation now use catalog messages for scroll controls, empty states, area
+names, and separate ticket/food checkout guidance. Store loading and not-found
+copy is also translated. Typecheck, dictionary validation, and 26 Area/Store/
+catalog/i18n tests pass; the guard now requires 35 messages.
+
+Workstream 8 progress (Oct 18, continued): the product page and its cart-action
+hook now use catalog messages for image controls, availability and quantity
+states, cart outcomes, event details, product metadata, reporting, and the
+cross-store cart warning. Product and i18n tests pass (23 cases), with
+typecheck and the translation guard.
+
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 85 entries;
-  the plan's completion criterion is an empty baseline or explicit conversion
-  tickets for every remaining entry.
+- Workstream 5: convert the 70 test-only suppressions tracked in
+  `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
+  explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites
   in the root `file-size-baseline.json` from growing; no production file
   remains in that baseline.

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import List from "../../components/List/List";
@@ -9,6 +8,7 @@ import useHydratedAuth from "../../hooks/useHydratedAuth";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import useStorePageData from "./useStorePageData";
 import StoreBanner from "./StoreBanner";
+import { asApiError } from "../../lib/apiErrorMessage";
 import "./Store.scss";
 
 const STORE_REPORT_REASONS = [
@@ -18,38 +18,58 @@ const STORE_REPORT_REASONS = [
   "Inappropriate content",
 ];
 
-const StoreAreaNav = ({ storeAreas, currentAreaSlug, onSelect }) => (
-  <nav className="cinemaSections" aria-label="Store areas">
-    <span className="cinemaSectionsLabel">Explore this store</span>
-    <div className="cinemaSectionsTabs">
-      {storeAreas.map((area) => {
-        const label =
-          area.slug === "cinema"
-            ? "Movies & screenings"
-            : area.slug === "food"
-              ? "Snacks & drinks"
-              : area.name;
-        return (
-          <button
-            type="button"
-            key={area.id}
-            aria-pressed={currentAreaSlug === area.slug}
-            onClick={() => onSelect(area.slug)}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-    {storeAreas.some((area) => area.slug === "food") && (
-      <p>Tickets and snacks use separate checkouts.</p>
-    )}
-  </nav>
-);
+type StoreArea = { id: string | number; slug: string; name: string };
 
-const StoreLoadError = ({ error, onRetry }) => {
-  const missing = error?.response?.status === 404;
-  if (!missing && error?.response?.status !== 403) {
+interface StoreAreaNavProps {
+  storeAreas: StoreArea[];
+  currentAreaSlug: string;
+  onSelect: (slug: string) => void;
+}
+
+function StoreAreaNav({
+  storeAreas,
+  currentAreaSlug,
+  onSelect,
+}: StoreAreaNavProps) {
+  return (
+    <nav className="cinemaSections" aria-label="Store areas">
+      <span className="cinemaSectionsLabel">Explore this store</span>
+      <div className="cinemaSectionsTabs">
+        {storeAreas.map((area) => {
+          const label =
+            area.slug === "cinema"
+              ? "Movies & screenings"
+              : area.slug === "food"
+                ? "Snacks & drinks"
+                : area.name;
+          return (
+            <button
+              type="button"
+              key={area.id}
+              aria-pressed={currentAreaSlug === area.slug}
+              onClick={() => onSelect(area.slug)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      {storeAreas.some((area) => area.slug === "food") && (
+        <p>Tickets and snacks use separate checkouts.</p>
+      )}
+    </nav>
+  );
+}
+
+function StoreLoadError({
+  error,
+  onRetry,
+}: {
+  error: unknown;
+  onRetry: () => void;
+}) {
+  const status = asApiError(error).response?.status;
+  if (status !== 404 && status !== 403) {
     return (
       <div className="storePage storeNotFound">
         <ErrorState message="We couldn't load this store right now.">
@@ -63,22 +83,27 @@ const StoreLoadError = ({ error, onRetry }) => {
   return (
     <div className="storePage storeNotFound">This store couldn't be found.</div>
   );
-};
+}
 
 // A store's page. Category and sub-category filters are page state, not
 // routes: category tiles are single-select, sub-category chips multi-select.
 const Store = () => {
-  const { tenantSlug, shareToken } = useParams();
+  const { tenantSlug, shareToken } = useParams<{
+    tenantSlug?: string;
+    shareToken?: string;
+  }>();
   const location = useLocation();
   const navigate = useNavigate();
 
   // null means no price cap.
-  const [maxPrice, setMaxPrice] = useState(null);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [sort, setSort] = useState("asc");
   // Single category (tiles act as tabs); sub-categories stay multi-select.
-  const [activeCategoryId, setActiveCategoryId] = useState(null);
-  const [selectedSubCats, setSelectedSubCats] = useState([]);
-  const [activeAreaSlug, setActiveAreaSlug] = useState(null);
+  const [activeCategoryId, setActiveCategoryId] = useState<
+    string | number | null
+  >(null);
+  const [selectedSubCats, setSelectedSubCats] = useState<string[]>([]);
+  const [activeAreaSlug, setActiveAreaSlug] = useState<string | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
 
   const { isAuthenticated } = useHydratedAuth();

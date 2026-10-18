@@ -4,8 +4,9 @@ import { CategoryEntityHeader, CategoryEntityList } from "./CategoryEntityList";
 import CategoryEntityComposer from "./CategoryEntityComposer";
 import { useCategoryEntityDraft } from "./useCategoryEntityDraft";
 
-/** @typedef {{id: string | number, title: string, img?: string, areaId: number}} EntityItem */
-/** @typedef {{id: number, name: string}} StoreArea */
+/** @typedef {string | number} Identifier */
+/** @typedef {{id: Identifier, title: string, img?: string, areaId?: Identifier | null}} EntityItem */
+/** @typedef {{id: Identifier, name: string}} StoreArea */
 /**
  * @typedef {Object} EntitySectionProps
  * @property {string} label
@@ -13,7 +14,7 @@ import { useCategoryEntityDraft } from "./useCategoryEntityDraft";
  * @property {string} [description]
  * @property {EntityItem[] | null} items
  * @property {string | null} [error]
- * @property {(fields: {title: string, img?: string, areaId?: number}, key: string) => Promise<void>} onCreate
+ * @property {(fields: {title: string, img?: string, areaId?: Identifier | null}, key: string) => Promise<void>} onCreate
  * @property {(item: EntityItem) => void} onDelete
  * @property {boolean} creating
  * @property {string | number | null} [deletingId]
@@ -22,7 +23,7 @@ import { useCategoryEntityDraft } from "./useCategoryEntityDraft";
  * @property {string | number | null} [updatingImageId]
  * @property {StoreArea[] | null} [areas]
  * @property {boolean} [areasReady]
- * @property {(id: string | number, areaId: number) => Promise<void>} [onMoveArea]
+ * @property {(id: Identifier, areaId: Identifier | null) => Promise<void>} [onMoveArea]
  * @property {string | number | null} [movingId]
  * @property {string | number | null} [recentlyMovedId]
  */

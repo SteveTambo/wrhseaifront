@@ -4,9 +4,10 @@ import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import CategoryImageEditor from "./CategoryImageEditor";
 
-/** @typedef {{id: string | number, title: string, img?: string, areaId: number}} EntityItem */
-/** @typedef {{id: number, name: string}} StoreArea */
-/** @param {{item: EntityItem, recentlyMovedId?: string | number | null, movingId?: string | number | null, deletingId?: string | number | null, withImage?: boolean, editingImageId: string | number | null, setEditingImageId: (id: string | number | null) => void, areas: StoreArea[], pickArea: boolean, knownAreaIds: Set<number>, onMoveArea?: (id: string | number, areaId: number) => Promise<void>, updatingImageId?: string | number | null, onSaveImage: (id: string | number, img: string) => Promise<void>, onCancelImage: () => void, onDelete: (item: EntityItem) => void}} props */
+/** @typedef {string | number} Identifier */
+/** @typedef {{id: Identifier, title: string, img?: string, areaId?: Identifier | null}} EntityItem */
+/** @typedef {{id: Identifier, name: string}} StoreArea */
+/** @param {{item: EntityItem, recentlyMovedId?: Identifier | null, movingId?: Identifier | null, deletingId?: Identifier | null, withImage?: boolean, editingImageId: Identifier | null, setEditingImageId: (id: Identifier | null) => void, areas: StoreArea[], pickArea: boolean, knownAreaIds: Set<Identifier>, onMoveArea?: (id: Identifier, areaId: Identifier | null) => Promise<void>, updatingImageId?: Identifier | null, onSaveImage: (id: Identifier, img: string) => Promise<void>, onCancelImage: () => void, onDelete: (item: EntityItem) => void}} props */
 function CategoryEntityItemRow(props) {
   const {
     item,
@@ -52,37 +53,43 @@ function CategoryEntityItemRow(props) {
         </div>
         <div className="storeSetupRowActions">
           {/* Only when there's somewhere to move it. */}
-          {areas.length > 0 && (pickArea || !knownAreaIds.has(item.areaId)) && (
-            <>
-              <TextField
-                select
-                size="small"
-                className="storeSetupAreaSelect"
-                SelectProps={{ native: true }}
-                inputProps={{ "aria-label": `Area for "${item.title}"` }}
-                value={knownAreaIds.has(item.areaId) ? item.areaId : ""}
-                onChange={(e) => onMoveArea?.(item.id, Number(e.target.value))}
-                disabled={movingId === item.id}
-              >
-                {!knownAreaIds.has(item.areaId) && (
-                  <option value="" disabled>
-                    Choose an area
-                  </option>
+          {areas.length > 0 &&
+            (pickArea || !knownAreaIds.has(item.areaId ?? "")) && (
+              <>
+                <TextField
+                  select
+                  size="small"
+                  className="storeSetupAreaSelect"
+                  SelectProps={{ native: true }}
+                  inputProps={{ "aria-label": `Area for "${item.title}"` }}
+                  value={knownAreaIds.has(item.areaId ?? "") ? item.areaId : ""}
+                  onChange={(e) => {
+                    const area = areas.find(
+                      (candidate) => String(candidate.id) === e.target.value,
+                    );
+                    if (area) onMoveArea?.(item.id, area.id);
+                  }}
+                  disabled={movingId === item.id}
+                >
+                  {!knownAreaIds.has(item.areaId ?? "") && (
+                    <option value="" disabled>
+                      Choose an area
+                    </option>
+                  )}
+                  {areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </TextField>
+                {movingId === item.id && (
+                  <span className="storeSetupAreaSaving" role="status">
+                    <CircularProgress size={16} aria-label="Saving area" />
+                    <span>Saving area...</span>
+                  </span>
                 )}
-                {areas.map((area) => (
-                  <option key={area.id} value={area.id}>
-                    {area.name}
-                  </option>
-                ))}
-              </TextField>
-              {movingId === item.id && (
-                <span className="storeSetupAreaSaving" role="status">
-                  <CircularProgress size={16} aria-label="Saving area" />
-                  <span>Saving area...</span>
-                </span>
-              )}
-            </>
-          )}
+              </>
+            )}
           {withImage && (
             <button
               type="button"

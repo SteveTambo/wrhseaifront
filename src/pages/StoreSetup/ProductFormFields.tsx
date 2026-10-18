@@ -28,6 +28,8 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
         isCinemaListing={isCinemaListing}
         wasEventListing={wasEventListing}
         storeAreas={storeAreas}
+        categories={categories}
+        subCategories={subCategories}
       />
     );
   }

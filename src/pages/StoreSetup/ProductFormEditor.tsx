@@ -104,9 +104,10 @@ export default function ProductFormEditor({
         <div className="productEditNotice" role="note">
           <IconInfo />
           <span>
-            After publishing, price, quantity, photos, and accepted payment
-            methods can change. You can also correct a consignment supplier
-            wallet. Delete and recreate to change other listing details.
+            After publishing, price, quantity, photos, description, categories,
+            and accepted payment methods can change. You can also correct a
+            consignment supplier wallet. Delete and recreate to change other
+            listing details.
           </span>
         </div>
 

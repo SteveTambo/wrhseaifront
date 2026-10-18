@@ -7,7 +7,7 @@
   "src/pages/Profile/Advertising/AdvertisingTab.test.tsx": 409,
   "src/pages/Store/Store.test.tsx": 529,
   "src/pages/StoreSetup/OrdersList.test.tsx": 473,
-  "src/pages/StoreSetup/ProductForm.eventStage.test.tsx": 593,
+  "src/pages/StoreSetup/ProductForm.eventStage.test.tsx": 591,
   "src/pages/StoreSetup/ProductsList.test.tsx": 414,
   "src/pages/StoreSetup/StoreProfileForm.areas.test.tsx": 677
 }

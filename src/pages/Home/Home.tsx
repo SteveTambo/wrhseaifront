@@ -4,7 +4,6 @@ import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts
 import Slider from "../../components/Slider/Slider";
 import { HOME_AREA_SPOTLIGHTS } from "../../lib/homeAreaSpotlights";
 import { useTranslation } from "../../i18n";
-import "./Home.scss";
 
 const SPOTLIGHT_KEYS = {
   cinema: {

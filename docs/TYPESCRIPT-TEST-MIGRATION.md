@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **61**.
+Remaining tickets: **59**.
 
 ## `src`
 
@@ -35,7 +35,7 @@ Remaining tickets: **61**.
 
 ## `src/components/CatalogFilters`
 
-- [ ] `src/components/CatalogFilters/CatalogFilters.test.jsx`
+- [x] `src/components/CatalogFilters/CatalogFilters.test.tsx` — filter overrides follow the component's checked props.
 
 ## `src/components/CategoryCarousel`
 
@@ -63,7 +63,7 @@ Remaining tickets: **61**.
 
 ## `src/components/NewsletterDialog`
 
-- [ ] `src/components/NewsletterDialog/NewsletterDialog.test.jsx`
+- [x] `src/components/NewsletterDialog/NewsletterDialog.test.tsx` — timer, form, and navigation test helpers are typed.
 
 ## `src/components/ProductReviews`
 

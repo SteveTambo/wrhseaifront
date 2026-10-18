@@ -1,10 +1,11 @@
-// @ts-nocheck
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import CatalogFilters, { PRICE_COMMIT_DELAY_MS } from "./CatalogFilters";
 
-const renderFilters = (props = {}) => {
+const renderFilters = (
+  props: Partial<Parameters<typeof CatalogFilters>[0]> = {},
+) => {
   const setMaxPrice = vi.fn();
   const view = render(
     <CatalogFilters

@@ -5,7 +5,7 @@ const CAPABILITIES = [
   {
     number: "01",
     title: "Read your store data",
-    body: "With Read store data, an agent can look up your areas, categories, products, drafts, orders and tickets. Results are limited to the merchant store attached to that key; order collection codes, ticket admission codes and scanner replay tokens are withheld.",
+    body: "With Read store data, an agent can look up your areas, categories, products, drafts, orders, tickets and buyer messages. Results are limited to the merchant store attached to that key; buyer profile email fields, order collection codes, ticket admission codes and scanner replay tokens are withheld.",
     tag: "catalog:read",
   },
   {

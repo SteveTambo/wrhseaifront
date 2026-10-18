@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 62 remaining
+work. Workstream 5 has no unchecked production modules. Its 61 remaining
 test-only suppression entries each have an explicit conversion ticket in
 [TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
@@ -628,9 +628,13 @@ Workstream 5 progress (Oct 18, continued): product-card test fixtures now use
 the validated marketplace product contract, including image and screening
 fields. Typecheck passes, with 62 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): the newsletter sign-up tests now
+use strict TypeScript for the router wrapper, form input access and submission
+helper. Typecheck passes, with 61 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 62 test-only suppressions tracked in
+- Workstream 5: convert the 61 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

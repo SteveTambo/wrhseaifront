@@ -4,7 +4,7 @@ import {
   createPaymentIntent,
   type PaymentIntentResponse,
 } from "../../createPaymentIntent";
-import { removeItem, repriceCart } from "../../redux/cartReducer";
+import { removeProduct, repriceCart } from "../../redux/cartReducer";
 import { totalAmount } from "../../lib/orderTotals";
 import {
   cinemaCreationFingerprint,
@@ -120,6 +120,7 @@ async function createFreshIntent(
       title: product.title,
       unitPriceUsdc: product.price,
       quantity: product.quantity,
+      ...(product.size ? { size: product.size } : {}),
       isConsignment: !!product.isConsignment,
       supplierWallet: product.supplierWallet || undefined,
       ...(product.seatIds?.length ? { seatIds: product.seatIds } : {}),
@@ -186,7 +187,9 @@ async function createFreshIntent(
   const pricesChanged =
     intent.catalogItems?.some((item) => {
       const product = products.find(
-        (candidate) => String(candidate.id) === String(item.productId),
+        (candidate) =>
+          String(candidate.id) === String(item.productId) &&
+          (candidate.size ?? null) === (item.size ?? null),
       );
       return (
         cents(product?.price ?? item.unitPriceUsdc) !==
@@ -203,11 +206,14 @@ async function createFreshIntent(
     if (pricesChanged && intent.catalogItems) {
       dependencies.dispatch(repriceCart(intent.catalogItems));
       const quotedById = new Map(
-        intent.catalogItems.map((item) => [String(item.productId), item]),
+        intent.catalogItems.map((item) => [
+          `${item.productId}:${item.size ?? ""}`,
+          item,
+        ]),
       );
       attempt.checkoutFingerprintRef.current = checkoutFingerprint(
         products.map((product) => {
-          const quoted = quotedById.get(String(product.id));
+          const quoted = quotedById.get(`${product.id}:${product.size ?? ""}`);
           return {
             ...product,
             title: quoted?.title ?? product.title,
@@ -239,7 +245,9 @@ function catalogMatches(
   if (catalogItems.length !== products.length) return false;
   return catalogItems.every((item) => {
     const product = products.find(
-      (candidate) => String(candidate.id) === String(item.productId),
+      (candidate) =>
+        String(candidate.id) === String(item.productId) &&
+        (candidate.size ?? null) === (item.size ?? null),
     );
     return product !== undefined && product.quantity === item.quantity;
   });
@@ -269,7 +277,7 @@ function handleIntentError(
     const gone = input.products.filter((item) =>
       unavailableIds.has(String(item.id)),
     );
-    gone.forEach((item) => dependencies.dispatch(removeItem(item.id)));
+    gone.forEach((item) => dependencies.dispatch(removeProduct(item.id)));
     clearCinemaCheckoutAttempt();
     dependencies.setIntentId(null);
     clearIntentAttempt(dependencies.attempt);

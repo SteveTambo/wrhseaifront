@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import ProductSizeSelect from "./ProductSizeSelect";
 import { Link } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
@@ -130,7 +131,7 @@ export function ProductPurchaseControls({
   qty: number;
   incrementQty: () => void;
   maxQty: number;
-  handleAddToCart: () => void;
+  handleAddToCart: (size?: string) => void;
   areaMetadataReady: boolean;
   areaMetadataFailed: boolean;
   retryAreas: () => void;
@@ -143,6 +144,8 @@ export function ProductPurchaseControls({
   data?: ProductViewData;
 }) {
   const { t } = useTranslation();
+  const sizes = data?.sizes ?? [];
+  const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (
       <SeatPicker
@@ -175,6 +178,11 @@ export function ProductPurchaseControls({
   return (
     <>
       {seatPicker}
+      <ProductSizeSelect
+        sizes={sizes}
+        value={selectedSize}
+        onChange={setSelectedSize}
+      />
       <div className="addRow productActionBar" ref={actionBarRef}>
         <div className="qtyStepper" hidden={Boolean(seating)}>
           <button
@@ -197,9 +205,14 @@ export function ProductPurchaseControls({
         </div>
         <button
           className="add"
-          onClick={handleAddToCart}
+          onClick={() =>
+            handleAddToCart(sizes.length ? selectedSize : undefined)
+          }
           disabled={
-            !areaMetadataReady || (seating !== null && seatIds.length === 0)
+            !areaMetadataReady ||
+            (seating !== null && seatIds.length === 0) ||
+            (sizes.length > 0 &&
+              !sizes.includes(selectedSize as (typeof sizes)[number]))
           }
         >
           <AddShoppingCartIcon fontSize="small" /> {t("product.addToCart")}

@@ -6,7 +6,7 @@ export type ProductItem = {
   title?: string;
   img?: string | null;
   price?: number | string;
-  quantity?: number | string;
+  quantity?: number | string | null;
   type?: string;
   eventStage?: string | null;
   isPinned?: boolean;

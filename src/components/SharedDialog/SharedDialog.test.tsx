@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -25,7 +24,7 @@ describe("SharedDialog", () => {
   it("blocks Escape while busy and restores focus after closing", async () => {
     const user = userEvent.setup();
     const close = vi.fn();
-    const view = (open) => (
+    const view = (open: boolean) => (
       <>
         <button>Trigger</button>
         <SharedDialog open={open} busy onClose={close} aria-label="Saving">

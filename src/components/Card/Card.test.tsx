@@ -1,14 +1,30 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Card from "./Card";
+import type { Product } from "../../api/marketplaceApi";
 
-const renderCard = (item) =>
+type CardTestProduct = Product & {
+  img?: string | null;
+  img2?: string | null;
+  admissionKind?: string | null;
+  isNew?: boolean;
+};
+
+const renderCard = (item: Partial<CardTestProduct> = {}) =>
   render(
     <MemoryRouter>
-      <Card item={{ id: 1, title: "Hoodie", price: 10, ...item }} />
+      <Card
+        item={{
+          id: 1,
+          title: "Hoodie",
+          price: 10,
+          quantity: 1,
+          acceptedPaymentMethods: ["USDC"],
+          ...item,
+        }}
+      />
     </MemoryRouter>,
   );
 
@@ -40,6 +56,7 @@ describe("Card hover image", () => {
       img: "https://res.cloudinary.com/demo/image/upload/v1/products/front.jpg",
     });
     const image = container.querySelector(".mainImg");
+    if (!image) throw new Error("Expected the main product image.");
     expect(image).toHaveAttribute(
       "src",
       "https://res.cloudinary.com/demo/image/upload/w_400,q_auto,f_auto/v1/products/front.jpg",
@@ -76,7 +93,7 @@ describe("Card hover image", () => {
   it.each([
     ["no second photo", { img: "front.jpg", img2: null }],
     ["the same photo twice", { img: "front.jpg", img2: "front.jpg" }],
-  ])("skips the hover image when there is %s", (_label, item) => {
+  ] as const)("skips the hover image when there is %s", (_label, item) => {
     const { container } = renderCard(item);
     expect(container.querySelector(".secondImg")).toBeNull();
     expect(container.querySelector(".mainImg")).toHaveAttribute(

@@ -1,7 +1,7 @@
-// @ts-nocheck
+import type { ComponentType } from "react";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { hydrateRoot } from "react-dom/client";
+import { hydrateRoot, type Root } from "react-dom/client";
 // All router imports come from react-router-dom: react-router has separate
 // CJS and ESM builds, and mixing the two splits the router context.
 import {
@@ -16,7 +16,7 @@ import { Layout, ServerLayout } from "./routesConfig";
 
 // Layout hydration must work without payment configuration, including in CI.
 vi.mock("./config", async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import("./config")>();
   return { ...actual, config: { ...actual.config, solanaRpc: "" } };
 });
 
@@ -31,7 +31,7 @@ vi.mock("./components/AssistantWidget/AssistantWidget", () => ({
 }));
 vi.mock("./components/Toast/Toast", () => ({ default: () => null }));
 
-function page(LayoutComponent) {
+function page(LayoutComponent: ComponentType) {
   const router = createMemoryRouter([
     {
       path: "/",
@@ -53,6 +53,9 @@ describe("storefront layout hydration", () => {
       },
     ]);
     const context = await handler.query(new Request("http://localhost/"));
+    if (context instanceof Response) {
+      throw new Error("Expected the static handler to return a context.");
+    }
     const router = createStaticRouter(handler.dataRoutes, context);
     container.innerHTML = renderToString(
       <StaticRouterProvider
@@ -63,8 +66,9 @@ describe("storefront layout hydration", () => {
     );
     document.body.appendChild(container);
     const originalPage = container.querySelector("main");
+    if (!originalPage) throw new Error("Expected the server page markup.");
     const onRecoverableError = vi.fn();
-    let root;
+    let root: Root | undefined;
     try {
       await act(async () => {
         root = hydrateRoot(container, page(Layout), { onRecoverableError });

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -18,7 +17,9 @@ vi.mock("../../api/authApi", () => mocks);
 
 const Landing = () => <p>Landed on {useLocation().pathname}</p>;
 
-const renderLogin = (entry = "/login") =>
+const renderLogin = (
+  entry: string | { pathname: string; state?: unknown } = "/login",
+) =>
   render(
     <Provider store={configureStore({ reducer: { auth: authReducer } })}>
       <MemoryRouter initialEntries={[entry]}>
@@ -47,7 +48,7 @@ describe("Login", () => {
 
     await user.type(screen.getByLabelText(/username or email/i), "merchant");
     await user.type(
-      document.querySelector('input[name="password"]'),
+      document.querySelector<HTMLInputElement>('input[name="password"]')!,
       "password123",
     );
     await user.click(screen.getByRole("button", { name: /^log in$/i }));
@@ -67,7 +68,7 @@ describe("Login", () => {
 
     await user.type(screen.getByLabelText(/username or email/i), "merchant");
     await user.type(
-      document.querySelector('input[name="password"]'),
+      document.querySelector<HTMLInputElement>('input[name="password"]')!,
       "password123",
     );
     await user.click(screen.getByRole("button", { name: /^log in$/i }));
@@ -104,7 +105,7 @@ describe("Login", () => {
 
     await user.type(screen.getByLabelText(/username or email/i), "merchant");
     await user.type(
-      document.querySelector('input[name="password"]'),
+      document.querySelector<HTMLInputElement>('input[name="password"]')!,
       "password123",
     );
     await user.click(screen.getByRole("button", { name: /^log in$/i }));

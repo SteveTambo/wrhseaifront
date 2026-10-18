@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -11,7 +10,7 @@ import ResetPassword from "./ResetPassword";
 
 const resetPassword = vi.fn();
 vi.mock("../../api/authApi", () => ({
-  resetPassword: (...args) => resetPassword(...args),
+  resetPassword: (...args: unknown[]) => resetPassword(...args),
 }));
 
 function LoginState() {
@@ -21,7 +20,7 @@ function LoginState() {
   );
 }
 
-function renderPage(path) {
+function renderPage(path: string) {
   return render(
     <Provider store={configureStore({ reducer: { auth: authReducer } })}>
       <MemoryRouter initialEntries={[path]}>
@@ -36,8 +35,12 @@ function renderPage(path) {
 
 function passwordFields() {
   return {
-    password: document.querySelector('input[name="password"]'),
-    confirmation: document.querySelector('input[name="passwordConfirmation"]'),
+    password: document.querySelector<HTMLInputElement>(
+      'input[name="password"]',
+    )!,
+    confirmation: document.querySelector<HTMLInputElement>(
+      'input[name="passwordConfirmation"]',
+    )!,
   };
 }
 

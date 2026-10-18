@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
@@ -8,10 +7,10 @@ import { renderWithQueryClient } from "../../test/renderWithQueryClient";
 const mocks = vi.hoisted(() => ({ fetchProducts: vi.fn() }));
 
 vi.mock("../../api/marketplaceApi", () => ({
-  fetchProducts: (...args) => mocks.fetchProducts(...args),
+  fetchProducts: (...args: unknown[]) => mocks.fetchProducts(...args),
 }));
 vi.mock("../Card/Card", () => ({
-  default: ({ item }) => <p>{item.title}</p>,
+  default: ({ item }: { item: { title: string } }) => <p>{item.title}</p>,
 }));
 vi.mock("../Card/CardSkeleton", () => ({
   default: () => <span data-testid="card-skeleton" />,
@@ -51,13 +50,14 @@ describe("List while a filter changes", () => {
   });
 
   it("keeps the store's current products, marked busy, until the new filter loads", async () => {
-    let resolveFiltered;
-    mocks.fetchProducts.mockImplementation((params) =>
-      params.maxPrice === 100
-        ? new Promise((resolve) => {
-            resolveFiltered = resolve;
-          })
-        : Promise.resolve([{ id: 1, title: "Hoodie" }]),
+    let resolveFiltered: (products: unknown[]) => void = () => {};
+    mocks.fetchProducts.mockImplementation(
+      (params: { maxPrice: number | null }) =>
+        params.maxPrice === 100
+          ? new Promise((resolve) => {
+              resolveFiltered = resolve;
+            })
+          : Promise.resolve([{ id: 1, title: "Hoodie" }]),
     );
     const { rerender, queryClient } = renderWithQueryClient(
       <List tenantSlug="acme" maxPrice={null} sort="asc" />,

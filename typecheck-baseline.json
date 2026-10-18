@@ -1,9 +1,7 @@
 {
   "src/components/Cart/Cart.consent.test.jsx": 1,
-  "src/components/Cart/CartSuccessStep.test.jsx": 1,
   "src/components/Donate/Donate.test.jsx": 1,
   "src/components/Navbar/Navbar.hydration.test.jsx": 1,
-  "src/components/SafetyNets.test.jsx": 1,
   "src/components/SearchPanel/SearchPanel.test.jsx": 1,
   "src/components/Slider/Slider.test.jsx": 1,
   "src/components/StoreMap/StoreMap.test.jsx": 1,
@@ -11,7 +9,6 @@
   "src/hooks/payment/useDonationPayment.test.jsx": 1,
   "src/hooks/useAsyncAction.test.js": 1,
   "src/hooks/usePaymentFlow.test.jsx": 1,
-  "src/hooks/usePendingPaymentRecovery.test.jsx": 1,
   "src/hooks/useWalletConnection.test.jsx": 1,
   "src/lib/orderPdf.test.js": 1,
   "src/lib/recoverPendingPayment.test.js": 1,

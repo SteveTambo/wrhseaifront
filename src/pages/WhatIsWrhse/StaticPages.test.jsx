@@ -32,6 +32,32 @@ describe("static pages", () => {
     );
   });
 
+  it("explains how to install and use the WRHSE product photo skill", () => {
+    page(<WhatIsAgenticAi />);
+
+    expect(
+      screen.getByRole("heading", {
+        name: /Give product photos the WRHSE look/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/npx --yes wrhse-product-photo-styler@latest --codex/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "npm package" })).toHaveAttribute(
+      "href",
+      "https://www.npmjs.com/package/wrhse-product-photo-styler",
+    );
+    expect(
+      screen.getByRole("link", { name: "installation guide" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/SteveTambo/wrhseimageskill#readme",
+    );
+    expect(
+      screen.getByText(/it does not change your WRHSE listing/i),
+    ).toBeInTheDocument();
+  });
+
   it("content is revealed as it scrolls into view, and only once", () => {
     /** @type {Array<{ callback: (entries: Array<{ isIntersecting: boolean }>) => void, disconnect: import("vitest").Mock }>} */
     const observers = [];

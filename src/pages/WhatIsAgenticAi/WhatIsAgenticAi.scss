@@ -380,6 +380,80 @@
     border-bottom: 1px solid var(--color-marketing-border);
   }
 
+  .waiSection--product-photo {
+    border-top: 1px solid var(--color-marketing-border);
+    border-bottom: 1px solid var(--color-marketing-border);
+    background:
+      radial-gradient(
+        70% 80% at 50% 0%,
+        var(--color-accent-soft),
+        transparent 80%
+      ),
+      var(--color-paper);
+  }
+
+  .waiProductPhotoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .waiSkillCommand {
+    overflow-x: auto;
+    margin: 18px 0 12px;
+    padding: 13px 14px;
+    border: 1px solid var(--color-marketing-border);
+    border-radius: 12px;
+    background: var(--color-marketing-ink);
+    color: var(--color-paper);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+
+    code {
+      color: inherit;
+      font-size: inherit;
+    }
+  }
+
+  .waiCapabilityCard .waiSkillUpdate {
+    margin-top: 0;
+  }
+
+  .waiSkillPrompt {
+    margin: 16px 0 !important;
+    padding: 12px 14px;
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 10px 10px 0;
+    background: var(--color-surface-neutral);
+    color: var(--color-marketing-ink) !important;
+    font-weight: 700;
+  }
+
+  .waiSkillLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 18px;
+
+    a {
+      color: var(--color-marketing-ink);
+      font-size: 13px;
+      font-weight: 800;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .waiPhotoSkillNote {
+    max-width: 920px;
+    margin: 26px auto 0;
+
+    a {
+      color: var(--color-marketing-ink);
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+  }
+
   .waiSafetyGrid .wiwCard {
     min-height: 100%;
   }
@@ -411,6 +485,7 @@
     }
 
     .waiCapabilityGrid,
+    .waiProductPhotoGrid,
     .waiSafetyGrid {
       grid-template-columns: 1fr;
       max-width: 620px;

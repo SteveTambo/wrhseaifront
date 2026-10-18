@@ -83,7 +83,6 @@
   "src/redux/cartReducer.test.js": 1,
   "src/redux/store.test.js": 1,
   "src/routesConfig.hydration.test.jsx": 1,
-  "src/routesConfig.jsx": 1,
   "src/test/renderWithQueryClient.jsx": 1,
   "src/walletAddressStorage.test.js": 1,
   "src/walletProviders.test.js": 1

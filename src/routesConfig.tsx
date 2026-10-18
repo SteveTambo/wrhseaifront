@@ -1,6 +1,18 @@
-// @ts-nocheck
-import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
-import { Outlet, useLocation, useNavigationType } from "react-router-dom";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ComponentType,
+  type MouseEvent,
+  type RefObject,
+} from "react";
+import {
+  Outlet,
+  useLocation,
+  useNavigationType,
+  type RouteObject,
+} from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
 import NewsletterDialog from "./components/NewsletterDialog/NewsletterDialog";
@@ -89,7 +101,7 @@ const MerchantAgentAccessTab = lazyRoute(
   () => import("./pages/Profile/MerchantAgentAccessTab"),
 );
 
-const skipToContent = (event) => {
+const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
   const main = document.getElementById("main-content");
   if (!main) return;
   event.preventDefault();
@@ -97,7 +109,11 @@ const skipToContent = (event) => {
   main.scrollIntoView();
 };
 
-const LayoutShell = ({ routeViewRef }) => (
+const LayoutShell = ({
+  routeViewRef,
+}: {
+  routeViewRef?: RefObject<HTMLElement>;
+}) => (
   <div className="app">
     <a className="skipLink" href="#main-content" onClick={skipToContent}>
       Skip to main content
@@ -125,7 +141,7 @@ const LayoutShell = ({ routeViewRef }) => (
 export const Layout = () => {
   const location = useLocation();
   const navigationType = useNavigationType();
-  const routeViewRef = useRef(null);
+  const routeViewRef = useRef<HTMLElement>(null);
   const previousPathnameRef = useRef(location.pathname);
   const previousAnimatedPathnameRef = useRef(location.pathname);
 
@@ -226,6 +242,21 @@ export const ServerLayout = () => {
   return <LayoutShell />;
 };
 
+interface SharedPageComponents {
+  HomePage: ComponentType;
+  AreaPage: ComponentType;
+  StorePage: ComponentType;
+  ProductPage: ComponentType;
+  WhatIsWrhsePage: ComponentType;
+  WhatIsIvanaPage: ComponentType;
+  WhatIsAgenticAiPage: ComponentType;
+  ContactPage: ComponentType;
+  TermsPage: ComponentType;
+  PrivacyPage: ComponentType;
+  EulaPage: ComponentType;
+  VerifyPage: ComponentType<{ variant?: "ticket" | "order" }>;
+}
+
 export const createSharedChildren = ({
   HomePage,
   AreaPage,
@@ -239,7 +270,7 @@ export const createSharedChildren = ({
   PrivacyPage,
   EulaPage,
   VerifyPage,
-}) => [
+}: SharedPageComponents): RouteObject[] => [
   { path: "/", element: <HomePage /> },
   { path: "/area/:slug", element: <AreaPage /> },
   { path: "/store/private/:shareToken", element: <StorePage /> },
@@ -342,7 +373,7 @@ const clientChildren = createSharedChildren({
   VerifyPage: ClientVerify,
 });
 
-export const routes = [
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: <Layout />,

@@ -2,12 +2,12 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **56**.
+Remaining tickets: **55**.
 
 ## `src`
 
 - [ ] `src/createPaymentIntent.test.js`
-- [ ] `src/routesConfig.hydration.test.jsx`
+- [x] `src/routesConfig.hydration.test.tsx` — SSR context and hydration root are typed.
 - [ ] `src/walletProviders.test.js`
 
 ## `src/api`

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -26,15 +25,16 @@ beforeEach(() => vi.resetAllMocks());
 describe("contact and report", () => {
   it("posts a contact message with its idempotency key", async () => {
     mocks.post.mockResolvedValue({ data: { message: "sent" } });
-    await expect(
-      sendContactMessage({
-        name: "A",
-        email: "a@b.co",
-        message: "hi",
-        idempotencyKey: "k1234567",
-        extra: "dropped",
-      }),
-    ).resolves.toEqual({ message: "sent" });
+    const input = {
+      name: "A",
+      email: "a@b.co",
+      message: "hi",
+      idempotencyKey: "k1234567",
+      extra: "dropped",
+    };
+    await expect(sendContactMessage(input)).resolves.toEqual({
+      message: "sent",
+    });
     expect(mocks.post).toHaveBeenCalledWith("/contact", {
       name: "A",
       email: "a@b.co",

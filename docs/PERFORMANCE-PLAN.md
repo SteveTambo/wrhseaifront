@@ -168,3 +168,16 @@ Lighthouse (same fixtures, one run each, so treat 5 points as noise):
 
 Login mobile had a 1.9 s observed-LCP outlier; rerun before reading anything
 into it. Home and store LCP are still over 5 s: that is Phase 2 and 3 work.
+
+### Phase 2 step 1: hold back the off-screen hero photos (done)
+
+The home slider's slides 2 to 5 are lazy images, but they sit 1 to 4 screen
+widths to the right, inside the browser's lazy-load distance, so all five hero
+photos (about 800 KB on a phone) were fetched alongside the first photo and the
+page's scripts. Slides 2 to 5 now use `content-visibility: hidden` until the
+slider is armed: 2.5 s after load, or the first arrow tap. A Chromium check
+showed `hero-1` fetched with the page and the other four 2.5 s later.
+
+Lighthouse, home: modeled LCP 5.6 to 4.5 s desktop and 6.3 to 4.3 s mobile;
+desktop score 36 to 54. Mobile score moved 67 to 58 on one run despite the
+faster LCP, so it is noise until a repeat run says otherwise.

@@ -237,6 +237,9 @@ img {
 }
 
 // First tab stop on every page: jumps past the navbar. Hidden until focused.
+// It is hidden with opacity, not by moving it above the viewport: a link
+// parked off the top edge shows as a black button when the page is pulled down
+// to refresh (or rubber-bands on iOS).
 .skipLink {
   position: absolute;
   top: 8px;
@@ -248,10 +251,12 @@ img {
   color: var(--color-paper);
   font-weight: 600;
   text-decoration: none;
-  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
 
   &:focus-visible {
-    transform: none;
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 

@@ -9,6 +9,10 @@ import "./app.scss";
 // unstyled for a moment.
 import "./pages/Home/Home.scss";
 import "./components/Card/Card.scss";
+import "./components/Slider/Slider.scss";
+import "./components/AreaTiles/AreaTiles.scss";
+import "./components/FeaturedProducts/FeaturedProducts.scss";
+import "./components/Contact/Contact.scss";
 
 const router = createBrowserRouter(routes);
 

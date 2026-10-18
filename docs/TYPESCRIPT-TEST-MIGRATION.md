@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **44**.
+Remaining tickets: **39**.
 
 ## `src`
 
@@ -55,7 +55,7 @@ Remaining tickets: **44**.
 
 ## `src/components/List`
 
-- [ ] `src/components/List/List.test.jsx`
+- [x] `src/components/List/List.test.tsx` — price-cap, busy-state and refetch cases are typed.
 
 ## `src/components/Navbar`
 
@@ -71,7 +71,7 @@ Remaining tickets: **44**.
 
 ## `src/components/ReportModal`
 
-- [ ] `src/components/ReportModal/ReportModal.test.jsx`
+- [x] `src/components/ReportModal/ReportModal.test.tsx` — typed props and form controls cover submit, cap and close.
 
 ## `src/components/SearchPanel`
 
@@ -130,11 +130,11 @@ Remaining tickets: **44**.
 
 ## `src/pages/Home`
 
-- [ ] `src/pages/Home/Home.test.jsx`
+- [x] `src/pages/Home/Home.test.tsx` — featured-section mock props are typed.
 
 ## `src/pages/Login`
 
-- [ ] `src/pages/Login/Login.test.jsx`
+- [x] `src/pages/Login/Login.test.tsx` — router entries and OTP flow are typed.
 
 ## `src/pages/Product`
 
@@ -151,7 +151,7 @@ Remaining tickets: **44**.
 
 ## `src/pages/ResetPassword`
 
-- [ ] `src/pages/ResetPassword/ResetPassword.test.jsx`
+- [x] `src/pages/ResetPassword/ResetPassword.test.tsx` — token, mismatch and success-redirect cases are typed.
 
 ## `src/pages/Signup`
 

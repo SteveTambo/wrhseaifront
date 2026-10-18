@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -24,6 +23,13 @@ vi.mock("../../components/FeaturedProducts/FeaturedProducts", () => ({
     eyebrow,
     browseHref,
     browseLabel,
+  }: {
+    title: string;
+    query: unknown;
+    className?: string;
+    eyebrow: string;
+    browseHref: string;
+    browseLabel: string;
   }) => (
     <section
       data-testid="featured-products"

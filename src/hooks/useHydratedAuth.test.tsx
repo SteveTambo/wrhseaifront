@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
@@ -6,18 +5,20 @@ import { hydrateRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  user: null,
+  user: null as { username: string } | null,
   bootstrapped: true,
-  listeners: new Set(),
+  listeners: new Set<() => void>(),
 }));
 
 vi.mock("react-redux", () => ({
-  useSelector: (selector) => selector({ auth: { user: mocks.user } }),
+  useSelector: (
+    selector: (state: { auth: { user: typeof mocks.user } }) => unknown,
+  ) => selector({ auth: { user: mocks.user } }),
 }));
 vi.mock("../redux/store", () => ({
   persistor: {
     getState: () => ({ bootstrapped: mocks.bootstrapped }),
-    subscribe: (listener) => {
+    subscribe: (listener: () => void) => {
       mocks.listeners.add(listener);
       return () => mocks.listeners.delete(listener);
     },
@@ -40,7 +41,7 @@ describe("useHydratedAuth", () => {
 
     const originalMarkup = container.firstElementChild;
     const onRecoverableError = vi.fn();
-    let root;
+    let root: ReturnType<typeof hydrateRoot> | undefined;
     try {
       mocks.user = { username: "bryvvn" };
       mocks.bootstrapped = true;
@@ -67,7 +68,7 @@ describe("useHydratedAuth", () => {
     container.innerHTML = renderToString(<AuthMarkup />);
     document.body.appendChild(container);
 
-    let root;
+    let root: ReturnType<typeof hydrateRoot> | undefined;
     try {
       await act(async () => {
         root = hydrateRoot(container, <AuthMarkup />);

@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **54**.
+Remaining tickets: **53**.
 
 ## `src`
 
@@ -109,7 +109,7 @@ Remaining tickets: **54**.
 ## `src/lib`
 
 - [x] `src/lib/adImage.test.ts` — strict typing; crop and upload tests pass.
-- [ ] `src/lib/httpRetry.test.js`
+- [x] `src/lib/httpRetry.test.tsx` — retry, wake-state, and abort behavior use Axios and hook contracts.
 - [x] `src/lib/installApp.test.ts` — browser/platform and install prompt fixtures are typed.
 - [ ] `src/lib/orderPdf.test.js`
 - [x] `src/lib/orderTotals.test.ts` — cart and order totals use checked product/order fixtures.

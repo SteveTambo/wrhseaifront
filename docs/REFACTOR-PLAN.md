@@ -663,9 +663,14 @@ and reward claims. Their 19 cases pass; typecheck and suppression validation
 pass, with 54 test-only entries remaining. The reward-claim idempotency key is
 explicitly typed as a string, matching its API contract.
 
+Workstream 5 progress (Oct 18, continued): HTTP retry tests now use typed Axios
+adapters and errors, and typed wake-state probes. All 12 cases pass without
+React `act` warnings; typecheck and suppression validation pass, with 53
+test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 54 test-only suppressions tracked in
+- Workstream 5: convert the 53 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

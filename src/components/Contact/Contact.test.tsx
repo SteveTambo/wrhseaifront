@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -17,9 +16,10 @@ vi.mock("../../lib/toastStore", () => ({ showToast }));
 import Contact from "./Contact";
 
 // The consent line links to /privacy.
-const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+const render = (ui: React.ReactNode) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
-function submit(email) {
+function submit(email: string) {
   fireEvent.change(screen.getByPlaceholderText("Enter your e-mail..."), {
     target: { name: "email", value: email },
   });
@@ -49,7 +49,10 @@ describe("mailing list sign-up", () => {
         source: "mailing-list-form",
       }),
     );
-    expect(screen.getByPlaceholderText("Enter your e-mail...").value).toBe("");
+    expect(
+      (screen.getByPlaceholderText("Enter your e-mail...") as HTMLInputElement)
+        .value,
+    ).toBe("");
   });
 
   it("does not claim success when the request fails, and keeps the address", async () => {
@@ -66,9 +69,10 @@ describe("mailing list sign-up", () => {
       ),
     );
     expect(showToast).not.toHaveBeenCalledWith(expect.anything(), "success");
-    expect(screen.getByPlaceholderText("Enter your e-mail...").value).toBe(
-      "fan@example.com",
-    );
+    expect(
+      (screen.getByPlaceholderText("Enter your e-mail...") as HTMLInputElement)
+        .value,
+    ).toBe("fan@example.com");
   });
 
   it("resends the same subscription when the same address is resent after a failure", async () => {

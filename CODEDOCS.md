@@ -1643,7 +1643,7 @@ every catalog read. The merchant's own lists (`fetchMyCategories`,
 `fetchMySubCategories`, `fetchMyProducts`) use the signed-in `/mine` routes,
 never the public lists, so they work whether or not the store is listed.
 
-The Categories tab (`CategoriesManager.jsx`) is laid out for a phone first. At
+The Categories tab (`CategoriesManager.tsx`) is laid out for a phone first. At
 560px and below a category is a compact two-line row: thumbnail and name with
 Delete at the right, then the area picker and Edit image. The actions wrapper
 uses `display: contents` so each button takes its own grid cell, and those
@@ -1655,7 +1655,7 @@ bottom border (the generic list rule used to remove it from the last row).
 
 The category editor now composes `CategoryEntityHeader`, an area-aware
 `CategoryEntityList`, `CategoryEntityItemRow` and `CategoryEntityComposer`.
-`useCategoryEntityDraft.js` owns the add and image-edit drafts, area choice and
+`useCategoryEntityDraft.ts` owns the add and image-edit drafts, area choice and
 idempotency key. Keep unfiled categories visible so merchants can move them into
 an area; successful creates alone clear the draft and rotate the key.
 

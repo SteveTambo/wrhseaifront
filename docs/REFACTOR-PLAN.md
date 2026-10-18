@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 89 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 88 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -15,7 +15,9 @@ converting the shared reveal animation, product flags, onboarding stepper,
 product card, homepage featured-product carousel, homepage advertising slider,
 Area page, Product page, merchant workspace sidebar and advertising photo
 cropper, category carousel, donation checkout wrapper and ticket scanner to
-strict TypeScript. The unused Profile `useProfileData.js` wrapper was removed.
+strict TypeScript. The Categories manager now has strict state, API, area,
+outlet-context and delete-confirmation types, preserving the area-aware
+workflow. The unused Profile `useProfileData.js` wrapper was removed.
 Workstream 6's production-function limit is complete: no production warnings
 remain in `complexity-baseline.json`; its 26 remaining entries are test
 functions. The file-size baseline
@@ -95,7 +97,7 @@ emitted web-server startup logs but no test results before it was stopped.
 
 Workstream 6 progress (Oct 16, continued): `OrdersList.jsx` now delegates its
 filters, order table and collection/scanner panel to focused components, with
-row formatting in `ordersListUtils.js`. `CategoriesManager.jsx` delegates the
+row formatting in `ordersListUtils.js`. `CategoriesManager.tsx` delegates the
 area-aware list, item row, composer and add/image-edit draft logic to focused
 modules. The category and order focused suites, typecheck and lint pass; the
 complexity baseline no longer includes the extracted `EntitySection` function.
@@ -479,6 +481,13 @@ typed camera, canvas, media-stream, timer and decoder boundaries for both
 BarcodeDetector and jsQR. Its permission, fallback, teardown and duplicate
 decode tests pass (10 tests), as do typecheck, ESLint, Prettier and complexity.
 The unchecked-file baseline is now 89.
+
+Workstream 5 progress (Oct 18, continued): `CategoriesManager` now uses strict
+TypeScript for category/sub-category state, store areas, route outlet context,
+loading errors, and delete actions. Area identifiers preserve their API string
+or number shape through create and move controls. The existing area-aware
+manager suite passes (12 tests); typecheck, ESLint, and Prettier pass. The
+unchecked-file baseline is now 88.
 
 ### Still required
 

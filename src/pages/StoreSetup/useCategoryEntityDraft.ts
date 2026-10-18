@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { groupByArea } from "../../lib/groupByArea";
 
+type Identifier = string | number;
+
 type EntityItem = {
   id: string | number;
   title: string;
   img?: string;
-  areaId: number;
+  areaId?: Identifier | null;
 };
 
-type StoreArea = { id: number; name: string };
+type StoreArea = { id: Identifier; name: string };
 
 type CategoryEntityDraftOptions = {
   itemLabel: string;
@@ -16,7 +18,7 @@ type CategoryEntityDraftOptions = {
   areas?: StoreArea[] | null;
   withImage?: boolean;
   onCreate: (
-    fields: { title: string; img?: string; areaId?: number },
+    fields: { title: string; img?: string; areaId?: Identifier | null },
     key: string,
   ) => Promise<void>;
   onUpdateImage?: (id: string | number, img: string) => Promise<void>;
@@ -35,7 +37,7 @@ function useCategoryEntityDraft({
   const [editingImageId, setEditingImageId] = useState<string | number | null>(
     null,
   );
-  const [newAreaId, setNewAreaId] = useState<number | null>(null);
+  const [newAreaId, setNewAreaId] = useState<Identifier | null>(null);
   // Reuse this key when a create request is retried; rotate it only on success.
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
@@ -43,11 +45,12 @@ function useCategoryEntityDraft({
 
   const composerId = itemLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const areaList = areas || [];
-  const knownAreaIds = new Set(areaList.map((area) => area.id));
+  const knownAreaIds = new Set<Identifier>(areaList.map((area) => area.id));
   const pickArea = areaList.length > 1;
-  const chosenAreaId = knownAreaIds.has(newAreaId ?? Number.NaN)
-    ? newAreaId
-    : areaList[0]?.id;
+  const chosenAreaId =
+    newAreaId !== null && knownAreaIds.has(newAreaId)
+      ? newAreaId
+      : areaList[0]?.id;
   const groups = areas && items ? groupByArea(items, areas) : null;
 
   const handleAdd = async (event: FormEvent<HTMLFormElement>) => {

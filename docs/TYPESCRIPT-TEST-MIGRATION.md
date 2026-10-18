@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **12**.
+Remaining tickets: **8**.
 
 ## `src`
 
@@ -96,7 +96,7 @@ Remaining tickets: **12**.
 ## `src/hooks`
 
 - [x] `src/hooks/useAppManifest.test.tsx` — store manifest changes, route updates, and cleanup are checked.
-- [ ] `src/hooks/useAsyncAction.test.js`
+- [x] `src/hooks/useAsyncAction.test.ts` — async action state and deferred resolvers are typed.
 - [x] `src/hooks/useHydratedAuth.test.tsx` — hydration markup and persisted-auth bootstrap listeners are typed.
 - [ ] `src/hooks/usePaymentFlow.test.jsx`
 - [x] `src/hooks/usePendingPaymentRecovery.test.tsx` — recovery options and deferred-result mocks follow the hook's options.
@@ -111,14 +111,14 @@ Remaining tickets: **12**.
 - [x] `src/lib/adImage.test.ts` — strict typing; crop and upload tests pass.
 - [x] `src/lib/httpRetry.test.tsx` — retry, wake-state, and abort behavior use Axios and hook contracts.
 - [x] `src/lib/installApp.test.ts` — browser/platform and install prompt fixtures are typed.
-- [ ] `src/lib/orderPdf.test.js`
+- [x] `src/lib/orderPdf.test.ts` — the jsPDF fake and receipt and ticket fixtures are typed.
 - [x] `src/lib/orderTotals.test.ts` — cart and order totals use checked product/order fixtures.
 - [x] `src/lib/recoverPendingPayment.test.js` — pending-payment fixtures and Solana RPC doubles follow the recovery contracts.
 - [x] `src/lib/rewardsAta.test.ts` — token-program selection, ATA construction, wallet signing, and confirmation use typed mocks.
 - [x] `src/lib/routeMeta.test.ts` — SEO and metadata route assertions are checked.
 - [x] `src/lib/savePdf.test.ts` — browser/native PDF-sharing flows use typed PDF and share fixtures.
 - [x] `src/lib/sessionExpiry.test.ts` — Axios session-expiry fixtures are checked.
-- [ ] `src/lib/signSendConfirm.test.js`
+- [x] `src/lib/signSendConfirm.test.ts` — payment signing, rejection and retry paths use a typed connection fake.
 
 ## `src/pages/AccountPayments`
 
@@ -164,7 +164,7 @@ Remaining tickets: **12**.
 ## `src/pages/StoreSetup`
 
 - [x] `src/pages/StoreSetup/Analytics.layout.test.tsx` — layout assertions use checked element lookups and typed source-rule helpers.
-- [ ] `src/pages/StoreSetup/CategoriesManager.areas.test.jsx`
+- [x] `src/pages/StoreSetup/CategoriesManager.areas.test.tsx` — area grouping, filing and move assertions use checked element lookups.
 - [ ] `src/pages/StoreSetup/OrdersList.test.jsx`
 - [x] `src/pages/StoreSetup/ProductForm.areas.test.tsx` — area toggle helpers and the lazily imported form are typed.
 - [ ] `src/pages/StoreSetup/ProductForm.eventStage.test.jsx`

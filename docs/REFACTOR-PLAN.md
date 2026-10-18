@@ -345,19 +345,6 @@ are complete, unless product or operations needs bring one forward sooner.
   refactor diffs; run as one isolated commit when no other PRs are open.
 - **Web Vitals reporting and alerting:** add LCP, INP and CLS reporting to
   Sentry, then set the INP dashboard alert after the reporting is deployed.
-- **Lighthouse CI:** audits home, cinema area, login, signup, and a deterministic
-  public product fixture in desktop and mobile profiles. Playwright verifies
-  the expected visible route marker before each audit. CI uploads reports from
-  ignored `.lighthouseci/`; accessibility is the only blocking score threshold.
-  Browser page modules are route-split; eager SSR routes live separately in
-  `src/serverRoutesConfig.jsx`, and explainers are not preloaded on unrelated
-  client routes. The first visible area artwork/store logo and product hero
-  are prioritized. The latest matched local run reduced page-load script
-  transfer by about 23–27 KiB per route. LCP remains roughly 4.0–5.9 seconds
-  and scores vary, so keep performance budgets as warnings and defer additional
-  routes until repeat runs establish stable results. The Cinema mock currently
-  returns no stores or categories, so its LCP is empty-state text rather than
-  the area image path.
 - **Visual regression screenshots:** add Playwright baselines for home, cart,
   wallet and store-editor viewports after the UI refactors settle.
 - **i18n:** implemented a synchronous SSR-safe foundation and migrated core
@@ -373,6 +360,14 @@ are complete, unless product or operations needs bring one forward sooner.
 
 ### Completed on the type-and-contrast branch
 
+- **Lighthouse CI:** audits 14 public routes in desktop and mobile profiles,
+  with a Playwright visible-content preflight and CI report upload. The local
+  API fixture now supplies a representative six-item store catalog. On Oct 18,
+  all 28 audits passed; accessibility scored at least 0.96, best practices at
+  least 0.96, and SEO scored 1.00. Reserving the product hero frame and
+  populating the store fixture reduced mobile CLS from 0.63 to 0.13 on the
+  product route and from 0.35 to 0.24 on the store route. Performance and LCP
+  remain warnings; repeat runs are needed before changing budgets.
 - The extracted cart, ticket, product, message and store-profile hooks and
   helpers are TypeScript with typed option contracts; the product-list and
   message action hooks are split into focused hooks.

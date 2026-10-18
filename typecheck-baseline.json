@@ -1,5 +1,4 @@
 {
-  "src/api/accountApi.test.js": 1,
   "src/api/httpClient.test.js": 1,
   "src/api/smallApis.test.js": 1,
   "src/api/storeOrderTicketApi.test.js": 1,

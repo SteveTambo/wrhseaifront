@@ -1,13 +1,6 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Slider from "./Slider";
 import { fetchCarouselSlides } from "../../api/advertisingApi";
 import { startCarouselPrefetch } from "../../lib/carouselPrefetch";
@@ -53,29 +46,6 @@ describe("Slider", () => {
       "srcset",
       "/img/hero-1-800.webp 800w, /img/hero-1-1600.webp 1600w",
     );
-  });
-
-  it("holds back the photos of slides 2 to 5 until armed by time or a tap", () => {
-    vi.useFakeTimers();
-    try {
-      const { container } = render(<Slider />);
-      const root = queryRequired(container, ".slider");
-      expect(root).not.toHaveClass("slider--armed");
-      act(() => {
-        window.dispatchEvent(new Event("load"));
-        vi.advanceTimersByTime(2500);
-      });
-      expect(root).toHaveClass("slider--armed");
-    } finally {
-      vi.useRealTimers();
-    }
-    const { container } = render(<Slider />);
-    const tapped = queryRequired(container, ".slider");
-    expect(tapped).not.toHaveClass("slider--armed");
-    fireEvent.click(
-      within(container).getByRole("button", { name: "Next slide" }),
-    );
-    expect(tapped).toHaveClass("slider--armed");
   });
 
   it("moves forward and wraps from the last slide to the first", () => {

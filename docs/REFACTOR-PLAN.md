@@ -657,9 +657,15 @@ Workstream 5 progress (Oct 18, continued): SSR hydration tests now narrow the
 static-handler context and guard server markup before hydration assertions.
 Typecheck passes, with 55 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): account API tests now use strict
+TypeScript for team-member pagination, legacy response shapes, OTP requests,
+and reward claims. Their 19 cases pass; typecheck and suppression validation
+pass, with 54 test-only entries remaining. The reward-claim idempotency key is
+explicitly typed as a string, matching its API contract.
+
 ### Still required
 
-- Workstream 5: convert the 55 test-only suppressions tracked in
+- Workstream 5: convert the 54 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

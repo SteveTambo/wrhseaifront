@@ -202,7 +202,7 @@ export async function checkRewardClaimRequirements(walletAddress: string) {
 
 export async function claimRewards(
   walletAddress: string,
-  idempotencyKey = crypto.randomUUID(),
+  idempotencyKey: string = crypto.randomUUID(),
 ) {
   await assertWalletAddress(walletAddress);
   const { data } = await client.post<{

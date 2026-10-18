@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 58 remaining
+work. Workstream 5 has no unchecked production modules. Its 57 remaining
 test-only suppression entries each have an explicit conversion ticket in
 [TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
@@ -645,9 +645,13 @@ Workstream 5 progress (Oct 18, continued): product-review tests now use strict
 TypeScript with typed API mock boundaries and an explicit DOM header guard.
 Typecheck passes, with 58 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): support-chat API tests now use
+strict TypeScript for request mocks and token/polling behavior. Typecheck passes,
+with 57 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 58 test-only suppressions tracked in
+- Workstream 5: convert the 57 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

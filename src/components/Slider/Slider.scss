@@ -137,6 +137,15 @@
   overflow: hidden;
 }
 
+// Slides 2 to 5 sit off screen, but their lazy photos still load once they are
+// within the browser's lazy-load distance (about 1250px, 2500px on a slow
+// network): roughly 800 KB on a phone, fetched alongside the first photo and
+// the page's scripts. Hidden content has no layout box, so its images wait
+// until the slider is armed (a few seconds after load, or the first arrow tap).
+.slider:not(.slider--armed) .container .slider__slot:nth-child(n + 2) {
+  content-visibility: hidden;
+}
+
 .slider .container .slider__ad {
   position: absolute;
   inset: 0;

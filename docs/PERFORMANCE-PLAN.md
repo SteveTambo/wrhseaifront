@@ -181,3 +181,20 @@ showed `hero-1` fetched with the page and the other four 2.5 s later.
 Lighthouse, home: modeled LCP 5.6 to 4.5 s desktop and 6.3 to 4.3 s mobile;
 desktop score 36 to 54. Mobile score moved 67 to 58 on one run despite the
 faster LCP, so it is noise until a repeat run says otherwise.
+
+### Phase 3 step 1: load the donation checkout on first tap (done)
+
+The store page imported `Donate` statically, which pulled the whole donation
+checkout (payment hooks, scan step, MUI Select, Autocomplete, Popper, TextField,
+Checkbox, delivery-location and payment-intent code, about 40 chunks) into the
+store route for a button most visitors never tap. `DonateLauncher` now renders
+the same `donateTrigger` button and imports the checkout on tap, hover or
+focus; `Donate` takes `autoOpen` so it opens as it mounts. The two buttons
+share markup, so nothing shifts when one replaces the other.
+
+Lighthouse, store: mobile 58 to 74, desktop 48 to 53; modeled LCP 6.4 to 5.4 s
+mobile and 6.7 to 5.9 s desktop. Home, same run: mobile 81 (LCP 3.7 s), desktop
+56 (LCP 4.5 s).
+
+Still open: store and product LCP over 4.5 s, 330 to 540 ms of blocking time on
+product and the explainers, and the `zod` shrink (see Phase 0).

@@ -29,10 +29,19 @@ interface DonationStore {
 // Store donation checkout. Separate from Cart (no items, delivery or
 // tickets) but uses the same dialog and payment flow. The API resolves the
 // tenant from storeId for { type: "donation" } payloads.
-const Donate = ({ store }: { store: DonationStore }) => {
+// autoOpen: DonateLauncher loads this component on the first tap of Donate,
+// so it has to open the dialog as it mounts.
+interface DonateProps {
+  store: DonationStore;
+  autoOpen?: boolean;
+}
+
+const Donate = ({ store, autoOpen = false }: DonateProps) => {
   const walletAddress = useSelector(selectWalletAddress);
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>("wallet");
-  const [open, setOpen] = useState(false);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(
+    autoOpen && !walletAddress ? "scan" : "wallet",
+  );
+  const [open, setOpen] = useState(autoOpen);
   const [step, setStep] = useState<DonationStep>(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
   const {

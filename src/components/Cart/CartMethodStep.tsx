@@ -24,6 +24,7 @@ import {
   USDC_TO_HBX_RATE,
 } from "../../lib/orderTotals";
 import type { CheckoutProduct, PaymentMethod } from "../../hooks/payment/types";
+import { useTranslation } from "../../i18n";
 
 interface CartMethodStepProps {
   walletAddress: string | null;
@@ -50,9 +51,10 @@ function CheckoutModeSelector({
   paymentMode,
   setPaymentMode,
 }: Pick<CartMethodStepProps, "paymentMode" | "setPaymentMode">) {
+  const { t } = useTranslation();
   return (
     <fieldset className="checkoutPaymentMode">
-      <legend>Pay using</legend>
+      <legend>{t("checkout.payUsing")}</legend>
       <div className="checkoutPaymentModeOptions">
         <label className={paymentMode === "wallet" ? "is-selected" : ""}>
           <input
@@ -62,7 +64,7 @@ function CheckoutModeSelector({
             checked={paymentMode === "wallet"}
             onChange={() => setPaymentMode("wallet")}
           />
-          <span>Wallet extension</span>
+          <span>{t("checkout.walletExtension")}</span>
         </label>
         <label className={paymentMode === "scan" ? "is-selected" : ""}>
           <input
@@ -72,7 +74,7 @@ function CheckoutModeSelector({
             checked={paymentMode === "scan"}
             onChange={() => setPaymentMode("scan")}
           />
-          <span>Scan QR code</span>
+          <span>{t("checkout.scanQr")}</span>
         </label>
       </div>
     </fieldset>
@@ -80,16 +82,17 @@ function CheckoutModeSelector({
 }
 
 function CheckoutHeader({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="paymentDialogHeader">
       <Typography variant="h6" className="paymentDialogTitle">
-        WRHSE Payment Checkout
+        {t("checkout.paymentCheckout")}
       </Typography>
       <button
         type="button"
         className="paymentDialogClose"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("checkout.close")}
       >
         <CloseIcon fontSize="small" />
       </button>
@@ -112,6 +115,7 @@ export default function CartMethodStep({
   setPaymentMode,
   topSlot = null,
 }: CartMethodStepProps) {
+  const { t } = useTranslation();
   const subtotal = checkoutQuote?.netAmount ?? netAmount(products);
   const vat = checkoutQuote?.vatAmount ?? vatAmount(products);
   const fee = checkoutQuote?.transactionFee ?? transactionFee(products);
@@ -130,14 +134,16 @@ export default function CartMethodStep({
         )}
         <Box className="walletStatusRow">
           <span className="walletStatusLabel">
-            {paymentMode === "scan" ? "Pay on your phone" : "Wallet"}
+            {paymentMode === "scan"
+              ? t("checkout.payOnPhone")
+              : t("checkout.wallet")}
           </span>
           <span className="walletStatusValue">
             {paymentMode === "scan"
-              ? "No desktop wallet needed"
+              ? t("checkout.noDesktopWallet")
               : walletAddress
                 ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`
-                : "Not connected"}
+                : t("checkout.notConnected")}
           </span>
         </Box>
 
@@ -148,8 +154,7 @@ export default function CartMethodStep({
         )}
         {!availablePaymentMethods.length && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            These products do not share an accepted payment currency. Remove one
-            product before checkout.
+            {t("checkout.incompatibleCurrencies")}
           </Alert>
         )}
 
@@ -162,43 +167,43 @@ export default function CartMethodStep({
               <div className="summaryRow ticketSummaryRow" key={item.id}>
                 <span>{item.title}</span>
                 <strong>
-                  Ticket stage:{" "}
-                  {
-                    EVENT_STAGE_LABELS[
-                      item.eventStage as keyof typeof EVENT_STAGE_LABELS
-                    ]
-                  }
+                  {t("checkout.ticketStage", {
+                    stage:
+                      EVENT_STAGE_LABELS[
+                        item.eventStage as keyof typeof EVENT_STAGE_LABELS
+                      ],
+                  })}
                 </strong>
               </div>
             ) : null,
           )}
           <div className="summaryRow">
-            <span>Subtotal</span>
+            <span>{t("cart.subtotal")}</span>
             <span>{formatUsdc(subtotal)} USDC</span>
           </div>
           <div className="summaryRow">
-            <span>VAT (16%)</span>
+            <span>{t("cart.vat")}</span>
             <span>{formatUsdc(vat)} USDC</span>
           </div>
           <div className="summaryRow">
-            <span>Transaction fee (1.6%)</span>
+            <span>{t("cart.transactionFee")}</span>
             <span>{formatUsdc(fee)} USDC</span>
           </div>
           {isConsignmentOrder(products) && (
             <div className="summaryRow">
-              <span>Supplier settlement (est.)</span>
+              <span>{t("cart.supplierSettlement")}</span>
               <span>{formatUsdc(totalSupplierAmount(products))} USDC</span>
             </div>
           )}
           <div className="summaryRow summaryTotal">
-            <span>Total to pay</span>
+            <span>{t("checkout.totalToPay")}</span>
             <span>{formatUsdc(total)} USDC</span>
           </div>
           {paymentMethod === "HBX" && hbxTotal !== null && (
             <div className="summaryNote">
-              Pay about {formatHbx(hbxTotal)} HBX
+              {t("checkout.payAboutHbx", { amount: formatHbx(hbxTotal) })}
               <br />
-              USDC equivalent: {formatUsdc(total)} USDC
+              {t("checkout.usdcEquivalent", { amount: formatUsdc(total) })}
             </div>
           )}
         </Box>
@@ -210,10 +215,12 @@ export default function CartMethodStep({
             size="small"
             className="modernField"
           >
-            <InputLabel id="payment-method-label">Pay with</InputLabel>
+            <InputLabel id="payment-method-label">
+              {t("checkout.payWith")}
+            </InputLabel>
             <Select
               labelId="payment-method-label"
-              label="Pay with"
+              label={t("checkout.payWith")}
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
             >
@@ -229,7 +236,7 @@ export default function CartMethodStep({
 
       <DialogActions className="paymentDialogActions">
         <Button className="paymentCancelBtn" onClick={handleClose}>
-          Cancel
+          {t("checkout.cancel")}
         </Button>
         <Button
           className="paymentDoneBtn"
@@ -239,7 +246,7 @@ export default function CartMethodStep({
           }
           onClick={handleNext}
         >
-          Next
+          {t("checkout.next")}
         </Button>
       </DialogActions>
     </>

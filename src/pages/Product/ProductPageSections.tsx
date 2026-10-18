@@ -18,6 +18,7 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import type { CinemaSeating } from "../../lib/cinemaSeats";
 import type { Product } from "../../api/marketplaceApi";
+import { useTranslation } from "../../i18n";
 
 export type ProductViewData = Product & {
   description?: string | null;
@@ -37,13 +38,6 @@ export type ProductViewData = Product & {
   }>;
 };
 
-const REPORT_REASONS = [
-  "Fake or misleading listing",
-  "Wrong price or details",
-  "Prohibited item",
-  "Inappropriate content",
-];
-
 export function ProductImageGallery({
   data,
   selectedImg,
@@ -53,6 +47,7 @@ export function ProductImageGallery({
   selectedImg: string;
   setSelectedImg: (image: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="left">
       <div className="images">
@@ -63,7 +58,11 @@ export function ProductImageGallery({
               key={image}
               type="button"
               className="thumb"
-              aria-label={`Show ${index === 0 ? "first" : "second"} image`}
+              aria-label={t(
+                index === 0
+                  ? "product.showFirstImage"
+                  : "product.showSecondImage",
+              )}
               aria-pressed={selected}
               onClick={() => setSelectedImg(image)}
             >
@@ -143,6 +142,7 @@ export function ProductPurchaseControls({
   cinemaSalesClosed: boolean;
   data?: ProductViewData;
 }) {
+  const { t } = useTranslation();
   const seatPicker =
     seating && hasActionBar ? (
       <SeatPicker
@@ -157,18 +157,18 @@ export function ProductPurchaseControls({
     const started =
       Date.now() >= Date.parse(data?.cinemaScreening?.startsAt || "");
     const unavailableLabel = productUnavailable
-      ? "Product unavailable"
+      ? t("product.unavailable")
       : cinemaCancelled
-        ? "Screening cancelled"
+        ? t("product.screeningCancelled")
         : eventHasPassed
-          ? "Event ended"
+          ? t("product.eventEnded")
           : isSoldOut
-            ? "Sold out"
+            ? t("product.soldOut")
             : cinemaSalesClosed
               ? started
-                ? "Ticket sales closed · screening started"
-                : "Ticket sales closed"
-              : "No units available";
+                ? t("product.salesClosedAfterStart")
+                : t("product.salesClosed")
+              : t("product.noUnits");
     return <span className="out-of-stock">{unavailableLabel}</span>;
   }
 
@@ -181,7 +181,7 @@ export function ProductPurchaseControls({
             type="button"
             onClick={decrementQty}
             disabled={qty <= 1}
-            aria-label="Decrease quantity"
+            aria-label={t("product.decreaseQuantity")}
           >
             <RemoveIcon fontSize="inherit" />
           </button>
@@ -190,7 +190,7 @@ export function ProductPurchaseControls({
             type="button"
             onClick={incrementQty}
             disabled={qty >= maxQty}
-            aria-label="Increase quantity"
+            aria-label={t("product.increaseQuantity")}
           >
             <AddIcon fontSize="inherit" />
           </button>
@@ -202,13 +202,13 @@ export function ProductPurchaseControls({
             !areaMetadataReady || (seating !== null && seatIds.length === 0)
           }
         >
-          <AddShoppingCartIcon fontSize="small" /> Add to cart
+          <AddShoppingCartIcon fontSize="small" /> {t("product.addToCart")}
         </button>
         {areaMetadataFailed && (
           <span className="areaLoadFailed" role="alert">
-            Couldn&apos;t load this product&apos;s details.{" "}
+            {t("product.areasLoadFailed")}{" "}
             <button type="button" onClick={retryAreas} disabled={areasFetching}>
-              {areasFetching ? "Retrying…" : "Try again"}
+              {areasFetching ? t("product.retrying") : t("product.tryAgain")}
             </button>
           </span>
         )}
@@ -234,6 +234,7 @@ export function ProductDetails({
   shareToken: string | null;
   purchaseControls: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const eventStage = data?.eventStage as
     keyof typeof EVENT_STAGE_LABELS | undefined;
   return (
@@ -246,7 +247,7 @@ export function ProductDetails({
             className="reportTrigger"
             onClick={() => setShowReportModal(true)}
           >
-            <FlagOutlinedIcon fontSize="inherit" /> Report
+            <FlagOutlinedIcon fontSize="inherit" /> {t("product.report")}
           </button>
         )}
       </div>
@@ -271,7 +272,9 @@ export function ProductDetails({
       )}
       {data?.eventStage && data?.eventDate && (
         <span className="eventDate">
-          Event ends {new Date(data.eventDate).toLocaleDateString()}
+          {t("product.eventEnds", {
+            date: new Date(data.eventDate).toLocaleDateString(),
+          })}
         </span>
       )}
       <span className="price">${formatUsdc(data?.price)} USDC</span>
@@ -280,13 +283,13 @@ export function ProductDetails({
       <div className="info">
         {data?.vendor && (
           <div className="infoRow">
-            <span className="infoLabel">Vendor</span>
+            <span className="infoLabel">{t("product.vendor")}</span>
             <span>{data.vendor}</span>
           </div>
         )}
         {!!data?.categories?.length && (
           <div className="infoRow">
-            <span className="infoLabel">Category</span>
+            <span className="infoLabel">{t("product.category")}</span>
             <span>
               {data.categories.map((category) => category.title).join(", ")}
             </span>
@@ -313,6 +316,13 @@ export function ProductOverlays({
   setPendingCartProduct: (product: null) => void;
   handleStartNewCart: () => void;
 }) {
+  const { t } = useTranslation();
+  const reportReasons = [
+    t("product.reportReasons.misleading"),
+    t("product.reportReasons.details"),
+    t("product.reportReasons.prohibited"),
+    t("product.reportReasons.inappropriate"),
+  ];
   return (
     <>
       {data?.id && (
@@ -321,8 +331,8 @@ export function ProductOverlays({
           onClose={() => setShowReportModal(false)}
           targetType="PRODUCT"
           targetId={data.id}
-          title="Report Listing"
-          reasons={REPORT_REASONS}
+          title={t("product.reportListing")}
+          reasons={reportReasons}
         />
       )}
       {pendingCartProduct && (
@@ -337,34 +347,31 @@ export function ProductOverlays({
               <span className="reportModalIcon">
                 <AddShoppingCartIcon fontSize="small" />
               </span>
-              <h3 id="new-store-cart-title">Start a new cart?</h3>
+              <h3 id="new-store-cart-title">{t("product.newCartTitle")}</h3>
             </div>
             <button
               type="button"
               onClick={() => setPendingCartProduct(null)}
-              aria-label="Close"
+              aria-label={t("checkout.close")}
             >
               ×
             </button>
           </div>
-          <p>
-            You can only check out from one store and one area at a time.
-            Starting a new cart will remove the items currently in your cart.
-          </p>
+          <p>{t("product.newCartDescription")}</p>
           <div className="reportModalButtons">
             <button
               type="button"
               className="reportCancelBtn"
               onClick={() => setPendingCartProduct(null)}
             >
-              Keep current cart
+              {t("product.keepCurrentCart")}
             </button>
             <button
               type="button"
               className="reportSubmitBtn"
               onClick={handleStartNewCart}
             >
-              Start new cart
+              {t("product.startNewCart")}
             </button>
           </div>
         </SharedDialog>

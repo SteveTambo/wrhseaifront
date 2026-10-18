@@ -3,6 +3,7 @@ import type {
   MerchantCategory,
   MerchantSubCategory,
 } from "../../api/storeCatalogSchemas";
+import { useTranslation } from "../../i18n";
 import "./CatalogFilters.scss";
 
 // Filter panel (categories, sub-categories, price, sort) for Store.jsx and
@@ -40,6 +41,7 @@ const CatalogFilters = ({
   sort,
   setSort,
 }: CatalogFiltersProps) => {
+  const { t } = useTranslation();
   const [draftPrice, setDraftPrice] = useState(maxPrice);
 
   // Follow the page's price when it changes from outside (a reset).
@@ -69,7 +71,7 @@ const CatalogFilters = ({
     <>
       {categories && categories.length > 0 && (
         <div className="filterItem filterItemCategories">
-          <h2>Categories</h2>
+          <h2>{t("catalog.categories")}</h2>
           <div className="inputItem">
             <input
               type="radio"
@@ -78,7 +80,7 @@ const CatalogFilters = ({
               checked={activeCategoryId == null}
               onChange={() => setActiveCategoryId?.(null)}
             />
-            <label htmlFor="category-all">All</label>
+            <label htmlFor="category-all">{t("catalog.all")}</label>
           </div>
           {categories.map((item) => (
             <div className="inputItem" key={item.id}>
@@ -97,7 +99,7 @@ const CatalogFilters = ({
 
       {subCategories && subCategories.length > 0 && (
         <div className="filterItem filterItemSubcategories">
-          <h2>Sub-categories</h2>
+          <h2>{t("catalog.subcategories")}</h2>
           {subCategories.map((item) => (
             <div className="inputItem" key={item.id}>
               <input
@@ -116,7 +118,7 @@ const CatalogFilters = ({
       )}
 
       <div className="filterItem filterItemPrice">
-        <h2>Price</h2>
+        <h2>{t("catalog.price")}</h2>
         <div className="priceFilter">
           <input
             type="range"
@@ -129,16 +131,18 @@ const CatalogFilters = ({
               const value = Number(e.target.value);
               setDraftPrice(value >= priceCap ? null : value);
             }}
-            aria-label="Maximum price"
+            aria-label={t("catalog.maximumPrice")}
           />
           <span className="priceFilterValue">
-            {draftPrice === null ? "Any price" : `Up to $${draftPrice} USDC`}
+            {draftPrice === null
+              ? t("catalog.anyPrice")
+              : t("catalog.upToPrice", { price: draftPrice })}
           </span>
         </div>
       </div>
 
       <div className="filterItem filterItemSort">
-        <h2>Sort by</h2>
+        <h2>{t("catalog.sortBy")}</h2>
         <div className="inputItem">
           <input
             type="radio"
@@ -148,7 +152,7 @@ const CatalogFilters = ({
             checked={sort === "asc"}
             onChange={() => setSort("asc")}
           />
-          <label htmlFor="asc">Price (Lowest first)</label>
+          <label htmlFor="asc">{t("catalog.lowestPriceFirst")}</label>
         </div>
         <div className="inputItem">
           <input
@@ -159,7 +163,7 @@ const CatalogFilters = ({
             checked={sort === "desc"}
             onChange={() => setSort("desc")}
           />
-          <label htmlFor="desc">Price (Highest first)</label>
+          <label htmlFor="desc">{t("catalog.highestPriceFirst")}</label>
         </div>
       </div>
     </>

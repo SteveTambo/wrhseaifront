@@ -7,6 +7,7 @@ import {
 } from "../../redux/cartReducer";
 import { showToast } from "../../lib/toastStore";
 import type { ProductViewData } from "./ProductPageView";
+import { useTranslation } from "../../i18n";
 
 type FoodCartItem = {
   areaIds?: Array<string | number>;
@@ -53,6 +54,7 @@ export function useProductCartActions({
   hasSeating,
 }: ProductCartActionsOptions) {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const addProductToCart = (
     product: AddToCartPayload,
@@ -61,8 +63,14 @@ export function useProductCartActions({
     dispatch(addToCart(product));
     showToast(
       resetForFood
-        ? `Cart reset to keep Food orders separate. ${product.title} was added.`
-        : `${product.quantity && product.quantity > 1 ? `${product.quantity} × ` : ""}${product.title} added to cart!`,
+        ? t("product.foodCartReset", { title: product.title })
+        : t("product.addedToCart", {
+            quantityPrefix:
+              product.quantity && product.quantity > 1
+                ? `${product.quantity} × `
+                : "",
+            title: product.title,
+          }),
       resetForFood ? "info" : "success",
     );
     setQty(1);
@@ -71,15 +79,12 @@ export function useProductCartActions({
 
   const handleAddToCart = () => {
     if (!areaMetadataReady) {
-      showToast(
-        "Product area details are still loading. Try again shortly.",
-        "error",
-      );
+      showToast(t("product.areaDetailsLoading"), "error");
       return;
     }
     if (!data) return;
     if (hasSeating && seatIds.length === 0) {
-      showToast("Pick your seats first.", "info");
+      showToast(t("product.pickSeatsFirst"), "info");
       return;
     }
 
@@ -117,10 +122,7 @@ export function useProductCartActions({
         !isFoodItem(product, foodAreaId),
     );
     if (screeningConflict) {
-      showToast(
-        "Buy one screening per ticket checkout. Complete or clear the current cart first.",
-        "info",
-      );
+      showToast(t("product.oneScreeningPerCheckout"), "info");
       return;
     }
     const foodAreaConflict = cartProducts.some(

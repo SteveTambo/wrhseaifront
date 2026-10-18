@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it } from "vitest";
 import { createScanIds, SCAN_ID_REUSE_MS } from "./scanIds";
 
@@ -6,7 +5,10 @@ import { createScanIds, SCAN_ID_REUSE_MS } from "./scanIds";
 // gets a guest admitted. So it must happen only for a retry of an attempt
 // that got no answer, and never for a later scan of the same code.
 
-function setup() {
+function setup(): {
+  ids: ReturnType<typeof createScanIds>;
+  advance: (milliseconds: number) => number;
+} {
   let t = 0;
   let n = 0;
   const ids = createScanIds({ now: () => t, newId: () => `id-${++n}` });

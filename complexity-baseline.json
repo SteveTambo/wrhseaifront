@@ -21,6 +21,5 @@
   "src/pages/StoreSetup/ProductForm.eventStage.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 218,
   "src/pages/StoreSetup/ProductsList.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 330,
   "src/pages/StoreSetup/StoreProfileForm.areas.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 347,
-  "src/pages/StoreSetup/TicketsList.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 233,
-  "src/redux/cartReducer.test.js|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 215
+  "src/pages/StoreSetup/TicketsList.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 233
 }

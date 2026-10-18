@@ -139,6 +139,7 @@ Browsing works with just wrhseapi; checkout needs all three.
 | `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list                                                |
 | `npm run serve`                  | Serve the production build through `server.js`                                                                              |
 | `npm run cap:sync`               | Build and copy web assets into the Android project                                                                          |
+| `npm run codedocs`               | Rebuild `CODEDOCS.md` from the stack's own documents (edit those, not it)                                                   |
 
 `npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
 bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests
@@ -166,7 +167,7 @@ does not install a browser runtime.
   served straight from `dist/`. Only the remaining dynamic routes, such as new
   products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
-- **Build config:** `.env.production` holds the mainnet Solana values and live API endpoints used by production builds.
+- **Build config:** `.env.production` holds the Solana cluster values (devnet until a company exists; the mainnet values are kept as comments) and live API endpoints used by production builds.
   Every value in it is public, and its comments explain each one.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.

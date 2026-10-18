@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **8**.
+Remaining tickets: **3**.
 
 ## `src`
 
@@ -147,7 +147,7 @@ Remaining tickets: **8**.
 
 ## `src/pages/Profile/Advertising`
 
-- [ ] `src/pages/Profile/Advertising/AdvertisingTab.test.jsx`
+- [x] `src/pages/Profile/Advertising/AdvertisingTab.test.tsx` — photo cropper callbacks, recovered payment state and photo helpers are typed.
 
 ## `src/pages/ResetPassword`
 
@@ -159,18 +159,18 @@ Remaining tickets: **8**.
 
 ## `src/pages/Store`
 
-- [ ] `src/pages/Store/Store.test.jsx`
+- [x] `src/pages/Store/Store.test.tsx` — store page mocks type their forwarded arguments and component props.
 
 ## `src/pages/StoreSetup`
 
 - [x] `src/pages/StoreSetup/Analytics.layout.test.tsx` — layout assertions use checked element lookups and typed source-rule helpers.
 - [x] `src/pages/StoreSetup/CategoriesManager.areas.test.tsx` — area grouping, filing and move assertions use checked element lookups.
-- [ ] `src/pages/StoreSetup/OrdersList.test.jsx`
+- [x] `src/pages/StoreSetup/OrdersList.test.tsx` — order list mocks, pager and row lookups are typed with checked elements.
 - [x] `src/pages/StoreSetup/ProductForm.areas.test.tsx` — area toggle helpers and the lazily imported form are typed.
 - [ ] `src/pages/StoreSetup/ProductForm.eventStage.test.jsx`
 - [x] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.tsx` — the shared-product title and badge layout checks are typed.
-- [ ] `src/pages/StoreSetup/ProductsList.test.jsx`
-- [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
+- [x] `src/pages/StoreSetup/ProductsList.test.tsx` — product list API mocks forward typed arguments and the query cache read is typed.
+- [x] `src/pages/StoreSetup/StoreProfileForm.areas.test.tsx` — area selection, copy-link and render helpers are typed.
 - [x] `src/pages/StoreSetup/StoreReviewStatus.test.tsx` — review-state props and tracker cases use the component's store type.
 - [x] `src/pages/StoreSetup/StoreSetupLayout.test.tsx` — account scope and the mocked store form, categories and review props are typed.
 - [x] `src/pages/StoreSetup/TicketsList.test.tsx` — ticket API mocks forward their typed arguments and the ticket fixture is typed.

@@ -1,7 +1,6 @@
 {
   "src/api/storeApi.catalog.test.js|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 179,
   "src/components/AssistantWidget/AssistantWidget.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 305,
-  "src/components/ProductReviews/ProductReviews.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 175,
   "src/components/Slider/Slider.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 214,
   "src/components/StoreMap/StoreMap.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 171,
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 193,

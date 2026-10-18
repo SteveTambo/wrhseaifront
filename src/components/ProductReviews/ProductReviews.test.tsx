@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -19,42 +18,50 @@ vi.mock("react-redux", () => ({
 }));
 
 vi.mock("../../api/productReviewsApi", () => ({
-  fetchProductReviews: (...args) => mocks.fetchProductReviews(...args),
-  fetchMyProductReview: (...args) => mocks.fetchMyProductReview(...args),
-  saveProductReview: (...args) => mocks.saveProductReview(...args),
-  deleteMyProductReview: (...args) => mocks.deleteMyProductReview(...args),
+  fetchProductReviews: (productId: string | number) =>
+    mocks.fetchProductReviews(productId),
+  fetchMyProductReview: (productId: string | number) =>
+    mocks.fetchMyProductReview(productId),
+  saveProductReview: (
+    productId: string | number,
+    review: { rating: number; comment: string },
+  ) => mocks.saveProductReview(productId, review),
+  deleteMyProductReview: (productId: string | number) =>
+    mocks.deleteMyProductReview(productId),
 }));
 
 vi.mock("../../lib/toastStore", () => ({
-  showToast: (...args) => mocks.showToast(...args),
+  showToast: (
+    message: string,
+    severity: "success" | "error" | "info" | "warning",
+  ) => mocks.showToast(message, severity),
 }));
 
 import ProductReviews from "./ProductReviews";
 
-describe("ProductReviews", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mocks.user = { username: "bryvvn" };
-    mocks.fetchProductReviews.mockResolvedValue({
-      reviews: [],
-      averageRating: null,
-      totalCount: 0,
-    });
-    mocks.fetchMyProductReview.mockResolvedValue(null);
-    mocks.deleteMyProductReview.mockResolvedValue(undefined);
-    mocks.saveProductReview.mockResolvedValue({
-      id: "review-1",
-      rating: 5,
-      comment: "Exactly as expected",
-      createdAt: "2026-09-20T00:00:00.000Z",
-      updatedAt: "2026-09-20T00:00:00.000Z",
-      user: { username: "bryvvn" },
-    });
-    mocks.deleteMyProductReview.mockResolvedValue(undefined);
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.user = { username: "bryvvn" };
+  mocks.fetchProductReviews.mockResolvedValue({
+    reviews: [],
+    averageRating: null,
+    totalCount: 0,
   });
+  mocks.fetchMyProductReview.mockResolvedValue(null);
+  mocks.deleteMyProductReview.mockResolvedValue(undefined);
+  mocks.saveProductReview.mockResolvedValue({
+    id: "review-1",
+    rating: 5,
+    comment: "Exactly as expected",
+    createdAt: "2026-09-20T00:00:00.000Z",
+    updatedAt: "2026-09-20T00:00:00.000Z",
+    user: { username: "bryvvn" },
+  });
+});
 
-  afterEach(() => vi.clearAllMocks());
+afterEach(() => vi.clearAllMocks());
 
+describe("ProductReviews submission and recovery", () => {
   it("loads public reviews and submits a signed-in user's rating", async () => {
     const user = userEvent.setup();
     render(
@@ -109,7 +116,9 @@ describe("ProductReviews", () => {
     expect(await screen.findByText("No reviews yet")).toBeInTheDocument();
     expect(mocks.fetchProductReviews).toHaveBeenCalledTimes(2);
   });
+});
 
+describe("ProductReviews existing reviews", () => {
   it("renders each review's stars above its username", async () => {
     mocks.fetchProductReviews.mockResolvedValue({
       reviews: [
@@ -133,6 +142,7 @@ describe("ProductReviews", () => {
 
     const username = await screen.findByText("@newmvrki");
     const header = container.querySelector(".productReviewCardTop");
+    if (!header) throw new Error("Expected the review header.");
     expect(header.firstElementChild).toHaveClass("productReviewStars");
     expect(header.querySelector(".productReviewAuthor")).toContainElement(
       username,

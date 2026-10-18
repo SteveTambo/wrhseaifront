@@ -12,7 +12,6 @@
   "src/components/FeaturedProducts/FeaturedProducts.test.jsx": 1,
   "src/components/List/List.test.jsx": 1,
   "src/components/Navbar/Navbar.hydration.test.jsx": 1,
-  "src/components/ProductReviews/ProductReviews.test.jsx": 1,
   "src/components/ReportModal/ReportModal.test.jsx": 1,
   "src/components/SafetyNets.test.jsx": 1,
   "src/components/SearchPanel/SearchPanel.test.jsx": 1,

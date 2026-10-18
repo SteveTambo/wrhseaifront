@@ -1,15 +1,17 @@
-// @ts-nocheck
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import AccountPayments from "./AccountPayments";
+import type { setTenantPaymentConfig as SetTenantPaymentConfig } from "../../api/tenantConfigApi";
 
-const setTenantPaymentConfig = vi.fn();
+const setTenantPaymentConfig = vi.fn<typeof SetTenantPaymentConfig>();
 
 vi.mock("../../api/tenantConfigApi", () => ({
-  setTenantPaymentConfig: (...args) => setTenantPaymentConfig(...args),
+  setTenantPaymentConfig: (
+    ...args: Parameters<typeof SetTenantPaymentConfig>
+  ) => setTenantPaymentConfig(...args),
 }));
 
 describe("AccountPayments", () => {

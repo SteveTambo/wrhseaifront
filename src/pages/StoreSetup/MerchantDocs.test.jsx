@@ -156,5 +156,24 @@ describe("MerchantDocs", () => {
       screen.getByText(/Set the key before starting VS Code/),
     ).toBeInTheDocument();
     expect(screen.getByText(/tools.*do not appear/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "OpenCode" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Connect OpenCode to WRHSE",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("npm install -g opencode-ai")).toBeInTheDocument();
+    expect(
+      screen.getByText("%USERPROFILE%\\.config\\opencode\\opencode.json", {
+        selector: "code",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Bearer \{env:WRHSE_AGENT_KEY\}/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /OpenCode download/ }),
+    ).toHaveAttribute("href", "https://opencode.ai/download");
   });
 });

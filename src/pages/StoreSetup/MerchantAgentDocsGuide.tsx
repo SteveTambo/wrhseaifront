@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import OpenCodeSetup from "./MerchantOpenCodeDocsGuide";
 
-type AgentPlatform = "codex" | "claude-code" | "github-copilot";
+type AgentPlatform = "codex" | "claude-code" | "github-copilot" | "opencode";
 
 const CODEX_COMMAND = `codex mcp add wrhse --url "https://api.wrhse.top/mcp" --bearer-token-env-var WRHSE_AGENT_KEY\ncodex mcp list`;
 
@@ -315,6 +316,8 @@ export default function MerchantAgentDocsGuide({
         <CodexSetup />
       ) : platform === "claude-code" ? (
         <ClaudeCodeSetup />
+      ) : platform === "opencode" ? (
+        <OpenCodeSetup />
       ) : (
         <GitHubCopilotSetup />
       )}

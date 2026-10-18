@@ -282,7 +282,9 @@ export function MerchantDocsContent() {
                   ? "claude-code"
                   : activeTopic.id === "github-copilot"
                     ? "github-copilot"
-                    : "codex"
+                    : activeTopic.id === "opencode"
+                      ? "opencode"
+                      : "codex"
               }
             />
           ) : (

@@ -336,5 +336,12 @@ export const MERCHANT_DOCS_AGENTS: MerchantDocsArea = {
       "Connect GitHub Copilot Chat in VS Code to your WRHSE merchant tools with a scoped agent key.",
       [],
     ),
+    topic(
+      "opencode",
+      "OpenCode",
+      "Connect OpenCode to WRHSE",
+      "Install OpenCode and connect its coding agent to WRHSE with a scoped merchant agent key.",
+      [],
+    ),
   ],
 };

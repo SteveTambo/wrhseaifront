@@ -4,9 +4,9 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 3 remaining
-test-only suppression entries each have an explicit conversion ticket in
-[TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
+work. Workstream 5 is complete: no production or test file uses `@ts-nocheck`,
+and `typecheck-baseline.json` is empty (every conversion ticket is closed in
+[TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md)). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converted advertising crop/upload and month/date helpers to strict
 TypeScript; added strict JSDoc checking to route metadata; and converted

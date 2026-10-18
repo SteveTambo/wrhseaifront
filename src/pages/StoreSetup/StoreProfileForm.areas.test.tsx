@@ -15,8 +15,6 @@ import { configureStore } from "@reduxjs/toolkit";
 import StoreProfileForm from "./StoreProfileForm";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import walletReducer from "../../redux/walletSlice";
-import type { showToast } from "../../lib/toastStore";
-import type { loadDeliveryLocations } from "../../lib/deliveryLocations";
 
 // A store can be listed in several areas. These pin what the form sends,
 // since the API takes the FIRST slug as the store's primary area.
@@ -37,15 +35,14 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../../lib/toastStore", async (importOriginal) => ({
   ...(await importOriginal()),
-  showToast: (...args: Parameters<typeof showToast>) =>
-    mocks.showToast(...args),
+  showToast: (...args: unknown[]) => mocks.showToast(...args),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({ fetchAreas: mocks.fetchAreas }));
 vi.mock("../../lib/deliveryLocations", () => ({
   SUPPORTED_COUNTRIES: ["KE"],
   getCountryName: (code: string) => (code === "KE" ? "Kenya" : code),
-  loadDeliveryLocations: (...args: Parameters<typeof loadDeliveryLocations>) =>
+  loadDeliveryLocations: (...args: unknown[]) =>
     mocks.loadDeliveryLocations(...args),
 }));
 vi.mock("../../api/storeProfileApi", () => ({

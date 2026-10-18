@@ -12,15 +12,6 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../../redux/authSlice";
 import { AccountQueryProvider } from "../../lib/accountQueryScope";
 import ProductsList from "./ProductsList";
-import type {
-  fetchMyProducts,
-  fetchSharedProducts,
-  fetchProductsSharedByMe,
-  shareProduct,
-  setProductPinned,
-} from "../../api/storeApi";
-import type { fetchTeamMembers } from "../../api/accountApi";
-import type { showToast } from "../../lib/toastStore";
 
 const mockFetchMyProducts = vi.fn();
 const mockFetchSharedProducts = vi.fn();
@@ -31,27 +22,21 @@ const mockSetProductPinned = vi.fn();
 const mockShowToast = vi.fn();
 
 vi.mock("../../api/storeApi", () => ({
-  fetchMyProducts: (...args: Parameters<typeof fetchMyProducts>) =>
-    mockFetchMyProducts(...args),
-  fetchSharedProducts: (...args: Parameters<typeof fetchSharedProducts>) =>
-    mockFetchSharedProducts(...args),
-  fetchProductsSharedByMe: (
-    ...args: Parameters<typeof fetchProductsSharedByMe>
-  ) => mockFetchProductsSharedByMe(...args),
-  shareProduct: (...args: Parameters<typeof shareProduct>) =>
-    mockShareProduct(...args),
-  setProductPinned: (...args: Parameters<typeof setProductPinned>) =>
-    mockSetProductPinned(...args),
+  fetchMyProducts: (...args: unknown[]) => mockFetchMyProducts(...args),
+  fetchSharedProducts: (...args: unknown[]) => mockFetchSharedProducts(...args),
+  fetchProductsSharedByMe: (...args: unknown[]) =>
+    mockFetchProductsSharedByMe(...args),
+  shareProduct: (...args: unknown[]) => mockShareProduct(...args),
+  setProductPinned: (...args: unknown[]) => mockSetProductPinned(...args),
   deleteProduct: vi.fn(),
 }));
 
 vi.mock("../../api/accountApi", () => ({
-  fetchTeamMembers: (...args: Parameters<typeof fetchTeamMembers>) =>
-    mockFetchTeamMembers(...args),
+  fetchTeamMembers: (...args: unknown[]) => mockFetchTeamMembers(...args),
 }));
 
 vi.mock("../../lib/toastStore", () => ({
-  showToast: (...args: Parameters<typeof showToast>) => mockShowToast(...args),
+  showToast: (...args: unknown[]) => mockShowToast(...args),
 }));
 
 describe("ProductsList", () => {

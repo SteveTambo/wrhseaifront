@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -13,6 +12,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../api/authApi", () => mocks);
+
+const passwordInput = () => {
+  const input = document.querySelector('input[name="password"]');
+  if (!input) throw new Error("Password input not rendered");
+  return input;
+};
 
 describe("Signup", () => {
   beforeEach(() => {
@@ -44,10 +49,7 @@ describe("Signup", () => {
       screen.getByRole("textbox", { name: /email/i }),
       "used@example.com",
     );
-    await user.type(
-      document.querySelector('input[name="password"]'),
-      "password123",
-    );
+    await user.type(passwordInput(), "password123");
 
     expect(
       await screen.findByText("This email is already used."),
@@ -69,10 +71,7 @@ describe("Signup", () => {
       screen.getByRole("textbox", { name: /email/i }),
       "new@example.com",
     );
-    await user.type(
-      document.querySelector('input[name="password"]'),
-      "password123",
-    );
+    await user.type(passwordInput(), "password123");
 
     const submit = screen.getByRole("button", { name: /sign up/i });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -109,10 +108,7 @@ describe("Signup", () => {
       screen.getByRole("textbox", { name: /email/i }),
       "new@example.com",
     );
-    await user.type(
-      document.querySelector('input[name="password"]'),
-      "password123",
-    );
+    await user.type(passwordInput(), "password123");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /sign up/i })).toBeEnabled(),
     );

@@ -1,8 +1,27 @@
-// @ts-nocheck
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import * as reactQuery from "@tanstack/react-query";
+import type { UseQueryOptions } from "@tanstack/react-query";
 import FeaturedProducts from "./FeaturedProducts";
+
+type QueryOptions = UseQueryOptions<
+  unknown,
+  unknown,
+  unknown,
+  readonly unknown[]
+>;
+
+const spyOnUseQuery = () => {
+  const calls: QueryOptions[] = [];
+  vi.spyOn(reactQuery, "useQuery").mockImplementation(((
+    options: QueryOptions,
+  ) => {
+    calls.push(options);
+    return { data: [], isPending: false, isError: false };
+  }) as unknown as typeof reactQuery.useQuery);
+  return calls;
+};
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: [], isPending: false, isError: false }),
@@ -62,14 +81,7 @@ describe("FeaturedProducts specialty placeholders", () => {
 
 describe("FeaturedProducts country", () => {
   it("asks for the buyer's country, and waits until it is known", async () => {
-    const calls = [];
-    vi.spyOn(
-      await import("@tanstack/react-query"),
-      "useQuery",
-    ).mockImplementation((options) => {
-      calls.push(options);
-      return { data: [], isPending: false, isError: false };
-    });
+    const calls = spyOnUseQuery();
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -94,22 +106,15 @@ describe("FeaturedProducts country", () => {
       undefined,
     ]);
     const later = calls.at(-1);
-    expect(later.enabled).toBe(true);
-    expect(later.queryKey.at(-1)).toBe("US");
+    expect(later?.enabled).toBe(true);
+    expect(later?.queryKey.at(-1)).toBe("US");
   });
 });
 
 describe("FeaturedProducts lazy loading", () => {
   it("holds its request until the row nears the viewport", async () => {
-    const calls = [];
-    vi.spyOn(
-      await import("@tanstack/react-query"),
-      "useQuery",
-    ).mockImplementation((options) => {
-      calls.push(options);
-      return { data: [], isPending: false, isError: false };
-    });
-    let notify;
+    const calls = spyOnUseQuery();
+    let notify: IntersectionObserverCallback | undefined;
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -120,7 +125,7 @@ describe("FeaturedProducts lazy loading", () => {
     vi.stubGlobal(
       "IntersectionObserver",
       class {
-        constructor(callback) {
+        constructor(callback: IntersectionObserverCallback) {
           notify = callback;
         }
         observe() {}
@@ -137,8 +142,13 @@ describe("FeaturedProducts lazy loading", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(calls.every((call) => call.enabled === false)).toBe(true);
 
-    await act(async () => notify([{ isIntersecting: true }]));
-    await waitFor(() => expect(calls.at(-1).enabled).toBe(true));
+    await act(async () =>
+      notify?.(
+        [{ isIntersecting: true }] as IntersectionObserverEntry[],
+        {} as IntersectionObserver,
+      ),
+    );
+    await waitFor(() => expect(calls.at(-1)?.enabled).toBe(true));
     vi.unstubAllGlobals();
   });
 });

@@ -679,9 +679,14 @@ pass; typecheck and suppression validation pass, with 51 test-only entries
 remaining. The order-recording fixture now satisfies the required checkout
 token and external order ID contract.
 
+Workstream 5 progress (Oct 18, continued): contact, report, merchant-message,
+and analytics API tests now use strict TypeScript. All seven cases pass;
+typecheck and suppression validation pass, with 50 test-only entries
+remaining.
+
 ### Still required
 
-- Workstream 5: convert the 51 test-only suppressions tracked in
+- Workstream 5: convert the 50 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

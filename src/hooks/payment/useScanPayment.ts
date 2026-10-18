@@ -109,6 +109,7 @@ export function useScanPayment(dependencies: Dependencies) {
           items: products.map((product) => ({
             productId: product.id,
             title: product.title,
+            ...(product.size ? { size: product.size } : {}),
             eventStage: product.eventStage || null,
             admissionKind: product.admissionKind || null,
             cinema: product.cinema || null,

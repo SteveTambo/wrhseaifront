@@ -8,6 +8,7 @@ export type CheckoutProduct = CartProduct & {
   eventDate?: string | null;
   admissionKind?: string | null;
   seatIds?: string[];
+  size?: string;
   cinema?: CinemaDetails | null;
 };
 export type CheckoutInput = {
@@ -33,6 +34,7 @@ export type CompletedOrder = {
   items: Array<{
     productId: number | string;
     title: string;
+    size?: string;
     eventStage: string | null;
     admissionKind?: string | null;
     cinema?: unknown;

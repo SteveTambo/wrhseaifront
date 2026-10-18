@@ -38,7 +38,10 @@ describe("CartItemList", () => {
       2,
       updateQuantity({ id: "shirt", quantity: 3 }),
     );
-    expect(dispatch).toHaveBeenNthCalledWith(3, removeItem("shirt"));
+    expect(dispatch).toHaveBeenNthCalledWith(
+      3,
+      removeItem({ id: "shirt", size: undefined }),
+    );
   });
 
   it("shows event stage and seat labels without quantity controls", () => {

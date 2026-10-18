@@ -21,7 +21,6 @@
   "src/hooks/useWalletConnection.test.jsx": 1,
   "src/lib/orderPdf.test.js": 1,
   "src/lib/recoverPendingPayment.test.js": 1,
-  "src/lib/rewardsAta.test.js": 1,
   "src/lib/signSendConfirm.test.js": 1,
   "src/pages/AccountPayments/AccountPayments.test.jsx": 1,
   "src/pages/Area/Area.test.jsx": 1,

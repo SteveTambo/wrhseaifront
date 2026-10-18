@@ -23,7 +23,12 @@ export const LIMITS = {
   // is unchanged.
   // The merchant OpenCode setup guide adds roughly 2 KB to the existing
   // route chunks, so leave a small amount of measured room for its payload.
-  jsTotal: 3.81 * KB * KB,
+  // 2026-10-18: MUI is no longer one manual chunk. That chunk held every MUI
+  // component any route uses, and the entry loaded it on every page (351 KB).
+  // Rollup now splits MUI by route, so the first page load drops from about
+  // 1006 KB to 780 KB of JS (324 to 259 KB gzipped); the route chunks that
+  // share components add a little to the total, hence the extra room.
+  jsTotal: 3.85 * KB * KB,
   largestJs: 550 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

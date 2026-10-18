@@ -3,6 +3,12 @@ import { routes } from "./routesConfig";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AccountQueryProvider } from "./lib/accountQueryScope";
 import "./app.scss";
+// The home page is prerendered, so its markup is in the HTML before any JS
+// runs. Its stylesheets must load with the entry CSS (render-blocking). In its
+// lazy route chunk they arrive after the first paint, which shows the page
+// unstyled for a moment.
+import "./pages/Home/Home.scss";
+import "./components/Card/Card.scss";
 
 const router = createBrowserRouter(routes);
 

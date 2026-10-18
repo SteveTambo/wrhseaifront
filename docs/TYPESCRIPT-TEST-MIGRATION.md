@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **33**.
+Remaining tickets: **30**.
 
 ## `src`
 
@@ -21,7 +21,7 @@ Remaining tickets: **33**.
 
 ## `src/components`
 
-- [ ] `src/components/SafetyNets.test.jsx`
+- [x] `src/components/SafetyNets.test.tsx` — error boundary, protected route, toast and focus-trap fixtures are typed.
 
 ## `src/components/Card`
 
@@ -31,7 +31,7 @@ Remaining tickets: **33**.
 ## `src/components/Cart`
 
 - [ ] `src/components/Cart/Cart.consent.test.jsx`
-- [ ] `src/components/Cart/CartSuccessStep.test.jsx`
+- [x] `src/components/Cart/CartSuccessStep.test.tsx` — completed-order fixtures follow the checkout order contract.
 
 ## `src/components/CatalogFilters`
 
@@ -99,7 +99,7 @@ Remaining tickets: **33**.
 - [ ] `src/hooks/useAsyncAction.test.js`
 - [x] `src/hooks/useHydratedAuth.test.tsx` — hydration markup and persisted-auth bootstrap listeners are typed.
 - [ ] `src/hooks/usePaymentFlow.test.jsx`
-- [ ] `src/hooks/usePendingPaymentRecovery.test.jsx`
+- [x] `src/hooks/usePendingPaymentRecovery.test.tsx` — recovery options and deferred-result mocks follow the hook's options.
 - [ ] `src/hooks/useWalletConnection.test.jsx`
 
 ## `src/hooks/payment`

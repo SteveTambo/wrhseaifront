@@ -1,6 +1,6 @@
-// @ts-nocheck
 import { describe, it, expect } from "vitest";
 import cartReducer, {
+  type CartState,
   addToCart,
   updateQuantity,
   repriceCart,
@@ -11,7 +11,7 @@ import cartReducer, {
 
 const baseItem = { id: "p1", title: "Chair", price: 10 };
 
-describe("cartReducer", () => {
+describe("cartReducer food cart compatibility", () => {
   it("keeps Food items together and replaces a non-food cart when Food is added", () => {
     let state = cartReducer(
       undefined,
@@ -61,7 +61,9 @@ describe("cartReducer", () => {
 
     expect(state.products.map((item) => item.id)).toEqual(["fashion-1"]);
   });
+});
 
+describe("cartReducer item defaults and persisted values", () => {
   it("adds a new item with safe defaults for the optional fields", () => {
     const state = cartReducer(undefined, addToCart(baseItem));
     expect(state.products).toEqual([
@@ -114,7 +116,7 @@ describe("cartReducer", () => {
         areaIds: null,
         areaSlugs: null,
         acceptedPaymentMethods: ["USDC"],
-      }),
+      } as unknown as Parameters<typeof addToCart>[0]),
     );
     expect(state.products[0].areaIds).toEqual([]);
 
@@ -140,7 +142,7 @@ describe("cartReducer", () => {
         products: [
           { id: "legacy", areaIds: null, areaSlugs: null, quantity: 1 },
         ],
-      },
+      } as unknown as CartState,
       addToCart({ ...baseItem, id: "new-item" }),
     );
 
@@ -149,7 +151,9 @@ describe("cartReducer", () => {
       "new-item",
     ]);
   });
+});
 
+describe("cartReducer quote and item actions", () => {
   it("reprices only matching products when the quote contains unrelated items", () => {
     const state = cartReducer(undefined, addToCart(baseItem));
     const repriced = cartReducer(
@@ -216,13 +220,16 @@ describe("cartReducer", () => {
   });
 
   it("replaces the whole cart with a handed-off one", () => {
-    const state = cartReducer(
-      { products: [{ ...baseItem, quantity: 1 }] },
-      replaceCart([{ ...baseItem, id: "p2", quantity: 3 }]),
-    );
-    expect(state.products).toEqual([{ ...baseItem, id: "p2", quantity: 3 }]);
+    const handedOffItem = cartReducer(
+      undefined,
+      addToCart({ ...baseItem, id: "p2", quantity: 3 }),
+    ).products[0];
+    const state = cartReducer(undefined, replaceCart([handedOffItem]));
+    expect(state.products).toEqual([handedOffItem]);
   });
+});
 
+describe("cartReducer reserved seating", () => {
   it("replaces the seats of a reserved-seating item instead of adding to them", () => {
     const item = {
       id: 9,

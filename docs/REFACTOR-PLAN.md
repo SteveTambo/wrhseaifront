@@ -695,9 +695,15 @@ schema-validation and forward-compatible field assertions. All nine cases
 pass; typecheck and suppression validation pass, with 48 test-only entries
 remaining.
 
+Workstream 5 progress (Oct 18, continued): cart reducer tests now use strict
+TypeScript for cart transitions, cinema seating, and quote updates. The
+malformed legacy-state and payload cases are explicitly isolated at their
+untrusted boundaries. All 16 cases pass; typecheck and suppression validation
+pass, with 47 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 48 test-only suppressions tracked in
+- Workstream 5: convert the 47 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

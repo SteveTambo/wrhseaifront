@@ -3,6 +3,11 @@ import { config } from "../../config";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import type { Dispatch, SetStateAction } from "react";
 
+// A skill that merchants install in their own AI agent to restyle a product
+// photo in the WRHSE card style. Its README holds the install steps.
+export const PHOTO_SKILL_URL =
+  "https://github.com/SteveTambo/wrhseimageskill#readme";
+
 const CLOUD_NAME = config.cloudinaryCloudName;
 const UPLOAD_PRESET = config.cloudinaryUploadPreset;
 
@@ -59,6 +64,12 @@ export default function ProductFormMediaPanel({
           hasUrlFallback={false}
         />
       )}
+      <p className="photoSkillHint">
+        Want photos in the WRHSE card style?{" "}
+        <a href={PHOTO_SKILL_URL} target="_blank" rel="noopener noreferrer">
+          See how to make them
+        </a>
+      </p>
     </div>
   );
 }

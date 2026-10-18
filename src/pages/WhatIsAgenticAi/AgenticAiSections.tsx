@@ -272,12 +272,121 @@ function SafetySection() {
   );
 }
 
+function ProductPhotoSkillSection() {
+  return (
+    <section
+      className="wiwSection waiSection--product-photo"
+      id="product-photo-skill"
+    >
+      <div className="wiwSectionHead">
+        <Reveal className="wiwKicker">Creative tools for your catalog</Reveal>
+        <Reveal as="h2" className="wiwTitle" delay={80}>
+          Give product photos <span>the WRHSE look.</span>
+        </Reveal>
+        <Reveal className="wiwLead" delay={160}>
+          <p>
+            The WRHSE Product Photo Styler is a reusable skill for Codex and
+            Claude Code. It guides an image-capable agent to clean up a photo,
+            remove a distracting background, or create an illustrated product
+            card using WRHSE artwork as visual references.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="wiwFeatureGrid waiProductPhotoGrid">
+        <Reveal className="wiwCard waiCapabilityCard" delay={0}>
+          <span className="waiCardNumber">01 · INSTALL</span>
+          <h3>Add the skill to Codex</h3>
+          <p>
+            Run this in a terminal. It installs the skill and its reference
+            cards into your Codex skills folder; no WRHSE agent key is needed
+            for image creation.
+          </p>
+          <pre className="waiSkillCommand">
+            <code>npx --yes wrhse-product-photo-styler@latest --codex</code>
+          </pre>
+          <p className="waiSkillUpdate">
+            If it is already installed, add <code>--force</code> to update it.
+            Start a new Codex session after installation.
+          </p>
+          <div className="waiSkillLinks">
+            <a
+              href="https://www.npmjs.com/package/wrhse-product-photo-styler"
+              target="_blank"
+              rel="noreferrer"
+            >
+              npm package
+            </a>
+            <a
+              href="https://github.com/SteveTambo/wrhseimageskill"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Source and releases
+            </a>
+          </div>
+        </Reveal>
+
+        <Reveal className="wiwCard waiCapabilityCard" delay={90}>
+          <span className="waiCardNumber">02 · CREATE</span>
+          <h3>Give it a product photo</h3>
+          <p>
+            In a new Codex session, attach a clear photo of one product and
+            invoke <code>$wrhse-product-photo-styler</code>. Ask for cleanup
+            only if you want to keep the original photographic look.
+          </p>
+          <p className="waiSkillPrompt">
+            “Use the WRHSE product photo styler on this photo.”
+          </p>
+          <p>
+            The agent needs an image generation or editing tool that accepts
+            input images. The bundled WRHSE cards guide its colors, framing,
+            outlines and shadows.
+          </p>
+        </Reveal>
+
+        <Reveal className="wiwCard waiCapabilityCard" delay={180}>
+          <span className="waiCardNumber">03 · REVIEW</span>
+          <h3>Check it before uploading</h3>
+          <p>
+            Compare the preview with the real item. The skill tells the agent to
+            preserve its shape, colors, count, labels, packaging and visible
+            condition, and to call out details it cannot reproduce confidently.
+          </p>
+          <p>
+            The skill creates a preview; it does not change your WRHSE listing.
+            Upload only the version you approve in your store editor.
+          </p>
+        </Reveal>
+      </div>
+
+      <Reveal className="wiwNote waiPhotoSkillNote" delay={280}>
+        <p>
+          This creative skill is separate from the WRHSE MCP connection above:
+          it uses the image tools in your connected agent and does not require
+          catalog permissions to generate a preview. For setup details and
+          supported install options, see the{" "}
+          <a
+            href="https://github.com/SteveTambo/wrhseimageskill#readme"
+            target="_blank"
+            rel="noreferrer"
+          >
+            installation guide
+          </a>
+          .
+        </p>
+      </Reveal>
+    </section>
+  );
+}
+
 export default function AgenticAiSections() {
   return (
     <>
       <CapabilitySection />
       <RequestFlowSection />
       <ConnectionStepsSection />
+      <ProductPhotoSkillSection />
       <SafetySection />
     </>
   );

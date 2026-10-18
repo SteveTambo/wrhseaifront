@@ -23,7 +23,7 @@ workflow. The Store page now has typed filter and route state, and public
 catalog entries are validated before reaching category and sub-category
 controls. The unused Profile `useProfileData.js` wrapper was removed.
 Workstream 6's production-function limit is complete: no production warnings
-remain in `complexity-baseline.json`; its 26 remaining entries are test
+remain in `complexity-baseline.json`; its 23 remaining entries are test
 functions. The file-size baseline
 contains 11 test files; no production file remains in it. Visual regression,
 Storybook, repository cleanup and parallel CI remain deferred by the user's
@@ -32,8 +32,7 @@ direction; i18n migration is active.
 The user will handle iPhone Safari and installed-PWA checks. Run local CI and
 do not wait on GitHub Actions billing. The latest recorded full local CI run
 is documented below; rerun it after the remaining refactors. Continue the
-storefront and checkout i18n migration, convert the tracked test-only
-suppression tickets, and rerun local CI while preserving the documented
+storefront and checkout i18n migration and rerun local CI while preserving the documented
 payment, hydration, and merchant workflow invariants.
 
 ## Result
@@ -718,9 +717,10 @@ behavior. All five cases pass; typecheck and suppression validation pass, with
 
 ### Still required
 
-- Workstream 5: convert the 44 test-only suppressions tracked in
-  `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
-  explicit ticket and no production module remains unchecked.
+- Workstream 5 is complete (Oct 18): every ticket in
+  `TYPESCRIPT-TEST-MIGRATION.md` is closed and `typecheck-baseline.json` is
+  empty. Eight converted test suites grew from their typing, and their size and
+  complexity baselines were raised to match.
 - The file-size guard still prevents the 11 intentionally cohesive test suites
   in the root `file-size-baseline.json` from growing; no production file
   remains in that baseline.

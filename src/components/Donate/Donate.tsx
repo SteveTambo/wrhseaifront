@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import useBackButton from "../../hooks/useBackButton";
 import { useSelector } from "react-redux";
@@ -17,16 +16,24 @@ const STEP = {
   DETAILS: "DETAILS",
   SUCCESS: "SUCCESS",
   SCAN: "SCAN",
-};
+} as const;
+
+type DonationStep = (typeof STEP)[keyof typeof STEP];
+type PaymentMode = "wallet" | "scan";
+
+interface DonationStore {
+  id: string | number;
+  name: string;
+}
 
 // Store donation checkout. Separate from Cart (no items, delivery or
 // tickets) but uses the same dialog and payment flow. The API resolves the
 // tenant from storeId for { type: "donation" } payloads.
-const Donate = ({ store }) => {
+const Donate = ({ store }: { store: DonationStore }) => {
   const walletAddress = useSelector(selectWalletAddress);
-  const [paymentMode, setPaymentMode] = useState("wallet");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("wallet");
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(STEP.AMOUNT);
+  const [step, setStep] = useState<DonationStep>(STEP.AMOUNT);
   const [amount, setAmount] = useState("10");
   const {
     consentAccepted,
@@ -108,7 +115,7 @@ const Donate = ({ store }) => {
       await scanPay();
       return;
     }
-    const paid = await pay(walletAddress);
+    const paid = await pay(walletAddress ?? undefined);
     if (paid) setStep(STEP.SUCCESS);
   };
 

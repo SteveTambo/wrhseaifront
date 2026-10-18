@@ -50,7 +50,7 @@ export default function StoreBanner({ store, canReport, onMessage, onReport }) {
         <div className="storeBannerActions">
           {store?.id && store.acceptsDonations && (
             <div className="storeDonation">
-              <Donate store={store} />
+              <Donate store={{ id: store.id, name: store.name || "" }} />
               {store.donationReason && <span>{store.donationReason}</span>}
             </div>
           )}

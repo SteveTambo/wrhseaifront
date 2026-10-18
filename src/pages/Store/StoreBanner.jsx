@@ -1,7 +1,7 @@
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import Skeleton from "react-loading-skeleton";
-import Donate from "../../components/Donate/Donate";
+import DonateLauncher from "../../components/Donate/DonateLauncher";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 /** @typedef {{id?: string|number, name?: string, bannerUrl?: string|null, logoUrl?: string|null, description?: string|null, acceptsDonations?: boolean, donationReason?: string|null}} StoreBannerData */
@@ -50,7 +50,9 @@ export default function StoreBanner({ store, canReport, onMessage, onReport }) {
         <div className="storeBannerActions">
           {store?.id && store.acceptsDonations && (
             <div className="storeDonation">
-              <Donate store={{ id: store.id, name: store.name || "" }} />
+              <DonateLauncher
+                store={{ id: store.id, name: store.name || "" }}
+              />
               {store.donationReason && <span>{store.donationReason}</span>}
             </div>
           )}

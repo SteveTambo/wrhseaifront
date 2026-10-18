@@ -363,9 +363,9 @@ describe("Store", () => {
     renderStore("/store/acme", true);
 
     await screen.findByRole("heading", { name: "Acme Market" });
-    expect(
-      screen.getByRole("button", { name: "Donate to Acme Market" }),
-    ).toBeInTheDocument();
+    // The checkout loads on a tap (see DonateLauncher.test.tsx); the store page
+    // only shows the launcher.
+    expect(screen.getByRole("button", { name: "Donate" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Report" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Report" }));

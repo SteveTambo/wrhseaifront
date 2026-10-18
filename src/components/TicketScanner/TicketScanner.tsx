@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import "./TicketScanner.scss";
 
@@ -23,11 +22,29 @@ function hasNativeDetector() {
 // drain the battery.
 const SCAN_INTERVAL_MS = 250;
 
-const TicketScanner = ({ open, onDetected, onClose }) => {
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const streamRef = useRef(null);
-  const timerRef = useRef(null);
+interface TicketScannerProps {
+  open: boolean;
+  onDetected?: (value: string) => void;
+  onClose?: () => void;
+}
+
+interface NativeBarcodeDetector {
+  detect(video: HTMLVideoElement): Promise<Array<{ rawValue?: string }>>;
+}
+
+interface WindowWithBarcodeDetector extends Window {
+  BarcodeDetector?: new (options: {
+    formats: string[];
+  }) => NativeBarcodeDetector;
+}
+
+type Decoder = (video: HTMLVideoElement) => Promise<string | null>;
+
+const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Ignore detections after the first while the parent handles it.
   const doneRef = useRef(false);
   // setInterval doesn't wait for an async tick, so a slow decode could
@@ -35,7 +52,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
   // redeem's 409 could then overwrite the winning 200 in the result banner.
   // Set synchronously before any await.
   const decodingRef = useRef(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   // Parents pass plain closures; keeping the latest in a ref stops every
   // parent re-render from restarting the camera.
   const onDetectedRef = useRef(onDetected);
@@ -83,9 +100,13 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
         }
 
         // Pick a decoder once, not per frame.
-        let decode;
-        if (hasNativeDetector()) {
-          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        let decode: Decoder;
+        const Detector =
+          typeof window === "undefined"
+            ? undefined
+            : (window as WindowWithBarcodeDetector).BarcodeDetector;
+        if (hasNativeDetector() && Detector) {
+          const detector = new Detector({ formats: ["qr_code"] });
           decode = async (video) => {
             const codes = await detector.detect(video);
             return codes?.[0]?.rawValue || null;
@@ -106,6 +127,7 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
               canvas.height = h;
             }
             const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            if (!ctx) return null;
             ctx.drawImage(video, 0, 0, w, h);
             const result = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
               inversionAttempts: "dontInvert",
@@ -127,22 +149,28 @@ const TicketScanner = ({ open, onDetected, onClose }) => {
           }
           decodingRef.current = true;
           try {
-            const value = await decode(videoRef.current);
+            const video = videoRef.current;
+            if (!video) return;
+            const value = await decode(video);
             // Check again after the await in case another tick finished first.
             if (!value || doneRef.current) return;
             doneRef.current = true;
             stopCamera();
-            onDetectedRef.current(value);
+            onDetectedRef.current?.(value);
           } catch {
             // Individual frames fail all the time (blur, focus); ignore them.
           } finally {
             decodingRef.current = false;
           }
         }, SCAN_INTERVAL_MS);
-      } catch (err) {
+      } catch (err: unknown) {
         if (cancelled) return;
+        const errorName =
+          typeof err === "object" && err !== null && "name" in err
+            ? err.name
+            : undefined;
         setError(
-          err?.name === "NotAllowedError"
+          errorName === "NotAllowedError"
             ? "Camera access was blocked. Allow it in your browser settings, or type the code instead."
             : "Couldn't start the camera. Type the code instead.",
         );

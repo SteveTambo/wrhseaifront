@@ -1,4 +1,3 @@
-// @ts-nocheck
 // walletProviders: the mobile "Open in <wallet>" fallback.
 //
 // No mobile browser injects a wallet -- not iOS Safari, not an installed
@@ -20,7 +19,15 @@ import {
   solflareBrowseUrl,
   listWalletProviders,
   WALLET_PROVIDERS,
+  type WalletId,
 } from "./walletProviders";
+
+// What the wallet extensions inject; the tests set and clear these directly.
+const injected = window as unknown as {
+  phantom?: unknown;
+  solana?: unknown;
+  solflare?: unknown;
+};
 
 const UA = {
   iphone:
@@ -39,7 +46,15 @@ const ENC_ORIGIN = "https%3A%2F%2Fwww.wrhse.top";
 
 // Own properties shadow jsdom's prototype getters; deleting them restores
 // the originals.
-function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
+function setDevice({
+  userAgent,
+  platform = "Win32",
+  maxTouchPoints = 0,
+}: {
+  userAgent: string;
+  platform?: string;
+  maxTouchPoints?: number;
+}) {
   Object.defineProperty(navigator, "userAgent", {
     value: userAgent,
     configurable: true,
@@ -56,22 +71,22 @@ function setDevice({ userAgent, platform = "Win32", maxTouchPoints = 0 }) {
 
 const iphone = () =>
   setDevice({ userAgent: UA.iphone, platform: "iPhone", maxTouchPoints: 5 });
-const row = (id) => listWalletProviders().find((w) => w.id === id);
+const row = (id: WalletId) => listWalletProviders().find((w) => w.id === id);
 
 beforeEach(() => {
-  isMwaAvailable.mockReturnValue(false);
-  delete window.phantom;
-  delete window.solana;
-  delete window.solflare;
+  vi.mocked(isMwaAvailable).mockReturnValue(false);
+  delete injected.phantom;
+  delete injected.solana;
+  delete injected.solflare;
 });
 
 afterEach(() => {
-  delete navigator.userAgent;
-  delete navigator.platform;
-  delete navigator.maxTouchPoints;
-  delete window.phantom;
-  delete window.solana;
-  delete window.solflare;
+  Reflect.deleteProperty(navigator, "userAgent");
+  Reflect.deleteProperty(navigator, "platform");
+  Reflect.deleteProperty(navigator, "maxTouchPoints");
+  delete injected.phantom;
+  delete injected.solana;
+  delete injected.solflare;
 });
 
 describe("browse URLs", () => {
@@ -130,7 +145,7 @@ describe("isMobileBrowser", () => {
       platform: "Linux armv8l",
       maxTouchPoints: 5,
     });
-    isMwaAvailable.mockReturnValue(true);
+    vi.mocked(isMwaAvailable).mockReturnValue(true);
     expect(isMobileBrowser()).toBe(false);
   });
 });
@@ -142,7 +157,7 @@ describe("listWalletProviders on mobile", () => {
       installed: false,
       canOpenInApp: true,
     });
-    expect(WALLET_PROVIDERS.phantom.openInAppUrl()).toMatch(
+    expect(WALLET_PROVIDERS.phantom.openInAppUrl?.()).toMatch(
       /^https:\/\/phantom\.app\/ul\/browse\//,
     );
   });
@@ -153,14 +168,14 @@ describe("listWalletProviders on mobile", () => {
       installed: false,
       canOpenInApp: true,
     });
-    expect(WALLET_PROVIDERS.solflare.openInAppUrl()).toMatch(
+    expect(WALLET_PROVIDERS.solflare.openInAppUrl?.()).toMatch(
       /^https:\/\/solflare\.com\/ul\/v1\/browse\//,
     );
   });
 
   it("uses Phantom's injected provider normally once inside Phantom's browser", () => {
     iphone();
-    window.phantom = { solana: { isPhantom: true } };
+    injected.phantom = { solana: { isPhantom: true } };
     expect(row("phantom")).toMatchObject({
       installed: true,
       canOpenInApp: false,
@@ -169,7 +184,7 @@ describe("listWalletProviders on mobile", () => {
 
   it("uses Solflare's injected provider normally once inside Solflare's browser", () => {
     iphone();
-    window.solflare = { isSolflare: true };
+    injected.solflare = { isSolflare: true };
     expect(row("solflare")).toMatchObject({
       installed: true,
       canOpenInApp: false,
@@ -179,15 +194,15 @@ describe("listWalletProviders on mobile", () => {
   it("reopens the page it is given, so the cart can travel with it", () => {
     iphone();
     const page = "https://www.wrhse.top/cart?cart=abc";
-    for (const id of ["phantom", "solflare"]) {
-      const url = WALLET_PROVIDERS[id].openInAppUrl(page);
+    for (const id of ["phantom", "solflare"] as const) {
+      const url = WALLET_PROVIDERS[id].openInAppUrl?.(page);
       expect(url).toContain(encodeURIComponent(page));
     }
   });
 
   it("still offers the other wallet while inside one wallet's browser", () => {
     iphone();
-    window.phantom = { solana: { isPhantom: true } };
+    injected.phantom = { solana: { isPhantom: true } };
     expect(row("solflare")).toMatchObject({
       installed: false,
       canOpenInApp: true,
@@ -198,9 +213,9 @@ describe("listWalletProviders on mobile", () => {
 describe("listWalletProviders on desktop", () => {
   it("keeps the install path for both when the extensions are missing", () => {
     setDevice({ userAgent: UA.desktop });
-    for (const id of ["phantom", "solflare"]) {
+    for (const id of ["phantom", "solflare"] as const) {
       expect(row(id)).toMatchObject({ installed: false, canOpenInApp: false });
-      expect(WALLET_PROVIDERS[id].openInAppUrl()).toBeNull();
+      expect(WALLET_PROVIDERS[id].openInAppUrl?.()).toBeNull();
     }
   });
 });

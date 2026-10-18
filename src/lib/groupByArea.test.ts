@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, it, expect } from "vitest";
 import { groupByArea } from "./groupByArea";
 
@@ -24,7 +23,7 @@ describe("groupByArea", () => {
       { areaId: "a2", sku: "y" },
       { areaId: "a1", sku: "x" },
     ];
-    const groups = groupByArea(items, areas);
+    const groups = groupByArea(items, areas)!;
     expect(groups.map((g) => g.label)).toEqual(["Nairobi", "Mombasa"]);
     expect(groups[0].items).toEqual([{ areaId: "a1", sku: "x" }]);
     expect(groups[1].items).toEqual([{ areaId: "a2", sku: "y" }]);
@@ -36,7 +35,7 @@ describe("groupByArea", () => {
       { areaId: "a1", sku: "x" },
       { areaId: "gone", sku: "orphan" },
     ];
-    const groups = groupByArea(items, areas);
+    const groups = groupByArea(items, areas)!;
     const last = groups[groups.length - 1];
     expect(last.unfiled).toBe(true);
     expect(last.key).toBe("unfiled");
@@ -46,7 +45,7 @@ describe("groupByArea", () => {
   it("still shows the unfiled group for a single-area store, since that IS worth a heading", () => {
     const areas = [{ id: "a1", name: "Nairobi" }];
     const items = [{ areaId: "gone" }];
-    const groups = groupByArea(items, areas);
+    const groups = groupByArea(items, areas)!;
     expect(groups).toHaveLength(2);
     expect(groups[0].items).toEqual([]);
     expect(groups[1].unfiled).toBe(true);

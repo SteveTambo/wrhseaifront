@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **16**.
+Remaining tickets: **12**.
 
 ## `src`
 
@@ -30,7 +30,7 @@ Remaining tickets: **16**.
 
 ## `src/components/Cart`
 
-- [ ] `src/components/Cart/Cart.consent.test.jsx`
+- [x] `src/components/Cart/Cart.consent.test.tsx` — cart consent gate fixtures and the delivery-step helper are typed.
 - [x] `src/components/Cart/CartSuccessStep.test.tsx` — completed-order fixtures follow the checkout order contract.
 
 ## `src/components/CatalogFilters`
@@ -100,7 +100,7 @@ Remaining tickets: **16**.
 - [x] `src/hooks/useHydratedAuth.test.tsx` — hydration markup and persisted-auth bootstrap listeners are typed.
 - [ ] `src/hooks/usePaymentFlow.test.jsx`
 - [x] `src/hooks/usePendingPaymentRecovery.test.tsx` — recovery options and deferred-result mocks follow the hook's options.
-- [ ] `src/hooks/useWalletConnection.test.jsx`
+- [x] `src/hooks/useWalletConnection.test.tsx` — wallet balance refresh, account-change and cart hand-off paths are typed.
 
 ## `src/hooks/payment`
 
@@ -163,7 +163,7 @@ Remaining tickets: **16**.
 
 ## `src/pages/StoreSetup`
 
-- [ ] `src/pages/StoreSetup/Analytics.layout.test.jsx`
+- [x] `src/pages/StoreSetup/Analytics.layout.test.tsx` — layout assertions use checked element lookups and typed source-rule helpers.
 - [ ] `src/pages/StoreSetup/CategoriesManager.areas.test.jsx`
 - [ ] `src/pages/StoreSetup/OrdersList.test.jsx`
 - [x] `src/pages/StoreSetup/ProductForm.areas.test.tsx` — area toggle helpers and the lazily imported form are typed.
@@ -173,7 +173,7 @@ Remaining tickets: **16**.
 - [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
 - [x] `src/pages/StoreSetup/StoreReviewStatus.test.tsx` — review-state props and tracker cases use the component's store type.
 - [x] `src/pages/StoreSetup/StoreSetupLayout.test.tsx` — account scope and the mocked store form, categories and review props are typed.
-- [ ] `src/pages/StoreSetup/TicketsList.test.jsx`
+- [x] `src/pages/StoreSetup/TicketsList.test.tsx` — ticket API mocks forward their typed arguments and the ticket fixture is typed.
 
 ## `src/redux`
 

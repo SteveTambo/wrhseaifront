@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -29,7 +28,7 @@ vi.mock("./solanaCluster", () => ({
 }));
 vi.mock("@solana/web3.js", () => ({
   Connection: class {
-    constructor(...args) {
+    constructor(...args: unknown[]) {
       mocks.connectionCreated(...args);
     }
     getAccountInfo = mocks.getAccountInfo;
@@ -38,19 +37,20 @@ vi.mock("@solana/web3.js", () => ({
     confirmTransaction = mocks.confirmTransaction;
   },
   PublicKey: class {
-    constructor(value) {
+    value: string;
+    constructor(value: string) {
       this.value = value;
     }
     toString() {
       return this.value;
     }
-    equals(other) {
+    equals(other: { value?: string }) {
       return this.value === other?.value;
     }
   },
   Transaction: class {
-    instructions = [];
-    add(instruction) {
+    instructions: unknown[] = [];
+    add(instruction: unknown) {
       this.instructions.push(instruction);
       return this;
     }
@@ -76,7 +76,7 @@ describe("createHbxTokenAccount", () => {
       signTransaction: mocks.signTransaction,
     });
     mocks.getAccountInfo.mockResolvedValue({
-      owner: { equals: (program) => program === mocks.tokenProgram },
+      owner: { equals: (program: unknown) => program === mocks.tokenProgram },
     });
     mocks.getAssociatedTokenAddress.mockResolvedValue("derived-hbx-ata");
     mocks.createAtaInstruction.mockReturnValue({ type: "create-ata" });
@@ -134,7 +134,9 @@ describe("createHbxTokenAccount", () => {
 
   it("uses the mint's Token-2022 program when deriving and creating its ATA", async () => {
     mocks.getAccountInfo.mockResolvedValue({
-      owner: { equals: (program) => program === mocks.token2022Program },
+      owner: {
+        equals: (program: unknown) => program === mocks.token2022Program,
+      },
     });
 
     await createHbxTokenAccount("wallet-address", "hbx-mint-address");
@@ -164,7 +166,9 @@ describe("createHbxTokenAccount", () => {
   });
 
   it("rejects a mint owned by an unsupported program", async () => {
-    mocks.getAccountInfo.mockResolvedValue({ owner: { equals: () => false } });
+    mocks.getAccountInfo.mockResolvedValue({
+      owner: { equals: (_program: unknown) => false },
+    });
 
     await expect(
       createHbxTokenAccount("wallet-address", "hbx-mint-address"),

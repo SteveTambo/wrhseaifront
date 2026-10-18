@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has no unchecked production modules. Its 65 remaining
+work. Workstream 5 has no unchecked production modules. Its 62 remaining
 test-only suppression entries each have an explicit conversion ticket in
 [TYPESCRIPT-TEST-MIGRATION.md](TYPESCRIPT-TEST-MIGRATION.md). Recent changes
 removed the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
@@ -616,9 +616,21 @@ Workstream 5 progress (Oct 18, continued): the session-expiry tests now type
 their Axios response fixture and status/error payloads. Their five cases pass;
 typecheck and suppression validation pass, with 65 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): the themed product placeholder test
+now uses checked TypeScript for its literal theme cases and SVG assertions.
+Typecheck passes, with 64 test-only entries remaining.
+
+Workstream 5 progress (Oct 18, continued): shared-dialog tests now use strict
+TypeScript, including the open-state renderer and focus-restoration assertions.
+Typecheck passes, with 63 test-only entries remaining.
+
+Workstream 5 progress (Oct 18, continued): product-card test fixtures now use
+the validated marketplace product contract, including image and screening
+fields. Typecheck passes, with 62 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 65 test-only suppressions tracked in
+- Workstream 5: convert the 62 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

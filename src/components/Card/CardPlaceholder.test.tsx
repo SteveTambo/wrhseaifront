@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -24,7 +23,7 @@ describe("CardPlaceholder", () => {
       title: "Tonight's screenings, soon",
       accessibleName: "Illustration of a cinema ticket",
     },
-  ])(
+  ] as const)(
     "shows $theme artwork and copy",
     ({ theme, illustration, title, accessibleName }) => {
       render(<CardPlaceholder theme={theme} category={theme} />);
@@ -45,7 +44,7 @@ describe("CardPlaceholder", () => {
       );
       const name = container
         .querySelector("svg")
-        .getAttribute("data-illustration");
+        ?.getAttribute("data-illustration");
       unmount();
       return name;
     });

@@ -1,5 +1,4 @@
 import type { AppDispatch } from "../../redux/store";
-import type { Account } from "../../api/authApi";
 import { changePassword, updateAccount } from "../../api/accountApi";
 import { refreshCredentials } from "../../redux/authSlice";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
@@ -10,8 +9,17 @@ interface PasswordForm {
   passwordConfirmation: string;
 }
 
+interface ProfileUser {
+  id: string | number;
+  username: string;
+  email: string;
+  createdAt?: string;
+  rewardPoints?: number;
+  isAdmin?: boolean;
+}
+
 interface UseProfileAccountActionsOptions {
-  currentUser: Account;
+  currentUser: ProfileUser | null;
   dispatch: AppDispatch;
   resetPasswordForm: () => void;
 }
@@ -23,6 +31,7 @@ export default function useProfileAccountActions({
 }: UseProfileAccountActionsOptions) {
   const [runProfileUpdate, profileAction] = useAsyncAction(
     async ({ username }: { username: string }) => {
+      if (!currentUser) throw new Error("Your account session has expired.");
       const updated = await updateAccount({ username });
       dispatch(
         refreshCredentials({

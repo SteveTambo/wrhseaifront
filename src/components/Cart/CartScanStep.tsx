@@ -10,6 +10,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import { USDC_TO_HBX_RATE } from "../../lib/orderTotals";
 import type { ScanPaymentIntent } from "../../lib/checkoutScan";
+import { useTranslation } from "../../i18n";
 
 interface CartScanStepProps {
   scan: ScanPaymentIntent & {
@@ -60,20 +61,140 @@ function ScanPaymentHeader({
   onClose,
   titleId,
 }: Pick<CartScanStepProps, "onClose" | "titleId">) {
+  const { t } = useTranslation();
   return (
     <div className="paymentDialogHeader">
       <Typography variant="h6" className="paymentDialogTitle" id={titleId}>
-        Scan to pay
+        {t("checkout.scan.title")}
       </Typography>
       <button
         type="button"
         className="paymentDialogClose"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("checkout.scan.close")}
       >
         <CloseIcon fontSize="small" />
       </button>
     </div>
+  );
+}
+
+function ScanPaymentDetails({
+  scan,
+  waiting,
+  error,
+  confirmationText,
+  expired,
+  urgent,
+  expiresIn,
+  total,
+  qrImage,
+  qrFailed,
+}: Pick<
+  CartScanStepProps,
+  "scan" | "waiting" | "error" | "confirmationText"
+> & {
+  expired: boolean;
+  urgent: boolean;
+  expiresIn: string;
+  total: string;
+  qrImage: string;
+  qrFailed: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <DialogContent className="paymentDialogContent scanPaymentContent">
+      <div className="scanPaymentAmount">
+        <span className="scanPaymentAmountLabel">
+          {t("checkout.scan.total")}
+        </span>
+        <strong className="scanPaymentTotal">{total} USDC</strong>
+        {scan.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
+          <span className="scanPaymentHbx">
+            {t("checkout.scan.amountHbx", {
+              amount: formatHbx(
+                (scan.totalUsdc ?? scan.order?.totals.total ?? 0) *
+                  USDC_TO_HBX_RATE,
+              ),
+            })}
+          </span>
+        )}
+      </div>
+      <div
+        className={`scanPaymentQr${expired ? " scanPaymentQr--expired" : ""}`}
+      >
+        {!expired && qrImage ? (
+          <img
+            src={qrImage}
+            width="280"
+            height="280"
+            alt={t(
+              scan.paymentMethod === "HBX"
+                ? "checkout.scan.qrAltHbx"
+                : "checkout.scan.qrAltUsdc",
+              { amount: total },
+            )}
+          />
+        ) : (
+          <p>
+            {expired
+              ? t("checkout.scan.expiredMessage")
+              : qrFailed
+                ? t("checkout.scan.qrFailed")
+                : t("checkout.scan.preparingQr")}
+          </p>
+        )}
+      </div>
+      {qrFailed && !expired && (
+        <div className="scanPaymentLinkBox">
+          <label htmlFor="scan-payment-link">
+            {t("checkout.scan.walletLinkLabel")}
+          </label>
+          <input
+            id="scan-payment-link"
+            className="scanPaymentLink"
+            aria-label={t("checkout.scan.paymentLink")}
+            readOnly
+            value={scan.qrUrl}
+            onFocus={(event) => event.target.select()}
+          />
+        </div>
+      )}
+      <div className="scanPaymentMeta">
+        <span
+          role="status"
+          aria-live="polite"
+          className={`scanPaymentStatus${waiting ? " is-waiting" : ""}`}
+        >
+          <span className="scanPaymentDot" aria-hidden="true" />
+          {waiting ? t("checkout.scan.waiting") : t("checkout.scan.paused")}
+        </span>
+        <span
+          className={`scanPaymentTimer${urgent ? " is-urgent" : ""}`}
+          aria-label={
+            expired
+              ? t("checkout.scan.codeExpired")
+              : t("checkout.scan.expiresIn", { time: expiresIn })
+          }
+        >
+          {expired ? t("checkout.scan.expired") : expiresIn}
+        </span>
+      </div>
+      {expired && (
+        <p className="scanPaymentHint">{t("checkout.scan.checkingExpired")}</p>
+      )}
+      {error && (
+        <Alert severity="warning" className="scanPaymentAlert">
+          {error}
+        </Alert>
+      )}
+      <ol className="scanPaymentSteps">
+        <li>{t("checkout.scan.instructionWallet")}</li>
+        <li>{t("checkout.scan.instructionScan")}</li>
+        <li>{confirmationText ?? t("checkout.scan.confirmation")}</li>
+      </ol>
+      <p className="scanPaymentNote">{t("checkout.scan.closeNote")}</p>
+    </DialogContent>
   );
 }
 
@@ -85,13 +206,14 @@ export default function CartScanStep({
   onClose,
   onNewCode,
   onRecheck,
-  confirmationText = "Keep this tab open. Your receipt appears here.",
+  confirmationText,
   // When set, an expired code re-runs the guarded "New QR code" check on this
   // interval, so the stale code clears itself once it is safe. Only for flows
   // where that check merely returns to the cart (it must not start a payment).
   autoReleaseMs = 0,
   titleId,
 }: CartScanStepProps) {
+  const { t } = useTranslation();
   const { image: qrImage, failed: qrFailed } = useQrImage(scan.qrUrl);
   const [now, setNow] = useState(Date.now());
   const remaining = Math.max(
@@ -119,94 +241,21 @@ export default function CartScanStep({
   return (
     <>
       <ScanPaymentHeader onClose={onClose} titleId={titleId} />
-      <DialogContent className="paymentDialogContent scanPaymentContent">
-        <div className="scanPaymentAmount">
-          <span className="scanPaymentAmountLabel">Total to pay</span>
-          <strong className="scanPaymentTotal">{total} USDC</strong>
-          {scan.paymentMethod === "HBX" && USDC_TO_HBX_RATE > 0 && (
-            <span className="scanPaymentHbx">
-              About {formatHbx(totalUsdc * USDC_TO_HBX_RATE)} HBX. Your wallet
-              shows the exact amount.
-            </span>
-          )}
-        </div>
-        <div
-          className={`scanPaymentQr${expired ? " scanPaymentQr--expired" : ""}`}
-        >
-          {!expired && qrImage ? (
-            <img
-              src={qrImage}
-              width="280"
-              height="280"
-              alt={`Scan to pay ${total} USDC${scan.paymentMethod === "HBX" ? " equivalent in HBX" : ""}`}
-            />
-          ) : (
-            <p>
-              {expired
-                ? "This QR code has expired."
-                : qrFailed
-                  ? "Could not display the QR code."
-                  : "Preparing QR code…"}
-            </p>
-          )}
-        </div>
-        {qrFailed && !expired && (
-          <div className="scanPaymentLinkBox">
-            <label htmlFor="scan-payment-link">
-              Open this payment link in a compatible wallet
-            </label>
-            <input
-              id="scan-payment-link"
-              className="scanPaymentLink"
-              aria-label="Solana Pay payment link"
-              readOnly
-              value={scan.qrUrl}
-              onFocus={(event) => event.target.select()}
-            />
-          </div>
-        )}
-        <div className="scanPaymentMeta">
-          <span
-            role="status"
-            aria-live="polite"
-            className={`scanPaymentStatus${waiting ? " is-waiting" : ""}`}
-          >
-            <span className="scanPaymentDot" aria-hidden="true" />
-            {waiting ? "Waiting for payment…" : "Payment check paused"}
-          </span>
-          <span
-            className={`scanPaymentTimer${urgent ? " is-urgent" : ""}`}
-            aria-label={
-              expired ? "Code expired" : `Code expires in ${expiresIn}`
-            }
-          >
-            {expired ? "Expired" : expiresIn}
-          </span>
-        </div>
-        {expired && (
-          <p className="scanPaymentHint">
-            Checking for a payment made before expiry. This takes a minute or
-            two, and the code clears on its own once it is safe.
-          </p>
-        )}
-        {error && (
-          <Alert severity="warning" className="scanPaymentAlert">
-            {error}
-          </Alert>
-        )}
-        <ol className="scanPaymentSteps">
-          <li>Open a Solana Pay wallet, such as Phantom, on your phone.</li>
-          <li>Scan this code and approve the payment there.</li>
-          <li>{confirmationText}</li>
-        </ol>
-        <p className="scanPaymentNote">
-          Closing this window stops checking here; it does not cancel a payment
-          on your phone.
-        </p>
-      </DialogContent>
+      <ScanPaymentDetails
+        scan={scan}
+        waiting={waiting}
+        error={error}
+        confirmationText={confirmationText}
+        expired={expired}
+        urgent={urgent}
+        expiresIn={expiresIn}
+        total={total}
+        qrImage={qrImage}
+        qrFailed={qrFailed}
+      />
       <DialogActions className="paymentDialogActions scanPaymentActions">
         <Button className="paymentCancelBtn" onClick={onClose}>
-          Cancel
+          {t("checkout.scan.cancel")}
         </Button>
         {!waiting && (
           <Button
@@ -214,7 +263,7 @@ export default function CartScanStep({
             onClick={onRecheck}
             disabled={loading}
           >
-            Recheck payment
+            {t("checkout.scan.recheck")}
           </Button>
         )}
         <Button
@@ -222,7 +271,7 @@ export default function CartScanStep({
           onClick={onNewCode}
           disabled={(loading && !waiting) || remaining > 0}
         >
-          New QR code
+          {t("checkout.scan.newQr")}
         </Button>
       </DialogActions>
     </>

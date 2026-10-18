@@ -19,6 +19,8 @@ import { paidAmountForOrder } from "../../lib/orderTotals";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import type { CompletedOrder as SolanaCompletedOrder } from "../../hooks/payment/types";
 import type { Completed as EvmCompletedOrder } from "../../hooks/useEvmPaymentFlow";
+import { useTranslation } from "../../i18n";
+import { Trans } from "react-i18next";
 
 interface CartSuccessStepProps {
   recordingOrder: boolean;
@@ -72,6 +74,7 @@ function SuccessPaymentDetails({
   completedOrder,
   txSignature,
 }: Pick<CartSuccessStepProps, "completedOrder" | "txSignature">) {
+  const { t } = useTranslation();
   const explorerUrl = txSignature
     ? buildPaymentExplorerUrl(txSignature, completedOrder?.paymentChain)
     : null;
@@ -80,7 +83,7 @@ function SuccessPaymentDetails({
     <dl className="paymentSuccessDetails">
       {completedOrder?.totals && (
         <div className="paymentSuccessRow">
-          <dt>Amount paid</dt>
+          <dt>{t("checkout.success.amountPaid")}</dt>
           <dd className="paymentSuccessAmount">
             {completedOrder.paymentMethod === "HBX"
               ? `${formatHbx(paidAmountForOrder(completedOrder))} HBX`
@@ -90,7 +93,7 @@ function SuccessPaymentDetails({
       )}
       {txSignature && (
         <div className="paymentSuccessRow">
-          <dt>Transaction</dt>
+          <dt>{t("checkout.success.transaction")}</dt>
           <dd>
             {explorerUrl ? (
               <Link
@@ -103,11 +106,14 @@ function SuccessPaymentDetails({
               >
                 {txSignature.slice(0, 6)}…{txSignature.slice(-6)}
                 <OpenInNewIcon aria-hidden="true" />
-                <span className="srOnly"> (opens block explorer)</span>
+                <span className="srOnly">
+                  {t("checkout.success.opensExplorer")}
+                </span>
               </Link>
             ) : (
               <span title={txSignature}>
-                {txSignature.slice(0, 6)}…{txSignature.slice(-6)} (local test)
+                {txSignature.slice(0, 6)}…{txSignature.slice(-6)}{" "}
+                {t("checkout.success.localTest")}
               </span>
             )}
           </dd>
@@ -130,13 +136,14 @@ function DoneButton({
   recordingOrder: boolean;
   mustDownloadFirst: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <Button className={className} onClick={onClick} disabled={disabled}>
       {recordingOrder
-        ? "Finalising…"
+        ? t("checkout.success.finalising")
         : mustDownloadFirst
-          ? "Download to continue"
-          : "Done"}
+          ? t("checkout.success.downloadContinue")
+          : t("checkout.success.done")}
     </Button>
   );
 }
@@ -160,6 +167,7 @@ function SuccessActions({
   recordingOrder: boolean;
   mustDownloadFirst: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <DialogActions className="paymentDialogActions paymentSuccessActions">
       {hasTickets && (
@@ -169,8 +177,8 @@ function SuccessActions({
           startIcon={<FileDownloadOutlinedIcon />}
         >
           {ticketCount > 1
-            ? `Download ${ticketCount} tickets`
-            : "Download ticket"}
+            ? t("checkout.success.downloadTickets", { count: ticketCount })
+            : t("checkout.success.downloadTicket")}
         </Button>
       )}
       {!hasTickets && (
@@ -188,7 +196,7 @@ function SuccessActions({
           onClick={handleDownloadReceipt}
           startIcon={<FileDownloadOutlinedIcon />}
         >
-          Download receipt copy
+          {t("checkout.success.downloadReceipt")}
         </Button>
       )}
       {hasTickets && (
@@ -219,6 +227,7 @@ export default function CartSuccessStep({
   handleDownloadTickets,
   handleDownloadReceipt,
 }: CartSuccessStepProps) {
+  const { t } = useTranslation();
   const customerEmail =
     typeof customer.email === "string" ? customer.email : "";
   // From the cart, since tickets only come back once the order is saved.
@@ -231,7 +240,7 @@ export default function CartSuccessStep({
             type="button"
             className="paymentDialogClose"
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={t("checkout.close")}
           >
             <CloseIcon fontSize="small" />
           </button>
@@ -253,28 +262,34 @@ export default function CartSuccessStep({
             fontWeight={700}
             className="paymentSuccessTitle"
           >
-            Payment Successful!
+            {t("checkout.success.title")}
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             className="paymentSuccessLead"
           >
-            {recordingOrder
-              ? "Your payment is confirmed. We are sending your receipt to "
-              : orderRecordFailed
-                ? "Your payment is confirmed. Your receipt will be emailed to "
-                : "Your order has been confirmed. Your receipt was sent to "}
-            <strong>{customerEmail}.</strong>
+            <Trans
+              i18nKey={
+                recordingOrder
+                  ? "checkout.success.sendingReceipt"
+                  : orderRecordFailed
+                    ? "checkout.success.receiptPending"
+                    : "checkout.success.receiptSent"
+              }
+              values={{ email: customerEmail }}
+              components={{ strong: <strong /> }}
+            />
           </Typography>
           {recordingOrder && (
             <div className="paymentFinalising" role="status" aria-live="polite">
               <CircularProgress size={20} thickness={5} />
               <span>
-                {includesTickets
-                  ? "Saving your order and creating your tickets…"
-                  : "Saving your order…"}{" "}
-                This takes a few seconds.
+                {t(
+                  includesTickets
+                    ? "checkout.success.savingOrderAndTickets"
+                    : "checkout.success.savingOrder",
+                )}
               </span>
             </div>
           )}
@@ -287,33 +302,39 @@ export default function CartSuccessStep({
             // payment service's events and emails the receipt, ticket codes
             // and collection code, so the buyer doesn't need to act.
             <Alert severity="info" sx={{ mt: 2, textAlign: "left" }}>
-              Saving your order is taking longer than usual. It will be saved
-              automatically within a few minutes, and your receipt
-              {includesTickets ? " and ticket codes" : ""} will be emailed to
-              you. Do not pay again. If nothing arrives within an hour, email{" "}
-              <strong>main@habixgroup.top</strong> with your transaction
-              signature.
+              <Trans
+                i18nKey="checkout.success.saveDelayed"
+                values={{
+                  ticketCopy: includesTickets
+                    ? t("checkout.success.ticketCopy")
+                    : "",
+                  supportEmail: "main@habixgroup.top",
+                }}
+                components={{ strong: <strong /> }}
+              />
               <Button
                 size="small"
                 sx={{ mt: 1, display: "block" }}
                 onClick={retrySaveOrder}
               >
-                Try saving it now
+                {t("checkout.success.trySavingNow")}
               </Button>
             </Alert>
           )}
           {mustDownloadFirst && (
             <Typography variant="caption" color="text.disabled">
-              {`Download your ticket${
-                (completedOrder?.tickets?.length ?? 0) > 1 ? "s" : ""
-              } to continue. The QR codes are only in this download; your confirmation email has the codes to type in at the door.`}
+              {t("checkout.success.downloadTicketToContinue", {
+                plural: (completedOrder?.tickets?.length ?? 0) > 1 ? "s" : "",
+              })}
             </Typography>
           )}
           {ticketPdfFailed && (
             <Alert severity="info" sx={{ mt: 1, textAlign: "left" }}>
-              We couldn&apos;t create your ticket PDF. Your admission codes are
-              in the confirmation email to <strong>{customerEmail}</strong>, and
-              the door can type them in.
+              <Trans
+                i18nKey="checkout.success.ticketPdfFailed"
+                values={{ email: customerEmail }}
+                components={{ strong: <strong /> }}
+              />
             </Alert>
           )}
         </Box>

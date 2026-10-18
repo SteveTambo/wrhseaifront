@@ -395,21 +395,22 @@
 
   .storeMapCountrySelectedFlag {
     display: inline-grid;
-    width: 25px;
-    height: 25px;
-    flex: 0 0 25px;
+    width: 27px;
+    height: 20px;
+    flex: 0 0 27px;
     place-items: center;
-    border-radius: 50%;
+    border: 1px solid
+      color-mix(in srgb, var(--store-map-accent) 14%, var(--color-border));
+    border-radius: 6px;
     background: color-mix(
       in srgb,
       var(--store-map-accent-soft) 60%,
       var(--color-paper)
     );
-    color: var(--store-map-accent-deep);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.025em;
+    font-size: 15px;
     line-height: 1;
+    box-shadow: 0 2px 5px
+      color-mix(in srgb, var(--store-map-accent-deep) 12%, transparent);
   }
 
   .storeMapCountrySearchIcon {
@@ -477,21 +478,22 @@
 
   .storeMapCountryOptionFlag {
     display: inline-grid;
-    width: 25px;
-    height: 25px;
-    flex: 0 0 25px;
+    width: 28px;
+    height: 21px;
+    flex: 0 0 28px;
     place-items: center;
-    border-radius: 50%;
+    border: 1px solid
+      color-mix(in srgb, var(--store-map-accent) 12%, var(--color-border));
+    border-radius: 6px;
     background: color-mix(
       in srgb,
       var(--store-map-accent-soft) 60%,
       var(--color-paper)
     );
-    color: var(--store-map-accent-deep);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.025em;
+    font-size: 15px;
     line-height: 1;
+    box-shadow: 0 2px 5px
+      color-mix(in srgb, var(--store-map-accent-deep) 10%, transparent);
   }
 }
 

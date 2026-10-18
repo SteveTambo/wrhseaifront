@@ -123,7 +123,7 @@ export function StoreMapToolbar(props) {
           renderOption={(optionProps, option) => (
             <li {...optionProps} key={option.code}>
               <span className="storeMapCountryOptionFlag" aria-hidden="true">
-                {option.code}
+                {option.flag}
               </span>
               <span>{option.name}</span>
             </li>
@@ -142,7 +142,7 @@ export function StoreMapToolbar(props) {
                         className="storeMapCountrySelectedFlag"
                         aria-hidden="true"
                       >
-                        {selectedCountry.code}
+                        {selectedCountry.flag}
                       </span>
                     )}
                     {params.InputProps.startAdornment}

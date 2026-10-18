@@ -13,10 +13,13 @@ import { storeDescription } from "../../lib/seoText";
 import useAppManifest from "../../hooks/useAppManifest";
 import { storeManifestHref } from "../../lib/storeManifest";
 import { groupStoreCategories } from "../../lib/storeCategories";
+import {
+  merchantCategorySchema,
+  merchantSubCategorySchema,
+} from "../../api/storeCatalogSchemas";
 
 /** @typedef {{id: string|number, slug: string, name: string}} StoreArea */
 /** @typedef {import("../../api/marketplaceApi").Store & {areaId?: string|number, area?: StoreArea, areas?: StoreArea[]}} StorePageStore */
-/** @typedef {{id: string|number, title?: string|null, areaId?: string|number|null, [key: string]: unknown}} StoreCategory */
 
 /** @param {{tenantSlug?: string, shareToken?: string, storePath: string, isAuthenticated: boolean, activeAreaSlug: string|null, activeCategoryId: string|number|null, navigate: (path: string, options?: {replace?: boolean}) => void}} options */
 export default function useStorePageData({
@@ -116,10 +119,14 @@ export default function useStorePageData({
     enabled: !!storeTenantSlug,
     retry: false,
   });
-  const categories = /** @type {StoreCategory[]|undefined} */ (
-    categoriesQuery.data
-  );
-  const subCategories = subCategoriesQuery.data;
+  const categories = categoriesQuery.data?.flatMap((item) => {
+    const parsed = merchantCategorySchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const subCategories = subCategoriesQuery.data?.flatMap((item) => {
+    const parsed = merchantSubCategorySchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
   const storeAreas = /** @type {StoreArea[]} */ (store?.areas || []);
   const hasCinemaArea = storeAreas.some((area) => area.slug === "cinema");
   const primaryArea =

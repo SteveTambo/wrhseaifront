@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CreatePaymentIntentInput } from "./createPaymentIntent";
 
 // The module builds its axios instance at import time, so the fake client has
 // to exist before the import below — hence vi.hoisted.
@@ -21,13 +21,19 @@ vi.mock("axios", () => ({ default: { create } }));
 import { createPaymentIntent } from "./createPaymentIntent";
 
 const URL = "https://api.wrhse.top/api/webthree/create-payment-intent";
-const ORDER = {
+const ORDER: CreatePaymentIntentInput = {
   customer: { email: "b@example.com" },
   lineItems: [{ productId: 1 }],
   idempotencyKey: "k-1",
 };
 
-const ok = (overrides = {}) => ({
+type IntentFixture = {
+  intentId: string;
+  breakdown?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+const ok = (overrides: Partial<IntentFixture> = {}): IntentFixture => ({
   intentId: "pi_123",
   breakdown: {
     netAmount: 10,
@@ -39,6 +45,16 @@ const ok = (overrides = {}) => ({
   },
   ...overrides,
 });
+
+const malformedResponses: Array<[string, unknown, RegExp]> = [
+  ["a proxy's HTML error page", "<html>502</html>", /was not an object/],
+  [
+    "an error envelope served with 200",
+    { error: { code: "NOPE" } },
+    /intentId was missing/,
+  ],
+  ["a blank intentId", { intentId: "   " }, /intentId was missing/],
+];
 
 describe("createPaymentIntent", () => {
   beforeEach(() => {
@@ -85,15 +101,7 @@ describe("createPaymentIntent", () => {
 
   // intentId is the bearer credential for every later call, so a blank one has
   // to fail here rather than three requests later as an opaque 404.
-  it.each([
-    ["a proxy's HTML error page", "<html>502</html>", /was not an object/],
-    [
-      "an error envelope served with 200",
-      { error: { code: "NOPE" } },
-      /intentId was missing/,
-    ],
-    ["a blank intentId", { intentId: "   " }, /intentId was missing/],
-  ])("rejects %s", async (_label, data, expected) => {
+  it.each(malformedResponses)("rejects %s", async (_label, data, expected) => {
     post.mockResolvedValue({ data });
 
     await expect(createPaymentIntent(ORDER)).rejects.toThrow(expected);
@@ -122,12 +130,15 @@ describe("createPaymentIntent", () => {
       expiresAt: "2026-01-01T00:00:00Z",
       tenantSlug: "habix-technoogies",
     });
-    withExtras.breakdown.settlementNote = "added by a later API version";
+    const breakdown = withExtras.breakdown;
+    if (breakdown) {
+      breakdown.settlementNote = "added by a later API version";
+    }
     post.mockResolvedValue({ data: withExtras });
 
     const intent = await createPaymentIntent(ORDER);
     expect(intent.tenantSlug).toBe("habix-technoogies");
-    expect(intent.breakdown.settlementNote).toBe(
+    expect(intent.breakdown?.settlementNote).toBe(
       "added by a later API version",
     );
   });

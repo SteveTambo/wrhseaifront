@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **20**.
+Remaining tickets: **16**.
 
 ## `src`
 
@@ -83,11 +83,11 @@ Remaining tickets: **20**.
 
 ## `src/components/Slider`
 
-- [ ] `src/components/Slider/Slider.test.jsx`
+- [x] `src/components/Slider/Slider.test.tsx` — the carousel slots, advertisements and remembered answers are typed with checked element lookups.
 
 ## `src/components/StoreMap`
 
-- [ ] `src/components/StoreMap/StoreMap.test.jsx`
+- [x] `src/components/StoreMap/StoreMap.test.tsx` — store-map API mocks, country names and the user-event helper are typed.
 
 ## `src/components/TicketScanner`
 
@@ -104,7 +104,7 @@ Remaining tickets: **20**.
 
 ## `src/hooks/payment`
 
-- [ ] `src/hooks/payment/useDonationPayment.test.jsx`
+- [x] `src/hooks/payment/useDonationPayment.test.tsx` — donation payloads and the Connection mock are typed from the hook contract.
 
 ## `src/lib`
 
@@ -172,7 +172,7 @@ Remaining tickets: **20**.
 - [ ] `src/pages/StoreSetup/ProductsList.test.jsx`
 - [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
 - [x] `src/pages/StoreSetup/StoreReviewStatus.test.tsx` — review-state props and tracker cases use the component's store type.
-- [ ] `src/pages/StoreSetup/StoreSetupLayout.test.jsx`
+- [x] `src/pages/StoreSetup/StoreSetupLayout.test.tsx` — account scope and the mocked store form, categories and review props are typed.
 - [ ] `src/pages/StoreSetup/TicketsList.test.jsx`
 
 ## `src/redux`

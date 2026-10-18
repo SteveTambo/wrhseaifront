@@ -41,6 +41,35 @@ describe("route styles", () => {
     expect(pageModuleKey(manifest, "src/pages/Nope/Nope")).toBeUndefined();
   });
 
+  it("finds a page chunk that lost its source key by sharing a module with a lazy child", () => {
+    const withoutStore = Object.fromEntries(
+      Object.entries(manifest).filter(
+        ([key]) => key !== "src/pages/Store/Store.tsx",
+      ),
+    );
+    const shared = {
+      ...withoutStore,
+      "_Store-abc.js": {
+        file: "assets/Store-abc.js",
+        name: "Store",
+        isDynamicEntry: true,
+        css: ["assets/Store-abc.css"],
+      },
+    };
+    expect(pageModuleKey(shared, "src/pages/Store/Store")).toBe(
+      "_Store-abc.js",
+    );
+    // Two candidates are ambiguous, so neither is picked.
+    const twice = {
+      ...shared,
+      "_Store-def.js": {
+        ...shared["_Store-abc.js"],
+        file: "assets/Store-def.js",
+      },
+    };
+    expect(pageModuleKey(twice, "src/pages/Store/Store")).toBeUndefined();
+  });
+
   it("links the page's CSS and its own imports, but not what the entry already loads", () => {
     expect(moduleAssets(manifest, "src/pages/Home/Home")).toEqual({
       css: ["assets/Home-x.css", "assets/shared-c.css"],

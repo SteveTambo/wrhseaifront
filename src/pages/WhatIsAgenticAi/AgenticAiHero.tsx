@@ -12,7 +12,7 @@ function AgentConnectionGraphic() {
     <div
       className="waiConnection"
       role="img"
-      aria-label="An AI agent connects securely through the WRHSE MCP server to the merchant's own store."
+      aria-label="An AI agent connects securely through the WRHSE MCP server to merchant tools and public storefront information."
     >
       <div className="waiConnectionHeader">
         <span className="waiConnectionSignal" />
@@ -67,9 +67,10 @@ export default function AgenticAiHero() {
         <Reveal className="wiwHeroLead" delay={280}>
           <p>
             WRHSE lets a merchant connect an MCP-compatible AI agent—such as
-            Codex or Claude Code—to their own store. The agent can read the
-            store data you allow, prepare product and event drafts, and publish
-            only when you grant that separate permission.
+            Codex or Claude Code—to their merchant tools. The agent can read
+            your private store data, browse approved public storefronts, prepare
+            and edit listings, and publish drafts only when you grant that
+            separate permission.
           </p>
         </Reveal>
         <Reveal className="wiwHeroActions" delay={360}>

@@ -1,26 +1,6 @@
 import { Link } from "react-router-dom";
 import Reveal from "../WhatIsWrhse/Reveal";
-
-const CAPABILITIES = [
-  {
-    number: "01",
-    title: "Read your store data",
-    body: "With Read store data, an agent can look up your areas, categories, products, drafts, orders, tickets and buyer messages, and browse approved public WRHSE storefronts and their active products. Public browsing excludes private stores, drafts, archived listings and owner account emails. Your private merchant records remain limited to the store attached to that key; buyer profile email fields, order collection codes, ticket admission codes and scanner replay tokens are withheld.",
-    tag: "catalog:read",
-  },
-  {
-    number: "02",
-    title: "Prepare products and events",
-    body: "With Create and edit drafts, an agent can turn the details you provide into a product or event draft, then refine an unpublished draft when you ask. Drafts stay private while you review the title, description, price, quantity and other listing details.",
-    tag: "catalog:write",
-  },
-  {
-    number: "03",
-    title: "Publish only if you allow it",
-    body: "Publishing is a separate permission. Leave it off and the agent can prepare drafts but cannot make them visible in your store. If you enable it, publishing still applies WRHSE's normal listing validation and tenant ownership checks.",
-    tag: "catalog:publish",
-  },
-];
+import CapabilitySection from "./AgenticAiCapabilities";
 
 const CONNECTION_STEPS = [
   {
@@ -72,54 +52,14 @@ const CONNECTION_STEPS = [
     body: (
       <>
         Start with read-only requests, such as asking the agent to find a
-        product or summarize open orders. Then try creating a private product or
-        event draft. Check it in Workspace → Products → Drafts and request edits
-        before deciding whether to publish it yourself.
+        product, browse public storefronts, or summarize open orders. Then try
+        creating a private product or event draft. Check it in Workspace →
+        Products → Drafts and request edits before deciding whether to publish
+        it yourself.
       </>
     ),
   },
 ];
-
-function CapabilitySection() {
-  return (
-    <section className="wiwSection waiSection--capabilities" id="capabilities">
-      <div className="wiwSectionHead">
-        <Reveal className="wiwKicker">You choose what it can do</Reveal>
-        <Reveal as="h2" className="wiwTitle" delay={80}>
-          Read, prepare, <span>then decide.</span>
-        </Reveal>
-        <Reveal className="wiwLead" delay={160}>
-          <p>
-            Each integration has its own permissions. Start with the minimum
-            access needed and add publishing only if your workflow calls for it.
-          </p>
-        </Reveal>
-      </div>
-      <div className="wiwFeatureGrid waiCapabilityGrid">
-        {CAPABILITIES.map((capability, index) => (
-          <Reveal
-            className="wiwCard waiCapabilityCard"
-            key={capability.tag}
-            delay={index * 90}
-          >
-            <span className="waiCardNumber">{capability.number}</span>
-            <h3>{capability.title}</h3>
-            <p>{capability.body}</p>
-            <code className="waiScopeTag">{capability.tag}</code>
-          </Reveal>
-        ))}
-      </div>
-      <Reveal className="wiwNote waiCapabilityNote" delay={320}>
-        <p>
-          One important boundary: the agent API currently supports product and
-          event drafts, but not cinema screening listings. Product and event
-          drafts are never published automatically unless the integration has
-          the separate publishing permission.
-        </p>
-      </Reveal>
-    </section>
-  );
-}
 
 function RequestFlowSection() {
   return (
@@ -246,9 +186,10 @@ function SafetySection() {
         <Reveal className="wiwCard" delay={0}>
           <h3>Store-scoped access</h3>
           <p>
-            Every request is bound to the tenant attached to the integration. An
-            agent cannot use the key to read another merchant's orders, tickets,
-            or catalog.
+            Merchant records are bound to the tenant attached to the
+            integration. Agents can also browse only listings and store details
+            already visible on approved public storefronts. A key cannot read
+            another merchant's private catalog, orders, tickets, or messages.
           </p>
         </Reveal>
         <Reveal className="wiwCard" delay={90}>

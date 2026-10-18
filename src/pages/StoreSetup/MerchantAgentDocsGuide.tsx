@@ -94,20 +94,32 @@ function SharedAgentSetup() {
         </div>
         <div className="merchantDocsAgentPermissionNote">
           <strong>Choose only the access you need.</strong> Read store data
-          includes areas, categories, products, drafts, orders, tickets, and
-          buyer messages and your current store profile. It also lets agents
-          browse approved public stores and their live products; private stores,
-          drafts, and archived products are excluded from those public results.
-          Draft editing uses Create and edit drafts; category management uses
-          Manage categories; store profile updates and buyer replies use Edit
-          store profile; and publishing uses Publish drafts. Image fields can
-          use an image URL, or the agent can call <code>upload_image</code> with
-          the image's raw base64 data and MIME type (up to 5 MB). It returns a
-          WRHSE image URL for a product draft, category, sub-category, or store
-          profile update. Uploading uses the matching existing write permission.
-          The agent must be able to read the file, or you must attach it in the
-          agent's chat; a local path by itself is not file content.
+          includes your areas, categories, products, drafts, orders, tickets,
+          buyer messages, and store profile. It also lets agents browse approved
+          public stores and their live products; private stores, drafts, and
+          archived products are excluded from those public results. Create and
+          edit listings lets the agent create or update drafts, edit published
+          product descriptions, images, prices, stock, payment methods and
+          categories, and archive or restore products. Published titles, event
+          details and screening capacity stay locked. Manage categories covers
+          category and sub-category setup, images and links, plus category
+          deletion. Deleting a category archives its active products; upcoming
+          events and screenings block deletion. Edit store profile covers
+          supported profile changes and buyer replies. Publish drafts is
+          separate and lets the agent publish validated product or event drafts.
+          Image fields can use an image URL, or the agent can call{" "}
+          <code>upload_image</code> with the image's raw base64 data and MIME
+          type (up to 5 MB). Product images use Create and edit listings;
+          category images use Manage categories; store logos and banners use
+          Edit store profile. Uploads return a WRHSE image URL for a product,
+          category, sub-category, or store profile. The agent must be able to
+          read the file, or you must attach it in the agent's chat; a local path
+          by itself is not file content.
         </div>
+        <p>
+          These are the existing key permissions, so their updated descriptions
+          do not require a new permission or a new key.
+        </p>
         <p>
           For a local file, use the binary upload endpoint from the agent's
           terminal. This sends the file directly instead of placing base64 data

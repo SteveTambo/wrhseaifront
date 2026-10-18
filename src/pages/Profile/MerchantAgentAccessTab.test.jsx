@@ -53,19 +53,36 @@ describe("MerchantAgentAccessTab", () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
     await screen.findByLabelText(/Publish drafts/);
-    const writePermission = screen.getByLabelText(/Create and edit drafts/);
+    const writePermission = screen.getByLabelText(/Create and edit listings/);
     await userEvent.setup().click(writePermission);
     const publishPermission = screen.getByLabelText(/Publish drafts/);
     expect(publishPermission).toBeDisabled();
   });
 
-  it("explains that read access includes orders and tickets", async () => {
+  it("explains that read access includes private and public storefront data", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
     expect(await screen.findByLabelText(/Read store data/)).toBeInTheDocument();
     expect(
       screen.getByText(/orders, tickets, and buyer messages/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/browse public storefronts and live listings/i),
+    ).toBeInTheDocument();
+  });
+
+  it("describes draft, published listing, and archive capabilities", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+
+    expect(
+      await screen.findByLabelText(/Create and edit listings/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /edit published product descriptions.*archive or restore products/i,
+      ),
     ).toBeInTheDocument();
   });
 

@@ -12,7 +12,7 @@ export default function WhatIsAgenticAi() {
   useDocumentMeta({
     title: "Agentic AI Integration",
     description:
-      "Connect Codex, Claude Code, and other MCP-compatible AI agents to WRHSE. Read store data, prepare product and event drafts, and choose whether to allow publishing.",
+      "Connect Codex, Claude Code, GitHub Copilot, OpenCode, and other MCP-compatible agents to WRHSE. Read merchant data and public storefronts, manage listings, and control publishing permissions.",
     path: "/agentic-ai-integration",
   });
 

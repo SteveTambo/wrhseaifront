@@ -17,20 +17,21 @@ export const scopeOptions = [
   },
   {
     id: "catalog:write",
-    title: "Create and edit drafts",
+    title: "Create and edit listings",
     description:
-      "Create product and event drafts and update unpublished drafts.",
+      "Create and update product or event drafts; edit published product descriptions, images, prices, stock, payment methods and categories; archive or restore products. Published titles, event details and screening capacities stay locked.",
   },
   {
     id: "catalog:publish",
     title: "Publish drafts",
-    description: "Allow this agent to make drafts visible in your store.",
+    description:
+      "Allow this agent to publish validated product and event drafts in your store.",
   },
   {
     id: "catalog:manage",
     title: "Manage categories",
     description:
-      "Create and edit categories and sub-categories, including category image URLs and their links.",
+      "Create and edit categories and sub-categories, manage their links and images, and delete categories. Active products are archived automatically; upcoming events or screenings block deletion.",
   },
   {
     id: "store:write",

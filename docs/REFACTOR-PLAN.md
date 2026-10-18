@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 86 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 85 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -17,7 +17,9 @@ Area page, Product page, merchant workspace sidebar and advertising photo
 cropper, category carousel, donation checkout wrapper and ticket scanner to
 strict TypeScript. The Categories manager now has strict state, API, area,
 outlet-context and delete-confirmation types, preserving the area-aware
-workflow. The unused Profile `useProfileData.js` wrapper was removed.
+workflow. The Store page now has typed filter and route state, and public
+catalog entries are validated before reaching category and sub-category
+controls. The unused Profile `useProfileData.js` wrapper was removed.
 Workstream 6's production-function limit is complete: no production warnings
 remain in `complexity-baseline.json`; its 26 remaining entries are test
 functions. The file-size baseline
@@ -502,9 +504,16 @@ category callbacks and privacy action. The existing Store Setup layout suite
 passes (8 tests), as do typecheck, ESLint and Prettier. The unchecked-file
 baseline is now 86.
 
+Workstream 5 progress (Oct 18, continued): the Store page now uses typed route
+parameters, area navigation, filter state, and report errors. Marketplace
+category and sub-category responses are validated with the existing catalog
+schemas before rendering. Store route regressions pass (15 tests), as do
+typecheck, ESLint, Prettier and complexity. The unchecked-file baseline is
+now 85.
+
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 86 entries;
+- Workstream 5: reduce the typecheck baseline from its current 85 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

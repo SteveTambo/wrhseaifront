@@ -40,9 +40,22 @@ export const PAGE_MODULES = [
  * @returns {string | undefined} the manifest key of the page module.
  */
 export function pageModuleKey(manifest, base) {
-  return Object.keys(manifest).find((key) =>
+  const own = Object.keys(manifest).find((key) =>
     new RegExp(`^${base}\\.(?:[jt]sx?)$`).test(key),
   );
+  if (own) return own;
+  // A page chunk that also holds a module its own lazy children import (the
+  // Store page and its Donate checkout share an icon) loses its source-path
+  // key and is listed as "_<name>-<hash>.js". Accept it only when exactly one
+  // dynamic chunk carries the page's name.
+  const name = base.split("/").pop();
+  const shared = Object.keys(manifest).filter(
+    (key) =>
+      key.startsWith("_") &&
+      manifest[key].isDynamicEntry &&
+      manifest[key].name === name,
+  );
+  return shared.length === 1 ? shared[0] : undefined;
 }
 
 /**

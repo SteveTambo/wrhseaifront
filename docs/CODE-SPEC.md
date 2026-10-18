@@ -24,7 +24,10 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
    (Render sleeps it when idle); then `scripts/generate-sitemap.mjs` and
    `scripts/prerender.mjs` fetch the live catalog, page by page
    (`src/lib/catalogPages.js`), and write the sitemap and a pre-rendered HTML
-   page for every public store and product. If they can't reach the API,
+   page for every public store and product. `scripts/copy-ssr-template.mjs`
+   turns the build manifest into `dist/route-head.json` (each page's
+   stylesheet and chunk links) so prerendered and Worker-rendered pages link
+   their own CSS from the head. If they can't reach the API,
    `npm run check:catalog-generation` stops the deploy rather than publish
    static-only pages.
 2. **At request time:** Cloudflare serves anything in `dist/` directly
@@ -481,6 +484,11 @@ bottom border (the generic list rule used to remove it from the last row).
 - **`String.replace` with built text** (SSR and prerender meta, the root div,
   critical CSS) always takes a replacer function. A `$&` or `$'` in a URL or
   store name would otherwise expand into the page.
+- **Server-rendered pages link their own CSS.** Route CSS lives in the lazy
+  page chunk, so without a `<link>` in the head the markup paints unstyled
+  until the chunk loads. A new lazy page route that is server-rendered must be
+  added to `PAGE_MODULES` in `scripts/route-styles.mjs`; the build fails if a
+  listed module is missing from the manifest.
 - **Private caches:** every account-scoped React Query key's first segment is
   listed in `src/lib/sessionCache.ts` `PRIVATE_KEYS`, or logout won't purge it.
 - **Responses:** errors from the Muse connector are `no-store` and a 429 carries

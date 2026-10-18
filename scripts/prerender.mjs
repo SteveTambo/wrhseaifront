@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
+import { routeHeadTags, injectHeadTags } from "../src/lib/routeHead.js";
 import { fetchAllProducts } from "../src/lib/catalogPages.js";
 import { productDescription, storeDescription } from "../src/lib/seoText.js";
 
@@ -240,6 +241,14 @@ async function main() {
 
   const template = readFileSync(templatePath, "utf-8");
 
+  // Written by the client build (build.manifest). Without it every page would
+  // go back to loading its styles after first paint, so stop rather than ship that.
+  const routeHeadPath = path.join(distDir, "route-head.json");
+  if (!existsSync(routeHeadPath)) {
+    throw new Error("prerender: dist/route-head.json not found");
+  }
+  const routeHead = JSON.parse(readFileSync(routeHeadPath, "utf-8"));
+
   let render;
   try {
     const serverEntryUrl = pathToFileURL(
@@ -408,6 +417,9 @@ async function main() {
     if (appCss) {
       pageHtml = pageHtml.replace("</head>", () => `${appCss}</head>`);
     }
+
+    // The page's own CSS, render-blocking, so the markup never paints bare.
+    pageHtml = injectHeadTags(pageHtml, routeHeadTags(routeHead, route.path));
 
     pageHtml = injectMeta(pageHtml, {
       title: route.title,

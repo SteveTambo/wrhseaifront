@@ -24,7 +24,7 @@ export default function CartItemList({
   return (
     <div className="cartItems">
       {products.map((item) => (
-        <div className="item" key={item.id}>
+        <div className="item" key={`${item.id}:${item.size ?? ""}`}>
           <img
             src={cloudinaryUrl(item.img, 168) || ""}
             alt=""
@@ -34,6 +34,7 @@ export default function CartItemList({
           />
           <div className="details">
             <h2>{item.title}</h2>
+            {item.size && <div className="ticketType">Size: {item.size}</div>}
             {item.eventStage &&
               EVENT_STAGE_LABELS[
                 item.eventStage as keyof typeof EVENT_STAGE_LABELS
@@ -60,6 +61,7 @@ export default function CartItemList({
                     dispatch(
                       updateQuantity({
                         id: item.id,
+                        size: item.size,
                         quantity: item.quantity - 1,
                       }),
                     )
@@ -75,6 +77,7 @@ export default function CartItemList({
                     dispatch(
                       updateQuantity({
                         id: item.id,
+                        size: item.size,
                         quantity: item.quantity + 1,
                       }),
                     )
@@ -93,7 +96,9 @@ export default function CartItemList({
             type="button"
             className="delete"
             aria-label={`Remove ${item.title}`}
-            onClick={() => dispatch(removeItem(item.id))}
+            onClick={() =>
+              dispatch(removeItem({ id: item.id, size: item.size }))
+            }
           >
             <DeleteOutlinedIcon fontSize="small" />
           </button>

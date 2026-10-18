@@ -13,6 +13,7 @@ const lineItemSchema = z
     title: z.string().optional(),
     unitPriceUsdc: z.number().finite().optional(),
     quantity: z.number().finite().optional(),
+    size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
     seatIds: z.array(z.string()).optional(),
   })
   .loose();
@@ -40,6 +41,7 @@ const catalogItemSchema = z.object({
   title: z.string().optional(),
   quantity: z.number().int().positive(),
   unitPriceUsdc: z.number().finite().nonnegative(),
+  size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
   admissionKind: z.string().nullable().optional(),
   cinema: z.record(z.string(), z.unknown()).nullable().optional(),
   seatIds: z.array(z.string()).optional(),

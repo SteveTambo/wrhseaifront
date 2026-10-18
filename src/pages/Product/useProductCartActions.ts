@@ -77,7 +77,7 @@ export function useProductCartActions({
     setSeatIds([]);
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (size?: string) => {
     if (!areaMetadataReady) {
       showToast(t("product.areaDetailsLoading"), "error");
       return;
@@ -87,10 +87,18 @@ export function useProductCartActions({
       showToast(t("product.pickSeatsFirst"), "info");
       return;
     }
+    if (
+      data.sizes?.length &&
+      !data.sizes.includes(size as (typeof data.sizes)[number])
+    ) {
+      showToast("Choose an available size first.", "info");
+      return;
+    }
 
     const product: AddToCartPayload = {
       id: data.id,
       title: data.title,
+      ...(size ? { size } : {}),
       desc: data.description ?? undefined,
       price: data.price,
       img: data.img,

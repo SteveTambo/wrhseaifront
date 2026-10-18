@@ -31,7 +31,7 @@ type ProductPageViewProps = {
   qty: number;
   incrementQty: () => void;
   maxQty: number;
-  handleAddToCart: () => void;
+  handleAddToCart: (size?: string) => void;
   areaMetadataReady: boolean;
   areaMetadataFailed: boolean;
   retryAreas: () => void;

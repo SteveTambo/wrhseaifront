@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Refreshed 2026-10-15 from repository documentation, which remains the source of truth. The storefront architecture and code-spec sections below reflect `wrhseclient`'s current module layout; other repositories' sections retain their own source links. Relative links inside a section point into that section's repository.
+Compiled 2026-10-18 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -12,7 +12,9 @@ Refreshed 2026-10-15 from repository documentation, which remains the source of 
   - [WRHSE API: operations](#wrhse-api-operations)
 - [Code specs](#code-specs)
   - [WRHSE API: API spec](#wrhse-api-api-spec)
+  - [WRHSE API: merchant MCP](#wrhse-api-merchant-mcp)
   - [Storefront (wrhseclient): code spec](#storefront-wrhseclient-code-spec)
+  - [Storefront (wrhseclient): Cinema](#storefront-wrhseclient-cinema)
   - [Admin (wrhseadmin): code spec](#admin-wrhseadmin-code-spec)
   - [IVANA: payment contract v2](#ivana-payment-contract-v2)
 - [Security](#security)
@@ -44,9 +46,11 @@ API's internals see [API-SPEC.md](API-SPEC.md).
 
 ##### Cinema
 
-The Cinema area adds one general-admission Product per CinemaScreening, with an explicit `admissionKind: CINEMA`. Events retain their existing stage-based admission classification. A cinema can also join Food to offer concessions, but tickets and Food use separate checkouts and orders.
+The Cinema area adds one Product per CinemaScreening (general admission, or reserved seats when the screening has a seat map), with an explicit `admissionKind: CINEMA`. Events retain their existing stage-based admission classification. A cinema can also join Food to offer concessions, but tickets and Food use separate checkouts and orders.
 
-Cinema screenings may sell reserved seats: `seatRows`/`seatsPerRow` on the screening fix capacity, the buyer's `seatIds` are validated at checkout and held on the reservation under the same row lock as capacity (`409 CINEMA_SEAT_TAKEN` when taken; released reservations free their seats), and each ticket carries its `seat`. Seeded demo screenings are all seated. CinemaReservation stores a durable draft before calling IVANA. Screening row locks and database capacity constraints prevent two checkouts reserving the final place. Verified order creation consumes the reservation and issues snapshot tickets atomically; ordinary stock deduction skips Cinema. The recovery worker retains uncertain holds, using IVANA's tenant-scoped inventory-release verdict for Solana and a final `expired` or `refunded` status for EVM (`refunded` is set only once an operator has repaid a partial payment, so its places are free; `underpaid`, money held and still owed, keeps them). Nominal expiry or a provider 404 is not sufficient. Its cadence is five minutes active, fifteen minutes idle.
+Reserved seating: a screening with `seatRows` and `seatsPerRow` sells named seats (`A1`..`Z40`); capacity is rows x seats and the grid is fixed at creation. The chosen `seatIds` are checked against the grid in `buildCheckoutLineItems` (one distinct, real seat per ticket, at most 10), carried in the checkout snapshot, and held on the `CinemaReservation` under the same screening row lock as capacity: a seat in any HELD or CONSUMED reservation is refused with `409 CINEMA_SEAT_TAKEN`, and a RELEASED reservation frees its seats, so seats and capacity cannot diverge. A paid reservation hands its seats to the order, one `Ticket.seat` each. Product reads return `cinemaScreening.seating` and `takenSeats`. Different seats under one idempotency key are a different attempt.
+
+CinemaReservation stores a durable draft before calling IVANA. Screening row locks and database capacity constraints prevent two checkouts reserving the final place. Verified order creation consumes the reservation and issues snapshot tickets atomically; ordinary stock deduction skips Cinema. The recovery worker retains uncertain holds, using IVANA's tenant-scoped inventory-release verdict for Solana and final expired verdict for EVM. Nominal expiry or a provider 404 is not sufficient. Its cadence is five minutes active, fifteen minutes idle.
 
 Cinema admission checks the selected product, exact snapshot window and cancellation status while retaining staff permissions and scan idempotency. Cancellation before the screening starts stops sales/admission, queues outbox notices and retains paid or still-settling orders for owner-confirmed refunds. Unresolved holds and cancelled orders awaiting refunds protect account deletion. Capacity and scheduling metadata are locked after publication.
 
@@ -69,7 +73,7 @@ its repository (`scripts/PAYMENT_CONTRACT_V2.md`).
 
 Supporting services: Resend (email), Sentry (errors, separate Node and React
 projects), Cloudinary (product images, uploaded from the browser), and a
-Solana RPC (mainnet) used by browsers and IVANA.
+Solana RPC used by browsers and IVANA (devnet while no company exists; see OPERATIONS.md, section 5).
 
 The checkout SDK lets other merchants use IVANA without WRHSE. Its Solana Pay
 QR wait (`waitForSolanaPayment`) is the one part that polls a merchant's own
@@ -80,7 +84,7 @@ polled every 1.5 seconds, up to 600 requests; 0.4.1 fixed it.
 ```
  Buyer / merchant browser ──► www.wrhse.top (Worker: static pages first, SSR for the rest)
         │      │
-        │      └── signs and broadcasts the payment ──► Solana mainnet
+        │      └── signs and broadcasts the payment ──► Solana (devnet for now)
         │
         ├──► api.wrhse.top (wrhseapi) ──► Neon Postgres
         │          │  ▲
@@ -284,17 +288,7 @@ one fee was applied, with no refund.
   `expired`, or past its expiry by five minutes (a built transaction's blockhash
   window), or the merchant's own cancelled wallet attempt, which the browser
   names in `replaceIntentId` (it must be the intent the reservation holds, and
-  still unpaid). The browser's word covers only its own tab, since another
-  device may have signed the same intent, so the API first asks IVANA to retire
-  the old intent (`POST /webthree/payment-intents/:id/retire`, tenant key).
-  IVANA retires it only when nothing can be in flight: still `created`, no
-  registered signed attempt, and no transaction built within the last three
-  minutes (its blockhash window), in one conditional write. A refusal answers
-  `409 FEE_INTENT_STILL_SETTLING` and the old intent stays the only payable one
-  (the merchant retries in a few minutes); an unreachable or older IVANA fails
-  closed. A retired intent is stored `expired` with its expiry moved to now, so
-  money that still arrives is a late payment for review, never credited or lost.
-  Rule: never create a second payable intent on the browser's say-so alone.
+  still unpaid). A payment service that can't be asked fails closed.
 - The payment service's idempotency key is derived from the scope and the intent
   being replaced, not taken from the browser, so two requests racing for the same
   replacement get the same intent.
@@ -502,6 +496,37 @@ Solana stays the default and its flow is not touched. A buyer on an EVM network 
 - A transaction hash does not identify one payment (a smart-wallet bundle can carry several buyers' transfers); payments are identified by their transfers (transaction hash plus log index).
 - Completed EVM payments are also written into IVANA's payment, VAT and supplier-payout tables with `chain = evm:<chainId>`, which is what the merchant dashboard's Chain column shows.
 
+##### Merchant agents (MCP)
+
+A merchant can give an AI agent (Codex, Claude Code, Copilot and other MCP
+clients) a scoped key and let it work on their store. The endpoint is `/mcp` on
+the API itself (Streamable HTTP), with image uploads at
+`POST /api/merchant-agent/images`; keys are managed in Profile → AI agents
+(`/api/merchant-agent-keys`). Code: `lib/merchantAgentKeys.ts`,
+`lib/merchantMcpTools.ts`, `lib/agentGate.ts`; reference in
+[MERCHANT-MCP.md](MERCHANT-MCP.md).
+
+- **A key is a bearer credential bound to one merchant.** Its secret is 256 bits
+  of randomness stored only as a SHA-256 digest, shown once, and checked in
+  constant time. It stops working if the merchant's payment setup is removed or
+  rebound, after 90 idle days, or when revoked. A merchant holds at most 10
+  working keys.
+- **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
+  data, no buyer information), `catalog:write`, `catalog:publish` (also needs
+  write), `catalog:manage` (categories), `store:write` (profile),
+  `orders:read` (orders and tickets, which carry buyer contact details),
+  `messages:read` and `messages:write` (private buyer conversations). Every tool
+  checks its scope first and reads only the key's own tenant.
+- **Gate before body.** The IP limiter, the key check and the per-key limiter
+  run before the 8 MB MCP and 5 MB image body parsers, so a caller without a
+  valid key never makes the server buffer a body.
+- **Recovery takes keys away.** A password reset and an admin email change
+  revoke every key on the account in the same transaction as the session
+  version bump (`recordAccountRecovery`): a key minted by whoever had taken the
+  account over must not outlive the recovery.
+- **Listings stay private until published.** New products and events are drafts;
+  publishing is its own scope; screenings are not created by agents.
+
 #### Background work in the API
 
 Started in `app.ts` when the server starts, stopped on shutdown:
@@ -625,7 +650,7 @@ steps read the catalog, and the storefront's reads retry with a wake-up
 backoff so pages keep loading while it starts.
 Local development runs the storefront
 (`:5173`), the API (`:1337`) and IVANA (`:1338`). **A local `.env` can point at
-the production Neon database and IVANA on mainnet**; check `DATABASE_URL` and
+the production Neon database and a live IVANA**; check `DATABASE_URL` and
 `PAYMENTS_API_URL` before running scripts or tests that write. The
 `test:*:db` lifecycle scripts create real rows and must only run against a
 scratch database.
@@ -700,6 +725,17 @@ Select-String -Path dist\index.html -Pattern 'assets/index-[^"]+\.js' | ForEach-
 
 Then watch Sentry (storefront and API projects) for new errors for 15
 minutes.
+
+##### API rate-limit storage
+
+The API uses process memory for rate limits when `RATE_LIMIT_REDIS_URL` is
+unset, so keep one API instance in that mode. Before scaling the API above one
+instance, provision a private Redis-compatible store (Render Key Value is
+suitable), set `RATE_LIMIT_REDIS_URL` on the API service to its private
+connection URL, and deploy. Startup connects to the store before opening the
+HTTP listener; a bad URL or unavailable store prevents readiness. Confirm
+`/health` and exercise a rate-limited endpoint before increasing the instance
+count. Keep the store reachable only from the API service.
 
 #### 2. Rollback
 
@@ -783,6 +819,9 @@ npx prisma migrate deploy
 - **Never** run `prisma migrate dev`, `migrate reset` or `db push` against
   production: they can reset or drop data.
 - Apply the migration **before** pushing the code that needs it.
+- `20261013210000_fee_intent_reservation` adds one table. The fee-intent
+  endpoints work without it (they log a warning and fall back to the browser's
+  key), but the one-active-intent protection only applies once it is deployed.
 - Write migrations to be additive (new tables, new nullable columns, new
   indexes, widened enums). To remove or rename something: ship code that no
   longer uses it, then remove it in a later migration.
@@ -929,6 +968,14 @@ a photo URL it cannot tie to WRHSE's own account). The migration
 endpoint is relied on; until then the storefront simply keeps its default
 photos.
 
+MCP agent image uploads also need `CLOUDINARY_UPLOAD_PRESET` on the API, set
+to the same unsigned preset as the storefront's
+`VITE_CLOUDINARY_UPLOAD_PRESET`. The existing `CLOUDINARY_NAME` must match
+`VITE_CLOUDINARY_CLOUD_NAME`. Without the preset, agent image uploads remain
+unavailable while all other MCP tools continue to work. The upload path checks
+image signatures, limits each file to 5 MB, and caps each agent key at 20
+uploads per hour.
+
 Cinema ticket sales need one variable on the API, `CINEMA_SALES_ENABLED`: set
 it to `true` on the Render service that serves api.wrhse.top. IVANA and the
 storefront need nothing new. Unset (or anything other than `true`) keeps new
@@ -967,14 +1014,16 @@ organisers (Afterglow Live and Spark Nairobi Events, with nine mock events in
 every ticket stage, one sold out) and three beauty stores (Velvet & Co
 Skincare, Glow Lab Nairobi, Botanica Body & Hair). Every one is a GLOBAL store,
 so it is visible to a buyer in any country.
-The code is `lib/demoCatalog.ts`; the command is `scripts/seed-demo-stores.ts`.
+The catalog data and seed builder are in `scripts/demoCatalog.ts`; the command
+is `scripts/seed-demo-stores.ts`.
 The artwork is original (drawn by `wrhseclient/scripts/generate-demo-art.mjs`
 into `public/img/demo`) and nothing in the catalog uses a studio's titles,
 logos or characters.
 
-- **They cannot take a payment.** The stores have no owner account and no
-  payment key, and every description says "Demo storefront". Screenings also
+- **They take devnet payments only once a key is filed** (see below). The stores
+  have no owner account, and every description says "Demo storefront". Screenings also
   stay unbuyable while `CINEMA_SALES_ENABLED` is off.
+- **Every demo screening sells reserved seats.** Each auditorium has a seat map (for example 10 rows of 12), and capacity is rows x seats. Re-running the seed rewrites the screenings with their maps.
 - **Check, apply, remove.** From `wrhseapi`, with `.env` pointing at the
   database you mean (the command prints the host first):
   `node --import tsx --env-file-if-exists=.env scripts/seed-demo-stores.ts`
@@ -1000,6 +1049,17 @@ wrhse-demo-orbit-screen` picks another demo store. Without `--adopt` the key
   need `CINEMA_SALES_ENABLED=true`. Re-running the seed keeps an adopted slug
   and its key (the store is recognised by a `[demo-key:...]` marker in its review
   note, not by its slug).
+- **One key for every demo store (devnet).** The bind rules above give each key
+  its own tenant. For the demo, `scripts/set-demo-tenant-key.ts --share` instead
+  files Nova Cinemas' key under every other demo store (decrypted from the
+  database and re-encrypted under each store's own slug; nothing is typed or
+  printed but a masked preview), so all of them take payment into the one
+  tenant's wallet. It touches only demo stores, skips any that already have a
+  key, and refuses a source key an account owns. Orders still belong to the store
+  that took them. `--unshare` removes the copies and leaves Nova's key. The
+  ordinary bind (no flag, or `--adopt`) is unchanged and still refuses a tenant
+  that already has a store, catalog or key. Applied on the live database on
+  2026-10-14.
 - **Re-running replaces, it never duplicates.** Screening dates are computed
   from the day you run it (screenings in the next seven days, events over the
   next four weeks, Nairobi time), so apply again to refresh them.
@@ -1032,6 +1092,8 @@ stack see [ARCHITECTURE.md](ARCHITECTURE.md); for running it in production see
 - `POST /orders/:id/cinema-refund` accepts `{ signature }` for an owned cancelled Cinema order. It records an owner-confirmed refund reference; it neither sends funds nor independently verifies the transfer. `cinemaCancelledAt`, `cinemaRefundedAt` and `cinemaRefundSignature` retain resolution state.
 - Cinema door scans use the existing ticket redeem route with `{ scanId, productId }`; productId identifies the selected screening. Wrong screening, closed admission window and cancelled screenings return explicit `CINEMA_*` errors. Legacy Events scans do not require this extra selection.
 - `cinemaCheckout: true` on create-payment-intent allows retries to use the original reservation draft rather than edited catalog terms. Classification and pricing always come from server data. `CINEMA_SALES_ENABLED` gates new reservations only; paid order fulfilment does not depend on it.
+- EVM attempt fingerprints bind seats to their product IDs; pre-upgrade drafts recover only their original snapshot seats. A changed selection requires a new attempt after resolving the original.
+- `CINEMA_ATTEMPT_CONFLICT` carries `details.inventoryReleased: true` only when the original reservation is already RELEASED by authoritative reconciliation. Clients may then discard that creation key. A mismatched or still-held draft has no such verdict; neither nominal expiry nor a provider outage permits release.
 
 #### Stack
 
@@ -1048,7 +1110,7 @@ Node 22. No build step: `npm start` runs `app.ts`.
 | `controllers/`                               | Request handlers. Thin where possible                                                                                        |
 | `lib/`                                       | Business logic, kept out of controllers so it can be unit-tested                                                             |
 | `middleware/`                                | Authentication, tenant scoping, validation, caching                                                                          |
-| `prisma/schema.prisma`, `prisma/migrations/` | 38 models and their migration history                                                                                        |
+| `prisma/schema.prisma`, `prisma/migrations/` | 47 models and their migration history                                                                                        |
 | `scripts/`                                   | Operational scripts (grant admin, encrypt keys, re-key rewards, seeds) and database lifecycle tests                          |
 
 #### Routes
@@ -1071,6 +1133,9 @@ noted.
 | `/assistant`                                                         | Buyer and merchant assistants                                                                                      | Public / merchant                                  |
 | `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                               |
 | `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
+| `/advertising`                                                       | Homepage advertising: config, submissions, the public carousel                                                     | Merchant; carousel public                          |
+| `/merchant-agent-keys`                                               | Issue, rotate and revoke the merchant's AI agent keys                                                              | Account                                            |
+| `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read  |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
 
 Public catalog reads list approved public stores only; pass `shareToken` to
@@ -1152,7 +1217,7 @@ A new write route needs one of these, and a test that sends it twice.
 
 #### Data model
 
-46 models, by area:
+47 models, by area:
 
 - **Accounts and access:** `User`, `TeamMember`, `ScannerDevice`,
   `AccountSecurityEvent`, `AdminAuditEvent`
@@ -1160,7 +1225,11 @@ A new write route needs one of these, and a test that sends it twice.
   `SubCategory`, `Product`, `ProductReview`, `ProductShare`, `StoreAuditEvent`
 - **Cinema:** `CinemaScreening`, `CinemaReservation`
 - **Checkout and orders:** `CheckoutSnapshot`, `Order`, `OrderEmailOutbox`,
-  `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`
+  `Ticket`, `TicketEvent`, `PaymentEventCursor`, `TenantPaymentConfig`,
+  `EvmCheckoutAttempt`, `FeeIntentReservation`
+- **Advertising:** `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`,
+  `AdPlacement`
+- **Merchant agents:** `MerchantAgentKey`
 - **Payment bookkeeping:** `Redemption`, `SupplierPayout`, `VatTransaction`,
   `Winner`
 - **Rewards:** `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`
@@ -1204,6 +1273,133 @@ Controller tests use `test-support/controller.ts`: `stubPrisma` swaps model
 methods for the length of a test, and `call(handler, req)` runs a handler and
 returns its status, body, error, headers and cookies.
 
+### WRHSE API: merchant MCP
+
+_Source: `merchantwrhse/wrhseapi/docs/MERCHANT-MCP.md`_
+
+### WRHSE merchant MCP
+
+The merchant catalog MCP endpoint is served by the existing WRHSE API at
+`https://<your-wrhse-api-host>/mcp`. It uses the MCP Streamable HTTP transport.
+No additional Render service is needed.
+
+#### Connect an agent
+
+1. Sign in to the WRHSE merchant client and finish Payments setup.
+2. Open **Profile → AI agents**, create a named integration, and choose its
+   permissions. The secret is shown once. Copy it into the MCP client's secret
+   or environment-variable store; do not put it in prompts, source control, or
+   a URL.
+3. Configure the MCP endpoint above and send the key as
+   `Authorization: Bearer <WRHSE agent key>`.
+
+Keys are independent of IVANA payment credentials and are bound server-side to
+the merchant account and its configured tenant. Removing or changing payment
+setup disables the old key. Merchants can revoke or rotate keys in the profile.
+
+#### Permissions and tools
+
+- `catalog:read`: `list_areas`, `list_categories`, `list_products`,
+  `get_store_profile`, and the public storefront tools (`list_public_stores`,
+  `get_public_storefront`, `list_public_products`). Store and catalog data only:
+  no buyer information.
+- `orders:read`: `list_orders` and `list_tickets`. These return buyer names,
+  contact and delivery details, so they are a separate permission.
+- `messages:read`: `list_conversations` and `get_conversation_messages`: private
+  buyer conversations.
+- `messages:write`: `reply_to_conversation`: sends a message to a buyer as the
+  store.
+- `catalog:write`: `create_product_draft`, `update_product_draft`,
+  `archive_product`, `restore_product`, and `upload_image` for product images.
+- `catalog:publish`: `publish_product_draft`; this also requires `catalog:write`.
+- `catalog:manage`: `create_category`, `update_category`,
+  `delete_category`, `create_subcategory`, `update_subcategory`, and
+  `upload_image` for category/sub-category images.
+- `store:write`: `update_store_profile` and `upload_image` for store
+  logos/banners. It does not let an agent message buyers.
+- Image uploads use the same destination permission as the image field being
+  changed: `catalog:write` for products, `catalog:manage` for categories
+  and sub-categories, and `store:write` for store logos and banners.
+
+New product and event entries are private drafts. Publishing requires an
+explicitly opted-in key. Cinema screening listings are not supported by the
+agent draft tools yet. Product details use the same WRHSE validation and
+merchant tenant ownership checks as the catalog API. Draft creation accepts an
+optional `idempotencyKey` so an agent retry can return the created draft
+without duplicating it.
+
+`catalog:write` agents can archive and restore products without an additional
+permission. Use `list_products` with `status: "archived"` to find archived
+product IDs, then call `restore_product` to put one back in the active catalog.
+Archiving follows the merchant API rules: it preserves the product and its
+history, clears its pinned state, and is idempotent. Upcoming events and
+screenings that have not finished cannot be archived. Both actions are scoped
+to the authenticated merchant's tenant and recorded in the store audit log.
+
+Category and sub-category changes apply to the live catalog immediately; they
+are not drafts. `delete_category` archives every unarchived product in that
+category before removing it, within one transaction; products already
+archived are left as they are. Deletion uses the existing `catalog:manage`
+permission. If an attached event or cinema screening has not ended, deletion
+is rejected and no product or category is changed. Category create/update
+accepts `img` as an image URL. Store
+profile updates include `logoUrl` and `bannerUrl`. Agents can call
+`upload_image` with raw base64 image data (maximum 5 MB), the file's MIME type,
+and its destination purpose. The tool uses WRHSE's existing Cloudinary account
+and upload preset, then returns an `imageUrl` for the agent to pass to the
+relevant product, category, sub-category, or store profile tool. This uploads
+the image only; it does not publish a draft or apply the returned URL by itself.
+For local files, clients with terminal access should stream raw file bytes to
+`POST /api/merchant-agent/images?purpose=product` instead of placing base64 in
+a model message. Send the same bearer key, the image MIME type as
+`Content-Type`, and an optional `X-File-Name` header. Supported purposes are
+`product`, `category`, `subcategory`, `store_logo`, and `store_banner`;
+each uses the corresponding existing write permission. Files are capped at
+5 MB. The response contains the `imageUrl` to pass to a WRHSE catalog/profile
+tool.
+Profile updates use the same area, shipping, donation, audit, and review rules
+as the Store Profile screen. Agents cannot change listing visibility or submit
+publication payments.
+
+GitHub Copilot Chat in VS Code supports the WRHSE remote HTTP MCP endpoint.
+Copilot's user-level MCP configuration is shown in the merchant Docs Agents
+guide. GitHub Copilot Business and Enterprise organizations may need an
+administrator to enable MCP server access.
+
+Order and ticket reads need `orders:read` and are limited
+to the key's merchant tenant. Results are paginated (up to 100 rows), exclude
+archived records by default, and can filter by status or search terms. Buyer
+collection codes, ticket admission codes, and scanner replay tokens are never
+returned by these list tools.
+
+Public storefront browsing returns profile, category, and product details but
+omits store, category, and product image URLs. It does not expose image files
+or image links. The merchant's own store/catalog reads and the separately
+permissioned image upload and edit tools retain their existing behavior.
+
+The API stores only a SHA-256 digest of each high-entropy agent secret. MCP
+requests are rate-limited per key (600 requests/minute) with an IP backstop for
+invalid credentials. Key material is not included in responses after creation
+or written to request logs.
+
+#### Key lifetime and recovery
+
+- A merchant can hold at most 10 working keys at once; revoke one to make room.
+- A key that has not been used for 90 days stops working. Using it, even once,
+  keeps it alive; a key never used is measured from the day it was created.
+- A password reset, and an admin changing the account's email (the recovery
+  steps for a taken-over account), revoke every key on the account in the same
+  transaction. An ordinary password change, which needs the current password,
+  does not: revoke or rotate keys from Profile → AI agents instead.
+- Migration `20261019100000_agent_scope_split` gave every key issued before the
+  buyer-data permissions existed the new permissions its old ones used to
+  include (`catalog:read` brought `orders:read` and `messages:read`;
+  `store:write` brought `messages:write`), so no integration lost access. New
+  keys choose only what they need.
+- The IP limiter, the key check and the per-key limiter run before the request
+  body is read (`lib/agentGate.ts`), so a caller without a valid key never makes
+  the server buffer a large body.
+
 ### Storefront (wrhseclient): code spec
 
 _Source: `merchantwrhse/wrhseclient/docs/CODE-SPEC.md`_
@@ -1234,7 +1430,10 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
    (Render sleeps it when idle); then `scripts/generate-sitemap.mjs` and
    `scripts/prerender.mjs` fetch the live catalog, page by page
    (`src/lib/catalogPages.js`), and write the sitemap and a pre-rendered HTML
-   page for every public store and product. If they can't reach the API,
+   page for every public store and product. `scripts/copy-ssr-template.mjs`
+   turns the build manifest into `dist/route-head.json` (each page's
+   stylesheet and chunk links) so prerendered and Worker-rendered pages link
+   their own CSS from the head. If they can't reach the API,
    `npm run check:catalog-generation` stops the deploy rather than publish
    static-only pages.
 2. **At request time:** Cloudflare serves anything in `dist/` directly
@@ -1253,20 +1452,20 @@ headers are defined once (`src/lib/securityHeaders.js`) and mirrored into
 
 #### Layout
 
-| Path                            | Contents                                                                                                                                                                                                                                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/routesConfig.jsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, documents, payments, team), `/messages` |
-| `src/pages/`, `src/components/` | Screens and shared components                                                                                                                                                                                                                                                                               |
-| `src/api/`                      | One wrapper module per API area, all on the single client in `httpClient.ts`                                                                                                                                                                                                                                |
-| `src/hooks/`                    | Payment flows, merchant-page actions and drafts, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                           |
-| `src/hooks/payment/`            | Purchase checkout composition, payment state, intent, scan and order-recording hooks; shared Solana/EVM contract                                                                                                                                                                                            |
-| `src/lib/checkout/`             | Pure checkout fingerprint and payment-attempt helpers                                                                                                                                                                                                                                                       |
-| `src/lib/`                      | Payment, money, PDFs, scan IDs, native and MWA bridges, SEO text, rate limiting                                                                                                                                                                                                                             |
-| `src/redux/`                    | Cart, auth and wallet state (persisted)                                                                                                                                                                                                                                                                     |
-| `worker/index.js`               | The Cloudflare Worker                                                                                                                                                                                                                                                                                       |
-| `scripts/`                      | Sitemap, prerender, build checks, file-size and complexity ratchets                                                                                                                                                                                                                                         |
-| `android/`                      | Capacitor project; release steps in [android/RELEASE.md](../android/RELEASE.md)                                                                                                                                                                                                                             |
-| `tests/e2e/`                    | Playwright: site smoke, checkout smoke, store editors, team workspace, tickets                                                                                                                                                                                                                              |
+| Path                            | Contents                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/routesConfig.jsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, payments, team), `/messages` |
+| `src/pages/`, `src/components/` | Screens and shared components                                                                                                                                                                                                                                                                    |
+| `src/api/`                      | One wrapper module per API area, all on the single client in `httpClient.ts`                                                                                                                                                                                                                     |
+| `src/hooks/`                    | Payment flows, merchant-page actions and drafts, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                |
+| `src/hooks/payment/`            | Purchase checkout composition, payment state, intent, scan and order-recording hooks; shared Solana/EVM contract                                                                                                                                                                                 |
+| `src/lib/checkout/`             | Pure checkout fingerprint and payment-attempt helpers                                                                                                                                                                                                                                            |
+| `src/lib/`                      | Payment, money, PDFs, scan IDs, native and MWA bridges, SEO text, rate limiting                                                                                                                                                                                                                  |
+| `src/redux/`                    | Cart, auth and wallet state (persisted)                                                                                                                                                                                                                                                          |
+| `worker/index.js`               | The Cloudflare Worker                                                                                                                                                                                                                                                                            |
+| `scripts/`                      | Sitemap, prerender, build checks, file-size and complexity ratchets                                                                                                                                                                                                                              |
+| `android/`                      | Capacitor project; release steps in [android/RELEASE.md](../android/RELEASE.md)                                                                                                                                                                                                                  |
+| `tests/e2e/`                    | Playwright: site smoke, checkout smoke, store editors, team workspace, tickets                                                                                                                                                                                                                   |
 
 #### Client architecture and refactor boundaries
 
@@ -1275,7 +1474,7 @@ presentation components. The purchase hook preserves its public return
 contract while payment intent creation, scan payment, and order recording are
 isolated under `src/hooks/payment/`. `src/lib/checkout/` holds the pure
 fingerprint and payment-attempt helpers. Solana and EVM hooks satisfy the same
-`PaymentFlow` interface in `src/hooks/payment/types.ts`; keep cart callers
+`PaymentFlow` interface in `src/hooks/payment/types.ts`; keep the cart callers
 independent of either implementation.
 
 `src/components/Cart/Cart.tsx` composes the drawer, checkout dialog, item and
@@ -1289,9 +1488,17 @@ actions, product drafts and submission, product-list actions, store-profile
 drafts and persistence, and messaging actions are isolated in focused hooks or
 helpers. Their view components receive values and callbacks. The navbar keeps
 effect ordering in `Navbar.jsx` while its scroll state and menu/action views
-are extracted. See the storefront's [architecture notes](docs/ARCHITECTURE.md)
-and [refactor plan](docs/REFACTOR-PLAN.md) for module ownership and the
-completed extraction inventory.
+are extracted. See [ARCHITECTURE.md](ARCHITECTURE.md) and
+[REFACTOR-PLAN.md](REFACTOR-PLAN.md) for module ownership, migration notes and
+the completed extraction inventory.
+
+The store map separates its query/state coordinator from toolbar, map canvas,
+directory and city helpers. Donation dialogs compose amount, delivery details
+and success views while `Donate.jsx` retains payment and consent orchestration.
+Profile's account/team views and dialogs are separate from route-owned account
+state; team rows and form/removal handlers are smaller modules. EVM checkout
+keeps its existing public types and progress-stage export while recovery and
+order recording live in `evmPaymentRecovery.ts`.
 
 `npm run check:file-size` and `npm run check:complexity` are shrink-only CI
 ratchets. They prevent the extracted modules from growing back into large,
@@ -1497,7 +1704,7 @@ the share sheet opens straight after the tap.
   state with no motion.
 
 The Orders tab lists donations as well as purchases; order lines go through
-`itemsSummaryOf` in `ordersListUtils.js`, which handles the donation line shape.
+`itemsSummaryOf` in `OrdersList.jsx`, which handles the donation line shape.
 
 #### Map, search and assistant
 
@@ -1653,18 +1860,6 @@ otherwise sits below the whole list (`#add-category`, `#add-sub-category`); an
 empty area shows as a short note, not a tall card. The cards keep their
 bottom border (the generic list rule used to remove it from the last row).
 
-The category editor now composes `CategoryEntityHeader`, an area-aware
-`CategoryEntityList`, `CategoryEntityItemRow` and `CategoryEntityComposer`.
-`useCategoryEntityDraft.ts` owns the add and image-edit drafts, area choice and
-idempotency key. Keep unfiled categories visible so merchants can move them into
-an area; successful creates alone clear the draft and rotate the key.
-
-The orders screen composes `OrdersListControls`, `OrdersTable` and
-`OrdersCollectionPanel` around the existing `useOrdersPageData` hook.
-`ordersListUtils.js` owns row summaries and collection-result presentation
-mapping. Collection responses still refresh the order query; keep pending and
-failure states visible when changing the panel.
-
 #### Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.
@@ -1695,6 +1890,11 @@ failure states visible when changing the panel.
 - **`String.replace` with built text** (SSR and prerender meta, the root div,
   critical CSS) always takes a replacer function. A `$&` or `$'` in a URL or
   store name would otherwise expand into the page.
+- **Server-rendered pages link their own CSS.** Route CSS lives in the lazy
+  page chunk, so without a `<link>` in the head the markup paints unstyled
+  until the chunk loads. A new lazy page route that is server-rendered must be
+  added to `PAGE_MODULES` in `scripts/route-styles.mjs`; the build fails if a
+  listed module is missing from the manifest.
 - **Private caches:** every account-scoped React Query key's first segment is
   listed in `src/lib/sessionCache.ts` `PRIVATE_KEYS`, or logout won't purge it.
 - **Responses:** errors from the Muse connector are `no-store` and a 429 carries
@@ -1894,7 +2094,7 @@ failure states visible when changing the panel.
 #### Configuration
 
 Build-time only. `.env.production` holds every production value (all public:
-API and IVANA URLs, mainnet mints, Solana RPC, Cloudinary preset, Sentry
+API and IVANA URLs, Solana cluster, mints and RPC (devnet today), Cloudinary preset, Sentry
 DSN) and is committed. A change needs a rebuild and redeploy. The Worker has
 no runtime secrets.
 
@@ -1926,6 +2126,69 @@ development machine: React Router data-router navigation and loaders build a
 `AbortSignal`, so tests supply route errors as `hydrationData` instead of
 running loaders.
 
+### Storefront (wrhseclient): Cinema
+
+_Source: `merchantwrhse/wrhseclient/docs/CINEMA.md`_
+
+### Cinema
+
+Cinema is a marketplace area at `/area/cinema`. One merchant storefront can offer screenings and concessions, with separate **Movies & screenings** and **Snacks & drinks** sections. Concessions are Food products; the existing Food/non-Food cart separation stays in force. Tickets and concessions never share a Cinema checkout, payment, order or QR entitlement.
+
+#### Merchant setup
+
+Choose Cinema in Store Setup → Areas. Choose Food as well to offer concessions. Saving these areas creates missing Screenings, Snacks and Drinks categories without automatically adding Food to the store.
+
+Create one Cinema product for each general-admission screening. Supply movie title, auditorium, venue address, IANA timezone, start/end instants, sales cutoff, admission window and capacity. Venue-local input is converted independently of the browser timezone; ambiguous/skipped daylight-saving times are rejected. Screening details and capacity are fixed after publication; price, photos and accepted currencies can be edited. Publish a new screening for another session.
+
+Cinema products use `admissionKind: CINEMA`, not Events sale stages. Existing Events continue using `eventStage`. One screening is allowed per Cinema ticket checkout. The attendee form collects name, email and phone without street-delivery fields; existing country/payment eligibility checks still apply.
+
+#### Capacity, payment and fulfilment
+
+The API owns a `CinemaScreening` ledger and durable `CinemaReservation` drafts. A row lock reserves capacity before the provider call. Capacity, held places and sold tickets have a database check constraint preventing overselling. The original draft and idempotency key survive lost provider responses.
+
+The shared verified order-creation path consumes the reservation, creates the order and issues individual ticket QRs in one transaction. Admission stock is not also decremented through normal product inventory. Ticket snapshots retain film, venue, auditorium, timezone and admission instants. Ticket-only orders have no collection QR; separate Food orders retain their collection QR.
+
+The reservation worker reconciles once at startup (to recover holds left from before a restart) and then only while holds exist: it sleeps until the earliest hold can next change (once its provider intent expires, 1 to 30 minutes; a hold with no intent yet is retried in 5), and a new hold wakes it. With nothing held it makes no database reads, because every read keeps Neon's compute awake. A missing Cinema table (migration not applied) stops it quietly rather than retrying on a timer. Closing a browser does not release a hold. Provider errors and unknown payment state keep it held. For Solana, IVANA's tenant-authenticated inventory-release endpoint waits for intent expiry, a post-expiry blockhash and registered attempts to expire at finalized height, and two reference-history checks without successful payments. It persists `inventory_released` as a terminal intent status. Cinema builds and verification require the inventory reference. EVM reservations release only on the existing engine's final expired verdict; underpaid intents retain their holds for payment resolution.
+
+The door must select the correct screening. The API enforces selection, the snapshot admission window, staff/tenant access, one-time admission and refunded-order guards. Admission and cancellation lock the same screening row. Same-scan retry behaviour remains; manual post-event admission is disabled for Cinema.
+
+#### Cancellation and refunds
+
+The merchant's screening edit screen contains a cancellation panel. Before the film starts and before any patrons have been admitted, cancellation stops new sales and admission, preserves paid orders and queues one cancellation notice per paid order through the durable email outbox. Existing held payments remain recoverable; a payment settling after cancellation is recorded and added to the refund list.
+
+The merchant sends refunds from their own wallet, then records the transaction reference in the cancellation panel. This is an owner-confirmed refund record, not an automated or independently verified transfer. Check the original receipt's paid currency and charges when refunding; the list's USDC figure is the order's net amount. Pending cancellation refunds and unresolved reservations block account deletion. Started/admitted screenings require support rather than ordinary cancellation.
+
+Multiple admission tiers sharing one capacity pool and multi-venue chain management are not in this general-admission release.
+
+#### Rollout
+
+1. Deploy IVANA's inventory-release endpoint and Cinema transaction-reference support first. Existing checkout types are unchanged.
+2. Apply API migration `20261014120000_cinema_screenings` and regenerate Prisma. The migration also upserts the Cinema area. Do not enable Cinema sales on an API instance with the old schema/client.
+3. Deploy the API and client. `CINEMA_SALES_ENABLED` defaults to disabled; set it to `true` only after private-store end-to-end payment/recovery/admission checks and real concurrent Postgres reservation testing.
+4. To stop new Cinema sales, disable the flag. Keep recovery, existing paid orders, admission and cancellation/refund records operational. Do not roll back by deleting the new data.
+
+Verification includes client/API/IVANA regression suites, hermetic browser tests for discovery, storefront separation, cart persistence and attendee fields, plus migration/constraint checks in an embedded PostgreSQL engine. No live migration, real payment or deployment is performed by those tests. Real multi-connection PostgreSQL and live payment-provider finality must be checked before enabling sales.
+
+For the real concurrency check, set `CINEMA_TEST_DATABASE_URL` to a local database whose name includes `cinema` and `test`, then run `node --import tsx scripts/test-cinema-capacity.ts` in wrhseapi. It creates and removes only its own isolated test schema and exercises simultaneous reservations for the final place using the actual Prisma transaction path. It refuses hosted/production database URLs.
+
+#### Reserved seating (client and API live)
+
+A screening can sell numbered seats instead of anonymous admissions. wrhseapi implements the contract below (migration `20261014160000_cinema_seating`); a screening without a seat map stays general admission. Every seeded demo screening is seated. The buyer's seat map shows for any screening that has one; `VITE_CINEMA_SEATING` only controls whether merchants can create a seated screening.
+
+- **Merchant setup.** With `VITE_CINEMA_SEATING=true`, the new-screening form offers **Reserved seating**: rows (A-Z, up to 26) and seats per row (up to 40). Capacity is rows x seats and is not typed. The grid is fixed after publication, like capacity.
+- **Screening shape.** `cinemaScreening.seating = { rows, seatsPerRow }` on create and read. `cinemaScreening.takenSeats` lists seats sold or held. Seat ids are `A1`..`Z40` (row letter, 1-based number).
+- **Buyer.** The product page shows the seat map (up to 10 seats per checkout). Add to cart stores `seatIds` and sets `quantity` to their count; picking again replaces the seats. Checkout sends `lineItems[].seatIds` on both the Solana and EVM intents.
+- **The API** holds the chosen seats under the same row lock and reservation as capacity, reject a taken or non-existent seat with 409 and a message, issue one ticket per seat, and return the seat on each ticket as `seat` (printed on the PDF ticket). The API stays the authority: a map that was fresh when it loaded can be stale at checkout.
+- **Not included yet.** Aisles, unavailable seats and accessible seating, scanner display of the seat, and showing `seat` on emails.
+
+#### Checkout recovery
+
+A Solana cinema checkout saves its original creation request and idempotency key in browser storage before calling the API. A timeout or lost response retries that same draft, including after reload; closing the dialog does not abandon held seats. A changed cart recovers only the original request and waits for confirmed inventory release before taking another hold. Storage that cannot preserve the draft blocks creation before any reservation is requested. Completed payments clear the saved draft.
+
+Definite seat/validation rejections before reservation let the buyer choose again with a new key. The API adds `details.inventoryReleased: true` to `CINEMA_ATTEMPT_CONFLICT` only for a reservation already released by its authoritative reconciliation path; uncertain or still-held drafts do not carry that verdict. Clients must not infer safe release from elapsed time, an outage or a missing response.
+
+EVM retries include the selected seats in immutable attempt terms. Older drafts remain recoverable only for their original snapshot seats. `underpaid` is held for refund and must never offer more wallet transfers; an operator-confirmed `refunded` intent is closed and its browser attempt can be cleared. Check provider status again immediately before the wallet sends, and never offer transfers after the quote expires. Cinema metadata and seat selections are preserved in EVM quote items and receipts.
+
 ### Admin (wrhseadmin): code spec
 
 _Source: `merchantwrhse/wrhseadmin/docs/CODE-SPEC.md`_
@@ -1952,7 +2215,10 @@ Every call goes to `wrhseapi` under `/api/admin`. Only accounts with `isAdmin`
 can complete the admin login (`/api/auth/admin/login` and
 `/admin/verify-login`). The API re-reads the role on every request, so
 revoking it takes effect at once. A staff account with the `AGENT` role can
-use live support only; every other screen needs `isAdmin`. Admin rights are
+use live support only, and one with the `EDITOR` role Advertising only; every
+other screen needs `isAdmin`. `SECTIONS` in `src/App.jsx` lists which roles
+open each section (nav, routes and the landing page all come from it). Roles
+are granted with `scripts/grant-role.ts <email> agent|editor|none` in the API. Admin rights are
 granted with database credentials (`scripts/grant-admin.ts` in the API), never
 through the UI.
 
@@ -2067,7 +2333,13 @@ network and database failures.
 
 Request JSON is capped at 1 MiB. Password hashes now use bcrypt cost 12.
 
-Rate limiting is process-local.
+Rate limits use process memory by default. Set `RATE_LIMIT_REDIS_URL` to a
+Redis-compatible connection URL (including Render Key Value's private URL) to
+share every limiter's counters across API instances. When configured, the API
+connects to Redis before listening and refuses to start if the connection
+fails; a runtime store failure fails the limited request closed. Use a
+dedicated Redis-compatible instance and network access restricted to the API.
+Without this setting, run one API instance because limits are process-local.
 
 Helmet HSTS is explicitly set to `max-age=15552000; includeSubDomains` (180
 days), only for HTTPS requests. That is the intended policy for the API's
@@ -2091,6 +2363,27 @@ actor IDs, a bounded request ID, action, and timestamp; it never stores email
 addresses, passwords, or tokens. The admin-only paginated
 `GET /admin/security-events` endpoint can filter by subject and action. Login
 events identify the account only after OTP verification succeeds.
+
+##### List-query bounds and API contract types
+
+Externally reachable list reads were reviewed for database query limits.
+Catalog endpoints use a shared 200-row maximum; stores, team workspaces,
+audits, messages, reviews, advertising submissions, admin queues, reward
+history, ticket history, newsletter pages, and operational queues have
+explicit page or batch limits. Newsletter CSV export reads sequential
+1,000-row batches. Areas are seeded reference data; advertising placement
+state is reduced to the latest row per fixed placement slot. Store analytics
+is aggregated across a date range: each source query is capped at 10,001
+rows, and the endpoint returns `413 ANALYTICS_RANGE_TOO_LARGE` when a dataset
+exceeds 10,000 rather than silently returning partial totals.
+
+OpenAPI includes typed success responses for public stores, team workspaces,
+and store analytics. Generated TypeScript definitions live in
+`docs/openapi.types.ts`; `npm run openapi:types:client` refreshes the checked-in
+consumer copy in `C:\merchantwrhse\wrhseclient\src\api\generated\wrhseApiTypes.ts`.
+The merchant client imports the shared workspace response type in
+`src/api/accountApi.ts`. Run `npm run openapi:types:client:check` after
+regenerating the API contract to detect a stale consumer copy.
 
 ---
 
@@ -2341,9 +2634,9 @@ funds never pass through an account WRHSE controls.
    the actual on-chain balance change for each leg, and only then is the
    order recorded and any tickets minted.
 
-The payment hook boundaries and checkout invariants are documented in the
-storefront's [architecture notes](docs/ARCHITECTURE.md) and the payments
-section of its [code specification](docs/CODE-SPEC.md).
+The payment hook boundaries and checkout invariants are documented in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the payments section of
+[`docs/CODE-SPEC.md`](docs/CODE-SPEC.md).
 
 Public stores pay a fixed 150 USDC annual fee through a separate payment
 intent. The merchant dashboard obtains that intent from wrhseapi, signs the
@@ -2427,22 +2720,22 @@ Browsing works with just wrhseapi; checkout needs all three.
 
 #### Scripts
 
-| Command                          | What it does                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                    | Vite dev server                                                              |
-| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                          |
-| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                  |
-| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)   |
-| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)   |
-| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)   |
-| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                      |
-| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                 |
-| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`     |
-| `npm run check:bundle`           | Fails if JS/CSS totals or the largest chunk exceed the limits                |
-| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted       |
-| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list |
-| `npm run serve`                  | Serve the production build through `server.js`                               |
-| `npm run cap:sync`               | Build and copy web assets into the Android project                           |
+| Command                          | What it does                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                    | Vite dev server                                                                                                             |
+| `npm test`                       | Vitest + Testing Library (`src/**/*.test.{js,jsx}`)                                                                         |
+| `npm run test:coverage`          | Tests with the coverage floors in `vite.config.js` enforced                                                                 |
+| `npm run test:e2e`               | Playwright browser tests (run `npm run test:e2e:install` once per machine)                                                  |
+| `npm run lint`                   | ESLint over `src` (React, hooks and jsx-a11y rules; zero warnings allowed)                                                  |
+| `npm run lint:styles`            | Fails on new hard-coded colors in SCSS (existing ones are in the baseline)                                                  |
+| `npm run typecheck`              | `tsc --noEmit` over the files listed in `tsconfig.json`                                                                     |
+| `npm run format`                 | Prettier over the whole repo (`format:check` to only report)                                                                |
+| `npm run build`                  | Client + SSR bundles, sitemap, and prerendered static pages into `dist/`                                                    |
+| `npm run check:bundle`           | Fails if JS total or its largest chunk, the main stylesheet (gzipped) or any route stylesheet (gzipped) exceed their limits |
+| `npm run check:security-headers` | Fails if `public/_headers` and the Worker/Express headers have drifted                                                      |
+| `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list                                                |
+| `npm run serve`                  | Serve the production build through `server.js`                                                                              |
+| `npm run cap:sync`               | Build and copy web assets into the Android project                                                                          |
 
 `npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
 bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests
@@ -2470,7 +2763,7 @@ does not install a browser runtime.
   served straight from `dist/`. Only the remaining dynamic routes, such as new
   products, `/verify/:code` and `/account/*`, reach the Worker. Config is in
   `wrangler.jsonc`.
-- **Build config:** `.env.production` holds the mainnet Solana values and live API endpoints used by production builds.
+- **Build config:** `.env.production` holds the Solana cluster values (devnet until a company exists; the mainnet values are kept as comments) and live API endpoints used by production builds.
   Every value in it is public, and its comments explain each one.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.
@@ -2497,6 +2790,7 @@ platform built on Solana. Express 5 + Prisma 7 on Postgres (Neon), deployed on R
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | The whole WRHSE stack: components, data ownership, payment and order flows, background jobs |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md)       | Deploys, rollback, database migrations and restore, incident runbooks, secret rotation      |
 | [docs/API-SPEC.md](docs/API-SPEC.md)           | This API's code: routes, middleware, conventions, idempotency, data model, tests            |
+| [docs/MERCHANT-MCP.md](docs/MERCHANT-MCP.md)   | The merchant AI-agent (MCP) endpoint: keys, permissions, tools, limits                      |
 | [HARDENING-ROLLOUT.md](HARDENING-ROLLOUT.md)   | Checkout security behavior and coordinated rollout procedures                               |
 | [SECURITY-HARDENING.md](SECURITY-HARDENING.md) | Security controls and account protections                                                   |
 
@@ -2510,7 +2804,7 @@ It sits between two other services:
 
 #### What it owns
 
-- **Catalog:** areas (Fashion, Merchandise, Accessories, Events), stores,
+- **Catalog:** areas (Fashion, Merchandise, Accessories, Beauty, Food, Events and Cinema), stores,
   categories, sub-categories and products, each scoped to one merchant tenant.
 - **Orders and stock:** checkout pricing, order recording, and stock
   decrements in the same transaction.
@@ -2646,7 +2940,7 @@ Flat, no `src/`:
 
 - `app.ts`: Express entrypoint, route mounting, and the helmet, CORS and
   rate-limit setup
-- `prisma/schema.prisma`: 38 models; see
+- `prisma/schema.prisma`: 47 models; see
   [docs/API-SPEC.md](docs/API-SPEC.md#data-model) for them by area
 - `lib/`: business logic, kept out of controllers so it can be unit-tested
   (checkout pricing, payment verification, stock, tickets, scan replay,

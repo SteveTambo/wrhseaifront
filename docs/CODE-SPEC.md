@@ -688,7 +688,7 @@ bottom border (the generic list rule used to remove it from the last row).
 ## Configuration
 
 Build-time only. `.env.production` holds every production value (all public:
-API and IVANA URLs, mainnet mints, Solana RPC, Cloudinary preset, Sentry
+API and IVANA URLs, Solana cluster, mints and RPC (devnet today), Cloudinary preset, Sentry
 DSN) and is committed. A change needs a rebuild and redeploy. The Worker has
 no runtime secrets.
 

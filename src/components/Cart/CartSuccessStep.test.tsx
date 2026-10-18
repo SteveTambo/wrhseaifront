@@ -1,10 +1,39 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import CartSuccessStep from "./CartSuccessStep";
+import type { CompletedOrder } from "../../hooks/payment/types";
 
-const baseProps = {
+type Props = React.ComponentProps<typeof CartSuccessStep>;
+type Order = CompletedOrder;
+type OrderItem = Order["items"][number];
+
+const item = (title: string, eventStage: string | null): OrderItem => ({
+  productId: title,
+  title,
+  eventStage,
+  quantity: 1,
+  unitPriceUsdc: 10,
+});
+
+const order = (overrides: Partial<Order> = {}): Order => ({
+  intentId: "intent-1",
+  checkoutToken: "token-1",
+  orderId: "order-1",
+  date: new Date("2026-09-20T10:00:00Z"),
+  paymentMethod: "USDC",
+  txSignature: "sig-123",
+  walletAddress: "wallet-1",
+  customer: { email: "buyer@example.com" },
+  items: [],
+  totals: { subtotal: 0, vat: 0, fee: 0, total: 0 },
+  ...overrides,
+});
+
+const baseProps: Props = {
+  orderRecordFailed: false,
+  ticketPdfFailed: false,
+  completedOrder: null,
   recordingOrder: false,
   mustDownloadFirst: false,
   handleClose: vi.fn(),
@@ -23,7 +52,7 @@ describe("CartSuccessStep when saving the order fails", () => {
       <CartSuccessStep
         {...baseProps}
         orderRecordFailed
-        completedOrder={{ items: [{ title: "Pass", eventStage: "advance" }] }}
+        completedOrder={order({ items: [item("Pass", "advance")] })}
       />,
     );
 
@@ -43,7 +72,7 @@ describe("CartSuccessStep when saving the order fails", () => {
       <CartSuccessStep
         {...baseProps}
         orderRecordFailed
-        completedOrder={{ items: [{ title: "Hoodie", eventStage: null }] }}
+        completedOrder={order({ items: [item("Hoodie", null)] })}
       />,
     );
 
@@ -58,10 +87,10 @@ describe("CartSuccessStep when the ticket PDF can't be built", () => {
         {...baseProps}
         hasTickets
         ticketPdfFailed
-        completedOrder={{
-          items: [{ title: "Pass", eventStage: "advance" }],
+        completedOrder={order({
+          items: [item("Pass", "advance")],
           tickets: [{ code: "c1" }],
-        }}
+        })}
       />,
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -72,12 +101,11 @@ describe("CartSuccessStep when the ticket PDF can't be built", () => {
 });
 
 describe("CartSuccessStep summary and actions", () => {
-  const paidOrder = {
-    paymentMethod: "USDC",
+  const paidOrder = order({
     totals: { subtotal: 25, vat: 4, fee: 0.4, total: 29.4 },
-    items: [{ title: "Hoodie", eventStage: null }],
+    items: [item("Hoodie", null)],
     tickets: [],
-  };
+  });
 
   it("shows the amount paid and a shortened Solscan link", () => {
     render(
@@ -115,7 +143,7 @@ describe("CartSuccessStep summary and actions", () => {
         hasProducts={false}
         completedOrder={{
           ...paidOrder,
-          items: [{ title: "Pass", eventStage: "advance" }],
+          items: [item("Pass", "advance")],
           tickets: [{ code: "a" }, { code: "b" }],
         }}
       />,
@@ -135,7 +163,7 @@ describe("CartSuccessStep while the order is being saved", () => {
       <CartSuccessStep
         {...baseProps}
         recordingOrder
-        completedOrder={{ items: [{ title: "Pass", eventStage: "advance" }] }}
+        completedOrder={order({ items: [item("Pass", "advance")] })}
       />,
     );
 
@@ -147,7 +175,7 @@ describe("CartSuccessStep while the order is being saved", () => {
   });
 
   it("drops the indicator once saving finishes", () => {
-    render(<CartSuccessStep {...baseProps} completedOrder={{ items: [] }} />);
+    render(<CartSuccessStep {...baseProps} completedOrder={order()} />);
 
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });

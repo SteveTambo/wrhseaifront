@@ -94,20 +94,21 @@ function SharedAgentSetup() {
         </div>
         <div className="merchantDocsAgentPermissionNote">
           <strong>Choose only the access you need.</strong> Read store data
-          includes your areas, categories, products, drafts, orders, tickets,
-          buyer messages, and store profile. It also lets agents browse approved
-          public stores and their live products; private stores, drafts, and
-          archived products are excluded from those public results. Create and
-          edit listings lets the agent create or update drafts, edit published
-          product descriptions, images, prices, stock, payment methods and
-          categories, and archive or restore products. Published titles, event
-          details and screening capacity stay locked. Manage categories covers
-          category and sub-category setup, images and links, plus category
-          deletion. Deleting a category archives its active products; upcoming
-          events and screenings block deletion. Edit store profile covers
-          supported profile changes and buyer replies. Publish drafts is
-          separate and lets the agent publish validated product or event drafts.
-          Image fields can use an image URL, or the agent can call{" "}
+          includes your areas, categories, products, drafts and store profile,
+          and lets agents browse approved public stores and their live products;
+          private stores, drafts, and archived products are excluded from those
+          public results. Buyer information is separate: Read orders and
+          tickets, Read buyer messages and Reply to buyers each need their own
+          permission. Create and edit listings lets the agent create or update
+          drafts, edit published product descriptions, images, prices, stock,
+          payment methods and categories, and archive or restore products.
+          Published titles, event details and screening capacity stay locked.
+          Manage categories covers category and sub-category setup, images and
+          links, plus category deletion. Deleting a category archives its active
+          products; upcoming events and screenings block deletion. Edit store
+          profile covers supported profile changes. Publish drafts is separate
+          and lets the agent publish validated product or event drafts. Image
+          fields can use an image URL, or the agent can call{" "}
           <code>upload_image</code> with the image's raw base64 data and MIME
           type (up to 5 MB). Product images use Create and edit listings;
           category images use Manage categories; store logos and banners use

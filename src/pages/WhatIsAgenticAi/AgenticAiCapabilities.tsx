@@ -4,7 +4,7 @@ const CAPABILITIES = [
   {
     number: "01",
     title: "Read your store data",
-    body: "With Read store data, an agent can look up your store's areas, categories, listings, orders, tickets and buyer messages, and browse approved public WRHSE storefronts, their profiles, categories and active products using list_public_stores, get_public_storefront and list_public_products. Public browsing excludes private stores, drafts, archived listings and owner account emails. Private merchant records stay limited to the store attached to that key; buyer profile email fields, order collection codes, ticket admission codes and scanner replay tokens are withheld.",
+    body: "With Read store data, an agent can look up your store's areas, categories, listings, drafts and profile, and browse approved public WRHSE storefronts, their profiles, categories and active products using list_public_stores, get_public_storefront and list_public_products. Public browsing excludes private stores, drafts, archived listings and owner account emails. It carries no buyer information: that sits behind its own permissions, and private merchant records stay limited to the store attached to that key.",
     tag: "catalog:read",
   },
   {
@@ -28,8 +28,14 @@ const CAPABILITIES = [
   {
     number: "05",
     title: "Update your store and answer buyers",
-    body: "Edit store profile lets an agent update supported store profile fields and images, and reply to buyer messages. It does not let an agent change public listing status or handle store publication payments.",
+    body: "Edit store profile lets an agent update supported store profile fields and images. It does not let an agent change public listing status or handle store publication payments, or message buyers.",
     tag: "store:write",
+  },
+  {
+    number: "06",
+    title: "Buyer data is its own choice",
+    body: "Orders and tickets include each buyer's name, contact and delivery details, so reading them needs Read orders and tickets. Private buyer conversations need Read buyer messages, and sending a message as your store needs Reply to buyers. Collection codes, ticket admission codes and buyer email addresses are never returned. Leave all three off for an agent that only works on your catalog.",
+    tag: "orders:read",
   },
 ];
 

@@ -59,17 +59,26 @@ describe("MerchantAgentAccessTab", () => {
     expect(publishPermission).toBeDisabled();
   });
 
-  it("explains that read access includes private and public storefront data", async () => {
+  it("keeps buyer data out of the read permission and offers it separately, off by default", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
-    expect(await screen.findByLabelText(/Read store data/)).toBeInTheDocument();
+    const read = await screen.findByLabelText(/Read store data/);
+    expect(read).toBeChecked();
     expect(
-      screen.getByText(/orders, tickets, and buyer messages/i),
+      screen.getByText(/No buyer information: orders, tickets and messages/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
+    for (const label of [
+      /Read orders and tickets/,
+      /Read buyer messages/,
+      /Reply to buyers/,
+    ]) {
+      expect(screen.getByLabelText(label)).not.toBeChecked();
+    }
+    expect(screen.getByLabelText(/Edit store profile/)).not.toBeChecked();
   });
 
   it("describes draft, published listing, and archive capabilities", async () => {

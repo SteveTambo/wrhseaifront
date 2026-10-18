@@ -5,7 +5,10 @@ export type MerchantAgentScope =
   | "catalog:write"
   | "catalog:publish"
   | "catalog:manage"
-  | "store:write";
+  | "store:write"
+  | "orders:read"
+  | "messages:read"
+  | "messages:write";
 
 export interface MerchantAgentKey {
   id: string;

@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { jsPDF } from "jspdf";
 import { savePdf } from "./savePdf";
 
 const writeFile = vi.hoisted(() =>
@@ -17,7 +17,7 @@ vi.mock("@capacitor/share", () => ({ Share: { share: nativeShare } }));
 // a black screen and the buyer's only copy of their tickets is lost.
 
 const fakeDoc = () => ({
-  output: vi.fn((kind) =>
+  output: vi.fn((kind: "datauristring" | "blob") =>
     kind === "datauristring"
       ? "data:application/pdf;filename=x.pdf;base64,JVBERi0="
       : new Blob(["%PDF-1.3"], { type: "application/pdf" }),
@@ -25,7 +25,15 @@ const fakeDoc = () => ({
   save: vi.fn(),
 });
 
-function stubShare({ canShare = true, share = vi.fn(async () => {}) } = {}) {
+function stubShare({
+  canShare = true,
+  share = vi.fn(async (_data: { files?: File[]; title?: string }) => {}),
+}: {
+  canShare?: boolean;
+  share?: ReturnType<
+    typeof vi.fn<(data: { files?: File[]; title?: string }) => Promise<void>>
+  >;
+} = {}) {
   Object.defineProperty(navigator, "canShare", {
     configurable: true,
     value: vi.fn(() => canShare),
@@ -37,11 +45,13 @@ function stubShare({ canShare = true, share = vi.fn(async () => {}) } = {}) {
   return share;
 }
 
-const domError = (name) => Object.assign(new Error(name), { name });
+const domError = (name: string) => Object.assign(new Error(name), { name });
+
+const asPdf = (doc: ReturnType<typeof fakeDoc>) => doc as unknown as jsPDF;
 
 afterEach(() => {
-  delete navigator.canShare;
-  delete navigator.share;
+  Reflect.deleteProperty(navigator, "canShare");
+  Reflect.deleteProperty(navigator, "share");
 });
 
 describe("savePdf", () => {
@@ -49,9 +59,9 @@ describe("savePdf", () => {
     const share = stubShare();
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: false })).toBe(
-      "saved",
-    );
+    expect(
+      await savePdf(asPdf(doc), "wrhse-tickets-1.pdf", { mobile: false }),
+    ).toBe("saved");
     expect(doc.save).toHaveBeenCalledWith("wrhse-tickets-1.pdf");
     expect(share).not.toHaveBeenCalled();
   });
@@ -60,14 +70,16 @@ describe("savePdf", () => {
     const share = stubShare();
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "wrhse-tickets-1.pdf", { mobile: true })).toBe(
-      "shared",
-    );
+    expect(
+      await savePdf(asPdf(doc), "wrhse-tickets-1.pdf", { mobile: true }),
+    ).toBe("shared");
     expect(doc.save).not.toHaveBeenCalled();
-    const [{ files }] = share.mock.calls[0];
-    expect(files).toHaveLength(1);
-    expect(files[0].name).toBe("wrhse-tickets-1.pdf");
-    expect(files[0].type).toBe("application/pdf");
+    const firstCall = share.mock.calls[0]?.[0];
+    expect(firstCall).toBeDefined();
+    expect(firstCall?.files).toHaveLength(1);
+    const file = firstCall?.files?.[0];
+    expect(file?.name).toBe("wrhse-tickets-1.pdf");
+    expect(file?.type).toBe("application/pdf");
   });
 
   it("reports a closed share sheet as cancelled, so the buyer isn't let off the screen", async () => {
@@ -76,7 +88,9 @@ describe("savePdf", () => {
     });
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("cancelled");
+    expect(await savePdf(asPdf(doc), "t.pdf", { mobile: true })).toBe(
+      "cancelled",
+    );
     expect(doc.save).not.toHaveBeenCalled();
   });
 
@@ -86,7 +100,7 @@ describe("savePdf", () => {
     });
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("retry");
+    expect(await savePdf(asPdf(doc), "t.pdf", { mobile: true })).toBe("retry");
     // Not the black-screen download as a fallback.
     expect(doc.save).not.toHaveBeenCalled();
   });
@@ -95,23 +109,23 @@ describe("savePdf", () => {
     stubShare({ canShare: false });
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("saved");
+    expect(await savePdf(asPdf(doc), "t.pdf", { mobile: true })).toBe("saved");
     expect(doc.save).toHaveBeenCalledWith("t.pdf");
   });
 
   it("falls back to a download on a phone with no share API at all", async () => {
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "t.pdf", { mobile: true })).toBe("saved");
+    expect(await savePdf(asPdf(doc), "t.pdf", { mobile: true })).toBe("saved");
     expect(doc.save).toHaveBeenCalledWith("t.pdf");
   });
 
   it("writes the PDF to the cache and shares it from the Android app", async () => {
     const doc = fakeDoc();
 
-    expect(await savePdf(doc, "wrhse-receipt-1.pdf", { native: true })).toBe(
-      "shared",
-    );
+    expect(
+      await savePdf(asPdf(doc), "wrhse-receipt-1.pdf", { native: true }),
+    ).toBe("shared");
     expect(writeFile).toHaveBeenCalledWith({
       path: "wrhse-receipt-1.pdf",
       data: "JVBERi0=",
@@ -128,7 +142,7 @@ describe("savePdf", () => {
     nativeShare.mockRejectedValueOnce(new Error("Share canceled"));
 
     expect(
-      await savePdf(fakeDoc(), "wrhse-receipt-1.pdf", { native: true }),
+      await savePdf(asPdf(fakeDoc()), "wrhse-receipt-1.pdf", { native: true }),
     ).toBe("cancelled");
   });
 });

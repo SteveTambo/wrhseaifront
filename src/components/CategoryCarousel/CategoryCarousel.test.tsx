@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -80,15 +79,14 @@ describe("CategoryCarousel", () => {
       />,
     );
 
-    const beadsImage = screen
-      .getByRole("button", { name: "Beaded Necklaces" })
-      .querySelector("img");
-    const braceletsImage = screen
-      .getByRole("button", { name: "Bracelets" })
-      .querySelector("img");
-    const earringsImage = screen
-      .getByRole("button", { name: "Earrings" })
-      .querySelector("img");
+    const tileImage = (name: string) => {
+      const image = screen.getByRole("button", { name }).querySelector("img");
+      if (!image) throw new Error(`No image in the "${name}" tile`);
+      return image;
+    };
+    const beadsImage = tileImage("Beaded Necklaces");
+    const braceletsImage = tileImage("Bracelets");
+    const earringsImage = tileImage("Earrings");
 
     expect(beadsImage.getAttribute("src")).toMatch(
       /^\/img\/category-muse-0[1-6]\.webp$/,

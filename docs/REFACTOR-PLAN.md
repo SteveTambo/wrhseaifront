@@ -684,9 +684,14 @@ and analytics API tests now use strict TypeScript. All seven cases pass;
 typecheck and suppression validation pass, with 50 test-only entries
 remaining.
 
+Workstream 5 progress (Oct 18, continued): shared HTTP client tests now use
+Axios adapter/error contracts for the `makeRequest` and `writeClient` aliases,
+session expiry, and GET-only retry behavior. All five cases pass; typecheck and
+suppression validation pass, with 49 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 50 test-only suppressions tracked in
+- Workstream 5: convert the 49 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

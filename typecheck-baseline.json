@@ -1,5 +1,4 @@
 {
-  "src/api/httpClient.test.js": 1,
   "src/components/Cart/Cart.consent.test.jsx": 1,
   "src/components/Cart/CartSuccessStep.test.jsx": 1,
   "src/components/CategoryCarousel/CategoryCarousel.test.jsx": 1,

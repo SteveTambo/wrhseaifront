@@ -4,7 +4,7 @@ import Skeleton from "react-loading-skeleton";
 import Donate from "../../components/Donate/Donate";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 
-/** @typedef {{id?: string|number, name?: string, bannerUrl?: string, logoUrl?: string, description?: string, acceptsDonations?: boolean, donationReason?: string}} StoreBannerData */
+/** @typedef {{id?: string|number, name?: string, bannerUrl?: string|null, logoUrl?: string|null, description?: string|null, acceptsDonations?: boolean, donationReason?: string|null}} StoreBannerData */
 
 /** @param {{store?: StoreBannerData|null, canReport: boolean, onMessage: () => void, onReport: () => void}} props */
 export default function StoreBanner({ store, canReport, onMessage, onReport }) {

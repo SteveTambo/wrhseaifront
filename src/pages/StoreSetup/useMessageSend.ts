@@ -38,7 +38,7 @@ export default function useMessageSend(options: MessageActionOptions) {
             : item,
         ),
       );
-      if (options.draftsRef.current.get(conversationId) === text) {
+      if (options.draftsRef.current.get(conversationId) === draft) {
         options.draftsRef.current.delete(conversationId);
         if (options.selectedIdRef.current === conversationId)
           options.setDraft("");

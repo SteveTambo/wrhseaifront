@@ -211,6 +211,37 @@ describe("Messages", () => {
   });
 });
 
+describe("Messages sending", () => {
+  it("clears the composer after sending an unchanged draft with surrounding spaces", async () => {
+    mocks.sendMerchantMessage.mockResolvedValue({
+      id: "message-2",
+      senderId: "merchant-1",
+      text: "Thanks for your order",
+      createdAt: "2025-01-02T10:30:00.000Z",
+    });
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/account/store/messages"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const composer = await screen.findByRole("textbox", { name: "Message" });
+    fireEvent.change(composer, {
+      target: { value: "  Thanks for your order  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+
+    await waitFor(() => expect(composer).toHaveValue(""));
+    expect(mocks.sendMerchantMessage).toHaveBeenCalledWith(
+      "conversation-1",
+      "Thanks for your order",
+      expect.any(String),
+    );
+  });
+});
+
 describe("Messages URL retries", () => {
   it("retries opening a URL conversation after a failed request", async () => {
     mocks.fetchMerchantConversation.mockRejectedValueOnce(new Error("Offline"));

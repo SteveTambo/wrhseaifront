@@ -86,6 +86,25 @@ const FeaturedProductsContent = ({
   return <FeaturedProductCards items={data} />;
 };
 
+const BrowseLinkGlyph = () => (
+  <>
+    <span className="featuredBrowseDesktopGlyph" aria-hidden="true">
+      ↗
+    </span>
+    <svg
+      className="featuredBrowseMobileGlyph"
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5.5 25.5c2.1-6.1 5.6-10.4 12.1-12.4" />
+      <path d="M15 6.5h10v10M25 6.5 13.8 17.7" />
+      <path d="m7 7.2.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" />
+      <circle cx="5.5" cy="25.5" r="1.7" />
+    </svg>
+  </>
+);
+
 // A homepage product row as a swipeable carousel. `query` goes straight
 // to /products (e.g. { type: "featured" } or { eventStage: "any" }).
 //
@@ -209,8 +228,7 @@ const FeaturedProducts = ({
         <p>{description}</p>
         {browseHref && (
           <Link className="featuredBrowse" to={browseHref} viewTransition>
-            {browseLabel || `Explore ${title}`}{" "}
-            <span aria-hidden="true">↗</span>
+            {browseLabel || `Explore ${title}`} <BrowseLinkGlyph />
           </Link>
         )}
         {scrollable && (

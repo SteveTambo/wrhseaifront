@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import * as reactQuery from "@tanstack/react-query";
 import type { UseQueryOptions } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import FeaturedProducts from "./FeaturedProducts";
 
 type QueryOptions = UseQueryOptions<
@@ -77,6 +78,40 @@ describe("FeaturedProducts specialty placeholders", () => {
       expect(screen.getAllByText("SOON")).toHaveLength(4);
     },
   );
+});
+
+describe("FeaturedProducts browse links", () => {
+  it("provides a custom mobile glyph on every browse link", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+
+    render(
+      <MemoryRouter>
+        <FeaturedProducts
+          title="Beauty"
+          description="Beauty picks"
+          query={{ areaSlug: "beauty" }}
+          browseHref="/area/beauty"
+          browseLabel="Explore Beauty"
+          className="featuredProducts--spotlight featuredProducts--beauty"
+        />
+      </MemoryRouter>,
+    );
+
+    const browseLink = screen.getByRole("link", { name: /Explore Beauty/ });
+    expect(browseLink).toHaveAttribute("href", "/area/beauty");
+    expect(
+      browseLink.querySelector(".featuredBrowseMobileGlyph path"),
+    ).toBeTruthy();
+    expect(
+      browseLink.querySelector(".featuredBrowseDesktopGlyph"),
+    ).toHaveTextContent("↗");
+  });
 });
 
 describe("FeaturedProducts country", () => {

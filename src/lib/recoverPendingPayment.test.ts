@@ -23,14 +23,15 @@ function connection() {
   return { ...methods, conn: methods as unknown as Connection };
 }
 
-const pending = (
+const save = (
   fields: Partial<PendingPayment> &
     Pick<PendingPayment, "intentId" | "signature">,
-): PendingPayment => ({
-  walletAddress: "wallet-1",
-  paymentMethod: "USDC",
-  ...fields,
-});
+) =>
+  savePendingPayment("checkout", {
+    walletAddress: "wallet-1",
+    paymentMethod: "USDC",
+    ...fields,
+  });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -41,14 +42,11 @@ beforeEach(() => {
 
 describe("recoverPendingPayment", () => {
   it("keeps a missing signature pending while its blockhash can still land", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-        lastValidBlockHeight: 250,
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+      lastValidBlockHeight: 250,
+    });
     const rpc = connection();
 
     expect(await recoverPendingPayment("checkout", rpc.conn)).toBe("pending");
@@ -57,14 +55,11 @@ describe("recoverPendingPayment", () => {
   });
 
   it("releases an expired signature only after both RPC and service rechecks", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-        lastValidBlockHeight: 100,
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+      lastValidBlockHeight: 100,
+    });
     const rpc = connection();
 
     expect(await recoverPendingPayment("checkout", rpc.conn)).toBe("expired");
@@ -76,14 +71,11 @@ describe("recoverPendingPayment", () => {
   });
 
   it("does not release a signature when transaction history finds it", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-        lastValidBlockHeight: 100,
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+      lastValidBlockHeight: 100,
+    });
     const rpc = connection();
     rpc.getTransaction.mockResolvedValue({ slot: 1 });
 
@@ -93,13 +85,10 @@ describe("recoverPendingPayment", () => {
 
   it("releases a legacy pending entry after a wide expiry margin", async () => {
     const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+    });
     now.mockReturnValue(1_300_001);
 
     expect(await recoverPendingPayment("checkout", connection().conn)).toBe(
@@ -109,14 +98,11 @@ describe("recoverPendingPayment", () => {
   });
 
   it("checks the chain before releasing an intent hidden after service expiry", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "expired-intent",
-        signature: "sig-1",
-        lastValidBlockHeight: 100,
-      }),
-    );
+    save({
+      intentId: "expired-intent",
+      signature: "sig-1",
+      lastValidBlockHeight: 100,
+    });
     mocks.get.mockRejectedValue({ response: { status: 404 } });
     const rpc = connection();
 
@@ -126,13 +112,10 @@ describe("recoverPendingPayment", () => {
   });
 
   it("recognizes completion before allowing another payment", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+    });
     mocks.get.mockResolvedValue({ data: { status: "completed" } });
     const rpc = connection();
 
@@ -142,15 +125,12 @@ describe("recoverPendingPayment", () => {
   });
 
   it("verifies a confirmed signature before clearing it", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-        walletAddress: "wallet-1",
-        paymentMethod: "HBX",
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "HBX",
+    });
     const rpc = connection();
     rpc.getSignatureStatuses.mockResolvedValue({
       value: [{ confirmationStatus: "confirmed", err: null }],
@@ -168,15 +148,12 @@ describe("recoverPendingPayment", () => {
   });
 
   it("re-verifies a confirmed signature when the intent is expired", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "expired-intent",
-        signature: "sig-1",
-        walletAddress: "wallet-1",
-        paymentMethod: "HBX",
-      }),
-    );
+    save({
+      intentId: "expired-intent",
+      signature: "sig-1",
+      walletAddress: "wallet-1",
+      paymentMethod: "HBX",
+    });
     mocks.get.mockResolvedValue({ data: { status: "expired" } });
     const rpc = connection();
     rpc.getSignatureStatuses.mockResolvedValue({
@@ -195,14 +172,11 @@ describe("recoverPendingPayment", () => {
   });
 
   it("keeps the attempt protected if a required lookup fails", async () => {
-    savePendingPayment(
-      "checkout",
-      pending({
-        intentId: "intent-1",
-        signature: "sig-1",
-        lastValidBlockHeight: 100,
-      }),
-    );
+    save({
+      intentId: "intent-1",
+      signature: "sig-1",
+      lastValidBlockHeight: 100,
+    });
     const rpc = connection();
     rpc.getTransaction.mockRejectedValue(new Error("RPC unavailable"));
 

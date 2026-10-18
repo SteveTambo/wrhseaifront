@@ -285,10 +285,10 @@ function ProductPhotoSkillSection() {
         </Reveal>
         <Reveal className="wiwLead" delay={160}>
           <p>
-            The WRHSE Product Photo Styler is a reusable skill for Codex and
-            Claude Code. It guides an image-capable agent to clean up a photo,
-            remove a distracting background, or create an illustrated product
-            card using WRHSE artwork as visual references.
+            The WRHSE Product Photo Styler is currently a Codex-only skill. It
+            guides Codex to clean up a photo, remove a distracting background,
+            or create an illustrated product card using WRHSE artwork as visual
+            references.
           </p>
         </Reveal>
       </div>
@@ -362,10 +362,11 @@ function ProductPhotoSkillSection() {
 
       <Reveal className="wiwNote waiPhotoSkillNote" delay={280}>
         <p>
-          This creative skill is separate from the WRHSE MCP connection above:
-          it uses the image tools in your connected agent and does not require
-          catalog permissions to generate a preview. For setup details and
-          supported install options, see the{" "}
+          This skill currently works only in Codex because it depends on Codex’s
+          image-generation tool. Connecting Claude Code, GitHub Copilot,
+          Antigravity, or another client to WRHSE MCP does not give it access to
+          this photo skill. Image previews are separate from WRHSE MCP and do
+          not require catalog permissions. For Codex setup details, see the{" "}
           <a
             href="https://github.com/SteveTambo/wrhseimageskill#readme"
             target="_blank"

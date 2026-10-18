@@ -31,7 +31,10 @@ as a replacement for the existing behavior and accessibility tests.
 Browser routes load page modules on demand; the eager SSR route table lives in
 `src/serverRoutesConfig.jsx` and must stay out of the client route graph. The
 explainers also stay route-split: do not add a shared manual chunk that
-preloads their code or styles on unrelated pages. The first area category
+preloads their code or styles on unrelated pages. The same applies to
+`@mui/material`: it has no manual chunk, because one made every route download
+every MUI component any route uses (351 KB). Keep `vite.config.js`
+`manualChunks` to React, Solana, Sentry and the polyfills. The first area category
 artwork and store logo are eager, while later carousel and shelf images remain
 lazy; the product hero is eager, high-priority, and responsive. The latest
 matched local run reduced page-load script transfer by about 23–27 KiB per

@@ -1,0 +1,170 @@
+# Lighthouse performance plan
+
+Written 2026-10-18 from the 28-audit local run (`npm run lighthouse:ci`, simulated
+throttling). Live dashboard: https://claude.ai/artifact/4VxhBfhR4zAVgGkSiCzCTS
+
+## Findings that drive the plan
+
+| Finding                                         | Evidence                                                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First Contentful Paint is slow on every route   | 3.0–3.9 s on all 28 audits, median 3.2 s, even on `/terms` and `/eula`                                                                                                 |
+| Shared JavaScript is oversized                  | Lighthouse flags 164–177 KiB unused on every route: `vendor-mui` 108 KiB (79 unused), `index` 131 KiB (60 unused), `vendor-react` 76 KiB (34 unused) on the store page |
+| LCP over 4 s on 18 of 28 audits                 | Worst: store 6.0 s, home 5.9 s mobile, cinema 5.5 s, product 4.8 s                                                                                                     |
+| Home is the weakest content page                | Desktop 36, mobile 63, 540 ms blocking time                                                                                                                            |
+| Product and What-is-IVANA block the main thread | 333–414 ms total blocking time                                                                                                                                         |
+| Privacy and store desktop blocking spikes       | 2.8 s and 1.6 s versus 0.1–0.8 s in earlier runs; probably noise                                                                                                       |
+
+Accessibility (0.96–1.00), best practices (0.96–1.00), SEO (1.00) and CLS (at
+most 0.055) are already fine. Observed LCP in the same run was 0.3–1.9 s, so
+these are modeled numbers: rank work by them, do not read them as user timings.
+
+## Constraints
+
+- The hackathon freeze applies: only changes that improve and cannot break the
+  current payment, hydration or merchant flows. Every step below is
+  independently revertible and ships alone.
+- Keep the SSR route table out of the client graph and keep the explainers
+  route-split (ARCHITECTURE.md). No shared manual chunk that preloads their
+  code or styles on unrelated pages.
+- Performance and LCP stay warnings. Do not move budgets until production-like
+  network runs exist.
+- Neon budget: nothing here adds polling or API calls.
+
+## Method for every step
+
+1. Build, then record chunk sizes (`npm run build:client`, `npm run check:bundle`).
+2. Run `npm run lighthouse:ci` and compare FCP, LCP, TBT and unused JS against
+   the table above. Run twice; discard a step's gain if it is inside the
+   run-to-run spread (about ±5 points).
+3. `npm run lint`, `typecheck`, `npm test`, `check:bundle`.
+4. Commit and push to `main` one step at a time; confirm on the live site.
+
+## Phase 0: Measure what is in the shared chunks (no behavior change)
+
+Goal: replace the guesses with a list.
+
+- Add a one-off bundle report (for example `rollup-plugin-visualizer`, run only
+  with an env flag, not in CI or the deploy build) and list the modules in
+  `index`, `vendor-mui` and `vendor-react` that every route loads.
+- Record what the first paint actually waits on for `/login` (the lightest
+  page): render-blocking requests, chunk waterfall and the stylesheet chain
+  from the Lighthouse report.
+- Output: a table of module, size and the route that really needs it. Do not
+  start Phase 1 without it.
+
+## Phase 1: Shrink the shared JavaScript (highest value, all 14 routes)
+
+1. **MUI imports.** 67 files import from the `@mui/material` barrel and 114
+   files touch MUI. Switch to path imports (`@mui/material/Button`, as three
+   files already do) in the shell and the routes every visitor loads first:
+   `main.tsx` (theme provider), navbar, footer, cart drawer, toast. Re-measure
+   `vendor-mui` after each batch. The 79 KiB unused in that chunk is the target.
+2. **Stop shipping MUI on pages that barely use it.** For routes where MUI is
+   one or two components (auth, legal, contact), replace those components with
+   the project's own markup only if the visual output is identical; otherwise
+   leave them.
+3. **Entry chunk.** Move anything in `main.tsx` that is not needed for first
+   render behind a dynamic import or `requestIdleCallback`: error tracking
+   already is; check `restoreHandedOffCart`, native setup and the session-expiry
+   wiring for work that can wait until after paint.
+4. **React vendor chunk.** 34 KiB unused is mostly react-router features. Confirm
+   nothing in `routesConfig.tsx` pulls the data-router extras it does not use
+   before changing anything.
+
+Expected effect: lower FCP on every route and a smaller TBT. Success is median
+FCP under 2.6 s and unused JavaScript under 120 KiB per route.
+
+## Phase 2: Home page
+
+- Desktop score 36, mobile 63, LCP 5.5–5.9 s, 540 ms blocking.
+- `main.tsx` already prefetches the advertising carousel on `/`. Check that the
+  slider's first image is the LCP element, is eager and high priority, and has a
+  responsive `srcset` (the same treatment the product hero got).
+- Defer below-the-fold sections (featured product shelves, area tiles, contact)
+  until they are near the viewport, and make sure the placeholder reserves their
+  height so CLS stays at 0.
+- Success: desktop at least 55, mobile at least 75, LCP under 4 s.
+
+## Phase 3: Store and product LCP
+
+- Store LCP is a category image on mobile and a product-card image on desktop;
+  product is its hero. Verify the first category artwork, store logo and product
+  hero are eager, `fetchpriority="high"` and sized from `cloudinarySrcSet`.
+- Cut work done before the first catalog paint: avoid mounting filter,
+  sub-category and footer code until after the first products render.
+- Success: store LCP under 4.5 s, product under 4 s.
+
+## Phase 4: Long tasks on explainers and product
+
+- `/what-is-ivana`, `/product/9001` and the home page have 330–540 ms of
+  blocking. Use the Lighthouse bootup-time and main-thread breakdown from
+  Phase 0 to name the scripts, then lazy-load the illustration modules or
+  heavy hooks they own.
+- Success: total blocking time under 200 ms on those routes.
+
+## Phase 5: Verify and lock in
+
+- Rerun `/privacy` and the store on desktop three times. If the 1.6–2.8 s
+  blocking time reproduces, treat it as a real regression and bisect against the
+  last green run; if it does not, record it as noise.
+- Re-run the Lighthouse dashboard export and update this file with the new
+  figures. Keep performance and LCP as warnings; consider a budget on unused
+  JavaScript only after several stable runs.
+- Record the rule behind each change in ARCHITECTURE.md (for example "import MUI
+  by path in the shell") and regenerate CODEDOCS.
+
+## Order and sizing
+
+| Phase                   | Effort       | Risk                           | Affects                   |
+| ----------------------- | ------------ | ------------------------------ | ------------------------- |
+| 0 Measure               | small        | none                           | planning only             |
+| 1 Shared JavaScript     | medium       | low–medium, many files touched | all routes                |
+| 2 Home                  | medium       | low                            | home                      |
+| 3 Store and product LCP | small–medium | low                            | store, product            |
+| 4 Long tasks            | medium       | low                            | explainers, product, home |
+| 5 Verify                | small        | none                           | all                       |
+
+Do Phase 0 then Phase 1 first; the later phases are re-ranked from the Phase 1
+results.
+
+## Not in scope
+
+Visual regression, Storybook, parallel CI and the iPhone Safari checks stay with
+their current owners. Real-network Lighthouse runs against production need a
+separate setup and are not planned here.
+
+## Progress
+
+### Phase 0 findings (2026-10-18)
+
+- Eager JavaScript (what every page loads before it can render) was 1006 KiB
+  raw, 324 KiB gzipped: `vendor-mui` 351, `index` 394, `vendor-react` 233,
+  `vendor-polyfills` 29.
+- Cause: the `vendor-mui` manual chunk forced every MUI component any route
+  uses (Autocomplete, Slider, Tabs, Tooltip, Select, Chip, Pagination, Popover)
+  into one chunk that the entry imports statically. A visitor to `/terms` paid
+  for the merchant dashboard's Autocomplete.
+- Also in the entry: `i18next`, `zod` (v4 classic with JSON-schema support,
+  used by ten API modules), `axios`, `immer`, `@tanstack/query-core`,
+  `@capacitor/core`. These are shared by design; `zod` is the one large
+  candidate (`zod/mini`) but touches ten files, so it is deferred.
+
+### Phase 1 step 1: remove the `vendor-mui` manual chunk (done)
+
+Rollup now splits MUI by route. Eager JavaScript is 780 KiB raw, 259 KiB
+gzipped (-226 KiB raw, -65 KiB gzipped). Total JS rose slightly (it was at the 3.81 MB limit)
+because shared components now live in shared route chunks, so the total budget
+was raised to 3.85 MB.
+
+Lighthouse (same fixtures, one run each, so treat 5 points as noise):
+
+| Route group                      | Desktop before to after | Mobile before to after |
+| -------------------------------- | ----------------------- | ---------------------- |
+| What-is, agentic, contact, legal | 53–58 to 61–63          | 77–81 to 81–86         |
+| Store                            | 28 to 46                | 69 to 64               |
+| Product                          | 46 to 48                | 66 to 74               |
+| Home                             | 36 to 36                | 63 to 67               |
+| Login / signup                   | 54–55 to 47–54          | 76–79 to 52–76         |
+
+Login mobile had a 1.9 s observed-LCP outlier; rerun before reading anything
+into it. Home and store LCP are still over 5 s: that is Phase 2 and 3 work.

@@ -1,11 +1,15 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import StoreReviewStatus, { reviewStateOf } from "./StoreReviewStatus";
 
-const renderStatus = (store, props = {}) =>
+type StatusProps = React.ComponentProps<typeof StoreReviewStatus>;
+
+const renderStatus = (
+  store: StatusProps["store"],
+  props: Partial<StatusProps> = {},
+) =>
   render(
     <MemoryRouter>
       <StoreReviewStatus store={store} {...props} />

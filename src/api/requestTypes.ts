@@ -47,6 +47,9 @@ export type ProductUpdateInput = Pick<
   | "acceptedPaymentMethods"
   | "supplierWallet"
   | "areaId"
+  | "description"
+  | "categories"
+  | "subCategories"
 > & { expectedQuantity?: NumericInput | null };
 export interface ProductPinInput {
   isPinned: boolean;

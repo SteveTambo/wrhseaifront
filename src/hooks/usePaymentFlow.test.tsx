@@ -1,6 +1,9 @@
-// @ts-nocheck
 import React from "react";
 import { Connection, SendTransactionError } from "@solana/web3.js";
+// The mock class forwards its first argument to Error, so tests pass a message.
+const SendError = SendTransactionError as unknown as new (
+  message: string,
+) => Error;
 import bs58 from "bs58";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
@@ -46,7 +49,7 @@ vi.mock("../lib/checkoutScan", async (importOriginal) => ({
     connection: mocks.connection,
     checkout: {
       getPaymentIntent: mocks.getPaymentIntent,
-      solanaPayUrl: (id, method) =>
+      solanaPayUrl: (id: string, method: string) =>
         `solana:https://payments.test/${id}?method=${method}`,
       waitForSolanaPayment: mocks.waitForSolanaPayment,
     },
@@ -70,6 +73,7 @@ import authReducer from "../redux/authSlice";
 import { WALLET_BALANCE_REFRESH_EVENT } from "../lib/walletBalanceEvents";
 import { totalAmount } from "../lib/orderTotals";
 import usePaymentFlow from "./usePaymentFlow";
+import type { CheckoutInput } from "./payment/types";
 
 const walletAddress = "wallet-address";
 const products = [{ id: 7, title: "Ticket", price: 10, quantity: 1 }];
@@ -80,7 +84,7 @@ function makeWrapper(
     reducer: { cart: cartReducer, auth: authReducer },
   }),
 ) {
-  return function Wrapper({ children }) {
+  return function Wrapper({ children }: { children: React.ReactNode }) {
     return <Provider store={store}>{children}</Provider>;
   };
 }
@@ -115,7 +119,7 @@ function settlePayment() {
   });
 }
 
-function payArgs() {
+function payArgs(): CheckoutInput & { walletAddress: string | null } {
   return {
     products,
     customer,
@@ -130,7 +134,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   sessionStorage.clear();
   localStorage.clear();
-  Connection.mockImplementation(() => mocks.connection);
+  vi.mocked(Connection).mockImplementation(
+    () => mocks.connection as unknown as Connection,
+  );
   vi.spyOn(console, "error").mockImplementation(() => {});
   settlePayment();
   mocks.getPaymentIntent.mockResolvedValue({
@@ -161,7 +167,7 @@ describe("usePaymentFlow scan checkout", () => {
     expect(result.current.scan).toBeNull();
     expect(mocks.waitForSolanaPayment).not.toHaveBeenCalled();
   });
-  it.each(["USDC", "HBX"])(
+  it.each(["USDC", "HBX"] as const)(
     "records a %s phone payment without connecting or building for a desktop wallet",
     async (paymentMethod) => {
       const { result } = renderHook(() => usePaymentFlow(), {
@@ -188,7 +194,7 @@ describe("usePaymentFlow scan checkout", () => {
           paymentMethod,
         }),
       );
-      expect(result.current.completedOrder.paidAmount).toBe(11.76);
+      expect(result.current.completedOrder?.paidAmount).toBe(11.76);
       expect(
         sessionStorage.getItem("wrhse.pending-payment.checkout-scan"),
       ).toBeNull();
@@ -284,7 +290,7 @@ describe("usePaymentFlow scan checkout", () => {
   });
 
   it("blocks overlapping wallet and scan submissions, and ignores a late result after cancellation", async () => {
-    let resolvePayment;
+    let resolvePayment!: (value: unknown) => void;
     mocks.waitForSolanaPayment.mockReturnValue(
       new Promise((resolve) => {
         resolvePayment = resolve;
@@ -293,7 +299,7 @@ describe("usePaymentFlow scan checkout", () => {
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
     });
-    let work;
+    let work!: Promise<unknown>;
     await act(async () => {
       work = result.current.scanPay(payArgs());
     });
@@ -339,7 +345,7 @@ describe("usePaymentFlow scan checkout", () => {
       ),
     );
     expect(mocks.createPaymentIntent).toHaveBeenCalledOnce();
-    expect(second.result.current.completedOrder.customer).toMatchObject(
+    expect(second.result.current.completedOrder?.customer).toMatchObject(
       customer,
     );
     expect(mocks.waitForSolanaPayment.mock.calls[1][0].intentId).toBe(
@@ -433,7 +439,9 @@ describe("usePaymentFlow", () => {
     });
     await act(async () => first.result.current.pay(payArgs()));
     expect(
-      JSON.parse(sessionStorage.getItem("wrhse.pending-payment.checkout")),
+      JSON.parse(
+        sessionStorage.getItem("wrhse.pending-payment.checkout") ?? "null",
+      ),
     ).toMatchObject({
       signature:
         "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
@@ -684,7 +692,7 @@ describe("usePaymentFlow", () => {
 
     expect(onQuoteChanged).toHaveBeenCalledOnce();
     expect(store.getState().cart.products[0].price).toBe(12);
-    expect(result.current.checkoutQuote.total).toBe(14.11);
+    expect(result.current.checkoutQuote?.total).toBe(14.11);
     expect(result.current.error).toMatch(/Review the updated total/);
     expect(mocks.get).not.toHaveBeenCalled();
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
@@ -702,9 +710,8 @@ describe("usePaymentFlow", () => {
   });
 
   it("reports each stage of a wallet payment while it is waiting, then clears it", async () => {
-    /** @returns {{ promise: Promise<any>, resolve: (value?: any) => void }} */
     const deferred = () => {
-      let resolve = () => {};
+      let resolve: (value?: unknown) => void = () => {};
       const promise = new Promise((done) => {
         resolve = done;
       });
@@ -740,7 +747,7 @@ describe("usePaymentFlow", () => {
     });
     expect(result.current.paymentStage).toBeNull();
 
-    let payment;
+    let payment!: Promise<unknown>;
     act(() => {
       payment = result.current.pay(payArgs());
     });
@@ -834,9 +841,7 @@ describe("usePaymentFlow", () => {
     // The signature is saved before the send; a refusal means nothing was
     // broadcast, so it must not leave a "don't pay again" record behind.
     mocks.connection.sendRawTransaction.mockRejectedValue(
-      new SendTransactionError(
-        "Transaction simulation failed: custom program error: 0x1",
-      ),
+      new SendError("Transaction simulation failed: custom program error: 0x1"),
     );
     const { result } = renderHook(() => usePaymentFlow(), {
       wrapper: makeWrapper(),
@@ -875,7 +880,9 @@ describe("usePaymentFlow", () => {
 
     expect(result.current.error).toMatch(/may have been sent/i);
     expect(
-      JSON.parse(sessionStorage.getItem("wrhse.pending-payment.checkout")),
+      JSON.parse(
+        sessionStorage.getItem("wrhse.pending-payment.checkout") ?? "null",
+      ),
     ).toMatchObject({
       intentId: "intent-1",
       signature:
@@ -991,7 +998,7 @@ describe("usePaymentFlow", () => {
   });
 
   it("ignores a second submit while the first is in flight", async () => {
-    let releaseConnection;
+    let releaseConnection!: (value: unknown) => void;
     mocks.ensureConnected.mockReturnValue(
       new Promise((resolve) => {
         releaseConnection = resolve;
@@ -1001,7 +1008,7 @@ describe("usePaymentFlow", () => {
       wrapper: makeWrapper(),
     });
 
-    let firstPayment;
+    let firstPayment!: Promise<unknown>;
     act(() => {
       firstPayment = result.current.pay(payArgs());
     });
@@ -1039,7 +1046,7 @@ describe("usePaymentFlow", () => {
 
     await act(async () => result.current.pay(payArgs()));
 
-    expect(result.current.completedOrder.totals).toEqual({
+    expect(result.current.completedOrder?.totals).toEqual({
       subtotal: quoted.netAmount,
       vat: quoted.vatAmount,
       fee: quoted.transactionFee,
@@ -1067,7 +1074,7 @@ describe("usePaymentFlow", () => {
       result.current.pay({ ...payArgs(), paymentMethod: "HBX" }),
     );
 
-    expect(result.current.completedOrder.paidAmount).toBe(35.28);
+    expect(result.current.completedOrder?.paidAmount).toBe(35.28);
   });
 
   it("falls back to the built transaction's amount when verification doesn't report one", async () => {
@@ -1090,7 +1097,7 @@ describe("usePaymentFlow", () => {
       result.current.pay({ ...payArgs(), paymentMethod: "HBX" }),
     );
 
-    expect(result.current.completedOrder.paidAmount).toBe(34);
+    expect(result.current.completedOrder?.paidAmount).toBe(34);
   });
 
   it("keeps an event's date on the completed order's items, for the ticket PDF", async () => {
@@ -1123,7 +1130,7 @@ describe("usePaymentFlow", () => {
       result.current.pay({ ...payArgs(), products: [event] }),
     );
 
-    expect(result.current.completedOrder.items[0]).toEqual(
+    expect(result.current.completedOrder?.items[0]).toEqual(
       expect.objectContaining({
         eventStage: "advance",
         eventDate: "2026-12-01T00:00:00.000Z",

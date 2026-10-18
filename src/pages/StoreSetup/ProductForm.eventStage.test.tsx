@@ -1,9 +1,9 @@
-// @ts-nocheck
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import type { UserEvent } from "@testing-library/user-event";
 
 // These tests exist because of a bug that shipped and was found by reading
 // the database, not by testing: an event listing sold normally and minted
@@ -54,7 +54,14 @@ vi.mock("../../components/ImageField/ImageField", () => ({
   default: () => <div data-testid="image-field" />,
 }));
 
-let ProductForm;
+let ProductForm: React.ComponentType;
+
+// Throws when the form is missing so the failure names the cause.
+const queryForm = (): HTMLFormElement => {
+  const form = document.querySelector<HTMLFormElement>("form");
+  if (!form) throw new Error("no form on screen");
+  return form;
+};
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -84,7 +91,7 @@ const renderForm = () =>
 // quantity are all marked required in the markup — missing any leaves
 // reportValidity() false and the submit returns before doing anything,
 // which looks identical to the guard under test.
-const fillRequired = async (user) => {
+const fillRequired = async (user: UserEvent) => {
   const title = screen.getByLabelText(/title/i);
   await user.clear(title);
   await user.type(title, "HBX Artist Campaign");
@@ -133,15 +140,15 @@ describe("ProductForm — event stage", () => {
     const user = userEvent.setup();
     renderForm();
     await fillRequired(user);
-    await act(async () => document.querySelector("form").requestSubmit());
+    await act(async () => queryForm().requestSubmit());
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(1));
     const originalKey = mocks.createProduct.mock.calls[0][1];
-    await act(async () => document.querySelector("form").requestSubmit());
+    await act(async () => queryForm().requestSubmit());
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(2));
     expect(mocks.createProduct.mock.calls[1][1]).toBe(originalKey);
     await user.clear(screen.getByLabelText(/title/i));
     await user.type(screen.getByLabelText(/title/i), "Changed product");
-    await act(async () => document.querySelector("form").requestSubmit());
+    await act(async () => queryForm().requestSubmit());
     await waitFor(() => expect(mocks.createProduct).toHaveBeenCalledTimes(3));
     expect(mocks.createProduct.mock.calls[2][1]).not.toBe(originalKey);
   });
@@ -250,7 +257,7 @@ describe("ProductForm — event stage", () => {
   // eventStage: null for a store that sells tickets.
   it("refuses to submit while the store profile is still loading", async () => {
     const user = userEvent.setup();
-    let resolveProfile;
+    let resolveProfile!: (value: unknown) => void;
     mocks.fetchMyStoreProfile.mockReturnValue(
       new Promise((res) => {
         resolveProfile = res;
@@ -260,7 +267,7 @@ describe("ProductForm — event stage", () => {
 
     await fillRequired(user);
 
-    const form = document.querySelector("form");
+    const form = queryForm();
     const submit = screen.getByRole("button", { name: /add product/i });
 
     // The substantive assertion first, and it deliberately bypasses the
@@ -364,7 +371,7 @@ describe("ProductForm — event stage", () => {
       screen.getAllByRole("button", { name: /remove image/i })[0],
     );
     await act(async () => {
-      document.querySelector("form").requestSubmit();
+      queryForm().requestSubmit();
     });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
@@ -403,7 +410,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     ]);
   });
 
-  const areaToggle = (name) =>
+  const areaToggle = (name: string) =>
     screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
   it("shows no ticket stage, and sends none, for a product in a Fashion category", async () => {
@@ -481,7 +488,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     expect(screen.queryByLabelText(/event date/i)).not.toBeInTheDocument();
 
     await act(async () => {
-      document.querySelector("form").requestSubmit();
+      queryForm().requestSubmit();
     });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];

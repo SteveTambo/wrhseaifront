@@ -2,12 +2,12 @@
   "src/components/AssistantWidget/AssistantWidget.test.jsx": 603,
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.jsx": 427,
   "src/hooks/useEvmPaymentFlow.test.jsx": 579,
-  "src/hooks/usePaymentFlow.test.jsx": 1327,
-  "src/pages/Product/Product.test.jsx": 689,
-  "src/pages/Profile/Advertising/AdvertisingTab.test.jsx": 403,
-  "src/pages/Store/Store.test.jsx": 507,
-  "src/pages/StoreSetup/OrdersList.test.jsx": 434,
-  "src/pages/StoreSetup/ProductForm.eventStage.test.jsx": 589,
-  "src/pages/StoreSetup/ProductsList.test.jsx": 414,
-  "src/pages/StoreSetup/StoreProfileForm.areas.test.jsx": 676
+  "src/hooks/usePaymentFlow.test.tsx": 1334,
+  "src/pages/Product/Product.test.tsx": 713,
+  "src/pages/Profile/Advertising/AdvertisingTab.test.tsx": 409,
+  "src/pages/Store/Store.test.tsx": 526,
+  "src/pages/StoreSetup/OrdersList.test.tsx": 473,
+  "src/pages/StoreSetup/ProductForm.eventStage.test.tsx": 596,
+  "src/pages/StoreSetup/ProductsList.test.tsx": 414,
+  "src/pages/StoreSetup/StoreProfileForm.areas.test.tsx": 677
 }

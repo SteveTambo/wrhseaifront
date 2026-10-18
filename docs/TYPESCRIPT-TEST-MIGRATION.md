@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **26**.
+Remaining tickets: **20**.
 
 ## `src`
 
@@ -47,7 +47,7 @@ Remaining tickets: **26**.
 
 ## `src/components/Donate`
 
-- [ ] `src/components/Donate/Donate.test.jsx`
+- [x] `src/components/Donate/Donate.test.tsx` — the donation flow, its payment hook arguments and the thank-you step are typed.
 
 ## `src/components/FeaturedProducts`
 
@@ -91,7 +91,7 @@ Remaining tickets: **26**.
 
 ## `src/components/TicketScanner`
 
-- [ ] `src/components/TicketScanner/TicketScanner.test.jsx`
+- [x] `src/components/TicketScanner/TicketScanner.test.tsx` — camera, BarcodeDetector and jsQR mocks are typed without suppression.
 
 ## `src/hooks`
 
@@ -126,7 +126,7 @@ Remaining tickets: **26**.
 
 ## `src/pages/Area`
 
-- [ ] `src/pages/Area/Area.test.jsx`
+- [x] `src/pages/Area/Area.test.tsx` — the area page's category, store and product queries and graffiti placeholders are typed.
 
 ## `src/pages/Home`
 
@@ -142,7 +142,7 @@ Remaining tickets: **26**.
 
 ## `src/pages/Profile`
 
-- [ ] `src/pages/Profile/Profile.emailChange.test.jsx`
+- [x] `src/pages/Profile/Profile.emailChange.test.tsx` — deferred account loading is typed.
 - [x] `src/pages/Profile/WalletPanel.test.tsx` — reward-claim, ATA-creation and balance-refresh mocks are typed.
 
 ## `src/pages/Profile/Advertising`
@@ -166,9 +166,9 @@ Remaining tickets: **26**.
 - [ ] `src/pages/StoreSetup/Analytics.layout.test.jsx`
 - [ ] `src/pages/StoreSetup/CategoriesManager.areas.test.jsx`
 - [ ] `src/pages/StoreSetup/OrdersList.test.jsx`
-- [ ] `src/pages/StoreSetup/ProductForm.areas.test.jsx`
+- [x] `src/pages/StoreSetup/ProductForm.areas.test.tsx` — area toggle helpers and the lazily imported form are typed.
 - [ ] `src/pages/StoreSetup/ProductForm.eventStage.test.jsx`
-- [ ] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.jsx`
+- [x] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.tsx` — the shared-product title and badge layout checks are typed.
 - [ ] `src/pages/StoreSetup/ProductsList.test.jsx`
 - [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
 - [x] `src/pages/StoreSetup/StoreReviewStatus.test.tsx` — review-state props and tracker cases use the component's store type.

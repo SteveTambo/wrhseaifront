@@ -1,9 +1,11 @@
-// @ts-nocheck
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import type ProductReviewsComponent from "../../components/ProductReviews/ProductReviews";
+import type ReportModalComponent from "../../components/ReportModal/ReportModal";
+import type SharedDialogComponent from "../../components/SharedDialog/SharedDialog";
 
 const mocks = vi.hoisted(() => ({
   fetchAreas: vi.fn(),
@@ -16,69 +18,83 @@ const mocks = vi.hoisted(() => ({
   useQuery: vi.fn(),
   useDispatch: vi.fn(),
   useSelector: vi.fn(),
-  addToCart: vi.fn((product) => ({ type: "cart/addToCart", payload: product })),
-  resetCart: vi.fn(() => ({ type: "cart/resetCart" })),
+  addToCart: vi.fn((product: unknown) => ({
+    type: "cart/addToCart",
+    payload: product,
+  })),
+  resetCart: vi.fn<(...args: unknown[]) => { type: string }>(() => ({
+    type: "cart/resetCart",
+  })),
   showToast: vi.fn(),
   useDocumentMeta: vi.fn(),
   useJsonLd: vi.fn(),
+  dispatch: vi.fn(),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({
-  fetchAreas: (...args) => mocks.fetchAreas(...args),
-  fetchPrivateStore: (...args) => mocks.fetchPrivateStore(...args),
-  fetchProduct: (...args) => mocks.fetchProduct(...args),
-  fetchStore: (...args) => mocks.fetchStore(...args),
+  fetchAreas: (...args: unknown[]) => mocks.fetchAreas(...args),
+  fetchPrivateStore: (...args: unknown[]) => mocks.fetchPrivateStore(...args),
+  fetchProduct: (...args: unknown[]) => mocks.fetchProduct(...args),
+  fetchStore: (...args: unknown[]) => mocks.fetchStore(...args),
 }));
 
 vi.mock("../../api/productReviewsApi", () => ({
-  fetchProductReviews: (...args) => mocks.fetchProductReviews(...args),
-  fetchMyProductReview: (...args) => mocks.fetchMyProductReview(...args),
-  saveProductReview: (...args) => mocks.saveProductReview(...args),
+  fetchProductReviews: (...args: unknown[]) =>
+    mocks.fetchProductReviews(...args),
+  fetchMyProductReview: (...args: unknown[]) =>
+    mocks.fetchMyProductReview(...args),
+  saveProductReview: (...args: unknown[]) => mocks.saveProductReview(...args),
 }));
 
 vi.mock("../../components/ProductReviews/ProductReviews", () => ({
-  default: ({ productId }) => (
+  default: ({
+    productId,
+  }: React.ComponentProps<typeof ProductReviewsComponent>) => (
     <section data-testid="product-reviews">Reviews for {productId}</section>
   ),
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal()),
-  useQuery: (...args) => mocks.useQuery(...args),
+  useQuery: (...args: unknown[]) => mocks.useQuery(...args),
 }));
 vi.mock("react-redux", () => ({
-  useDispatch: (...args) => mocks.useDispatch(...args),
-  useSelector: (...args) => mocks.useSelector(...args),
+  useDispatch: (...args: unknown[]) => mocks.useDispatch(...args),
+  useSelector: (...args: unknown[]) => mocks.useSelector(...args),
 }));
 
 vi.mock("../../redux/cartReducer", async (importOriginal) => ({
   ...(await importOriginal()),
-  addToCart: (...args) => mocks.addToCart(...args),
-  resetCart: (...args) => mocks.resetCart(...args),
+  addToCart: (product: unknown) => mocks.addToCart(product),
+  resetCart: (...args: unknown[]) => mocks.resetCart(...args),
 }));
+// The slice selectors only read the signed-in user from the root state.
+type AuthSnapshot = { auth?: { user?: unknown } } | undefined;
+
 vi.mock("../../redux/authSlice", async (importOriginal) => ({
   ...(await importOriginal()),
-  selectIsAuthenticated: (state) => Boolean(state?.auth?.user),
-  selectCurrentUser: (state) => state?.auth?.user ?? null,
+  selectIsAuthenticated: (state: AuthSnapshot) => Boolean(state?.auth?.user),
+  selectCurrentUser: (state: AuthSnapshot) => state?.auth?.user ?? null,
 }));
 vi.mock("../../lib/toastStore", () => ({
-  showToast: (...args) => mocks.showToast(...args),
+  showToast: (...args: unknown[]) => mocks.showToast(...args),
 }));
 
 vi.mock("../../lib/money", () => ({
-  formatUsdc: (value) => (value == null ? "—" : String(value)),
+  formatUsdc: (value: number | null | undefined) =>
+    value == null ? "—" : String(value),
 }));
 
 vi.mock("../../lib/cloudinaryImage", () => ({
-  cloudinaryUrl: (url, width) => `cloudinary:${url}:${width}`,
-  cloudinarySrcSet: (url, widths) =>
+  cloudinaryUrl: (url: string, width: number) => `cloudinary:${url}:${width}`,
+  cloudinarySrcSet: (url: string, widths: number[]) =>
     widths.map((width) => `cloudinary:${url}:${width}w`).join(", "),
 }));
 vi.mock("../../hooks/useDocumentMeta", () => ({
-  default: (...args) => mocks.useDocumentMeta(...args),
+  default: (...args: unknown[]) => mocks.useDocumentMeta(...args),
 }));
 vi.mock("../../hooks/useJsonLd", () => ({
-  default: (...args) => mocks.useJsonLd(...args),
+  default: (...args: unknown[]) => mocks.useJsonLd(...args),
 }));
 
 vi.mock("./ProductSkeleton", () => ({
@@ -86,7 +102,11 @@ vi.mock("./ProductSkeleton", () => ({
 }));
 
 vi.mock("../../components/ReportModal/ReportModal", () => ({
-  default: ({ open, title, targetId }) =>
+  default: ({
+    open,
+    title,
+    targetId,
+  }: React.ComponentProps<typeof ReportModalComponent>) =>
     open ? (
       <div role="dialog">
         {title} {targetId}
@@ -95,7 +115,10 @@ vi.mock("../../components/ReportModal/ReportModal", () => ({
 }));
 
 vi.mock("../../components/SharedDialog/SharedDialog", () => ({
-  default: ({ open, children }) =>
+  default: ({
+    open,
+    children,
+  }: React.ComponentProps<typeof SharedDialogComponent>) =>
     open ? <div role="dialog">{children}</div> : null,
 }));
 
@@ -125,13 +148,13 @@ const AREAS = [
   { id: "food-area", slug: "food", name: "Food" },
 ];
 
-let productResult;
-let privateStoreResult;
-let publicStoreResult;
-/** @type {{ tenantSlug: string } | null} */
-let ownStoreResult = null;
-let cartProducts;
-let authenticated;
+// Product fixtures are loose on purpose: tests override single fields such as eventStage.
+let productResult: Record<string, unknown> | null;
+let privateStoreResult: typeof STORE | null;
+let publicStoreResult: typeof STORE | null;
+let ownStoreResult: { tenantSlug: string } | null = null;
+let cartProducts: unknown[];
+let authenticated: boolean;
 
 const ProductRoute = () => (
   <Routes>
@@ -211,14 +234,14 @@ beforeEach(() => {
   cartProducts = [];
   authenticated = false;
   mocks.dispatch = vi.fn();
-  global.ResizeObserver = class {
+  globalThis.ResizeObserver = class {
     observe() {}
     disconnect() {}
-  };
+  } as unknown as typeof ResizeObserver;
 });
 
 afterEach(() => {
-  delete global.ResizeObserver;
+  Reflect.deleteProperty(globalThis, "ResizeObserver");
   document.body.classList.remove("hasBottomBar");
   document.documentElement.style.removeProperty("--bottomBarH");
 });
@@ -330,6 +353,7 @@ describe("Product", () => {
   describe("when the areas list fails to load", () => {
     const failAreas = (refetch = vi.fn()) => {
       const base = mocks.useQuery.getMockImplementation();
+      if (!base) throw new Error("useQuery mock is not set");
       mocks.useQuery.mockImplementation((options) =>
         options.queryKey[0] === "areas"
           ? {

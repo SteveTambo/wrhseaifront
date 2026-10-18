@@ -4,14 +4,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type {
-  fetchCatalog,
-  fetchPrivateStore,
-  fetchStore,
-} from "../../api/marketplaceApi";
-import type { fetchMyStoreProfile } from "../../api/storeProfileApi";
-import type { detectCountry } from "../../lib/detectCountry";
-import type { storeManifestHref } from "../../lib/storeManifest";
+import type ListComponent from "../../components/List/List";
+import type CategoryCarouselComponent from "../../components/CategoryCarousel/CategoryCarousel";
+import type CatalogFiltersComponent from "../../components/CatalogFilters/CatalogFilters";
+import type DonateComponent from "../../components/Donate/Donate";
+import type ReportModalComponent from "../../components/ReportModal/ReportModal";
 
 const mocks = vi.hoisted(() => ({
   fetchCatalog: vi.fn(),
@@ -27,23 +24,19 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({
-  fetchCatalog: (...args: Parameters<typeof fetchCatalog>) =>
-    mocks.fetchCatalog(...args),
-  fetchPrivateStore: (...args: Parameters<typeof fetchPrivateStore>) =>
-    mocks.fetchPrivateStore(...args),
-  fetchStore: (...args: Parameters<typeof fetchStore>) =>
-    mocks.fetchStore(...args),
+  fetchCatalog: (...args: unknown[]) => mocks.fetchCatalog(...args),
+  fetchPrivateStore: (...args: unknown[]) => mocks.fetchPrivateStore(...args),
+  fetchStore: (...args: unknown[]) => mocks.fetchStore(...args),
 }));
 
 vi.mock("../../api/storeProfileApi", () => ({
-  fetchMyStoreProfile: (...args: Parameters<typeof fetchMyStoreProfile>) =>
+  fetchMyStoreProfile: (...args: unknown[]) =>
     mocks.fetchMyStoreProfile(...args),
 }));
 
 vi.mock("../../lib/detectCountry", () => ({
   cachedCountry: () => undefined,
-  detectCountry: (...args: Parameters<typeof detectCountry>) =>
-    mocks.detectCountry(...args),
+  detectCountry: (...args: unknown[]) => mocks.detectCountry(...args),
 }));
 
 vi.mock("../../lib/cloudinaryImage", () => ({
@@ -51,12 +44,12 @@ vi.mock("../../lib/cloudinaryImage", () => ({
   cloudinarySrcSet: (url: string, widths: number[]) =>
     widths.map((width) => `cloudinary:${url}:${width}w`).join(", "),
 }));
-// The slice selectors only read the signed-in user from the root state.
-type AuthSnapshot = { auth?: { user?: unknown } } | undefined;
-
 vi.mock("../../redux/authSlice", () => ({
-  selectIsAuthenticated: (state: AuthSnapshot) => Boolean(state?.auth?.user),
-  selectCurrentUser: (state: AuthSnapshot) => state?.auth?.user ?? null,
+  // The selectors only read the signed-in user from the root state.
+  selectIsAuthenticated: (state: { auth?: { user?: unknown } }) =>
+    Boolean(state?.auth?.user),
+  selectCurrentUser: (state: { auth?: { user?: unknown } }) =>
+    state?.auth?.user ?? null,
 }));
 vi.mock("../../redux/store", () => ({ persistor: null }));
 vi.mock("react-redux", () => ({ useSelector: mocks.useSelector }));
@@ -78,20 +71,11 @@ vi.mock("../../hooks/useAppManifest", () => ({
 }));
 
 vi.mock("../../lib/storeManifest", () => ({
-  storeManifestHref: (...args: Parameters<typeof storeManifestHref>) =>
-    mocks.storeManifestHref(...args),
+  storeManifestHref: (...args: unknown[]) => mocks.storeManifestHref(...args),
 }));
 
 vi.mock("../../components/List/List", () => ({
-  default: (props: {
-    tenantSlug?: string;
-    shareToken?: string | null;
-    areaSlug?: string | null;
-    categories?: unknown;
-    subCats?: unknown;
-    maxPrice?: unknown;
-    sort?: string;
-  }) => (
+  default: (props: React.ComponentProps<typeof ListComponent>) => (
     <div data-testid="list">
       <span data-testid="list-tenant">{props.tenantSlug}</span>
       <span data-testid="list-share">{props.shareToken || ""}</span>
@@ -112,12 +96,7 @@ vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
     activeId,
     onSelect,
     canAddCategory,
-  }: {
-    categories?: Array<{ id: number; title: string; categoryIds?: number[] }>;
-    activeId: unknown;
-    onSelect: (id: number | undefined) => void;
-    canAddCategory: boolean;
-  }) => (
+  }: React.ComponentProps<typeof CategoryCarouselComponent>) => (
     <div data-testid="categories">
       <span data-testid="active-category">{String(activeId)}</span>
       <span data-testid="can-add-category">{String(canAddCategory)}</span>
@@ -127,7 +106,10 @@ vi.mock("../../components/CategoryCarousel/CategoryCarousel", () => ({
           categories?.map((category) => category.categoryIds || [category.id]),
         )}
       </span>
-      <button type="button" onClick={() => onSelect(categories?.[0]?.id)}>
+      <button
+        type="button"
+        onClick={() => onSelect(categories?.[0]?.id ?? null)}
+      >
         Select first category
       </button>
       <button type="button" onClick={() => onSelect(7)}>
@@ -146,15 +128,7 @@ vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
     setMaxPrice,
     sort,
     setSort,
-  }: {
-    subCategories: unknown;
-    selectedSubCats: unknown;
-    setSelectedSubCats: (value: string[]) => void;
-    maxPrice: unknown;
-    setMaxPrice: (value: string) => void;
-    sort: string;
-    setSort: (value: string) => void;
-  }) => (
+  }: React.ComponentProps<typeof CatalogFiltersComponent>) => (
     <div data-testid="filters">
       <span data-testid="filter-subcats">{JSON.stringify(subCategories)}</span>
       <span data-testid="selected-subcats">
@@ -165,7 +139,7 @@ vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
       <button type="button" onClick={() => setSelectedSubCats(["sub-2"])}>
         Select subcategory
       </button>
-      <button type="button" onClick={() => setMaxPrice("25")}>
+      <button type="button" onClick={() => setMaxPrice(25)}>
         Set max price
       </button>
       <button type="button" onClick={() => setSort("desc")}>
@@ -176,7 +150,7 @@ vi.mock("../../components/CatalogFilters/CatalogFilters", () => ({
 }));
 
 vi.mock("../../components/Donate/Donate", () => ({
-  default: ({ store }: { store: { name: string } }) => (
+  default: ({ store }: React.ComponentProps<typeof DonateComponent>) => (
     <button type="button">Donate to {store.name}</button>
   ),
 }));
@@ -186,11 +160,7 @@ vi.mock("../../components/ReportModal/ReportModal", () => ({
     open,
     title,
     targetId,
-  }: {
-    open: boolean;
-    title: string;
-    targetId: string | number;
-  }) =>
+  }: React.ComponentProps<typeof ReportModalComponent>) =>
     open ? (
       <div role="dialog">
         {title} {targetId}

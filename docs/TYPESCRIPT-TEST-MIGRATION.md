@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **58**.
+Remaining tickets: **57**.
 
 ## `src`
 
@@ -17,7 +17,7 @@ Remaining tickets: **58**.
 - [ ] `src/api/httpClient.test.js`
 - [ ] `src/api/smallApis.test.js`
 - [ ] `src/api/storeOrderTicketApi.test.js`
-- [ ] `src/api/supportApi.test.js`
+- [x] `src/api/supportApi.test.ts` — chat token, availability, polling, send, and end requests are checked.
 
 ## `src/components`
 

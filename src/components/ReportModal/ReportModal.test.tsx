@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -9,9 +8,10 @@ vi.mock("../../api/reportApi", () => ({ reportTarget }));
 vi.mock("../../lib/toastStore", () => ({ showToast }));
 vi.mock("../../hooks/useBackButton", () => ({ default: vi.fn() }));
 
+import type { ComponentProps } from "react";
 import ReportModal from "./ReportModal";
 
-const props = {
+const props: ComponentProps<typeof ReportModal> = {
   open: true,
   onClose: vi.fn(),
   targetType: "PRODUCT",
@@ -32,10 +32,14 @@ describe("ReportModal", () => {
 
   it("keeps Submit disabled until there is a reason, and a chip fills it in", () => {
     render(<ReportModal {...props} />);
-    const submit = screen.getByRole("button", { name: "Submit Report" });
+    const submit = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Submit Report",
+    });
     expect(submit.disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Scam" }));
-    expect(screen.getByLabelText(/Reason/).value).toBe("Scam");
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/Reason/).value).toBe(
+      "Scam",
+    );
     expect(submit.disabled).toBe(false);
   });
 
@@ -44,7 +48,9 @@ describe("ReportModal", () => {
     fireEvent.change(screen.getByLabelText(/Reason/), {
       target: { value: "x".repeat(400) },
     });
-    expect(screen.getByLabelText(/Reason/).value).toHaveLength(300);
+    expect(
+      screen.getByLabelText<HTMLTextAreaElement>(/Reason/).value,
+    ).toHaveLength(300);
   });
 
   it("submits the target and reason, confirms, and closes", async () => {

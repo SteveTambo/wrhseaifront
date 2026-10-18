@@ -95,15 +95,16 @@ function SharedAgentSetup() {
         <div className="merchantDocsAgentPermissionNote">
           <strong>Choose only the access you need.</strong> Read store data
           includes areas, categories, products, drafts, orders, tickets, and
-          your current store profile. Draft editing, category management, store
-          profile edits, and publishing are separate permissions. Image fields
-          can use an image URL, or the agent can call <code>upload_image</code>{" "}
-          with the image's raw base64 data and MIME type (up to 5 MB). It
-          returns a WRHSE image URL for a product draft, category, sub-category,
-          or store profile update. Uploading uses the matching existing write
-          permission. The agent must be able to read the file, or you must
-          attach it in the agent's chat; a local path by itself is not file
-          content.
+          buyer messages and your current store profile. Draft editing uses
+          Create and edit drafts; category management uses Manage categories;
+          store profile updates and buyer replies use Edit store profile; and
+          publishing uses Publish drafts. Image fields can use an image URL, or
+          the agent can call <code>upload_image</code> with the image's raw
+          base64 data and MIME type (up to 5 MB). It returns a WRHSE image URL
+          for a product draft, category, sub-category, or store profile update.
+          Uploading uses the matching existing write permission. The agent must
+          be able to read the file, or you must attach it in the agent's chat; a
+          local path by itself is not file content.
         </div>
         <p>
           For a local file, use the binary upload endpoint from the agent's

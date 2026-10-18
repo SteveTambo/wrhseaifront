@@ -65,7 +65,7 @@ describe("MerchantAgentAccessTab", () => {
 
     expect(await screen.findByLabelText(/Read store data/)).toBeInTheDocument();
     expect(
-      screen.getByText(/products, drafts, orders and tickets/i),
+      screen.getByText(/orders, tickets, and buyer messages/i),
     ).toBeInTheDocument();
   });
 

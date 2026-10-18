@@ -13,7 +13,7 @@ export const scopeOptions = [
     id: "catalog:read",
     title: "Read store data",
     description:
-      "Read your areas, categories, products, drafts, orders and tickets.",
+      "Read areas, categories, products, drafts, orders, tickets, and buyer messages.",
   },
   {
     id: "catalog:write",
@@ -34,9 +34,9 @@ export const scopeOptions = [
   },
   {
     id: "store:write",
-    title: "Edit store profile",
+    title: "Edit store profile and reply to buyers",
     description:
-      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
+      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs, and reply to buyer messages. Store publication stays merchant-controlled.",
   },
 ];
 

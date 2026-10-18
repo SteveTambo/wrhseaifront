@@ -4,7 +4,7 @@
 
 The refactor is active and incomplete. Workstreams 1–4 and the automated part
 of 7 are implemented, including the shared fee checkout and payment-hook
-work. Workstream 5 has 87 remaining files in `typecheck-baseline.json` after
+work. Workstream 5 has 86 remaining files in `typecheck-baseline.json` after
 removing the unused, unreferenced `src/pages/StoreSetup/hooks/useTicketsData.js`
 module; converting the advertising crop/upload and month/date helpers to strict
 TypeScript; adding strict JSDoc checking to route metadata; and converting
@@ -496,9 +496,15 @@ return types are explicit. The hydration and verification route suites pass
 (4 tests), as do typecheck, ESLint, and Prettier. The unchecked-file baseline
 is now 87.
 
+Workstream 5 progress (Oct 18, continued): `StoreSetupLayout` now types its
+saved-key and onboarding request lifecycles, tenant session, store profile,
+category callbacks and privacy action. The existing Store Setup layout suite
+passes (8 tests), as do typecheck, ESLint and Prettier. The unchecked-file
+baseline is now 86.
+
 ### Still required
 
-- Workstream 5: reduce the typecheck baseline from its current 87 entries;
+- Workstream 5: reduce the typecheck baseline from its current 86 entries;
   the plan's completion criterion is an empty baseline or explicit conversion
   tickets for every remaining entry.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

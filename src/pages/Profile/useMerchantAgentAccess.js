@@ -13,7 +13,7 @@ export const scopeOptions = [
     id: "catalog:read",
     title: "Read store data",
     description:
-      "Read your store data and browse public storefronts and live listings, plus orders, tickets, and buyer messages.",
+      "Read your areas, categories, listings, drafts and store profile, and browse public storefronts and live listings. No buyer information: orders, tickets and messages are separate permissions below.",
   },
   {
     id: "catalog:write",
@@ -35,9 +35,27 @@ export const scopeOptions = [
   },
   {
     id: "store:write",
-    title: "Edit store profile and reply to buyers",
+    title: "Edit store profile",
     description:
-      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs, and reply to buyer messages. Store publication stays merchant-controlled.",
+      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
+  },
+  {
+    id: "orders:read",
+    title: "Read orders and tickets",
+    description:
+      "See your orders and event tickets, including each buyer's name, contact and delivery details. Collection and admission codes are never shown.",
+  },
+  {
+    id: "messages:read",
+    title: "Read buyer messages",
+    description:
+      "Read your private conversations with buyers. Buyer email addresses are not shown.",
+  },
+  {
+    id: "messages:write",
+    title: "Reply to buyers",
+    description:
+      "Send messages to buyers in your store's conversations, as your store.",
   },
 ];
 

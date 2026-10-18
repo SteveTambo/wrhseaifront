@@ -21,7 +21,9 @@ export const LIMITS = {
   // Raised from 3.45 MB on 2026-10-12 for EVM checkout: ethers is a ~260 KB
   // chunk loaded only when a buyer pays on Base or Polygon, so first-page load
   // is unchanged.
-  jsTotal: 3.8 * KB * KB,
+  // The merchant OpenCode setup guide adds roughly 2 KB to the existing
+  // route chunks, so leave a small amount of measured room for its payload.
+  jsTotal: 3.81 * KB * KB,
   largestJs: 550 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

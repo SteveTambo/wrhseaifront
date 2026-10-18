@@ -6,6 +6,7 @@ import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import type { Store } from "../../api/marketplaceApi";
+import { useTranslation } from "../../i18n";
 
 interface AreaStoreShelfProps {
   buyerCountry: string | undefined;
@@ -46,6 +47,7 @@ export default function AreaStoreShelf({
   storeScrollerRef,
   onScrollStores,
 }: AreaStoreShelfProps) {
+  const { t } = useTranslation();
   const priorityLogoIndex = stores.findIndex((store) => store.logoUrl);
 
   return (
@@ -55,14 +57,14 @@ export default function AreaStoreShelf({
           <div className="areaStoreNav">
             <button
               type="button"
-              aria-label="Scroll stores left"
+              aria-label={t("catalog.scrollStoresLeft")}
               onClick={() => onScrollStores(-1)}
             >
               <WestOutlinedIcon fontSize="inherit" />
             </button>
             <button
               type="button"
-              aria-label="Scroll stores right"
+              aria-label={t("catalog.scrollStoresRight")}
               onClick={() => onScrollStores(1)}
             >
               <EastOutlinedIcon fontSize="inherit" />
@@ -87,7 +89,7 @@ export default function AreaStoreShelf({
           </div>
         </SkeletonTheme>
       ) : stores.length === 0 ? (
-        <p className="areaEmpty">No stores here yet. Check back soon.</p>
+        <p className="areaEmpty">{t("catalog.noStores")}</p>
       ) : (
         <div className="areaShelf">
           <div className="areaShelfLedge" aria-hidden="true" />

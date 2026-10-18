@@ -1,11 +1,10 @@
-// @ts-nocheck
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Verify from "./Verify";
 
-function renderVerify(path, variant) {
+function renderVerify(path: string, variant?: "ticket" | "order") {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -43,7 +42,7 @@ describe("Verify", () => {
   });
 
   it("uses ticket copy when an unknown variant reaches the component", () => {
-    renderVerify("/verify/ticket-1", "unexpected");
+    renderVerify("/verify/ticket-1", "unexpected" as never);
     expect(
       screen.getByRole("heading", { name: "Admission ticket" }),
     ).toBeInTheDocument();

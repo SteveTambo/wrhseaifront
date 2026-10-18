@@ -1,8 +1,9 @@
-// @ts-nocheck
 import { describe, it, expect, vi } from "vitest";
 import { activateOnKey } from "./a11y";
+import type { KeyboardEvent } from "react";
 
-const key = (k) => ({ key: k, preventDefault: vi.fn() });
+const key = (value: string) =>
+  ({ key: value, preventDefault: vi.fn() }) as unknown as KeyboardEvent;
 
 describe("activateOnKey", () => {
   it.each(["Enter", " "])(

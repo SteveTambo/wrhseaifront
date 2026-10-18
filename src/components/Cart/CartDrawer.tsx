@@ -4,6 +4,7 @@ import CartItemList from "./CartItemList";
 import CartTotals from "./CartTotals";
 import type { CartItem } from "../../redux/cartReducer";
 import type { AppDispatch } from "../../redux/store";
+import { useTranslation } from "../../i18n";
 
 interface CartDrawerProps {
   products: CartItem[];
@@ -26,6 +27,7 @@ export default function CartDrawer({
   handleCheckoutClick,
   setConfirmingReset,
 }: CartDrawerProps) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="cartOverlay" onClick={onClose} aria-hidden="true" />
@@ -39,12 +41,17 @@ export default function CartDrawer({
       >
         <div className="cartHeader">
           <h2 id="cart-title">
-            Your cart
+            {t("cart.title")}
             {!isEmpty && (
               <span
                 className="cartHeaderCount"
                 role="img"
-                aria-label={`${products.length} ${products.length === 1 ? "item" : "items"} in cart`}
+                aria-label={t(
+                  products.length === 1
+                    ? "cart.itemInCart"
+                    : "cart.itemsInCart",
+                  { count: products.length },
+                )}
               >
                 {products.length}
               </span>
@@ -54,7 +61,7 @@ export default function CartDrawer({
             type="button"
             className="cartClose"
             onClick={onClose}
-            aria-label="Close cart"
+            aria-label={t("cart.close")}
           >
             <CloseIcon fontSize="small" />
           </button>
@@ -62,8 +69,8 @@ export default function CartDrawer({
         {isEmpty ? (
           <div className="cartEmpty">
             <ShoppingCartOutlinedIcon />
-            <p>Your cart is empty</p>
-            <span>Add something you like and it'll show up here.</span>
+            <p>{t("cart.empty")}</p>
+            <span>{t("cart.emptyHint")}</span>
           </div>
         ) : (
           <>
@@ -74,10 +81,10 @@ export default function CartDrawer({
             />
             <CartTotals products={products} currency={catalogCurrency} />
             <button className="checkoutBtn" onClick={handleCheckoutClick}>
-              Proceed to checkout
+              {t("cart.proceed")}
             </button>
             <button className="reset" onClick={() => setConfirmingReset(true)}>
-              Reset cart
+              {t("cart.reset")}
             </button>
           </>
         )}

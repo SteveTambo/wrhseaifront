@@ -2,7 +2,7 @@
 // arithmetic turns them into floats (4.97 + 4 = 8.969999...). Round to cents
 // so the shown price is the charged price, and drop a trailing ".00".
 /**
- * @param {number|string|null|undefined} value
+ * @param {unknown} value
  * @returns {string}
  */
 export function formatUsdc(value) {
@@ -19,7 +19,7 @@ export function formatUsdc(value) {
 }
 
 /**
- * @param {number|string|null|undefined} value
+ * @param {unknown} value
  * @returns {string}
  */
 export function formatHbx(value) {

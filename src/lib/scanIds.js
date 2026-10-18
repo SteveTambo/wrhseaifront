@@ -6,6 +6,9 @@
 
 export const SCAN_ID_REUSE_MS = 2 * 60 * 1000;
 
+/**
+ * @param {{ now?: () => number, newId?: () => string, reuseMs?: number }} [options]
+ */
 export function createScanIds({
   now = () => Date.now(),
   newId = () => crypto.randomUUID(),

@@ -20,6 +20,7 @@ import type { PendingCheckoutScan } from "../../lib/checkoutScan";
 import type { ChainOption } from "./EvmMethodPanel";
 import type { CinemaDetails } from "../../lib/cinema";
 import { isFoodCart, type CartItem } from "../../redux/cartReducer";
+import { useTranslation } from "../../i18n";
 
 interface Customer {
   name: string;
@@ -179,9 +180,13 @@ function StaleBuildAlert({
 }
 
 function FoodOrderSummary({ products }: { products: CartItem[] }) {
+  const { t } = useTranslation();
   return (
-    <div className="foodCheckoutSummary" aria-label="Food order summary">
-      <strong>Food order</strong>
+    <div
+      className="foodCheckoutSummary"
+      aria-label={t("cart.foodOrderSummary")}
+    >
+      <strong>{t("cart.foodOrder")}</strong>
       {products.map((product) => (
         <p key={product.id}>
           {product.quantity > 1 ? `${product.quantity} × ` : ""}
@@ -212,6 +217,7 @@ function CheckoutSummary({
 }
 
 export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
+  const { t } = useTranslation();
   const {
     open,
     staleBuild,
@@ -330,7 +336,7 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
       {step === STEP.SCAN && !paymentFlow.scan && (
         <div className="paymentFinalising" role="status" aria-live="polite">
           <CircularProgress size={20} thickness={5} />
-          <span>Reopening your QR payment…</span>
+          <span>{t("checkout.reopenQr")}</span>
         </div>
       )}
       {step === STEP.SCAN && paymentFlow.scan && (

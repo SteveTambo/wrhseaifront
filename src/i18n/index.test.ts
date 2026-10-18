@@ -7,6 +7,17 @@ describe("client translations", () => {
     expect(i18n.language).toBe("en");
     expect(i18n.t("auth.loginTitle")).toBe("Log in");
     expect(i18n.t("auth.signupTitle")).toBe("Create your account");
+    expect(i18n.t("cart.proceed")).toBe("Proceed to checkout");
+    expect(i18n.t("checkout.payUsing")).toBe("Pay using");
+    expect(i18n.t("checkout.processing.title")).toBe("Processing payment");
+    expect(i18n.t("checkout.scan.recheck")).toBe("Recheck payment");
+    expect(i18n.t("checkout.success.title")).toBe("Payment Successful!");
+    expect(i18n.t("catalog.categories")).toBe("Categories");
+    expect(i18n.t("store.explore")).toBe("Explore this store");
+    expect(i18n.t("product.addToCart")).toBe("Add to cart");
+    expect(i18n.t("home.featuredProducts")).toBe("Featured products");
+    expect(i18n.t("home.events")).toBe("Events");
+    expect(i18n.t("home.cinemaTitle")).toBe("Cinema");
   });
 
   it("falls back to English when a translation is requested for an unsupported locale", () => {

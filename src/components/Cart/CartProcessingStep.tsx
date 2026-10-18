@@ -1,33 +1,27 @@
 import { DialogContent, Typography } from "@mui/material";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { formatHbx, formatUsdc } from "../../lib/money";
+import { useTranslation } from "../../i18n";
 
 // The stages usePaymentFlow reports for a wallet payment, in order. "preparing"
 // comes before the first listed step, so every step still reads as pending.
 const STEPS = [
   {
     id: "wallet",
-    label: "Approve in your wallet",
-    hint: "Confirm the payment in your wallet app, then come back here.",
+    labelKey: "wallet",
+    hintKey: "walletHint",
   },
   {
     id: "confirming",
-    label: "Confirming on {network}",
-    hint: "Your payment was sent. This usually takes a few seconds.",
+    labelKey: "confirmingHint",
+    hintKey: "sentHint",
   },
   {
     id: "verifying",
-    label: "Verifying payment",
-    hint: "Checking the payment on the network.",
+    labelKey: "verifying",
+    hintKey: "verifyingHint",
   },
-];
-
-const HEADLINES = {
-  preparing: "Preparing your payment",
-  wallet: "Approve in your wallet",
-  confirming: "Confirming your payment",
-  verifying: "Verifying your payment",
-};
+] as const;
 
 interface CartProcessingStepProps {
   stage: "preparing" | "wallet" | "confirming" | "verifying";
@@ -46,20 +40,21 @@ export default function CartProcessingStep({
   network = "Solana",
   detail = null,
 }: CartProcessingStepProps) {
+  const { t } = useTranslation();
   const activeIndex = STEPS.findIndex((step) => step.id === stage);
   // On EVM networks the flow also says which transfer it is on ("Confirm payment 2 of 3").
   const hint =
     detail ||
     (activeIndex >= 0
-      ? STEPS[activeIndex].hint
-      : "Setting up your order. This takes a moment.");
+      ? t(`checkout.processing.${STEPS[activeIndex].hintKey}`)
+      : t("checkout.processing.settingUpHint"));
   // After the wallet has signed, the money may already be moving.
   const sent = activeIndex >= 1;
   return (
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle">
-          Processing payment
+          {t("checkout.processing.title")}
         </Typography>
       </div>
       <DialogContent
@@ -72,15 +67,24 @@ export default function CartProcessingStep({
           <span className="processingOrb__core" />
         </div>
         <div className="processingHeading" role="status" aria-live="polite">
-          <strong className="processingHeadline">{HEADLINES[stage]}</strong>
+          <strong className="processingHeadline">
+            {t(`checkout.processing.${stage}`)}
+          </strong>
           <span className="processingHint">{hint}</span>
         </div>
         <span className="processingAmount">
           {paymentMethod === "HBX" && hbxTotal !== null
-            ? `About ${formatHbx(hbxTotal)} HBX`
-            : `${formatUsdc(total)} USDC`}
+            ? t("checkout.processing.amountHbx", {
+                amount: formatHbx(hbxTotal),
+              })
+            : t("checkout.processing.amountUsdc", {
+                amount: formatUsdc(total),
+              })}
         </span>
-        <ol className="processingSteps" aria-label="Payment progress">
+        <ol
+          className="processingSteps"
+          aria-label={t("checkout.processing.progressLabel")}
+        >
           {STEPS.map((step, index) => {
             const state =
               index < activeIndex
@@ -102,14 +106,16 @@ export default function CartProcessingStep({
                   )}
                 </span>
                 <span className="processingStep__label">
-                  {step.label.replace("{network}", network)}
+                  {step.id === "confirming"
+                    ? t("checkout.processing.confirmingHint", { network })
+                    : t(`checkout.processing.${step.labelKey}`)}
                 </span>
                 <span className="srOnly">
                   {state === "done"
-                    ? " (done)"
+                    ? t("checkout.processing.done")
                     : state === "active"
-                      ? " (in progress)"
-                      : " (waiting)"}
+                      ? t("checkout.processing.inProgress")
+                      : t("checkout.processing.waiting")}
                 </span>
               </li>
             );
@@ -120,8 +126,8 @@ export default function CartProcessingStep({
         </div>
         <p className={`processingNote${sent ? " is-sent" : ""}`}>
           {sent
-            ? "Your payment has been sent. Keep this window open and do not pay again."
-            : "Keep this window open until the payment is confirmed."}
+            ? t("checkout.processing.sentNote")
+            : t("checkout.processing.keepOpenNote")}
         </p>
       </DialogContent>
     </>

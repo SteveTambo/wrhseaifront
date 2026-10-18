@@ -7,6 +7,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
+import { useTranslation } from "../../i18n";
 
 export interface CartCustomer {
   name: string;
@@ -40,6 +41,7 @@ export function DeliveryFields({
   provinces: CartProvince[];
   cities: string[];
 }) {
+  const { t } = useTranslation();
   return (
     <div className="deliveryFormGrid">
       <TextField
@@ -47,7 +49,7 @@ export function DeliveryFields({
         size="small"
         id="checkout-name"
         error={invalid("name")}
-        label="Full Name"
+        label={t("checkout.fullName")}
         autoComplete="name"
         fullWidth
         value={customer.name}
@@ -61,7 +63,7 @@ export function DeliveryFields({
         size="small"
         id="checkout-phone"
         error={invalid("phone")}
-        label="Phone Number"
+        label={t("checkout.phoneNumber")}
         type="tel"
         autoComplete="tel"
         fullWidth
@@ -76,7 +78,7 @@ export function DeliveryFields({
         size="small"
         id="checkout-email"
         error={invalid("email")}
-        label="Email Address"
+        label={t("checkout.emailAddress")}
         type="email"
         autoComplete="email"
         fullWidth
@@ -93,10 +95,12 @@ export function DeliveryFields({
         disabled={loading}
         error={invalid("province")}
       >
-        <InputLabel id="province-label">Province / State</InputLabel>
+        <InputLabel id="province-label">
+          {t("checkout.provinceState")}
+        </InputLabel>
         <Select
           labelId="province-label"
-          label="Province / State"
+          label={t("checkout.provinceState")}
           value={customer.province}
           onChange={(event) =>
             setCustomer((current) => ({
@@ -125,7 +129,7 @@ export function DeliveryFields({
         renderInput={(params) => (
           <TextField
             {...params}
-            label="City / Town"
+            label={t("checkout.cityTown")}
             fullWidth
             error={invalid("city")}
           />
@@ -136,9 +140,9 @@ export function DeliveryFields({
         size="small"
         id="checkout-address"
         error={invalid("address")}
-        label="Street Address"
+        label={t("checkout.streetAddress")}
         autoComplete="street-address"
-        placeholder="Street, building/complex, unit number"
+        placeholder={t("checkout.addressPlaceholder")}
         fullWidth
         multiline
         rows={2}
@@ -161,6 +165,7 @@ export function ContactFields({
   loading,
   invalid,
 }: CartDetailsFieldsProps) {
+  const { t } = useTranslation();
   return (
     <div className="deliveryFormGrid">
       <TextField
@@ -168,7 +173,7 @@ export function ContactFields({
         size="small"
         id="checkout-name"
         error={invalid("name")}
-        label="Full Name"
+        label={t("checkout.fullName")}
         autoComplete="name"
         fullWidth
         value={customer.name}
@@ -182,7 +187,7 @@ export function ContactFields({
         size="small"
         id="checkout-phone"
         error={invalid("phone")}
-        label="Phone Number"
+        label={t("checkout.phoneNumber")}
         type="tel"
         autoComplete="tel"
         fullWidth
@@ -197,7 +202,7 @@ export function ContactFields({
         size="small"
         id="checkout-email"
         error={invalid("email")}
-        label="Email Address"
+        label={t("checkout.emailAddress")}
         type="email"
         autoComplete="email"
         fullWidth

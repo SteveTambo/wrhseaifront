@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it } from "vitest";
 import { createAppStore, persistConfig, rootReducer } from "./store";
 
@@ -24,8 +23,21 @@ describe("redux store", () => {
     const store = createAppStore({
       persist: false,
       preloadedState: {
-        cart: { products: [{ id: 1, title: "Test", price: 2, quantity: 1 }] },
-        auth: { user: null, loading: false },
+        cart: {
+          products: [
+            {
+              id: 1,
+              title: "Test",
+              price: 2,
+              quantity: 1,
+              isConsignment: false,
+              supplierWallet: null,
+              tenantSlug: null,
+              areaIds: [],
+            },
+          ],
+        },
+        auth: { user: null },
         wallet: { address: "wallet-1" },
       },
     });

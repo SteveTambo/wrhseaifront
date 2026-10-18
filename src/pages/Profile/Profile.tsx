@@ -1,5 +1,3 @@
-// @ts-nocheck
-
 import React, { useCallback, useEffect, useReducer, useState } from "react";
 import ProfileSkeleton from "./ProfileSkeleton";
 import ProfilePageContent from "./ProfilePageContent";
@@ -22,7 +20,43 @@ import useProfileAccountData from "./useProfileAccountData";
 import useProfileAccountActions from "./useProfileAccountActions";
 import "../../components/ReportModal/ReportModal.scss";
 
-const initialAccountForms = {
+interface AccountForms {
+  profile: { username: string; email: string };
+  password: {
+    currentPassword: string;
+    password: string;
+    passwordConfirmation: string;
+  };
+}
+
+type AccountFormsAction =
+  | { type: "profile-replace"; form: AccountForms["profile"] }
+  | { type: "profile-field"; field: "username" | "email"; value: string }
+  | {
+      type: "password-field";
+      field: keyof AccountForms["password"];
+      value: string;
+    }
+  | { type: "password-reset" };
+
+interface ProfileUser {
+  id: string | number;
+  username: string;
+  email: string;
+  createdAt?: string;
+  rewardPoints?: number;
+  isAdmin?: boolean;
+}
+
+type ProfileTab = "account" | "team" | "wallet" | "advertising";
+
+function profileTabFromQuery(value: string | null): ProfileTab {
+  return value === "team" || value === "wallet" || value === "advertising"
+    ? value
+    : "account";
+}
+
+const initialAccountForms: AccountForms = {
   profile: { username: "", email: "" },
   password: {
     currentPassword: "",
@@ -31,7 +65,10 @@ const initialAccountForms = {
   },
 };
 
-function accountFormsReducer(state, action) {
+function accountFormsReducer(
+  state: AccountForms,
+  action: AccountFormsAction,
+): AccountForms {
   switch (action.type) {
     case "profile-replace":
       return { ...state, profile: action.form };
@@ -57,7 +94,9 @@ const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentUser = useSelector((state) => state.auth.user);
+  const currentUser = useSelector(
+    (state: { auth: { user: ProfileUser | null } }) => state.auth.user,
+  );
   const currentUserId = currentUser?.id;
 
   const [accountForms, dispatchAccountForms] = useReducer(
@@ -66,7 +105,7 @@ const Profile = () => {
   );
   const { profile: profileForm, password: passwordForm } = accountForms;
   const refreshAccount = useCallback(
-    (data) => {
+    (data: ProfileUser) => {
       if (currentUserId == null) return;
       dispatch(
         refreshCredentials({
@@ -93,7 +132,7 @@ const Profile = () => {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
   const [runDeleteAccount, deleteAction] = useAsyncAction(
-    async ({ password }) => {
+    async ({ password }: { password: string }) => {
       await deleteAccount({ password });
       // The server already cleared the cookie. Navigate before clearing local
       // state, or ProtectedRoute unmounts this first and the redirect is lost.
@@ -103,18 +142,13 @@ const Profile = () => {
     { fallback: "Could not delete your account. Please try again." },
   );
 
-  const [activeTab, setActiveTab] = useState(
-    ["team", "wallet", "advertising"].includes(searchParams.get("tab"))
-      ? searchParams.get("tab")
-      : "account",
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
+    profileTabFromQuery(searchParams.get("tab")),
   );
   const { teamProps, teamDialogProps } = useProfileTeamManagement(activeTab);
 
   useEffect(() => {
-    const requestedTab = searchParams.get("tab");
-    const nextTab = ["team", "wallet", "advertising"].includes(requestedTab)
-      ? requestedTab
-      : "account";
+    const nextTab = profileTabFromQuery(searchParams.get("tab"));
     if (activeTab !== nextTab) {
       setActiveTab(nextTab);
     }
@@ -177,14 +211,15 @@ const Profile = () => {
         profileForm={profileForm}
         currentUser={currentUser}
         profileAction={profileAction}
-        onRewardsClaimed={(result) =>
+        onRewardsClaimed={(result: { rewardPoints: number }) => {
+          if (!currentUser) return;
           dispatch(
             refreshCredentials({
               user: { ...currentUser, rewardPoints: result.rewardPoints },
               expectedUserId: currentUser.id,
             }),
-          )
-        }
+          );
+        }}
         handleProfileSubmit={handleProfileSubmit}
         handleProfileChange={handleProfileChange}
         emailChangeRequest={emailChangeRequest}

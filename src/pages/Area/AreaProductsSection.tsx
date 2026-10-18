@@ -8,6 +8,7 @@ import type {
   MerchantCategory,
   MerchantSubCategory,
 } from "../../api/storeCatalogSchemas";
+import { useTranslation } from "../../i18n";
 
 type ProductWithTenant = Product & { tenantSlug?: string };
 
@@ -70,6 +71,7 @@ export default function AreaProductsSection({
   productsUpdating,
   storeNameByTenant,
 }: AreaProductsSectionProps) {
+  const { t } = useTranslation();
   return (
     <section className="areaProducts">
       <div className="areaProductsBody">
@@ -88,11 +90,11 @@ export default function AreaProductsSection({
           />
         </div>
         <div className="right">
-          <h2>Products</h2>
+          <h2>{t("catalog.products")}</h2>
           {productsError ? (
-            <ErrorState compact message="Please try again in a moment.">
+            <ErrorState compact message={t("catalog.pleaseTryAgain")}>
               <button type="button" onClick={() => productsQuery.refetch()}>
-                Try again
+                {t("catalog.tryAgain")}
               </button>
             </ErrorState>
           ) : productsLoading ? (
@@ -102,7 +104,7 @@ export default function AreaProductsSection({
               ))}
             </div>
           ) : products?.length === 0 ? (
-            <p className="areaEmpty">No products match those filters.</p>
+            <p className="areaEmpty">{t("catalog.noProductsMatch")}</p>
           ) : (
             <>
               <div
@@ -124,10 +126,10 @@ export default function AreaProductsSection({
                     disabled={productsQuery.isFetchingNextPage}
                   >
                     {productsQuery.isFetchingNextPage
-                      ? "Loading…"
+                      ? t("catalog.loading")
                       : productsQuery.isFetchNextPageError
-                        ? "Couldn't load more. Try again"
-                        : "Load more products"}
+                        ? t("catalog.loadMoreFailed")
+                        : t("catalog.loadMoreProducts")}
                   </button>
                 )}
             </>

@@ -10,6 +10,8 @@ import { createSlice } from "@reduxjs/toolkit";
  * @property {string} username
  * @property {string} email
  * @property {string} [createdAt]
+ * @property {number} [rewardPoints]
+ * @property {boolean} [isAdmin]
  */
 
 /** @typedef {Object} AuthState

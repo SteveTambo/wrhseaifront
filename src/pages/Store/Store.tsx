@@ -9,6 +9,7 @@ import ReportModal from "../../components/ReportModal/ReportModal";
 import useStorePageData from "./useStorePageData";
 import StoreBanner from "./StoreBanner";
 import { asApiError } from "../../lib/apiErrorMessage";
+import { useTranslation } from "../../i18n";
 import "./Store.scss";
 
 const STORE_REPORT_REASONS = [
@@ -31,16 +32,17 @@ function StoreAreaNav({
   currentAreaSlug,
   onSelect,
 }: StoreAreaNavProps) {
+  const { t } = useTranslation();
   return (
-    <nav className="cinemaSections" aria-label="Store areas">
-      <span className="cinemaSectionsLabel">Explore this store</span>
+    <nav className="cinemaSections" aria-label={t("store.areas")}>
+      <span className="cinemaSectionsLabel">{t("store.explore")}</span>
       <div className="cinemaSectionsTabs">
         {storeAreas.map((area) => {
           const label =
             area.slug === "cinema"
-              ? "Movies & screenings"
+              ? t("store.moviesScreenings")
               : area.slug === "food"
-                ? "Snacks & drinks"
+                ? t("store.snacksDrinks")
                 : area.name;
           return (
             <button
@@ -55,7 +57,7 @@ function StoreAreaNav({
         })}
       </div>
       {storeAreas.some((area) => area.slug === "food") && (
-        <p>Tickets and snacks use separate checkouts.</p>
+        <p>{t("store.separateCheckouts")}</p>
       )}
     </nav>
   );
@@ -68,21 +70,20 @@ function StoreLoadError({
   error: unknown;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   const status = asApiError(error).response?.status;
   if (status !== 404 && status !== 403) {
     return (
       <div className="storePage storeNotFound">
-        <ErrorState message="We couldn't load this store right now.">
+        <ErrorState message={t("store.loadError")}>
           <button type="button" onClick={onRetry}>
-            Try again
+            {t("catalog.tryAgain")}
           </button>
         </ErrorState>
       </div>
     );
   }
-  return (
-    <div className="storePage storeNotFound">This store couldn't be found.</div>
-  );
+  return <div className="storePage storeNotFound">{t("store.notFound")}</div>;
 }
 
 // A store's page. Category and sub-category filters are page state, not

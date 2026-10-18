@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -75,14 +74,20 @@ describe("orders", () => {
     );
   });
   it("records an order and parses the returned row", async () => {
+    const input = {
+      checkoutToken: "checkout-1",
+      externalOrderId: "order-1",
+      productIds: [],
+      items: [],
+    };
     mocks.post.mockResolvedValue({
       data: { data: { id: 5, totalAmount: "12.50" } },
     });
-    await expect(recordOrder({ items: [] })).resolves.toMatchObject({
+    await expect(recordOrder(input)).resolves.toMatchObject({
       id: 5,
       totalAmount: 12.5,
     });
-    expect(mocks.post).toHaveBeenCalledWith("/orders", { items: [] });
+    expect(mocks.post).toHaveBeenCalledWith("/orders", input);
   });
 
   it("lists orders with cookie auth, dropping an empty search", async () => {

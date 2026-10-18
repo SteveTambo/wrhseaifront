@@ -13,7 +13,6 @@
   "src/hooks/useFeeScan.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 176,
   "src/hooks/usePaymentFlow.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 667,
   "src/hooks/useWalletConnection.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 173,
-  "src/lib/httpRetry.test.js|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 229,
   "src/lib/signSendConfirm.test.js|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 272,
   "src/pages/Product/Product.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 406,
   "src/pages/Profile/Advertising/AdvertisingTab.test.jsx|max-lines-per-function|Arrow function has too many lines (#). Maximum allowed is 150.": 215,

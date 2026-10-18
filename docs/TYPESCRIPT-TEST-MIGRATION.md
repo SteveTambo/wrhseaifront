@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **39**.
+Remaining tickets: **36**.
 
 ## `src`
 
@@ -39,7 +39,7 @@ Remaining tickets: **39**.
 
 ## `src/components/CategoryCarousel`
 
-- [ ] `src/components/CategoryCarousel/CategoryCarousel.test.jsx`
+- [x] `src/components/CategoryCarousel/CategoryCarousel.test.tsx` — ribbon placeholders and generated-artwork image lookups are checked.
 
 ## `src/components/Contact`
 
@@ -122,7 +122,7 @@ Remaining tickets: **39**.
 
 ## `src/pages/AccountPayments`
 
-- [ ] `src/pages/AccountPayments/AccountPayments.test.jsx`
+- [x] `src/pages/AccountPayments/AccountPayments.test.tsx` — tenant-key save mock follows the API signature.
 
 ## `src/pages/Area`
 
@@ -171,7 +171,7 @@ Remaining tickets: **39**.
 - [ ] `src/pages/StoreSetup/ProductsList.sharedBadgeOverflow.test.jsx`
 - [ ] `src/pages/StoreSetup/ProductsList.test.jsx`
 - [ ] `src/pages/StoreSetup/StoreProfileForm.areas.test.jsx`
-- [ ] `src/pages/StoreSetup/StoreReviewStatus.test.jsx`
+- [x] `src/pages/StoreSetup/StoreReviewStatus.test.tsx` — review-state props and tracker cases use the component's store type.
 - [ ] `src/pages/StoreSetup/StoreSetupLayout.test.jsx`
 - [ ] `src/pages/StoreSetup/TicketsList.test.jsx`
 

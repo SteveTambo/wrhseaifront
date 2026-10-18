@@ -53,6 +53,5 @@
   "src/pages/StoreSetup/StoreSetupLayout.test.jsx": 1,
   "src/pages/StoreSetup/TicketsList.test.jsx": 1,
   "src/redux/cartReducer.test.js": 1,
-  "src/routesConfig.hydration.test.jsx": 1,
   "src/walletProviders.test.js": 1
 }

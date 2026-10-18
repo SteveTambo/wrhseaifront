@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
@@ -9,6 +8,7 @@ import {
   fetchMyCategories,
 } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
+import type { StoreProfile } from "../../api/storeProfileApi";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import StoreSetupLayoutView from "./StoreSetupLayoutView";
 import { localStore } from "../../lib/safeStorage";
@@ -17,7 +17,22 @@ import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
 
-const skipKey = (tenantSlug) => `wrhse_categories_skipped_${tenantSlug}`;
+const skipKey = (tenantSlug: string) =>
+  `wrhse_categories_skipped_${tenantSlug}`;
+
+function syncCategoryProgress(
+  categories: unknown[],
+  session: { tenantSlug: string } | null,
+  setHasCategories: (hasCategories: boolean) => void,
+  setCategoriesDone: (categoriesDone: boolean) => void,
+) {
+  const hasAnyCategory = categories.length > 0;
+  setHasCategories(hasAnyCategory);
+  if (!session) return;
+  const key = skipKey(session.tenantSlug);
+  if (hasAnyCategory) localStore.remove(key);
+  else if (localStore.get(key) !== "1") setCategoriesDone(false);
+}
 
 // Store setup needs a saved tenant key, so this first checks the account
 // for one. Only the tenantSlug is passed down (StoreSessionContext); the
@@ -30,29 +45,34 @@ const skipKey = (tenantSlug) => `wrhse_categories_skipped_${tenantSlug}`;
 const StoreSetupLayout = () => {
   const accountScope = useAccountScope();
   const navigate = useNavigate();
-  const [session, setSession] = useState(null); // { tenantSlug }
+  const [session, setSession] = useState<{ tenantSlug: string } | null>(null);
   const [checkingSaved, setCheckingSaved] = useState(true);
   // The saved-key check itself failed, as opposed to no key being saved.
   const [checkSavedFailed, setCheckSavedFailed] = useState(false);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   // null | "error". Fails closed so a new merchant can't skip the setup
   // steps on a dropped request.
-  const [onboardingError, setOnboardingError] = useState(null);
-  const [myStore, setMyStore] = useState(null);
+  const [onboardingError, setOnboardingError] = useState<string | null>(null);
+  const [myStore, setMyStore] = useState<StoreProfile | null>(null);
   // categoriesDone moves past the step (Continue/Skip or categories from
   // the API); hasCategories only enables Continue. Kept separate so adding
   // a category doesn't jump ahead.
   const [categoriesDone, setCategoriesDone] = useState(false);
   const [hasCategories, setHasCategories] = useState(false);
   const [switchingPrivate, setSwitchingPrivate] = useState(false);
-  const [switchPrivateError, setSwitchPrivateError] = useState(null);
+  const [switchPrivateError, setSwitchPrivateError] = useState<string | null>(
+    null,
+  );
   const savedKeyRequest = useRef(0);
   const onboardingRequest = useRef(0);
 
   // Refresh the review status when the profile form saves, instead of
   // refetching on every tab.
   useEffect(() => {
-    const onStoreSaved = (event) => setMyStore(event.detail);
+    const onStoreSaved = (event: Event) => {
+      const store = (event as CustomEvent<StoreProfile>).detail;
+      if (store) setMyStore(store);
+    };
     window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
     return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);
   }, []);
@@ -132,21 +152,18 @@ const StoreSetupLayout = () => {
   useEffect(loadOnboardingState, [session, accountScope]);
 
   const handleSkipCategories = () => {
+    if (!session) return;
     localStore.set(skipKey(session.tenantSlug), "1");
     setCategoriesDone(true);
   };
 
-  const handleCategoriesChanged = (categories) => {
-    const hasAnyCategory = categories.length > 0;
-    setHasCategories(hasAnyCategory);
-    if (hasAnyCategory) localStore.remove(skipKey(session.tenantSlug));
-    if (
-      !hasAnyCategory &&
-      localStore.get(skipKey(session.tenantSlug)) !== "1"
-    ) {
-      setCategoriesDone(false);
-    }
-  };
+  const handleCategoriesChanged = (categories: unknown[]) =>
+    syncCategoryProgress(
+      categories,
+      session,
+      setHasCategories,
+      setCategoriesDone,
+    );
 
   const handleSwitchBackToPrivate = useSwitchStorePrivacy({
     myStore,

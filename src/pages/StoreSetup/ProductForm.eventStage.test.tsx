@@ -129,6 +129,17 @@ const publicFashionStore = {
   isPublic: true,
 };
 
+// What a live (already published) product's edit may send.
+const LIVE_EDIT_KEYS = [
+  "acceptedPaymentMethods",
+  "categories",
+  "description",
+  "img",
+  "img2",
+  "price",
+  "subCategories",
+];
+
 describe("ProductForm — event stage", () => {
   it("reuses the creation key after a lost response and rotates it for changed input", async () => {
     mocks.fetchMyStoreProfile.mockResolvedValue({
@@ -179,7 +190,7 @@ describe("ProductForm — event stage", () => {
 
     expect(
       screen.getByText(
-        /after publishing, price, quantity, photos, and accepted payment methods can change/i,
+        /after publishing, price, quantity, photos, description, categories, and accepted payment methods can change/i,
       ),
     ).toBeInTheDocument();
     await screen.findByLabelText(/ticket stage/i);
@@ -321,7 +332,7 @@ describe("ProductForm — event stage", () => {
 
   // Once a product is live, the merchant is only allowed to adjust its
   // price, quantity, and photos. Event metadata and the title are locked.
-  it("limits live edits to price, quantity, and photos", async () => {
+  it("limits live edits to price, quantity, photos, description, and categories", async () => {
     const user = userEvent.setup();
     mocks.fetchMyStoreProfile.mockRejectedValue(new Error("network"));
     mocks.fetchMyProducts.mockResolvedValue([
@@ -357,7 +368,7 @@ describe("ProductForm — event stage", () => {
     expect(title).toHaveAttribute("readonly");
     expect(
       screen.getByText(
-        /price, quantity, photos, and accepted payment methods can change/i,
+        /price, quantity, photos, description, categories, and accepted payment methods can change/i,
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
@@ -375,14 +386,9 @@ describe("ProductForm — event stage", () => {
     });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual([
-      "acceptedPaymentMethods",
-      "expectedQuantity",
-      "img",
-      "img2",
-      "price",
-      "quantity",
-    ]);
+    expect(Object.keys(sent).sort()).toEqual(
+      [...LIVE_EDIT_KEYS, "expectedQuantity", "quantity"].sort(),
+    );
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent.quantity).toBe(9);
     expect(sent.expectedQuantity).toBe(10);
@@ -492,12 +498,7 @@ describe("ProductForm — event stage in a store with Events and other areas", (
     });
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual([
-      "acceptedPaymentMethods",
-      "img",
-      "img2",
-      "price",
-    ]);
+    expect(Object.keys(sent).sort()).toEqual(LIVE_EDIT_KEYS);
     expect(sent).not.toHaveProperty("quantity");
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");
@@ -549,18 +550,14 @@ describe("ProductForm — event stage in a store with Events and other areas", (
 
     const title = screen.getByLabelText(/title/i);
     expect(title).toHaveAttribute("readonly");
-    expect(screen.queryByLabelText(/description/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/description/i)).toHaveValue("Test product");
 
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalled());
     const sent = mocks.updateProduct.mock.calls[0][1];
-    expect(Object.keys(sent).sort()).toEqual([
-      "acceptedPaymentMethods",
-      "img",
-      "img2",
-      "price",
-    ]);
+    expect(Object.keys(sent).sort()).toEqual(LIVE_EDIT_KEYS);
+    expect(sent.description).toBe("Test product");
     expect(sent).not.toHaveProperty("quantity");
     expect(sent.acceptedPaymentMethods).toEqual(["USDC"]);
     expect(sent).not.toHaveProperty("title");

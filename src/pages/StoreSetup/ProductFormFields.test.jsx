@@ -55,4 +55,31 @@ describe("ProductFormFields store area while editing", () => {
     expect(screen.getByRole("option", { name: "Fashion" })).toBeDisabled();
     expect(screen.getByRole("option", { name: "Events" })).toBeEnabled();
   });
+
+  it("shows description, categories, and sub-categories while editing", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        storeLookupFailed={false}
+        form={{ ...form, description: "Current details" }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 4, title: "Accessories", areaId: 1 }]}
+        subCategories={[{ id: 5, title: "Chains", categoryId: 4 }]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByLabelText("Description")).toHaveValue("Current details");
+    expect(
+      screen.getByRole("checkbox", { name: "Accessories" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "Chains" }),
+    ).toBeInTheDocument();
+  });
 });

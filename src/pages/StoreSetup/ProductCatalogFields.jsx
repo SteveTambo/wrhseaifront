@@ -2,10 +2,17 @@ import React from "react";
 import CategoryPicker from "./CategoryPicker";
 import { IconAlignLeft, IconGrid } from "./ProductFormIcons";
 
-/** @param {{form:any,categories:any[],subCategories:any[],storeAreas:any[],setField:any,toggleId:any}} props */
+/** @param {{form:any,categories:any[],subCategories:any[],storeAreas:any[],setField:any,toggleId:any,showAreaPicker?:boolean}} props */
 export default function ProductCatalogFields(props) {
-  const { form, categories, subCategories, storeAreas, setField, toggleId } =
-    props;
+  const {
+    form,
+    categories,
+    subCategories,
+    storeAreas,
+    setField,
+    toggleId,
+    showAreaPicker = true,
+  } = props;
   return (
     <>
       <div className="formSection">
@@ -92,33 +99,35 @@ export default function ProductCatalogFields(props) {
         </div>
       )}
 
-      {form.categoryIds.length === 0 && storeAreas.length > 1 && (
-        <div className="formSection">
-          <div className="formSection__grid">
-            <div className="item">
-              <label htmlFor="productAreaId">
-                Store area <span className="required">*</span>
-              </label>
-              <select
-                id="productAreaId"
-                value={form.areaId}
-                onChange={setField("areaId")}
-                required
-              >
-                <option value="">Choose an area</option>
-                {storeAreas.map((area) => (
-                  <option value={area.id} key={area.id}>
-                    {area.name}
-                  </option>
-                ))}
-              </select>
-              <span className="fieldHint">
-                Choose where an uncategorised product should appear.
-              </span>
+      {showAreaPicker &&
+        form.categoryIds.length === 0 &&
+        storeAreas.length > 1 && (
+          <div className="formSection">
+            <div className="formSection__grid">
+              <div className="item">
+                <label htmlFor="productAreaId">
+                  Store area <span className="required">*</span>
+                </label>
+                <select
+                  id="productAreaId"
+                  value={form.areaId}
+                  onChange={setField("areaId")}
+                  required
+                >
+                  <option value="">Choose an area</option>
+                  {storeAreas.map((area) => (
+                    <option value={area.id} key={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+                <span className="fieldHint">
+                  Choose where an uncategorised product should appear.
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
     </>
   );
 }

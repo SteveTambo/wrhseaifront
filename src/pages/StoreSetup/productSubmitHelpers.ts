@@ -147,8 +147,11 @@ export function buildProductFields(options: ProductFieldsContext) {
           ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
           : {}),
         acceptedPaymentMethods: form.acceptedPaymentMethods,
+        description: form.description,
         img: images[0] || null,
         img2: images[1] || null,
+        categories: form.categoryIds.map(Number),
+        subCategories: form.subCategoryIds.map(Number),
         ...(form.categoryIds.length === 0 &&
         storeAreas.length > 1 &&
         form.areaId !== "" &&

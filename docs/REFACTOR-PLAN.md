@@ -689,9 +689,15 @@ Axios adapter/error contracts for the `makeRequest` and `writeClient` aliases,
 session expiry, and GET-only retry behavior. All five cases pass; typecheck and
 suppression validation pass, with 49 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): payment-intent tests now use the
+checked request contract and raw response fixtures that preserve the runtime
+schema-validation and forward-compatible field assertions. All nine cases
+pass; typecheck and suppression validation pass, with 48 test-only entries
+remaining.
+
 ### Still required
 
-- Workstream 5: convert the 49 test-only suppressions tracked in
+- Workstream 5: convert the 48 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

@@ -2,7 +2,7 @@
 
 The production source tree has no `@ts-nocheck` entries. The remaining suppression baseline is test-only: each path below has an explicit migration ticket. Convert the test to `.ts` or `.tsx`, type mocks and fixtures without adding line-level suppression, and run the focused test plus `npm run typecheck`. Keep these tickets tracked until the baseline reaches zero.
 
-Remaining tickets: **46**.
+Remaining tickets: **45**.
 
 ## `src`
 
@@ -97,7 +97,7 @@ Remaining tickets: **46**.
 
 - [ ] `src/hooks/useAppManifest.test.jsx`
 - [ ] `src/hooks/useAsyncAction.test.js`
-- [ ] `src/hooks/useHydratedAuth.test.jsx`
+- [x] `src/hooks/useHydratedAuth.test.tsx` — hydration markup and persisted-auth bootstrap listeners are typed.
 - [ ] `src/hooks/usePaymentFlow.test.jsx`
 - [ ] `src/hooks/usePendingPaymentRecovery.test.jsx`
 - [ ] `src/hooks/useWalletConnection.test.jsx`

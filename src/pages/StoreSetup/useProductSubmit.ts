@@ -47,6 +47,7 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
       findMissingFields,
       fail,
       isCinemaListing,
+      isFashionListing,
       cinemaForm,
       form,
       loadedQuantity,
@@ -86,6 +87,7 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
     const fields = buildProductFields({
       isEditMode,
       isCinemaListing,
+      isFashionListing,
       form,
       loadedQuantity,
       loadedAreaId,

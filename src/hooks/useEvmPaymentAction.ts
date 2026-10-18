@@ -63,6 +63,7 @@ async function prepareEvmAttempt(
     lineItems: input.products.map((item) => ({
       productId: item.id,
       quantity: item.quantity,
+      ...(item.size ? { size: item.size } : {}),
       ...(item.seatIds?.length ? { seatIds: item.seatIds } : {}),
     })),
     walletAddress: input.walletAddress,
@@ -120,7 +121,9 @@ async function prepareEvmAttempt(
       quoted.some(
         (item) =>
           input.products.find(
-            (product) => String(product.id) === String(item.productId),
+            (product) =>
+              String(product.id) === String(item.productId) &&
+              (product.size ?? null) === (item.size ?? null),
           )?.price !== item.unitPriceUsdc,
       )
     ) {

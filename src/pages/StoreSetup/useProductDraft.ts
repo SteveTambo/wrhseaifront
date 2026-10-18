@@ -16,6 +16,7 @@ export const emptyProductForm = {
   supplierWallet: "",
   categoryIds: [] as string[],
   subCategoryIds: [] as string[],
+  sizes: [] as string[],
   areaId: "",
 };
 

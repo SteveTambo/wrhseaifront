@@ -227,6 +227,51 @@ describe("cartReducer quote and item actions", () => {
     const state = cartReducer(undefined, replaceCart([handedOffItem]));
     expect(state.products).toEqual([handedOffItem]);
   });
+
+  it("keeps sizes as separate variants of the same product", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({ ...baseItem, id: "tee", size: "S" }),
+    );
+    state = cartReducer(
+      state,
+      addToCart({ ...baseItem, id: "tee", size: "M", quantity: 2 }),
+    );
+    expect(
+      state.products.map(({ size, quantity }) => ({ size, quantity })),
+    ).toEqual([
+      { size: "S", quantity: 1 },
+      { size: "M", quantity: 2 },
+    ]);
+
+    state = cartReducer(
+      state,
+      updateQuantity({ id: "tee", size: "S", quantity: 3 }),
+    );
+    state = cartReducer(state, removeItem({ id: "tee", size: "M" }));
+    expect(
+      state.products.map(({ size, quantity }) => ({ size, quantity })),
+    ).toEqual([{ size: "S", quantity: 3 }]);
+  });
+
+  it("reprices each size variant separately", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({ ...baseItem, id: "tee", size: "S" }),
+    );
+    state = cartReducer(
+      state,
+      addToCart({ ...baseItem, id: "tee", size: "M" }),
+    );
+    state = cartReducer(
+      state,
+      repriceCart([
+        { productId: "tee", size: "S", unitPriceUsdc: 20 },
+        { productId: "tee", size: "M", unitPriceUsdc: 25 },
+      ]),
+    );
+    expect(state.products.map(({ price }) => price)).toEqual([20, 25]);
+  });
 });
 
 describe("cartReducer reserved seating", () => {

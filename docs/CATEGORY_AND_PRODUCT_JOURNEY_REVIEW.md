@@ -12,7 +12,7 @@ This began as a source-code assessment. The findings below are retained with the
 
 Deleting a category removes its product associations. If it was a product's only category, the product becomes uncategorized. The area filter includes uncategorized products in every area that their store serves. For example, removing a Fashion category from a store serving Fashion and Events can make its former products appear in Events too. The confirmation only says that products remain in the store and lose the category.
 
-Sources: `wrhseapi/controllers/category.controller.ts` (`remove`); `wrhseapi/lib/categoryArea.ts` (`inAreaViaCategories`); `wrhseclient/src/pages/StoreSetup/CategoriesManager.jsx` (delete confirmation).
+Sources: `wrhseapi/controllers/category.controller.ts` (`remove`); `wrhseapi/lib/categoryArea.ts` (`inAreaViaCategories`); `wrhseclient/src/pages/StoreSetup/CategoriesManager.tsx` (delete confirmation).
 
 Fix direction: explicitly resolve product classification before deleting an occupied category, such as reassignment or blocking deletion until products are reassigned. Preserve product visibility intent. Apply the same explicit visibility policy to categoryless products created after choosing “Skip for now.”
 
@@ -20,7 +20,7 @@ Fix direction: explicitly resolve product classification before deleting an occu
 
 `StoreSetupLayout` derives completion from categories when the session loads. Its onboarding callback only updates `hasCategories`, and the normal routed `CategoriesManager` receives no callback. Deleting the last category while the layout remains mounted therefore leaves `categoriesDone` true. Reloading or remounting can bring the category step back, creating inconsistent navigation. The layout comment promises that removing the last category brings the step back.
 
-Sources: `wrhseclient/src/pages/StoreSetup/StoreSetupLayout.jsx` (`loadOnboardingState`, `categoriesDone`, `onCategoriesChange`); `wrhseclient/src/routesConfig.jsx` (categories child route); `wrhseclient/src/pages/StoreSetup/CategoriesManager.jsx` (`handleDeleteCategory`).
+Sources: `wrhseclient/src/pages/StoreSetup/StoreSetupLayout.jsx` (`loadOnboardingState`, `categoriesDone`, `onCategoriesChange`); `wrhseclient/src/routesConfig.jsx` (categories child route); `wrhseclient/src/pages/StoreSetup/CategoriesManager.tsx` (`handleDeleteCategory`).
 
 Fix direction: synchronize category changes with the parent setup state across both routed and wizard views, while preserving the explicit skip choice and requiring Continue after adding a category in the wizard.
 
@@ -28,7 +28,7 @@ Fix direction: synchronize category changes with the parent setup state across b
 
 The manager swallows a store profile lookup failure and sets areas to an empty list. The UI hides its area picker and creation omits `areaId`. The API correctly rejects that request for a multi-area store, but the merchant cannot select the requested area until the profile lookup succeeds; the manager exposes no dedicated retry for that failed lookup.
 
-Sources: `wrhseclient/src/pages/StoreSetup/CategoriesManager.jsx` (`loadAreas`, `EntitySection.handleAdd`); `wrhseapi/lib/categoryArea.ts` (`resolveCategoryAreaId`).
+Sources: `wrhseclient/src/pages/StoreSetup/CategoriesManager.tsx` (`loadAreas`, `EntitySection.handleAdd`); `wrhseapi/lib/categoryArea.ts` (`resolveCategoryAreaId`).
 
 Fix direction: represent loading, failure, and a genuinely empty area list separately; expose retry and block category creation until area requirements are known.
 

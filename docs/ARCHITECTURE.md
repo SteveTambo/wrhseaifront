@@ -138,7 +138,7 @@ controls and overlay presentation from `ProductPageSections.tsx`; route query,
 cart and display state remain in the route and its focused hooks.
 
 Store categories keep area grouping and the add/image-edit drafts in
-`useCategoryEntityDraft.js`; `CategoryEntitySection.jsx` composes the header,
+`useCategoryEntityDraft.ts`; `CategoryEntitySection.jsx` composes the header,
 area-aware collection, item rows, and creation form. Orders keep query and
 collection behavior in `useOrdersPageData` and `OrdersList.jsx`, while
 `OrdersListControls`, `OrdersTable`, and `OrdersCollectionPanel` own their

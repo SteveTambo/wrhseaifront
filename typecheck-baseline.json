@@ -69,7 +69,6 @@
   "src/pages/Store/Store.test.jsx": 1,
   "src/pages/StoreSetup/Analytics.layout.test.jsx": 1,
   "src/pages/StoreSetup/CategoriesManager.areas.test.jsx": 1,
-  "src/pages/StoreSetup/CategoriesManager.jsx": 1,
   "src/pages/StoreSetup/OrdersList.test.jsx": 1,
   "src/pages/StoreSetup/ProductForm.areas.test.jsx": 1,
   "src/pages/StoreSetup/ProductForm.eventStage.test.jsx": 1,

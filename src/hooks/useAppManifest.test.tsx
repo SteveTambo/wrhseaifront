@@ -1,4 +1,3 @@
-// @ts-nocheck
 // useAppManifest: borrowing <link rel="manifest"> for the page that's open.
 //
 // The restore half is the part worth a test. One document serves every
@@ -13,7 +12,7 @@ import { render } from "@testing-library/react";
 
 import useAppManifest from "./useAppManifest";
 
-function Page({ href }) {
+function Page({ href }: { href: string | null }) {
   useAppManifest(href);
   return null;
 }

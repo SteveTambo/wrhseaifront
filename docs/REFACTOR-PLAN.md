@@ -711,9 +711,14 @@ Redux selector state, persistence listeners, and the hydration root. Both
 server-markup and delayed-bootstrap cases pass; typecheck and suppression
 validation pass, with 45 test-only entries remaining.
 
+Workstream 5 progress (Oct 18, continued): app-manifest hook tests now type
+the route href and cover store changes, unmount restoration, and absent-link
+behavior. All five cases pass; typecheck and suppression validation pass, with
+44 test-only entries remaining.
+
 ### Still required
 
-- Workstream 5: convert the 45 test-only suppressions tracked in
+- Workstream 5: convert the 44 test-only suppressions tracked in
   `TYPESCRIPT-TEST-MIGRATION.md`; all remaining baseline entries have an
   explicit ticket and no production module remains unchecked.
 - The file-size guard still prevents the 11 intentionally cohesive test suites

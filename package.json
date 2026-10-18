@@ -36,6 +36,7 @@
     "test:e2e:install": "playwright install chromium",
     "postinstall": "node scripts/patch-braces.mjs",
     "patch:dependencies": "node scripts/patch-braces.mjs",
+    "codedocs": "node scripts/build-codedocs.mjs",
     "check:type-suppressions": "node scripts/check-type-suppressions.mjs",
     "check:file-size": "node scripts/check-file-size.mjs",
     "check:complexity": "node scripts/check-complexity.mjs",

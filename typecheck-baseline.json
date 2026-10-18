@@ -65,7 +65,6 @@
   "src/pages/Profile/WalletPanel.test.jsx": 1,
   "src/pages/ResetPassword/ResetPassword.test.jsx": 1,
   "src/pages/Signup/Signup.test.jsx": 1,
-  "src/pages/Store/Store.jsx": 1,
   "src/pages/Store/Store.test.jsx": 1,
   "src/pages/StoreSetup/Analytics.layout.test.jsx": 1,
   "src/pages/StoreSetup/CategoriesManager.areas.test.jsx": 1,

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "../../i18n";
-import { Link } from "react-router-dom";
 import {
   Alert,
   Autocomplete,
@@ -15,13 +14,12 @@ import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import {
   getCountryName,
   SUPPORTED_COUNTRIES,
 } from "../../lib/deliveryLocations";
 import { mapPosition } from "./storeMapUtils";
+export { StoreMapDirectory } from "./StoreMapDirectory";
 
 /** @param {{areas:any[],areaSlug:string,setAreaSlug:(slug:string)=>void,country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean},cityCount:number,storeCount:number,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
 export function StoreMapToolbar(props) {
@@ -290,87 +288,6 @@ export function StoreMapCanvas(props) {
         <div className="storeMapUnmappedNote">{t("storeMap.unmapped")}</div>
       )}
     </div>
-  );
-}
-
-/** @param {{activeGroup:any,cityGroups:any[],setSelectedCity:(key:string)=>void,onClose:()=>void}} props */
-export function StoreMapDirectory(props) {
-  const { activeGroup, cityGroups, setSelectedCity, onClose } = props;
-  const { t } = useTranslation();
-  return (
-    <aside className="storeMapDirectory" aria-live="polite">
-      {activeGroup ? (
-        <>
-          <button
-            type="button"
-            className="storeMapBack"
-            onClick={() => setSelectedCity("")}
-          >
-            <ArrowBackIcon fontSize="small" />
-            <span>{t("storeMap.allCities")}</span>
-          </button>
-          <h3>{activeGroup.name}</h3>
-          <p>
-            {t("storeMap.publicStores", { count: activeGroup.stores.length })}
-          </p>
-          <div className="storeMapStoreList">
-            {activeGroup.stores.map((/** @type {any} */ store) => (
-              <Link
-                key={store.id}
-                to={`/store/${store.tenantSlug}`}
-                onClick={onClose}
-                className="storeMapStoreLink"
-              >
-                {store.logoUrl ? (
-                  <img src={store.logoUrl} alt="" />
-                ) : (
-                  <span className="storeMapStoreInitial">
-                    {store.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <span>
-                  <strong>{store.name}</strong>
-                  <small>{store.description || t("storeMap.viewStore")}</small>
-                </span>
-                <ChevronRightIcon aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          <span className="storeMapDirectoryEyebrow">
-            {t("storeMap.directoryEyebrow")}
-          </span>
-          <h3>{t("storeMap.browseByCity")}</h3>
-          <p>{t("storeMap.selectPrompt")}</p>
-          <div className="storeMapCityList">
-            {cityGroups.map((group) => (
-              <button
-                type="button"
-                key={group.key}
-                onClick={() => setSelectedCity(group.key)}
-              >
-                <span>
-                  <strong>
-                    {group.name}
-                    {group.regionName
-                      ? `, ${group.regionName}`
-                      : group.regionCode
-                        ? `, ${group.regionCode}`
-                        : ""}
-                  </strong>
-                  <small>
-                    {t("storeMap.storeCount", { count: group.stores.length })}
-                  </small>
-                </span>
-                <ChevronRightIcon aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </aside>
   );
 }
 

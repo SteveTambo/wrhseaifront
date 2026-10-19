@@ -44,7 +44,7 @@ vi.mock("../../components/FeaturedProducts/FeaturedProducts", () => ({
 }));
 
 describe("Home area spotlights", () => {
-  it("places Books and Comics between Cinema and Beauty after Trending", () => {
+  it("orders the area spotlights after Trending", () => {
     render(<Home />);
 
     const sections = screen.getAllByTestId("featured-products");
@@ -60,10 +60,10 @@ describe("Home area spotlights", () => {
 
     expect(titles.slice(trendingIndex, trendingIndex + 6)).toEqual([
       "Trending products",
+      "Food",
+      "Beauty",
       "Cinema",
       "Books and Comics",
-      "Beauty",
-      "Food",
       "Events",
     ]);
     expect(books).toHaveAttribute(

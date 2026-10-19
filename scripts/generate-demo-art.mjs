@@ -518,14 +518,6 @@ ${[
   ),
 );
 add(
-  "food-hotdog",
-  SCENE(
-    `<path d="M110 330C110 270 160 250 300 250S490 270 490 330C490 400 440 430 300 430S110 400 110 330Z" fill="#e7b46a" stroke="#8a5a1a" stroke-width="5"/><rect x="130" y="290" width="340" height="70" rx="35" fill="#c0392b" stroke="#6e1c12" stroke-width="5"/>
-<path d="M150 318C190 296 220 340 260 318S330 296 370 318 430 340 450 318" fill="none" stroke="#ffd21a" stroke-width="10" stroke-linecap="round"/><path d="M110 330C110 390 160 410 300 410" fill="none" stroke="#fff" stroke-width="3" opacity="0.4"/>`,
-    ["#fff1dd", "#ffd9a8"],
-  ),
-);
-add(
   "food-soda",
   SCENE(
     `<rect x="296" y="60" width="14" height="150" rx="7" fill="#d92d2d" transform="rotate(8 303 135)"/><rect x="190" y="200" width="220" height="34" rx="12" fill="#fff" stroke="#7a1010" stroke-width="5"/><path d="M200 234H400L370 500C368 516 358 524 342 524H258C242 524 232 516 230 500Z" fill="#fff" stroke="#7a1010" stroke-width="5"/>
@@ -545,15 +537,6 @@ add(
     ["#f3edff", "#d9c9ff"],
   ),
 );
-add(
-  "food-chocolate-bar",
-  SCENE(
-    `<rect x="170" y="110" width="260" height="380" rx="20" fill="#5a2a14" stroke="#2a1008" stroke-width="6"/>${[0, 1, 2].map((r) => [0, 1].map((c) => `<rect x="${196 + c * 112}" y="${136 + r * 112}" width="96" height="98" rx="10" fill="#7a3a1c" stroke="#3a1a0a" stroke-width="3"/>`).join("")).join("")}
-<rect x="150" y="330" width="300" height="130" rx="10" fill="#d92d2d" stroke="#7a1010" stroke-width="5"/><text x="300" y="388" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" letter-spacing="4" fill="#fff">MILK</text><text x="300" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" letter-spacing="6" fill="#ffd9a8">CHOCOLATE</text>`,
-    ["#fff1dd", "#ffd9a8"],
-  ),
-);
-
 // Beauty (palette per product)
 const BEAUTY_BG = {
   rose: ["#fff0f3", "#ffd3dc"],

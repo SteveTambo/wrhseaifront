@@ -1,8 +1,8 @@
 // First-time setup wizard (details, categories, then products), using the
 // same tokens as .storeSetupPanel and .authCard.
 
-.onboardingWizard {
-  max-width: 640px;
+.storeSetup .onboardingWizard {
+  max-width: 760px;
   margin: 0 auto;
 }
 
@@ -49,24 +49,26 @@
 
 .onboardingStepperNode.current {
   .onboardingStepperCircle {
-    border-color: var(--color-ink);
-    color: var(--color-ink);
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-paper);
+    box-shadow: 0 0 0 5px var(--color-primary-hover);
   }
 
   .onboardingStepperLabel {
-    color: var(--color-ink);
+    color: var(--color-primary-deep);
   }
 }
 
 .onboardingStepperNode.complete {
   .onboardingStepperCircle {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
+    background: var(--color-primary-deep);
+    border-color: var(--color-primary-deep);
     color: var(--color-paper);
   }
 
   .onboardingStepperLabel {
-    color: var(--color-ink);
+    color: var(--color-primary-deep);
   }
 }
 
@@ -78,55 +80,92 @@
   transition: background 0.2s ease;
 
   &.filled {
-    background: var(--color-ink);
+    background: var(--color-primary);
   }
 }
 
 // ─── Step card ────────────────────────────────────────────────────────
 
 .onboardingCard {
+  position: relative;
+  overflow: hidden;
   background: var(--color-paper);
-  border: 1px solid #f0f0f0;
-  border-radius: 16px;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.04),
-    0 16px 40px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--color-border-light);
+  border-radius: 18px;
+  box-shadow: 0 18px 46px var(--color-nav-shadow-soft);
   padding: 40px;
-  text-align: center;
+  text-align: left;
+
+  &::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary),
+      var(--color-primary-deep) 72%,
+      transparent
+    );
+    content: "";
+  }
 
   @media (max-width: 600px) {
-    padding: 28px 20px;
+    padding: 28px 18px 22px;
+  }
+}
+
+.onboardingCardHeading {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 26px;
+
+  h2 {
+    margin: 2px 0 7px;
+    color: var(--color-ink);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+
+    h2 {
+      font-size: 20px;
+    }
   }
 }
 
 .onboardingCardIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-primary-hover);
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    var(--color-primary-hover),
+    var(--color-surface-soft)
+  );
+  color: var(--color-primary-deep);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
 
   svg {
-    font-size: 28px;
+    font-size: 25px;
   }
 }
 
-.onboardingCard h2 {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
 .onboardingCardDescription {
-  color: #666;
+  color: var(--color-ink-muted);
   font-size: 14px;
-  max-width: 440px;
-  margin: 0 auto 28px;
-  line-height: 1.5;
+  max-width: 520px;
+  margin: 0;
+  line-height: 1.6;
 }
 
 .onboardingCardBody {
@@ -158,7 +197,7 @@
   gap: 16px;
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border-light);
 }
 
 .onboardingSkip {
@@ -175,6 +214,57 @@
     &:hover {
       color: var(--color-ink);
     }
+  }
+}
+
+.storeSetup .onboardingWizard {
+  .MuiOutlinedInput-root {
+    min-height: 52px;
+    border-radius: 11px;
+    background: var(--color-paper);
+    transition:
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+
+    .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-border);
+    }
+
+    &:hover:not(.Mui-disabled) .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-ink-muted);
+    }
+
+    &.Mui-focused {
+      background: var(--color-paper);
+      box-shadow: 0 0 0 3px var(--color-primary-hover);
+    }
+
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-primary);
+      border-width: 1.5px;
+    }
+  }
+
+  .MuiInputBase-input {
+    padding: 14px 15px;
+    color: var(--color-ink);
+    font-size: 15px;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-primary-deep);
+  }
+
+  .MuiFormHelperText-root {
+    margin: 6px 2px 0;
+    line-height: 1.5;
+  }
+
+  .storeCategoryComposer {
+    border: 1px solid var(--color-border-light);
+    border-top: 3px solid var(--color-primary);
+    border-radius: 14px;
+    background: var(--color-surface-neutral);
   }
 }
 

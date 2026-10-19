@@ -14,6 +14,8 @@ describe("getRouteMeta", () => {
       ["/store/vipwc", "Store · WRHSE"],
       ["/product/42", "Product · WRHSE"],
       ["/area/food", "Area · WRHSE"],
+      ["/area/books-and-comics", "Books and Comics · WRHSE"],
+      ["/area/wholesale-and-supplies", "Wholesale and Supplies · WRHSE"],
       ["/what-is-wrhse", "What is WRHSE · WRHSE"],
       ["/what-is-ivana", "What is IVANA · WRHSE"],
       ["/agentic-ai-integration", "Agentic AI Integration · WRHSE"],

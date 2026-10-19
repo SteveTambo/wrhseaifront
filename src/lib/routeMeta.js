@@ -121,6 +121,18 @@ export function getRouteMeta(url) {
       "Find cinema screenings and buy movie tickets. Order snacks separately from the same cinema storefront.";
     return meta;
   }
+  if (normalized === "/area/books-and-comics") {
+    meta.title = "Books and Comics · WRHSE";
+    meta.description =
+      "Browse books, comics and graphic novels from independent bookshops on WRHSE.";
+    return meta;
+  }
+  if (normalized === "/area/wholesale-and-supplies") {
+    meta.title = "Wholesale and Supplies · WRHSE";
+    meta.description =
+      "Browse wholesale and supply storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.";
+    return meta;
+  }
   if (/^\/area\//.test(normalized)) {
     meta.title = "Area · WRHSE";
     meta.description = "Browse stores in this area on WRHSE.";

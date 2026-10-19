@@ -336,6 +336,22 @@
   }
 }
 
+.featuredProducts--books-and-comics {
+  --spotlight-accent: var(--color-books-accent);
+  --spotlight-glow: var(--color-books-glow);
+  border-color: var(--color-books-border);
+  background: linear-gradient(
+    120deg,
+    var(--color-books-tint),
+    var(--color-books-wash) 58%,
+    var(--color-books-deep-wash)
+  );
+
+  .top p {
+    color: var(--color-ink-muted);
+  }
+}
+
 @media (max-width: 1024px) {
   .featuredProducts--spotlight {
     margin: 60px 40px;

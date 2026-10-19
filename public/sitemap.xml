@@ -54,7 +54,17 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wrhse.top/area/books-and-comics</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wrhse.top/area/events</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wrhse.top/area/wholesale-and-supplies</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

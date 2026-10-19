@@ -82,7 +82,7 @@ vi.mock("../../lib/toastStore", () => ({
 
 vi.mock("../../lib/money", () => ({
   formatUsdc: (value: number | null | undefined) =>
-    value == null ? "—" : String(value),
+    value == null ? "N/A" : String(value),
 }));
 
 vi.mock("../../lib/cloudinaryImage", () => ({

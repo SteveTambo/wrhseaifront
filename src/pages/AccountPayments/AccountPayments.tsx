@@ -30,7 +30,7 @@ function validateTenantApiKey(key: string) {
     return "That doesn't look like a full tenant API key. Check that you copied the whole thing.";
   }
   if (!BASE64URL_RE.test(key)) {
-    return "That doesn't look like a tenant API key. It should only contain letters, numbers, - and _.";
+    return "That doesn't look like a tenant API key. It should only contain letters, numbers, hyphens and underscores.";
   }
   return null;
 }

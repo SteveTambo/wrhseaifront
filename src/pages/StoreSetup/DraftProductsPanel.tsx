@@ -84,7 +84,7 @@ export default function DraftProductsPanel({ search }: { search: string }) {
                     ${formatUsdc(draft.price)}
                   </td>
                   <td className="storeSetupQtyCol" data-label="Qty">
-                    {draft.quantity ?? "—"}
+                    {draft.quantity ?? "N/A"}
                   </td>
                   <td className="storeSetupActionsCol" data-label="Actions">
                     <div className="storeSetupRowActions">

@@ -124,7 +124,7 @@ function CartDetailsContent({
           {locationsFailed && !attendanceOnly && !quickOrder && (
             <Alert severity="error" sx={{ mb: 1 }}>
               Couldn&apos;t load the delivery location list. Check your
-              connection and reopen the cart — you can&apos;t complete an order
+              connection and reopen the cart. You can&apos;t complete an order
               without picking a province and city.
             </Alert>
           )}

@@ -66,8 +66,8 @@ export default function AgenticAiHero() {
         </h1>
         <Reveal className="wiwHeroLead" delay={280}>
           <p>
-            WRHSE lets a merchant connect an MCP-compatible AI agent—such as
-            Codex or Claude Code—to their merchant tools. The agent can read
+            WRHSE lets a merchant connect an MCP-compatible AI agent, such as
+            Codex or Claude Code, to their merchant tools. The agent can read
             your private store data, browse approved public storefronts, prepare
             and edit listings, and publish drafts only when you grant that
             separate permission.

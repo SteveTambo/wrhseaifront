@@ -71,7 +71,7 @@ export default function WalletPanel({
                   ? formatAmount(hbxBalance)
                   : hbxBalanceError
                     ? "Unavailable"
-                    : "—"}
+                    : "N/A"}
             </Typography>
             <Typography className="walletBalanceTicker">HBX</Typography>
             {hbxBalanceError && (

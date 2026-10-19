@@ -80,7 +80,7 @@ describe("injectRouteMetaIntoHtml", () => {
     const html = injectRouteMetaIntoHtml(shell, "/store/private/abc");
     expect(html).toContain("<title>Private Store · WRHSE</title>");
     expect(html).toContain(
-      '<meta name="description" content="Private storefront on WRHSE — reachable only by the share link."',
+      '<meta name="description" content="Private storefront on WRHSE, reachable only by the share link."',
     );
     expect(html).toContain(
       '<link rel="canonical" href="https://www.wrhse.top/store/private/abc"',

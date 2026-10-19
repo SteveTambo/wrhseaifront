@@ -64,7 +64,7 @@ function StoreSetupNotices() {
             Your treasury needs some USDC starting balance to receive (ATA
             account). Buyers pay Solana&apos;s network fee themselves, so they
             need a small amount of SOL alongside enough USDC to cover the item,
-            VAT and the 1.6% fee — a wallet holding USDC and no SOL cannot check
+            VAT and the 1.6% fee. A wallet holding USDC and no SOL cannot check
             out.
           </p>
         </div>
@@ -76,7 +76,7 @@ function StoreSetupNotices() {
         <div>
           <strong>You handle delivery yourself</strong>
           <p>
-            WRHSE takes the payment and passes you the buyer&apos;s address — it
+            WRHSE takes the payment and passes you the buyer&apos;s address. It
             does not ship anything. No couriers, labels, packaging, tracking or
             insurance are provided. Choosing the courier, covering the cost,
             meeting the timeline you advertised and sorting out anything lost or

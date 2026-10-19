@@ -34,17 +34,17 @@ describe("formatUsdc", () => {
   // advertising it as free. Product.price is nullable, so this is
   // reachable from real data.
   it("shows missing prices as missing, never as free", () => {
-    expect(formatUsdc(null)).toBe("—");
-    expect(formatUsdc(undefined)).toBe("—");
-    expect(formatUsdc("")).toBe("—");
-    expect(formatUsdc("   ")).toBe("—");
+    expect(formatUsdc(null)).toBe("N/A");
+    expect(formatUsdc(undefined)).toBe("N/A");
+    expect(formatUsdc("")).toBe("N/A");
+    expect(formatUsdc("   ")).toBe("N/A");
   });
 
-  it("degrades to a dash on unparseable input", () => {
-    expect(formatUsdc("abc")).toBe("—");
-    expect(formatUsdc(NaN)).toBe("—");
-    expect(formatUsdc(Infinity)).toBe("—");
-    expect(formatUsdc({})).toBe("—");
+  it("shows N/A for unparseable input", () => {
+    expect(formatUsdc("abc")).toBe("N/A");
+    expect(formatUsdc(NaN)).toBe("N/A");
+    expect(formatUsdc(Infinity)).toBe("N/A");
+    expect(formatUsdc({})).toBe("N/A");
   });
 
   it("handles the odds and ends", () => {
@@ -59,8 +59,8 @@ describe("formatHbx", () => {
     expect(formatHbx(12.5)).toBe("12.500000");
   });
 
-  it("returns a dash for missing or invalid amounts", () => {
-    expect(formatHbx(null)).toBe("—");
-    expect(formatHbx("invalid")).toBe("—");
+  it("returns N/A for missing or invalid amounts", () => {
+    expect(formatHbx(null)).toBe("N/A");
+    expect(formatHbx("invalid")).toBe("N/A");
   });
 });

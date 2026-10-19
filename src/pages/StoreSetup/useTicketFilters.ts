@@ -96,7 +96,7 @@ export default function useTicketFilters({
         const status = Number(err?.response?.status);
         if (!err?.response || (Number.isFinite(status) && status >= 500)) {
           setLoadError(
-            "Tickets couldn't be loaded right now. Nothing has changed on your tickets — try again in a moment.",
+            "Tickets couldn't be loaded right now. Nothing has changed on your tickets. Try again in a moment.",
           );
           return;
         }

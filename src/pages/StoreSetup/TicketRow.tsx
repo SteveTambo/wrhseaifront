@@ -106,7 +106,7 @@ export default function TicketRow({
                     <strong>
                       {ev.type === "REDEEMED" ? "Admitted" : "Undone"}
                     </strong>
-                    {" — "}
+                    {" · "}
                     {new Date(ev.createdAt).toLocaleString()}
                     {ev.actorName ? ` by ${ev.actorName}` : ""}
                   </li>

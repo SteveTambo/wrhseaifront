@@ -82,7 +82,7 @@ export function StoreSetupGate(props) {
           </Typography>
           <Alert severity="error" sx={{ my: 2 }}>
             {onboardingError} This determines whether you still need to finish
-            setting up your store — showing your catalog before checking would
+            setting up your store. Showing your catalog before checking would
             risk skipping that.
           </Alert>
           <Button

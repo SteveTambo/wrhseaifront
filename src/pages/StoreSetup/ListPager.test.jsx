@@ -29,7 +29,9 @@ describe("ListPager", () => {
         onChange={() => {}}
       />,
     );
-    expect(screen.getByText("Showing 11–20 of 34 tickets")).toBeInTheDocument();
+    expect(
+      screen.getByText("Showing 11 to 20 of 34 tickets"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("navigation")).toBeInTheDocument();
   });
 
@@ -43,7 +45,9 @@ describe("ListPager", () => {
         onChange={() => {}}
       />,
     );
-    expect(screen.getByText("Showing 31–34 of 34 orders")).toBeInTheDocument();
+    expect(
+      screen.getByText("Showing 31 to 34 of 34 orders"),
+    ).toBeInTheDocument();
   });
 
   it("uses the singular for one", () => {

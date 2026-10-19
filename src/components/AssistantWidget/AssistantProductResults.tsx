@@ -18,7 +18,7 @@ export default function AssistantProductResults({
         <li key={product.id}>
           <Link to={`/product/${product.id}`} onClick={onSelect}>
             {product.title || "Untitled product"}
-            {product.price != null && ` — $${formatUsdc(product.price)}`}
+            {product.price != null && ` · $${formatUsdc(product.price)}`}
           </Link>
         </li>
       ))}

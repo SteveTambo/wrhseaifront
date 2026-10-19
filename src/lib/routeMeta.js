@@ -20,7 +20,7 @@ export function getRouteMeta(url) {
   if (/^\/store\/private\//.test(normalized)) {
     meta.title = "Private Store · WRHSE";
     meta.description =
-      "Private storefront on WRHSE — reachable only by the share link.";
+      "Private storefront on WRHSE, reachable only by the share link.";
     meta.noindex = true;
     meta.robots = "noindex, nofollow";
     return meta;
@@ -130,7 +130,7 @@ export function getRouteMeta(url) {
   if (normalized === "/area/wholesale-and-supplies") {
     meta.title = "Wholesale and Supplies · WRHSE";
     meta.description =
-      "Browse wholesale and supply storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.";
+      "Browse wholesale and supply storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.";
     return meta;
   }
   if (/^\/area\//.test(normalized)) {

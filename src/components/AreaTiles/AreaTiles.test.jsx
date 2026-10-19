@@ -28,6 +28,12 @@ describe("AreaTiles", () => {
         { id: 2, slug: "beauty", name: "Beauty" },
         { id: 3, slug: "food", name: "Food" },
         { id: 4, slug: "books-and-comics", name: "Books and Comics" },
+        {
+          id: 5,
+          slug: "wholesale-and-supplies",
+          name: "Wholesale and Supplies",
+          imageUrl: "/img/tile-wholesale-supplies.webp",
+        },
       ],
     );
 
@@ -55,6 +61,13 @@ describe("AreaTiles", () => {
     expect(image).toHaveAttribute(
       "sizes",
       "(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px",
+    );
+    const wholesale = await screen.findByRole("link", {
+      name: "Wholesale and Supplies",
+    });
+    expect(wholesale.querySelector("img")).toHaveAttribute(
+      "src",
+      "/img/tile-wholesale-supplies.webp",
     );
     expect(
       screen.queryByRole("link", { name: "Beauty" }),

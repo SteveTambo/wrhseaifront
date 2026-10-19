@@ -50,7 +50,7 @@ export default function ListPager({
     <div className={`storeSetupPagination ${className}`.trim()} ref={rootRef}>
       <p className="storeSetupListSummary">
         {summaryIcon}
-        {pageCount > 1 ? `Showing ${first}–${last} of ${label}` : label}
+        {pageCount > 1 ? `Showing ${first} to ${last} of ${label}` : label}
       </p>
       {pageCount > 1 && (
         <Pagination

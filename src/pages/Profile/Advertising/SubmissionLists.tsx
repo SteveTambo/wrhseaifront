@@ -106,7 +106,7 @@ function AcceptedCard({ submission }: { submission: AdSubmission }) {
                 </Badge>
                 <span className="adDates">
                   {photo.placement.endedAt
-                    ? `${nairobiDate(photo.placement.startsAt)} – ${nairobiDate(photo.placement.endedAt)}`
+                    ? `${nairobiDate(photo.placement.startsAt)} to ${nairobiDate(photo.placement.endedAt)}`
                     : `From ${nairobiDate(photo.placement.startsAt)}, until a new photo takes this slot`}
                 </span>
               </>

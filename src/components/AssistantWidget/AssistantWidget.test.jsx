@@ -203,7 +203,7 @@ describe("live support updates", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open assistant" }));
     await act(async () => {});
     expect(
-      screen.getByText("Waiting for a support agent — you can keep browsing."),
+      screen.getByText("Waiting for a support agent. You can keep browsing."),
     ).toBeInTheDocument();
 
     agentJoined = true;
@@ -237,12 +237,12 @@ describe("live support updates", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Open assistant — new message from support",
+        name: "Open assistant. New message from support",
       }),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Open assistant — new message from support",
+        name: "Open assistant. New message from support",
       }),
     );
     await act(async () => {});
@@ -303,7 +303,7 @@ describe("assistant and support conversations", () => {
       ],
     );
     expect(
-      screen.getByRole("link", { name: "Bandana — $12.50" }),
+      screen.getByRole("link", { name: "Bandana · $12.50" }),
     ).toHaveAttribute("href", "/product/5");
   });
 
@@ -449,7 +449,7 @@ describe("assistant and support conversations", () => {
       "visitor-token-1",
     );
     expect(
-      screen.getByText("Waiting for a support agent — you can keep browsing."),
+      screen.getByText("Waiting for a support agent. You can keep browsing."),
     ).toBeInTheDocument();
     expect(
       JSON.parse(sessionStorage.getItem("wrhse.supportChat") ?? "null"),

@@ -20,16 +20,28 @@ describe("AreaTiles", () => {
       [
         {
           id: 1,
+          slug: "accessories",
+          name: "Accessories",
+          imageUrl:
+            "https://res.cloudinary.com/demo/image/upload/v1/areas/accessories.jpg",
+        },
+        {
+          id: 2,
           slug: "fashion",
           name: "Fashion",
-          imageUrl:
-            "https://res.cloudinary.com/demo/image/upload/v1/areas/fashion.jpg",
+          imageUrl: "/img/tile-fashion-wrhse.webp",
         },
-        { id: 2, slug: "beauty", name: "Beauty" },
-        { id: 3, slug: "food", name: "Food" },
-        { id: 4, slug: "books-and-comics", name: "Books and Comics" },
         {
-          id: 5,
+          id: 3,
+          slug: "merchandise",
+          name: "Merchandise",
+          imageUrl: "/img/tile-merchandise-wrhse.webp",
+        },
+        { id: 4, slug: "beauty", name: "Beauty" },
+        { id: 5, slug: "food", name: "Food" },
+        { id: 6, slug: "books-and-comics", name: "Books and Comics" },
+        {
+          id: 7,
           slug: "wholesale-and-supplies",
           name: "Wholesale and Supplies",
           imageUrl: "/img/tile-wholesale-supplies.webp",
@@ -45,16 +57,18 @@ describe("AreaTiles", () => {
       </QueryClientProvider>,
     );
 
-    const fashion = await screen.findByRole("link", { name: "Fashion" });
-    expect(fashion).toHaveAttribute("href", "/area/fashion");
-    const image = fashion.querySelector("img");
+    const accessories = await screen.findByRole("link", {
+      name: "Accessories",
+    });
+    expect(accessories).toHaveAttribute("href", "/area/accessories");
+    const image = accessories.querySelector("img");
     expect(image).not.toBeNull();
     if (!image) throw new Error("Fashion tile image was not rendered");
     expect(image).toHaveAttribute("loading", "lazy");
     expect(image).toHaveAttribute("decoding", "async");
     expect(image).toHaveAttribute(
       "src",
-      "https://res.cloudinary.com/demo/image/upload/w_800,q_auto,f_auto/v1/areas/fashion.jpg",
+      "https://res.cloudinary.com/demo/image/upload/w_800,q_auto,f_auto/v1/areas/accessories.jpg",
     );
     expect(image.getAttribute("srcset")).toContain("w_400");
     expect(image.getAttribute("srcset")).toContain("w_800");
@@ -65,6 +79,18 @@ describe("AreaTiles", () => {
     const wholesale = await screen.findByRole("link", {
       name: "Wholesale and Supplies",
     });
+    const fashion = await screen.findByRole("link", { name: "Fashion" });
+    const merchandise = await screen.findByRole("link", {
+      name: "Merchandise",
+    });
+    expect(fashion.querySelector("img")).toHaveAttribute(
+      "src",
+      "/img/tile-fashion-wrhse.webp",
+    );
+    expect(merchandise.querySelector("img")).toHaveAttribute(
+      "src",
+      "/img/tile-merchandise-wrhse.webp",
+    );
     expect(wholesale.querySelector("img")).toHaveAttribute(
       "src",
       "/img/tile-wholesale-supplies.webp",

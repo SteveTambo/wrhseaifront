@@ -84,7 +84,7 @@ describe("AreaTiles", () => {
     });
     expect(fashion.querySelector("img")).toHaveAttribute(
       "src",
-      "/img/tile-fashion-wrhse.webp",
+      "/img/tile-fashion-nike-jacket.webp",
     );
     expect(merchandise.querySelector("img")).toHaveAttribute(
       "src",

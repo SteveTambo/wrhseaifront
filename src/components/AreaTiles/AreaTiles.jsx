@@ -27,9 +27,11 @@ const AreaTiles = () => {
         const imageUrl =
           area.slug === "accessories"
             ? "/img/tile-accessories-necklace-red.webp"
-            : area.slug === "merchandise"
-              ? "/img/demo/merch-plasma-blade.svg"
-              : area.imageUrl;
+            : area.slug === "fashion"
+              ? "/img/tile-fashion-nike-jacket.webp"
+              : area.slug === "merchandise"
+                ? "/img/demo/merch-plasma-blade.svg"
+                : area.imageUrl;
 
         return (
           <Link

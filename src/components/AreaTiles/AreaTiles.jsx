@@ -23,27 +23,34 @@ const AreaTiles = () => {
 
   return (
     <div className="areaTiles">
-      {tileAreas.map((area) => (
-        <Link
-          className="areaTile"
-          to={`/area/${area.slug}`}
-          key={area.id}
-          viewTransition
-        >
-          {/* Below the hero, so no need to load these on first paint. */}
-          {area.imageUrl && (
-            <img
-              src={cloudinaryUrl(area.imageUrl, 800)}
-              srcSet={cloudinarySrcSet(area.imageUrl, [400, 800])}
-              sizes="(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-          <span className="areaTileLabel">{area.name}</span>
-        </Link>
-      ))}
+      {tileAreas.map((area) => {
+        const imageUrl =
+          area.slug === "accessories"
+            ? "/img/tile-accessories-necklace-red.webp"
+            : area.imageUrl;
+
+        return (
+          <Link
+            className="areaTile"
+            to={`/area/${area.slug}`}
+            key={area.id}
+            viewTransition
+          >
+            {/* Below the hero, so no need to load these on first paint. */}
+            {imageUrl && (
+              <img
+                src={cloudinaryUrl(imageUrl, 800)}
+                srcSet={cloudinarySrcSet(imageUrl, [400, 800])}
+                sizes="(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span className="areaTileLabel">{area.name}</span>
+          </Link>
+        );
+      })}
     </div>
   );
 };

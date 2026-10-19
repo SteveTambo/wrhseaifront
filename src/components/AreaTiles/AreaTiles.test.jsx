@@ -68,10 +68,9 @@ describe("AreaTiles", () => {
     expect(image).toHaveAttribute("decoding", "async");
     expect(image).toHaveAttribute(
       "src",
-      "https://res.cloudinary.com/demo/image/upload/w_800,q_auto,f_auto/v1/areas/accessories.jpg",
+      "/img/tile-accessories-necklace-red.webp",
     );
-    expect(image.getAttribute("srcset")).toContain("w_400");
-    expect(image.getAttribute("srcset")).toContain("w_800");
+    expect(image).not.toHaveAttribute("srcset");
     expect(image).toHaveAttribute(
       "sizes",
       "(max-width: 549px) calc(100vw - 20px), (max-width: 809px) calc((100vw - 30px) / 2), 400px",

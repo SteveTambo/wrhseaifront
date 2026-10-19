@@ -1,4 +1,5 @@
 import type { EvmIntent } from "../api/multichainApi";
+import i18n from "../i18n";
 import { checkEvmFunds, injected, NothingSentError } from "./evmWalletProvider";
 import type { InjectedProvider } from "./evmWalletProvider";
 
@@ -40,9 +41,7 @@ export async function sendAtomicBatch(
   // A batch was already requested from this browser: follow it, never send another.
   if (batch?.saved) {
     if (!batch.saved.id)
-      throw new Error(
-        "Your wallet may still be processing an earlier payment request. Do not pay again; it will be rechecked.",
-      );
+      throw new Error(i18n.t("ui.evmWallet.yourWalletMayStillBe"));
     return followAndForget(rpc, batch.saved.id, legs, onStage, onSent, batch);
   }
   let atomic: unknown;
@@ -66,7 +65,7 @@ export async function sendAtomicBatch(
       BigInt(intent.transfers[index].amountUnits),
     ]),
   }));
-  onStage("Confirm the payment in your wallet");
+  onStage(i18n.t("ui.evmWallet.confirmThePaymentInYour"));
   batch?.save({}); // before the request, so a lost answer is never paid twice
   let started: unknown;
   try {
@@ -92,7 +91,7 @@ export async function sendAtomicBatch(
   }
   const id =
     typeof started === "string" ? started : (started as { id?: string })?.id;
-  if (!id) throw new Error("Your wallet did not return a payment reference.");
+  if (!id) throw new Error(i18n.t("ui.evmWallet.yourWalletDidNotReturn"));
   batch?.save({ id });
   return followAndForget(rpc, id, legs, onStage, onSent, batch);
 }
@@ -129,7 +128,7 @@ async function followBatch(
   onStage: (stage: string) => void,
   onSent: (index: number, hash: string) => void,
 ): Promise<string[]> {
-  onStage("Waiting for your payment to confirm");
+  onStage(i18n.t("ui.evmWallet.waitingForYourPaymentTo"));
   const deadline = Date.now() + 180000;
   while (Date.now() < deadline) {
     const status = (await rpc.request({
@@ -144,22 +143,18 @@ async function followBatch(
         .map((r) => r.transactionHash)
         .filter(Boolean) as string[];
       if (!hashes.length)
-        throw new Error("Your wallet confirmed the payment without a receipt.");
+        throw new Error(i18n.t("ui.evmWallet.yourWalletConfirmedThePayment"));
       legs.forEach((index) => onSent(index, hashes[0]));
       return hashes;
     }
     if (typeof status?.status === "number" && status.status >= 400)
       throw Object.assign(
-        new Error(
-          "Your wallet could not complete the payment. Nothing was paid.",
-        ),
+        new Error(i18n.t("ui.evmWallet.yourWalletCouldNotComplete")),
         { batchFailed: true },
       );
     await sleep(2000);
   }
-  throw new Error(
-    "Your payment is still confirming. Do not pay again; it will be rechecked.",
-  );
+  throw new Error(i18n.t("ui.evmWallet.yourPaymentIsStillConfirming"));
 }
 
 /**
@@ -264,7 +259,7 @@ export async function sendEvmTransfers(
       accounts[0]?.toLowerCase() !== account.toLowerCase() ||
       Number(chain) !== intent.chainId
     )
-      throw new Error("Wallet account or network changed during payment.");
+      throw new Error(i18n.t("ui.evmWallet.walletAccountOrNetworkChanged"));
     onStage(`Confirm payment ${position + 1} of ${legs.length} in your wallet`);
     const tx = await token.transfer(leg.to, BigInt(leg.amountUnits));
     onSent(index, tx.hash);

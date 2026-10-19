@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { config } from "../config";
 
 // Cropping and uploading homepage advertising photos. The API accepts exactly
@@ -75,11 +76,10 @@ export function cropGeometry({
 export function validateSourceFile(
   file: Pick<File, "type" | "size"> | null | undefined,
 ): string | null {
-  if (!file) return "Choose a photo.";
+  if (!file) return i18n.t("ads.file.choose");
   if (!AD_SOURCE_TYPES.some((type) => type === file.type))
-    return "Photos must be JPEG, PNG or WebP.";
-  if (file.size > AD_MAX_SOURCE_BYTES)
-    return "That file is over 15 MB. Choose a smaller one.";
+    return i18n.t("ads.file.type");
+  if (file.size > AD_MAX_SOURCE_BYTES) return i18n.t("ads.file.size");
   return null;
 }
 
@@ -92,8 +92,7 @@ export function renderCrop(
   canvas.width = AD_WIDTH;
   canvas.height = AD_HEIGHT;
   const context = canvas.getContext("2d");
-  if (!context)
-    return Promise.reject(new Error("Could not prepare the photo."));
+  if (!context) return Promise.reject(new Error(i18n.t("ads.file.prepare")));
   context.drawImage(
     image,
     source.x,
@@ -108,9 +107,7 @@ export function renderCrop(
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>
-        blob
-          ? resolve(blob)
-          : reject(new Error("Could not prepare the photo.")),
+        blob ? resolve(blob) : reject(new Error(i18n.t("ads.file.prepare"))),
       "image/jpeg",
       0.92,
     ),
@@ -143,7 +140,7 @@ export async function uploadAdPhoto(
   if (!response.ok || typeof payload?.secure_url !== "string") {
     throw new Error(
       (typeof payload?.error?.message === "string" && payload.error.message) ||
-        "The upload failed. Please try again.",
+        i18n.t("ads.uploadFailed"),
     );
   }
   return payload.secure_url;

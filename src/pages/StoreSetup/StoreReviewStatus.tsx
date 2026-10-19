@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { SvgIconComponent } from "@mui/icons-material";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import HourglassTopOutlinedIcon from "@mui/icons-material/HourglassTopOutlined";
@@ -63,48 +65,46 @@ const STATES: Record<
 > = {
   pending: {
     icon: HourglassTopOutlinedIcon,
-    title: "Under review",
-    body: () =>
-      "Every public store is checked before it's listed. Keep setting up. Add your products and categories now. It stays out of the marketplace, but people with your private link can still visit.",
-    compactTitle: "Your store is under review",
-    compactBody: () =>
-      "It stays out of the marketplace until approved; your private link still works.",
+    title: i18n.t("merchant.reviewStatus.pending.title"),
+    body: () => i18n.t("merchant.reviewStatus.pending.body"),
+    compactTitle: i18n.t("merchant.reviewStatus.pending.compactTitle"),
+    compactBody: () => i18n.t("merchant.reviewStatus.pending.compactBody"),
   },
   approved: {
     icon: VerifiedOutlinedIcon,
-    title: "Live on the marketplace",
+    title: i18n.t("merchant.reviewStatus.approved.title"),
     body: (store) => {
       const on = formatDate(store.reviewedAt);
-      return `${on ? `Approved ${on}. ` : ""}Buyers can find your store in the marketplace areas you picked.`;
+      return i18n.t("merchant.reviewStatus.approved.body", {
+        approved: on
+          ? i18n.t("merchant.reviewStatus.approved.approvedOn", { date: on })
+          : "",
+      });
     },
-    compactTitle: "Your store is live",
-    compactBody: () => "Buyers can find it in the marketplace.",
+    compactTitle: i18n.t("merchant.reviewStatus.approved.compactTitle"),
+    compactBody: () => i18n.t("merchant.reviewStatus.approved.compactBody"),
   },
   rejected: {
     icon: HighlightOffOutlinedIcon,
-    title: "Not approved",
-    body: () =>
-      "Your store isn't visible to buyers. Sort out what the review team describes below, then contact support to be reviewed again. Saving changes doesn't reopen a review on its own.",
-    compactTitle: "Your store isn't listed",
+    title: i18n.t("merchant.reviewStatus.rejected.title"),
+    body: () => i18n.t("merchant.reviewStatus.rejected.body"),
+    compactTitle: i18n.t("merchant.reviewStatus.rejected.compactTitle"),
     compactBody: (store) =>
-      store.reviewNote ||
-      "Buyers can't see it. Contact support if you think this is a mistake.",
+      store.reviewNote || i18n.t("merchant.reviewStatus.rejected.compactBody"),
   },
   blocked: {
     icon: BlockOutlinedIcon,
-    title: "Store blocked",
-    body: () =>
-      "This store has been blocked by the WRHSE team. Kindly contact support.",
-    compactTitle: "Your store is blocked",
-    compactBody: () => "Kindly contact support.",
+    title: i18n.t("merchant.reviewStatus.blocked.title"),
+    body: () => i18n.t("merchant.reviewStatus.blocked.body"),
+    compactTitle: i18n.t("merchant.reviewStatus.blocked.compactTitle"),
+    compactBody: () => i18n.t("merchant.reviewStatus.blocked.compactBody"),
   },
   private: {
     icon: LockOutlinedIcon,
-    title: "Private store",
-    body: () =>
-      "It isn't listed in the marketplace, so there's nothing to review. Anyone with your private link can visit and buy. Switch to public to apply for a listing.",
-    compactTitle: "Your store is private",
-    compactBody: () => "Only people with your link can see it.",
+    title: i18n.t("merchant.reviewStatus.private.title"),
+    body: () => i18n.t("merchant.reviewStatus.private.body"),
+    compactTitle: i18n.t("merchant.reviewStatus.private.compactTitle"),
+    compactBody: () => i18n.t("merchant.reviewStatus.private.compactBody"),
   },
 };
 
@@ -118,27 +118,27 @@ function trackerSteps(
   return [
     {
       key: "applied",
-      label: "Applied",
+      label: i18n.t("merchant.reviewStatus.steps.applied"),
       icon: SendOutlinedIcon,
       status: "done",
     },
     {
       key: "review",
-      label: "Under review",
+      label: i18n.t("merchant.reviewStatus.steps.review"),
       icon: HourglassTopOutlinedIcon,
       status: state === "pending" ? "current" : "done",
     },
     state === "rejected"
       ? {
           key: "outcome",
-          label: "Not approved",
+          label: i18n.t("merchant.reviewStatus.steps.notApproved"),
           icon: HighlightOffOutlinedIcon,
           status: "failed",
           date: reviewed,
         }
       : {
           key: "outcome",
-          label: "Live",
+          label: i18n.t("merchant.reviewStatus.steps.live"),
           icon: VerifiedOutlinedIcon,
           status: state === "approved" ? "done" : "upcoming",
           date: state === "approved" ? reviewed : null,
@@ -178,6 +178,7 @@ export default function StoreReviewStatus({
   store: StoreReview | null | undefined;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   const state = reviewStateOf(store);
   if (!store || !state) return null;
   const copy = STATES[state];
@@ -207,12 +208,14 @@ export default function StoreReviewStatus({
   return (
     <section
       className={`storeReview storeReview--${state}`}
-      aria-label="Store review status"
+      aria-label={t("merchant.storeReviewStatus.storeReviewStatus")}
     >
       <div className="storeReviewHead">
         <StatusGraphic state={state} size="large" />
         <div className="storeReviewText">
-          <span className="storeReviewEyebrow">Store review</span>
+          <span className="storeReviewEyebrow">
+            {t("merchant.storeReviewStatus.storeReview")}
+          </span>
           <strong>{copy.title}</strong>
           <span>{copy.body(store)}</span>
         </div>
@@ -243,9 +246,16 @@ export default function StoreReviewStatus({
 
       {state === "rejected" && (
         <div className="storeReviewNote">
-          <strong>Reason from the review team</strong>
-          <p>{store.reviewNote || "No reason was given."}</p>
-          <Link to="/contact">Contact support</Link>
+          <strong>
+            {t("merchant.storeReviewStatus.reasonFromTheReviewTeam")}
+          </strong>
+          <p>
+            {store.reviewNote ||
+              t("merchant.storeReviewStatus.noReasonWasGiven")}
+          </p>
+          <Link to="/contact">
+            {t("merchant.storeReviewStatus.contactSupport")}
+          </Link>
         </div>
       )}
     </section>

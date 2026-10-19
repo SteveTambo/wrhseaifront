@@ -1,4 +1,6 @@
 import MarkChatUnreadOutlinedIcon from "@mui/icons-material/MarkChatUnreadOutlined";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 
 const TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
@@ -23,6 +25,7 @@ interface StoreAvatarProps {
 }
 
 export function StoreAvatar(props: StoreAvatarProps) {
+  const { t } = useTranslation();
   const { store, size = 40, className = "" } = props;
   const imageUrl = store?.logoUrl ? cloudinaryUrl(store.logoUrl, size * 2) : "";
   if (imageUrl) {
@@ -30,7 +33,7 @@ export function StoreAvatar(props: StoreAvatarProps) {
       <img
         className={`merchantStoreAvatar ${className}`.trim()}
         src={imageUrl}
-        alt={store?.name || "Store"}
+        alt={store?.name || t("merchant.messagePrimitives.store")}
         width={size}
         height={size}
         loading="lazy"
@@ -44,8 +47,8 @@ export function StoreAvatar(props: StoreAvatarProps) {
   return (
     <span
       className={`merchantStoreAvatar merchantStoreAvatar--fallback ${avatarSizeClass} ${className}`.trim()}
-      aria-label={store?.name || "Store"}
-      title={store?.name || "Store"}
+      aria-label={store?.name || t("merchant.messagePrimitives.store")}
+      title={store?.name || t("merchant.messagePrimitives.store")}
     >
       {fallback}
     </span>
@@ -62,10 +65,11 @@ export function MessageGraphic() {
 }
 
 export function MessagesSkeleton() {
+  const { t } = useTranslation();
   return (
     <section
       className="merchantMessages merchantMessages--inbox"
-      aria-label="Loading messages"
+      aria-label={t("merchant.messagePrimitives.loadingMessages")}
     >
       <div className="merchantMessagesHeader">
         <div>

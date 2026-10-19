@@ -1,4 +1,6 @@
 import type { FormEvent } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { createProduct, updateProduct } from "../../api/storeApi";
 import { updateProductPriceAndQuantityCaches } from "../../lib/productCache";
 import {
@@ -126,8 +128,9 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
     } catch (caught) {
       const error = asApiError(caught);
       fail(
-        error?.response?.data?.message ||
-          `Could not ${isEditMode ? "update" : "create"} this product.`,
+        error?.response?.data?.message || isEditMode
+          ? i18n.t("merchantMsg.couldNotUpdate")
+          : i18n.t("merchantMsg.couldNotCreate"),
       );
       const status = error.response?.status;
       if (

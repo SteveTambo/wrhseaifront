@@ -1,4 +1,6 @@
 import type { AnalyticsScope, AnalyticsData } from "./analyticsTypes";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { RANGE_OPTIONS, SCOPE_OPTIONS } from "./analyticsConstants";
 
 interface AnalyticsFiltersProps {
@@ -24,13 +26,14 @@ export default function AnalyticsFilters({
   onScopeChange,
   onExport,
 }: AnalyticsFiltersProps) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="analyticsControls">
         <div
           className="analyticsRange"
           role="group"
-          aria-label="Analytics date range"
+          aria-label={t("merchant.analyticsFilters.analyticsDateRange")}
         >
           {RANGE_OPTIONS.map((option) => (
             <button
@@ -46,7 +49,7 @@ export default function AnalyticsFilters({
         <div
           className="analyticsRange analyticsScopeRange"
           role="group"
-          aria-label="Sales scope"
+          aria-label={t("merchant.analyticsFilters.salesScope")}
         >
           {SCOPE_OPTIONS.map((option) => (
             <button
@@ -66,7 +69,7 @@ export default function AnalyticsFilters({
         disabled={!data || dataKey !== selectionKey || loading}
         onClick={onExport}
       >
-        Export CSV
+        {t("merchant.analyticsFilters.exportCsv")}
       </button>
     </>
   );

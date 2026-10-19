@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
 import type { AxiosError } from "axios";
 import {
   createPaymentIntent,
@@ -141,7 +142,7 @@ async function createFreshIntent(
       });
       dependencies.setEligibilityStatus(null);
       dependencies.setPaymentError(
-        "Your previous cinema checkout still holds its seats. Restore its original cart and customer, or wait for confirmed release before starting another checkout.",
+        i18n.t("ui.usePaymentIntent.yourPreviousCinemaCheckoutStill"),
       );
       return null;
     }
@@ -160,9 +161,7 @@ async function createFreshIntent(
     idempotencyKey: attempt.idempotencyKeyRef.current,
   });
   if (!intent.checkoutToken) {
-    throw new Error(
-      "Checkout access was not returned. Refresh the app before paying.",
-    );
+    throw new Error(i18n.t("ui.usePaymentIntent.checkoutAccessWasNotReturned"));
   }
   attempt.intentExpiryRef.current = intent.expiresAt;
   attempt.checkoutTokenRef.current = intent.checkoutToken;
@@ -176,7 +175,7 @@ async function createFreshIntent(
 
   if (!catalogMatches(products, intent.catalogItems)) {
     dependencies.setPaymentError(
-      "Your cart changed during checkout. Close this checkout and review your cart before paying.",
+      i18n.t("ui.usePaymentIntent.yourCartChangedDuringCheckout"),
     );
     dependencies.setIntentId(null);
     clearIntentAttempt(attempt);
@@ -228,7 +227,7 @@ async function createFreshIntent(
     }
     dependencies.setEligibilityStatus(null);
     dependencies.setPaymentError(
-      "Prices or fees changed. Review the updated total before continuing.",
+      i18n.t("ui.usePaymentIntent.pricesOrFeesChangedReview"),
     );
     input.onQuoteChanged?.();
     return null;
@@ -284,7 +283,7 @@ function handleIntentError(
     dependencies.setPaymentError(
       gone.length === 1
         ? `${gone[0].title} is no longer available and was removed from your cart.`
-        : "Some products in your cart are no longer available and were removed.",
+        : i18n.t("ui.usePaymentIntent.someProductsInYourCart"),
     );
     input.onQuoteChanged?.();
     return null;

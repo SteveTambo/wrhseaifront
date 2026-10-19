@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import "./Slider.scss";
@@ -35,6 +36,7 @@ const bySlot = (slides: DisplayCarouselSlide[]): SlidesBySlot =>
   }, {});
 
 const Slider = () => {
+  const { t } = useTranslation();
   const [currentSlide, setCurrentSlide] = useState(0);
   // slot number -> { url, alt } for each slot a live advertisement fills.
   const [ads, setAds] = useState<SlidesBySlot>({});
@@ -136,7 +138,7 @@ const Slider = () => {
 
   return (
     <div className={`slider${armed ? " slider--armed" : ""}`}>
-      <span className="slider__editorPick">Editor&apos;s pick</span>
+      <span className="slider__editorPick">{t("slider.editorPick")}</span>
       <div className={`container container--slide-${currentSlide}`}>
         {SLIDES.map((n, i) => {
           const ad = ads[n];
@@ -192,7 +194,7 @@ const Slider = () => {
           className="icon"
           role="button"
           tabIndex={0}
-          aria-label="Previous slide"
+          aria-label={t("slider.previous")}
           onClick={prevSlide}
           onKeyDown={activateOnKey(prevSlide)}
         >
@@ -202,7 +204,7 @@ const Slider = () => {
           className="icon"
           role="button"
           tabIndex={0}
-          aria-label="Next slide"
+          aria-label={t("slider.next")}
           onClick={nextSlide}
           onKeyDown={activateOnKey(nextSlide)}
         >

@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 import {
@@ -9,27 +11,26 @@ import {
 } from "./WhatIsWrhseGraphics";
 
 function SellerSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--sellers">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Selling on WRHSE</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseMerchantSections.sellingOnWrhse")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Set up your <span>storefront.</span>
+            {t("pagesText.whatIsWrhseMerchantSections.setUpYour")}{" "}
+            <span>storefront.</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Whether you run a label, a workshop, a beauty brand, a food stall,
-              a studio or an events company: create a storefront, list what you
-              sell, and take payment straight to your own wallet. Orders arrive
-              in your dashboard with the buyer&apos;s details and the
-              transaction that paid for them, and you close each one by scanning
-              the QR on their receipt as you hand it over.
+              {t("pagesText.whatIsWrhseMerchantSections.whetherYouRunALabel")}
             </p>
           </Reveal>
           <Reveal className="wiwSellerActions" delay={240}>
             <Link to="/signup" className="wiwBtn wiwBtn--primary">
-              Open a storefront
+              {t("pagesText.whatIsWrhseMerchantSections.openAStorefront")}
             </Link>
           </Reveal>
         </div>
@@ -39,20 +40,25 @@ function SellerSection() {
 }
 
 function StoreVisibilitySection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--storeVisibility">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Store visibility</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseMerchantSections.storeVisibility")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Public listing or <span>private link.</span>
+            {t("pagesText.whatIsWrhseMerchantSections.publicListingOr")}{" "}
+            <span>
+              {t("pagesText.whatIsWrhseMerchantSections.privateLink")}
+            </span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Every storefront on WRHSE is either public or private. The choice
-              is a single toggle in your store profile, and it controls whether
-              the marketplace can surface your store to strangers or whether
-              only the people you hand a link to can find it at all.
+              {t(
+                "pagesText.whatIsWrhseMerchantSections.everyStorefrontOnWrhseIs",
+              )}
             </p>
           </Reveal>
         </div>
@@ -60,7 +66,7 @@ function StoreVisibilitySection() {
         <div className="wiwStoreVisGrid">
           <div className="wiwStoreVisSide">
             <Reveal className="wiwStoreVisLabel" delay={80}>
-              Public store
+              {t("pagesText.whatIsWrhseMerchantSections.publicStore")}
             </Reveal>
             <div className="wiwFeatureGrid wiwFeatureGrid--vis">
               {PUBLIC_STORE_POINTS.map((card, i) => (
@@ -83,7 +89,7 @@ function StoreVisibilitySection() {
               className="wiwStoreVisLabel wiwStoreVisLabel--private"
               delay={80}
             >
-              Private store
+              {t("pagesText.whatIsWrhseMerchantSections.privateStore")}
             </Reveal>
             <div className="wiwFeatureGrid wiwFeatureGrid--vis">
               {PRIVATE_STORE_POINTS.map((card, i) => (
@@ -102,10 +108,13 @@ function StoreVisibilitySection() {
 
         <Reveal className="wiwNote" delay={360}>
           <p>
-            The toggle is in your store profile under{" "}
-            <strong>Store visibility</strong>. Public stores default to private
-            while the review is in progress. They become visible the moment the
-            review clears, without any further action from you.
+            {t("pagesText.whatIsWrhseMerchantSections.theToggleIsInYour")}{" "}
+            <strong>
+              {t("pagesText.whatIsWrhseMerchantSections.storeVisibility")}
+            </strong>
+            {t(
+              "pagesText.whatIsWrhseMerchantSections.publicStoresDefaultToPrivate",
+            )}
           </p>
         </Reveal>
       </section>
@@ -114,22 +123,25 @@ function StoreVisibilitySection() {
 }
 
 function PinStoreSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--pin">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">On your home screen</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseMerchantSections.onYourHomeScreen")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Pin a store, <span>skip the app store.</span>
+            {t("pagesText.whatIsWrhseMerchantSections.pinAStore")}{" "}
+            <span>
+              {t("pagesText.whatIsWrhseMerchantSections.skipTheAppStore")}
+            </span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              A storefront you come back to doesn&apos;t have to be a bookmark
-              you go hunting for. Add it to your home screen and it sits there
-              like any other app. It uses the store&apos;s own logo and the
-              store&apos;s own name, then opens straight into that store&apos;s
-              shelves. Nothing to download, nothing to update, and no listing to
-              wait for anyone&apos;s approval.
+              {t(
+                "pagesText.whatIsWrhseMerchantSections.aStorefrontYouComeBack",
+              )}
             </p>
           </Reveal>
         </div>
@@ -138,7 +150,9 @@ function PinStoreSection() {
           <Reveal className="wiwTicketFigure" delay={200}>
             <HomeScreenGraphic />
             <span className="wiwTicketCaption">
-              A pinned storefront, sitting with everything else on the phone.
+              {t(
+                "pagesText.whatIsWrhseMerchantSections.aPinnedStorefrontSittingWith",
+              )}
             </span>
           </Reveal>
 
@@ -165,13 +179,7 @@ function PinStoreSection() {
         {/* The merchant reading of the same feature, which is the one that
             isn't obvious from the buyer-facing steps above. */}
         <Reveal className="wiwNote" delay={520}>
-          <p>
-            For a merchant this is the closest thing to having your own app,
-            without being one: no review queue, no store listing, no build to
-            ship every time you change something. A customer who pins your
-            storefront is pinning the live page. The moment you add a product or
-            close the pop up, that&apos;s what their icon opens.
-          </p>
+          <p>{t("pagesText.whatIsWrhseMerchantSections.forAMerchantThisIs")}</p>
         </Reveal>
       </section>
     </>
@@ -179,24 +187,21 @@ function PinStoreSection() {
 }
 
 function FeesSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--fees">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Transaction fees</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseMerchantSections.transactionFees")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            We take 1.6%. <span>You keep 100%.</span>
+            {t("pagesText.whatIsWrhseMerchantSections.weTake16")}{" "}
+            <span>{t("pagesText.whatIsWrhseMerchantSections.youKeep100")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              WRHSE charges a flat 1.6% transaction fee on every sale. It is
-              added on top of your price and paid by the buyer, so it never
-              comes out of what you earn. Public stores also pay a 150 USDC
-              annual fee, which covers the review and a year of public listing.
-              Private stores pay no listing fee, and there is no monthly
-              subscription, commission band that climbs as you sell more, or
-              charge for leaving a storefront open. Sell nothing in a month and
-              you are charged nothing.
+              {t("pagesText.whatIsWrhseMerchantSections.wrhseChargesAFlat1")}
             </p>
           </Reveal>
         </div>
@@ -204,19 +209,22 @@ function FeesSection() {
         <div className="wiwFeeSplit">
           <Reveal className="wiwFeeCard wiwFeeCard--you" delay={220}>
             <span className="wiwFeeNum">100%</span>
-            <h3>Of your price goes to the store</h3>
+            <h3>
+              {t("pagesText.whatIsWrhseMerchantSections.ofYourPriceGoesTo")}
+            </h3>
             <p>
-              Paid straight to your own Solana wallet as the transaction
-              confirms. It doesn&apos;t sit in a WRHSE account waiting on a
-              payout run, because WRHSE never holds it.
+              {t("pagesText.whatIsWrhseMerchantSections.paidStraightToYourOwn")}
             </p>
           </Reveal>
           <Reveal className="wiwFeeCard wiwFeeCard--us" delay={300}>
             <span className="wiwFeeNum">1.6%</span>
-            <h3>Added on top, paid by the buyer</h3>
+            <h3>
+              {t("pagesText.whatIsWrhseMerchantSections.addedOnTopPaidBy")}
+            </h3>
             <p>
-              What keeps the marketplace running: the storefronts, the checkout,
-              the order dashboard and the support behind them.
+              {t(
+                "pagesText.whatIsWrhseMerchantSections.whatKeepsTheMarketplaceRunning",
+              )}
             </p>
           </Reveal>
         </div>
@@ -225,12 +233,7 @@ function FeesSection() {
             cut, so it's stated plainly rather than left to the checkout
             breakdown to explain. */}
         <Reveal className="wiwFeeNote" delay={360}>
-          <p>
-            VAT of 16% is shown as its own line at checkout and is collected on
-            top of the item price. It is remitted to the tax authority, not to
-            WRHSE. It is not part of the 1.6%, and it never comes out of your
-            100%.
-          </p>
+          <p>{t("pagesText.whatIsWrhseMerchantSections.vatOf16IsShown")}</p>
         </Reveal>
       </section>
     </>

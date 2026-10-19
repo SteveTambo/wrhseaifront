@@ -1,4 +1,6 @@
 import { requireFields } from "../../lib/formValidation";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 
 /**
  * @param {any} deps
@@ -34,10 +36,14 @@ export function createProfileFormHandlers({
       event.preventDefault();
       if (
         !requireFields([
-          ["Current password", passwordForm.currentPassword, "currentPassword"],
-          ["New password", passwordForm.password, "password"],
           [
-            "Confirm new password",
+            i18n.t("profileMsg.currentPassword"),
+            passwordForm.currentPassword,
+            "currentPassword",
+          ],
+          [i18n.t("profileMsg.newPassword"), passwordForm.password, "password"],
+          [
+            i18n.t("profileMsg.confirmPassword"),
             passwordForm.passwordConfirmation,
             "passwordConfirmation",
           ],
@@ -55,7 +61,7 @@ export function buildEmailChangeRequest({ username = "", email = "" }) {
     prefill: {
       name: username,
       email,
-      message: `Please change the email on my WRHSE account (username: ${username}) from ${email} to: `,
+      message: i18n.t("profileMsg.emailRequest", { username, email }),
     },
   };
 }

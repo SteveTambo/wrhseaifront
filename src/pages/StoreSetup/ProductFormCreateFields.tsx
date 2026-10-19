@@ -1,4 +1,6 @@
 import ProductFlags from "./ProductFlags";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import ProductCatalogFields from "./ProductCatalogFields";
 import { IconTag } from "./ProductFormIcons";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
@@ -32,6 +34,7 @@ interface Props {
 }
 
 export default function ProductFormCreateFields(props: Props) {
+  const { t } = useTranslation();
   const {
     form,
     setField,
@@ -55,21 +58,26 @@ export default function ProductFormCreateFields(props: Props) {
             <IconTag />
           </span>
           <span>
-            <span className="formSection__title">Product basics</span>
+            <span className="formSection__title">
+              {t("merchant.productFormCreateFields.productBasics")}
+            </span>
             <span className="formSection__caption">
-              What shoppers see first
+              {t("merchant.productFormCreateFields.whatShoppersSeeFirst")}
             </span>
           </span>
         </div>
         <div className="formSection__grid">
           <div className="item">
             <label htmlFor="title">
-              Title <span className="required">*</span>
+              {t("merchant.productFormCreateFields.title")}{" "}
+              <span className="required">*</span>
             </label>
             <input
               id="title"
               type="text"
-              placeholder="e.g. Oversized Logo Hoodie"
+              placeholder={t(
+                "merchant.productFormCreateFields.eGOversizedLogoHoodie",
+              )}
               value={form.title}
               onChange={setField("title")}
               required
@@ -77,7 +85,8 @@ export default function ProductFormCreateFields(props: Props) {
           </div>
           <div className="item">
             <label htmlFor="price">
-              Price (USDC) <span className="required">*</span>
+              {t("merchant.productFormCreateFields.priceUsdc")}{" "}
+              <span className="required">*</span>
             </label>
             <input
               id="price"
@@ -92,8 +101,10 @@ export default function ProductFormCreateFields(props: Props) {
           <div className="item">
             <label htmlFor="quantity">
               {isCinemaListing
-                ? "Available places (managed automatically)"
-                : "Quantity in stock"}{" "}
+                ? t(
+                    "merchant.productFormCreateFields.availablePlacesManagedAutomatically",
+                  )
+                : t("merchant.productFormCreateFields.quantityInStock")}{" "}
               <span className="required">*</span>
             </label>
             <input
@@ -108,7 +119,9 @@ export default function ProductFormCreateFields(props: Props) {
             />
           </div>
           <div className="item">
-            <label htmlFor="vendor">Vendor / brand</label>
+            <label htmlFor="vendor">
+              {t("merchant.productFormCreateFields.vendorBrand")}
+            </label>
             <input
               id="vendor"
               type="text"
@@ -123,9 +136,7 @@ export default function ProductFormCreateFields(props: Props) {
           {storeLookupFailed && (
             <div className="item">
               <p className="productFormWarning">
-                Couldn&apos;t load your store profile, so ticket settings
-                aren&apos;t available. If this is an events store, reload before
-                saving, or the listing will sell without issuing tickets.
+                {t("merchant.productFormCreateFields.couldnTLoadYourStore")}
               </p>
             </div>
           )}

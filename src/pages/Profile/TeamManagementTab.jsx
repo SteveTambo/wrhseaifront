@@ -1,4 +1,7 @@
 import React from "react";
+import { Trans } from "react-i18next";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -43,8 +46,10 @@ function TeamIntroduction() {
           letterSpacing: "-0.01em",
         }}
       >
-        Add team members and share products so they can scan the event list you
-        assign them. <Link to="/account/team">Open assigned work</Link>
+        <Trans
+          i18nKey="profile.team.intro"
+          components={{ assigned: <Link to="/account/team" /> }}
+        />
       </Typography>
     </Box>
   );
@@ -66,6 +71,7 @@ export function TeamManagementTab(props) {
     teamOtpSending,
     removingId,
   } = props;
+  const { t } = useTranslation();
   return (
     <Stack spacing={2} className="teamPanel" sx={{ position: "relative" }}>
       <TeamIntroduction />
@@ -90,7 +96,9 @@ export function TeamManagementTab(props) {
         }}
       >
         <Box className="teamFilterBar">
-          <label htmlFor="teamProductFilter">Product access</label>
+          <label htmlFor="teamProductFilter">
+            {t("profile.team.productAccess")}
+          </label>
           <select
             id="teamProductFilter"
             value={teamProductId}
@@ -100,18 +108,19 @@ export function TeamManagementTab(props) {
               setTeamPage(1);
             }}
           >
-            <option value="ALL">All products</option>
+            <option value="ALL">{t("profile.team.allProducts")}</option>
             {
               /** @type {any[]} */ (teamProducts).map((product) => (
                 <option key={product.id} value={product.id}>
-                  {product.title || `Product ${product.id}`}
+                  {product.title ||
+                    t("profile.team.productFallback", { id: product.id })}
                 </option>
               ))
             }
           </select>
         </Box>
         <TextField
-          label="Username"
+          label={t("profile.team.username")}
           value={teamMemberUsername}
           onChange={(e) => setTeamMemberUsername(e.target.value)}
           size="small"
@@ -168,7 +177,7 @@ export function TeamManagementTab(props) {
           {teamLoading || teamOtpSending ? (
             <CircularProgress size={18} sx={{ color: "var(--color-paper)" }} />
           ) : (
-            "Add member"
+            t("profile.team.addMember")
           )}
         </Button>
       </Box>

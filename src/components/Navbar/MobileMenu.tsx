@@ -71,7 +71,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
           <span
             className={`mobileMenuLabel${isAuthenticated ? " mobileMenuUsername" : ""}`}
           >
-            {isAuthenticated ? currentUser?.username : "Account"}
+            {isAuthenticated ? currentUser?.username : t("nav.account")}
           </span>
           <div className="mobileMenuGrid">
             {isAuthenticated ? (
@@ -82,7 +82,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   onClick={closeMobileMenu}
                   viewTransition
                 >
-                  Settings
+                  {t("nav.settings")}
                 </Link>
                 <Link
                   className="link"
@@ -90,7 +90,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   onClick={closeMobileMenu}
                   viewTransition
                 >
-                  Payments
+                  {t("nav.payments")}
                 </Link>
                 <Link
                   className="link"
@@ -98,14 +98,16 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   onClick={closeMobileMenu}
                   viewTransition
                 >
-                  My Profile
+                  {t("nav.myProfile")}
                 </Link>
                 <button
                   className="mobileMenuButton"
                   onClick={handleLogout}
                   disabled={loggingOut || logoutPending}
                 >
-                  {loggingOut || logoutPending ? "Logging out…" : "Log out"}
+                  {loggingOut || logoutPending
+                    ? t("nav.loggingOut")
+                    : t("nav.logout")}
                 </button>
               </>
             ) : (
@@ -137,7 +139,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
             label={
               shownWalletAddress
                 ? `${formatBalance(usdcBalance)} USDC`
-                : "Connect Wallet"
+                : t("nav.connectWallet")
             }
           />
           <button
@@ -148,7 +150,8 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
             }}
           >
             <ShoppingCartOutlinedIcon fontSize="small" />
-            Cart ({persistedStateReady ? products.length : 0})
+            {t("ui.mobileMenu.cart")}
+            {persistedStateReady ? products.length : 0})
           </button>
         </div>
         <div className="mobileMenuDivider" />

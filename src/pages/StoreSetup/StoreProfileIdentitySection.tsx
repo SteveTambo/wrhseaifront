@@ -1,4 +1,6 @@
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import { TextField } from "@mui/material";
 import ImageField from "../../components/ImageField/ImageField";
@@ -20,6 +22,7 @@ export default function StoreProfileIdentitySection({
   setValue,
   hidden,
 }: StoreProfileIdentitySectionProps) {
+  const { t } = useTranslation();
   return (
     <section
       role="tabpanel"
@@ -32,14 +35,18 @@ export default function StoreProfileIdentitySection({
           <span className="storeEditorGraphic" aria-hidden="true">
             <StorefrontOutlinedIcon />
           </span>
-          <span className="storeProfileEyebrow">01 / Identity</span>
-          <h3>Your store, at a glance</h3>
-          <p>Give buyers a name to remember and a reason to visit.</p>
+          <span className="storeProfileEyebrow">
+            {t("merchant.storeProfileIdentitySection.t01Identity")}
+          </span>
+          <h3>
+            {t("merchant.storeProfileIdentitySection.yourStoreAtAGlance")}
+          </h3>
+          <p>{t("merchant.storeProfileIdentitySection.giveBuyersANameTo")}</p>
         </div>
         <TextField
           fullWidth
           margin="normal"
-          label="Store name"
+          label={t("merchant.storeProfileIdentitySection.storeName")}
           value={form.name}
           onChange={setField("name")}
           required
@@ -47,7 +54,7 @@ export default function StoreProfileIdentitySection({
         <TextField
           fullWidth
           margin="normal"
-          label="Description"
+          label={t("merchant.storeProfileIdentitySection.description")}
           value={form.description}
           onChange={setField("description")}
           multiline
@@ -59,15 +66,23 @@ export default function StoreProfileIdentitySection({
           <span className="storeEditorGraphic" aria-hidden="true">
             <PaletteOutlinedIcon />
           </span>
-          <span className="storeProfileEyebrow">02 / Visual identity</span>
-          <h3>Make it yours</h3>
-          <p>Bring your storefront to life with a logo and cover image.</p>
+          <span className="storeProfileEyebrow">
+            {t("merchant.storeProfileIdentitySection.t02VisualIdentity")}
+          </span>
+          <h3>{t("merchant.storeProfileIdentitySection.makeItYours")}</h3>
+          <p>
+            {t(
+              "merchant.storeProfileIdentitySection.bringYourStorefrontToLife",
+            )}
+          </p>
         </div>
         <div className="storeProfileMediaGrid">
           <div className="storeProfileMedia storeProfileMedia--logo">
             <ImageField
-              label="Logo"
-              helperText="A square image works best."
+              label={t("merchant.storeProfileIdentitySection.logo")}
+              helperText={t(
+                "merchant.storeProfileIdentitySection.aSquareImageWorksBest",
+              )}
               value={form.logoUrl}
               onChange={setValue("logoUrl")}
               folder="wrhse-stores/logos"
@@ -75,8 +90,10 @@ export default function StoreProfileIdentitySection({
           </div>
           <div className="storeProfileMedia storeProfileMedia--banner">
             <ImageField
-              label="Banner"
-              helperText="A wide image shown at the top of your store page."
+              label={t("merchant.storeProfileIdentitySection.banner")}
+              helperText={t(
+                "merchant.storeProfileIdentitySection.aWideImageShownAt",
+              )}
               value={form.bannerUrl}
               onChange={setValue("bannerUrl")}
               folder="wrhse-stores/banners"

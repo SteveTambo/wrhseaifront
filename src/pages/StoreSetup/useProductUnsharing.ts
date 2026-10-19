@@ -1,4 +1,6 @@
 import { unshareProduct } from "../../api/storeApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
@@ -58,7 +60,7 @@ export default function useProductUnsharing(options: ProductListActionOptions) {
       options.setError(null);
       showToast(
         'Sharing "' +
-          (product.title || "Product") +
+          (product.title || i18n.t("merchant.useProductUnsharing.product")) +
           '" with ' +
           recipient.username +
           " was removed.",

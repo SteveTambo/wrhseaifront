@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import OpenCodeSetup from "./MerchantOpenCodeDocsGuide";
 
@@ -37,6 +39,7 @@ const COPILOT_CONFIG = `{
 }`;
 
 function CodeSnippet({ label, code }: { label: string; code: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   async function copyCode() {
@@ -54,7 +57,9 @@ function CodeSnippet({ label, code }: { label: string; code: string }) {
       <div className="merchantDocsAgentCodeBar">
         <span>{label}</span>
         <button type="button" onClick={copyCode}>
-          {copied ? "Copied" : "Copy"}
+          {copied
+            ? t("merchant.merchantAgentDocsGuide.copied")
+            : t("merchant.merchantAgentDocsGuide.copy")}
         </button>
       </div>
       <pre>
@@ -65,6 +70,7 @@ function CodeSnippet({ label, code }: { label: string; code: string }) {
 }
 
 function SharedAgentSetup() {
+  const { t } = useTranslation();
   return (
     <section
       className="merchantDocsAgentShared"
@@ -74,60 +80,51 @@ function SharedAgentSetup() {
         <span>01</span>
       </div>
       <div>
-        <span className="merchantDocsAgentKicker">START HERE</span>
-        <h3 id="agent-key-title">Create a WRHSE agent key</h3>
+        <span className="merchantDocsAgentKicker">
+          {t("merchant.merchantAgentDocsGuide.startHere")}
+        </span>
+        <h3 id="agent-key-title">
+          {t("merchant.merchantAgentDocsGuide.createAWrhseAgentKey")}
+        </h3>
         <p>
-          Open <Link to="/account/store/agents">Workspace → AI Agents</Link>,
-          create an integration, and copy its key when it is shown. The key is
-          shown once. Keep it private and store it as the{" "}
+          {t("merchant.merchantAgentDocsGuide.open")}{" "}
+          <Link to="/account/store/agents">
+            {t("merchant.merchantAgentDocsGuide.workspaceAiAgents")}
+          </Link>
+          {t("merchant.merchantAgentDocsGuide.createAnIntegrationAndCopy")}{" "}
           <code>WRHSE_AGENT_KEY</code>
-          user environment variable on your computer.
+          {t("merchant.merchantAgentDocsGuide.userEnvironmentVariableOnYour")}
         </p>
         <div className="merchantDocsAgentEnvHelp">
-          <strong>On Windows</strong>
+          <strong>{t("merchant.merchantAgentDocsGuide.onWindows")}</strong>
           <span>
-            Open Start and search for “Edit environment variables for your
-            account.” Under User variables, choose New and enter
-            <code>WRHSE_AGENT_KEY</code> as the name and your copied key as the
-            value. Save, then close and reopen your terminal and agent app.
+            {t("merchant.merchantAgentDocsGuide.openStartAndSearchFor")}
+            <code>WRHSE_AGENT_KEY</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.asTheNameAndYour")}
           </span>
         </div>
         <div className="merchantDocsAgentPermissionNote">
           <strong>
-            Free supports store and marketplace reads, private draft management,
-            and optional order, ticket, and buyer conversation reads.
+            {t(
+              "merchant.merchantAgentDocsGuide.freeSupportsStoreAndMarketplace",
+            )}
           </strong>
-          An agent can read your store and public listings, and can read your
-          orders and tickets when you grant the separate buyer-data permission.
-          It can read buyer conversations when you grant that permission, and
-          create and update private product and event drafts. Publishing drafts
-          requires Pro and the Publish drafts permission. Pro costs 5 USDC for
-          30 days and adds draft and direct product publishing, live listing
-          edits, category management, archiving delivered orders and redeemed
-          tickets, supported store profile edits, and buyer replies. Pro is
-          manually renewed; if it expires, keys immediately return to Free
-          access. Image fields accept a URL, or the agent can call{" "}
-          <code>upload_image</code> with raw base64 data and its MIME type (up
-          to 5 MB). Product draft images use Create and edit drafts; live
-          product images and store logos or banners require Pro. Uploads return
-          a WRHSE image URL. The agent must be able to read the file, or you
-          must attach it in the agent's chat; a local path by itself is not file
-          content.
+          {t("merchant.merchantAgentDocsGuide.anAgentCanReadYour")}{" "}
+          <code>upload_image</code>{" "}
+          {t("merchant.merchantAgentDocsGuide.withRawBase64DataAnd")}
         </div>
         <p>
-          Subscription status is checked by WRHSE for every agent request, so
-          changing or rotating a key cannot bypass plan permissions.
+          {t("merchant.merchantAgentDocsGuide.subscriptionStatusIsCheckedBy")}
         </p>
         <p>
-          For a local file, use the binary upload endpoint from the agent's
-          terminal. This sends the file directly instead of placing base64 data
-          in the model conversation. Choose the purpose that matches the field:
-          <code>product</code>, <code>store_logo</code>, or
-          <code>store_banner</code>. The example below uploads a product photo
-          and prints its URL.
+          {t("merchant.merchantAgentDocsGuide.forALocalFileUse")}
+          <code>product</code>, <code>store_logo</code>
+          {t("merchant.merchantAgentDocsGuide.or")}
+          <code>store_banner</code>
+          {t("merchant.merchantAgentDocsGuide.theExampleBelowUploadsA")}
         </p>
         <CodeSnippet
-          label="PowerShell · local image file"
+          label={t("merchant.merchantAgentDocsGuide.powershellLocalImageFile")}
           code={POWERSHELL_IMAGE_UPLOAD}
         />
       </div>
@@ -136,6 +133,7 @@ function SharedAgentSetup() {
 }
 
 function CodexSetup() {
+  const { t } = useTranslation();
   return (
     <>
       <section
@@ -146,32 +144,32 @@ function CodexSetup() {
           <span>02</span>
           <div>
             <span className="merchantDocsAgentKicker">
-              CODEX CLI OR DESKTOP
+              {t("merchant.merchantAgentDocsGuide.codexCliOrDesktop")}
             </span>
-            <h3 id="codex-setup-title">Register the WRHSE MCP server</h3>
+            <h3 id="codex-setup-title">
+              {t("merchant.merchantAgentDocsGuide.registerTheWrhseMcpServer")}
+            </h3>
           </div>
         </div>
-        <p>
-          In PowerShell, run the command below after setting the environment
-          variable. Codex CLI and the desktop app share the same MCP
-          configuration.
-        </p>
-        <CodeSnippet label="PowerShell" code={CODEX_COMMAND} />
+        <p>{t("merchant.merchantAgentDocsGuide.inPowershellRunTheCommand")}</p>
+        <CodeSnippet
+          label={t("merchant.merchantAgentDocsGuide.powershell")}
+          code={CODEX_COMMAND}
+        />
         <details className="merchantDocsAgentAlternative">
           <summary>
-            If <code>codex</code> is not recognized
+            {t("merchant.merchantAgentDocsGuide.if")} <code>codex</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.isNotRecognized")}
           </summary>
           <p>
-            Add the server directly in{" "}
-            <code>%USERPROFILE%\.codex\config.toml</code>. Create the file if it
-            does not exist. Use this method instead of the command above, not in
-            addition to it.
+            {t("merchant.merchantAgentDocsGuide.addTheServerDirectlyIn")}{" "}
+            <code>%USERPROFILE%\.codex\config.toml</code>
+            {t("merchant.merchantAgentDocsGuide.createTheFileIfIt")}
           </p>
           <CodeSnippet label="config.toml" code={CODEX_CONFIG} />
         </details>
         <p className="merchantDocsAgentRestart">
-          Fully close and reopen Codex after setting the key so it can read the
-          updated environment.
+          {t("merchant.merchantAgentDocsGuide.fullyCloseAndReopenCodex")}
         </p>
         <a
           className="merchantDocsAgentReference"
@@ -179,7 +177,8 @@ function CodexSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          Codex MCP documentation <span aria-hidden="true">↗</span>
+          {t("merchant.merchantAgentDocsGuide.codexMcpDocumentation")}{" "}
+          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -187,10 +186,16 @@ function CodexSetup() {
           ✓
         </span>
         <div>
-          <strong>Check the connection</strong>
+          <strong>
+            {t("merchant.merchantAgentDocsGuide.checkTheConnection")}
+          </strong>
           <p>
-            <code>codex mcp list</code> should show <code>wrhse</code> as
-            enabled. Then ask Codex: <em>“List my WRHSE store areas.”</em>
+            <code>codex mcp list</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.shouldShow")} <code>wrhse</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.asEnabledThenAskCodex")}{" "}
+            <em>
+              {t("merchant.merchantAgentDocsGuide.listMyWrhseStoreAreas")}
+            </em>
           </p>
         </div>
       </div>
@@ -199,6 +204,7 @@ function CodexSetup() {
 }
 
 function ClaudeCodeSetup() {
+  const { t } = useTranslation();
   return (
     <>
       <section
@@ -208,20 +214,24 @@ function ClaudeCodeSetup() {
         <div className="merchantDocsAgentSectionHeading">
           <span>02</span>
           <div>
-            <span className="merchantDocsAgentKicker">CLAUDE CODE</span>
-            <h3 id="claude-setup-title">Add a project MCP configuration</h3>
+            <span className="merchantDocsAgentKicker">
+              {t("merchant.merchantAgentDocsGuide.claudeCode")}
+            </span>
+            <h3 id="claude-setup-title">
+              {t("merchant.merchantAgentDocsGuide.addAProjectMcpConfiguration")}
+            </h3>
           </div>
         </div>
         <p>
-          In your project root, create a <code>.mcp.json</code> file with the
-          configuration below. It references the environment variable, so the
-          WRHSE key itself is never written into the file.
+          {t("merchant.merchantAgentDocsGuide.inYourProjectRootCreate")}{" "}
+          <code>.mcp.json</code>{" "}
+          {t("merchant.merchantAgentDocsGuide.fileWithTheConfigurationBelow")}
         </p>
         <CodeSnippet label=".mcp.json" code={CLAUDE_CONFIG} />
         <p className="merchantDocsAgentRestart">
-          Start Claude Code from a terminal that can see{" "}
-          <code>WRHSE_AGENT_KEY</code>. When Claude Code asks to trust the
-          project MCP server, review and approve the WRHSE connection.
+          {t("merchant.merchantAgentDocsGuide.startClaudeCodeFromA")}{" "}
+          <code>WRHSE_AGENT_KEY</code>
+          {t("merchant.merchantAgentDocsGuide.whenClaudeCodeAsksTo")}
         </p>
         <a
           className="merchantDocsAgentReference"
@@ -229,7 +239,8 @@ function ClaudeCodeSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          Claude Code MCP documentation <span aria-hidden="true">↗</span>
+          {t("merchant.merchantAgentDocsGuide.claudeCodeMcpDocumentation")}{" "}
+          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -237,10 +248,17 @@ function ClaudeCodeSetup() {
           ✓
         </span>
         <div>
-          <strong>Check the connection</strong>
+          <strong>
+            {t("merchant.merchantAgentDocsGuide.checkTheConnection")}
+          </strong>
           <p>
-            Run <code>claude mcp list</code>, or use <code>/mcp</code> inside
-            Claude Code. Then ask: <em>“List my WRHSE store areas.”</em>
+            {t("merchant.merchantAgentDocsGuide.run")}{" "}
+            <code>claude mcp list</code>
+            {t("merchant.merchantAgentDocsGuide.orUse")} <code>/mcp</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.insideClaudeCodeThenAsk")}{" "}
+            <em>
+              {t("merchant.merchantAgentDocsGuide.listMyWrhseStoreAreas")}
+            </em>
           </p>
         </div>
       </div>
@@ -249,6 +267,7 @@ function ClaudeCodeSetup() {
 }
 
 function GitHubCopilotSetup() {
+  const { t } = useTranslation();
   return (
     <>
       <section
@@ -259,35 +278,37 @@ function GitHubCopilotSetup() {
           <span>02</span>
           <div>
             <span className="merchantDocsAgentKicker">
-              GITHUB COPILOT IN VS CODE
+              {t("merchant.merchantAgentDocsGuide.githubCopilotInVsCode")}
             </span>
-            <h3 id="copilot-setup-title">Connect through MCP</h3>
+            <h3 id="copilot-setup-title">
+              {t("merchant.merchantAgentDocsGuide.connectThroughMcp")}
+            </h3>
           </div>
         </div>
         <p>
-          GitHub Copilot reads this connection from your user-level MCP config,
-          so it works across projects. Create{" "}
-          <code>%USERPROFILE%\.copilot\mcp-config.json</code> and paste the
-          configuration below. Use this instead of the project{" "}
-          <code>.vscode/mcp.json</code> setup with an interactive key prompt: VS
-          Code may show that server as running while its tools remain
-          unavailable in Copilot Chat.
+          {t(
+            "merchant.merchantAgentDocsGuide.githubCopilotReadsThisConnection",
+          )}{" "}
+          <code>%USERPROFILE%\.copilot\mcp-config.json</code>{" "}
+          {t("merchant.merchantAgentDocsGuide.andPasteTheConfigurationBelow")}{" "}
+          <code>.vscode/mcp.json</code>{" "}
+          {t("merchant.merchantAgentDocsGuide.setupWithAnInteractiveKey")}
         </p>
         <CodeSnippet label="mcp-config.json" code={COPILOT_CONFIG} />
         <div className="merchantDocsAgentEnvHelp">
-          <strong>Set the key before starting VS Code</strong>
+          <strong>
+            {t("merchant.merchantAgentDocsGuide.setTheKeyBeforeStarting")}
+          </strong>
           <span>
-            Ensure <code>WRHSE_AGENT_KEY</code> is set in Windows environment
-            variables (User or System), using the WRHSE key as its value. Then
-            fully close every VS Code window and reopen VS Code so Copilot can
-            inherit the variable. Keep the key out of the JSON file and your
-            project.
+            {t("merchant.merchantAgentDocsGuide.ensure")}{" "}
+            <code>WRHSE_AGENT_KEY</code>{" "}
+            {t("merchant.merchantAgentDocsGuide.isSetInWindowsEnvironment")}
           </span>
         </div>
         <p className="merchantDocsAgentRestart">
-          Start a new Copilot Chat session in <strong>Agent</strong> mode. If
-          you use Copilot Business or Enterprise, your organization
-          administrator may need to enable MCP servers in Copilot policy.
+          {t("merchant.merchantAgentDocsGuide.startANewCopilotChat")}{" "}
+          <strong>{t("merchant.merchantAgentDocsGuide.agent")}</strong>{" "}
+          {t("merchant.merchantAgentDocsGuide.modeIfYouUseCopilot")}
         </p>
         <a
           className="merchantDocsAgentReference"
@@ -295,7 +316,8 @@ function GitHubCopilotSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          GitHub Copilot MCP documentation <span aria-hidden="true">↗</span>
+          {t("merchant.merchantAgentDocsGuide.githubCopilotMcpDocumentation")}{" "}
+          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -303,13 +325,15 @@ function GitHubCopilotSetup() {
           ✓
         </span>
         <div>
-          <strong>Check the connection</strong>
+          <strong>
+            {t("merchant.merchantAgentDocsGuide.checkTheConnection")}
+          </strong>
           <p>
-            In a new Copilot Chat Agent session, ask:{" "}
-            <em>“List my WRHSE store areas.”</em>
-            Allow the WRHSE tool call when Copilot requests it. If WRHSE tools
-            do not appear, verify the environment variable, config file path,
-            and JSON syntax, then restart VS Code completely.
+            {t("merchant.merchantAgentDocsGuide.inANewCopilotChat")}{" "}
+            <em>
+              {t("merchant.merchantAgentDocsGuide.listMyWrhseStoreAreas")}
+            </em>
+            {t("merchant.merchantAgentDocsGuide.allowTheWrhseToolCall")}
           </p>
         </div>
       </div>
@@ -322,6 +346,7 @@ export default function MerchantAgentDocsGuide({
 }: {
   platform: AgentPlatform;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="merchantDocsAgentGuide">
       <SharedAgentSetup />
@@ -335,10 +360,12 @@ export default function MerchantAgentDocsGuide({
         <GitHubCopilotSetup />
       )}
       <aside className="merchantDocsAgentSafety" role="note">
-        <strong>Keep your key safe.</strong> Never paste it into an AI prompt or
-        commit it to a repository. If it is exposed, revoke it from{" "}
-        <Link to="/account/store/agents">Workspace → AI Agents</Link> and create
-        a replacement.
+        <strong>{t("merchant.merchantAgentDocsGuide.keepYourKeySafe")}</strong>{" "}
+        {t("merchant.merchantAgentDocsGuide.neverPasteItIntoAn")}{" "}
+        <Link to="/account/store/agents">
+          {t("merchant.merchantAgentDocsGuide.workspaceAiAgents")}
+        </Link>{" "}
+        {t("merchant.merchantAgentDocsGuide.andCreateAReplacement")}
       </aside>
     </div>
   );

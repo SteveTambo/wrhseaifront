@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Link,
   NavLink,
@@ -15,6 +17,7 @@ import { StoreSessionProvider } from "../StoreSetup/StoreSessionContext";
 import "../StoreSetup/StoreSetup.scss";
 
 export default function TeamWorkspaceLayout() {
+  const { t } = useTranslation();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const store = params.get("store");
@@ -31,13 +34,13 @@ export default function TeamWorkspaceLayout() {
     retry: false,
   });
   if (query.isPending || (ticket.isFetching && !store))
-    return <CircularProgress aria-label="Loading assigned stores" />;
+    return <CircularProgress aria-label={t("profile.team.loadingStores")} />;
   if (query.isError)
     return (
       <Alert severity="error">
-        Could not load your assigned stores.{" "}
+        {t("profile.team.loadFailed")}{" "}
         <Button size="small" color="inherit" onClick={() => query.refetch()}>
-          Retry
+          {t("profile.team.retry")}
         </Button>
       </Alert>
     );
@@ -52,12 +55,11 @@ export default function TeamWorkspaceLayout() {
     return (
       <div className="authPage">
         <div className="authCard">
-          <h1>Assigned work</h1>
-          <p>
-            No products have been assigned to you. Ask the store owner to add
-            you to their team and share the products you will work with.
-          </p>
-          <Link to="/account/profile?tab=team">My Teams</Link>
+          <h1>{t("profile.team.assignedWork")}</h1>
+          <p>{t("profile.team.noneAssigned")}</p>
+          <Link to="/account/profile?tab=team">
+            {t("profile.team.myTeams")}
+          </Link>
         </div>
       </div>
     );
@@ -67,29 +69,38 @@ export default function TeamWorkspaceLayout() {
   return (
     <div className="storeSetup">
       <div className="storeSetupHeader">
-        <h1>Assigned work</h1>
+        <h1>{t("profile.team.assignedWork")}</h1>
       </div>
-      <label htmlFor="assignedStore">Store</label>{" "}
+      <label htmlFor="assignedStore">{t("profile.team.store")}</label>{" "}
       <select
         id="assignedStore"
         value={workspace?.tenantSlug ?? ""}
         onChange={(event) => setParams({ store: event.target.value })}
       >
-        {!workspace && <option value="">Choose an assigned store</option>}
+        {!workspace && (
+          <option value="">{t("profile.team.chooseStore")}</option>
+        )}
         {workspaces.map((item) => (
           <option key={item.tenantSlug} value={item.tenantSlug}>
             {item.name}
-            {item.isOwner ? " (your store)" : ""}
+            {item.isOwner ? t("profile.team.yourStore") : ""}
           </option>
         ))}
       </select>
-      <nav aria-label="Assigned work" className="ticketFilters">
+      <nav
+        aria-label={t("profile.team.assignedWork")}
+        className="ticketFilters"
+      >
         <NavLink to={`/account/team${search}`} end>
-          Products
+          {t("profile.team.products")}
         </NavLink>
-        <NavLink to={`/account/team/tickets${search}`}>Tickets</NavLink>
-        <NavLink to={`/account/team/orders${search}`}>Orders</NavLink>
-        <Link to="/account/profile?tab=team">My Teams</Link>
+        <NavLink to={`/account/team/tickets${search}`}>
+          {t("profile.team.tickets")}
+        </NavLink>
+        <NavLink to={`/account/team/orders${search}`}>
+          {t("profile.team.orders")}
+        </NavLink>
+        <Link to="/account/profile?tab=team">{t("profile.team.myTeams")}</Link>
       </nav>
       {workspace ? (
         <StoreSessionProvider
@@ -101,33 +112,35 @@ export default function TeamWorkspaceLayout() {
           <Outlet key={workspace.tenantSlug} context={{ workspace }} />
         </StoreSessionProvider>
       ) : (
-        <Alert severity="warning">
-          You no longer have access to the selected store. Choose another
-          assigned store.
-        </Alert>
+        <Alert severity="warning">{t("profile.team.accessLost")}</Alert>
       )}
     </div>
   );
 }
 
 export function AssignedProducts() {
+  const { t } = useTranslation();
   const { workspace } = useOutletContext<{ workspace: TeamWorkspace }>();
   return (
     <div className="storeSetupPanel">
       <h2>{workspace.name}</h2>
       {workspace.isOwner && (
         <p>
-          <Link to="/account/store/products">Manage your store products</Link>
+          <Link to="/account/store/products">
+            {t("profile.team.manageProducts")}
+          </Link>
         </p>
       )}
-      <p>Scan buyer tickets or collection codes for your assigned products.</p>
+      <p>{t("profile.team.scanHint")}</p>
       <ul>
         {workspace.products.map((product) => (
           <li key={product.id}>
-            {product.title || `Product ${product.id}`} ·{" "}
+            {product.title ||
+              t("profile.team.productFallback", { id: product.id })}{" "}
+            ·{" "}
             {product.eventStage || product.admissionKind === "CINEMA"
-              ? "Event tickets"
-              : "Order collection"}
+              ? t("profile.team.eventTickets")
+              : t("profile.team.orderCollection")}
           </li>
         ))}
       </ul>

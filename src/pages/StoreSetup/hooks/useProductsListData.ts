@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import i18n from "../../../i18n";
+import "../../../i18n/lazy";
 import { fetchTeamMembers } from "../../../api/accountApi";
 import {
   fetchMyProducts,
@@ -46,7 +48,7 @@ export function useProductsListData(search = "") {
             username:
               legacyMember.username ??
               legacyMember.name ??
-              "Unknown team member",
+              i18n.t("merchantMsg.unknownMember"),
           };
         })
         .filter((member) => member.userId);

@@ -117,7 +117,7 @@ test("history names who admitted a ticket, and Used/Unused filter the list", asy
   // History of the used ticket names who admitted it.
   const usedRow = page.locator("tr", { hasText: "Ref used01" });
   await usedRow.getByRole("button", { name: "History" }).click();
-  await expect(page.getByText(/Admitted — .* by Bryvvn/)).toBeVisible();
+  await expect(page.getByText(/Admitted · .* by Bryvvn/)).toBeVisible();
   // Only that ticket's history is open.
   await expect(page.getByRole("button", { name: "Hide history" })).toHaveCount(
     1,

@@ -1,4 +1,6 @@
 import { Alert, Button, CircularProgress } from "@mui/material";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import StoreReviewStatus from "./StoreReviewStatus";
 import StoreProfileDialogs from "./StoreProfileDialogs";
 import StoreProfileIdentitySection from "./StoreProfileIdentitySection";
@@ -62,6 +64,7 @@ export default function StoreProfileFormView({
 }: {
   props: StoreProfileFormViewProps;
 }) {
+  const { t } = useTranslation();
   const {
     hideIntro,
     dirty,
@@ -101,10 +104,10 @@ export default function StoreProfileFormView({
       <UnsavedChangesGuard dirty={dirty} />
       {!hideIntro && (
         <>
-          <h2 className="storeProfileTitle">Store Profile</h2>
-          <p>
-            This is how your store appears when buyers browse the marketplace.
-          </p>
+          <h2 className="storeProfileTitle">
+            {t("merchant.storeProfileFormView.storeProfile")}
+          </h2>
+          <p>{t("merchant.storeProfileFormView.thisIsHowYourStore")}</p>
         </>
       )}
 
@@ -125,7 +128,7 @@ export default function StoreProfileFormView({
       <div
         className="storeSetupSegmented storeProfileTabs"
         role="tablist"
-        aria-label="Store profile sections"
+        aria-label={t("merchant.storeProfileFormView.storeProfileSections")}
       >
         <button
           type="button"
@@ -136,7 +139,7 @@ export default function StoreProfileFormView({
           className={profileTab === "details" ? "isActive" : ""}
           onClick={() => setProfileTab("details")}
         >
-          Store details
+          {t("merchant.storeProfileFormView.storeDetails")}
         </button>
         <button
           type="button"
@@ -147,7 +150,7 @@ export default function StoreProfileFormView({
           className={profileTab === "areas" ? "isActive" : ""}
           onClick={() => setProfileTab("areas")}
         >
-          Areas
+          {t("merchant.storeProfileFormView.areas")}
         </button>
       </div>
 
@@ -206,7 +209,11 @@ export default function StoreProfileFormView({
             sx={{ mt: success || error ? 1 : 3 }}
             disabled={saving}
           >
-            {saving ? <CircularProgress size={22} /> : "Save changes"}
+            {saving ? (
+              <CircularProgress size={22} />
+            ) : (
+              t("merchant.storeProfileFormView.saveChanges")
+            )}
           </Button>
         )}
       </form>

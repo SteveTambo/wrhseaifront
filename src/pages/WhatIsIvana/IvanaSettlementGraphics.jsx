@@ -1,24 +1,26 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { useReveal } from "../WhatIsWrhse/Reveal";
 
 // The receipt example on What is WRHSE, split into the legs IVANA builds.
 const LEGS = [
   {
     key: "merchant",
-    label: "Merchant wallet",
-    note: "The store's own treasury wallet",
+    label: i18n.t("pagesText.ivanaSettlementGraphics.merchantWallet"),
+    note: i18n.t("pagesText.ivanaSettlementGraphics.theStoreSOwnTreasury"),
     amount: 150,
   },
   {
     key: "vat",
-    label: "VAT · 16%",
-    note: "Straight to the tax authority's wallet",
+    label: i18n.t("pagesText.ivanaSettlementGraphics.vat16"),
+    note: i18n.t("pagesText.ivanaSettlementGraphics.straightToTheTaxAuthority"),
     amount: 24,
   },
   {
     key: "fee",
-    label: "Platform fee · 1.6%",
-    note: "The marketplace's fee wallet",
+    label: i18n.t("pagesText.ivanaSettlementGraphics.platformFee16"),
+    note: i18n.t("pagesText.ivanaSettlementGraphics.theMarketplaceSFeeWallet"),
     amount: 2.4,
   },
 ];
@@ -28,11 +30,25 @@ const LEGS_TOTAL = LEGS.reduce((sum, leg) => sum + leg.amount, 0);
 // its destination. IVANA sits above it: it writes the transaction and
 // checks it afterwards, and none of the money passes through it.
 function SettlementGraphic() {
+  const { t } = useTranslation();
   const destinations = [
-    { y: 150, title: "Merchant", amount: "$150.00" },
+    {
+      y: 150,
+      title: i18n.t("pagesText.ivanaSettlementGraphics.merchant"),
+      amount: "$150.00",
+    },
     { y: 214, title: "VAT", amount: "$24.00" },
-    { y: 278, title: "Platform fee", amount: "$2.40" },
-    { y: 342, title: "Supplier", amount: "if consignment", optional: true },
+    {
+      y: 278,
+      title: i18n.t("pagesText.ivanaSettlementGraphics.platformFee"),
+      amount: "$2.40",
+    },
+    {
+      y: 342,
+      title: i18n.t("pagesText.ivanaSettlementGraphics.supplier"),
+      amount: "if consignment",
+      optional: true,
+    },
   ];
   const buyer = { x: 132, y: 270 };
 
@@ -41,7 +57,9 @@ function SettlementGraphic() {
       className="wivSettleSvg"
       viewBox="0 0 560 420"
       role="img"
-      aria-label="IVANA builds one Solana transaction. The buyer signs it once, and it pays the merchant, the VAT and the platform fee, plus a supplier on consignment items, each straight to its own wallet. The money never passes through IVANA."
+      aria-label={t(
+        "pagesText.ivanaSettlementGraphics.ivanaBuildsOneSolanaTransaction",
+      )}
     >
       <rect width="560" height="420" rx="24" fill="var(--color-paper)" />
 
@@ -82,7 +100,7 @@ function SettlementGraphic() {
           fontWeight="700"
           opacity="0.85"
         >
-          builds · screens · verifies
+          {t("pagesText.ivanaSettlementGraphics.buildsScreensVerifies")}
         </text>
       </g>
       <path
@@ -113,7 +131,7 @@ function SettlementGraphic() {
         fontWeight="800"
         letterSpacing="1.2"
       >
-        ONE SOLANA TRANSACTION
+        {t("pagesText.ivanaSettlementGraphics.oneSolanaTransaction")}
       </text>
 
       {/* Money paths: buyer straight to each destination. */}
@@ -147,7 +165,7 @@ function SettlementGraphic() {
           fontSize="12.5"
           fontWeight="800"
         >
-          Buyer&apos;s wallet
+          {t("pagesText.ivanaSettlementGraphics.buyerSWallet")}
         </text>
         <text
           x="74"
@@ -157,7 +175,7 @@ function SettlementGraphic() {
           fontSize="10"
           opacity="0.7"
         >
-          signs once
+          {t("pagesText.ivanaSettlementGraphics.signsOnce")}
         </text>
       </g>
 
@@ -170,7 +188,7 @@ function SettlementGraphic() {
         fill="var(--color-ink-faint)"
         fontSize="10"
       >
-        No stop at IVANA. Each leg lands in its own wallet.
+        {t("pagesText.ivanaSettlementGraphics.noStopAtIvanaEach")}
       </text>
     </svg>
   );
@@ -219,6 +237,7 @@ function SettlementDestinationCards({ destinations }) {
 
 // The same example as a stacked bar, filled leg by leg once it's on screen.
 function SplitGraphic() {
+  const { t } = useTranslation();
   const [ref, shown] = useReveal({ threshold: 0.35 });
   const stageRef = /** @type {React.RefObject<HTMLDivElement>} */ (ref);
 
@@ -230,7 +249,7 @@ function SplitGraphic() {
       aria-label={`A ${LEGS_TOTAL.toFixed(2)} USDC checkout split into its legs: ${LEGS.map((leg) => `${leg.label} ${leg.amount.toFixed(2)}`).join(", ")}.`}
     >
       <div className="wivSplitHead" aria-hidden="true">
-        <span>Buyer approves</span>
+        <span>{t("pagesText.ivanaSettlementGraphics.buyerApproves")}</span>
         <strong>{LEGS_TOTAL.toFixed(2)} USDC</strong>
       </div>
 

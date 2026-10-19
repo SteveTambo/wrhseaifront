@@ -9,6 +9,7 @@
 // intent is created, so a tampered link can only change what the cart shows.
 
 import { sanitizeSeatIds } from "./cinemaSeats";
+import i18n from "../i18n";
 import { replaceCart } from "../redux/cartReducer";
 
 /**
@@ -230,7 +231,7 @@ export function takeCartFromUrl(
 export function restoreHandedOffCart({ store, persistor, win } = {}) {
   const items = takeCartFromUrl(win);
   if (!items) return null;
-  if (!store) throw new Error("A Redux store is required to restore the cart");
+  if (!store) throw new Error(i18n.t("ui.cartHandoff.aReduxStoreIsRequired"));
   const apply = () => store.dispatch(replaceCart(items));
   if (!persistor || persistor.getState().bootstrapped) {
     apply();

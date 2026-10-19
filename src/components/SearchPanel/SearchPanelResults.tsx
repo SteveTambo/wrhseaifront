@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "../../i18n";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { formatUsdc } from "../../lib/money";
@@ -20,11 +21,12 @@ export default function SearchPanelResults({
   trimmed,
   onClose,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="searchPanelResults" aria-live="polite">
       {status === "idle" && areas.length > 0 && (
         <div className="searchPanelSuggest">
-          <p className="searchPanelEyebrow">Browse areas</p>
+          <p className="searchPanelEyebrow">{t("search.browseAreas")}</p>
           <div className="searchPanelChips">
             {areas.map((area) => (
               <Link
@@ -41,7 +43,7 @@ export default function SearchPanelResults({
       )}
       {status === "loading" && (
         <div className="searchPanelSkeleton" role="status">
-          <span className="srOnly">Searching…</span>
+          <span className="srOnly">{t("search.searching")}</span>
           {[0, 1, 2].map((row) => (
             <span
               key={row}
@@ -55,19 +57,17 @@ export default function SearchPanelResults({
         </div>
       )}
       {status === "error" && (
-        <p className="searchPanelMessage">
-          Search isn&apos;t available right now. Try again shortly.
-        </p>
+        <p className="searchPanelMessage">{t("search.unavailable")}</p>
       )}
       {status === "done" && results.length === 0 && (
         <p className="searchPanelMessage">
-          No products match &ldquo;{trimmed}&rdquo;.
+          {t("search.noMatch", { query: trimmed })}
         </p>
       )}
       {status === "done" && results.length > 0 && (
         <>
           <p className="searchPanelEyebrow">
-            {results.length === 1 ? "1 product" : `${results.length} products`}
+            {t("search.productCount", { count: results.length })}
           </p>
           <ul className="searchPanelList">
             {results.map((product) => (
@@ -92,11 +92,13 @@ export default function SearchPanelResults({
                     />
                   )}
                   <span className="searchPanelResultTitle">
-                    {product.title || "Untitled product"}
+                    {product.title || t("search.untitled")}
                   </span>
                   {product.price != null && (
                     <span className="searchPanelResultPrice">
-                      {formatUsdc(product.price)} USDC
+                      {t("search.priceUsdc", {
+                        price: formatUsdc(product.price),
+                      })}
                     </span>
                   )}
                   <ArrowForwardIcon

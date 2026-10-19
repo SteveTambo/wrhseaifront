@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import {
   createMerchantConversation,
   createMerchantConversationForUser,
@@ -141,7 +143,9 @@ export default function useMessageConversationLoader(options: Options) {
         if (!cancelled)
           setError(
             loadError?.response?.data?.error?.message ||
-              "Could not load messages.",
+              i18n.t(
+                "merchant.useMessageConversationLoader.couldNotLoadMessages",
+              ),
           );
       })
       .finally(() => {

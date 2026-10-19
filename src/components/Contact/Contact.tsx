@@ -1,5 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
+import { Trans } from "react-i18next";
 import "./Contact.scss";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
@@ -11,6 +13,7 @@ import { showToast } from "../../lib/toastStore";
 import { requireEmail } from "../../lib/formValidation";
 
 const Contact = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     email: "",
   });
@@ -31,14 +34,14 @@ const Contact = () => {
     setSending(true);
     try {
       await subscribeNewsletter({ email, source: "mailing-list-form" });
-      showToast("Successfully joined our mailing list!", "success");
+      showToast(t("mailingList.joined"), "success");
       setFormData({ email: "" });
     } catch (err: unknown) {
       showToast(
         err && typeof err === "object" && "response" in err
           ? ((err as { response?: { data?: { message?: string } } }).response
-              ?.data?.message ?? "Submission failed. Please try again.")
-          : "Submission failed. Please try again.",
+              ?.data?.message ?? t("mailingList.failed"))
+          : t("mailingList.failed"),
         "error",
       );
     } finally {
@@ -51,7 +54,7 @@ const Contact = () => {
       {" "}
       <div className="wrapper">
         {" "}
-        <span>JOIN OUR MAILING LIST:</span>
+        <span>{t("mailingList.heading")}</span>
         <div className="mailSignup">
           <form
             name="newsletter"
@@ -62,24 +65,26 @@ const Contact = () => {
             <input
               type="email"
               name="email"
-              aria-label="Email address"
+              aria-label={t("mailingList.emailLabel")}
               autoComplete="email"
               maxLength={254}
-              placeholder="Enter your e-mail..."
+              placeholder={t("mailingList.placeholder")}
               value={formData.email}
               onChange={handleChange}
               required
             />
 
             <button type="submit" disabled={sending}>
-              {sending ? "JOINING…" : "JOIN US"}
+              {sending ? t("mailingList.joining") : t("mailingList.join")}
             </button>
           </form>
           {/* The API records consent with every sign-up, so say what it is
               agreeing to, as the newsletter dialog does. */}
           <p className="mailConsent">
-            By joining, you agree to receive WRHSE marketing emails. Read our{" "}
-            <Link to="/privacy">Privacy Policy</Link>.
+            <Trans
+              i18nKey="mailingList.consent"
+              components={{ privacy: <Link to="/privacy" /> }}
+            />
           </p>
         </div>
         <div className="icons">
@@ -87,7 +92,7 @@ const Contact = () => {
             href="https://www.instagram.com/wrhseglobal/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="WRHSE on Instagram"
+            aria-label={t("mailingList.instagram")}
           >
             <InstagramIcon />
           </a>
@@ -96,7 +101,7 @@ const Contact = () => {
             href="https://www.linkedin.com/company/wrhseglobal/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="WRHSE on LinkedIn"
+            aria-label={t("mailingList.linkedin")}
           >
             <LinkedInIcon />
           </a>
@@ -105,7 +110,7 @@ const Contact = () => {
             href="https://www.tiktok.com/@wrhseglobal"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="WRHSE on TikTok"
+            aria-label={t("mailingList.tiktok")}
           >
             <MusicNoteIcon />
           </a>
@@ -114,7 +119,7 @@ const Contact = () => {
             href="https://www.facebook.com/profile.php?id=61594105418047"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="WRHSE on Facebook"
+            aria-label={t("mailingList.facebook")}
           >
             <FacebookIcon />
           </a>

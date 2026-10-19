@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { useTranslation } from "../../i18n";
 
 export interface ContactFormValues {
   name: string;
@@ -21,10 +22,11 @@ export default function ContactFields({
   sending,
   onChange,
 }: ContactFieldsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <label className="contactField">
-        <span>Your name</span>
+        <span>{t("contactPage.yourName")}</span>
         <input
           name="name"
           type="text"
@@ -38,7 +40,7 @@ export default function ContactFields({
       </label>
 
       <label className="contactField">
-        <span>Your email</span>
+        <span>{t("contactPage.yourEmail")}</span>
         <input
           name="email"
           type="email"
@@ -53,7 +55,7 @@ export default function ContactFields({
 
       <label className="contactField">
         <span>
-          Message
+          {t("contactPage.message")}
           <em className="contactCharCount">{form.message.length}/5000</em>
         </span>
         <textarea
@@ -78,7 +80,7 @@ export default function ContactFields({
         className="contactBtn contactBtn--primary contactSubmit"
         disabled={sending}
       >
-        {sending ? "Sending…" : "Send message"}
+        {sending ? t("contactPage.sending") : t("contactPage.send")}
       </button>
     </>
   );

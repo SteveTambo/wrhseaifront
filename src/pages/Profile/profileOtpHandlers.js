@@ -1,4 +1,6 @@
 import { requestTeamMemberOtp } from "../../api/accountApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { showToast } from "../../lib/toastStore";
 
 /** @param {Record<string, any>} state */
@@ -36,8 +38,7 @@ export const createTeamOtpHandlers = (state) => {
       .catch((err) => {
         const error = /** @type {any} */ (err);
         const message =
-          error?.response?.data?.message ||
-          "Could not send the verification code. Please try again.";
+          error?.response?.data?.message || i18n.t("profileMsg.otpFailed");
         setTeamError(message);
         showToast(message, "error", 5000);
       })

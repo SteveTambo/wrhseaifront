@@ -12,13 +12,6 @@ import { asApiError } from "../../lib/apiErrorMessage";
 import { useTranslation } from "../../i18n";
 import "./Store.scss";
 
-const STORE_REPORT_REASONS = [
-  "Suspected scam",
-  "Counterfeit or prohibited items",
-  "Misleading store info",
-  "Inappropriate content",
-];
-
 type StoreArea = { id: string | number; slug: string; name: string };
 
 interface StoreAreaNavProps {
@@ -89,6 +82,7 @@ function StoreLoadError({
 // A store's page. Category and sub-category filters are page state, not
 // routes: category tiles are single-select, sub-category chips multi-select.
 const Store = () => {
+  const { t } = useTranslation();
   const { tenantSlug, shareToken } = useParams<{
     tenantSlug?: string;
     shareToken?: string;
@@ -181,8 +175,13 @@ const Store = () => {
           onClose={() => setShowReportModal(false)}
           targetType="STORE"
           targetId={store.id}
-          title="Report Store"
-          reasons={STORE_REPORT_REASONS}
+          title={t("store.reportTitle")}
+          reasons={[
+            t("store.reportReasons.suspectedScam"),
+            t("store.reportReasons.counterfeit"),
+            t("store.reportReasons.misleading"),
+            t("store.reportReasons.inappropriate"),
+          ]}
         />
       )}
 

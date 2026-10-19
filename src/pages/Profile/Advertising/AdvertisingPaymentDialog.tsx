@@ -1,6 +1,7 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import { createAdvertisingFeeIntent } from "../../../api/advertisingApi";
+import { useTranslation } from "../../../i18n";
 import type { RootState } from "../../../redux/store";
 import useFeePayment from "../../../hooks/payment/useFeePayment";
 import type { HeldFee } from "../../../hooks/payment/feePaymentTypes";
@@ -25,6 +26,7 @@ export default function AdvertisingPaymentDialog({
   onClose,
   onPaid,
 }: AdvertisingPaymentDialogProps) {
+  const { t } = useTranslation();
   const userId = useSelector((state: RootState) => state.auth?.user?.id);
   const owner = `advertising:${userId ?? ""}:${submission?.id ?? ""}`;
   const feePayment = useFeePayment({
@@ -36,11 +38,9 @@ export default function AdvertisingPaymentDialog({
     onPaid,
     onClose,
     messages: {
-      paymentStart: "Could not start the payment. Please try again.",
-      paidUpdateFailure:
-        "Payment confirmed, but the submission did not finish. Retry below; you will not be asked to pay again.",
-      retryUpdateFailure:
-        "Payment confirmed. The submission still did not finish; contact support with this transaction signature.",
+      paymentStart: t("fees.defaults.paymentStart"),
+      paidUpdateFailure: t("fees.advertising.paidUpdateFailure"),
+      retryUpdateFailure: t("fees.advertising.retryUpdateFailure"),
     },
   });
 
@@ -70,10 +70,10 @@ export default function AdvertisingPaymentDialog({
       scanError={feePayment.scanFlow.error}
       error={feePayment.error}
       busy={feePayment.busy}
-      pendingMessage="Your payment is confirmed, but the submission did not finish. Retry below; you will not be asked to pay again."
-      retryLabel="Finish submission"
+      pendingMessage={t("fees.advertising.pending")}
+      retryLabel={t("fees.advertising.retry")}
       transaction={feePayment.paidFee?.txSignature}
-      scanConfirmationText="Keep this tab open. Your submission confirmation appears here."
+      scanConfirmationText={t("fees.advertising.keepOpen")}
       onClose={feePayment.close}
       onRecheck={feePayment.scanFlow.resumeScan}
       onNewCode={feePayment.newCode}

@@ -1,4 +1,5 @@
 import StarIcon from "@mui/icons-material/Star";
+import { useTranslation } from "../../i18n";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
 
 interface Props {
@@ -12,11 +13,16 @@ export default function ProductReviewStars({
   interactive = false,
   onChange,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <div
       className={`productReviewStars${interactive ? " isInteractive" : ""}`}
       role={interactive ? "radiogroup" : "img"}
-      aria-label={interactive ? "Choose a rating" : `${value} out of 5 stars`}
+      aria-label={
+        interactive
+          ? t("reviews.chooseRating")
+          : t("reviews.outOfFive", { value })
+      }
     >
       {[1, 2, 3, 4, 5].map((star) =>
         interactive ? (
@@ -25,7 +31,7 @@ export default function ProductReviewStars({
             key={star}
             role="radio"
             aria-checked={value === star}
-            aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
+            aria-label={t("reviews.star", { count: star })}
             onClick={() => onChange?.(star)}
           >
             {star <= value ? <StarIcon /> : <StarBorderIcon />}

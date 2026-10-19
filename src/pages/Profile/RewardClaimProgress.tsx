@@ -1,4 +1,6 @@
 import { Box, CircularProgress } from "@mui/material";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 
 interface RewardClaimProgressProps {
@@ -17,6 +19,7 @@ export default function RewardClaimProgress({
   claimStep,
   lastClaim,
 }: RewardClaimProgressProps) {
+  const { t } = useTranslation();
   if (!claiming && !lastClaim) return null;
 
   return (
@@ -28,28 +31,31 @@ export default function RewardClaimProgress({
         {lastClaim ? <CheckRounded /> : <CircularProgress size={16} />}
         <span>
           {lastClaim
-            ? `${formatAmount(lastClaim)} HBX is on its way`
+            ? t("profile.wallet.onItsWay", { amount: formatAmount(lastClaim) })
             : claimStep === 1
-              ? "Checking SOL balance"
+              ? t("profile.wallet.stepSol")
               : claimStep === 2
-                ? "Creating your HBX token account"
+                ? t("profile.wallet.stepAccount")
                 : claimStep === 3
-                  ? "Sending your rewards"
-                  : "Refreshing your balance"}
+                  ? t("profile.wallet.stepSend")
+                  : t("profile.wallet.stepRefresh")}
         </span>
       </Box>
       <Box className="claimSteps">
-        {["Checking SOL", "HBX account", "Settling", "Refreshing"].map(
-          (label, index) => (
-            <Box
-              className={`claimStep ${claimStep > index ? "isComplete" : ""} ${claimStep === index + 1 && claiming ? "isActive" : ""}`}
-              key={label}
-            >
-              <span>{claimStep > index ? <CheckRounded /> : index + 1}</span>
-              <small>{label}</small>
-            </Box>
-          ),
-        )}
+        {[
+          t("profile.wallet.shortSol"),
+          t("profile.wallet.shortAccount"),
+          t("profile.wallet.shortSettle"),
+          t("profile.wallet.shortRefresh"),
+        ].map((label, index) => (
+          <Box
+            className={`claimStep ${claimStep > index ? "isComplete" : ""} ${claimStep === index + 1 && claiming ? "isActive" : ""}`}
+            key={label}
+          >
+            <span>{claimStep > index ? <CheckRounded /> : index + 1}</span>
+            <small>{label}</small>
+          </Box>
+        ))}
       </Box>
     </Box>
   );

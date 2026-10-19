@@ -1,4 +1,6 @@
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { TicketEventMismatch } from "./useTicketActions";
 
 interface TicketsListDialogsProps {
@@ -38,13 +40,14 @@ export default function TicketsListDialogs({
   onClear,
   onCloseArchive,
 }: TicketsListDialogsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <ConfirmDialog
         open={confirmingUndo}
-        title="Undo this admission?"
+        title={t("merchant.ticketsListDialogs.undoThisAdmission")}
         message="This un-admits the guest. Only do this if the scan really was a mistake."
-        confirmLabel="Undo"
+        confirmLabel={t("merchant.ticketsListDialogs.undo")}
         confirmColor="error"
         busy={undoing}
         onConfirm={onUndo}
@@ -52,15 +55,17 @@ export default function TicketsListDialogs({
       />
       <ConfirmDialog
         open={Boolean(eventMismatch)}
-        title="Wrong event?"
+        title={t("merchant.ticketsListDialogs.wrongEvent")}
         message={
           eventMismatch
-            ? `This ticket is for "${eventMismatch.ticket?.productTitle}", not ` +
-              `"${selectedEventTitle || "the selected event"}", the event this door is checking. ` +
-              "Admit it anyway?"
+            ? i18n.t("merchantMsg.mismatch", {
+                ticket: eventMismatch.ticket?.productTitle,
+                selected:
+                  selectedEventTitle || i18n.t("merchantMsg.selectedEvent"),
+              })
             : ""
         }
-        confirmLabel="Admit anyway"
+        confirmLabel={t("merchant.ticketsListDialogs.admitAnyway")}
         confirmColor="warning"
         busy={admittingAnyway}
         onConfirm={onAdmitAnyway}

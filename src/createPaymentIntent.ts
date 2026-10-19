@@ -1,4 +1,5 @@
 import axios from "axios";
+import i18n from "./i18n";
 import { z } from "zod";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { getCreateIntentUrl } from "./config";
@@ -93,9 +94,7 @@ export async function createPaymentIntent({
 }: CreatePaymentIntentInput): Promise<PaymentIntentResponse> {
   const url = getCreateIntentUrl();
   if (!url) {
-    throw new Error(
-      "VITE_CREATE_INTENT_URL is not set. Point it at your apiwrhse deployment's /api/webthree/create-payment-intent route.",
-    );
+    throw new Error(i18n.t("ui.createPaymentIntent.viteCreateIntentUrlIs"));
   }
 
   const request = {

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { fetchTeamMembersPage, removeTeamMember } from "../../api/accountApi";
 import { fetchMyProducts } from "../../api/storeApi";
 import { createHandleRemoveTeamMember } from "./profileTeamHandlers";
@@ -61,7 +63,7 @@ export default function useProfileTeamManagement(activeTab) {
       if (!current()) return;
       const error = /** @type {any} */ (err);
       setTeamError(
-        error?.response?.data?.message || "Could not load your team.",
+        error?.response?.data?.message || i18n.t("profileMsg.teamLoadFailed"),
       );
     } finally {
       if (current()) setTeamFetching(false);

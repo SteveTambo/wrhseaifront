@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, Button } from "@mui/material";
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import { showToast } from "../../lib/toastStore";
@@ -12,6 +14,7 @@ import { useStoreAnalytics } from "./useStoreAnalytics";
 import "./Analytics.scss";
 
 export default function Analytics() {
+  const { t } = useTranslation();
   const [days, setDays] = useState(30);
   const [scope, setScope] = useState<AnalyticsScope>("ALL");
   const {
@@ -29,7 +32,7 @@ export default function Analytics() {
   const handleExport = () => {
     if (!data) return;
     downloadAnalyticsCsv(data, days, scope).catch(() =>
-      showToast("Could not export the CSV. Please try again.", "error"),
+      showToast(t("merchant.analytics.couldNotExportTheCsv"), "error"),
     );
   };
   const contentReady = !loading && data !== null && dataKey === selectionKey;
@@ -38,9 +41,11 @@ export default function Analytics() {
     <section className="analyticsDashboard">
       <div className="analyticsHero">
         <div className="analyticsHeroText">
-          <span className="analyticsEyebrow">Sales intelligence</span>
-          <h2>Know what is moving.</h2>
-          <p>See where your store is selling and how momentum is building.</p>
+          <span className="analyticsEyebrow">
+            {t("merchant.analytics.salesIntelligence")}
+          </span>
+          <h2>{t("merchant.analytics.knowWhatIsMoving")}</h2>
+          <p>{t("merchant.analytics.seeWhereYourStoreIs")}</p>
         </div>
         <AnalyticsFilters
           days={days}
@@ -62,7 +67,7 @@ export default function Analytics() {
             <PanelSkeleton rows={4} />
           ) : error ? (
             <Button variant="outlined" onClick={refresh}>
-              Retry analytics
+              {t("merchant.analytics.retryAnalytics")}
             </Button>
           ) : null}
         </div>

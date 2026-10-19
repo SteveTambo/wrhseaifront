@@ -1,4 +1,6 @@
 import { shareProduct } from "../../api/storeApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
@@ -72,11 +74,11 @@ export default function useProductSharing(options: ProductListActionOptions) {
       showToast(
         teammate?.username
           ? '"' +
-              (product?.title || "Product") +
+              (product?.title || i18n.t("merchant.useProductSharing.product")) +
               '" shared with ' +
               teammate.username +
               "."
-          : "Product shared successfully.",
+          : i18n.t("merchant.useProductSharing.productSharedSuccessfully"),
         "success",
       );
       window.setTimeout(() => options.setShareSuccessId(null), 700);

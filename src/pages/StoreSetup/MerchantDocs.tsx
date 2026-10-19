@@ -1,4 +1,6 @@
 import React, { useEffect, type KeyboardEvent } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Link,
   useSearchParams,
@@ -116,12 +118,15 @@ function MerchantDocsWorkflow({
 }: {
   activeTopic: MerchantDocsTopic;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="merchantDocsFlowHeading">
         <div>
-          <span className="merchantDocsEyebrow">THE WORKFLOW</span>
-          <h2>How it works</h2>
+          <span className="merchantDocsEyebrow">
+            {t("merchant.merchantDocs.theWorkflow")}
+          </span>
+          <h2>{t("merchant.merchantDocs.howItWorks")}</h2>
         </div>
         <div className="merchantDocsFlowDecoration" aria-hidden="true">
           <span />
@@ -151,6 +156,7 @@ function MerchantDocsWorkflow({
 }
 
 export function MerchantDocsContent() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedArea = searchParams.get("area");
   const area =
@@ -175,9 +181,13 @@ export function MerchantDocsContent() {
     <main className="merchantDocs" aria-labelledby="merchant-docs-title">
       <header className="merchantDocsHeader">
         <div>
-          <span className="merchantDocsEyebrow">MERCHANT WORKSPACE</span>
-          <h1 id="merchant-docs-title">Documents</h1>
-          <p>Clear, visual guides for running your store on WRHSE.</p>
+          <span className="merchantDocsEyebrow">
+            {t("merchant.merchantDocs.merchantWorkspace")}
+          </span>
+          <h1 id="merchant-docs-title">
+            {t("merchant.merchantDocs.documents")}
+          </h1>
+          <p>{t("merchant.merchantDocs.clearVisualGuidesForRunning")}</p>
         </div>
         <div className="merchantDocsHeaderArt" aria-hidden="true">
           <span className="merchantDocsHeaderPlanet" />
@@ -195,7 +205,7 @@ export function MerchantDocsContent() {
       <div
         className="merchantDocsAreaTabs"
         role="tablist"
-        aria-label="Documentation areas"
+        aria-label={t("merchant.merchantDocs.documentationAreas")}
       >
         {MERCHANT_DOCS.map((item) => {
           const Icon = AREA_ICONS[item.id];
@@ -270,7 +280,7 @@ export function MerchantDocsContent() {
               <p>{activeTopic.intro}</p>
             </div>
             <Link className="merchantDocsOpenLink" to={area.href}>
-              Open {area.label}
+              {t("merchant.merchantDocs.open")} {area.label}
               <span aria-hidden="true">↗</span>
             </Link>
           </div>

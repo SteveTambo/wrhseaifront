@@ -1,4 +1,5 @@
 import { config } from "../config";
+import i18n from "../i18n";
 import { cloudinaryUrl } from "./cloudinaryImage";
 
 export const PUBLIC_SITE_URL = (
@@ -15,7 +16,8 @@ export async function loadLogoDataUrl(
       const element = new Image();
       element.crossOrigin = "anonymous";
       element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("logo failed to load"));
+      element.onerror = () =>
+        reject(new Error(i18n.t("ui.orderPdfShared.logoFailedToLoad")));
       element.src = src;
     });
     const canvas = document.createElement("canvas");

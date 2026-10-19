@@ -1,4 +1,6 @@
 import TicketScanner from "../../components/TicketScanner/TicketScanner";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { screeningLabel } from "../../lib/cinema";
 import { ticketStageLabel } from "../../lib/eventStage";
 import type { FormEvent } from "react";
@@ -44,16 +46,19 @@ export default function TicketCheckPanel({
   setConfirmingUndo,
   undoing,
 }: TicketCheckPanelProps) {
+  const { t } = useTranslation();
   return (
     <>
       <form className="ticketCheck" onSubmit={handleCheck}>
-        <label htmlFor="ticketCode">Check a ticket</label>
+        <label htmlFor="ticketCode">
+          {t("merchant.ticketCheckPanel.checkATicket")}
+        </label>
         <div className="ticketCheckRow">
           <input
             id="ticketCode"
             value={codeInput}
             onChange={(event) => setCodeInput(event.target.value)}
-            placeholder="Scan the QR or type the code"
+            placeholder={t("merchant.ticketCheckPanel.scanTheQrOrType")}
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
@@ -66,17 +71,19 @@ export default function TicketCheckPanel({
               onClick={() => setScannerOpen(true)}
               disabled={checking}
             >
-              Scan
+              {t("merchant.ticketCheckPanel.scan")}
             </button>
           )}
           <button type="submit" disabled={checking || !codeInput.trim()}>
-            {checking ? "Checking…" : "Admit"}
+            {checking
+              ? t("merchant.ticketCheckPanel.checking")
+              : t("merchant.ticketCheckPanel.admit")}
           </button>
         </div>
         <p className="ticketCheckHint">
           {scanSupported
-            ? "Tap Scan to use the camera, or type the code. A scanner gun pasting the whole link works too."
-            : "A scanner pastes the whole link. That works too."}
+            ? t("merchant.ticketCheckPanel.tapScanToUseThe")
+            : t("merchant.ticketCheckPanel.aScannerPastesTheWhole")}
         </p>
       </form>
       <TicketScanner
@@ -90,25 +97,37 @@ export default function TicketCheckPanel({
           role="status"
         >
           <strong>
-            {result.kind === "admitted" && "Admitted"}
-            {result.kind === "used" && "Already used"}
-            {result.kind === "unknown" && "Not valid"}
-            {result.kind === "error" && "Couldn't check"}
+            {result.kind === "admitted" &&
+              t("merchant.ticketCheckPanel.admitted")}
+            {result.kind === "used" &&
+              t("merchant.ticketCheckPanel.alreadyUsed")}
+            {result.kind === "unknown" &&
+              t("merchant.ticketCheckPanel.notValid")}
+            {result.kind === "error" &&
+              t("merchant.ticketCheckPanel.couldnTCheck")}
           </strong>
           {result.ticket && (
             <span className="ticketResultMeta">
               {result.ticket.productTitle}
               {result.ticket.cinema
                 ? ` · ${screeningLabel(result.ticket.cinema)} · ${result.ticket.cinema.auditorium}`
-                : ` · Ticket stage: ${ticketStageLabel(result.ticket)}`}
+                : i18n.t("merchantMsg.ticketStage", {
+                    stage: ticketStageLabel(result.ticket),
+                  })}
               {!result.ticket.cinema && result.ticket.eventDate
-                ? ` · Event ends ${new Date(result.ticket.eventDate).toLocaleDateString()}`
+                ? i18n.t("merchantMsg.eventEnds", {
+                    date: new Date(
+                      result.ticket.eventDate,
+                    ).toLocaleDateString(),
+                  })
                 : ""}
               {result.ticket.customerName
                 ? ` · ${result.ticket.customerName}`
                 : ""}
               {result.kind === "used" && result.ticket.redeemedAt
-                ? ` · first admitted ${new Date(result.ticket.redeemedAt).toLocaleString()}`
+                ? i18n.t("merchantMsg.firstAdmitted", {
+                    date: new Date(result.ticket.redeemedAt).toLocaleString(),
+                  })
                 : ""}
             </span>
           )}
@@ -122,7 +141,9 @@ export default function TicketCheckPanel({
               onClick={() => setConfirmingUndo(true)}
               disabled={undoing}
             >
-              {undoing ? "Undoing…" : "Undo. That was a mis-scan"}
+              {undoing
+                ? t("merchant.ticketCheckPanel.undoing")
+                : t("merchant.ticketCheckPanel.undoThatWasAMis")}
             </button>
           )}
         </div>

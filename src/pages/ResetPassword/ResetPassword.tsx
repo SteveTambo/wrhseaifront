@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import {
@@ -16,6 +17,7 @@ import "../Signup/Signup.scss";
 
 // Opened from the reset email link, which carries ?token=.
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -39,9 +41,9 @@ const ResetPassword = () => {
 
     if (
       !requireFields([
-        ["New password", form.password, "password"],
+        [t("auth.newPassword"), form.password, "password"],
         [
-          "Confirm new password",
+          t("auth.confirmPassword"),
           form.passwordConfirmation,
           "passwordConfirmation",
         ],
@@ -49,8 +51,8 @@ const ResetPassword = () => {
     )
       return;
     if (form.password !== form.passwordConfirmation) {
-      setError("Passwords don't match.");
-      failValidation("Passwords don't match.", "passwordConfirmation");
+      setError(t("auth.passwordsMismatch"));
+      failValidation(t("auth.passwordsMismatch"), "passwordConfirmation");
       return;
     }
 
@@ -60,7 +62,7 @@ const ResetPassword = () => {
       dispatch(logout());
       navigate("/login", {
         replace: true,
-        state: { message: "Password reset successfully. You can now sign in." },
+        state: { message: t("auth.resetSuccess") },
       });
     } catch (err: unknown) {
       const caught = err as {
@@ -70,7 +72,7 @@ const ResetPassword = () => {
       const message =
         typeof apiMessage === "string" && apiMessage.trim()
           ? apiMessage
-          : "This reset link is invalid or has expired. Please request a new one.";
+          : t("auth.resetFailed");
       setError(message);
     } finally {
       setLoading(false);
@@ -82,13 +84,13 @@ const ResetPassword = () => {
       <Box className="authPage">
         <Box className="authCard">
           <Typography variant="h5" gutterBottom>
-            Invalid reset link
+            {t("auth.resetInvalidTitle")}
           </Typography>
           <Alert severity="error" sx={{ my: 2 }}>
-            This link is missing its reset code. Request a new one below.
+            {t("auth.resetMissing")}
           </Alert>
           <Typography variant="body2">
-            <Link to="/forgot-password">Request a new reset link</Link>
+            <Link to="/forgot-password">{t("auth.requestNew")}</Link>
           </Typography>
         </Box>
       </Box>
@@ -99,7 +101,7 @@ const ResetPassword = () => {
     <Box className="authPage">
       <Box className="authCard">
         <Typography variant="h5" gutterBottom>
-          Choose a new password
+          {t("auth.newPasswordTitle")}
         </Typography>
 
         {error && (
@@ -112,7 +114,7 @@ const ResetPassword = () => {
           <TextField
             fullWidth
             margin="normal"
-            label="New password"
+            label={t("auth.newPassword")}
             name="password"
             type="password"
             value={form.password}
@@ -122,7 +124,7 @@ const ResetPassword = () => {
           <TextField
             fullWidth
             margin="normal"
-            label="Confirm new password"
+            label={t("auth.confirmPassword")}
             name="passwordConfirmation"
             type="password"
             value={form.passwordConfirmation}
@@ -136,12 +138,12 @@ const ResetPassword = () => {
             sx={{ mt: 2 }}
             disabled={loading}
           >
-            {loading ? <CircularProgress size={22} /> : "Reset password"}
+            {loading ? <CircularProgress size={22} /> : t("auth.resetPassword")}
           </Button>
         </form>
 
         <Typography variant="body2" sx={{ mt: 2 }}>
-          <Link to="/login">Back to log in</Link>
+          <Link to="/login">{t("auth.backToLogin")}</Link>
         </Typography>
       </Box>
     </Box>

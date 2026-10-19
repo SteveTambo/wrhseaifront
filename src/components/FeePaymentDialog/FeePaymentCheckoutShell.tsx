@@ -11,6 +11,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import type { FeeProcessingStep } from "../../hooks/payment/feePaymentTypes";
+import { useTranslation } from "../../i18n";
 
 interface FeePaymentCheckoutShellProps {
   titleId: string;
@@ -35,21 +36,22 @@ function FeePaymentProgress({
 }: {
   processing: FeeProcessingStep | null;
 }) {
+  const { t } = useTranslation();
   return (
     <Box className="paymentProcessing" role="status" aria-live="polite">
       <CircularProgress size={28} thickness={4} />
       <Box>
         <Typography className="paymentProcessingTitle">
           {processing === "wallet"
-            ? "Approve in your wallet"
+            ? t("checkout.processing.wallet")
             : processing === "verifying"
-              ? "Verifying payment"
-              : "Preparing payment"}
+              ? t("checkout.processing.verifying")
+              : t("checkout.processing.preparing")}
         </Typography>
         <Typography className="paymentProcessingText">
           {processing === "wallet"
-            ? "Confirm the transaction to continue."
-            : "Please keep this window open."}
+            ? t("checkout.feePayment.confirmTransaction")
+            : t("checkout.feePayment.keepWindowOpen")}
         </Typography>
       </Box>
     </Box>
@@ -73,19 +75,20 @@ export default function FeePaymentCheckoutShell({
   requireWalletForPay = false,
   children,
 }: FeePaymentCheckoutShellProps) {
+  const { t } = useTranslation();
   const walletMissing = requireWalletForPay && !walletAddress;
 
   return (
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle" id={titleId}>
-          WRHSE Payment Checkout
+          {t("checkout.paymentCheckout")}
         </Typography>
         <button
           type="button"
           className="paymentDialogClose"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("checkout.close")}
         >
           <CloseIcon fontSize="small" />
         </button>
@@ -108,7 +111,7 @@ export default function FeePaymentCheckoutShell({
         )}
         {walletMissing && paymentMode === "wallet" && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            Connect your Solana wallet first, then pay.
+            {t("checkout.feePayment.connectWalletFirst")}
           </Alert>
         )}
         {busy && <FeePaymentProgress processing={processing} />}
@@ -116,7 +119,7 @@ export default function FeePaymentCheckoutShell({
       </DialogContent>
       <DialogActions className="paymentDialogActions">
         <Button className="paymentCancelBtn" onClick={onClose} disabled={busy}>
-          Cancel
+          {t("checkout.cancel")}
         </Button>
         <Button
           className="paymentDoneBtn"

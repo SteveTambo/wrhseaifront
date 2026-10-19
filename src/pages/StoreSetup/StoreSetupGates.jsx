@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -18,6 +20,7 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 
 /** @param {any} props */
 export function StoreSetupGate(props) {
+  const { t } = useTranslation();
   const {
     checkingSaved,
     session,
@@ -39,25 +42,27 @@ export function StoreSetupGate(props) {
       <Box className="authPage">
         <Box className="authCard" sx={{ maxWidth: 480 }}>
           <Typography variant="h5" gutterBottom>
-            Store setup
+            {t("merchant.storeSetupGates.storeSetup")}
           </Typography>
           {checkSavedFailed ? (
             <Alert severity="warning" sx={{ my: 2 }}>
-              Couldn&apos;t check whether you already have a payments key saved.{" "}
+              {t("merchant.storeSetupGates.couldnTCheckWhetherYou")}{" "}
               <button
                 type="button"
                 className="onboardingInlineRetry"
                 onClick={onRetrySaved}
               >
-                Try again
+                {t("merchant.storeSetupGates.tryAgain")}
               </button>
-              , or head to Payments setup below.
+              {t("merchant.storeSetupGates.orHeadToPaymentsSetup")}
             </Alert>
           ) : (
             <Alert severity="info" sx={{ my: 2 }}>
-              Save your tenant API key once on the{" "}
-              <Link to="/account/payments">Payments setup</Link> page and Store
-              Setup opens here automatically from then on.
+              {t("merchant.storeSetupGates.saveYourTenantApiKey")}{" "}
+              <Link to="/account/payments">
+                {t("merchant.storeSetupGates.paymentsSetup")}
+              </Link>{" "}
+              {t("merchant.storeSetupGates.pageAndStoreSetupOpens")}
             </Alert>
           )}
           <Button
@@ -67,7 +72,7 @@ export function StoreSetupGate(props) {
             className="storeSetupAddKeyButton"
             sx={{ mt: 1 }}
           >
-            Add Key
+            {t("merchant.storeSetupGates.addKey")}
           </Button>
         </Box>
       </Box>
@@ -78,19 +83,18 @@ export function StoreSetupGate(props) {
       <Box className="authPage">
         <Box className="authCard" sx={{ maxWidth: 480 }}>
           <Typography variant="h5" gutterBottom>
-            Store setup
+            {t("merchant.storeSetupGates.storeSetup")}
           </Typography>
           <Alert severity="error" sx={{ my: 2 }}>
-            {onboardingError} This determines whether you still need to finish
-            setting up your store. Showing your catalog before checking would
-            risk skipping that.
+            {onboardingError}{" "}
+            {t("merchant.storeSetupGates.thisDeterminesWhetherYouStill")}
           </Alert>
           <Button
             variant="contained"
             onClick={onRetryOnboarding}
             sx={{ mt: 1 }}
           >
-            Try again
+            {t("merchant.storeSetupGates.tryAgain")}
           </Button>
         </Box>
       </Box>
@@ -101,6 +105,7 @@ export function StoreSetupGate(props) {
 
 /** @param {any} props */
 export function StoreEnforcementDialog(props) {
+  const { t } = useTranslation();
   const {
     rejectedStore,
     blockedStore,
@@ -129,7 +134,11 @@ export function StoreEnforcementDialog(props) {
               <HighlightOffOutlinedIcon fontSize="small" />
             )}
           </span>
-          <h3>{blockedStore ? "Store blocked" : "Store not approved"}</h3>
+          <h3>
+            {blockedStore
+              ? t("merchant.storeSetupGates.storeBlocked")
+              : t("merchant.storeSetupGates.storeNotApproved")}
+          </h3>
         </div>
       </DialogTitle>
       <DialogContent className="rejectedStoreDialogContent">
@@ -141,18 +150,18 @@ export function StoreEnforcementDialog(props) {
         </div>
         <Typography paragraph>
           {blockedStore
-            ? "This store has been blocked by the WRHSE team. Kindly contact support."
-            : "Your store was rejected and is not visible to buyers. You must switch it back to private before continuing."}
+            ? t("merchant.storeSetupGates.thisStoreHasBeenBlocked")
+            : t("merchant.storeSetupGates.yourStoreWasRejectedAnd")}
         </Typography>
         <div className="rejectedStoreReason">
           <strong>
             {blockedStore
-              ? "Reason from the WRHSE team"
-              : "Reason from the review team"}
+              ? t("merchant.storeSetupGates.reasonFromTheWrhseTeam")
+              : t("merchant.storeSetupGates.reasonFromTheReviewTeam")}
           </strong>
           <span>
             {myStore?.reviewNote ||
-              "No reason was provided. Please contact support."}
+              t("merchant.storeSetupGates.noReasonWasProvidedPlease")}
           </span>
         </div>
         {switchPrivateError && (
@@ -168,10 +177,10 @@ export function StoreEnforcementDialog(props) {
             component={Link}
             to="/contact"
           >
-            Contact support
+            {t("merchant.storeSetupGates.contactSupport")}
           </Button>
           <Button className="rejectedStoreDialogButton" component={Link} to="/">
-            Back to home
+            {t("merchant.storeSetupGates.backToHome")}
           </Button>
         </DialogActions>
       ) : (
@@ -182,7 +191,7 @@ export function StoreEnforcementDialog(props) {
             disabled={switchingPrivate}
             startIcon={switchingPrivate ? <CircularProgress size={16} /> : null}
           >
-            Switch back to private
+            {t("merchant.storeSetupGates.switchBackToPrivate")}
           </Button>
         </DialogActions>
       )}

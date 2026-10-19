@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -24,6 +25,7 @@ import { mapPosition } from "./storeMapUtils";
 
 /** @param {{areas:any[],areaSlug:string,setAreaSlug:(slug:string)=>void,country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean},cityCount:number,storeCount:number,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
 export function StoreMapToolbar(props) {
+  const { t } = useTranslation();
   const [countrySearch, setCountrySearch] = useState("");
   const {
     areas,
@@ -60,15 +62,15 @@ export function StoreMapToolbar(props) {
       <div className="storeMapFilterCard storeMapAreaFilter">
         <div className="storeMapFilterHeading">
           <PlaceOutlinedIcon aria-hidden="true" />
-          <span>Explore by area</span>
-          <span className="storeMapFilterHint">AREA</span>
+          <span>{t("storeMap.exploreByArea")}</span>
+          <span className="storeMapFilterHint">{t("storeMap.areaHint")}</span>
         </div>
         <FormControl size="small" fullWidth>
           <Select
             open={areaMenuOpen}
             onOpen={() => setAreaMenuOpen(true)}
             onClose={() => setAreaMenuOpen(false)}
-            inputProps={{ "aria-label": "Area" }}
+            inputProps={{ "aria-label": t("storeMap.area") }}
             value={areaSlug}
             MenuProps={{
               PaperProps: { className: "storeMapAreaMenu" },
@@ -79,7 +81,7 @@ export function StoreMapToolbar(props) {
               setAreaMenuOpen(false);
             }}
           >
-            <MenuItem value="all">All areas</MenuItem>
+            <MenuItem value="all">{t("storeMap.allAreas")}</MenuItem>
             {areas.map((area) => (
               <MenuItem key={area.id} value={area.slug}>
                 {area.name}
@@ -91,8 +93,10 @@ export function StoreMapToolbar(props) {
       <div className="storeMapFilterCard storeMapCountryFilter">
         <div className="storeMapFilterHeading">
           <PublicOutlinedIcon aria-hidden="true" />
-          <span>Choose a country</span>
-          <span className="storeMapFilterHint">COUNTRY</span>
+          <span>{t("storeMap.chooseCountry")}</span>
+          <span className="storeMapFilterHint">
+            {t("storeMap.countryHint")}
+          </span>
         </div>
         <Autocomplete
           size="small"
@@ -131,8 +135,11 @@ export function StoreMapToolbar(props) {
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder="Search countries"
-              inputProps={{ ...params.inputProps, "aria-label": "Country" }}
+              placeholder={t("storeMap.searchCountries")}
+              inputProps={{
+                ...params.inputProps,
+                "aria-label": t("storeMap.country"),
+              }}
               InputProps={{
                 ...params.InputProps,
                 startAdornment: (
@@ -164,8 +171,10 @@ export function StoreMapToolbar(props) {
       </div>
       <span className="storeMapResultCount">
         <span className="storeMapStatusDot" aria-hidden="true" />
-        {cityCount} {cityCount === 1 ? "city" : "cities"} · {storeCount}{" "}
-        {storeCount === 1 ? "store" : "stores"}
+        {t("storeMap.resultCount", {
+          cities: t("storeMap.cityCount", { count: cityCount }),
+          stores: t("storeMap.storeCount", { count: storeCount }),
+        })}
       </span>
     </div>
   );
@@ -175,18 +184,19 @@ export function StoreMapToolbar(props) {
 export function StoreMapError(props) {
   const { error, storesError, cityPointsError, retryStores, retryCityPoints } =
     props;
+  const { t } = useTranslation();
   if (!error) return null;
   return (
     <Alert severity="error" className="storeMapError">
       {error}
       {storesError && (
         <Button size="small" color="inherit" onClick={retryStores}>
-          Retry store locations
+          {t("storeMap.retryStores")}
         </Button>
       )}
       {cityPointsError && (
         <Button size="small" color="inherit" onClick={retryCityPoints}>
-          Retry map positions
+          {t("storeMap.retryPositions")}
         </Button>
       )}
     </Alert>
@@ -204,35 +214,38 @@ export function StoreMapCanvas(props) {
     selectedCity,
     setSelectedCity,
   } = props;
+  const { t } = useTranslation();
   return (
     <div
       className="storeMapCanvas"
       role="region"
-      aria-label={`Map of ${cityGroups.length} ${cityGroups.length === 1 ? "city" : "cities"}`}
+      aria-label={t("storeMap.mapLabel", {
+        cities: t("storeMap.cityCount", { count: cityGroups.length }),
+      })}
     >
       <div className="storeMapCanvasMeta">
         <span className="storeMapCanvasTag">
-          {country ? getCountryName(country) : "Marketplace"}
+          {country ? getCountryName(country) : t("storeMap.marketplace")}
         </span>
-        <span className="storeMapCanvasTag">City-level locations</span>
+        <span className="storeMapCanvasTag">{t("storeMap.cityLevel")}</span>
       </div>
       <MapRoadArt />
       {cityGroups.length > 0 && (
         <div className="storeMapCanvasCaption" aria-hidden="true">
           <MapOutlinedIcon />
-          <span>Local stores, mapped</span>
+          <span>{t("storeMap.mapped")}</span>
         </div>
       )}
       {loading && (
         <div className="storeMapLoading" role="status">
           <CircularProgress size={16} />
-          <span>Finding local stores</span>
+          <span>{t("storeMap.finding")}</span>
         </div>
       )}
       {!loading && !storesError && cityGroups.length === 0 && (
         <div className="storeMapEmpty">
           <MapOutlinedIcon />
-          <span>No public stores are listed in this area yet.</span>
+          <span>{t("storeMap.noStores")}</span>
         </div>
       )}
       {!loading &&
@@ -247,7 +260,22 @@ export function StoreMapCanvas(props) {
               className={`storeMapMarker${selectedCity === group.key ? " isSelected" : ""}`}
               style={position}
               onClick={() => setSelectedCity(group.key)}
-              aria-label={`${group.name}${group.regionName ? `, ${group.regionName}` : ""}, ${group.stores.length} public stores`}
+              aria-label={
+                group.regionName
+                  ? t("storeMap.markerLabelRegion", {
+                      city: group.name,
+                      region: group.regionName,
+                      stores: t("storeMap.publicStores", {
+                        count: group.stores.length,
+                      }),
+                    })
+                  : t("storeMap.markerLabel", {
+                      city: group.name,
+                      stores: t("storeMap.publicStores", {
+                        count: group.stores.length,
+                      }),
+                    })
+              }
               aria-pressed={selectedCity === group.key}
             >
               <span className="storeMapMarkerCount">{group.stores.length}</span>
@@ -259,9 +287,7 @@ export function StoreMapCanvas(props) {
           );
         })}
       {!loading && cityGroups.some((group) => !group.point) && (
-        <div className="storeMapUnmappedNote">
-          Some city names do not have a map position yet.
-        </div>
+        <div className="storeMapUnmappedNote">{t("storeMap.unmapped")}</div>
       )}
     </div>
   );
@@ -270,6 +296,7 @@ export function StoreMapCanvas(props) {
 /** @param {{activeGroup:any,cityGroups:any[],setSelectedCity:(key:string)=>void,onClose:()=>void}} props */
 export function StoreMapDirectory(props) {
   const { activeGroup, cityGroups, setSelectedCity, onClose } = props;
+  const { t } = useTranslation();
   return (
     <aside className="storeMapDirectory" aria-live="polite">
       {activeGroup ? (
@@ -280,12 +307,11 @@ export function StoreMapDirectory(props) {
             onClick={() => setSelectedCity("")}
           >
             <ArrowBackIcon fontSize="small" />
-            <span>All cities</span>
+            <span>{t("storeMap.allCities")}</span>
           </button>
           <h3>{activeGroup.name}</h3>
           <p>
-            {activeGroup.stores.length} public{" "}
-            {activeGroup.stores.length === 1 ? "store" : "stores"}
+            {t("storeMap.publicStores", { count: activeGroup.stores.length })}
           </p>
           <div className="storeMapStoreList">
             {activeGroup.stores.map((/** @type {any} */ store) => (
@@ -304,7 +330,7 @@ export function StoreMapDirectory(props) {
                 )}
                 <span>
                   <strong>{store.name}</strong>
-                  <small>{store.description || "View store"}</small>
+                  <small>{store.description || t("storeMap.viewStore")}</small>
                 </span>
                 <ChevronRightIcon aria-hidden="true" />
               </Link>
@@ -313,9 +339,11 @@ export function StoreMapDirectory(props) {
         </>
       ) : (
         <>
-          <span className="storeMapDirectoryEyebrow">CITY DIRECTORY</span>
-          <h3>Browse by city</h3>
-          <p>Select a map marker or city to see local stores.</p>
+          <span className="storeMapDirectoryEyebrow">
+            {t("storeMap.directoryEyebrow")}
+          </span>
+          <h3>{t("storeMap.browseByCity")}</h3>
+          <p>{t("storeMap.selectPrompt")}</p>
           <div className="storeMapCityList">
             {cityGroups.map((group) => (
               <button
@@ -333,8 +361,7 @@ export function StoreMapDirectory(props) {
                         : ""}
                   </strong>
                   <small>
-                    {group.stores.length}{" "}
-                    {group.stores.length === 1 ? "store" : "stores"}
+                    {t("storeMap.storeCount", { count: group.stores.length })}
                   </small>
                 </span>
                 <ChevronRightIcon aria-hidden="true" />

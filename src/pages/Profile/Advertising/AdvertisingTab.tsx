@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import i18n, { useTranslation } from "../../../i18n";
 import { Alert, CircularProgress, Tab, Tabs } from "@mui/material";
 import {
   fetchAdvertisingConfig,
@@ -13,19 +14,21 @@ import AddSubmission from "./AddSubmission";
 import SubmissionList from "./SubmissionLists";
 import "./Advertising.scss";
 
-const SUBTABS = [
-  ["add", "Add submission"],
-  ["submitted", "Submitted"],
-  ["accepted", "Accepted"],
-  ["rejected", "Rejected"],
-] as const;
+const SUBTABS = ["add", "submitted", "accepted", "rejected"] as const;
 
-type AdvertisingSubtab = (typeof SUBTABS)[number][0];
+type AdvertisingSubtab = (typeof SUBTABS)[number];
 type SubmissionStatus = Exclude<Uppercase<AdvertisingSubtab>, "ADD">;
 
 // Profile → Advertising: pay 5 USDC a month to submit up to three photos, one of which
 // runs in the homepage carousel. Past months stay as history.
 export default function AdvertisingTab() {
+  const { t } = useTranslation();
+  const labels: Record<AdvertisingSubtab, string> = {
+    add: t("ads.tabs.add"),
+    submitted: t("ads.tabs.submitted"),
+    accepted: t("ads.tabs.accepted"),
+    rejected: t("ads.tabs.rejected"),
+  };
   const [sub, setSub] = useState<AdvertisingSubtab>("add");
   const [config, setConfig] = useState<AdvertisingConfig | null>(null);
   const [submissions, setSubmissions] = useState<AdSubmission[]>([]);
@@ -41,12 +44,7 @@ export default function AdvertisingTab() {
       setSubmissions(rows);
       setError(null);
     } catch (caught: unknown) {
-      setError(
-        apiErrorMessage(
-          caught,
-          "Could not load advertising. Please try again.",
-        ),
-      );
+      setError(apiErrorMessage(caught, i18n.t("ads.loadFailed")));
     }
   }, []);
   useEffect(() => {
@@ -62,11 +60,12 @@ export default function AdvertisingTab() {
   };
 
   return (
-    <section className="adTab" aria-label="Advertising">
+    <section className="adTab" aria-label={t("ads.sectionLabel")}>
       <p className="adIntro">
-        Feature your brand on the WRHSE homepage. One monthly submission of up
-        to {config?.maxPhotos ?? 3} photos is {config?.feeUsdc ?? 5} USDC. We
-        choose one of them to run in the carousel.
+        {t("ads.intro", {
+          maxPhotos: config?.maxPhotos ?? 3,
+          fee: config?.feeUsdc ?? 5,
+        })}
       </p>
       <Tabs
         value={sub}
@@ -74,13 +73,20 @@ export default function AdvertisingTab() {
         variant="scrollable"
         scrollButtons={false}
         className="adSubtabs"
-        aria-label="Advertising sections"
+        aria-label={t("ads.sectionsLabel")}
       >
-        {SUBTABS.map(([value, label]) => (
+        {SUBTABS.map((value) => (
           <Tab
             key={value}
             value={value}
-            label={badge[value] ? `${label} (${badge[value]})` : label}
+            label={
+              badge[value]
+                ? t("ads.tabWithCount", {
+                    label: labels[value],
+                    count: badge[value],
+                  })
+                : labels[value]
+            }
           />
         ))}
       </Tabs>

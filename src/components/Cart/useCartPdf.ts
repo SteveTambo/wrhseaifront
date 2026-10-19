@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import i18n from "../../i18n";
 import { isMobileBrowser } from "../../walletProviders";
 import { savePdf } from "../../lib/savePdf";
 import { showToast } from "../../lib/toastStore";
@@ -59,8 +60,8 @@ export default function useCartPdf({
       onBuildFailed();
       showToast(
         isStaleBuildError(err)
-          ? "WRHSE was updated while this page was open, so the PDF couldn't be created. Your order is saved and the receipt was emailed to you."
-          : "Could not create the PDF. Please try again.",
+          ? i18n.t("ui.useCartPdf.wrhseWasUpdatedWhileThis")
+          : i18n.t("ui.useCartPdf.couldNotCreateThePdf"),
         "error",
         8000,
       );
@@ -70,11 +71,11 @@ export default function useCartPdf({
     try {
       result = await savePdf(pdf.doc, pdf.filename);
     } catch {
-      showToast("Could not save the PDF. Please try again.", "error");
+      showToast(i18n.t("ui.useCartPdf.couldNotSaveThePdf"), "error");
       return;
     }
     if (result === "retry") {
-      showToast("Your file is ready. Tap download again to save it.", "info");
+      showToast(i18n.t("ui.useCartPdf.yourFileIsReadyTap"), "info");
       return;
     }
     if (result !== "cancelled") onSaved();

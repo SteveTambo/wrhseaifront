@@ -159,6 +159,7 @@ function StaleBuildAlert({
   staleBuild: boolean;
   isSuccess: boolean;
 }) {
+  const { t } = useTranslation();
   if (!staleBuild || isSuccess) return null;
   return (
     <Alert
@@ -169,12 +170,11 @@ function StaleBuildAlert({
           size="small"
           onClick={() => window.location.reload()}
         >
-          Reload
+          {t("cart.reload")}
         </Button>
       }
     >
-      WRHSE was updated. Reload before paying so your receipt and tickets can be
-      saved. Your cart is kept.
+      {t("cart.updateBanner")}
     </Alert>
   );
 }

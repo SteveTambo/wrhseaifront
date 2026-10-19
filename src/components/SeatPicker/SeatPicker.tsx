@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
 import {
   MAX_SEATS_PER_ORDER,
   rowLabel,
@@ -26,6 +27,7 @@ export default function SeatPicker({
   onChange: (seatIds: string[]) => void;
   max?: number;
 }) {
+  const { t } = useTranslation();
   const takenSet = React.useMemo(() => new Set(taken), [taken]);
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
@@ -37,13 +39,13 @@ export default function SeatPicker({
   return (
     <div className="seatPicker">
       <div className="seatPickerScreen" aria-hidden="true">
-        Screen
+        {t("seats.screen")}
       </div>
       <div className="seatPickerScroller">
         <div
           className="seatPickerGrid"
           role="group"
-          aria-label="Choose your seats"
+          aria-label={t("seats.choose")}
           style={{ "--seat-cols": seating.seatsPerRow } as React.CSSProperties}
         >
           {Array.from({ length: seating.rows }, (_, row) => (
@@ -61,7 +63,10 @@ export default function SeatPicker({
                     key={id}
                     className={`seat${isSelected ? " seat--selected" : ""}`}
                     aria-pressed={isSelected}
-                    aria-label={`Seat ${id}${isTaken ? ", taken" : ""}`}
+                    aria-label={t(
+                      isTaken ? "seats.seatTaken" : "seats.seatLabel",
+                      { id },
+                    )}
                     disabled={
                       isTaken || (!isSelected && selected.length >= max)
                     }
@@ -76,14 +81,17 @@ export default function SeatPicker({
         </div>
       </div>
       <div className="seatPickerLegend" aria-hidden="true">
-        <span className="seat seat--legend" /> Available
-        <span className="seat seat--legend seat--selected" /> Yours
-        <span className="seat seat--legend seat--taken" /> Taken
+        <span className="seat seat--legend" /> {t("seats.available")}
+        <span className="seat seat--legend seat--selected" /> {t("seats.yours")}
+        <span className="seat seat--legend seat--taken" /> {t("seats.taken")}
       </div>
       <p className="seatPickerSummary" aria-live="polite">
         {selected.length
-          ? `${selected.length} seat${selected.length > 1 ? "s" : ""}: ${seatsLabel(selected)}`
-          : `Pick up to ${max} seats.`}
+          ? t("seats.selected", {
+              count: selected.length,
+              seats: seatsLabel(selected),
+            })
+          : t("seats.pickUpTo", { max })}
       </p>
     </div>
   );

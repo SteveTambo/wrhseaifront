@@ -1,4 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Outlet, useLocation, type NavigateFunction } from "react-router-dom";
 import { Button } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -42,6 +44,7 @@ function StepCard({
 }
 
 function StoreSetupNotices() {
+  const { t } = useTranslation();
   return (
     <div className="storeSetupNoticeGrid">
       <div
@@ -52,21 +55,11 @@ function StoreSetupNotices() {
           <AccountBalanceWalletOutlinedIcon fontSize="small" />
         </span>
         <div>
-          <strong>Before you can take payments</strong>
-          <p>
-            Sales settle straight to your treasury wallet on Solana. WRHSE never
-            holds your funds, so that wallet must be one you control and it must
-            be set in the IVANA wallet configuration. Do not use a wallet you
-            also buy from: paying yourself nets to zero and the order will be
-            rejected.
-          </p>
-          <p>
-            Your treasury needs some USDC starting balance to receive (ATA
-            account). Buyers pay Solana&apos;s network fee themselves, so they
-            need a small amount of SOL alongside enough USDC to cover the item,
-            VAT and the 1.6% fee. A wallet holding USDC and no SOL cannot check
-            out.
-          </p>
+          <strong>
+            {t("merchant.storeSetupLayoutView.beforeYouCanTakePayments")}
+          </strong>
+          <p>{t("merchant.storeSetupLayoutView.salesSettleStraightToYour")}</p>
+          <p>{t("merchant.storeSetupLayoutView.yourTreasuryNeedsSomeUsdc")}</p>
         </div>
       </div>
       <div className="storeSetupNoticeCard" role="note">
@@ -74,19 +67,11 @@ function StoreSetupNotices() {
           <LocalShippingOutlinedIcon fontSize="small" />
         </span>
         <div>
-          <strong>You handle delivery yourself</strong>
-          <p>
-            WRHSE takes the payment and passes you the buyer&apos;s address. It
-            does not ship anything. No couriers, labels, packaging, tracking or
-            insurance are provided. Choosing the courier, covering the cost,
-            meeting the timeline you advertised and sorting out anything lost or
-            damaged are all yours.
-          </p>
-          <p>
-            Say where you deliver to, what it costs and how long it takes in
-            your listings and store description, because we can&apos;t answer
-            that for you.
-          </p>
+          <strong>
+            {t("merchant.storeSetupLayoutView.youHandleDeliveryYourself")}
+          </strong>
+          <p>{t("merchant.storeSetupLayoutView.wrhseTakesThePaymentAnd")}</p>
+          <p>{t("merchant.storeSetupLayoutView.sayWhereYouDeliverTo")}</p>
         </div>
       </div>
     </div>
@@ -110,14 +95,15 @@ function StoreSetupOnboarding({
   onCategoriesChange,
   onStoreSaved,
 }: StoreSetupOnboardingProps) {
+  const { t } = useTranslation();
   return (
     <div className="onboardingWizard">
       <OnboardingStepper activeIndex={activeStepIndex} />
       {activeStepIndex === 0 && (
         <StepCard
           icon={STEPS[0].icon}
-          title="Set up your store"
-          description="This is how your store appears to buyers browsing the marketplace. Pick which area you belong in (Fashion Merch, Accessories, ...) and add a name and branding."
+          title={t("merchant.storeSetupLayoutView.setUpYourStore")}
+          description={t("merchant.storeSetupLayoutView.thisIsHowYourStore")}
         >
           <StoreProfileForm hideIntro onSaved={onStoreSaved} />
         </StepCard>
@@ -125,8 +111,8 @@ function StoreSetupOnboarding({
       {activeStepIndex === 1 && (
         <StepCard
           icon={STEPS[1].icon}
-          title="Organize your catalog"
-          description="Add at least one category so buyers can browse your store by type. If you skip, choose an area when adding each uncategorised product. You can add categories later."
+          title={t("merchant.storeSetupLayoutView.organizeYourCatalog")}
+          description={t("merchant.storeSetupLayoutView.addAtLeastOneCategory")}
           footer={
             <>
               <button
@@ -134,7 +120,7 @@ function StoreSetupOnboarding({
                 className="onboardingSkip"
                 onClick={onSkipCategories}
               >
-                Skip for now
+                {t("merchant.storeSetupLayoutView.skipForNow")}
               </button>
               <Button
                 variant="contained"
@@ -142,7 +128,7 @@ function StoreSetupOnboarding({
                 disabled={!hasCategories}
                 onClick={onContinue}
               >
-                Continue
+                {t("merchant.storeSetupLayoutView.continue")}
               </Button>
             </>
           }
@@ -214,6 +200,7 @@ export default function StoreSetupLayoutView({
   onStoreSaved,
   navigate,
 }: StoreSetupLayoutViewProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const onProfileTab = location.pathname.startsWith("/account/store/profile");
 
@@ -231,7 +218,7 @@ export default function StoreSetupLayoutView({
         />
         <div className="storeSetupHeader">
           <div>
-            <h1>My Profile</h1>
+            <h1>{t("merchant.storeSetupLayoutView.myProfile")}</h1>
             <span className="storeSetupTenant">
               Tenant: {session.tenantSlug}
             </span>

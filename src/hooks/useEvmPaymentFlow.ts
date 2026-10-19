@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n from "../i18n";
 import { useDispatch } from "react-redux";
 import { readEvmAttempt, type EvmAttempt } from "../lib/evmPending";
 import type { EvmIntent } from "../api/multichainApi";
@@ -47,9 +48,7 @@ export default function useEvmPaymentFlow() {
     try {
       const state = await recover(attempt);
       if (state === "pending")
-        setError(
-          "The previous payment is still active. Retry or wait for its confirmed expiry before changing chains.",
-        );
+        setError(i18n.t("ui.useEvmPaymentFlow.thePreviousPaymentIsStill"));
       return state === "expired" || state === "rejected";
     } catch (error) {
       setError(messageFor(error));

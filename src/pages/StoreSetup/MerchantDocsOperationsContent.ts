@@ -2,92 +2,160 @@ import {
   merchantDocsTopic as topic,
   type MerchantDocsArea,
 } from "./MerchantDocsTypes";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 
 export const MERCHANT_DOCS_OPERATIONS: MerchantDocsArea[] = [
   {
     id: "products",
-    label: "Products",
+    label: i18n.t("merchantDocs.merchantDocsOperationsContent.products"),
     href: "/account/store/products",
     topics: [
       topic(
         "owned",
-        "Products",
-        "Create and manage products",
-        "Your Products view is the home for items listed by your store. Keep the listing clear, current, and ready for a buyer to act on.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.products"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.createAndManageProducts",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.yourProductsViewIsThe",
+        ),
         [
           {
-            title: "Add the essentials",
-            body: "Choose Add product, then enter a title, price, quantity, category, and the details buyers need to understand what is included.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.addTheEssentials",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.chooseAddProductThenEnter",
+            ),
           },
           {
-            title: "Make the listing easy to trust",
-            body: "Add clear photos and accurate descriptions. Check availability and delivery details before saving.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.makeTheListingEasyTo",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.addClearPhotosAndAccurate",
+            ),
           },
           {
-            title: "Review the storefront",
-            body: "Open the saved product to confirm its price, images, and category appear as intended. Edit it whenever the offer changes.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.reviewTheStorefront",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.openTheSavedProductTo",
+            ),
           },
         ],
-        "A product may be held from public display while store setup or review requirements are incomplete.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.aProductMayBeHeld"),
       ),
       topic(
         "shared",
-        "Shared with me",
-        "Work with products shared to you",
-        "This view collects products another merchant has made available to your team or store. The owner remains responsible for the original listing.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.sharedWithMe"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.workWithProductsSharedTo",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.thisViewCollectsProductsAnother",
+        ),
         [
           {
-            title: "Review the incoming offer",
-            body: "Check the product details and the sharing merchant before adding it to your workflow.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.reviewTheIncomingOffer",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.checkTheProductDetailsAnd",
+            ),
           },
           {
-            title: "Use the shared item",
-            body: "Select the product to view the available details and any assigned work. Shared access does not transfer ownership.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.useTheSharedItem",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.selectTheProductToView",
+            ),
           },
           {
-            title: "Ask the owner about changes",
-            body: "If the listing needs correction, contact the product owner so edits happen at the source.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.askTheOwnerAboutChanges",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.ifTheListingNeedsCorrection",
+            ),
           },
         ],
       ),
       topic(
         "shared-by-me",
-        "Products I shared",
-        "Manage products you shared",
-        "See items you have made available to another merchant and review who can use them.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.productsIShared"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.manageProductsYouShared",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.seeItemsYouHaveMade",
+        ),
         [
           {
-            title: "Choose a product",
-            body: "Share from your product list using the share controls on the item.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.chooseAProduct",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.shareFromYourProductList",
+            ),
           },
           {
-            title: "Select the recipient",
-            body: "Choose the merchant or team member who needs access, then confirm the share.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.selectTheRecipient",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.chooseTheMerchantOrTeam",
+            ),
           },
           {
-            title: "Review access later",
-            body: "Return here to see shared items. Remove or adjust access when the collaboration ends.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.reviewAccessLater",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.returnHereToSeeShared",
+            ),
           },
         ],
-        "Sharing gives access to the product workflow; it does not change the product owner.",
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.sharingGivesAccessToThe",
+        ),
       ),
       topic(
         "archived",
-        "Archived",
-        "Restore or retire old products",
-        "Archiving removes a product from the active product list while preserving its record for later reference.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.archived"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.restoreOrRetireOldProducts",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.archivingRemovesAProductFrom",
+        ),
         [
           {
-            title: "Find the item",
-            body: "Open Archived and use the product title or search to locate the listing.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.findTheItem",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.openArchivedAndUseThe",
+            ),
           },
           {
-            title: "Check before restoring",
-            body: "Confirm the price, quantity, and product details are still accurate.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.checkBeforeRestoring",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.confirmThePriceQuantityAnd",
+            ),
           },
           {
-            title: "Restore when ready",
-            body: "Use the restore action to return the item to the active list. It will follow the store's current visibility and setup rules.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.restoreWhenReady",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.useTheRestoreActionTo",
+            ),
           },
         ],
       ),
@@ -95,96 +163,166 @@ export const MERCHANT_DOCS_OPERATIONS: MerchantDocsArea[] = [
   },
   {
     id: "orders",
-    label: "Orders",
+    label: i18n.t("merchantDocs.merchantDocsOperationsContent.orders"),
     href: "/account/store/orders",
     topics: [
       topic(
         "active",
-        "Active",
-        "Fulfil current orders",
-        "Active orders show purchases that still need attention. Use the status filters to focus on new, delivered, or oversold orders.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.active"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.fulfilCurrentOrders",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.activeOrdersShowPurchasesThat",
+        ),
         [
           {
-            title: "Start with Placed",
-            body: "Open a placed order and review its items, quantities, and delivery information.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.startWithPlaced",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.openAPlacedOrderAnd",
+            ),
           },
           {
-            title: "Arrange delivery",
-            body: "Contact the buyer when needed and fulfil the order using the delivery terms shown in your store or listing.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.arrangeDelivery",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.contactTheBuyerWhenNeeded",
+            ),
           },
           {
-            title: "Mark it delivered",
-            body: "Update the order after delivery so your active list reflects its status. Resolve oversold orders with the available refund or fulfilment actions.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.markItDelivered",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.updateTheOrderAfterDelivery",
+            ),
           },
         ],
-        "WRHSE records the order and payment; the merchant arranges and completes delivery.",
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.wrhseRecordsTheOrderAnd",
+        ),
       ),
       topic(
         "archived",
-        "Archived",
-        "Review archived orders",
-        "Archived orders are kept for reference after being cleared from the active work queue.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.archived"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.reviewArchivedOrders",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.archivedOrdersAreKeptFor",
+        ),
         [
           {
-            title: "Search the history",
-            body: "Use the order list and filters to find a past order.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.searchTheHistory",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.useTheOrderListAnd",
+            ),
           },
           {
-            title: "Review its final status",
-            body: "Check whether it was delivered, refunded, or otherwise resolved before taking action.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.reviewItsFinalStatus",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.checkWhetherItWasDelivered",
+            ),
           },
           {
-            title: "Restore if follow-up is needed",
-            body: "Restore an archived order to the active list when you need to work on it again.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.restoreIfFollowUpIs",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.restoreAnArchivedOrderTo",
+            ),
           },
         ],
-        "Archiving does not change payment or delivery status.",
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.archivingDoesNotChangePayment",
+        ),
       ),
     ],
   },
   {
     id: "tickets",
-    label: "Tickets",
+    label: i18n.t("merchantDocs.merchantDocsOperationsContent.tickets"),
     href: "/account/store/tickets",
     topics: [
       topic(
         "active",
-        "Active",
-        "Validate tickets at the door",
-        "Use the active ticket list to search issued tickets and verify admission. A scan checks the ticket against the event and its current use status.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.active"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.validateTicketsAtTheDoor",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.useTheActiveTicketList",
+        ),
         [
           {
-            title: "Choose the event",
-            body: "Filter the list to the screening or event whose attendees you are admitting.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.chooseTheEvent",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.filterTheListToThe",
+            ),
           },
           {
-            title: "Scan or enter a code",
-            body: "Use a supported camera scanner or enter the ticket code. The result clearly indicates whether it is valid or already used.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.scanOrEnterACode",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.useASupportedCameraScanner",
+            ),
           },
           {
-            title: "Admit once",
-            body: "A valid scan marks the ticket as used. If a code is rejected, check the event and ticket status before letting the attendee in.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.admitOnce",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.aValidScanMarksThe",
+            ),
           },
         ],
-        "Tickets become unavailable for purchase when the screening's sales window or capacity rules say so; scanning itself records admission.",
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.ticketsBecomeUnavailableForPurchase",
+        ),
       ),
       topic(
         "archived",
-        "Archived",
-        "Find past event tickets",
-        "Archived tickets preserve ticket and admission history after they are no longer part of the active door list.",
+        i18n.t("merchantDocs.merchantDocsOperationsContent.archived"),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.findPastEventTickets",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsOperationsContent.archivedTicketsPreserveTicketAnd",
+        ),
         [
           {
-            title: "Open Archived",
-            body: "Switch the ticket list to Archived to find older or cleared records.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.openArchived",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.switchTheTicketListTo",
+            ),
           },
           {
-            title: "Filter by use status",
-            body: "Use All, Unused, or Used to narrow the results.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.filterByUseStatus",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.useAllUnusedOrUsed",
+            ),
           },
           {
-            title: "Restore when appropriate",
-            body: "Restore a ticket if it needs to return to the active list; its admission status and history are retained.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.restoreWhenAppropriate",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsOperationsContent.restoreATicketIfIt",
+            ),
           },
         ],
       ),

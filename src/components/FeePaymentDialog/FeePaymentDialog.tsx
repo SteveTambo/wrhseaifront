@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import CartScanStep from "../Cart/CartScanStep";
 import type { ScanPaymentIntent } from "../../lib/checkoutScan";
+import { useTranslation } from "../../i18n";
 
 interface FeeScanView extends ScanPaymentIntent {
   qrUrl: string;
@@ -60,6 +61,7 @@ export default function FeePaymentDialog({
   payContent,
   successContent,
 }: FeePaymentDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -85,13 +87,15 @@ export default function FeePaymentDialog({
         <>
           <div className="paymentDialogHeader paymentDialogHeader--minimal">
             <Typography variant="h6" className="paymentDialogTitle">
-              Payment confirmed
+              {t("checkout.feePayment.paymentConfirmed")}
             </Typography>
           </div>
           <DialogContent className="paymentDialogContent">
             <Alert severity="warning" sx={{ mb: 2 }}>
               {pendingMessage}
-              {transaction && <> Transaction: {transaction}</>}
+              {transaction && (
+                <> {t("checkout.feePayment.transaction", { transaction })}</>
+              )}
             </Alert>
             {error && <Alert severity="error">{error}</Alert>}
           </DialogContent>
@@ -99,7 +103,13 @@ export default function FeePaymentDialog({
             <Button
               onClick={onRetry}
               disabled={busy}
-              aria-label={busy ? `${retryLabel} in progress` : undefined}
+              aria-label={
+                busy
+                  ? t("checkout.feePayment.retryInProgress", {
+                      retryLabel,
+                    })
+                  : undefined
+              }
             >
               {busy ? <CircularProgress size={16} /> : retryLabel}
             </Button>
@@ -108,7 +118,7 @@ export default function FeePaymentDialog({
               onClick={onClose}
               disabled={busy}
             >
-              Close
+              {t("checkout.close")}
             </Button>
           </DialogActions>
         </>

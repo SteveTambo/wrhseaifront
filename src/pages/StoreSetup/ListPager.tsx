@@ -1,4 +1,6 @@
 import { useRef, type ChangeEvent, type ReactNode } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Pagination } from "@mui/material";
 
 type ListPagerProps = {
@@ -26,12 +28,20 @@ export default function ListPager({
   // While a page is loading, so a second click can't skip past it.
   disabled = false,
 }: ListPagerProps) {
+  const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
 
   if (totalCount === 0) return null;
 
   const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-  const label = `${totalCount} ${totalCount === 1 ? noun : `${noun}s`}`;
+  const label =
+    noun === "team member"
+      ? t("pager.teamMember", { count: totalCount })
+      : noun === "order"
+        ? t("pager.order", { count: totalCount })
+        : noun === "ticket"
+          ? t("pager.ticket", { count: totalCount })
+          : `${totalCount} ${totalCount === 1 ? noun : `${noun}s`}`;
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, totalCount);
 
@@ -50,7 +60,7 @@ export default function ListPager({
     <div className={`storeSetupPagination ${className}`.trim()} ref={rootRef}>
       <p className="storeSetupListSummary">
         {summaryIcon}
-        {pageCount > 1 ? `Showing ${first} to ${last} of ${label}` : label}
+        {pageCount > 1 ? t("pager.showing", { first, last, label }) : label}
       </p>
       {pageCount > 1 && (
         <Pagination

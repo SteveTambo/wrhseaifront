@@ -42,12 +42,14 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
           type="button"
           className="accountIcon"
           ref={accountTriggerRef as React.Ref<HTMLButtonElement>}
-          aria-label={isAuthenticated ? "Account menu" : "Account"}
+          aria-label={isAuthenticated ? t("nav.accountMenu") : t("nav.account")}
           aria-haspopup="menu"
           aria-expanded={accountMenuOpen}
           onClick={handleAccountIconClick}
           title={
-            isAuthenticated ? (currentUser?.username ?? undefined) : "Account"
+            isAuthenticated
+              ? (currentUser?.username ?? undefined)
+              : t("nav.account")
           }
         >
           <PersonOutlineOutlinedIcon />
@@ -70,7 +72,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   onClick={closeAccountMenu}
                 >
                   <SettingsOutlinedIcon aria-hidden="true" />
-                  Account settings
+                  {t("nav.accountSettings")}
                 </Link>
                 <Link
                   className="link"
@@ -78,7 +80,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   onClick={closeAccountMenu}
                 >
                   <PaymentsOutlinedIcon aria-hidden="true" />
-                  Payments setup
+                  {t("nav.paymentsSetup")}
                 </Link>
                 <Link
                   className="link"
@@ -86,7 +88,7 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   onClick={closeAccountMenu}
                 >
                   <StorefrontOutlinedIcon aria-hidden="true" />
-                  My Profile
+                  {t("nav.myProfile")}
                 </Link>
                 <button
                   className="accountMenuLogout"
@@ -94,7 +96,9 @@ export default function AccountMenu({ props }: { props: AccountMenuProps }) {
                   disabled={loggingOut || logoutPending}
                 >
                   <LogoutOutlinedIcon aria-hidden="true" />
-                  {loggingOut || logoutPending ? "Logging out…" : "Log out"}
+                  {loggingOut || logoutPending
+                    ? t("nav.loggingOut")
+                    : t("nav.logout")}
                 </button>
               </>
             ) : (

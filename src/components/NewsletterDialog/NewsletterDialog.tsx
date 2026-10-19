@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@mui/material";
+import { Trans } from "react-i18next";
 import { saveNewsletterState } from "../../api/newsletterApi";
 import { useNewsletterInvitation } from "./useNewsletterInvitation";
 import { useNewsletterSubmit } from "./useNewsletterSubmit";
@@ -10,6 +12,12 @@ import "./NewsletterDialog.scss";
 const REWARD_POINTS = 50;
 
 export default function NewsletterDialog() {
+  const { t } = useTranslation();
+  const interestLabels: Record<string, string> = {
+    Mens: t("newsletter.interests.Mens"),
+    Womens: t("newsletter.interests.Womens"),
+    Kids: t("newsletter.interests.Kids"),
+  };
   const { pathname } = useLocation();
   const eligible =
     pathname === "/" || /^\/(area|store|product)\//.test(pathname);
@@ -57,54 +65,50 @@ export default function NewsletterDialog() {
           type="button"
           className="newsletterClose"
           onClick={close}
-          aria-label="Close newsletter dialog"
+          aria-label={t("newsletter.closeLabel")}
         >
           ×
         </button>
         <div className="newsletterContent">
-          <p className="newsletterEyebrow">THE WRHSE EDIT</p>
+          <p className="newsletterEyebrow">{t("newsletter.eyebrow")}</p>
           <h2 id="newsletter-title">
-            {sent ? "You're on the list." : "Stay ahead of the drop."}
+            {sent ? t("newsletter.sentTitle") : t("newsletter.title")}
           </h2>
           {sent ? (
             <div role="status">
-              <p>
-                You're subscribed to the WRHSE newsletter. Look out for new
-                arrivals, releases and more.
-              </p>
+              <p>{t("newsletter.subscribed")}</p>
               <p className="newsletterReward">
-                If this email has a WRHSE account, we&apos;ve added{" "}
-                {REWARD_POINTS} reward points to it.
+                {t("newsletter.rewardAdded", { points: REWARD_POINTS })}
               </p>
               <button className="newsletterSubmit" onClick={close}>
-                CONTINUE SHOPPING
+                {t("newsletter.continueShopping")}
               </button>
             </div>
           ) : (
             <>
-              <p>
-                Sign up for our newsletter and stay up to date on new arrivals,
-                merchandise, events and more.
-              </p>
+              <p>{t("newsletter.intro")}</p>
               {/* Granted by the API once per email (lib/newsletter.ts). It
                   never says whether an email has an account, so neither
                   does this copy. */}
               <p className="newsletterReward">
-                Use the email of your WRHSE account and get{" "}
-                <strong>{REWARD_POINTS} reward points</strong>.
+                <Trans
+                  i18nKey="newsletter.rewardOffer"
+                  values={{ points: REWARD_POINTS }}
+                  components={{ strong: <strong /> }}
+                />
               </p>
               <form onSubmit={submit} noValidate>
                 <label
                   className="newsletterEmailLabel"
                   htmlFor="newsletter-email"
                 >
-                  Email address
+                  {t("newsletter.emailLabel")}
                 </label>
                 <input
                   id="newsletter-email"
                   type="email"
                   autoComplete="email"
-                  placeholder="Email"
+                  placeholder={t("newsletter.emailPlaceholder")}
                   required
                   maxLength={254}
                   value={email}
@@ -113,7 +117,10 @@ export default function NewsletterDialog() {
                 />
                 <fieldset disabled={sending}>
                   <legend>
-                    I'm interested in <span>(optional)</span>
+                    <Trans
+                      i18nKey="newsletter.interestedIn"
+                      components={{ optional: <span /> }}
+                    />
                   </legend>
                   {["Mens", "Womens", "Kids"].map((interest) => (
                     <label key={interest}>
@@ -128,17 +135,17 @@ export default function NewsletterDialog() {
                           )
                         }
                       />
-                      {interest}
+                      {interestLabels[interest]}
                     </label>
                   ))}
                 </fieldset>
                 <p className="newsletterConsent">
-                  By signing up, you agree to receive WRHSE marketing emails.
-                  Read our{" "}
-                  <Link to="/privacy" onClick={close}>
-                    Privacy Policy
-                  </Link>
-                  .
+                  <Trans
+                    i18nKey="newsletter.consent"
+                    components={{
+                      privacy: <Link to="/privacy" onClick={close} />,
+                    }}
+                  />
                 </p>
                 {error && (
                   <p className="newsletterError" role="alert">
@@ -150,7 +157,7 @@ export default function NewsletterDialog() {
                   className="newsletterSubmit"
                   disabled={sending}
                 >
-                  {sending ? "SENDING…" : "SIGN ME UP"}
+                  {sending ? t("newsletter.sending") : t("newsletter.signUp")}
                 </button>
               </form>
             </>
@@ -160,7 +167,7 @@ export default function NewsletterDialog() {
           <img
             className="newsletterImage"
             src="/img/tile-events-soft.webp"
-            alt="WRHSE events ticket"
+            alt={t("newsletter.imageAlt")}
           />
         </div>
       </div>

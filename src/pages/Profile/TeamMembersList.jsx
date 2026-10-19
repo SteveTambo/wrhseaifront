@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Box, Chip, Typography } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ListPager from "../StoreSetup/ListPager";
@@ -14,6 +16,7 @@ export default function TeamMembersList({
   teamPage,
   setTeamPage,
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {" "}
@@ -35,7 +38,7 @@ export default function TeamMembersList({
               fontSize: "1.25rem",
             }}
           >
-            Team members
+            {t("profile.team.members")}
           </Typography>
           <Chip
             label={teamMembers.length}
@@ -82,10 +85,10 @@ export default function TeamMembersList({
               variant="subtitle1"
               sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}
             >
-              No team members yet
+              {t("profile.team.noMembers")}
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              Add someone above to let them scan the event list you assign them.
+              {t("profile.team.addAbove")}
             </Typography>
           </Box>
         ) : (

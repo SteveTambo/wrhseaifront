@@ -1,4 +1,5 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import i18n from "../../i18n";
 import type { SupportMessage } from "../../api/supportApi";
 import {
   endSupportChat,
@@ -118,7 +119,9 @@ async function sendSupportText(options: SupportActionOptions, text: string) {
     setDraft(text);
     const message = (error as { response?: { data?: { message?: string } } })
       ?.response?.data?.message;
-    setError(message || "Couldn't reach support. Try again shortly.");
+    setError(
+      message || i18n.t("ui.assistantSupportActions.couldnTReachSupportTry"),
+    );
   } finally {
     if (
       generation === requestGenerationRef.current &&
@@ -151,7 +154,7 @@ async function endSupportChatFromUi(options: SupportActionOptions) {
       endSupportLocally("Chat ended. The conversation has been deleted.");
     } else {
       setConfirmingEnd(false);
-      setError("Couldn't end the chat. Try again.");
+      setError(i18n.t("ui.assistantSupportActions.couldnTEndTheChat"));
     }
   } finally {
     setIsSending(false);

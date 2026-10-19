@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -23,13 +25,14 @@ export function AccountSettingsTab(props) {
     handlePasswordChange,
     setDeleteOpen,
   } = props;
+  const { t } = useTranslation();
   return (
     <Box className="teamPanel accountPanel">
       <form onSubmit={handleProfileSubmit} noValidate>
         <TextField
           fullWidth
           margin="dense"
-          label="Username"
+          label={t("profile.account.username")}
           name="username"
           value={profileForm.username}
           onChange={handleProfileChange}
@@ -38,12 +41,12 @@ export function AccountSettingsTab(props) {
         <TextField
           fullWidth
           margin="dense"
-          label="Email"
+          label={t("profile.account.email")}
           name="email"
           type="email"
           value={profileForm.email}
           InputProps={{ readOnly: true }}
-          helperText="Login codes are sent here. To change it, send us a request. We confirm with this address first, so nobody who gets into your account can move it."
+          helperText={t("profile.account.emailHelp")}
         />
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
           <Button
@@ -54,7 +57,7 @@ export function AccountSettingsTab(props) {
             {profileAction.loading ? (
               <CircularProgress size={22} />
             ) : (
-              "Save changes"
+              t("profile.account.save")
             )}
           </Button>
           <Button
@@ -63,7 +66,7 @@ export function AccountSettingsTab(props) {
             state={emailChangeRequest}
             variant="outlined"
           >
-            Request an email change
+            {t("profile.account.requestEmailChange")}
           </Button>
         </Box>
       </form>
@@ -76,7 +79,7 @@ export function AccountSettingsTab(props) {
         gutterBottom
         sx={{ fontSize: "1rem" }}
       >
-        Change password
+        {t("profile.account.changePassword")}
       </Typography>
 
       {passwordAction.error && (
@@ -94,7 +97,7 @@ export function AccountSettingsTab(props) {
         <TextField
           fullWidth
           margin="normal"
-          label="Current password"
+          label={t("profile.account.currentPassword")}
           name="currentPassword"
           type="password"
           value={passwordForm.currentPassword}
@@ -104,7 +107,7 @@ export function AccountSettingsTab(props) {
         <TextField
           fullWidth
           margin="normal"
-          label="New password"
+          label={t("profile.account.newPassword")}
           name="password"
           type="password"
           value={passwordForm.password}
@@ -114,7 +117,7 @@ export function AccountSettingsTab(props) {
         <TextField
           fullWidth
           margin="normal"
-          label="Confirm new password"
+          label={t("profile.account.confirmPassword")}
           name="passwordConfirmation"
           type="password"
           value={passwordForm.passwordConfirmation}
@@ -130,7 +133,7 @@ export function AccountSettingsTab(props) {
           {passwordAction.loading ? (
             <CircularProgress size={22} />
           ) : (
-            "Update password"
+            t("profile.account.updatePassword")
           )}
         </Button>
       </form>
@@ -143,21 +146,17 @@ export function AccountSettingsTab(props) {
         gutterBottom
         sx={{ fontSize: "1rem" }}
       >
-        Delete account
+        {t("profile.account.deleteHeading")}
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-        Permanently deletes your login, your store with its products,
-        categories, orders and tickets, your saved payments key, and every
-        message and record that names you, keeping only an anonymous record that
-        stops repeat rewards. This can't be undone. Download any receipts or
-        order details you need first.
+        {t("profile.account.deleteBody")}
       </Typography>
       <Button
         variant="outlined"
         color="error"
         onClick={() => setDeleteOpen(true)}
       >
-        Delete my account
+        {t("profile.account.deleteButton")}
       </Button>
     </Box>
   );

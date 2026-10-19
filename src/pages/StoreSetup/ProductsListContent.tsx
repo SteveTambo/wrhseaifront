@@ -1,4 +1,6 @@
 import type { MutableRefObject, ReactNode } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import { Alert } from "@mui/material";
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
@@ -64,6 +66,7 @@ export default function ProductsListContent({
   onDelete,
   onCloseDelete,
 }: ProductsListContentProps) {
+  const { t } = useTranslation();
   const moreAvailable =
     tab === "owned"
       ? hasMore.owned
@@ -76,7 +79,7 @@ export default function ProductsListContent({
   return (
     <div className="storeSetupPanel storeSetupProducts">
       <div className="storeSetupPanelHeader">
-        <h2>Products</h2>
+        <h2>{t("merchant.productsListContent.products")}</h2>
         <Link
           to="/account/store/products/new"
           className="storeSetupProductsAdd"
@@ -96,7 +99,7 @@ export default function ProductsListContent({
               strokeLinecap="round"
             />
           </svg>
-          Add product
+          {t("merchant.productsListContent.addProduct")}
         </Link>
       </div>
       <ProductsListTabs tab={tab} setTab={setTab} tabRefs={tabRefs} />
@@ -106,7 +109,9 @@ export default function ProductsListContent({
           {error || loadError}{" "}
           {loadError && (
             <button type="button" onClick={onRetry} disabled={isFetching}>
-              {isFetching ? "Retrying…" : "Retry"}
+              {isFetching
+                ? t("merchant.productsListContent.retrying")
+                : t("merchant.productsListContent.retry")}
             </button>
           )}
         </Alert>
@@ -141,19 +146,21 @@ export default function ProductsListContent({
             onClick={onLoadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? "Loading…" : "Load more products"}
+            {loadingMore
+              ? t("merchant.productsListContent.loading")
+              : t("merchant.productsListContent.loadMoreProducts")}
           </button>
         )}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}
-        title="Archive this product?"
+        title={t("merchant.productsListContent.archiveThisProduct")}
         message={
           pendingDelete?.title
             ? `"${pendingDelete.title}" will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them.`
             : "This product will be hidden from your storefront. Existing orders and tickets are kept, and buyers who already paid can still use them."
         }
-        confirmLabel="Archive product"
+        confirmLabel={t("merchant.productsListContent.archiveProduct")}
         busy={isDeleting}
         onConfirm={onDelete}
         onClose={onCloseDelete}

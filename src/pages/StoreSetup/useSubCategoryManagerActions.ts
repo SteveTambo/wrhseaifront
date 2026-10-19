@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { createSubCategory, deleteSubCategory } from "../../api/storeApi";
 import type { MerchantSubCategory } from "../../api/storeCatalogSchemas";
 import { asApiError } from "../../lib/apiErrorMessage";
@@ -41,7 +43,8 @@ export default function useSubCategoryManagerActions({
     } catch (err) {
       const error = asApiError(err);
       setError(
-        error?.response?.data?.message || "Could not add that sub-category.",
+        error?.response?.data?.message ||
+          i18n.t("merchant.useSubCategoryManagerActions.couldNotAddThatSub"),
       );
       throw err;
     } finally {
@@ -63,7 +66,8 @@ export default function useSubCategoryManagerActions({
     } catch (err) {
       const error = asApiError(err);
       setError(
-        error?.response?.data?.message || "Could not delete that sub-category.",
+        error?.response?.data?.message ||
+          i18n.t("merchant.useSubCategoryManagerActions.couldNotDeleteThatSub"),
       );
     } finally {
       setDeletingSubCategoryId(null);

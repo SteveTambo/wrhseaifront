@@ -1,4 +1,5 @@
 import { useToasts, hideToast } from "../../lib/toastStore";
+import { useTranslation } from "../../i18n";
 import "./Toast.scss";
 
 // Simple inline line icons.
@@ -45,6 +46,7 @@ const ICONS = {
 
 // The app's single toast stack, mounted once in Layout (toastStore.js).
 function Toast() {
+  const { t: translate } = useTranslation();
   const toasts = useToasts();
 
   // The live region stays mounted while empty: screen readers announce text
@@ -66,7 +68,7 @@ function Toast() {
             type="button"
             className="toast__close"
             onClick={() => hideToast(t.id)}
-            aria-label="Dismiss"
+            aria-label={translate("toast.dismiss")}
           >
             ×
           </button>

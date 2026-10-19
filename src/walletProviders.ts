@@ -6,6 +6,7 @@ import type {
   Transaction,
   VersionedTransaction,
 } from "@solana/web3.js";
+import i18n from "./i18n";
 import { isMwaAvailable, getMwaProvider } from "./lib/mwaBridge";
 import { localStore, sessionStore } from "./lib/safeStorage";
 
@@ -198,7 +199,7 @@ export async function ensureConnected(
     WalletConfig | undefined;
   const provider = walletConfig?.getProvider();
   if (!provider) {
-    throw new Error("wallet_not_installed");
+    throw new Error(i18n.t("ui.walletProviders.walletNotInstalled"));
   }
 
   if (provider.publicKey && provider.publicKey.toString() === expectedAddress) {
@@ -208,11 +209,11 @@ export async function ensureConnected(
   const response = await provider.connect();
   const publicKey = response?.publicKey ?? provider.publicKey;
   if (!publicKey) {
-    throw new Error("wallet_connect_failed");
+    throw new Error(i18n.t("ui.walletProviders.walletConnectFailed"));
   }
 
   if (publicKey.toString() !== expectedAddress) {
-    throw new Error("wallet_account_mismatch");
+    throw new Error(i18n.t("ui.walletProviders.walletAccountMismatch"));
   }
 
   return provider;

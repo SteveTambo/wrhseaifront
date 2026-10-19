@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, Box, Tab, Tabs, Typography } from "@mui/material";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
@@ -31,6 +33,7 @@ export default function ProfilePageContent(props) {
     setDeleteOpen,
     teamProps,
   } = props;
+  const { t } = useTranslation();
 
   return (
     <Box className="authPage profilePage">
@@ -42,15 +45,19 @@ export default function ProfilePageContent(props) {
             {getInitials(profileForm.username || currentUser?.username || "WR")}
           </Box>
           <Box className="profileHeroCopy">
-            <Typography className="profileEyebrow">WRHSE ACCOUNT</Typography>
+            <Typography className="profileEyebrow">
+              {t("profile.eyebrow")}
+            </Typography>
             <Typography
               variant="h5"
               className="profileHeroTitle profileUndergroundHeading"
             >
-              {profileForm.username || currentUser?.username || "Your account"}
+              {profileForm.username ||
+                currentUser?.username ||
+                t("profile.yourAccount")}
             </Typography>
             <Typography className="profileHeroSubtitle">
-              Manage your identity, team access and HBX rewards from one place.
+              {t("profile.subtitle")}
             </Typography>
           </Box>
           <Box className="profileHeroMark" aria-hidden="true">
@@ -93,31 +100,31 @@ export default function ProfilePageContent(props) {
             value="account"
             icon={<ManageAccountsRounded />}
             iconPosition="start"
-            label="Account"
+            label={t("profile.tabs.account")}
           />
           <Tab
             value="team"
             icon={<GroupsRounded />}
             iconPosition="start"
-            label="My Team"
+            label={t("profile.tabs.team")}
           />
           <Tab
             value="wallet"
             icon={<AccountBalanceWalletRounded />}
             iconPosition="start"
-            label="Wallet"
+            label={t("profile.tabs.wallet")}
           />
           <Tab
             value="advertising"
             icon={<CampaignRounded />}
             iconPosition="start"
-            label="Advertising"
+            label={t("profile.tabs.advertising")}
           />
           <Tab
             value="subscriptions"
             icon={<CreditCardRounded />}
             iconPosition="start"
-            label="Subscriptions"
+            label={t("profile.tabs.subscriptions")}
           />
         </Tabs>
         {profileAction.error && (

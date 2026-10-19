@@ -1,4 +1,5 @@
 import { sessionStore } from "./safeStorage";
+import i18n from "../i18n";
 import { createScanCheckout } from "./checkoutScan";
 import type { ScanPaymentIntent } from "./checkoutScan";
 
@@ -50,7 +51,7 @@ export async function preparePaymentScan<T>(
     !Number.isFinite(intent.total) ||
     intent.total <= 0
   )
-    throw new Error("Payment amount or expiry was not returned.");
+    throw new Error(i18n.t("ui.paymentScan.paymentAmountOrExpiryWas"));
   return {
     intentId,
     paymentMethod,

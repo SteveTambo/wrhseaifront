@@ -1,4 +1,6 @@
 import { sendMerchantMessage } from "../../api/merchantMessageApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type { MessageActionOptions } from "./messageActionTypes";
 
@@ -48,7 +50,7 @@ export default function useMessageSend(options: MessageActionOptions) {
       const sendError = asApiError(caught);
       options.setError(
         sendError?.response?.data?.error?.message ||
-          "Could not send your message.",
+          i18n.t("merchant.useMessageSend.couldNotSendYourMessage"),
       );
     } finally {
       options.setSending(false);

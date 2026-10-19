@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 // Advertising months are "YYYY-MM" calendar months on the Africa/Nairobi
 // clock (wrhseapi lib/advertising.ts). Dates are shown in that zone too, so
 // a merchant elsewhere sees the same boundaries the schedule uses.
@@ -33,12 +34,24 @@ export function lastDisplayDay(endsAt: string | number | Date): string {
 }
 
 export const DISPLAY_LABEL = {
-  SCHEDULED: "Scheduled",
-  LIVE: "Live",
-  ENDED: "Ended",
-} as const;
+  get SCHEDULED() {
+    return i18n.t("ads.display.SCHEDULED");
+  },
+  get LIVE() {
+    return i18n.t("ads.display.LIVE");
+  },
+  get ENDED() {
+    return i18n.t("ads.display.ENDED");
+  },
+};
 export const PHOTO_LABEL = {
-  PENDING: "In review",
-  ACCEPTED: "Accepted",
-  REJECTED: "Rejected",
-} as const;
+  get PENDING() {
+    return i18n.t("ads.photoStatus.PENDING");
+  },
+  get ACCEPTED() {
+    return i18n.t("ads.photoStatus.ACCEPTED");
+  },
+  get REJECTED() {
+    return i18n.t("ads.photoStatus.REJECTED");
+  },
+};

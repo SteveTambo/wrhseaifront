@@ -1,4 +1,5 @@
 import type { PaymentChain } from "../api/multichainApi";
+import i18n from "../i18n";
 
 export type InjectedProvider = {
   request(input: { method: string; params?: unknown[] }): Promise<unknown>;
@@ -104,9 +105,7 @@ export function injected(): InjectedProvider {
     .ethereum;
   if (!provider && localWalletEnabled()) return localTestProvider();
   if (!provider?.request)
-    throw new Error(
-      "Open this checkout in an EVM wallet browser or install an EVM wallet extension.",
-    );
+    throw new Error(i18n.t("ui.evmWalletProvider.openThisCheckoutInAn"));
   return provider;
 }
 // Local Ganache nodes: 31337 stands in for Base, 31338 for Polygon.
@@ -130,7 +129,7 @@ function localTestProvider(): InjectedProvider {
           );
           if (!LOCAL_RPC[requested])
             throw new Error(
-              "Local test wallet supports only chains 31337 and 31338.",
+              i18n.t("ui.evmWalletProvider.localTestWalletSupportsOnly"),
             );
           current = requested;
           return null;
@@ -213,14 +212,14 @@ export async function connectEvmWallet(
   wallet?: EvmWallet,
 ) {
   if (!SUPPORTED_EVM_CHAIN_IDS.includes(chain?.chainId || 0) || !chain.rpcUrl)
-    throw new Error("This payment network is not supported.");
+    throw new Error(i18n.t("ui.evmWalletProvider.thisPaymentNetworkIsNot"));
   if (wallet) selected = wallet.provider;
   const provider = injected();
   const chainId = `0x${chain.chainId!.toString(16)}`;
   // Connect first: Phantom ignores a network switch until the site has been approved.
   const accounts = await provider.request({ method: "eth_requestAccounts" });
   if (!Array.isArray(accounts) || !/^0x[0-9a-fA-F]{40}$/.test(accounts[0]))
-    throw new Error("No EVM wallet account was returned.");
+    throw new Error(i18n.t("ui.evmWalletProvider.noEvmWalletAccountWas"));
   // Wallets differ in how they spell the id (0x14a34, 0x14A34, 84532), so compare numbers.
   const onChain = async () =>
     Number(await provider.request({ method: "eth_chainId" })) === chain.chainId;
@@ -284,7 +283,7 @@ export async function waitUntilWalletIdle(account: string, timeoutMs = 120000) {
   while ((await count("pending")) > (await count("latest"))) {
     if (Date.now() > deadline)
       throw new Error(
-        "A transaction from your wallet is still pending. Wait for it to confirm, then try again.",
+        i18n.t("ui.evmWalletProvider.aTransactionFromYourWallet"),
       );
     await sleep(2000);
   }

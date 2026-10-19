@@ -1,9 +1,12 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import TicketScanner from "../../components/TicketScanner/TicketScanner";
 import { resultTone, itemsSummaryOf } from "./ordersListUtils";
 
 /** @param {{codeInput: string, setCodeInput: (value: string) => void, collecting: boolean, scanSupported: boolean, onCollect: (event: React.FormEvent<HTMLFormElement>) => void, scannerOpen: boolean, setScannerOpen: (open: boolean) => void, onScanned: (value: string) => void, result: {kind: "collected" | "already" | "unknown" | "error", order?: any, message?: string} | null}} props */
 function OrdersCollectionPanel(props) {
+  const { t } = useTranslation();
   const {
     codeInput,
     setCodeInput,
@@ -21,13 +24,15 @@ function OrdersCollectionPanel(props) {
           is first on TicketsList: a buyer is standing there, and the
           answer needs to arrive in under a second. */}
       <form className="ticketCheck" onSubmit={onCollect}>
-        <label htmlFor="collectionCode">Collect an order</label>
+        <label htmlFor="collectionCode">
+          {t("merchant.ordersCollectionPanel.collectAnOrder")}
+        </label>
         <div className="ticketCheckRow">
           <input
             id="collectionCode"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
-            placeholder="Scan the QR or type the code"
+            placeholder={t("merchant.ordersCollectionPanel.scanTheQrOrType")}
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
@@ -41,17 +46,19 @@ function OrdersCollectionPanel(props) {
               onClick={() => setScannerOpen(true)}
               disabled={collecting}
             >
-              Scan
+              {t("merchant.ordersCollectionPanel.scan")}
             </button>
           )}
           <button type="submit" disabled={collecting || !codeInput.trim()}>
-            {collecting ? "Checking…" : "Collect"}
+            {collecting
+              ? t("merchant.ordersCollectionPanel.checking")
+              : t("merchant.ordersCollectionPanel.collect")}
           </button>
         </div>
         <p className="ticketCheckHint">
           {scanSupported
-            ? "Tap Scan to read the QR on the buyer's receipt, or type the code. A scanner gun pasting the whole link works too."
-            : "The QR on the buyer's receipt, or the code printed under it. A scanner pastes the whole link. That works too."}
+            ? t("merchant.ordersCollectionPanel.tapScanToReadThe")
+            : t("merchant.ordersCollectionPanel.theQrOnTheBuyer")}
         </p>
       </form>
 
@@ -67,10 +74,14 @@ function OrdersCollectionPanel(props) {
           role="status"
         >
           <strong>
-            {result.kind === "collected" && "Collected"}
-            {result.kind === "already" && "Already collected"}
-            {result.kind === "unknown" && "Not valid"}
-            {result.kind === "error" && "Couldn't check"}
+            {result.kind === "collected" &&
+              t("merchant.ordersCollectionPanel.collected")}
+            {result.kind === "already" &&
+              t("merchant.ordersCollectionPanel.alreadyCollected")}
+            {result.kind === "unknown" &&
+              t("merchant.ordersCollectionPanel.notValid")}
+            {result.kind === "error" &&
+              t("merchant.ordersCollectionPanel.couldnTCheck")}
           </strong>
           {result.order && (
             <span className="ticketResultMeta">
@@ -79,7 +90,9 @@ function OrdersCollectionPanel(props) {
                 ? ` · ${result.order.customerName}`
                 : ""}
               {result.kind === "already" && result.order.deliveredAt
-                ? ` · first collected ${new Date(result.order.deliveredAt).toLocaleString()}`
+                ? i18n.t("merchantMsg.firstCollected", {
+                    date: new Date(result.order.deliveredAt).toLocaleString(),
+                  })
                 : ""}
             </span>
           )}

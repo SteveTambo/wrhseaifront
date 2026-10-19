@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
 import { createSolanaConnection } from "../../lib/solanaConnection";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import {
@@ -74,13 +75,15 @@ export function useWalletPayment(dependencies: Dependencies) {
     if (!(await dependencies.checkBeforePaying())) return;
     if (dependencies.scanFlow.hasPendingScan()) {
       dependencies.setPaymentError(
-        "Your QR payment is still active or being checked. Reopen it before starting another payment.",
+        i18n.t("ui.useWalletPayment.yourQrPaymentIsStill"),
       );
       dependencies.scanFlow.resumeScan();
       return;
     }
     if (!walletAddress) {
-      dependencies.setPaymentError("Please connect your wallet first.");
+      dependencies.setPaymentError(
+        i18n.t("ui.useWalletPayment.pleaseConnectYourWalletFirst"),
+      );
       return;
     }
     if (validationError) {
@@ -102,7 +105,9 @@ export function useWalletPayment(dependencies: Dependencies) {
       return;
     }
     if (!provider) {
-      dependencies.setPaymentError("Please connect your wallet first.");
+      dependencies.setPaymentError(
+        i18n.t("ui.useWalletPayment.pleaseConnectYourWalletFirst"),
+      );
       dependencies.setLoading(false);
       dependencies.setPaymentStage(null);
       attempt.submissionRef.current = false;
@@ -159,7 +164,8 @@ async function performWalletPayment(
       built = { intentId, ...response.data };
       attempt.builtTransactionRef.current = built;
     }
-    if (!built) throw new Error("Could not prepare the payment transaction.");
+    if (!built)
+      throw new Error(i18n.t("ui.useWalletPayment.couldNotPrepareThePayment"));
     const currentOrderId = built.orderId;
     dependencies.setEligibilityStatus("approved");
     dependencies.setPaymentStage("wallet");
@@ -183,14 +189,14 @@ async function performWalletPayment(
       },
       onRetry: () =>
         dependencies.showToast(
-          "That approval took a little long. Retrying…",
+          i18n.t("ui.useWalletPayment.thatApprovalTookALittle"),
           "info",
         ),
     });
     const { signature } = confirmation;
     if (!verification.data?.success) {
       dependencies.setPaymentError(
-        "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+        i18n.t("ui.useWalletPayment.yourPaymentMayHaveBeen"),
       );
       return;
     }

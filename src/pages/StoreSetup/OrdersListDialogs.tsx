@@ -1,17 +1,17 @@
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { ResolveRequest } from "./useOrdersListActions";
 
 const resolutionCopy = {
   FULFILLED: {
     title: "Mark as fulfilled?",
-    message:
-      "You found the stock and will hand this order over as normal. The buyer's collection code still works.",
+    message: i18n.t("merchant.ordersListDialogs.youFoundTheStockAnd"),
     confirm: "Mark fulfilled",
   },
   REFUNDED: {
     title: "Mark as refunded?",
-    message:
-      "WRHSE never holds payments, so send the refund from your own wallet first, then record it here.",
+    message: i18n.t("merchant.ordersListDialogs.wrhseNeverHoldsPaymentsSo"),
     confirm: "Mark refunded",
   },
 } as const;
@@ -31,6 +31,7 @@ interface Props {
 }
 
 export default function OrdersListDialogs(props: Props) {
+  const { t } = useTranslation();
   const {
     confirmingArchive,
     archived,
@@ -58,7 +59,11 @@ export default function OrdersListDialogs(props: Props) {
         open={confirmingArchive}
         title={archiveTitle}
         message={archiveMessage}
-        confirmLabel={archived ? "Restore all archived" : "Clear delivered"}
+        confirmLabel={
+          archived
+            ? t("merchant.ordersListDialogs.restoreAllArchived")
+            : t("merchant.ordersListDialogs.clearDelivered")
+        }
         confirmColor="primary"
         busy={archiving}
         onConfirm={onConfirmArchive}
@@ -76,8 +81,8 @@ export default function OrdersListDialogs(props: Props) {
       >
         <label className="storeSetupOversoldNoteField">
           {resolution === "REFUNDED"
-            ? "Refund transaction signature (optional)"
-            : "Note (optional)"}
+            ? t("merchant.ordersListDialogs.refundTransactionSignatureOptional")
+            : t("merchant.ordersListDialogs.noteOptional")}
           <input
             value={resolveNote}
             onChange={(event) => setResolveNote(event.target.value)}

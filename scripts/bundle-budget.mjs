@@ -28,8 +28,14 @@ export const LIMITS = {
   // Rollup now splits MUI by route, so the first page load drops from about
   // 1006 KB to 780 KB of JS (324 to 259 KB gzipped); the route chunks that
   // share components add a little to the total, hence the extra room.
-  jsTotal: 3.85 * KB * KB,
-  largestJs: 550 * KB,
+  // 2026-10-19: every customer and merchant string now comes from the message
+  // catalog. The route-only part (merchant console, profile, legal and
+  // information pages, 138 KB raw) is its own lazily loaded chunk, so first
+  // page load grows only by the storefront messages and the code that reads
+  // them (about 22 KB in the entry chunk); the total grows by the whole
+  // catalog plus that code.
+  jsTotal: 4.1 * KB * KB,
+  largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.
   cssMainGzip: 50 * KB,

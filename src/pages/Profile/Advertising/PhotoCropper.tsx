@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import i18n, { useTranslation } from "../../../i18n";
 import type {
   Dispatch,
   MutableRefObject,
@@ -69,6 +70,7 @@ export default function PhotoCropper({
   onDone,
   onCancel,
 }: PhotoCropperProps) {
+  const { t } = useTranslation();
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState<CropOffset>({ x: 0, y: 0 });
@@ -86,8 +88,7 @@ export default function PhotoCropper({
     let cancelled = false;
     const reader = new FileReader();
     reader.onload = () => !cancelled && setUrl(String(reader.result));
-    reader.onerror = () =>
-      !cancelled && setError("That file could not be read. Try another.");
+    reader.onerror = () => !cancelled && setError(i18n.t("ads.unreadable"));
     reader.readAsDataURL(file);
     return () => {
       cancelled = true;
@@ -97,7 +98,7 @@ export default function PhotoCropper({
     if (!url) return;
     const img = new Image();
     img.onload = () => setImage(img);
-    img.onerror = () => setError("That file could not be opened as an image.");
+    img.onerror = () => setError(i18n.t("ads.notImage"));
     img.src = url;
   }, [url]);
 
@@ -133,8 +134,8 @@ export default function PhotoCropper({
     } catch (caught) {
       setError(
         caught instanceof Error
-          ? caught.message || "The upload failed. Please try again."
-          : "The upload failed. Please try again.",
+          ? caught.message || i18n.t("ads.uploadFailed")
+          : i18n.t("ads.uploadFailed"),
       );
     } finally {
       setBusy(false);
@@ -146,10 +147,7 @@ export default function PhotoCropper({
       {error && <Alert severity="error">{error}</Alert>}
       {geometry && (
         <>
-          <p className="adHint">
-            Drag to position the photo, then zoom. The frame is exactly what is
-            reviewed and shown.
-          </p>
+          <p className="adHint">{t("ads.cropHint")}</p>
           <div
             className="adCropFrame"
             style={{ width: FRAME_W, height: FRAME_H }}
@@ -161,7 +159,7 @@ export default function PhotoCropper({
           >
             <img
               src={url || undefined}
-              alt="Crop preview"
+              alt={t("ads.cropPreview")}
               draggable={false}
               style={{
                 width: image!.naturalWidth * geometry.scale,
@@ -171,7 +169,7 @@ export default function PhotoCropper({
             />
           </div>
           <Slider
-            aria-label="Zoom"
+            aria-label={t("ads.zoom")}
             min={1}
             max={4}
             step={0.01}
@@ -183,15 +181,14 @@ export default function PhotoCropper({
           />
           {tooSmall && (
             <Alert severity="warning">
-              This part of the photo is too small to stay sharp at {AD_WIDTH} px
-              wide. Zoom out, or choose a larger original.
+              {t("ads.tooSmall", { width: AD_WIDTH })}
             </Alert>
           )}
         </>
       )}
       <div className="adActions">
         <Button onClick={onCancel} disabled={busy}>
-          Cancel
+          {t("ads.cancel")}
         </Button>
         <Button
           variant="contained"
@@ -202,7 +199,7 @@ export default function PhotoCropper({
           {busy ? (
             <CircularProgress size={16} color="inherit" />
           ) : (
-            "Use this crop"
+            t("ads.useCrop")
           )}
         </Button>
       </div>

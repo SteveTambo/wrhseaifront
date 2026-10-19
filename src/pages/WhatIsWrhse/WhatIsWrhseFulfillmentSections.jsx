@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import Reveal from "./Reveal";
 import {
   TicketGraphic,
@@ -10,29 +12,38 @@ import {
 } from "./WhatIsWrhseGraphics";
 
 function EventDoorSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--door">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Events &amp; admission</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseFulfillmentSections.eventsAdmission")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Throwing a small party? <span>Skip the door hardware.</span>
+            {t("pagesText.whatIsWrhseFulfillmentSections.throwingASmallParty")}{" "}
+            <span>
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.skipTheDoorHardware",
+              )}
+            </span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Throwing a small party and don&apos;t want the hassle of expensive
-              admitting infrastructure? Even for big ones, this has you covered.
-              No turnstiles, no scanner rental, no separate ticketing vendor and
-              no per ticket booking fee on top of what you charge. The door is
-              whichever phone you happen to be holding.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.throwingASmallPartyAnd",
+              )}
             </p>
           </Reveal>
 
           {/* Listening parties are a natural fit, so say so. */}
           <Reveal className="wiwDoorHighlight" delay={220}>
-            <strong>Running a listening party?</strong> This is built for it: a
-            small room, one door, and a guest list that&apos;s just whoever
-            bought a ticket. Sell the tickets, scan them in, press play.
+            <strong>
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.runningAListeningParty",
+              )}
+            </strong>{" "}
+            {t("pagesText.whatIsWrhseFulfillmentSections.thisIsBuiltForIt")}
           </Reveal>
         </div>
 
@@ -42,7 +53,9 @@ function EventDoorSection() {
           <Reveal className="wiwTicketFigure" delay={200}>
             <TicketGraphic />
             <span className="wiwTicketCaption">
-              One page per seat, straight from checkout.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.onePagePerSeatStraight",
+              )}
             </span>
           </Reveal>
 
@@ -68,12 +81,11 @@ function EventDoorSection() {
 
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
-            Each code is 128 bits of randomness, the same bar as a login
-            session, because the code <em>is</em> the admission. Two doors
-            scanning the same ticket at once can&apos;t both let someone in: the
-            database decides the winner, so the second gets &ldquo;already
-            used.&rdquo; And a mistaken tap at a busy entrance is undoable while
-            the guest is still standing there.
+            {t("pagesText.whatIsWrhseFulfillmentSections.eachCodeIs128Bits")}{" "}
+            <em>is</em>{" "}
+            {t(
+              "pagesText.whatIsWrhseFulfillmentSections.theAdmissionTwoDoorsScanning",
+            )}
           </p>
         </Reveal>
 
@@ -81,29 +93,47 @@ function EventDoorSection() {
           <Reveal className="wiwTeamFigure" delay={180}>
             <TeamScanGraphic />
             <span className="wiwTicketCaption">
-              One event, several phones, one admission record.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.oneEventSeveralPhonesOne",
+              )}
             </span>
           </Reveal>
           <Reveal className="wiwTeamCopy" delay={260}>
-            <span className="wiwKicker">Teams at the door</span>
-            <h3>Share the queue, not the confusion.</h3>
+            <span className="wiwKicker">
+              {t("pagesText.whatIsWrhseFulfillmentSections.teamsAtTheDoor")}
+            </span>
+            <h3>
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.shareTheQueueNotThe",
+              )}
+            </h3>
             <p>
-              Add trusted people to your team once, then let them scan from
-              their own signed-in dashboard. Everyone can help at the entrance
-              without passing one phone around or sharing a password.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.addTrustedPeopleToYour",
+              )}
             </p>
             <ul>
               <li>
-                <strong>Add once:</strong> find a WRHSE user in My Team before
-                the event.
+                <strong>
+                  {t("pagesText.whatIsWrhseFulfillmentSections.addOnce")}
+                </strong>{" "}
+                {t("pagesText.whatIsWrhseFulfillmentSections.findAWrhseUserIn")}
               </li>
               <li>
-                <strong>Scan anywhere:</strong> each teammate opens Tickets on
-                their own phone.
+                <strong>
+                  {t("pagesText.whatIsWrhseFulfillmentSections.scanAnywhere")}
+                </strong>{" "}
+                {t(
+                  "pagesText.whatIsWrhseFulfillmentSections.eachTeammateOpensTicketsOn",
+                )}
               </li>
               <li>
-                <strong>Stay in sync:</strong> the server accepts the first
-                valid scan and rejects repeats as already used.
+                <strong>
+                  {t("pagesText.whatIsWrhseFulfillmentSections.stayInSync")}
+                </strong>{" "}
+                {t(
+                  "pagesText.whatIsWrhseFulfillmentSections.theServerAcceptsTheFirst",
+                )}
               </li>
             </ul>
           </Reveal>
@@ -114,20 +144,25 @@ function EventDoorSection() {
 }
 
 function CinemaSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--cinema">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Cinema &amp; screenings</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseFulfillmentSections.cinemaScreenings")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Selling seats to a film? <span>Same phone, same door.</span>
+            {t("pagesText.whatIsWrhseFulfillmentSections.sellingSeatsToAFilm")}{" "}
+            <span>
+              {t("pagesText.whatIsWrhseFulfillmentSections.samePhoneSameDoor")}
+            </span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Cinemas, film clubs and screening nights list each showing as its
-              own ticket, with a set number of places and a door that checks
-              it&apos;s the right film. No box-office system, no scanner rental,
-              and your snack counter keeps its own separate orders.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.cinemasFilmClubsAndScreening",
+              )}
             </p>
           </Reveal>
         </div>
@@ -136,7 +171,7 @@ function CinemaSection() {
           <Reveal className="wiwTicketFigure" delay={200}>
             <TicketGraphic variant="cinema" />
             <span className="wiwTicketCaption">
-              One page per seat, with the screening on it.
+              {t("pagesText.whatIsWrhseFulfillmentSections.onePagePerSeatWith")}
             </span>
           </Reveal>
 
@@ -162,10 +197,7 @@ function CinemaSection() {
 
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
-            A screening&apos;s film, time, venue and capacity are locked once
-            it&apos;s published, so what a buyer paid for can&apos;t change
-            underneath them: publish another listing for another session. Seats
-            aren&apos;t assigned by number; this release is general admission.
+            {t("pagesText.whatIsWrhseFulfillmentSections.aScreeningSFilmTime")}
           </p>
         </Reveal>
       </section>
@@ -174,21 +206,23 @@ function CinemaSection() {
 }
 
 function CollectionSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--collect">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">Collecting an order</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseFulfillmentSections.collectingAnOrder")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Handing it over? <span>Scan, don&apos;t guess.</span>
+            {t("pagesText.whatIsWrhseFulfillmentSections.handingItOver")}{" "}
+            <span>
+              {t("pagesText.whatIsWrhseFulfillmentSections.scanDonTGuess")}
+            </span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              The same idea as the door, for everything that isn&apos;t a
-              ticket. Buyers at a pop up, a studio or a market stall turn up
-              with a QR on their receipt, you scan it, and that scan is what
-              records the order as collected. Not a button you press afterwards
-              from memory.
+              {t("pagesText.whatIsWrhseFulfillmentSections.theSameIdeaAsThe")}
             </p>
           </Reveal>
         </div>
@@ -197,7 +231,9 @@ function CollectionSection() {
           <Reveal className="wiwTicketFigure" delay={200}>
             <ReceiptGraphic />
             <span className="wiwTicketCaption">
-              Every receipt carries the code that collects the order.
+              {t(
+                "pagesText.whatIsWrhseFulfillmentSections.everyReceiptCarriesTheCode",
+              )}
             </span>
           </Reveal>
 
@@ -225,11 +261,9 @@ function CollectionSection() {
             benefit. */}
         <Reveal className="wiwFeeNote" delay={560}>
           <p>
-            This protects the person who paid as much as the person selling. An
-            order can&apos;t be marked as handed over unless the buyer was
-            standing there with the code that came out of their own checkout.
-            That means &ldquo;delivered&rdquo; means something, and the time it
-            says is the time it actually happened.
+            {t(
+              "pagesText.whatIsWrhseFulfillmentSections.thisProtectsThePersonWho",
+            )}
           </p>
         </Reveal>
       </section>

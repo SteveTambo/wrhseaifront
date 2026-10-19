@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
+import { Trans } from "react-i18next";
 import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
 import MarkEmailReadRounded from "@mui/icons-material/MarkEmailReadRounded";
 import SharedDialogComponent from "../../components/SharedDialog/SharedDialog";
@@ -51,6 +54,7 @@ export default function TeamMemberOtpDialog({
   onSubmit,
   onResend,
 }) {
+  const { t } = useTranslation();
   const [cooldown, setCooldown] = useState(0);
   const [notice, setNotice] = useState("");
   const [resendError, setResendError] = useState("");
@@ -75,13 +79,12 @@ export default function TeamMemberOtpDialog({
     setResendError("");
     onResend()
       .then(() => {
-        setNotice("New code sent. Use the latest one.");
+        setNotice(t("profile.team.otp.newCode"));
         setCooldown(RESEND_COOLDOWN_S);
       })
       .catch((/** @type {any} */ err) =>
         setResendError(
-          err?.response?.data?.message ||
-            "Couldn't send a new code. Please try again.",
+          err?.response?.data?.message || t("profile.team.otp.resendFailed"),
         ),
       );
   };
@@ -104,13 +107,13 @@ export default function TeamMemberOtpDialog({
           <span className="reportModalIcon reportModalIcon--neutral">
             <PersonAddRounded fontSize="small" />
           </span>
-          <h3 id="teamMemberOtpTitle">Confirm new team member</h3>
+          <h3 id="teamMemberOtpTitle">{t("profile.team.otp.title")}</h3>
         </div>
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
-          aria-label="Close"
+          aria-label={t("profile.team.otp.close")}
         >
           ×
         </button>
@@ -119,18 +122,25 @@ export default function TeamMemberOtpDialog({
       <div className="teamOtpSentTo">
         <MarkEmailReadRounded fontSize="small" />
         <span>
-          Code sent to <strong>{masked || "your email"}</strong>
+          <Trans
+            i18nKey="profile.team.otp.sentTo"
+            values={{ email: masked || t("profile.team.otp.yourEmail") }}
+            components={{ strong: <strong /> }}
+          />
         </span>
       </div>
 
       <p id="teamMemberOtpLead" className="teamOtpLead">
-        Enter it to add <strong>{username}</strong> to your team. It expires in
-        10 minutes.
+        <Trans
+          i18nKey="profile.team.otp.lead"
+          values={{ username }}
+          components={{ strong: <strong /> }}
+        />
       </p>
 
       <form onSubmit={onSubmit} className="teamOtpForm" noValidate>
         <label htmlFor="teamOtpCode" className="teamOtpLabel">
-          6-digit code
+          {t("profile.team.otp.code")}
         </label>
         <input
           id="teamOtpCode"
@@ -165,7 +175,9 @@ export default function TeamMemberOtpDialog({
             className="teamOtpPrimary"
             disabled={verifying || code.length !== 6}
           >
-            {verifying ? "Verifying…" : `Verify and add ${username}`}
+            {verifying
+              ? t("profile.team.otp.verifying")
+              : t("profile.team.otp.verify", { username })}
           </button>
           <button
             type="button"
@@ -173,13 +185,13 @@ export default function TeamMemberOtpDialog({
             onClick={onClose}
             disabled={busy}
           >
-            Cancel
+            {t("profile.team.otp.cancel")}
           </button>
         </div>
       </form>
 
       <div className="teamOtpResendRow">
-        <span>Didn&apos;t get it?</span>
+        <span>{t("profile.team.otp.noCode")}</span>
         <button
           type="button"
           className="teamOtpResend"
@@ -187,10 +199,10 @@ export default function TeamMemberOtpDialog({
           disabled={sending || cooldown > 0}
         >
           {sending
-            ? "Sending…"
+            ? t("profile.team.otp.sending")
             : cooldown > 0
-              ? `Resend code in ${cooldown}s`
-              : "Resend code"}
+              ? t("profile.team.otp.resendIn", { seconds: cooldown })
+              : t("profile.team.otp.resend")}
         </button>
       </div>
     </SharedDialog>

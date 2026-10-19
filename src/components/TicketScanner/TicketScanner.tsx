@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n, { useTranslation } from "../../i18n";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import "./TicketScanner.scss";
 
@@ -53,6 +54,7 @@ const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
   // Set synchronously before any await.
   const decodingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
   // Parents pass plain closures; keeping the latest in a ref stops every
   // parent re-render from restarting the camera.
   const onDetectedRef = useRef(onDetected);
@@ -171,8 +173,8 @@ const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
             : undefined;
         setError(
           errorName === "NotAllowedError"
-            ? "Camera access was blocked. Allow it in your browser settings, or type the code instead."
-            : "Couldn't start the camera. Type the code instead.",
+            ? i18n.t("ticketScanner.cameraBlocked")
+            : i18n.t("ticketScanner.cameraFailed"),
         );
       }
     })();
@@ -193,8 +195,12 @@ const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
       slotProps={{ paper: { className: "ticketScanner" } }}
     >
       <div className="ticketScannerHeader">
-        <h3 id="ticketScannerTitle">Scan a ticket</h3>
-        <button type="button" onClick={onClose} aria-label="Close scanner">
+        <h3 id="ticketScannerTitle">{t("ticketScanner.title")}</h3>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("ticketScanner.close")}
+        >
           ×
         </button>
       </div>
@@ -212,7 +218,7 @@ const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
       )}
 
       <p className="ticketScannerHint">
-        {error ? "" : "Point the camera at the QR on the ticket."}
+        {error ? "" : t("ticketScanner.hint")}
       </p>
     </SharedDialog>
   );

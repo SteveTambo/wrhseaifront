@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import i18n from "../../i18n";
 import {
   deleteMyProductReview,
   fetchMyProductReview,
@@ -86,7 +87,7 @@ export function useProductReviews(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (!rating) {
-        const error = "Choose a star rating before submitting.";
+        const error = i18n.t("reviews.errors.ratingRequired");
         setFormError(error);
         showToast(error, "error", 5000);
         return;
@@ -103,14 +104,15 @@ export function useProductReviews(
         setComment(saved.comment ?? "");
         setIsEditing(false);
         showToast(
-          myReview ? "Your review was updated." : "Thanks for your review!",
+          myReview
+            ? i18n.t("reviews.toasts.updated")
+            : i18n.t("reviews.toasts.thanks"),
           "success",
         );
         setReloadKey((key) => key + 1);
       } catch (error) {
         setFormError(
-          messageFromError(error) ||
-            "Your review couldn’t be saved. Please try again.",
+          messageFromError(error) || i18n.t("reviews.errors.saveFailed"),
         );
       } finally {
         setSaving(false);
@@ -136,12 +138,11 @@ export function useProductReviews(
       setComment("");
       setIsEditing(false);
       setConfirmDelete(false);
-      showToast("Your review was deleted.", "success");
+      showToast(i18n.t("reviews.toasts.deleted"), "success");
       setReloadKey((key) => key + 1);
     } catch (error) {
       setDeleteError(
-        messageFromError(error) ||
-          "Your review couldn’t be deleted. Please try again.",
+        messageFromError(error) || i18n.t("reviews.errors.deleteFailed"),
       );
     } finally {
       setDeleting(false);

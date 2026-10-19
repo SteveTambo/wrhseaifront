@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import {
   createCategory,
   updateCategory,
@@ -54,7 +56,8 @@ export default function useCategoryManagerActions({
     } catch (err) {
       const error = asApiError(err);
       setError(
-        error?.response?.data?.message || "Could not add that category.",
+        error?.response?.data?.message ||
+          i18n.t("merchant.useCategoryManagerActions.couldNotAddThatCategory"),
       );
       throw err;
     } finally {
@@ -81,7 +84,9 @@ export default function useCategoryManagerActions({
       const error = asApiError(err);
       setError(
         error?.response?.data?.message ||
-          "Could not update that category's image.",
+          i18n.t(
+            "merchant.useCategoryManagerActions.couldNotUpdateThatCategory",
+          ),
       );
       throw err;
     } finally {
@@ -111,7 +116,8 @@ export default function useCategoryManagerActions({
     } catch (err) {
       const error = asApiError(err);
       setError(
-        error?.response?.data?.message || "Could not move that category.",
+        error?.response?.data?.message ||
+          i18n.t("merchant.useCategoryManagerActions.couldNotMoveThatCategory"),
       );
     } finally {
       setMovingCategoryId(null);
@@ -132,7 +138,10 @@ export default function useCategoryManagerActions({
     } catch (err) {
       const error = asApiError(err);
       setError(
-        error?.response?.data?.message || "Could not delete that category.",
+        error?.response?.data?.message ||
+          i18n.t(
+            "merchant.useCategoryManagerActions.couldNotDeleteThatCategory",
+          ),
       );
     } finally {
       setDeletingCategoryId(null);

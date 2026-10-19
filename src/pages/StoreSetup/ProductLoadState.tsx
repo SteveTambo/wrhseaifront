@@ -1,4 +1,6 @@
 import Button from "@mui/material/Button";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 export default function ProductLoadState({
   isLoadingProduct,
@@ -9,15 +11,17 @@ export default function ProductLoadState({
   productLoadError: string;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="productFormPage">
       <div className="formContainer">
-        <h1>Edit Product</h1>
+        <h1>{t("merchant.productLoadState.editProduct")}</h1>
         {!isLoadingProduct && (
           <div role="alert" className="error">
-            {productLoadError || "Product details were not loaded."}
+            {productLoadError ||
+              t("merchant.productLoadState.productDetailsWereNotLoaded")}
             <Button size="small" color="inherit" onClick={() => onRetry()}>
-              Retry
+              {t("merchant.productLoadState.retry")}
             </Button>
           </div>
         )}

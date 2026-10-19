@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import i18n from "../i18n";
 import { useDispatch } from "react-redux";
 import type { PublicKey } from "@solana/web3.js";
 import { clearSavedWalletAddress, saveWalletAddress } from "../walletProviders";
@@ -72,7 +73,9 @@ export default function useWalletConnectionBalances(
     const ownerAddress = addressOrPublicKey?.toString?.();
     if (!config.hbxMintAddress) {
       if (ownerAddress === activeAddressRef.current)
-        setHbxBalanceError("HBX balance is not configured.");
+        setHbxBalanceError(
+          i18n.t("ui.useWalletConnectionBalances.hbxBalanceIsNotConfigured"),
+        );
       return null;
     }
     setHbxBalanceLoading(true);
@@ -99,7 +102,9 @@ export default function useWalletConnectionBalances(
       console.error(error);
       if (ownerAddress === activeAddressRef.current) {
         setHbxBalance(null);
-        setHbxBalanceError("Could not load the HBX balance.");
+        setHbxBalanceError(
+          i18n.t("ui.useWalletConnectionBalances.couldNotLoadTheHbx"),
+        );
       }
       return null;
     } finally {

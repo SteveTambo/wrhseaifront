@@ -1,4 +1,5 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import i18n from "../../i18n";
 import { buildPaymentTransaction } from "../../lib/checkout/buildPaymentTransaction";
 import { showToast } from "../../lib/toastStore";
 import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
@@ -66,7 +67,7 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
       return false;
     }
     if (!walletAddress) {
-      dependencies.showError("Please connect your wallet first.");
+      dependencies.showError(i18n.t("donate.errors.connectWallet"));
       return false;
     }
     if (submissionRef.current) return false;
@@ -86,7 +87,7 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
         return false;
       }
       if (!provider) {
-        dependencies.showError("Please connect your wallet first.");
+        dependencies.showError(i18n.t("donate.errors.connectWallet"));
         return false;
       }
 
@@ -106,13 +107,10 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
         intent.builtTransactionRef.current = built;
       }
       const { orderId, transaction: serializedTransaction } = built;
-      if (!orderId)
-        throw new Error("The payment service returned no order reference.");
+      if (!orderId) throw new Error(i18n.t("donate.errors.noOrderReference"));
       const checkoutToken = intent.checkoutTokenRef.current;
       if (!checkoutToken)
-        throw new Error(
-          "Checkout access was not returned. Refresh the app before paying.",
-        );
+        throw new Error(i18n.t("donate.errors.checkoutAccessMissing"));
 
       const { confirmation, verification } = await executeSolanaIntentPayment({
         connection: solanaConnection,
@@ -130,14 +128,11 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
           intent.builtTransactionRef.current = null;
           signatureToVerify = signature;
         },
-        onRetry: () =>
-          showToast("That approval took a little long. Retrying…", "info"),
+        onRetry: () => showToast(i18n.t("donate.errors.approvalRetry"), "info"),
       });
       const { signature } = confirmation;
       if (!verification.data.success) {
-        dependencies.showError(
-          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-        );
+        dependencies.showError(i18n.t("donate.errors.mayHaveBeenSent"));
         return false;
       }
 

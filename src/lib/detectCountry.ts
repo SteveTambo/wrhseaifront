@@ -1,4 +1,5 @@
 import { config } from "../config";
+import i18n from "../i18n";
 import { localStore } from "./safeStorage";
 
 const CACHE_KEY = "wrhse_country";
@@ -74,7 +75,7 @@ export async function detectCountry(): Promise<string> {
       }
 
       const country = countryCodeFromResponse(await response.json());
-      if (!country) throw new Error("Unknown country");
+      if (!country) throw new Error(i18n.t("ui.detectCountry.unknownCountry"));
 
       localStore.set(CACHE_KEY, JSON.stringify({ country, at: Date.now() }));
       return country;

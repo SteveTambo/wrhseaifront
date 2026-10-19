@@ -3,6 +3,8 @@ import {
   fetchMerchantConversation,
   markMerchantConversationRead,
 } from "../../api/merchantMessageApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -43,7 +45,9 @@ export default function useConversationSelection(
       const deleteError = asApiError(caught);
       options.setError(
         deleteError?.response?.data?.error?.message ||
-          "Could not delete this conversation.",
+          i18n.t(
+            "merchant.useConversationSelection.couldNotDeleteThisConversation",
+          ),
       );
     } finally {
       options.setDeleting(false);
@@ -70,7 +74,9 @@ export default function useConversationSelection(
       if (requestId === options.selectionRequestRef.current)
         options.setError(
           loadError?.response?.data?.error?.message ||
-            "Could not open this conversation.",
+            i18n.t(
+              "merchant.useConversationSelection.couldNotOpenThisConversation",
+            ),
         );
     } finally {
       if (requestId === options.selectionRequestRef.current)
@@ -108,7 +114,9 @@ export default function useConversationSelection(
       const loadError = asApiError(caught);
       options.setError(
         loadError?.response?.data?.error?.message ||
-          "Could not load earlier messages.",
+          i18n.t(
+            "merchant.useConversationSelection.couldNotLoadEarlierMessages",
+          ),
       );
     }
   };

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
 import { Link, useLocation, useParams } from "react-router-dom";
 import "./Verify.scss";
 
@@ -9,34 +10,38 @@ import "./Verify.scss";
 // scan their own ticket, which must not use it up, and the URL is public,
 // so validating here would let anyone test guessed codes. It just shows
 // the code and links the merchant to the logged-in screen that acts on it.
-const COPY = {
-  ticket: {
-    stamp: "ADMIT ONE",
-    heading: "Admission ticket",
-    lead: "Show this screen, or the QR on your downloaded ticket, at the door.",
-    codeLabel: "Ticket code",
-    action: "Admit this ticket",
-    /** @param {string} code */
-    href: (code) => `/account/team/tickets?code=${encodeURIComponent(code)}`,
-    note: "Admitting is for the event's organiser and needs their login. Each ticket admits one person, once.",
-  },
-  order: {
-    stamp: "COLLECTION",
-    heading: "Order collection",
-    lead: "Show this screen, or the QR on your receipt, when you pick your order up.",
-    codeLabel: "Collection code",
-    action: "Mark this order collected",
-    /** @param {string} code */
-    href: (code) => `/account/team/orders?code=${encodeURIComponent(code)}`,
-    note: "Marking an order collected is for the seller and needs their login. It can only be done once.",
-  },
+const HREFS = {
+  ticket: /** @param {string} code */ (code) =>
+    `/account/team/tickets?code=${encodeURIComponent(code)}`,
+  order: /** @param {string} code */ (code) =>
+    `/account/team/orders?code=${encodeURIComponent(code)}`,
 };
 
 /** @param {{ variant?: "ticket" | "order" }} props */
 const Verify = ({ variant = "ticket" }) => {
   const { code } = useParams();
   const location = useLocation();
-  const copy = COPY[variant] || COPY.ticket;
+  const { t } = useTranslation();
+  const copy =
+    variant === "order"
+      ? {
+          stamp: t("verify.order.stamp"),
+          heading: t("verify.order.heading"),
+          lead: t("verify.order.lead"),
+          codeLabel: t("verify.order.codeLabel"),
+          action: t("verify.order.action"),
+          href: HREFS.order,
+          note: t("verify.order.note"),
+        }
+      : {
+          stamp: t("verify.ticket.stamp"),
+          heading: t("verify.ticket.heading"),
+          lead: t("verify.ticket.lead"),
+          codeLabel: t("verify.ticket.codeLabel"),
+          action: t("verify.ticket.action"),
+          href: HREFS.ticket,
+          note: t("verify.ticket.note"),
+        };
   const eventDate = new URLSearchParams(location.search).get("date");
 
   return (
@@ -56,7 +61,9 @@ const Verify = ({ variant = "ticket" }) => {
 
           {variant === "ticket" && eventDate && (
             <p className="verifyEventDate">
-              Event date: {new Date(eventDate).toLocaleDateString()}
+              {t("verify.eventDate", {
+                date: new Date(eventDate).toLocaleDateString(),
+              })}
             </p>
           )}
 
@@ -70,7 +77,7 @@ const Verify = ({ variant = "ticket" }) => {
               {copy.action}
             </Link>
             <Link to="/" className="verifyBtn verifyBtn--ghost">
-              Go to WRHSE
+              {t("verify.goHome")}
             </Link>
           </div>
 

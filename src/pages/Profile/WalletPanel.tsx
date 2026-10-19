@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Alert,
   Box,
@@ -27,6 +29,7 @@ export default function WalletPanel({
   rewardPoints = 0,
   onRewardsClaimed,
 }: WalletPanelProps) {
+  const { t } = useTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const {
     walletAddress,
@@ -49,29 +52,29 @@ export default function WalletPanel({
           </Box>
           <Box className="walletIdentity">
             <Typography className="walletTitle profileUndergroundHeading">
-              HBX Wallet
+              {t("profile.wallet.title")}
             </Typography>
             <Typography className="walletSubtitle">
-              Habix ecosystem rewards
+              {t("profile.wallet.subtitle")}
             </Typography>
             {walletAddress && (
               <span className="walletLiveBadge">
-                <i /> Connected
+                <i /> {t("profile.wallet.connected")}
               </span>
             )}
           </Box>
           <Box className="walletBalance">
             <Typography className="walletBalanceLabel">
-              Available now
+              {t("profile.wallet.availableNow")}
             </Typography>
             <Typography className="walletBalanceValue">
               {hbxBalanceLoading
-                ? "Loading…"
+                ? t("profile.wallet.loading")
                 : walletAddress && hbxBalance !== null
                   ? formatAmount(hbxBalance)
                   : hbxBalanceError
-                    ? "Unavailable"
-                    : "N/A"}
+                    ? t("profile.wallet.unavailable")
+                    : t("profile.wallet.notAvailable")}
             </Typography>
             <Typography className="walletBalanceTicker">HBX</Typography>
             {hbxBalanceError && (
@@ -85,24 +88,29 @@ export default function WalletPanel({
         <Box className="walletBreakdown">
           <Box className="walletBreakdownHead">
             <Typography className="walletSectionTitle">
-              Your balances
+              {t("profile.wallet.balances")}
             </Typography>
-            <span className="walletRate">1 point = 1 HBX</span>
+            <span className="walletRate">{t("profile.wallet.rate")}</span>
           </Box>
           <Box className="walletRow">
-            <span>Built-in Wallet</span>
+            <span>{t("profile.wallet.builtIn")}</span>
             <strong>
               {walletAddress && hbxBalance !== null
-                ? `${formatAmount(hbxBalance)} HBX`
-                : "Not connected"}
+                ? t("profile.wallet.hbxAmount", {
+                    amount: formatAmount(hbxBalance),
+                  })
+                : t("profile.wallet.notConnected")}
             </strong>
           </Box>
           <Box className="walletRow">
             <span className="walletRewardLabel">
-              <CardGiftcardRounded aria-hidden="true" /> Rewards ready
+              <CardGiftcardRounded aria-hidden="true" />{" "}
+              {t("profile.wallet.rewardsReady")}
             </span>
             <strong className="walletRewardAmount">
-              {formatAmount(rewardPoints)} points
+              {t("profile.wallet.points", {
+                amount: formatAmount(rewardPoints),
+              })}
             </strong>
           </Box>
         </Box>
@@ -111,17 +119,17 @@ export default function WalletPanel({
           <Box className="walletConnectState">
             <AccountBalanceWalletRounded className="walletConnectIcon" />
             <Alert severity="info" className="walletInfoBadge">
-              Please connect your wallet to see your HBX balance.
+              {t("profile.wallet.connectPrompt")}
             </Alert>
             <Button variant="contained" onClick={() => setDialogOpen(true)}>
-              Connect wallet
+              {t("profile.wallet.connect")}
             </Button>
           </Box>
         ) : (
           <Box className="walletConnectedState">
             <Box>
               <Typography className="walletConnectionLabel">
-                Sending to
+                {t("profile.wallet.sendingTo")}
               </Typography>
               <Typography className="walletAddressText" title={walletAddress}>
                 {walletAddress.slice(0, 6)}…{walletAddress.slice(-6)}
@@ -132,7 +140,7 @@ export default function WalletPanel({
               onClick={disconnectWallet}
               disabled={claiming}
             >
-              Disconnect
+              {t("profile.wallet.disconnect")}
             </Button>
           </Box>
         )}
@@ -153,15 +161,15 @@ export default function WalletPanel({
         >
           {claiming ? (
             <>
-              <CircularProgress size={18} color="inherit" /> Claiming rewards…
+              <CircularProgress size={18} color="inherit" />{" "}
+              {t("profile.wallet.claiming")}
             </>
           ) : (
-            "Claim rewards"
+            t("profile.wallet.claim")
           )}
         </Button>
         <Typography className="claimHint">
-          Rewards are sent to your connected wallet. Your HBX balance refreshes
-          automatically once settlement is confirmed.
+          {t("profile.wallet.claimHint")}
         </Typography>
       </Box>
       <WalletDialog

@@ -9,6 +9,7 @@ import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import type { AppDispatch } from "../../redux/store";
 
 import type { CartItem } from "../../redux/cartReducer";
+import { useTranslation } from "../../i18n";
 
 interface CartItemListProps {
   products: CartItem[];
@@ -21,6 +22,7 @@ export default function CartItemList({
   currency,
   dispatch,
 }: CartItemListProps) {
+  const { t } = useTranslation();
   return (
     <div className="cartItems">
       {products.map((item) => (
@@ -34,24 +36,28 @@ export default function CartItemList({
           />
           <div className="details">
             <h2>{item.title}</h2>
-            {item.size && <div className="ticketType">Size: {item.size}</div>}
+            {item.size && (
+              <div className="ticketType">
+                {t("cart.itemSize", { size: item.size })}
+              </div>
+            )}
             {item.eventStage &&
               EVENT_STAGE_LABELS[
                 item.eventStage as keyof typeof EVENT_STAGE_LABELS
               ] && (
                 <div className="ticketType">
-                  Ticket stage:{" "}
-                  {
-                    EVENT_STAGE_LABELS[
-                      item.eventStage as keyof typeof EVENT_STAGE_LABELS
-                    ]
-                  }
+                  {t("cart.ticketStage", {
+                    stage: t(
+                      `cart.eventStages.${item.eventStage as keyof typeof EVENT_STAGE_LABELS}`,
+                    ),
+                  })}
                 </div>
               )}
             {item.seatIds ? (
               <div className="ticketType">
-                {item.seatIds.length === 1 ? "Seat" : "Seats"}:{" "}
-                {seatsLabel(item.seatIds)}
+                {t(item.seatIds.length === 1 ? "cart.seat" : "cart.seats", {
+                  seats: seatsLabel(item.seatIds),
+                })}
               </div>
             ) : (
               <div className="qtyStepper">
@@ -66,7 +72,9 @@ export default function CartItemList({
                       }),
                     )
                   }
-                  aria-label={`Decrease quantity of ${item.title}`}
+                  aria-label={t("cart.decreaseQuantityOf", {
+                    title: item.title,
+                  })}
                 >
                   <RemoveIcon fontSize="inherit" />
                 </button>
@@ -82,7 +90,9 @@ export default function CartItemList({
                       }),
                     )
                   }
-                  aria-label={`Increase quantity of ${item.title}`}
+                  aria-label={t("cart.increaseQuantityOf", {
+                    title: item.title,
+                  })}
                 >
                   <AddIcon fontSize="inherit" />
                 </button>
@@ -95,7 +105,7 @@ export default function CartItemList({
           <button
             type="button"
             className="delete"
-            aria-label={`Remove ${item.title}`}
+            aria-label={t("cart.removeItem", { title: item.title })}
             onClick={() =>
               dispatch(removeItem({ id: item.id, size: item.size }))
             }

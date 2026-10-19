@@ -7,6 +7,7 @@ import {
   Select,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "../../i18n";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import FeePaymentCheckoutShell from "../FeePaymentDialog/FeePaymentCheckoutShell";
 import type {
@@ -55,23 +56,26 @@ function PublicationFeeSummary({
   StorePublicationPaymentContentProps,
   "feeAmount" | "usdcToHbxRate" | "paymentMethod"
 >) {
+  const { t } = useTranslation();
   return (
     <Box className="orderSummaryCard">
       <div className="summaryRow">
-        <span>One year on the marketplace</span>
-        <span>{formatUsdc(feeAmount)} USDC</span>
+        <span>{t("fees.publication.oneYear")}</span>
+        <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
       </div>
       <div className="summaryRow summaryTotal">
-        <span>Total to pay</span>
+        <span>{t("fees.totalToPay")}</span>
         <span>
           {paymentMethod === "HBX" && usdcToHbxRate > 0
-            ? `${formatHbx(feeAmount * usdcToHbxRate)} HBX`
-            : `${formatUsdc(feeAmount)} USDC`}
+            ? t("fees.amountHbx", {
+                amount: formatHbx(feeAmount * usdcToHbxRate),
+              })
+            : t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}
         </span>
       </div>
       {paymentMethod === "HBX" && usdcToHbxRate > 0 && (
         <div className="summaryNote">
-          USDC equivalent: {formatUsdc(feeAmount)} USDC
+          {t("checkout.usdcEquivalent", { amount: formatUsdc(feeAmount) })}
         </div>
       )}
     </Box>
@@ -98,6 +102,7 @@ export default function StorePublicationPaymentContent({
   downloadingReceipt,
   downloadReceipt,
 }: StorePublicationPaymentContentProps) {
+  const { t } = useTranslation();
   if (success) {
     return (
       <StorePublicationSuccessContent
@@ -117,8 +122,12 @@ export default function StorePublicationPaymentContent({
     <FeePaymentCheckoutShell
       titleId="public-store-payment-title"
       paymentModeName="publication-payment-mode"
-      statusLabel={renewal ? "Renewal" : "Application"}
-      statusValue="Public store listing"
+      statusLabel={
+        renewal
+          ? t("fees.publication.renewal")
+          : t("fees.publication.application")
+      }
+      statusValue={t("fees.publication.listing")}
       paymentMode={paymentMode}
       setPaymentMode={setPaymentMode}
       error={error || paymentError || scanError}
@@ -128,8 +137,10 @@ export default function StorePublicationPaymentContent({
       pay={pay}
       paymentLabel={
         paymentMode === "scan"
-          ? "Scan to pay"
-          : `Pay with ${paymentMethod === "HBX" ? "$HBX" : "USDC"}`
+          ? t("fees.scanToPay")
+          : t("fees.payWithToken", {
+              token: paymentMethod === "HBX" ? "$HBX" : "USDC",
+            })
       }
     >
       <PublicationFeeSummary
@@ -138,10 +149,12 @@ export default function StorePublicationPaymentContent({
         paymentMethod={paymentMethod}
       />
       <FormControl fullWidth margin="dense" className="modernField">
-        <InputLabel id="publication-payment-method-label">Pay with</InputLabel>
+        <InputLabel id="publication-payment-method-label">
+          {t("fees.payWith")}
+        </InputLabel>
         <Select
           labelId="publication-payment-method-label"
-          label="Pay with"
+          label={t("fees.payWith")}
           value={paymentMethod}
           onChange={(event) =>
             setPaymentMethod(event.target.value as FeePaymentMethod)
@@ -154,8 +167,8 @@ export default function StorePublicationPaymentContent({
       </FormControl>
       <Typography variant="body2" color="text.secondary">
         {renewal
-          ? "Your payment is sent to WRHSE and covers your public listing for another year once the transaction is verified."
-          : "Your payment is sent to WRHSE and covers one year of public listing. Your store is submitted for public review after the transaction is verified."}
+          ? t("fees.publication.renewalNote")
+          : t("fees.publication.applicationNote")}
       </Typography>
     </FeePaymentCheckoutShell>
   );

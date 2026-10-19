@@ -1,4 +1,5 @@
 import { http } from "../api/httpClient";
+import i18n from "../i18n";
 import {
   evmIntentSchema,
   getEvmCheckoutStatus,
@@ -56,9 +57,7 @@ export const recoverEvmPayment = async (
   }: RecoverySetters,
 ): Promise<RecoveryState> => {
   if (attempt.unreadable)
-    throw new Error(
-      "Your saved payment could not be read. Restore browser storage or contact support before paying again.",
-    );
+    throw new Error(i18n.t("ui.evmPaymentRecovery.yourSavedPaymentCouldNot"));
   if (!attempt.intent) {
     let data;
     try {
@@ -74,7 +73,7 @@ export const recoverEvmPayment = async (
       setError(
         error instanceof Error
           ? error.message
-          : "Payment could not be checked. Retain the current attempt and retry.",
+          : i18n.t("ui.evmPaymentRecovery.paymentCouldNotBeChecked"),
       );
       return "rejected";
     }
@@ -140,8 +139,6 @@ export const recoverEvmPayment = async (
     return "expired";
   }
   if (result.status === "underpaid")
-    throw new Error(
-      "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds.",
-    );
+    throw new Error(i18n.t("ui.evmPaymentRecovery.thisPaymentIsClosedAnd"));
   return "pending";
 };

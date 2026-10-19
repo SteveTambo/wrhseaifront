@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import { StoreAvatar, MessageGraphic } from "./MessagePrimitives";
 import type { ConversationSummary } from "./messageTypes";
@@ -24,14 +26,17 @@ export default function MessageConversationList({
   page,
   setPage,
 }: MessageConversationListProps) {
+  const { t } = useTranslation();
   return (
     <div className="merchantConversationList">
       {!conversations.length && (
         <div className="merchantMessagesEmpty">
           <MessageGraphic />
-          <strong>No conversations yet</strong>
+          <strong>
+            {t("merchant.messageConversationList.noConversationsYet")}
+          </strong>
           <span>
-            When a buyer contacts your store, the conversation will appear here.
+            {t("merchant.messageConversationList.whenABuyerContactsYour")}
           </span>
         </div>
       )}
@@ -54,9 +59,13 @@ export default function MessageConversationList({
                   className="merchantConversationAvatar"
                 />
                 <span className="merchantConversationMeta">
-                  <strong>{other || "Conversation"}</strong>
+                  <strong>
+                    {other ||
+                      t("merchant.messageConversationList.conversation")}
+                  </strong>
                   <span>
-                    {conversation.lastMessage?.text || "No messages yet"}
+                    {conversation.lastMessage?.text ||
+                      t("merchant.messageConversationList.noMessagesYet")}
                   </span>
                 </span>
               </span>
@@ -64,8 +73,10 @@ export default function MessageConversationList({
             <button
               type="button"
               className="merchantConversationDelete"
-              aria-label={`Delete conversation with ${other || "this user"}`}
-              title="Delete conversation"
+              aria-label={i18n.t("merchantMsg.deleteConversationWith", {
+                name: other || i18n.t("merchantMsg.thisUser"),
+              })}
+              title={t("merchant.messageConversationList.deleteConversation")}
               onClick={() => setPendingDelete(conversation)}
             >
               <DeleteOutlineOutlinedIcon />
@@ -76,26 +87,26 @@ export default function MessageConversationList({
       {totalPages > 1 && (
         <div
           className="merchantConversationPagination"
-          aria-label="Conversation pages"
+          aria-label={t("merchant.messageConversationList.conversationPages")}
         >
           <button
             type="button"
             disabled={page === 1}
             onClick={() => setPage((current) => current - 1)}
-            aria-label="Previous page"
+            aria-label={t("merchant.messageConversationList.previousPage")}
           >
-            Previous
+            {t("merchant.messageConversationList.previous")}
           </button>
           <span>
-            Page {page} of {totalPages}
+            {t("merchant.messageConversationList.page")} {page} of {totalPages}
           </span>
           <button
             type="button"
             disabled={page === totalPages}
             onClick={() => setPage((current) => current + 1)}
-            aria-label="Next page"
+            aria-label={t("merchant.messageConversationList.nextPage")}
           >
-            Next
+            {t("merchant.messageConversationList.next")}
           </button>
         </div>
       )}

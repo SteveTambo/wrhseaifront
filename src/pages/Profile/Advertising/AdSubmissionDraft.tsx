@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { useTranslation } from "../../../i18n";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import { monthLabel } from "../../../lib/adMonths";
 import type { AdSubmission } from "../../../api/advertisingApi";
@@ -18,12 +19,11 @@ export default function AdSubmissionDraft({
   onDelete,
   onPay,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <section className="adPanel">
-      <h3>Unpaid draft for {monthLabel(draft.month)}</h3>
-      <p className="adMeta">
-        Your photos are saved. Pay {feeUsdc} USDC to send them for review.
-      </p>
+      <h3>{t("ads.draftTitle", { month: monthLabel(draft.month) })}</h3>
+      <p className="adMeta">{t("ads.draftBody", { fee: feeUsdc })}</p>
       <div className="adPhotoGrid">
         {draft.photos.map((photo) => (
           <figure key={photo.id} className="adPhotoCard">
@@ -33,7 +33,7 @@ export default function AdSubmissionDraft({
       </div>
       <div className="adActions">
         <Button onClick={onDelete} disabled={busy}>
-          Delete draft
+          {t("ads.deleteDraft")}
         </Button>
         <Button
           variant="contained"
@@ -41,7 +41,7 @@ export default function AdSubmissionDraft({
           onClick={onPay}
           disabled={busy}
         >
-          Pay {feeUsdc} USDC &amp; Submit
+          {t("ads.payAndSubmit", { fee: feeUsdc })}
         </Button>
       </div>
     </section>

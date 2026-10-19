@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "../../i18n";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import "./List.scss";
 import Card from "../Card/Card";
@@ -29,6 +30,7 @@ const List = ({
   maxPrice,
   sort,
 }: ListProps) => {
+  const { t } = useTranslation();
   const pageSize = 24;
   const productParams = {
     ...(tenantSlug && { tenantSlug }),
@@ -74,15 +76,15 @@ const List = ({
       aria-busy={updating}
     >
       {error ? (
-        <ErrorState compact message="Please try again in a moment.">
+        <ErrorState compact message={t("list.tryAgainLater")}>
           <button type="button" onClick={() => productsQuery.refetch()}>
-            Try again
+            {t("list.tryAgain")}
           </button>
         </ErrorState>
       ) : loading ? (
         Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
       ) : data?.length === 0 ? (
-        <p>No products match those filters.</p>
+        <p>{t("list.noMatch")}</p>
       ) : (
         <>
           {data?.map((item, index) => (

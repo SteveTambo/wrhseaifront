@@ -1,4 +1,5 @@
 import { screeningLabel } from "./cinema";
+import i18n from "../i18n";
 import type { CinemaDetails } from "./cinema";
 import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
@@ -284,7 +285,7 @@ export async function buildTicketsPdf(
     });
     doc.setFontSize(6.5);
     doc.text(
-      "Valid for one admission. Scannable at the door.",
+      i18n.t("ui.orderTicketsPdf.validForOneAdmissionScannable"),
       W / 2,
       qrTop + qrSize + 18,
       {

@@ -1,4 +1,5 @@
 import { connectEvmWallet, checkEvmFunds } from "../../lib/evmWallet";
+import i18n from "../../i18n";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { totalAmount } from "../../lib/orderTotals";
 import { getActiveProvider } from "../../walletProviders";
@@ -44,9 +45,10 @@ export default function useCartActions(options: CartActionsOptions) {
     const target = options.chains.find(
       (chain: { chain: string }) => chain.chain === options.paymentChain,
     );
-    if (!target) throw new Error("Choose a payment network first.");
+    if (!target)
+      throw new Error(i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"));
     if (!options.walletAddress)
-      throw new Error("Please connect your wallet first.");
+      throw new Error(i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"));
     const total =
       options.paymentFlow.checkoutQuote?.total ?? totalAmount(options.products);
     await checkEvmFunds(
@@ -59,12 +61,14 @@ export default function useCartActions(options: CartActionsOptions) {
   const handleNext = async () => {
     if (!options.availablePaymentMethods.length) {
       options.paymentFlow.showError(
-        "These products do not share an accepted payment currency. Remove one product before checkout.",
+        i18n.t("ui.useCartActions.theseProductsDoNotShare"),
       );
       return;
     }
     if (options.paymentMode !== "scan" && !options.walletAddress) {
-      options.paymentFlow.showError("Please connect your wallet first.");
+      options.paymentFlow.showError(
+        i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
+      );
       return;
     }
     if (options.isEvm && !readEvmAttempt()) {
@@ -74,7 +78,7 @@ export default function useCartActions(options: CartActionsOptions) {
         options.paymentFlow.showError(
           error instanceof Error
             ? error.message
-            : "Could not check wallet funds.",
+            : i18n.t("ui.useCartActions.couldNotCheckWalletFunds"),
         );
         return;
       }
@@ -88,7 +92,7 @@ export default function useCartActions(options: CartActionsOptions) {
   const handlePayment = async () => {
     if (!options.isEvm && readEvmAttempt()) {
       options.solanaPaymentFlow.showError(
-        "Resolve your previous EVM payment before starting another payment.",
+        i18n.t("ui.useCartActions.resolveYourPreviousEvmPayment"),
       );
       return;
     }
@@ -102,14 +106,17 @@ export default function useCartActions(options: CartActionsOptions) {
         const target = options.chains.find(
           (chain: { chain: string }) => chain.chain === options.paymentChain,
         );
-        if (!target) throw new Error("Choose a payment network first.");
+        if (!target)
+          throw new Error(
+            i18n.t("ui.useCartActions.chooseAPaymentNetworkFirst"),
+          );
         await connectEvmWallet(target);
         await evmFundsCheck();
       } catch (error) {
         options.paymentFlow.showError(
           error instanceof Error
             ? error.message
-            : "Could not check wallet funds.",
+            : i18n.t("ui.useCartActions.couldNotCheckWalletFunds"),
         );
         return;
       }
@@ -158,7 +165,10 @@ export default function useCartActions(options: CartActionsOptions) {
       !options.evmAvailable &&
       (!getActiveProvider() || !options.walletAddress)
     ) {
-      showToast("Please connect your wallet first.", "error");
+      showToast(
+        i18n.t("ui.useCartActions.pleaseConnectYourWalletFirst"),
+        "error",
+      );
       return;
     }
     options.setOpen(true);

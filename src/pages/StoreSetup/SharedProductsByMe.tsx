@@ -1,4 +1,6 @@
 import type { ProductItem, ProductTab } from "./productListTypes";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { ProductsTable } from "./ProductsListViews";
 import SharedProductCard, { type SharedRecipient } from "./SharedProductCard";
 
@@ -22,6 +24,7 @@ export function SharedProductsByMe({
   unsharingKeys,
   handleUnshare,
 }: SharedProductsByMeProps) {
+  const { t } = useTranslation();
   if (items.length === 0) {
     return (
       <ProductsTable
@@ -82,8 +85,8 @@ export function SharedProductsByMe({
           </svg>
         </span>
         <div>
-          <strong>Shared access</strong>
-          <span>Each product is shown once with everyone who can scan it.</span>
+          <strong>{t("merchant.sharedProductsByMe.sharedAccess")}</strong>
+          <span>{t("merchant.sharedProductsByMe.eachProductIsShownOnce")}</span>
         </div>
       </div>
       <div className="storeSetupSharedProductGrid">

@@ -12,9 +12,22 @@ import {
 } from "@mui/material";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import type { useTranslation } from "../../i18n";
+import { useTranslation } from "../../i18n";
 
-type Translate = ReturnType<typeof useTranslation>["t"];
+function LoginBrandPanel() {
+  const { t } = useTranslation();
+  return (
+    <Box className="loginBrandPanel">
+      <Typography className="loginBrandWordmark">WRHSE</Typography>
+      <Typography className="loginBrandTagline">
+        {t("auth.brandTagline")}
+      </Typography>
+      <Typography className="loginBrandFootnote">
+        {t("auth.poweredBy")}
+      </Typography>
+    </Box>
+  );
+}
 
 export function LoginOtpStep({
   code,
@@ -37,30 +50,21 @@ export function LoginOtpStep({
   onResend: () => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Box className="loginPage">
-      <Box className="loginBrandPanel">
-        <Typography className="loginBrandWordmark">WRHSE</Typography>
-        <Typography className="loginBrandTagline">
-          A global Web3 retail business platform built on Solana. Merchants sell
-          ahead, buyers pay directly, and payments settle instantly in
-          stablecoins.
-        </Typography>
-        <Typography className="loginBrandFootnote">
-          Powered by IVANA Engine
-        </Typography>
-      </Box>
+      <LoginBrandPanel />
       <Box className="loginFormPanel">
         <Box className="authCard">
           <Typography variant="h5" gutterBottom>
-            Enter your code
+            {t("auth.enterCode")}
           </Typography>
           <Typography variant="body2" color="text.secondary" gutterBottom>
-            We sent a 6-digit code to the email on that account.
+            {t("auth.codeSent")}
           </Typography>
           {resent && (
             <Alert severity="success" sx={{ my: 2 }}>
-              A new code is on its way.
+              {t("auth.newCode")}
             </Alert>
           )}
           {codeError && (
@@ -73,7 +77,7 @@ export function LoginOtpStep({
               fullWidth
               margin="normal"
               className="authCodeInput"
-              label="6-digit code"
+              label={t("auth.codeLabel")}
               name="code"
               value={code}
               onChange={(event) =>
@@ -93,18 +97,18 @@ export function LoginOtpStep({
               sx={{ mt: 2 }}
               disabled={verifying || resending || code.length !== 6}
             >
-              {verifying ? <CircularProgress size={22} /> : "Verify"}
+              {verifying ? <CircularProgress size={22} /> : t("auth.verify")}
             </Button>
           </form>
           <Typography variant="body2" sx={{ mt: 2 }}>
-            Didn&apos;t get a code?{" "}
+            {t("auth.noCode")}{" "}
             <button
               type="button"
               className="authTextButton"
               onClick={onResend}
               disabled={resending || verifying}
             >
-              Resend code
+              {t("auth.resend")}
             </button>
           </Typography>
           <Typography variant="body2" sx={{ mt: 1 }}>
@@ -115,7 +119,7 @@ export function LoginOtpStep({
                 onBack();
               }}
             >
-              Back to log in
+              {t("auth.backToLogin")}
             </Link>
           </Typography>
         </Box>
@@ -125,7 +129,6 @@ export function LoginOtpStep({
 }
 
 export function LoginCredentialsForm({
-  t,
   form,
   error,
   loading,
@@ -135,7 +138,6 @@ export function LoginCredentialsForm({
   onTogglePassword,
   onSubmit,
 }: {
-  t: Translate;
   form: { identifier: string; password: string };
   error: string | null;
   loading: boolean;
@@ -145,19 +147,10 @@ export function LoginCredentialsForm({
   onTogglePassword: () => void;
   onSubmit: (event: FormEvent) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Box className="loginPage">
-      <Box className="loginBrandPanel">
-        <Typography className="loginBrandWordmark">WRHSE</Typography>
-        <Typography className="loginBrandTagline">
-          A global Web3 retail business platform built on Solana. Merchants sell
-          ahead, buyers pay directly, and payments settle instantly in
-          stablecoins.
-        </Typography>
-        <Typography className="loginBrandFootnote">
-          Powered by IVANA Engine
-        </Typography>
-      </Box>
+      <LoginBrandPanel />
       <Box className="loginFormPanel">
         <Box className="authCard">
           <Typography variant="h5" className="authPageTitle" gutterBottom>

@@ -1,4 +1,6 @@
 import { formatUsdc } from "../../lib/money";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 
 // Scan result colours, shared with TicketsList: green collected, amber
 // already handed over (check it), red not our order.
@@ -22,8 +24,10 @@ const itemsSummaryOf = (items) =>
   (Array.isArray(items) ? items : [])
     .map((it) =>
       it?.type === "donation"
-        ? `Donation of $${formatUsdc(it.amountUsdc)}`
-        : `${it.quantity}× ${it.title || `#${it.productId}`}${it.size ? ` (Size ${it.size})` : ""}`,
+        ? i18n.t("merchantMsg.donationOf", {
+            amount: formatUsdc(it.amountUsdc),
+          })
+        : `${it.quantity}× ${it.title || `#${it.productId}`}${it.size ? i18n.t("merchantMsg.sizeSuffix", { size: it.size }) : ""}`,
     )
     .join(", ");
 
@@ -32,9 +36,12 @@ const itemsSummaryOf = (items) =>
 /** @param {any} o */
 const oversoldSummaryOf = (o) =>
   (Array.isArray(o.oversoldItems) ? o.oversoldItems : [])
-    .map(
-      (/** @type {any} */ line) =>
-        `Paid for ${line.ordered}× ${line.title || `#${line.productId}`}, ${line.available} left`,
+    .map((/** @type {any} */ line) =>
+      i18n.t("merchantMsg.paidFor", {
+        ordered: line.ordered,
+        title: line.title || `#${line.productId}`,
+        available: line.available,
+      }),
     )
     .join("; ");
 

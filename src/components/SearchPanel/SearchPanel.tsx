@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "../../i18n";
 import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const previousLocationKeyRef = useRef(location.key);
@@ -62,7 +64,7 @@ const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Search products"
+        aria-label={t("search.panelLabel")}
       >
         <div className="searchPanelInner">
           <div className="searchPanelHeader">
@@ -73,7 +75,7 @@ const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
               type="button"
               className="searchPanelClose"
               onClick={onClose}
-              aria-label="Close search"
+              aria-label={t("search.close")}
             >
               <CloseIcon />
             </button>
@@ -88,8 +90,8 @@ const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
               ref={inputRef}
               type="search"
               className="searchPanelInput"
-              placeholder="Search products, brands, drops…"
-              aria-label="Search products"
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.panelLabel")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               maxLength={100}
@@ -104,19 +106,19 @@ const SearchPanel = ({ open, onClose, areas = [] }: Props) => {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label={t("search.clear")}
               >
                 <CloseIcon />
               </button>
             ) : (
               <kbd className="searchPanelKbd" aria-hidden="true">
-                Esc
+                {t("search.escape")}
               </kbd>
             )}
             <button
               type="submit"
               className="searchPanelSubmit"
-              aria-label="Search"
+              aria-label={t("search.submit")}
             >
               <ArrowForwardIcon />
             </button>

@@ -1,4 +1,6 @@
 import { PUBLICATION_FEE_USDC } from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { reviewStateOf } from "./StoreReviewStatus";
 import { formatFeeDate, RENEWAL_WINDOW_MS } from "./storeProfileHelpers";
 import type { StoreProfile } from "../../api/storeProfileApi";
@@ -65,17 +67,21 @@ export default function useStoreProfilePresentation({
   const reapplyingAfterRejection = form.isPublic && reviewState === "rejected";
   const visibilityHint = form.isPublic
     ? reapplyingAfterRejection
-      ? "Your store was not approved. Saving changes will submit a new paid review application."
+      ? i18n.t("merchantMsg.notApproved")
       : relistsLapsed
-        ? `Saving takes the ${PUBLICATION_FEE_USDC} USDC annual fee and puts your store back on the marketplace. It doesn't need a new review.`
+        ? i18n.t("merchantMsg.relist", { fee: PUBLICATION_FEE_USDC })
         : startsReview
           ? yearStillPaid
-            ? `Switching to public sends your store for review. Your listing is already paid until ${formatFeeDate(paidUntil)}, so there's no fee. It stays unlisted until it's approved.`
-            : `Switching to public sends your store for review and takes the ${PUBLICATION_FEE_USDC} USDC annual fee. It stays unlisted until it's approved.`
+            ? i18n.t("merchantMsg.switchPaid", {
+                date: formatFeeDate(paidUntil),
+              })
+            : i18n.t("merchantMsg.switchFee", { fee: PUBLICATION_FEE_USDC })
           : paidUntil
-            ? `Public stores are reviewed before they're listed in the marketplace. Your listing is paid until ${formatFeeDate(paidUntil)}.`
-            : "Public stores are reviewed before they're listed in the marketplace."
-    : "Private stores aren't listed anywhere, so they don't need review.";
+            ? i18n.t("merchantMsg.publicPaid", {
+                date: formatFeeDate(paidUntil),
+              })
+            : i18n.t("merchantMsg.publicReviewed")
+    : i18n.t("merchantMsg.privateNoReview");
 
   return {
     reviewState,

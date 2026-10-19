@@ -1,4 +1,6 @@
 import type { AppDispatch } from "../../redux/store";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { changePassword, updateAccount } from "../../api/accountApi";
 import { refreshCredentials } from "../../redux/authSlice";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
@@ -31,7 +33,7 @@ export default function useProfileAccountActions({
 }: UseProfileAccountActionsOptions) {
   const [runProfileUpdate, profileAction] = useAsyncAction(
     async ({ username }: { username: string }) => {
-      if (!currentUser) throw new Error("Your account session has expired.");
+      if (!currentUser) throw new Error(i18n.t("profileMsg.sessionExpired"));
       const updated = await updateAccount({ username });
       dispatch(
         refreshCredentials({
@@ -39,24 +41,24 @@ export default function useProfileAccountActions({
           expectedUserId: currentUser.id,
         }),
       );
-      return "Profile updated.";
+      return i18n.t("profileMsg.profileUpdated");
     },
-    { fallback: "Could not update your profile. Please try again." },
+    { fallback: i18n.t("profileMsg.profileFailed") },
   );
 
   const [runPasswordChange, passwordAction] = useAsyncAction(
     async (form: PasswordForm) => {
       if (form.password !== form.passwordConfirmation) {
-        throw new Error("New password and confirmation don't match.");
+        throw new Error(i18n.t("profileMsg.passwordMismatch"));
       }
       await changePassword({
         currentPassword: form.currentPassword,
         password: form.password,
       });
       resetPasswordForm();
-      return "Password updated. You've been signed out on your other devices.";
+      return i18n.t("profileMsg.passwordUpdated");
     },
-    { fallback: "Could not change your password. Please try again." },
+    { fallback: i18n.t("profileMsg.passwordFailed") },
   );
 
   return {

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type Dispatch } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Area } from "../../api/marketplaceApi";
 import type { MerchantProduct } from "../../api/storeCatalogSchemas";
@@ -73,7 +75,9 @@ export default function useStoreProfileDataState(
 
   useEffect(() => {
     if (profileDataQuery.isError) {
-      setError("Could not load your store profile.");
+      setError(
+        i18n.t("merchant.useStoreProfileDataState.couldNotLoadYourStore"),
+      );
       setLoading(false);
       return;
     }

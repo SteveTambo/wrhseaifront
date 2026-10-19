@@ -1,4 +1,6 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { formatHbx } from "../../lib/money";
 
 /** @param {{children: React.ReactNode, className?: string, label?: string}} props */
@@ -41,6 +43,7 @@ function TagGlyph({ className = "" }) {
 
 /** @param {{rate: number}} props */
 function CurrencyGraphic({ rate }) {
+  const { t } = useTranslation();
   const rateLabel =
     rate > 0 ? `1 USDC = ${formatHbx(rate)} HBX` : "Rate set at checkout";
 
@@ -56,7 +59,7 @@ function CurrencyGraphic({ rate }) {
       </div>
       <div className="wiwCurrencyExchange" aria-hidden="true">
         <span className="wiwCurrencyLine" />
-        <strong>&harr;</strong>
+        <strong>{t("pagesText.discoveryGraphics.harr")}</strong>
         <span className="wiwCurrencyLine" />
       </div>
       <div className="wiwCurrencyOrbit wiwCurrencyOrbit--usdc">
@@ -79,36 +82,36 @@ function CurrencyGraphic({ rate }) {
 // Names the kinds of sellers WRHSE is for, not just clothing brands.
 const DISCOVERY = [
   {
-    title: "Fashion houses and labels",
-    body: "A full collection or a handful of pieces. Set up a storefront, list what you're selling, and keep the margin a reseller would have taken.",
+    title: i18n.t("pagesText.discoveryGraphics.fashionHousesAndLabels"),
+    body: i18n.t("pagesText.discoveryGraphics.aFullCollectionOrA"),
   },
   {
-    title: "Tailors and workshops",
-    body: "Made to order work and commissions belong here too. List what you offer, take the payment up front, and talk to the customer directly about the rest.",
+    title: i18n.t("pagesText.discoveryGraphics.tailorsAndWorkshops"),
+    body: i18n.t("pagesText.discoveryGraphics.madeToOrderWorkAnd"),
   },
   {
-    title: "Artists and creatives",
-    body: "Prints, one of a kind pieces, editions, merch. Whether you're selling a run of a hundred or a single original, it works the same way.",
+    title: i18n.t("pagesText.discoveryGraphics.artistsAndCreatives"),
+    body: i18n.t("pagesText.discoveryGraphics.printsOneOfAKind"),
   },
   {
-    title: "Events and ticketing",
-    body: "Event companies and promoters sell tickets through the Events area, including gigs, listening parties and pop ups, with early bird, advance and sold out stages on each listing.",
+    title: i18n.t("pagesText.discoveryGraphics.eventsAndTicketing"),
+    body: i18n.t("pagesText.discoveryGraphics.eventCompaniesAndPromotersSell"),
   },
 ];
 
 // Answers what buyers ask when they see "Open in Phantom" on a phone.
 const WALLET_HANDOFF = [
   {
-    title: "The wallet app, not an extension",
-    body: "You need Phantom or Solflare installed on your phone: the link opens the wallet's own app, and without it there is nothing to open. What a phone doesn't have is the browser extension, and nothing injects a wallet into Safari or Chrome. WRHSE cannot detect a wallet even when the app is sitting right there. That is why the connect sheet offers to open WRHSE inside the wallet rather than showing it as already connected.",
+    title: i18n.t("pagesText.discoveryGraphics.theWalletAppNotAn"),
+    body: i18n.t("pagesText.discoveryGraphics.youNeedPhantomOrSolflare"),
   },
   {
-    title: "A hand-off, not a redirect",
-    body: "The link carries the page you're standing on into the wallet's own browser, where WRHSE loads normally and the wallet is right there. There's no trip back out to finish in the browser you started in. That is the part that usually breaks, because on iOS an installed WRHSE and Safari don't share a session.",
+    title: i18n.t("pagesText.discoveryGraphics.aHandOffNotA"),
+    body: i18n.t("pagesText.discoveryGraphics.theLinkCarriesThePage"),
   },
   {
-    title: "You finish inside the wallet",
-    body: "Your cart, delivery details and total come with you. Connect, approve the transfer, and the order confirms on the same screen. The receipt and its Solscan link are waiting for you exactly as they would be on a laptop.",
+    title: i18n.t("pagesText.discoveryGraphics.youFinishInsideTheWallet"),
+    body: i18n.t("pagesText.discoveryGraphics.yourCartDeliveryDetailsAnd"),
   },
 ];
 

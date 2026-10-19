@@ -1,4 +1,5 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import i18n from "../../i18n";
 import type { AxiosError } from "axios";
 import { createSolanaConnection } from "../../lib/solanaConnection";
 import { isIntentUnpaid } from "../../lib/intentUnpaid";
@@ -54,7 +55,7 @@ export function createIntentPaymentAction(dependencies: Dependencies) {
     setError(null);
     if (!(await checkBeforePaying())) return false;
     if (!intentId || !walletAddress) {
-      setError("Please connect your wallet first.");
+      setError(i18n.t("ui.intentPaymentAction.pleaseConnectYourWalletFirst"));
       return false;
     }
 
@@ -109,16 +110,19 @@ export function createIntentPaymentAction(dependencies: Dependencies) {
           builtTransactionRef.current = null;
         },
         onRetry: () => {
-          showToast("That approval took a little long. Retrying…", "info");
+          showToast(
+            i18n.t("ui.intentPaymentAction.thatApprovalTookALittle"),
+            "info",
+          );
         },
       });
       const { signature } = confirmation;
       if (!verification.data.success) {
         setError(
           confirmationUnknown
-            ? "Your payment may have been sent and is still being checked. Please do not pay again yet."
+            ? i18n.t("ui.intentPaymentAction.yourPaymentMayHaveBeen")
             : verification.data.message ||
-                "Payment could not be verified. Please try again.",
+                i18n.t("ui.intentPaymentAction.paymentCouldNotBeVerified"),
         );
         return false;
       }
@@ -137,13 +141,9 @@ export function createIntentPaymentAction(dependencies: Dependencies) {
       ) {
         builtTransactionRef.current = null;
         setStaleIntent(intentId);
-        setError(
-          "That payment attempt can't be continued. Press Pay again to start a fresh one.",
-        );
+        setError(i18n.t("ui.intentPaymentAction.thatPaymentAttemptCanT"));
       } else if (confirmationUnknown) {
-        setError(
-          "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-        );
+        setError(i18n.t("ui.intentPaymentAction.yourPaymentMayHaveBeen"));
       } else {
         const walletFailure = walletPaymentFailureMessage(error);
         if (error.code === "SOLANA_TRANSACTION_FAILED") {
@@ -168,7 +168,8 @@ async function getIntentWallet(
 ) {
   try {
     const provider = await connectPaymentWallet(walletAddress);
-    if (!provider) setError("Please connect your wallet first.");
+    if (!provider)
+      setError(i18n.t("ui.intentPaymentAction.pleaseConnectYourWalletFirst"));
     return provider;
   } catch (caught) {
     setError(walletConnectionFailureMessage(caught));

@@ -1,3 +1,5 @@
+import { useTranslation } from "../../i18n";
+
 interface PaymentModeChoiceProps {
   value: "wallet" | "scan";
   onChange: (value: "wallet" | "scan") => void;
@@ -11,13 +13,14 @@ export default function PaymentModeChoice({
   name,
   disabled = false,
 }: PaymentModeChoiceProps) {
+  const { t } = useTranslation();
   const modes = [
-    ["wallet", "Connected wallet"],
-    ["scan", "Scan to pay"],
+    ["wallet", t("cart.paymentModes.connectedWallet")],
+    ["scan", t("cart.paymentModes.scanToPay")],
   ] as const;
   return (
     <fieldset className="checkoutPaymentMode" disabled={disabled}>
-      <legend>Pay using</legend>
+      <legend>{t("cart.paymentModes.legend")}</legend>
       <div className="checkoutPaymentModeOptions">
         {modes.map(([mode, label]) => (
           <label key={mode} className={value === mode ? "is-selected" : ""}>

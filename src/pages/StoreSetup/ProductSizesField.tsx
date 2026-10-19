@@ -1,4 +1,6 @@
 import type { SetProductField } from "./ProductFormFields.types";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 const FASHION_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
@@ -9,6 +11,7 @@ export default function ProductSizesField({
   sizes: string[];
   setField: SetProductField;
 }) {
+  const { t } = useTranslation();
   const selected = new Set(sizes);
   const toggleSize = (size: string, checked: boolean) => {
     const next = checked
@@ -19,7 +22,7 @@ export default function ProductSizesField({
 
   return (
     <fieldset className="item productSizesField">
-      <legend>Available sizes</legend>
+      <legend>{t("merchant.productSizesField.availableSizes")}</legend>
       <div className="productSizesField__options">
         {FASHION_SIZES.map((size) => (
           <label key={size}>
@@ -33,7 +36,9 @@ export default function ProductSizesField({
           </label>
         ))}
       </div>
-      <small>Choose the sizes available for this product.</small>
+      <small>
+        {t("merchant.productSizesField.chooseTheSizesAvailableFor")}
+      </small>
     </fieldset>
   );
 }

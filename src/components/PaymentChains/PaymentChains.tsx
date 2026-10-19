@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, Button } from "@mui/material";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
@@ -54,15 +56,14 @@ function NetworkMark({ chain }: { chain: string }) {
   );
 }
 
-const DETAIL: Record<string, string> = {
-  solana: "Default · USDC, USDT or $HBX · one approval",
-};
-const EVM_DETAIL = "USDC · Phantom buyers · one approval per share";
+const detailFor = (chain: string) =>
+  chain === "solana" ? i18n.t("chains.solana") : i18n.t("chains.evm");
 
 /** `waiting`: the page is still checking the saved key, so show placeholders. */
 export default function PaymentChains({
   waiting = false,
 }: { waiting?: boolean } = {}) {
+  const { t } = useTranslation();
   const dashboardUrl =
     import.meta.env.DEV && import.meta.env.VITE_LOCAL_EVM_WALLET === "true"
       ? "http://localhost:5174/wallets-mints"
@@ -85,20 +86,15 @@ export default function PaymentChains({
     (chain) => chain.chain !== "solana" && !(chain.ready && chain.enabled),
   );
   return (
-    <section className="paymentNetworks" aria-label="Merchant payment networks">
-      <span className="paymentNetworksEyebrow">Payment networks</span>
-      <h2 className="paymentNetworksTitle">Where buyers can pay you</h2>
-      <p className="paymentNetworksLead">
-        Solana is always on. Add one EVM address (it starts with 0x) under
-        Wallets &amp; mints in IVANA and buyers using Phantom can also pay you
-        in USDC on Base and Polygon. Your tenant key already connects it to
-        WRHSE.
-      </p>
+    <section className="paymentNetworks" aria-label={t("chains.label")}>
+      <span className="paymentNetworksEyebrow">{t("chains.eyebrow")}</span>
+      <h2 className="paymentNetworksTitle">{t("chains.title")}</h2>
+      <p className="paymentNetworksLead">{t("chains.lead")}</p>
       {error && (
         <Alert severity="info" className="paymentNetworksAlert">
-          Could not check network readiness.{" "}
+          {t("chains.checkFailed")}{" "}
           <Button onClick={load} size="small">
-            Try again
+            {t("chains.tryAgain")}
           </Button>
         </Alert>
       )}
@@ -106,7 +102,7 @@ export default function PaymentChains({
         <div
           className="paymentNetworksLoading"
           role="status"
-          aria-label="Loading payment networks"
+          aria-label={t("chains.loading")}
         >
           <div className="paymentsLoadingBar" aria-hidden="true">
             <span />
@@ -140,11 +136,13 @@ export default function PaymentChains({
                   <span className="paymentNetworkName">
                     {chain.name}
                     {testnet && (
-                      <span className="paymentNetworkTag">Test network</span>
+                      <span className="paymentNetworkTag">
+                        {t("chains.testNetwork")}
+                      </span>
                     )}
                   </span>
                   <span className="paymentNetworkDetail">
-                    {DETAIL[chain.chain] || EVM_DETAIL}
+                    {detailFor(chain.chain)}
                   </span>
                 </span>
                 <span
@@ -155,7 +153,7 @@ export default function PaymentChains({
                   ) : (
                     <ScheduleRoundedIcon fontSize="inherit" />
                   )}
-                  {ready ? "Ready" : "Needs EVM address"}
+                  {ready ? t("chains.ready") : t("chains.needsAddress")}
                 </span>
               </li>
             );
@@ -168,9 +166,7 @@ export default function PaymentChains({
         target="_blank"
         rel="noopener noreferrer"
       >
-        {needsAddress
-          ? "Add your EVM address in IVANA"
-          : "Open IVANA Wallets & mints"}
+        {needsAddress ? t("chains.addAddress") : t("chains.openWallets")}
         <OpenInNewRoundedIcon fontSize="inherit" />
       </a>
     </section>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ComponentType } from "react";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import { useTranslation } from "../../i18n";
 
 type DonateProps = {
   store: { id: string | number; name: string };
@@ -16,6 +17,7 @@ const loadDonate = () => import("./Donate");
 // button here and the one inside Donate share their markup, so nothing moves
 // when one replaces the other.
 const DonateLauncher = ({ store }: Pick<DonateProps, "store">) => {
+  const { t } = useTranslation();
   const [Donate, setDonate] = useState<ComponentType<DonateProps> | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -36,7 +38,7 @@ const DonateLauncher = ({ store }: Pick<DonateProps, "store">) => {
       onFocus={loadDonate}
       aria-busy={loading || undefined}
     >
-      <FavoriteBorderIcon fontSize="inherit" /> Donate
+      <FavoriteBorderIcon fontSize="inherit" /> {t("donate.button")}
     </button>
   );
 };

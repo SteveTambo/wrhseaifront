@@ -1,4 +1,6 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 import { useReveal } from "./Reveal";
@@ -15,13 +17,13 @@ import useDocumentMeta from "../../hooks/useDocumentMeta";
 import "./WhatIsWrhse.scss";
 
 function WhatIsWrhse() {
+  const { t } = useTranslation();
   const [chatRef, chatShown] = useReveal({ threshold: 0.3 });
   const [merchantChatRef, merchantChatShown] = useReveal({ threshold: 0.3 });
 
   useDocumentMeta({
-    title: "What is WRHSE",
-    description:
-      "WRHSE is a global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration.",
+    title: i18n.t("pagesText.whatIsWrhse.whatIsWrhse"),
+    description: i18n.t("pagesText.whatIsWrhse.wrhseIsAGlobalWeb3"),
     path: "/what-is-wrhse",
   });
 
@@ -42,14 +44,15 @@ function WhatIsWrhse() {
       {/* ------------------------------------------------------------- CTA */}
       <section className="wiwSection wiwCta">
         <Reveal as="h2" className="wiwTitle wiwTitle--cta">
-          The floor is open <span>right now.</span>
+          {t("pagesText.whatIsWrhse.theFloorIsOpen")}{" "}
+          <span>{t("pagesText.whatIsWrhse.rightNow")}</span>
         </Reveal>
         <Reveal className="wiwCtaActions" delay={120}>
           <Link to="/" className="wiwBtn wiwBtn--primary">
-            Browse the marketplace
+            {t("pagesText.whatIsWrhse.browseTheMarketplace")}
           </Link>
           <Link to="/signup" className="wiwBtn wiwBtn--ghost">
-            Create an account
+            {t("pagesText.whatIsWrhse.createAnAccount")}
           </Link>
         </Reveal>
       </section>

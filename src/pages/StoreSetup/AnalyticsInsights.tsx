@@ -1,7 +1,10 @@
 import { formatDate, money } from "./analyticsFormatting";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { AnalyticsData } from "./analyticsTypes";
 
 export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
+  const { t } = useTranslation();
   const averageOrderValue = data.summary.orders
     ? Number(data.summary.sales || 0) / Number(data.summary.orders)
     : 0;
@@ -15,26 +18,37 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
         <div className="analyticsPanel">
           <div className="analyticsPanelHeading">
             <div>
-              <span className="analyticsKicker">Basket health</span>
-              <h3>Average order value</h3>
+              <span className="analyticsKicker">
+                {t("merchant.analyticsInsights.basketHealth")}
+              </span>
+              <h3>{t("merchant.analyticsInsights.averageOrderValue")}</h3>
             </div>
-            <span className="analyticsPeriod">Selected period</span>
+            <span className="analyticsPeriod">
+              {t("merchant.analyticsInsights.selectedPeriod")}
+            </span>
           </div>
           <strong className="analyticsInsightValue">
             {money(averageOrderValue)}
           </strong>
           <div className="analyticsInsightMeta">
-            <span>{data.summary.orders || 0} paid orders</span>
+            <span>
+              {data.summary.orders || 0}{" "}
+              {t("merchant.analyticsInsights.paidOrders")}
+            </span>
           </div>
         </div>
 
         <div className="analyticsPanel">
           <div className="analyticsPanelHeading">
             <div>
-              <span className="analyticsKicker">Best sellers</span>
-              <h3>Top products</h3>
+              <span className="analyticsKicker">
+                {t("merchant.analyticsInsights.bestSellers")}
+              </span>
+              <h3>{t("merchant.analyticsInsights.topProducts")}</h3>
             </div>
-            <span className="analyticsPeriod">By sales</span>
+            <span className="analyticsPeriod">
+              {t("merchant.analyticsInsights.bySales")}
+            </span>
           </div>
           {products.length ? (
             <div className="analyticsCompactList">
@@ -51,7 +65,7 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
             </div>
           ) : (
             <p className="analyticsEmpty">
-              Top products will appear after your first sale.
+              {t("merchant.analyticsInsights.topProductsWillAppearAfter")}
             </p>
           )}
         </div>
@@ -61,10 +75,14 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
         <div className="analyticsPanel">
           <div className="analyticsPanelHeading">
             <div>
-              <span className="analyticsKicker">Community support</span>
-              <h3>Donations received</h3>
+              <span className="analyticsKicker">
+                {t("merchant.analyticsInsights.communitySupport")}
+              </span>
+              <h3>{t("merchant.analyticsInsights.donationsReceived")}</h3>
             </div>
-            <span className="analyticsPeriod">Store-wide</span>
+            <span className="analyticsPeriod">
+              {t("merchant.analyticsInsights.storeWide")}
+            </span>
           </div>
           <strong className="analyticsInsightValue">
             {money(data.donations?.amount)}
@@ -78,10 +96,14 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
         <div className="analyticsPanel">
           <div className="analyticsPanelHeading">
             <div>
-              <span className="analyticsKicker">Checkout preference</span>
-              <h3>Payment mix</h3>
+              <span className="analyticsKicker">
+                {t("merchant.analyticsInsights.checkoutPreference")}
+              </span>
+              <h3>{t("merchant.analyticsInsights.paymentMix")}</h3>
             </div>
-            <span className="analyticsPeriod">Sales only</span>
+            <span className="analyticsPeriod">
+              {t("merchant.analyticsInsights.salesOnly")}
+            </span>
           </div>
           {payments.length ? (
             <div className="analyticsCompactList">
@@ -95,7 +117,9 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
             </div>
           ) : (
             <p className="analyticsEmpty">
-              Payment preferences will appear after your first sale.
+              {t(
+                "merchant.analyticsInsights.paymentPreferencesWillAppearAfter",
+              )}
             </p>
           )}
         </div>
@@ -104,10 +128,14 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
       <div className="analyticsPanel">
         <div className="analyticsPanelHeading">
           <div>
-            <span className="analyticsKicker">Event operations</span>
-            <h3>Ticket performance</h3>
+            <span className="analyticsKicker">
+              {t("merchant.analyticsInsights.eventOperations")}
+            </span>
+            <h3>{t("merchant.analyticsInsights.ticketPerformance")}</h3>
           </div>
-          <span className="analyticsPeriod">Tickets sold in this period</span>
+          <span className="analyticsPeriod">
+            {t("merchant.analyticsInsights.ticketsSoldInThisPeriod")}
+          </span>
         </div>
         {events.length ? (
           <div className="analyticsCompactList">
@@ -119,12 +147,15 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
                 <div key={event.productId} className="analyticsEventRow">
                   <div>
                     <strong>
-                      {event.title || `Event #${event.productId}`}
+                      {event.title ||
+                        i18n.t("merchantMsg.eventNumber", {
+                          id: event.productId,
+                        })}
                     </strong>
                     <small>
                       {event.eventDate
                         ? formatDate(new Date(event.eventDate))
-                        : "Date unavailable"}
+                        : t("merchant.analyticsInsights.dateUnavailable")}
                     </small>
                   </div>
                   <div>
@@ -133,7 +164,9 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
                   </div>
                   <div>
                     <strong>{event.redeemed}</strong>
-                    <small>admitted · {admittedRate}%</small>
+                    <small>
+                      {t("merchant.analyticsInsights.admitted")} {admittedRate}%
+                    </small>
                   </div>
                   <div>
                     <strong>{event.valid}</strong>
@@ -145,7 +178,7 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
           </div>
         ) : (
           <p className="analyticsEmpty">
-            Ticket performance will appear after tickets are sold.
+            {t("merchant.analyticsInsights.ticketPerformanceWillAppearAfter")}
           </p>
         )}
       </div>

@@ -175,7 +175,7 @@ export default function DesktopNavLinks({
           aria-label={t("nav.storeInformation")}
         >
           <span className="navInfoLabel">{t("nav.storeInformation")}</span>
-          <span className="navInfoLabelShort">Info</span>
+          <span className="navInfoLabelShort">{t("nav.info")}</span>
         </button>
         {infoMenuOpen && (
           <div className="areasMenu">
@@ -189,7 +189,7 @@ export default function DesktopNavLinks({
       </div>
       <div className="item navContactItem">
         <Link className="link" to="/contact" viewTransition>
-          Contact
+          {t("nav.contact")}
         </Link>
       </div>
     </div>

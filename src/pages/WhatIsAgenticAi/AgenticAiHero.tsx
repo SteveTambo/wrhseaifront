@@ -1,23 +1,40 @@
 import { Link } from "react-router-dom";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import Reveal from "../WhatIsWrhse/Reveal";
 
 const CONNECTION_NODES = [
-  { number: "01", label: "Your agent", detail: "Codex · Claude Code" },
-  { number: "02", label: "WRHSE MCP", detail: "HTTPS · scoped key" },
-  { number: "03", label: "Your store", detail: "Your tenant · your data" },
+  {
+    number: "01",
+    label: i18n.t("pagesText.agenticAiHero.yourAgent"),
+    detail: i18n.t("pagesText.agenticAiHero.codexClaudeCode"),
+  },
+  {
+    number: "02",
+    label: i18n.t("pagesText.agenticAiHero.wrhseMcp"),
+    detail: i18n.t("pagesText.agenticAiHero.httpsScopedKey"),
+  },
+  {
+    number: "03",
+    label: i18n.t("pagesText.agenticAiHero.yourStore"),
+    detail: i18n.t("pagesText.agenticAiHero.yourTenantYourData"),
+  },
 ];
 
 function AgentConnectionGraphic() {
+  const { t } = useTranslation();
   return (
     <div
       className="waiConnection"
       role="img"
-      aria-label="An AI agent connects securely through the WRHSE MCP server to merchant tools and public storefront information."
+      aria-label={t("pagesText.agenticAiHero.anAiAgentConnectsSecurely")}
     >
       <div className="waiConnectionHeader">
         <span className="waiConnectionSignal" />
-        <span>WRHSE MCP CONNECTION</span>
-        <span className="waiConnectionProtocol">STREAMABLE HTTP</span>
+        <span>{t("pagesText.agenticAiHero.wrhseMcpConnection")}</span>
+        <span className="waiConnectionProtocol">
+          {t("pagesText.agenticAiHero.streamableHttp")}
+        </span>
       </div>
       <div className="waiConnectionNodes">
         {CONNECTION_NODES.map((node, index) => (
@@ -38,15 +55,16 @@ function AgentConnectionGraphic() {
         ))}
       </div>
       <div className="waiConnectionFooter">
-        <span>Authenticated</span>
-        <span>Permission checked per action</span>
-        <span>Tenant-isolated</span>
+        <span>{t("pagesText.agenticAiHero.authenticated")}</span>
+        <span>{t("pagesText.agenticAiHero.permissionCheckedPerAction")}</span>
+        <span>{t("pagesText.agenticAiHero.tenantIsolated")}</span>
       </div>
     </div>
   );
 }
 
 export default function AgenticAiHero() {
+  const { t } = useTranslation();
   return (
     <section className="waiHero" aria-labelledby="wai-page-title">
       <div className="waiHeroCopy">
@@ -54,31 +72,25 @@ export default function AgenticAiHero() {
           <span className="waiEyebrowMark" aria-hidden="true">
             ✳
           </span>
-          <span>Agentic AI Integration</span>
+          <span>{t("pagesText.agenticAiHero.agenticAiIntegration")}</span>
         </Reveal>
         <h1 className="wiwHeroTitle" id="wai-page-title">
           <Reveal as="span" className="wiwLine" delay={80}>
-            Connect an agent
+            {t("pagesText.agenticAiHero.connectAnAgent")}
           </Reveal>
           <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
-            to your WRHSE store.
+            {t("pagesText.agenticAiHero.toYourWrhseStore")}
           </Reveal>
         </h1>
         <Reveal className="wiwHeroLead" delay={280}>
-          <p>
-            WRHSE lets a merchant connect an MCP-compatible AI agent, such as
-            Codex or Claude Code, to their merchant tools. The agent can read
-            your private store data, browse approved public storefronts, prepare
-            and edit listings, and publish drafts only when you grant that
-            separate permission.
-          </p>
+          <p>{t("pagesText.agenticAiHero.wrhseLetsAMerchantConnect")}</p>
         </Reveal>
         <Reveal className="wiwHeroActions" delay={360}>
           <Link to="/account/store/agents" className="wiwBtn wiwBtn--primary">
-            Set up an integration
+            {t("pagesText.agenticAiHero.setUpAnIntegration")}
           </Link>
           <a href="#how-it-works" className="wiwBtn wiwBtn--ghost">
-            See how it works
+            {t("pagesText.agenticAiHero.seeHowItWorks")}
           </a>
         </Reveal>
       </div>

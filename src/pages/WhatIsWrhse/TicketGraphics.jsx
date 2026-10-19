@@ -1,4 +1,6 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 const QR_MODULES = 25;
 const QR_FINDER = 7;
@@ -47,24 +49,24 @@ function QrFinder({ x, y }) {
 // palettes as the printed PDF in lib/orderPdf.js).
 const TICKET_VARIANTS = {
   event: {
-    label: "EVENT · ADMIT ONE",
+    label: i18n.t("pagesText.ticketGraphics.eventAdmitOne"),
     accent: "var(--color-primary)",
     light: "var(--color-profile-tone-69)",
     deep: "var(--color-profile-tone-70)",
     band: "#0a0a0a",
     aria: "An example WRHSE admission ticket: a black EVENT ADMIT ONE header with a red rule above the event name, the ticket holder, a QR code in a red frame, and the ticket code printed underneath.",
-    title: "Habix WRHSE Giveaway",
+    title: i18n.t("pagesText.ticketGraphics.habixWrhseGiveaway"),
     lines: ["Ticket 1 of 1", "MIRVKI FOREVER", "9/6/2026, 1:37 PM"],
   },
   cinema: {
-    label: "CINEMA · ADMIT ONE",
+    label: i18n.t("pagesText.ticketGraphics.cinemaAdmitOne"),
     accent: "var(--color-cinema-purple)",
     light: "var(--color-cinema-violet)",
     deep: "var(--color-cinema-deep)",
     band: "var(--color-cinema-black)",
     plate: "var(--color-cinema-tint)",
     aria: "An example WRHSE cinema ticket: a black CINEMA ADMIT ONE header with a purple rule above the film name, a plate with the screen, time and venue, a QR code in a purple frame, and the ticket code printed underneath.",
-    title: "Midnight Reel",
+    title: i18n.t("pagesText.ticketGraphics.midnightReel"),
     lines: [
       "Sat 8:30 PM · Africa/Nairobi",
       "Screen 2 · Kenyatta Avenue",
@@ -75,6 +77,7 @@ const TICKET_VARIANTS = {
 
 /** @param {{variant?: "event" | "cinema"}} props */
 function TicketGraphic({ variant = "event" }) {
+  const { t } = useTranslation();
   const v = TICKET_VARIANTS[variant];
   const plate = "plate" in v ? v.plate : undefined;
   return (
@@ -176,10 +179,10 @@ function TicketGraphic({ variant = "event" }) {
         textAnchor="middle"
         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
       >
-        _n3bI_nuYXeuBn9NJxmcXg
+        {t("pagesText.ticketGraphics.n3biNuyxeubn9njxmcxg")}
       </text>
       <text x="150" y="376" fill="#9a9a9a" fontSize="8.5" textAnchor="middle">
-        Order 527610ab-65f9-4143-82e0-8c1c514ab8f8
+        {t("pagesText.ticketGraphics.order527610ab65f9414382e0")}
       </text>
 
       <line
@@ -191,7 +194,7 @@ function TicketGraphic({ variant = "event" }) {
         strokeDasharray="3 3"
       />
       <text x="150" y="408" fill="#9a9a9a" fontSize="9" textAnchor="middle">
-        Valid for one admission. Scannable at the door.
+        {t("pagesText.ticketGraphics.validForOneAdmissionScannable")}
       </text>
     </svg>
   );

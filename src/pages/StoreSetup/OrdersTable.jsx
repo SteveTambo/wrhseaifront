@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { buildPaymentExplorerUrl } from "../../lib/paymentExplorer";
 import { formatUsdc } from "../../lib/money";
 import {
@@ -10,10 +12,14 @@ import {
 /** @typedef {any} MerchantOrder */
 /** @param {{order: MerchantOrder, teamAccess: boolean, onResolve: (order: MerchantOrder, resolution: "FULFILLED" | "REFUNDED") => void}} props */
 function OrderRow(props) {
+  const { t } = useTranslation();
   const { order, teamAccess, onResolve } = props;
   return (
     <tr key={order.id}>
-      <td className="storeSetupOrderCol" data-label="Order">
+      <td
+        className="storeSetupOrderCol"
+        data-label={t("merchant.ordersTable.order")}
+      >
         <div className="storeSetupOrderId">{order.externalOrderId}</div>
         <div className="storeSetupOrderMeta">
           {new Date(order.createdAt).toLocaleString()}
@@ -27,10 +33,10 @@ function OrderRow(props) {
           >
             <strong>
               {!order.oversoldResolvedAt
-                ? "Oversold"
+                ? t("merchant.ordersTable.oversold")
                 : order.oversoldResolution === "REFUNDED"
-                  ? "Oversold · refunded"
-                  : "Oversold · fulfilled"}
+                  ? t("merchant.ordersTable.oversoldRefunded")
+                  : t("merchant.ordersTable.oversoldFulfilled")}
             </strong>
             <span>{oversoldSummaryOf(order)}</span>
             {order.oversoldNote && (
@@ -44,13 +50,13 @@ function OrderRow(props) {
                   type="button"
                   onClick={() => onResolve(order, "FULFILLED")}
                 >
-                  Fulfilled
+                  {t("merchant.ordersTable.fulfilled")}
                 </button>
                 <button
                   type="button"
                   onClick={() => onResolve(order, "REFUNDED")}
                 >
-                  Refunded
+                  {t("merchant.ordersTable.refunded")}
                 </button>
               </div>
             )}
@@ -74,8 +80,11 @@ function OrderRow(props) {
           </div>
         )}
       </td>
-      <td className="storeSetupTitleCol" data-label="Customer">
-        <div>{order.customerName || "Not provided"}</div>
+      <td
+        className="storeSetupTitleCol"
+        data-label={t("merchant.ordersTable.customer")}
+      >
+        <div>{order.customerName || t("merchant.ordersTable.notProvided")}</div>
         {order.customerEmail && (
           <div className="storeSetupOrderMeta">{order.customerEmail}</div>
         )}
@@ -84,7 +93,10 @@ function OrderRow(props) {
           <div className="storeSetupOrderMeta">{deliveryAddressOf(order)}</div>
         )}
       </td>
-      <td className="storeSetupPriceCol" data-label="Total">
+      <td
+        className="storeSetupPriceCol"
+        data-label={t("merchant.ordersTable.total")}
+      >
         {order.totalAmount != null
           ? `$${formatUsdc(order.totalAmount)}`
           : "N/A"}
@@ -94,10 +106,10 @@ function OrderRow(props) {
           className={`storeSetupTypeBadge storeSetupStatusBadge--${order.status.toLowerCase()}`}
         >
           {order.type === "DONATION"
-            ? "Donation"
+            ? t("merchant.ordersTable.donation")
             : order.status === "DELIVERED"
-              ? "Delivered"
-              : "Placed"}
+              ? t("merchant.ordersTable.delivered")
+              : t("merchant.ordersTable.placed")}
         </span>
       </td>
     </tr>
@@ -106,15 +118,24 @@ function OrderRow(props) {
 
 /** @param {{orders: MerchantOrder[], teamAccess: boolean, onResolve: (order: MerchantOrder, resolution: "FULFILLED" | "REFUNDED") => void}} props */
 function OrdersTable(props) {
+  const { t } = useTranslation();
   const { orders, teamAccess, onResolve } = props;
   return (
     <table className="storeSetupTable storeSetupOrdersTable">
       <thead>
         <tr>
-          <th className="storeSetupOrderCol">Order</th>
-          <th className="storeSetupTitleCol">Customer</th>
-          <th className="storeSetupPriceCol">Total (USDC)</th>
-          <th className="storeSetupTypeCol">Status</th>
+          <th className="storeSetupOrderCol">
+            {t("merchant.ordersTable.order")}
+          </th>
+          <th className="storeSetupTitleCol">
+            {t("merchant.ordersTable.customer")}
+          </th>
+          <th className="storeSetupPriceCol">
+            {t("merchant.ordersTable.totalUsdc")}
+          </th>
+          <th className="storeSetupTypeCol">
+            {t("merchant.ordersTable.status")}
+          </th>
         </tr>
       </thead>
       <tbody>

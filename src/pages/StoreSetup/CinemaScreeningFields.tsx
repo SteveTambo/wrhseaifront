@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { CinemaForm } from "../../lib/cinema";
 import CinemaSeatingFields from "./CinemaSeatingFields";
 import CinemaAdvancedTimingFields from "./CinemaAdvancedTimingFields";
@@ -14,6 +16,7 @@ export default function CinemaScreeningFields({
   onChange: (value: CinemaForm) => void;
   readOnly: boolean;
 }) {
+  const { t } = useTranslation();
   const [duration, setDuration] = React.useState(() => {
     if (!value.startsAt || !value.endsAt) return "120";
     const minutes =
@@ -21,13 +24,12 @@ export default function CinemaScreeningFields({
     return minutes > 0 ? String(minutes) : "120";
   });
   return (
-    <section className="formSection" aria-label="Cinema screening">
-      <h2>Cinema screening</h2>
-      <p>
-        Add the movie, venue, start time and capacity. We’ll set a two-hour
-        duration and matching ticket and admission times automatically. You can
-        adjust them below if needed.
-      </p>
+    <section
+      className="formSection"
+      aria-label={t("merchant.cinemaScreeningFields.cinemaScreening")}
+    >
+      <h2>{t("merchant.cinemaScreeningFields.cinemaScreening")}</h2>
+      <p>{t("merchant.cinemaScreeningFields.addTheMovieVenueStart")}</p>
       <div className="formSection__grid">
         <CinemaBasicFields
           value={value}

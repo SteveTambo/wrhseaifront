@@ -2,191 +2,311 @@ import {
   merchantDocsTopic as topic,
   type MerchantDocsArea,
 } from "./MerchantDocsTypes";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 
 export const MERCHANT_DOCS_ACCOUNT: MerchantDocsArea[] = [
   {
     id: "categories",
-    label: "Categories",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.categories"),
     href: "/account/store/categories",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Organize the storefront",
-        "Categories give buyers a simple way to browse related products. Store areas determine where a category belongs in the marketplace.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t("merchantDocs.merchantDocsAccountContent.organizeTheStorefront"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.categoriesGiveBuyersASimple",
+        ),
         [
           {
-            title: "Create a category",
-            body: "Add a clear category name and choose the store area it belongs to.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.createACategory",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.addAClearCategoryName",
+            ),
           },
           {
-            title: "Add subcategories when useful",
-            body: "Use subcategories to make a large collection easier to browse, without creating duplicate or near-identical labels.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.addSubcategoriesWhenUseful",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useSubcategoriesToMakeA",
+            ),
           },
           {
-            title: "Keep assignments current",
-            body: "Review category images and area assignments as your store changes. Move or remove categories only after checking their product assignments.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.keepAssignmentsCurrent",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewCategoryImagesAndArea",
+            ),
           },
         ],
-        "A category with products assigned to it may need those products reassigned before the category can be removed.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.aCategoryWithProductsAssigned",
+        ),
       ),
     ],
   },
   {
     id: "store-profile",
-    label: "Store Profile",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.storeProfile"),
     href: "/account/store/profile",
     topics: [
       topic(
         "details",
-        "Store details",
-        "Set up your public identity",
-        "Store details control how buyers recognize your business and understand its offer.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.storeDetails"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.setUpYourPublicIdentity",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.storeDetailsControlHowBuyers",
+        ),
         [
           {
-            title: "Add store identity",
-            body: "Set the store name, description, logo, and banner. Use images you have permission to display.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.addStoreIdentity",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.setTheStoreNameDescription",
+            ),
           },
           {
-            title: "Explain your offer",
-            body: "Describe what you sell and give buyers clear expectations about delivery and communication.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.explainYourOffer",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.describeWhatYouSellAnd",
+            ),
           },
           {
-            title: "Choose visibility and save",
-            body: "Review whether the store should be private or public, then save. Public listing may require review or a publication step.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseVisibilityAndSave",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewWhetherTheStoreShould",
+            ),
           },
         ],
-        "The store link and QR code reflect the store's saved visibility state.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.theStoreLinkAndQr"),
       ),
       topic(
         "areas",
-        "Areas",
-        "Choose where the store appears",
-        "Areas connect your store and its categories to places buyers browse. Location details help communicate where your business operates.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.areas"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.chooseWhereTheStoreAppears",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.areasConnectYourStoreAnd",
+        ),
         [
           {
-            title: "Select store areas",
-            body: "Choose each marketplace area that fits the store. A store can belong to more than one area.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.selectStoreAreas",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseEachMarketplaceAreaThat",
+            ),
           },
           {
-            title: "Review category assignments",
-            body: "Make sure every category is assigned to an area that the store still uses.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewCategoryAssignments",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.makeSureEveryCategoryIs",
+            ),
           },
           {
-            title: "Save areas and location",
-            body: "Save the area changes separately from other profile edits. Enter country, region, and city together, or leave all three blank.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.saveAreasAndLocation",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.saveTheAreaChangesSeparately",
+            ),
           },
         ],
-        "An area cannot be removed while it still has categorised products; reassign those products first.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.anAreaCannotBeRemoved"),
       ),
     ],
   },
   {
     id: "team",
-    label: "My Team",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.myTeam"),
     href: "/account/profile?tab=team",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Give teammates the right workspace access",
-        "Team access lets staff handle assigned products, orders, or ticket scanning without sharing the owner's account.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.giveTeammatesTheRightWorkspace",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.teamAccessLetsStaffHandle",
+        ),
         [
           {
-            title: "Invite a teammate",
-            body: "Open My Team in your profile and invite the person who will help manage the store.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.inviteATeammate",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.openMyTeamInYour",
+            ),
           },
           {
-            title: "Assign the work",
-            body: "Give the teammate the relevant products or operational responsibilities, such as order handling or ticket scanning.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.assignTheWork",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.giveTheTeammateTheRelevant",
+            ),
           },
           {
-            title: "Review access regularly",
-            body: "Check active members and assignments when roles change. Remove access when someone no longer needs it.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewAccessRegularly",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkActiveMembersAndAssignments",
+            ),
           },
         ],
-        "Team members should use their own account; never share passwords or wallet credentials.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.teamMembersShouldUseTheir",
+        ),
       ),
     ],
   },
   {
     id: "analytics",
-    label: "Analytics",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.analytics"),
     href: "/account/store/analytics",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Understand store performance",
-        "Analytics summarizes recorded store activity so you can spot patterns and check how products are performing.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.understandStorePerformance",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.analyticsSummarizesRecordedStoreActivity",
+        ),
         [
           {
-            title: "Set a date range",
-            body: "Choose the period you want to review. Use the same range when comparing sales scopes.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.setADateRange",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseThePeriodYouWant",
+            ),
           },
           {
-            title: "Choose the sales scope",
-            body: "Switch between the available store or product views to understand where activity came from.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseTheSalesScope",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.switchBetweenTheAvailableStore",
+            ),
           },
           {
-            title: "Export when needed",
-            body: "Use Export CSV to continue analysis in a spreadsheet. Treat the report as a snapshot of the selected filters.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.exportWhenNeeded",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useExportCsvToContinue",
+            ),
           },
         ],
-        "Analytics reflects recorded data; newly completed activity may take time to appear.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.analyticsReflectsRecordedDataNewly",
+        ),
       ),
     ],
   },
   {
     id: "messages",
-    label: "Messages",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.messages"),
     href: "/account/store/messages",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Talk with buyers and merchants",
-        "The workspace inbox brings merchant conversations together so you can follow up on questions and collaborations.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.talkWithBuyersAndMerchants",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.theWorkspaceInboxBringsMerchant",
+        ),
         [
           {
-            title: "Find a conversation",
-            body: "Search or browse the conversation list, then open the thread you need.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.findAConversation",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.searchOrBrowseTheConversation",
+            ),
           },
           {
-            title: "Reply in context",
-            body: "Read the recent messages before responding so the other person has the relevant details.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.replyInContext",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.readTheRecentMessagesBefore",
+            ),
           },
           {
-            title: "Start a new message",
-            body: "Use New message to contact a merchant when the conversation is not already in your inbox.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.startANewMessage",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useNewMessageToContact",
+            ),
           },
         ],
-        "Never send payment credentials, recovery phrases, or passwords in a message.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.neverSendPaymentCredentialsRecovery",
+        ),
       ),
     ],
   },
   {
     id: "account",
-    label: "Account",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.account"),
     href: "/account/profile?tab=account",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Manage your account details",
-        "Your account profile holds the identity and sign-in details associated with your merchant workspace.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.manageYourAccountDetails",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.yourAccountProfileHoldsThe",
+        ),
         [
           {
-            title: "Review your profile",
-            body: "Open the Account tab and confirm your username and contact details are current.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewYourProfile",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.openTheAccountTabAnd",
+            ),
           },
           {
-            title: "Change a detail",
-            body: "Update the relevant field and follow any verification steps shown by the app.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.changeADetail",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.updateTheRelevantFieldAnd",
+            ),
           },
           {
-            title: "Protect access",
-            body: "Use a unique password and keep account recovery details private.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.protectAccess",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useAUniquePasswordAnd",
+            ),
           },
         ],
       ),
@@ -194,115 +314,195 @@ export const MERCHANT_DOCS_ACCOUNT: MerchantDocsArea[] = [
   },
   {
     id: "wallet",
-    label: "Wallet",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.wallet"),
     href: "/account/profile?tab=wallet",
     topics: [
       topic(
         "overview",
-        "Overview",
-        "Manage wallet connections and rewards",
-        "The Wallet area lets you review the wallet-related features available to your account, including HBX rewards.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.overview"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.manageWalletConnectionsAndRewards",
+        ),
+        i18n.t("merchantDocs.merchantDocsAccountContent.theWalletAreaLetsYou"),
         [
           {
-            title: "Open Wallet",
-            body: "Choose Wallet in your profile to view the current wallet and rewards options.",
+            title: i18n.t("merchantDocs.merchantDocsAccountContent.openWallet"),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseWalletInYourProfile",
+            ),
           },
           {
-            title: "Review each action",
-            body: "Read the displayed amount, network, and destination before you approve a wallet request.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewEachAction",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.readTheDisplayedAmountNetwork",
+            ),
           },
           {
-            title: "Keep keys private",
-            body: "Never share a seed phrase or private key with WRHSE, IVANA, a teammate, or a buyer.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.keepKeysPrivate",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.neverShareASeedPhrase",
+            ),
           },
         ],
-        "Wallet transactions are signed by your wallet. Confirm the network and transaction details in the wallet prompt.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.walletTransactionsAreSignedBy",
+        ),
       ),
     ],
   },
   {
     id: "advertising",
-    label: "Advertising",
+    label: i18n.t("merchantDocs.merchantDocsAccountContent.advertising"),
     href: "/account/profile?tab=advertising",
     topics: [
       topic(
         "add",
-        "Add submission",
-        "Submit a carousel promotion",
-        "Advertising lets merchants submit campaign photos for consideration in the homepage carousel.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.addSubmission"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.submitACarouselPromotion",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.advertisingLetsMerchantsSubmitCampaign",
+        ),
         [
           {
-            title: "Prepare a suitable image",
-            body: "Choose a sharp promotional photo that follows the requirements shown on the form.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.prepareASuitableImage",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.chooseASharpPromotionalPhoto",
+            ),
           },
           {
-            title: "Crop and submit",
-            body: "Position the image in the crop frame, review the preview, then acknowledge the requirements.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.cropAndSubmit",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.positionTheImageInThe",
+            ),
           },
           {
-            title: "Pay and finish submission",
-            body: "Review the current fee and payment details before paying. If the app offers Finish submission after a payment, use that to complete the existing submission instead of paying again.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.payAndFinishSubmission",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewTheCurrentFeeAnd",
+            ),
           },
         ],
-        "The current fee, monthly limits, and image requirements are supplied by the advertising configuration and can change.",
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.theCurrentFeeMonthlyLimits",
+        ),
       ),
       topic(
         "submitted",
-        "Submitted",
-        "Track submitted campaigns",
-        "Submitted shows campaigns that have been paid for and are waiting for review.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.submitted"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.trackSubmittedCampaigns",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.submittedShowsCampaignsThatHave",
+        ),
         [
           {
-            title: "Open Submitted",
-            body: "Check the list for the campaign and its current review status.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.openSubmitted",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkTheListForThe",
+            ),
           },
           {
-            title: "Wait for review",
-            body: "A submitted campaign is not live until it is accepted and selected for a carousel slot.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.waitForReview",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.aSubmittedCampaignIsNot",
+            ),
           },
           {
-            title: "Follow up if needed",
-            body: "Use the displayed status and any message in the submission details to decide what to do next.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.followUpIfNeeded",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useTheDisplayedStatusAnd",
+            ),
           },
         ],
       ),
       topic(
         "accepted",
-        "Accepted",
-        "Review accepted campaigns",
-        "Accepted contains campaigns approved by the review team. Approval and currently running in the carousel are different states.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.accepted"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.reviewAcceptedCampaigns",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.acceptedContainsCampaignsApprovedBy",
+        ),
         [
           {
-            title: "Check the selected image",
-            body: "A submission can contain multiple photos; the accepted list indicates which image was selected.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkTheSelectedImage",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.aSubmissionCanContainMultiple",
+            ),
           },
           {
-            title: "Check its run dates",
-            body: "Review whether it is scheduled, currently running, or has completed its slot.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkItsRunDates",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewWhetherItIsScheduled",
+            ),
           },
           {
-            title: "Plan the next campaign",
-            body: "Use the current configuration and submission history to determine when another entry is available.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.planTheNextCampaign",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.useTheCurrentConfigurationAnd",
+            ),
           },
         ],
       ),
       topic(
         "rejected",
-        "Rejected",
-        "Understand rejected campaigns",
-        "Rejected shows campaigns that did not meet the review requirements.",
+        i18n.t("merchantDocs.merchantDocsAccountContent.rejected"),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.understandRejectedCampaigns",
+        ),
+        i18n.t(
+          "merchantDocs.merchantDocsAccountContent.rejectedShowsCampaignsThatDid",
+        ),
         [
           {
-            title: "Read the review result",
-            body: "Check the rejection information for the issue to address.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.readTheReviewResult",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkTheRejectionInformationFor",
+            ),
           },
           {
-            title: "Prepare a compliant image",
-            body: "Correct the image or content before making another submission.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.prepareACompliantImage",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.correctTheImageOrContent",
+            ),
           },
           {
-            title: "Check current eligibility",
-            body: "Review the active fee and monthly submission rules before starting again.",
+            title: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.checkCurrentEligibility",
+            ),
+            body: i18n.t(
+              "merchantDocs.merchantDocsAccountContent.reviewTheActiveFeeAnd",
+            ),
           },
         ],
       ),
@@ -312,35 +512,43 @@ export const MERCHANT_DOCS_ACCOUNT: MerchantDocsArea[] = [
 
 export const MERCHANT_DOCS_AGENTS: MerchantDocsArea = {
   id: "agents",
-  label: "Agents",
+  label: i18n.t("merchantDocs.merchantDocsAccountContent.agents"),
   href: "/account/store/agents",
   topics: [
     topic(
       "codex",
-      "Codex",
-      "Connect Codex to WRHSE",
-      "Connect Codex CLI or the Codex desktop app to your merchant catalog with a WRHSE agent key.",
+      i18n.t("merchantDocs.merchantDocsAccountContent.codex"),
+      i18n.t("merchantDocs.merchantDocsAccountContent.connectCodexToWrhse"),
+      i18n.t("merchantDocs.merchantDocsAccountContent.connectCodexCliOrThe"),
       [],
     ),
     topic(
       "claude-code",
-      "Claude Code",
-      "Connect Claude Code to WRHSE",
-      "Connect Claude Code to your merchant catalog using its remote HTTP MCP support.",
+      i18n.t("merchantDocs.merchantDocsAccountContent.claudeCode"),
+      i18n.t(
+        "merchantDocs.merchantDocsAccountContent.connectClaudeCodeToWrhse",
+      ),
+      i18n.t("merchantDocs.merchantDocsAccountContent.connectClaudeCodeToYour"),
       [],
     ),
     topic(
       "github-copilot",
-      "GitHub Copilot",
-      "Connect GitHub Copilot to WRHSE",
-      "Connect GitHub Copilot Chat in VS Code to your WRHSE merchant tools with a scoped agent key.",
+      i18n.t("merchantDocs.merchantDocsAccountContent.githubCopilot"),
+      i18n.t(
+        "merchantDocs.merchantDocsAccountContent.connectGithubCopilotToWrhse",
+      ),
+      i18n.t(
+        "merchantDocs.merchantDocsAccountContent.connectGithubCopilotChatIn",
+      ),
       [],
     ),
     topic(
       "opencode",
-      "OpenCode",
-      "Connect OpenCode to WRHSE",
-      "Install OpenCode and connect its coding agent to WRHSE with a scoped merchant agent key.",
+      i18n.t("merchantDocs.merchantDocsAccountContent.opencode"),
+      i18n.t("merchantDocs.merchantDocsAccountContent.connectOpencodeToWrhse"),
+      i18n.t(
+        "merchantDocs.merchantDocsAccountContent.installOpencodeAndConnectIts",
+      ),
       [],
     ),
   ],

@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from "react";
+import { useTranslation } from "../../i18n";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import { useAssistantWidget } from "./useAssistantWidget";
@@ -7,6 +8,7 @@ import "./assistantWidget.scss";
 const AssistantPanel = lazy(() => import("./AssistantPanel"));
 
 const AssistantWidget = () => {
+  const { t } = useTranslation();
   const widget = useAssistantWidget();
   const support = widget.support;
   return (
@@ -47,10 +49,10 @@ const AssistantWidget = () => {
         onClick={() => widget.setOpen((previous) => !previous)}
         aria-label={
           widget.open
-            ? "Close assistant"
+            ? t("ui.assistantWidget.closeAssistant")
             : support.hasUnread
-              ? "Open assistant. New message from support"
-              : "Open assistant"
+              ? t("ui.assistantWidget.openAssistantNewMessageFrom")
+              : t("ui.assistantWidget.openAssistant")
         }
       >
         {widget.open ? <CloseIcon /> : <ChatBubbleOutlineOutlinedIcon />}

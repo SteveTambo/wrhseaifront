@@ -5,6 +5,7 @@ import type {
   RefObject,
   SetStateAction,
 } from "react";
+import { useTranslation } from "../../i18n";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import SendIcon from "@mui/icons-material/Send";
 import AssistantScanner from "./AssistantScanner";
@@ -40,6 +41,7 @@ export default function AssistantComposer({
   handleSend,
   handleScanned,
 }: AssistantComposerProps) {
+  const { t } = useTranslation();
   return (
     <>
       <form className="assistantInputRow" onSubmit={handleSend}>
@@ -49,7 +51,7 @@ export default function AssistantComposer({
             className="assistantScanBtn"
             onClick={() => setScannerOpen(true)}
             disabled={isSending}
-            aria-label="Scan a ticket"
+            aria-label={t("ui.assistantComposer.scanATicket")}
           >
             <QrCodeScannerIcon fontSize="small" />
           </button>
@@ -62,13 +64,17 @@ export default function AssistantComposer({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={isSending}
-          aria-label={inSupport ? "Your message" : "Your question"}
+          aria-label={
+            inSupport
+              ? t("ui.assistantComposer.yourMessage")
+              : t("ui.assistantComposer.yourQuestion")
+          }
           maxLength={inSupport ? 2000 : 500}
         />
         <button
           type="submit"
           disabled={isSending || !draft.trim()}
-          aria-label="Send"
+          aria-label={t("ui.assistantComposer.send")}
         >
           <SendIcon fontSize="small" />
         </button>

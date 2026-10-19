@@ -1,4 +1,5 @@
 import { useState } from "react";
+import i18n from "../../i18n";
 import { useSelector } from "react-redux";
 import { selectWalletAddress } from "../../redux/walletSlice";
 import { apiErrorMessage } from "../../lib/apiErrorMessage";
@@ -20,13 +21,11 @@ import type {
   HeldFee,
 } from "./feePaymentTypes";
 
-const DEFAULT_MESSAGES = {
-  paymentStart: "Could not start the payment. Please try again.",
-  paidUpdateFailure:
-    "Payment confirmed, but the update did not finish. Retry below; you will not be asked to pay again.",
-  retryUpdateFailure:
-    "Payment confirmed. The update still failed; contact support with this transaction signature.",
-};
+const defaultMessages = () => ({
+  paymentStart: i18n.t("fees.defaults.paymentStart"),
+  paidUpdateFailure: i18n.t("fees.defaults.paidUpdateFailure"),
+  retryUpdateFailure: i18n.t("fees.defaults.retryUpdateFailure"),
+});
 
 export default function useFeePayment({
   owner,
@@ -38,7 +37,7 @@ export default function useFeePayment({
   onClose,
   onPaymentConfirmed,
   onOwnerChange,
-  messages = DEFAULT_MESSAGES,
+  messages = defaultMessages(),
 }: FeePaymentOptions) {
   const walletAddress = useSelector(selectWalletAddress) ?? null;
   const paymentFlow = useIntentPayment({ owner });

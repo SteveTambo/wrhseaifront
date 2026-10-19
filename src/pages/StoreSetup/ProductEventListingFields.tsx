@@ -1,4 +1,6 @@
 import type { ProductDraft } from "./useProductDraft";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { SetProductField } from "./ProductFormFields.types";
 
 const EVENT_STAGES = [
@@ -19,11 +21,13 @@ export default function ProductEventListingFields({
   isEventListing: boolean | null;
   isPublicStore: boolean | null;
 }) {
+  const { t } = useTranslation();
   return isEventListing ? (
     <>
       <div className="item">
         <label htmlFor="eventDate">
-          Event end date <span className="required">*</span>
+          {t("merchant.productEventListingFields.eventEndDate")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="eventDate"
@@ -33,12 +37,13 @@ export default function ProductEventListingFields({
           required
         />
         <span className="fieldHint">
-          Shown on each ticket and used to protect post-event admission records.
-          Check it carefully: it can&apos;t be changed after publishing.
+          {t("merchant.productEventListingFields.shownOnEachTicketAnd")}
         </span>
       </div>
       <div className="item">
-        <label htmlFor="eventStage">Ticket stage</label>
+        <label htmlFor="eventStage">
+          {t("merchant.productEventListingFields.ticketStage")}
+        </label>
         <select
           id="eventStage"
           value={form.eventStage}
@@ -51,25 +56,37 @@ export default function ProductEventListingFields({
           ))}
         </select>
         <span className="fieldHint">
-          Shown on the listing so buyers can see where the sale has got to.
+          {t("merchant.productEventListingFields.shownOnTheListingSo")}
         </span>
       </div>
     </>
   ) : (
     <div className="item">
-      <label htmlFor="type">Listing type</label>
+      <label htmlFor="type">
+        {t("merchant.productEventListingFields.listingType")}
+      </label>
       <select
         id="type"
         value={form.type}
         onChange={setField("type")}
         disabled={isPublicStore !== true}
       >
-        <option value="normal">Normal</option>
-        <option value="featured">Featured</option>
-        <option value="trending">Trending</option>
+        <option value="normal">
+          {t("merchant.productEventListingFields.normal")}
+        </option>
+        <option value="featured">
+          {t("merchant.productEventListingFields.featured")}
+        </option>
+        <option value="trending">
+          {t("merchant.productEventListingFields.trending")}
+        </option>
       </select>
       {isPublicStore !== true && (
-        <span className="fieldHint">Private stores use Normal listings.</span>
+        <span className="fieldHint">
+          {t(
+            "merchant.productEventListingFields.privateStoresUseNormalListings",
+          )}
+        </span>
       )}
     </div>
   );

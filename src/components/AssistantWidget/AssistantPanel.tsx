@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "../../i18n";
 import type {
   Dispatch,
   FormEvent,
@@ -48,6 +49,7 @@ interface AssistantPanelProps {
 }
 
 export default function AssistantPanel(props: AssistantPanelProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const { scannerOpen, setOpen } = props;
   useEffect(() => {
@@ -70,10 +72,18 @@ export default function AssistantPanel(props: AssistantPanelProps) {
       className="assistantPanel"
       role="dialog"
       aria-modal="false"
-      aria-label={props.inSupport ? "WRHSE support chat" : "WRHSE assistant"}
+      aria-label={
+        props.inSupport
+          ? t("ui.assistantPanel.wrhseSupportChat")
+          : t("ui.assistantPanel.wrhseAssistant")
+      }
     >
       <div className="assistantHeader">
-        <span>{props.inSupport ? "WRHSE Support" : "WRHSE Assistant"}</span>
+        <span>
+          {props.inSupport
+            ? t("ui.assistantPanel.wrhseSupport")
+            : t("ui.assistantPanel.wrhseAssistant2")}
+        </span>
         <div className="assistantHeaderActions">
           {props.support && (
             <button
@@ -82,7 +92,9 @@ export default function AssistantPanel(props: AssistantPanelProps) {
               onClick={props.handleEndChat}
               disabled={props.isSending}
             >
-              {props.confirmingEnd ? "End & delete?" : "End chat"}
+              {props.confirmingEnd
+                ? t("ui.assistantPanel.endDelete")
+                : t("ui.assistantPanel.endChat")}
             </button>
           )}
           {props.composingSupport && !props.support && (
@@ -94,14 +106,14 @@ export default function AssistantPanel(props: AssistantPanelProps) {
                 props.setError(null);
               }}
             >
-              Back
+              {t("ui.assistantPanel.back")}
             </button>
           )}
           <button
             type="button"
             className="assistantClose"
             onClick={() => props.setOpen(false)}
-            aria-label="Close assistant"
+            aria-label={t("ui.assistantPanel.closeAssistant")}
           >
             <CloseIcon fontSize="small" />
           </button>
@@ -111,15 +123,15 @@ export default function AssistantPanel(props: AssistantPanelProps) {
       {props.support && (
         <div className="assistantSupportStatus" role="status">
           {props.support.status === "ACTIVE"
-            ? "You're chatting with WRHSE support."
-            : "Waiting for a support agent. You can keep browsing."}
+            ? t("ui.assistantPanel.youReChattingWithWrhse")
+            : t("ui.assistantPanel.waitingForASupportAgent")}
         </div>
       )}
       <div
         className="assistantMessages"
         role="log"
         aria-live="polite"
-        aria-label="Conversation"
+        aria-label={t("ui.assistantPanel.conversation")}
       >
         {props.support ? (
           props.support.messages.map((message) => (
@@ -148,8 +160,7 @@ export default function AssistantPanel(props: AssistantPanelProps) {
             ))}
             {props.composingSupport && (
               <div className="assistantBubble assistant">
-                Tell us what you need help with and a support agent will pick it
-                up here. The chat is deleted as soon as it ends.
+                {t("ui.assistantPanel.tellUsWhatYouNeed")}
               </div>
             )}
           </>
@@ -172,7 +183,8 @@ export default function AssistantPanel(props: AssistantPanelProps) {
             props.setError(null);
           }}
         >
-          <SupportAgentOutlinedIcon fontSize="small" /> Talk to a person
+          <SupportAgentOutlinedIcon fontSize="small" />{" "}
+          {t("ui.assistantPanel.talkToAPerson")}
         </button>
       )}
       <AssistantComposer

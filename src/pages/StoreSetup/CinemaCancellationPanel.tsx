@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import {
   cancelCinemaScreening,
@@ -12,6 +14,7 @@ export default function CinemaCancellationPanel({
 }: {
   productId: string;
 }) {
+  const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   const [orders, setOrders] = useState<CinemaRefundOrder[] | null>(null);
   const [signatures, setSignatures] = useState<Record<number, string>>({});
@@ -24,7 +27,9 @@ export default function CinemaCancellationPanel({
       setOrders(await cancelCinemaScreening(productId));
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : "Could not cancel screening.",
+        error instanceof Error
+          ? error.message
+          : t("merchant.cinemaCancellationPanel.couldNotCancelScreening"),
       );
     } finally {
       setBusy(false);
@@ -44,22 +49,29 @@ export default function CinemaCancellationPanel({
       );
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : "Could not record refund.",
+        error instanceof Error
+          ? error.message
+          : t("merchant.cinemaCancellationPanel.couldNotRecordRefund"),
       );
     } finally {
       setBusy(false);
     }
   };
   return (
-    <section className="cinemaCancel" aria-label="Screening cancellation">
+    <section
+      className="cinemaCancel"
+      aria-label={t("merchant.cinemaCancellationPanel.screeningCancellation")}
+    >
       <div className="cinemaCancelHead">
-        <h2>Cancel screening</h2>
-        {orders && <span className="cinemaCancelBadge">Cancelled</span>}
+        <h2>{t("merchant.cinemaCancellationPanel.cancelScreening")}</h2>
+        {orders && (
+          <span className="cinemaCancelBadge">
+            {t("merchant.cinemaCancellationPanel.cancelled")}
+          </span>
+        )}
       </div>
       <p className="cinemaCancelText">
-        Stops ticket sales and admission and emails every paid buyer. WRHSE
-        never holds anyone&apos;s money, so you refund buyers from your own
-        wallet and record each refund here.
+        {t("merchant.cinemaCancellationPanel.stopsTicketSalesAndAdmission")}
       </p>
       <button
         type="button"
@@ -67,7 +79,9 @@ export default function CinemaCancellationPanel({
         disabled={busy}
         onClick={() => (orders ? cancel() : setAsking(true))}
       >
-        {orders ? "Refresh refund list" : "Cancel screening"}
+        {orders
+          ? t("merchant.cinemaCancellationPanel.refreshRefundList")
+          : t("merchant.cinemaCancellationPanel.cancelScreening")}
       </button>
       {error && (
         <p className="cinemaCancelError" role="alert">
@@ -76,10 +90,10 @@ export default function CinemaCancellationPanel({
       )}
       <ConfirmDialog
         open={asking}
-        title="Cancel this screening?"
+        title={t("merchant.cinemaCancellationPanel.cancelThisScreening")}
         message="Ticket sales and admission stop now and every paid buyer is emailed. This can't be undone. You will refund buyers yourself from your own wallet."
-        confirmLabel="Cancel screening"
-        cancelLabel="Keep screening"
+        confirmLabel={t("merchant.cinemaCancellationPanel.cancelScreening")}
+        cancelLabel={t("merchant.cinemaCancellationPanel.keepScreening")}
         busy={busy}
         onConfirm={cancel}
         onClose={() => setAsking(false)}
@@ -87,34 +101,46 @@ export default function CinemaCancellationPanel({
       {orders && (
         <div className="cinemaRefunds">
           <p className="cinemaCancelNote">
-            Screening cancelled. Payments still in progress will be added to
-            this list when they settle.
+            {t(
+              "merchant.cinemaCancellationPanel.screeningCancelledPaymentsStillIn",
+            )}
           </p>
           {orders.length === 0 && (
-            <p className="cinemaCancelNote">No paid orders recorded yet.</p>
+            <p className="cinemaCancelNote">
+              {t("merchant.cinemaCancellationPanel.noPaidOrdersRecordedYet")}
+            </p>
           )}
           {orders.map((order) => (
             <div className="cinemaRefund" key={order.id}>
               <div className="cinemaRefundTop">
-                <strong>Order {order.reference}</strong>
+                <strong>
+                  {t("merchant.cinemaCancellationPanel.order")}{" "}
+                  {order.reference}
+                </strong>
                 <span className="cinemaRefundAmount">
-                  {order.netAmountUsdc.toFixed(2)} USDC net
+                  {order.netAmountUsdc.toFixed(2)}{" "}
+                  {t("merchant.cinemaCancellationPanel.usdcNet")}
                 </span>
               </div>
               <p>
-                {order.customerName || "Buyer"}. Check the original payment
-                receipt before refunding, including its paid currency and
-                charges.
+                {order.customerName ||
+                  t("merchant.cinemaCancellationPanel.buyer")}
+                {t(
+                  "merchant.cinemaCancellationPanel.checkTheOriginalPaymentReceipt",
+                )}
               </p>
               {order.refunded ? (
                 <span className="cinemaRefundDone">
-                  Merchant-confirmed refund recorded
+                  {t(
+                    "merchant.cinemaCancellationPanel.merchantConfirmedRefundRecorded",
+                  )}
                 </span>
               ) : (
                 <>
                   <label htmlFor={`cinema-refund-${order.id}`}>
-                    Transaction signature / hash after you have refunded the
-                    buyer
+                    {t(
+                      "merchant.cinemaCancellationPanel.transactionSignatureHashAfterYou",
+                    )}
                   </label>
                   <div className="cinemaRefundRow">
                     <input
@@ -134,7 +160,7 @@ export default function CinemaCancellationPanel({
                       disabled={busy || !signatures[order.id]?.trim()}
                       onClick={() => refund(order)}
                     >
-                      Record refund
+                      {t("merchant.cinemaCancellationPanel.recordRefund")}
                     </button>
                   </div>
                 </>

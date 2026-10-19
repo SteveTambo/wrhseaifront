@@ -1,4 +1,6 @@
 import { IconFlag } from "./ProductFormIcons";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import SupplierWalletField from "./SupplierWalletField";
 import type {
   SetProductChecked,
@@ -17,6 +19,7 @@ export default function ProductFlags({
   setChecked,
   setField,
 }: ProductFlagsProps) {
+  const { t } = useTranslation();
   return (
     <div className="formSection">
       <div className="formSection__header">
@@ -24,8 +27,12 @@ export default function ProductFlags({
           <IconFlag />
         </span>
         <span>
-          <span className="formSection__title">Flags &amp; consignment</span>
-          <span className="formSection__caption">Extra listing details</span>
+          <span className="formSection__title">
+            {t("merchant.productFlags.flagsConsignment")}
+          </span>
+          <span className="formSection__caption">
+            {t("merchant.productFlags.extraListingDetails")}
+          </span>
         </span>
       </div>
       <div className="formSection__grid">
@@ -35,7 +42,7 @@ export default function ProductFlags({
           aria-labelledby="productFlagsLabel"
         >
           <span className="groupLabel" id="productFlagsLabel">
-            Flags
+            {t("merchant.productFlags.flags")}
           </span>
           <div className="checkboxList">
             <label className="checkboxItem">
@@ -44,7 +51,7 @@ export default function ProductFlags({
                 checked={form.isNew}
                 onChange={setChecked("isNew")}
               />
-              Mark as new
+              {t("merchant.productFlags.markAsNew")}
             </label>
             <label className="checkboxItem">
               <input
@@ -52,7 +59,7 @@ export default function ProductFlags({
                 checked={form.isConsignment}
                 onChange={setChecked("isConsignment")}
               />
-              Consignment item (sold on behalf of a supplier)
+              {t("merchant.productFlags.consignmentItemSoldOnBehalf")}
             </label>
           </div>
         </div>
@@ -61,7 +68,7 @@ export default function ProductFlags({
           <SupplierWalletField
             value={form.supplierWallet}
             setField={setField}
-            hint="Must be different from your own treasury wallet and every other settlement wallet."
+            hint={t("merchant.productFlags.mustBeDifferentFromYour")}
           />
         )}
       </div>

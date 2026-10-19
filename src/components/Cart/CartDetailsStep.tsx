@@ -22,6 +22,8 @@ import {
   SUPPORTED_COUNTRIES,
   getCountryName,
 } from "../../lib/deliveryLocations";
+import { Trans } from "react-i18next";
+import { useTranslation } from "../../i18n";
 
 interface CartDetailsStepProps {
   customer: CartCustomer;
@@ -85,6 +87,7 @@ function CartDetailsContent({
   consentAccepted,
   setConsentAccepted,
 }: CartDetailsContentProps) {
+  const { t } = useTranslation();
   return (
     <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
       {summary}
@@ -100,14 +103,12 @@ function CartDetailsContent({
       )}
       {eligibilityStatus === "not_eligible" && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Your wallet address doesn&apos;t meet the AML/compliance requirements
-          for this transaction.
+          {t("cart.details.walletNotEligible")}
         </Alert>
       )}
       {eligibilityStatus === "error" && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          We couldn&apos;t verify your wallet&apos;s eligibility. Please try
-          again.
+          {t("cart.details.walletCheckFailed")}
         </Alert>
       )}
       {countryEligible === null ? (
@@ -116,16 +117,15 @@ function CartDetailsContent({
         </Box>
       ) : countryEligible === false ? (
         <Alert severity="error" sx={{ mb: 1 }}>
-          WRHSE doesn&apos;t currently deliver to your location. We ship to{" "}
-          {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
+          {t("cart.details.unsupportedLocation", {
+            countries: SUPPORTED_COUNTRIES.map(getCountryName).join(", "),
+          })}
         </Alert>
       ) : (
         <>
           {locationsFailed && !attendanceOnly && !quickOrder && (
             <Alert severity="error" sx={{ mb: 1 }}>
-              Couldn&apos;t load the delivery location list. Check your
-              connection and reopen the cart. You can&apos;t complete an order
-              without picking a province and city.
+              {t("cart.details.locationsLoadFailed")}
             </Alert>
           )}
           {attendanceOnly || quickOrder ? (
@@ -157,20 +157,18 @@ function CartDetailsContent({
             }
             label={
               <span>
-                I understand this is a crypto payment that is{" "}
-                <strong>
-                  final and cannot be reversed, cancelled or refunded
-                </strong>{" "}
-                once confirmed on-chain, that the item is sold by an independent
-                store trading on WRHSE, and I accept the{" "}
-                <Link href="/terms" target="_blank" rel="noopener">
-                  Terms of Service
-                </Link>{" "}
-                and{" "}
-                <Link href="/privacy" target="_blank" rel="noopener">
-                  Privacy Policy
-                </Link>
-                .
+                <Trans
+                  i18nKey="cart.details.cryptoConsent"
+                  components={{
+                    strong: <strong />,
+                    terms: (
+                      <Link href="/terms" target="_blank" rel="noopener" />
+                    ),
+                    privacy: (
+                      <Link href="/privacy" target="_blank" rel="noopener" />
+                    ),
+                  }}
+                />
               </span>
             }
           />
@@ -202,22 +200,23 @@ export default function CartDetailsStep({
   attendanceOnly = false,
   quickOrder = false,
 }: CartDetailsStepProps) {
+  const { t } = useTranslation();
   const invalid = (key: string) => invalidFields.includes(key);
   return (
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle">
           {attendanceOnly
-            ? "Attendee Details"
+            ? t("cart.details.attendeeTitle")
             : quickOrder
-              ? "Order Details"
-              : "Delivery Details"}
+              ? t("cart.details.orderTitle")
+              : t("cart.details.deliveryTitle")}
         </Typography>
         <button
           type="button"
           className="paymentDialogClose"
           onClick={handleClose}
-          aria-label="Close"
+          aria-label={t("cart.details.close")}
           disabled={loading}
         >
           <CloseIcon fontSize="small" />
@@ -249,7 +248,7 @@ export default function CartDetailsStep({
           onClick={handleBack}
           disabled={loading}
         >
-          Back
+          {t("cart.details.back")}
         </Button>
         <Button
           className="paymentDoneBtn paymentDoneBtn--ivana"
@@ -268,10 +267,10 @@ export default function CartDetailsStep({
           }
         >
           {loading
-            ? "Processing…"
+            ? t("cart.details.processing")
             : scanMode
-              ? "Show payment QR"
-              : "Pay & confirm"}
+              ? t("cart.details.showPaymentQr")
+              : t("cart.details.payAndConfirm")}
         </Button>
       </DialogActions>
     </>

@@ -1,4 +1,5 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import i18n from "../../i18n";
 import { asPaymentError } from "../../lib/paymentTypes";
 import { clearPendingPayment } from "../../lib/pendingPayment";
 import { isIntentUnpaid } from "../../lib/intentUnpaid";
@@ -30,9 +31,7 @@ export async function handleDonationPaymentError(
     code: error.code,
   });
   if (context.signatureToVerify) {
-    dependencies.showError(
-      "Your payment may have been sent and is still being checked. Please do not pay again yet.",
-    );
+    dependencies.showError(i18n.t("donate.errors.mayHaveBeenSent"));
     return;
   }
   if (
@@ -45,9 +44,7 @@ export async function handleDonationPaymentError(
     dependencies.checkoutTokenRef.current = null;
     dependencies.intentFingerprintRef.current = null;
     dependencies.builtTransactionRef.current = null;
-    dependencies.showError(
-      "That payment attempt expired. Press Pay again to start a fresh one.",
-    );
+    dependencies.showError(i18n.t("donate.errors.attemptExpired"));
     return;
   }
 
@@ -59,6 +56,6 @@ export async function handleDonationPaymentError(
     walletFailure ||
       error.response?.data?.message ||
       error.response?.data?.error?.message ||
-      "Payment failed. Please try again.",
+      i18n.t("donate.errors.paymentFailed"),
   );
 }

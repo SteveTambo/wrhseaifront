@@ -1,4 +1,5 @@
 import { seatingFromInput, seatingCapacity } from "./cinemaSeats";
+import i18n from "../i18n";
 import type { CinemaSeating } from "./cinemaSeats";
 
 export type CinemaDetails = {
@@ -58,7 +59,7 @@ export function screeningLabel(cinema?: CinemaDetails | null) {
 // Reject skipped/repeated DST times rather than silently selling a different time.
 export function screeningInstant(value: string, timezone: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value || ""))
-    throw new Error("Enter the screening date and time.");
+    throw new Error(i18n.t("ui.cinema.enterTheScreeningDateAnd"));
   const formatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
@@ -82,9 +83,7 @@ export function screeningInstant(value: string, timezone: string) {
       matches.push(date.toISOString());
   }
   if (matches.length !== 1)
-    throw new Error(
-      "This venue-local time is skipped or repeated by daylight saving. Choose an unambiguous time.",
-    );
+    throw new Error(i18n.t("ui.cinema.thisVenueLocalTimeIs"));
   return matches[0];
 }
 
@@ -154,9 +153,7 @@ export function screeningPayload(input: CinemaForm) {
     !Number.isInteger(result.capacity) ||
     result.capacity < 1
   )
-    throw new Error(
-      "Enter the movie title, auditorium, venue address and a positive whole-number capacity.",
-    );
+    throw new Error(i18n.t("ui.cinema.enterTheMovieTitleAuditorium"));
   if (!(
     result.startsAt < result.endsAt &&
     result.salesCloseAt <= result.startsAt &&
@@ -164,8 +161,6 @@ export function screeningPayload(input: CinemaForm) {
     result.admissionClosesAt >= result.startsAt &&
     result.admissionClosesAt <= result.endsAt
   ))
-    throw new Error(
-      "Check the screening, sales and admission times are in order.",
-    );
+    throw new Error(i18n.t("ui.cinema.checkTheScreeningSalesAnd"));
   return result;
 }

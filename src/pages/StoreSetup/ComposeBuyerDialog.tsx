@@ -1,4 +1,6 @@
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { MessageGraphic } from "./MessagePrimitives";
 import type { FormEventHandler, Ref, RefObject } from "react";
 
@@ -23,12 +25,13 @@ export default function ComposeBuyerDialog({
   setUsername,
   error,
 }: ComposeBuyerDialogProps) {
+  const { t } = useTranslation();
   return (
     <SharedDialog
       open={open}
       busy={composing}
       onClose={onClose}
-      aria-label="Message a buyer"
+      aria-label={t("merchant.composeBuyerDialog.messageABuyer")}
       slotProps={{ paper: { className: "merchantComposeDialog" } }}
     >
       <form className="merchantComposeForm" onSubmit={onSubmit}>
@@ -40,18 +43,20 @@ export default function ComposeBuyerDialog({
             <span className="merchantComposePulse merchantComposePulse--three" />
           </div>
           <div>
-            <h3>Message a buyer</h3>
-            <p>Enter their username to start a conversation.</p>
+            <h3>{t("merchant.composeBuyerDialog.messageABuyer")}</h3>
+            <p>{t("merchant.composeBuyerDialog.enterTheirUsernameToStart")}</p>
           </div>
         </div>
         <div className="merchantComposeField">
-          <label htmlFor="merchant-compose-username">Buyer username</label>
+          <label htmlFor="merchant-compose-username">
+            {t("merchant.composeBuyerDialog.buyerUsername")}
+          </label>
           <input
             id="merchant-compose-username"
             ref={usernameRef as Ref<HTMLInputElement>}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            placeholder="e.g. alex.morgan"
+            placeholder={t("merchant.composeBuyerDialog.eGAlexMorgan")}
             maxLength={100}
             autoComplete="username"
             autoCapitalize="none"
@@ -61,7 +66,7 @@ export default function ComposeBuyerDialog({
             disabled={composing}
           />
           <span id="merchant-compose-hint">
-            Use the username shown on the buyer&apos;s account.
+            {t("merchant.composeBuyerDialog.useTheUsernameShownOn")}
           </span>
         </div>
         {error && (
@@ -76,7 +81,7 @@ export default function ComposeBuyerDialog({
             onClick={onClose}
             disabled={composing}
           >
-            Cancel
+            {t("merchant.composeBuyerDialog.cancel")}
           </button>
           <button
             type="submit"
@@ -86,7 +91,7 @@ export default function ComposeBuyerDialog({
             {composing ? (
               <>
                 <span className="merchantSpinner" />
-                <span>Starting...</span>
+                <span>{t("merchant.composeBuyerDialog.starting")}</span>
               </>
             ) : (
               "Start conversation"

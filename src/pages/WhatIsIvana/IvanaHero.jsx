@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import Reveal from "../WhatIsWrhse/Reveal";
 import { TagGlyph } from "../WhatIsWrhse/WhatIsWrhseGraphics";
 import { SettlementGraphic } from "./IvanaGraphics";
@@ -6,29 +8,24 @@ import { SettlementGraphic } from "./IvanaGraphics";
 const IVANA_DASHBOARD_URL = "https://ivanabeta.habixgroup.top";
 
 export default function IvanaHero() {
+  const { t } = useTranslation();
   return (
     <section className="wiwHero">
       <div className="wiwHeroInner">
         <Reveal className="wiwEyebrow" delay={0}>
           <TagGlyph className="wiwEyebrowIcon" />
-          <span>What is IVANA</span>
+          <span>{t("pagesText.ivanaHero.whatIsIvana")}</span>
         </Reveal>
         <h1 className="wiwHeroTitle">
           <Reveal as="span" className="wiwLine" delay={80}>
-            The engine behind
+            {t("pagesText.ivanaHero.theEngineBehind")}
           </Reveal>
           <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
-            every checkout.
+            {t("pagesText.ivanaHero.everyCheckout")}
           </Reveal>
         </h1>
         <Reveal className="wiwHeroLead" delay={300}>
-          <p>
-            IVANA is the payments engine Habix Group built for WRHSE. When a
-            buyer checks out, IVANA prices the order, screens the wallet, writes
-            one Solana transaction that pays everyone owed a share, and checks
-            on chain that it really happened. It never holds the money while it
-            does any of that.
-          </p>
+          <p>{t("pagesText.ivanaHero.ivanaIsThePaymentsEngine")}</p>
         </Reveal>
         <Reveal className="wiwHeroActions" delay={420}>
           <a
@@ -37,10 +34,10 @@ export default function IvanaHero() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open the IVANA dashboard
+            {t("pagesText.ivanaHero.openTheIvanaDashboard")}
           </a>
           <a href="#how" className="wiwBtn wiwBtn--ghost">
-            How it works
+            {t("pagesText.ivanaHero.howItWorks")}
           </a>
         </Reveal>
       </div>

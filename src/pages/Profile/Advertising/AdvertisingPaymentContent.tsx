@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloseIcon from "@mui/icons-material/Close";
+import { useTranslation } from "../../../i18n";
 import FeePaymentCheckoutShell from "../../../components/FeePaymentDialog/FeePaymentCheckoutShell";
 import { monthLabel } from "../../../lib/adMonths";
 import { formatUsdc } from "../../../lib/money";
@@ -34,6 +35,7 @@ function AdvertisingSuccessContent({
   feeAmount,
   close,
 }: Pick<AdvertisingPaymentContentProps, "submission" | "feeAmount" | "close">) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="paymentDialogHeader paymentDialogHeader--minimal">
@@ -41,7 +43,7 @@ function AdvertisingSuccessContent({
           type="button"
           className="paymentDialogClose"
           onClick={close}
-          aria-label="Close"
+          aria-label={t("fees.close")}
         >
           <CloseIcon fontSize="small" />
         </button>
@@ -59,18 +61,21 @@ function AdvertisingSuccessContent({
             sx={{ fontSize: 56, color: "success.main" }}
           />
           <Typography variant="h5" fontWeight={700}>
-            Submitted for review
+            {t("fees.advertising.submittedTitle")}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Your {formatUsdc(feeAmount)} USDC payment was confirmed. We will
-            review your photos before{" "}
-            {submission ? monthLabel(submission.month) : "the month"} begins.
+            {t("fees.advertising.submittedBody", {
+              amount: formatUsdc(feeAmount),
+              month: submission
+                ? monthLabel(submission.month)
+                : t("fees.advertising.theMonth"),
+            })}
           </Typography>
         </Box>
       </DialogContent>
       <DialogActions className="paymentDialogActions paymentSuccessActions">
         <Button className="paymentCancelBtn" onClick={close}>
-          Done
+          {t("fees.done")}
         </Button>
       </DialogActions>
     </>
@@ -92,6 +97,7 @@ export default function AdvertisingPaymentContent({
   pay,
   feeAmount,
 }: AdvertisingPaymentContentProps) {
+  const { t } = useTranslation();
   if (success)
     return (
       <AdvertisingSuccessContent
@@ -105,7 +111,7 @@ export default function AdvertisingPaymentContent({
     <FeePaymentCheckoutShell
       titleId="ad-payment-title"
       paymentModeName="advertising-payment-mode"
-      statusLabel="Advertising"
+      statusLabel={t("fees.advertising.label")}
       statusValue={submission ? monthLabel(submission.month) : ""}
       paymentMode={paymentMode}
       setPaymentMode={setPaymentMode}
@@ -116,27 +122,27 @@ export default function AdvertisingPaymentContent({
       pay={pay}
       paymentLabel={
         paymentMode === "scan"
-          ? "Scan to pay"
-          : `Pay ${formatUsdc(feeAmount)} USDC`
+          ? t("fees.scanToPay")
+          : t("fees.payAmountUsdc", { amount: formatUsdc(feeAmount) })
       }
       walletAddress={walletAddress}
       requireWalletForPay
     >
       <Box className="orderSummaryCard">
         <div className="summaryRow">
-          <span>Monthly submission, up to 3 photos</span>
-          <span>{formatUsdc(feeAmount)} USDC</span>
+          <span>{t("fees.advertising.summary")}</span>
+          <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
         </div>
         <div className="summaryRow summaryTotal">
-          <span>Total to pay</span>
-          <span>{formatUsdc(feeAmount)} USDC</span>
+          <span>{t("fees.totalToPay")}</span>
+          <span>{t("fees.amountUsdc", { amount: formatUsdc(feeAmount) })}</span>
         </div>
         <div className="summaryNote">
-          Your wallet's network fee is shown separately when you approve.
+          {t("fees.advertising.networkFeeNote")}
         </div>
       </Box>
       <Typography variant="body2" color="text.secondary">
-        Selection is subject to review. Rejected submissions are non-refundable.
+        {t("fees.advertising.reviewNote")}
       </Typography>
     </FeePaymentCheckoutShell>
   );

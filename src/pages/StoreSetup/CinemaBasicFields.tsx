@@ -1,4 +1,6 @@
 import type { CinemaForm } from "../../lib/cinema";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { addScreeningMinutes } from "./cinemaScreeningTime";
 
 export default function CinemaBasicFields({
@@ -14,11 +16,13 @@ export default function CinemaBasicFields({
   duration: string;
   onDurationChange: (duration: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="item">
         <label htmlFor="cinema-movieTitle">
-          Movie title <span className="required">*</span>
+          {t("merchant.cinemaBasicFields.movieTitle")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="cinema-movieTitle"
@@ -33,7 +37,8 @@ export default function CinemaBasicFields({
       </div>
       <div className="item">
         <label htmlFor="cinema-auditorium">
-          Auditorium / screen <span className="required">*</span>
+          {t("merchant.cinemaBasicFields.auditoriumScreen")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="cinema-auditorium"
@@ -48,7 +53,8 @@ export default function CinemaBasicFields({
       </div>
       <div className="item">
         <label htmlFor="cinema-venueAddress">
-          Cinema address <span className="required">*</span>
+          {t("merchant.cinemaBasicFields.cinemaAddress")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="cinema-venueAddress"
@@ -63,7 +69,8 @@ export default function CinemaBasicFields({
       </div>
       <div className="item">
         <label htmlFor="cinema-startsAt">
-          Screening starts <span className="required">*</span>
+          {t("merchant.cinemaBasicFields.screeningStarts")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="cinema-startsAt"
@@ -86,7 +93,8 @@ export default function CinemaBasicFields({
       </div>
       <div className="item">
         <label htmlFor="cinema-duration">
-          Duration (minutes) <span className="required">*</span>
+          {t("merchant.cinemaBasicFields.durationMinutes")}{" "}
+          <span className="required">*</span>
         </label>
         <input
           id="cinema-duration"

@@ -1,4 +1,6 @@
 import { IconBox } from "./ProductFormIcons";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { config } from "../../config";
 import UploadWidget from "../../components/UploadWidget/UploadWidget";
 import type { Dispatch, SetStateAction } from "react";
@@ -22,6 +24,7 @@ export default function ProductFormMediaPanel({
   setImages,
   setIsUploadingImage,
 }: ProductFormMediaPanelProps) {
+  const { t } = useTranslation();
   return (
     <div className="sideContainer">
       {images.length === 0 && (
@@ -29,8 +32,8 @@ export default function ProductFormMediaPanel({
           <span className="emptyPhotos__icon">
             <IconBox />
           </span>
-          <p>No photos yet</p>
-          <span>Add up to two clear shots of the product.</span>
+          <p>{t("merchant.productFormMediaPanel.noPhotosYet")}</p>
+          <span>{t("merchant.productFormMediaPanel.addUpToTwoClear")}</span>
         </div>
       )}
       {images.map((src, index) => (
@@ -41,7 +44,7 @@ export default function ProductFormMediaPanel({
             onClick={() =>
               setImages((previous) => previous.filter((_, i) => i !== index))
             }
-            aria-label="Remove image"
+            aria-label={t("merchant.productFormMediaPanel.removeImage")}
           >
             ×
           </button>
@@ -65,9 +68,9 @@ export default function ProductFormMediaPanel({
         />
       )}
       <p className="photoSkillHint">
-        Want photos in the WRHSE card style?{" "}
+        {t("merchant.productFormMediaPanel.wantPhotosInTheWrhse")}{" "}
         <a href={PHOTO_SKILL_URL} target="_blank" rel="noopener noreferrer">
-          See how to make them
+          {t("merchant.productFormMediaPanel.seeHowToMakeThem")}
         </a>
       </p>
     </div>

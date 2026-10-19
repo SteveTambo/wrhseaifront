@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
@@ -26,6 +28,7 @@ function isOrderFilter(value: string): value is OrderFilter {
 }
 
 const OrdersList = () => {
+  const { t } = useTranslation();
   const session = useOptionalStoreSession();
   const teamAccess = session?.teamAccess === true;
   const teamTenantSlug = teamAccess ? session.tenantSlug : undefined;
@@ -97,7 +100,7 @@ const OrdersList = () => {
   return (
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
-        <h2>Orders</h2>
+        <h2>{t("merchant.ordersList.orders")}</h2>
       </div>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -133,8 +136,8 @@ const OrdersList = () => {
       ) : orders.length === 0 ? (
         <p className="storeSetupEmpty storeSetupFilteredContent">
           {search || filter !== "ALL"
-            ? "No orders match this view."
-            : "No orders yet. They'll show up here as soon as a buyer checks out."}
+            ? t("merchant.ordersList.noOrdersMatchThisView")
+            : t("merchant.ordersList.noOrdersYetTheyLl")}
         </p>
       ) : (
         <div

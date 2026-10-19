@@ -7,6 +7,8 @@ import {
   redeemTicket,
   unredeemTicket,
 } from "../../api/storeApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type { HistoryState, Ticket } from "./TicketRow";
 
@@ -155,7 +157,7 @@ export default function useTicketActions(options: TicketActionOptions) {
     if (!code) {
       options.setResult({
         kind: "unknown",
-        message: "That didn't look like a valid ticket code.",
+        message: i18n.t("merchant.useTicketActions.thatDidnTLookLike"),
       });
       return;
     }
@@ -168,8 +170,7 @@ export default function useTicketActions(options: TicketActionOptions) {
           if (ticket.admissionKind === "CINEMA" || ticket.cinema) {
             options.setResult({
               kind: "error",
-              message:
-                "This ticket is for a different screening. Select its screening before scanning again.",
+              message: i18n.t("merchant.useTicketActions.thisTicketIsForA"),
               ticket,
             });
             return;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { CircularProgress } from "@mui/material";
 import { useServerWaking } from "../../lib/serverWaking";
 import "./ServerWakingNotice.scss";
@@ -8,6 +9,7 @@ const SHOW_AFTER_MS = 1500;
 
 // Shown while requests are waiting for a sleeping server to boot.
 export default function ServerWakingNotice() {
+  const { t } = useTranslation();
   const waking = useServerWaking();
   const [visible, setVisible] = useState(false);
 
@@ -24,7 +26,7 @@ export default function ServerWakingNotice() {
   return (
     <div className="serverWakingNotice" role="status" aria-live="polite">
       <CircularProgress size={16} color="inherit" thickness={5} />
-      <span>Waking the server up. This can take up to a minute.</span>
+      <span>{t("errors.serverWaking")}</span>
     </div>
   );
 }

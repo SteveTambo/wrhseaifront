@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import type { HeldFee } from "../../hooks/payment/feePaymentTypes";
 import { failValidation } from "../../lib/formValidation";
@@ -79,7 +81,11 @@ export default function useStoreProfileActions(
   const handlePublicationPaid = (fee: HeldFee) => {
     if (!fee.intentId) {
       return Promise.reject(
-        new Error("Payment confirmation is missing its intent identifier."),
+        new Error(
+          i18n.t(
+            "merchant.useStoreProfileActions.paymentConfirmationIsMissingIts",
+          ),
+        ),
       );
     }
     return handlePaidStorePublication(

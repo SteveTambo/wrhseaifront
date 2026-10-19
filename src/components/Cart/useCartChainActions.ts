@@ -1,4 +1,5 @@
 import type { PaymentChain } from "../../api/multichainApi";
+import i18n from "../../i18n";
 import { connectEvmWallet, discoverEvmWallets } from "../../lib/evmWallet";
 import type { EvmWallet } from "../../lib/evmWallet";
 import { readPendingPayment } from "../../lib/pendingPayment";
@@ -37,7 +38,7 @@ export default function useCartChainActions(options: Options) {
       options.paymentFlow.showError(
         error instanceof Error
           ? error.message
-          : "Could not connect this wallet.",
+          : i18n.t("ui.useCartChainActions.couldNotConnectThisWallet"),
       );
     }
   };
@@ -49,7 +50,7 @@ export default function useCartChainActions(options: Options) {
       options.solanaPaymentFlow.hasPendingScan()
     ) {
       options.paymentFlow.showError(
-        "Resolve your previous Solana payment before changing chains.",
+        i18n.t("ui.useCartChainActions.resolveYourPreviousSolanaPayment"),
       );
       return;
     }

@@ -1,4 +1,6 @@
 import type { ComponentProps } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, Button } from "@mui/material";
 import TicketFilters from "./TicketFilters";
 
@@ -41,6 +43,7 @@ export default function TicketsListControls({
   filter,
   onFilterChange,
 }: TicketsListControlsProps) {
+  const { t } = useTranslation();
   return (
     <>
       {loadError && (
@@ -49,7 +52,7 @@ export default function TicketsListControls({
           sx={{ mb: 2 }}
           action={
             <Button color="inherit" size="small" onClick={onRetry}>
-              Retry
+              {t("merchant.ticketsListControls.retry")}
             </Button>
           }
         >
@@ -68,8 +71,8 @@ export default function TicketsListControls({
           className="storeSetupSearch"
           value={searchInput}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search by name, email, event or ref"
-          aria-label="Search tickets"
+          placeholder={t("merchant.ticketsListControls.searchByNameEmailEvent")}
+          aria-label={t("merchant.ticketsListControls.searchTickets")}
         />
         {!teamAccess && (
           <button
@@ -78,11 +81,16 @@ export default function TicketsListControls({
             onClick={onOpenArchive}
             disabled={archiving}
           >
-            {archiving ? "Updating…" : clearLabel}
+            {archiving
+              ? t("merchant.ticketsListControls.updating")
+              : clearLabel}
           </button>
         )}
       </div>
-      <div className="ticketFilters" aria-label="Ticket archive view">
+      <div
+        className="ticketFilters"
+        aria-label={t("merchant.ticketsListControls.ticketArchiveView")}
+      >
         {[false, true].map((value) => (
           <button
             key={String(value)}
@@ -92,7 +100,9 @@ export default function TicketsListControls({
             disabled={archiving}
             onClick={() => onArchiveChange(value)}
           >
-            {value ? "Archived" : "Active"}
+            {value
+              ? t("merchant.ticketsListControls.archived")
+              : t("merchant.ticketsListControls.active")}
           </button>
         ))}
       </div>

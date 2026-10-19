@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, Button } from "@mui/material";
 import type {
   MerchantCategory,
@@ -86,6 +88,7 @@ export default function CategoriesManagerView({
   categoryActions,
   subCategoryActions,
 }: CategoriesManagerViewProps) {
+  const { t } = useTranslation();
   const visibleCategories = categoryItems(categories);
   const visibleSubCategories = subCategoryItems(subCategories);
 
@@ -107,17 +110,20 @@ export default function CategoriesManagerView({
               onClick={categoryActions.retryAreas}
               disabled={areasLoading}
             >
-              Retry
+              {t("merchant.categoriesManagerView.retry")}
             </Button>
           }
         >
-          {areasError} Category creation is paused until the area list loads.
+          {areasError}{" "}
+          {t("merchant.categoriesManagerView.categoryCreationIsPausedUntil")}
         </Alert>
       )}
       <EntitySection
-        label="Categories"
+        label={t("merchant.categoriesManagerView.categories")}
         itemLabel="category"
-        description="How buyers browse your store, such as Sneakers and Hats. Each shows on the area page it's filed under."
+        description={t(
+          "merchant.categoriesManagerView.howBuyersBrowseYourStore",
+        )}
         // Wait for areas too, so the list doesn't reflow under new headings.
         items={areas === null ? null : visibleCategories}
         error={error}
@@ -135,9 +141,11 @@ export default function CategoriesManagerView({
         recentlyMovedId={recentlyMovedCategoryId}
       />
       <EntitySection
-        label="Sub-categories"
+        label={t("merchant.categoriesManagerView.subCategories")}
         itemLabel="sub-category"
-        description="Optional finer split within a category, such as Sneakers → High-tops."
+        description={t(
+          "merchant.categoriesManagerView.optionalFinerSplitWithinA",
+        )}
         items={visibleSubCategories}
         error={error}
         onCreate={subCategoryActions.handleCreateSubCategory}

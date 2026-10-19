@@ -5,6 +5,8 @@ import {
   isValidSeating,
   seatingCapacity,
 } from "../../lib/cinemaSeats";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { CinemaForm } from "../../lib/cinema";
 
 function SeatDimensionField({
@@ -60,6 +62,7 @@ export default function CinemaSeatingFields({
   onChange: (value: CinemaForm) => void;
   readOnly: boolean;
 }) {
+  const { t } = useTranslation();
   const seating = value.seating;
   const grid = seating && {
     rows: Number(seating.rows),
@@ -88,7 +91,7 @@ export default function CinemaSeatingFields({
                 })
               }
             />{" "}
-            Reserved seating (buyers pick their seats)
+            {t("merchant.cinemaSeatingFields.reservedSeatingBuyersPickTheir")}
           </label>
         </div>
       )}
@@ -99,7 +102,7 @@ export default function CinemaSeatingFields({
             onChange={onChange}
             readOnly={readOnly}
             field="rows"
-            label={`Rows (up to ${MAX_SEAT_ROWS})`}
+            label={i18n.t("merchantMsg.rowsUpTo", { max: MAX_SEAT_ROWS })}
             max={MAX_SEAT_ROWS}
           />
           <SeatDimensionField
@@ -107,11 +110,13 @@ export default function CinemaSeatingFields({
             onChange={onChange}
             readOnly={readOnly}
             field="seatsPerRow"
-            label="Seats per row"
+            label={t("merchant.cinemaSeatingFields.seatsPerRow")}
             max={MAX_SEATS_PER_ROW}
           />
           <div className="item">
-            <label htmlFor="cinema-capacity">Capacity (rows x seats)</label>
+            <label htmlFor="cinema-capacity">
+              {t("merchant.cinemaSeatingFields.capacityRowsXSeats")}
+            </label>
             <input
               id="cinema-capacity"
               type="number"
@@ -123,7 +128,8 @@ export default function CinemaSeatingFields({
       ) : (
         <div className="item">
           <label htmlFor="cinema-capacity">
-            General admission capacity <span className="required">*</span>
+            {t("merchant.cinemaSeatingFields.generalAdmissionCapacity")}{" "}
+            <span className="required">*</span>
           </label>
           <input
             id="cinema-capacity"

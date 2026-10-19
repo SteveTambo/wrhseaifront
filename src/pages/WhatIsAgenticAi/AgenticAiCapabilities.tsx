@@ -9,33 +9,21 @@ const CAPABILITIES = [
   },
   {
     number: "02",
-    title: "Create and edit listings",
-    body: "With Create and edit listings, an agent can create product and event drafts, update unpublished drafts, edit published product descriptions, images, prices, stock, payment methods and category assignments, and archive or restore products. Published titles and event details stay locked, as does cinema screening capacity.",
-    tag: "catalog:write",
+    title: "Prepare and publish drafts",
+    body: "Free agents can create and update private product drafts, then publish validated drafts when you grant the separate Publish drafts permission. Store and public marketplace reads never include buyer information.",
+    tag: "catalog:draft · catalog:publish",
   },
   {
     number: "03",
-    title: "Publish only if you allow it",
-    body: "Publishing is a separate permission. Leave it off and the agent can prepare drafts but cannot make them visible in your store. If enabled, an agent can publish validated product and event drafts; cinema screening listings are not supported by the agent API.",
-    tag: "catalog:publish",
+    title: "Publish products directly with Pro",
+    body: "Pro adds immediate product publishing, edits to live products, and archiving or restoring listings. Merchants can renew Pro with USDC every 30 days; access expires back to Free if it is not renewed.",
+    tag: "catalog:direct_publish · catalog:write",
   },
   {
     number: "04",
-    title: "Manage categories",
-    body: "With Manage categories, an agent can create and edit categories and sub-categories, set their images and links, and delete a category. WRHSE archives its active products as part of category removal; upcoming events or screenings must finish first.",
-    tag: "catalog:manage",
-  },
-  {
-    number: "05",
-    title: "Update your store and answer buyers",
-    body: "Edit store profile lets an agent update supported store profile fields and images. It does not let an agent change public listing status or handle store publication payments, or message buyers.",
-    tag: "store:write",
-  },
-  {
-    number: "06",
-    title: "Buyer data is its own choice",
-    body: "Orders and tickets include each buyer's name, contact and delivery details, so reading them needs Read orders and tickets. Private buyer conversations need Read buyer messages, and sending a message as your store needs Reply to buyers. Collection codes, ticket admission codes and buyer email addresses are never returned. Leave all three off for an agent that only works on your catalog.",
-    tag: "orders:read",
+    title: "Update your store and message buyers",
+    body: "Pro can edit supported store profile fields, read private buyer conversations, and send replies as your store. Profile changes follow WRHSE's existing validation rules, and buyer email addresses are not exposed to agents.",
+    tag: "store:write · messages:read · messages:write",
   },
 ];
 
@@ -45,12 +33,13 @@ export default function AgenticAiCapabilities() {
       <div className="wiwSectionHead">
         <Reveal className="wiwKicker">You choose what it can do</Reveal>
         <Reveal as="h2" className="wiwTitle" delay={80}>
-          Read, prepare, <span>then decide.</span>
+          Read, prepare, <span>then grow.</span>
         </Reveal>
         <Reveal className="wiwLead" delay={160}>
           <p>
-            Each integration has its own permissions. Start with the minimum
-            access needed and add publishing only if your workflow calls for it.
+            Every integration starts on Free. Choose Pro when you want an agent
+            to publish products directly, edit live listings, update your store,
+            or handle buyer messages.
           </p>
         </Reveal>
       </div>
@@ -70,10 +59,9 @@ export default function AgenticAiCapabilities() {
       </div>
       <Reveal className="wiwNote waiCapabilityNote" delay={320}>
         <p>
-          One important boundary: the agent API supports product and event
-          drafts plus supported edits to published product listings, but it does
-          not manage cinema screening listings. Drafts stay private unless the
-          integration has the separate publishing permission.
+          Pro costs 5 USDC for 30 days and activates after payment is verified.
+          It does not renew automatically. Draft publishing is available on
+          Free; every paid operation is checked against the active subscription.
         </p>
       </Reveal>
     </section>

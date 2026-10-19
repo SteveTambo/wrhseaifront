@@ -395,6 +395,12 @@
   box-shadow: 0 6px 18px var(--color-profile-shadow-soft);
 }
 
+.subscriptionPlanCard .MuiButton-root {
+  flex: none;
+  min-width: 150px;
+  white-space: nowrap;
+}
+
 .subscriptionPlanName {
   margin-bottom: 4px;
   color: var(--color-ink);
@@ -407,5 +413,37 @@
     align-items: stretch;
     flex-direction: column;
     padding: 15px;
+
+    .MuiButton-root {
+      width: 100%;
+    }
+  }
+}
+
+.merchantAgentPage {
+  .agentTierBadge {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 8px;
+    padding: 3px 11px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .agentTierBadge--pro {
+    border-color: var(--color-brand-orange);
+    background: var(--color-brand-orange);
+    color: var(--color-paper);
+  }
+
+  .merchantAgentProHint {
+    color: var(--color-ink-muted);
+    opacity: 0.8;
   }
 }

@@ -4,9 +4,11 @@ import {
   Box,
   Button,
   CircularProgress,
+  DialogActions,
   DialogContent,
   Typography,
 } from "@mui/material";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { useSelector } from "react-redux";
 import { useOptionalStoreSession } from "../StoreSetup/StoreSessionContext";
 import {
@@ -17,6 +19,7 @@ import {
 import useFeePayment from "../../hooks/payment/useFeePayment";
 import FeePaymentDialog from "../../components/FeePaymentDialog/FeePaymentDialog";
 import FeePaymentCheckoutShell from "../../components/FeePaymentDialog/FeePaymentCheckoutShell";
+import "../../components/Cart/Cart.scss";
 import i18n, { useTranslation } from "../../i18n";
 import "./MerchantAgentAccess.scss";
 
@@ -133,12 +136,31 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
         />
       }
       successContent={
-        <DialogContent>
-          <Alert severity="success">{t("fees.agentPro.active")}</Alert>
-          <Button sx={{ mt: 2 }} onClick={payment.close}>
-            {t("fees.done")}
-          </Button>
-        </DialogContent>
+        <>
+          <DialogContent className="paymentDialogContent agentProSuccess">
+            <span className="agentProSuccessMark" aria-hidden="true">
+              <CheckCircleRoundedIcon />
+            </span>
+            <span className="agentProSuccessEyebrow">
+              {t("fees.agentPro.label")}
+            </span>
+            <Typography
+              component="h2"
+              className="agentProSuccessTitle"
+              id="agent-pro-payment-title"
+            >
+              {t("fees.agentPro.planActive")}
+            </Typography>
+            <Typography className="agentProSuccessCopy">
+              {t("fees.agentPro.active")}
+            </Typography>
+          </DialogContent>
+          <DialogActions className="paymentDialogActions">
+            <Button className="paymentDoneBtn" onClick={payment.close}>
+              {t("fees.done")}
+            </Button>
+          </DialogActions>
+        </>
       }
     />
   );

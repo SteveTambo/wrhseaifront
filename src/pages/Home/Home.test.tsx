@@ -44,7 +44,7 @@ vi.mock("../../components/FeaturedProducts/FeaturedProducts", () => ({
 }));
 
 describe("Home area spotlights", () => {
-  it("places distinct Beauty and Food product sections after Trending", () => {
+  it("places Books and Comics between Cinema and Beauty after Trending", () => {
     render(<Home />);
 
     const sections = screen.getAllByTestId("featured-products");
@@ -54,14 +54,33 @@ describe("Home area spotlights", () => {
       (section) => section.dataset.title === "Beauty",
     );
     const food = sections.find((section) => section.dataset.title === "Food");
+    const books = sections.find(
+      (section) => section.dataset.title === "Books and Comics",
+    );
 
-    expect(titles.slice(trendingIndex, trendingIndex + 5)).toEqual([
+    expect(titles.slice(trendingIndex, trendingIndex + 6)).toEqual([
       "Trending products",
       "Cinema",
+      "Books and Comics",
       "Beauty",
       "Food",
       "Events",
     ]);
+    expect(books).toHaveAttribute(
+      "data-query",
+      '{"areaSlug":"books-and-comics"}',
+    );
+    expect(books).toHaveAttribute(
+      "data-class",
+      expect.stringContaining("featuredProducts--books-and-comics"),
+    );
+    expect(books).toHaveAttribute("data-eyebrow", "READ · COLLECT · DISCOVER");
+    expect(books).toHaveAttribute("data-browse-href", "/area/books-and-comics");
+    expect(books).toHaveAttribute(
+      "data-browse-label",
+      "Explore Books & Comics",
+    );
+    expect(titles).not.toContain("Wholesale and Supplies");
     expect(beauty).toHaveAttribute("data-query", '{"areaSlug":"beauty"}');
     expect(beauty).toHaveAttribute(
       "data-class",

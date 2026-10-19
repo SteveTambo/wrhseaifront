@@ -8,6 +8,14 @@ export const HOME_AREA_SPOTLIGHTS = [
     browseLabel: "Explore Cinema",
   },
   {
+    slug: "books-and-comics",
+    name: "Books and Comics",
+    eyebrow: "READ · COLLECT · DISCOVER",
+    description:
+      "Explore comics, graphic novels and stories from independent bookshops on WRHSE.",
+    browseLabel: "Explore Books & Comics",
+  },
+  {
     slug: "beauty",
     name: "Beauty",
     eyebrow: "THE BEAUTY EDIT",

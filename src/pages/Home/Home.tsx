@@ -13,6 +13,12 @@ const SPOTLIGHT_KEYS = {
     description: "home.cinemaDescription",
     browseLabel: "home.cinemaBrowse",
   },
+  "books-and-comics": {
+    title: "home.booksAndComicsTitle",
+    eyebrow: "home.booksAndComicsEyebrow",
+    description: "home.booksAndComicsDescription",
+    browseLabel: "home.booksAndComicsBrowse",
+  },
   beauty: {
     title: "home.beautyTitle",
     eyebrow: "home.beautyEyebrow",

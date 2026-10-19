@@ -79,7 +79,7 @@ function getMcpEndpoint() {
 }
 
 /** @param {import("../../api/merchantAgentApi").MerchantAgentScope} scope */
-function isFreeAgentScope(scope) {
+export function isFreeAgentScope(scope) {
   return ["catalog:read", "catalog:draft", "catalog:publish"].includes(scope);
 }
 

@@ -11,6 +11,38 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+
+/** @param {{ emailChangeRequest: any, profileAction: any }} props */
+function AccountIdentityActions({ emailChangeRequest, profileAction }) {
+  const { t } = useTranslation();
+  return (
+    <Box
+      className="accountIdentityActions"
+      sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}
+    >
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={profileAction.loading}
+      >
+        {profileAction.loading ? (
+          <CircularProgress size={22} />
+        ) : (
+          t("profile.account.save")
+        )}
+      </Button>
+      <Button
+        component={Link}
+        to="/contact"
+        state={emailChangeRequest}
+        variant="outlined"
+      >
+        {t("profile.account.requestEmailChange")}
+      </Button>
+    </Box>
+  );
+}
+
 /** @param {any} props */
 export function AccountSettingsTab(props) {
   const {
@@ -54,27 +86,10 @@ export function AccountSettingsTab(props) {
             helperText={t("profile.account.emailHelp")}
           />
         </div>
-        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={profileAction.loading}
-          >
-            {profileAction.loading ? (
-              <CircularProgress size={22} />
-            ) : (
-              t("profile.account.save")
-            )}
-          </Button>
-          <Button
-            component={Link}
-            to="/contact"
-            state={emailChangeRequest}
-            variant="outlined"
-          >
-            {t("profile.account.requestEmailChange")}
-          </Button>
-        </Box>
+        <AccountIdentityActions
+          emailChangeRequest={emailChangeRequest}
+          profileAction={profileAction}
+        />
       </form>
 
       <Divider sx={{ my: 3 }} />

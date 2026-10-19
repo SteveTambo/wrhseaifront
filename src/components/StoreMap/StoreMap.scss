@@ -1420,36 +1420,6 @@
   }
 }
 
-@media (max-width: 420px) {
-  .storeMapDialog {
-    --store-map-gap: 8px;
-
-    padding-right: 12px;
-    padding-left: 12px;
-    border-radius: 20px !important;
-  }
-
-  .storeMapToolbar {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 7px;
-    padding: 9px 0;
-  }
-
-  .storeMapResultCount {
-    justify-self: start;
-  }
-
-  .storeMapCanvasTag {
-    padding: 7px 9px !important;
-    font-size: 8px;
-  }
-
-  .storeMapCanvasCaption {
-    bottom: 12px;
-    left: 12px;
-  }
-}
-
 // Phones: the dialog shares a short screen with the browser bar, so everything
 // is tightened to leave room for the city list. Kept after the rules above so
 // it wins at equal specificity. Selects stay at 16px (iOS zooms below that).
@@ -1575,6 +1545,73 @@
 
   .storeMapCityList button {
     padding: 9px 11px;
+  }
+}
+
+// Keep the narrow-phone overrides after the tablet rules so they win in
+// source order as well as by breakpoint.
+@media (max-width: 420px) {
+  .storeMapDialog {
+    --store-map-gap: 8px;
+
+    padding-right: 12px;
+    padding-left: 12px;
+    border-radius: 20px !important;
+  }
+
+  .storeMapToolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 9px 0;
+  }
+
+  .storeMapFilterCard {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    column-gap: 8px;
+    padding: 8px 10px;
+    border-radius: 13px;
+  }
+
+  .storeMapFilterHeading {
+    gap: 4px;
+    font-size: 9px;
+    letter-spacing: 0;
+
+    > svg {
+      font-size: 14px;
+    }
+
+    > span:nth-of-type(1) {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .storeMapFilterHint {
+    display: none;
+  }
+
+  .storeMapAreaFilter,
+  .storeMapCountryFilter {
+    gap: 0;
+  }
+
+  .storeMapResultCount {
+    justify-self: start;
+  }
+
+  .storeMapCanvasTag {
+    padding: 7px 9px !important;
+    font-size: 8px;
+  }
+
+  .storeMapCanvasCaption {
+    bottom: 12px;
+    left: 12px;
   }
 }
 

@@ -83,10 +83,22 @@ const STATIC_ROUTES = [
       "Find cinema screenings and buy movie tickets on WRHSE. Cinema snacks use a separate Food checkout.",
   },
   {
+    path: "/area/books-and-comics",
+    title: "Books and Comics · WRHSE",
+    description:
+      "Browse books, comics and graphic novels from independent bookshops on WRHSE.",
+  },
+  {
     path: "/area/events",
     title: "Events · WRHSE",
     description:
       "Browse Events storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+  },
+  {
+    path: "/area/wholesale-and-supplies",
+    title: "Wholesale and Supplies · WRHSE",
+    description:
+      "Browse wholesale and supply storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/contact",

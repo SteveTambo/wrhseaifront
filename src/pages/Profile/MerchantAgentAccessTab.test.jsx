@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 const api = vi.hoisted(() => ({
   createMerchantAgentKey: vi.fn(),
   fetchMerchantAgentKeys: vi.fn(),
+  deleteMerchantAgentKey: vi.fn(),
   revokeMerchantAgentKey: vi.fn(),
   rotateMerchantAgentKey: vi.fn(),
 }));
@@ -104,5 +105,34 @@ describe("MerchantAgentAccessTab", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Edit store profile/)).toBeInTheDocument();
     expect(screen.getByText(/logo or banner image URLs/i)).toBeInTheDocument();
+  });
+
+  it("deletes a revoked key after confirmation and keeps active keys undeletable", async () => {
+    const row = {
+      name: "Old",
+      keyPrefix: "wrhse_a",
+      scopes: ["catalog:read"],
+      lastUsedAt: null,
+    };
+    api.fetchMerchantAgentKeys.mockResolvedValue([
+      { ...row, id: "k-live", revokedAt: null },
+      {
+        ...row,
+        id: "k-old",
+        name: "Retired",
+        revokedAt: "2026-10-01T00:00:00Z",
+      },
+    ]);
+    api.deleteMerchantAgentKey.mockResolvedValue(undefined);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<MerchantAgentAccessTab />);
+
+    const buttons = await screen.findAllByRole("button", { name: "Delete" });
+    expect(buttons).toHaveLength(1);
+    await user.click(buttons[0]);
+    await waitFor(() =>
+      expect(api.deleteMerchantAgentKey).toHaveBeenCalledWith("k-old"),
+    );
   });
 });

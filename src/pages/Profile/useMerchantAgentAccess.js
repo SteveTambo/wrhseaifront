@@ -20,8 +20,7 @@ export const scopeOptions = [
   {
     id: "catalog:draft",
     title: "Create and edit drafts",
-    description:
-      "Create product drafts and update them before publishing. Free agents can publish validated drafts.",
+    description: "Create and update private product and event drafts.",
   },
   {
     id: "catalog:write",
@@ -39,7 +38,7 @@ export const scopeOptions = [
     id: "catalog:publish",
     title: "Publish drafts",
     description:
-      "Allow this agent to publish validated product and event drafts in your store.",
+      "Pro: allow this agent to publish product and event drafts in your store.",
   },
   {
     id: "store:write",
@@ -101,7 +100,6 @@ export function isFreeAgentScope(scope) {
   return [
     "catalog:read",
     "catalog:draft",
-    "catalog:publish",
     "orders:read",
     "messages:read",
   ].includes(scope);
@@ -152,7 +150,6 @@ export default function useMerchantAgentAccess() {
     /** @type {import("../../api/merchantAgentApi").MerchantAgentScope[]} */ ([
       "catalog:read",
       "catalog:draft",
-      "catalog:publish",
     ]),
   );
   const [newKey, setNewKey] = useState("");
@@ -268,7 +265,10 @@ export default function useMerchantAgentAccess() {
     try {
       const rotated = await rotateMerchantAgentKey(key.id, {
         name: key.name,
-        scopes: key.scopes,
+        scopes:
+          subscription?.tier === "PRO"
+            ? key.scopes
+            : key.scopes.filter(isFreeAgentScope),
       });
       setNewKey(rotated.key || "");
       await refresh();

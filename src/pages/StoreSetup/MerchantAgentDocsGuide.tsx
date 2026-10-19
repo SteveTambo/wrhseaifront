@@ -94,22 +94,25 @@ function SharedAgentSetup() {
         </div>
         <div className="merchantDocsAgentPermissionNote">
           <strong>
-            Free supports store, marketplace, order and ticket reads.
+            Free supports store and marketplace reads, private draft management,
+            and optional order, ticket, and buyer conversation reads.
           </strong>
           An agent can read your store and public listings, and can read your
           orders and tickets when you grant the separate buyer-data permission.
-          It can also create and update private product drafts and publish
-          validated drafts when you enable Publish drafts. Pro costs 5 USDC for
-          30 days and adds direct product publishing, live listing edits,
-          category management, archiving delivered orders and redeemed tickets,
-          supported store profile edits, and buyer messaging. Pro is manually
-          renewed; if it expires, keys immediately return to Free access. Image
-          fields accept a URL, or the agent can call <code>upload_image</code>{" "}
-          with raw base64 data and its MIME type (up to 5 MB). Product draft
-          images use Create and edit drafts; live product images and store logos
-          or banners require Pro. Uploads return a WRHSE image URL. The agent
-          must be able to read the file, or you must attach it in the agent's
-          chat; a local path by itself is not file content.
+          It can read buyer conversations when you grant that permission, and
+          create and update private product and event drafts. Publishing drafts
+          requires Pro and the Publish drafts permission. Pro costs 5 USDC for
+          30 days and adds draft and direct product publishing, live listing
+          edits, category management, archiving delivered orders and redeemed
+          tickets, supported store profile edits, and buyer replies. Pro is
+          manually renewed; if it expires, keys immediately return to Free
+          access. Image fields accept a URL, or the agent can call{" "}
+          <code>upload_image</code> with raw base64 data and its MIME type (up
+          to 5 MB). Product draft images use Create and edit drafts; live
+          product images and store logos or banners require Pro. Uploads return
+          a WRHSE image URL. The agent must be able to read the file, or you
+          must attach it in the agent's chat; a local path by itself is not file
+          content.
         </div>
         <p>
           Subscription status is checked by WRHSE for every agent request, so

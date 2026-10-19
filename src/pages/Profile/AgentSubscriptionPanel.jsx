@@ -200,7 +200,7 @@ export default function AgentSubscriptionPanel() {
               <Typography variant="body2" color="text.secondary">
                 {active
                   ? `Pro access is available through ${new Date(subscription.proUntil || Date.now()).toLocaleDateString()}.`
-                  : `Free includes your store and marketplace reads, drafts, and draft publishing. Pro is ${fee} USDC every 30 days.`}
+                  : `Free includes store and marketplace reads, private draft management, and optional order, ticket, and buyer conversation reads. Pro is ${fee} USDC every 30 days.`}
               </Typography>
             </Box>
             <Button

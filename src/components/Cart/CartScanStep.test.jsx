@@ -134,12 +134,14 @@ describe("CartScanStep", () => {
       "fee and donation dialogs never auto-start a payment",
     ).not.toHaveBeenCalled();
   });
-  it("keeps Cancel available while a phone payment is being watched", () => {
+  it("keeps Close available while a phone payment is being watched", () => {
     const handlers = callbacks();
     render(
       <CartScanStep scan={scan()} waiting loading error={null} {...handlers} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    // The header's close icon and the footer's Close button both just close.
+    const closes = screen.getAllByRole("button", { name: "Close" });
+    fireEvent.click(closes[closes.length - 1]);
     expect(handlers.onClose).toHaveBeenCalledOnce();
   });
   it("shows a selectable payment link if QR rendering fails and allows rechecking", async () => {
@@ -164,5 +166,37 @@ describe("CartScanStep", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Please recheck payment.",
     );
+  });
+});
+
+describe("CartScanStep cancel payment", () => {
+  it("offers Cancel payment before the code expires, where the flow supports it", () => {
+    const onCancelPayment = vi.fn();
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting
+        loading
+        error={null}
+        {...callbacks()}
+        onCancelPayment={onCancelPayment}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel payment" }));
+    expect(onCancelPayment).toHaveBeenCalledOnce();
+  });
+  it("shows no Cancel payment button when the flow cannot cancel", () => {
+    render(
+      <CartScanStep
+        scan={scan()}
+        waiting
+        loading
+        error={null}
+        {...callbacks()}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Cancel payment" }),
+    ).not.toBeInTheDocument();
   });
 });

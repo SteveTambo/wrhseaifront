@@ -184,5 +184,6 @@ export default function useFeePayment({
     retryUpdate: () => actions.retryUpdate(paidFee),
     close,
     newCode: actions.newCode,
+    cancelScanPayment: actions.cancelScanPayment,
   };
 }

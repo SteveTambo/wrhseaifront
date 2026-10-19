@@ -928,6 +928,91 @@
     }
   }
 }
+
+// Store identity, location, delivery and visibility fields share one control
+// language in both the profile editor and first-time setup wizard.
+.storeProfileEditor {
+  .MuiTextField-root,
+  .MuiFormControl-root {
+    min-width: 0;
+  }
+
+  .MuiOutlinedInput-root {
+    min-height: 54px;
+    border-radius: 11px;
+    background: var(--color-paper);
+    transition:
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+
+    .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-border);
+      border-width: 1px;
+    }
+
+    &:hover:not(.Mui-disabled) .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-ink-muted);
+    }
+
+    &.Mui-focused {
+      background: var(--color-paper);
+      box-shadow: 0 0 0 3px var(--color-primary-hover);
+    }
+
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-primary);
+      border-width: 1.5px;
+    }
+
+    &.Mui-error {
+      background: var(--color-primary-hover);
+    }
+  }
+
+  .MuiInputBase-input {
+    padding: 15px 16px;
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .MuiInputBase-inputMultiline {
+    padding: 0;
+  }
+
+  .MuiSelect-select.MuiSelect-outlined {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .MuiInputLabel-root {
+    color: var(--color-ink-light);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-primary-deep);
+  }
+
+  .MuiFormHelperText-root {
+    margin: 7px 2px 0;
+    color: var(--color-ink-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .storeProfileMedia {
+    border-style: solid;
+    border-color: var(--color-border-light);
+    background: var(--color-surface-neutral);
+  }
+
+  .storeProfileCard .MuiFormControl-root + .MuiFormControl-root,
+  .storeProfileCard .MuiTextField-root + .MuiTextField-root {
+    margin-top: 12px;
+  }
+}
 // Brand accents and vector graphics stay local to the refreshed editors.
 .storeProfileEditor,
 .storeCategoryEditor {

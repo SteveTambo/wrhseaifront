@@ -1152,3 +1152,96 @@
     }
   }
 }
+
+// Account fields use the same direct, high-contrast controls as the merchant
+// workspace while keeping the profile page's red identity.
+.profilePage .accountPanel {
+  .accountIdentityFields,
+  .accountPasswordFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+  }
+
+  .accountPasswordFields > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .MuiTextField-root {
+    min-width: 0;
+    margin-top: 9px;
+    margin-bottom: 9px;
+  }
+
+  .MuiOutlinedInput-root {
+    min-height: 52px;
+    border-radius: 10px;
+    background: var(--color-paper);
+    box-shadow: none;
+    transition:
+      box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+      background-color var(--motion-duration-fast) var(--motion-ease-standard);
+
+    fieldset {
+      border-color: var(--color-border);
+      border-width: 1px;
+    }
+
+    &:hover:not(.Mui-disabled) fieldset {
+      border-color: var(--color-ink-muted);
+    }
+
+    &.Mui-focused {
+      box-shadow: 0 0 0 3px var(--color-primary-hover);
+    }
+
+    &.Mui-focused fieldset {
+      border-color: var(--color-primary);
+      border-width: 1.5px;
+    }
+
+    &:has(input[readonly]) {
+      background: var(--color-surface-soft);
+    }
+  }
+
+  .MuiInputBase-input {
+    padding: 14px 15px;
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .MuiInputLabel-root {
+    color: var(--color-ink-light);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-primary-deep);
+  }
+
+  .MuiFormHelperText-root {
+    margin: 6px 2px 0;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  .MuiDivider-root {
+    margin-block: 28px;
+    border-color: var(--color-border-light);
+  }
+
+  @media (max-width: 600px) {
+    .accountIdentityFields,
+    .accountPasswordFields {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .accountPasswordFields > :first-child {
+      grid-column: auto;
+    }
+  }
+}

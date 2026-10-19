@@ -5,6 +5,7 @@ import {
   preparePaymentScan,
   recoverScanPayment,
 } from "../lib/paymentScan";
+import { cancelFeeScan } from "../api/scanCancelApi";
 import { savePaidPublicationFee } from "../lib/paidPublicationFee";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 
@@ -50,5 +51,11 @@ export default function useFeeScan({ owner, open, onPaid, checkBeforePaying }) {
     setError(null);
     return scanFlow.releaseScan();
   };
-  return { ...scanFlow, loading, error, pay, newCode };
+  // Cancels the QR at once when the payment service agrees, so the merchant
+  // can pay another way; the next payment gets a fresh intent.
+  const cancelPayment = async () => {
+    setError(null);
+    return scanFlow.cancelPending((pending) => cancelFeeScan(pending.intentId));
+  };
+  return { ...scanFlow, loading, error, pay, newCode, cancelPayment };
 }

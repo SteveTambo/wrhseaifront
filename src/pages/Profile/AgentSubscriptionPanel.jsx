@@ -116,6 +116,7 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
       onClose={payment.close}
       onRecheck={payment.scanFlow.resumeScan}
       onNewCode={payment.newCode}
+      onCancelPayment={payment.cancelScanPayment}
       onRetry={payment.retryUpdate}
       payContent={
         <ProCheckout

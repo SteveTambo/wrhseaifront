@@ -38,6 +38,7 @@ interface CartCheckoutPaymentFlow {
   scan?: (PendingCheckoutScan & { qrUrl: string }) | null;
   scanWaiting?: boolean;
   newScan?: () => Promise<boolean>;
+  cancelScanPayment?: () => Promise<boolean>;
   resumeScan?: () => unknown;
   retrySaveOrder: () => void;
 }
@@ -262,6 +263,13 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
     /** @type {import("../../lib/orderTotals").CartProduct[]} */ products;
   const quoteTotal =
     paymentFlow.checkoutQuote?.total ?? totalAmount(totalProducts);
+  // Back to the payment choice once the QR is released (expired or cancelled).
+  const leaveScan = async (release?: () => Promise<boolean>) => {
+    if (!(await release?.())) return;
+    setPaymentMode("scan");
+    setConsentAccepted(false);
+    setStep(STEP.METHOD);
+  };
   return (
     <Dialog
       open={open}
@@ -348,13 +356,8 @@ export default function CartCheckoutDialog(props: CartCheckoutDialogProps) {
           onClose={handleClose}
           onRecheck={() => paymentFlow.resumeScan?.()}
           autoReleaseMs={20_000}
-          onNewCode={async () => {
-            if (await paymentFlow.newScan?.()) {
-              setPaymentMode("scan");
-              setConsentAccepted(false);
-              setStep(STEP.METHOD);
-            }
-          }}
+          onCancelPayment={() => leaveScan(paymentFlow.cancelScanPayment)}
+          onNewCode={() => leaveScan(paymentFlow.newScan)}
         />
       )}
     </Dialog>

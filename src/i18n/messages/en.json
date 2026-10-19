@@ -303,7 +303,11 @@
       "cancel": "Cancel",
       "recheck": "Recheck payment",
       "newQr": "New QR code",
-      "close": "Close"
+      "close": "Close",
+      "cancelPayment": "Cancel payment",
+      "cancelPaying": "This payment is already going through, so it can't be cancelled. Keep this window open.",
+      "cancelWalletOpened": "A wallet has already opened this payment. If you didn't approve it, you can cancel in about 3 minutes. Do not pay twice.",
+      "cancelFailed": "Could not cancel this payment right now. Try again in a moment."
     },
     "success": {
       "amountPaid": "Amount paid",

@@ -23,6 +23,7 @@ type ReturnKeysStayFrozen = Assert<
     | "scanWaiting"
     | "scanPay"
     | "newScan"
+    | "cancelScanPayment"
     | "cancelScan"
     | "resumeScan"
   >

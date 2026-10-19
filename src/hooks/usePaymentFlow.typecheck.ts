@@ -33,6 +33,7 @@ type ExpectedKeys =
   | "resumeScan"
   | "hasPendingScan"
   | "newScan"
+  | "cancelScanPayment"
   | "retrySaveOrder"
   | "reset"
   | "showError";

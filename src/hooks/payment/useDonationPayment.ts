@@ -101,7 +101,7 @@ export default function useDonationPayment({
     builtTransactionRef.current = null;
   };
 
-  const { scanFlow, scanPay, newScan } = useDonationScan({
+  const { scanFlow, scanPay, newScan, cancelScanPayment } = useDonationScan({
     store,
     amount,
     customer,
@@ -159,6 +159,7 @@ export default function useDonationPayment({
     scanWaiting: scanFlow.scanWaiting,
     scanPay,
     newScan,
+    cancelScanPayment,
     cancelScan: scanFlow.cancelScan,
     resumeScan: scanFlow.resumeScan,
   };

@@ -1,4 +1,5 @@
 import useCheckoutScan from "../useCheckoutScan";
+import { cancelCheckoutScan } from "../../api/scanCancelApi";
 import {
   paymentScanStorage,
   preparePaymentScan,
@@ -135,5 +136,18 @@ export function useDonationScan({
     });
   };
 
-  return { scanFlow, scanPay, newScan };
+  // Cancels the QR at once when the payment service agrees; the dialog then
+  // returns to the details step.
+  const cancelScanPayment = async () => {
+    const cancelled = await scanFlow.cancelPending((pending) =>
+      cancelCheckoutScan(
+        (pending as unknown as { payload: { checkoutToken: string } }).payload
+          .checkoutToken,
+      ),
+    );
+    if (cancelled) reset();
+    return cancelled;
+  };
+
+  return { scanFlow, scanPay, newScan, cancelScanPayment };
 }

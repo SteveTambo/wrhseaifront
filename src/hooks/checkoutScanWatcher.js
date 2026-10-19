@@ -5,6 +5,36 @@ import {
 import i18n from "../i18n";
 import { asPaymentError } from "../lib/paymentTypes";
 
+// The payment was seen on chain but the network has not finalized it yet, so
+// IVANA keeps the intent open. The SDK reports that as an error without
+// retrying it; wait a moment and let it look again (it finds the same
+// signature). IVANA's reconciler may also finish the intent meanwhile, which
+// the SDK then reports as settled.
+const FINALITY_WAIT_MS = 2000;
+const FINALITY_WAIT_LIMIT = 45;
+
+/**
+ * @template T
+ * @param {() => Promise<T>} run
+ * @param {AbortSignal} signal
+ * @returns {Promise<T>}
+ */
+async function waitUntilFinalized(run, signal) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await run();
+    } catch (error) {
+      if (
+        asPaymentError(error).code !== "TRANSACTION_NOT_FINALIZED" ||
+        attempt >= FINALITY_WAIT_LIMIT ||
+        signal.aborted
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, FINALITY_WAIT_MS));
+    }
+  }
+}
+
 /** @template {import("../lib/checkoutScan").ScanPaymentIntent} PendingScan
  * @param {{ latest: { current: any }, storage: { read: () => PendingScan|null, save: (scan: PendingScan) => boolean, clear: () => void }, pendingRef: { current: PendingScan|null }, controllerRef: { current: AbortController|null }, setScan: (scan: (PendingScan & { qrUrl: string })|null) => void, setScanWaiting: (waiting: boolean) => void }} context
  */
@@ -51,14 +81,18 @@ export default function createCheckoutScanWatcher({
       if (!active()) return;
       const payment = alreadyPaid
         ? await latest.current.recoverPaid(pending)
-        : await checkout.waitForSolanaPayment({
-            intentId: pending.intentId,
-            paymentMethod: pending.paymentMethod,
-            timeoutMs:
-              Math.max(0, Date.parse(pending.expiresAt) - Date.now()) +
-              5 * 60_000,
-            signal: controller.signal,
-          });
+        : await waitUntilFinalized(
+            () =>
+              checkout.waitForSolanaPayment({
+                intentId: pending.intentId,
+                paymentMethod: pending.paymentMethod,
+                timeoutMs:
+                  Math.max(0, Date.parse(pending.expiresAt) - Date.now()) +
+                  5 * 60_000,
+                signal: controller.signal,
+              }),
+            controller.signal,
+          );
       if (!active()) return;
       if (
         payment.verification.success !== true ||

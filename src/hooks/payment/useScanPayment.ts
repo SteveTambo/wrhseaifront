@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import i18n from "../../i18n";
 import { createScanCheckout } from "../../lib/checkoutScan";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
+import { cancelCheckoutScan } from "../../api/scanCancelApi";
 import { clearCinemaCheckoutAttempt } from "../../lib/cinemaCheckoutAttempt";
 import {
   netAmount,
@@ -22,6 +23,11 @@ type ScanFlow = {
   resumeScan: () => void;
   cancelScan: () => void;
   releaseScan: () => Promise<boolean>;
+  cancelPending: (
+    cancelRemote: (
+      pending: PendingCheckoutScan,
+    ) => Promise<{ retired: boolean; reason?: string }>,
+  ) => Promise<boolean>;
   hasPendingScan: () => boolean;
 };
 type Quote = PaymentIntentResponse["breakdown"] | null;
@@ -146,5 +152,22 @@ export function useScanPayment(dependencies: Dependencies) {
     return true;
   };
 
-  return { scanPay, newScan };
+  // Cancels the QR at once (when the payment service agrees) so the buyer can
+  // choose another way to pay, instead of waiting for the code to expire.
+  const cancelScanPayment = async (): Promise<boolean> => {
+    if (
+      !(await scanFlow.cancelPending((pending: PendingCheckoutScan) =>
+        cancelCheckoutScan(pending.checkoutToken),
+      ))
+    )
+      return false;
+    clearCinemaCheckoutAttempt();
+    dependencies.setIntentId(null);
+    dependencies.setCheckoutQuote(null);
+    attempt.reset();
+    dependencies.setError(null);
+    return true;
+  };
+
+  return { scanPay, newScan, cancelScanPayment };
 }

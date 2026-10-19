@@ -24,6 +24,9 @@ interface CartScanStepProps {
   onClose: () => void;
   onNewCode: () => void;
   onRecheck: () => void;
+  // Voids the code now (when the payment service agrees) instead of waiting
+  // for it to expire. Omitted where a flow cannot cancel.
+  onCancelPayment?: () => void;
   confirmationText?: string;
   autoReleaseMs?: number;
   titleId?: string;
@@ -206,6 +209,7 @@ export default function CartScanStep({
   onClose,
   onNewCode,
   onRecheck,
+  onCancelPayment,
   confirmationText,
   // When set, an expired code re-runs the guarded "New QR code" check on this
   // interval, so the stale code clears itself once it is safe. Only for flows
@@ -255,8 +259,17 @@ export default function CartScanStep({
       />
       <DialogActions className="paymentDialogActions scanPaymentActions">
         <Button className="paymentCancelBtn" onClick={onClose}>
-          {t("checkout.scan.cancel")}
+          {t("checkout.scan.close")}
         </Button>
+        {onCancelPayment && !expired && (
+          <Button
+            className="paymentCancelBtn"
+            onClick={onCancelPayment}
+            disabled={checking}
+          >
+            {t("checkout.scan.cancelPayment")}
+          </Button>
+        )}
         {!waiting && (
           <Button
             className="paymentCancelBtn"

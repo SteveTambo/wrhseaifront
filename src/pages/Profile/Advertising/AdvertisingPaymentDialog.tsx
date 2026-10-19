@@ -77,6 +77,7 @@ export default function AdvertisingPaymentDialog({
       onClose={feePayment.close}
       onRecheck={feePayment.scanFlow.resumeScan}
       onNewCode={feePayment.newCode}
+      onCancelPayment={feePayment.cancelScanPayment}
       onRetry={feePayment.retryUpdate}
       payContent={
         <AdvertisingPaymentContent {...contentProps} success={false} />

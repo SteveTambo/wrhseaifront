@@ -53,3 +53,7 @@ export async function rotateMerchantAgentKey(
 export async function revokeMerchantAgentKey(id: string) {
   await http.delete(`/merchant-agent-keys/${encodeURIComponent(id)}`);
 }
+
+export async function deleteMerchantAgentKey(id: string) {
+  await http.delete(`/merchant-agent-keys/${encodeURIComponent(id)}/record`);
+}

@@ -1,4 +1,6 @@
 import { addTeamMember } from "../../api/accountApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { showToast } from "../../lib/toastStore";
 
@@ -25,10 +27,10 @@ export default function useTeamMemberAddAction(state) {
       setTeamRefresh(
         /** @type {(value: number) => number} */ ((value) => value + 1),
       );
-      return `${member.username} added to your team.`;
+      return i18n.t("profileMsg.memberAdded", { username: member.username });
     },
     {
-      fallback: "Could not add that team member.",
+      fallback: i18n.t("profileMsg.addFailed"),
       onSuccess: (message) => {
         setTeamOtpOpen(false);
         setTeamOtpCode("");

@@ -1,10 +1,13 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { CircularProgress } from "@mui/material";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 
 /** @param {{label: string, itemLabel: string, description?: string, items: any[] | null, composerId: string}} props */
 function CategoryEntityHeader(props) {
+  const { t } = useTranslation();
   const { label, itemLabel, description, items, composerId } = props;
   return (
     <div className="storeSetupPanelHeader">
@@ -12,7 +15,9 @@ function CategoryEntityHeader(props) {
         <span className="storeEditorGraphic" aria-hidden="true">
           <CategoryOutlinedIcon />
         </span>
-        <span className="storeCategoryEyebrow">Store organization</span>
+        <span className="storeCategoryEyebrow">
+          {t("merchant.categoryEntityList.storeOrganization")}
+        </span>
         <h2>{label}</h2>
         {description && (
           <p className="storeSetupPanelDescription">{description}</p>
@@ -26,7 +31,7 @@ function CategoryEntityHeader(props) {
           </span>
           {/* On a phone the form sits below the whole list; this jumps to it. */}
           <a className="storeCategoryJump" href={`#add-${composerId}`}>
-            Add {itemLabel}
+            {t("merchant.categoryEntityList.add")} {itemLabel}
           </a>
         </div>
       )}
@@ -36,6 +41,7 @@ function CategoryEntityHeader(props) {
 
 /** @param {{label: string, itemLabel: string, items: any[] | null, groups: any[] | null, error?: string | null, renderItem: (item: any) => React.ReactNode}} props */
 function CategoryEntityList(props) {
+  const { t } = useTranslation();
   const { label, itemLabel, items, groups, error, renderItem } = props;
   return (
     <div className="storeCategoryCollection">
@@ -55,16 +61,19 @@ function CategoryEntityList(props) {
                 that area. Either way they should be filed. */}
             {group.unfiled && (
               <p className="storeSetupPanelDescription">
-                Move these into one of your store's areas so they show on the
-                right area page.
+                {t("merchant.categoryEntityList.moveTheseIntoOneOf")}
               </p>
             )}
             {group.items.length === 0 ? (
               <div className="storeCategoryEmpty">
                 <ImageOutlinedIcon aria-hidden="true" />
-                <h3>No {label.toLowerCase()} yet</h3>
+                <h3>
+                  {t("merchant.categoryEntityList.no")} {label.toLowerCase()}{" "}
+                  yet
+                </h3>
                 <p>
-                  Add your first {itemLabel} to help buyers find what they need.
+                  {t("merchant.categoryEntityList.addYourFirst")} {itemLabel}{" "}
+                  {t("merchant.categoryEntityList.toHelpBuyersFindWhat")}
                 </p>
               </div>
             ) : (
@@ -75,8 +84,13 @@ function CategoryEntityList(props) {
       ) : items.length === 0 ? (
         <div className="storeCategoryEmpty">
           <ImageOutlinedIcon aria-hidden="true" />
-          <h3>No {label.toLowerCase()} yet</h3>
-          <p>Add your first {itemLabel} to help buyers find what they need.</p>
+          <h3>
+            {t("merchant.categoryEntityList.no")} {label.toLowerCase()} yet
+          </h3>
+          <p>
+            {t("merchant.categoryEntityList.addYourFirst")} {itemLabel}{" "}
+            {t("merchant.categoryEntityList.toHelpBuyersFindWhat")}
+          </p>
         </div>
       ) : (
         <ul className="storeSetupList">{items.map(renderItem)}</ul>

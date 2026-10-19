@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { useReveal } from "../WhatIsWrhse/Reveal";
 
 // A stylised QR code, not a payable one: fixed finder squares plus modules
@@ -40,6 +42,7 @@ function QrFinder({ x, y }) {
 
 /** @param {{qr: number, cell: number}} props */
 function MerchantScreen({ qr, cell }) {
+  const { t } = useTranslation();
   return (
     <>
       <g>
@@ -101,7 +104,7 @@ function MerchantScreen({ qr, cell }) {
           fontSize="14"
           fontWeight="800"
         >
-          Scan to pay · 176.40 USDC
+          {t("pagesText.ivanaScanGraphic.scanToPay17640")}
         </text>
       </g>
     </>
@@ -109,6 +112,7 @@ function MerchantScreen({ qr, cell }) {
 }
 
 function BuyerPhone() {
+  const { t } = useTranslation();
   return (
     <>
       <g>
@@ -146,7 +150,7 @@ function BuyerPhone() {
             fontSize="10.5"
             fontWeight="700"
           >
-            Pay WRHSE
+            {t("pagesText.ivanaScanGraphic.payWrhse")}
           </text>
           <text
             x="437"
@@ -185,7 +189,7 @@ function BuyerPhone() {
             fontSize="14"
             fontWeight="800"
           >
-            Approve
+            {t("pagesText.ivanaScanGraphic.approve")}
           </text>
         </g>
 
@@ -216,7 +220,7 @@ function BuyerPhone() {
             fontSize="16"
             fontWeight="800"
           >
-            Paid
+            {t("pagesText.ivanaScanGraphic.paid")}
           </text>
           <text
             x="437"
@@ -225,7 +229,7 @@ function BuyerPhone() {
             fill="var(--color-ink-muted)"
             fontSize="12"
           >
-            Order confirmed
+            {t("pagesText.ivanaScanGraphic.orderConfirmed")}
           </text>
         </g>
       </g>
@@ -237,6 +241,7 @@ function BuyerPhone() {
 // phone that scans it, and the approval that settles the order. It plays
 // once when it scrolls into view, over content that reads without it.
 function ScanGraphic() {
+  const { t } = useTranslation();
   const [ref, shown] = useReveal({ threshold: 0.35 });
   const stageRef = /** @type {React.RefObject<HTMLDivElement>} */ (ref);
   const qr = 148;
@@ -248,7 +253,7 @@ function ScanGraphic() {
         className="wivScanSvg"
         viewBox="0 0 560 360"
         role="img"
-        aria-label="An illustration of scan to pay. A merchant's screen shows a Solana Pay code for a 176.40 USDC order. A buyer scans it with a phone, approves the payment in their wallet, and the order is marked paid. The code shown is an example, not a real one."
+        aria-label={t("pagesText.ivanaScanGraphic.anIllustrationOfScanTo")}
       >
         <rect width="560" height="360" rx="24" fill="var(--color-paper)" />
 
@@ -283,7 +288,7 @@ function ScanGraphic() {
             fontWeight="800"
             letterSpacing="0.6"
           >
-            SOLANA PAY
+            {t("pagesText.ivanaScanGraphic.solanaPay")}
           </text>
         </g>
 
@@ -297,7 +302,7 @@ function ScanGraphic() {
           fill="var(--color-ink-faint)"
           fontSize="12"
         >
-          Illustration. The code shown is an example, not a payable one.
+          {t("pagesText.ivanaScanGraphic.illustrationTheCodeShownIs")}
         </text>
       </svg>
     </div>

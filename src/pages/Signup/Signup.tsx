@@ -41,9 +41,9 @@ const Signup = () => {
     if (
       !requireEmail(
         [
-          ["Username", form.username, "username"],
-          ["Email", form.email, "email"],
-          ["Password", form.password, "password"],
+          [t("auth.username"), form.username, "username"],
+          [t("auth.email"), form.email, "email"],
+          [t("auth.password"), form.password, "password"],
         ],
         1,
       )
@@ -74,12 +74,7 @@ const Signup = () => {
       await confirmEmail({ email: submittedEmail, code });
       setConfirmed(true);
     } catch (err) {
-      setCodeError(
-        apiErrorMessage(
-          err,
-          "This code is invalid or has expired. Please request a new one.",
-        ),
-      );
+      setCodeError(apiErrorMessage(err, t("auth.codeInvalid")));
     } finally {
       setConfirming(false);
     }
@@ -95,9 +90,7 @@ const Signup = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      setCodeError(
-        apiErrorMessage(err, "Could not resend the code. Please try again."),
-      );
+      setCodeError(apiErrorMessage(err, t("auth.resendFailed")));
     } finally {
       setResending(false);
     }
@@ -106,7 +99,6 @@ const Signup = () => {
   if (submittedEmail) {
     return (
       <SignupConfirmationStep
-        t={t}
         email={submittedEmail}
         confirmed={confirmed}
         resent={resent}
@@ -129,7 +121,6 @@ const Signup = () => {
 
   return (
     <SignupRegistrationForm
-      t={t}
       form={form}
       error={error}
       availability={availability}

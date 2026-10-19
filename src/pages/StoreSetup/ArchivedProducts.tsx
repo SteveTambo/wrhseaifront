@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@mui/material";
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
@@ -18,6 +20,7 @@ export const ARCHIVED_PRODUCTS_KEY = "merchant-archived-products";
 // Products the merchant archived. They are hidden from the storefront but
 // keep their orders and tickets; Restore puts one back on sale.
 export default function ArchivedProducts() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: useAccountQueryKey([ARCHIVED_PRODUCTS_KEY]),
@@ -52,9 +55,9 @@ export default function ArchivedProducts() {
   if (query.isError)
     return (
       <Alert severity="error" sx={{ mb: 2 }}>
-        Could not load archived products.{" "}
+        {t("merchant.archivedProducts.couldNotLoadArchivedProducts")}{" "}
         <button type="button" onClick={() => query.refetch()}>
-          Retry
+          {t("merchant.archivedProducts.retry")}
         </button>
       </Alert>
     );
@@ -64,11 +67,8 @@ export default function ArchivedProducts() {
   if (!items.length)
     return (
       <div className="storeSetupEmpty">
-        <p>No archived products.</p>
-        <p>
-          Archived products are hidden from your storefront. Their orders and
-          tickets are kept.
-        </p>
+        <p>{t("merchant.archivedProducts.noArchivedProducts")}</p>
+        <p>{t("merchant.archivedProducts.archivedProductsAreHiddenFrom")}</p>
       </div>
     );
 
@@ -83,12 +83,20 @@ export default function ArchivedProducts() {
         <thead>
           <tr>
             <th className="storeSetupThumbCol">
-              <span className="storeSetupVisuallyHidden">Image</span>
+              <span className="storeSetupVisuallyHidden">
+                {t("merchant.archivedProducts.image")}
+              </span>
             </th>
-            <th className="storeSetupTitleCol">Title</th>
-            <th className="storeSetupPriceCol">Price (USDC)</th>
+            <th className="storeSetupTitleCol">
+              {t("merchant.archivedProducts.title")}
+            </th>
+            <th className="storeSetupPriceCol">
+              {t("merchant.archivedProducts.priceUsdc")}
+            </th>
             <th className="storeSetupActionsCol">
-              <span className="storeSetupVisuallyHidden">Actions</span>
+              <span className="storeSetupVisuallyHidden">
+                {t("merchant.archivedProducts.actions")}
+              </span>
             </th>
           </tr>
         </thead>
@@ -115,13 +123,16 @@ export default function ArchivedProducts() {
                 {Boolean(p.archivedAt) && (
                   <div className="storeSetupProductMeta">
                     <span>
-                      Archived{" "}
+                      {t("merchant.archivedProducts.archived")}{" "}
                       {new Date(p.archivedAt as string).toLocaleDateString()}
                     </span>
                   </div>
                 )}
               </td>
-              <td className="storeSetupPriceCol" data-label="Price">
+              <td
+                className="storeSetupPriceCol"
+                data-label={t("merchant.archivedProducts.price")}
+              >
                 ${formatUsdc(p.price)}
               </td>
               <td className="storeSetupActionsCol" data-label="">
@@ -131,7 +142,9 @@ export default function ArchivedProducts() {
                     onClick={() => restore(p)}
                     disabled={restoringId === p.id}
                   >
-                    {restoringId === p.id ? "Restoring…" : "Restore"}
+                    {restoringId === p.id
+                      ? t("merchant.archivedProducts.restoring")
+                      : t("merchant.archivedProducts.restore")}
                   </button>
                 </div>
               </td>

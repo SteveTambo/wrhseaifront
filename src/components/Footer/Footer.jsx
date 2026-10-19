@@ -1,12 +1,15 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 import AndroidIcon from "@mui/icons-material/Android";
 import { isNative } from "../../lib/native";
 import { useInstallPlatform } from "../../lib/installApp";
 import InstallApp from "../InstallApp/InstallApp";
+import { Trans } from "react-i18next";
 import "./Footer.scss";
 
 const Footer = () => {
+  const { t } = useTranslation();
   // Only used to hide the .apk link on iOS; InstallApp does its own check.
   const platform = useInstallPlatform();
 
@@ -14,27 +17,23 @@ const Footer = () => {
     <div className="footer">
       <div className="top">
         <div className="item">
-          <h2>About</h2>
-          <span>
-            A global Web3 retail business platform built on Solana using our own
-            payments layer, the IVANA engine. Merchants sell ahead, buyers pay
-            directly, and a QR receipt is scanned to collect, deliver or admit
-            with payments settled instantly in stablecoins through native
-            blockchain wallet integration.
-          </span>
+          <h2>{t("footer.aboutTitle")}</h2>
+          <span>{t("footer.aboutBody")}</span>
         </div>
         <div className="item">
-          <h2>Contact</h2>
+          <h2>{t("footer.contactTitle")}</h2>
           <span>
-            A question about an order, delivery, or selling on WRHSE?{" "}
-            <Link to="/contact">Send us a message</Link>.
+            <Trans
+              i18nKey="footer.contactBody"
+              components={{ contact: <Link to="/contact" /> }}
+            />
           </span>
         </div>
         {/* Hidden inside the Android app, which is already installed. */}
         {!isNative() && (
           <div className="item">
-            <h2>Get the app</h2>
-            <span>Install WRHSE for a faster, app-like experience.</span>
+            <h2>{t("footer.getAppTitle")}</h2>
+            <span>{t("footer.getAppBody")}</span>
             {/* Add to Home Screen instructions on iOS, a real install prompt where
                 the browser supports one. */}
             <InstallApp />
@@ -48,7 +47,7 @@ const Footer = () => {
                 download
               >
                 <AndroidIcon fontSize="small" />
-                Download for Android
+                {t("footer.downloadAndroid")}
               </a>
             )}
           </div>
@@ -65,10 +64,10 @@ const Footer = () => {
             loading="lazy"
             decoding="async"
           />
-          <span className="copyright">© 2026 WRHSE. All Rights Reserved.</span>
+          <span className="copyright">{t("footer.copyright")}</span>
         </div>
         <div className="right">
-          <span className="poweredBy">Powered by</span>
+          <span className="poweredBy">{t("footer.poweredBy")}</span>
           <img
             src="/img/newivanalogo.png"
             alt="ivana"
@@ -81,11 +80,11 @@ const Footer = () => {
       </div>
 
       <div className="legalLinks">
-        <Link to="/terms">Terms of Service</Link>
+        <Link to="/terms">{t("footer.terms")}</Link>
         <span aria-hidden="true">·</span>
-        <Link to="/privacy">Privacy Policy</Link>
+        <Link to="/privacy">{t("footer.privacy")}</Link>
         <span aria-hidden="true">·</span>
-        <Link to="/eula">EULA</Link>
+        <Link to="/eula">{t("footer.eula")}</Link>
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Box,
   Button,
@@ -17,6 +19,7 @@ export default function TeamMemberRows({
   teamFetching,
   handleRemoveTeamMember,
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {" "}
@@ -94,7 +97,7 @@ export default function TeamMemberRows({
                     </Typography>
                   </Box>
                 </Box>
-                <Tooltip title="Remove from team">
+                <Tooltip title={t("profile.team.removeTooltip")}>
                   <span className="teamRemoveButtonWrap">
                     <Button
                       color="error"
@@ -127,7 +130,7 @@ export default function TeamMemberRows({
                       {isRemoving ? (
                         <CircularProgress size={16} color="error" />
                       ) : (
-                        "Remove"
+                        t("profile.team.remove")
                       )}
                     </Button>
                   </span>

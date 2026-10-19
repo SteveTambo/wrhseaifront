@@ -1,4 +1,6 @@
 import { IconSparkle, IconInfo, IconArrowRight } from "./ProductFormIcons";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { config } from "../../config";
 import UnsavedChangesGuard from "../../components/UnsavedChangesGuard/UnsavedChangesGuard";
 import Dialog from "@mui/material/Dialog";
@@ -50,6 +52,7 @@ export default function ProductFormEditor({
 }: {
   props: ProductFormEditorProps;
 }) {
+  const { t } = useTranslation();
   const {
     isSubmitting,
     dirty,
@@ -85,31 +88,32 @@ export default function ProductFormEditor({
         <div className="formHeader">
           <span className="formHeader__badge">
             <IconSparkle />
-            {isEditMode ? "Edit product" : "New product"}
+            {isEditMode
+              ? t("merchant.productFormEditor.editProduct")
+              : t("merchant.productFormEditor.newProduct")}
           </span>
-          <h1>{isEditMode ? "Edit Product" : "Add Product"}</h1>
+          <h1>
+            {isEditMode
+              ? t("merchant.productFormEditor.editProduct2")
+              : t("merchant.productFormEditor.addProduct")}
+          </h1>
           <p className="formHeader__subtitle">
             {isEditMode
-              ? "Update the details below. Changes go live as soon as you save."
-              : "Add what shoppers need to know. Photos go on the right."}
+              ? t("merchant.productFormEditor.updateTheDetailsBelowChanges")
+              : t("merchant.productFormEditor.addWhatShoppersNeedTo")}
           </p>
         </div>
 
         {!UPLOAD_PRESET && (
           <span className="warning">
-            Image upload isn't configured yet (VITE_CLOUDINARY_UPLOAD_PRESET is
-            missing). You can still save a product without photos and add them
-            later.
+            {t("merchant.productFormEditor.imageUploadIsnTConfigured")}
           </span>
         )}
 
         <div className="productEditNotice" role="note">
           <IconInfo />
           <span>
-            After publishing, price, quantity, photos, description, categories,
-            and accepted payment methods can change. You can also correct a
-            consignment supplier wallet. Delete and recreate to change other
-            listing details.
+            {t("merchant.productFormEditor.afterPublishingPriceQuantityPhotos")}
           </span>
         </div>
 
@@ -158,8 +162,8 @@ export default function ProductFormEditor({
                     ? "Saving..."
                     : "Adding..."
                   : isEditMode
-                    ? "Save Changes"
-                    : "Add Product"}
+                    ? t("merchant.productFormEditor.saveChanges")
+                    : t("merchant.productFormEditor.addProduct")}
               </span>
               {!isSubmitting && <IconArrowRight />}
             </button>
@@ -179,9 +183,11 @@ export default function ProductFormEditor({
           sx={{ color: "var(--color-ink)" }}
         />
         <p id="product-submit-dialog-title">
-          {isEditMode ? "Saving product…" : "Adding product…"}
+          {isEditMode
+            ? t("merchant.productFormEditor.savingProduct")
+            : t("merchant.productFormEditor.addingProduct")}
         </p>
-        <span>Don't close this tab.</span>
+        <span>{t("merchant.productFormEditor.donTCloseThisTab")}</span>
       </Dialog>
 
       <ProductFormMediaPanel

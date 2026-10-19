@@ -39,10 +39,7 @@ const Home = () => {
   return (
     <div className="home">
       {/* The page's one h1; the cover slider has no text of its own. */}
-      <h1 className="srOnly">
-        WRHSE: a global Web3 retail business platform built on Solana. Merchants
-        sell ahead and buyers pay directly in stablecoins from their own wallet.
-      </h1>
+      <h1 className="srOnly">{t("home.accessibilityHeadline")}</h1>
       <Slider />
       <FeaturedProducts
         title={t("home.featuredProducts")}

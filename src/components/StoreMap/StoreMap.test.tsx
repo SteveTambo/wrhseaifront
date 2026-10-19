@@ -129,7 +129,7 @@ describe("StoreMap", () => {
     await openMap(user);
 
     expect(
-      await screen.findByRole("button", { name: "Nairobi, 1 public stores" }),
+      await screen.findByRole("button", { name: "Nairobi, 1 public store" }),
     ).toBeInTheDocument();
     expect(screen.getByText(/1 city.*1 store/)).toBeInTheDocument();
     expect(mocks.fetchStores).toHaveBeenCalledWith({ buyerCountry: "KE" });
@@ -190,7 +190,7 @@ describe("StoreMap", () => {
     await openMap(user);
 
     await user.click(
-      await screen.findByRole("button", { name: "Nairobi, 1 public stores" }),
+      await screen.findByRole("button", { name: "Nairobi, 1 public store" }),
     );
     expect(
       screen.getByRole("heading", { name: "Nairobi" }),
@@ -224,7 +224,7 @@ describe("StoreMap", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Nairobi, 1 public stores" }),
+      screen.queryByRole("button", { name: "Nairobi, 1 public store" }),
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("complementary")).getByRole("button", {
@@ -254,7 +254,7 @@ describe("StoreMap", () => {
     const user = userEvent.setup();
     renderMap();
     await openMap(user);
-    await screen.findByRole("button", { name: "Nairobi, 1 public stores" });
+    await screen.findByRole("button", { name: "Nairobi, 1 public store" });
 
     await user.click(screen.getByRole("button", { name: "Close store map" }));
     await waitForElementToBeRemoved(() =>
@@ -263,7 +263,7 @@ describe("StoreMap", () => {
     await openMap(user);
 
     expect(
-      screen.getByRole("button", { name: "Nairobi, 1 public stores" }),
+      screen.getByRole("button", { name: "Nairobi, 1 public store" }),
     ).toBeInTheDocument();
     expect(mocks.fetchStores).toHaveBeenCalledTimes(1);
     expect(mocks.fetchAreas).toHaveBeenCalledTimes(1);

@@ -1,4 +1,6 @@
 import React from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import Reveal from "../WhatIsWrhse/Reveal";
 import IvanaDashboardCta from "./IvanaDashboardCta";
 import IvanaHero from "./IvanaHero";
@@ -32,17 +34,15 @@ const ivanaPageContent = (
     {/* ------------------------------------------------------ What it is */}
     <section className="wiwSection wiwSection--discover">
       <div className="wiwSectionHead">
-        <Reveal className="wiwKicker">Non-custodial by design</Reveal>
+        <Reveal className="wiwKicker">
+          {i18n.t("pagesText.whatIsIvana.nonCustodialByDesign")}
+        </Reveal>
         <Reveal as="h2" className="wiwTitle" delay={80}>
-          It moves nothing <span>it doesn&apos;t have to.</span>
+          {i18n.t("pagesText.whatIsIvana.itMovesNothing")}{" "}
+          <span>{i18n.t("pagesText.whatIsIvana.itDoesnTHaveTo")}</span>
         </Reveal>
         <Reveal className="wiwLead" delay={160}>
-          <p>
-            IVANA writes and checks the payment, and the buyer&apos;s wallet
-            does the paying. There is no IVANA account where money waits, no
-            balance to top up and no payout run. That is why a WRHSE merchant is
-            paid the moment the buyer approves.
-          </p>
+          <p>{i18n.t("pagesText.whatIsIvana.ivanaWritesAndChecksThe")}</p>
         </Reveal>
       </div>
 
@@ -60,23 +60,22 @@ const ivanaPageContent = (
     <section className="wiwSection wiwSection--solana" id="how">
       <div className="wiwSolanaGrid">
         <div className="wiwSectionHead wiwSectionHead--left">
-          <Reveal className="wiwKicker">How a payment works</Reveal>
+          <Reveal className="wiwKicker">
+            {i18n.t("pagesText.whatIsIvana.howAPaymentWorks")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Five steps, <span>one signature.</span>
+            {i18n.t("pagesText.whatIsIvana.fiveSteps")}{" "}
+            <span>{i18n.t("pagesText.whatIsIvana.oneSignature")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
             <p>
-              Everything before the signature happens on servers, and everything
-              after it is checked against the chain. The buyer does exactly one
-              thing: approve the total in their own wallet.
+              {i18n.t(
+                "pagesText.whatIsIvana.everythingBeforeTheSignatureHappens",
+              )}
             </p>
           </Reveal>
           <Reveal className="wiwLead" delay={220}>
-            <p>
-              Prices, wallets and fees come from IVANA&apos;s own records, never
-              from the browser. A tampered cart can&apos;t change what is
-              charged or where it goes.
-            </p>
+            <p>{i18n.t("pagesText.whatIsIvana.pricesWalletsAndFeesCome")}</p>
           </Reveal>
 
           <Reveal className="wiwWalletRow" delay={300}>
@@ -108,24 +107,18 @@ const ivanaPageContent = (
     <section className="wiwSection wivSection--scan" id="scan">
       <div className="wivScanGrid">
         <div className="wiwSectionHead wiwSectionHead--left">
-          <Reveal className="wiwKicker">Scan to pay</Reveal>
+          <Reveal className="wiwKicker">
+            {i18n.t("pagesText.whatIsIvana.scanToPay")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            No wallet on the screen? <span>Scan the code.</span>
+            {i18n.t("pagesText.whatIsIvana.noWalletOnTheScreen")}{" "}
+            <span>{i18n.t("pagesText.whatIsIvana.scanTheCode")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
-            <p>
-              IVANA also takes payment by Solana Pay QR code. The buyer scans it
-              with the wallet on their phone and approves there, so the device
-              at the till never needs a wallet. WRHSE desktop checkout uses it
-              today.
-            </p>
+            <p>{i18n.t("pagesText.whatIsIvana.ivanaAlsoTakesPaymentBy")}</p>
           </Reveal>
           <Reveal className="wiwLead" delay={220}>
-            <p>
-              It is the same payment underneath: the same prices, the same
-              wallet screening, the same legs and the same on-chain check. Only
-              the way the buyer reaches the wallet is different.
-            </p>
+            <p>{i18n.t("pagesText.whatIsIvana.itIsTheSamePayment")}</p>
           </Reveal>
 
           <Reveal className="wiwWalletRow" delay={300}>
@@ -162,14 +155,15 @@ const ivanaPageContent = (
       </ol>
 
       <Reveal className="wivScanDev" delay={200}>
-        <h3>Building on IVANA?</h3>
+        <h3>{i18n.t("pagesText.whatIsIvana.buildingOnIvana")}</h3>
         <p>
-          The open checkout SDK, <code>@habix/ivana-checkout</code>, does the
-          same in two calls. See{" "}
+          {i18n.t("pagesText.whatIsIvana.theOpenCheckoutSdk")}{" "}
+          <code>@habix/ivana-checkout</code>
+          {i18n.t("pagesText.whatIsIvana.doesTheSameInTwo")}{" "}
           <a href={CHECKOUT_SDK_URL} target="_blank" rel="noopener noreferrer">
-            the SDK on GitHub
+            {i18n.t("pagesText.whatIsIvana.theSdkOnGithub")}
           </a>{" "}
-          for the full flow.
+          {i18n.t("pagesText.whatIsIvana.forTheFullFlow")}
         </p>
         <pre className="wivCode">
           <code>{SCAN_SNIPPET}</code>
@@ -180,26 +174,18 @@ const ivanaPageContent = (
     {/* -------------------------------------------------- More networks */}
     <section className="wiwSection wiwSection--door" id="networks">
       <div className="wiwSectionHead">
-        <Reveal className="wiwKicker">More networks</Reveal>
+        <Reveal className="wiwKicker">
+          {i18n.t("pagesText.whatIsIvana.moreNetworks")}
+        </Reveal>
         <Reveal as="h2" className="wiwTitle" delay={80}>
-          Solana first. <span>Base and Polygon too.</span>
+          {i18n.t("pagesText.whatIsIvana.solanaFirst")}{" "}
+          <span>{i18n.t("pagesText.whatIsIvana.baseAndPolygonToo")}</span>
         </Reveal>
         <Reveal className="wiwLead" delay={160}>
-          <p>
-            Buyers who use Phantom can also pay in USDC on Base or Polygon. The
-            merchant adds one 0x address in the IVANA dashboard, and the same
-            address receives on every one of those networks. The payment is
-            still split at checkout and paid straight to each party, and IVANA
-            still holds nothing.
-          </p>
+          <p>{i18n.t("pagesText.whatIsIvana.buyersWhoUsePhantomCan")}</p>
         </Reveal>
         <Reveal className="wiwLead" delay={220}>
-          <p>
-            The difference is the number of approvals. On Solana the whole split
-            is one transaction and one signature. On Base and Polygon each share
-            is its own transfer, so most wallets ask once per share. That is why
-            Solana stays the default.
-          </p>
+          <p>{i18n.t("pagesText.whatIsIvana.theDifferenceIsTheNumber")}</p>
         </Reveal>
         <Reveal className="wiwWalletRow" delay={300}>
           {CHAIN_CHIPS.map((chip) => (
@@ -230,10 +216,7 @@ const ivanaPageContent = (
       </ol>
 
       <Reveal className="wiwFeeNote" delay={200}>
-        <p>
-          WRHSE runs on test networks for now (Solana devnet, Base Sepolia and
-          Polygon Amoy), so no real money moves.
-        </p>
+        <p>{i18n.t("pagesText.whatIsIvana.wrhseRunsOnTestNetworks")}</p>
       </Reveal>
     </section>
 
@@ -241,23 +224,19 @@ const ivanaPageContent = (
     <section className="wiwSection wivSection--split">
       <div className="wivSplitGrid">
         <div className="wiwSectionHead wiwSectionHead--left">
-          <Reveal className="wiwKicker">Settlement</Reveal>
+          <Reveal className="wiwKicker">
+            {i18n.t("pagesText.whatIsIvana.settlement")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Every share, <span>paid at once.</span>
+            {i18n.t("pagesText.whatIsIvana.everyShare")}{" "}
+            <span>{i18n.t("pagesText.whatIsIvana.paidAtOnce")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
-            <p>
-              Take the receipt from What is WRHSE: two items worth $150.00.
-              IVANA adds the 16% VAT and the 1.6% platform fee, and the buyer
-              approves $176.40. The same transaction then pays three wallets:
-              the store, the tax authority and the platform.
-            </p>
+            <p>{i18n.t("pagesText.whatIsIvana.takeTheReceiptFromWhat")}</p>
           </Reveal>
           <Reveal className="wiwLead" delay={220}>
             <p>
-              Selling consignment? The supplier&apos;s share of the sale goes as
-              its own leg to their wallet, at the payout rate you set, the
-              moment their item sells.
+              {i18n.t("pagesText.whatIsIvana.sellingConsignmentTheSupplierS")}
             </p>
           </Reveal>
         </div>
@@ -271,17 +250,15 @@ const ivanaPageContent = (
     {/* -------------------------------------------------- API key setup */}
     <section className="wiwSection wiwSection--door" id="api-key">
       <div className="wiwSectionHead">
-        <Reveal className="wiwKicker">For merchants</Reveal>
+        <Reveal className="wiwKicker">
+          {i18n.t("pagesText.whatIsIvana.forMerchants")}
+        </Reveal>
         <Reveal as="h2" className="wiwTitle" delay={80}>
-          Set up your <span>payments API key.</span>
+          {i18n.t("pagesText.whatIsIvana.setUpYour")}{" "}
+          <span>{i18n.t("pagesText.whatIsIvana.paymentsApiKey")}</span>
         </Reveal>
         <Reveal className="wiwLead" delay={160}>
-          <p>
-            Your tenant API key tells IVANA which merchant a payment belongs to,
-            so the money lands in your wallets and the order lands in your
-            dashboard. You get it from IVANA once, and you give it to WRHSE
-            once.
-          </p>
+          <p>{i18n.t("pagesText.whatIsIvana.yourTenantApiKeyTells")}</p>
         </Reveal>
       </div>
 
@@ -309,21 +286,19 @@ const ivanaPageContent = (
       </ol>
 
       <Reveal className="wiwFeeNote" delay={200}>
-        <p>
-          Treat the key like a password. It can create payments for your store,
-          so it belongs on a server or in WRHSE&apos;s Payments setup, never in
-          a web page, a code repository or a chat. If it&apos;s lost or you
-          think someone else has seen it, rotate it.
-        </p>
+        <p>{i18n.t("pagesText.whatIsIvana.treatTheKeyLikeA")}</p>
       </Reveal>
     </section>
 
     {/* ------------------------------------------------------ Safeguards */}
     <section className="wiwSection wivSection--safe">
       <div className="wiwSectionHead">
-        <Reveal className="wiwKicker">Safeguards</Reveal>
+        <Reveal className="wiwKicker">
+          {i18n.t("pagesText.whatIsIvana.safeguards")}
+        </Reveal>
         <Reveal as="h2" className="wiwTitle" delay={80}>
-          Checked at <span>every step.</span>
+          {i18n.t("pagesText.whatIsIvana.checkedAt")}{" "}
+          <span>{i18n.t("pagesText.whatIsIvana.everyStep")}</span>
         </Reveal>
       </div>
 
@@ -343,9 +318,8 @@ const ivanaPageContent = (
 
 function WhatIsIvana() {
   useDocumentMeta({
-    title: "What is IVANA",
-    description:
-      "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.",
+    title: i18n.t("pagesText.whatIsIvana.whatIsIvana"),
+    description: i18n.t("pagesText.whatIsIvana.ivanaIsTheNonCustodial"),
     path: "/what-is-ivana",
   });
 

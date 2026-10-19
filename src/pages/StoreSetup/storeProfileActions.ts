@@ -2,6 +2,8 @@ import {
   renewStorePublication,
   setMyStoreProfile,
 } from "../../api/storeProfileApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
 import { asApiError } from "../../lib/apiErrorMessage";
@@ -68,7 +70,7 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
     });
     if (publicationFee && reviewStateOf(saved) === "rejected") {
       throw new Error(
-        "Payment was verified, but the store was not reopened. Contact support with your transaction signature.",
+        i18n.t("merchant.storeProfileActions.paymentWasVerifiedButThe"),
       );
     }
     if (saveAreas) {
@@ -100,7 +102,7 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
           }
         } catch {
           setError(
-            "Areas were saved, but Cinema categories could not be created. Add them from Categories.",
+            i18n.t("merchant.storeProfileActions.areasWereSavedButCinema"),
           );
         }
       }
@@ -121,9 +123,7 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
           }
         } catch {
           // The profile save already succeeded; report optional setup separately.
-          setError(
-            "Areas were saved, but the Tickets category could not be created. Add it from Categories and try again.",
-          );
+          setError(i18n.t("merchant.storeProfileActions.areasWereSavedButThe"));
         }
       }
     }
@@ -142,12 +142,12 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
     setShareToken((saved.shareToken as string | undefined) || null);
     setSuccess(
       reviewStateOf(saved) === "pending" && !wasPending
-        ? "Saved. Your store has been sent for review. Its status is shown above."
+        ? i18n.t("merchant.storeProfileActions.savedYourStoreHasBeen")
         : publicationFee && reviewStateOf(saved) === "approved"
-          ? "Payment confirmed. Your store is back on the marketplace."
+          ? i18n.t("merchant.storeProfileActions.paymentConfirmedYourStoreIs")
           : saveAreas
-            ? "Areas saved."
-            : "Store information saved.",
+            ? i18n.t("merchant.storeProfileActions.areasSaved")
+            : i18n.t("merchant.storeProfileActions.storeInformationSaved"),
     );
     onSaved?.(savedWithAreas);
     window.dispatchEvent(
@@ -158,8 +158,8 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
     setError(
       error?.response?.data?.message ||
         (saveAreas
-          ? "Could not save your areas."
-          : "Could not save your store profile."),
+          ? i18n.t("merchant.storeProfileActions.couldNotSaveYourAreas")
+          : i18n.t("merchant.storeProfileActions.couldNotSaveYourStore")),
     );
     // Retain the paid intent so the user can retry saving without paying again.
     if (publicationFee) throw error;
@@ -334,7 +334,9 @@ export async function handlePaidStorePublication(
     updateProfileCache(saved);
     setStore(saved);
     setSuccess(
-      `Payment confirmed. Your public listing is paid until ${formatFeeDate(saved.publicationFeePaidUntil)}.`,
+      i18n.t("merchantMsg.paidUntil", {
+        date: formatFeeDate(saved.publicationFeePaidUntil),
+      }),
     );
     window.dispatchEvent(new CustomEvent(STORE_SAVED_EVENT, { detail: saved }));
     return;

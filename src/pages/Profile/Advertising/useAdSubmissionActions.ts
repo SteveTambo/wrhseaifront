@@ -1,4 +1,5 @@
 import { useState } from "react";
+import i18n from "../../../i18n";
 import {
   createAdDraft,
   deleteAdDraft,
@@ -47,12 +48,7 @@ export function useAdSubmissionActions({
       onChanged();
       setPayDraft(created);
     } catch (caught) {
-      setError(
-        submissionError(
-          caught,
-          "Could not save your submission. Please try again.",
-        ),
-      );
+      setError(submissionError(caught, i18n.t("ads.saveFailed")));
     } finally {
       setBusy(false);
     }
@@ -65,7 +61,7 @@ export function useAdSubmissionActions({
       await deleteAdDraft(draft.id);
       onChanged();
     } catch (caught) {
-      setError(submissionError(caught, "Could not delete the draft."));
+      setError(submissionError(caught, i18n.t("ads.deleteFailed")));
     } finally {
       setBusy(false);
     }
@@ -74,9 +70,7 @@ export function useAdSubmissionActions({
   const paid = async (fee: HeldFee) => {
     if (!payDraft) return;
     if (!fee.intentId) {
-      throw new Error(
-        "The advertising payment intent could not be identified.",
-      );
+      throw new Error(i18n.t("ads.intentMissing"));
     }
     await submitAdSubmission(payDraft.id, {
       intentId: fee.intentId,

@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import CircularProgress from "@mui/material/CircularProgress";
 import CloudOffOutlinedIcon from "@mui/icons-material/CloudOffOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -35,18 +36,23 @@ export default function ProductReviewForm(props: Props) {
     onSubmit,
     onCancel,
   } = props;
+  const { t } = useTranslation();
 
   return (
     <form className="productReviewForm" onSubmit={onSubmit}>
       <div className="productReviewFormIntro">
         <strong>
-          {existingReview ? "Update your review" : "Share your experience"}
+          {existingReview ? t("reviews.update") : t("reviews.share")}
         </strong>
         <span>
-          Your review will appear publicly as @{username || "your account"}.
+          {t("reviews.publicAs", {
+            username: username || t("reviews.yourAccount"),
+          })}
         </span>
       </div>
-      <span className="productReviewRatingLabel">Your rating</span>
+      <span className="productReviewRatingLabel">
+        {t("reviews.yourRating")}
+      </span>
       <ProductReviewStars
         value={rating}
         interactive
@@ -56,14 +62,14 @@ export default function ProductReviewForm(props: Props) {
         className="productReviewCommentLabel"
         htmlFor={`review-comment-${productId}`}
       >
-        Review <span>Optional</span>
+        {t("reviews.reviewLabel")} <span>{t("reviews.optional")}</span>
       </label>
       <textarea
         id={`review-comment-${productId}`}
         value={comment}
         onChange={(event) => onCommentChange(event.target.value)}
         maxLength={2000}
-        placeholder="What did you think about this product?"
+        placeholder={t("reviews.commentPlaceholder")}
         rows={3}
       />
       {formError && (
@@ -82,7 +88,7 @@ export default function ProductReviewForm(props: Props) {
               onClick={onCancel}
               disabled={saving}
             >
-              <CloseIcon fontSize="small" /> Cancel
+              <CloseIcon fontSize="small" /> {t("reviews.cancel")}
             </button>
           )}
           <button type="submit" disabled={saving || loading || !rating}>
@@ -91,12 +97,14 @@ export default function ProductReviewForm(props: Props) {
                 className="productReviewSpinner"
                 size={17}
                 thickness={5}
-                aria-label="Saving review"
+                aria-label={t("reviews.savingLabel")}
               />
             ) : (
               <SendIcon fontSize="small" />
             )}
-            {existingReview ? "Update review" : "Post review"}
+            {existingReview
+              ? t("reviews.updateReview")
+              : t("reviews.postReview")}
           </button>
         </div>
       </div>

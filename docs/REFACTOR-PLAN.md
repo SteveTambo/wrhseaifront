@@ -715,6 +715,70 @@ the route href and cover store changes, unmount restoration, and absent-link
 behavior. All five cases pass; typecheck and suppression validation pass, with
 44 test-only entries remaining.
 
+Workstream 8 progress (Oct 19): the remaining cart buyer-details and payment
+method copy now uses the English message catalog, including eligibility and
+delivery states, crypto-payment consent, wallet/QR selection, and EVM network
+guidance. The translation guard, TypeScript, targeted lint, and 26 cart/fee
+checkout regression tests pass. The full current coverage run passes all 1,451
+tests across 225 files (83.99% statements, 76.58% branches, 82.93% functions,
+86.1% lines). The shopping and checkout i18n migration remains in progress.
+
+Workstream 8 progress (Oct 19, continued): the cart item labels and controls,
+product size selector, area attribution, and store message/report actions now
+use the English catalog. Store report reasons are catalog-backed as well. The
+translation guard, TypeScript, targeted lint, and 19 cart/product/store tests
+pass. More shopping and checkout copy remains to migrate.
+
+Workstream 8 progress (Oct 19, continued): homepage featured-row retry and
+scroll accessibility labels, plus the homepage screen-reader heading, now use
+the English catalog. The translation guard, TypeScript, targeted lint, and
+seven Home/FeaturedProducts tests pass.
+
+Workstream 8 progress (Oct 19, continued): shared fee checkout dialogs now use
+the English message catalog for payment status, transaction details, retry
+state, wallet guidance, progress copy, and common actions. The translation
+guard, TypeScript, targeted ESLint, and all nine shared fee-dialog tests pass;
+43 payment-hook tests also pass.
+
+Workstream 8 progress (Oct 19, final pass): the shopping and checkout
+translation pass is done for the customer-facing flows. Donation checkout, the
+publication, advertising and Pro-subscription payment screens (including their
+receipt text and retry messages), the cart update banner, category carousel,
+search, seat picker, product reviews, report dialog, product cards and lists,
+navbar, wallet dialog, footer, mailing list, newsletter, install sheet, ticket
+scanner, contact page and the shared error, loading, slider and toast text now
+use the English catalog. The translation guard requires 129 messages, fails on
+an empty section, on a message that loses a value or markup tag, and on any
+literal message key used in source but missing from the catalog; removing a key,
+blanking one and dropping a placeholder were each confirmed to fail it.
+Final local checks: translation guard, TypeScript, ESLint (zero warnings),
+Prettier on changed files, type-suppression and style guards pass; unit coverage
+passes (225 files, 1,451 tests; 84.0% statements, 76.6% branches, 82.9%
+functions, 86.1% lines); the production build and its catalog, security-header
+and bundle-size checks pass; the browser E2E suite passes 28 of 29. The one
+failure, `tickets-list.spec.js` (history names who admitted a ticket), is in
+merchant-console code this pass did not touch and was not shown to pre-date it.
+The iPhone Safari and installed-PWA focus and pinch-zoom checks are still
+needed on a device. Not migrated and deferred: the store map, login, signup,
+forgot/reset-password pages, the merchant console, payment-network panel,
+profile/team panels, and the legal and marketing pages.
+
+Workstream 8 progress (Oct 19, remaining gaps closed): the store map, login,
+signup, forgot/reset-password and ticket pages, the profile, team, wallet and
+advertising panels, account payments and payment networks, the whole merchant
+console (including the merchant docs and agent guides), the checkout, wallet and
+receipt hooks, the assistant widget, and the legal and information pages now use
+the English catalog. Route-only messages (merchant console, profile, account
+payments, legal and information pages) live in `src/i18n/messages/en.lazy.json`
+and load through `src/i18n/lazy.ts`, so the first page load carries only the
+storefront messages; the translation guard fails any file that uses one of
+those messages without importing it. The JS budgets were raised to 4.1 MB total
+and 600 KB largest chunk for the catalog (entry chunk +22 KB; lazy chunk 138 KB).
+The stale tickets-list E2E assertion was fixed (the history separator is now
+" · "). Not migrated: route titles and descriptions in `routesConfig.tsx` and
+`serverRoutesConfig.jsx` (SEO metadata), and brand and wallet names.
+Final local checks and results are listed in the entry below.
+
 ### Still required
 
 - Workstream 5 is complete (Oct 18): every ticket in

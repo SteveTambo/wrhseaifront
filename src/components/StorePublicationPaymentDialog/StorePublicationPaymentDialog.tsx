@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import i18n, { useTranslation } from "../../i18n";
 import { useSelector } from "react-redux";
 import { config } from "../../config";
 import { createStorePublicationFeeIntent } from "../../api/storeProfileApi";
@@ -34,11 +35,11 @@ function publicationReceipt(
     paymentMethod: details.paymentMethod,
     txSignature: fee.txSignature,
     walletAddress: details.walletAddress,
-    customer: { name: "WRHSE merchant", email: "" },
+    customer: { name: i18n.t("fees.publication.receiptCustomer"), email: "" },
     items: [
       {
         quantity: 1,
-        title: "Public store annual fee",
+        title: i18n.t("fees.publication.receiptItem"),
         unitPriceUsdc: PUBLICATION_FEE_USDC,
       },
     ],
@@ -65,6 +66,7 @@ const StorePublicationPaymentDialog = ({
   onPaid,
   renewal = false,
 }: StorePublicationPaymentDialogProps) => {
+  const { t } = useTranslation();
   const userId = useSelector((state: RootState) => state.auth?.user?.id);
   const tenantSlug = useOptionalStoreSession()?.tenantSlug;
   const owner = publicationFeeOwner(userId, tenantSlug);
@@ -80,11 +82,9 @@ const StorePublicationPaymentDialog = ({
     onPaid,
     onOwnerChange: () => setReceipt(null),
     messages: {
-      paymentStart: "Could not start the payment. Please try again.",
-      paidUpdateFailure:
-        "Payment confirmed, but the store update did not finish. Retry below without paying again.",
-      retryUpdateFailure:
-        "The store update still failed; contact support with this transaction signature.",
+      paymentStart: t("fees.defaults.paymentStart"),
+      paidUpdateFailure: t("fees.publication.paidUpdateFailure"),
+      retryUpdateFailure: t("fees.publication.retryUpdateFailure"),
     },
     onPaymentConfirmed: (fee: HeldFee, details: FeePaymentDetails) =>
       setReceipt(publicationReceipt(fee, details)),
@@ -116,7 +116,7 @@ const StorePublicationPaymentDialog = ({
       const pdf = await buildReceiptPdf(receipt);
       await savePdf(pdf.doc, pdf.filename);
     } catch {
-      setError("Could not create the receipt. Please try again.");
+      setError(t("fees.publication.receiptFailed"));
     } finally {
       setDownloadingReceipt(false);
     }
@@ -153,10 +153,10 @@ const StorePublicationPaymentDialog = ({
       scanError={scanFlow.error}
       error={error}
       busy={busy}
-      pendingMessage="Your payment is confirmed, but the store update did not finish. Retry the update below; you will not be asked to pay again."
-      retryLabel="Retry store update"
+      pendingMessage={t("fees.publication.pending")}
+      retryLabel={t("fees.publication.retry")}
       transaction={paidFee?.txSignature}
-      scanConfirmationText="Keep this tab open. Your public store payment confirmation appears here."
+      scanConfirmationText={t("fees.publication.keepOpen")}
       onClose={close}
       onRecheck={scanFlow.resumeScan}
       onNewCode={newCode}

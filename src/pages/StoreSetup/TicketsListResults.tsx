@@ -1,4 +1,6 @@
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import ListPager from "./ListPager";
 import TicketRow from "./TicketRow";
 import type { HistoryState, Ticket } from "./TicketRow";
@@ -36,13 +38,14 @@ export default function TicketsListResults({
   resultsKey,
   setPage,
 }: TicketsListResultsProps) {
+  const { t } = useTranslation();
   if (tickets === null) return !error && !loadError ? <PanelSkeleton /> : null;
   if (tickets.length === 0) {
     return (
       <p className="storeSetupEmpty storeSetupFilteredContent">
         {search || filter !== "ALL" || eventFilter !== "ALL"
-          ? "No tickets match this view."
-          : "No tickets yet. They're created automatically when someone buys an event ticket or screening."}
+          ? t("merchant.ticketsListResults.noTicketsMatchThisView")
+          : t("merchant.ticketsListResults.noTicketsYetTheyRe")}
       </p>
     );
   }
@@ -52,8 +55,12 @@ export default function TicketsListResults({
       <table className="storeSetupTable storeSetupTicketsTable">
         <thead>
           <tr>
-            <th className="storeSetupTitleCol">Ticket</th>
-            <th className="storeSetupTypeCol">Status</th>
+            <th className="storeSetupTitleCol">
+              {t("merchant.ticketsListResults.ticket")}
+            </th>
+            <th className="storeSetupTypeCol">
+              {t("merchant.ticketsListResults.status")}
+            </th>
           </tr>
         </thead>
         <tbody>

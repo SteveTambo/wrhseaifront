@@ -1,4 +1,5 @@
 import SharedDialog from "../SharedDialog/SharedDialog";
+import { useTranslation } from "../../i18n";
 import { useState } from "react";
 import AddToHomeScreenIcon from "@mui/icons-material/AddToHomeScreen";
 import CloseIcon from "@mui/icons-material/Close";
@@ -11,6 +12,7 @@ import {
   useCanPromptInstall,
   useInstallPlatform,
 } from "../../lib/installApp";
+import { Trans } from "react-i18next";
 import "./InstallApp.scss";
 
 /**
@@ -22,6 +24,7 @@ import "./InstallApp.scss";
  * install path (Firefox on Android, Safari on Mac).
  */
 const InstallApp = () => {
+  const { t } = useTranslation();
   const canPrompt = useCanPromptInstall();
   const platform = useInstallPlatform();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -30,26 +33,22 @@ const InstallApp = () => {
     try {
       const outcome = await promptInstall();
       if (outcome === "accepted") {
-        showToast("Installing WRHSE…", "success");
+        showToast(t("install.installing"), "success");
       } else if (outcome === "unavailable") {
-        showToast("Use your browser's menu to install WRHSE.", "info", 5000);
+        showToast(t("install.useBrowserMenu"), "info", 5000);
       }
     } catch {
-      showToast(
-        "Installation couldn't start. Use your browser's menu to install WRHSE.",
-        "info",
-        6000,
-      );
+      showToast(t("install.couldNotStart"), "info", 6000);
     }
   };
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.origin);
-      showToast("Link copied. Paste it into Safari", "success");
+      showToast(t("install.linkCopied"), "success");
     } catch {
       // Clipboard access is refused outright in some embedded browsers.
-      showToast("Long-press the address bar to copy the link.", "info", 5000);
+      showToast(t("install.copyManually"), "info", 5000);
     }
   };
 
@@ -65,21 +64,21 @@ const InstallApp = () => {
         onClick={platform.ios ? () => setSheetOpen(true) : handlePrompt}
       >
         {platform.ios ? <IosShareIcon /> : <AddToHomeScreenIcon />}
-        {platform.ios ? "Add to Home Screen" : "Install app"}
+        {platform.ios ? t("install.addToHome") : t("install.installApp")}
       </button>
 
       {sheetOpen && (
         <SharedDialog
           open
           onClose={() => setSheetOpen(false)}
-          aria-label="Add WRHSE to your home screen"
+          aria-label={t("install.sheetLabel")}
           sx={{ "& .MuiDialog-container": { alignItems: "flex-end" } }}
           slotProps={{ paper: { className: "installSheet" } }}
         >
           <button
             type="button"
             className="installSheetClose"
-            aria-label="Close"
+            aria-label={t("install.close")}
             onClick={() => setSheetOpen(false)}
           >
             <CloseIcon fontSize="small" />
@@ -97,47 +96,42 @@ const InstallApp = () => {
 };
 
 // Where each iOS browser puts its Share button.
-const SHARE_HINTS = {
-  safari: "Tap the Share button in Safari's toolbar",
-  chrome: "Tap the Share icon beside the address bar",
-  edge: "Tap the Share icon beside the address bar",
-  firefox: "Open the ⋯ menu and tap Share",
-  opera: "Open the browser menu and tap Share",
-};
+type ShareHintBrowser = "safari" | "chrome" | "edge" | "firefox" | "opera";
 
 const HomeScreenSteps = ({
   browser,
 }: {
-  browser?: keyof typeof SHARE_HINTS | null;
-}) => (
-  <>
-    <h3 className="installSheetTitle">Add WRHSE to your Home Screen</h3>
-    <p className="installSheetLead">
-      Three taps, no App Store, no download. It opens full-screen like an app.
-    </p>
-    <ol className="installSteps">
-      <li>
-        <span className="installStepNum">1</span>
-        <span className="installStepText">
-          {SHARE_HINTS[browser ?? "safari"]}
-          <IosShareIcon className="installStepGlyph" fontSize="small" />
-        </span>
-      </li>
-      <li>
-        <span className="installStepNum">2</span>
-        <span className="installStepText">
-          Scroll down the list and choose <b>Add to Home Screen</b>
-        </span>
-      </li>
-      <li>
-        <span className="installStepNum">3</span>
-        <span className="installStepText">
-          Tap <b>Add</b>. WRHSE lands on your Home Screen
-        </span>
-      </li>
-    </ol>
-  </>
-);
+  browser?: ShareHintBrowser | null;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h3 className="installSheetTitle">{t("install.homeTitle")}</h3>
+      <p className="installSheetLead">{t("install.homeLead")}</p>
+      <ol className="installSteps">
+        <li>
+          <span className="installStepNum">1</span>
+          <span className="installStepText">
+            {t(`install.shareHints.${browser ?? "safari"}`)}
+            <IosShareIcon className="installStepGlyph" fontSize="small" />
+          </span>
+        </li>
+        <li>
+          <span className="installStepNum">2</span>
+          <span className="installStepText">
+            <Trans i18nKey="install.step2" components={{ b: <b /> }} />
+          </span>
+        </li>
+        <li>
+          <span className="installStepNum">3</span>
+          <span className="installStepText">
+            <Trans i18nKey="install.step3" components={{ b: <b /> }} />
+          </span>
+        </li>
+      </ol>
+    </>
+  );
+};
 
 // In-app browsers (Instagram, TikTok, Facebook, wallets) have no Add to
 // Home Screen, so the user needs to open the page in a real browser first.
@@ -147,33 +141,33 @@ const InAppSteps = ({
 }: {
   app: string;
   onCopy: () => Promise<void>;
-}) => (
-  <>
-    <h3 className="installSheetTitle">Open WRHSE in Safari first</h3>
-    <p className="installSheetLead">
-      {app}&apos;s built-in browser can&apos;t add apps to your Home Screen.
-      only a real browser can.
-    </p>
-    <ol className="installSteps">
-      <li>
-        <span className="installStepNum">1</span>
-        <span className="installStepText">
-          Tap the <b>⋯</b> menu in the corner, then <b>Open in browser</b>
-          <OpenInNewIcon className="installStepGlyph" fontSize="small" />
-        </span>
-      </li>
-      <li>
-        <span className="installStepNum">2</span>
-        <span className="installStepText">
-          In Safari, tap <b>Share</b> then <b>Add to Home Screen</b>
-        </span>
-      </li>
-    </ol>
-    <button type="button" className="installSheetSecondary" onClick={onCopy}>
-      <ContentCopyIcon fontSize="small" />
-      Copy the link instead
-    </button>
-  </>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h3 className="installSheetTitle">{t("install.inAppTitle")}</h3>
+      <p className="installSheetLead">{t("install.inAppLead", { app })}</p>
+      <ol className="installSteps">
+        <li>
+          <span className="installStepNum">1</span>
+          <span className="installStepText">
+            <Trans i18nKey="install.inAppStep1" components={{ b: <b /> }} />
+            <OpenInNewIcon className="installStepGlyph" fontSize="small" />
+          </span>
+        </li>
+        <li>
+          <span className="installStepNum">2</span>
+          <span className="installStepText">
+            <Trans i18nKey="install.inAppStep2" components={{ b: <b /> }} />
+          </span>
+        </li>
+      </ol>
+      <button type="button" className="installSheetSecondary" onClick={onCopy}>
+        <ContentCopyIcon fontSize="small" />
+        {t("install.copyLink")}
+      </button>
+    </>
+  );
+};
 
 export default InstallApp;

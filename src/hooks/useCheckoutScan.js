@@ -1,5 +1,6 @@
 // @ts-check
 import { useEffect, useRef, useState } from "react";
+import i18n from "../i18n";
 import {
   canReplaceCheckoutScan,
   clearCheckoutScan,
@@ -92,7 +93,7 @@ export default function useCheckoutScan(options) {
       if (!pending || controller.signal.aborted) return;
       if (!storage.save(pending)) {
         latest.current.showError(
-          "Your browser cannot save this checkout for recovery. Allow session storage or use a connected wallet.",
+          i18n.t("ui.useCheckoutScan.yourBrowserCannotSaveThis"),
         );
         return;
       }
@@ -102,7 +103,7 @@ export default function useCheckoutScan(options) {
     } catch {
       if (!controller.signal.aborted)
         latest.current.showError(
-          "Could not prepare the QR code. Please try again.",
+          i18n.t("ui.useCheckoutScan.couldNotPrepareTheQr"),
         );
     } finally {
       if (controllerRef.current === controller) {
@@ -137,7 +138,7 @@ export default function useCheckoutScan(options) {
       }
       if (!replaceable) {
         latest.current.showError(
-          "We are still checking the previous QR payment. This can take a minute or two while the network settles; the code clears on its own, or choose New QR code again. Do not pay twice.",
+          i18n.t("ui.useCheckoutScan.weAreStillCheckingThe"),
         );
         return false;
       }
@@ -148,7 +149,7 @@ export default function useCheckoutScan(options) {
     } catch {
       if (owns())
         latest.current.showError(
-          "Could not check the previous payment. Please wait and recheck; do not pay again yet.",
+          i18n.t("ui.useCheckoutScan.couldNotCheckThePrevious"),
         );
       return false;
     } finally {

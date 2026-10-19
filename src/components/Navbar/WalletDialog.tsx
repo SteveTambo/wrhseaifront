@@ -1,4 +1,5 @@
 import "./WalletDialog.scss";
+import { useTranslation } from "../../i18n";
 import React, { useEffect, useState } from "react";
 import SharedDialog from "../SharedDialog/SharedDialog";
 import { listWalletProviders, type WalletId } from "../../walletProviders";
@@ -14,6 +15,7 @@ export default function WalletDialog({
   onClose,
   connectWallet,
 }: WalletDialogProps) {
+  const { t } = useTranslation();
   const [connectingId, setConnectingId] = useState<WalletId | null>(null);
   // A wallet hand-off that never answers would otherwise leave every option
   // disabled the next time the dialog opens.
@@ -29,11 +31,11 @@ export default function WalletDialog({
       slotProps={{ paper: { className: "walletModal" } }}
     >
       <div className="walletModalHeader">
-        <span id="walletModalTitle">Connect a wallet</span>
+        <span id="walletModalTitle">{t("walletDialog.title")}</span>
         <button
           className="walletModalClose"
           onClick={() => onClose()}
-          aria-label="Close"
+          aria-label={t("walletDialog.close")}
         >
           ×
         </button>
@@ -56,17 +58,21 @@ export default function WalletDialog({
             }}
           >
             <img src={w.icon} alt={w.name} className="walletIcon" />
-            <span>{connectingId === w.id ? "Connecting…" : w.name}</span>
+            <span>
+              {connectingId === w.id ? t("walletDialog.connecting") : w.name}
+            </span>
             <span className={`walletStatus ${w.installed ? "installed" : ""}`}>
               {w.installed
-                ? "Detected"
+                ? t("walletDialog.detected")
                 : w.canOpenInApp
-                  ? `Open in ${w.name}`
-                  : "Install"}
+                  ? t("walletDialog.openIn", { wallet: w.name })
+                  : t("walletDialog.install")}
               {/* Say up front that this opens the wallet app, which must be
                   installed. */}
               {w.canOpenInApp && (
-                <span className="walletStatusHint">needs the app</span>
+                <span className="walletStatusHint">
+                  {t("walletDialog.needsApp")}
+                </span>
               )}
             </span>
           </button>

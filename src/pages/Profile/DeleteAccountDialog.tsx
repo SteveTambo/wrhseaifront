@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
@@ -26,6 +28,7 @@ export default function DeleteAccountDialog({
   canConfirmDelete,
   handleDeleteAccount,
 }: DeleteAccountDialogProps) {
+  const { t } = useTranslation();
   return (
     <SharedDialog
       open={deleteOpen}
@@ -39,23 +42,19 @@ export default function DeleteAccountDialog({
           <span className="reportModalIcon deleteAccountModalIcon">
             <DeleteOutlineRounded fontSize="small" />
           </span>
-          <h3 id="deleteAccountDialogTitle">Delete your account?</h3>
+          <h3 id="deleteAccountDialogTitle">{t("profile.delete.title")}</h3>
         </div>
         <button
           type="button"
           onClick={closeDeleteDialog}
           disabled={deleteAction.loading}
-          aria-label="Close"
+          aria-label={t("profile.delete.close")}
         >
           ×
         </button>
       </div>
 
-      <p>
-        This permanently removes your account, your store with its products,
-        orders and tickets, and your payments key. Only an anonymous record that
-        stops repeat rewards is kept. This action cannot be undone.
-      </p>
+      <p>{t("profile.delete.body")}</p>
 
       {deleteAction.error && (
         <div className="deleteAccountError" role="alert">
@@ -65,26 +64,26 @@ export default function DeleteAccountDialog({
 
       <div className="deleteAccountFields">
         <label className="deleteAccountField" htmlFor="deleteAccountPassword">
-          <span>Password</span>
+          <span>{t("profile.delete.password")}</span>
           <input
             id="deleteAccountPassword"
             type="password"
             value={deletePassword}
             onChange={(e) => setDeletePassword(e.target.value)}
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t("profile.delete.passwordPlaceholder")}
             disabled={deleteAction.loading}
           />
         </label>
 
         <label className="deleteAccountField" htmlFor="deleteAccountConfirm">
-          <span>Confirmation</span>
+          <span>{t("profile.delete.confirmation")}</span>
           <input
             id="deleteAccountConfirm"
             type="text"
             value={deleteConfirmWord}
             onChange={(e) => setDeleteConfirmWord(e.target.value)}
-            placeholder="Type DELETE to confirm"
+            placeholder={t("profile.delete.confirmPlaceholder")}
             autoComplete="off"
             disabled={deleteAction.loading}
           />
@@ -93,9 +92,7 @@ export default function DeleteAccountDialog({
 
       <div className="deleteAccountWarning">
         <DeleteOutlineRounded fontSize="small" />
-        <span>
-          All store and account data linked to this profile will be removed.
-        </span>
+        <span>{t("profile.delete.warning")}</span>
       </div>
 
       <div className="reportModalButtons deleteAccountModalButtons">
@@ -105,7 +102,7 @@ export default function DeleteAccountDialog({
           onClick={closeDeleteDialog}
           disabled={deleteAction.loading}
         >
-          Cancel
+          {t("profile.delete.cancel")}
         </button>
         <button
           type="button"
@@ -116,10 +113,10 @@ export default function DeleteAccountDialog({
           {deleteAction.loading ? (
             <span className="deleteAccountLoading">
               <CircularProgress size={16} color="inherit" />
-              Deleting...
+              {t("profile.delete.deleting")}
             </span>
           ) : (
-            "Delete account"
+            t("profile.delete.submit")
           )}
         </button>
       </div>

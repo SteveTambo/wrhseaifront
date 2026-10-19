@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -13,6 +14,7 @@ import { requireEmail } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 
 const ForgotPassword = () => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +24,7 @@ const ForgotPassword = () => {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    if (!requireEmail([["Email", email, "email"]], 0)) return;
+    if (!requireEmail([[t("auth.email"), email, "email"]], 0)) return;
     setLoading(true);
     try {
       await forgotPassword({ email });
@@ -36,7 +38,7 @@ const ForgotPassword = () => {
       const message =
         typeof apiMessage === "string" && apiMessage.trim()
           ? apiMessage
-          : "Something went wrong. Please try again.";
+          : t("auth.genericError");
       setError(message);
     } finally {
       setLoading(false);
@@ -47,15 +49,15 @@ const ForgotPassword = () => {
     <Box className="authPage">
       <Box className="authCard">
         <Typography variant="h5" gutterBottom>
-          Forgot your password?
+          {t("auth.forgotTitle")}
         </Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Enter the email on your account and we'll send you a link to reset it.
+          {t("auth.forgotIntro")}
         </Typography>
 
         {submitted ? (
           <Alert severity="success" sx={{ my: 2 }}>
-            If an account exists for that email, a reset link is on its way.
+            {t("auth.forgotSent")}
           </Alert>
         ) : (
           <>
@@ -68,7 +70,7 @@ const ForgotPassword = () => {
               <TextField
                 fullWidth
                 margin="normal"
-                label="Email"
+                label={t("auth.email")}
                 name="email"
                 type="email"
                 value={email}
@@ -82,14 +84,14 @@ const ForgotPassword = () => {
                 sx={{ mt: 2 }}
                 disabled={loading}
               >
-                {loading ? <CircularProgress size={22} /> : "Send reset link"}
+                {loading ? <CircularProgress size={22} /> : t("auth.sendReset")}
               </Button>
             </form>
           </>
         )}
 
         <Typography variant="body2" sx={{ mt: 2 }}>
-          <Link to="/login">Back to log in</Link>
+          <Link to="/login">{t("auth.backToLogin")}</Link>
         </Typography>
       </Box>
     </Box>

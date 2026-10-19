@@ -15,6 +15,8 @@ import {
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Trans } from "react-i18next";
+import { useTranslation } from "../../i18n";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
 import DonationLocationFields from "./DonationLocationFields";
 import { formatUsdc } from "../../lib/money";
@@ -36,17 +38,18 @@ export function DonationAmountStep(props) {
     setStep,
     onClose,
   } = props;
+  const { t } = useTranslation();
   return (
     <>
       <div className="paymentDialogHeader">
         <Typography variant="h6" className="paymentDialogTitle">
-          Donate to {storeName}
+          {t("donate.title", { storeName })}
         </Typography>
         <button
           type="button"
           className="paymentDialogClose"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("checkout.close")}
         >
           ×
         </button>
@@ -73,17 +76,19 @@ export function DonationAmountStep(props) {
         >
           {PRESET_AMOUNTS.map((value) => (
             <ToggleButton key={value} value={value}>
-              ${value}
+              {t("donate.presetAmount", { value })}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
         <div className="donateCustomAmount">
-          <span className="donateCustomAmountLabel">Custom amount</span>
+          <span className="donateCustomAmountLabel">
+            {t("donate.customAmount")}
+          </span>
           <TextField
             className="modernField"
             size="small"
             fullWidth
-            label="Amount (USDC)"
+            label={t("donate.amountLabel")}
             type="number"
             inputProps={{ min: 1, step: "0.01" }}
             value={amount}
@@ -93,14 +98,14 @@ export function DonationAmountStep(props) {
       </DialogContent>
       <DialogActions className="paymentDialogActions">
         <Button className="paymentCancelBtn" onClick={onClose}>
-          Cancel
+          {t("checkout.cancel")}
         </Button>
         <Button
           className="donate-pay-btn"
           disabled={!amountValid}
           onClick={() => setStep("DETAILS")}
         >
-          Next
+          {t("checkout.next")}
         </Button>
       </DialogActions>
     </>
@@ -128,6 +133,7 @@ export function DonationDetailsStep(props) {
     handlePayment,
     recordDonation,
   } = props;
+  const { t } = useTranslation();
   return (
     <>
       <div className="paymentDialogHeader">
@@ -136,12 +142,12 @@ export function DonationDetailsStep(props) {
           className="paymentDialogBack"
           onClick={() => setStep("AMOUNT")}
           disabled={loading}
-          aria-label="Back"
+          aria-label={t("donate.back")}
         >
           <ArrowBackIcon fontSize="small" />
         </button>
         <Typography variant="h6" className="paymentDialogTitle">
-          Confirm Donation
+          {t("donate.confirmTitle")}
         </Typography>
       </div>
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>
@@ -152,8 +158,10 @@ export function DonationDetailsStep(props) {
         )}
         <Box className="orderSummaryCard">
           <div className="summaryRow summaryTotal">
-            <span>Donation amount</span>
-            <span>{formatUsdc(parsedAmount)} USDC</span>
+            <span>{t("donate.amountSummary")}</span>
+            <span>
+              {t("donate.amountUsdc", { amount: formatUsdc(parsedAmount) })}
+            </span>
           </div>
         </Box>
         <DonationLocationFields
@@ -179,20 +187,16 @@ export function DonationDetailsStep(props) {
           }
           label={
             <span>
-              I understand this donation is a crypto payment that is{" "}
-              <strong>
-                final and cannot be reversed, cancelled or refunded
-              </strong>{" "}
-              once confirmed on-chain, that it goes directly to an independent
-              store trading on WRHSE, and I accept the{" "}
-              <Link href="/terms" target="_blank" rel="noopener">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" target="_blank" rel="noopener">
-                Privacy Policy
-              </Link>
-              .
+              <Trans
+                i18nKey="donate.consent"
+                components={{
+                  strong: <strong />,
+                  terms: <Link href="/terms" target="_blank" rel="noopener" />,
+                  privacy: (
+                    <Link href="/privacy" target="_blank" rel="noopener" />
+                  ),
+                }}
+              />
             </span>
           }
         />
@@ -203,7 +207,7 @@ export function DonationDetailsStep(props) {
           onClick={() => setStep("AMOUNT")}
           disabled={loading}
         >
-          Back
+          {t("donate.back")}
         </Button>
         <Button
           variant="contained"
@@ -221,10 +225,10 @@ export function DonationDetailsStep(props) {
           }
         >
           {loading
-            ? "Processing…"
+            ? t("donate.processing")
             : pendingRecord
-              ? "Donation paid"
-              : `Donate ${formatUsdc(parsedAmount)} USDC`}
+              ? t("donate.paid")
+              : t("donate.pay", { amount: formatUsdc(parsedAmount) })}
         </Button>
         {pendingRecord && (
           <Button
@@ -233,7 +237,7 @@ export function DonationDetailsStep(props) {
             disabled={loading}
             onClick={() => recordDonation(pendingRecord)}
           >
-            Retry recording donation
+            {t("donate.retryRecording")}
           </Button>
         )}
       </DialogActions>

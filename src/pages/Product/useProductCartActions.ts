@@ -7,7 +7,7 @@ import {
 } from "../../redux/cartReducer";
 import { showToast } from "../../lib/toastStore";
 import type { ProductViewData } from "./ProductPageView";
-import { useTranslation } from "../../i18n";
+import i18n, { useTranslation } from "../../i18n";
 
 type FoodCartItem = {
   areaIds?: Array<string | number>;
@@ -91,7 +91,10 @@ export function useProductCartActions({
       data.sizes?.length &&
       !data.sizes.includes(size as (typeof data.sizes)[number])
     ) {
-      showToast("Choose an available size first.", "info");
+      showToast(
+        i18n.t("ui.useProductCartActions.chooseAnAvailableSizeFirst"),
+        "info",
+      );
       return;
     }
 

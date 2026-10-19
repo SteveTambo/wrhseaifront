@@ -1,9 +1,12 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import CategoryPicker from "./CategoryPicker";
 import { IconAlignLeft, IconGrid } from "./ProductFormIcons";
 
 /** @param {{form:any,categories:any[],subCategories:any[],storeAreas:any[],setField:any,toggleId:any,showAreaPicker?:boolean}} props */
 export default function ProductCatalogFields(props) {
+  const { t } = useTranslation();
   const {
     form,
     categories,
@@ -21,16 +24,24 @@ export default function ProductCatalogFields(props) {
             <IconAlignLeft />
           </span>
           <span>
-            <span className="formSection__title">Description</span>
-            <span className="formSection__caption">Sell the piece</span>
+            <span className="formSection__title">
+              {t("merchant.productCatalogFields.description")}
+            </span>
+            <span className="formSection__caption">
+              {t("merchant.productCatalogFields.sellThePiece")}
+            </span>
           </span>
         </div>
         <div className="formSection__grid">
           <div className="item description">
-            <label htmlFor="description">Description</label>
+            <label htmlFor="description">
+              {t("merchant.productCatalogFields.description")}
+            </label>
             <textarea
               id="description"
-              placeholder="Fabric, fit, sizing notes, anything a buyer should know."
+              placeholder={t(
+                "merchant.productCatalogFields.fabricFitSizingNotesAnything",
+              )}
               value={form.description}
               onChange={setField("description")}
             />
@@ -45,9 +56,11 @@ export default function ProductCatalogFields(props) {
               <IconGrid />
             </span>
             <span>
-              <span className="formSection__title">Categories</span>
+              <span className="formSection__title">
+                {t("merchant.productCatalogFields.categories")}
+              </span>
               <span className="formSection__caption">
-                Where this shows up in your catalog
+                {t("merchant.productCatalogFields.whereThisShowsUpIn")}
               </span>
             </span>
           </div>
@@ -59,7 +72,7 @@ export default function ProductCatalogFields(props) {
                 aria-labelledby="productCategoriesLabel"
               >
                 <span className="groupLabel" id="productCategoriesLabel">
-                  Categories
+                  {t("merchant.productCatalogFields.categories")}
                 </span>
                 <CategoryPicker
                   categories={categories}
@@ -76,7 +89,7 @@ export default function ProductCatalogFields(props) {
                 aria-labelledby="productSubCategoriesLabel"
               >
                 <span className="groupLabel" id="productSubCategoriesLabel">
-                  Sub-categories
+                  {t("merchant.productCatalogFields.subCategories")}
                 </span>
                 <div className="checkboxList">
                   {subCategories.map((subCategory) => (
@@ -106,7 +119,8 @@ export default function ProductCatalogFields(props) {
             <div className="formSection__grid">
               <div className="item">
                 <label htmlFor="productAreaId">
-                  Store area <span className="required">*</span>
+                  {t("merchant.productCatalogFields.storeArea")}{" "}
+                  <span className="required">*</span>
                 </label>
                 <select
                   id="productAreaId"
@@ -114,7 +128,9 @@ export default function ProductCatalogFields(props) {
                   onChange={setField("areaId")}
                   required
                 >
-                  <option value="">Choose an area</option>
+                  <option value="">
+                    {t("merchant.productCatalogFields.chooseAnArea")}
+                  </option>
                   {storeAreas.map((area) => (
                     <option value={area.id} key={area.id}>
                       {area.name}
@@ -122,7 +138,9 @@ export default function ProductCatalogFields(props) {
                   ))}
                 </select>
                 <span className="fieldHint">
-                  Choose where an uncategorised product should appear.
+                  {t(
+                    "merchant.productCatalogFields.chooseWhereAnUncategorisedProduct",
+                  )}
                 </span>
               </div>
             </div>

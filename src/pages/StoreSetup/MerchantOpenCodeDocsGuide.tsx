@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 const OPENCODE_CONFIG = `{
   "$schema": "https://opencode.ai/config.json",
@@ -15,6 +17,7 @@ const OPENCODE_CONFIG = `{
 }`;
 
 function CodeSnippet({ label, code }: { label: string; code: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   async function copyCode() {
@@ -32,7 +35,9 @@ function CodeSnippet({ label, code }: { label: string; code: string }) {
       <div className="merchantDocsAgentCodeBar">
         <span>{label}</span>
         <button type="button" onClick={copyCode}>
-          {copied ? "Copied" : "Copy"}
+          {copied
+            ? t("merchant.merchantOpenCodeDocsGuide.copied")
+            : t("merchant.merchantOpenCodeDocsGuide.copy")}
         </button>
       </div>
       <pre>
@@ -43,6 +48,7 @@ function CodeSnippet({ label, code }: { label: string; code: string }) {
 }
 
 export default function OpenCodeSetup() {
+  const { t } = useTranslation();
   return (
     <>
       <section
@@ -54,41 +60,39 @@ export default function OpenCodeSetup() {
           <div>
             <span className="merchantDocsAgentKicker">OPENCODE</span>
             <h3 id="opencode-setup-title">
-              Install OpenCode and connect WRHSE
+              {t(
+                "merchant.merchantOpenCodeDocsGuide.installOpencodeAndConnectWrhse",
+              )}
             </h3>
           </div>
         </div>
         <p>
-          Install OpenCode using the official download page. On Windows, you can
-          install its command-line version with npm:
+          {t(
+            "merchant.merchantOpenCodeDocsGuide.installOpencodeUsingTheOfficial",
+          )}
         </p>
         <CodeSnippet
-          label="PowerShell · install"
+          label={t("merchant.merchantOpenCodeDocsGuide.powershellInstall")}
           code="npm install -g opencode-ai"
         />
         <p>
-          Open your global config file at{" "}
-          <code>%USERPROFILE%\.config\opencode\opencode.json</code>. Create the
-          folders and file if they do not exist, then add the WRHSE MCP
-          configuration below. This works across projects and keeps the key out
-          of the config file.
+          {t("merchant.merchantOpenCodeDocsGuide.openYourGlobalConfigFile")}{" "}
+          <code>%USERPROFILE%\.config\opencode\opencode.json</code>
+          {t("merchant.merchantOpenCodeDocsGuide.createTheFoldersAndFile")}
         </p>
         <CodeSnippet label="opencode.json" code={OPENCODE_CONFIG} />
         <div className="merchantDocsAgentEnvHelp">
-          <strong>Set the key before launching OpenCode</strong>
+          <strong>
+            {t("merchant.merchantOpenCodeDocsGuide.setTheKeyBeforeLaunching")}
+          </strong>
           <span>
-            Ensure <code>WRHSE_AGENT_KEY</code> is set in your Windows User
-            environment variables, then close and reopen your terminal or
-            OpenCode app. The WRHSE key connects your merchant tools; OpenCode
-            also needs a separately configured AI model provider to answer
-            prompts. If you run OpenCode inside WSL, set the key in your WSL
-            environment too; Windows User variables may not be available there.
+            {t("merchant.merchantOpenCodeDocsGuide.ensure")}{" "}
+            <code>WRHSE_AGENT_KEY</code>{" "}
+            {t("merchant.merchantOpenCodeDocsGuide.isSetInYourWindows")}
           </span>
         </div>
         <p className="merchantDocsAgentRestart">
-          Open a project in OpenCode and confirm that WRHSE tools are available.
-          For the best Windows compatibility, OpenCode recommends running from
-          WSL.
+          {t("merchant.merchantOpenCodeDocsGuide.openAProjectInOpencode")}
         </p>
         <a
           className="merchantDocsAgentReference"
@@ -96,7 +100,8 @@ export default function OpenCodeSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          OpenCode download <span aria-hidden="true">↗</span>
+          {t("merchant.merchantOpenCodeDocsGuide.opencodeDownload")}{" "}
+          <span aria-hidden="true">↗</span>
         </a>
         <a
           className="merchantDocsAgentReference"
@@ -104,7 +109,8 @@ export default function OpenCodeSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          OpenCode MCP documentation <span aria-hidden="true">↗</span>
+          {t("merchant.merchantOpenCodeDocsGuide.opencodeMcpDocumentation")}{" "}
+          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -112,11 +118,19 @@ export default function OpenCodeSetup() {
           ✓
         </span>
         <div>
-          <strong>Check the connection</strong>
+          <strong>
+            {t("merchant.merchantOpenCodeDocsGuide.checkTheConnection")}
+          </strong>
           <p>
-            Start OpenCode and ask: <em>“List my WRHSE store areas.”</em> If
-            tools do not appear, verify the global config path and that
-            <code>WRHSE_AGENT_KEY</code> was set before restarting OpenCode.
+            {t("merchant.merchantOpenCodeDocsGuide.startOpencodeAndAsk")}{" "}
+            <em>
+              {t("merchant.merchantOpenCodeDocsGuide.listMyWrhseStoreAreas")}
+            </em>{" "}
+            {t("merchant.merchantOpenCodeDocsGuide.ifToolsDoNotAppear")}
+            <code>WRHSE_AGENT_KEY</code>{" "}
+            {t(
+              "merchant.merchantOpenCodeDocsGuide.wasSetBeforeRestartingOpencode",
+            )}
           </p>
         </div>
       </div>

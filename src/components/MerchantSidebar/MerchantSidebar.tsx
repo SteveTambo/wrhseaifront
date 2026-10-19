@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { NavLink } from "react-router-dom";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -38,62 +40,63 @@ type SidebarItem = {
 
 const ITEMS: SidebarItem[] = [
   {
-    label: "Products",
+    label: i18n.t("pagesText.merchantSidebar.products"),
     to: "/account/store/products",
     icon: Inventory2OutlinedIcon,
     end: true,
   },
   {
-    label: "Orders",
+    label: i18n.t("pagesText.merchantSidebar.orders"),
     to: "/account/store/orders",
     icon: ShoppingBagOutlinedIcon,
     kind: "orders",
   },
   {
-    label: "Tickets",
+    label: i18n.t("pagesText.merchantSidebar.tickets"),
     to: "/account/store/tickets",
     icon: ConfirmationNumberOutlinedIcon,
     kind: "tickets",
   },
   {
-    label: "Categories",
+    label: i18n.t("pagesText.merchantSidebar.categories"),
     to: "/account/store/categories",
     icon: CategoryOutlinedIcon,
   },
   {
-    label: "Store Profile",
+    label: i18n.t("pagesText.merchantSidebar.storeProfile"),
     to: "/account/store/profile",
     icon: StorefrontOutlinedIcon,
   },
   {
-    label: "My Team",
+    label: i18n.t("pagesText.merchantSidebar.myTeam"),
     to: "/account/profile?tab=team",
     icon: GroupsOutlinedIcon,
   },
   {
-    label: "AI Agents",
+    label: i18n.t("pagesText.merchantSidebar.aiAgents"),
     to: "/account/store/agents",
     icon: SmartToyOutlinedIcon,
   },
   {
-    label: "Analytics",
+    label: i18n.t("pagesText.merchantSidebar.analytics"),
     to: "/account/store/analytics",
     icon: QueryStatsOutlinedIcon,
   },
   {
-    label: "Messages",
+    label: i18n.t("pagesText.merchantSidebar.messages"),
     to: "/account/store/messages",
     icon: ForumOutlinedIcon,
     kind: "messages",
   },
   {
-    label: "Docs",
+    label: i18n.t("pagesText.merchantSidebar.docs"),
     to: "/account/store/docs",
     icon: MenuBookOutlinedIcon,
   },
 ];
 
 function MerchantSidebar() {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const currentUser = useSelector((state: RootState) =>
     selectCurrentUser(state),
@@ -180,7 +183,9 @@ function MerchantSidebar() {
       <div className="merchantSidebarTop">
         <span className="merchantSidebarBrand">
           <span className="merchantSidebarMark" aria-hidden="true" />
-          <span className="merchantSidebarLabel">Workspace</span>
+          <span className="merchantSidebarLabel">
+            {t("pagesText.merchantSidebar.workspace")}
+          </span>
         </span>
         <button
           type="button"
@@ -188,17 +193,24 @@ function MerchantSidebar() {
           onClick={() => setCollapsed((value) => !value)}
           aria-label={
             collapsed
-              ? "Expand merchant navigation"
-              : "Collapse merchant navigation"
+              ? t("pagesText.merchantSidebar.expandMerchantNavigation")
+              : t("pagesText.merchantSidebar.collapseMerchantNavigation")
           }
           aria-expanded={!collapsed}
-          title={collapsed ? "Expand navigation" : "Collapse navigation"}
+          title={
+            collapsed
+              ? t("pagesText.merchantSidebar.expandNavigation")
+              : t("pagesText.merchantSidebar.collapseNavigation")
+          }
         >
           {collapsed ? <MenuOutlinedIcon /> : <MenuOpenOutlinedIcon />}
         </button>
       </div>
 
-      <nav className="merchantSidebarNav" aria-label="Merchant workspace">
+      <nav
+        className="merchantSidebarNav"
+        aria-label={t("pagesText.merchantSidebar.merchantWorkspace")}
+      >
         {ITEMS.map(({ label, to, icon: Icon, end, kind }) => (
           <NavLink
             key={to}

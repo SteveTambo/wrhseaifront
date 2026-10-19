@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { asApiError } from "../../lib/apiErrorMessage";
 import { showToast } from "../../lib/toastStore";
 import {
@@ -56,7 +58,7 @@ export default function useRewardClaim({
   const handleClaim = async () => {
     if (claiming) return;
     if (!walletAddress) {
-      showToast("Connect a wallet before claiming rewards.", "info");
+      showToast(i18n.t("profileMsg.claim.connectFirst"), "info");
       return;
     }
     if (rewardPoints <= 0) {
@@ -68,7 +70,7 @@ export default function useRewardClaim({
         () => setEmptyClaimPulse(false),
         500,
       );
-      showToast("You have no rewards available to claim yet.", "info");
+      showToast(i18n.t("profileMsg.claim.none"), "info");
       return;
     }
 
@@ -79,31 +81,28 @@ export default function useRewardClaim({
       const claimWallet = walletAddress;
       const requirements = await checkRewardClaimRequirements(walletAddress);
       if (walletAddressRef.current !== claimWallet) {
-        throw new Error(
-          "Wallet changed. Reconnect the intended wallet before claiming.",
-        );
+        throw new Error(i18n.t("profileMsg.claim.walletChanged"));
       }
       if (!requirements.ataExists) {
         setClaimStep(2);
         showToast(
-          requirements.ataMessage ||
-            "Approve creation of your HBX token account in your wallet.",
+          requirements.ataMessage || i18n.t("profileMsg.claim.approveAccount"),
           "info",
           7000,
         );
         await createHbxTokenAccount(walletAddress, requirements.mintAddress);
       }
       if (walletAddressRef.current !== claimWallet) {
-        throw new Error(
-          "Wallet changed. Reconnect the intended wallet before claiming.",
-        );
+        throw new Error(i18n.t("profileMsg.claim.walletChanged"));
       }
       setClaimStep(3);
       const result = await claimRewards(walletAddress);
       setClaimStep(4);
       setLastClaim(result.hbxAmount);
       showToast(
-        `${formatAmount(result.hbxAmount)} HBX claimed successfully.`,
+        i18n.t("profileMsg.claim.claimed", {
+          amount: formatAmount(result.hbxAmount),
+        }),
         "success",
       );
       requestWalletBalanceRefresh();
@@ -116,7 +115,7 @@ export default function useRewardClaim({
         response?.data?.message ||
           (typeof serverError === "string" ? serverError : undefined) ||
           message ||
-          "Could not claim rewards.",
+          i18n.t("profileMsg.claim.failed"),
         "error",
       );
     } finally {

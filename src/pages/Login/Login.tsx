@@ -91,12 +91,7 @@ const Login = () => {
         { replace: true },
       );
     } catch (err) {
-      setCodeError(
-        apiErrorMessage(
-          err,
-          "This code is invalid or has expired. Please request a new one.",
-        ),
-      );
+      setCodeError(apiErrorMessage(err, t("auth.codeInvalid")));
     } finally {
       setVerifying(false);
     }
@@ -115,9 +110,7 @@ const Login = () => {
       setResent(true);
       setCode("");
     } catch (err) {
-      setCodeError(
-        apiErrorMessage(err, "Could not resend the code. Please try again."),
-      );
+      setCodeError(apiErrorMessage(err, t("auth.resendFailed")));
     } finally {
       setResending(false);
     }
@@ -150,7 +143,6 @@ const Login = () => {
 
   return (
     <LoginCredentialsForm
-      t={t}
       form={form}
       error={error}
       loading={loading}

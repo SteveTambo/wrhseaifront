@@ -1,4 +1,6 @@
 import type { ProductDraft } from "./useProductDraft";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type {
   MerchantCategory,
   MerchantSubCategory,
@@ -37,6 +39,7 @@ export default function ProductFormEditFields({
   categories,
   subCategories,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="formSection">
@@ -45,22 +48,26 @@ export default function ProductFormEditFields({
             <IconTag />
           </span>
           <span>
-            <span className="formSection__title">Update product</span>
+            <span className="formSection__title">
+              {t("merchant.productFormEditFields.updateProduct")}
+            </span>
             <span className="formSection__caption">
-              You can change the price, quantity, photos, description,
-              categories, and accepted payment methods.
+              {t("merchant.productFormEditFields.youCanChangeThePrice")}
             </span>
           </span>
         </div>
         <div className="formSection__grid">
           <div className="item">
             <label htmlFor="title">
-              Title <span className="required">*</span>
+              {t("merchant.productFormEditFields.title")}{" "}
+              <span className="required">*</span>
             </label>
             <input
               id="title"
               type="text"
-              placeholder="e.g. Oversized Logo Hoodie"
+              placeholder={t(
+                "merchant.productFormEditFields.eGOversizedLogoHoodie",
+              )}
               value={form.title}
               readOnly
               required
@@ -68,7 +75,8 @@ export default function ProductFormEditFields({
           </div>
           <div className="item">
             <label htmlFor="price">
-              Price (USDC) <span className="required">*</span>
+              {t("merchant.productFormEditFields.priceUsdc")}{" "}
+              <span className="required">*</span>
             </label>
             <input
               id="price"
@@ -83,8 +91,10 @@ export default function ProductFormEditFields({
           <div className="item">
             <label htmlFor="quantity">
               {isCinemaListing
-                ? "Available places (managed automatically)"
-                : "Quantity in stock"}{" "}
+                ? t(
+                    "merchant.productFormEditFields.availablePlacesManagedAutomatically",
+                  )
+                : t("merchant.productFormEditFields.quantityInStock")}{" "}
               <span className="required">*</span>
             </label>
             <input
@@ -105,7 +115,8 @@ export default function ProductFormEditFields({
           {form.categoryIds.length === 0 && storeAreas.length > 1 && (
             <div className="item">
               <label htmlFor="productAreaId">
-                Store area <span className="required">*</span>
+                {t("merchant.productFormEditFields.storeArea")}{" "}
+                <span className="required">*</span>
               </label>
               <select
                 id="productAreaId"
@@ -113,7 +124,9 @@ export default function ProductFormEditFields({
                 onChange={setField("areaId")}
                 required
               >
-                <option value="">Choose an area</option>
+                <option value="">
+                  {t("merchant.productFormEditFields.chooseAnArea")}
+                </option>
                 {storeAreas.map((area) => (
                   <option
                     value={area.id}
@@ -133,7 +146,9 @@ export default function ProductFormEditFields({
             <SupplierWalletField
               value={form.supplierWallet}
               setField={setField}
-              hint="The supplier's Solana wallet; their share of each sale is paid to it."
+              hint={t(
+                "merchant.productFormEditFields.theSupplierSSolanaWallet",
+              )}
             />
           )}
         </div>

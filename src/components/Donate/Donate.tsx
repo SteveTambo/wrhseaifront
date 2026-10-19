@@ -9,6 +9,7 @@ import { DonationAmountStep, DonationDetailsStep } from "./DonationSteps";
 import { DonationSuccessStep } from "./DonationSuccessStep";
 import DonationDialog from "./DonationDialog";
 import useDonationDetails from "./useDonationDetails";
+import { useTranslation } from "../../i18n";
 import "./Donate.scss";
 
 const STEP = {
@@ -37,6 +38,7 @@ interface DonateProps {
 }
 
 const Donate = ({ store, autoOpen = false }: DonateProps) => {
+  const { t } = useTranslation();
   const walletAddress = useSelector(selectWalletAddress);
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(
     autoOpen && !walletAddress ? "scan" : "wallet",
@@ -102,7 +104,7 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
     customer,
     detectedCountry,
     validateForm: () =>
-      !amountValid ? "Enter a valid donation amount." : validateForm(),
+      !amountValid ? t("donate.errors.invalidAmount") : validateForm(),
   });
 
   useEffect(() => {
@@ -131,7 +133,7 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
   return (
     <>
       <button type="button" className="donateTrigger" onClick={handleOpen}>
-        <FavoriteBorderIcon fontSize="inherit" /> Donate
+        <FavoriteBorderIcon fontSize="inherit" /> {t("donate.button")}
       </button>
 
       <DonationDialog
@@ -183,7 +185,7 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
             onClose={handleClose}
             onNewCode={newScan}
             onRecheck={resumeScan}
-            confirmationText="Keep this tab open. Your donation confirmation appears here."
+            confirmationText={t("donate.keepTabOpen")}
           />
         )}
         {step === STEP.SUCCESS && (

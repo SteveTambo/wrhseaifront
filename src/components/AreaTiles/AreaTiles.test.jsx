@@ -14,7 +14,7 @@ const client = new QueryClient({
 });
 
 describe("AreaTiles", () => {
-  it("leaves Beauty and Food for their dedicated post-trending showcases", async () => {
+  it("leaves spotlight areas for their dedicated post-trending showcases", async () => {
     client.setQueryData(
       ["areas"],
       [
@@ -27,6 +27,7 @@ describe("AreaTiles", () => {
         },
         { id: 2, slug: "beauty", name: "Beauty" },
         { id: 3, slug: "food", name: "Food" },
+        { id: 4, slug: "books-and-comics", name: "Books and Comics" },
       ],
     );
 
@@ -60,6 +61,9 @@ describe("AreaTiles", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Food" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Books and Comics" }),
     ).not.toBeInTheDocument();
   });
 });

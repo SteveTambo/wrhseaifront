@@ -920,6 +920,119 @@ banner(
   `<path d="M650 170C760 380 1020 380 1130 170" fill="none" stroke="#fff0cf" stroke-width="18" stroke-dasharray="4 24" stroke-linecap="round"/>${dots(157, "#ffd98a", 16)}`,
 );
 
+// --------------------------------------------------------- books + wholesale
+logo("logo-panel-and-prose", "P&P", ["#17224d", "#6c5dd3"]);
+logo("logo-orbit-books", "OB", ["#123d64", "#46a7c7"]);
+logo("logo-citywide-wholesale", "CW", ["#185844", "#65aa72"]);
+logo("logo-market-bulk", "MB", ["#794824", "#e69c43"]);
+banner(
+  "banner-panel-and-prose",
+  ["#14214b", "#6757b5"],
+  `${stars(401, 80, 1200, 400)}<path d="M740 300 900 75l160 225Z" fill="#f5c66b" opacity=".9"/><path d="M790 300 900 145l110 155Z" fill="#fff3d3"/><path d="M840 300 900 210l60 90Z" fill="#e58a72"/>`,
+);
+banner(
+  "banner-orbit-books",
+  ["#103d61", "#168ca6"],
+  `${stars(409, 48, 1200, 400)}<circle cx="920" cy="200" r="124" fill="none" stroke="#c4f5fa" stroke-width="12"/><circle cx="920" cy="200" r="74" fill="#f3ca72"/><path d="M650 350h500M700 310h400" stroke="#c4f5fa" stroke-width="8" opacity=".65"/>`,
+);
+banner(
+  "banner-citywide-wholesale",
+  ["#e5f3e5", "#9bd3aa"],
+  `<path d="M600 330V170l120-80 120 80v160M840 330V205l120-82 120 82v125" fill="#fff" stroke="#32724e" stroke-width="12"/><path d="M630 330V195h180v135M870 330V225h180v105" fill="#d7eddb" stroke="#32724e" stroke-width="10"/>`,
+);
+banner(
+  "banner-market-bulk",
+  ["#fff0d6", "#e6ad62"],
+  `<path d="M610 320h560M640 270h500M690 220h400" stroke="#a56833" stroke-width="14" stroke-linecap="round"/><path d="M720 220v100m130-100v100m130-100v100" stroke="#fff8e9" stroke-width="10"/>`,
+);
+
+function catalogProduct(name, title, subtitle, [top, bottom], kind = "book") {
+  const decoration =
+    kind === "book"
+      ? `<rect x="132" y="148" width="336" height="600" rx="22" fill="#fff8e8" opacity=".95"/><rect x="154" y="168" width="292" height="560" rx="14" fill="url(#cover)"/><path d="M154 618 270 470l68 73 108-151v336H154Z" fill="#131a46" opacity=".78"/><circle cx="300" cy="330" r="90" fill="#f3cc75" opacity=".95"/><path d="M300 248v164m-82-82h164" stroke="#fff8e8" stroke-width="12" opacity=".8"/><text x="300" y="680" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="27" fill="#fff8e8">${esc(title)}</text><text x="300" y="710" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" letter-spacing="3" fill="#fff8e8">${esc(subtitle)}</text>`
+      : `<ellipse cx="300" cy="740" rx="175" ry="28" fill="#173a2d" opacity=".15"/><path d="M194 254h212l-18 424q-2 46-44 46h-92q-42 0-44-46Z" fill="url(#pack)" stroke="#355b43" stroke-width="8"/><rect x="214" y="332" width="172" height="204" rx="16" fill="#fffdf3" stroke="#d4dfc8" stroke-width="6"/><path d="M214 410h172" stroke="${bottom}" stroke-width="38"/><text x="300" y="382" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="25" fill="#234632">${esc(title)}</text><text x="300" y="494" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="#234632">${esc(subtitle)}</text><path d="M238 254v-44h124v44" fill="#fffdf3" stroke="#355b43" stroke-width="8"/>`;
+  add(
+    name,
+    svg(
+      600,
+      900,
+      `<defs>${gradient("bg", [
+        [0, top],
+        [1, bottom],
+      ])}${gradient(
+        kind === "book" ? "cover" : "pack",
+        [
+          [0, top],
+          [1, bottom],
+        ],
+        { x1: 0, y1: 0, x2: 1, y2: 1 },
+      )}</defs><rect width="600" height="900" fill="url(#bg)"/>${decoration}`,
+    ),
+  );
+}
+[
+  [
+    "book-city-above-clouds",
+    "CITY ABOVE CLOUDS",
+    "GRAPHIC NOVEL",
+    ["#f6df9c", "#315aa1"],
+  ],
+  ["book-moon-garden", "MOON GARDEN", "ALL-AGES COMIC", ["#d9c8ff", "#55358a"]],
+  ["book-small-worlds", "SMALL WORLDS", "WIDE SKIES", ["#f2bc91", "#854e56"]],
+  [
+    "book-paper-astronaut",
+    "PAPER ASTRONAUT",
+    "ISSUE 04",
+    ["#a6e2e5", "#225b84"],
+  ],
+  ["book-maji-moon", "MAJI MOON", "COMPLETE STORY", ["#f2ca75", "#276b86"]],
+  [
+    "book-curious-cartographer",
+    "CURIOUS CARTOGRAPHER",
+    "AN ILLUSTRATED TALE",
+    ["#f1d5a0", "#527c65"],
+  ],
+  [
+    "book-rooftop-rangers",
+    "ROOFTOP RANGERS",
+    "ISSUE 01",
+    ["#b6df99", "#36808a"],
+  ],
+  [
+    "book-ink-imagination",
+    "INK & IMAGINATION",
+    "NAIROBI ARTISTS",
+    ["#e5a6af", "#523a75"],
+  ],
+].forEach(([name, title, subtitle, colors]) =>
+  catalogProduct(name, title, subtitle, colors),
+);
+[
+  ["wholesale-maize-flour", "MAIZE FLOUR", "12 × 2 KG", ["#f8e8ae", "#d5ad4c"]],
+  ["wholesale-wheat-flour", "WHEAT FLOUR", "10 × 2 KG", ["#f4e8c6", "#c99d54"]],
+  ["wholesale-cooking-oil", "COOKING OIL", "20 LITRES", ["#fff0a6", "#e1a72c"]],
+  ["wholesale-milk", "WHOLE MILK", "12 × 1 L", ["#d8efff", "#53a9d6"]],
+  ["wholesale-ketchup", "TOMATO KETCHUP", "4 × 5 KG", ["#ffd4bd", "#d9443f"]],
+  ["wholesale-rice", "PISHORI RICE", "25 KG SACK", ["#f3e7bf", "#aa8748"]],
+  ["wholesale-sugar", "WHITE SUGAR", "10 × 2 KG", ["#f8f2de", "#d7c68c"]],
+  ["wholesale-beans", "DRY BEANS", "25 KG SACK", ["#e9d0ae", "#936347"]],
+  ["wholesale-fresh-milk", "FRESH MILK", "6 × 2 L", ["#dcf2ff", "#68a8d0"]],
+  [
+    "wholesale-sunflower-oil",
+    "SUNFLOWER OIL",
+    "6 × 5 L",
+    ["#fff0a6", "#cf9221"],
+  ],
+  [
+    "wholesale-ketchup-tubs",
+    "TOMATO KETCHUP",
+    "2 × 5 KG",
+    ["#ffd4bd", "#c83135"],
+  ],
+].forEach(([name, title, subtitle, colors]) =>
+  catalogProduct(name, title, subtitle, colors, "pack"),
+);
+
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, content] of Object.entries(files)) {
   fs.writeFileSync(path.join(OUT, `${name}.svg`), content);

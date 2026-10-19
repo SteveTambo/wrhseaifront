@@ -32,11 +32,15 @@ function StepCard({
 }: StepCardProps) {
   return (
     <div className="onboardingCard">
-      <div className="onboardingCardIcon">
-        <Icon />
+      <div className="onboardingCardHeading">
+        <div className="onboardingCardIcon" aria-hidden="true">
+          <Icon />
+        </div>
+        <div>
+          <h2>{title}</h2>
+          <p className="onboardingCardDescription">{description}</p>
+        </div>
       </div>
-      <h2>{title}</h2>
-      <p className="onboardingCardDescription">{description}</p>
       <div className="onboardingCardBody">{children}</div>
       {footer && <div className="onboardingCardFooter">{footer}</div>}
     </div>

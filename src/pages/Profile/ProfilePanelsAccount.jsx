@@ -28,26 +28,32 @@ export function AccountSettingsTab(props) {
   const { t } = useTranslation();
   return (
     <Box className="teamPanel accountPanel">
-      <form onSubmit={handleProfileSubmit} noValidate>
-        <TextField
-          fullWidth
-          margin="dense"
-          label={t("profile.account.username")}
-          name="username"
-          value={profileForm.username}
-          onChange={handleProfileChange}
-          required
-        />
-        <TextField
-          fullWidth
-          margin="dense"
-          label={t("profile.account.email")}
-          name="email"
-          type="email"
-          value={profileForm.email}
-          InputProps={{ readOnly: true }}
-          helperText={t("profile.account.emailHelp")}
-        />
+      <form
+        onSubmit={handleProfileSubmit}
+        noValidate
+        className="accountIdentityForm"
+      >
+        <div className="accountIdentityFields">
+          <TextField
+            fullWidth
+            margin="dense"
+            label={t("profile.account.username")}
+            name="username"
+            value={profileForm.username}
+            onChange={handleProfileChange}
+            required
+          />
+          <TextField
+            fullWidth
+            margin="dense"
+            label={t("profile.account.email")}
+            name="email"
+            type="email"
+            value={profileForm.email}
+            InputProps={{ readOnly: true }}
+            helperText={t("profile.account.emailHelp")}
+          />
+        </div>
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
           <Button
             type="submit"
@@ -93,37 +99,43 @@ export function AccountSettingsTab(props) {
         </Alert>
       )}
 
-      <form onSubmit={handlePasswordSubmit} noValidate>
-        <TextField
-          fullWidth
-          margin="normal"
-          label={t("profile.account.currentPassword")}
-          name="currentPassword"
-          type="password"
-          value={passwordForm.currentPassword}
-          onChange={handlePasswordChange}
-          required
-        />
-        <TextField
-          fullWidth
-          margin="normal"
-          label={t("profile.account.newPassword")}
-          name="password"
-          type="password"
-          value={passwordForm.password}
-          onChange={handlePasswordChange}
-          required
-        />
-        <TextField
-          fullWidth
-          margin="normal"
-          label={t("profile.account.confirmPassword")}
-          name="passwordConfirmation"
-          type="password"
-          value={passwordForm.passwordConfirmation}
-          onChange={handlePasswordChange}
-          required
-        />
+      <form
+        onSubmit={handlePasswordSubmit}
+        noValidate
+        className="accountPasswordForm"
+      >
+        <div className="accountPasswordFields">
+          <TextField
+            fullWidth
+            margin="normal"
+            label={t("profile.account.currentPassword")}
+            name="currentPassword"
+            type="password"
+            value={passwordForm.currentPassword}
+            onChange={handlePasswordChange}
+            required
+          />
+          <TextField
+            fullWidth
+            margin="normal"
+            label={t("profile.account.newPassword")}
+            name="password"
+            type="password"
+            value={passwordForm.password}
+            onChange={handlePasswordChange}
+            required
+          />
+          <TextField
+            fullWidth
+            margin="normal"
+            label={t("profile.account.confirmPassword")}
+            name="passwordConfirmation"
+            type="password"
+            value={passwordForm.passwordConfirmation}
+            onChange={handlePasswordChange}
+            required
+          />
+        </div>
         <Button
           type="submit"
           variant="outlined"

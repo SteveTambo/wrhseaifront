@@ -84,7 +84,7 @@ describe("ProductFormFields store area while editing", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the S–XXL size options for Fashion listings", () => {
+  it("shows the S to XXL size options for Fashion listings", () => {
     render(
       <ProductFormFields
         isEditMode

@@ -62,7 +62,8 @@ export default function SharedProductCard({
           <div className="storeSetupSharedProductTitleWrap">
             <h3 title={product.title}>{product.title}</h3>
             <p>
-              ${formatUsdc(product.price)} · {product.quantity ?? "—"} available
+              ${formatUsdc(product.price)} · {product.quantity ?? "N/A"}{" "}
+              available
             </p>
           </div>
           <span className="storeSetupSharedProductBadge">

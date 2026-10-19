@@ -124,7 +124,7 @@ export function AssignedProducts() {
       <ul>
         {workspace.products.map((product) => (
           <li key={product.id}>
-            {product.title || `Product ${product.id}`} —{" "}
+            {product.title || `Product ${product.id}`} ·{" "}
             {product.eventStage || product.admissionKind === "CINEMA"
               ? "Event tickets"
               : "Order collection"}

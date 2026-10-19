@@ -88,7 +88,7 @@ describe("AreaTiles", () => {
     );
     expect(merchandise.querySelector("img")).toHaveAttribute(
       "src",
-      "/img/tile-merchandise-wrhse.webp",
+      "/img/demo/merch-plasma-blade.svg",
     );
     expect(wholesale.querySelector("img")).toHaveAttribute(
       "src",

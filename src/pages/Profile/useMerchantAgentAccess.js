@@ -15,7 +15,7 @@ export const scopeOptions = [
     id: "catalog:read",
     title: "Read store data",
     description:
-      "Read your areas, categories, listings, drafts and store profile, and browse public storefronts and live listings. No buyer information: orders, tickets and messages are separate permissions below.",
+      "Read your areas, categories, listings, drafts and store profile, and browse public storefronts and live listings. Order and ticket details are a separate permission.",
   },
   {
     id: "catalog:draft",
@@ -46,6 +46,24 @@ export const scopeOptions = [
     title: "Edit store profile",
     description:
       "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
+  },
+  {
+    id: "catalog:manage",
+    title: "Manage categories",
+    description:
+      "Pro: create, edit and delete your store's categories and sub-categories.",
+  },
+  {
+    id: "orders:read",
+    title: "Read orders and tickets",
+    description:
+      "Read your store's orders, buyer contact and delivery details, and event tickets. Ticket codes and collection secrets are never shown.",
+  },
+  {
+    id: "orders:manage",
+    title: "Archive completed orders and used tickets",
+    description:
+      "Pro: archive delivered orders and redeemed tickets, then restore archived records. Order and admission history is retained.",
   },
   {
     id: "messages:read",
@@ -80,7 +98,12 @@ function getMcpEndpoint() {
 
 /** @param {import("../../api/merchantAgentApi").MerchantAgentScope} scope */
 export function isFreeAgentScope(scope) {
-  return ["catalog:read", "catalog:draft", "catalog:publish"].includes(scope);
+  return [
+    "catalog:read",
+    "catalog:draft",
+    "catalog:publish",
+    "orders:read",
+  ].includes(scope);
 }
 
 /**

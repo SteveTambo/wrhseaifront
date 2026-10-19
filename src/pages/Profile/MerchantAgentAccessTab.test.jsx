@@ -61,37 +61,26 @@ describe("MerchantAgentAccessTab", () => {
     expect(screen.getByText(/will not show it again/i)).toBeInTheDocument();
   });
 
-  it("allows Free draft publishing and locks Pro capabilities", async () => {
-    api.fetchMerchantAgentKeys.mockResolvedValue([]);
-    render(<MerchantAgentAccessTab />);
-    await screen.findByLabelText(/Publish drafts/);
-    const publishPermission = screen.getByLabelText(/Publish drafts/);
-    expect(publishPermission).toBeEnabled();
-    expect(
-      screen.queryByLabelText(/Publish products directly/),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/Edit store profile/),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Upgrade to Pro/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("keeps buyer data out of the read permission and offers it separately, off by default", async () => {
+  it("keeps buyer data out of catalog reads and offers order reads on Free", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
     const read = await screen.findByLabelText(/Read store data/);
     expect(read).toBeChecked();
     expect(
-      screen.getByText(/No buyer information: orders, tickets and messages/i),
+      screen.getByText(/Order and ticket details are a separate permission/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Read buyer messages/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Read orders and tickets/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Archive completed orders and used tickets/),
     ).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Reply to buyers/)).not.toBeInTheDocument();
     expect(
@@ -145,6 +134,13 @@ describe("MerchantAgentAccessTab", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Reply to buyers/)).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Read orders and tickets/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Archive completed orders and used tickets/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Manage categories/)).toBeInTheDocument();
     expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
 
@@ -175,5 +171,52 @@ describe("MerchantAgentAccessTab", () => {
     await waitFor(() =>
       expect(api.deleteMerchantAgentKey).toHaveBeenCalledWith("k-old"),
     );
+  });
+});
+
+describe("Free agent order permissions", () => {
+  it("allows Free draft publishing and locks Pro capabilities", async () => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    render(<MerchantAgentAccessTab />);
+    await screen.findByLabelText(/Publish drafts/);
+    expect(screen.getByLabelText(/Publish drafts/)).toBeEnabled();
+    expect(
+      screen.queryByLabelText(/Publish products directly/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Edit store profile/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Upgrade to Pro/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets Free keys opt in to order and ticket reads without archive access", async () => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    const user = userEvent.setup();
+    render(<MerchantAgentAccessTab />);
+
+    const orderRead = await screen.findByLabelText(/Read orders and tickets/);
+    expect(orderRead).toBeEnabled();
+    expect(orderRead).not.toBeChecked();
+    await user.click(orderRead);
+    expect(orderRead).toBeChecked();
+    expect(
+      screen.queryByLabelText(/Archive completed orders and used tickets/),
+    ).not.toBeInTheDocument();
   });
 });

@@ -5,12 +5,13 @@ import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import Skeleton from "react-loading-skeleton";
 import "./CategoryCarousel.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import CategoryMoreDialog from "./CategoryMoreDialog";
 import { generatedCategoryArtwork } from "./categoryArtwork";
 import type { CategoryArtwork } from "./categoryArtwork";
 
-type CategoryId = string | number;
+export type CategoryId = string | number;
 
-interface CarouselCategory {
+export interface CarouselCategory {
   id: CategoryId;
   title?: string | null;
   img?: string | null;
@@ -191,57 +192,6 @@ function CategoryTile({
       )}
       <span className="categoryTileLabel">{item.title}</span>
     </button>
-  );
-}
-
-function CategoryMoreDialog({
-  categories,
-  activeId,
-  onSelect,
-  onClose,
-}: {
-  categories: CarouselCategory[];
-  activeId: CategoryId | null;
-  onSelect: (id: CategoryId | null) => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="categoryMoreBackdrop">
-      <section
-        className="categoryMoreDialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="categoryMoreTitle"
-      >
-        <div className="categoryMoreHeader">
-          <h2 id="categoryMoreTitle">{t("categories.more")}</h2>
-          <button
-            type="button"
-            className="categoryMoreClose"
-            aria-label={t("categories.closeList")}
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </div>
-        <div className="categoryMoreList">
-          {categories.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className="categoryMoreOption"
-              onClick={() => {
-                onSelect(activeId === item.id ? null : item.id);
-                onClose();
-              }}
-            >
-              {item.title}
-            </button>
-          ))}
-        </div>
-      </section>
-    </div>
   );
 }
 

@@ -2,8 +2,8 @@
 // Everything here is drawn from scratch: space-saga themed posters and
 // merchandise inspired by the genre, not by any studio's titles, logos or
 // characters. Re-run after editing: `node scripts/generate-demo-art.mjs`.
-// The names in this file are the contract with wrhseapi's lib/demoCatalog.ts,
-// which refers to the files as /img/demo/<name>.svg.
+// The generated names are the contract with wrhseapi's lib/demoCatalog.ts.
+// Most entries are SVG; selected catalog photos use their own WebP assets.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -1008,13 +1008,11 @@ function catalogProduct(name, title, subtitle, [top, bottom], kind = "book") {
   catalogProduct(name, title, subtitle, colors),
 );
 [
-  ["wholesale-maize-flour", "MAIZE FLOUR", "12 × 2 KG", ["#f8e8ae", "#d5ad4c"]],
   ["wholesale-wheat-flour", "WHEAT FLOUR", "10 × 2 KG", ["#f4e8c6", "#c99d54"]],
   ["wholesale-cooking-oil", "COOKING OIL", "20 LITRES", ["#fff0a6", "#e1a72c"]],
   ["wholesale-milk", "WHOLE MILK", "12 × 1 L", ["#d8efff", "#53a9d6"]],
   ["wholesale-ketchup", "TOMATO KETCHUP", "4 × 5 KG", ["#ffd4bd", "#d9443f"]],
   ["wholesale-rice", "PISHORI RICE", "25 KG SACK", ["#f3e7bf", "#aa8748"]],
-  ["wholesale-sugar", "WHITE SUGAR", "10 × 2 KG", ["#f8f2de", "#d7c68c"]],
   ["wholesale-beans", "DRY BEANS", "25 KG SACK", ["#e9d0ae", "#936347"]],
   ["wholesale-fresh-milk", "FRESH MILK", "6 × 2 L", ["#dcf2ff", "#68a8d0"]],
   [

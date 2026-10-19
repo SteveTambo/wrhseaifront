@@ -35,6 +35,7 @@ interface FeePaymentDialogProps {
   onClose: () => void;
   onRecheck: () => void;
   onNewCode: () => void;
+  onCancelPayment?: () => void;
   onRetry: () => void;
   payContent: ReactNode;
   successContent: ReactNode;
@@ -57,6 +58,7 @@ export default function FeePaymentDialog({
   onClose,
   onRecheck,
   onNewCode,
+  onCancelPayment,
   onRetry,
   payContent,
   successContent,
@@ -79,6 +81,7 @@ export default function FeePaymentDialog({
           onClose={onClose}
           onRecheck={onRecheck}
           onNewCode={onNewCode}
+          onCancelPayment={onCancelPayment}
           confirmationText={scanConfirmationText}
         />
       ) : step === "PAY" ? (

@@ -151,5 +151,11 @@ export default function useFeePaymentActions({
     }, method);
   };
 
-  return { pay, retryUpdate, newCode };
+  // Voids the QR (when the payment service agrees); the next payment gets a
+  // fresh intent.
+  const cancelScanPayment = async () => {
+    if (await scanFlow.cancelPayment()) setIdempotencyKey(crypto.randomUUID());
+  };
+
+  return { pay, retryUpdate, newCode, cancelScanPayment };
 }

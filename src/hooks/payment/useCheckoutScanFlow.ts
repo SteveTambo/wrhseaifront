@@ -1,4 +1,5 @@
 import { recordOrder } from "../../api/storeApi";
+import i18n from "../../i18n";
 import useCheckoutScan from "../useCheckoutScan";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
 import type { CompletedOrder } from "./types";
@@ -43,7 +44,9 @@ export function useCheckoutScanFlow(dependencies: Dependencies) {
         items: pending.order.items,
       })) as { txSignature?: string; walletAddress?: string };
       if (!saved.txSignature || !saved.walletAddress)
-        throw new Error("Order settlement is still finalizing.");
+        throw new Error(
+          i18n.t("ui.useCheckoutScanFlow.orderSettlementIsStillFinalizing"),
+        );
       return {
         signature: saved.txSignature,
         walletAddress: saved.walletAddress,

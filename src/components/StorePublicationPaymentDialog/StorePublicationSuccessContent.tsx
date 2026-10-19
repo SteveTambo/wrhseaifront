@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloseIcon from "@mui/icons-material/Close";
+import { useTranslation } from "../../i18n";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 import { formatHbx, formatUsdc } from "../../lib/money";
 import type { FeePaymentMethod } from "../../hooks/payment/feePaymentTypes";
@@ -37,6 +38,7 @@ export default function StorePublicationSuccessContent({
   downloadingReceipt,
   downloadReceipt,
 }: StorePublicationSuccessContentProps) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="paymentDialogHeader paymentDialogHeader--minimal">
@@ -44,7 +46,7 @@ export default function StorePublicationSuccessContent({
           type="button"
           className="paymentDialogClose"
           onClick={close}
-          aria-label="Close"
+          aria-label={t("fees.close")}
         >
           <CloseIcon fontSize="small" />
         </button>
@@ -62,7 +64,7 @@ export default function StorePublicationSuccessContent({
             sx={{ fontSize: 56, color: "success.main" }}
           />
           <Typography variant="h5" fontWeight={700}>
-            Payment Successful!
+            {t("fees.publication.paymentSuccessful")}
           </Typography>
           {error && (
             <Alert severity="error" sx={{ textAlign: "left" }}>
@@ -70,16 +72,18 @@ export default function StorePublicationSuccessContent({
             </Alert>
           )}
           <Typography variant="body1" color="text.secondary">
-            Your{" "}
-            {paymentMethod === "HBX" && usdcToHbxRate > 0
-              ? `${formatHbx(feeAmount * usdcToHbxRate)} HBX`
-              : `${formatUsdc(feeAmount)} USDC`}{" "}
-            annual fee was confirmed. A receipt has been sent to your account
-            email.
+            {t("fees.publication.feeConfirmed", {
+              amount:
+                paymentMethod === "HBX" && usdcToHbxRate > 0
+                  ? t("fees.amountHbx", {
+                      amount: formatHbx(feeAmount * usdcToHbxRate),
+                    })
+                  : t("fees.amountUsdc", { amount: formatUsdc(feeAmount) }),
+            })}
           </Typography>
           {receipt?.txSignature && (
             <Typography variant="caption" color="text.disabled">
-              Tx:{" "}
+              {t("fees.publication.transactionShort")}{" "}
               <Link
                 href={buildSolscanTxUrl(receipt.txSignature)}
                 target="_blank"
@@ -101,11 +105,11 @@ export default function StorePublicationSuccessContent({
           {downloadingReceipt ? (
             <CircularProgress size={16} color="inherit" />
           ) : (
-            "Download receipt copy"
+            t("fees.publication.downloadReceipt")
           )}
         </Button>
         <Button className="paymentCancelBtn" onClick={close}>
-          Done
+          {t("fees.done")}
         </Button>
       </DialogActions>
     </>

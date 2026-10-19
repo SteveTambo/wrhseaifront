@@ -1,4 +1,6 @@
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import { showToast } from "../../lib/toastStore";
@@ -52,21 +54,30 @@ function VisibilitySettings({
   showQrCode,
   dispatchForm,
 }: VisibilitySettingsProps) {
+  const { t } = useTranslation();
   return (
     <section className="storeProfileCard">
       <div className="storeProfileCardHeading">
         <span className="storeEditorGraphic" aria-hidden="true">
           <VisibilityOutlinedIcon />
         </span>
-        <span className="storeProfileEyebrow">04 / Visibility</span>
-        <h3>How buyers find you</h3>
-        <p>Manage marketplace discovery and access to your store.</p>
+        <span className="storeProfileEyebrow">
+          {t("merchant.storeProfileDetailsSettings.t04Visibility")}
+        </span>
+        <h3>{t("merchant.storeProfileDetailsSettings.howBuyersFindYou")}</h3>
+        <p>
+          {t(
+            "merchant.storeProfileDetailsSettings.manageMarketplaceDiscoveryAndAccess",
+          )}
+        </p>
       </div>
       <FormControl fullWidth margin="normal">
-        <InputLabel id="store-visibility-label">Store visibility</InputLabel>
+        <InputLabel id="store-visibility-label">
+          {t("merchant.storeProfileDetailsSettings.storeVisibility")}
+        </InputLabel>
         <Select
           labelId="store-visibility-label"
-          label="Store visibility"
+          label={t("merchant.storeProfileDetailsSettings.storeVisibility")}
           value={form.isPublic ? "public" : "private"}
           // Disabled until the store exists (privately). The API enforces this too.
           disabled={!store}
@@ -74,15 +85,23 @@ function VisibilitySettings({
             dispatchForm({ type: "visibility", value: e.target.value })
           }
         >
-          <MenuItem value="public">Public. Show in marketplace areas</MenuItem>
+          <MenuItem value="public">
+            {t(
+              "merchant.storeProfileDetailsSettings.publicShowInMarketplaceAreas",
+            )}
+          </MenuItem>
           <MenuItem value="private">
-            Private. Only people with your link can view it
+            {t(
+              "merchant.storeProfileDetailsSettings.privateOnlyPeopleWithYour",
+            )}
           </MenuItem>
         </Select>
         <FormHelperText>
           {store
             ? visibilityHint
-            : "New stores start private. You can switch to public once your initial setup is saved."}
+            : t(
+                "merchant.storeProfileDetailsSettings.newStoresStartPrivateYou",
+              )}
         </FormHelperText>
       </FormControl>
 
@@ -92,13 +111,19 @@ function VisibilitySettings({
             fullWidth
             margin="normal"
             label={
-              storeLink.kind === "public" ? "Store link" : "Private store link"
+              storeLink.kind === "public"
+                ? t("merchant.storeProfileDetailsSettings.storeLink")
+                : t("merchant.storeProfileDetailsSettings.privateStoreLink")
             }
             value={storeLink.url}
             helperText={
               storeLink.kind === "public"
-                ? "Anyone can open your store with this link. Share it, or print the QR code for your stall or poster."
-                : "Share this unique link with people you want to visit your store."
+                ? t(
+                    "merchant.storeProfileDetailsSettings.anyoneCanOpenYourStore",
+                  )
+                : t(
+                    "merchant.storeProfileDetailsSettings.shareThisUniqueLinkWith",
+                  )
             }
             InputProps={{ readOnly: true }}
           />
@@ -116,19 +141,25 @@ function VisibilitySettings({
                     () =>
                       showToast(
                         storeLink.kind === "public"
-                          ? "Store link copied."
-                          : "Private store link copied.",
+                          ? t(
+                              "merchant.storeProfileDetailsSettings.storeLinkCopied",
+                            )
+                          : t(
+                              "merchant.storeProfileDetailsSettings.privateStoreLinkCopied",
+                            ),
                         "success",
                       ),
                     () =>
                       showToast(
-                        "Couldn't copy the link. Select it and copy it instead.",
+                        t(
+                          "merchant.storeProfileDetailsSettings.couldnTCopyTheLink",
+                        ),
                         "error",
                       ),
                   )
               }
             >
-              Copy
+              {t("merchant.storeProfileDetailsSettings.copy")}
             </Button>
             <Button
               type="button"
@@ -136,7 +167,7 @@ function VisibilitySettings({
               startIcon={<QrCode2OutlinedIcon fontSize="small" />}
               onClick={showQrCode}
             >
-              QR code
+              {t("merchant.storeProfileDetailsSettings.qrCode")}
             </Button>
           </div>
         </div>
@@ -157,6 +188,7 @@ export default function StoreProfileDetailsSettings({
   supportedCountries,
   getCountryName,
 }: StoreProfileDetailsSettingsProps) {
+  const { t } = useTranslation();
   return (
     <div
       className="storeProfileDetailsSettings"
@@ -168,15 +200,23 @@ export default function StoreProfileDetailsSettings({
             <span className="storeEditorGraphic" aria-hidden="true">
               <LocalShippingOutlinedIcon />
             </span>
-            <span className="storeProfileEyebrow">03 / Shipping</span>
-            <h3>Where you deliver</h3>
-            <p>Choose the reach that works for your business.</p>
+            <span className="storeProfileEyebrow">
+              {t("merchant.storeProfileDetailsSettings.t03Shipping")}
+            </span>
+            <h3>{t("merchant.storeProfileDetailsSettings.whereYouDeliver")}</h3>
+            <p>
+              {t(
+                "merchant.storeProfileDetailsSettings.chooseTheReachThatWorks",
+              )}
+            </p>
           </div>
           <FormControl fullWidth margin="normal">
-            <InputLabel id="shipping-scope-label">Shipping</InputLabel>
+            <InputLabel id="shipping-scope-label">
+              {t("merchant.storeProfileDetailsSettings.shipping")}
+            </InputLabel>
             <Select
               labelId="shipping-scope-label"
-              label="Shipping"
+              label={t("merchant.storeProfileDetailsSettings.shipping")}
               value={form.shippingScope}
               onChange={(e) =>
                 dispatchForm({
@@ -186,19 +226,25 @@ export default function StoreProfileDetailsSettings({
               }
               required
             >
-              <MenuItem value="LOCAL">Local. One country only</MenuItem>
+              <MenuItem value="LOCAL">
+                {t("merchant.storeProfileDetailsSettings.localOneCountryOnly")}
+              </MenuItem>
               <MenuItem value="GLOBAL">
-                Global. All {supportedCountries.length} countries WRHSE serves
+                {t("merchant.storeProfileDetailsSettings.globalAll")}{" "}
+                {supportedCountries.length}{" "}
+                {t("merchant.storeProfileDetailsSettings.countriesWrhseServes")}
               </MenuItem>
             </Select>
           </FormControl>
 
           {form.shippingScope === "LOCAL" && (
             <FormControl fullWidth margin="normal">
-              <InputLabel id="shipping-country-label">Country</InputLabel>
+              <InputLabel id="shipping-country-label">
+                {t("merchant.storeProfileDetailsSettings.country")}
+              </InputLabel>
               <Select
                 labelId="shipping-country-label"
-                label="Country"
+                label={t("merchant.storeProfileDetailsSettings.country")}
                 value={form.country}
                 onChange={setField("country")}
                 required
@@ -226,48 +272,70 @@ export default function StoreProfileDetailsSettings({
           <span className="storeEditorGraphic" aria-hidden="true">
             <FavoriteBorderOutlinedIcon />
           </span>
-          <span className="storeProfileEyebrow">05 / Support</span>
-          <h3>A little support goes a long way</h3>
+          <span className="storeProfileEyebrow">
+            {t("merchant.storeProfileDetailsSettings.t05Support")}
+          </span>
+          <h3>
+            {t("merchant.storeProfileDetailsSettings.aLittleSupportGoesA")}
+          </h3>
           <p>
-            Let visitors contribute to your business or a cause you care about.
+            {t(
+              "merchant.storeProfileDetailsSettings.letVisitorsContributeToYour",
+            )}
           </p>
         </div>
         <FormControl fullWidth margin="normal">
-          <InputLabel id="donations-enabled-label">Donations</InputLabel>
+          <InputLabel id="donations-enabled-label">
+            {t("merchant.storeProfileDetailsSettings.donations")}
+          </InputLabel>
           <Select
             labelId="donations-enabled-label"
-            label="Donations"
+            label={t("merchant.storeProfileDetailsSettings.donations")}
             value={form.acceptsDonations ? "enabled" : "disabled"}
             onChange={(e) =>
               dispatchForm({ type: "donations", value: e.target.value })
             }
           >
-            <MenuItem value="disabled">Donations off</MenuItem>
-            <MenuItem value="enabled">Accept donations</MenuItem>
+            <MenuItem value="disabled">
+              {t("merchant.storeProfileDetailsSettings.donationsOff")}
+            </MenuItem>
+            <MenuItem value="enabled">
+              {t("merchant.storeProfileDetailsSettings.acceptDonations")}
+            </MenuItem>
           </Select>
         </FormControl>
 
         {form.acceptsDonations && (
           <FormControl fullWidth margin="normal" required>
-            <InputLabel id="donation-reason-label">Donation reason</InputLabel>
+            <InputLabel id="donation-reason-label">
+              {t("merchant.storeProfileDetailsSettings.donationReason")}
+            </InputLabel>
             <Select
               labelId="donation-reason-label"
-              label="Donation reason"
+              label={t("merchant.storeProfileDetailsSettings.donationReason")}
               value={form.donationReason}
               onChange={setField("donationReason")}
             >
-              <MenuItem value="Community support">Community support</MenuItem>
+              <MenuItem value="Community support">
+                {t("merchant.storeProfileDetailsSettings.communitySupport")}
+              </MenuItem>
               <MenuItem value="Keep our small business growing">
-                Keep our small business growing
+                {t(
+                  "merchant.storeProfileDetailsSettings.keepOurSmallBusinessGrowing",
+                )}
               </MenuItem>
               <MenuItem value="Fund a creative project">
-                Fund a creative project
+                {t("merchant.storeProfileDetailsSettings.fundACreativeProject")}
               </MenuItem>
               <MenuItem value="Support a charitable cause">
-                Support a charitable cause
+                {t(
+                  "merchant.storeProfileDetailsSettings.supportACharitableCause",
+                )}
               </MenuItem>
               <MenuItem value="Help with emergency recovery">
-                Help with emergency recovery
+                {t(
+                  "merchant.storeProfileDetailsSettings.helpWithEmergencyRecovery",
+                )}
               </MenuItem>
             </Select>
           </FormControl>

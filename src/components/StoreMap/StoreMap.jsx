@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState } from "react";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import { useTranslation } from "../../i18n";
 import "./StoreMap.scss";
 
 // The launcher is on every page; the dialog behind it (map art, city
@@ -7,6 +8,7 @@ import "./StoreMap.scss";
 const StoreMapDialog = lazy(() => import("./StoreMapDialog"));
 
 export default function StoreMap() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // Kept mounted after the first opening, so closing animates and its
   // state survives a reopen.
@@ -22,12 +24,12 @@ export default function StoreMap() {
       <button
         type="button"
         className="storeMapLauncher"
-        aria-label="Open store map"
-        title="Explore stores by city"
+        aria-label={t("storeMap.open")}
+        title={t("storeMap.launcherTitle")}
         onClick={openMap}
       >
         <MapOutlinedIcon />
-        <span>Explore map</span>
+        <span>{t("storeMap.launcher")}</span>
       </button>
 
       {opened && (

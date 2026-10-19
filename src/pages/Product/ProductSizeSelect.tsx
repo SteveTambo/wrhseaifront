@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
 
 type ProductSizeSelectProps = {
   sizes: readonly string[];
@@ -13,16 +14,17 @@ export default function ProductSizeSelect({
   value,
   onChange,
 }: ProductSizeSelectProps) {
+  const { t } = useTranslation();
   if (sizes.length === 0) return null;
   return (
     <label className="productSizeSelector">
-      <span>Size</span>
+      <span>{t("product.size")}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
         required
       >
-        <option value="">Choose a size</option>
+        <option value="">{t("product.chooseSize")}</option>
         {sizes.map((size) => (
           <option key={size} value={size}>
             {size}

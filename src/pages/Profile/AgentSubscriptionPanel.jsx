@@ -17,6 +17,7 @@ import {
 import useFeePayment from "../../hooks/payment/useFeePayment";
 import FeePaymentDialog from "../../components/FeePaymentDialog/FeePaymentDialog";
 import FeePaymentCheckoutShell from "../../components/FeePaymentDialog/FeePaymentCheckoutShell";
+import i18n, { useTranslation } from "../../i18n";
 import "./MerchantAgentAccess.scss";
 
 /** @param {any} props */
@@ -32,12 +33,13 @@ function ProCheckout({
   close,
   pay,
 }) {
+  const { t } = useTranslation();
   return (
     <FeePaymentCheckoutShell
       titleId="agent-pro-payment-title"
       paymentModeName="agent-pro-payment-mode"
-      statusLabel="Subscription"
-      statusValue="WRHSE AI agents Pro · 30 days"
+      statusLabel={t("fees.agentPro.label")}
+      statusValue={t("fees.agentPro.value")}
       paymentMode={paymentMode}
       setPaymentMode={setPaymentMode}
       error={error || paymentError || scanError}
@@ -45,20 +47,24 @@ function ProCheckout({
       processing={processing}
       onClose={close}
       pay={pay}
-      paymentLabel={paymentMode === "scan" ? "Scan to pay" : "Pay with USDC"}
+      paymentLabel={
+        paymentMode === "scan"
+          ? t("fees.scanToPay")
+          : t("fees.payWithToken", { token: "USDC" })
+      }
     >
       <Box className="orderSummaryCard">
         <div className="summaryRow">
-          <span>Pro access for 30 days</span>
-          <span>{fee} USDC</span>
+          <span>{t("fees.agentPro.summary")}</span>
+          <span>{t("fees.amountUsdc", { amount: fee })}</span>
         </div>
         <div className="summaryRow summaryTotal">
-          <span>Total to pay</span>
-          <span>{fee} USDC</span>
+          <span>{t("fees.totalToPay")}</span>
+          <span>{t("fees.amountUsdc", { amount: fee })}</span>
         </div>
       </Box>
       <Typography variant="body2" color="text.secondary">
-        Payment goes to WRHSE. Your wallet must hold USDC on Solana.
+        {t("fees.agentPro.note")}
       </Typography>
     </FeePaymentCheckoutShell>
   );
@@ -66,6 +72,7 @@ function ProCheckout({
 
 /** @param {{ open: boolean, fee: number, onClose: () => void, refresh: () => Promise<void> }} props */
 function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
+  const { t } = useTranslation();
   const userId = useSelector(
     (/** @type {any} */ state) => state.auth?.user?.id,
   );
@@ -79,17 +86,15 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
     createIntent: async (idempotencyKey) =>
       createMerchantAgentProIntent(idempotencyKey),
     onPaid: async (paid) => {
-      if (!paid.intentId) throw new Error("The payment intent is missing.");
+      if (!paid.intentId) throw new Error(t("fees.agentPro.intentMissing"));
       await activateMerchantAgentPro(paid.intentId);
       await refresh();
     },
     onClose,
     messages: {
-      paymentStart: "Could not start the Pro payment. Please try again.",
-      paidUpdateFailure:
-        "Payment confirmed, but Pro access did not activate. Retry below without paying again.",
-      retryUpdateFailure:
-        "Pro access still did not activate. Contact WRHSE support with the transaction signature.",
+      paymentStart: t("fees.agentPro.paymentStart"),
+      paidUpdateFailure: t("fees.agentPro.paidUpdateFailure"),
+      retryUpdateFailure: t("fees.agentPro.retryUpdateFailure"),
     },
   });
 
@@ -104,10 +109,10 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
       scanError={payment.scanFlow.error}
       error={payment.error}
       busy={payment.busy}
-      pendingMessage="Your payment was detected, but Pro access is not active yet. Retry the activation below."
-      retryLabel="Activate Pro"
+      pendingMessage={t("fees.agentPro.pending")}
+      retryLabel={t("fees.agentPro.retry")}
       transaction={payment.paidFee?.txSignature}
-      scanConfirmationText="Keep this open while WRHSE verifies the payment and activates Pro."
+      scanConfirmationText={t("fees.agentPro.keepOpen")}
       onClose={payment.close}
       onRecheck={payment.scanFlow.resumeScan}
       onNewCode={payment.newCode}
@@ -128,12 +133,9 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
       }
       successContent={
         <DialogContent>
-          <Alert severity="success">
-            Pro is active. Your agent keys now have access to their Pro
-            permissions.
-          </Alert>
+          <Alert severity="success">{t("fees.agentPro.active")}</Alert>
           <Button sx={{ mt: 2 }} onClick={payment.close}>
-            Done
+            {t("fees.done")}
           </Button>
         </DialogContent>
       }
@@ -142,6 +144,7 @@ function AgentProPaymentDialog({ open, fee, onClose, refresh }) {
 }
 
 export default function AgentSubscriptionPanel() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [subscription, setSubscription] = useState(
     /** @type {import("../../api/merchantAgentApi").MerchantAgentSubscription | null} */ (
@@ -156,8 +159,7 @@ export default function AgentSubscriptionPanel() {
       setSubscription(await fetchMerchantAgentSubscription());
     } catch (/** @type {any} */ caught) {
       setError(
-        caught?.response?.data?.message ||
-          "Could not load subscription details.",
+        caught?.response?.data?.message || i18n.t("fees.agentPro.loadFailed"),
       );
     } finally {
       setLoading(false);
@@ -172,42 +174,53 @@ export default function AgentSubscriptionPanel() {
     <>
       <Box
         className="teamPanel subscriptionPanel"
-        aria-label="Agent subscription"
+        aria-label={t("fees.agentPro.panelLabel")}
       >
-        <span className="subscriptionPanelEyebrow">WRHSE AI agents</span>
+        <span className="subscriptionPanelEyebrow">
+          {t("fees.agentPro.eyebrow")}
+        </span>
         <Typography
           variant="h6"
           className="subscriptionPanelTitle profileUndergroundHeading"
         >
-          Subscriptions
+          {t("fees.agentPro.title")}
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
           className="subscriptionPanelIntro"
         >
-          Manage the plan that controls what your connected AI agents can do.
+          {t("fees.agentPro.intro")}
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}
         {loading ? (
           <CircularProgress size={24} />
         ) : (
-          <Box className="subscriptionPlanCard" aria-label="Current plan">
+          <Box
+            className="subscriptionPlanCard"
+            aria-label={t("fees.agentPro.currentPlan")}
+          >
             <Box className="subscriptionPlanText">
               <Typography className="subscriptionPlanName">
-                {active ? "Pro is active" : "Free plan"}
+                {active
+                  ? t("fees.agentPro.planActive")
+                  : t("fees.agentPro.planFree")}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {active
-                  ? `Pro access is available through ${new Date(subscription.proUntil || Date.now()).toLocaleDateString()}.`
-                  : `Free includes store and marketplace reads, private draft management, and optional order, ticket, and buyer conversation reads. Pro is ${fee} USDC every 30 days.`}
+                  ? t("fees.agentPro.activeUntil", {
+                      date: new Date(
+                        subscription.proUntil || Date.now(),
+                      ).toLocaleDateString(),
+                    })
+                  : t("fees.agentPro.freeIncludes", { fee })}
               </Typography>
             </Box>
             <Button
               variant={active ? "outlined" : "contained"}
               onClick={() => setOpen(true)}
             >
-              {active ? "Extend Pro" : "Upgrade to Pro"}
+              {active ? t("fees.agentPro.extend") : t("fees.agentPro.upgrade")}
             </Button>
           </Box>
         )}

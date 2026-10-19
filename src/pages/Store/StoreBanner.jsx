@@ -3,11 +3,13 @@ import MessageOutlinedIcon from "@mui/icons-material/MessageOutlined";
 import Skeleton from "react-loading-skeleton";
 import DonateLauncher from "../../components/Donate/DonateLauncher";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { useTranslation } from "../../i18n";
 
 /** @typedef {{id?: string|number, name?: string, bannerUrl?: string|null, logoUrl?: string|null, description?: string|null, acceptsDonations?: boolean, donationReason?: string|null}} StoreBannerData */
 
 /** @param {{store?: StoreBannerData|null, canReport: boolean, onMessage: () => void, onReport: () => void}} props */
 export default function StoreBanner({ store, canReport, onMessage, onReport }) {
+  const { t } = useTranslation();
   return (
     <div className="storeBanner">
       {store?.bannerUrl && (
@@ -43,7 +45,8 @@ export default function StoreBanner({ store, canReport, onMessage, onReport }) {
               onClick={onMessage}
               disabled={!store?.id}
             >
-              <MessageOutlinedIcon fontSize="inherit" /> Message merchant
+              <MessageOutlinedIcon fontSize="inherit" />{" "}
+              {t("store.messageMerchant")}
             </button>
           </div>
         </div>
@@ -59,7 +62,7 @@ export default function StoreBanner({ store, canReport, onMessage, onReport }) {
           {/* The API rejects reports made by the store's own owner. */}
           {canReport && (
             <button type="button" className="reportTrigger" onClick={onReport}>
-              <FlagOutlinedIcon fontSize="inherit" /> Report
+              <FlagOutlinedIcon fontSize="inherit" /> {t("store.report")}
             </button>
           )}
         </div>

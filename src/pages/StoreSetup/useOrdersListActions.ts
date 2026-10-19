@@ -1,4 +1,6 @@
 import { useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import {
   archiveDeliveredOrders,
@@ -48,7 +50,7 @@ export default function useOrdersListActions(
     if (!code) {
       setResult({
         kind: "unknown",
-        message: "That didn't look like a valid collection code.",
+        message: i18n.t("merchant.useOrdersListActions.thatDidnTLookLike"),
       });
       return;
     }
@@ -111,7 +113,7 @@ export default function useOrdersListActions(
     } catch (error) {
       setActionError(
         asApiError(error).response?.data?.message ||
-          "Could not update order archives.",
+          i18n.t("merchant.useOrdersListActions.couldNotUpdateOrderArchives"),
       );
     } finally {
       setArchiving(false);
@@ -143,7 +145,8 @@ export default function useOrdersListActions(
       if (apiError.response?.status === 409) reloadOrders();
       else {
         setActionError(
-          apiError.response?.data?.message || "Could not update that order.",
+          apiError.response?.data?.message ||
+            i18n.t("merchant.useOrdersListActions.couldNotUpdateThatOrder"),
         );
       }
     } finally {

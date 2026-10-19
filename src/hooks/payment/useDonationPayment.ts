@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import i18n from "../../i18n";
 import { showToast } from "../../lib/toastStore";
 import usePendingPaymentRecovery from "../usePendingPaymentRecovery";
 import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
@@ -54,8 +55,7 @@ export default function useDonationPayment({
   const checkBeforePaying = usePendingPaymentRecovery({
     flow: "donation",
     submissionRef,
-    completedMessage:
-      "Your previous payment completed. Check your donations before paying again.",
+    completedMessage: i18n.t("donate.errors.previousPaymentCompleted"),
     onDiscard: () => {
       setIntentId(null);
       idempotencyKeyRef.current = null;

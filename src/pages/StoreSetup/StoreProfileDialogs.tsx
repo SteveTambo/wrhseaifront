@@ -1,4 +1,6 @@
 import SharedDialog from "../../components/SharedDialog/SharedDialog";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Alert, CircularProgress } from "@mui/material";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import StorePublicationPaymentDialog from "../../components/StorePublicationPaymentDialog/StorePublicationPaymentDialog";
@@ -24,6 +26,7 @@ export default function StoreProfileDialogs({
 }: {
   props: StoreProfileDialogsProps;
 }) {
+  const { t } = useTranslation();
   const {
     feeDialogOpen,
     setFeeDialogOpen,
@@ -62,32 +65,38 @@ export default function StoreProfileDialogs({
               <QrCode2OutlinedIcon fontSize="small" />
             </span>
             <h3 id="private-store-qr-title">
-              {qrIsPublic ? "Store QR code" : "Private store QR code"}
+              {qrIsPublic
+                ? t("merchant.storeProfileDialogs.storeQrCode")
+                : t("merchant.storeProfileDialogs.privateStoreQrCode")}
             </h3>
           </div>
           <button
             type="button"
             onClick={() => setQrDialogOpen(false)}
-            aria-label="Close"
+            aria-label={t("merchant.storeProfileDialogs.close")}
           >
             ×
           </button>
         </div>
         <p>
           {qrIsPublic
-            ? "Scan this code to open your store. Print it or share it so buyers can find you."
-            : "Scan this code to open your private store link on another device."}
+            ? t("merchant.storeProfileDialogs.scanThisCodeToOpen")
+            : t("merchant.storeProfileDialogs.scanThisCodeToOpen2")}
         </p>
         <div className="qrModalBody">
-          {qrGenerating && <CircularProgress aria-label="Generating QR code" />}
+          {qrGenerating && (
+            <CircularProgress
+              aria-label={t("merchant.storeProfileDialogs.generatingQrCode")}
+            />
+          )}
           {qrError && <Alert severity="error">{qrError}</Alert>}
           {!qrGenerating && qrCodeUrl && (
             <img
               src={qrCodeUrl}
               alt={
                 qrIsPublic
-                  ? "QR code for your store link"
-                  : "QR code for your private store link"
+                  ? t("merchant.storeProfileDialogs.qrCodeForYourStore")
+                  : t("merchant.storeProfileDialogs.qrCodeForYourPrivate")
               }
               width="320"
               height="320"
@@ -101,7 +110,7 @@ export default function StoreProfileDialogs({
             className="reportCancelBtn"
             onClick={() => setQrDialogOpen(false)}
           >
-            Close
+            {t("merchant.storeProfileDialogs.close")}
           </button>
         </div>
       </SharedDialog>

@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { useSelector } from "react-redux";
 import { useStoreSession } from "./StoreSessionContext";
 import { markMerchantActivitySeen } from "../../lib/merchantNotifications";
@@ -10,6 +12,7 @@ import TicketsListControls from "./TicketsListControls";
 import useTicketsListPage from "./useTicketsListPage";
 
 const TicketsList = () => {
+  const { t } = useTranslation();
   const { tenantSlug, teamAccess = false } = useStoreSession();
   const teamTenantSlug = teamAccess ? tenantSlug : undefined;
   const currentUser = useSelector(selectCurrentUser);
@@ -27,7 +30,7 @@ const TicketsList = () => {
   return (
     <div className="storeSetupPanel">
       <div className="storeSetupPanelHeader">
-        <h2>Tickets</h2>
+        <h2>{t("merchant.ticketsList.tickets")}</h2>
       </div>
 
       <TicketCheckPanel {...page.checkPanelProps} />

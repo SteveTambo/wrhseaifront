@@ -1,4 +1,6 @@
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 interface PendingDelete {
   kind: "category" | "sub-category";
@@ -18,18 +20,24 @@ export default function CategoryDeleteDialog({
   onConfirm,
   onClose,
 }: CategoryDeleteDialogProps) {
+  const { t } = useTranslation();
   return (
     <ConfirmDialog
       open={Boolean(pendingDelete)}
-      title={`Delete this ${pendingDelete?.kind || "item"}?`}
+      title={i18n.t("merchantMsg.deleteTitle", {
+        kind: pendingDelete?.kind || i18n.t("merchantMsg.item"),
+      })}
       message={
         pendingDelete?.title && pendingDelete.kind === "category"
-          ? `"${pendingDelete.title}" will be removed. Products assigned only to it will remain visible in the same marketplace area(s), without a category. Products with other categories keep those assignments.`
+          ? i18n.t("merchantMsg.deleteCategory", { title: pendingDelete.title })
           : pendingDelete?.title
-            ? `"${pendingDelete.title}" will be removed. Products already filed under it stay in your store, but lose this ${pendingDelete.kind}.`
-            : "This will be removed from your store."
+            ? i18n.t("merchantMsg.deleteSub", {
+                title: pendingDelete.title,
+                kind: pendingDelete.kind,
+              })
+            : i18n.t("merchantMsg.deleteGeneric")
       }
-      confirmLabel="Delete"
+      confirmLabel={t("merchant.categoryDeleteDialog.delete")}
       busy={busy}
       onConfirm={onConfirm}
       onClose={onClose}

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { showToast } from "../../lib/toastStore";
 import { reportTarget, type ReportTargetType } from "../../api/reportApi";
@@ -28,12 +29,13 @@ const ReportModal = ({
 }: ReportModalProps) => {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const { t } = useTranslation();
   if (!open) return null;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!reason.trim()) {
-      showToast("Please enter a reason for the report.", "error");
+      showToast(t("report.reasonRequired"), "error");
       return;
     }
     setSubmitting(true);
@@ -45,9 +47,7 @@ const ReportModal = ({
       const alreadyReported =
         response?.message === "You've already reported this.";
       showToast(
-        alreadyReported
-          ? "You've already reported this."
-          : "Report submitted successfully!",
+        alreadyReported ? t("report.alreadyReported") : t("report.submitted"),
         alreadyReported ? "info" : "success",
       );
       setReason("");
@@ -60,7 +60,7 @@ const ReportModal = ({
       showToast(
         typeof apiMessage === "string" && apiMessage.trim()
           ? apiMessage
-          : "Failed to submit report.",
+          : t("report.failed"),
         "error",
       );
     } finally {
@@ -87,17 +87,18 @@ const ReportModal = ({
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label="Close"
+          aria-label={t("report.close")}
         >
           ×
         </button>
       </div>
-      <p>
-        Help us understand what's wrong. Pick a reason below or describe it in
-        your own words.
-      </p>
+      <p>{t("report.intro")}</p>
       <form onSubmit={handleSubmit}>
-        <div className="reasonChips" role="group" aria-label="Common reasons">
+        <div
+          className="reasonChips"
+          role="group"
+          aria-label={t("report.commonReasons")}
+        >
           {reasons.map((r) => (
             <button
               key={r}
@@ -111,14 +112,14 @@ const ReportModal = ({
           ))}
         </div>
         <label className="reportTextareaLabel" htmlFor="reportReasonInput">
-          Reason
+          {t("report.reason")}
           <textarea
             id="reportReasonInput"
             value={reason}
             onChange={(event) =>
               setReason(event.target.value.slice(0, REASON_MAX_LENGTH))
             }
-            placeholder="Tell us what's wrong..."
+            placeholder={t("report.placeholder")}
             disabled={submitting}
             maxLength={REASON_MAX_LENGTH}
             required
@@ -134,14 +135,14 @@ const ReportModal = ({
             onClick={onClose}
             disabled={submitting}
           >
-            Cancel
+            {t("report.cancel")}
           </button>
           <button
             type="submit"
             className="reportSubmitBtn"
             disabled={submitting || !reason.trim()}
           >
-            {submitting ? "Submitting..." : "Submit Report"}
+            {submitting ? t("report.submitting") : t("report.submit")}
           </button>
         </div>
       </form>

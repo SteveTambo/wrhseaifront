@@ -1,15 +1,17 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
 
 interface AreaHeaderProps {
   name: string;
 }
 
 export default function AreaHeader({ name }: AreaHeaderProps) {
+  const { t } = useTranslation();
   return (
     <div className="areaPageHeader">
       <h1 className="areaPageTitle">{name}</h1>
       <div className="areaPoweredBy">
-        <span className="areaPoweredByLabel">Powered by</span>
+        <span className="areaPoweredByLabel">{t("area.poweredBy")}</span>
         <img
           src="/img/newivanalogo.png"
           alt="ivana"

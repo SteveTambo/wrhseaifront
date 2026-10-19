@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
 import { createScanCheckout } from "../../lib/checkoutScan";
 import type { PendingCheckoutScan } from "../../lib/checkoutScan";
 import { clearCinemaCheckoutAttempt } from "../../lib/cinemaCheckoutAttempt";
@@ -88,11 +89,16 @@ export function useScanPayment(dependencies: Dependencies) {
         (await (await createScanCheckout()).checkout.getPaymentIntent(intentId))
           .expiresAt;
       if (!Number.isFinite(Date.parse(expiresAt))) {
-        throw new Error("Checkout expiry was not returned.");
+        throw new Error(
+          i18n.t("ui.useScanPayment.checkoutExpiryWasNotReturned"),
+        );
       }
       dependencies.setEligibilityStatus(null);
       const checkoutToken = attempt.checkoutTokenRef.current;
-      if (!checkoutToken) throw new Error("Checkout access was not returned.");
+      if (!checkoutToken)
+        throw new Error(
+          i18n.t("ui.useScanPayment.checkoutAccessWasNotReturned"),
+        );
       return {
         intentId,
         checkoutToken,

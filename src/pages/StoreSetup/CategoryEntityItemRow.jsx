@@ -1,4 +1,6 @@
 import React from "react";
+import i18n, { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { CircularProgress, TextField } from "@mui/material";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -9,6 +11,7 @@ import CategoryImageEditor from "./CategoryImageEditor";
 /** @typedef {{id: Identifier, name: string}} StoreArea */
 /** @param {{item: EntityItem, recentlyMovedId?: Identifier | null, movingId?: Identifier | null, deletingId?: Identifier | null, withImage?: boolean, editingImageId: Identifier | null, setEditingImageId: (id: Identifier | null) => void, areas: StoreArea[], pickArea: boolean, knownAreaIds: Set<Identifier>, onMoveArea?: (id: Identifier, areaId: Identifier | null) => Promise<void>, updatingImageId?: Identifier | null, onSaveImage: (id: Identifier, img: string) => Promise<void>, onCancelImage: () => void, onDelete: (item: EntityItem) => void}} props */
 function CategoryEntityItemRow(props) {
+  const { t } = useTranslation();
   const {
     item,
     recentlyMovedId,
@@ -61,7 +64,11 @@ function CategoryEntityItemRow(props) {
                   size="small"
                   className="storeSetupAreaSelect"
                   SelectProps={{ native: true }}
-                  inputProps={{ "aria-label": `Area for "${item.title}"` }}
+                  inputProps={{
+                    "aria-label": i18n.t("merchantMsg.areaFor", {
+                      title: item.title,
+                    }),
+                  }}
                   value={knownAreaIds.has(item.areaId ?? "") ? item.areaId : ""}
                   onChange={(e) => {
                     const area = areas.find(
@@ -73,7 +80,7 @@ function CategoryEntityItemRow(props) {
                 >
                   {!knownAreaIds.has(item.areaId ?? "") && (
                     <option value="" disabled>
-                      Choose an area
+                      {t("merchant.categoryEntityItemRow.chooseAnArea")}
                     </option>
                   )}
                   {areas.map((area) => (
@@ -84,8 +91,15 @@ function CategoryEntityItemRow(props) {
                 </TextField>
                 {movingId === item.id && (
                   <span className="storeSetupAreaSaving" role="status">
-                    <CircularProgress size={16} aria-label="Saving area" />
-                    <span>Saving area...</span>
+                    <CircularProgress
+                      size={16}
+                      aria-label={t(
+                        "merchant.categoryEntityItemRow.savingArea",
+                      )}
+                    />
+                    <span>
+                      {t("merchant.categoryEntityItemRow.savingArea2")}
+                    </span>
                   </span>
                 )}
               </>
@@ -98,7 +112,9 @@ function CategoryEntityItemRow(props) {
                 setEditingImageId(editingImageId === item.id ? null : item.id)
               }
             >
-              {editingImageId === item.id ? "Close" : "Edit image"}
+              {editingImageId === item.id
+                ? t("merchant.categoryEntityItemRow.close")
+                : t("merchant.categoryEntityItemRow.editImage")}
             </button>
           )}
           <button
@@ -107,7 +123,9 @@ function CategoryEntityItemRow(props) {
             onClick={() => onDelete(item)}
             disabled={deletingId === item.id}
           >
-            {deletingId === item.id ? "Deleting…" : "Delete"}
+            {deletingId === item.id
+              ? t("merchant.categoryEntityItemRow.deleting")
+              : t("merchant.categoryEntityItemRow.delete")}
           </button>
         </div>
       </div>

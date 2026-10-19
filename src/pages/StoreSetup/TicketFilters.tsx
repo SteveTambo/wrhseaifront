@@ -1,4 +1,6 @@
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { screeningLabel } from "../../lib/cinema";
 import { fetchTicketAdmitters, fetchTicketEvents } from "../../api/storeApi";
 
@@ -27,12 +29,15 @@ export default function TicketFilters({
   applyFilters,
   isFiltering,
 }: TicketFiltersProps) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="ticketFilters">
         {events.length > 0 && (
           <>
-            <label htmlFor="ticketEventFilter">Event / screening</label>
+            <label htmlFor="ticketEventFilter">
+              {t("merchant.ticketFilters.eventScreening")}
+            </label>
             <select
               id="ticketEventFilter"
               value={eventFilter}
@@ -42,7 +47,9 @@ export default function TicketFilters({
                 ) => onEventFilterChange(event.target.value)
               }
             >
-              <option value="ALL">All events and screenings</option>
+              <option value="ALL">
+                {t("merchant.ticketFilters.allEventsAndScreenings")}
+              </option>
               {events.map((event) => (
                 <option key={event.productId} value={event.productId ?? ""}>
                   {event.productTitle}
@@ -54,7 +61,9 @@ export default function TicketFilters({
             </select>
           </>
         )}
-        <label htmlFor="ticketAdmittedByFilter">Admitted by</label>
+        <label htmlFor="ticketAdmittedByFilter">
+          {t("merchant.ticketFilters.admittedBy")}
+        </label>
         <select
           id="ticketAdmittedByFilter"
           value={admittedByFilter}
@@ -64,14 +73,16 @@ export default function TicketFilters({
             ) => setAdmittedByFilter(event.target.value)
           }
         >
-          <option value="ALL">Anyone</option>
+          <option value="ALL">{t("merchant.ticketFilters.anyone")}</option>
           {admitters.map((user) => (
             <option key={user.id} value={user.id}>
               {user.username}
             </option>
           ))}
         </select>
-        <label htmlFor="ticketStageFilter">Ticket stage</label>
+        <label htmlFor="ticketStageFilter">
+          {t("merchant.ticketFilters.ticketStage")}
+        </label>
         <select
           id="ticketStageFilter"
           value={stageFilter}
@@ -81,7 +92,7 @@ export default function TicketFilters({
             ) => setStageFilter(event.target.value)
           }
         >
-          <option value="ALL">All stages</option>
+          <option value="ALL">{t("merchant.ticketFilters.allStages")}</option>
           {Object.entries(EVENT_STAGE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -95,12 +106,14 @@ export default function TicketFilters({
           disabled={isFiltering}
           aria-busy={isFiltering}
         >
-          {isFiltering ? "Filtering…" : "Go"}
+          {isFiltering
+            ? t("merchant.ticketFilters.filtering")
+            : t("merchant.ticketFilters.go")}
         </button>
       </div>
       {isFiltering && (
         <div className="ticketFilterProgress" role="status" aria-live="polite">
-          <span>Updating tickets</span>
+          <span>{t("merchant.ticketFilters.updatingTickets")}</span>
           <div className="ticketFilterProgressTrack" aria-hidden="true">
             <span />
           </div>

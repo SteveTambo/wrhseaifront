@@ -1,4 +1,5 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import i18n from "../../i18n";
 import type { AxiosError } from "axios";
 import { createPaymentIntent } from "../../createPaymentIntent";
 import { getPaymentErrorMessage } from "../../lib/paymentError";
@@ -82,9 +83,7 @@ export async function ensureDonationPaymentIntent(
       });
       currentIntentId = intent.intentId;
       if (!intent.checkoutToken) {
-        throw new Error(
-          "Checkout access was not returned. Refresh the app before paying.",
-        );
+        throw new Error(i18n.t("donate.errors.checkoutAccessMissing"));
       }
       checkoutTokenRef.current = intent.checkoutToken;
       intentFingerprintRef.current = fingerprint;

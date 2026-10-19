@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "../../../i18n";
 import {
   Alert,
   Button,
@@ -29,56 +30,44 @@ interface Props {
 }
 
 export function Requirements({ config }: { config: AdvertisingConfig }) {
+  const { t } = useTranslation();
   const { width, height, formats, maxBytes } = config.image;
   return (
     <ul className="adChecklist">
+      <li>{t("ads.req.submit", { count: config.maxPhotos })}</li>
+      <li>{t("ads.req.colour")}</li>
+      <li>{t("ads.req.quality")}</li>
+      <li>{t("ads.req.sharp")}</li>
+      <li>{t("ads.req.crop")}</li>
       <li>
-        Submit up to {config.maxPhotos} photos. We select one of them to run on
-        the homepage for the month; the others are not used.
+        {t("ads.req.size", {
+          width,
+          height,
+          formats: formats.map((format) => format.toUpperCase()).join(", "),
+          mb: Math.round(maxBytes / 1024 / 1024),
+        })}
       </li>
-      <li>
-        Colour or black-and-white photography. Bold, vibrant colour is welcome
-        and stands out on the homepage.
-      </li>
-      <li>
-        High-quality apparel photography with your brand logo clearly visible.
-      </li>
-      <li>
-        Sharp, well-lit images, with no distracting overlays or watermarks.
-      </li>
-      <li>
-        Keep the apparel and the logo in view when the photo is cropped to the
-        homepage.
-      </li>
-      <li>
-        {width} × {height} pixels,{" "}
-        {formats.map((format) => format.toUpperCase()).join(", ")}, up to{" "}
-        {Math.round(maxBytes / 1024 / 1024)} MB. You can upload a larger
-        original and crop it to this size before paying.
-      </li>
-      <li>
-        You have the right to use the photography publicly, including on
-        WRHSE&apos;s homepage.
-      </li>
+      <li>{t("ads.req.rights")}</li>
     </ul>
   );
 }
 
 function Previews({ src }: { src?: string }) {
+  const { t } = useTranslation();
   if (!src) return null;
   return (
-    <div className="adPreviews" aria-label="Storefront previews">
+    <div className="adPreviews" aria-label={t("ads.previews")}>
       <figure>
         <div className="adPreview adPreview--desktop">
           <img src={src} alt="" />
         </div>
-        <figcaption>Desktop</figcaption>
+        <figcaption>{t("ads.desktop")}</figcaption>
       </figure>
       <figure>
         <div className="adPreview adPreview--mobile">
           <img src={src} alt="" />
         </div>
-        <figcaption>Mobile</figcaption>
+        <figcaption>{t("ads.mobile")}</figcaption>
       </figure>
     </div>
   );
@@ -90,6 +79,7 @@ export default function AddSubmission({
   onChanged,
   onSubmitted,
 }: Props) {
+  const { t } = useTranslation();
   const openMonths = config.months;
   const [month, setMonth] = useState(openMonths[0]?.month ?? "");
   const [photos, setPhotos] = useState<AdSubmissionPhoto[]>([]);
@@ -111,29 +101,24 @@ export default function AddSubmission({
   const period = openMonths.find((entry) => entry.month === month);
 
   if (!openMonths.length) {
-    return (
-      <Alert severity="info">
-        Submissions are closed for now. They open again next month.
-      </Alert>
-    );
+    return <Alert severity="info">{t("ads.closed")}</Alert>;
   }
 
   return (
     <div className="adAdd">
       <section className="adPanel">
-        <h3>Before you submit</h3>
+        <h3>{t("ads.before")}</h3>
         <Requirements config={config} />
         <p className="adFee">
-          <strong>Monthly submission fee: {config.feeUsdc} USDC.</strong>{" "}
-          Selection is subject to review. Rejected submissions are
-          non-refundable.
+          <strong>{t("ads.fee", { fee: config.feeUsdc })}</strong>{" "}
+          {t("ads.review")}
         </p>
       </section>
 
       <TextField
         select
         size="small"
-        label="Advertising month"
+        label={t("ads.month")}
         value={month}
         onChange={(event) => setMonth(event.target.value)}
         sx={{ maxWidth: 320 }}
@@ -147,21 +132,30 @@ export default function AddSubmission({
       {period && (
         <p className="adMeta">
           {new Date(period.startsAt) <= new Date()
-            ? "This month is under way: a selected photo goes up as soon as it is approved,"
-            : `A selected photo goes up on ${nairobiDate(period.startsAt)},`}{" "}
-          and stays until a new photo takes its slot. Submissions close{" "}
-          {nairobiDate(new Date(new Date(period.deadline).getTime() - 1))}.
-          Africa/Nairobi time.
+            ? t("ads.underWay")
+            : t("ads.goesUp", { date: nairobiDate(period.startsAt) })}{" "}
+          {t("ads.stays", {
+            date: nairobiDate(
+              new Date(new Date(period.deadline).getTime() - 1),
+            ),
+          })}
         </p>
       )}
 
       {actions.error && <Alert severity="error">{actions.error}</Alert>}
       {taken && forMonth ? (
         <Alert severity="info">
-          You already have a{" "}
-          {forMonth.status === "ACCEPTED" ? "accepted" : "submitted"} entry for{" "}
-          {monthLabel(month)}. See it under{" "}
-          {forMonth.status === "ACCEPTED" ? "Accepted" : "Submitted"}.
+          {t("ads.haveEntry", {
+            status:
+              forMonth.status === "ACCEPTED"
+                ? t("ads.statusAccepted")
+                : t("ads.statusSubmitted"),
+            month: monthLabel(month),
+            list:
+              forMonth.status === "ACCEPTED"
+                ? t("ads.listAccepted")
+                : t("ads.listSubmitted"),
+          })}
         </Alert>
       ) : draft ? (
         <AdSubmissionDraft
@@ -172,9 +166,7 @@ export default function AddSubmission({
           onPay={() => actions.setPayDraft(draft)}
         />
       ) : !canUploadAdPhotos() ? (
-        <Alert severity="warning">
-          Photo upload is not available right now.
-        </Alert>
+        <Alert severity="warning">{t("ads.uploadUnavailable")}</Alert>
       ) : (
         <>
           <AdSubmissionPhotos
@@ -205,7 +197,7 @@ export default function AddSubmission({
                 onChange={(event) => setAgreed(event.target.checked)}
               />
             }
-            label={`I confirm these photos meet the requirements, I have permission to use them publicly, and I understand the ${config.feeUsdc} USDC fee is non-refundable if they are rejected.`}
+            label={t("ads.confirm", { fee: config.feeUsdc })}
           />
           <div className="adActions">
             <Button
@@ -217,7 +209,7 @@ export default function AddSubmission({
               {actions.busy ? (
                 <CircularProgress size={16} color="inherit" />
               ) : (
-                `Pay ${config.feeUsdc} USDC & Submit`
+                t("ads.payAndSubmit", { fee: config.feeUsdc })
               )}
             </Button>
           </div>

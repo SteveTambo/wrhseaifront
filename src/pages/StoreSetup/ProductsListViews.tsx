@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { MenuItem, Select } from "@mui/material";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -43,6 +45,7 @@ interface ProductsTableProps {
 }
 
 function ProductMeta({ product }: { product: ProductItem }) {
+  const { t } = useTranslation();
   const hasMeta =
     product.type === "featured" ||
     Boolean(product.sharedBy) ||
@@ -52,20 +55,36 @@ function ProductMeta({ product }: { product: ProductItem }) {
   return (
     <div className="storeSetupProductMeta">
       {product.isDraft && (
-        <span className="storeSetupProductTag">Draft · private</span>
+        <span className="storeSetupProductTag">
+          {t("merchant.productsListViews.draftPrivate")}
+        </span>
       )}
       {product.type === "featured" && (
-        <span className="storeSetupProductTag">Featured</span>
+        <span className="storeSetupProductTag">
+          {t("merchant.productsListViews.featured")}
+        </span>
       )}
-      {product.sharedBy && <span>Shared by {product.sharedBy}</span>}
-      {sharedWith && <span>Shared with {sharedWith}</span>}
+      {product.sharedBy && (
+        <span>
+          {t("merchant.productsListViews.sharedBy")} {product.sharedBy}
+        </span>
+      )}
+      {sharedWith && (
+        <span>
+          {t("merchant.productsListViews.sharedWith")} {sharedWith}
+        </span>
+      )}
     </div>
   );
 }
 
 function ProductPrice({ price }: { price?: number | string }) {
+  const { t } = useTranslation();
   return (
-    <td className="storeSetupPriceCol" data-label="Price">
+    <td
+      className="storeSetupPriceCol"
+      data-label={t("merchant.productsListViews.price")}
+    >
       ${formatUsdc(price)}
     </td>
   );
@@ -80,6 +99,7 @@ function ProductsEmptyState({
   isSharedIncoming: boolean;
   isSharedOutgoing: boolean;
 }) {
+  const { t } = useTranslation();
   const emptyCopy = search
     ? "No products match that search."
     : isSharedIncoming
@@ -108,7 +128,7 @@ function ProductsEmptyState({
       <p className="storeSetupEmpty">{emptyCopy}</p>
       {!search && !isSharedIncoming && !isSharedOutgoing && (
         <Link to="/account/store/products/new" className="storeSetupEmptyCta">
-          Add product
+          {t("merchant.productsListViews.addProduct")}
         </Link>
       )}
     </div>
@@ -140,6 +160,7 @@ function ProductActions({
   sharingId: string | number | null;
   handleShare: (productId: string | number) => void;
 }) {
+  const { t } = useTranslation();
   const blockedReason = archiveBlockedReason(product);
   return (
     <td className="storeSetupActionsCol" data-label="">
@@ -153,7 +174,9 @@ function ProductActions({
             className={`storeSetupPinToggle${product.isPinned === true ? " isPinned" : ""}`}
             disabled={pinningId === product.id || product.isDraft === true}
             title={
-              product.isDraft ? "Publish this draft before pinning." : undefined
+              product.isDraft
+                ? t("merchant.productsListViews.publishThisDraftBeforePinning")
+                : undefined
             }
             onClick={() => handleTogglePin(product)}
           >
@@ -162,11 +185,13 @@ function ProductActions({
               {pinningId === product.id
                 ? "Saving..."
                 : product.isPinned === true
-                  ? "Pinned"
-                  : "Pin to storefront"}
+                  ? t("merchant.productsListViews.pinned")
+                  : t("merchant.productsListViews.pinToStorefront")}
             </span>
           </button>
-          <Link to={`/account/store/products/${product.id}/edit`}>Edit</Link>
+          <Link to={`/account/store/products/${product.id}/edit`}>
+            {t("merchant.productsListViews.edit")}
+          </Link>
           <button
             type="button"
             onClick={() =>
@@ -179,8 +204,8 @@ function ProductActions({
             title={blockedReason ?? undefined}
           >
             {isDeleting && pendingDelete?.id === product.id
-              ? "Archiving…"
-              : "Archive"}
+              ? t("merchant.productsListViews.archiving")
+              : t("merchant.productsListViews.archive")}
           </button>
         </div>
         <div className="storeSetupProductShare">
@@ -200,7 +225,7 @@ function ProductActions({
             }}
           >
             <MenuItem value="">
-              <em>Share with…</em>
+              <em>{t("merchant.productsListViews.shareWith")}</em>
             </MenuItem>
             {teamMembers.map((member) => (
               <MenuItem
@@ -221,7 +246,9 @@ function ProductActions({
             }
             onClick={() => handleShare(product.id)}
           >
-            {sharingId === product.id ? "Sharing…" : "Share"}
+            {sharingId === product.id
+              ? t("merchant.productsListViews.sharing")
+              : t("merchant.productsListViews.share")}
           </button>
         </div>
       </div>
@@ -245,6 +272,7 @@ function ProductTableRow({
     "items" | "mode" | "search" | "settledSearch" | "tab"
   >;
 }) {
+  const { t } = useTranslation();
   return (
     <tr className={shareSuccess ? "storeSetupShareSuccess" : ""}>
       <td className="storeSetupThumb" data-label="">
@@ -257,8 +285,8 @@ function ProductTableRow({
           {product.isPinned === true && (
             <span
               className="storeSetupPinnedBadge"
-              title="Pinned to storefront"
-              aria-label="Pinned to storefront"
+              title={t("merchant.productsListViews.pinnedToStorefront")}
+              aria-label={t("merchant.productsListViews.pinnedToStorefront")}
             >
               <PushPinOutlinedIcon fontSize="inherit" />
             </span>
@@ -272,7 +300,10 @@ function ProductTableRow({
         <ProductMeta product={product} />
       </td>
       <ProductPrice price={product.price} />
-      <td className="storeSetupQtyCol" data-label="Qty">
+      <td
+        className="storeSetupQtyCol"
+        data-label={t("merchant.productsListViews.qty")}
+      >
         {product.quantity ?? "N/A"}
       </td>
       {!isSharedIncoming && !isSharedOutgoing && (
@@ -303,6 +334,7 @@ export function ProductsTable({
   shareSuccessId,
   ...actions
 }: ProductsTableProps) {
+  const { t } = useTranslation();
   const isSharedIncoming = mode === "shared";
   const isSharedOutgoing = mode === "sharedByMe";
   if (items.length === 0) {
@@ -320,14 +352,24 @@ export function ProductsTable({
         <thead>
           <tr>
             <th className="storeSetupThumbCol">
-              <span className="storeSetupVisuallyHidden">Image</span>
+              <span className="storeSetupVisuallyHidden">
+                {t("merchant.productsListViews.image")}
+              </span>
             </th>
-            <th className="storeSetupTitleCol">Title</th>
-            <th className="storeSetupPriceCol">Price (USDC)</th>
-            <th className="storeSetupQtyCol">Quantity</th>
+            <th className="storeSetupTitleCol">
+              {t("merchant.productsListViews.title")}
+            </th>
+            <th className="storeSetupPriceCol">
+              {t("merchant.productsListViews.priceUsdc")}
+            </th>
+            <th className="storeSetupQtyCol">
+              {t("merchant.productsListViews.quantity")}
+            </th>
             {!isSharedIncoming && !isSharedOutgoing && (
               <th className="storeSetupActionsCol">
-                <span className="storeSetupVisuallyHidden">Actions</span>
+                <span className="storeSetupVisuallyHidden">
+                  {t("merchant.productsListViews.actions")}
+                </span>
               </th>
             )}
           </tr>

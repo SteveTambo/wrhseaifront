@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { fetchMyTickets } from "../../api/storeApi";
 import useTicketEvents from "./useTicketEvents";
 
@@ -96,12 +98,13 @@ export default function useTicketFilters({
         const status = Number(err?.response?.status);
         if (!err?.response || (Number.isFinite(status) && status >= 500)) {
           setLoadError(
-            "Tickets couldn't be loaded right now. Nothing has changed on your tickets. Try again in a moment.",
+            i18n.t("merchant.useTicketFilters.ticketsCouldnTBeLoaded"),
           );
           return;
         }
         setLoadError(
-          err?.response?.data?.message || "Could not load your tickets.",
+          err?.response?.data?.message ||
+            i18n.t("merchant.useTicketFilters.couldNotLoadYourTickets"),
         );
       })
       .finally(() => {

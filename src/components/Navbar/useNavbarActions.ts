@@ -4,6 +4,7 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from "react";
+import i18n from "../../i18n";
 import { logout as logoutRequest } from "../../api/authApi";
 import { logout } from "../../redux/authSlice";
 import type { AppDispatch } from "../../redux/store";
@@ -66,10 +67,7 @@ export default function useNavbarActions(options: Options) {
       await logoutRequest();
     } catch {
       options.setLogoutPending(false);
-      showToast(
-        "Could not log out. Check your connection and try again.",
-        "error",
-      );
+      showToast(i18n.t("ui.useNavbarActions.couldNotLogOutCheck"), "error");
       return;
     }
     options.setLogoutPending(false);

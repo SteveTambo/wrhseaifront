@@ -1,4 +1,6 @@
 import { CircularProgress } from "@mui/material";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { formatUsdc } from "../../lib/money";
 import type { ProductItem } from "./productListTypes";
@@ -37,6 +39,7 @@ export default function SharedProductCard({
   unsharingKeys,
   handleUnshare,
 }: SharedProductCardProps) {
+  const { t } = useTranslation();
   return (
     <article className="storeSetupSharedProductCard" key={product.id}>
       <div className="storeSetupSharedProductVisual">
@@ -71,7 +74,9 @@ export default function SharedProductCard({
           </span>
         </div>
         <div className="storeSetupSharedRecipients">
-          <span className="storeSetupSharedRecipientsLabel">Shared with</span>
+          <span className="storeSetupSharedRecipientsLabel">
+            {t("merchant.sharedProductCard.sharedWith")}
+          </span>
           <ul>
             {recipients.map((recipient, index) => {
               const key = `${product.id}:${recipient.id}`;
@@ -96,7 +101,12 @@ export default function SharedProductCard({
                     }}
                   >
                     {isUnsharing ? (
-                      <CircularProgress size={11} aria-label="Removing share" />
+                      <CircularProgress
+                        size={11}
+                        aria-label={t(
+                          "merchant.sharedProductCard.removingShare",
+                        )}
+                      />
                     ) : (
                       <svg
                         width="12"

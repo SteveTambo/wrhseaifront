@@ -1,4 +1,5 @@
 import { getSolanaClusterConfig, getSolanaWsEndpoint } from "./solanaCluster";
+import i18n from "../i18n";
 import { ensureConnected, getStoredWalletId } from "../walletProviders";
 
 // The connected wallet pays its own ATA rent and signs this transaction.
@@ -10,13 +11,11 @@ import { ensureConnected, getStoredWalletId } from "../walletProviders";
  */
 export async function createHbxTokenAccount(walletAddress, mintAddress) {
   if (!mintAddress) {
-    throw new Error(
-      "HBX token account setup is not configured. Please contact support.",
-    );
+    throw new Error(i18n.t("ui.rewardsAta.hbxTokenAccountSetupIs"));
   }
   const walletId = getStoredWalletId();
   if (!walletId) {
-    throw new Error("Reconnect your wallet before creating its HBX account.");
+    throw new Error(i18n.t("ui.rewardsAta.reconnectYourWalletBeforeCreating"));
   }
 
   const provider = await ensureConnected(walletId, walletAddress);
@@ -47,9 +46,7 @@ export async function createHbxTokenAccount(walletAddress, mintAddress) {
     (programId) => mintAccount.owner.equals(programId),
   );
   if (!tokenProgramId) {
-    throw new Error(
-      "The configured HBX mint is not owned by a supported Solana token program.",
-    );
+    throw new Error(i18n.t("ui.rewardsAta.theConfiguredHbxMintIs"));
   }
   const ata = await getAssociatedTokenAddress(
     mint,
@@ -79,9 +76,7 @@ export async function createHbxTokenAccount(walletAddress, mintAddress) {
     "confirmed",
   );
   if (confirmation.value.err) {
-    throw new Error(
-      "HBX token account creation did not confirm. Please try again.",
-    );
+    throw new Error(i18n.t("ui.rewardsAta.hbxTokenAccountCreationDid"));
   }
   return signature;
 }

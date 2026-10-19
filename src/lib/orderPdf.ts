@@ -1,4 +1,5 @@
 import { config } from "../config";
+import i18n from "../i18n";
 import { paidAmountForOrder } from "./orderTotals";
 import { formatUsdc } from "./money";
 import { buildPaymentExplorerUrl } from "./paymentExplorer";
@@ -92,7 +93,7 @@ export async function buildReceiptPdf(
   };
 
   doc.setFontSize(18);
-  doc.text("WRHSE Receipt", left, y);
+  doc.text(i18n.t("ui.orderPdf.wrhseReceipt"), left, y);
   y += 10;
 
   doc.setFontSize(10);
@@ -104,7 +105,7 @@ export async function buildReceiptPdf(
   y += 10;
 
   doc.setFontSize(12);
-  doc.text("Billed to", left, y);
+  doc.text(i18n.t("ui.orderPdf.billedTo"), left, y);
   y += 6;
   doc.setFontSize(10);
   if (typeof buyer.name === "string" && buyer.name) {
@@ -127,7 +128,7 @@ export async function buildReceiptPdf(
   y += 5;
 
   doc.setFontSize(12);
-  doc.text("Items", left, y);
+  doc.text(i18n.t("ui.orderPdf.items"), left, y);
   y += 6;
   doc.setFontSize(10);
   items.forEach((item) => {
@@ -189,11 +190,11 @@ export async function buildReceiptPdf(
     y += 14;
     doc.setFontSize(12);
     doc.setTextColor(0, 0, 0);
-    doc.text("Collecting in person", left, y);
+    doc.text(i18n.t("ui.orderPdf.collectingInPerson"), left, y);
     y += 6;
     doc.setFontSize(9);
     doc.setTextColor(90, 90, 90);
-    doc.text("Show this to the seller when you pick your order up.", left, y);
+    doc.text(i18n.t("ui.orderPdf.showThisToTheSeller"), left, y);
     y += 4;
 
     const qrSize = 42;
@@ -201,7 +202,7 @@ export async function buildReceiptPdf(
 
     // Printed as text too, in case the QR won't scan.
     doc.setFontSize(8);
-    doc.text("Collection code", left + qrSize + 8, y + 16);
+    doc.text(i18n.t("ui.orderPdf.collectionCode"), left + qrSize + 8, y + 16);
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(9);
     doc.text(

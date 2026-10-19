@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 import MobileMenu from "./MobileMenu";
 import DesktopNavLinks from "./DesktopNavLinks";
@@ -12,6 +13,7 @@ import "./Navbar.scss";
 const Cart = lazy(() => import("../Cart/Cart"));
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const {
     menuOpen,
     menuTriggerRef,
@@ -83,7 +85,10 @@ export default function Navbar() {
             persistedStateReady,
             products,
             location,
-            infoLinks: [...infoLinks, { to: "/contact", label: "Contact" }],
+            infoLinks: [
+              ...infoLinks,
+              { to: "/contact", label: t("nav.contact") },
+            ],
           }}
         />
         <DesktopNavLinks
@@ -112,8 +117,8 @@ export default function Navbar() {
             <Link className="link" to="/" viewTransition>
               WRHSE
             </Link>
-            <span className="devnetBadge" title="WRHSE BETA">
-              BETA
+            <span className="devnetBadge" title={t("nav.betaTitle")}>
+              {t("nav.beta")}
             </span>
           </div>
         </div>

@@ -1,4 +1,6 @@
 import { setProductPinned } from "../../api/storeApi";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { queryClient } from "../../lib/queryClient";
 import { showToast } from "../../lib/toastStore";
 import { asApiError } from "../../lib/apiErrorMessage";
@@ -60,9 +62,11 @@ export default function useProductPinning(options: ProductListActionOptions) {
       options.setError(null);
       showToast(
         savedIsPinned
-          ? '"' + (product.title || "Product") + '" pinned to your storefront.'
+          ? '"' +
+              (product.title || i18n.t("merchant.useProductPinning.product")) +
+              '" pinned to your storefront.'
           : '"' +
-              (product.title || "Product") +
+              (product.title || i18n.t("merchant.useProductPinning.product")) +
               '" removed from your storefront pins.',
         "success",
       );

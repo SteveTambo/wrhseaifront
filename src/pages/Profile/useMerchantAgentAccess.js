@@ -6,6 +6,7 @@ import {
   deleteMerchantAgentKey,
   revokeMerchantAgentKey,
   rotateMerchantAgentKey,
+  fetchMerchantAgentSubscription,
 } from "../../api/merchantAgentApi";
 
 /** @type {{ id: import("../../api/merchantAgentApi").MerchantAgentScope, title: string, description: string }[]} */
@@ -17,10 +18,22 @@ export const scopeOptions = [
       "Read your areas, categories, listings, drafts and store profile, and browse public storefronts and live listings. No buyer information: orders, tickets and messages are separate permissions below.",
   },
   {
-    id: "catalog:write",
-    title: "Create and edit listings",
+    id: "catalog:draft",
+    title: "Create and edit drafts",
     description:
-      "Create and update product or event drafts; edit published product descriptions, images, prices, stock, payment methods and categories; archive or restore products. Published titles, event details and screening capacities stay locked.",
+      "Create product drafts and update them before publishing. Free agents can publish validated drafts.",
+  },
+  {
+    id: "catalog:write",
+    title: "Edit and archive live listings",
+    description:
+      "Pro: edit published product details and archive or restore listings.",
+  },
+  {
+    id: "catalog:direct_publish",
+    title: "Publish products directly",
+    description:
+      "Pro: create a product and publish it immediately without the draft review step.",
   },
   {
     id: "catalog:publish",
@@ -29,22 +42,10 @@ export const scopeOptions = [
       "Allow this agent to publish validated product and event drafts in your store.",
   },
   {
-    id: "catalog:manage",
-    title: "Manage categories",
-    description:
-      "Create and edit categories and sub-categories, manage their links and images, and delete categories. Active products are archived automatically; upcoming events or screenings block deletion.",
-  },
-  {
     id: "store:write",
     title: "Edit store profile",
     description:
       "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
-  },
-  {
-    id: "orders:read",
-    title: "Read orders and tickets",
-    description:
-      "See your orders and event tickets, including each buyer's name, contact and delivery details. Collection and admission codes are never shown.",
   },
   {
     id: "messages:read",
@@ -69,9 +70,55 @@ export function getAgentErrorMessage(/** @type {any} */ error) {
   );
 }
 
+function getMcpEndpoint() {
+  try {
+    return new URL("/mcp", config.apiUrl).toString();
+  } catch {
+    return `${String(config.apiUrl || "").replace(/\/$/, "")}/mcp`;
+  }
+}
+
+/** @param {import("../../api/merchantAgentApi").MerchantAgentScope} scope */
+function isFreeAgentScope(scope) {
+  return ["catalog:read", "catalog:draft", "catalog:publish"].includes(scope);
+}
+
+/**
+ * @param {{
+ *   setActionKey: (id: string | null) => void,
+ *   setError: (message: string) => void,
+ *   refresh: () => Promise<void>
+ * }} deps
+ */
+function createConfirmAndRun({ setActionKey, setError, refresh }) {
+  /**
+   * @param {import("../../api/merchantAgentApi").MerchantAgentKey} key
+   * @param {string} question
+   * @param {(id: string) => Promise<void>} action
+   */
+  return async (key, question, action) => {
+    if (!window.confirm(question)) return;
+    setActionKey(key.id);
+    setError("");
+    try {
+      await action(key.id);
+      await refresh();
+    } catch (requestError) {
+      setError(getAgentErrorMessage(requestError));
+    } finally {
+      setActionKey(null);
+    }
+  };
+}
+
 export default function useMerchantAgentAccess() {
   const [keys, setKeys] = useState(
     /** @type {import("../../api/merchantAgentApi").MerchantAgentKey[]} */ ([]),
+  );
+  const [subscription, setSubscription] = useState(
+    /** @type {import("../../api/merchantAgentApi").MerchantAgentSubscription | null} */ (
+      null
+    ),
   );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -80,7 +127,8 @@ export default function useMerchantAgentAccess() {
   const [scopes, setScopes] = useState(
     /** @type {import("../../api/merchantAgentApi").MerchantAgentScope[]} */ ([
       "catalog:read",
-      "catalog:write",
+      "catalog:draft",
+      "catalog:publish",
     ]),
   );
   const [newKey, setNewKey] = useState("");
@@ -88,19 +136,18 @@ export default function useMerchantAgentAccess() {
   const [actionKey, setActionKey] = useState(
     /** @type {string | null} */ (null),
   );
-  const endpoint = useMemo(() => {
-    try {
-      return new URL("/mcp", config.apiUrl).toString();
-    } catch {
-      return `${String(config.apiUrl || "").replace(/\/$/, "")}/mcp`;
-    }
-  }, []);
+  const endpoint = useMemo(getMcpEndpoint, []);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      setKeys(await fetchMerchantAgentKeys());
+      const [nextKeys, nextSubscription] = await Promise.all([
+        fetchMerchantAgentKeys(),
+        fetchMerchantAgentSubscription(),
+      ]);
+      setKeys(nextKeys);
+      setSubscription(nextSubscription);
     } catch (requestError) {
       setError(getAgentErrorMessage(requestError));
     } finally {
@@ -114,13 +161,12 @@ export default function useMerchantAgentAccess() {
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentScope} scope */
   const toggleScope = (scope) => {
+    if (!isFreeAgentScope(scope) && subscription?.tier !== "PRO") return;
     setScopes((current) => {
       const next = current.includes(scope)
         ? current.filter((item) => item !== scope)
         : [...current, scope];
-      return scope === "catalog:write" && !next.includes(scope)
-        ? next.filter((item) => item !== "catalog:publish")
-        : next;
+      return next;
     });
   };
 
@@ -163,19 +209,10 @@ export default function useMerchantAgentAccess() {
    * @param {string} question
    * @param {(id: string) => Promise<void>} action
    */
-  const confirmAndRun = async (key, question, action) => {
-    if (!window.confirm(question)) return;
-    setActionKey(key.id);
-    setError("");
-    try {
-      await action(key.id);
-      await refresh();
-    } catch (requestError) {
-      setError(getAgentErrorMessage(requestError));
-    } finally {
-      setActionKey(null);
-    }
-  };
+  const confirmAndRun = useMemo(
+    () => createConfirmAndRun({ setActionKey, setError, refresh }),
+    [refresh, setActionKey, setError],
+  );
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
   const revoke = (key) =>
@@ -232,8 +269,10 @@ export default function useMerchantAgentAccess() {
     remove,
     revoke,
     rotate,
+    refresh,
     saving,
     scopes,
+    subscription,
     setName,
     toggleScope,
   };

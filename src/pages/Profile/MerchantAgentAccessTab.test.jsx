@@ -52,7 +52,7 @@ describe("MerchantAgentAccessTab", () => {
     await waitFor(() =>
       expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
         name: "Catalog helper",
-        scopes: ["catalog:read", "catalog:draft", "catalog:publish"],
+        scopes: ["catalog:read", "catalog:draft"],
       }),
     );
     expect(
@@ -73,9 +73,7 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/Read buyer messages/),
-    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(
       screen.getByLabelText(/Read orders and tickets/),
     ).toBeInTheDocument();
@@ -95,6 +93,7 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText(/Create and edit drafts/),
     ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Publish drafts/)).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Publish products directly/),
     ).not.toBeInTheDocument();
@@ -111,8 +110,9 @@ describe("MerchantAgentAccessTab", () => {
       await screen.findByLabelText("Subscription tier: Free"),
     ).toHaveTextContent("Free plan");
     expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
-    expect(screen.queryByLabelText(/Read buyer messages/)).toBeNull();
-    expect(screen.getByText(/unlock with Pro/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Publish drafts/)).toBeNull();
+    expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
 
   it("shows the Pro badge and every permission on the Pro plan", async () => {
@@ -132,6 +132,7 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText(/Edit store profile/),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Publish drafts/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Reply to buyers/)).toBeInTheDocument();
     expect(
@@ -175,7 +176,7 @@ describe("MerchantAgentAccessTab", () => {
 });
 
 describe("Free agent order permissions", () => {
-  it("allows Free draft publishing and locks Pro capabilities", async () => {
+  it("shows only Free permissions and keeps draft publishing unavailable", async () => {
     api.fetchMerchantAgentSubscription.mockResolvedValue({
       tier: "FREE",
       proUntil: null,
@@ -185,8 +186,8 @@ describe("Free agent order permissions", () => {
     });
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
-    await screen.findByLabelText(/Publish drafts/);
-    expect(screen.getByLabelText(/Publish drafts/)).toBeEnabled();
+    await screen.findByLabelText(/Create and edit drafts/);
+    expect(screen.queryByLabelText(/Publish drafts/)).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Publish products directly/),
     ).not.toBeInTheDocument();

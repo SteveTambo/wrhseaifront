@@ -95,6 +95,7 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
     scanWaiting,
     scanPay,
     newScan,
+    cancelScanPayment,
     cancelScan,
     resumeScan,
   } = useDonationPayment({
@@ -122,12 +123,8 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
   useBackButton(open, handleClose);
 
   const handlePayment = async () => {
-    if (paymentMode === "scan") {
-      await scanPay();
-      return;
-    }
-    const paid = await pay(walletAddress ?? undefined);
-    if (paid) setStep(STEP.SUCCESS);
+    if (paymentMode === "scan") await scanPay();
+    else if (await pay(walletAddress ?? undefined)) setStep(STEP.SUCCESS);
   };
 
   return (
@@ -185,6 +182,7 @@ const Donate = ({ store, autoOpen = false }: DonateProps) => {
             onClose={handleClose}
             onNewCode={newScan}
             onRecheck={resumeScan}
+            onCancelPayment={cancelScanPayment}
             confirmationText={t("donate.keepTabOpen")}
           />
         )}

@@ -107,6 +107,7 @@ const StorePublicationPaymentDialog = ({
     retryUpdate,
     close,
     newCode,
+    cancelScanPayment,
   } = feePayment;
 
   const downloadReceipt = async () => {
@@ -160,6 +161,7 @@ const StorePublicationPaymentDialog = ({
       onClose={close}
       onRecheck={scanFlow.resumeScan}
       onNewCode={newCode}
+      onCancelPayment={cancelScanPayment}
       onRetry={retryUpdate}
       payContent={
         <StorePublicationPaymentContent {...contentProps} success={false} />

@@ -118,12 +118,6 @@ function AgentKeyForm({ access }) {
           }
         />
       ))}
-      {!isPro && (
-        <Typography variant="caption" className="merchantAgentProHint">
-          Live listing edits, category management, archive tools, store profile
-          edits and buyer messaging unlock with Pro under Subscriptions.
-        </Typography>
-      )}
       <Button
         type="submit"
         variant="contained"
@@ -143,6 +137,10 @@ function AgentKeyForm({ access }) {
 /** @param {{ access: AgentAccess, agentKey: AgentAccess["keys"][number] }} props */
 function AgentKeyCard({ access, agentKey }) {
   const active = !agentKey.revokedAt;
+  const activeScopes =
+    access.subscription?.tier === "PRO"
+      ? agentKey.scopes
+      : agentKey.scopes.filter(isFreeAgentScope);
   return (
     <Box className="merchantAgentKeyCard">
       <Stack
@@ -162,7 +160,10 @@ function AgentKeyCard({ access, agentKey }) {
             />
           </Stack>
           <Typography variant="caption" color="text.secondary">
-            {agentKey.keyPrefix}… · {agentKey.scopes.join(", ")}
+            {agentKey.keyPrefix}… ·{" "}
+            {activeScopes.length
+              ? activeScopes.join(", ")
+              : "No permissions active on this plan"}
           </Typography>
           <Typography variant="caption" display="block" color="text.secondary">
             {agentKey.lastUsedAt
@@ -323,8 +324,9 @@ export default function MerchantAgentAccessTab() {
         <div className="merchantDocsNote merchantAgentDraftNote">
           <span aria-hidden="true">i</span>
           <p>
-            Product and event uploads start as private drafts. Grant “Publish
-            drafts” only if you want an agent to make listings visible.
+            {isPro
+              ? "Product and event uploads start as private drafts. Grant “Publish drafts” to let an agent make them visible."
+              : "Product and event uploads start as private drafts."}
           </p>
         </div>
         {access.error && (

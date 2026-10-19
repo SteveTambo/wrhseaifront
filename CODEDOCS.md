@@ -1309,9 +1309,11 @@ setup disables the old key. Merchants can revoke or rotate keys in the profile.
   `get_conversation_messages`: private buyer conversations.
 - `messages:write` (Pro): `reply_to_conversation`: sends a message to a buyer as
   the store.
-- `catalog:write`: `create_product_draft`, `update_product_draft`,
-  `archive_product`, `restore_product`, and `upload_image` for product images.
-- `catalog:publish`: `publish_product_draft`; this also requires `catalog:write`.
+- `catalog:draft` (Free): `create_product_draft`, `update_product_draft`, and
+  draft product image uploads.
+- `catalog:publish` (Pro): `publish_product_draft`.
+- `catalog:write` (Pro): `update_product`, `archive_product`,
+  `restore_product`, and product image uploads.
 - `catalog:manage`: `create_category`, `update_category`,
   `delete_category`, `create_subcategory`, `update_subcategory`, and
   `upload_image` for category/sub-category images.

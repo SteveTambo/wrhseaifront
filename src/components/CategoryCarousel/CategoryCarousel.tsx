@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "../../i18n";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import Skeleton from "react-loading-skeleton";
@@ -121,6 +122,7 @@ function CategoryTile({
   onSelect,
   onAddCategory,
 }: CategoryTileProps) {
+  const { t } = useTranslation();
   if (isPlaceholder) {
     return (
       <button
@@ -152,7 +154,9 @@ function CategoryTile({
             +
           </span>
         ) : (
-          <span className="categoryTileLabel">Coming Soon</span>
+          <span className="categoryTileLabel">
+            {t("categories.comingSoon")}
+          </span>
         )}
       </button>
     );
@@ -201,6 +205,7 @@ function CategoryMoreDialog({
   onSelect: (id: CategoryId | null) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="categoryMoreBackdrop">
       <section
@@ -210,11 +215,11 @@ function CategoryMoreDialog({
         aria-labelledby="categoryMoreTitle"
       >
         <div className="categoryMoreHeader">
-          <h2 id="categoryMoreTitle">More Categories</h2>
+          <h2 id="categoryMoreTitle">{t("categories.more")}</h2>
           <button
             type="button"
             className="categoryMoreClose"
-            aria-label="Close category list"
+            aria-label={t("categories.closeList")}
             onClick={onClose}
           >
             ×
@@ -251,6 +256,7 @@ const CategoryCarousel = ({
   // placeholders instead of tiles that claim there are none ("Coming Soon").
   loading = false,
 }: CategoryCarouselProps) => {
+  const { t } = useTranslation();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [showMoreCategories, setShowMoreCategories] = useState(false);
   const visibleCategories = categories || [];
@@ -270,7 +276,9 @@ const CategoryCarousel = ({
         id: isAreaVariant
           ? `area-category-placeholder-${index}`
           : `add-category-placeholder-${index}`,
-        title: showAddPlaceholder ? "Add Category" : "Coming Soon",
+        title: showAddPlaceholder
+          ? t("categories.addCategory")
+          : t("categories.comingSoon"),
         isPlaceholder: true as const,
       }),
     ),
@@ -297,7 +305,7 @@ const CategoryCarousel = ({
           <button
             type="button"
             className="categoryCarouselNav categoryCarouselNav--prev"
-            aria-label="Scroll categories left"
+            aria-label={t("categories.scrollLeft")}
             onClick={() => scroll(-1)}
           >
             <WestOutlinedIcon fontSize="inherit" />
@@ -307,7 +315,7 @@ const CategoryCarousel = ({
           className="categoryCarouselTrack"
           ref={scrollerRef}
           role="group"
-          aria-label="Product categories"
+          aria-label={t("categories.carouselLabel")}
         >
           <button
             type="button"
@@ -365,9 +373,11 @@ const CategoryCarousel = ({
               aria-haspopup="dialog"
               aria-expanded={showMoreCategories}
             >
-              <span className="categoryTileSeeMoreTitle">See More</span>
+              <span className="categoryTileSeeMoreTitle">
+                {t("categories.seeMore")}
+              </span>
               <span className="categoryTileSeeMoreCount">
-                +{moreCategories.length} categories
+                {t("categories.moreCount", { count: moreCategories.length })}
               </span>
             </button>
           )}
@@ -376,7 +386,7 @@ const CategoryCarousel = ({
           <button
             type="button"
             className="categoryCarouselNav categoryCarouselNav--next"
-            aria-label="Scroll categories right"
+            aria-label={t("categories.scrollRight")}
             onClick={() => scroll(1)}
           >
             <EastOutlinedIcon fontSize="inherit" />

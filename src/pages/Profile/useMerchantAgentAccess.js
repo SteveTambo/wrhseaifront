@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { config } from "../../config";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import {
   createMerchantAgentKey,
   fetchMerchantAgentKeys,
@@ -9,73 +11,67 @@ import {
   fetchMerchantAgentSubscription,
 } from "../../api/merchantAgentApi";
 
+/**
+ * @param {import("../../api/merchantAgentApi").MerchantAgentScope} id
+ * @param {{ title: () => string, description: () => string }} text
+ */
+const scope = (id, text) => ({
+  id,
+  // Read when rendered, so the text follows the active language.
+  get title() {
+    return text.title();
+  },
+  get description() {
+    return text.description();
+  },
+});
+
 /** @type {{ id: import("../../api/merchantAgentApi").MerchantAgentScope, title: string, description: string }[]} */
 export const scopeOptions = [
-  {
-    id: "catalog:read",
-    title: "Read store data",
-    description:
-      "Read your areas, categories, listings, drafts and store profile, and browse public storefronts and live listings. Order and ticket details are a separate permission.",
-  },
-  {
-    id: "catalog:draft",
-    title: "Create and edit drafts",
-    description: "Create and update private product and event drafts.",
-  },
-  {
-    id: "catalog:write",
-    title: "Edit and archive live listings",
-    description:
-      "Pro: edit published product details and archive or restore listings.",
-  },
-  {
-    id: "catalog:direct_publish",
-    title: "Publish products directly",
-    description:
-      "Pro: create a product and publish it immediately without the draft review step.",
-  },
-  {
-    id: "catalog:publish",
-    title: "Publish drafts",
-    description:
-      "Pro: allow this agent to publish product and event drafts in your store.",
-  },
-  {
-    id: "store:write",
-    title: "Edit store profile",
-    description:
-      "Update store details, areas, delivery settings, location, donations and logo or banner image URLs. Store publication stays merchant-controlled.",
-  },
-  {
-    id: "catalog:manage",
-    title: "Manage categories",
-    description:
-      "Pro: create, edit and delete your store's categories and sub-categories.",
-  },
-  {
-    id: "orders:read",
-    title: "Read orders and tickets",
-    description:
-      "Read your store's orders, buyer contact and delivery details, and event tickets. Ticket codes and collection secrets are never shown.",
-  },
-  {
-    id: "orders:manage",
-    title: "Archive completed orders and used tickets",
-    description:
-      "Pro: archive delivered orders and redeemed tickets, then restore archived records. Order and admission history is retained.",
-  },
-  {
-    id: "messages:read",
-    title: "Read buyer messages",
-    description:
-      "Free and Pro: read your private conversations with buyers. Buyer email addresses are not shown.",
-  },
-  {
-    id: "messages:write",
-    title: "Reply to buyers",
-    description:
-      "Pro: send messages to buyers in your store's conversations, as your store.",
-  },
+  scope("catalog:read", {
+    title: () => i18n.t("agentAccess.scopes.read.title"),
+    description: () => i18n.t("agentAccess.scopes.read.description"),
+  }),
+  scope("catalog:draft", {
+    title: () => i18n.t("agentAccess.scopes.draft.title"),
+    description: () => i18n.t("agentAccess.scopes.draft.description"),
+  }),
+  scope("catalog:write", {
+    title: () => i18n.t("agentAccess.scopes.write.title"),
+    description: () => i18n.t("agentAccess.scopes.write.description"),
+  }),
+  scope("catalog:direct_publish", {
+    title: () => i18n.t("agentAccess.scopes.directPublish.title"),
+    description: () => i18n.t("agentAccess.scopes.directPublish.description"),
+  }),
+  scope("catalog:publish", {
+    title: () => i18n.t("agentAccess.scopes.publish.title"),
+    description: () => i18n.t("agentAccess.scopes.publish.description"),
+  }),
+  scope("store:write", {
+    title: () => i18n.t("agentAccess.scopes.storeWrite.title"),
+    description: () => i18n.t("agentAccess.scopes.storeWrite.description"),
+  }),
+  scope("catalog:manage", {
+    title: () => i18n.t("agentAccess.scopes.manage.title"),
+    description: () => i18n.t("agentAccess.scopes.manage.description"),
+  }),
+  scope("orders:read", {
+    title: () => i18n.t("agentAccess.scopes.ordersRead.title"),
+    description: () => i18n.t("agentAccess.scopes.ordersRead.description"),
+  }),
+  scope("orders:manage", {
+    title: () => i18n.t("agentAccess.scopes.ordersManage.title"),
+    description: () => i18n.t("agentAccess.scopes.ordersManage.description"),
+  }),
+  scope("messages:read", {
+    title: () => i18n.t("agentAccess.scopes.messagesRead.title"),
+    description: () => i18n.t("agentAccess.scopes.messagesRead.description"),
+  }),
+  scope("messages:write", {
+    title: () => i18n.t("agentAccess.scopes.messagesWrite.title"),
+    description: () => i18n.t("agentAccess.scopes.messagesWrite.description"),
+  }),
 ];
 
 export function getAgentErrorMessage(/** @type {any} */ error) {
@@ -83,7 +79,7 @@ export function getAgentErrorMessage(/** @type {any} */ error) {
     error?.response?.data?.message ||
     error?.response?.data?.error?.message ||
     error?.message ||
-    "Could not complete the request."
+    i18n.t("agentAccess.requestFailed")
   );
 }
 
@@ -219,9 +215,7 @@ export default function useMerchantAgentAccess() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setError(
-        "Clipboard access was blocked. Select and copy the value manually.",
-      );
+      setError(i18n.t("agentAccess.clipboardBlocked"));
     }
   };
 
@@ -239,7 +233,7 @@ export default function useMerchantAgentAccess() {
   const revoke = (key) =>
     confirmAndRun(
       key,
-      `Revoke the key for “${key.name}”? Connected agents will stop working.`,
+      i18n.t("agentAccess.confirmRevoke", { name: key.name }),
       revokeMerchantAgentKey,
     );
 
@@ -247,16 +241,14 @@ export default function useMerchantAgentAccess() {
   const remove = (key) =>
     confirmAndRun(
       key,
-      `Delete the revoked key “${key.name}”? This cannot be undone.`,
+      i18n.t("agentAccess.confirmDelete", { name: key.name }),
       deleteMerchantAgentKey,
     );
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
   const rotate = async (key) => {
     if (
-      !window.confirm(
-        `Rotate “${key.name}”? Its current secret will stop working immediately.`,
-      )
+      !window.confirm(i18n.t("agentAccess.confirmRotate", { name: key.name }))
     )
       return;
     setActionKey(key.id);

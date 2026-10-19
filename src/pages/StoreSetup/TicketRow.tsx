@@ -1,4 +1,6 @@
 import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { ticketStageLabel } from "../../lib/eventStage";
@@ -43,6 +45,7 @@ export default function TicketRow({
   openHistoryCode,
   historyState,
 }: TicketRowProps) {
+  const { t: translate } = useTranslation();
   return (
     <React.Fragment>
       <tr>
@@ -85,7 +88,9 @@ export default function TicketRow({
             className="ticketHistoryToggle"
             onClick={() => t.id != null && toggleHistory(t.id)}
           >
-            {openHistoryCode === t.id ? "Hide history" : "History"}
+            {openHistoryCode === t.id
+              ? translate("merchant.ticketRow.hideHistory")
+              : "History"}
           </button>
         </td>
       </tr>
@@ -97,7 +102,9 @@ export default function TicketRow({
               <span className="ticketHistoryError">{historyState.error}</span>
             )}
             {historyState?.events && historyState.events.length === 0 && (
-              <span className="ticketHistoryEmpty">Never scanned.</span>
+              <span className="ticketHistoryEmpty">
+                {translate("merchant.ticketRow.neverScanned")}
+              </span>
             )}
             {historyState?.events && historyState.events.length > 0 && (
               <ul className="ticketHistoryList">

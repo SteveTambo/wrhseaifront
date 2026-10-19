@@ -1,4 +1,6 @@
 import type { CinemaForm } from "../../lib/cinema";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 const fields = [
   ["timezone", "Venue timezone (e.g. Africa/Nairobi)", "text"],
@@ -18,12 +20,16 @@ export default function CinemaAdvancedTimingFields({
   onChange: (value: CinemaForm) => void;
   readOnly: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <details className="cinemaAdvancedTiming">
-      <summary>Advanced timing and venue timezone</summary>
+      <summary>
+        {t(
+          "merchant.cinemaAdvancedTimingFields.advancedTimingAndVenueTimezone",
+        )}
+      </summary>
       <p>
-        By default, ticket sales close at screening time, doors open 30 minutes
-        before, and admission closes at screening time.
+        {t("merchant.cinemaAdvancedTimingFields.byDefaultTicketSalesClose")}
       </p>
       {fields.map(([key, label, type]) => (
         <div className="item" key={key}>
@@ -43,7 +49,9 @@ export default function CinemaAdvancedTimingFields({
         </div>
       ))}
       <div className="item">
-        <label htmlFor="cinema-endsAt">Screening ends</label>
+        <label htmlFor="cinema-endsAt">
+          {t("merchant.cinemaAdvancedTimingFields.screeningEnds")}
+        </label>
         <input
           id="cinema-endsAt"
           type="datetime-local"

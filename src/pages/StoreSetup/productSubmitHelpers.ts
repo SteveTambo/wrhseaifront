@@ -1,4 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { screeningPayload } from "../../lib/cinema";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type { CinemaForm } from "../../lib/cinema";
@@ -82,7 +84,9 @@ export function validateProductSubmission(options: ProductValidationContext) {
   const missing = findMissingFields() as Array<[string, string]>;
   if (missing.length) {
     fail(
-      `Please fill in: ${missing.map(([label]) => label).join(", ")}.`,
+      i18n.t("merchantMsg.pleaseFill", {
+        fields: missing.map(([label]) => label).join(", "),
+      }),
       missing[0][1],
     );
     return { valid: false };

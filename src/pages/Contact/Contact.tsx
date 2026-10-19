@@ -1,5 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useTranslation } from "../../i18n";
 import { Link, useLocation } from "react-router-dom";
+import { Trans } from "react-i18next";
 import { sendContactMessage } from "../../api/contactApi";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { requireEmail } from "../../lib/formValidation";
@@ -37,6 +39,7 @@ function responseMessage(error: unknown): string | null {
 }
 
 const Contact = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigationState = location.state as ContactLocationState | null;
   const [form, setForm] = useState(() => initialForm(navigationState));
@@ -66,15 +69,15 @@ const Contact = () => {
     if (sending) return;
 
     const fields: Array<[string, string, string]> = [
-      ["Your name", form.name, "name"],
-      ["Your email", form.email, "email"],
-      ["Message", form.message, "message"],
+      [t("contactPage.yourName"), form.name, "name"],
+      [t("contactPage.yourEmail"), form.email, "email"],
+      [t("contactPage.message"), form.message, "message"],
     ];
     if (!requireEmail(fields, 1)) {
       setError(
         fields.some(([, value]) => !value.trim())
-          ? "Please fill in all three fields."
-          : "Enter a valid email address.",
+          ? t("contactPage.fillAll")
+          : t("contactPage.invalidEmail"),
       );
       return;
     }
@@ -96,7 +99,7 @@ const Contact = () => {
     } catch (caught: unknown) {
       setError(
         responseMessage(caught) ||
-          `Could not send your message. Please email ${SUPPORT_EMAIL} directly.`,
+          t("contactPage.sendFailed", { email: SUPPORT_EMAIL }),
       );
     } finally {
       setSending(false);
@@ -108,32 +111,26 @@ const Contact = () => {
       <div className="contactCard">
         {sent ? (
           <div className="contactSuccess">
-            <h1>Message sent</h1>
-            <p>
-              Thanks for reaching out. We&apos;ll come back to you at the
-              address you gave us.
-            </p>
+            <h1>{t("contactPage.sentTitle")}</h1>
+            <p>{t("contactPage.sentBody")}</p>
             <div className="contactSuccessActions">
               <Link to="/" className="contactBtn contactBtn--primary">
-                Back to the marketplace
+                {t("contactPage.backToMarketplace")}
               </Link>
               <button
                 type="button"
                 className="contactBtn contactBtn--ghost"
                 onClick={() => setSent(false)}
               >
-                Send another
+                {t("contactPage.sendAnother")}
               </button>
             </div>
           </div>
         ) : (
           <>
             <header className="contactHead">
-              <h1>Contact us</h1>
-              <p>
-                A question about an order, a problem with a delivery, or you
-                want to sell on WRHSE. This reaches us either way.
-              </p>
+              <h1>{t("contactPage.title")}</h1>
+              <p>{t("contactPage.intro")}</p>
             </header>
 
             <form onSubmit={handleSubmit} noValidate>
@@ -146,8 +143,13 @@ const Contact = () => {
             </form>
 
             <p className="contactFallback">
-              Or email us directly at{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+              <Trans
+                i18nKey="contactPage.emailDirectly"
+                values={{ email: SUPPORT_EMAIL }}
+                // Trans fills the anchor with the translated address.
+                // eslint-disable-next-line jsx-a11y/anchor-has-content
+                components={{ email: <a href={`mailto:${SUPPORT_EMAIL}`} /> }}
+              />
             </p>
           </>
         )}

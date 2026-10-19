@@ -1,4 +1,5 @@
 import { Buffer } from "buffer";
+import i18n from "../i18n";
 import bs58 from "bs58";
 import { asPaymentError } from "./paymentTypes";
 import type { Connection, Transaction } from "@solana/web3.js";
@@ -44,7 +45,7 @@ function isBlockhashExpiredError(error: unknown): boolean {
 /** @param {unknown} error @returns {never} */
 function throwOnChainFailure(error: unknown): never {
   const failure = new Error(
-    "The Solana transaction failed on chain.",
+    i18n.t("ui.signSendConfirm.theSolanaTransactionFailedOn"),
   ) as PaymentError;
   failure.code = "SOLANA_TRANSACTION_FAILED";
   failure.cause = error;
@@ -72,7 +73,7 @@ async function confirmSentSignature(
       new Promise<never>((_, reject) => {
         timeoutId = setTimeout(() => {
           const error = new Error(
-            "Solana RPC confirmation timed out.",
+            i18n.t("ui.signSendConfirm.solanaRpcConfirmationTimedOut"),
           ) as PaymentError;
           error.code = "RPC_CONFIRMATION_TIMEOUT";
           reject(error);
@@ -80,7 +81,9 @@ async function confirmSentSignature(
       }),
     ]).finally(() => clearTimeout(timeoutId));
     if (!confirmation?.value) {
-      throw new Error("The RPC returned no confirmation status.");
+      throw new Error(
+        i18n.t("ui.signSendConfirm.theRpcReturnedNoConfirmation"),
+      );
     }
     if (confirmation?.value?.err) throwOnChainFailure(confirmation.value.err);
     return { confirmed: true };
@@ -167,7 +170,9 @@ export async function signSendConfirm(
     // Serialization validates the signatures before any recovery record is saved.
     const raw = signedTransaction.serialize();
     if (!signedTransaction.signature)
-      throw new Error("The wallet returned no transaction signature.");
+      throw new Error(
+        i18n.t("ui.signSendConfirm.theWalletReturnedNoTransaction"),
+      );
     const signature = bs58.encode(signedTransaction.signature);
     // Persist the attempt server-side before broadcast. If that request fails,
     // nothing is sent, so a payment cannot land outside an unregistered lease.
@@ -185,7 +190,7 @@ export async function signSendConfirm(
           signature,
           confirmed: false,
           confirmationError: new Error(
-            "RPC returned an unexpected transaction signature.",
+            i18n.t("ui.signSendConfirm.rpcReturnedAnUnexpectedTransaction"),
           ),
         };
       }

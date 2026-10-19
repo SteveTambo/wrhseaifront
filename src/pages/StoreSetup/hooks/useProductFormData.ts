@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import i18n from "../../../i18n";
+import "../../../i18n/lazy";
 import { useAccountQueryKey } from "../../../lib/accountQueryScope";
 import {
   fetchMyCategories,
@@ -34,9 +36,12 @@ export function useEditableProduct(
       const product = products.find(
         (candidate) => String(candidate.id) === String(id),
       );
-      if (!product) throw new Error("Product not found.");
+      if (!product)
+        throw new Error(i18n.t("merchant.useProductFormData.productNotFound"));
       if (product.tenantSlug !== tenantSlug)
-        throw new Error("You can only edit your own products.");
+        throw new Error(
+          i18n.t("merchant.useProductFormData.youCanOnlyEditYour"),
+        );
       return product;
     },
     enabled: Boolean(id && tenantSlug),

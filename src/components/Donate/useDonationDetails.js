@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import i18n from "../../i18n";
 import { detectCountry } from "../../lib/detectCountry";
 import {
   SUPPORTED_COUNTRIES,
@@ -79,16 +80,16 @@ export default function useDonationDetails({ step, detailsStep, open }) {
   }, [open, countryEligible, detectedCountry, locationData]);
 
   const validateForm = () => {
-    if (!countryEligible)
-      return "WRHSE does not currently deliver to your location.";
-    if (!customer.name.trim()) return "Full name is required.";
-    if (!customer.email.trim()) return "Email is required.";
-    if (!customer.phone.trim()) return "Phone number is required.";
-    if (!customer.province.trim()) return "Province/State is required.";
-    if (!customer.city.trim()) return "City is required.";
-    if (!customer.address.trim()) return "Street address is required.";
-    if (!consentAccepted)
-      return "Please confirm you understand the donation is final before continuing.";
+    if (!countryEligible) return i18n.t("donate.errors.notDelivering");
+    if (!customer.name.trim()) return i18n.t("donate.errors.nameRequired");
+    if (!customer.email.trim()) return i18n.t("donate.errors.emailRequired");
+    if (!customer.phone.trim()) return i18n.t("donate.errors.phoneRequired");
+    if (!customer.province.trim())
+      return i18n.t("donate.errors.provinceRequired");
+    if (!customer.city.trim()) return i18n.t("donate.errors.cityRequired");
+    if (!customer.address.trim())
+      return i18n.t("donate.errors.addressRequired");
+    if (!consentAccepted) return i18n.t("donate.errors.consentRequired");
     return null;
   };
 

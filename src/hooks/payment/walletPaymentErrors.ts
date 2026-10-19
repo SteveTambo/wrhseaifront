@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
 import type { AxiosError } from "axios";
 import { getPaymentErrorMessage } from "../../lib/paymentError";
 import { asPaymentError, type PaymentError } from "../../lib/paymentTypes";
@@ -78,7 +79,7 @@ export async function handleWalletPaymentError(
 
   if (context.signatureToVerify) {
     dependencies.setPaymentError(
-      "Your payment may have been sent and is still being checked. Please do not pay again yet.",
+      i18n.t("ui.walletPaymentErrors.yourPaymentMayHaveBeen"),
     );
     return;
   }
@@ -94,7 +95,7 @@ export async function handleWalletPaymentError(
     dependencies.attempt.checkoutFingerprintRef.current = null;
     dependencies.attempt.builtTransactionRef.current = null;
     dependencies.setPaymentError(
-      "That payment attempt expired. Press Pay again to start a fresh one.",
+      i18n.t("ui.walletPaymentErrors.thatPaymentAttemptExpiredPress"),
     );
     return;
   }

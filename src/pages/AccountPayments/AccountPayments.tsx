@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState, type FormEvent } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { Box } from "@mui/material";
 import {
   type SavedTenantPaymentConfig,
@@ -27,10 +29,10 @@ const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 
 function validateTenantApiKey(key: string) {
   if (key.length < MIN_TENANT_API_KEY_LENGTH) {
-    return "That doesn't look like a full tenant API key. Check that you copied the whole thing.";
+    return i18n.t("payments.keyTooShort");
   }
   if (!BASE64URL_RE.test(key)) {
-    return "That doesn't look like a tenant API key. It should only contain letters, numbers, hyphens and underscores.";
+    return i18n.t("payments.keyBadChars");
   }
   return null;
 }
@@ -58,7 +60,7 @@ const AccountPayments = () => {
       const saved = await fetchTenantPaymentConfig();
       setResult(saved.hasKey ? saved : null);
     } catch {
-      setConfigError("Could not check your saved payments connection.");
+      setConfigError(i18n.t("payments.configFailed"));
     } finally {
       setLoadingConfig(false);
     }
@@ -77,7 +79,7 @@ const AccountPayments = () => {
     const trimmedKey = tenantApiKey.trim();
     const validationError = trimmedKey
       ? validateTenantApiKey(trimmedKey)
-      : "Enter your tenant API key.";
+      : i18n.t("payments.keyRequired");
     if (validationError) {
       setError(validationError);
       failValidation(validationError, "tenantApiKey");
@@ -90,14 +92,9 @@ const AccountPayments = () => {
       setResult(data);
       setTenantApiKeyInput("");
       setShowKey(false);
-      setSuccess("Tenant payments API key saved.");
+      setSuccess(i18n.t("payments.saved"));
     } catch (err) {
-      setError(
-        apiErrorMessage(
-          err,
-          "Could not save that tenant API key. Check it's correct and try again.",
-        ),
-      );
+      setError(apiErrorMessage(err, i18n.t("payments.saveFailed")));
     } finally {
       setSaving(false);
     }

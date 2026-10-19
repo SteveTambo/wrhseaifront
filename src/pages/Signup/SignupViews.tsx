@@ -12,14 +12,12 @@ import {
 } from "@mui/material";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import type { useTranslation } from "../../i18n";
+import { useTranslation } from "../../i18n";
 
-type Translate = ReturnType<typeof useTranslation>["t"];
 type SignupForm = { username: string; email: string; password: string };
 type Availability = { username: boolean | null; email: boolean | null };
 
 export function SignupConfirmationStep({
-  t,
   email,
   confirmed,
   resent,
@@ -32,7 +30,6 @@ export function SignupConfirmationStep({
   onResend,
   onEdit,
 }: {
-  t: Translate;
   email: string;
   confirmed: boolean;
   resent: boolean;
@@ -45,16 +42,17 @@ export function SignupConfirmationStep({
   onResend: () => void;
   onEdit: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Box className="authPage">
       <Box className="authCard">
         <Typography variant="h5" gutterBottom>
-          Confirm your email
+          {t("auth.confirmEmail")}
         </Typography>
         {confirmed ? (
           <>
             <Alert severity="success" sx={{ my: 2 }}>
-              Email confirmed. You can now log in.
+              {t("auth.emailConfirmed")}
             </Alert>
             <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
               <Button
@@ -70,12 +68,11 @@ export function SignupConfirmationStep({
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" gutterBottom>
-              We sent a 6-digit code to {email}. Enter it below to finish
-              creating your account.
+              {t("auth.codeSentTo", { email })}
             </Typography>
             {resent && (
               <Alert severity="success" sx={{ my: 2 }}>
-                A new code is on its way.
+                {t("auth.newCode")}
               </Alert>
             )}
             {codeError && (
@@ -88,7 +85,7 @@ export function SignupConfirmationStep({
                 fullWidth
                 margin="normal"
                 className="authCodeInput"
-                label="6-digit code"
+                label={t("auth.codeLabel")}
                 name="code"
                 value={code}
                 onChange={(event) =>
@@ -108,24 +105,28 @@ export function SignupConfirmationStep({
                 sx={{ mt: 2 }}
                 disabled={confirming || code.length !== 6}
               >
-                {confirming ? <CircularProgress size={22} /> : "Confirm"}
+                {confirming ? (
+                  <CircularProgress size={22} />
+                ) : (
+                  t("auth.confirm")
+                )}
               </Button>
             </form>
             <Typography variant="body2" sx={{ mt: 2 }}>
-              Didn&apos;t get a code?{" "}
+              {t("auth.noCode")}{" "}
               <button
                 type="button"
                 className="authTextButton"
                 onClick={onResend}
                 disabled={resending || confirming}
               >
-                Resend code
+                {t("auth.resend")}
               </button>
             </Typography>
             <Typography variant="body2" sx={{ mt: 1 }}>
-              Wrong email?{" "}
+              {t("auth.wrongEmail")}{" "}
               <button type="button" className="authTextButton" onClick={onEdit}>
-                Edit signup details
+                {t("auth.editDetails")}
               </button>
             </Typography>
           </>
@@ -136,7 +137,6 @@ export function SignupConfirmationStep({
 }
 
 export function SignupRegistrationForm({
-  t,
   form,
   error,
   availability,
@@ -147,7 +147,6 @@ export function SignupRegistrationForm({
   onTogglePassword,
   onSubmit,
 }: {
-  t: Translate;
   form: SignupForm;
   error: string | null;
   availability: Availability;
@@ -158,6 +157,7 @@ export function SignupRegistrationForm({
   onTogglePassword: () => void;
   onSubmit: (event: FormEvent) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Box className="authPage">
       <Box className="authCard">

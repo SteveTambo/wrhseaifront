@@ -1,7 +1,10 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 
 /** @param {{searchInput: string, setSearchInput: (value: string) => void, teamAccess: boolean, setConfirmingArchive: (value: boolean) => void, archiving: boolean, archived: boolean, setArchived: (value: boolean) => void, setPage: (value: number) => void, filter: string, onFilterChange: (value: string) => void, updating: boolean}} props */
 function OrdersListControls(props) {
+  const { t } = useTranslation();
   const {
     searchInput,
     setSearchInput,
@@ -23,8 +26,8 @@ function OrdersListControls(props) {
           className="storeSetupSearch"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search by order id, name or email"
-          aria-label="Search orders"
+          placeholder={t("merchant.ordersListControls.searchByOrderIdName")}
+          aria-label={t("merchant.ordersListControls.searchOrders")}
         />
         {!teamAccess && (
           <button
@@ -34,15 +37,18 @@ function OrdersListControls(props) {
             disabled={archiving}
           >
             {archiving
-              ? "Updating…"
+              ? t("merchant.ordersListControls.updating")
               : archived
-                ? "Restore all archived"
-                : "Clear delivered"}
+                ? t("merchant.ordersListControls.restoreAllArchived")
+                : t("merchant.ordersListControls.clearDelivered")}
           </button>
         )}
       </div>
 
-      <div className="ticketFilters" aria-label="Order archive view">
+      <div
+        className="ticketFilters"
+        aria-label={t("merchant.ordersListControls.orderArchiveView")}
+      >
         {[false, true].map((value) => (
           <button
             key={String(value)}
@@ -56,12 +62,17 @@ function OrdersListControls(props) {
               setConfirmingArchive(false);
             }}
           >
-            {value ? "Archived" : "Active"}
+            {value
+              ? t("merchant.ordersListControls.archived")
+              : t("merchant.ordersListControls.active")}
           </button>
         ))}
       </div>
 
-      <div className="ticketFilters" aria-label="Order status filter">
+      <div
+        className="ticketFilters"
+        aria-label={t("merchant.ordersListControls.orderStatusFilter")}
+      >
         {[
           ["ALL", "All"],
           ["PLACED", "Placed"],
@@ -81,7 +92,7 @@ function OrdersListControls(props) {
 
       {updating && (
         <div className="ticketFilterProgress" role="status" aria-live="polite">
-          <span>Updating orders</span>
+          <span>{t("merchant.ordersListControls.updatingOrders")}</span>
           <div className="ticketFilterProgressTrack" aria-hidden="true">
             <span />
           </div>

@@ -10,6 +10,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
+import { useTranslation } from "../../i18n";
 import {
   getCountryName,
   SUPPORTED_COUNTRIES,
@@ -25,6 +26,7 @@ export default function DonationLocationFields({
   setCustomer,
   loading,
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {" "}
@@ -34,22 +36,22 @@ export default function DonationLocationFields({
         </Box>
       ) : countryEligible === false ? (
         <Alert severity="error" sx={{ mb: 1 }}>
-          WRHSE doesn&apos;t currently deliver to your location. We ship to{" "}
-          {SUPPORTED_COUNTRIES.map(getCountryName).join(", ")}.
+          {t("donate.location.notDelivering", {
+            countries: SUPPORTED_COUNTRIES.map(getCountryName).join(", "),
+          })}
         </Alert>
       ) : (
         <>
           {locationsFailed && (
             <Alert severity="error" sx={{ mb: 1 }}>
-              Couldn&apos;t load the delivery location list. Please reopen the
-              dialog and try again.
+              {t("donate.location.listFailed")}
             </Alert>
           )}
           <div className="deliveryFormGrid">
             <TextField
               className="modernField"
               size="small"
-              label="Full Name"
+              label={t("checkout.fullName")}
               fullWidth
               value={customer.name}
               onChange={(event) =>
@@ -60,7 +62,7 @@ export default function DonationLocationFields({
             <TextField
               className="modernField"
               size="small"
-              label="Phone Number"
+              label={t("checkout.phoneNumber")}
               fullWidth
               value={customer.phone}
               onChange={(event) =>
@@ -71,7 +73,7 @@ export default function DonationLocationFields({
             <TextField
               className="modernField deliveryFormGrid__wide"
               size="small"
-              label="Email Address"
+              label={t("checkout.emailAddress")}
               type="email"
               fullWidth
               value={customer.email}
@@ -87,11 +89,11 @@ export default function DonationLocationFields({
               disabled={loading}
             >
               <InputLabel id="donate-province-label">
-                Province / State
+                {t("checkout.provinceState")}
               </InputLabel>
               <Select
                 labelId="donate-province-label"
-                label="Province / State"
+                label={t("checkout.provinceState")}
                 value={customer.province}
                 onChange={(event) =>
                   setCustomer(
@@ -128,14 +130,18 @@ export default function DonationLocationFields({
               }
               disabled={loading || !customer.province}
               renderInput={(params) => (
-                <TextField {...params} label="City / Town" fullWidth />
+                <TextField
+                  {...params}
+                  label={t("checkout.cityTown")}
+                  fullWidth
+                />
               )}
             />
             <TextField
               className="modernField deliveryFormGrid__wide"
               size="small"
-              label="Street Address"
-              placeholder="Street, building/complex, unit number"
+              label={t("checkout.streetAddress")}
+              placeholder={t("checkout.addressPlaceholder")}
               fullWidth
               multiline
               rows={2}

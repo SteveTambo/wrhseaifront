@@ -8,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { useTranslation } from "../../i18n";
 import { formatUsdc } from "../../lib/money";
 import { buildSolscanTxUrl } from "../../lib/solanaCluster";
 /** @param {any} props */
@@ -23,16 +24,17 @@ export function DonationSuccessStep(props) {
     txSignature,
     onClose,
   } = props;
+  const { t } = useTranslation();
   const amount = formatUsdc(paidAmount ?? parsedAmount);
   return (
     <>
       <DialogContent className="paymentDialogContent paymentSuccessContent">
         <CheckCircleOutlineIcon className="paymentSuccessIcon" />
-        <Typography variant="h6">Thank you!</Typography>
+        <Typography variant="h6">{t("donate.thankYou")}</Typography>
         <Typography variant="body2" sx={{ opacity: 0.75, textAlign: "center" }}>
           {finalizing
-            ? `Payment confirmed. Your ${amount} USDC donation is being finalized.`
-            : `Your ${amount} USDC donation to ${storeName} is confirmed.`}
+            ? t("donate.finalizing", { amount })
+            : t("donate.confirmed", { amount, storeName })}
         </Typography>
         {pendingRecord && !finalizing && error && (
           <Alert severity="info" sx={{ textAlign: "left" }}>
@@ -44,7 +46,7 @@ export function DonationSuccessStep(props) {
             variant="outlined"
             onClick={() => recordDonation(pendingRecord)}
           >
-            Retry finalizing donation
+            {t("donate.retryFinalizing")}
           </Button>
         )}
         {txSignature && (
@@ -54,7 +56,7 @@ export function DonationSuccessStep(props) {
             rel="noopener"
             sx={{ fontSize: 13, mt: 1 }}
           >
-            View transaction
+            {t("donate.viewTransaction")}
           </Link>
         )}
       </DialogContent>
@@ -65,7 +67,7 @@ export function DonationSuccessStep(props) {
           onClick={onClose}
           disabled={finalizing}
         >
-          Done
+          {t("donate.done")}
         </Button>
       </DialogActions>
     </>

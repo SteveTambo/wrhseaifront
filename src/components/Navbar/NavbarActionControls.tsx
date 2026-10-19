@@ -1,4 +1,5 @@
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import { useTranslation } from "../../i18n";
 import SearchIcon from "@mui/icons-material/Search";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
@@ -61,6 +62,7 @@ export default function NavbarActionControls({
     setMenuOpen,
     tapFeedback,
   } = props;
+  const { t } = useTranslation();
   return (
     <div className="right">
       <div className="icons">
@@ -69,7 +71,7 @@ export default function NavbarActionControls({
           label={
             shownWalletAddress
               ? `${formatBalance(usdcBalance)} USDC`
-              : "Connect Wallet"
+              : t("nav.connectWallet")
           }
         />
         <AccountMenu
@@ -90,7 +92,7 @@ export default function NavbarActionControls({
           type="button"
           className="searchIcon"
           onClick={openSearch}
-          aria-label="Search products"
+          aria-label={t("nav.searchProducts")}
         >
           <SearchIcon />
         </button>
@@ -100,7 +102,9 @@ export default function NavbarActionControls({
           onClick={() =>
             setOpen((/** @type {boolean} */ previous) => !previous)
           }
-          aria-label={`Cart (${persistedStateReady ? products.length : 0} items)`}
+          aria-label={t("nav.cartLabel", {
+            count: persistedStateReady ? products.length : 0,
+          })}
         >
           <ShoppingCartOutlinedIcon />
           <span>{persistedStateReady ? products.length : 0}</span>
@@ -113,7 +117,7 @@ export default function NavbarActionControls({
           tapFeedback();
           openSearch();
         }}
-        aria-label="Search products"
+        aria-label={t("nav.searchProducts")}
       >
         <SearchIcon />
       </button>
@@ -125,7 +129,7 @@ export default function NavbarActionControls({
           tapFeedback();
           setMenuOpen((/** @type {boolean} */ previous) => !previous);
         }}
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
         aria-expanded={menuOpen}
       >
         {menuOpen ? <CloseIcon /> : <MenuIcon />}

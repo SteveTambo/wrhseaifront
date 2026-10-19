@@ -1,27 +1,31 @@
 import React, { useState } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Button, CircularProgress } from "@mui/material";
 import ImageField from "../../components/ImageField/ImageField";
 
 /** @param {{category: {title: string, img?: string}, onSave: (img: string) => void, onCancel: () => void, saving: boolean}} props */
 function CategoryImageEditor(props) {
+  const { t } = useTranslation();
   const { category, onSave, onCancel, saving } = props;
   const [img, setImg] = useState(category.img || "");
 
   return (
     <div className="storeSetupImageEditor">
       <span className="storeSetupImageEditorLabel">
-        Image for "{category.title}"
+        {t("merchant.categoryImageEditor.imageFor")}
+        {category.title}"
       </span>
       <ImageField
         value={img}
         onChange={setImg}
         folder="wrhse-categories"
-        label="Category image"
-        helperText="Choose an image buyers can recognize."
+        label={t("merchant.categoryImageEditor.categoryImage")}
+        helperText={t("merchant.categoryImageEditor.chooseAnImageBuyersCan")}
       />
       <div className="storeSetupImageEditorActions">
         <Button variant="text" onClick={onCancel} disabled={saving}>
-          Cancel
+          {t("merchant.categoryImageEditor.cancel")}
         </Button>
         <Button
           variant="contained"

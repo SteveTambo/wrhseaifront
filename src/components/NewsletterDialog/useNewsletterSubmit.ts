@@ -1,6 +1,7 @@
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { subscribeNewsletter } from "../../api/newsletterApi";
 import { requireEmail } from "../../lib/formValidation";
+import i18n from "../../i18n";
 import { asApiError } from "../../lib/apiErrorMessage";
 
 interface UseNewsletterSubmitOptions {
@@ -33,8 +34,7 @@ export function useNewsletterSubmit({
     } catch (error) {
       const apiError = asApiError(error);
       setError(
-        apiError.response?.data?.message ||
-          "Could not send your signup. Please try again.",
+        apiError.response?.data?.message || i18n.t("newsletter.sendFailed"),
       );
     } finally {
       setSending(false);

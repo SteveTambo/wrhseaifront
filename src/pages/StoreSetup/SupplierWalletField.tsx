@@ -1,4 +1,6 @@
 import type { ChangeEvent } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { couldBeSolanaAddress, isSolanaAddress } from "../../lib/solanaAddress";
 
 type SupplierWalletFieldProps = {
@@ -18,6 +20,7 @@ export default function SupplierWalletField({
   setField,
   hint,
 }: SupplierWalletFieldProps) {
+  const { t } = useTranslation();
   const handleChange = (e: ChangeEvent<HTMLInputElement>) =>
     setField("supplierWallet")({ target: { value: e.target.value.trim() } });
 
@@ -37,7 +40,8 @@ export default function SupplierWalletField({
     <div className="item">
       <label htmlFor="supplierWallet" className="supplierWalletLabel">
         <span>
-          Supplier wallet address <span className="required">*</span>
+          {t("merchant.supplierWalletField.supplierWalletAddress")}{" "}
+          <span className="required">*</span>
         </span>
         <span className="solanaOnlyBadge" id="supplierWalletBadge">
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -56,7 +60,7 @@ export default function SupplierWalletField({
               strokeLinecap="round"
             />
           </svg>
-          Only Solana wallets allowed
+          {t("merchant.supplierWalletField.onlySolanaWalletsAllowed")}
         </span>
       </label>
       <input

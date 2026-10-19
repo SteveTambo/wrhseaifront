@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 import WalletWalkthrough from "./WalletWalkthrough";
@@ -11,44 +13,35 @@ import {
 import { formatHbx } from "../../lib/money";
 
 function HeroSection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwHero">
         <div className="wiwHeroInner">
           <Reveal className="wiwEyebrow" delay={0}>
             <TagGlyph className="wiwEyebrowIcon" />
-            <span>What is WRHSE</span>
+            <span>{t("pagesText.whatIsWrhseIntro.whatIsWrhse")}</span>
           </Reveal>
 
           <h1 className="wiwHeroTitle">
             <Reveal as="span" className="wiwLine" delay={80}>
-              Buy direct from
+              {t("pagesText.whatIsWrhseIntro.buyDirectFrom")}
             </Reveal>
             <Reveal as="span" className="wiwLine wiwLine--accent" delay={180}>
-              the people behind it.
+              {t("pagesText.whatIsWrhseIntro.thePeopleBehindIt")}
             </Reveal>
           </h1>
 
           <Reveal className="wiwHeroLead" delay={300}>
-            <p>
-              WRHSE is a global Web3 retail business platform built on Solana
-              using our own payments layer, the IVANA engine. Merchants sell
-              ahead, buyers pay directly, and a QR receipt is scanned to
-              collect, deliver or admit with payments settled instantly in
-              stablecoins through native blockchain wallet integration. Built by
-              Habix Group, it covers Fashion, Merchandise, Accessories, Beauty,
-              Food, Cinema and Events, and buyers pay in $USDC (or $HBX) from
-              their own Solana wallet, straight to the people who made or ran
-              the thing.
-            </p>
+            <p>{t("pagesText.whatIsWrhseIntro.wrhseIsAGlobalWeb3")}</p>
           </Reveal>
 
           <Reveal className="wiwHeroActions" delay={420}>
             <Link to="/" className="wiwBtn wiwBtn--primary">
-              Browse the marketplace
+              {t("pagesText.whatIsWrhseIntro.browseTheMarketplace")}
             </Link>
             <a href="#how" className="wiwBtn wiwBtn--ghost">
-              How it works
+              {t("pagesText.whatIsWrhseIntro.howItWorks")}
             </a>
           </Reveal>
         </div>
@@ -56,7 +49,7 @@ function HeroSection() {
         <Reveal className="wiwHeroStage" delay={200}>
           <Phone
             className="wiwPhone--hero"
-            label="The WRHSE app showing a product from an independent store"
+            label={t("pagesText.whatIsWrhseIntro.theWrhseAppShowingA")}
           >
             <div className="wiwMockTop">
               <span className="wiwMockFlag" aria-hidden="true" />
@@ -68,19 +61,25 @@ function HeroSection() {
               </span>
             </div>
             <div className="wiwMockHero" aria-hidden="true">
-              <span className="wiwMockBadge">New Season</span>
+              <span className="wiwMockBadge">
+                {t("pagesText.whatIsWrhseIntro.newSeason")}
+              </span>
             </div>
             <div className="wiwMockBody">
-              <strong>Oversized Crew Neck</strong>
-              <em>Sold by URBAN REVOLT</em>
+              <strong>
+                {t("pagesText.whatIsWrhseIntro.oversizedCrewNeck")}
+              </strong>
+              <em>{t("pagesText.whatIsWrhseIntro.soldByUrbanRevolt")}</em>
             </div>
             <div className="wiwMockBar">
               <span className="wiwMockQty" aria-hidden="true">
-                <i>&minus;</i>
+                <i>{t("pagesText.whatIsWrhseIntro.minus")}</i>
                 <b>1</b>
                 <i>+</i>
               </span>
-              <span className="wiwMockCta">Add to cart</span>
+              <span className="wiwMockCta">
+                {t("pagesText.whatIsWrhseIntro.addToCart")}
+              </span>
             </div>
             {/* One garment, one ticket. The mock is the fastest read on the
                 page, so an all-clothing one says "fashion marketplace"
@@ -89,15 +88,19 @@ function HeroSection() {
               <div className="wiwMockCard wiwFloat wiwFloat--first">
                 <span className="wiwMockThumb" />
                 <div>
-                  <strong>Tailored shirt</strong>
-                  <em>Made to order</em>
+                  <strong>
+                    {t("pagesText.whatIsWrhseIntro.tailoredShirt")}
+                  </strong>
+                  <em>{t("pagesText.whatIsWrhseIntro.madeToOrder")}</em>
                 </div>
               </div>
               <div className="wiwMockCard wiwFloat wiwFloat--second">
                 <span className="wiwMockThumb wiwMockThumb--alt" />
                 <div>
-                  <strong>Live session · ticket</strong>
-                  <em>Early bird</em>
+                  <strong>
+                    {t("pagesText.whatIsWrhseIntro.liveSessionTicket")}
+                  </strong>
+                  <em>{t("pagesText.whatIsWrhseIntro.earlyBird")}</em>
                 </div>
               </div>
             </div>
@@ -113,21 +116,20 @@ function HeroSection() {
 }
 
 function DiscoverySection() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--discover">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">The marketplace</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.whatIsWrhseIntro.theMarketplace")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            One floor, <span>every kind of business.</span>
+            {t("pagesText.whatIsWrhseIntro.oneFloor")}{" "}
+            <span>{t("pagesText.whatIsWrhseIntro.everyKindOfBusiness")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
-            <p>
-              It&apos;s split into areas: Fashion, Merchandise, Accessories,
-              Beauty, Food, Cinema and Events. Each holds the storefronts
-              trading in it, and each storefront is run by whoever is actually
-              behind the work.
-            </p>
+            <p>{t("pagesText.whatIsWrhseIntro.itSSplitIntoAreas")}</p>
           </Reveal>
         </div>
 
@@ -146,31 +148,32 @@ function DiscoverySection() {
 
 /** @param {{usdcToHbxRate: number}} props */
 function PaymentsSection({ usdcToHbxRate }) {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--payments">
         <div className="wiwPaymentsGrid">
           <div className="wiwSectionHead wiwSectionHead--left">
-            <Reveal className="wiwKicker">Two ways to pay</Reveal>
+            <Reveal className="wiwKicker">
+              {t("pagesText.whatIsWrhseIntro.twoWaysToPay")}
+            </Reveal>
             <Reveal as="h2" className="wiwTitle" delay={80}>
-              Choose your <span>currency.</span>
+              {t("pagesText.whatIsWrhseIntro.chooseYour")}{" "}
+              <span>currency.</span>
             </Reveal>
             <Reveal className="wiwLead" delay={160}>
-              <p>
-                Pay in USDC, the stablecoin that keeps the checkout total
-                steady, or use $HBX, our platform token. Both payments are
-                approved from your own Solana wallet and settle on the same
-                network.
-              </p>
+              <p>{t("pagesText.whatIsWrhseIntro.payInUsdcTheStablecoin")}</p>
             </Reveal>
             <Reveal className="wiwPaymentOptions" delay={240}>
               <div className="wiwPaymentOption">
                 <strong>USDC</strong>
-                <span>Stablecoin pricing</span>
+                <span>{t("pagesText.whatIsWrhseIntro.stablecoinPricing")}</span>
               </div>
               <div className="wiwPaymentOption wiwPaymentOption--hbx">
                 <strong>$HBX</strong>
-                <span>WRHSE platform token</span>
+                <span>
+                  {t("pagesText.whatIsWrhseIntro.wrhsePlatformToken")}
+                </span>
               </div>
             </Reveal>
           </div>
@@ -182,16 +185,15 @@ function PaymentsSection({ usdcToHbxRate }) {
 
         <Reveal className="wiwPaymentNote" delay={320}>
           <p>
-            Conversion rate:{" "}
+            {t("pagesText.whatIsWrhseIntro.conversionRate")}{" "}
             <strong>
-              1 USDC ={" "}
+              {t("pagesText.whatIsWrhseIntro.t1Usdc")}{" "}
               {usdcToHbxRate > 0
                 ? formatHbx(usdcToHbxRate)
-                : "the store's configured rate"}{" "}
+                : t("pagesText.whatIsWrhseIntro.theStoreSConfiguredRate")}{" "}
               HBX
             </strong>
-            . The live rate is applied at checkout, and the wallet shows the
-            exact amount before you approve the transfer.
+            {t("pagesText.whatIsWrhseIntro.theLiveRateIsApplied")}
           </p>
         </Reveal>
       </section>

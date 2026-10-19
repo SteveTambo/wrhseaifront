@@ -2,6 +2,7 @@ import {
   canReplaceCheckoutScan,
   createScanCheckout,
 } from "../lib/checkoutScan";
+import i18n from "../i18n";
 import { asPaymentError } from "../lib/paymentTypes";
 
 /** @template {import("../lib/checkoutScan").ScanPaymentIntent} PendingScan
@@ -65,7 +66,7 @@ export default function createCheckoutScanWatcher({
         !payment.walletAddress
       ) {
         throw new Error(
-          "Your payment is still being checked. Please do not pay again.",
+          i18n.t("ui.checkoutScanWatcher.yourPaymentIsStillBeing"),
         );
       }
       latest.current.onPaid(pending, payment);
@@ -78,10 +79,10 @@ export default function createCheckoutScanWatcher({
       if (err.code === "ABORTED") return;
       latest.current.showError(
         err.code === "TIMEOUT"
-          ? "This QR code expired. Choose New QR code to check the previous payment before trying again."
+          ? i18n.t("ui.checkoutScanWatcher.thisQrCodeExpiredChoose")
           : err.code === "SOLANA_TRANSACTION_FAILED"
-            ? "The transaction failed on the Solana network. No payment was completed."
-            : "Could not confirm this payment. Recheck payment before trying again.",
+            ? i18n.t("ui.checkoutScanWatcher.theTransactionFailedOnThe")
+            : i18n.t("ui.checkoutScanWatcher.couldNotConfirmThisPayment"),
       );
     } finally {
       clearTimeout(expiryTimer);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import i18n from "../i18n";
 import type { CreatePaymentIntentInput } from "../createPaymentIntent";
 
 const KEY = "wrhse.cinema.checkout";
@@ -58,7 +59,7 @@ export function saveCinemaCheckoutAttempt(
   try {
     localStorage.setItem(KEY, raw);
     if (localStorage.getItem(KEY) !== raw)
-      throw new Error("Storage did not persist");
+      throw new Error(i18n.t("ui.cinemaCheckoutAttempt.storageDidNotPersist"));
   } catch {
     throw new CinemaCheckoutRecoveryError(
       "Browser storage is required to recover your cinema seats before paying.",

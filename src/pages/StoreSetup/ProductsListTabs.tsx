@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { ProductTab } from "./productListTypes";
 // Icons for the three view tabs.
 const TAB_ICONS: Record<string, ReactNode> = {
@@ -163,10 +165,11 @@ export default function ProductsListTabs({
   setTab,
   tabRefs,
 }: ProductsListTabsProps) {
+  const { t } = useTranslation();
   return (
     <div
       className="ticketFilters storeSetupSegmented"
-      aria-label="Product view"
+      aria-label={t("merchant.productsListTabs.productView")}
     >
       {TABS.map(({ key, label }) => (
         <button

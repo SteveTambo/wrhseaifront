@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import CartDrawer from "./CartDrawer";
 import CartCheckoutDialog from "./CartCheckoutDialog";
 import type { CartCheckoutDialogProps } from "./CartCheckoutDialog";
+import { useTranslation } from "../../i18n";
 
 type CartContentsProps = CartCheckoutDialogProps & {
   catalogCurrency: string;
@@ -18,6 +19,7 @@ type CartContentsProps = CartCheckoutDialogProps & {
 };
 
 export default function CartContents(props: CartContentsProps) {
+  const { t } = useTranslation();
   const {
     products,
     catalogCurrency,
@@ -43,9 +45,9 @@ export default function CartContents(props: CartContentsProps) {
       />
       <ConfirmDialog
         open={confirmingReset}
-        title="Empty your cart?"
-        message="Every item will be removed from your cart."
-        confirmLabel="Empty cart"
+        title={t("cart.emptyConfirmTitle")}
+        message={t("cart.emptyConfirmMessage")}
+        confirmLabel={t("cart.emptyConfirmAction")}
         onConfirm={() => {
           dispatch(resetCart());
           setConfirmingReset(false);

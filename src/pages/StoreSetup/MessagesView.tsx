@@ -1,4 +1,6 @@
 import type { ComponentProps } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import Button from "@mui/material/Button";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
@@ -55,11 +57,14 @@ function MessagesHeader({
   isMerchantView,
   onCompose,
 }: Pick<MessagesViewProps, "isMerchantView" | "onCompose">) {
+  const { t } = useTranslation();
   return (
     <div className="merchantMessagesHeader">
       <div>
-        <span className="merchantMessagesKicker">Merchant inbox</span>
-        <h2>Messages</h2>
+        <span className="merchantMessagesKicker">
+          {t("merchant.messagesView.merchantInbox")}
+        </span>
+        <h2>{t("merchant.messagesView.messages")}</h2>
       </div>
       <div className="merchantMessagesHeaderActions">
         {isMerchantView && (
@@ -67,10 +72,11 @@ function MessagesHeader({
             type="button"
             className="merchantNewMessageBtn"
             onClick={onCompose}
-            aria-label="Message a buyer"
-            title="Message a buyer"
+            aria-label={t("merchant.messagesView.messageABuyer")}
+            title={t("merchant.messagesView.messageABuyer")}
           >
-            <PersonAddAltOutlinedIcon fontSize="inherit" /> New message
+            <PersonAddAltOutlinedIcon fontSize="inherit" />{" "}
+            {t("merchant.messagesView.newMessage")}
           </button>
         )}
         <ForumOutlinedIcon aria-hidden="true" />
@@ -108,6 +114,7 @@ export default function MessagesView({
   closeDelete,
   composeProps,
 }: MessagesViewProps) {
+  const { t } = useTranslation();
   if (isLoading) return <MessagesSkeleton />;
 
   return (
@@ -119,7 +126,7 @@ export default function MessagesView({
           <span>{error}</span>
           {canRetryOpening && (
             <Button size="small" color="inherit" onClick={onRetryOpening}>
-              Retry opening conversation
+              {t("merchant.messagesView.retryOpeningConversation")}
             </Button>
           )}
         </div>
@@ -151,9 +158,9 @@ export default function MessagesView({
       </div>
       <ConfirmDialog
         open={Boolean(pendingDelete)}
-        title="Delete this conversation?"
+        title={t("merchant.messagesView.deleteThisConversation")}
         message="This removes the conversation and its messages for both participants. This cannot be undone."
-        confirmLabel="Delete conversation"
+        confirmLabel={t("merchant.messagesView.deleteConversation")}
         busy={deleting}
         onConfirm={handleDeleteConversation}
         onClose={closeDelete}

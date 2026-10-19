@@ -1,4 +1,5 @@
 import { useState } from "react";
+import i18n from "../../i18n";
 import type { Dispatch, SetStateAction } from "react";
 import { recordOrder } from "../../api/storeApi";
 import type { OrderCreateInput } from "../../api/requestTypes";
@@ -19,8 +20,7 @@ type Dependencies = {
   showError: (message: string) => void;
 };
 
-const DELAYED_RECORD_MESSAGE =
-  "Your donation was paid. Recording it is taking longer than usual, but it will be recorded automatically within a few minutes, so you can close this. Do not pay again.";
+const delayedRecordMessage = () => i18n.t("donate.errors.recordDelayed");
 
 export function useDonationOrderRecords(dependencies: Dependencies) {
   const [pendingRecord, setPendingRecord] = useState<DonationRecord | null>(
@@ -40,7 +40,11 @@ export function useDonationOrderRecords(dependencies: Dependencies) {
         paymentMethod: "USDC",
       });
       if (!verified.data.success)
-        throw new Error("Payment settlement is still finalizing.");
+        throw new Error(
+          i18n.t(
+            "ui.useDonationOrderRecords.paymentSettlementIsStillFinalizing",
+          ),
+        );
       clearPendingPayment("donation");
       setPaidAmount(Number(payload.amountUsdc));
       await recordOrder(payload);
@@ -54,7 +58,7 @@ export function useDonationOrderRecords(dependencies: Dependencies) {
       dependencies.setTxSignature(payload.txSignature);
       setPendingRecord(payload);
       // wrhseapi's settlement consumer also records a paid donation.
-      dependencies.showError(DELAYED_RECORD_MESSAGE);
+      dependencies.showError(delayedRecordMessage());
       return false;
     } finally {
       dependencies.setLoading(false);
@@ -74,7 +78,7 @@ export function useDonationOrderRecords(dependencies: Dependencies) {
         asPaymentError(error).message,
       );
       setPendingRecord(payload);
-      dependencies.setError(DELAYED_RECORD_MESSAGE);
+      dependencies.setError(delayedRecordMessage());
     } finally {
       setFinalizing(false);
     }

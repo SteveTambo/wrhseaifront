@@ -1,4 +1,5 @@
 import type { Product } from "../../api/marketplaceApi";
+import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
@@ -30,13 +31,15 @@ const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 
 const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
+  const { t } = useTranslation();
   const mainImage = item?.img || "";
   // Only a distinct second photo is worth a hover swap.
   const secondaryImage =
     item?.img2 && item.img2 !== mainImage ? item.img2 : null;
-  const stageLabel = item.eventStage
-    ? EVENT_STAGE_LABELS[item.eventStage]
-    : undefined;
+  const stageLabel =
+    item.eventStage && EVENT_STAGE_LABELS[item.eventStage]
+      ? t(`cart.eventStages.${item.eventStage}`)
+      : undefined;
 
   return (
     <Link
@@ -55,15 +58,17 @@ const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
               {stageLabel}
             </span>
           ) : item.admissionKind === "CINEMA" ? (
-            <span className="stageBadge stageBadge--cinema">Screening</span>
+            <span className="stageBadge stageBadge--cinema">
+              {t("card.screening")}
+            </span>
           ) : (
-            item.isNew && <span>New Season</span>
+            item.isNew && <span>{t("card.newSeason")}</span>
           )}
           {item.isPinned === true && (
             <span
               className="pinBadge"
-              title="Pinned to storefront"
-              aria-label="Pinned to storefront"
+              title={t("card.pinned")}
+              aria-label={t("card.pinned")}
             >
               <PushPinOutlinedIcon fontSize="inherit" />
             </span>

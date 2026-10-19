@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { formatDate, money } from "./analyticsFormatting";
 import type { AnalyticsAreaShare, AnalyticsData } from "./analyticsTypes";
 
@@ -7,6 +9,7 @@ interface StoreTimelineProps {
 }
 
 function StoreTimeline({ startedAt }: StoreTimelineProps) {
+  const { t } = useTranslation();
   const now = new Date();
   const start = startedAt ? new Date(startedAt) : null;
   const elapsedDays = start
@@ -14,15 +17,20 @@ function StoreTimeline({ startedAt }: StoreTimelineProps) {
     : null;
 
   return (
-    <div className="analyticsTimeline" aria-label="Store timeline">
+    <div
+      className="analyticsTimeline"
+      aria-label={t("merchant.analyticsCharts.storeTimeline")}
+    >
       <div className="analyticsTimelineHeader">
         <div>
-          <span className="analyticsKicker">Store journey</span>
-          <h3>From opening day to today</h3>
+          <span className="analyticsKicker">
+            {t("merchant.analyticsCharts.storeJourney")}
+          </span>
+          <h3>{t("merchant.analyticsCharts.fromOpeningDayToToday")}</h3>
         </div>
         <strong>
           {elapsedDays === null
-            ? "Start date unavailable"
+            ? t("merchant.analyticsCharts.startDateUnavailable")
             : `${elapsedDays} ${elapsedDays === 1 ? "day" : "days"} live`}
         </strong>
       </div>
@@ -35,11 +43,13 @@ function StoreTimeline({ startedAt }: StoreTimelineProps) {
       </div>
       <div className="analyticsTimelineLabels">
         <span>
-          <b>Opened</b>
-          {start ? formatDate(start) : "Not available"}
+          <b>{t("merchant.analyticsCharts.opened")}</b>
+          {start
+            ? formatDate(start)
+            : t("merchant.analyticsCharts.notAvailable")}
         </span>
         <span>
-          <b>Today</b>
+          <b>{t("merchant.analyticsCharts.today")}</b>
           {formatDate(now)}
         </span>
       </div>
@@ -54,6 +64,7 @@ function maxOf(values: number[]): number {
 }
 
 function TrendChart({ timeline }: { timeline: TimelineEntry[] }) {
+  const { t } = useTranslation();
   const width = 760;
   const height = 220;
   const padding = { top: 18, right: 18, bottom: 34, left: 42 };
@@ -82,7 +93,7 @@ function TrendChart({ timeline }: { timeline: TimelineEntry[] }) {
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label="Sales trend"
+        aria-label={t("merchant.analyticsCharts.salesTrend")}
       >
         {[0, 0.5, 1].map((ratio) => {
           const y = padding.top + plotHeight * ratio;
@@ -139,12 +150,15 @@ function MarketplaceSalesChart({
   donut,
   areaTotal,
 }: Pick<AnalyticsChartsProps, "donut" | "areaTotal">) {
+  const { t } = useTranslation();
   return (
     <div className="analyticsPanel analyticsPanel--mix">
       <div className="analyticsPanelHeading">
         <div>
-          <span className="analyticsKicker">Marketplace mix</span>
-          <h3>Sales by marketplace area</h3>
+          <span className="analyticsKicker">
+            {t("merchant.analyticsCharts.marketplaceMix")}
+          </span>
+          <h3>{t("merchant.analyticsCharts.salesByMarketplaceArea")}</h3>
         </div>
       </div>
       {donut.length ? (
@@ -180,7 +194,7 @@ function MarketplaceSalesChart({
             </svg>
             <div>
               <strong>{money(areaTotal)}</strong>
-              <span>Total</span>
+              <span>{t("merchant.analyticsCharts.total")}</span>
             </div>
           </div>
           <div className="analyticsLegend">
@@ -201,7 +215,7 @@ function MarketplaceSalesChart({
         </div>
       ) : (
         <p className="analyticsEmpty">
-          Marketplace-area sales will appear here after your first order.
+          {t("merchant.analyticsCharts.marketplaceAreaSalesWillAppear")}
         </p>
       )}
     </div>
@@ -209,14 +223,19 @@ function MarketplaceSalesChart({
 }
 
 function AreaLeaderboard({ donut }: { donut: AnalyticsAreaShare[] }) {
+  const { t } = useTranslation();
   return (
     <div className="analyticsPanel analyticsPanel--bars">
       <div className="analyticsPanelHeading">
         <div>
-          <span className="analyticsKicker">Ranked performance</span>
-          <h3>Marketplace-area leaderboard</h3>
+          <span className="analyticsKicker">
+            {t("merchant.analyticsCharts.rankedPerformance")}
+          </span>
+          <h3>{t("merchant.analyticsCharts.marketplaceAreaLeaderboard")}</h3>
         </div>
-        <span className="analyticsPeriod">Sales share</span>
+        <span className="analyticsPeriod">
+          {t("merchant.analyticsCharts.salesShare")}
+        </span>
       </div>
       {donut.length ? (
         donut.map((area) => (
@@ -240,12 +259,15 @@ function AreaLeaderboard({ donut }: { donut: AnalyticsAreaShare[] }) {
               </svg>
             </div>
             <div className="analyticsBarMeta">
-              {Math.round(area.units)} units · {area.orders} orders
+              {Math.round(area.units)} {t("merchant.analyticsCharts.units")}{" "}
+              {area.orders} orders
             </div>
           </div>
         ))
       ) : (
-        <p className="analyticsEmpty">No marketplace-area sales to rank yet.</p>
+        <p className="analyticsEmpty">
+          {t("merchant.analyticsCharts.noMarketplaceAreaSalesTo")}
+        </p>
       )}
     </div>
   );
@@ -258,6 +280,7 @@ export default function AnalyticsCharts({
   storeStartedAt,
   children,
 }: AnalyticsChartsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <StoreTimeline startedAt={storeStartedAt} />
@@ -266,8 +289,10 @@ export default function AnalyticsCharts({
         <div className="analyticsPanel analyticsPanel--trend">
           <div className="analyticsPanelHeading">
             <div>
-              <span className="analyticsKicker">Daily pulse</span>
-              <h3>Sales over time</h3>
+              <span className="analyticsKicker">
+                {t("merchant.analyticsCharts.dailyPulse")}
+              </span>
+              <h3>{t("merchant.analyticsCharts.salesOverTime")}</h3>
             </div>
             <span className="analyticsPeriod">
               {data.range.from} to {data.range.to}

@@ -1,4 +1,5 @@
 import CloudOffOutlinedIcon from "@mui/icons-material/CloudOffOutlined";
+import { useTranslation } from "../../i18n";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ReplayIcon from "@mui/icons-material/Replay";
 import StarIcon from "@mui/icons-material/Star";
@@ -38,6 +39,7 @@ export default function ProductReviewList(props: Props) {
     onEdit,
     onConfirmDelete,
   } = props;
+  const { t } = useTranslation();
 
   return (
     <div className="productReviewList" aria-live="polite">
@@ -45,7 +47,7 @@ export default function ProductReviewList(props: Props) {
         <div
           className="productReviewSkeletons"
           role="status"
-          aria-label="Loading reviews"
+          aria-label={t("reviews.loadingLabel")}
         >
           {[1, 2].map((item) => (
             <div
@@ -72,12 +74,12 @@ export default function ProductReviewList(props: Props) {
             <CloudOffOutlinedIcon />
           </span>
           <div>
-            <strong>Reviews unavailable</strong>
-            <span>We couldn’t reach the reviews right now.</span>
+            <strong>{t("reviews.unavailable")}</strong>
+            <span>{t("reviews.unreachable")}</span>
           </div>
           <button
             type="button"
-            aria-label="Try loading reviews again"
+            aria-label={t("reviews.tryAgain")}
             onClick={onReload}
           >
             <ReplayIcon />
@@ -89,8 +91,8 @@ export default function ProductReviewList(props: Props) {
             <RateReviewOutlinedIcon />
             <StarIcon />
           </span>
-          <strong>No reviews yet</strong>
-          <span>Be the first to share your experience.</span>
+          <strong>{t("reviews.none")}</strong>
+          <span>{t("reviews.beFirst")}</span>
         </div>
       ) : (
         reviewList.reviews.map((review) => (

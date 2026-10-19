@@ -1,4 +1,5 @@
 import type { MutableRefObject } from "react";
+import i18n from "../i18n";
 import type { Dispatch, UnknownAction } from "redux";
 import { http } from "../api/httpClient";
 import {
@@ -88,7 +89,7 @@ async function prepareEvmAttempt(
       attempt = null;
     } else if (attempt.fingerprint !== fingerprint) {
       options.setError(
-        "Your previous payment is still in progress. Keep its original cart, chain and wallet to finish it; do not start a new payment.",
+        i18n.t("ui.useEvmPaymentAction.yourPreviousPaymentIsStill"),
       );
       return null;
     }
@@ -129,7 +130,7 @@ async function prepareEvmAttempt(
     ) {
       options.dispatch(repriceCart(quoted));
       options.setError(
-        "Prices changed. Review the updated total before continuing.",
+        i18n.t("ui.useEvmPaymentAction.pricesChangedReviewTheUpdated"),
       );
       input.onQuoteChanged?.();
       return null;
@@ -148,9 +149,11 @@ async function settleEvmTransfers(
     intent.chain !== input.paymentChain ||
     intent.payer.toLowerCase() !== input.walletAddress!.toLowerCase()
   ) {
-    throw new Error("This payment belongs to a different wallet or chain.");
+    throw new Error(i18n.t("ui.useEvmPaymentAction.thisPaymentBelongsToA"));
   }
-  options.setStage("Checking your wallet for unconfirmed payments");
+  options.setStage(
+    i18n.t("ui.useEvmPaymentAction.checkingYourWalletForUnconfirmed"),
+  );
   await waitUntilWalletIdle(input.walletAddress!);
   const progress = await getEvmCheckoutStatus(intent, attempt.signature);
   if (progress.status === "completed" || progress.status === "confirming") {
@@ -172,9 +175,7 @@ async function settleEvmTransfers(
     );
   }
   if (Date.parse(intent.expiresAt) <= Date.now())
-    throw new Error(
-      "This quote has expired. Wait for confirmed expiry before paying again.",
-    );
+    throw new Error(i18n.t("ui.useEvmPaymentAction.thisQuoteHasExpiredWait"));
   const unpaid = intent.transfers
     .map((_, index) => index)
     .filter((index) => !progress.legs?.[index]?.paid);
@@ -206,7 +207,9 @@ async function settleEvmTransfers(
       const code = (error as { code?: number | string })?.code;
       const nothingSent = (error as { notSent?: boolean })?.notSent === true;
       if (!nothingSent && code !== 4001 && code !== "ACTION_REJECTED") {
-        options.setStage("Checking whether your payment went through");
+        options.setStage(
+          i18n.t("ui.useEvmPaymentAction.checkingWhetherYourPaymentWent"),
+        );
         for (let count = 0; count < 5; count++) {
           await new Promise((resolve) => setTimeout(resolve, 2000));
           if (
@@ -219,14 +222,16 @@ async function settleEvmTransfers(
       throw error;
     }
   }
-  options.setStage("Checking payment and settlement");
+  options.setStage(
+    i18n.t("ui.useEvmPaymentAction.checkingPaymentAndSettlement"),
+  );
   for (let count = 0; count < 6; count++) {
     const state = await options.recover(attempt);
     if (state !== "pending") return;
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   options.setError(
-    "Payment is still being confirmed. We will recheck it automatically; do not pay again.",
+    i18n.t("ui.useEvmPaymentAction.paymentIsStillBeingConfirmed"),
   );
 }
 
@@ -238,13 +243,15 @@ export default function useEvmPaymentAction(options: Options) {
       return;
     }
     if (!input.walletAddress) {
-      options.setError("Connect an EVM wallet before continuing.");
+      options.setError(
+        i18n.t("ui.useEvmPaymentAction.connectAnEvmWalletBefore"),
+      );
       return;
     }
     try {
       if (readCinemaCheckoutAttempt()) {
         options.setError(
-          "Resolve the previous Solana cinema checkout before starting a payment on another chain.",
+          i18n.t("ui.useEvmPaymentAction.resolveThePreviousSolanaCinema"),
         );
         return;
       }
@@ -254,7 +261,7 @@ export default function useEvmPaymentAction(options: Options) {
     }
     if (readPendingPayment("checkout") || readPendingPayment("checkout-scan")) {
       options.setError(
-        "Resolve the previous Solana payment before starting a payment on another chain.",
+        i18n.t("ui.useEvmPaymentAction.resolveThePreviousSolanaPayment"),
       );
       return;
     }

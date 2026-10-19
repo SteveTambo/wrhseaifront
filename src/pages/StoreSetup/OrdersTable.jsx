@@ -75,7 +75,7 @@ function OrderRow(props) {
         )}
       </td>
       <td className="storeSetupTitleCol" data-label="Customer">
-        <div>{order.customerName || "—"}</div>
+        <div>{order.customerName || "Not provided"}</div>
         {order.customerEmail && (
           <div className="storeSetupOrderMeta">{order.customerEmail}</div>
         )}
@@ -85,7 +85,9 @@ function OrderRow(props) {
         )}
       </td>
       <td className="storeSetupPriceCol" data-label="Total">
-        {order.totalAmount != null ? `$${formatUsdc(order.totalAmount)}` : "—"}
+        {order.totalAmount != null
+          ? `$${formatUsdc(order.totalAmount)}`
+          : "N/A"}
       </td>
       <td className="storeSetupTypeCol" data-label="">
         <span

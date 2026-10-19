@@ -8,11 +8,11 @@
 export function formatUsdc(value) {
   // Check before Number(): null, "" and whitespace all become 0, which would
   // show an unpriced product as free.
-  if (value === null || value === undefined) return "—";
-  if (typeof value === "string" && value.trim() === "") return "—";
+  if (value === null || value === undefined) return "N/A";
+  if (typeof value === "string" && value.trim() === "") return "N/A";
 
   const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "N/A";
 
   const fixed = n.toFixed(2);
   return fixed.endsWith(".00") ? fixed.slice(0, -3) : fixed;
@@ -23,7 +23,7 @@ export function formatUsdc(value) {
  * @returns {string}
  */
 export function formatHbx(value) {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "N/A";
   const n = Number(value);
-  return Number.isFinite(n) ? n.toFixed(6) : "—";
+  return Number.isFinite(n) ? n.toFixed(6) : "N/A";
 }

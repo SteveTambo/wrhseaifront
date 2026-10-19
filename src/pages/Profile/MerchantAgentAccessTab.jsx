@@ -120,8 +120,8 @@ function AgentKeyForm({ access }) {
       ))}
       {!isPro && (
         <Typography variant="caption" className="merchantAgentProHint">
-          More permissions, including orders, buyer messages and category
-          management, unlock with Pro under Subscriptions.
+          Live listing edits, category management, archive tools, store profile
+          edits and buyer messaging unlock with Pro under Subscriptions.
         </Typography>
       )}
       <Button

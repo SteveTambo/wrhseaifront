@@ -4,19 +4,19 @@ const CAPABILITIES = [
   {
     number: "01",
     title: "Read your store data",
-    body: "With Read store data, an agent can look up your store's areas, categories, listings, drafts and profile, and browse approved public WRHSE storefronts, their profiles, categories and active products using list_public_stores, get_public_storefront and list_public_products. Public browsing excludes private stores, drafts, archived listings and owner account emails. It carries no buyer information: that sits behind its own permissions, and private merchant records stay limited to the store attached to that key.",
+    body: "With Read store data, an agent can look up your store's areas, categories, listings, drafts and profile, and browse approved public WRHSE storefronts, their profiles, categories and active products using list_public_stores, get_public_storefront and list_public_products. Public browsing excludes private stores, drafts, archived listings and owner account emails. Orders and tickets are available on both plans through a separate per-key permission; that permission includes buyer and fulfillment details but never exposes collection or ticket secrets.",
     tag: "catalog:read",
   },
   {
     number: "02",
     title: "Prepare and publish drafts",
-    body: "Free agents can create and update private product drafts, then publish validated drafts when you grant the separate Publish drafts permission. Store and public marketplace reads never include buyer information.",
+    body: "Free agents can create and update private product drafts, then publish validated drafts when you grant the separate Publish drafts permission. Store and public marketplace reads never include buyer information; order and ticket reads use their own permission.",
     tag: "catalog:draft · catalog:publish",
   },
   {
     number: "03",
     title: "Publish products directly with Pro",
-    body: "Pro adds immediate product publishing, edits to live products, and archiving or restoring listings. Merchants can renew Pro with USDC every 30 days; access expires back to Free if it is not renewed.",
+    body: "Pro adds immediate product publishing, edits to live products, category management, store profile updates, buyer messaging, and tools to archive or restore delivered orders and redeemed tickets. Merchants can renew Pro with USDC every 30 days; access expires back to Free if it is not renewed.",
     tag: "catalog:direct_publish · catalog:write",
   },
   {

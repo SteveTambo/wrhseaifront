@@ -9,6 +9,7 @@ export type MerchantAgentScope =
   | "catalog:manage"
   | "store:write"
   | "orders:read"
+  | "orders:manage"
   | "messages:read"
   | "messages:write";
 

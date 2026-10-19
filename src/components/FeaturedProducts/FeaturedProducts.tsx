@@ -13,6 +13,7 @@ import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { Link } from "react-router-dom";
+import { useTranslation } from "../../i18n";
 
 // How many placeholders stand in for an empty row. Enough to fill the
 // scroller at desktop width so the row doesn't look truncated.
@@ -120,6 +121,7 @@ const FeaturedProducts = ({
   browseHref,
   browseLabel,
 }: FeaturedProductsProps) => {
+  const { t } = useTranslation();
   // The row only shows what this buyer's country can be sold to, as the area
   // and store pages do; hold the request until the country is known.
   const [buyerCountry, setBuyerCountry] = useState(() =>
@@ -235,7 +237,7 @@ const FeaturedProducts = ({
           <div className="carouselNav">
             <button
               type="button"
-              aria-label={`Scroll ${title} left`}
+              aria-label={t("catalog.scrollProductsLeft", { title })}
               onClick={() => scrollBy(-1)}
               disabled={atStart}
             >
@@ -243,7 +245,7 @@ const FeaturedProducts = ({
             </button>
             <button
               type="button"
-              aria-label={`Scroll ${title} right`}
+              aria-label={t("catalog.scrollProductsRight", { title })}
               onClick={() => scrollBy(1)}
               disabled={atEnd}
             >
@@ -254,9 +256,9 @@ const FeaturedProducts = ({
       </div>
 
       {error ? (
-        <ErrorState compact message="Please try again in a moment.">
+        <ErrorState compact message={t("catalog.pleaseTryAgain")}>
           <button type="button" onClick={() => productsQuery.refetch()}>
-            Try again
+            {t("catalog.tryAgain")}
           </button>
         </ErrorState>
       ) : (

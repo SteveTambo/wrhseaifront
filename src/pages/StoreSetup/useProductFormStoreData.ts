@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { fetchMyCategories, fetchMySubCategories } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import type {
@@ -37,7 +39,8 @@ export default function useProductFormStoreData({
       })
       .catch((error) =>
         setError(
-          error?.response?.data?.message || "Could not load categories.",
+          error?.response?.data?.message ||
+            i18n.t("merchant.useProductFormStoreData.couldNotLoadCategories"),
         ),
       );
   }, [tenantSlug, setError]);

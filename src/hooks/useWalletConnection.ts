@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import i18n from "../i18n";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { clearWalletAddress, selectWalletAddress } from "../redux/walletSlice";
 import type { RootState } from "../redux/store";
@@ -57,7 +58,10 @@ export default function useWalletConnection() {
           return false;
         }
         if (!walletConfig?.downloadUrl) {
-          showToast("That wallet isn't available on this device", "error");
+          showToast(
+            i18n.t("ui.useWalletConnection.thatWalletIsnTAvailable"),
+            "error",
+          );
           return false;
         }
         openExternal(walletConfig.downloadUrl);
@@ -86,10 +90,10 @@ export default function useWalletConnection() {
           /operation is insecure/i.test(message || "");
         showToast(
           securityError
-            ? "Your browser blocked secure wallet access. Open WRHSE over HTTPS in the wallet's browser and allow site data, then try again."
+            ? i18n.t("ui.useWalletConnection.yourBrowserBlockedSecureWallet")
             : message?.includes("wallet app")
               ? message
-              : "Couldn't connect to that wallet. Please try again.",
+              : i18n.t("ui.useWalletConnection.couldnTConnectToThat"),
           "error",
         );
         return false;

@@ -1,4 +1,6 @@
 import type { ProductDraft } from "./useProductDraft";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { ToggleProductId } from "./ProductFormFields.types";
 
 const PAYMENT_METHODS = [
@@ -13,6 +15,7 @@ export default function ProductPaymentMethodsField({
   form: ProductDraft;
   toggleId: ToggleProductId;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="item checkboxGroup acceptedPaymentMethods"
@@ -20,7 +23,8 @@ export default function ProductPaymentMethodsField({
       aria-labelledby="acceptedPaymentMethodsLabel"
     >
       <span className="groupLabel" id="acceptedPaymentMethodsLabel">
-        Accepted payment currencies <span className="required">*</span>
+        {t("merchant.productPaymentMethodsField.acceptedPaymentCurrencies")}{" "}
+        <span className="required">*</span>
       </span>
       <div className="checkboxList">
         {PAYMENT_METHODS.map((method) => (
@@ -45,7 +49,7 @@ export default function ProductPaymentMethodsField({
         ))}
       </div>
       <span className="fieldHint">
-        HBX appears at checkout only when this listing accepts it.
+        {t("merchant.productPaymentMethodsField.hbxAppearsAtCheckoutOnly")}
       </span>
     </div>
   );

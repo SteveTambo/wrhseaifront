@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { useOutletContext } from "react-router-dom";
 import { fetchMyCategories, fetchMySubCategories } from "../../api/storeApi";
 import type {
@@ -133,7 +135,7 @@ const CategoriesManager = ({
       (err: unknown) =>
         setError(
           asApiError(err).response?.data?.message ||
-            "Could not load categories.",
+            i18n.t("merchant.categoriesManager.couldNotLoadCategories"),
         ),
     );
   }, [tenantSlug]);

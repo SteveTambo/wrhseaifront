@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import Reveal from "../WhatIsWrhse/Reveal";
 import { DASHBOARD_POINTS } from "./IvanaContent";
@@ -6,20 +8,20 @@ import { DASHBOARD_POINTS } from "./IvanaContent";
 const IVANA_DASHBOARD_URL = "https://ivanabeta.habixgroup.top";
 
 export default function IvanaDashboardCta() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="wiwSection wiwSection--solana">
         <div className="wiwSectionHead">
-          <Reveal className="wiwKicker">The IVANA dashboard</Reveal>
+          <Reveal className="wiwKicker">
+            {t("pagesText.ivanaDashboardCta.theIvanaDashboard")}
+          </Reveal>
           <Reveal as="h2" className="wiwTitle" delay={80}>
-            Your payments, <span>and only yours.</span>
+            {t("pagesText.ivanaDashboardCta.yourPayments")}{" "}
+            <span>{t("pagesText.ivanaDashboardCta.andOnlyYours")}</span>
           </Reveal>
           <Reveal className="wiwLead" delay={160}>
-            <p>
-              Signing in to the dashboard pins every page to your tenant on the
-              server, so a leaked dashboard key can only ever read your own
-              account.
-            </p>
+            <p>{t("pagesText.ivanaDashboardCta.signingInToTheDashboard")}</p>
           </Reveal>
         </div>
         <div className="wiwFeatureGrid">
@@ -33,7 +35,8 @@ export default function IvanaDashboardCta() {
       </section>
       <section className="wiwSection wiwCta">
         <Reveal as="h2" className="wiwTitle wiwTitle--cta">
-          Connect your store&apos;s <span>payments.</span>
+          {t("pagesText.ivanaDashboardCta.connectYourStoreS")}{" "}
+          <span>payments.</span>
         </Reveal>
         <Reveal className="wiwCtaActions" delay={120}>
           <a
@@ -42,10 +45,10 @@ export default function IvanaDashboardCta() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Get your API key
+            {t("pagesText.ivanaDashboardCta.getYourApiKey")}
           </a>
           <Link to="/account/payments" className="wiwBtn wiwBtn--ghost">
-            Payments setup on WRHSE
+            {t("pagesText.ivanaDashboardCta.paymentsSetupOnWrhse")}
           </Link>
         </Reveal>
       </section>

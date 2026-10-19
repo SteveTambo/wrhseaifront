@@ -1,4 +1,5 @@
 import type { EvmIntent } from "../api/multichainApi";
+import i18n from "../i18n";
 
 export type EvmAttempt = {
   key: string;
@@ -41,7 +42,7 @@ export function readEvmAttempt(): EvmAttempt | null {
       (attempt.request.paymentChain !== undefined &&
         typeof attempt.request.paymentChain !== "string")
     )
-      throw new Error("Invalid saved payment");
+      throw new Error(i18n.t("ui.evmPending.invalidSavedPayment"));
     return attempt;
   } catch {
     // Inaccessible or damaged storage must not permit a fresh charge.
@@ -56,9 +57,7 @@ export function readEvmAttempt(): EvmAttempt | null {
 export function saveEvmAttempt(attempt: EvmAttempt) {
   localStorage.setItem(KEY, JSON.stringify(attempt));
   if (localStorage.getItem(KEY) !== JSON.stringify(attempt))
-    throw new Error(
-      "Browser storage is required to recover a payment after interruption.",
-    );
+    throw new Error(i18n.t("ui.evmPending.browserStorageIsRequiredTo"));
 }
 export function clearEvmAttempt() {
   sessionStorage.removeItem(KEY);

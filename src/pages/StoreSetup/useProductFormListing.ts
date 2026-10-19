@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { useParams } from "react-router-dom";
 import { fetchMyProducts } from "../../api/storeApi";
 import { screeningInput } from "../../lib/cinema";
@@ -69,10 +71,15 @@ export default function useProductFormListing({
         const product = products.find(
           (candidate) => String(candidate.id) === String(id),
         );
-        if (!product) throw new Error("Product not found.");
+        if (!product)
+          throw new Error(
+            i18n.t("merchant.useProductFormListing.productNotFound"),
+          );
         if (cancelled) return;
         if (product.tenantSlug !== tenantSlug) {
-          throw new Error("You can only edit your own products.");
+          throw new Error(
+            i18n.t("merchant.useProductFormListing.youCanOnlyEditYour"),
+          );
         }
         const typedProduct = product as MerchantProduct;
         dispatchForm({

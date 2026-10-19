@@ -1,4 +1,7 @@
+import { Trans } from "react-i18next";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -20,6 +23,7 @@ import type {
 type PaymentResult = SavedTenantPaymentConfig | TenantPaymentConfig | null;
 
 export function AccountPaymentsIntro() {
+  const { t } = useTranslation();
   return (
     <>
       <div className="paymentsHeader">
@@ -28,12 +32,10 @@ export function AccountPaymentsIntro() {
         </span>
         <div>
           <Typography variant="h5" className="paymentsHeaderTitle">
-            Connect your store&apos;s payments
+            {t("payments.heading")}
           </Typography>
           <Typography variant="body2" className="paymentsHeaderSubtitle">
-            Paste the IVANA API key you already use for your product catalog.
-            This registers it so your storefront can create payment intents
-            under your own account.
+            {t("payments.subtitle")}
           </Typography>
         </div>
       </div>
@@ -43,20 +45,23 @@ export function AccountPaymentsIntro() {
         </div>
         <div>
           <Typography variant="subtitle2" className="paymentsInfoCardTitle">
-            Don&apos;t have a tenant API key yet?
+            {t("payments.noKeyTitle")}
           </Typography>
           <Typography variant="body2" className="paymentsInfoCardBody">
-            Register your store at{" "}
-            <a
-              href="https://ivanabeta.habixgroup.top"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ivanabeta.habixgroup.top
-            </a>{" "}
-            to get one. Before saving it here, make sure you&apos;ve also
-            configured your treasury wallet in the IVANA wallet config section.
-            Payments can&apos;t settle without one.
+            <Trans
+              i18nKey="payments.noKeyBody"
+              components={{
+                ivana: (
+                  // Trans fills the anchor with the translated address.
+                  // eslint-disable-next-line jsx-a11y/anchor-has-content
+                  <a
+                    href="https://ivanabeta.habixgroup.top"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                ),
+              }}
+            />
           </Typography>
         </div>
       </Box>
@@ -65,6 +70,7 @@ export function AccountPaymentsIntro() {
 }
 
 function SavedConnection({ result }: { result: Exclude<PaymentResult, null> }) {
+  const { t } = useTranslation();
   return (
     <div className="paymentsResult">
       <span className="paymentsResultIcon">
@@ -72,26 +78,26 @@ function SavedConnection({ result }: { result: Exclude<PaymentResult, null> }) {
       </span>
       <div className="paymentsResultBody">
         <div className="paymentsResultHeading">
-          <strong>IVANA tenant key saved</strong>
+          <strong>{t("payments.savedTitle")}</strong>
           <span className="paymentsResultBadge">
             <CheckCircleOutlinedIcon />
-            Connected
+            {t("payments.connected")}
           </span>
         </div>
         <dl className="paymentsResultDetails">
           <div>
-            <dt>Tenant</dt>
+            <dt>{t("payments.tenant")}</dt>
             <dd>{result.tenantSlug}</dd>
           </div>
           {result.keyPreview && (
             <div>
-              <dt>Key on file</dt>
+              <dt>{t("payments.keyOnFile")}</dt>
               <dd className="paymentsResultKey">{result.keyPreview}</dd>
             </div>
           )}
           {result.updatedAt && (
             <div>
-              <dt>Last updated</dt>
+              <dt>{t("payments.lastUpdated")}</dt>
               <dd>{new Date(result.updatedAt).toLocaleString()}</dd>
             </div>
           )}
@@ -108,6 +114,7 @@ function PaymentReadiness({
   result: Exclude<PaymentResult, null>;
   onRefresh: () => void;
 }) {
+  const { t } = useTranslation();
   if (result.paymentSetup?.status === "ready") {
     return (
       <section className="paymentsReadyCard" aria-live="polite">
@@ -116,18 +123,15 @@ function PaymentReadiness({
             <CheckCircleOutlinedIcon />
           </span>
           <div className="paymentsReadyMessage">
-            <strong>Payments are ready</strong>
-            <p>
-              IVANA confirms your tenant configuration and treasury wallet are
-              ready for payments.
-            </p>
+            <strong>{t("payments.ready")}</strong>
+            <p>{t("payments.readyBody")}</p>
             <Button
               component={Link}
               to="/account/store/profile"
               size="small"
               className="paymentsReadyLink"
             >
-              Continue to store setup
+              {t("payments.continueSetup")}
             </Button>
           </div>
         </div>
@@ -142,13 +146,13 @@ function PaymentReadiness({
           <circle cx="320" cy="24" r="8" />
           <path className="paymentsFlowCheck" d="m316 24 3 3 6-7" />
           <text x="40" y="59">
-            YOUR STORE
+            {t("payments.yourStore")}
           </text>
           <text x="180" y="59">
-            IVANA
+            {t("payments.ivana")}
           </text>
           <text x="320" y="59">
-            TREASURY
+            {t("payments.treasury")}
           </text>
         </svg>
       </section>
@@ -157,9 +161,7 @@ function PaymentReadiness({
   if (result.paymentSetup?.status === "incomplete") {
     return (
       <Alert severity="warning" className="paymentsAlert">
-        Your key is saved, but IVANA needs a valid treasury wallet before
-        checkout can work. Finish setup in the IVANA Wallets &amp; Mints
-        dashboard, then refresh this status.
+        {t("payments.incomplete")}
         <Button
           component="a"
           href="https://ivanabeta.habixgroup.top"
@@ -167,10 +169,10 @@ function PaymentReadiness({
           rel="noopener noreferrer"
           size="small"
         >
-          Open IVANA
+          {t("payments.openIvana")}
         </Button>
         <Button onClick={onRefresh} size="small">
-          Refresh status
+          {t("payments.refresh")}
         </Button>
       </Alert>
     );
@@ -178,8 +180,7 @@ function PaymentReadiness({
   if (result.paymentSetup?.status === "invalid_key") {
     return (
       <Alert severity="error" className="paymentsAlert">
-        IVANA no longer accepts this saved key. Rotate or issue a new key in
-        IVANA, then save it here again.
+        {t("payments.invalidKey")}
         <Button
           component="a"
           href="https://ivanabeta.habixgroup.top"
@@ -187,16 +188,16 @@ function PaymentReadiness({
           rel="noopener noreferrer"
           size="small"
         >
-          Open IVANA
+          {t("payments.openIvana")}
         </Button>
       </Alert>
     );
   }
   return (
     <Alert severity="info" className="paymentsAlert">
-      The key is saved, but WRHSE could not confirm wallet readiness.
+      {t("payments.unconfirmed")}
       <Button onClick={onRefresh} size="small">
-        Check again
+        {t("payments.checkAgain")}
       </Button>
     </Alert>
   );
@@ -213,6 +214,7 @@ export function AccountPaymentsStatus({
   result: PaymentResult;
   onRefresh: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {loadingConfig && (
@@ -222,7 +224,7 @@ export function AccountPaymentsStatus({
           </div>
           <span className="paymentsLoadingText">
             <span className="paymentsLoadingPulse" aria-hidden="true" />
-            Checking your saved payments connection…
+            {t("payments.checking")}
           </span>
           {!result && (
             <div className="paymentsSkeleton" aria-hidden="true">
@@ -239,7 +241,7 @@ export function AccountPaymentsStatus({
         <Alert severity="warning" className="paymentsAlert">
           {configError}{" "}
           <Button onClick={onRefresh} size="small">
-            Try again
+            {t("payments.tryAgain")}
           </Button>
         </Alert>
       )}
@@ -293,10 +295,11 @@ export function TenantPaymentKeyForm({
   saving: boolean;
   onSave: (event: FormEvent) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <form onSubmit={onSave} className="paymentsForm" noValidate>
       <label className="paymentsFieldLabel" htmlFor="tenantApiKey">
-        {result ? "Rotate to a new key" : "Tenant API key"}
+        {result ? t("payments.rotate") : t("payments.keyLabel")}
       </label>
       <div className="paymentsFieldRow">
         <input
@@ -305,7 +308,7 @@ export function TenantPaymentKeyForm({
           type={showKey ? "text" : "password"}
           value={tenantApiKey}
           onChange={(event) => setTenantApiKey(event.target.value)}
-          placeholder="Paste your tenant API key"
+          placeholder={t("payments.keyPlaceholder")}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
@@ -316,7 +319,7 @@ export function TenantPaymentKeyForm({
           type="button"
           className="paymentsFieldToggle"
           onClick={() => setShowKey((visible) => !visible)}
-          aria-label={showKey ? "Hide key" : "Show key"}
+          aria-label={showKey ? t("payments.hideKey") : t("payments.showKey")}
           tabIndex={-1}
         >
           {showKey ? (
@@ -331,7 +334,11 @@ export function TenantPaymentKeyForm({
         className="paymentsSaveBtn"
         disabled={saving || !tenantApiKey.trim()}
       >
-        {saving ? <CircularProgress size={20} color="inherit" /> : "Save key"}
+        {saving ? (
+          <CircularProgress size={20} color="inherit" />
+        ) : (
+          t("payments.save")
+        )}
       </button>
     </form>
   );

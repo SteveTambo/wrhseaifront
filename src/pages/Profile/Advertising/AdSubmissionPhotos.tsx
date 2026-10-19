@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { useTranslation } from "../../../i18n";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import PhotoCropper from "./PhotoCropper";
 import type { AdvertisingConfig } from "../../../api/advertisingApi";
@@ -28,12 +29,13 @@ export default function AdSubmissionPhotos(props: Props) {
     onCropDone,
     onRemove,
   } = props;
+  const { t } = useTranslation();
   const full = photos.length >= maxPhotos;
 
   return (
     <section className="adPanel">
       <h3>
-        Photos ({photos.length}/{maxPhotos})
+        {t("ads.photosHeading", { count: photos.length, max: maxPhotos })}
       </h3>
       {cropFile ? (
         <PhotoCropper
@@ -49,10 +51,12 @@ export default function AdSubmissionPhotos(props: Props) {
             onClick={() => inputRef.current?.click()}
             disabled={full}
           >
-            <span>{full ? "Photo limit reached" : "Add a photo"}</span>
+            <span>{full ? t("ads.photoLimit") : t("ads.addPhoto")}</span>
             <small>
-              JPEG, PNG or WebP · you will crop it to {image.width} ×{" "}
-              {image.height}
+              {t("ads.photoFormats", {
+                width: image.width,
+                height: image.height,
+              })}
             </small>
           </button>
           <input
@@ -65,7 +69,7 @@ export default function AdSubmissionPhotos(props: Props) {
               event.target.value = "";
               onChoose(file);
             }}
-            aria-label="Choose a photo"
+            aria-label={t("ads.choosePhoto")}
           />
         </>
       )}
@@ -75,7 +79,10 @@ export default function AdSubmissionPhotos(props: Props) {
             <figure key={photo.url} className="adPhotoCard">
               <img
                 src={cloudinaryUrl(photo.preview || photo.url, 400)}
-                alt={`Selected ${index + 1} of ${photos.length}`}
+                alt={t("ads.selectedAlt", {
+                  index: index + 1,
+                  total: photos.length,
+                })}
               />
               <figcaption>
                 <button
@@ -83,7 +90,7 @@ export default function AdSubmissionPhotos(props: Props) {
                   className="adLink"
                   onClick={() => onRemove(index)}
                 >
-                  Remove
+                  {t("ads.remove")}
                 </button>
               </figcaption>
             </figure>

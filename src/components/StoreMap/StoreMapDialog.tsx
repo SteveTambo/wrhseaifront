@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import CloseIcon from "@mui/icons-material/Close";
@@ -28,6 +29,7 @@ export default function StoreMapDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const location = useLocation();
   const previousLocationKey = useRef(location.key);
   const { country, setCountry, countryChosenRef } = useStoreMapCountry();
@@ -77,9 +79,9 @@ export default function StoreMapDialog({
 
   const loading = storesQuery.isPending || cityPointsQuery.isPending;
   const error = storesQuery.isError
-    ? "Store locations could not be loaded. Please try again."
+    ? t("storeMap.storesLoadFailed")
     : cityPointsQuery.isError
-      ? "City positions could not be loaded. Your city directory is still available."
+      ? t("storeMap.positionsLoadFailed")
       : "";
   const cityPoints = useMemo(
     () => cityPointsQuery.data || [],
@@ -119,11 +121,15 @@ export default function StoreMapDialog({
         <div>
           <span className="storeMapEyebrow">
             <span className="storeMapStatusDot" aria-hidden="true" />
-            WRHSE MARKETPLACE
+            {t("storeMap.eyebrow")}
           </span>
-          <h2 id="store-map-title">Find stores around you</h2>
+          <h2 id="store-map-title">{t("storeMap.title")}</h2>
         </div>
-        <button type="button" aria-label="Close store map" onClick={onClose}>
+        <button
+          type="button"
+          aria-label={t("storeMap.close")}
+          onClick={onClose}
+        >
           <CloseIcon />
         </button>
       </div>

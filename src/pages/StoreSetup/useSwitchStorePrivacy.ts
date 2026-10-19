@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import { setMyStoreProfile } from "../../api/storeProfileApi";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
@@ -46,7 +48,9 @@ export default function useSwitchStorePrivacy({
         donationReason: myStore.donationReason || "",
       });
       if (saved?.isPublic !== false) {
-        throw new Error("The server did not save the store as private.");
+        throw new Error(
+          i18n.t("merchant.useSwitchStorePrivacy.theServerDidNotSave"),
+        );
       }
       setMyStore(saved);
       window.dispatchEvent(

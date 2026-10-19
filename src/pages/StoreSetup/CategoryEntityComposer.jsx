@@ -1,9 +1,12 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { AddCircleOutline as AddCircleOutlineIcon } from "@mui/icons-material";
 import { Button, CircularProgress, TextField } from "@mui/material";
 
 /** @param {{composerId: string, itemLabel: string, withImage?: boolean, title: string, setTitle: (value: string) => void, img: string, setImg: (value: string) => void, handleAdd: (event: React.FormEvent<HTMLFormElement>) => void, pickArea: boolean, chosenAreaId?: string | number | null, setNewAreaId: (value: string | number) => void, areaList: Array<{id:string | number,name:string}>, creating: boolean, areasReady?: boolean}} props */
 function CategoryEntityComposer(props) {
+  const { t } = useTranslation();
   const {
     composerId,
     itemLabel,
@@ -26,12 +29,16 @@ function CategoryEntityComposer(props) {
         <span className="storeEditorGraphic" aria-hidden="true">
           <AddCircleOutlineIcon />
         </span>
-        <span className="storeCategoryEyebrow">Build your collection</span>
-        <h3>Add a {itemLabel}</h3>
+        <span className="storeCategoryEyebrow">
+          {t("merchant.categoryEntityComposer.buildYourCollection")}
+        </span>
+        <h3>
+          {t("merchant.categoryEntityComposer.addA")} {itemLabel}
+        </h3>
         <p>
           {withImage
-            ? "A clear title and image help buyers explore your store."
-            : "Use a specific title to make browsing easier."}
+            ? t("merchant.categoryEntityComposer.aClearTitleAndImage")
+            : t("merchant.categoryEntityComposer.useASpecificTitleTo")}
         </p>
       </div>
       <form onSubmit={handleAdd} className="storeSetupInlineForm">
@@ -44,7 +51,7 @@ function CategoryEntityComposer(props) {
         {withImage && (
           <TextField
             size="small"
-            label="Image URL (optional)"
+            label={t("merchant.categoryEntityComposer.imageUrlOptional")}
             value={img}
             onChange={(e) => setImg(e.target.value)}
           />
@@ -54,7 +61,7 @@ function CategoryEntityComposer(props) {
             select
             size="small"
             id={`new-${itemLabel}-area`}
-            label="Area"
+            label={t("merchant.categoryEntityComposer.area")}
             className="storeSetupAreaSelect"
             SelectProps={{ native: true }}
             InputLabelProps={{ shrink: true }}
@@ -78,7 +85,11 @@ function CategoryEntityComposer(props) {
           variant="contained"
           disabled={creating || !title.trim() || (withImage && !areasReady)}
         >
-          {creating ? <CircularProgress size={20} color="inherit" /> : "Add"}
+          {creating ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : (
+            t("merchant.categoryEntityComposer.add")
+          )}
         </Button>
       </form>
     </div>

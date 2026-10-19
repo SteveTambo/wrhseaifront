@@ -1,4 +1,5 @@
 import CircularProgress from "@mui/material/CircularProgress";
+import { useTranslation } from "../../i18n";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ProductReviewStars from "./ProductReviewStars";
@@ -35,13 +36,14 @@ export default function ProductReviewCard(props: Props) {
     onEdit,
     onRequestDelete,
   } = props;
+  const { t } = useTranslation();
 
   return (
     <article className="productReviewCard" key={review.id}>
       <div className="productReviewCardTop">
         <ProductReviewStars value={review.rating} />
         <div className="productReviewAuthor">
-          <strong>@{review.user?.username || "Shopper"}</strong>
+          <strong>@{review.user?.username || t("reviews.anonymous")}</strong>
           <time dateTime={review.createdAt}>
             {formatDate(review.createdAt)}
           </time>
@@ -52,14 +54,14 @@ export default function ProductReviewCard(props: Props) {
         <div className="productReviewActions">
           {confirmDelete ? (
             <>
-              <span>Delete your review?</span>
+              <span>{t("reviews.deleteConfirm")}</span>
               <button
                 type="button"
                 className="productReviewKeepButton"
                 onClick={onCancelDelete}
                 disabled={deleting}
               >
-                Keep it
+                {t("reviews.keepIt")}
               </button>
               <button
                 type="button"
@@ -68,24 +70,27 @@ export default function ProductReviewCard(props: Props) {
                 disabled={deleting}
               >
                 {deleting ? (
-                  <CircularProgress size={15} aria-label="Deleting review" />
+                  <CircularProgress
+                    size={15}
+                    aria-label={t("reviews.deletingLabel")}
+                  />
                 ) : (
                   <DeleteOutlineIcon fontSize="small" />
                 )}
-                Confirm delete
+                {t("reviews.confirmDelete")}
               </button>
             </>
           ) : (
             <>
               <button type="button" onClick={onEdit}>
-                <EditOutlinedIcon fontSize="small" /> Edit
+                <EditOutlinedIcon fontSize="small" /> {t("reviews.edit")}
               </button>
               <button
                 type="button"
                 className="productReviewDeleteButton"
                 onClick={onRequestDelete}
               >
-                <DeleteOutlineIcon fontSize="small" /> Delete
+                <DeleteOutlineIcon fontSize="small" /> {t("reviews.delete")}
               </button>
             </>
           )}

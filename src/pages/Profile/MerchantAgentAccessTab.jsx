@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import {
   Alert,
   Box,
@@ -27,24 +29,25 @@ import "./MerchantAgentAccess.scss";
 
 /** @param {{ access: AgentAccess }} props */
 function NewAgentKeyAlert({ access }) {
+  const { t } = useTranslation();
   if (!access.newKey) return null;
   return (
     <Box
       className="merchantAgentNewKey"
       role="status"
-      aria-label="New agent key created"
+      aria-label={t("agentAccess.newKeyLabel")}
     >
       <div className="merchantAgentNewKeyHeader">
         <CheckCircleOutlineRounded aria-hidden="true" />
         <div>
           <Typography className="merchantAgentNewKeyEyebrow">
-            KEY CREATED
+            {t("agentAccess.keyCreated")}
           </Typography>
           <Typography className="merchantAgentNewKeyTitle">
-            Save your WRHSE key
+            {t("agentAccess.saveKey")}
           </Typography>
           <Typography className="merchantAgentNewKeyCopy">
-            Copy this key now. WRHSE will not show it again.
+            {t("agentAccess.saveKeyCopy")}
           </Typography>
         </div>
       </div>
@@ -57,7 +60,10 @@ function NewAgentKeyAlert({ access }) {
           fullWidth
           size="small"
           value={access.newKey}
-          inputProps={{ readOnly: true, "aria-label": "New WRHSE agent key" }}
+          inputProps={{
+            readOnly: true,
+            "aria-label": t("agentAccess.newKeyField"),
+          }}
         />
         <Button
           variant="contained"
@@ -65,7 +71,7 @@ function NewAgentKeyAlert({ access }) {
           startIcon={<ContentCopyRounded />}
           onClick={() => access.copy(access.newKey)}
         >
-          {access.copied ? "Copied" : "Copy key"}
+          {access.copied ? t("agentAccess.copied") : t("agentAccess.copyKey")}
         </Button>
       </Stack>
     </Box>
@@ -74,6 +80,7 @@ function NewAgentKeyAlert({ access }) {
 
 /** @param {{ access: AgentAccess }} props */
 function AgentKeyForm({ access }) {
+  const { t } = useTranslation();
   const isPro = access.subscription?.tier === "PRO";
   const visibleScopes = scopeOptions.filter(
     (scope) => isPro || isFreeAgentScope(scope.id),
@@ -86,7 +93,7 @@ function AgentKeyForm({ access }) {
     >
       <TextField
         fullWidth
-        label="Integration name"
+        label={t("agentAccess.integrationName")}
         className="merchantAgentName"
         value={access.name}
         onChange={(event) => access.setName(event.target.value)}
@@ -94,7 +101,7 @@ function AgentKeyForm({ access }) {
         required
       />
       <Typography variant="subtitle2" className="merchantAgentPermissionsTitle">
-        Permissions
+        {t("agentAccess.permissions")}
       </Typography>
       {visibleScopes.map((scope) => (
         <FormControlLabel
@@ -127,7 +134,7 @@ function AgentKeyForm({ access }) {
         {access.saving ? (
           <CircularProgress size={20} color="inherit" />
         ) : (
-          "Create agent key"
+          t("agentAccess.create")
         )}
       </Button>
     </Box>
@@ -136,6 +143,7 @@ function AgentKeyForm({ access }) {
 
 /** @param {{ access: AgentAccess, agentKey: AgentAccess["keys"][number] }} props */
 function AgentKeyCard({ access, agentKey }) {
+  const { t } = useTranslation();
   const active = !agentKey.revokedAt;
   const activeScopes =
     access.subscription?.tier === "PRO"
@@ -156,19 +164,23 @@ function AgentKeyCard({ access, agentKey }) {
             <Chip
               size="small"
               color={active ? "success" : "default"}
-              label={active ? "Active" : "Revoked"}
+              label={
+                active ? t("agentAccess.active") : t("agentAccess.revoked")
+              }
             />
           </Stack>
           <Typography variant="caption" color="text.secondary">
             {agentKey.keyPrefix}… ·{" "}
             {activeScopes.length
               ? activeScopes.join(", ")
-              : "No permissions active on this plan"}
+              : t("agentAccess.noPermissions")}
           </Typography>
           <Typography variant="caption" display="block" color="text.secondary">
             {agentKey.lastUsedAt
-              ? `Last used ${new Date(agentKey.lastUsedAt).toLocaleString()}`
-              : "Not used yet"}
+              ? t("agentAccess.lastUsed", {
+                  date: new Date(agentKey.lastUsedAt).toLocaleString(),
+                })
+              : t("agentAccess.notUsed")}
           </Typography>
         </Box>
         {!active && (
@@ -179,7 +191,7 @@ function AgentKeyCard({ access, agentKey }) {
             disabled={access.actionKey === agentKey.id}
             onClick={() => access.remove(agentKey)}
           >
-            Delete
+            {t("agentAccess.delete")}
           </Button>
         )}
         {active && (
@@ -190,7 +202,7 @@ function AgentKeyCard({ access, agentKey }) {
               disabled={access.actionKey === agentKey.id}
               onClick={() => access.rotate(agentKey)}
             >
-              Rotate
+              {t("agentAccess.rotate")}
             </Button>
             <Button
               size="small"
@@ -199,7 +211,7 @@ function AgentKeyCard({ access, agentKey }) {
               disabled={access.actionKey === agentKey.id}
               onClick={() => access.revoke(agentKey)}
             >
-              Revoke
+              {t("agentAccess.revoke")}
             </Button>
           </Stack>
         )}
@@ -210,17 +222,18 @@ function AgentKeyCard({ access, agentKey }) {
 
 /** @param {{ access: AgentAccess }} props */
 function AgentKeyList({ access }) {
+  const { t } = useTranslation();
   return (
     <>
       <Divider className="merchantAgentDivider" />
       <Typography variant="subtitle1" className="merchantAgentSectionTitle">
-        Your integrations
+        {t("agentAccess.yourIntegrations")}
       </Typography>
       {access.loading ? (
         <CircularProgress size={24} sx={{ mt: 2 }} />
       ) : access.keys.length === 0 ? (
         <Typography variant="body2" className="merchantAgentEmpty">
-          No AI integrations yet.
+          {t("agentAccess.noIntegrations")}
         </Typography>
       ) : (
         <Stack spacing={1.5} className="merchantAgentKeyList">
@@ -239,15 +252,15 @@ function AgentKeyList({ access }) {
 
 /** @param {{ access: AgentAccess }} props */
 function McpConnectionPanel({ access }) {
+  const { t } = useTranslation();
   return (
     <>
       <Divider className="merchantAgentDivider" />
       <Typography variant="subtitle1" className="merchantAgentSectionTitle">
-        MCP connection
+        {t("agentAccess.mcpHeading")}
       </Typography>
       <Typography variant="body2" className="merchantAgentConnectionCopy">
-        Use this server endpoint and the WRHSE agent key as a Bearer credential
-        in your MCP client.
+        {t("agentAccess.mcpCopy")}
       </Typography>
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -257,7 +270,7 @@ function McpConnectionPanel({ access }) {
         <TextField
           fullWidth
           size="small"
-          label="MCP endpoint"
+          label={t("agentAccess.mcpEndpoint")}
           value={access.endpoint}
           inputProps={{ readOnly: true }}
         />
@@ -266,7 +279,7 @@ function McpConnectionPanel({ access }) {
           startIcon={<ContentCopyRounded />}
           onClick={() => access.copy(access.endpoint)}
         >
-          Copy endpoint
+          {t("agentAccess.copyEndpoint")}
         </Button>
       </Stack>
     </>
@@ -274,6 +287,7 @@ function McpConnectionPanel({ access }) {
 }
 
 export default function MerchantAgentAccessTab() {
+  const { t } = useTranslation();
   const access = useMerchantAgentAccess();
   const isPro = access.subscription?.tier === "PRO";
   return (
@@ -283,17 +297,25 @@ export default function MerchantAgentAccessTab() {
     >
       <header className="merchantDocsHeader">
         <div>
-          <span className="merchantDocsEyebrow">MERCHANT WORKSPACE</span>
-          <h1 id="agent-access-title">AI agents</h1>
+          <span className="merchantDocsEyebrow">
+            {t("agentAccess.workspace")}
+          </span>
+          <h1 id="agent-access-title">{t("agentAccess.title")}</h1>
           <span
             className={`agentTierBadge ${isPro ? "agentTierBadge--pro" : ""}`}
-            aria-label={`Subscription tier: ${isPro ? "Pro" : "Free"}`}
+            aria-label={t("agentAccess.tierLabel", {
+              tier: isPro
+                ? t("agentAccess.tierPro")
+                : t("agentAccess.tierFree"),
+            })}
           >
-            {isPro ? "Pro" : "Free"} plan
+            {t("agentAccess.planBadge", {
+              tier: isPro
+                ? t("agentAccess.tierPro")
+                : t("agentAccess.tierFree"),
+            })}
           </span>
-          <p>
-            Connect your tools and manage your catalog with a trusted agent.
-          </p>
+          <p>{t("agentAccess.lead")}</p>
         </div>
         <div className="merchantDocsHeaderArt" aria-hidden="true">
           <span className="merchantDocsHeaderPlanet" />
@@ -307,15 +329,17 @@ export default function MerchantAgentAccessTab() {
           <span className="merchantDocsHeaderMark">W</span>
         </div>
       </header>
-      <section className="merchantAgentSetup" aria-label="Agent setup">
+      <section
+        className="merchantAgentSetup"
+        aria-label={t("agentAccess.setupLabel")}
+      >
         <div className="merchantAgentIntro">
           <div>
-            <span className="merchantDocsEyebrow">SECURE CONNECTION</span>
-            <h2>Create an integration</h2>
-            <p>
-              Create a key for an AI agent or integration. It is separate from
-              your IVANA payment key.
-            </p>
+            <span className="merchantDocsEyebrow">
+              {t("agentAccess.secure")}
+            </span>
+            <h2>{t("agentAccess.createIntegration")}</h2>
+            <p>{t("agentAccess.createIntro")}</p>
           </div>
           <span className="merchantAgentIntroMark" aria-hidden="true">
             ✳
@@ -325,8 +349,8 @@ export default function MerchantAgentAccessTab() {
           <span aria-hidden="true">i</span>
           <p>
             {isPro
-              ? "Product and event uploads start as private drafts. Grant “Publish drafts” to let an agent make them visible."
-              : "Product and event uploads start as private drafts."}
+              ? t("agentAccess.draftNotePro")
+              : t("agentAccess.draftNoteFree")}
           </p>
         </div>
         {access.error && (

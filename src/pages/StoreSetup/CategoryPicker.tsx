@@ -1,4 +1,6 @@
 import { useState, type ChangeEventHandler } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { groupByArea } from "../../lib/groupByArea";
 import type { MerchantCategory } from "../../api/storeCatalogSchemas";
 import type { StoreAreas } from "./ProductFormFields.types";
@@ -29,6 +31,7 @@ export default function CategoryPicker({
   selectedIds,
   onToggle,
 }: CategoryPickerProps) {
+  const { t } = useTranslation();
   const [activeKey, setActiveKey] = useState<string | number | undefined>();
   const groups = groupByArea(categories, areas)?.filter(
     (g) => g.items.length > 0,
@@ -62,7 +65,11 @@ export default function CategoryPicker({
 
   return (
     <>
-      <div className="areaToggle" role="group" aria-label="Area">
+      <div
+        className="areaToggle"
+        role="group"
+        aria-label={t("merchant.categoryPicker.area")}
+      >
         {groups.map((group) => {
           const ticked = tickedIn(group);
           const isActive = group.key === active.key;

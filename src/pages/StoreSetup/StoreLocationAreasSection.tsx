@@ -1,4 +1,6 @@
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import type { Dispatch } from "react";
 import {
@@ -60,30 +62,31 @@ function StoreLocationCard({
   supportedCountries,
   getCountryName,
 }: LocationProps) {
+  const { t } = useTranslation();
   return (
     <div className="storeProfileCard">
       <div className="storeProfileCardHeading">
         <span className="storeEditorGraphic" aria-hidden="true">
           <LocationOnOutlinedIcon />
         </span>
-        <span className="storeProfileEyebrow">01 / Location</span>
+        <span className="storeProfileEyebrow">
+          {t("merchant.storeLocationAreasSection.t01Location")}
+        </span>
         <h3 className="storeProfileSectionHeading">
-          Put your store on the map
+          {t("merchant.storeLocationAreasSection.putYourStoreOnThe")}
         </h3>
         <p className="storeProfileSectionDescription">
-          Choose the country, region, and city where your store is based. Buyers
-          see the region-matched city on the map. Existing locations without a
-          region remain available in the city directory.
+          {t("merchant.storeLocationAreasSection.chooseTheCountryRegionAnd")}
         </p>
       </div>
       <div className="storeProfileLocationGrid">
         <FormControl fullWidth margin="normal">
           <InputLabel id="store-location-country-label">
-            Location country
+            {t("merchant.storeLocationAreasSection.locationCountry")}
           </InputLabel>
           <Select
             labelId="store-location-country-label"
-            label="Location country"
+            label={t("merchant.storeLocationAreasSection.locationCountry")}
             value={form.locationCountry}
             onChange={(event) =>
               dispatchForm({
@@ -92,7 +95,9 @@ function StoreLocationCard({
               })
             }
           >
-            <MenuItem value="">No map location</MenuItem>
+            <MenuItem value="">
+              {t("merchant.storeLocationAreasSection.noMapLocation")}
+            </MenuItem>
             {supportedCountries.map((code) => (
               <MenuItem key={code} value={code}>
                 {getCountryName(code)}
@@ -102,11 +107,11 @@ function StoreLocationCard({
         </FormControl>
         <FormControl fullWidth margin="normal" disabled={!form.locationCountry}>
           <InputLabel id="store-location-region-label">
-            State or region
+            {t("merchant.storeLocationAreasSection.stateOrRegion")}
           </InputLabel>
           <Select
             labelId="store-location-region-label"
-            label="State or region"
+            label={t("merchant.storeLocationAreasSection.stateOrRegion")}
             value={form.locationRegion}
             onChange={(event) =>
               dispatchForm({
@@ -153,16 +158,17 @@ function StoreLocationCard({
           renderInput={(params) => (
             <TextField
               {...params}
-              label="City"
+              label={t("merchant.storeLocationAreasSection.city")}
               margin="normal"
-              helperText="Choose a region to narrow the city list, or select a city and we'll fill a unique region. Your exact address is never shown on the map."
+              helperText={t(
+                "merchant.storeLocationAreasSection.chooseARegionToNarrow",
+              )}
             />
           )}
         />
       </div>
       <div className="storeProfileNote">
-        Your map location shows your city only. Your exact address stays
-        private.
+        {t("merchant.storeLocationAreasSection.yourMapLocationShowsYour")}
       </div>
     </div>
   );
@@ -188,28 +194,39 @@ function StoreAreaSelectionCard({
   saving,
   dispatchForm,
 }: AreaSelectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="storeProfileCard">
       <div className="storeProfileCardHeading">
         <span className="storeEditorGraphic" aria-hidden="true">
           <ExploreOutlinedIcon />
         </span>
-        <span className="storeProfileEyebrow">02 / Marketplace areas</span>
-        <h3>Find your community</h3>
-        <p>Choose the marketplace areas where your store sells.</p>
+        <span className="storeProfileEyebrow">
+          {t("merchant.storeLocationAreasSection.t02MarketplaceAreas")}
+        </span>
+        <h3>{t("merchant.storeLocationAreasSection.findYourCommunity")}</h3>
+        <p>
+          {t(
+            "merchant.storeLocationAreasSection.chooseTheMarketplaceAreasWhere",
+          )}
+        </p>
       </div>
       <div className="storeProfileAreaSummary">
-        <span>Marketplace coverage</span>
+        <span>
+          {t("merchant.storeLocationAreasSection.marketplaceCoverage")}
+        </span>
         <strong>
           {form.areaSlugs.length}{" "}
           {form.areaSlugs.length === 1 ? "area" : "areas"} selected
         </strong>
       </div>
       <FormControl fullWidth margin="normal" className="storeSetupAreasField">
-        <InputLabel id="area-label">Areas</InputLabel>
+        <InputLabel id="area-label">
+          {t("merchant.storeLocationAreasSection.areas")}
+        </InputLabel>
         <Select
           labelId="area-label"
-          label="Areas"
+          label={t("merchant.storeLocationAreasSection.areas")}
           multiple
           MenuProps={{
             PaperProps: { className: "storeSetupAreaMenu" },
@@ -240,7 +257,7 @@ function StoreAreaSelectionCard({
                   ))
                 ) : (
                   <span className="storeSetupAreaPlaceholder">
-                    Choose areas
+                    {t("merchant.storeLocationAreasSection.chooseAreas")}
                   </span>
                 )}
               </span>
@@ -248,7 +265,9 @@ function StoreAreaSelectionCard({
           }}
         >
           <div className="storeSetupAreaMenuHeading">
-            <strong>Where do you sell?</strong>
+            <strong>
+              {t("merchant.storeLocationAreasSection.whereDoYouSell")}
+            </strong>
             <span>{form.areaSlugs.length} selected</span>
           </div>
           {areas.map((area) => (
@@ -267,13 +286,12 @@ function StoreAreaSelectionCard({
         </Select>
         <FormHelperText>
           {store
-            ? "Pick every area your store sells in."
-            : "Pick every area your store sells in. Saved along with the rest of this form below."}
+            ? t("merchant.storeLocationAreasSection.pickEveryAreaYourStore")
+            : t("merchant.storeLocationAreasSection.pickEveryAreaYourStore2")}
         </FormHelperText>
         {form.areaSlugs.includes("cinema") && (
           <FormHelperText>
-            Select Food as well to offer snacks and drinks. Tickets and
-            concessions use separate checkouts.
+            {t("merchant.storeLocationAreasSection.selectFoodAsWellTo")}
           </FormHelperText>
         )}
         {store && (
@@ -285,7 +303,10 @@ function StoreAreaSelectionCard({
             sx={{ mt: 1, alignSelf: "flex-start" }}
           >
             {savingAreas ? (
-              <CircularProgress size={20} aria-label="Saving areas" />
+              <CircularProgress
+                size={20}
+                aria-label={t("merchant.storeLocationAreasSection.savingAreas")}
+              />
             ) : (
               "Save areas"
             )}
@@ -303,6 +324,7 @@ function AreaRemovalDialog({
   warning: StoreLocationAreasSectionProps["areaRemovalWarning"];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   if (!warning) return null;
   return (
     <SharedDialog
@@ -315,22 +337,31 @@ function AreaRemovalDialog({
         <div className="reportModalTitle">
           <span className="reportModalIcon">!</span>
           <h3 id="area-removal-warning-title">
-            Archive products before removing this area
+            {t(
+              "merchant.storeLocationAreasSection.archiveProductsBeforeRemovingThis",
+            )}
           </h3>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("merchant.storeLocationAreasSection.close")}
+        >
           ×
         </button>
       </div>
       <p>
         {warning.productCount} product
-        {warning.productCount === 1 ? " is" : "s are"} filed under{" "}
-        {warning.areas.map((area) => area.name).join(", ")}. You must delete
-        those products first, then remove the area.
+        {warning.productCount === 1
+          ? t("merchant.storeLocationAreasSection.is")
+          : t("merchant.storeLocationAreasSection.sAre")}{" "}
+        {t("merchant.storeLocationAreasSection.filedUnder")}{" "}
+        {warning.areas.map((area) => area.name).join(", ")}
+        {t("merchant.storeLocationAreasSection.youMustDeleteThoseProducts")}
       </p>
       <div className="reportModalButtons">
         <button type="button" className="reportCancelBtn" onClick={onClose}>
-          Close
+          {t("merchant.storeLocationAreasSection.close")}
         </button>
       </div>
     </SharedDialog>

@@ -1,4 +1,6 @@
 import { SharedProductsByMe } from "./SharedProductsByMe";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import type { ProductItem, ProductTab } from "./productListTypes";
 
 export function ProductListSearch({
@@ -8,6 +10,7 @@ export function ProductListSearch({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="storeSetupListToolbar">
       <input
@@ -15,8 +18,8 @@ export function ProductListSearch({
         className="storeSetupSearch storeSetupSearch--soft"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search by product title"
-        aria-label="Search products"
+        placeholder={t("merchant.productsListExtras.searchByProductTitle")}
+        aria-label={t("merchant.productsListExtras.searchProducts")}
       />
     </div>
   );

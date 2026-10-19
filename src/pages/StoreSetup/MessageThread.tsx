@@ -1,4 +1,6 @@
 import type { FormEventHandler, MutableRefObject, RefObject } from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import Button from "@mui/material/Button";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import { StoreAvatar, MessageGraphic } from "./MessagePrimitives";
@@ -31,6 +33,7 @@ export default function MessageThread({
   setDraft,
   draftsRef,
 }: MessageThreadProps) {
+  const { t } = useTranslation();
   return (
     <div className="merchantConversationPanel">
       {opening ? (
@@ -40,13 +43,13 @@ export default function MessageThread({
           aria-live="polite"
         >
           <span className="merchantSpinner merchantSpinner--large" />
-          <span>Opening conversation...</span>
+          <span>{t("merchant.messageThread.openingConversation")}</span>
         </div>
       ) : !selected ? (
         <div className="merchantMessagesEmpty">
           <MessageGraphic />
-          <strong>Select a conversation</strong>
-          <span>Choose a thread from the list to read and reply.</span>
+          <strong>{t("merchant.messageThread.selectAConversation")}</strong>
+          <span>{t("merchant.messageThread.chooseAThreadFromThe")}</span>
         </div>
       ) : (
         <>
@@ -59,14 +62,17 @@ export default function MessageThread({
               />
               <div className="merchantConversationTitleText">
                 <strong>{selected.store.name}</strong>
-                <span>Conversation with {selected.buyer?.username}</span>
+                <span>
+                  {t("merchant.messageThread.conversationWith")}{" "}
+                  {selected.buyer?.username}
+                </span>
               </div>
             </div>
           </div>
           <div className="merchantConversationMessages">
             {selected.hasOlderMessages && (
               <Button size="small" onClick={loadEarlierMessages}>
-                Load earlier messages
+                {t("merchant.messageThread.loadEarlierMessages")}
               </Button>
             )}
             {selected.messages.map((message) => {
@@ -91,7 +97,9 @@ export default function MessageThread({
             })}
             {sending && (
               <div className="merchantMessage merchantMessage--pending isMine">
-                <div className="merchantMessageBubble">Sending...</div>
+                <div className="merchantMessageBubble">
+                  {t("merchant.messageThread.sending")}
+                </div>
               </div>
             )}
             <span ref={messagesEndRef} aria-hidden="true" />
@@ -104,15 +112,23 @@ export default function MessageThread({
                 setDraft(value);
                 if (selected?.id) draftsRef.current.set(selected.id, value);
               }}
-              placeholder="Write a message..."
+              placeholder={t("merchant.messageThread.writeAMessage")}
               maxLength={2000}
-              aria-label="Message"
+              aria-label={t("merchant.messageThread.message")}
             />
             <button
               type="submit"
               disabled={sending || !draft.trim()}
-              aria-label={sending ? "Sending message" : "Send message"}
-              title={sending ? "Sending message" : "Send message"}
+              aria-label={
+                sending
+                  ? t("merchant.messageThread.sendingMessage")
+                  : t("merchant.messageThread.sendMessage")
+              }
+              title={
+                sending
+                  ? t("merchant.messageThread.sendingMessage")
+                  : t("merchant.messageThread.sendMessage")
+              }
             >
               {sending ? (
                 <span className="merchantSpinner" />

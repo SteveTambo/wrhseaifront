@@ -1,14 +1,17 @@
 import React from "react";
+import { useTranslation } from "../../i18n";
+import "../../i18n/lazy";
 import { Phone, TagGlyph } from "./DiscoveryGraphics";
 
 const HOME_SLOTS = 12;
 const PINNED_SLOT = 5;
 
 function HomeScreenGraphic() {
+  const { t } = useTranslation();
   return (
     <Phone
       className="wiwPhone--home"
-      label="A storefront pinned to a phone's home screen, beside the other apps"
+      label={t("pagesText.homeScreenGraphic.aStorefrontPinnedToA")}
     >
       <div className="wiwHomeGrid" aria-hidden="true">
         {Array.from({ length: HOME_SLOTS }, (_, i) =>
@@ -17,7 +20,9 @@ function HomeScreenGraphic() {
               <span className="wiwHomeIcon">
                 <TagGlyph className="wiwHomeGlyph" />
               </span>
-              <span className="wiwHomeName">Habix</span>
+              <span className="wiwHomeName">
+                {t("pagesText.homeScreenGraphic.habix")}
+              </span>
             </span>
           ) : (
             <span key={i} className="wiwHomeCell">

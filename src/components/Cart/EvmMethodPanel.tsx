@@ -7,8 +7,10 @@ import {
 } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import KeyboardArrowDownRounded from "@mui/icons-material/KeyboardArrowDownRounded";
+import { Trans } from "react-i18next";
 import type { PaymentChain } from "../../api/multichainApi";
 import type { EvmWallet } from "../../lib/evmWallet";
+import { useTranslation } from "../../i18n";
 
 export interface ChainOption {
   chain: string;
@@ -43,16 +45,23 @@ const ChainDot = ({ chain }: { chain: string }) => (
   />
 );
 
-const ChainLabel = ({ option }: { option: ChainOption }) => (
-  <span className="chainLabel">
-    <ChainDot chain={option.chain} />
-    <span className="chainName">{option.name}</span>
-    {option.testnet && <span className="chainBadge">Test network</span>}
-    {option.chain === "solana" && (
-      <span className="chainBadge chainBadgeMuted">Default</span>
-    )}
-  </span>
-);
+const ChainLabel = ({ option }: { option: ChainOption }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="chainLabel">
+      <ChainDot chain={option.chain} />
+      <span className="chainName">{option.name}</span>
+      {option.testnet && (
+        <span className="chainBadge">{t("cart.evm.testNetwork")}</span>
+      )}
+      {option.chain === "solana" && (
+        <span className="chainBadge chainBadgeMuted">
+          {t("cart.evm.defaultNetwork")}
+        </span>
+      )}
+    </span>
+  );
+};
 
 /**
  * The network picker and EVM wallet buttons for checkout. Rendered only when the
@@ -70,14 +79,17 @@ export default function EvmMethodPanel({
   walletAddress,
   onConnect,
 }: EvmMethodPanelProps) {
+  const { t } = useTranslation();
   const feeSymbol = evmChain?.nativeCurrency?.symbol || "ETH";
   return (
-    <section className="evmPanel" aria-label="Payment network">
+    <section className="evmPanel" aria-label={t("cart.evm.networkLabel")}>
       <FormControl fullWidth size="small" className="modernField evmChainField">
-        <InputLabel id="payment-chain-label">Payment network</InputLabel>
+        <InputLabel id="payment-chain-label">
+          {t("cart.evm.networkLabel")}
+        </InputLabel>
         <Select
           labelId="payment-chain-label"
-          label="Payment network"
+          label={t("cart.evm.networkLabel")}
           value={paymentChain}
           IconComponent={KeyboardArrowDownRounded}
           onChange={(event: SelectChangeEvent<string>) =>
@@ -105,22 +117,27 @@ export default function EvmMethodPanel({
       {isEvm && (
         <div className="evmNotice">
           <p>
-            Pay in <strong>USDC</strong> on {evmChain?.name || "this network"}.
-            You pay a small {feeSymbol} network fee, and your wallet asks you to
-            confirm each transfer.
+            <Trans
+              i18nKey="cart.evm.paymentNotice"
+              values={{
+                network: evmChain?.name || "this network",
+                feeSymbol,
+              }}
+              components={{ strong: <strong /> }}
+            />
           </p>
           <div className="evmWalletButtons">
             {wallets.length === 0 ? (
               <>
                 <Button className="evmConnectBtn" onClick={() => onConnect()}>
-                  Connect wallet
+                  {t("cart.evm.connectWallet")}
                 </Button>
                 <p className="evmHint">
-                  No wallet detected. On mobile, open this page in{" "}
+                  {t("cart.evm.noWalletDetected")}{" "}
                   <a
                     href={`https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`}
                   >
-                    Phantom
+                    {t("cart.evm.phantom")}
                   </a>
                   .
                 </p>
@@ -135,7 +152,10 @@ export default function EvmMethodPanel({
                   {wallet.icon && (
                     <img src={wallet.icon} alt="" width={20} height={20} />
                   )}
-                  {walletAddress ? "Reconnect" : "Connect"} {wallet.name}
+                  {walletAddress
+                    ? t("cart.evm.reconnectWallet")
+                    : t("cart.evm.connectWallet")}{" "}
+                  {wallet.name}
                 </Button>
               ))
             )}

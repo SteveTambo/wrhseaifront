@@ -1,4 +1,5 @@
 import type { AxiosResponse } from "axios";
+import i18n from "../i18n";
 
 // Shared by every payment flow: checkout (usePaymentFlow), donations
 // (useDonationPayment) and store publication fees (useIntentPayment).
@@ -98,7 +99,7 @@ export function toBuiltPaymentTransaction(
       ? (data as { transaction?: unknown; orderId?: unknown })
       : {};
   if (typeof body.transaction !== "string" || !body.transaction) {
-    throw new Error("The payment service returned no transaction to sign.");
+    throw new Error(i18n.t("ui.paymentTypes.thePaymentServiceReturnedNo"));
   }
   return {
     ...(data as object),

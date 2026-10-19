@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import i18n from "../i18n";
 import { reloadPage } from "../lib/reloadPage";
 import { captureError } from "../lib/errorTracking";
 import ErrorState from "./ErrorState/ErrorState";
@@ -37,11 +38,11 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     if (this.state.hasError) {
       return (
         <ErrorState
-          title="Something went wrong"
-          message="Sorry about that. Try reloading the page. If it keeps happening, let us know through the contact form."
+          title={i18n.t("errors.somethingWrong")}
+          message={i18n.t("errors.reportHint")}
         >
           <button type="button" onClick={this.handleReload}>
-            Reload
+            {i18n.t("errors.reload")}
           </button>
         </ErrorState>
       );

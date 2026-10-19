@@ -1,4 +1,6 @@
 import { showToast } from "../../lib/toastStore";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 
 /** @param {any} deps @returns {(teamMemberId: any) => Promise<void>} */
 export const createHandleRemoveTeamMember = (deps) => async (teamMemberId) => {
@@ -22,7 +24,7 @@ export const createHandleRemoveTeamMember = (deps) => async (teamMemberId) => {
   setRemovingId(teamMemberId);
   try {
     await removeTeamMember(teamMemberId);
-    const message = "Team member removed.";
+    const message = i18n.t("profileMsg.memberRemoved");
     setTeamSuccess(message);
     showToast(message, "success");
     ++teamRequestRef.current;
@@ -46,7 +48,7 @@ export const createHandleRemoveTeamMember = (deps) => async (teamMemberId) => {
     setRemovingId(null);
     /** @type {any} */ const error = err;
     const message =
-      error?.response?.data?.message || "Could not remove that team member.";
+      error?.response?.data?.message || i18n.t("profileMsg.removeFailed");
     setTeamError(message);
     showToast(message, "error", 5000);
   }

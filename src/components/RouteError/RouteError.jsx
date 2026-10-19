@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "../../i18n";
 import { Link, useRouteError } from "react-router-dom";
 import { captureError } from "../../lib/errorTracking";
 import { reloadPage } from "../../lib/reloadPage";
@@ -7,6 +8,7 @@ import "./RouteError.scss";
 
 // Shown when a route throws or nothing matches. Offers reload or home.
 const RouteError = () => {
+  const { t } = useTranslation();
   const error = useRouteError();
 
   // The catch-all route renders this with no error, which means the URL
@@ -42,25 +44,25 @@ const RouteError = () => {
         <ErrorState
           title={
             notFound
-              ? "That page doesn't exist"
+              ? t("errors.notFoundTitle")
               : chunkFailed
-                ? "Couldn't finish loading"
-                : "Something went wrong"
+                ? t("errors.chunkTitle")
+                : t("errors.somethingWrong")
           }
           message={
             notFound
-              ? "The link may be out of date, or the page may have moved."
+              ? t("errors.notFoundMessage")
               : chunkFailed
-                ? "Part of the app didn't load. This is usually a connection problem. Try again."
-                : "That's on us. Reloading usually clears it."
+                ? t("errors.chunkMessage")
+                : t("errors.ourFault")
           }
         >
           {!notFound && (
             <button type="button" onClick={reloadPage}>
-              Reload
+              {t("errors.reload")}
             </button>
           )}
-          <Link to="/">Back to the marketplace</Link>
+          <Link to="/">{t("errors.backToMarketplace")}</Link>
         </ErrorState>
       </div>
     </div>

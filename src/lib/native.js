@@ -5,6 +5,7 @@
 // www.wrhse.top and the APK, so nothing here may assume a native runtime.
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import i18n from "../i18n";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
@@ -92,7 +93,7 @@ function initBackButton() {
       return;
     }
     lastBackAt = now;
-    showToast("Press back again to exit", "info", DOUBLE_BACK_MS);
+    showToast(i18n.t("ui.native.pressBackAgainToExit"), "info", DOUBLE_BACK_MS);
   });
 }
 
@@ -150,9 +151,9 @@ async function initNetwork() {
     if (connected === online) return;
     online = connected;
     if (connected) {
-      showToast("Back online", "success");
+      showToast(i18n.t("ui.native.backOnline"), "success");
     } else {
-      showToast("You're offline. Some things won't load.", "error", 5000);
+      showToast(i18n.t("ui.native.youReOfflineSomeThings"), "error", 5000);
     }
   });
 }

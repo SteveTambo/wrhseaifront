@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { useTranslation } from "../../../i18n";
 import { cloudinaryUrl } from "../../../lib/cloudinaryImage";
 import { buildSolscanTxUrl } from "../../../lib/solanaCluster";
 import type { AdPhoto, AdSubmission } from "../../../api/advertisingApi";
@@ -11,13 +12,6 @@ import {
 
 type SubmissionListKind = "submitted" | "accepted" | "rejected";
 type BadgeTone = "pending" | "ok" | "live" | "no";
-
-const EMPTY: Record<SubmissionListKind, string> = {
-  submitted:
-    "Nothing is waiting for review. Photos you submit appear here until we have looked at them.",
-  accepted: "No accepted photos yet.",
-  rejected: "No rejected submissions.",
-};
 
 function Badge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
   return <span className={`adBadge adBadge--${tone}`}>{children}</span>;
@@ -43,10 +37,14 @@ function Receipt({
 }: {
   payment: NonNullable<AdSubmission["payment"]> | null | undefined;
 }) {
+  const { t } = useTranslation();
   if (!payment) return null;
   return (
     <p className="adReceipt">
-      Paid {payment.amountUsdc} USDC on {nairobiDate(payment.paidAt)}
+      {t("ads.paidOn", {
+        amount: payment.amountUsdc,
+        date: nairobiDate(payment.paidAt),
+      })}
       {payment.txSignature && (
         <>
           {" "}
@@ -56,7 +54,7 @@ function Receipt({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Receipt {payment.txSignature.slice(0, 8)}…
+            {t("ads.receipt", { id: payment.txSignature.slice(0, 8) })}
           </a>
         </>
       )}
@@ -65,11 +63,12 @@ function Receipt({
 }
 
 function SubmittedCard({ submission }: { submission: AdSubmission }) {
+  const { t } = useTranslation();
   return (
     <article className="adSubmission">
       <header>
         <h3>{monthLabel(submission.month)}</h3>
-        <Badge tone="pending">In review</Badge>
+        <Badge tone="pending">{t("ads.inReview")}</Badge>
       </header>
       <p className="adMeta">Submitted {nairobiDate(submission.submittedAt)}</p>
       <div className="adPhotoGrid">
@@ -83,11 +82,12 @@ function SubmittedCard({ submission }: { submission: AdSubmission }) {
 }
 
 function AcceptedCard({ submission }: { submission: AdSubmission }) {
+  const { t } = useTranslation();
   return (
     <article className="adSubmission">
       <header>
         <h3>{monthLabel(submission.month)}</h3>
-        <Badge tone="ok">Accepted</Badge>
+        <Badge tone="ok">{t("ads.accepted")}</Badge>
       </header>
       <p className="adMeta">Added {nairobiDate(submission.reviewedAt)}</p>
       <div className="adPhotoGrid">
@@ -102,12 +102,17 @@ function AcceptedCard({ submission }: { submission: AdSubmission }) {
                 >
                   {(photo.placement.displayStatus &&
                     DISPLAY_LABEL[photo.placement.displayStatus]) ??
-                    "Accepted"}
+                    t("ads.accepted")}
                 </Badge>
                 <span className="adDates">
                   {photo.placement.endedAt
-                    ? `${nairobiDate(photo.placement.startsAt)} to ${nairobiDate(photo.placement.endedAt)}`
-                    : `From ${nairobiDate(photo.placement.startsAt)}, until a new photo takes this slot`}
+                    ? t("ads.placementRange", {
+                        from: nairobiDate(photo.placement.startsAt),
+                        to: nairobiDate(photo.placement.endedAt),
+                      })
+                    : t("ads.placementOpen", {
+                        from: nairobiDate(photo.placement.startsAt),
+                      })}
                 </span>
               </>
             ) : (
@@ -127,13 +132,16 @@ function AcceptedCard({ submission }: { submission: AdSubmission }) {
 }
 
 function RejectedCard({ submission }: { submission: AdSubmission }) {
+  const { t } = useTranslation();
   return (
     <article className="adSubmission">
       <header>
         <h3>{monthLabel(submission.month)}</h3>
-        <Badge tone="no">Rejected</Badge>
+        <Badge tone="no">{t("ads.rejected")}</Badge>
       </header>
-      <p className="adMeta">Rejected {nairobiDate(submission.reviewedAt)}</p>
+      <p className="adMeta">
+        {t("ads.rejectedOn", { date: nairobiDate(submission.reviewedAt) })}
+      </p>
       <div className="adPhotoGrid">
         {submission.photos.map((photo) => (
           <PhotoCard key={photo.id} photo={photo}>
@@ -146,10 +154,7 @@ function RejectedCard({ submission }: { submission: AdSubmission }) {
       {submission.reviewNote && (
         <p className="adReason">{submission.reviewNote}</p>
       )}
-      <p className="adMeta">
-        The fee is non-refundable. You can submit new photos for any month still
-        open.
-      </p>
+      <p className="adMeta">{t("ads.nonRefundable")}</p>
     </article>
   );
 }
@@ -179,9 +184,15 @@ export default function SubmissionList({
   kind: SubmissionListKind;
   submissions: AdSubmission[];
 }) {
+  const { t } = useTranslation();
+  const empty = {
+    submitted: t("ads.emptySubmitted"),
+    accepted: t("ads.emptyAccepted"),
+    rejected: t("ads.emptyRejected"),
+  };
   const rows = submissions.filter((row) => row.status === STATUS[kind]);
   const Card = CARD[kind];
-  if (!rows.length) return <p className="adEmpty">{EMPTY[kind]}</p>;
+  if (!rows.length) return <p className="adEmpty">{empty[kind]}</p>;
   return (
     <div className="adList">
       {rows.map((row) => (

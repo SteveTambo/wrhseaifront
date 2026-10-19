@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useReducer, useState } from "react";
+import i18n from "../../i18n";
+import "../../i18n/lazy";
 import ProfileSkeleton from "./ProfileSkeleton";
 import ProfilePageContent from "./ProfilePageContent";
 import ProfileDialogs from "./ProfileDialogs";
@@ -143,7 +145,7 @@ const Profile = () => {
       navigate("/", { replace: true });
       dispatch(logout());
     },
-    { fallback: "Could not delete your account. Please try again." },
+    { fallback: i18n.t("profileMsg.deleteFailed") },
   );
 
   const [activeTab, setActiveTab] = useState<ProfileTab>(() =>

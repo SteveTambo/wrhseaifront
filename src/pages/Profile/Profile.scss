@@ -1228,6 +1228,11 @@
     line-height: 1.5;
   }
 
+  .accountIdentityActions > .MuiButton-root,
+  .accountPasswordForm > .MuiButton-root {
+    min-height: 44px;
+  }
+
   .MuiDivider-root {
     margin-block: 28px;
     border-color: var(--color-border-light);
@@ -1242,6 +1247,12 @@
 
     .accountPasswordFields > :first-child {
       grid-column: auto;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .accountIdentityActions > .MuiButton-root {
+      flex: 1 1 100%;
     }
   }
 }

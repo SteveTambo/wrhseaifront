@@ -48,10 +48,14 @@ interface ProfileUser {
   isAdmin?: boolean;
 }
 
-type ProfileTab = "account" | "team" | "wallet" | "advertising";
+type ProfileTab =
+  "account" | "team" | "wallet" | "advertising" | "subscriptions";
 
 function profileTabFromQuery(value: string | null): ProfileTab {
-  return value === "team" || value === "wallet" || value === "advertising"
+  return value === "team" ||
+    value === "wallet" ||
+    value === "advertising" ||
+    value === "subscriptions"
     ? value
     : "account";
 }

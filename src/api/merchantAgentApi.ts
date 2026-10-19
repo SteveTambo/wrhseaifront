@@ -2,8 +2,10 @@ import { http } from "./httpClient";
 
 export type MerchantAgentScope =
   | "catalog:read"
+  | "catalog:draft"
   | "catalog:write"
   | "catalog:publish"
+  | "catalog:direct_publish"
   | "catalog:manage"
   | "store:write"
   | "orders:read"
@@ -19,6 +21,37 @@ export interface MerchantAgentKey {
   lastUsedAt: string | null;
   revokedAt: string | null;
   key?: string;
+}
+
+export interface MerchantAgentSubscription {
+  tier: "FREE" | "PRO";
+  proUntil: string | null;
+  pendingIntentId: string | null;
+  monthlyPriceUsdc: number;
+  periodDays: number;
+}
+
+export async function fetchMerchantAgentSubscription() {
+  const { data } = await http.get<{ data: MerchantAgentSubscription }>(
+    "/merchant-agent-keys/subscription",
+  );
+  return data.data;
+}
+
+export async function createMerchantAgentProIntent(idempotencyKey: string) {
+  const { data } = await http.post<{ data: { intentId: string } }>(
+    "/merchant-agent-keys/subscription/intent",
+    { idempotencyKey },
+  );
+  return data.data;
+}
+
+export async function activateMerchantAgentPro(intentId: string) {
+  const { data } = await http.post<{ data: { tier: "PRO"; proUntil: string } }>(
+    "/merchant-agent-keys/subscription/activate",
+    { intentId },
+  );
+  return data.data;
 }
 
 export async function fetchMerchantAgentKeys() {

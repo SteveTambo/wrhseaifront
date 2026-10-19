@@ -273,7 +273,7 @@ function ProductTableRow({
       </td>
       <ProductPrice price={product.price} />
       <td className="storeSetupQtyCol" data-label="Qty">
-        {product.quantity ?? "—"}
+        {product.quantity ?? "N/A"}
       </td>
       {!isSharedIncoming && !isSharedOutgoing && (
         <ProductActions

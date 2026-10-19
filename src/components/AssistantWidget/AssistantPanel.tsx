@@ -112,7 +112,7 @@ export default function AssistantPanel(props: AssistantPanelProps) {
         <div className="assistantSupportStatus" role="status">
           {props.support.status === "ACTIVE"
             ? "You're chatting with WRHSE support."
-            : "Waiting for a support agent — you can keep browsing."}
+            : "Waiting for a support agent. You can keep browsing."}
         </div>
       )}
       <div

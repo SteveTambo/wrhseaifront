@@ -49,7 +49,7 @@ const AssistantWidget = () => {
           widget.open
             ? "Close assistant"
             : support.hasUnread
-              ? "Open assistant — new message from support"
+              ? "Open assistant. New message from support"
               : "Open assistant"
         }
       >

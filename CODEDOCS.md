@@ -1305,10 +1305,10 @@ setup disables the old key. Merchants can revoke or rotate keys in the profile.
   no buyer information.
 - `orders:read`: `list_orders` and `list_tickets`. These return buyer names,
   contact and delivery details, so they are a separate permission.
-- `messages:read`: `list_conversations` and `get_conversation_messages`: private
-  buyer conversations.
-- `messages:write`: `reply_to_conversation`: sends a message to a buyer as the
-  store.
+- `messages:read` (Free or Pro, per-key opt-in): `list_conversations` and
+  `get_conversation_messages`: private buyer conversations.
+- `messages:write` (Pro): `reply_to_conversation`: sends a message to a buyer as
+  the store.
 - `catalog:write`: `create_product_draft`, `update_product_draft`,
   `archive_product`, `restore_product`, and `upload_image` for product images.
 - `catalog:publish`: `publish_product_draft`; this also requires `catalog:write`.

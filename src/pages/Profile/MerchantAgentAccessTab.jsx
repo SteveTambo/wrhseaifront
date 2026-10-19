@@ -161,6 +161,17 @@ function AgentKeyCard({ access, agentKey }) {
               : "Not used yet"}
           </Typography>
         </Box>
+        {!active && (
+          <Button
+            size="small"
+            color="error"
+            startIcon={<DeleteOutlineRounded />}
+            disabled={access.actionKey === agentKey.id}
+            onClick={() => access.remove(agentKey)}
+          >
+            Delete
+          </Button>
+        )}
         {active && (
           <Stack direction="row" spacing={1}>
             <Button

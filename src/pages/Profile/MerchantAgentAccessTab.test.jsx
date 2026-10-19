@@ -67,8 +67,12 @@ describe("MerchantAgentAccessTab", () => {
     await screen.findByLabelText(/Publish drafts/);
     const publishPermission = screen.getByLabelText(/Publish drafts/);
     expect(publishPermission).toBeEnabled();
-    expect(screen.getByLabelText(/Publish products directly/)).toBeDisabled();
-    expect(screen.getByLabelText(/Edit store profile/)).toBeDisabled();
+    expect(
+      screen.queryByLabelText(/Publish products directly/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Edit store profile/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Upgrade to Pro/ }),
     ).not.toBeInTheDocument();
@@ -86,9 +90,13 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeDisabled();
-    expect(screen.getByLabelText(/Reply to buyers/)).toBeDisabled();
-    expect(screen.getByLabelText(/Edit store profile/)).toBeDisabled();
+    expect(
+      screen.queryByLabelText(/Read buyer messages/),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Reply to buyers/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Edit store profile/),
+    ).not.toBeInTheDocument();
   });
 
   it("describes free drafts and Pro live product publishing", async () => {
@@ -98,20 +106,46 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText(/Create and edit drafts/),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Publish products directly/)).toBeDisabled();
     expect(
-      screen.getByLabelText(/Edit and archive live listings/),
-    ).toBeDisabled();
+      screen.queryByLabelText(/Publish products directly/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Edit and archive live listings/),
+    ).not.toBeInTheDocument();
   });
 
-  it("offers store profile and messaging permissions on Pro", async () => {
+  it("shows the Free badge and hides Pro permissions on the Free plan", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
-    expect(await screen.findByLabelText(/Edit store profile/)).toBeDisabled();
-    expect(screen.getByLabelText(/Read buyer messages/)).toBeDisabled();
-    expect(screen.getByLabelText(/Reply to buyers/)).toBeDisabled();
-    expect(screen.getByText(/logo or banner image URLs/i)).toBeInTheDocument();
+    expect(
+      await screen.findByLabelText("Subscription tier: Free"),
+    ).toHaveTextContent("Free plan");
+    expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
+    expect(screen.queryByLabelText(/Read buyer messages/)).toBeNull();
+    expect(screen.getByText(/unlock with Pro/i)).toBeInTheDocument();
+  });
+
+  it("shows the Pro badge and every permission on the Pro plan", async () => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "PRO",
+      proUntil: "2099-01-01T00:00:00Z",
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    render(<MerchantAgentAccessTab />);
+
+    expect(
+      await screen.findByLabelText("Subscription tier: Pro"),
+    ).toHaveTextContent("Pro plan");
+    expect(
+      await screen.findByLabelText(/Edit store profile/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Reply to buyers/)).toBeInTheDocument();
+    expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
 
   it("deletes a revoked key after confirmation and keeps active keys undeletable", async () => {

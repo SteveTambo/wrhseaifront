@@ -16,7 +16,10 @@ import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
-import useMerchantAgentAccess, { scopeOptions } from "./useMerchantAgentAccess";
+import useMerchantAgentAccess, {
+  isFreeAgentScope,
+  scopeOptions,
+} from "./useMerchantAgentAccess";
 import "../StoreSetup/MerchantDocs.scss";
 import "./MerchantAgentAccess.scss";
 
@@ -71,6 +74,10 @@ function NewAgentKeyAlert({ access }) {
 
 /** @param {{ access: AgentAccess }} props */
 function AgentKeyForm({ access }) {
+  const isPro = access.subscription?.tier === "PRO";
+  const visibleScopes = scopeOptions.filter(
+    (scope) => isPro || isFreeAgentScope(scope.id),
+  );
   return (
     <Box
       component="form"
@@ -89,36 +96,34 @@ function AgentKeyForm({ access }) {
       <Typography variant="subtitle2" className="merchantAgentPermissionsTitle">
         Permissions
       </Typography>
-      {scopeOptions.map((scope) => {
-        const freeScope = /** @type {string[]} */ ([
-          "catalog:read",
-          "catalog:draft",
-          "catalog:publish",
-        ]).includes(scope.id);
-        return (
-          <FormControlLabel
-            key={scope.id}
-            className="merchantAgentPermission"
-            control={
-              <Checkbox
-                checked={access.scopes.includes(scope.id)}
-                onChange={() => access.toggleScope(scope.id)}
-                disabled={!freeScope && access.subscription?.tier !== "PRO"}
-              />
-            }
-            label={
-              <Box>
-                <Typography variant="body2" fontWeight={700}>
-                  {scope.title}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {scope.description}
-                </Typography>
-              </Box>
-            }
-          />
-        );
-      })}
+      {visibleScopes.map((scope) => (
+        <FormControlLabel
+          key={scope.id}
+          className="merchantAgentPermission"
+          control={
+            <Checkbox
+              checked={access.scopes.includes(scope.id)}
+              onChange={() => access.toggleScope(scope.id)}
+            />
+          }
+          label={
+            <Box>
+              <Typography variant="body2" fontWeight={700}>
+                {scope.title}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {scope.description}
+              </Typography>
+            </Box>
+          }
+        />
+      ))}
+      {!isPro && (
+        <Typography variant="caption" className="merchantAgentProHint">
+          More permissions, including orders, buyer messages and category
+          management, unlock with Pro under Subscriptions.
+        </Typography>
+      )}
       <Button
         type="submit"
         variant="contained"
@@ -269,6 +274,7 @@ function McpConnectionPanel({ access }) {
 
 export default function MerchantAgentAccessTab() {
   const access = useMerchantAgentAccess();
+  const isPro = access.subscription?.tier === "PRO";
   return (
     <main
       className="merchantDocs merchantAgentPage"
@@ -278,6 +284,12 @@ export default function MerchantAgentAccessTab() {
         <div>
           <span className="merchantDocsEyebrow">MERCHANT WORKSPACE</span>
           <h1 id="agent-access-title">AI agents</h1>
+          <span
+            className={`agentTierBadge ${isPro ? "agentTierBadge--pro" : ""}`}
+            aria-label={`Subscription tier: ${isPro ? "Pro" : "Free"}`}
+          >
+            {isPro ? "Pro" : "Free"} plan
+          </span>
           <p>
             Connect your tools and manage your catalog with a trusted agent.
           </p>

@@ -69,13 +69,13 @@ export const scopeOptions = [
     id: "messages:read",
     title: "Read buyer messages",
     description:
-      "Read your private conversations with buyers. Buyer email addresses are not shown.",
+      "Free and Pro: read your private conversations with buyers. Buyer email addresses are not shown.",
   },
   {
     id: "messages:write",
     title: "Reply to buyers",
     description:
-      "Send messages to buyers in your store's conversations, as your store.",
+      "Pro: send messages to buyers in your store's conversations, as your store.",
   },
 ];
 
@@ -103,6 +103,7 @@ export function isFreeAgentScope(scope) {
     "catalog:draft",
     "catalog:publish",
     "orders:read",
+    "messages:read",
   ].includes(scope);
 }
 

@@ -171,17 +171,20 @@ export default function AgentSubscriptionPanel() {
   return (
     <>
       <Box
-        className="merchantAgentSubscriptionPage"
+        className="teamPanel subscriptionPanel"
         aria-label="Agent subscription"
       >
-        <span className="merchantDocsEyebrow">WRHSE AI AGENTS</span>
-        <Typography variant="h2" className="merchantAgentSubscriptionPageTitle">
-          Subscription
+        <span className="subscriptionPanelEyebrow">WRHSE AI agents</span>
+        <Typography
+          variant="h6"
+          className="subscriptionPanelTitle profileUndergroundHeading"
+        >
+          Subscriptions
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
-          className="merchantAgentSubscriptionPageIntro"
+          className="subscriptionPanelIntro"
         >
           Manage the plan that controls what your connected AI agents can do.
         </Typography>
@@ -189,12 +192,9 @@ export default function AgentSubscriptionPanel() {
         {loading ? (
           <CircularProgress size={24} />
         ) : (
-          <Box
-            className="merchantAgentSubscription"
-            aria-label="Agent subscription"
-          >
-            <Box>
-              <Typography className="merchantAgentSubscriptionTitle">
+          <Box className="subscriptionPlanCard" aria-label="Current plan">
+            <Box className="subscriptionPlanText">
+              <Typography className="subscriptionPlanName">
                 {active ? "Pro is active" : "Free plan"}
               </Typography>
               <Typography variant="body2" color="text.secondary">

@@ -116,7 +116,7 @@ export default function usePaymentFlow() {
     completeConfirmedCheckout,
   });
 
-  const { scanPay, newScan } = useScanPayment({
+  const { scanPay, newScan, cancelScanPayment } = useScanPayment({
     attempt: paymentAttempt,
     scanFlow,
     checkBeforePaying,
@@ -172,6 +172,7 @@ export default function usePaymentFlow() {
     resumeScan: scanFlow.resumeScan,
     hasPendingScan: scanFlow.hasPendingScan,
     newScan,
+    cancelScanPayment,
     retrySaveOrder,
     reset,
     // Same Alert + toast as pay(), for errors outside it (e.g. no wallet yet).

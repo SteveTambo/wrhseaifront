@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import i18n from "../i18n";
 import {
-  canReplaceCheckoutScan,
   clearCheckoutScan,
   readCheckoutScan,
   saveCheckoutScan,
 } from "../lib/checkoutScan";
 import createCheckoutScanWatcher from "./checkoutScanWatcher";
+import createCancelPending, { createReleaseScan } from "./checkoutScanCancel";
 
 /** @typedef {{ signature: string, walletAddress: string, verification: Record<string, unknown> }} ScanPayment */
 
@@ -115,50 +115,23 @@ export default function useCheckoutScan(options) {
     }
   };
 
-  // A new QR is offered only after the old intent can no longer be paid.
-  const releaseScan = async () => {
-    const pending = pendingRef.current || storage.read();
-    if (!pending) return true;
-    if (latest.current.submissionRef.current) return false;
-    const generation = generationRef.current;
-    const owns = () => generationRef.current === generation;
-    latest.current.submissionRef.current = true;
-    latest.current.setLoading(true);
-    try {
-      const replaceable = await canReplaceCheckoutScan(pending, () => {
-        if (storage.read()?.intentId === pending.intentId)
-          storage.save(pending);
-      });
-      if (!owns()) {
-        // The account or store changed during the check. The answer is about
-        // the previous owner's code (this storage is theirs), so it may be
-        // recorded there, but nothing of the current owner's is touched.
-        if (replaceable) storage.clear();
-        return false;
-      }
-      if (!replaceable) {
-        latest.current.showError(
-          i18n.t("ui.useCheckoutScan.weAreStillCheckingThe"),
-        );
-        return false;
-      }
-      storage.clear();
-      pendingRef.current = null;
-      setScan(null);
-      return true;
-    } catch {
-      if (owns())
-        latest.current.showError(
-          i18n.t("ui.useCheckoutScan.couldNotCheckThePrevious"),
-        );
-      return false;
-    } finally {
-      if (owns()) {
-        latest.current.submissionRef.current = false;
-        latest.current.setLoading(false);
-      }
-    }
-  };
+  const releaseScan = createReleaseScan({
+    latest,
+    storage,
+    pendingRef,
+    generationRef,
+    setScan,
+  });
+  const cancelPending = createCancelPending({
+    latest,
+    storage,
+    pendingRef,
+    controllerRef,
+    generationRef,
+    actionsRef,
+    setScan,
+    setScanWaiting,
+  });
 
   useEffect(() => {
     generationRef.current += 1;
@@ -182,6 +155,7 @@ export default function useCheckoutScan(options) {
     resumeScan,
     cancelScan,
     releaseScan,
+    cancelPending,
     hasPendingScan: () => !!(pendingRef.current || storage.read()),
   };
 }

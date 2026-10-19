@@ -779,6 +779,18 @@ The stale tickets-list E2E assertion was fixed (the history separator is now
 `serverRoutesConfig.jsx` (SEO metadata), and brand and wallet names.
 Final local checks and results are listed in the entry below.
 
+Payment fixes (Oct 19, after the catalog work): the AI agents Pro
+subscription was refused by IVANA because it reused the 150 USDC
+`applicationFee` type at 5 USDC; it now has its own `agentProFee` type
+(IVANA, API intent and activation) and the API logs IVANA's reason. Every
+Solana Pay QR dialog (cart, donation, store listing, advertising, Pro) has a
+"Cancel payment" button: the API asks IVANA to retire the unpaid intent, which
+it does only when nothing can still pay it, so a buyer need not wait 15 minutes
+for a new QR. IVANA now settles a payment only once its transaction is
+finalized; until then verify answers `TRANSACTION_NOT_FINALIZED`, which the
+storefront and the QR watcher retry (up to about a minute) and the reconcile
+worker treats as "wait". Deploy order: API, storefront, then IVANA.
+
 ### Still required
 
 - Workstream 5 is complete (Oct 18): every ticket in

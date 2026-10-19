@@ -93,41 +93,31 @@ function SharedAgentSetup() {
           </span>
         </div>
         <div className="merchantDocsAgentPermissionNote">
-          <strong>Choose only the access you need.</strong> Read store data
-          includes your areas, categories, products, drafts and store profile,
-          and lets agents browse approved public stores and their live products;
-          private stores, drafts, and archived products are excluded from those
-          public results. Buyer information is separate: Read orders and
-          tickets, Read buyer messages and Reply to buyers each need their own
-          permission. Create and edit listings lets the agent create or update
-          drafts, edit published product descriptions, images, prices, stock,
-          payment methods and categories, and archive or restore products.
-          Published titles, event details and screening capacity stay locked.
-          Manage categories covers category and sub-category setup, images and
-          links, plus category deletion. Deleting a category archives its active
-          products; upcoming events and screenings block deletion. Edit store
-          profile covers supported profile changes. Publish drafts is separate
-          and lets the agent publish validated product or event drafts. Image
-          fields can use an image URL, or the agent can call{" "}
-          <code>upload_image</code> with the image's raw base64 data and MIME
-          type (up to 5 MB). Product images use Create and edit listings;
-          category images use Manage categories; store logos and banners use
-          Edit store profile. Uploads return a WRHSE image URL for a product,
-          category, sub-category, or store profile. The agent must be able to
-          read the file, or you must attach it in the agent's chat; a local path
-          by itself is not file content.
+          <strong>Free starts with store and marketplace access.</strong> An
+          agent can read your store and public listings, create and update
+          private product drafts, and publish validated drafts when you enable
+          Publish drafts. Pro costs 5 USDC for 30 days and adds direct product
+          publishing, live listing edits, archiving, supported store profile
+          edits, and buyer messaging. Pro is manually renewed; if it expires,
+          keys immediately return to Free access. Image fields accept a URL, or
+          the agent can call <code>upload_image</code> with raw base64 data and
+          its MIME type (up to 5 MB). Product draft images use Create and edit
+          drafts; live product images and store logos or banners require Pro.
+          Uploads return a WRHSE image URL. The agent must be able to read the
+          file, or you must attach it in the agent's chat; a local path by
+          itself is not file content.
         </div>
         <p>
-          These are the existing key permissions, so their updated descriptions
-          do not require a new permission or a new key.
+          Subscription status is checked by WRHSE for every agent request, so
+          changing or rotating a key cannot bypass plan permissions.
         </p>
         <p>
           For a local file, use the binary upload endpoint from the agent's
           terminal. This sends the file directly instead of placing base64 data
           in the model conversation. Choose the purpose that matches the field:
-          <code>product</code>, <code>category</code>, <code>subcategory</code>,
-          <code>store_logo</code>, or <code>store_banner</code>. The example
-          below uploads a product photo and prints its URL.
+          <code>product</code>, <code>store_logo</code>, or
+          <code>store_banner</code>. The example below uploads a product photo
+          and prints its URL.
         </p>
         <CodeSnippet
           label="PowerShell · local image file"

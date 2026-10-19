@@ -89,32 +89,36 @@ function AgentKeyForm({ access }) {
       <Typography variant="subtitle2" className="merchantAgentPermissionsTitle">
         Permissions
       </Typography>
-      {scopeOptions.map((scope) => (
-        <FormControlLabel
-          key={scope.id}
-          className="merchantAgentPermission"
-          control={
-            <Checkbox
-              checked={access.scopes.includes(scope.id)}
-              onChange={() => access.toggleScope(scope.id)}
-              disabled={
-                scope.id === "catalog:publish" &&
-                !access.scopes.includes("catalog:write")
-              }
-            />
-          }
-          label={
-            <Box>
-              <Typography variant="body2" fontWeight={700}>
-                {scope.title}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {scope.description}
-              </Typography>
-            </Box>
-          }
-        />
-      ))}
+      {scopeOptions.map((scope) => {
+        const freeScope = /** @type {string[]} */ ([
+          "catalog:read",
+          "catalog:draft",
+          "catalog:publish",
+        ]).includes(scope.id);
+        return (
+          <FormControlLabel
+            key={scope.id}
+            className="merchantAgentPermission"
+            control={
+              <Checkbox
+                checked={access.scopes.includes(scope.id)}
+                onChange={() => access.toggleScope(scope.id)}
+                disabled={!freeScope && access.subscription?.tier !== "PRO"}
+              />
+            }
+            label={
+              <Box>
+                <Typography variant="body2" fontWeight={700}>
+                  {scope.title}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {scope.description}
+                </Typography>
+              </Box>
+            }
+          />
+        );
+      })}
       <Button
         type="submit"
         variant="contained"

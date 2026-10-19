@@ -1,11 +1,12 @@
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
   createMerchantAgentKey: vi.fn(),
   fetchMerchantAgentKeys: vi.fn(),
+  fetchMerchantAgentSubscription: vi.fn(),
   deleteMerchantAgentKey: vi.fn(),
   revokeMerchantAgentKey: vi.fn(),
   rotateMerchantAgentKey: vi.fn(),
@@ -21,7 +22,17 @@ afterEach(() => {
 });
 
 describe("MerchantAgentAccessTab", () => {
-  it("creates a read/write integration and shows the returned key once", async () => {
+  beforeEach(() => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+  });
+
+  it("creates a Free integration and shows the returned key once", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     api.createMerchantAgentKey.mockResolvedValue({
       id: "agent-1",
@@ -41,7 +52,7 @@ describe("MerchantAgentAccessTab", () => {
     await waitFor(() =>
       expect(api.createMerchantAgentKey).toHaveBeenCalledWith({
         name: "Catalog helper",
-        scopes: ["catalog:read", "catalog:write"],
+        scopes: ["catalog:read", "catalog:draft", "catalog:publish"],
       }),
     );
     expect(
@@ -50,14 +61,17 @@ describe("MerchantAgentAccessTab", () => {
     expect(screen.getByText(/will not show it again/i)).toBeInTheDocument();
   });
 
-  it("requires write permission alongside publish permission", async () => {
+  it("allows Free draft publishing and locks Pro capabilities", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
     await screen.findByLabelText(/Publish drafts/);
-    const writePermission = screen.getByLabelText(/Create and edit listings/);
-    await userEvent.setup().click(writePermission);
     const publishPermission = screen.getByLabelText(/Publish drafts/);
-    expect(publishPermission).toBeDisabled();
+    expect(publishPermission).toBeEnabled();
+    expect(screen.getByLabelText(/Publish products directly/)).toBeDisabled();
+    expect(screen.getByLabelText(/Edit store profile/)).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: /Upgrade to Pro/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps buyer data out of the read permission and offers it separately, off by default", async () => {
@@ -72,38 +86,31 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       screen.getByText(/browse public storefronts and live listings/i),
     ).toBeInTheDocument();
-    for (const label of [
-      /Read orders and tickets/,
-      /Read buyer messages/,
-      /Reply to buyers/,
-    ]) {
-      expect(screen.getByLabelText(label)).not.toBeChecked();
-    }
-    expect(screen.getByLabelText(/Edit store profile/)).not.toBeChecked();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeDisabled();
+    expect(screen.getByLabelText(/Reply to buyers/)).toBeDisabled();
+    expect(screen.getByLabelText(/Edit store profile/)).toBeDisabled();
   });
 
-  it("describes draft, published listing, and archive capabilities", async () => {
+  it("describes free drafts and Pro live product publishing", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
     expect(
-      await screen.findByLabelText(/Create and edit listings/),
+      await screen.findByLabelText(/Create and edit drafts/),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Publish products directly/)).toBeDisabled();
     expect(
-      screen.getByText(
-        /edit published product descriptions.*archive or restore products/i,
-      ),
-    ).toBeInTheDocument();
+      screen.getByLabelText(/Edit and archive live listings/),
+    ).toBeDisabled();
   });
 
-  it("offers separate store profile and category permissions", async () => {
+  it("offers store profile and messaging permissions on Pro", async () => {
     api.fetchMerchantAgentKeys.mockResolvedValue([]);
     render(<MerchantAgentAccessTab />);
 
-    expect(
-      await screen.findByLabelText(/Manage categories/),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Edit store profile/)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Edit store profile/)).toBeDisabled();
+    expect(screen.getByLabelText(/Read buyer messages/)).toBeDisabled();
+    expect(screen.getByLabelText(/Reply to buyers/)).toBeDisabled();
     expect(screen.getByText(/logo or banner image URLs/i)).toBeInTheDocument();
   });
 

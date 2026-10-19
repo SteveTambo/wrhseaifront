@@ -57,6 +57,42 @@
     }
   }
 
+  .merchantAgentSubscription {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 18px 21px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 14px;
+    background: var(--color-paper);
+  }
+
+  .merchantAgentSubscriptionPage {
+    display: grid;
+    gap: 10px;
+    padding: 4px 10px 18px;
+  }
+
+  .merchantAgentSubscriptionPageTitle {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 24px;
+    font-weight: 850;
+  }
+
+  .merchantAgentSubscriptionPageIntro {
+    margin-bottom: 6px;
+  }
+
+  .merchantAgentSubscriptionTitle {
+    margin-bottom: 4px;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
   .merchantAgentForm {
     display: grid;
     gap: 16px;
@@ -318,8 +354,14 @@
     }
 
     .merchantAgentIntro,
-    .merchantAgentForm {
+    .merchantAgentForm,
+    .merchantAgentSubscription {
       padding: 15px;
+    }
+
+    .merchantAgentSubscription {
+      align-items: stretch;
+      flex-direction: column;
     }
 
     .merchantAgentIntroMark {

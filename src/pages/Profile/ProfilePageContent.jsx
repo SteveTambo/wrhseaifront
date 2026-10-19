@@ -4,9 +4,11 @@ import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import ManageAccountsRounded from "@mui/icons-material/ManageAccountsRounded";
 import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import CampaignRounded from "@mui/icons-material/CampaignRounded";
+import CreditCardRounded from "@mui/icons-material/CreditCardRounded";
 import { getInitials } from "./profileAvatar";
 import WalletPanel from "./WalletPanel";
 import AdvertisingTab from "./Advertising/AdvertisingTab";
+import AgentSubscriptionPanel from "./AgentSubscriptionPanel";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 
 /** @param {any} props */
@@ -111,6 +113,12 @@ export default function ProfilePageContent(props) {
             iconPosition="start"
             label="Advertising"
           />
+          <Tab
+            value="subscriptions"
+            icon={<CreditCardRounded />}
+            iconPosition="start"
+            label="Subscriptions"
+          />
         </Tabs>
         {profileAction.error && (
           <Alert severity="error" sx={{ my: 2 }}>
@@ -142,6 +150,8 @@ export default function ProfilePageContent(props) {
           />
         ) : activeTab === "advertising" ? (
           <AdvertisingTab />
+        ) : activeTab === "subscriptions" ? (
+          <AgentSubscriptionPanel />
         ) : (
           <TeamManagementTab {...teamProps} />
         )}

@@ -3,6 +3,7 @@ import { config } from "../../config";
 import {
   createMerchantAgentKey,
   fetchMerchantAgentKeys,
+  deleteMerchantAgentKey,
   revokeMerchantAgentKey,
   rotateMerchantAgentKey,
 } from "../../api/merchantAgentApi";
@@ -157,18 +158,17 @@ export default function useMerchantAgentAccess() {
     }
   };
 
-  /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
-  const revoke = async (key) => {
-    if (
-      !window.confirm(
-        `Revoke the key for “${key.name}”? Connected agents will stop working.`,
-      )
-    )
-      return;
+  /**
+   * @param {import("../../api/merchantAgentApi").MerchantAgentKey} key
+   * @param {string} question
+   * @param {(id: string) => Promise<void>} action
+   */
+  const confirmAndRun = async (key, question, action) => {
+    if (!window.confirm(question)) return;
     setActionKey(key.id);
     setError("");
     try {
-      await revokeMerchantAgentKey(key.id);
+      await action(key.id);
       await refresh();
     } catch (requestError) {
       setError(getAgentErrorMessage(requestError));
@@ -176,6 +176,22 @@ export default function useMerchantAgentAccess() {
       setActionKey(null);
     }
   };
+
+  /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
+  const revoke = (key) =>
+    confirmAndRun(
+      key,
+      `Revoke the key for “${key.name}”? Connected agents will stop working.`,
+      revokeMerchantAgentKey,
+    );
+
+  /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
+  const remove = (key) =>
+    confirmAndRun(
+      key,
+      `Delete the revoked key “${key.name}”? This cannot be undone.`,
+      deleteMerchantAgentKey,
+    );
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
   const rotate = async (key) => {
@@ -213,6 +229,7 @@ export default function useMerchantAgentAccess() {
     loading,
     name,
     newKey,
+    remove,
     revoke,
     rotate,
     saving,

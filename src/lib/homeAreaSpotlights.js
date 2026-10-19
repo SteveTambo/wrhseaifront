@@ -1,5 +1,21 @@
 export const HOME_AREA_SPOTLIGHTS = [
   {
+    slug: "food",
+    name: "Food",
+    eyebrow: "ORDER · SCAN · COLLECT",
+    description:
+      "Food stalls can take digital orders, scan to verify payment and hand each one over for quick collection.",
+    browseLabel: "Explore Food",
+  },
+  {
+    slug: "beauty",
+    name: "Beauty",
+    eyebrow: "THE BEAUTY EDIT",
+    description:
+      "Skincare, makeup and self-care finds from independent beauty stores on WRHSE.",
+    browseLabel: "Explore Beauty",
+  },
+  {
     slug: "cinema",
     name: "Cinema",
     eyebrow: "MOVIES · TICKETS · ADMISSION",
@@ -14,22 +30,6 @@ export const HOME_AREA_SPOTLIGHTS = [
     description:
       "Explore comics, graphic novels and stories from independent bookshops on WRHSE.",
     browseLabel: "Explore Books & Comics",
-  },
-  {
-    slug: "beauty",
-    name: "Beauty",
-    eyebrow: "THE BEAUTY EDIT",
-    description:
-      "Skincare, makeup and self-care finds from independent beauty stores on WRHSE.",
-    browseLabel: "Explore Beauty",
-  },
-  {
-    slug: "food",
-    name: "Food",
-    eyebrow: "ORDER · SCAN · COLLECT",
-    description:
-      "Food stalls can take digital orders, scan to verify payment and hand each one over for quick collection.",
-    browseLabel: "Explore Food",
   },
 ];
 

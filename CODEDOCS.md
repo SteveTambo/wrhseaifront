@@ -2401,6 +2401,10 @@ stack's existing documents. They are a proposal for ownership, not something
 the repositories enforce today (every repository's `CODEOWNERS` names one
 owner). The last section shows how to enforce it.
 
+A one-page picture of everything below, with teams colour-coded and the
+contracts between repositories marked, is in
+[WORK-SEPARATION-DIAGRAM.pdf](WORK-SEPARATION-DIAGRAM.pdf).
+
 #### The rule that makes a split safe
 
 A team can work alone on a module as long as it keeps that module's
@@ -2441,15 +2445,15 @@ back alone, and the oldest Android build still installed must keep working.
 Seven teams cover the stack. Each owns modules in more than one repository
 only where the feature genuinely spans them.
 
-| Team                        | Owns                                                                                                                                                 | Main contract it keeps                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs           | IVANA payment contract v2                     |
-| **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                          | WRHSE API (catalog and orders reads/writes)   |
-| **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                     | Ticket and Cinema API routes                  |
-| **Agents and monetisation** | MCP endpoint, agent keys, Pro subscription, advertising, publication fee, assistants                                                                 | MCP tool list and scopes; fee line-item types |
-| **Accounts and engagement** | Sign-in, accounts, teams, rewards, messages, support chat, mailing list, email                                                                       | Auth cookie session; account routes           |
-| **Operator tools**          | BigB and the `/api/admin/*` endpoints; IVANA dashboard                                                                                               | Admin routes; IVANA dashboard routes          |
-| **Platform and mobile**     | API core (database client, config, errors, rate limits, health), CI, deploy, Cloudflare Worker, SSR, Android shell, performance, accessibility, i18n | Build and deploy pipeline; shared headers     |
+| Team                        | Owns                                                                                                                                                                             | Main contract it keeps                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs                                       | IVANA payment contract v2                     |
+| **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                                                      | WRHSE API (catalog and orders reads/writes)   |
+| **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                                                 | Ticket and Cinema API routes                  |
+| **Agents and monetisation** | MCP endpoint, agent keys, Pro subscription, advertising, publication fee                                                                                                         | MCP tool list and scopes; fee line-item types |
+| **Accounts and engagement** | Sign-in, accounts, teams, rewards, messages, support chat, assistants, mailing list, email                                                                                       | Auth cookie session; account routes           |
+| **Operator tools**          | BigB and the `/api/admin/*` endpoints; IVANA dashboard                                                                                                                           | Admin routes; IVANA dashboard routes          |
+| **Platform and mobile**     | API core (database client, config, errors, rate limits, health), CI, deploy, Cloudflare Worker, SSR, Android shell, static and explainer pages, performance, accessibility, i18n | Build and deploy pipeline; shared headers     |
 
 Payments is the highest-risk team: a mistake there can mis-price, double-charge
 or lose an order. Keep its changes behind the focused payment suites, and keep

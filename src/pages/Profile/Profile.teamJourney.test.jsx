@@ -92,18 +92,23 @@ describe("My Teams review reproductions", () => {
           }),
     );
     renderProfile();
-    const filter = await screen.findByLabelText("Product access");
+    const filter = await screen.findByRole("combobox", {
+      name: "Product access",
+    });
+    await userEvent.click(filter);
     await waitFor(() =>
       expect(
         screen.getByRole("option", { name: "Assigned event" }),
       ).toBeInTheDocument(),
     );
-    await userEvent.selectOptions(filter, "7");
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Assigned event" }),
+    );
     expect(await screen.findByText("assigned-staff")).toBeInTheDocument();
     await act(async () =>
       resolveAll({ members: [member("unassigned-staff")], totalCount: 1 }),
     );
-    expect(filter).toHaveValue("7");
+    expect(filter).toHaveTextContent("Assigned event");
     expect(screen.queryByText("unassigned-staff")).not.toBeInTheDocument();
     expect(screen.getByText("assigned-staff")).toBeInTheDocument();
   });

@@ -8,6 +8,8 @@ import {
   Box,
   Button,
   CircularProgress,
+  MenuItem,
+  Select,
   Typography,
   Stack,
   InputAdornment,
@@ -96,28 +98,32 @@ export function TeamManagementTab(props) {
         }}
       >
         <Box className="teamFilterBar">
-          <label htmlFor="teamProductFilter">
+          <label id="teamProductFilterLabel" htmlFor="teamProductFilter">
             {t("profile.team.productAccess")}
           </label>
-          <select
+          <Select
             id="teamProductFilter"
+            labelId="teamProductFilterLabel"
             value={teamProductId}
             disabled={Boolean(removingId)}
+            MenuProps={{
+              PaperProps: { className: "teamProductAccessMenu" },
+            }}
             onChange={(e) => {
               setTeamProductId(e.target.value);
               setTeamPage(1);
             }}
           >
-            <option value="ALL">{t("profile.team.allProducts")}</option>
+            <MenuItem value="ALL">{t("profile.team.allProducts")}</MenuItem>
             {
               /** @type {any[]} */ (teamProducts).map((product) => (
-                <option key={product.id} value={product.id}>
+                <MenuItem key={product.id} value={String(product.id)}>
                   {product.title ||
                     t("profile.team.productFallback", { id: product.id })}
-                </option>
+                </MenuItem>
               ))
             }
-          </select>
+          </Select>
         </Box>
         <TextField
           label={t("profile.team.username")}

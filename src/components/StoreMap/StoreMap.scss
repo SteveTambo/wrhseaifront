@@ -429,8 +429,14 @@
   }
 }
 
+// MUI sizes the popper to the field, so a wider paper overflowed it unseen by
+// the positioning engine and ran off the right edge on phones.
+.storeMapCountryPopper {
+  width: min(320px, calc(100vw - 32px)) !important;
+}
+
 .storeMapCountryMenu {
-  width: min(320px, calc(100vw - 32px));
+  width: 100%;
   max-height: min(62vh, 440px) !important;
   margin-top: 7px;
   overflow: hidden auto;
@@ -1602,6 +1608,20 @@
 
   .storeMapResultCount {
     justify-self: start;
+  }
+
+  // The country field is ~170px here: flag chip, search icon and chevron left
+  // 48px for the name, so "Kenya" was clipped to "Ke...". Drop the search
+  // icon (the heading already carries the globe) and the 65px gutter MUI
+  // reserves for two end icons.
+  .storeMapCountryFilter {
+    .storeMapCountrySearchIcon {
+      display: none;
+    }
+
+    .MuiOutlinedInput-root.MuiAutocomplete-inputRoot {
+      padding-right: 34px;
+    }
   }
 
   .storeMapCanvasTag {

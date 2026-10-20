@@ -139,6 +139,14 @@ export function StoreMapToolbar(props) {
             setAreaSlug("all");
           }}
           slotProps={{
+            // The list is wider than the ~170px field on phones; the popper
+            // itself is sized in CSS so it can keep a 16px screen gutter.
+            popper: {
+              className: "storeMapCountryPopper",
+              modifiers: [
+                { name: "preventOverflow", options: { padding: 16 } },
+              ],
+            },
             paper: { className: "storeMapCountryMenu" },
             listbox: { className: "storeMapCountryMenuList" },
           }}

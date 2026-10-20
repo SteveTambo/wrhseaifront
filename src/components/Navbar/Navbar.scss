@@ -154,7 +154,7 @@
           align-items: center;
           box-sizing: border-box;
           min-width: 82px;
-          min-height: 38px;
+          min-height: 40px;
           padding: 0 30px 0 13px;
           border: 1px solid var(--color-nav-border);
           border-radius: 999px;
@@ -659,9 +659,11 @@
     top: 34px;
     left: 0;
     background: var(--color-paper);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 10px;
-    box-shadow: 0 8px 24px var(--color-custom-c7238605a6);
+    border: 1px solid var(--color-nav-border);
+    border-radius: 14px;
+    box-shadow:
+      0 18px 45px var(--color-nav-shadow),
+      0 3px 10px var(--color-nav-shadow-soft);
     padding: 8px;
     display: flex;
     flex-direction: column;
@@ -690,8 +692,11 @@
   }
 
   .areasMenuLink {
-    padding: 9px 12px;
-    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
     font-size: 14px;
     color: var(--color-ink-light);
     text-decoration: none;
@@ -1035,7 +1040,7 @@
 
         select {
           min-width: 96px;
-          min-height: 38px;
+          min-height: 40px;
           padding: 0 32px 0 12px;
           border: 1px solid var(--color-nav-border);
           border-radius: 12px;
@@ -1044,7 +1049,14 @@
           font-size: 14px !important;
           font-weight: 700;
           line-height: normal;
-          text-align: left;
+          text-align: center;
+          // base-select makes the control a flex box, where text-align is
+          // ignored; centre the value horizontally and vertically instead.
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          // Equal side padding so the value sits centred; the arrow is absolute.
+          padding: 0 32px;
         }
 
         @supports (appearance: base-select) {
@@ -1063,11 +1075,27 @@
           }
 
           option {
-            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            min-height: 40px;
             margin: 1px 0;
-            padding: 7px 10px;
+            padding: 0 10px;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 14px;
+            text-align: center;
+          }
+
+          // The check mark would push the label off-centre; the selected
+          // option is shown by its background instead.
+          option::checkmark {
+            display: none;
+          }
+
+          option:checked {
+            background: var(--color-surface-soft);
+            font-weight: 700;
           }
         }
       }

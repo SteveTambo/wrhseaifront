@@ -313,6 +313,23 @@
   }
 }
 
+// Sneakers: WRHSE red, apart from Beauty's default accent.
+.featuredProducts--sneakers {
+  --spotlight-accent: var(--color-primary);
+  --spotlight-glow: var(--color-primary-hover);
+  border-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  background: linear-gradient(
+    120deg,
+    var(--color-chat-surface),
+    var(--color-chat-surface-soft) 58%,
+    var(--color-primary-hover)
+  );
+
+  .top p {
+    color: var(--color-ink-muted);
+  }
+}
+
 // Cinema: lavender light with black and purple accents, apart from Beauty's
 // pink and Food's green.
 .featuredProducts--cinema {

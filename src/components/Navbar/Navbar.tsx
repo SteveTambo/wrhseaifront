@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { useTranslation } from "../../i18n";
+import i18n, { useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 import MobileMenu from "./MobileMenu";
 import DesktopNavLinks from "./DesktopNavLinks";
@@ -11,6 +11,16 @@ import { tapFeedback } from "../../lib/native";
 import "./Navbar.scss";
 
 const Cart = lazy(() => import("../Cart/Cart"));
+
+// The mobile menu lists Contact and Status after the info pages; on desktop
+// they are separate navbar items (DesktopNavLinks).
+function withSupportLinks(links: { to: string; label: string }[]) {
+  return [
+    ...links,
+    { to: "/contact", label: i18n.t("nav.contact") },
+    { to: "/status", label: i18n.t("nav.status") },
+  ];
+}
 
 export default function Navbar() {
   const { t } = useTranslation();
@@ -85,11 +95,7 @@ export default function Navbar() {
             persistedStateReady,
             products,
             location,
-            infoLinks: [
-              ...infoLinks,
-              { to: "/contact", label: t("nav.contact") },
-              { to: "/status", label: t("nav.status") },
-            ],
+            infoLinks: withSupportLinks(infoLinks),
           }}
         />
         <DesktopNavLinks

@@ -11,7 +11,11 @@
     overflow: hidden;
     display: flex;
     align-items: flex-end;
-    background: linear-gradient(135deg, var(--color-ink), #3a3a3a);
+    background: linear-gradient(
+      135deg,
+      var(--color-ink),
+      var(--color-custom-4108318999)
+    );
     text-decoration: none;
 
     img {
@@ -28,8 +32,8 @@
       z-index: 1;
       width: 100%;
       padding: 16px;
-      background: rgba(0, 0, 0, 0.55);
-      color: white;
+      background: var(--color-custom-a71fe65143);
+      color: var(--color-paper);
       text-transform: uppercase;
       font-weight: 600;
       letter-spacing: 0.05em;
@@ -43,7 +47,7 @@
         }
 
         .areaTileLabel {
-          background: rgba(0, 0, 0, 0.75);
+          background: var(--color-shelf-contact);
         }
       }
     }

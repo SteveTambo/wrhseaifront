@@ -2033,6 +2033,8 @@
     "confirmRevoke": "Revoke the key for “{{name}}”? Connected agents will stop working.",
     "confirmDelete": "Delete the revoked key “{{name}}”? This cannot be undone.",
     "confirmRotate": "Rotate “{{name}}”? Its current secret will stop working immediately.",
+    "confirmTitle": "Confirm API key action",
+    "cancel": "Cancel",
     "newKeyLabel": "New agent key created",
     "keyCreated": "KEY CREATED",
     "saveKey": "Save your WRHSE key",

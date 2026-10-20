@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <!-- Hides the homepage's default hero photo when a paid one is remembered (public/early-carousel.js). -->
     <script src="/early-carousel.js"></script>
+    <meta name="api-base-url" content="%VITE_API_URL%" />
+    <script src="/early-catalog.js"></script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
@@ -46,9 +48,23 @@
          got centre-cropped to a square on top of that. The icons below are
          square, opaque, and cropped to just the "wrhse" wordmark (the
          straplines are illegible at 60pt anyway). -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/icons/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/icons/favicon-16.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icons/apple-touch-icon.png"
+    />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -59,7 +75,10 @@
          top. Paired with viewport-fit=cover above and the safe-area-inset
          padding in app.scss, which keeps readable content clear of the
          notch/status bar instead of hiding under it. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
 
     <!-- Canonical + Open Graph both point at the live domain. This used to
          be wrhse.habixgroup.top, which the site moved off of and which now
@@ -72,7 +91,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WRHSE" />
     <meta property="og:url" content="https://www.wrhse.top/" />
-    <meta property="og:title" content="WRHSE · Global Web3 Retail Platform on Solana" />
+    <meta
+      property="og:title"
+      content="WRHSE · Global Web3 Retail Platform on Solana"
+    />
     <meta
       property="og:description"
       content="A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration."
@@ -82,8 +104,14 @@
          small square thumbnail crops to the logo. Product and store pages
          swap in their own photo at prerender time (scripts/prerender.mjs),
          which also drops the type and size tags below. -->
-    <meta property="og:image" content="https://www.wrhse.top/og/wrhse-og-black.png" />
-    <meta property="og:image:secure_url" content="https://www.wrhse.top/og/wrhse-og-black.png" />
+    <meta
+      property="og:image"
+      content="https://www.wrhse.top/og/wrhse-og-black.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://www.wrhse.top/og/wrhse-og-black.png"
+    />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -91,12 +119,18 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="WRHSE · Global Web3 Retail Platform on Solana" />
+    <meta
+      name="twitter:title"
+      content="WRHSE · Global Web3 Retail Platform on Solana"
+    />
     <meta
       name="twitter:description"
       content="A global Web3 retail business platform built on Solana using our own payments layer, the IVANA engine. Merchants sell ahead, buyers pay directly, and a QR receipt is scanned to collect, deliver or admit with payments settled instantly in stablecoins through native blockchain wallet integration."
     />
-    <meta name="twitter:image" content="https://www.wrhse.top/og/wrhse-og-black.png" />
+    <meta
+      name="twitter:image"
+      content="https://www.wrhse.top/og/wrhse-og-black.png"
+    />
     <meta name="twitter:image:alt" content="WRHSE logo" />
 
     <!-- Structured data. Two separate objects rather than one @graph, so
@@ -155,10 +189,10 @@
         font-weight: 300 800;
         font-display: swap;
         src: url("/fonts/open-sans-latin-ext-wght-normal.woff2") format("woff2");
-        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
-          U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
-          U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-          U+A720-A7FF;
+        unicode-range:
+          U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+          U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+          U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
       }
       @font-face {
         font-family: "Open Sans";
@@ -166,9 +200,10 @@
         font-weight: 300 800;
         font-display: swap;
         src: url("/fonts/open-sans-latin-wght-normal.woff2") format("woff2");
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-          U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-          U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
       }
       * {
         font-family: "Open Sans", sans-serif;

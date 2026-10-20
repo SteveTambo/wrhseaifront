@@ -1,5 +1,0 @@
-CONFIRMED: replacement fee intent returned while old provider intent remains active.
-CONFIRMED: refunded EVM cinema payment remains HELD; no capacity release runs.
-[tenantAuth] Password reset completed (user id 1).
-[tenantAuth] Sign-in link redeemed for tenant "audit" (user id 1).
-CONFIRMED: old unredeemed login link issues a dashboard session after successful password reset.

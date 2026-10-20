@@ -59,6 +59,43 @@ interface StoreProfileFormViewProps {
   dialogs: Parameters<typeof StoreProfileDialogs>[0]["props"];
 }
 
+function StoreProfileTabs({
+  profileTab,
+  setProfileTab,
+}: Pick<StoreProfileFormViewProps, "profileTab" | "setProfileTab">) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="storeSetupSegmented storeProfileTabs"
+      role="tablist"
+      aria-label={t("merchant.storeProfileFormView.storeProfileSections")}
+    >
+      <button
+        type="button"
+        role="tab"
+        id="store-profile-details-tab"
+        aria-selected={profileTab === "details"}
+        aria-controls="store-profile-details"
+        className={profileTab === "details" ? "isActive" : ""}
+        onClick={() => setProfileTab("details")}
+      >
+        {t("merchant.storeProfileFormView.storeDetails")}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="store-profile-areas-tab"
+        aria-selected={profileTab === "areas"}
+        aria-controls="store-profile-areas"
+        className={profileTab === "areas" ? "isActive" : ""}
+        onClick={() => setProfileTab("areas")}
+      >
+        {t("merchant.storeProfileFormView.areas")}
+      </button>
+    </div>
+  );
+}
+
 export default function StoreProfileFormView({
   props,
 }: {
@@ -125,34 +162,7 @@ export default function StoreProfileFormView({
         }}
       />
 
-      <div
-        className="storeSetupSegmented storeProfileTabs"
-        role="tablist"
-        aria-label={t("merchant.storeProfileFormView.storeProfileSections")}
-      >
-        <button
-          type="button"
-          role="tab"
-          id="store-profile-details-tab"
-          aria-selected={profileTab === "details"}
-          aria-controls="store-profile-details"
-          className={profileTab === "details" ? "isActive" : ""}
-          onClick={() => setProfileTab("details")}
-        >
-          {t("merchant.storeProfileFormView.storeDetails")}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="store-profile-areas-tab"
-          aria-selected={profileTab === "areas"}
-          aria-controls="store-profile-areas"
-          className={profileTab === "areas" ? "isActive" : ""}
-          onClick={() => setProfileTab("areas")}
-        >
-          {t("merchant.storeProfileFormView.areas")}
-        </button>
-      </div>
+      <StoreProfileTabs profileTab={profileTab} setProfileTab={setProfileTab} />
 
       <form onSubmit={handleSubmit} className="storeSetupForm" noValidate>
         <StoreProfileIdentitySection

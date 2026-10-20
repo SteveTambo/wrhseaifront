@@ -1,8 +1,8 @@
 .storeReview {
-  --review-bg: #f7f7f5;
+  --review-bg: var(--color-custom-f222f8aaa1);
   --review-ink: var(--color-ink);
-  --review-accent: #555;
-  --review-soft: #e4e4e0;
+  --review-accent: var(--color-custom-7e539be2c8);
+  --review-soft: var(--color-custom-3936e66f1a);
 
   padding: 18px;
   margin-bottom: 20px;
@@ -12,30 +12,30 @@
 
   &--pending {
     --review-bg: var(--color-brand-orange-softer);
-    --review-ink: #5c3a00;
-    --review-accent: #d97706;
-    --review-soft: #fde2b8;
+    --review-ink: var(--color-custom-567204308a);
+    --review-accent: var(--color-custom-09f9f14e2c);
+    --review-soft: var(--color-custom-e1be871808);
   }
 
   &--approved {
-    --review-bg: #ecf7ef;
-    --review-ink: #14532d;
-    --review-accent: #16a34a;
-    --review-soft: #c3e7cd;
+    --review-bg: var(--color-custom-abfcf37533);
+    --review-ink: var(--color-custom-4d35c21b67);
+    --review-accent: var(--color-custom-4833884898);
+    --review-soft: var(--color-custom-f8b04c15a6);
   }
 
   &--rejected {
-    --review-bg: #fef1f1;
-    --review-ink: #7f1d1d;
-    --review-accent: #dc2626;
-    --review-soft: #f9cccc;
+    --review-bg: var(--color-custom-ef0424ea40);
+    --review-ink: var(--color-custom-de79fc1043);
+    --review-accent: var(--color-custom-fd46caa87c);
+    --review-soft: var(--color-custom-e3e94a3bb1);
   }
 
   &--private {
-    --review-bg: #f1f4f9;
-    --review-ink: #1e293b;
-    --review-accent: #475569;
-    --review-soft: #d6dde8;
+    --review-bg: var(--color-custom-18d9f29aed);
+    --review-ink: var(--color-custom-e9db2df9bd);
+    --review-accent: var(--color-custom-58d44d3248);
+    --review-soft: var(--color-custom-54fa5c75b3);
   }
 }
 
@@ -140,11 +140,11 @@
 @keyframes storeReviewPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45);
+    box-shadow: 0 0 0 0 var(--color-custom-8f9a1e4351);
   }
 
   50% {
-    box-shadow: 0 0 0 7px rgba(217, 119, 6, 0);
+    box-shadow: 0 0 0 7px var(--color-custom-5d5ccb0358);
   }
 }
 

@@ -10,6 +10,82 @@ import { formatUsdc } from "../../lib/money";
 import { PRODUCTS_PAGE_SIZE } from "./hooks/useProductsListData";
 import useDraftProducts from "./hooks/useDraftProducts";
 
+function DraftProductRows({
+  drafts,
+}: {
+  drafts: ReturnType<typeof useDraftProducts>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {drafts.items.map((draft) => (
+        <tr key={draft.id}>
+          <td className="storeSetupThumb" data-label="">
+            <span className="storeSetupProductThumb">
+              {draft.img ? (
+                <img
+                  src={cloudinaryUrl(draft.img, 144)}
+                  alt=""
+                  loading="lazy"
+                />
+              ) : (
+                <span className="storeSetupThumbEmpty" />
+              )}
+            </span>
+          </td>
+          <td
+            className="storeSetupTitleCol"
+            data-label={t("merchant.draftProductsPanel.title")}
+          >
+            <span className="storeSetupProductTitle">{draft.title}</span>
+            <div className="storeSetupProductMeta">
+              <span className="storeSetupProductTag">
+                {t("merchant.draftProductsPanel.draftPrivate")}
+              </span>
+            </div>
+          </td>
+          <td
+            className="storeSetupPriceCol"
+            data-label={t("merchant.draftProductsPanel.price")}
+          >
+            ${formatUsdc(draft.price)}
+          </td>
+          <td
+            className="storeSetupQtyCol"
+            data-label={t("merchant.draftProductsPanel.qty")}
+          >
+            {draft.quantity ?? "N/A"}
+          </td>
+          <td
+            className="storeSetupActionsCol"
+            data-label={t("merchant.draftProductsPanel.actions")}
+          >
+            <div className="storeSetupRowActions">
+              <Link to={`/account/store/products/${draft.id}/edit`}>
+                {t("merchant.draftProductsPanel.edit")}
+              </Link>
+              <button
+                type="button"
+                onClick={() => drafts.setPendingPublish(draft)}
+              >
+                {t("merchant.draftProductsPanel.publish")}
+              </button>
+              <button
+                type="button"
+                onClick={() => drafts.setPendingArchive(draft)}
+                disabled={Boolean(archiveBlockedReason(draft))}
+                title={archiveBlockedReason(draft) ?? undefined}
+              >
+                {t("merchant.draftProductsPanel.archive")}
+              </button>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
 export default function DraftProductsPanel({ search }: { search: string }) {
   const { t } = useTranslation();
   const drafts = useDraftProducts(search);
@@ -58,72 +134,7 @@ export default function DraftProductsPanel({ search }: { search: string }) {
               </tr>
             </thead>
             <tbody>
-              {drafts.items.map((draft) => (
-                <tr key={draft.id}>
-                  <td className="storeSetupThumb" data-label="">
-                    <span className="storeSetupProductThumb">
-                      {draft.img ? (
-                        <img
-                          src={cloudinaryUrl(draft.img, 144)}
-                          alt=""
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="storeSetupThumbEmpty" />
-                      )}
-                    </span>
-                  </td>
-                  <td
-                    className="storeSetupTitleCol"
-                    data-label={t("merchant.draftProductsPanel.title")}
-                  >
-                    <span className="storeSetupProductTitle">
-                      {draft.title}
-                    </span>
-                    <div className="storeSetupProductMeta">
-                      <span className="storeSetupProductTag">
-                        {t("merchant.draftProductsPanel.draftPrivate")}
-                      </span>
-                    </div>
-                  </td>
-                  <td
-                    className="storeSetupPriceCol"
-                    data-label={t("merchant.draftProductsPanel.price")}
-                  >
-                    ${formatUsdc(draft.price)}
-                  </td>
-                  <td
-                    className="storeSetupQtyCol"
-                    data-label={t("merchant.draftProductsPanel.qty")}
-                  >
-                    {draft.quantity ?? "N/A"}
-                  </td>
-                  <td
-                    className="storeSetupActionsCol"
-                    data-label={t("merchant.draftProductsPanel.actions")}
-                  >
-                    <div className="storeSetupRowActions">
-                      <Link to={`/account/store/products/${draft.id}/edit`}>
-                        {t("merchant.draftProductsPanel.edit")}
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => drafts.setPendingPublish(draft)}
-                      >
-                        {t("merchant.draftProductsPanel.publish")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => drafts.setPendingArchive(draft)}
-                        disabled={Boolean(archiveBlockedReason(draft))}
-                        title={archiveBlockedReason(draft) ?? undefined}
-                      >
-                        {t("merchant.draftProductsPanel.archive")}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              <DraftProductRows drafts={drafts} />
             </tbody>
           </table>
         </div>

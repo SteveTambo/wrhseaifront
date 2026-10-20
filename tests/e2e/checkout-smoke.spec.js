@@ -372,6 +372,15 @@ for (const { loseResponse, scan, paymentMethod } of [
     });
     await expect(cartButton).toBeVisible();
     await cartButton.click();
+    if (!scan && !loseResponse) {
+      await expect(
+        page.getByRole("button", { name: "Close cart" }),
+      ).toBeVisible();
+      await expect(page).toHaveScreenshot("cart.png", {
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
 
     if (!scan) {
       await page.getByRole("button", { name: "Close cart" }).click();

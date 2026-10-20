@@ -295,6 +295,62 @@
   text-align: center;
 }
 
+.feePaymentPendingContent {
+  padding-top: 26px !important;
+  padding-bottom: 22px !important;
+}
+
+.feePaymentPending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-payment-success-border);
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    var(--color-payment-success-surface),
+    var(--color-payment-success-surface-strong)
+  );
+  text-align: center;
+}
+
+.feePaymentPendingMark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--color-paper);
+  box-shadow: 0 5px 16px var(--color-payment-success-shadow);
+  color: var(--color-success);
+
+  svg {
+    font-size: 30px;
+  }
+}
+
+.feePaymentPendingCopy {
+  max-width: 360px;
+  color: var(--color-ink-muted);
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.feePaymentPendingTransaction {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-muted);
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+.feePaymentPendingProgress {
+  margin-top: 2px;
+  color: var(--color-brand-orange) !important;
+}
+
 .agentProSuccessMark {
   display: grid;
   width: 64px;
@@ -421,8 +477,8 @@
   border-radius: 16px;
   padding: 22px;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.06),
-    0 20px 48px rgba(0, 0, 0, 0.16);
+    0 2px 8px var(--color-ivana-shadow-soft),
+    0 20px 48px var(--color-wallet-shadow);
   animation: cartPopIn 180ms var(--motion-ease-out);
 
   .cartHeader {
@@ -493,7 +549,7 @@
       border-radius: 50%;
       border: none;
       background: none;
-      color: #666;
+      color: var(--color-ink-muted);
       cursor: pointer;
       transition:
         background-color 0.15s ease,
@@ -501,7 +557,7 @@
 
       @media (hover: hover) {
         &:hover {
-          background-color: #f2f2f2;
+          background-color: var(--color-surface-muted);
           color: var(--color-ink);
         }
       }
@@ -514,24 +570,24 @@
     align-items: center;
     text-align: center;
     padding: 30px 10px 20px;
-    color: #999;
+    color: var(--color-ink-faintest);
 
     svg {
       font-size: 40px;
-      color: #ccc;
+      color: var(--color-custom-f5eb8a60a6);
       margin-bottom: 12px;
     }
 
     p {
       margin: 0 0 4px;
       font-weight: 600;
-      color: #444;
+      color: var(--color-custom-6695a68f0f);
       font-size: 15px;
     }
 
     span {
       font-size: 13px;
-      color: #999;
+      color: var(--color-ink-faintest);
     }
   }
 
@@ -555,7 +611,7 @@
       border-radius: 8px;
       object-fit: cover;
       flex-shrink: 0;
-      background: #f2f2f2;
+      background: var(--color-surface-muted);
     }
 
     .details {
@@ -576,7 +632,7 @@
       }
 
       .ticketType {
-        color: #168b45;
+        color: var(--color-custom-9a1c1680c9);
         font-size: 12px;
         font-weight: 700;
       }
@@ -593,10 +649,10 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 1px solid #e2e2e2;
+          border: 1px solid var(--color-border);
           border-radius: 6px;
           background: var(--color-paper);
-          color: #444;
+          color: var(--color-custom-6695a68f0f);
           cursor: pointer;
           font-size: 11px;
           padding: 0;
@@ -604,7 +660,7 @@
 
           @media (hover: hover) {
             &:hover {
-              background-color: #f2f2f2;
+              background-color: var(--color-surface-muted);
             }
           }
         }
@@ -614,7 +670,7 @@
           text-align: center;
           font-size: 12px;
           font-weight: 600;
-          color: #444;
+          color: var(--color-custom-6695a68f0f);
         }
       }
 
@@ -635,7 +691,7 @@
       border-radius: 50%;
       border: none;
       background: none;
-      color: #999;
+      color: var(--color-ink-faintest);
       cursor: pointer;
       flex-shrink: 0;
       transition:
@@ -644,15 +700,15 @@
 
       @media (hover: hover) {
         &:hover {
-          background-color: #fdecec;
-          color: #d32f2f;
+          background-color: var(--color-custom-36be14973b);
+          color: var(--color-custom-93a905a8d2);
         }
       }
     }
   }
 
   .totals {
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--color-border-light);
     padding-top: 14px;
     margin-bottom: 18px;
 
@@ -660,7 +716,7 @@
       display: flex;
       justify-content: space-between;
       font-size: 13px;
-      color: #666;
+      color: var(--color-ink-muted);
       margin-bottom: 8px;
 
       span:last-child {
@@ -668,7 +724,7 @@
       }
 
       &.grandTotal {
-        border-top: 1px solid #f0f0f0;
+        border-top: 1px solid var(--color-border-light);
         margin-top: 6px;
         padding-top: 10px;
         font-size: 16px;
@@ -703,7 +759,7 @@
     }
 
     &:disabled {
-      background-color: #ddd;
+      background-color: var(--color-custom-bb73006bc2);
       cursor: not-allowed;
     }
   }
@@ -713,7 +769,7 @@
     width: 100%;
     background: none;
     border: none;
-    color: #999;
+    color: var(--color-ink-faintest);
     font-size: 12px;
     cursor: pointer;
     text-align: center;
@@ -722,7 +778,7 @@
 
     @media (hover: hover) {
       &:hover {
-        color: #d32f2f;
+        color: var(--color-custom-93a905a8d2);
       }
     }
   }
@@ -753,8 +809,8 @@
   padding: 0 18px !important; // vertical centering now comes from height, not padding
   white-space: nowrap;
   box-shadow:
-    0 2px 4px rgba(60, 66, 87, 0.15),
-    0 1px 2px rgba(0, 0, 0, 0.06) !important;
+    0 2px 4px var(--color-custom-c0997f93ec),
+    0 1px 2px var(--color-ivana-shadow-soft) !important;
   transition:
     opacity 0.15s ease,
     box-shadow 0.15s ease;
@@ -764,14 +820,14 @@
       background: var(--color-ink) !important;
       opacity: 0.85;
       box-shadow:
-        0 4px 8px rgba(60, 66, 87, 0.2),
-        0 1px 3px rgba(0, 0, 0, 0.08) !important;
+        0 4px 8px var(--color-custom-8045e2e5e0),
+        0 1px 3px var(--color-custom-348c93722b) !important;
     }
   }
 
   &.Mui-disabled {
-    background: #ddd !important;
-    color: rgba(255, 255, 255, 0.75) !important;
+    background: var(--color-custom-bb73006bc2) !important;
+    color: var(--color-custom-8c3bc20510) !important;
     box-shadow: none !important;
   }
 
@@ -805,7 +861,7 @@
     // Clear the gesture bar.
     padding: 20px 18px calc(20px + var(--sab));
     animation: cartSheetIn 220ms var(--motion-ease-out);
-    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 -8px 40px var(--color-custom-d3fc373b3f);
   }
 
   // Grab handle, drawn in CSS so Cart.jsx serves both layouts.
@@ -815,7 +871,7 @@
     width: 40px;
     height: 4px;
     border-radius: 2px;
-    background: #e0e0e0;
+    background: var(--color-custom-faf561d31d);
     margin: -6px auto 14px;
   }
 
@@ -844,8 +900,8 @@
   max-height: calc(100dvh - 32px - var(--sat) - var(--sab)) !important;
   border-radius: 20px !important;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.25),
-    0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    0 24px 60px var(--color-custom-7371e081cd),
+    0 2px 8px var(--color-ivana-shadow-soft) !important;
 }
 
 .paymentDialogHeader {
@@ -875,7 +931,7 @@
   border-radius: 50%;
   border: none;
   background: none;
-  color: #999;
+  color: var(--color-ink-faintest);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -884,7 +940,7 @@
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background-color: #f2f2f2;
+      background-color: var(--color-surface-muted);
       color: var(--color-ink);
     }
   }
@@ -904,7 +960,7 @@
   border-radius: 50%;
   border: none;
   background: none;
-  color: #666;
+  color: var(--color-ink-muted);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -913,7 +969,7 @@
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background-color: #f2f2f2;
+      background-color: var(--color-surface-muted);
       color: var(--color-ink);
     }
   }
@@ -934,7 +990,7 @@
   gap: 12px;
   padding: 12px 14px;
   margin: 10px 0 12px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--color-custom-62071f7109);
   border-radius: 12px;
   background: var(--color-paper);
   animation: paymentProcessingIn var(--motion-duration-base)
@@ -954,7 +1010,7 @@
   .paymentProcessingText {
     margin-top: 2px;
     font-size: 11px;
-    color: #777;
+    color: var(--color-custom-7d932ceb95);
   }
 }
 
@@ -1220,7 +1276,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f8f8f8;
+  background: var(--color-custom-e5dd59dcb3);
   border-radius: 10px;
   padding: 8px 12px;
   margin-bottom: 4px;
@@ -1230,7 +1286,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #999;
+    color: var(--color-ink-faintest);
   }
 
   .walletStatusValue {
@@ -1242,7 +1298,7 @@
 }
 
 .orderSummaryCard {
-  background: #f8f8f8;
+  background: var(--color-custom-e5dd59dcb3);
   border-radius: 12px;
   padding: 12px 14px;
   margin: 10px 0 12px;
@@ -1251,7 +1307,7 @@
     display: flex;
     justify-content: space-between;
     font-size: 12.5px;
-    color: #666;
+    color: var(--color-ink-muted);
     margin-bottom: 6px;
 
     &:last-child {
@@ -1261,12 +1317,12 @@
     span:last-child {
       font-variant-numeric: tabular-nums;
       font-weight: 600;
-      color: #333;
+      color: var(--color-ink-light);
     }
   }
 
   .summaryTotal {
-    border-top: 1px solid #e6e6e6;
+    border-top: 1px solid var(--color-custom-62071f7109);
     margin-top: 4px;
     padding-top: 8px;
 
@@ -1279,7 +1335,7 @@
 
   .summaryNote {
     font-size: 11px;
-    color: #999;
+    color: var(--color-ink-faintest);
     margin-top: 6px;
     line-height: 1.4;
   }
@@ -1307,12 +1363,12 @@
     }
 
     fieldset {
-      border-color: #e2e2e2;
+      border-color: var(--color-border);
     }
 
     @media (hover: hover) {
       &:hover:not(.Mui-disabled) fieldset {
-        border-color: #bbb;
+        border-color: var(--color-custom-c94f6b3c80);
       }
     }
 
@@ -1343,8 +1399,8 @@
 }
 
 .paymentCancelBtn {
-  background: #f2f2f2 !important;
-  color: #444 !important;
+  background: var(--color-surface-muted) !important;
+  color: var(--color-custom-6695a68f0f) !important;
   border-radius: 10px !important;
   text-transform: none !important;
   font-weight: 600 !important;
@@ -1355,12 +1411,12 @@
 
   @media (hover: hover) {
     &:hover {
-      background: #e6e6e6 !important;
+      background: var(--color-custom-62071f7109) !important;
     }
   }
 
   &.Mui-disabled {
-    color: #bbb !important;
+    color: var(--color-custom-c94f6b3c80) !important;
   }
 }
 
@@ -1713,7 +1769,7 @@
   .MuiFormControlLabel-label {
     font-size: 11.5px;
     line-height: 1.45;
-    color: #555;
+    color: var(--color-custom-7e539be2c8);
 
     strong {
       color: var(--color-ink);
@@ -1756,7 +1812,7 @@
 
     .ticketSummaryRow {
       align-items: flex-start;
-      color: #168b45;
+      color: var(--color-custom-9a1c1680c9);
       font-size: 12px;
       gap: 12px;
 

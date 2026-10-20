@@ -28,6 +28,13 @@ Performance, SEO, best practices, LCP (4 seconds), and CLS (0.25) are warnings
 until repeatable CI runs establish stable budgets. Do not use Lighthouse scores
 as a replacement for the existing behavior and accessibility tests.
 
+Runtime response schemas use `zod/mini` so validation stays in the entry bundle
+without the full fluent API. Use `z.optional`, `z.nullable`, and
+`z.looseObject` for wrappers and object modes, and attach refinements with
+`.check(z.<check>)`. Zod 4 numbers are finite by default, so do not add a
+separate finite check. Keep schema contract tests for coercion, nullable fields,
+extension fields, and payment payloads when changing a schema.
+
 Browser routes load page modules on demand; the eager SSR route table lives in
 `src/serverRoutesConfig.jsx` and must stay out of the client route graph. The
 explainers also stay route-split: do not add a shared manual chunk that

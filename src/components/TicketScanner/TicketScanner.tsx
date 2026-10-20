@@ -41,6 +41,46 @@ interface WindowWithBarcodeDetector extends Window {
 
 type Decoder = (video: HTMLVideoElement) => Promise<string | null>;
 
+async function createFrameDecoder(
+  canvas: HTMLCanvasElement | null,
+): Promise<Decoder> {
+  const Detector =
+    typeof window === "undefined"
+      ? undefined
+      : (window as WindowWithBarcodeDetector).BarcodeDetector;
+  if (hasNativeDetector() && Detector) {
+    const detector = new Detector({ formats: ["qr_code"] });
+    return async (video) => {
+      const codes = await detector.detect(video);
+      return codes?.[0]?.rawValue || null;
+    };
+  }
+
+  const { default: jsQR } = await import("jsqr");
+  return async (video) => {
+    if (!canvas) return null;
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+    if (!width || !height) return null;
+    // Keep full camera resolution; downscaling stops small or blurry codes
+    // decoding.
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    context.drawImage(video, 0, 0, width, height);
+    const result = jsQR(
+      context.getImageData(0, 0, width, height).data,
+      width,
+      height,
+      { inversionAttempts: "dontInvert" },
+    );
+    return result?.data || null;
+  };
+}
+
 const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -102,41 +142,7 @@ const TicketScanner = ({ open, onDetected, onClose }: TicketScannerProps) => {
         }
 
         // Pick a decoder once, not per frame.
-        let decode: Decoder;
-        const Detector =
-          typeof window === "undefined"
-            ? undefined
-            : (window as WindowWithBarcodeDetector).BarcodeDetector;
-        if (hasNativeDetector() && Detector) {
-          const detector = new Detector({ formats: ["qr_code"] });
-          decode = async (video) => {
-            const codes = await detector.detect(video);
-            return codes?.[0]?.rawValue || null;
-          };
-        } else {
-          const { default: jsQR } = await import("jsqr");
-          if (cancelled) return;
-          decode = async (video) => {
-            const canvas = canvasRef.current;
-            if (!canvas) return null;
-            const w = video.videoWidth;
-            const h = video.videoHeight;
-            if (!w || !h) return null;
-            // Keep full camera resolution; downscaling stops small or blurry codes
-            // decoding.
-            if (canvas.width !== w || canvas.height !== h) {
-              canvas.width = w;
-              canvas.height = h;
-            }
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            if (!ctx) return null;
-            ctx.drawImage(video, 0, 0, w, h);
-            const result = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
-              inversionAttempts: "dontInvert",
-            });
-            return result?.data || null;
-          };
-        }
+        const decode = await createFrameDecoder(canvasRef.current);
 
         if (cancelled) return;
 

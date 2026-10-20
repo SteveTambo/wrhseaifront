@@ -1,14 +1,14 @@
 // Store Setup products tab. Scoped to .storeSetupProducts so the shared
 // table, filter and search rules used by Orders and Tickets are untouched.
 
-$ink: #1d1d1f;
-$ink-2: #6e6e73;
-$ink-3: #86868b;
-$ink-4: #aeaeb2;
-$fill: #f5f5f7;
-$hairline: rgba(0, 0, 0, 0.08);
-$hairline-soft: rgba(0, 0, 0, 0.06);
-$danger: #d70015;
+$ink: var(--color-custom-2fc8193ae0);
+$ink-2: var(--color-custom-61f27f74db);
+$ink-3: var(--color-custom-283fd84ec2);
+$ink-4: var(--color-custom-cae4c73129);
+$fill: var(--color-custom-99b49b471e);
+$hairline: var(--color-custom-348c93722b);
+$hairline-soft: var(--color-ivana-shadow-soft);
+$danger: var(--color-custom-4f5fc2dd03);
 $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
 .storeSetupPanel.storeSetupProducts {
@@ -17,8 +17,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   border-radius: 20px;
   padding: 32px;
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.05);
+    0 1px 2px var(--color-custom-d6658b5433),
+    0 12px 32px var(--color-custom-a107c33181);
   -webkit-font-smoothing: antialiased;
 
   @media (max-width: 680px) {
@@ -82,8 +82,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     @media (hover: hover) {
       &:hover {
-        background: #3a3a3c;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        background: var(--color-custom-d262517244);
+        box-shadow: 0 6px 16px var(--color-custom-d3fc373b3f);
         transform: translateY(-1px);
 
         svg {
@@ -115,7 +115,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     padding: 3px;
     margin-bottom: 20px;
     border-radius: 10px;
-    background: rgba(118, 118, 128, 0.12);
+    background: var(--color-custom-1c6e376a10);
     // Scroll the three tabs sideways on narrow phones. The 1px padding keeps
     // the active pill's focus ring from being clipped.
     overflow-x: auto;
@@ -159,8 +159,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
         color: $ink;
         font-weight: 700;
         box-shadow:
-          0 1px 3px rgba(0, 0, 0, 0.12),
-          0 0 0 0.5px rgba(0, 0, 0, 0.04);
+          0 1px 3px var(--color-ivana-shadow),
+          0 0 0 0.5px var(--color-custom-d6658b5433);
 
         .storeSetupSegmentedIcon {
           opacity: 1;
@@ -215,8 +215,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       outline: none;
       background-color: var(--color-paper);
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.16),
-        0 0 0 4px rgba(0, 0, 0, 0.06);
+        0 0 0 1px var(--color-wallet-shadow),
+        0 0 0 4px var(--color-ivana-shadow-soft);
     }
 
     @media (max-width: 680px) {
@@ -246,7 +246,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     border-radius: 50%;
     background: var(--color-paper);
     color: $ink-4;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px var(--color-custom-348c93722b);
     animation: storeSetupEmptyFloat 4.5s ease-in-out infinite;
   }
 
@@ -276,7 +276,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     @media (hover: hover) {
       &:hover {
-        background: #3a3a3c;
+        background: var(--color-custom-d262517244);
         transform: translateY(-1px);
       }
     }
@@ -342,7 +342,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     @media (hover: hover) {
       tbody tr:hover {
-        background: rgba(0, 0, 0, 0.018);
+        background: var(--color-custom-bf20eb6cba);
       }
     }
 
@@ -483,7 +483,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     img {
       // Hairline so white artwork doesn't blend into the panel.
-      outline: 1px solid rgba(0, 0, 0, 0.06);
+      outline: 1px solid var(--color-ivana-shadow-soft);
       outline-offset: -1px;
       transition: transform 220ms $ease;
     }
@@ -595,8 +595,8 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     &:focus-within {
       box-shadow:
-        inset 0 0 0 1px rgba(0, 0, 0, 0.2),
-        0 0 0 3px rgba(0, 0, 0, 0.06);
+        inset 0 0 0 1px var(--color-profile-tone-77),
+        0 0 0 3px var(--color-ivana-shadow-soft);
     }
   }
 
@@ -644,11 +644,11 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   @keyframes shareRowSuccess {
     0% {
-      background: rgba(22, 163, 74, 0.14);
+      background: var(--color-custom-ded4a14962);
       transform: translateX(0);
     }
     45% {
-      background: rgba(22, 163, 74, 0.08);
+      background: var(--color-custom-3f558cbd00);
       transform: translateX(3px);
     }
     100% {
@@ -675,12 +675,12 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: rgba(0, 0, 0, 0.05);
+        background: var(--color-custom-a107c33181);
       }
     }
 
     &:active:not(:disabled) {
-      background: rgba(0, 0, 0, 0.09);
+      background: var(--color-custom-01ea364fd6);
     }
 
     &:disabled {
@@ -908,9 +908,13 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     align-items: center;
     gap: 12px;
     padding: 14px 16px;
-    border: 1px solid rgba(0, 0, 0, 0.07);
+    border: 1px solid var(--color-custom-85288d6a6c);
     border-radius: 14px;
-    background: linear-gradient(135deg, #f7f7f8, #fff);
+    background: linear-gradient(
+      135deg,
+      var(--color-custom-ba901ab499),
+      var(--color-paper)
+    );
     color: $ink-2;
 
     strong,
@@ -956,7 +960,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     border: 1px solid $hairline;
     border-radius: 16px;
     background: var(--color-paper);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+    box-shadow: 0 3px 12px var(--color-custom-e1384eb7fc);
     // Keep anything long inside the rounded corners.
     overflow: hidden;
     transition:
@@ -966,7 +970,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     @media (hover: hover) {
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 10px 24px var(--color-custom-348c93722b);
       }
     }
   }
@@ -1000,9 +1004,9 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     width: 44px;
     height: 24px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--color-nav-surface);
     color: $ink;
-    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 2px 7px var(--color-wallet-shadow);
   }
 
   .storeSetupSharedProductDetails {
@@ -1047,7 +1051,7 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     height: 24px;
     flex: 0 0 auto;
     border-radius: 999px;
-    background: #fbe8e8;
+    background: var(--color-custom-4be6c46d65);
     color: $danger;
     font-size: 12px;
     font-weight: 700;
@@ -1126,21 +1130,21 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     height: 24px;
     flex: 0 0 auto;
     border-radius: 50%;
-    color: #fff;
+    color: var(--color-paper);
     font-size: 9px;
     font-weight: 800;
 
     &--0 {
-      background: #d92d69;
+      background: var(--color-custom-879079bfca);
     }
     &--1 {
-      background: #2878c8;
+      background: var(--color-custom-772a150ff0);
     }
     &--2 {
-      background: #168575;
+      background: var(--color-custom-14229405cf);
     }
     &--3 {
-      background: #9b5b16;
+      background: var(--color-custom-0b8a4db090);
     }
   }
 
@@ -1163,12 +1167,12 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 .storeSetupProductMenu.MuiPaper-root {
   margin-top: 6px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--color-custom-af665e3b4b);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+    0 12px 40px var(--color-custom-20eaee861f),
+    0 0 0 0.5px var(--color-custom-348c93722b);
 
   .MuiList-root {
     padding: 6px;
@@ -1182,17 +1186,17 @@ $ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
     em {
       font-style: normal;
-      color: #86868b;
+      color: var(--color-custom-283fd84ec2);
     }
 
     &.Mui-selected,
     &.Mui-selected:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--color-ivana-shadow-soft);
       font-weight: 600;
     }
 
     &:hover {
-      background: rgba(0, 0, 0, 0.05);
+      background: var(--color-custom-a107c33181);
     }
   }
 }

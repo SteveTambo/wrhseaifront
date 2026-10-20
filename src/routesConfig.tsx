@@ -15,9 +15,8 @@ import {
 } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import Footer from "./components/Footer/Footer";
-import NewsletterDialog from "./components/NewsletterDialog/NewsletterDialog";
+import IdleMount from "./components/IdleMount/IdleMount";
 import Navbar from "./components/Navbar/Navbar";
-import AssistantWidget from "./components/AssistantWidget/AssistantWidget";
 import StoreMap from "./components/StoreMap/StoreMap";
 import Toast from "./components/Toast/Toast";
 import ServerWakingNotice from "./components/ServerWakingNotice/ServerWakingNotice";
@@ -38,6 +37,14 @@ const RouteSkeleton = () => (
       </div>
     </div>
   </div>
+);
+
+// Neither is needed for first paint, so both load after the page is idle.
+const NewsletterDialog = lazyRoute(
+  () => import("./components/NewsletterDialog/NewsletterDialog"),
+);
+const AssistantWidget = lazyRoute(
+  () => import("./components/AssistantWidget/AssistantWidget"),
 );
 
 const ClientHome = lazyRoute(() => import("./pages/Home/Home"));
@@ -130,8 +137,10 @@ const LayoutShell = ({
       </main>
       <Footer />
     </Suspense>
-    <NewsletterDialog />
-    <AssistantWidget />
+    <IdleMount>
+      <NewsletterDialog />
+      <AssistantWidget />
+    </IdleMount>
     <StoreMap />
     <Toast />
     <ServerWakingNotice />

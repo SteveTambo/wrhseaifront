@@ -25,6 +25,21 @@
     }
   }
 
+  // The first screen is already on show when the HTML arrives, but its
+  // `isVisible` only lands once the page script has hydrated, so the hero
+  // stayed blank until then. Hero reveals run their entrance as a CSS
+  // animation instead: it needs no script, and it ends on the same frame
+  // `isVisible` holds, so hydration adding the class changes nothing.
+  .wiwHero .wiwReveal {
+    animation: wiwRevealIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @for $step from 1 through 70 {
+      &[data-reveal-delay="#{$step * 10}"] {
+        animation-delay: #{$step * 10}ms;
+      }
+    }
+  }
+
   // ----------------------------------------------------------- Shared type
   .wiwTitle {
     // clamp() rather than breakpoint steps: the headline is the loudest

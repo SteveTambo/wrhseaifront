@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CircularProgress } from "@mui/material";
+import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
 import { config } from "../../config";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import {
@@ -91,7 +91,7 @@ export default function StoreProfileForm({
     setRenewingListing,
   });
 
-  if (data.loading) return <CircularProgress size={28} />;
+  if (data.loading) return <PanelSkeleton rows={8} />;
 
   const setField =
     (field: keyof StoreProfileDraft) =>

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import { Suspense, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { Outlet, useLocation, type NavigateFunction } from "react-router-dom";
@@ -13,6 +13,7 @@ import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import StoreReviewStatus from "./StoreReviewStatus";
 import MerchantSidebar from "../../components/MerchantSidebar/MerchantSidebar";
 import { StoreSessionProvider } from "./StoreSessionContext";
+import { StoreSetupPanelFallback } from "./StoreSetupFallback";
 import type { StoreProfile } from "../../api/storeProfileApi";
 
 interface StepCardProps {
@@ -162,7 +163,11 @@ function StoreSetupWorkspace({
       <div className="storeSetupWorkspace">
         <MerchantSidebar />
         <div className="storeSetupContent">
-          <Outlet context={{ onCategoriesChange }} />
+          {/* Without its own boundary a tab's lazy chunk would blank the
+              sidebar and header behind the app-wide route skeleton. */}
+          <Suspense fallback={<StoreSetupPanelFallback />}>
+            <Outlet context={{ onCategoriesChange }} />
+          </Suspense>
         </div>
       </div>
     </>

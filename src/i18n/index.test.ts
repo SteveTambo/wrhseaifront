@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import i18n, { setAppLanguage } from "./index";
+import { describe, expect, it, vi } from "vitest";
+import i18n, {
+  preloadSavedLanguage,
+  savedLanguage,
+  setAppLanguage,
+} from "./index";
 
 describe("client translations", () => {
   it("loads bundled English resources synchronously for SSR and hydration", () => {
@@ -36,5 +40,23 @@ describe("client translations", () => {
 
     await setAppLanguage("en");
     expect(i18n.t("nav.shop")).toBe("Shop");
+  });
+
+  it("reads the saved language through safe storage and never throws", () => {
+    localStorage.setItem("wrhse-language", "pt-BR");
+    expect(savedLanguage()).toBe("pt-BR");
+    expect(() => preloadSavedLanguage()).not.toThrow();
+    localStorage.setItem("wrhse-language", "en");
+    expect(savedLanguage()).toBeNull();
+
+    // Blocked storage (private mode, cookies off) must not crash the navbar.
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(savedLanguage()).toBeNull();
+    return setAppLanguage("en").finally(() => vi.restoreAllMocks());
   });
 });

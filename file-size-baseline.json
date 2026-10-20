@@ -3,7 +3,7 @@
   "src/components/StorePublicationPaymentDialog/StorePublicationPaymentDialog.test.jsx": 425,
   "src/hooks/useEvmPaymentFlow.test.jsx": 579,
   "src/hooks/usePaymentFlow.test.tsx": 1334,
-  "src/pages/Product/Product.test.tsx": 713,
+  "src/pages/Product/Product.test.tsx": 710,
   "src/pages/Profile/Advertising/AdvertisingTab.test.tsx": 409,
   "src/pages/Store/Store.test.tsx": 529,
   "src/pages/StoreSetup/OrdersList.test.tsx": 473,

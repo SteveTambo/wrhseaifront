@@ -176,7 +176,9 @@ const Area = () => {
 
   return (
     <div className="areaPage">
-      <AreaHeader name={area?.name || areaSlug} />
+      {/* Until the areas load the title is the slug in words, so the heading
+          doesn't change shape ("books-and-comics") when the name arrives. */}
+      <AreaHeader name={area?.name || areaSlug.replace(/-/g, " ")} />
 
       <div
         className="areaHero"

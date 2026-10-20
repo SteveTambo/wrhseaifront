@@ -1,0 +1,25 @@
+// The Donate button on a store page. DonateLauncher (in the Store page chunk)
+// and Donate (the lazy checkout) both render it, so its rule can't live in
+// Donate.scss: that file only arrives with the lazy chunk, and the
+// server-rendered button would show unstyled until then.
+.donateTrigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 6px 14px;
+  background: var(--color-ink);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-paper);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-custom-acc956112a);
+    }
+  }
+}

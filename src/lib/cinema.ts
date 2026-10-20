@@ -42,10 +42,12 @@ export const isAdmission = (item: unknown) => {
   );
 };
 
-export function screeningLabel(cinema?: CinemaDetails | null) {
+// `locale` defaults to the runtime's own. Server-rendered markup passes a fixed
+// one so the server and the browser's first render produce the same text.
+export function screeningLabel(cinema?: CinemaDetails | null, locale?: string) {
   if (!cinema?.startsAt || !cinema?.timezone) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       timeZone: cinema.timezone,
       dateStyle: "medium",
       timeStyle: "short",

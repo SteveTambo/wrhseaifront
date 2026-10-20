@@ -28,12 +28,16 @@ export async function renderSsrDocument({ url, template, render, routeHead }) {
     '<div id="root"></div>',
     () => `<div id="root">${rendered.html || ""}</div>`,
   );
-  if (rendered.css)
-    html = html.replace("</head>", () => `${rendered.css}</head>`);
-
   const pathname = new URL(url).pathname;
   // The page's own CSS, render-blocking, so the markup never paints bare.
   html = injectHeadTags(html, routeHeadTags(routeHead, pathname));
+
+  // After the route CSS: the client's Emotion cache moves these tags to the
+  // end of <head> when it is created, so this is the order the cascade ends
+  // up in anyway. Emitting them first would restyle any equal-specificity
+  // rule at hydration.
+  if (rendered.css)
+    html = html.replace("</head>", () => `${rendered.css}</head>`);
 
   html = injectRouteMetaIntoHtml(html, url);
   /** @type {Record<string, string>} */

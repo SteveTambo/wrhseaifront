@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { Link } from "react-router-dom";
+import { StoreSetupShellFallback } from "./StoreSetupFallback";
 import {
   Alert,
   Box,
@@ -31,11 +32,7 @@ export function StoreSetupGate(props) {
     onRetryOnboarding,
   } = props;
   if (checkingSaved || (session && checkingOnboarding)) {
-    return (
-      <Box className="authPage">
-        <CircularProgress size={28} />
-      </Box>
-    );
+    return <StoreSetupShellFallback />;
   }
   if (!session) {
     return (

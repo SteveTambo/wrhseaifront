@@ -20,12 +20,19 @@ import { queryClient, configureQueryRuntime } from "./lib/queryClient";
 import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
 import { startCarouselPrefetch } from "./lib/carouselPrefetch";
+import { onRecoverableError } from "./lib/hydrationErrors";
+import { preloadSavedLanguage } from "./i18n";
 
 validateConfig();
 
 // The homepage slider needs the live advertisements; ask for them now rather
 // than after React has hydrated (lib/carouselPrefetch.js).
 if (window.location.pathname === "/") startCarouselPrefetch();
+
+// A saved Portuguese choice can only be applied after hydration (the server
+// and the first client render are English), so fetch its messages now rather
+// than after hydration, to shorten the English-to-Portuguese swap.
+preloadSavedLanguage();
 
 // Native setup (lib/native.js); a no-op in the browser. Started before
 // React mounts so the first inset read is already under way.
@@ -104,7 +111,7 @@ const appElement = (
 );
 
 if (rootElement.hasChildNodes()) {
-  ReactDOM.hydrateRoot(rootElement, appElement);
+  ReactDOM.hydrateRoot(rootElement, appElement, { onRecoverableError });
 } else {
   ReactDOM.createRoot(rootElement).render(appElement);
 }

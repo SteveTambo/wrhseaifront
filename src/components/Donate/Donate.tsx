@@ -10,6 +10,7 @@ import { DonationSuccessStep } from "./DonationSuccessStep";
 import DonationDialog from "./DonationDialog";
 import useDonationDetails from "./useDonationDetails";
 import { useTranslation } from "../../i18n";
+import "./DonateTrigger.scss";
 import "./Donate.scss";
 
 const STEP = {

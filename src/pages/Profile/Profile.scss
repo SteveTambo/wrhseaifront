@@ -62,32 +62,27 @@
 }
 
 .profilePageLoading {
-  .authCard {
-    min-height: 520px;
-  }
-
-  .profileSkeletonTitle,
-  .profileSkeletonTabs,
-  .profileSkeletonPanel {
+  // Same box as the loaded page: the hero and the tab strip and panel padding
+  // match .profileHero, .profileTabs and .accountPanel below.
+  .profileHeroCopy .react-loading-skeleton {
     display: block;
-  }
-
-  .profileSkeletonTitle {
-    margin-bottom: 24px;
+    margin-top: 5px;
   }
 
   .profileSkeletonTabs {
     display: flex;
-    gap: 18px;
-    padding-bottom: 13px;
+    align-items: center;
+    gap: 22px;
+    min-height: 55px;
+    padding: 13px 18px 0;
     border-bottom: 1px solid var(--color-profile-divider);
   }
 
   .profileSkeletonPanel {
     display: grid;
     gap: 16px;
-    max-width: 720px;
-    padding-top: 8px;
+    min-height: 420px;
+    padding: 26px 30px 32px;
   }
 
   .profileSkeletonPanel .react-loading-skeleton {
@@ -1142,8 +1137,12 @@
     .profileHeroMark {
       display: none;
     }
-    .profileTabs {
+    .profileTabs,
+    .profileSkeletonTabs {
       padding-inline: 10px;
+    }
+    .profileSkeletonPanel {
+      padding: 22px 17px 26px;
     }
     .profileTabs .MuiTab-root {
       min-width: 0;

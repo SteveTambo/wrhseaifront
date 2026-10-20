@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
@@ -9,11 +10,15 @@ import {
   useSearchParams,
   useLocation,
 } from "react-router-dom";
-import { Alert, Button, CircularProgress } from "@mui/material";
+import { Alert, Button } from "@mui/material";
 import { fetchTeamWorkspaces, type TeamWorkspace } from "../../api/accountApi";
 import { fetchTicketByCode } from "../../api/storeTicketApi";
 import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { StoreSessionProvider } from "../StoreSetup/StoreSessionContext";
+import {
+  StoreSetupPanelFallback,
+  StoreSetupShellFallback,
+} from "../StoreSetup/StoreSetupFallback";
 import "../StoreSetup/StoreSetup.scss";
 
 export default function TeamWorkspaceLayout() {
@@ -34,7 +39,7 @@ export default function TeamWorkspaceLayout() {
     retry: false,
   });
   if (query.isPending || (ticket.isFetching && !store))
-    return <CircularProgress aria-label={t("profile.team.loadingStores")} />;
+    return <StoreSetupShellFallback />;
   if (query.isError)
     return (
       <Alert severity="error">
@@ -109,7 +114,9 @@ export default function TeamWorkspaceLayout() {
             teamAccess: !workspace.isOwner,
           }}
         >
-          <Outlet key={workspace.tenantSlug} context={{ workspace }} />
+          <Suspense fallback={<StoreSetupPanelFallback />}>
+            <Outlet key={workspace.tenantSlug} context={{ workspace }} />
+          </Suspense>
         </StoreSessionProvider>
       ) : (
         <Alert severity="warning">{t("profile.team.accessLost")}</Alert>

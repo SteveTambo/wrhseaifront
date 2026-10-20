@@ -1,4 +1,11 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { useTranslation } from "../../i18n";
 import { Link, useLocation } from "react-router-dom";
 import { Trans } from "react-i18next";
@@ -38,11 +45,27 @@ function responseMessage(error: unknown): string | null {
   return typeof message === "string" ? message : null;
 }
 
+const subscribeNever = () => () => {};
+const noNavigationState = () => null;
+
 const Contact = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const navigationState = location.state as ContactLocationState | null;
+  // A reload keeps the last navigation's state (history.state), which the
+  // server never saw. While hydrating, React reads the server snapshot (no
+  // state) so the first render matches the HTML; the real state follows.
+  const navigationState = useSyncExternalStore(
+    subscribeNever,
+    () => location.state as ContactLocationState | null,
+    noNavigationState,
+  );
   const [form, setForm] = useState(() => initialForm(navigationState));
+  const seededFromRef = useRef(navigationState);
+  useEffect(() => {
+    if (!navigationState || seededFromRef.current) return;
+    seededFromRef.current = navigationState;
+    setForm(initialForm(navigationState));
+  }, [navigationState]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);

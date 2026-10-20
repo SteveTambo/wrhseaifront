@@ -128,9 +128,10 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
     } catch (caught) {
       const error = asApiError(caught);
       fail(
-        error?.response?.data?.message || isEditMode
-          ? i18n.t("merchantMsg.couldNotUpdate")
-          : i18n.t("merchantMsg.couldNotCreate"),
+        error?.response?.data?.message ||
+          (isEditMode
+            ? i18n.t("merchantMsg.couldNotUpdate")
+            : i18n.t("merchantMsg.couldNotCreate")),
       );
       const status = error.response?.status;
       if (

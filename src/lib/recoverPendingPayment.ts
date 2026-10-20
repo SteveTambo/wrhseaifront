@@ -140,6 +140,7 @@ export async function recoverPendingPayment(
     }
     if (
       latestServiceStatus !== "created" &&
+      latestServiceStatus !== "expired" &&
       latestServiceStatus !== "not-found"
     )
       return "pending";

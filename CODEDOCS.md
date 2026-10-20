@@ -17,6 +17,8 @@ Compiled 2026-10-20 by `npm run codedocs` from the repositories' own documents, 
   - [Storefront (wrhseclient): Cinema](#storefront-wrhseclient-cinema)
   - [Admin (wrhseadmin): code spec](#admin-wrhseadmin-code-spec)
   - [IVANA: payment contract v2](#ivana-payment-contract-v2)
+- [Team structure](#team-structure)
+  - [Work separation: team split](#work-separation-team-split)
 - [Security](#security)
   - [WRHSE API: security hardening](#wrhse-api-security-hardening)
 - [Repository guides](#repository-guides)
@@ -549,7 +551,7 @@ Started in `app.ts` when the server starts, stopped on shutdown:
 
 | Job                       | File                               | Interval                                                                                                                      | Purpose                                                                   |
 | ------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 15 min idle, backoff on failure                                                                            | Fallback for the settlement webhook                                       |
+| Settlement consumer       | `lib/paymentSettlementConsumer.ts` | 1 min with events, 60 min idle, backoff on failure (max 15)                                                                   | Fallback for the settlement webhook                                       |
 | Order email worker        | `lib/orderEmailOutbox.ts`          | Woken by new orders; timer for waiting jobs                                                                                   | Sends order and ticket emails; up to 8 attempts within 23 h               |
 | Publication lapse sweep   | `lib/publicationLapse.ts`          | Daily                                                                                                                         | Makes stores whose fee lapsed private                                     |
 | Keep-alive ping           | `lib/keepAlivePing.ts`             | 5 min, 13:00–10:00 EAT                                                                                                        | Keeps Render awake; touches the database only when `KEEP_DB_WARM` is set  |
@@ -2376,6 +2378,230 @@ This contract spans the payment server, its buyer clients, and the WRHSE API. Do
 #### Release scenarios
 
 The gate runs the existing WRHSE purchase, publication, and consignment suites; Cradle's token purchase suite; and the payment server's memo, rate snapshot, idempotency, and recovery suites. The tests use mocks and never send real funds. For a controlled release, verify a small payment against each tenant-scoped event feed and application record before raising transaction volume.
+
+---
+
+## Team structure
+
+### Work separation: team split
+
+_Source: `merchantwrhse/wrhseclient/docs/WORK-SEPARATION.md`_
+
+### Work separation
+
+How to split WRHSE's technical work across teams without one team's change
+changing what another team's part of the app does. For each repository this
+lists the modules that can be worked on separately, what each module exposes
+to the rest of the stack (the part that must not change on its own), and what
+it is free to change.
+
+The boundaries below come from the code as of 2026-10-20: directory layout,
+which Prisma models each file touches, which modules import which, and the
+stack's existing documents. They are a proposal for ownership, not something
+the repositories enforce today (every repository's `CODEOWNERS` names one
+owner). The last section shows how to enforce it.
+
+#### The rule that makes a split safe
+
+A team can work alone on a module as long as it keeps that module's
+**public surface** unchanged. The public surface is whatever another module,
+repository or deployed client depends on:
+
+| Surface                               | Where it is defined                                                                        | Who depends on it                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| WRHSE HTTP API                        | `wrhseapi/docs/openapi.json`, `docs/API-SPEC.md`; generated client types                   | Storefront, BigB, installed Android builds           |
+| IVANA payment API and settlement feed | `ivanaservertenant/scripts/PAYMENT_CONTRACT_V2.md`; `/api/v2/webthree` and `/api/webthree` | WRHSE API, storefront, both checkout SDKs, dashboard |
+| Database schema                       | `wrhseapi/prisma/schema.prisma` and migrations; IVANA's own database                       | Every API module                                     |
+| Merchant agent (MCP) tools and scopes | `wrhseapi/docs/MERCHANT-MCP.md`, `lib/merchantMcpTools.ts`                                 | Merchants' AI agents, Free and Pro plan rules        |
+| Published SDKs                        | `@habix/ivana-checkout`, `@habix/ivana-evm-checkout` (semver on npm)                       | Any merchant integrating IVANA                       |
+
+Two mechanical checks already guard the first surface and should be the
+review gate for any team touching it:
+
+- `npm run openapi:check` and `npm run openapi:types:check` in `wrhseapi` fail
+  if the code and `docs/openapi.json` disagree.
+- `npm run openapi:types:client:check` fails if the storefront's
+  `src/api/generated/wrhseApiTypes.ts` is stale. That file is generated; never
+  edit it by hand.
+
+For the IVANA contract, `npm run payment:gate` (in `ivanaservertenant`) runs the
+payment, WRHSE and Cradle suites together before each coordinated backend
+release.
+
+**Compatible changes are free; breaking ones are coordinated.** Adding an
+optional response field, a new route or a new tool is a module-local change.
+Removing or renaming one, changing a type, or changing an error code is a
+cross-team change and follows the release order in OPERATIONS.md: database
+migration, then API, then storefront and BigB, then the Android build last.
+Every change should stay compatible across one release so any piece can roll
+back alone, and the oldest Android build still installed must keep working.
+
+#### Proposed teams
+
+Seven teams cover the stack. Each owns modules in more than one repository
+only where the feature genuinely spans them.
+
+| Team                        | Owns                                                                                                                                                 | Main contract it keeps                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Payments**                | IVANA server and EVM gateway; the API's checkout, settlement and order-creation path; the storefront's checkout and wallet code; both SDKs           | IVANA payment contract v2                     |
+| **Commerce**                | Catalog, stores, products, categories, search, trending, reviews, store review; storefront discovery and merchant workspace                          | WRHSE API (catalog and orders reads/writes)   |
+| **Events and Cinema**       | Ticketing, door scanning, Cinema screenings, seats, reservations                                                                                     | Ticket and Cinema API routes                  |
+| **Agents and monetisation** | MCP endpoint, agent keys, Pro subscription, advertising, publication fee, assistants                                                                 | MCP tool list and scopes; fee line-item types |
+| **Accounts and engagement** | Sign-in, accounts, teams, rewards, messages, support chat, mailing list, email                                                                       | Auth cookie session; account routes           |
+| **Operator tools**          | BigB and the `/api/admin/*` endpoints; IVANA dashboard                                                                                               | Admin routes; IVANA dashboard routes          |
+| **Platform and mobile**     | API core (database client, config, errors, rate limits, health), CI, deploy, Cloudflare Worker, SSR, Android shell, performance, accessibility, i18n | Build and deploy pipeline; shared headers     |
+
+Payments is the highest-risk team: a mistake there can mis-price, double-charge
+or lose an order. Keep its changes behind the focused payment suites, and keep
+it small.
+
+#### wrhseclient (storefront and merchant console)
+
+React and Vite, server-rendered through a Cloudflare Worker, plus the Android
+shell. The storefront talks to the outside world only through `src/api/*`
+(WRHSE API, typed from the OpenAPI file) and the wallet and IVANA calls in the
+payment code, so most UI modules can change without touching a contract.
+
+| Module                            | Paths                                                                                                                                                                                                     | Public surface (do not change alone)                                                                                            | Free to change on its own                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Checkout and payments**         | `src/components/Cart/`, `src/hooks/payment/`, `src/lib/checkout/`, `evm*`, `walletProviders.ts`, `signSendConfirm.ts`, `PaymentChains/`, `Donate/`, `FeePaymentDialog/`, `StorePublicationPaymentDialog/` | The `PaymentFlow` interface in `src/hooks/payment/types.ts`; IVANA and `POST /orders` calls; the persisted-state hydration gate | Internals behind the interface, as long as the focused payment tests (intent, scan, recovery, EVM) stay green |
+| **Discovery and catalog (buyer)** | `src/pages/Home`, `Area`, `Store`, `Product`; `AreaTiles`, `FeaturedProducts`, `Slider`, `CatalogFilters`, `CategoryCarousel`, `SearchPanel`, `StoreMap`, `ProductReviews`                                | Catalog read endpoints and their response schemas (`src/api/marketplaceApi.ts`, `storeCatalogSchemas.ts`)                       | Layout, styling, filtering UI, artwork, copy                                                                  |
+| **Merchant workspace**            | `src/pages/StoreSetup/`, `MerchantSidebar`, product editor, categories, orders, tickets, analytics and messages screens, `MerchantDocsContent.ts`                                                         | Merchant routes on the API; the store-setup gates (`StoreSetupGates.jsx`)                                                       | Screen composition, forms, tables, merchant guides (keep guides aligned with the screens)                     |
+| **Cinema**                        | `src/components/CinemaScreening/`, `SeatPicker/`, `src/lib/cinema*.ts`, `docs/CINEMA.md`                                                                                                                  | Cinema API routes and the seat identifiers in the checkout snapshot                                                             | Seat map visuals, screening cards, merchant setup UI                                                          |
+| **Account, auth and profile**     | `src/pages/Login`, `Signup`, `Verify`, `ForgotPassword`, `ResetPassword`, `Profile` (account and team tabs), `src/components/Auth`, `src/redux/authSlice.js`                                              | Auth cookie session behaviour; `/auth` and `/account` routes                                                                    | Forms, validation messages, team management UI                                                                |
+| **Agents and subscriptions UI**   | `src/pages/Profile/MerchantAgentAccessTab.jsx`, `AgentSubscriptionPanel.jsx`, `useMerchantAgentAccess.js`, `src/api/merchantAgentApi.ts`                                                                  | `/merchant-agent-keys` and subscription routes; scope names                                                                     | Tab layout, plan badge, copy                                                                                  |
+| **Advertising UI**                | `src/pages/Profile/Advertising/`, `src/lib/adImage.ts`, `adMonths.ts`, `carousel*.js`                                                                                                                     | `/advertising` routes; the 5 USDC fee dialog contract                                                                           | Cropper, previews, schedule labels                                                                            |
+| **Assistant and support widget**  | `src/components/AssistantWidget/`, `src/api/assistantApi.ts`, `supportApi.ts`                                                                                                                             | `/assistant` and `/support` routes; the per-IP support rate limits                                                              | Widget UI (check any new poll interval against those limits)                                                  |
+| **Static and explainer pages**    | `src/pages/WhatIsWrhse`, `WhatIsIvana`, `WhatIsAgenticAi`, `Legal`, `Contact`, `Footer`, `src/lib/seoText.js`, `routeMeta.js`                                                                             | None; keep explainers route-split (no shared manual chunk)                                                                      | Everything here, including copy and illustrations; the Terms must match the API's fee rules                   |
+| **Shell, theme and performance**  | `Navbar`, `LayoutShell`, `Toast`, `src/styles/`, `muiTheme.js`, `src/i18n/`, `vite.config.js`                                                                                                             | Hydration gate (server and first browser render must agree); CSP in `securityHeaders.js` and `public/_headers`                  | Visual design, i18n copy under `src/i18n/messages/`                                                           |
+| **Distribution and mobile**       | `android/`, `capacitor.config.ts`, `worker/`, `server.js`, `wrangler.jsonc`, `scripts/` (sitemap, catalog), `src/lib/native.js`, `mwaBridge.ts`                                                           | Worker routes and SSR pipeline (`ssrResponse.js`); APK compatibility with the API                                               | Native build and release, SEO generation, install prompts                                                     |
+
+Shared storefront files that no single team should change alone: `src/App.jsx`,
+`src/routesConfig.tsx` and `src/serverRoutesConfig.jsx`, `src/redux/store.ts`,
+`src/api/httpClient.ts`, `src/config.js` and `package.json`. Changes there get
+review from Platform and mobile.
+
+#### wrhseapi (commerce API)
+
+Express and Prisma on Postgres. Routes call controllers, which call `lib/`
+modules. Modules are separable by which tables they own: the table below groups
+each file with the models it actually touches. The tables in the middle column
+are the real coupling points; two modules that share a model need to agree on
+that model's meaning.
+
+| Module                              | Files                                                                                                                                                                                                                                                 | Models                                                                                                                                                                                       | Public surface                                                                                                     | Free to change on its own                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| **Catalog and stores**              | `store`, `product`, `category`, `subCategory`, `area` controllers and routes; `catalogSearch`, `productSearch`, `productUpdate`, `trendingProducts`, `categoryArea`, `marketplaceAreas`, `storeReview`, `storeVisibility`, `approvedStores`           | `Store`, `Product`, `Category`, `SubCategory`, `Area`, `ProductShare`, `ProductReview`                                                                                                       | `/products`, `/categories`, `/stores`, `/areas`                                                                    | Search ranking, homepage feeds, store review rules (update the Terms with the rules) |
+| **Checkout, orders and settlement** | `webthree`, `order`, `redemption` controllers; `checkoutLineItems`, `checkoutSnapshot`, `verifyPaidIntent`, `resolveOrderTenant`, `paymentSettlementConsumer`, `paymentResolution`, `orderEmailOutbox`, `evmCheckoutAttempt`, `paymentChain`, `stock` | `Order`, `CheckoutSnapshot`, `EvmCheckoutAttempt`, `PaymentEventCursor`, `OrderEmailOutbox`, `Redemption`, `SupplierPayout`, `VatTransaction`                                                | `POST /orders`, `/webthree`, IVANA calls, settlement webhook                                                       | Email templates, reconciliation timing (within the Neon compute budget)              |
+| **Tickets and Cinema**              | `ticket` controller; `tickets`, `codes`, `scanReplay`, `scanSecrets`, `scannerDevice`, `cinema`, `cinemaReservations`, `cinemaOperations`, `demoSeating`                                                                                              | `Ticket`, `TicketEvent`, `CinemaScreening`, `CinemaReservation`, `ScannerDevice` (reads `Order`)                                                                                             | `/tickets`, scan idempotency, `CINEMA_*` error codes                                                               | Screening and seat rules behind the same routes; demo seeds                          |
+| **Fees and monetisation**           | `advertising` controller and lib; `publicationFee`, `publicationLapse`, `feeIntentReservation`, `scanCancel` controller; `merchantAgentSubscription` controller                                                                                       | `AdSubmission`, `AdPhoto`, `AdPlacement`, `AdSubmissionPayment`, `StorePublicationPayment`, `FeeIntentReservation`, `MerchantAgentSubscription`                                              | Fee line-item types (`applicationFee`, `advertisingFee`, `agentProFee`) and their exact amounts, agreed with IVANA | Carousel selection, lapse emails, subscription UI data                               |
+| **Merchant agents (MCP)**           | `merchantMcpTools`, `merchantAgentKeys`, `agentGate`, `merchantImageUpload`; `merchantAgentKey` controller; the MCP and agent-image routes                                                                                                            | `MerchantAgentKey` (reads catalog, order and message models through shared helpers)                                                                                                          | The tool list, scope names and Free/Pro rules                                                                      | New read-only tools; rate limits; key lifecycle details                              |
+| **Messaging and support**           | `merchantMessage`, `support`, `assistant`, `contact`, `newsletter` controllers; `supportChat`, `assistantConversation`, `merchantAssistant`, `knowledgeMatch`, `mailer`, `newsletter`                                                                 | `MerchantConversation`, `MerchantMessage`, `MerchantConversationRead`, `SupportChat`, `SupportMessage`, `AssistantKnowledgeEntry`, `AssistantMiss`, `ContactMessage`, `NewsletterSubscriber` | `/merchant-messages`, `/support`, `/assistant`                                                                     | Assistant knowledge and matching; email copy                                         |
+| **Accounts and rewards**            | `auth`, `account`, `accountRewards` controllers; `session`, `emailChange`, `accountPurge`, `accountSecurityAudit`, `teamAccess`, `signupRewards`, `rewardIdentity`                                                                                    | `User`, `TeamMember`, `AccountSecurityEvent`, `RewardAccount`, `RewardClaim`, `RewardPayoutCampaign`                                                                                         | `/auth`, `/account`; `tokenVersion` session rule                                                                   | Reward amounts, email wording                                                        |
+| **Operator endpoints**              | `admin`, `adminAccount`, `adminRewardsReviews`, `operations`, `report` controllers                                                                                                                                                                    | `AdminAuditEvent`, plus reads across stores, products and users                                                                                                                              | `/admin/*`, consumed by BigB                                                                                       | New admin views and filters                                                          |
+| **Platform core**                   | `lib/prisma`, `config`, `errors`, `logger`, `schemas`, `rateLimit`, `rateLimitStore`, `healthCheck`, `databaseRecovery`, `keepAlivePing`, `shutdown`, `openapi`; `middleware/*`; `prisma/`                                                            | All (owns migrations)                                                                                                                                                                        | Error shape, auth middleware, tenant scoping                                                                       | Performance and observability work that keeps the contracts                          |
+
+Fan-in shows what is shared: across controllers, routes, lib and middleware,
+`prisma` is imported 68 times, `errors` 50, `logger` and `config` 30 each,
+`schemas` 22, `validate` 19, `rateLimit` 18 and `verifyToken` 16. Treat those
+as Platform core. A change to any of them can affect every other module, so it
+needs Platform review and the full test run, not just the owning team's tests.
+
+Rules every API team follows:
+
+- Every catalog row carries a `tenantSlug`, and reads and writes stay inside
+  the caller's tenant (`middleware/tenantScope.ts`, `lib/tenantOwnership.ts`).
+- Any store write records a `StoreAuditEvent` in the same transaction.
+- Schema changes are made by one team at a time, reviewed by Platform core, and
+  applied by hand before the API deploys (Render does not run migrations).
+- New background timers and polls are checked against the Neon five-minute
+  suspend and the per-IP support rate limits.
+
+The largest controllers (`auth`, `advertising`, `webthree`, `order`, `ticket`,
+`product`, `store`, each 670 to 980 lines) are where two teams are most likely
+to collide. If two teams must work in the same file, split it first in a
+behaviour-preserving change, as was done for `lib/productUpdate.ts`.
+
+#### wrhseadmin (BigB operator panel)
+
+A static single-page app that only calls `/api/admin/*`. Each screen is a
+separate module, so screens can be split between people freely.
+
+| Module              | Files                                                                  | Surface                      | Notes                                                |
+| ------------------- | ---------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------- |
+| Store review        | `StoreReview.tsx`, `StoreHistory.jsx`                                  | `/admin` store review routes | Pairs with Catalog and stores in the API             |
+| Payment resolution  | `PaymentResolution.tsx`, `explorer.ts`                                 | `/admin` payment routes      | High risk: moves money states. Payments team reviews |
+| Advertising         | `Advertising.tsx`                                                      | `/admin` advertising routes  | Pairs with Fees and monetisation                     |
+| Accounts            | `Accounts.tsx`                                                         | `/admin` account routes      | Pairs with Accounts and rewards                      |
+| Rewards and reviews | `Rewards.jsx`, `Reviews.jsx`                                           | `/admin` rewards and reviews | Independent                                          |
+| Support and contact | `Support.jsx`, `ContactMessages.jsx`, `MailingList.jsx`, `Reports.jsx` | `/admin` support routes      | Independent                                          |
+| Shell               | `App.jsx`, `api.ts`, `styles.css`, `main.jsx`                          | Login and the API client     | Shared: change with care                             |
+
+#### ivanaservertenant (payments server)
+
+Its own repository and database. WRHSE depends on it for every payment but owns
+none of its data. The payment contract is the single most important interface in
+the stack.
+
+| Module                             | Files                                                                                                                                                                                            | Public surface                                                               | Free to change on its own                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Payment intents and settlement** | `lib/webthree/paymentIntent`, `paymentVerification`, `paymentSubmission`, `paymentAttemptLease`, `retireIntent`, `settlementEvents`, `settlementWebhook`, `transactionBuilder`, `intentContract` | `/api/webthree` and `/api/v2/webthree`; the HMAC settlement webhook and feed | Nothing unreviewed: Payments team only, behind `payment:gate`         |
+| **Compliance**                     | `amlChecks`, `amlBlacklistLoader`, `amlFlag` controller and route                                                                                                                                | Screening verdicts the payment build depends on                              | Blocklist sources and flagging workflow                               |
+| **Reconciliation and alerts**      | `reconcilePaymentIntents`, `paymentAlerts`, `alertSink`, `paymentResolution`, `intentActivity`                                                                                                   | Resolution states shown in BigB and the dashboard                            | Timers (mind Neon compute), alert delivery                            |
+| **EVM gateway**                    | `evm/`, `evmGateway`, `evmRecorder`, `evmResolution`, `embeddedEvmStarter`, `chainWorkspaces` route                                                                                              | EVM intent, quote and refund rules in the contract                           | Per-chain configuration; contract details only with the Payments team |
+| **Bookkeeping and rewards**        | `supplierPayouts`, `vatTransaction`, `paymentTransaction` controllers; `loyaltyRewards`                                                                                                          | Rows written for WRHSE's service routes                                      | Reports and exports                                                   |
+| **Tenants and dashboard API**      | `tenantAuth/`, `tenant`, `tenantAuth`, `tenantConfig`, `account` controllers; `dashboard`, `dashboardSummary`, `apiRequestLog`; `merchantAssistant`                                              | `/tenants/me`; the dashboard's data routes                                   | Dashboard-only endpoints and analytics                                |
+| **Inventory release**              | `lib/webthree/inventoryRelease.js`                                                                                                                                                               | Tenant-scoped release verdict used by Cinema recovery                        | Payments and Events teams together                                    |
+
+#### ivanaueyetenantdashboard (IVANA dashboard)
+
+A separate static app on the IVANA tenant API. Pages are independent:
+`apikeys`, `walletsMints`, `orders` and `order`, `vatPayments`, `supplierPayouts`,
+`logs`, `home`, `user` and the login and verification pages. Only the data
+routes it calls are shared with the IVANA server. Wallets and mints holds
+revenue-redirecting settings (the account password is required to change them),
+so treat that page as Payments-owned.
+
+#### SDKs (ivana-checkout-sdk, ivana-evm-checkout-sdk)
+
+Separate packages, versioned on npm, with their own tests. They can be developed
+and released independently as long as they follow semver and keep working
+against the live IVANA contract. A breaking SDK change is a new major version,
+never a change to a published one.
+
+#### Cross-team changes
+
+These involve more than one team and need a named lead and a release order:
+
+| Change                                      | Teams                             | Order                                                                           |
+| ------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| New fee type or price                       | Payments, Agents and monetisation | IVANA line-item type, then API, then storefront (the amount is pinned in IVANA) |
+| New database table or column                | The owning team and Platform      | Migration applied, then API, then clients                                       |
+| New API field a screen needs                | Owning API team, then the UI team | API (additive) first; regenerate types; then the screen                         |
+| New MCP tool or scope                       | Agents and monetisation, Commerce | Tool and scope together; update MERCHANT-MCP.md and the Free/Pro table          |
+| Cinema or ticket change that affects orders | Events and Cinema, Payments       | Reservation and recovery rules agreed first; flag stays off until done          |
+| Payment-path change of any kind             | Payments only                     | `payment:gate` green before the coordinated release                             |
+
+#### Enforcing the split
+
+1. **Add path owners to `CODEOWNERS`.** `wrhseapi/CODEOWNERS` currently names a
+   single owner for everything. Map each module's paths above to its team so
+   reviews are requested automatically. Start with the highest-risk paths:
+   `controllers/webthree.controller.ts`, `controllers/order.controller.ts`,
+   `lib/checkout*`, `lib/verifyPaidIntent.ts`, `lib/paymentSettlementConsumer.ts`
+   and `prisma/`; and in the storefront, `src/hooks/payment/`,
+   `src/lib/checkout/` and `src/components/Cart/`.
+2. **Keep the generated contracts as the review gate.** Require the OpenAPI and
+   generated-type checks on every API pull request.
+3. **Keep the ratchets.** The storefront's `check:file-size` and
+   `check:complexity` stop modules growing back together; the API's complexity
+   baseline does the same for controllers. They are what keeps these boundaries
+   from eroding.
+4. **Run each team's own tests first**, then the full suite: the API's tests need
+   no database, the lifecycle tests use a scratch Postgres, and the storefront's
+   focused payment tests must pass for any change under the checkout module.
+5. **Use one shared backlog item for any row in "Cross-team changes"**, with the
+   release order written on it.
 
 ---
 

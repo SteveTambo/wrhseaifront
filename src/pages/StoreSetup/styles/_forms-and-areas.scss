@@ -176,7 +176,10 @@
   border: 1px solid var(--color-border);
   border-radius: 12px !important;
   box-shadow: 0 18px 40px var(--color-nav-shadow) !important;
-  overflow: hidden;
+  // MUI caps the menu to the viewport and relies on this to scroll; hidden
+  // cut off every area past the first few.
+  overflow-x: hidden;
+  overflow-y: auto !important;
 }
 
 // Two columns of selectable tiles instead of a checkbox list.

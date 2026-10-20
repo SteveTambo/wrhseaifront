@@ -28,11 +28,17 @@ export default function useMessageSend(options: MessageActionOptions) {
         clientId
       )
         options.pendingMessageIdsRef.current.delete(conversationId);
-      options.setSelected((conversation) =>
-        conversation?.id === conversationId
-          ? { ...conversation, messages: [...conversation.messages, message] }
-          : conversation,
-      );
+      options.setSelected((conversation) => {
+        if (conversation?.id !== conversationId) return conversation;
+        if (
+          conversation.messages.some((existing) => existing.id === message.id)
+        )
+          return conversation;
+        return {
+          ...conversation,
+          messages: [...conversation.messages, message],
+        };
+      });
       options.setConversations((items) =>
         items.map((item) =>
           item.id === selected.id

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import type { Location } from "react-router-dom";
-import type { Dispatch, HTMLAttributes, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import WalletButton from "./WalletButton";
+import MobileMenuLanguage from "./MobileMenuLanguage";
 import type { CartItem } from "../../redux/cartReducer";
 import { useTranslation } from "../../i18n";
 
@@ -30,6 +31,10 @@ interface MobileMenuProps {
   infoLinks: InfoLink[];
 }
 
+function getMobileMenuInertProps(menuOpen: boolean) {
+  return { inert: menuOpen ? undefined : "" };
+}
+
 export default function MobileMenu({ props }: { props: MobileMenuProps }) {
   const { t } = useTranslation();
   const {
@@ -50,9 +55,6 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
     location,
     infoLinks,
   } = props;
-  const inertProps: HTMLAttributes<HTMLDivElement> & { inert?: string } = {
-    inert: menuOpen ? undefined : "",
-  };
   return (
     <>
       {menuOpen && (
@@ -64,8 +66,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
       )}
       <div
         className={`mobileMenu ${menuOpen ? "active" : ""}`}
-        // Keep mounted for the transition, but hide it from focus and screen readers while closed.
-        {...inertProps}
+        {...getMobileMenuInertProps(menuOpen)}
       >
         <div className="mobileMenuGroup">
           <span
@@ -154,6 +155,8 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
             {persistedStateReady ? products.length : 0})
           </button>
         </div>
+        <div className="mobileMenuDivider" />
+        <MobileMenuLanguage />
         <div className="mobileMenuDivider" />
         <div className="mobileMenuGroup">
           <span className="mobileMenuLabel">{t("nav.storeInformation")}</span>

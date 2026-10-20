@@ -84,7 +84,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--color-surface-muted);
-  color: #444;
+  color: var(--color-custom-6695a68f0f);
   font-size: 12px;
   font-weight: 600;
   text-transform: capitalize;
@@ -116,7 +116,7 @@
   button {
     background: none;
     border: none;
-    color: #c0392b;
+    color: var(--color-custom-4f2de12466);
     cursor: pointer;
     padding: 0;
 
@@ -169,18 +169,18 @@
 .storeSetupOrderItems {
   margin-top: 2px;
   font-size: 13px;
-  color: #555;
+  color: var(--color-custom-7e539be2c8);
 }
 
 .storeSetupOrderTx {
   margin-top: 4px;
   font-size: 11px;
-  color: #aaa;
+  color: var(--color-custom-d98ee4e85a);
   font-family: monospace;
   overflow-wrap: anywhere;
 
   a {
-    color: #6c3ce9;
+    color: var(--color-accent);
     text-decoration: none;
 
     @media (hover: hover) {
@@ -264,8 +264,8 @@
 }
 
 .storeSetupStatusBadge--delivered {
-  background: #e6f4ea;
-  color: #1e7e34;
+  background: var(--color-custom-a418bdf7fe);
+  color: var(--color-custom-59920e5ffd);
 }
 
 // Below ~680px, render each row as a stacked card. data-label on each
@@ -374,7 +374,7 @@
       // Stretch so the total and pill share one continuous top border.
       align-items: stretch;
       // Stronger than the dividers within a card.
-      border-bottom: 1px solid #e4e4e4;
+      border-bottom: 1px solid var(--color-custom-aae8622a40);
 
       &:last-child {
         border-bottom: none;
@@ -411,7 +411,7 @@
       font-family: monospace;
       font-size: 12px;
       font-weight: 400;
-      color: #999;
+      color: var(--color-ink-faintest);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -455,7 +455,7 @@
     tbody tr {
       gap: 0;
       padding: 16px 0;
-      border-bottom: 1px solid #e4e4e4;
+      border-bottom: 1px solid var(--color-custom-aae8622a40);
     }
 
     td {

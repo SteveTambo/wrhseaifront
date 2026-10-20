@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-18 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-10-20 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -55,6 +55,18 @@ CinemaReservation stores a durable draft before calling IVANA. Screening row loc
 Cinema admission checks the selected product, exact snapshot window and cancellation status while retaining staff permissions and scan idempotency. Cancellation before the screening starts stops sales/admission, queues outbox notices and retains paid or still-settling orders for owner-confirmed refunds. Unresolved holds and cancelled orders awaiting refunds protect account deletion. Capacity and scheduling metadata are locked after publication.
 
 Deploy IVANA support and migration `20261014120000_cinema_screenings` before enabling `CINEMA_SALES_ENABLED=true`. The flag defaults off; disable new sales without disabling paid fulfilment/recovery. See the storefront's `docs/CINEMA.md` for the full rollout and merchant journey.
+
+##### Homepage product feeds
+
+Featured Products is curated for merchandise and omits Food and Wholesale
+and Supplies products, including products assigned to those areas through a
+category. Trending Products is based on WRHSE's own order snapshots: the API
+totals units sold in PURCHASE orders over the rolling 30-day window, ranks
+products by that total, and omits cancelled or refunded sales. This keeps
+homepage popularity grounded in completed payment records rather than a
+merchant's merchandising flag. Both feeds continue to enforce public-store
+approval and buyer-country visibility. The endpoint details are in
+[API-SPEC.md](API-SPEC.md#homepage-product-feeds).
 
 | Component                       | Repo (GitHub)                   | Local checkout                               | Runs on                                                | Address                                    |
 | ------------------------------- | ------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
@@ -130,7 +142,9 @@ routes are scoped by intent ID and send no cookies.
 2. The browser asks IVANA to build the unsigned transaction, the buyer's wallet
    signs it, and the browser broadcasts it to Solana
    (`src/lib/signSendConfirm.js` in the storefront).
-3. IVANA verifies the confirmed transaction leg by leg.
+3. IVANA verifies the transaction leg by leg, and settles it only once it is
+   finalized (until then verify answers `TRANSACTION_NOT_FINALIZED` and the
+   storefront retries for up to a minute; the buyer is told not to pay again).
 4. The browser calls `POST /api/orders` with the checkout token. The API asks
    IVANA whether the intent completed for the right amount
    (`lib/verifyPaidIntent.ts`), then records the order, decrements stock, mints
@@ -342,7 +356,8 @@ tables `AdSubmission`, `AdPhoto`, `AdSubmissionPayment`, `AdPlacement`
   `advertisingFee` intent (IVANA: exactly 5, flat, to the treasury, no VAT or
   processing fee) with reference `ad-submission:<tenantSlug>:<submissionId>`.
   It is a different line item type from the 150 USDC `applicationFee`, so one
-  can never satisfy the other. `POST /advertising/submissions/:id/submit`
+  can never satisfy the other. The 5 USDC AI agents Pro subscription is a third
+  type, `agentProFee`, pinned to exactly 5 in IVANA the same way. `POST /advertising/submissions/:id/submit`
   verifies it the same two-sided way as the store fee (the public intent and
   WRHSE's own tenant's settlement read) and marks the draft SUBMITTED. The
   settlement consumer does the same from IVANA's feed, so a merchant who paid
@@ -512,11 +527,12 @@ the API itself (Streamable HTTP), with image uploads at
   rebound, after 90 idle days, or when revoked. A merchant holds at most 10
   working keys.
 - **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
-  data, no buyer information), `catalog:write`, `catalog:publish` (also needs
-  write), `catalog:manage` (categories), `store:write` (profile),
-  `orders:read` (orders and tickets, which carry buyer contact details),
-  `messages:read` and `messages:write` (private buyer conversations). Every tool
-  checks its scope first and reads only the key's own tenant.
+  data, no buyer information), `catalog:write`, `catalog:publish` (Pro-only),
+  `catalog:manage` (categories), `store:write` (profile),
+  `orders:read` (Free or Pro; orders and tickets carry buyer contact details),
+  `messages:read` (Free or Pro) and `messages:write` (Pro) for private buyer
+  conversations. Every tool checks its scope first and reads only the key's own
+  tenant.
 - **Gate before body.** The IP limiter, the key check and the per-key limiter
   run before the 8 MB MCP and 5 MB image body parsers, so a caller without a
   valid key never makes the server buffer a body.
@@ -1007,13 +1023,12 @@ IVANA dashboard and saves the new one in the WRHSE console.
 
 #### 8. Demo storefronts
 
-Seven demo stores are seeded on the live database so the marketplace can be
+Fourteen demo stores are seeded on the live database so the marketplace can be
 shown with content: two cinemas (Nova Cinemas Westlands and Orbit Screen
 Kilimani, each with screenings, snacks and space-saga merchandise), two event
-organisers (Afterglow Live and Spark Nairobi Events, with nine mock events in
-every ticket stage, one sold out) and three beauty stores (Velvet & Co
-Skincare, Glow Lab Nairobi, Botanica Body & Hair). Every one is a GLOBAL store,
-so it is visible to a buyer in any country.
+organisers (Afterglow Live and Spark Nairobi Events), three beauty stores,
+three jewellery stores, two book stores, and two wholesale suppliers. Every
+one is a GLOBAL store, so it is visible to a buyer in any country.
 The catalog data and seed builder are in `scripts/demoCatalog.ts`; the command
 is `scripts/seed-demo-stores.ts`.
 The artwork is original (drawn by `wrhseclient/scripts/generate-demo-art.mjs`
@@ -1031,6 +1046,29 @@ logos or characters.
   back (the default); add `--apply` to save it, or `--remove` to delete the
   demo stores. Deploy the storefront before applying, because the images are
   served from `www.wrhse.top/img/demo`.
+- **Cinema food demo listings.** Nova Cinemas Westlands and Orbit Screen
+  Kilimani each include a Double Stack Cheeseburger in their Food / Snacks
+  category. The listing uses the storefront asset
+  `public/img/demo/food-double-stack-burger.webp`. Deploy the storefront asset
+  first, then run:
+  `node --import tsx --env-file-if-exists=.env scripts/seed-demo-burger.ts`
+  to check the two storefronts; add `--apply` to add the listing. This focused
+  seed is additive and safe to rerun. It does not rebuild the rest of the demo
+  catalog.
+- **Cinema food photos.** Cola, Large Popcorn, Small Popcorn, Nachos & Cheese,
+  Frozen Slush, Cinema Hot Dog and Milk Chocolate Bar use
+  WRHSE-styled photos in `wrhseclient/public/img/demo`. Deploy those assets,
+  then run `node --import tsx --env-file-if-exists=.env
+scripts/update-demo-food-images.ts` to check both demo cinemas; add `--apply`
+  to update the active Food listings and their audit records. The operation is
+  targeted and safe to rerun.
+- **Wholesale product photos.** Maize Flour in Citywide Cash & Carry and White
+  Sugar in Market Bulk Supplies use WRHSE-styled photos in
+  `wrhseclient/public/img/demo`. Deploy those assets, then run
+  `node --import tsx --env-file-if-exists=.env
+scripts/update-demo-wholesale-images.ts` to check the two listings; add
+  `--apply` to update only those product image URLs and their audit records.
+  The operation is targeted and safe to rerun.
 - **Making a demo store payable (devnet).** The stores start with no payment
   key, so they can't take a payment. WRHSE files a key under the slug IVANA
   reports for it, so a store only works if its slug is an IVANA tenant's slug.
@@ -1134,7 +1172,7 @@ noted.
 | `/contact`, `/newsletter`, `/reports`                                | Contact form, mailing list, user reports                                                                           | Public, rate-limited                               |
 | `/redemptions`, `/winners`, `/supplier-payouts`, `/vat-transactions` | Payment bookkeeping written by a service                                                                           | `SERVICE_API_TOKEN`                                |
 | `/advertising`                                                       | Homepage advertising: config, submissions, the public carousel                                                     | Merchant; carousel public                          |
-| `/merchant-agent-keys`                                               | Issue, rotate and revoke the merchant's AI agent keys                                                              | Account                                            |
+| `/merchant-agent-keys`                                               | Issue, rotate, revoke and delete the merchant's AI agent keys                                                      | Account                                            |
 | `/mcp` and `/api/merchant-agent/images` (outside `/api` for `/mcp`)  | The merchant MCP endpoint and agent image upload ([MERCHANT-MCP.md](MERCHANT-MCP.md))                              | Agent key (bearer), gated before the body is read  |
 | `/admin`                                                             | Store review, accounts, payment resolution, rewards, reviews, support, mailing list                                | `isAdmin` (some routes allow a staff role)         |
 
@@ -1142,6 +1180,21 @@ Public catalog reads list approved public stores only; pass `shareToken` to
 include the private store it names. The merchant's own products, categories
 and sub-categories, listed or not, are `GET /products/mine`,
 `/categories/mine` and `/sub-categories/mine`.
+
+##### Homepage product feeds
+
+`GET /products?type=featured` is the curated Featured Products feed. It omits
+products assigned directly or through categories to Food and Wholesale and
+Supplies; those areas remain available in their own area feeds.
+
+`GET /products?type=trending` ranks products by units sold in WRHSE purchase
+orders from the previous 30 days. This ranking uses the API's own paid order
+snapshots, counts both placed and collected purchases, and excludes donations,
+cancelled or refunded cinema orders, and orders marked refunded for oversold
+stock. It does not rely on the merchant-set `Product.type` value. Both feeds
+still apply public-store approval, country visibility, archive, draft and
+other requested catalog filters. Trending is sorted by sales rank; `cursor`
+continues after a product ID in that ranked result.
 
 `GET /health` (liveness, no database) and `GET /health/db` (readiness) sit
 outside `/api`.
@@ -1297,31 +1350,60 @@ Keys are independent of IVANA payment credentials and are bound server-side to
 the merchant account and its configured tenant. Removing or changing payment
 setup disables the old key. Merchants can revoke or rotate keys in the profile.
 
-#### Permissions and tools
+#### Plans, payment, and permissions
 
-- `catalog:read`: `list_areas`, `list_categories`, `list_products`,
+Every account starts on Free. Free keys can read the merchant's own store and
+the public marketplace, create and update private product drafts, and, when
+granted, read orders, tickets, and buyer conversations. Publishing drafts or
+new products requires Pro.
+
+Pro costs 5 USDC for 30 days. Merchants pay from Profile → Subscriptions; Pro starts
+only after WRHSE verifies a completed payment to WRHSE's IVANA account. Pro does
+not auto-renew: merchants extend it with another payment. When Pro expires,
+every key falls back to Free permissions immediately; existing keys do not
+need to be reissued.
+
+Both Free and Pro keys can be granted `orders:read` to list their tenant's
+orders and event tickets, including the buyer and fulfillment details needed to
+handle a sale. Collection and admission secrets are omitted. This permission
+is off by default on new keys; merchants must opt each integration in.
+
+Pro adds draft publishing, direct product creation and publishing, edits to live products,
+archiving and restoring products, archiving and restoring delivered orders and
+redeemed tickets, store profile updates, replying to buyers, and category
+management. Both Free and Pro keys may read buyer conversations when granted
+`messages:read`.
+The `create_product` tool is the Pro direct-publish path. The separate
+`publish_product_draft` tool also requires Pro. Keys cannot gain Pro access
+by including Pro scopes; the subscription is checked during every MCP
+authentication.
+
+- `catalog:read` (Free): `list_areas`, `list_categories`, `list_products`,
   `get_store_profile`, and the public storefront tools (`list_public_stores`,
-  `get_public_storefront`, `list_public_products`). Store and catalog data only:
+  `get_public_storefront`, `list_public_products`). It also grants access to
+  `list_private_store_products`, which requires a buyer country and returns
+  live listings only from approved private stores with local shipping in that
+  same country. Store and catalog data only:
   no buyer information.
-- `orders:read`: `list_orders` and `list_tickets`. These return buyer names,
-  contact and delivery details, so they are a separate permission.
-- `messages:read` (Free or Pro, per-key opt-in): `list_conversations` and
-  `get_conversation_messages`: private buyer conversations.
-- `messages:write` (Pro): `reply_to_conversation`: sends a message to a buyer as
-  the store.
 - `catalog:draft` (Free): `create_product_draft`, `update_product_draft`, and
-  draft product image uploads.
+  product image uploads.
 - `catalog:publish` (Pro): `publish_product_draft`.
-- `catalog:write` (Pro): `update_product`, `archive_product`,
-  `restore_product`, and product image uploads.
-- `catalog:manage`: `create_category`, `update_category`,
-  `delete_category`, `create_subcategory`, `update_subcategory`, and
-  `upload_image` for category/sub-category images.
-- `store:write`: `update_store_profile` and `upload_image` for store
-  logos/banners. It does not let an agent message buyers.
-- Image uploads use the same destination permission as the image field being
-  changed: `catalog:write` for products, `catalog:manage` for categories
-  and sub-categories, and `store:write` for store logos and banners.
+- `catalog:direct_publish` (Pro): `create_product`.
+- `catalog:write` (Pro): `update_product`, `archive_product`, `restore_product`,
+  and product image uploads.
+- `catalog:manage` (Pro): create, update, and delete categories and
+  sub-categories.
+- `orders:read` (Free or Pro, per-key opt-in): `list_orders` and `list_tickets`.
+- `orders:manage` (Pro): `archive_delivered_orders`, `restore_archived_orders`,
+  `archive_used_tickets`, and `restore_archived_tickets`.
+- `store:write` (Pro): `update_store_profile` and store logo/banner uploads.
+- `messages:read` (Free or Pro, per-key opt-in): `list_conversations` and
+  `get_conversation_messages`.
+- `messages:write` (Pro): `reply_to_conversation`.
+
+Image uploads use the same destination permission as the image field being
+changed: `catalog:draft` for draft product images, `catalog:write` for live
+product images, and `store:write` for store logos and banners.
 
 New product and event entries are private drafts. Publishing requires an
 explicitly opted-in key. Cinema screening listings are not supported by the
@@ -1330,22 +1412,19 @@ merchant tenant ownership checks as the catalog API. Draft creation accepts an
 optional `idempotencyKey` so an agent retry can return the created draft
 without duplicating it.
 
-`catalog:write` agents can archive and restore products without an additional
-permission. Use `list_products` with `status: "archived"` to find archived
+Pro `catalog:write` agents can archive and restore products. Use `list_products`
+with `status: "archived"` to find archived
 product IDs, then call `restore_product` to put one back in the active catalog.
 Archiving follows the merchant API rules: it preserves the product and its
 history, clears its pinned state, and is idempotent. Upcoming events and
 screenings that have not finished cannot be archived. Both actions are scoped
 to the authenticated merchant's tenant and recorded in the store audit log.
 
-Category and sub-category changes apply to the live catalog immediately; they
-are not drafts. `delete_category` archives every unarchived product in that
-category before removing it, within one transaction; products already
-archived are left as they are. Deletion uses the existing `catalog:manage`
-permission. If an attached event or cinema screening has not ended, deletion
-is rejected and no product or category is changed. Category create/update
-accepts `img` as an image URL. Store
-profile updates include `logoUrl` and `bannerUrl`. Agents can call
+Order and ticket archive operations only hide completed records from the active
+lists; they never delete financial records or admission history. Only delivered
+orders with no unresolved oversold issue and redeemed tickets can be archived.
+Pro keys can restore archived records. Store profile updates include `logoUrl` and
+`bannerUrl`. Agents can call
 `upload_image` with raw base64 image data (maximum 5 MB), the file's MIME type,
 and its destination purpose. The tool uses WRHSE's existing Cloudinary account
 and upload preset, then returns an `imageUrl` for the agent to pass to the
@@ -1355,8 +1434,8 @@ For local files, clients with terminal access should stream raw file bytes to
 `POST /api/merchant-agent/images?purpose=product` instead of placing base64 in
 a model message. Send the same bearer key, the image MIME type as
 `Content-Type`, and an optional `X-File-Name` header. Supported purposes are
-`product`, `category`, `subcategory`, `store_logo`, and `store_banner`;
-each uses the corresponding existing write permission. Files are capped at
+`product`, `store_logo`, and `store_banner`; category image uploads require a
+scope not included in the current plans. Files are capped at
 5 MB. The response contains the `imageUrl` to pass to a WRHSE catalog/profile
 tool.
 Profile updates use the same area, shipping, donation, audit, and review rules
@@ -1367,12 +1446,6 @@ GitHub Copilot Chat in VS Code supports the WRHSE remote HTTP MCP endpoint.
 Copilot's user-level MCP configuration is shown in the merchant Docs Agents
 guide. GitHub Copilot Business and Enterprise organizations may need an
 administrator to enable MCP server access.
-
-Order and ticket reads need `orders:read` and are limited
-to the key's merchant tenant. Results are paginated (up to 100 rows), exclude
-archived records by default, and can filter by status or search terms. Buyer
-collection codes, ticket admission codes, and scanner replay tokens are never
-returned by these list tools.
 
 Public storefront browsing returns profile, category, and product details but
 omits store, category, and product image URLs. It does not expose image files
@@ -1393,11 +1466,9 @@ or written to request logs.
   steps for a taken-over account), revoke every key on the account in the same
   transaction. An ordinary password change, which needs the current password,
   does not: revoke or rotate keys from Profile → AI agents instead.
-- Migration `20261019100000_agent_scope_split` gave every key issued before the
-  buyer-data permissions existed the new permissions its old ones used to
-  include (`catalog:read` brought `orders:read` and `messages:read`;
-  `store:write` brought `messages:write`), so no integration lost access. New
-  keys choose only what they need.
+- Permissions are checked against the current plan on every request. Expired
+  Pro keys retain their credential but only their Free scopes work until Pro is
+  renewed.
 - The IP limiter, the key check and the per-key limiter run before the request
   body is read (`lib/agentGate.ts`), so a caller without a valid key never makes
   the server buffer a large body.
@@ -2738,6 +2809,7 @@ Browsing works with just wrhseapi; checkout needs all three.
 | `npm run audit:ci`               | Dependency audit; fails on high/critical advisories not on the accepted list                                                |
 | `npm run serve`                  | Serve the production build through `server.js`                                                                              |
 | `npm run cap:sync`               | Build and copy web assets into the Android project                                                                          |
+| `npm run codedocs`               | Rebuild `CODEDOCS.md` from the stack's own documents (edit those, not it)                                                   |
 
 `npm run deploy` chains lint, typecheck, style lint, tests, build, header check and
 bundle check, then `wrangler deploy` (pinned in devDependencies). Browser E2E tests
@@ -3086,7 +3158,11 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
    `POST /api/webthree/verify-payment` then re-reads the confirmed
    transaction and checks the real on-chain balance change for each leg,
    within tolerance. A unique constraint on the signature stops one
-   payment from settling two intents.
+   payment from settling two intents. A payment settles only once its
+   transaction is **finalized**: while it is merely confirmed the intent stays
+   open and verify answers `TRANSACTION_NOT_FINALIZED` ("being finalized, do
+   not pay again"), which callers retry (about 15 seconds). Reconcile treats
+   that answer as "wait", not as a declined payment.
 5. **Reconcile.** `lib/reconcilePaymentIntents.js` catches payments that
    confirmed on-chain but never got a verify call, for example because the
    buyer closed the tab. It only runs while there are intents still

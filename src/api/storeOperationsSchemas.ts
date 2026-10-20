@@ -1,109 +1,107 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import type { components } from "./generated/wrhseApiTypes";
 
 const identifierSchema = z.union([z.string(), z.number()]);
 
-export const orderSchema = z
-  .object({
-    id: identifierSchema.optional(),
-    totalAmount: z.coerce.number().finite().optional(),
-    status: z.string().optional(),
-    createdAt: z.string().nullable().optional(),
-  })
-  .loose();
+export const orderSchema = z.looseObject({
+  id: z.optional(identifierSchema),
+  totalAmount: z.optional(z.coerce.number()),
+  status: z.optional(z.string()),
+  createdAt: z.optional(z.nullable(z.string())),
+});
 
-export const ticketSchema = z
-  .object({
-    id: identifierSchema.optional(),
-    code: z.string().optional(),
-    createdAt: z.string().nullable().optional(),
-  })
-  .loose();
+export const ticketSchema = z.looseObject({
+  id: z.optional(identifierSchema),
+  code: z.optional(z.string()),
+  createdAt: z.optional(z.nullable(z.string())),
+});
 
 export const scanResponseSchema = z.record(z.string(), z.unknown());
 export type AnalyticsSummary =
   components["schemas"]["AnalyticsSummaryResponse"]["data"];
 
-export const analyticsSummarySchema: z.ZodType<AnalyticsSummary> = z.object({
-  range: z.object({ days: z.number(), from: z.string(), to: z.string() }),
-  summary: z.object({
-    sales: z.number(),
-    grossSales: z.number(),
-    refunds: z.number(),
-    netSales: z.number(),
-    refundedOrders: z.number().int(),
-    orders: z.number().int(),
-    units: z.number(),
-  }),
-  comparison: z.object({
-    days: z.number(),
-    previous: z.object({
+export const analyticsSummarySchema: z.ZodMiniType<AnalyticsSummary> = z.object(
+  {
+    range: z.object({ days: z.number(), from: z.string(), to: z.string() }),
+    summary: z.object({
       sales: z.number(),
-      orders: z.number().int(),
+      grossSales: z.number(),
+      refunds: z.number(),
+      netSales: z.number(),
+      refundedOrders: z.number().check(z.int()),
+      orders: z.number().check(z.int()),
       units: z.number(),
     }),
-  }),
-  areas: z.array(
-    z.object({
-      slug: z.string(),
-      name: z.string(),
-      sales: z.number(),
-      units: z.number(),
-      orders: z.number().int(),
+    comparison: z.object({
+      days: z.number(),
+      previous: z.object({
+        sales: z.number(),
+        orders: z.number().check(z.int()),
+        units: z.number(),
+      }),
     }),
-  ),
-  products: z.array(
-    z.object({
-      productId: z.number().int().nullable(),
-      title: z.string(),
-      sales: z.number(),
-      units: z.number(),
-      orders: z.number().int(),
+    areas: z.array(
+      z.object({
+        slug: z.string(),
+        name: z.string(),
+        sales: z.number(),
+        units: z.number(),
+        orders: z.number().check(z.int()),
+      }),
+    ),
+    products: z.array(
+      z.object({
+        productId: z.nullable(z.number().check(z.int())),
+        title: z.string(),
+        sales: z.number(),
+        units: z.number(),
+        orders: z.number().check(z.int()),
+      }),
+    ),
+    timeline: z.array(
+      z.object({
+        date: z.string(),
+        sales: z.number(),
+        orders: z.number().check(z.int()),
+      }),
+    ),
+    donations: z.object({
+      amount: z.number(),
+      count: z.number().check(z.int()),
+      average: z.number(),
     }),
-  ),
-  timeline: z.array(
-    z.object({
-      date: z.string(),
-      sales: z.number(),
-      orders: z.number().int(),
-    }),
-  ),
-  donations: z.object({
-    amount: z.number(),
-    count: z.number().int(),
-    average: z.number(),
-  }),
-  payments: z.array(
-    z.object({
-      method: z.string(),
-      sales: z.number(),
-      orders: z.number().int(),
-    }),
-  ),
-  events: z.array(
-    z.object({
-      productId: z.number().int(),
-      title: z.string().nullable(),
-      eventDate: z.string().nullable(),
-      sold: z.number().int(),
-      redeemed: z.number().int(),
-      valid: z.number().int(),
-    }),
-  ),
-});
+    payments: z.array(
+      z.object({
+        method: z.string(),
+        sales: z.number(),
+        orders: z.number().check(z.int()),
+      }),
+    ),
+    events: z.array(
+      z.object({
+        productId: z.number().check(z.int()),
+        title: z.nullable(z.string()),
+        eventDate: z.nullable(z.string()),
+        sold: z.number().check(z.int()),
+        redeemed: z.number().check(z.int()),
+        valid: z.number().check(z.int()),
+      }),
+    ),
+  },
+);
 
 export const paginatedOrdersSchema = z.object({
   orders: z.array(orderSchema),
-  page: z.coerce.number().finite().optional(),
-  pageSize: z.coerce.number().finite().optional(),
-  totalCount: z.coerce.number().finite().optional(),
+  page: z.optional(z.coerce.number()),
+  pageSize: z.optional(z.coerce.number()),
+  totalCount: z.optional(z.coerce.number()),
 });
 
 export const paginatedTicketsSchema = z.object({
   tickets: z.array(ticketSchema),
-  page: z.coerce.number().finite().optional(),
-  pageSize: z.coerce.number().finite().optional(),
-  totalCount: z.coerce.number().finite().optional(),
+  page: z.optional(z.coerce.number()),
+  pageSize: z.optional(z.coerce.number()),
+  totalCount: z.optional(z.coerce.number()),
 });
 
 export function parseScanResponse(value: unknown) {

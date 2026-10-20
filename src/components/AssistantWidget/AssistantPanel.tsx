@@ -48,6 +48,67 @@ interface AssistantPanelProps {
   handleScanned: (value: string) => void;
 }
 
+function AssistantMessages({
+  support,
+  messages,
+  composingSupport,
+  isSending,
+  error,
+  messageEndRef,
+  onClose,
+}: Pick<
+  AssistantPanelProps,
+  | "support"
+  | "messages"
+  | "composingSupport"
+  | "isSending"
+  | "error"
+  | "messageEndRef"
+> & { onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="assistantMessages"
+      role="log"
+      aria-live="polite"
+      aria-label={t("ui.assistantPanel.conversation")}
+    >
+      {support ? (
+        support.messages.map((message) => (
+          <div
+            className={`assistantBubble ${SUPPORT_BUBBLE[message.sender]}`}
+            key={message.id}
+          >
+            {message.body}
+          </div>
+        ))
+      ) : (
+        <>
+          {messages.map((message) => (
+            <div className={`assistantBubble ${message.role}`} key={message.id}>
+              {message.text}
+              {message.products && (
+                <AssistantProductResults
+                  products={message.products}
+                  onSelect={onClose}
+                />
+              )}
+            </div>
+          ))}
+          {composingSupport && (
+            <div className="assistantBubble assistant">
+              {t("ui.assistantPanel.tellUsWhatYouNeed")}
+            </div>
+          )}
+        </>
+      )}
+      {isSending && <div className="assistantBubble assistant typing">…</div>}
+      {error && <div className="assistantBubble error">{error}</div>}
+      <div ref={messageEndRef} />
+    </div>
+  );
+}
+
 export default function AssistantPanel(props: AssistantPanelProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -127,52 +188,15 @@ export default function AssistantPanel(props: AssistantPanelProps) {
             : t("ui.assistantPanel.waitingForASupportAgent")}
         </div>
       )}
-      <div
-        className="assistantMessages"
-        role="log"
-        aria-live="polite"
-        aria-label={t("ui.assistantPanel.conversation")}
-      >
-        {props.support ? (
-          props.support.messages.map((message) => (
-            <div
-              className={`assistantBubble ${SUPPORT_BUBBLE[message.sender]}`}
-              key={message.id}
-            >
-              {message.body}
-            </div>
-          ))
-        ) : (
-          <>
-            {props.messages.map((message) => (
-              <div
-                className={`assistantBubble ${message.role}`}
-                key={message.id}
-              >
-                {message.text}
-                {message.products && (
-                  <AssistantProductResults
-                    products={message.products}
-                    onSelect={() => props.setOpen(false)}
-                  />
-                )}
-              </div>
-            ))}
-            {props.composingSupport && (
-              <div className="assistantBubble assistant">
-                {t("ui.assistantPanel.tellUsWhatYouNeed")}
-              </div>
-            )}
-          </>
-        )}
-        {props.isSending && (
-          <div className="assistantBubble assistant typing">…</div>
-        )}
-        {props.error && (
-          <div className="assistantBubble error">{props.error}</div>
-        )}
-        <div ref={props.messageEndRef} />
-      </div>
+      <AssistantMessages
+        support={props.support}
+        messages={props.messages}
+        composingSupport={props.composingSupport}
+        isSending={props.isSending}
+        error={props.error}
+        messageEndRef={props.messageEndRef}
+        onClose={() => props.setOpen(false)}
+      />
 
       {!props.inSupport && props.supportAvailable && (
         <button

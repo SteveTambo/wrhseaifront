@@ -1,7 +1,7 @@
 .filterItem {
   padding-bottom: 22px;
   margin-bottom: 22px;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid var(--color-custom-fd9323d03b);
 
   &:last-child {
     padding-bottom: 0;
@@ -15,7 +15,7 @@
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #8a8a8a;
+    color: var(--color-custom-37d3032d63);
     margin-bottom: 16px;
   }
 
@@ -52,9 +52,9 @@
       align-items: center;
       font-size: 0.86rem;
       font-weight: 500;
-      color: #333;
+      color: var(--color-ink-light);
       background: var(--color-paper);
-      border: 1.5px solid #e2e2e2;
+      border: 1.5px solid var(--color-border);
       border-radius: 999px;
       padding: 9px 16px;
       cursor: pointer;
@@ -75,7 +75,7 @@
 
       @media (hover: hover) {
         &:hover {
-          border-color: #b5b5b5;
+          border-color: var(--color-custom-2847f99315);
         }
       }
     }
@@ -116,7 +116,7 @@
     width: 100%;
     height: 4px;
     border-radius: 999px;
-    background: #e8e8e8;
+    background: var(--color-custom-fd9323d03b);
     outline: none;
     cursor: pointer;
 

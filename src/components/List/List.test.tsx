@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({ fetchProducts: vi.fn() }));
 
 vi.mock("../../api/marketplaceApi", () => ({
   fetchProducts: (...args: unknown[]) => mocks.fetchProducts(...args),
+  parseProducts: (value: unknown) => value,
 }));
 vi.mock("../Card/Card", () => ({
   default: ({ item }: { item: { title: string } }) => <p>{item.title}</p>,
@@ -22,6 +23,7 @@ describe("List price cap", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.fetchProducts.mockResolvedValue([]);
+    window.__WRHSE_EARLY_STORE_PRODUCTS__ = undefined;
   });
 
   it("sends a cap of 0, which the slider labels 'Up to $0'", async () => {
@@ -108,5 +110,28 @@ describe("List while a filter changes", () => {
       expect(screen.queryByText("Acme hoodie")).not.toBeInTheDocument(),
     );
     expect(screen.getAllByTestId("card-skeleton").length).toBeGreaterThan(0);
+  });
+});
+
+describe("early storefront catalog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.__WRHSE_EARLY_STORE_PRODUCTS__ = undefined;
+  });
+
+  it("renders a validated prefetched first page while the catalog query revalidates", async () => {
+    window.__WRHSE_EARLY_STORE_PRODUCTS__ = {
+      tenantSlug: "acme",
+      data: [{ id: 1, title: "Prefetched hoodie", price: "12" }],
+      at: Date.now(),
+    };
+    mocks.fetchProducts.mockImplementation(() => new Promise(() => {}));
+
+    renderWithQueryClient(
+      <List tenantSlug="acme" maxPrice={null} sort="asc" />,
+    );
+
+    expect(await screen.findByText("Prefetched hoodie")).toBeInTheDocument();
+    expect(mocks.fetchProducts).not.toHaveBeenCalled();
   });
 });

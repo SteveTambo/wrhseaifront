@@ -1,6 +1,12 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
@@ -145,7 +151,7 @@ describe("MerchantAgentAccessTab", () => {
     expect(screen.queryByText(/unlock with Pro/i)).toBeNull();
   });
 
-  it("deletes a revoked key after confirmation and keeps active keys undeletable", async () => {
+  it("uses the styled confirmation dialog to delete a revoked key", async () => {
     const row = {
       name: "Old",
       keyPrefix: "wrhse_a",
@@ -162,13 +168,23 @@ describe("MerchantAgentAccessTab", () => {
       },
     ]);
     api.deleteMerchantAgentKey.mockResolvedValue(undefined);
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const nativeConfirm = vi.spyOn(window, "confirm");
     const user = userEvent.setup();
     render(<MerchantAgentAccessTab />);
 
     const buttons = await screen.findAllByRole("button", { name: "Delete" });
     expect(buttons).toHaveLength(1);
     await user.click(buttons[0]);
+    expect(
+      screen.getByRole("dialog", { name: "Confirm API key action" }),
+    ).toHaveTextContent("Delete the revoked key “Retired”?");
+    expect(api.deleteMerchantAgentKey).not.toHaveBeenCalled();
+    expect(nativeConfirm).not.toHaveBeenCalled();
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Delete",
+      }),
+    );
     await waitFor(() =>
       expect(api.deleteMerchantAgentKey).toHaveBeenCalledWith("k-old"),
     );

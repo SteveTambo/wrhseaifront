@@ -9,6 +9,81 @@ import {
 } from "../../api/cinemaApi";
 import "./CinemaCancellationPanel.scss";
 
+function CinemaRefundRows({
+  orders,
+  signatures,
+  busy,
+  setSignatures,
+  refund,
+}: {
+  orders: CinemaRefundOrder[];
+  signatures: Record<number, string>;
+  busy: boolean;
+  setSignatures: React.Dispatch<React.SetStateAction<Record<number, string>>>;
+  refund: (order: CinemaRefundOrder) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {orders.map((order) => (
+        <div className="cinemaRefund" key={order.id}>
+          <div className="cinemaRefundTop">
+            <strong>
+              {t("merchant.cinemaCancellationPanel.order")} {order.reference}
+            </strong>
+            <span className="cinemaRefundAmount">
+              {order.netAmountUsdc.toFixed(2)}{" "}
+              {t("merchant.cinemaCancellationPanel.usdcNet")}
+            </span>
+          </div>
+          <p>
+            {order.customerName || t("merchant.cinemaCancellationPanel.buyer")}
+            {t(
+              "merchant.cinemaCancellationPanel.checkTheOriginalPaymentReceipt",
+            )}
+          </p>
+          {order.refunded ? (
+            <span className="cinemaRefundDone">
+              {t(
+                "merchant.cinemaCancellationPanel.merchantConfirmedRefundRecorded",
+              )}
+            </span>
+          ) : (
+            <>
+              <label htmlFor={`cinema-refund-${order.id}`}>
+                {t(
+                  "merchant.cinemaCancellationPanel.transactionSignatureHashAfterYou",
+                )}
+              </label>
+              <div className="cinemaRefundRow">
+                <input
+                  id={`cinema-refund-${order.id}`}
+                  value={signatures[order.id] || ""}
+                  onChange={(event) =>
+                    setSignatures((current) => ({
+                      ...current,
+                      [order.id]: event.target.value,
+                    }))
+                  }
+                  disabled={busy}
+                />
+                <button
+                  type="button"
+                  className="cinemaRefundButton"
+                  disabled={busy || !signatures[order.id]?.trim()}
+                  onClick={() => refund(order)}
+                >
+                  {t("merchant.cinemaCancellationPanel.recordRefund")}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
 export default function CinemaCancellationPanel({
   productId,
 }: {
@@ -110,63 +185,13 @@ export default function CinemaCancellationPanel({
               {t("merchant.cinemaCancellationPanel.noPaidOrdersRecordedYet")}
             </p>
           )}
-          {orders.map((order) => (
-            <div className="cinemaRefund" key={order.id}>
-              <div className="cinemaRefundTop">
-                <strong>
-                  {t("merchant.cinemaCancellationPanel.order")}{" "}
-                  {order.reference}
-                </strong>
-                <span className="cinemaRefundAmount">
-                  {order.netAmountUsdc.toFixed(2)}{" "}
-                  {t("merchant.cinemaCancellationPanel.usdcNet")}
-                </span>
-              </div>
-              <p>
-                {order.customerName ||
-                  t("merchant.cinemaCancellationPanel.buyer")}
-                {t(
-                  "merchant.cinemaCancellationPanel.checkTheOriginalPaymentReceipt",
-                )}
-              </p>
-              {order.refunded ? (
-                <span className="cinemaRefundDone">
-                  {t(
-                    "merchant.cinemaCancellationPanel.merchantConfirmedRefundRecorded",
-                  )}
-                </span>
-              ) : (
-                <>
-                  <label htmlFor={`cinema-refund-${order.id}`}>
-                    {t(
-                      "merchant.cinemaCancellationPanel.transactionSignatureHashAfterYou",
-                    )}
-                  </label>
-                  <div className="cinemaRefundRow">
-                    <input
-                      id={`cinema-refund-${order.id}`}
-                      value={signatures[order.id] || ""}
-                      onChange={(event) =>
-                        setSignatures((current) => ({
-                          ...current,
-                          [order.id]: event.target.value,
-                        }))
-                      }
-                      disabled={busy}
-                    />
-                    <button
-                      type="button"
-                      className="cinemaRefundButton"
-                      disabled={busy || !signatures[order.id]?.trim()}
-                      onClick={() => refund(order)}
-                    >
-                      {t("merchant.cinemaCancellationPanel.recordRefund")}
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
+          <CinemaRefundRows
+            orders={orders}
+            signatures={signatures}
+            busy={busy}
+            setSignatures={setSignatures}
+            refund={refund}
+          />
         </div>
       )}
     </section>

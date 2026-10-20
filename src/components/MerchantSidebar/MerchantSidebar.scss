@@ -60,7 +60,7 @@
   gap: 8px;
   min-height: 36px;
   padding: 0 4px 10px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--color-border-light);
   // Above the corner glow (an earlier, unpositioned sibling of the card's
   // ::before paints below later content by default, but position:relative
   // plus a z-index makes that explicit rather than relying on paint order).
@@ -89,7 +89,7 @@
 }
 
 .merchantSidebarLabel {
-  color: #888;
+  color: var(--color-ink-faint);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -106,14 +106,14 @@
   padding: 0;
   border: 0;
   border-radius: 8px;
-  color: #555;
+  color: var(--color-custom-7e539be2c8);
   background: transparent;
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
     color: var(--color-ink);
-    background: #f5f5f5;
+    background: var(--color-surface-soft);
   }
 
   svg {
@@ -137,7 +137,7 @@
   gap: 11px;
   padding: 0 10px;
   border-radius: 9px;
-  color: #666;
+  color: var(--color-ink-muted);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -164,7 +164,7 @@
 
   &:hover {
     color: var(--color-ink);
-    background: #f7f7f7;
+    background: var(--color-wallet-text);
   }
 
   &.active {
@@ -198,7 +198,7 @@
   box-sizing: border-box;
   padding: 0 5px;
   border-radius: 999px;
-  background: #e4002b;
+  background: var(--color-custom-99c6031c19);
   color: var(--color-paper);
   font-size: 11px;
   font-weight: 700;

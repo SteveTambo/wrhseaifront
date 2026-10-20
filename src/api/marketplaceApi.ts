@@ -1,47 +1,41 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { makeRequest } from "../makeRequest";
 
 const identifierSchema = z.union([z.string(), z.number()]);
-const finiteNumberSchema = z.coerce.number().finite();
+const finiteNumberSchema = z.coerce.number();
 
-export const areaSchema = z
-  .object({
-    id: identifierSchema,
-    slug: z.string().min(1),
-    name: z.string().min(1),
-    imageUrl: z.string().nullable().optional(),
-  })
-  .loose();
+export const areaSchema = z.looseObject({
+  id: identifierSchema,
+  slug: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1)),
+  imageUrl: z.optional(z.nullable(z.string())),
+});
 
-export const storeSchema = z
-  .object({
-    id: identifierSchema,
-    tenantSlug: z.string().min(1),
-    name: z.string().min(1),
-    description: z.string().nullable().optional(),
-    logoUrl: z.string().nullable().optional(),
-    bannerUrl: z.string().nullable().optional(),
-    locationCountry: z.string().nullable().optional(),
-    locationCity: z.string().nullable().optional(),
-    locationRegion: z.string().nullable().optional(),
-  })
-  .loose();
+export const storeSchema = z.looseObject({
+  id: identifierSchema,
+  tenantSlug: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1)),
+  description: z.optional(z.nullable(z.string())),
+  logoUrl: z.optional(z.nullable(z.string())),
+  bannerUrl: z.optional(z.nullable(z.string())),
+  locationCountry: z.optional(z.nullable(z.string())),
+  locationCity: z.optional(z.nullable(z.string())),
+  locationRegion: z.optional(z.nullable(z.string())),
+});
 
-export const productSchema = z
-  .object({
-    id: identifierSchema,
-    title: z.string().min(1),
-    price: finiteNumberSchema,
-    quantity: finiteNumberSchema.optional(),
-    sizes: z.array(z.enum(["S", "M", "L", "XL", "XXL"])).optional(),
-    tenantSlug: z.string().optional(),
-    acceptedPaymentMethods: z.array(z.enum(["HBX", "USDC"])).optional(),
-  })
-  .loose();
+export const productSchema = z.looseObject({
+  id: identifierSchema,
+  title: z.string().check(z.minLength(1)),
+  price: finiteNumberSchema,
+  quantity: z.optional(finiteNumberSchema),
+  sizes: z.optional(z.array(z.enum(["S", "M", "L", "XL", "XXL"]))),
+  tenantSlug: z.optional(z.string()),
+  acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
+});
 
 const catalogItemSchema = z.record(z.string(), z.unknown());
 
-function payload<T>(value: unknown, schema: z.ZodType<T>): T {
+function payload<T>(value: unknown, schema: z.ZodMiniType<T>): T {
   return schema.parse(value);
 }
 
@@ -77,7 +71,7 @@ export async function fetchStore(
   const { data } = await makeRequest.get(`/stores/${tenantSlug}`, {
     params: { buyerCountry },
   });
-  return payload(data.data, storeSchema.nullable());
+  return payload(data.data, z.nullable(storeSchema));
 }
 
 export async function fetchPrivateStore(
@@ -87,31 +81,35 @@ export async function fetchPrivateStore(
   const { data } = await makeRequest.get(`/stores/private/${shareToken}`, {
     params: { buyerCountry },
   });
-  return payload(data.data, storeSchema.nullable());
+  return payload(data.data, z.nullable(storeSchema));
 }
 
 export async function fetchProducts(
   params: MarketplaceParams = {},
 ): Promise<Product[]> {
   const { data } = await makeRequest.get("/products", { params });
-  return payload(data.data, z.array(productSchema));
+  return parseProducts(data.data);
+}
+
+export function parseProducts(value: unknown): Product[] {
+  return payload(value, z.array(productSchema));
 }
 
 // Prisma Decimals arrive as strings; a missing price stays null rather than
 // becoming 0, which would read as free.
-const nullablePriceSchema = z.preprocess(
-  (value) => (value === null || value === undefined ? null : Number(value)),
-  z.number().finite().nullable(),
+const nullablePriceSchema = z.pipe(
+  z.transform((value) =>
+    value === null || value === undefined ? null : Number(value),
+  ),
+  z.nullable(z.number()),
 );
 
-export const productSearchResultSchema = z
-  .object({
-    id: identifierSchema,
-    title: z.string().nullable(),
-    price: nullablePriceSchema,
-    img: z.string().nullable().optional(),
-  })
-  .loose();
+export const productSearchResultSchema = z.looseObject({
+  id: identifierSchema,
+  title: z.nullable(z.string()),
+  price: nullablePriceSchema,
+  img: z.optional(z.nullable(z.string())),
+});
 
 export type ProductSearchResult = z.infer<typeof productSearchResultSchema>;
 

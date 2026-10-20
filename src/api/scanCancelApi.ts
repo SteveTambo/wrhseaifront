@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { http as client } from "./httpClient";
 
 // Cancelling an unpaid Solana Pay QR. The API asks the payment service to
@@ -6,9 +6,10 @@ import { http as client } from "./httpClient";
 // refuses, `reason` says why and the QR stays the only payable code.
 export type ScanCancelResult = { retired: boolean; reason?: string };
 
-const resultSchema = z
-  .object({ retired: z.boolean(), reason: z.string().optional() })
-  .loose();
+const resultSchema = z.looseObject({
+  retired: z.boolean(),
+  reason: z.optional(z.string()),
+});
 
 const parse = (data: unknown): ScanCancelResult => {
   const parsed = resultSchema.parse((data as { data?: unknown })?.data);

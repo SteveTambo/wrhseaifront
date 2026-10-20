@@ -1,0 +1,478 @@
+// Status page, second layer: the colour-coded hero with its orb, the component
+// tiles and the "how it works" notes. Loaded after Status.scss, which keeps the
+// flow diagram, the banner and the incident lists. Animates transform and
+// opacity only, and everything stops under prefers-reduced-motion.
+
+@keyframes stsSweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stsRing {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes stsDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes stsBlob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -12px, 0) scale(1.08);
+  }
+}
+
+.statusPage {
+  max-width: 1080px;
+
+  // Each state's deep and bright tones, for the hero gradient and the orb.
+  [data-state="operational"] {
+    --sts-deep: var(--color-status-ok-deep);
+    --sts-glow: var(--color-status-ok-glow);
+  }
+
+  [data-state="degraded"] {
+    --sts-deep: var(--color-status-warn-deep);
+    --sts-glow: var(--color-status-warn-glow);
+  }
+
+  [data-state="outage"] {
+    --sts-deep: var(--color-status-bad-deep);
+    --sts-glow: var(--color-status-bad-glow);
+  }
+
+  [data-state="unknown"],
+  [data-state="ivanaUnknown"],
+  [data-state="loading"],
+  [data-state="neutral"] {
+    --sts-deep: var(--color-status-unknown-deep);
+    --sts-glow: var(--color-status-unknown-glow);
+  }
+
+  // ------------------------------------------------------------------ Hero
+  .stsHero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: 28px;
+    padding: 40px 44px;
+    overflow: hidden;
+    border-radius: 28px;
+    color: var(--color-status-on);
+    background:
+      radial-gradient(
+        circle at 85% 20%,
+        color-mix(in srgb, var(--sts-glow) 38%, transparent),
+        transparent 55%
+      ),
+      linear-gradient(
+        135deg,
+        var(--sts-deep) 0%,
+        color-mix(in srgb, var(--sts-deep) 55%, var(--sts-accent)) 100%
+      );
+    box-shadow:
+      0 24px 60px color-mix(in srgb, var(--sts-deep) 35%, transparent),
+      inset 0 1px 0 var(--color-status-on-edge);
+
+    // Soft drifting blobs behind the copy.
+    &::before,
+    &::after {
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      content: "";
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: -70px;
+      left: -50px;
+      width: 260px;
+      height: 260px;
+      background: color-mix(in srgb, var(--sts-glow) 30%, transparent);
+      animation: stsBlob 11s ease-in-out infinite;
+    }
+
+    &::after {
+      right: 20%;
+      bottom: -90px;
+      width: 300px;
+      height: 300px;
+      background: color-mix(in srgb, var(--sts-accent) 35%, transparent);
+      animation: stsBlob 14s ease-in-out infinite reverse;
+    }
+  }
+
+  .stsHeroCopy {
+    min-width: 0;
+  }
+
+  .stsHero .stsEyebrow {
+    color: var(--sts-glow);
+  }
+
+  .stsHero .stsTitle {
+    color: var(--color-status-on);
+  }
+
+  .stsHero .stsLead {
+    margin-bottom: 24px;
+    color: var(--color-status-on-body);
+  }
+
+  .stsHero .stsBanner {
+    border-color: var(--color-status-on-line);
+    background: var(--color-status-on-fill);
+    backdrop-filter: blur(10px);
+
+    strong {
+      color: var(--color-status-on);
+    }
+
+    p {
+      color: var(--color-status-on-body);
+    }
+  }
+
+  .stsHero .stsBannerDot {
+    background: var(--sts-glow);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sts-glow) 30%, transparent);
+  }
+
+  .stsHero .stsRetry {
+    border-color: var(--color-status-on-line-strong);
+    color: var(--color-status-on);
+    background: var(--color-status-on-button);
+  }
+
+  // ------------------------------------------------------------------- Orb
+  .stsOrb {
+    justify-self: center;
+    width: min(100%, 290px);
+    aspect-ratio: 1;
+    animation: stsDrift 7s ease-in-out infinite;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+  }
+
+  .stsOrbRing {
+    fill: none;
+    stroke: var(--sts-glow);
+    stroke-width: 1.4;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: stsRing 4.2s ease-in-out infinite;
+  }
+
+  .stsOrbRing2 {
+    animation-delay: 0.7s;
+  }
+
+  .stsOrbRing3 {
+    animation-delay: 1.4s;
+  }
+
+  .stsOrbSweep {
+    transform-origin: 0 0;
+    animation: stsSweep 6s linear infinite;
+
+    path {
+      fill: var(--sts-glow);
+      opacity: 0.28;
+    }
+  }
+
+  .stsOrbCore {
+    fill: var(--color-status-on-fill);
+    stroke: var(--sts-glow);
+    stroke-width: 2;
+  }
+
+  .stsOrbMark {
+    fill: none;
+    stroke: var(--color-status-on);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stsOrbDot {
+    fill: var(--sts-glow);
+    opacity: 0.85;
+  }
+
+  .stsOrbDotB {
+    animation: stsPulse 3.2s ease-in-out infinite;
+  }
+
+  // ----------------------------------------------------------------- Tiles
+  .stsTileGroups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .stsTileGroup {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 22px;
+    background: var(--color-paper);
+    box-shadow: 0 8px 28px var(--color-status-card-shadow);
+  }
+
+  .stsTileGroup[data-service="wrhse"] {
+    border-top: 4px solid var(--color-accent);
+  }
+
+  .stsTileGroup[data-service="ivana"] {
+    border-top: 4px solid var(--color-status-ok-glow);
+  }
+
+  .stsTileGroupTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 800;
+
+    small {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  .stsTiles {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // The accent comes from the tile's data-state, set at the top of this file.
+  .stsTile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border-light);
+    border-left: 4px solid var(--sts-accent);
+    border-radius: 14px;
+    background: linear-gradient(90deg, var(--sts-accent-soft), transparent 70%);
+    animation: stsRise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .stsTileIcon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--sts-accent);
+    background: var(--sts-accent-soft);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .stsTileText {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+
+    strong {
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    small {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  .stsTileState {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--sts-accent);
+    background: var(--sts-accent-soft);
+
+    .stsTileMark {
+      width: 16px;
+      height: 16px;
+      padding: 2px;
+      border-radius: 50%;
+      color: var(--color-status-on);
+      background: var(--sts-accent);
+    }
+  }
+
+  .stsTile[data-state="loading"] .stsTileState {
+    animation: stsShimmer 1.4s ease-in-out infinite;
+  }
+
+  // ------------------------------------------------------------ Info notes
+  .stsInfo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stsInfoCard {
+    --sts-tone: var(--color-accent);
+
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 22px 20px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-light);
+    border-radius: 20px;
+    background: var(--color-paper);
+
+    &::after {
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--sts-tone) 14%, transparent);
+      content: "";
+    }
+
+    strong {
+      font-size: 16px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--color-marketing-muted);
+    }
+  }
+
+  .stsInfoCard[data-tone="live"] {
+    --sts-tone: var(--color-status-ok);
+  }
+
+  .stsInfoCard[data-tone="plain"] {
+    --sts-tone: var(--color-accent);
+  }
+
+  .stsInfoCard[data-tone="auto"] {
+    --sts-tone: var(--color-status-warn);
+  }
+
+  .stsInfoIcon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 14px;
+    color: var(--color-status-on);
+    background: var(--sts-tone);
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  // ------------------------------------------------------------ Responsive
+  @media (max-width: 860px) {
+    .stsTileGroups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stsInfo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stsHero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 28px 20px 24px;
+      border-radius: 22px;
+    }
+
+    // The orb sits above the copy on phones, smaller, so the headline stays
+    // the first thing read.
+    .stsOrb {
+      grid-row: 1;
+      width: 150px;
+    }
+
+    .stsTile {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .stsTileState {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stsHero::before,
+    .stsHero::after,
+    .stsOrb,
+    .stsOrbRing,
+    .stsOrbSweep,
+    .stsOrbDotB,
+    .stsTile,
+    .stsTile[data-state="loading"] .stsTileState {
+      animation: none;
+    }
+  }
+}

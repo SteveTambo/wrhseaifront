@@ -14,7 +14,7 @@ const NOINDEX_PAGES = {
   ],
   "/messages": ["Messages · WRHSE", "Your WRHSE messages."],
   "/status": [
-    "Status · WRHSE",
+    "System status · WRHSE",
     "Live status of WRHSE and the IVANA payments service.",
   ],
 };
@@ -78,14 +78,14 @@ export function getRouteMeta(url) {
   if (normalized === "/what-is-ivana") {
     meta.title = "What is IVANA · WRHSE";
     meta.description =
-      "IVANA is the non-custodial payments engine behind WRHSE checkout, and where merchants get their payments API key.";
+      "IVANA is the non-custodial payments engine behind WRHSE checkout: Solana first, with USDC on Base and Polygon too. It prices, screens, builds and verifies every payment, and pays each party straight to its own wallet.";
     return meta;
   }
 
   if (normalized === "/agentic-ai-integration") {
     meta.title = "Agentic AI Integration · WRHSE";
     meta.description =
-      "Connect Codex, Claude Code, and other MCP-compatible AI agents to WRHSE. Read store data, prepare product and event drafts, and choose whether to allow publishing.";
+      "Connect Codex, Claude Code, GitHub Copilot, OpenCode, and other MCP-compatible agents to WRHSE. Read merchant data and public storefronts, manage listings, and control publishing permissions.";
     return meta;
   }
 

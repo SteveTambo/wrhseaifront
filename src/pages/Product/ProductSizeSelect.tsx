@@ -1,10 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "../../i18n";
+import {
+  availableShoeSizes,
+  SHOE_SIZE_SYSTEMS,
+  type ShoeSizeSystem,
+} from "../../lib/shoeSizes";
 
 type ProductSizeSelectProps = {
   sizes: readonly string[];
   value: string;
   onChange: (size: string) => void;
+  isSneaker?: boolean;
 };
 
 // Fashion listings: the shopper picks one of the merchant's sizes before the
@@ -13,9 +19,13 @@ export default function ProductSizeSelect({
   sizes,
   value,
   onChange,
+  isSneaker = false,
 }: ProductSizeSelectProps) {
   const { t } = useTranslation();
   if (sizes.length === 0) return null;
+  if (isSneaker) {
+    return <ShoeSizeSelect sizes={sizes} value={value} onChange={onChange} />;
+  }
   return (
     <label className="productSizeSelector">
       <span>{t("product.size")}</span>
@@ -32,5 +42,62 @@ export default function ProductSizeSelect({
         ))}
       </select>
     </label>
+  );
+}
+
+function ShoeSizeSelect({
+  sizes,
+  value,
+  onChange,
+}: Required<Pick<ProductSizeSelectProps, "sizes" | "value" | "onChange">>) {
+  const { t } = useTranslation();
+  const [system, setSystem] = useState<ShoeSizeSystem>("EU");
+  const available = availableShoeSizes(sizes, system);
+  const selectedNumber =
+    system === "CM"
+      ? value.replace(/ cm$/, "")
+      : value.replace(`${system} `, "");
+  return (
+    <div className="productSizeSelector productSizeSelector--shoes">
+      <label>
+        <span>{t("product.shoeSizeSystem")}</span>
+        <select
+          value={system}
+          onChange={(event) => {
+            setSystem(event.target.value as ShoeSizeSystem);
+            onChange("");
+          }}
+        >
+          {SHOE_SIZE_SYSTEMS.map((option) => (
+            <option key={option} value={option}>
+              {t(`product.shoeSizeSystems.${option}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{t("product.shoeSize")}</span>
+        <select
+          value={selectedNumber}
+          onChange={(event) =>
+            onChange(
+              system === "CM"
+                ? `${event.target.value} cm`
+                : `${system} ${event.target.value}`,
+            )
+          }
+          required
+        >
+          <option value="">{t("product.chooseShoeSize")}</option>
+          {available.map((size) => {
+            return (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+    </div>
   );
 }

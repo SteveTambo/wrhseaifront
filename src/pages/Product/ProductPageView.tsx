@@ -3,10 +3,10 @@ import ProductSkeleton from "./ProductSkeleton";
 import {
   ProductDetails,
   ProductImageGallery,
-  ProductOverlays,
   ProductPurchaseControls,
   type ProductViewData,
 } from "./ProductPageSections";
+import { ProductOverlays } from "./ProductPageOverlays";
 import type { CinemaSeating } from "../../lib/cinemaSeats";
 
 export type { ProductViewData } from "./ProductPageSections";
@@ -31,7 +31,8 @@ type ProductPageViewProps = {
   qty: number;
   incrementQty: () => void;
   maxQty: number;
-  handleAddToCart: (size?: string) => void;
+  handleAddToCart: (size?: string, inventorySize?: string) => void;
+  isSneakerProduct?: boolean;
   areaMetadataReady: boolean;
   areaMetadataFailed: boolean;
   retryAreas: () => void;
@@ -69,6 +70,7 @@ export default function ProductPageView(props: ProductPageViewProps) {
     incrementQty,
     maxQty,
     handleAddToCart,
+    isSneakerProduct = false,
     areaMetadataReady,
     areaMetadataFailed,
     retryAreas,
@@ -98,6 +100,7 @@ export default function ProductPageView(props: ProductPageViewProps) {
       incrementQty={incrementQty}
       maxQty={maxQty}
       handleAddToCart={handleAddToCart}
+      isSneakerProduct={isSneakerProduct}
       areaMetadataReady={areaMetadataReady}
       areaMetadataFailed={areaMetadataFailed}
       retryAreas={retryAreas}

@@ -255,6 +255,24 @@
           }
         }
       }
+
+      &--shoes {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 10px;
+
+        label {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 7px;
+        }
+
+        select {
+          min-width: 112px;
+        }
+      }
     }
 
     // Shown under Add to cart when the areas list failed to load.

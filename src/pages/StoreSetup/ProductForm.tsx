@@ -23,6 +23,27 @@ import "./ProductForm.scss";
 // since "Featured" or "Trending" means nothing for a ticket.
 // Create/edit form: form card on the left, image panel on the right.
 // Images are validated separately because UploadWidget keeps its own state.
+const createMissingFieldsFinder =
+  (
+    form: Parameters<typeof findMissingProductFields>[0]["form"],
+    isEditMode: boolean,
+    isCinemaListing: boolean,
+    isSneakerListing: boolean,
+    isEventListing: Parameters<
+      typeof findMissingProductFields
+    >[0]["isEventListing"],
+    storeAreas: Parameters<typeof findMissingProductFields>[0]["storeAreas"],
+  ) =>
+  () =>
+    findMissingProductFields({
+      form,
+      isEditMode,
+      isCinemaListing,
+      isSneakerListing,
+      isEventListing,
+      storeAreas,
+    });
+
 const ProductForm = () => {
   const { tenantSlug } = useStoreSession();
   const navigate = useNavigate();
@@ -86,6 +107,7 @@ const ProductForm = () => {
     hasCinemaCategory,
     hasNonCinemaCategory,
     isFashionListing,
+    isSneakerListing,
   } = getProductListingFlags({
     isEventsStore,
     storeLookupFailed,
@@ -98,17 +120,14 @@ const ProductForm = () => {
   });
   const draftControls = useProductDraftControls(dispatchForm);
 
-  const fail = (message: string, fieldId?: string) =>
-    reportProductFormFailure(message, fieldId, setError);
-
-  const findMissingFields = () =>
-    findMissingProductFields({
-      form,
-      isEditMode,
-      isCinemaListing,
-      isEventListing,
-      storeAreas,
-    });
+  const findMissingFields = createMissingFieldsFinder(
+    form,
+    isEditMode,
+    isCinemaListing,
+    isSneakerListing,
+    isEventListing,
+    storeAreas,
+  );
 
   // Whether the form differs from what was loaded (or from the blank new
   // form), so leaving the page can warn before edits are lost.
@@ -130,9 +149,11 @@ const ProductForm = () => {
     hasCinemaCategory,
     hasNonCinemaCategory,
     findMissingFields,
-    fail,
+    fail: (message, fieldId) =>
+      reportProductFormFailure(message, fieldId, setError),
     isCinemaListing,
     isFashionListing,
+    isSneakerListing,
     cinemaForm,
     form,
     loadedQuantity,
@@ -150,7 +171,6 @@ const ProductForm = () => {
   useEffect(() => {
     setSavedSnapshot(isLoadingProduct ? null : snapshotRef.current);
   }, [isLoadingProduct, loadedProductId, id]);
-  const dirty = savedSnapshot !== null && formSnapshot !== savedSnapshot;
 
   if (isEditMode && (isLoadingProduct || loadedProductId !== String(id))) {
     return (
@@ -166,12 +186,13 @@ const ProductForm = () => {
     <ProductFormEditor
       props={{
         isSubmitting,
-        dirty,
+        dirty: savedSnapshot !== null && formSnapshot !== savedSnapshot,
         leavingRef,
         isEditMode,
         id,
         isCinemaListing,
         isFashionListing,
+        isSneakerListing,
         form,
         cinemaForm,
         setCinemaForm,

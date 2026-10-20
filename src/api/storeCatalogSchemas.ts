@@ -9,7 +9,14 @@ export const merchantProductSchema = z.looseObject({
   description: z.optional(z.nullable(z.string())),
   price: z.optional(catalogNumberSchema),
   quantity: z.optional(z.nullable(catalogNumberSchema)),
-  sizes: z.optional(z.array(z.enum(["S", "M", "L", "XL", "XXL"]))),
+  sizes: z.optional(
+    z.array(
+      z.union([
+        z.enum(["S", "M", "L", "XL", "XXL"]),
+        z.string().check(z.regex(/^EU (?:3[5-9]|4[0-8])$/)),
+      ]),
+    ),
+  ),
   acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
   tenantSlug: z.optional(z.string()),
   categories: z.optional(z.array(z.record(z.string(), z.unknown()))),

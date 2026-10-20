@@ -22,6 +22,7 @@ interface Props {
   toggleId: ToggleProductId;
   isCinemaListing: boolean;
   isFashionListing: boolean;
+  isSneakerListing: boolean;
   wasEventListing: boolean;
   storeAreas: StoreAreas;
   categories: MerchantCategory[];
@@ -34,6 +35,7 @@ export default function ProductFormEditFields({
   toggleId,
   isCinemaListing,
   isFashionListing,
+  isSneakerListing,
   wasEventListing,
   storeAreas,
   categories,
@@ -110,7 +112,18 @@ export default function ProductFormEditFields({
           </div>
           <ProductPaymentMethodsField form={form} toggleId={toggleId} />
           {isFashionListing && (
-            <ProductSizesField sizes={form.sizes} setField={setField} />
+            <ProductSizesField
+              sizes={form.sizes}
+              setField={setField}
+              kind="fashion"
+            />
+          )}
+          {isSneakerListing && (
+            <ProductSizesField
+              sizes={form.sizes}
+              setField={setField}
+              kind="sneakers"
+            />
           )}
           {form.categoryIds.length === 0 && storeAreas.length > 1 && (
             <div className="item">

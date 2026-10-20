@@ -3,15 +3,22 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 
 const FASHION_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+const SNEAKER_SIZES = Array.from(
+  { length: 14 },
+  (_, index) => `EU ${index + 35}`,
+);
 
 export default function ProductSizesField({
   sizes,
   setField,
+  kind = "fashion",
 }: {
   sizes: string[];
   setField: SetProductField;
+  kind?: "fashion" | "sneakers";
 }) {
   const { t } = useTranslation();
+  const availableSizes = kind === "sneakers" ? SNEAKER_SIZES : FASHION_SIZES;
   const selected = new Set(sizes);
   const toggleSize = (size: string, checked: boolean) => {
     const next = checked
@@ -22,9 +29,13 @@ export default function ProductSizesField({
 
   return (
     <fieldset className="item productSizesField">
-      <legend>{t("merchant.productSizesField.availableSizes")}</legend>
+      <legend>
+        {kind === "sneakers"
+          ? t("merchant.productSizesField.availableShoeSizes")
+          : t("merchant.productSizesField.availableSizes")}
+      </legend>
       <div className="productSizesField__options">
-        {FASHION_SIZES.map((size) => (
+        {availableSizes.map((size) => (
           <label key={size}>
             <input
               type="checkbox"
@@ -37,7 +48,9 @@ export default function ProductSizesField({
         ))}
       </div>
       <small>
-        {t("merchant.productSizesField.chooseTheSizesAvailableFor")}
+        {kind === "sneakers"
+          ? t("merchant.productSizesField.chooseAvailableShoeSizes")
+          : t("merchant.productSizesField.chooseTheSizesAvailableFor")}
       </small>
     </fieldset>
   );

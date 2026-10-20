@@ -12,6 +12,7 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
     isEventListing,
     isCinemaListing = false,
     isFashionListing = false,
+    isSneakerListing = false,
     wasEventListing = false,
     isPublicStore,
     categories,
@@ -28,6 +29,7 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
         toggleId={toggleId}
         isCinemaListing={isCinemaListing}
         isFashionListing={isFashionListing}
+        isSneakerListing={isSneakerListing}
         wasEventListing={wasEventListing}
         storeAreas={storeAreas}
         categories={categories}
@@ -45,6 +47,7 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
       isEventListing={isEventListing}
       isCinemaListing={isCinemaListing}
       isFashionListing={isFashionListing}
+      isSneakerListing={isSneakerListing}
       isPublicStore={isPublicStore}
       categories={categories}
       subCategories={subCategories}

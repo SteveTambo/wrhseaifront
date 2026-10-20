@@ -191,6 +191,15 @@
   "product": {
     "size": "Tamanho",
     "chooseSize": "Escolha um tamanho",
+    "shoeSizeSystem": "Sistema de tamanho",
+    "shoeSize": "Tamanho do calçado",
+    "chooseShoeSize": "Escolha um tamanho de calçado",
+    "shoeSizeSystems": {
+      "EU": "EU",
+      "UK": "UK",
+      "US": "US",
+      "CM": "CM"
+    },
     "showFirstImage": "Mostrar primeira imagem",
     "showSecondImage": "Mostrar segunda imagem",
     "unavailable": "Produto indisponível",
@@ -252,7 +261,11 @@
     "foodTitle": "Comida",
     "foodEyebrow": "ENCOMENDAR · VERIFICAR · COLETAR",
     "foodDescription": "As barracas de comida podem receber pedidos digitais, digitalizar para verificar o pagamento e entregar cada um para coleta rápida.",
-    "foodBrowse": "Explorar comida"
+    "foodBrowse": "Explorar comida",
+    "sneakersTitle": "Tênis",
+    "sneakersEyebrow": "A SELEÇÃO DE TÊNIS",
+    "sneakersDescription": "Descubra tênis e peças essenciais do streetwear em lojas independentes no WRHSE.",
+    "sneakersBrowse": "Explorar tênis"
   },
   "checkout": {
     "payUsing": "Pagar com",

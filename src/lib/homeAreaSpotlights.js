@@ -8,6 +8,14 @@ export const HOME_AREA_SPOTLIGHTS = [
     browseLabel: "Explore Food",
   },
   {
+    slug: "sneakers",
+    name: "Sneakers",
+    eyebrow: "THE SNEAKER EDIT",
+    description:
+      "Discover fresh sneakers and streetwear staples from independent stores on WRHSE.",
+    browseLabel: "Explore Sneakers",
+  },
+  {
     slug: "beauty",
     name: "Beauty",
     eyebrow: "THE BEAUTY EDIT",

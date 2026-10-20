@@ -191,6 +191,15 @@
   "product": {
     "size": "Size",
     "chooseSize": "Choose a size",
+    "shoeSizeSystem": "Size system",
+    "shoeSize": "Shoe size",
+    "chooseShoeSize": "Choose a shoe size",
+    "shoeSizeSystems": {
+      "EU": "EU",
+      "UK": "UK",
+      "US": "US",
+      "CM": "CM"
+    },
     "showFirstImage": "Show first image",
     "showSecondImage": "Show second image",
     "unavailable": "Product unavailable",
@@ -252,7 +261,11 @@
     "foodTitle": "Food",
     "foodEyebrow": "ORDER · SCAN · COLLECT",
     "foodDescription": "Food stalls can take digital orders, scan to verify payment and hand each one over for quick collection.",
-    "foodBrowse": "Explore Food"
+    "foodBrowse": "Explore Food",
+    "sneakersTitle": "Sneakers",
+    "sneakersEyebrow": "THE SNEAKER EDIT",
+    "sneakersDescription": "Discover fresh sneakers and streetwear staples from independent stores on WRHSE.",
+    "sneakersBrowse": "Explore Sneakers"
   },
   "checkout": {
     "payUsing": "Pay using",

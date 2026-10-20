@@ -30,6 +30,7 @@ export interface ProductFieldsContext {
   isEditMode: boolean;
   isCinemaListing: boolean;
   isFashionListing: boolean;
+  isSneakerListing?: boolean;
   form: ProductDraft;
   loadedQuantity: number | null;
   loadedAreaId: string | number | null;
@@ -134,6 +135,7 @@ export function buildProductFields(options: ProductFieldsContext) {
     isEditMode,
     isCinemaListing,
     isFashionListing,
+    isSneakerListing = false,
     form,
     loadedQuantity,
     loadedAreaId,
@@ -158,7 +160,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         img2: images[1] || null,
         categories: form.categoryIds.map(Number),
         subCategories: form.subCategoryIds.map(Number),
-        sizes: isFashionListing ? form.sizes : [],
+        sizes: isFashionListing || isSneakerListing ? form.sizes : [],
         ...(form.categoryIds.length === 0 &&
         storeAreas.length > 1 &&
         form.areaId !== "" &&
@@ -197,7 +199,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         img2: images[1] || null,
         categories: form.categoryIds.map(Number),
         subCategories: form.subCategoryIds.map(Number),
-        sizes: isFashionListing ? form.sizes : [],
+        sizes: isFashionListing || isSneakerListing ? form.sizes : [],
         ...(!form.categoryIds.length && form.areaId !== ""
           ? { areaId: Number(form.areaId) }
           : {}),

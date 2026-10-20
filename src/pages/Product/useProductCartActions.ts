@@ -77,7 +77,7 @@ export function useProductCartActions({
     setSeatIds([]);
   };
 
-  const handleAddToCart = (size?: string) => {
+  const handleAddToCart = (size?: string, inventorySize = size) => {
     if (!areaMetadataReady) {
       showToast(t("product.areaDetailsLoading"), "error");
       return;
@@ -89,7 +89,7 @@ export function useProductCartActions({
     }
     if (
       data.sizes?.length &&
-      !data.sizes.includes(size as (typeof data.sizes)[number])
+      !data.sizes.includes(inventorySize as (typeof data.sizes)[number])
     ) {
       showToast(
         i18n.t("ui.useProductCartActions.chooseAnAvailableSizeFirst"),

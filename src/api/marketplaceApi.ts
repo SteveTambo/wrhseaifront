@@ -28,7 +28,14 @@ export const productSchema = z.looseObject({
   title: z.string().check(z.minLength(1)),
   price: finiteNumberSchema,
   quantity: z.optional(finiteNumberSchema),
-  sizes: z.optional(z.array(z.enum(["S", "M", "L", "XL", "XXL"]))),
+  sizes: z.optional(
+    z.array(
+      z.union([
+        z.enum(["S", "M", "L", "XL", "XXL"]),
+        z.string().check(z.regex(/^EU (?:3[5-9]|4[0-8])$/)),
+      ]),
+    ),
+  ),
   tenantSlug: z.optional(z.string()),
   acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
 });

@@ -33,4 +33,28 @@ describe("buildProductFields edit mode", () => {
       sizes: ["S", "M"],
     });
   });
+
+  it("preserves canonical EU shoe sizes for sneaker edits", () => {
+    const fields = buildProductFields({
+      isEditMode: true,
+      isCinemaListing: false,
+      isFashionListing: false,
+      isSneakerListing: true,
+      form: {
+        ...emptyProductForm,
+        price: "15",
+        quantity: "10",
+        sizes: ["EU 38", "EU 42"],
+      },
+      loadedQuantity: 10,
+      loadedAreaId: 3,
+      storeAreas: [{ id: 3 }],
+      images: [],
+      isEventListing: false,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
+
+    expect(fields).toMatchObject({ sizes: ["EU 38", "EU 42"] });
+  });
 });

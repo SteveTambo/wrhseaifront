@@ -1,6 +1,7 @@
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import type { Dispatch } from "react";
 import {
@@ -276,11 +277,19 @@ function StoreAreaSelectionCard({
               value={area.slug}
               className="storeSetupAreaMenuItem"
             >
+              <ListItemText primary={area.name} />
               <Checkbox
                 size="small"
+                disableRipple
+                className="storeSetupAreaCheck"
                 checked={form.areaSlugs.includes(area.slug)}
+                icon={<span className="storeSetupAreaCheckBox" />}
+                checkedIcon={
+                  <span className="storeSetupAreaCheckBox">
+                    <CheckRoundedIcon fontSize="inherit" />
+                  </span>
+                }
               />
-              <ListItemText primary={area.name} />
             </MenuItem>
           ))}
         </Select>

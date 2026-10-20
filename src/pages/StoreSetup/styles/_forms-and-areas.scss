@@ -153,11 +153,12 @@
   }
 
   .MuiChip-root {
-    height: 27px;
-    border: 1px solid var(--color-custom-f428a815e7);
-    background: var(--color-custom-6db88f56e0);
-    color: var(--color-custom-1bc063d318);
+    height: 26px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
   .MuiChip-label {
@@ -166,64 +167,122 @@
   }
 
   .storeSetupAreaPlaceholder {
-    color: var(--color-custom-399ae1663b);
+    color: var(--color-ink-faint);
   }
 }
 
 .storeSetupAreaMenu {
   margin-top: 8px;
-  border: 1px solid var(--color-custom-25ef56dba4);
-  border-radius: 14px !important;
-  box-shadow: 0 16px 36px var(--color-custom-a7815e1255) !important;
+  border: 1px solid var(--color-border);
+  border-radius: 12px !important;
+  box-shadow: 0 18px 40px var(--color-nav-shadow) !important;
   overflow: hidden;
 }
 
+// Two columns of selectable tiles instead of a checkbox list.
 .storeSetupAreaMenuList {
-  padding: 8px !important;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px !important;
 }
 
 .storeSetupAreaMenuHeading {
+  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 12px 10px;
-  color: var(--color-custom-d67f36ba1b);
-  font-size: 13px;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: 4px;
+  color: var(--color-ink);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
   span {
-    color: var(--color-custom-578f7c4aa8);
+    color: var(--color-ink-faint);
     font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
   }
 }
 
 .storeSetupAreaMenuItem {
-  min-height: 48px !important;
-  border-radius: 9px !important;
-  color: var(--color-custom-037d74e049) !important;
+  min-height: 44px !important;
+  gap: 8px;
+  padding: 8px 10px 8px 12px !important;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px !important;
+  color: var(--color-ink-light) !important;
   font-size: 13px !important;
 
-  .MuiCheckbox-root {
-    margin-right: 6px;
-    color: var(--color-custom-e476aad62f);
+  .MuiListItemText-root {
+    margin: 0;
   }
 
-  .MuiCheckbox-root.Mui-checked {
-    color: var(--color-custom-b320e41507);
+  .MuiListItemText-primary {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .storeSetupAreaCheck {
+    order: 1;
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+  }
+
+  .storeSetupAreaCheckBox {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: transparent;
+    font-size: 12px;
   }
 
   &:hover {
-    background: var(--color-custom-fee8da92d0) !important;
+    border-color: var(--color-ink-faintest);
+    background: var(--color-surface-neutral) !important;
   }
 
   &.Mui-selected {
-    background: var(--color-custom-ab0aa70ba2) !important;
-    font-weight: 600;
+    border-color: var(--color-ink);
+    background: var(--color-paper) !important;
+    color: var(--color-ink) !important;
+
+    .MuiListItemText-primary {
+      font-weight: 600;
+    }
+
+    .storeSetupAreaCheckBox {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
   }
 
   &.Mui-selected:hover {
-    background: var(--color-custom-6e57abd6fd) !important;
+    background: var(--color-surface-neutral) !important;
+  }
+
+  &.Mui-focusVisible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+  }
+}
+
+@media (max-width: 480px) {
+  .storeSetupAreaMenuList {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

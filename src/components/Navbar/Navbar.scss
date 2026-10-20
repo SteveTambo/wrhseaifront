@@ -150,6 +150,9 @@
 
         select {
           appearance: none;
+          display: flex;
+          align-items: center;
+          box-sizing: border-box;
           min-width: 82px;
           min-height: 38px;
           padding: 0 30px 0 13px;
@@ -161,7 +164,7 @@
           font-size: 12px;
           font-weight: 700;
           letter-spacing: 0.045em;
-          line-height: 1;
+          line-height: normal;
           cursor: pointer;
           transition:
             border-color 0.18s ease,
@@ -1014,18 +1017,58 @@
       gap: 10px;
 
       .languageSelector {
+        position: relative;
         width: auto;
 
-        select {
-          min-width: 112px;
-          min-height: 44px;
-          padding-left: 14px;
-          padding-right: 34px;
-          font-size: 14px;
+        &::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          right: 14px;
+          width: 7px;
+          height: 7px;
+          border-right: 1.5px solid var(--color-ink-muted);
+          border-bottom: 1.5px solid var(--color-ink-muted);
+          transform: translateY(-70%) rotate(45deg);
+          pointer-events: none;
         }
 
-        &::after {
-          right: 14px;
+        select {
+          min-width: 96px;
+          min-height: 38px;
+          padding: 0 32px 0 12px;
+          border: 1px solid var(--color-nav-border);
+          border-radius: 12px;
+          background: var(--color-paper);
+          color: var(--color-ink);
+          font-size: 14px !important;
+          font-weight: 700;
+          line-height: normal;
+          text-align: left;
+        }
+
+        @supports (appearance: base-select) {
+          select {
+            appearance: base-select;
+          }
+
+          select::picker-icon {
+            display: none;
+          }
+
+          select::picker(select) {
+            margin-block-start: 4px;
+            padding: 4px;
+            border-radius: 12px;
+          }
+
+          option {
+            min-height: 32px;
+            margin: 1px 0;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+          }
         }
       }
     }

@@ -154,7 +154,7 @@ describe("Navbar", () => {
     ).toHaveAttribute("href", "/agentic-ai-integration");
   });
 
-  it("puts Status after Contact in the desktop navbar only", async () => {
+  it("puts Status after Contact in the desktop navbar and in the mobile menu", async () => {
     const user = userEvent.setup();
     renderNavbar();
 
@@ -171,8 +171,8 @@ describe("Navbar", () => {
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const mobileMenu = queryMenu(".mobileMenu");
     expect(
-      within(mobileMenu).queryByRole("link", { name: "Status" }),
-    ).not.toBeInTheDocument();
+      within(mobileMenu).getByRole("link", { name: "Status" }),
+    ).toHaveAttribute("href", "/status");
   });
 
   it("serves the country flag from the site itself, not a third-party CDN", async () => {

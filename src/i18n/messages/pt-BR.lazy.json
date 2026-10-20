@@ -2283,6 +2283,64 @@
         "RECONCILIATION_STALLED": "As verificações de pagamento em segundo plano estão atrasadas.",
         "SERVICE_RESTARTED": "O serviço de pagamentos foi reiniciado após um erro inesperado e está se recuperando."
       }
+    },
+    "components": {
+      "heading": "O que acompanhamos",
+      "db": {
+        "name": "Banco de dados do marketplace",
+        "desc": "Anúncios, pedidos e contas"
+      },
+      "payLink": {
+        "name": "Conexão com pagamentos",
+        "desc": "Início do checkout"
+      },
+      "orders": {
+        "name": "Confirmação de pedidos",
+        "desc": "Conclusão de pedidos pagos"
+      },
+      "holds": {
+        "name": "Reservas de checkout",
+        "desc": "Lugares e itens durante o pagamento"
+      },
+      "email": {
+        "name": "Recibos e e-mails",
+        "desc": "Recibos e códigos de acesso"
+      },
+      "idb": {
+        "name": "Banco de dados de pagamentos",
+        "desc": "Registra cada pagamento"
+      },
+      "solana": {
+        "name": "Rede Solana",
+        "desc": "Pagamentos em USDC na Solana"
+      },
+      "evm": {
+        "name": "Base e Polygon",
+        "desc": "USDC na Base e na Polygon"
+      },
+      "settle": {
+        "name": "Liquidação",
+        "desc": "Repasse aos lojistas após a venda"
+      },
+      "checks": {
+        "name": "Verificações de pagamento",
+        "desc": "Confirmação de pagamentos em segundo plano"
+      }
+    },
+    "info": {
+      "heading": "Como esta página funciona",
+      "live": {
+        "title": "Direto dos serviços",
+        "body": "Cada serviço informa um problema no instante em que ele acontece. Nada aqui é suposição."
+      },
+      "plain": {
+        "title": "Linguagem simples, sem segredos",
+        "body": "Mostramos o que foi afetado em linguagem simples. Detalhes técnicos e dados privados nunca aparecem aqui."
+      },
+      "auto": {
+        "title": "Atualiza sozinha",
+        "body": "Esta página verifica de novo a cada minuto enquanto estiver aberta."
+      }
     }
   }
 }

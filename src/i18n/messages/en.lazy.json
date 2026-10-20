@@ -2283,6 +2283,64 @@
         "RECONCILIATION_STALLED": "Background payment checks are behind schedule.",
         "SERVICE_RESTARTED": "The payments service restarted after an unexpected error and is recovering."
       }
+    },
+    "components": {
+      "heading": "What we keep an eye on",
+      "db": {
+        "name": "Marketplace database",
+        "desc": "Listings, orders and accounts"
+      },
+      "payLink": {
+        "name": "Link to payments",
+        "desc": "Starting a checkout"
+      },
+      "orders": {
+        "name": "Order confirmation",
+        "desc": "Marking paid orders complete"
+      },
+      "holds": {
+        "name": "Checkout holds",
+        "desc": "Seats and items while you pay"
+      },
+      "email": {
+        "name": "Receipts and email",
+        "desc": "Receipts and sign-in codes"
+      },
+      "idb": {
+        "name": "Payments database",
+        "desc": "Records every payment"
+      },
+      "solana": {
+        "name": "Solana network",
+        "desc": "USDC payments on Solana"
+      },
+      "evm": {
+        "name": "Base and Polygon",
+        "desc": "USDC on Base and Polygon"
+      },
+      "settle": {
+        "name": "Settlement",
+        "desc": "Paying merchants after a sale"
+      },
+      "checks": {
+        "name": "Payment checks",
+        "desc": "Confirming payments in the background"
+      }
+    },
+    "info": {
+      "heading": "How this page works",
+      "live": {
+        "title": "Straight from the services",
+        "body": "Each service reports a problem the moment it happens. Nothing here is a guess."
+      },
+      "plain": {
+        "title": "Plain words, no secrets",
+        "body": "We show what is affected in simple language. Technical details and private data never appear here."
+      },
+      "auto": {
+        "title": "Refreshes on its own",
+        "body": "This page checks again every minute while it is open."
+      }
     }
   }
 }

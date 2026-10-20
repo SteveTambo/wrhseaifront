@@ -29,7 +29,7 @@ describe("getRouteMeta", () => {
 
   it("keeps the status page out of search engines", () => {
     expect(getRouteMeta("/status")).toMatchObject({
-      title: "Status · WRHSE",
+      title: "System status · WRHSE",
       noindex: true,
       robots: "noindex, nofollow",
     });

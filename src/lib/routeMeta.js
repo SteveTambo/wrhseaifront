@@ -1,4 +1,24 @@
 // @ts-check
+// Pages search engines should skip: [title, description] by path.
+/** @type {Record<string, [string, string]>} */
+const NOINDEX_PAGES = {
+  "/login": ["Log in · WRHSE", "Log in to your WRHSE account."],
+  "/signup": ["Sign up · WRHSE", "Create a WRHSE account."],
+  "/forgot-password": [
+    "Forgot Password · WRHSE",
+    "Reset your WRHSE account password.",
+  ],
+  "/reset-password": [
+    "Reset Password · WRHSE",
+    "Set a new password for your WRHSE account.",
+  ],
+  "/messages": ["Messages · WRHSE", "Your WRHSE messages."],
+  "/status": [
+    "Status · WRHSE",
+    "Live status of WRHSE and the IVANA payments service.",
+  ],
+};
+
 /** @param {string} url */
 export function getRouteMeta(url) {
   const pathname = new URL(url, "https://www.wrhse.top").pathname;
@@ -75,41 +95,9 @@ export function getRouteMeta(url) {
     return meta;
   }
 
-  if (normalized === "/login") {
-    meta.title = "Log in · WRHSE";
-    meta.description = "Log in to your WRHSE account.";
-    meta.noindex = true;
-    meta.robots = "noindex, nofollow";
-    return meta;
-  }
-
-  if (normalized === "/signup") {
-    meta.title = "Sign up · WRHSE";
-    meta.description = "Create a WRHSE account.";
-    meta.noindex = true;
-    meta.robots = "noindex, nofollow";
-    return meta;
-  }
-
-  if (normalized === "/forgot-password") {
-    meta.title = "Forgot Password · WRHSE";
-    meta.description = "Reset your WRHSE account password.";
-    meta.noindex = true;
-    meta.robots = "noindex, nofollow";
-    return meta;
-  }
-
-  if (normalized === "/reset-password") {
-    meta.title = "Reset Password · WRHSE";
-    meta.description = "Set a new password for your WRHSE account.";
-    meta.noindex = true;
-    meta.robots = "noindex, nofollow";
-    return meta;
-  }
-
-  if (normalized === "/messages") {
-    meta.title = "Messages · WRHSE";
-    meta.description = "Your WRHSE messages.";
+  const hidden = NOINDEX_PAGES[normalized];
+  if (hidden) {
+    [meta.title, meta.description] = hidden;
     meta.noindex = true;
     meta.robots = "noindex, nofollow";
     return meta;

@@ -2194,5 +2194,95 @@
     "order_other": "{{count}} orders",
     "ticket_one": "{{count}} ticket",
     "ticket_other": "{{count}} tickets"
+  },
+  "status": {
+    "meta": {
+      "title": "System status",
+      "description": "Live status of WRHSE and the IVANA payments service."
+    },
+    "eyebrow": "System status",
+    "title": "Is everything working?",
+    "lead": "Problems that could slow down or block payments show up here as soon as our services report them.",
+    "retry": "Try again",
+    "banner": {
+      "loading": {
+        "title": "Checking our services…"
+      },
+      "operational": {
+        "title": "All systems operational"
+      },
+      "degraded": {
+        "title": "Some services are degraded"
+      },
+      "outage": {
+        "title": "Major outage"
+      },
+      "unknown": {
+        "title": "Cannot check right now",
+        "note": "We cannot check right now. This can mean our API is unreachable, in which case checkout may not work either."
+      },
+      "ivanaUnknown": {
+        "title": "WRHSE is running, but we cannot check payments",
+        "note": "We cannot reach the payments status right now. This does not mean payments are down."
+      }
+    },
+    "flow": {
+      "heading": "How a payment travels",
+      "label": "Buyer, WRHSE, IVANA, settlement",
+      "buyer": "Buyer",
+      "wrhse": "WRHSE",
+      "ivana": "IVANA",
+      "settlement": "Settlement"
+    },
+    "state": {
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "outage": "Outage",
+      "unknown": "Unknown",
+      "loading": "Checking"
+    },
+    "incidentsHeading": "Reported problems",
+    "services": {
+      "wrhse": {
+        "name": "WRHSE",
+        "role": "Marketplace and checkout"
+      },
+      "ivana": {
+        "name": "IVANA",
+        "role": "Payments engine"
+      }
+    },
+    "noProblems": "No problems reported",
+    "cannotCheckWrhse": "We cannot check right now.",
+    "cannotCheckIvana": "We cannot check the payments service right now.",
+    "severity": {
+      "degraded": "Degraded",
+      "outage": "Outage"
+    },
+    "since": "Since {{time}}",
+    "count_one": "Reported {{count}} time",
+    "count_other": "Reported {{count}} times",
+    "recovered": "Recovered",
+    "updated": "Last checked {{time}}",
+    "incidents": {
+      "wrhse": {
+        "DATABASE_UNAVAILABLE": "The marketplace database is not responding, so orders and listings may fail.",
+        "PAYMENTS_SERVICE_UNREACHABLE": "We cannot reach the payments service, so checkout is unavailable.",
+        "PAYMENTS_SERVICE_SLOW": "The payments service is slow to respond, so checkout may be delayed.",
+        "SETTLEMENT_NOT_APPLYING": "Some paid orders are not being confirmed yet. They will be retried.",
+        "CHECKOUT_HOLDS_STALLED": "Cleanup of unfinished checkouts is delayed, so some seats or items may stay reserved longer.",
+        "EMAIL_DELIVERY_FAILING": "Emails (receipts and sign-in codes) may be delayed.",
+        "SERVICE_RESTARTED": "The API restarted after an unexpected error and is recovering."
+      },
+      "ivana": {
+        "DATABASE_UNAVAILABLE": "Payments cannot be recorded right now because the database is not responding.",
+        "SOLANA_NETWORK_SLOW": "The Solana network is responding slowly, so payments may take longer to confirm.",
+        "SOLANA_NETWORK_UNAVAILABLE": "We cannot reach the Solana network, so new payments cannot be confirmed.",
+        "EVM_GATEWAY_UNAVAILABLE": "Base and Polygon payments are temporarily unavailable.",
+        "SETTLEMENT_DELAYED": "Some completed payments are taking longer than usual to settle.",
+        "RECONCILIATION_STALLED": "Background payment checks are behind schedule.",
+        "SERVICE_RESTARTED": "The payments service restarted after an unexpected error and is recovering."
+      }
+    }
   }
 }

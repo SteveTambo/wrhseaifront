@@ -4,6 +4,7 @@ import Eula from "./pages/Legal/Eula";
 import Home from "./pages/Home/Home";
 import Privacy from "./pages/Legal/Privacy";
 import Product from "./pages/Product/Product";
+import Status from "./pages/Status/Status";
 import Store from "./pages/Store/Store";
 import Terms from "./pages/Legal/Terms";
 import Verify from "./pages/Verify/Verify";
@@ -21,6 +22,7 @@ const serverChildren = createSharedChildren({
   WhatIsWrhsePage: WhatIsWrhse,
   WhatIsIvanaPage: WhatIsIvana,
   WhatIsAgenticAiPage: WhatIsAgenticAi,
+  StatusPage: Status,
   ContactPage: Contact,
   TermsPage: Terms,
   PrivacyPage: Privacy,

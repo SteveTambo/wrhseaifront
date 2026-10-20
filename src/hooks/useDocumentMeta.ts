@@ -4,6 +4,9 @@ interface DocumentMetaOptions {
   title?: string;
   description?: string;
   path?: string;
+  // Asks search engines to skip this page (a robots meta tag). The server
+  // sends the same tag for these routes (lib/routeMeta.js).
+  noindex?: boolean;
 }
 
 type MetaSet = readonly [
@@ -26,6 +29,7 @@ export default function useDocumentMeta({
   title,
   description,
   path,
+  noindex = false,
 }: DocumentMetaOptions): void {
   useEffect(() => {
     const previousTitle = document.title;
@@ -53,7 +57,27 @@ export default function useDocumentMeta({
       document.querySelector(selector)?.setAttribute(attribute, value);
     });
 
+    let robots: HTMLMetaElement | null = null;
+    let robotsWasAdded = false;
+    let previousRobots: string | null = null;
+    if (noindex) {
+      robots = document.querySelector<HTMLMetaElement>("meta[name='robots']");
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.name = "robots";
+        document.head.appendChild(robots);
+        robotsWasAdded = true;
+      }
+      previousRobots = robots.getAttribute("content");
+      robots.setAttribute("content", "noindex, nofollow");
+    }
+
     return () => {
+      if (robots) {
+        if (robotsWasAdded) robots.remove();
+        else if (previousRobots != null)
+          robots.setAttribute("content", previousRobots);
+      }
       document.title = previousTitle;
       sets.forEach(([selector, attribute], index) => {
         const previous = previousValues[index];
@@ -61,5 +85,5 @@ export default function useDocumentMeta({
           document.querySelector(selector)?.setAttribute(attribute, previous);
       });
     };
-  }, [title, description, path]);
+  }, [title, description, path, noindex]);
 }

@@ -57,6 +57,7 @@ const ClientWhatIsWrhse = lazyRoute(
 const ClientWhatIsIvana = lazyRoute(
   () => import("./pages/WhatIsIvana/WhatIsIvana"),
 );
+const ClientStatus = lazyRoute(() => import("./pages/Status/Status"));
 const ClientWhatIsAgenticAi = lazyRoute(
   () => import("./pages/WhatIsAgenticAi/WhatIsAgenticAi"),
 );
@@ -259,6 +260,7 @@ interface SharedPageComponents {
   WhatIsWrhsePage: ComponentType;
   WhatIsIvanaPage: ComponentType;
   WhatIsAgenticAiPage: ComponentType;
+  StatusPage: ComponentType;
   ContactPage: ComponentType;
   TermsPage: ComponentType;
   PrivacyPage: ComponentType;
@@ -274,6 +276,7 @@ export const createSharedChildren = ({
   WhatIsWrhsePage,
   WhatIsIvanaPage,
   WhatIsAgenticAiPage,
+  StatusPage,
   ContactPage,
   TermsPage,
   PrivacyPage,
@@ -288,6 +291,7 @@ export const createSharedChildren = ({
   { path: "/what-is-wrhse", element: <WhatIsWrhsePage /> },
   { path: "/what-is-ivana", element: <WhatIsIvanaPage /> },
   { path: "/agentic-ai-integration", element: <WhatIsAgenticAiPage /> },
+  { path: "/status", element: <StatusPage /> },
   { path: "/contact", element: <ContactPage /> },
   { path: "/verify/:code", element: <VerifyPage /> },
   { path: "/collect/:code", element: <VerifyPage variant="order" /> },
@@ -375,6 +379,7 @@ const clientChildren = createSharedChildren({
   WhatIsWrhsePage: ClientWhatIsWrhse,
   WhatIsIvanaPage: ClientWhatIsIvana,
   WhatIsAgenticAiPage: ClientWhatIsAgenticAi,
+  StatusPage: ClientStatus,
   ContactPage: ClientContact,
   TermsPage: ClientTerms,
   PrivacyPage: ClientPrivacy,

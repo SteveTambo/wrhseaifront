@@ -154,6 +154,27 @@ describe("Navbar", () => {
     ).toHaveAttribute("href", "/agentic-ai-integration");
   });
 
+  it("puts Status after Contact in the desktop navbar only", async () => {
+    const user = userEvent.setup();
+    renderNavbar();
+
+    const left = queryMenu(".left");
+    const links = within(left)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(links.indexOf("/status")).toBe(links.indexOf("/contact") + 1);
+    expect(within(left).getByRole("link", { name: "Status" })).toHaveAttribute(
+      "href",
+      "/status",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const mobileMenu = queryMenu(".mobileMenu");
+    expect(
+      within(mobileMenu).queryByRole("link", { name: "Status" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("serves the country flag from the site itself, not a third-party CDN", async () => {
     renderNavbar();
 

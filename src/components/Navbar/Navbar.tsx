@@ -88,6 +88,7 @@ export default function Navbar() {
             infoLinks: [
               ...infoLinks,
               { to: "/contact", label: t("nav.contact") },
+              { to: "/status", label: t("nav.status") },
             ],
           }}
         />

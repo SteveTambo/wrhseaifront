@@ -188,6 +188,16 @@
         }
       }
 
+      @supports (appearance: base-select) {
+        .languageSelector select {
+          appearance: base-select;
+        }
+
+        .languageSelector select::picker-icon {
+          display: none;
+        }
+      }
+
       .icons {
         display: flex;
         align-items: center;
@@ -825,27 +835,9 @@
       .right {
         gap: 8px;
 
-        // Keep the locale next to the country flag while the search and menu
-        // controls stay aligned to the opposite edge.
-        .languageSelector {
-          position: absolute;
-          left: 43px;
-          top: 50%;
-          transform: translateY(-50%);
-
-          select {
-            min-width: 72px;
-            min-height: 36px;
-            padding-left: 11px;
-            padding-right: 27px;
-            font-size: 11px;
-          }
-
-          &::after {
-            right: 11px;
-            width: 6px;
-            height: 6px;
-          }
+        // Keep locale selection in the hamburger panel on mobile.
+        > .languageSelector {
+          display: none;
         }
 
         // Match by class, not position (.icons and .hamburger aren't .item).
@@ -1016,6 +1008,26 @@
       height: 1px;
       background: var(--color-border-subtle);
       margin: 10px 0;
+    }
+
+    .mobileMenuLanguage {
+      gap: 10px;
+
+      .languageSelector {
+        width: auto;
+
+        select {
+          min-width: 112px;
+          min-height: 44px;
+          padding-left: 14px;
+          padding-right: 34px;
+          font-size: 14px;
+        }
+
+        &::after {
+          right: 14px;
+        }
+      }
     }
 
     .mobileMenuLabel {

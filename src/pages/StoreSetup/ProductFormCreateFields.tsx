@@ -26,6 +26,7 @@ interface Props {
   isEventListing: boolean | null;
   isCinemaListing: boolean;
   isFashionListing: boolean;
+  isSneakerListing: boolean;
   isPublicStore: boolean | null;
   categories: MerchantCategory[];
   subCategories: MerchantSubCategory[];
@@ -43,6 +44,7 @@ export default function ProductFormCreateFields(props: Props) {
     isEventListing,
     isCinemaListing,
     isFashionListing,
+    isSneakerListing,
     isPublicStore,
     categories,
     subCategories,
@@ -131,7 +133,18 @@ export default function ProductFormCreateFields(props: Props) {
           </div>
           <ProductPaymentMethodsField form={form} toggleId={toggleId} />
           {isFashionListing && (
-            <ProductSizesField sizes={form.sizes} setField={setField} />
+            <ProductSizesField
+              sizes={form.sizes}
+              setField={setField}
+              kind="fashion"
+            />
+          )}
+          {isSneakerListing && (
+            <ProductSizesField
+              sizes={form.sizes}
+              setField={setField}
+              kind="sneakers"
+            />
           )}
           {storeLookupFailed && (
             <div className="item">

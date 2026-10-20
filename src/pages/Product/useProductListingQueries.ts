@@ -124,6 +124,12 @@ export function useProductListingQueries(
         areas.find((area) => String(area.id) === String(category.areaId))?.slug,
     )
     .filter((slug): slug is string => Boolean(slug));
+  const directAreaSlug = areas.find(
+    (area) => String(area.id) === String(data?.areaId ?? ""),
+  )?.slug;
+  if (directAreaSlug && !productAreaSlugs.includes(directAreaSlug)) {
+    productAreaSlugs.push(directAreaSlug);
+  }
   const areaMetadataReady =
     (Array.isArray(areasQuery.data) || areasQuery.isError) &&
     categories.every(

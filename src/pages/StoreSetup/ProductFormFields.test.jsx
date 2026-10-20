@@ -6,6 +6,7 @@ import ProductFormFields from "./ProductFormFields";
 const storeAreas = [
   { id: 1, slug: "fashion", name: "Fashion" },
   { id: 2, slug: "events", name: "Events" },
+  { id: 3, slug: "sneakers", name: "Sneakers" },
 ];
 const form = {
   title: "Hoodie",
@@ -106,5 +107,32 @@ describe("ProductFormFields store area while editing", () => {
     expect(screen.getByText("Available sizes")).toBeInTheDocument();
     for (const size of ["S", "M", "L", "XL", "XXL"])
       expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
+  });
+
+  it("shows canonical EU shoe sizes for Sneakers listings", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        isSneakerListing
+        storeLookupFailed={false}
+        form={{ ...form, categoryIds: ["6"] }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 6, title: "Sneakers", areaId: 3 }]}
+        subCategories={[]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByText("Available shoe sizes (EU)")).toBeInTheDocument();
+    for (const size of ["EU 35", "EU 40", "EU 48"])
+      expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "S" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -56,13 +56,17 @@ describe("Home area spotlights", () => {
       (section) => section.dataset.title === "Beauty",
     );
     const food = sections.find((section) => section.dataset.title === "Food");
+    const sneakers = sections.find(
+      (section) => section.dataset.title === "Sneakers",
+    );
     const books = sections.find(
       (section) => section.dataset.title === "Books and Comics",
     );
 
-    expect(titles.slice(trendingIndex, trendingIndex + 6)).toEqual([
+    expect(titles.slice(trendingIndex, trendingIndex + 7)).toEqual([
       "Trending products",
       "Food",
+      "Sneakers",
       "Beauty",
       "Cinema",
       "Books and Comics",
@@ -98,5 +102,13 @@ describe("Home area spotlights", () => {
     );
     expect(food).toHaveAttribute("data-eyebrow", "ORDER · SCAN · COLLECT");
     expect(food).toHaveAttribute("data-browse-href", "/area/food");
+    expect(sneakers).toHaveAttribute("data-query", '{"areaSlug":"sneakers"}');
+    expect(sneakers).toHaveAttribute(
+      "data-class",
+      expect.stringContaining("featuredProducts--sneakers"),
+    );
+    expect(sneakers).toHaveAttribute("data-eyebrow", "THE SNEAKER EDIT");
+    expect(sneakers).toHaveAttribute("data-browse-href", "/area/sneakers");
+    expect(sneakers).toHaveAttribute("data-browse-label", "Explore Sneakers");
   });
 });

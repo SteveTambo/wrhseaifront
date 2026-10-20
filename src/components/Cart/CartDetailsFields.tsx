@@ -126,6 +126,7 @@ export function DeliveryFields({
           setCustomer((current) => ({ ...current, city: newValue || "" }))
         }
         disabled={loading || !customer.province}
+        slotProps={{ paper: { className: "modernAutocompletePaper" } }}
         renderInput={(params) => (
           <TextField
             {...params}

@@ -244,6 +244,16 @@
         color: var(--color-ink);
         font: inherit;
         font-weight: 500;
+
+        // Customizable selects lay the arrow out inline after the value, so a
+        // short size ("M") left it floating mid-field. Pin it to the end.
+        @supports (appearance: base-select) {
+          padding-inline: 12px;
+
+          &::picker-icon {
+            margin-inline-start: auto;
+          }
+        }
       }
     }
 

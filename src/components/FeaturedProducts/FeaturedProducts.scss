@@ -81,9 +81,9 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      border: 1px solid #e2e2e2;
+      border: 1px solid var(--color-border);
       background: var(--color-paper);
-      color: #333;
+      color: var(--color-ink-light);
       font-size: 18px;
       cursor: pointer;
       transition:
@@ -93,8 +93,8 @@
 
       @media (hover: hover) {
         &:hover:not(:disabled) {
-          background-color: #f5f5f5;
-          border-color: #ccc;
+          background-color: var(--color-surface-soft);
+          border-color: var(--color-custom-f5eb8a60a6);
         }
       }
 
@@ -179,7 +179,7 @@
 }
 
 .featuredProductsEmpty {
-  color: #999;
+  color: var(--color-ink-faintest);
   font-size: 15px;
   padding: 8px 0 24px;
 }

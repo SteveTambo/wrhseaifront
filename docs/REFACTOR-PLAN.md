@@ -343,19 +343,18 @@ These items remain recorded for later and are outside the active implementation
 sequence. Revisit them after the required refactor and accessibility workstreams
 are complete, unless product or operations needs bring one forward sooner.
 
-- **Whole-repo Prettier pass:** keep formatting changes out of the active
-  refactor diffs; run as one isolated commit when no other PRs are open.
+- **Whole-repo Prettier pass:** completed locally on Oct 20; the full check
+  passes. Keep the formatting-only commit isolated from functional changes.
 - **Web Vitals reporting and alerting:** add LCP, INP and CLS reporting to
   Sentry, then set the INP dashboard alert after the reporting is deployed.
-- **Visual regression screenshots:** add Playwright baselines for home, cart,
-  wallet and store-editor viewports after the UI refactors settle.
+- **Visual regression screenshots:** Playwright baselines now cover home, cart,
+  wallet picker and the desktop store editor; all four assertions pass.
 - **i18n:** implemented a synchronous SSR-safe foundation and migrated core
-  navigation, login/signup, and the cart drawer, totals, payment-method, and
-  customer-detail copy to English message resources. Continue the migration
-  across the remaining shopping and checkout flows before adding another locale
-  or a language selector. Storybook remains deferred.
-- **Repository cleanup:** move `audit/2026-10-14/` and `BusinessDocs/` out of
-  the app repository during a dedicated hygiene change.
+  navigation, account, merchant and customer shopping/checkout copy to English
+  message resources. A second locale and a language selector remain open.
+  Storybook remains deferred.
+- **Repository cleanup:** `audit/2026-10-14/` was moved to the parent workspace.
+  Keep `BusinessDocs/` tracked in this repository for Hackathon review.
 - **Parallel CI jobs:** revisit job splitting and cache sharing once GitHub
   Actions billing is available again; local checks continue to run meanwhile.
 - **iPhone verification:** the user will check assistant focus and pinch-zoom
@@ -800,6 +799,28 @@ worker treats as "wait". Deploy order: API, storefront, then IVANA.
 - The file-size guard still prevents the 11 intentionally cohesive test suites
   in the root `file-size-baseline.json` from growing; no production file
   remains in that baseline.
+- The complexity baseline was reduced from 37 to 23 warnings on Oct 20. All
+  remaining warnings are in tests; no production functions remain in it. The
+  23 test functions are still grandfathered and the guard prevents growth.
+  The style baseline was reduced to zero entries; `npm run lint:styles` passes.
 - Workstream 8 platform/process tasks remain unfinished or intentionally
   deferred as listed above. GitHub Actions cannot be verified until its
   external billing block is resolved.
+
+### Local closeout (2026-10-20)
+
+The current frontend changes pass local CI: ESLint, whole-repo Prettier,
+Stylelint, translation validation, TypeScript, type-suppression, file-size,
+complexity, client and SSR builds, security headers, bundle size, 1,464 unit
+tests with coverage, 30 Playwright E2E checks, the 28-route Lighthouse run and
+the dependency audit. The full coverage run reports 84.28% statements, 76.61%
+branches, 82.76% functions and 86.37% lines. The four screenshot assertions
+cover home, cart, wallet picker and the desktop store editor.
+
+Stylelint's grandfathered baseline is now empty. The complexity and file-size
+guards carry 23 test-function warnings and 11 intentionally cohesive test files,
+respectively; both guards prevent growth, and the file-size baseline has no
+production file. Brazilian Portuguese and its language selector are complete.
+Web Vitals reporting remains skipped by user direction, GitHub Actions cannot
+run while billing is blocked, and the user's iPhone Safari/PWA checks remain
+device-only follow-up.

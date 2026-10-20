@@ -20,6 +20,33 @@ import {
 } from "./StoreMapPresentation";
 import "./StoreMap.scss";
 
+function useStoreMapData(
+  storeResults: Awaited<ReturnType<typeof fetchStores>> | undefined,
+  pointResults: Awaited<ReturnType<typeof loadCityMapPoints>> | undefined,
+  country: string,
+) {
+  const cityPoints = useMemo(() => pointResults || [], [pointResults]);
+  const stores = useMemo(
+    () =>
+      (storeResults || []).filter(
+        (store) =>
+          store.isPublic !== false &&
+          (!store.status || store.status === "APPROVED") &&
+          String(store.locationCountry || store.country || "").toUpperCase() ===
+            country &&
+          Boolean(store.locationCity || store.city),
+      ),
+    [storeResults, country],
+  );
+  const cityGroups = useMemo(
+    () => groupStoresByCity(stores, cityPoints),
+    [cityPoints, stores],
+  );
+  const bounds = useMemo(() => boundsForCityGroups(cityGroups), [cityGroups]);
+
+  return { cityGroups, stores, bounds };
+}
+
 // Keep map data and query lifetime in this coordinator; the presentation
 // components only receive the filtered groups and user actions.
 export default function StoreMapDialog({
@@ -83,28 +110,12 @@ export default function StoreMapDialog({
     : cityPointsQuery.isError
       ? t("storeMap.positionsLoadFailed")
       : "";
-  const cityPoints = useMemo(
-    () => cityPointsQuery.data || [],
-    [cityPointsQuery.data],
-  );
-  const stores = useMemo(
-    () =>
-      (storesQuery.data || []).filter(
-        (store) =>
-          store.isPublic !== false &&
-          (!store.status || store.status === "APPROVED") &&
-          String(store.locationCountry || store.country || "").toUpperCase() ===
-            country &&
-          Boolean(store.locationCity || store.city),
-      ),
-    [storesQuery.data, country],
-  );
-  const cityGroups = useMemo(
-    () => groupStoresByCity(stores, cityPoints),
-    [cityPoints, stores],
+  const { cityGroups, stores, bounds } = useStoreMapData(
+    storesQuery.data,
+    cityPointsQuery.data,
+    country,
   );
   const activeGroup = cityGroups.find(({ key }) => key === selectedCity);
-  const bounds = useMemo(() => boundsForCityGroups(cityGroups), [cityGroups]);
 
   useBackButton(areaMenuOpen, () => setAreaMenuOpen(false));
 

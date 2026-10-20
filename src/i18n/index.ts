@@ -11,7 +11,7 @@ if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     lng: "en",
     fallbackLng: "en",
-    supportedLngs: ["en"],
+    supportedLngs: ["en", "pt-BR"],
     resources: { en: { translation: en } },
     interpolation: { escapeValue: false },
     initAsync: false,
@@ -20,4 +20,42 @@ if (!i18n.isInitialized) {
 }
 
 export const useTranslation = useReactTranslation;
+
+export type AppLanguage = "en" | "pt-BR";
+
+export async function setAppLanguage(
+  language: AppLanguage,
+  persist = true,
+): Promise<void> {
+  if (
+    language === "pt-BR" &&
+    !i18n.hasResourceBundle(language, "translation")
+  ) {
+    const [messages, lazyMessages] = await Promise.all([
+      import("./messages/pt-BR.json"),
+      import("./messages/pt-BR.lazy.json"),
+    ]);
+    i18n.addResourceBundle(
+      language,
+      "translation",
+      messages.default,
+      true,
+      true,
+    );
+    i18n.addResourceBundle(
+      language,
+      "translation",
+      lazyMessages.default,
+      true,
+      true,
+    );
+  }
+
+  await i18n.changeLanguage(language);
+  if (typeof document !== "undefined") document.documentElement.lang = language;
+  if (persist && typeof localStorage !== "undefined") {
+    localStorage.setItem("wrhse-language", language);
+  }
+}
+
 export default i18n;

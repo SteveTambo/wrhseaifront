@@ -1,20 +1,18 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import i18n from "../i18n";
 import type { CreatePaymentIntentInput } from "../createPaymentIntent";
 
 const KEY = "wrhse.cinema.checkout";
 const schema = z.object({
-  key: z.string().min(1),
-  fingerprint: z.string().min(1),
-  request: z
-    .object({
-      cinemaCheckout: z.literal(true),
-      customer: z.record(z.string(), z.unknown()),
-      lineItems: z.array(z.record(z.string(), z.unknown())).min(1),
-      paymentMethod: z.enum(["USDC", "HBX"]),
-      walletAddress: z.string().optional(),
-    })
-    .passthrough(),
+  key: z.string().check(z.minLength(1)),
+  fingerprint: z.string().check(z.minLength(1)),
+  request: z.looseObject({
+    cinemaCheckout: z.literal(true),
+    customer: z.record(z.string(), z.unknown()),
+    lineItems: z.array(z.record(z.string(), z.unknown())).check(z.minLength(1)),
+    paymentMethod: z.enum(["USDC", "HBX"]),
+    walletAddress: z.optional(z.string()),
+  }),
 });
 type CinemaCheckoutAttempt = z.infer<typeof schema>;
 export class CinemaCheckoutRecoveryError extends Error {}

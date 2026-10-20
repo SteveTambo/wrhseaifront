@@ -29,6 +29,42 @@ const LEGS_TOTAL = LEGS.reduce((sum, leg) => sum + leg.amount, 0);
 // One Solana transaction carrying every leg from the buyer's wallet to
 // its destination. IVANA sits above it: it writes the transaction and
 // checks it afterwards, and none of the money passes through it.
+/** @param {{t:import("i18next").TFunction}} props */
+function SettlementBuyer({ t }) {
+  return (
+    <g>
+      <rect
+        x="16"
+        y="238"
+        width="116"
+        height="64"
+        rx="14"
+        fill="var(--color-ink)"
+      />
+      <text
+        x="74"
+        y="266"
+        textAnchor="middle"
+        fill="var(--color-paper)"
+        fontSize="12.5"
+        fontWeight="800"
+      >
+        {t("pagesText.ivanaSettlementGraphics.buyerSWallet")}
+      </text>
+      <text
+        x="74"
+        y="284"
+        textAnchor="middle"
+        fill="var(--color-paper)"
+        fontSize="10"
+        opacity="0.7"
+      >
+        {t("pagesText.ivanaSettlementGraphics.signsOnce")}
+      </text>
+    </g>
+  );
+}
+
 function SettlementGraphic() {
   const { t } = useTranslation();
   const destinations = [
@@ -147,37 +183,7 @@ function SettlementGraphic() {
         />
       ))}
 
-      {/* Buyer. */}
-      <g>
-        <rect
-          x="16"
-          y="238"
-          width="116"
-          height="64"
-          rx="14"
-          fill="var(--color-ink)"
-        />
-        <text
-          x="74"
-          y="266"
-          textAnchor="middle"
-          fill="var(--color-paper)"
-          fontSize="12.5"
-          fontWeight="800"
-        >
-          {t("pagesText.ivanaSettlementGraphics.buyerSWallet")}
-        </text>
-        <text
-          x="74"
-          y="284"
-          textAnchor="middle"
-          fill="var(--color-paper)"
-          fontSize="10"
-          opacity="0.7"
-        >
-          {t("pagesText.ivanaSettlementGraphics.signsOnce")}
-        </text>
-      </g>
+      <SettlementBuyer t={t} />
 
       <SettlementDestinationCards destinations={destinations} />
 

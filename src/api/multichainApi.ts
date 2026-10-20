@@ -1,87 +1,86 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { http } from "./httpClient";
 
-export const chainSchema = z
-  .object({
-    chain: z.string(),
-    name: z.string(),
-    ready: z.boolean(),
-    enabled: z.boolean(),
-    chainId: z.number().int().optional(),
-    rpcUrl: z.string().url().optional(),
-    explorerUrl: z.string().url().nullable().optional(),
-    tokenIdentifier: z.string().optional(),
-    tokenSymbol: z.string().optional(),
-    paymentContract: z.string().optional(),
-    confirmationPolicy: z.string().optional(),
-    testnet: z.boolean().optional(),
-    nativeCurrency: z
-      .object({ name: z.string(), symbol: z.string(), decimals: z.number() })
-      .optional(),
-  })
-  .passthrough();
+export const chainSchema = z.looseObject({
+  chain: z.string(),
+  name: z.string(),
+  ready: z.boolean(),
+  enabled: z.boolean(),
+  chainId: z.optional(z.number().check(z.int())),
+  rpcUrl: z.optional(z.string().check(z.url())),
+  explorerUrl: z.optional(z.nullable(z.string().check(z.url()))),
+  tokenIdentifier: z.optional(z.string()),
+  tokenSymbol: z.optional(z.string()),
+  paymentContract: z.optional(z.string()),
+  confirmationPolicy: z.optional(z.string()),
+  testnet: z.optional(z.boolean()),
+  nativeCurrency: z.optional(
+    z.object({ name: z.string(), symbol: z.string(), decimals: z.number() }),
+  ),
+});
 export type PaymentChain = z.infer<typeof chainSchema>;
-export const evmIntentSchema = z
-  .object({
-    intentId: z.string().regex(/^evm:\d+:/),
-    chain: z.string(),
-    chainId: z.number().int(),
-    checkoutToken: z.string().min(1),
-    expiresAt: z.string(),
-    status: z.string(),
-    amountUnits: z.string().regex(/^\d+$/),
-    payer: z.string(),
-    tokenIdentifier: z.string(),
-    confirmationPolicy: z.string(),
-    // The exact USDC transfers to send, in order; `legs` says which are already paid.
-    transfers: z
-      .array(
-        z.object({ to: z.string(), amountUnits: z.string().regex(/^\d+$/) }),
-      )
-      .min(1),
-    legs: z
-      .array(
+export const evmIntentSchema = z.looseObject({
+  intentId: z.string().check(z.regex(/^evm:\d+:/)),
+  chain: z.string(),
+  chainId: z.number().check(z.int()),
+  checkoutToken: z.string().check(z.minLength(1)),
+  expiresAt: z.string(),
+  status: z.string(),
+  amountUnits: z.string().check(z.regex(/^\d+$/)),
+  payer: z.string(),
+  tokenIdentifier: z.string(),
+  confirmationPolicy: z.string(),
+  transfers: z
+    .array(
+      z.object({
+        to: z.string(),
+        amountUnits: z.string().check(z.regex(/^\d+$/)),
+      }),
+    )
+    .check(z.minLength(1)),
+  legs: z.optional(
+    z.nullable(
+      z.array(
         z.object({
           recipient: z.string(),
           amountUnits: z.string(),
           paid: z.boolean(),
-          confirmed: z.boolean().optional(),
-          txHash: z.string().nullable().optional(),
+          confirmed: z.optional(z.boolean()),
+          txHash: z.optional(z.nullable(z.string())),
         }),
-      )
-      .nullable()
-      .optional(),
-    breakdown: z.object({
-      netAmount: z.number().finite(),
-      vatAmount: z.number().finite(),
-      transactionFee: z.number().finite(),
-      total: z.number().finite(),
-      currency: z.literal("USDC"),
-      supplierAmounts: z
-        .array(
-          z.object({
-            supplierWallet: z.string(),
-            amount: z.number().finite().nonnegative(),
-          }),
-        )
-        .optional(),
-    }),
-    catalogItems: z.array(
-      z.object({
-        productId: z.union([z.string(), z.number()]),
-        title: z.string(),
-        quantity: z.number(),
-        unitPriceUsdc: z.number(),
-        size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
-        eventStage: z.string().nullable().optional(),
-        eventDate: z.string().nullable().optional(),
-        admissionKind: z.string().nullable().optional(),
-        cinema: z.record(z.string(), z.unknown()).nullable().optional(),
-        seatIds: z.array(z.string()).optional(),
-      }),
+      ),
     ),
-  })
-  .passthrough();
+  ),
+  breakdown: z.object({
+    netAmount: z.number(),
+    vatAmount: z.number(),
+    transactionFee: z.number(),
+    total: z.number(),
+    currency: z.literal("USDC"),
+    supplierAmounts: z.optional(
+      z.array(
+        z.object({
+          supplierWallet: z.string(),
+          amount: z.number().check(z.nonnegative()),
+        }),
+      ),
+    ),
+  }),
+  catalogItems: z.array(
+    z.object({
+      productId: z.union([z.string(), z.number()]),
+      title: z.string(),
+      quantity: z.number(),
+      unitPriceUsdc: z.number(),
+      size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+      eventStage: z.optional(z.nullable(z.string())),
+      eventDate: z.optional(z.nullable(z.string())),
+      admissionKind: z.optional(z.nullable(z.string())),
+      cinema: z.optional(z.nullable(z.record(z.string(), z.unknown()))),
+      seatIds: z.optional(z.array(z.string())),
+    }),
+  ),
+});
 export type EvmIntent = z.infer<typeof evmIntentSchema>;
 export async function fetchCheckoutChains(
   productIds: Array<string | number>,
@@ -114,14 +113,13 @@ export async function getEvmCheckoutStatus(
       status: z.string(),
       success: z.boolean(),
       safeToReplace: z.boolean(),
-      signature: z.string().nullable(),
+      signature: z.nullable(z.string()),
       walletAddress: z.string(),
-      confirmationLevel: z.string().nullable().optional(),
+      confirmationLevel: z.optional(z.nullable(z.string())),
       // Which settlement transfers the chain already shows as paid.
-      legs: z
-        .array(z.object({ paid: z.boolean() }).passthrough())
-        .nullable()
-        .optional(),
+      legs: z.optional(
+        z.nullable(z.array(z.looseObject({ paid: z.boolean() }))),
+      ),
     })
     .parse(data);
 }

@@ -103,29 +103,52 @@ export function isFreeAgentScope(scope) {
 
 /**
  * @param {{
- *   setActionKey: (id: string | null) => void,
+ *   refresh: () => Promise<void>,
  *   setError: (message: string) => void,
- *   refresh: () => Promise<void>
+ *   setActionKey: (id: string | null) => void,
+ *   setNewKey: (key: string) => void
  * }} deps
  */
-function createConfirmAndRun({ setActionKey, setError, refresh }) {
-  /**
-   * @param {import("../../api/merchantAgentApi").MerchantAgentKey} key
-   * @param {string} question
-   * @param {(id: string) => Promise<void>} action
-   */
-  return async (key, question, action) => {
-    if (!window.confirm(question)) return;
-    setActionKey(key.id);
+function useAgentKeyConfirmation({
+  refresh,
+  setError,
+  setActionKey,
+  setNewKey,
+}) {
+  const [confirmation, setConfirmation] = useState(
+    /** @type {{ key: import("../../api/merchantAgentApi").MerchantAgentKey, message: string, label: string, action: (id: string) => Promise<unknown>, clearNewKey?: boolean } | null} */ (
+      null
+    ),
+  );
+
+  /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key @param {string} message @param {string} label @param {(id: string) => Promise<unknown>} action @param {boolean} [clearNewKey] */
+  const confirmAndRun = (key, message, label, action, clearNewKey = false) =>
+    setConfirmation({ key, message, label, action, clearNewKey });
+
+  const cancelConfirmation = () => setConfirmation(null);
+
+  const runConfirmedAction = async () => {
+    if (!confirmation) return;
+    const pending = confirmation;
+    setActionKey(pending.key.id);
     setError("");
+    if (pending.clearNewKey) setNewKey("");
     try {
-      await action(key.id);
+      await pending.action(pending.key.id);
+      setConfirmation(null);
       await refresh();
     } catch (requestError) {
       setError(getAgentErrorMessage(requestError));
     } finally {
       setActionKey(null);
     }
+  };
+
+  return {
+    cancelConfirmation,
+    confirmAndRun,
+    confirmation,
+    runConfirmedAction,
   };
 }
 
@@ -219,21 +242,19 @@ export default function useMerchantAgentAccess() {
     }
   };
 
-  /**
-   * @param {import("../../api/merchantAgentApi").MerchantAgentKey} key
-   * @param {string} question
-   * @param {(id: string) => Promise<void>} action
-   */
-  const confirmAndRun = useMemo(
-    () => createConfirmAndRun({ setActionKey, setError, refresh }),
-    [refresh, setActionKey, setError],
-  );
+  const {
+    cancelConfirmation,
+    confirmAndRun,
+    confirmation,
+    runConfirmedAction,
+  } = useAgentKeyConfirmation({ refresh, setError, setActionKey, setNewKey });
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
   const revoke = (key) =>
     confirmAndRun(
       key,
       i18n.t("agentAccess.confirmRevoke", { name: key.name }),
+      i18n.t("agentAccess.revoke"),
       revokeMerchantAgentKey,
     );
 
@@ -242,39 +263,35 @@ export default function useMerchantAgentAccess() {
     confirmAndRun(
       key,
       i18n.t("agentAccess.confirmDelete", { name: key.name }),
+      i18n.t("agentAccess.delete"),
       deleteMerchantAgentKey,
     );
 
   /** @param {import("../../api/merchantAgentApi").MerchantAgentKey} key */
-  const rotate = async (key) => {
-    if (
-      !window.confirm(i18n.t("agentAccess.confirmRotate", { name: key.name }))
-    )
-      return;
-    setActionKey(key.id);
-    setError("");
-    setNewKey("");
-    try {
-      const rotated = await rotateMerchantAgentKey(key.id, {
-        name: key.name,
-        scopes:
-          subscription?.tier === "PRO"
-            ? key.scopes
-            : key.scopes.filter(isFreeAgentScope),
-      });
-      setNewKey(rotated.key || "");
-      await refresh();
-    } catch (requestError) {
-      setError(getAgentErrorMessage(requestError));
-    } finally {
-      setActionKey(null);
-    }
-  };
+  const rotate = (key) =>
+    confirmAndRun(
+      key,
+      i18n.t("agentAccess.confirmRotate", { name: key.name }),
+      i18n.t("agentAccess.rotate"),
+      async (id) => {
+        const rotated = await rotateMerchantAgentKey(id, {
+          name: key.name,
+          scopes:
+            subscription?.tier === "PRO"
+              ? key.scopes
+              : key.scopes.filter(isFreeAgentScope),
+        });
+        setNewKey(rotated.key || "");
+      },
+      true,
+    );
 
   return {
     actionKey,
     copy,
     copied,
+    cancelConfirmation,
+    confirmation,
     createKey,
     endpoint,
     error,
@@ -285,6 +302,7 @@ export default function useMerchantAgentAccess() {
     remove,
     revoke,
     rotate,
+    runConfirmedAction,
     refresh,
     saving,
     scopes,

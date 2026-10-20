@@ -38,6 +38,36 @@ async function stubCommonApi(page) {
   });
 }
 
+test("home page matches its visual baseline", async ({ page }) => {
+  await stubCommonApi(page);
+  await page.goto("/");
+  await expect(page.locator(".home")).toBeVisible();
+  await expect(page).toHaveScreenshot("home.png", {
+    animations: "disabled",
+    caret: "hide",
+  });
+});
+
+test("the language selector switches the storefront to Brazilian Portuguese", async ({
+  page,
+}) => {
+  await stubCommonApi(page);
+  await page.goto("/");
+  const selector = page.getByLabel("Choose language");
+  await selector.selectOption("pt-BR");
+  await expect(page.getByRole("button", { name: "Comprar" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("wrhse-language")))
+    .toBe("pt-BR");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Comprar" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("combobox", { name: "Selecionar idioma" }),
+  ).toBeVisible();
+});
+
 test("the assistant finds products from natural wording and links to them", async ({
   page,
 }) => {
@@ -133,6 +163,11 @@ test("the wallet address is kept for the tab only, never in localStorage", async
 
   await page.goto("/");
   await page.getByRole("button", { name: "Connect Wallet" }).click();
+  await expect(page.getByRole("button", { name: /Phantom/ })).toBeVisible();
+  await expect(page).toHaveScreenshot("wallet-picker.png", {
+    animations: "disabled",
+    caret: "hide",
+  });
   await page.getByRole("button", { name: /Phantom/ }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("walletAddress")))

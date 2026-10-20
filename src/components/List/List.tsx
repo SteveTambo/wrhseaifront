@@ -5,8 +5,18 @@ import "./List.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
 import ErrorState from "../ErrorState/ErrorState";
-import { fetchProducts } from "../../api/marketplaceApi";
+import { fetchProducts, parseProducts } from "../../api/marketplaceApi";
 import { keepFilteredResults } from "../../lib/keepFilteredResults";
+
+declare global {
+  interface Window {
+    __WRHSE_EARLY_STORE_PRODUCTS__?: {
+      tenantSlug: string;
+      data: unknown;
+      at: number;
+    };
+  }
+}
 
 // Scope with either tenantSlug (one store) or areaSlug (an area), not
 // both. categories/subCats are selected ids, matched with OR; omit for no
@@ -42,6 +52,28 @@ const List = ({
     ...(maxPrice != null && { maxPrice }),
     ...(sort && { sort: `price:${sort}` }),
   };
+  const earlyProducts =
+    tenantSlug &&
+    !shareToken &&
+    !areaSlug &&
+    categories.length === 0 &&
+    subCats.length === 0 &&
+    maxPrice == null &&
+    sort === "asc" &&
+    typeof window !== "undefined" &&
+    window.__WRHSE_EARLY_STORE_PRODUCTS__?.tenantSlug === tenantSlug &&
+    Date.now() - window.__WRHSE_EARLY_STORE_PRODUCTS__.at < 30_000
+      ? window.__WRHSE_EARLY_STORE_PRODUCTS__
+      : undefined;
+  const earlyProductsData = earlyProducts?.data;
+  const initialPage = useMemo(() => {
+    if (!earlyProducts) return undefined;
+    try {
+      return parseProducts(earlyProductsData);
+    } catch {
+      return undefined;
+    }
+  }, [earlyProducts, earlyProductsData]);
   const productsQuery = useInfiniteQuery({
     queryKey: ["products", "infinite", productParams],
     queryFn: ({ pageParam }) =>
@@ -51,6 +83,11 @@ const List = ({
         ...(pageParam && { cursor: pageParam }),
       }),
     initialPageParam: null as string | number | null,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [null] }
+      : undefined,
+    initialDataUpdatedAt: initialPage ? earlyProducts?.at : undefined,
+    staleTime: initialPage ? 5_000 : undefined,
     getNextPageParam: (lastPage) =>
       lastPage.length === pageSize ? lastPage.at(-1)?.id : undefined,
     // A new filter keeps the current products on screen, dimmed, instead of

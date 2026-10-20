@@ -21,6 +21,50 @@ import {
 import { mapPosition } from "./storeMapUtils";
 export { StoreMapDirectory } from "./StoreMapDirectory";
 
+/** @param {{areas:Array<{id:string|number,slug:string,name:string}>,areaSlug:string,setAreaSlug:(slug:string)=>void,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
+function StoreMapAreaFilter({
+  areas,
+  areaSlug,
+  setAreaSlug,
+  areaMenuOpen,
+  setAreaMenuOpen,
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="storeMapFilterCard storeMapAreaFilter">
+      <div className="storeMapFilterHeading">
+        <PlaceOutlinedIcon aria-hidden="true" />
+        <span>{t("storeMap.exploreByArea")}</span>
+        <span className="storeMapFilterHint">{t("storeMap.areaHint")}</span>
+      </div>
+      <FormControl size="small" fullWidth>
+        <Select
+          open={areaMenuOpen}
+          onOpen={() => setAreaMenuOpen(true)}
+          onClose={() => setAreaMenuOpen(false)}
+          inputProps={{ "aria-label": t("storeMap.area") }}
+          value={areaSlug}
+          MenuProps={{
+            PaperProps: { className: "storeMapAreaMenu" },
+            MenuListProps: { className: "storeMapAreaMenuList" },
+          }}
+          onChange={(event) => {
+            setAreaSlug(event.target.value);
+            setAreaMenuOpen(false);
+          }}
+        >
+          <MenuItem value="all">{t("storeMap.allAreas")}</MenuItem>
+          {areas.map((area) => (
+            <MenuItem key={area.id} value={area.slug}>
+              {area.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </div>
+  );
+}
+
 /** @param {{areas:any[],areaSlug:string,setAreaSlug:(slug:string)=>void,country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean},cityCount:number,storeCount:number,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
 export function StoreMapToolbar(props) {
   const { t } = useTranslation();
@@ -57,37 +101,13 @@ export function StoreMapToolbar(props) {
   }, [selectedCountry?.code, selectedCountry?.name]);
   return (
     <div className="storeMapToolbar">
-      <div className="storeMapFilterCard storeMapAreaFilter">
-        <div className="storeMapFilterHeading">
-          <PlaceOutlinedIcon aria-hidden="true" />
-          <span>{t("storeMap.exploreByArea")}</span>
-          <span className="storeMapFilterHint">{t("storeMap.areaHint")}</span>
-        </div>
-        <FormControl size="small" fullWidth>
-          <Select
-            open={areaMenuOpen}
-            onOpen={() => setAreaMenuOpen(true)}
-            onClose={() => setAreaMenuOpen(false)}
-            inputProps={{ "aria-label": t("storeMap.area") }}
-            value={areaSlug}
-            MenuProps={{
-              PaperProps: { className: "storeMapAreaMenu" },
-              MenuListProps: { className: "storeMapAreaMenuList" },
-            }}
-            onChange={(event) => {
-              setAreaSlug(event.target.value);
-              setAreaMenuOpen(false);
-            }}
-          >
-            <MenuItem value="all">{t("storeMap.allAreas")}</MenuItem>
-            {areas.map((area) => (
-              <MenuItem key={area.id} value={area.slug}>
-                {area.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </div>
+      <StoreMapAreaFilter
+        areas={areas}
+        areaSlug={areaSlug}
+        setAreaSlug={setAreaSlug}
+        areaMenuOpen={areaMenuOpen}
+        setAreaMenuOpen={setAreaMenuOpen}
+      />
       <div className="storeMapFilterCard storeMapCountryFilter">
         <div className="storeMapFilterHeading">
           <PublicOutlinedIcon aria-hidden="true" />

@@ -165,8 +165,8 @@
   padding: 28px;
   margin-bottom: 24px;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.04),
-    0 16px 40px rgba(0, 0, 0, 0.06);
+    0 2px 8px var(--color-custom-d6658b5433),
+    0 16px 40px var(--color-ivana-shadow-soft);
 
   h2 {
     margin: 0 0 16px;
@@ -203,13 +203,13 @@
 
 .storeSetupEntityPanel {
   padding: 30px;
-  border-color: #e8edf1;
-  box-shadow: 0 8px 24px rgba(28, 42, 56, 0.07);
+  border-color: var(--color-custom-4860cfe1c4);
+  box-shadow: 0 8px 24px var(--color-custom-c6686d1cca);
 
   .storeSetupPanelHeader {
     padding-bottom: 22px;
     margin-bottom: 4px;
-    border-bottom: 1px solid #edf0f2;
+    border-bottom: 1px solid var(--color-custom-ba0166cba3);
   }
 
   .storeSetupPanelHeader h2 {
@@ -219,14 +219,14 @@
 
   .storeSetupPanelDescription {
     max-width: 680px;
-    color: #687681;
+    color: var(--color-custom-0256fad295);
     font-size: 14px;
     line-height: 1.5;
   }
 
   .storeSetupAreaGroupHeading {
     margin-top: 24px;
-    color: #65727d;
+    color: var(--color-custom-ced84ada85);
   }
 
   .storeSetupList {
@@ -234,7 +234,7 @@
 
     li {
       padding: 14px 12px;
-      border: 1px solid #edf0f2;
+      border: 1px solid var(--color-custom-ba0166cba3);
       border-radius: 12px;
       background: var(--color-paper);
 
@@ -244,9 +244,9 @@
 
       @media (hover: hover) {
         &:hover {
-          border-color: #d7e1e8;
-          background: #fbfcfd;
-          box-shadow: 0 4px 12px rgba(28, 42, 56, 0.05);
+          border-color: var(--color-custom-9ccfcfe725);
+          background: var(--color-custom-9c53d16da1);
+          box-shadow: 0 4px 12px var(--color-custom-4f8fd6fc07);
         }
       }
     }
@@ -262,7 +262,7 @@
     gap: 14px;
 
     span:not(.storeSetupListItemThumb) {
-      color: #17212b;
+      color: var(--color-custom-492bb6b4dd);
       font-size: 15px;
       font-weight: 650;
     }
@@ -339,7 +339,7 @@
   font-size: 14px;
 
   &::placeholder {
-    color: #aaa;
+    color: var(--color-custom-d98ee4e85a);
   }
 }
 
@@ -353,7 +353,7 @@
   background: var(--color-paper);
   font-size: 13px;
   font-weight: 600;
-  color: #555;
+  color: var(--color-custom-7e539be2c8);
   cursor: pointer;
 
   &:disabled {

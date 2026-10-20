@@ -13,6 +13,76 @@ import AdvertisingTab from "./Advertising/AdvertisingTab";
 import AgentSubscriptionPanel from "./AgentSubscriptionPanel";
 import { AccountSettingsTab, TeamManagementTab } from "./ProfilePanels";
 
+/** @param {{activeTab:any,setActiveTab:(value:any)=>void,setSearchParams:(params:any,options:any)=>void}} props */
+function ProfileNavigationTabs({ activeTab, setActiveTab, setSearchParams }) {
+  const { t } = useTranslation();
+  return (
+    <Tabs
+      className="profileTabs"
+      value={activeTab}
+      variant="scrollable"
+      scrollButtons={false}
+      onChange={(_, value) => {
+        setActiveTab(value);
+        setSearchParams({ tab: value }, { replace: true });
+      }}
+      sx={{
+        mb: 3,
+        borderBottom: "1px solid rgba(0,0,0,0.06)",
+        minHeight: 0,
+        ".MuiTabs-flexContainer": { gap: 1 },
+        ".MuiTab-root": {
+          fontWeight: 700,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          fontSize: "0.78rem",
+          minHeight: 42,
+          color: "rgba(17,17,17,0.56)",
+          padding: "10px 0 12px",
+          transition: "color 180ms ease",
+          "&.Mui-selected": { color: "var(--color-primary)" },
+        },
+        ".MuiTabs-indicator": {
+          backgroundColor: "var(--color-primary)",
+          height: 3,
+          borderRadius: "99px",
+        },
+      }}
+    >
+      <Tab
+        value="account"
+        icon={<ManageAccountsRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.account")}
+      />
+      <Tab
+        value="team"
+        icon={<GroupsRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.team")}
+      />
+      <Tab
+        value="wallet"
+        icon={<AccountBalanceWalletRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.wallet")}
+      />
+      <Tab
+        value="advertising"
+        icon={<CampaignRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.advertising")}
+      />
+      <Tab
+        value="subscriptions"
+        icon={<CreditCardRounded />}
+        iconPosition="start"
+        label={t("profile.tabs.subscriptions")}
+      />
+    </Tabs>
+  );
+}
+
 /** @param {any} props */
 export default function ProfilePageContent(props) {
   const {
@@ -64,69 +134,11 @@ export default function ProfilePageContent(props) {
             W
           </Box>
         </Box>
-        <Tabs
-          className="profileTabs"
-          value={activeTab}
-          variant="scrollable"
-          scrollButtons={false}
-          onChange={(_, value) => {
-            setActiveTab(value);
-            setSearchParams({ tab: value }, { replace: true });
-          }}
-          sx={{
-            mb: 3,
-            borderBottom: "1px solid rgba(0,0,0,0.06)",
-            minHeight: 0,
-            ".MuiTabs-flexContainer": { gap: 1 },
-            ".MuiTab-root": {
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              fontSize: "0.78rem",
-              minHeight: 42,
-              color: "rgba(17,17,17,0.56)",
-              padding: "10px 0 12px",
-              transition: "color 180ms ease",
-              "&.Mui-selected": { color: "var(--color-primary)" },
-            },
-            ".MuiTabs-indicator": {
-              backgroundColor: "var(--color-primary)",
-              height: 3,
-              borderRadius: "99px",
-            },
-          }}
-        >
-          <Tab
-            value="account"
-            icon={<ManageAccountsRounded />}
-            iconPosition="start"
-            label={t("profile.tabs.account")}
-          />
-          <Tab
-            value="team"
-            icon={<GroupsRounded />}
-            iconPosition="start"
-            label={t("profile.tabs.team")}
-          />
-          <Tab
-            value="wallet"
-            icon={<AccountBalanceWalletRounded />}
-            iconPosition="start"
-            label={t("profile.tabs.wallet")}
-          />
-          <Tab
-            value="advertising"
-            icon={<CampaignRounded />}
-            iconPosition="start"
-            label={t("profile.tabs.advertising")}
-          />
-          <Tab
-            value="subscriptions"
-            icon={<CreditCardRounded />}
-            iconPosition="start"
-            label={t("profile.tabs.subscriptions")}
-          />
-        </Tabs>
+        <ProfileNavigationTabs
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          setSearchParams={setSearchParams}
+        />
         {profileAction.error && (
           <Alert severity="error" sx={{ my: 2 }}>
             {profileAction.error}

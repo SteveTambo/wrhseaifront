@@ -1,51 +1,43 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { http as client } from "./httpClient";
 import { alreadyPaidIntentId } from "./feeIntent";
 
 const identifierSchema = z.union([z.string(), z.number()]);
-const nullableString = z.string().nullable().optional();
-const areaReferenceSchema = z
-  .object({
-    id: identifierSchema.optional(),
-    slug: z.string().optional(),
-    name: z.string().optional(),
-  })
-  .loose();
+const nullableString = z.optional(z.nullable(z.string()));
+const areaReferenceSchema = z.looseObject({
+  id: z.optional(identifierSchema),
+  slug: z.optional(z.string()),
+  name: z.optional(z.string()),
+});
 
-export const storeProfileSchema = z
-  .object({
-    id: identifierSchema.optional(),
-    name: z.string().optional(),
-    description: nullableString,
-    logoUrl: nullableString,
-    bannerUrl: nullableString,
-    tenantSlug: z.string().optional(),
-    shareToken: z.string().nullable().optional(),
-    area: areaReferenceSchema.nullable().optional(),
-    areas: z.array(areaReferenceSchema).optional(),
-    status: z.string().nullable().optional(),
-    reviewedAt: nullableString,
-    reviewNote: nullableString,
-    shippingScope: z.string().optional(),
-    country: nullableString,
-    locationCountry: nullableString,
-    locationCity: nullableString,
-    locationRegion: nullableString,
-    isPublic: z.boolean().optional(),
-    // The annual public-store fee: when the paid year ends, and when an
-    // unpaid one made the store private.
-    publicationFeePaidUntil: nullableString,
-    publicationLapsedAt: nullableString,
-    acceptsDonations: z.boolean().optional(),
-    donationReason: nullableString,
-  })
-  .loose();
+export const storeProfileSchema = z.looseObject({
+  id: z.optional(identifierSchema),
+  name: z.optional(z.string()),
+  description: nullableString,
+  logoUrl: nullableString,
+  bannerUrl: nullableString,
+  tenantSlug: z.optional(z.string()),
+  shareToken: z.optional(z.nullable(z.string())),
+  area: z.optional(z.nullable(areaReferenceSchema)),
+  areas: z.optional(z.array(areaReferenceSchema)),
+  status: z.optional(z.nullable(z.string())),
+  reviewedAt: nullableString,
+  reviewNote: nullableString,
+  shippingScope: z.optional(z.string()),
+  country: nullableString,
+  locationCountry: nullableString,
+  locationCity: nullableString,
+  locationRegion: nullableString,
+  isPublic: z.optional(z.boolean()),
+  publicationFeePaidUntil: nullableString,
+  publicationLapsedAt: nullableString,
+  acceptsDonations: z.optional(z.boolean()),
+  donationReason: nullableString,
+});
 
-const publicationIntentSchema = z
-  .object({
-    intentId: z.string().trim().min(1),
-  })
-  .loose();
+const publicationIntentSchema = z.looseObject({
+  intentId: z.string().check(z.trim()).check(z.minLength(1)),
+});
 
 export type StoreProfile = z.infer<typeof storeProfileSchema>;
 export type StoreProfileInput = {
@@ -75,7 +67,7 @@ export async function fetchMyStoreProfile({
     "/stores/me/mine",
     keepSession ? { keepSessionOnExpiry: true } : undefined,
   );
-  return storeProfileSchema.nullable().parse(data.data);
+  return z.nullable(storeProfileSchema).parse(data.data);
 }
 
 export async function setMyStoreProfile(

@@ -195,6 +195,28 @@ function CategoryTile({
   );
 }
 
+function AllCategoriesTile({
+  active,
+  onSelect,
+}: {
+  active: boolean;
+  onSelect: (id: CategoryId | null) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`categoryTile categoryTile--all ${active ? "categoryTile--active" : ""}`}
+      onClick={() => onSelect(null)}
+    >
+      <img src={ALL_CATEGORY_ARTWORK} alt="" loading="eager" decoding="async" />
+      <span className="categoryTileBrand" aria-hidden="true">
+        WRHSE
+      </span>
+      <span className="categoryTileLabel">All</span>
+    </button>
+  );
+}
+
 const CategoryCarousel = ({
   categories,
   activeId,
@@ -267,22 +289,7 @@ const CategoryCarousel = ({
           role="group"
           aria-label={t("categories.carouselLabel")}
         >
-          <button
-            type="button"
-            className={`categoryTile categoryTile--all ${activeId === null ? "categoryTile--active" : ""}`}
-            onClick={() => onSelect(null)}
-          >
-            <img
-              src={ALL_CATEGORY_ARTWORK}
-              alt=""
-              loading="eager"
-              decoding="async"
-            />
-            <span className="categoryTileBrand" aria-hidden="true">
-              WRHSE
-            </span>
-            <span className="categoryTileLabel">All</span>
-          </button>
+          <AllCategoriesTile active={activeId === null} onSelect={onSelect} />
           {loading &&
             Array.from({ length: MIN_CATEGORY_SLOT_COUNT }).map((_, index) => (
               <span

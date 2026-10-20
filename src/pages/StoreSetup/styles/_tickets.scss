@@ -17,7 +17,7 @@
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #444;
+    color: var(--color-custom-6695a68f0f);
   }
 }
 
@@ -40,8 +40,8 @@
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: #f7f7f5;
-  border: 1px solid #ececea;
+  background: var(--color-custom-f222f8aaa1);
+  border: 1px solid var(--color-custom-9486e5081e);
 
   strong {
     display: block;
@@ -66,15 +66,15 @@
   // Delivery stays neutral.
   &--warn {
     background: var(--color-brand-orange-softer);
-    border-color: #f0d9a8;
+    border-color: var(--color-custom-fc76e31f18);
 
     .storeSetupNoticeIcon {
-      background: #fdecc8;
-      color: #92650f;
+      background: var(--color-custom-9f651ac01f);
+      color: var(--color-custom-ba076d5d1f);
     }
 
     strong {
-      color: #7a5310;
+      color: var(--color-custom-9948a9e70e);
     }
   }
 }
@@ -87,8 +87,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #ecebe8;
-  color: #555;
+  background: var(--color-custom-3eecb9f8f7);
+  color: var(--color-custom-7e539be2c8);
 }
 
 .ticketCheckRow {
@@ -133,12 +133,12 @@
   // Same height and pill shape so the row still reads as one control group.
   .ticketScanBtn {
     background: var(--color-surface-muted);
-    color: #222;
+    color: var(--color-custom-acc956112a);
     padding: 0 18px;
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #e6e6e6;
+        background: var(--color-custom-62071f7109);
       }
     }
   }
@@ -164,7 +164,7 @@
 .ticketCheckHint {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #999;
+  color: var(--color-ink-faintest);
 }
 
 .ticketEventFilter {
@@ -176,7 +176,7 @@
   label {
     font-size: 13px;
     font-weight: 600;
-    color: #555;
+    color: var(--color-custom-7e539be2c8);
   }
 
   select {
@@ -197,7 +197,7 @@
   gap: 8px 10px;
   margin-bottom: 16px;
   padding: 12px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--color-custom-d5c50b5d7f);
   border-radius: 12px;
   background: var(--color-surface-neutral);
 
@@ -221,7 +221,7 @@
   button {
     min-height: 38px;
     padding: 6px 13px;
-    border: 1px solid #dedede;
+    border: 1px solid var(--color-custom-4132b283fd);
     border-radius: 8px;
     background: var(--color-paper);
     color: var(--color-ink-muted);
@@ -230,7 +230,7 @@
     cursor: pointer;
 
     &:hover {
-      border-color: #999;
+      border-color: var(--color-ink-faintest);
       color: var(--color-ink);
     }
 
@@ -249,7 +249,7 @@
     color: var(--color-paper);
 
     &:hover {
-      background: #333;
+      background: var(--color-ink-light);
       color: var(--color-paper);
     }
 
@@ -265,7 +265,7 @@
   align-items: center;
   gap: 10px;
   margin: -6px 2px 14px;
-  color: #777;
+  color: var(--color-custom-7d932ceb95);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -279,7 +279,7 @@
   height: 3px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e9e9e9;
+  background: var(--color-custom-dadd1b8e8f);
 
   span {
     position: absolute;
@@ -359,21 +359,21 @@
   }
 
   &--admitted {
-    background: #e6f4ea;
-    color: #14663f;
+    background: var(--color-custom-a418bdf7fe);
+    color: var(--color-custom-10abcb3bba);
   }
 
   // Not the invalid red: a reused ticket is real and needs checking, not
   // refusing.
   &--used {
     background: var(--color-brand-orange-softer);
-    color: #8a5300;
+    color: var(--color-custom-14051a6969);
   }
 
   &--unknown,
   &--error {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: var(--color-custom-492a2192a1);
+    color: var(--color-custom-28ad5e3324);
   }
 }
 
@@ -421,7 +421,7 @@
     background: var(--color-paper);
     font-size: 13px;
     font-weight: 600;
-    color: #555;
+    color: var(--color-custom-7e539be2c8);
     cursor: pointer;
     transition:
       background-color 180ms ease,
@@ -472,7 +472,7 @@
   margin-top: 4px;
   font-family: monospace;
   font-size: 11px;
-  color: #aaa;
+  color: var(--color-custom-d98ee4e85a);
   // 22 base64url characters with no spaces to break at.
   overflow-wrap: anywhere;
 }
@@ -482,7 +482,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #555;
+  color: var(--color-custom-7e539be2c8);
   font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
@@ -496,11 +496,11 @@
 }
 
 .ticketHistoryError {
-  color: #b91c1c;
+  color: var(--color-custom-28ad5e3324);
 }
 
 .ticketHistoryEmpty {
-  color: #999;
+  color: var(--color-ink-faintest);
 }
 
 .ticketHistoryList {
@@ -524,8 +524,8 @@
 }
 
 .storeSetupStatusBadge--valid {
-  background: #eef2ff;
-  color: #3730a3;
+  background: var(--color-custom-11f94f0b92);
+  color: var(--color-custom-55748dddc8);
 }
 
 .storeSetupStatusBadge--redeemed {
@@ -540,7 +540,7 @@
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--color-brand-orange-softer);
-  color: #8a5300;
+  color: var(--color-custom-14051a6969);
   font-size: 13px;
   line-height: 1.5;
 }

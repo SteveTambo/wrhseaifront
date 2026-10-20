@@ -21,10 +21,20 @@ const POLYGON = { id: 31338, port: 8546, name: /^Polygon \(local test\)/ };
 // a stand-in Phantom (its Solana side only; the EVM side is the local test account).
 async function connectPhantom(page, wallet = "phantom") {
   await page.addInitScript((id) => {
-    const key = { toString: () => "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" };
-    const provider = { isPhantom: id === "phantom", isSolflare: id === "solflare", publicKey: key,
-      connect: async () => ({ publicKey: key }), disconnect: async () => {},
-      on() {}, off() {}, removeListener() {}, signTransaction: async (t) => t };
+    const key = {
+      toString: () => "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    };
+    const provider = {
+      isPhantom: id === "phantom",
+      isSolflare: id === "solflare",
+      publicKey: key,
+      connect: async () => ({ publicKey: key }),
+      disconnect: async () => {},
+      on() {},
+      off() {},
+      removeListener() {},
+      signTransaction: async (t) => t,
+    };
     if (id === "phantom") window.phantom = { solana: provider };
     else window.solflare = provider;
     localStorage.setItem("walletProviderId", id);
@@ -264,10 +274,17 @@ test("server settlement feed fulfills a paid ticket after the browser disappears
   }
 });
 
-for (const [wallet, offered] of [["phantom", true], ["solflare", false]]) {
-  test(`${wallet} buyers ${offered ? "can" : "cannot"} choose a payment network at checkout`, async ({ page }) => {
+for (const [wallet, offered] of [
+  ["phantom", true],
+  ["solflare", false],
+]) {
+  test(`${wallet} buyers ${offered ? "can" : "cannot"} choose a payment network at checkout`, async ({
+    page,
+  }) => {
     const product = fixture.products.find((item) => !item.eventStage);
-    await page.route("**/api/country", (route) => route.fulfill({ json: { country_code: "KE" } }));
+    await page.route("**/api/country", (route) =>
+      route.fulfill({ json: { country_code: "KE" } }),
+    );
     await connectPhantom(page, wallet);
     await page.goto(`/product/${product.id}`);
     await page.getByRole("button", { name: /Add to cart/ }).click();
@@ -275,11 +292,17 @@ for (const [wallet, offered] of [["phantom", true], ["solflare", false]]) {
     await page.getByRole("button", { name: /Cart \(1 items\)/ }).click();
     await page.getByRole("button", { name: /Proceed to checkout/i }).click();
     const checkout = page.getByRole("dialog");
-    await expect(checkout.getByRole("button", { name: "Next", exact: true })).toBeVisible();
-    await expect(checkout.getByRole("combobox", { name: "Payment network" })).toHaveCount(offered ? 1 : 0);
+    await expect(
+      checkout.getByRole("button", { name: "Next", exact: true }),
+    ).toBeVisible();
+    await expect(
+      checkout.getByRole("combobox", { name: "Payment network" }),
+    ).toHaveCount(offered ? 1 : 0);
     if (offered) {
       // Solana stays the default, and an EVM network carries USDC only.
-      await expect(checkout.getByText("Solana", { exact: true }).first()).toBeVisible();
+      await expect(
+        checkout.getByText("Solana", { exact: true }).first(),
+      ).toBeVisible();
       await checkout.getByRole("combobox", { name: "Payment network" }).click();
       await page.getByRole("option", { name: BASE.name }).click();
       await expect(checkout.getByText(/HBX/)).toHaveCount(0);

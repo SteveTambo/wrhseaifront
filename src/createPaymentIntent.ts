@@ -1,72 +1,62 @@
 import axios from "axios";
 import i18n from "./i18n";
-import { z } from "zod";
+import { z } from "zod/mini";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { getCreateIntentUrl } from "./config";
 
 const customerSchema = z.record(z.string(), z.unknown());
 
-const lineItemSchema = z
-  .object({
-    productId: z.union([z.string(), z.number()]).optional(),
-    type: z.string().optional(),
-    storeId: z.union([z.string(), z.number()]).optional(),
-    title: z.string().optional(),
-    unitPriceUsdc: z.number().finite().optional(),
-    quantity: z.number().finite().optional(),
-    size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
-    seatIds: z.array(z.string()).optional(),
-  })
-  .loose();
+const lineItemSchema = z.looseObject({
+  productId: z.optional(z.union([z.string(), z.number()])),
+  type: z.optional(z.string()),
+  storeId: z.optional(z.union([z.string(), z.number()])),
+  title: z.optional(z.string()),
+  unitPriceUsdc: z.optional(z.number()),
+  quantity: z.optional(z.number()),
+  size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+  seatIds: z.optional(z.array(z.string())),
+});
 
-const supplierAmountSchema = z
-  .object({
-    supplierWallet: z.string().optional(),
-    amount: z.number().finite().optional(),
-  })
-  .loose();
+const supplierAmountSchema = z.looseObject({
+  supplierWallet: z.optional(z.string()),
+  amount: z.optional(z.number()),
+});
 
-const breakdownSchema = z
-  .object({
-    netAmount: z.number().finite().optional(),
-    vatAmount: z.number().finite().optional(),
-    transactionFee: z.number().finite().optional(),
-    total: z.number().finite().optional(),
-    currency: z.string().min(1).optional(),
-    supplierAmounts: z.array(supplierAmountSchema).optional(),
-  })
-  .loose();
+const breakdownSchema = z.looseObject({
+  netAmount: z.optional(z.number()),
+  vatAmount: z.optional(z.number()),
+  transactionFee: z.optional(z.number()),
+  total: z.optional(z.number()),
+  currency: z.optional(z.string().check(z.minLength(1))),
+  supplierAmounts: z.optional(z.array(supplierAmountSchema)),
+});
 
 const catalogItemSchema = z.object({
   productId: z.union([z.string(), z.number()]),
-  title: z.string().optional(),
-  quantity: z.number().int().positive(),
-  unitPriceUsdc: z.number().finite().nonnegative(),
-  size: z.enum(["S", "M", "L", "XL", "XXL"]).optional(),
-  admissionKind: z.string().nullable().optional(),
-  cinema: z.record(z.string(), z.unknown()).nullable().optional(),
-  seatIds: z.array(z.string()).optional(),
+  title: z.optional(z.string()),
+  quantity: z.number().check(z.int()).check(z.positive()),
+  unitPriceUsdc: z.number().check(z.nonnegative()),
+  size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+  admissionKind: z.optional(z.nullable(z.string())),
+  cinema: z.optional(z.nullable(z.record(z.string(), z.unknown()))),
+  seatIds: z.optional(z.array(z.string())),
 });
 
-const builtTransactionSchema = z
-  .object({
-    orderId: z.string().min(1),
-    transaction: z.string().min(1),
-    blockhash: z.string().optional(),
-    lastValidBlockHeight: z.union([z.number(), z.string()]).optional(),
-  })
-  .loose();
+const builtTransactionSchema = z.looseObject({
+  orderId: z.string().check(z.minLength(1)),
+  transaction: z.string().check(z.minLength(1)),
+  blockhash: z.optional(z.string()),
+  lastValidBlockHeight: z.optional(z.union([z.number(), z.string()])),
+});
 
-export const paymentIntentResponseSchema = z
-  .object({
-    intentId: z.string().trim().min(1),
-    expiresAt: z.string().datetime({ offset: true }).optional(),
-    checkoutToken: z.string().min(1).optional(),
-    builtTransaction: builtTransactionSchema.optional(),
-    breakdown: breakdownSchema.optional(),
-    catalogItems: z.array(catalogItemSchema).optional(),
-  })
-  .loose();
+export const paymentIntentResponseSchema = z.looseObject({
+  intentId: z.string().check(z.trim()).check(z.minLength(1)),
+  expiresAt: z.optional(z.string().check(z.iso.datetime({ offset: true }))),
+  checkoutToken: z.optional(z.string().check(z.minLength(1))),
+  builtTransaction: z.optional(builtTransactionSchema),
+  breakdown: z.optional(breakdownSchema),
+  catalogItems: z.optional(z.array(catalogItemSchema)),
+});
 
 export type PaymentIntentResponse = z.infer<typeof paymentIntentResponseSchema>;
 

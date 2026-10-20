@@ -37,7 +37,7 @@
 }
 
 .paymentsHeaderSubtitle {
-  color: #666 !important;
+  color: var(--color-ink-muted) !important;
   line-height: 1.55 !important;
 }
 
@@ -48,8 +48,8 @@
   gap: 12px;
   margin: 0 0 20px;
   padding: 14px 16px;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  background: var(--color-custom-6a526f9149);
+  border: 1px solid var(--color-custom-c769e3c091);
   border-radius: 12px;
 }
 
@@ -61,28 +61,28 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--color-custom-c769e3c091);
+  color: var(--color-custom-df018f564c);
 }
 
 .paymentsInfoCardTitle {
   font-weight: 700 !important;
-  color: #1e3a8a !important;
+  color: var(--color-custom-b593f13ba9) !important;
   margin-bottom: 4px !important;
 }
 
 .paymentsInfoCardBody {
-  color: #1e40af !important;
+  color: var(--color-custom-049d3bbdce) !important;
   line-height: 1.5 !important;
 
   a {
-    color: #1d4ed8;
+    color: var(--color-custom-e5c044a445);
     font-weight: 600;
     text-decoration: underline;
 
     @media (hover: hover) {
       &:hover {
-        color: #1e3a8a;
+        color: var(--color-custom-b593f13ba9);
       }
     }
   }
@@ -181,14 +181,14 @@
   dt {
     flex-shrink: 0;
     width: 90px;
-    color: #4d7c5f;
+    color: var(--color-custom-cc487b999d);
     font-weight: 600;
   }
 
   dd {
     margin: 0;
     min-width: 0;
-    color: #14532d;
+    color: var(--color-custom-4d35c21b67);
     overflow-wrap: anywhere;
   }
 }
@@ -325,7 +325,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #999;
+  color: var(--color-ink-faintest);
 }
 
 .paymentsFieldRow {
@@ -333,9 +333,9 @@
   align-items: center;
   gap: 8px;
   padding: 0 6px 0 14px;
-  border: 1.5px solid #e2e2e2;
+  border: 1.5px solid var(--color-border);
   border-radius: 10px;
-  background: #fafafa;
+  background: var(--color-surface-neutral);
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
@@ -360,7 +360,7 @@
 
   &::placeholder {
     font-family: inherit;
-    color: #aaa;
+    color: var(--color-custom-d98ee4e85a);
   }
 }
 
@@ -374,7 +374,7 @@
   border: none;
   border-radius: 50%;
   background: none;
-  color: #888;
+  color: var(--color-ink-faint);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -382,7 +382,7 @@
 
   @media (hover: hover) {
     &:hover {
-      background: #eee;
+      background: var(--color-border-subtle);
       color: var(--color-ink);
     }
   }
@@ -411,7 +411,7 @@
   }
 
   &:disabled {
-    background: #d8d8d8;
+    background: var(--color-custom-54c375607f);
     color: var(--color-paper);
     cursor: not-allowed;
   }

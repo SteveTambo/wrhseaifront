@@ -4,10 +4,22 @@ import path from "node:path";
 
 const dictionaryUrl = new URL("../src/i18n/messages/en.json", import.meta.url);
 const lazyUrl = new URL("../src/i18n/messages/en.lazy.json", import.meta.url);
+const portugueseUrl = new URL(
+  "../src/i18n/messages/pt-BR.json",
+  import.meta.url,
+);
+const portugueseLazyUrl = new URL(
+  "../src/i18n/messages/pt-BR.lazy.json",
+  import.meta.url,
+);
 const eagerDictionary = JSON.parse(await readFile(dictionaryUrl, "utf8"));
 // Route-only messages load separately (src/i18n/lazy.ts); the guard checks
 // both files as one dictionary.
 const lazyDictionary = JSON.parse(await readFile(lazyUrl, "utf8"));
+const portugueseDictionary = JSON.parse(await readFile(portugueseUrl, "utf8"));
+const portugueseLazyDictionary = JSON.parse(
+  await readFile(portugueseLazyUrl, "utf8"),
+);
 const dictionary = { ...eagerDictionary, ...lazyDictionary };
 const lazySections = Object.keys(lazyDictionary);
 const requiredMessages = [
@@ -217,6 +229,30 @@ const lostPlaceholders = Object.entries(requiredPlaceholders).flatMap(
   },
 );
 
+function compareLocale(source, target, prefix = "") {
+  return Object.entries(source).flatMap(([key, value]) => {
+    const messageKey = prefix ? `${prefix}.${key}` : key;
+    const translated = target?.[key];
+    if (typeof value === "string") {
+      if (typeof translated !== "string")
+        return [`${messageKey} (missing pt-BR)`];
+      const tokens = (text) =>
+        text.match(/\{\{[^}]+\}\}|<\/?[A-Za-z][^>]*>/g)?.sort() ?? [];
+      return JSON.stringify(tokens(value)) ===
+        JSON.stringify(tokens(translated))
+        ? []
+        : [`${messageKey} (placeholder or markup mismatch)`];
+    }
+    if (!translated || typeof translated !== "object")
+      return [`${messageKey} (missing pt-BR section)`];
+    return compareLocale(value, translated, messageKey);
+  });
+}
+const missingPortuguese = [
+  ...compareLocale(eagerDictionary, portugueseDictionary),
+  ...compareLocale(lazyDictionary, portugueseLazyDictionary),
+];
+
 // Every literal key used in source must exist (plural keys resolve through
 // _one/_other), so a removed message cannot hide behind a fallback.
 const srcRoot = fileURLToPath(new URL("../src/", import.meta.url));
@@ -260,6 +296,7 @@ if (
   invalid.length > 0 ||
   emptySections.length > 0 ||
   lostPlaceholders.length > 0 ||
+  missingPortuguese.length > 0 ||
   unknownKeys.length > 0 ||
   missingLazyImport.length > 0
 ) {
@@ -279,6 +316,10 @@ if (
     console.error(
       `Messages that lost a value or tag:\n- ${lostPlaceholders.join("\n- ")}`,
     );
+  if (missingPortuguese.length > 0)
+    console.error(
+      `Brazilian Portuguese messages are incomplete or changed placeholders:\n- ${missingPortuguese.join("\n- ")}`,
+    );
   if (unknownKeys.length > 0)
     console.error(
       `Source uses messages missing from en.json:\n- ${unknownKeys.join("\n- ")}`,
@@ -290,6 +331,6 @@ if (
   process.exitCode = 1;
 } else {
   console.log(
-    `Translation dictionary is valid (${requiredMessages.length} required messages).`,
+    `English and Brazilian Portuguese dictionaries are valid (${requiredMessages.length} required messages).`,
   );
 }

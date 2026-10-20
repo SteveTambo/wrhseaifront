@@ -1,6 +1,6 @@
 .whatIsWrhse {
   .wiwSection--sellers {
-    background: #fafafa;
+    background: var(--color-surface-neutral);
     border-bottom: 1px solid var(--color-marketing-border);
   }
 
@@ -11,7 +11,7 @@
   // Store visibility (public/private). Grey, alternating with the sections
   // around it.
   .wiwSection--storeVisibility {
-    background: #fafafa;
+    background: var(--color-surface-neutral);
     border-bottom: 1px solid var(--color-marketing-border);
   }
 
@@ -97,16 +97,16 @@
       margin: 0;
       font-size: 14px;
       line-height: 1.6;
-      color: #5a5a5a;
+      color: var(--color-custom-9118ab9b97);
     }
 
     // The seller's share gets the accent; the platform fee stays quiet.
     &--you {
-      border-color: rgba(108, 60, 233, 0.28);
+      border-color: var(--color-custom-bf013b4b23);
       background:
         radial-gradient(
           120% 140% at 0% 0%,
-          rgba(108, 60, 233, 0.07),
+          var(--color-custom-c364a58e7c),
           transparent 60%
         ),
         var(--color-paper);
@@ -140,7 +140,7 @@
       padding: 16px 18px;
       border: 1px dashed var(--color-marketing-border);
       border-radius: 14px;
-      background: #fafafa;
+      background: var(--color-surface-neutral);
       font-size: 13.5px;
       line-height: 1.6;
       color: var(--color-marketing-muted);
@@ -149,7 +149,7 @@
 
   // Events / the door. Grey.
   .wiwSection--door {
-    background: #fafafa;
+    background: var(--color-surface-neutral);
     border-bottom: 1px solid var(--color-marketing-border);
   }
 
@@ -198,7 +198,7 @@
     display: block;
     border-radius: 10px;
     // Lift so it reads as a physical ticket.
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.13);
+    box-shadow: 0 18px 44px var(--color-custom-bdd946303d);
   }
 
   .wiwTicketCaption {
@@ -232,7 +232,7 @@
     width: 100%;
     height: auto;
     border-radius: 18px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.11);
+    box-shadow: 0 18px 44px var(--color-custom-8afde60649);
   }
 
   .wiwTeamCopy {
@@ -286,7 +286,12 @@
 
   // Wallpaper background, since this is the phone's home screen.
   .wiwPhone--home .wiwPhoneScreen {
-    background: linear-gradient(160deg, #2a2340 0%, #120f1e 60%, #0a0a0a 100%);
+    background: linear-gradient(
+      160deg,
+      var(--color-custom-b7c447f197) 0%,
+      var(--color-custom-6330f14222) 60%,
+      var(--color-marketing-ink) 100%
+    );
   }
 
   .wiwHomeGrid {
@@ -308,7 +313,7 @@
     aspect-ratio: 1;
     border-radius: 14px;
     // Frosted placeholders for other apps.
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--color-profile-tone-67);
   }
 
   // Placeholder app name: a bar, so it doesn't draw the eye.
@@ -316,7 +321,7 @@
     width: 74%;
     height: 4px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.22);
+    background: var(--color-wallet-step-border);
   }
 
   .wiwHomeCell--pinned {
@@ -327,8 +332,8 @@
       background: var(--color-paper);
       // The highlighted tile, in the page accent.
       box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.9),
-        0 10px 22px rgba(108, 60, 233, 0.55);
+        0 0 0 2px var(--color-nav-surface),
+        0 10px 22px var(--color-custom-8bed0ec08a);
     }
   }
 
@@ -353,7 +358,7 @@
     margin: auto 12px 14px;
     padding: 10px;
     border-radius: 24px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--color-wallet-divider);
   }
 
   // One column: these are ordered steps.
@@ -384,7 +389,7 @@
       margin: 0;
       font-size: 14.5px;
       line-height: 1.6;
-      color: #5a5a5a;
+      color: var(--color-custom-9118ab9b97);
     }
   }
 
@@ -443,7 +448,7 @@
     background:
       radial-gradient(
         90% 120% at 50% 0%,
-        rgba(108, 60, 233, 0.08),
+        var(--color-custom-313befcfb4),
         transparent 65%
       ),
       var(--color-paper);

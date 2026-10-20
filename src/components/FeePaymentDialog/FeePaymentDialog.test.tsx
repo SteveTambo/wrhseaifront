@@ -89,6 +89,7 @@ describe("FeePaymentDialog presentation states", () => {
 
     expect(screen.getByText(/Payment confirmed/)).toBeVisible();
     expect(screen.getByText(/Transaction: signature-123/)).toBeVisible();
+    expect(screen.getByRole("status")).toHaveClass("feePaymentPending");
     expect(screen.getByRole("button", { name: "Retry update" })).toBeEnabled();
     expect(screen.queryByText("Fee success content")).toBeNull();
   });
@@ -96,6 +97,9 @@ describe("FeePaymentDialog presentation states", () => {
   it("disables retry and close while saving a confirmed payment", () => {
     renderFeeDialog({ step: "SAVE_PENDING", busy: true });
 
+    expect(
+      document.body.querySelector(".feePaymentPendingProgress"),
+    ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Retry update in progress" }),
     ).toBeDisabled();

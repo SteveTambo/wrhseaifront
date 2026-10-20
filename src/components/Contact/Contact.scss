@@ -1,6 +1,6 @@
 .contact {
   background-color: var(--color-brand-blue);
-  color: white;
+  color: var(--color-paper);
   padding: 15px;
   display: flex;
   justify-content: center;
@@ -25,8 +25,8 @@
 
     button {
       padding: 10px;
-      color: white;
-      background: #333;
+      color: var(--color-paper);
+      background: var(--color-ink-light);
       border-radius: 0 5px 5px 0;
       border: none;
       // 1px under the browser's 13.33px button default.

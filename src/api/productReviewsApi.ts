@@ -1,21 +1,21 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { makeRequest } from "../makeRequest";
 
 const reviewSchema = z.object({
   id: z.string(),
-  rating: z.number().int().min(1).max(5),
-  comment: z.string().nullable(),
+  rating: z.number().check(z.int()).check(z.gte(1)).check(z.lte(5)),
+  comment: z.nullable(z.string()),
   createdAt: z.string(),
   updatedAt: z.string(),
-  user: z.object({ username: z.string() }).optional(),
+  user: z.optional(z.object({ username: z.string() })),
 });
 
 export type ProductReview = z.infer<typeof reviewSchema>;
 
 const reviewListSchema = z.object({
   reviews: z.array(reviewSchema),
-  averageRating: z.number().nullable(),
-  totalCount: z.number().int().nonnegative(),
+  averageRating: z.nullable(z.number()),
+  totalCount: z.number().check(z.int()).check(z.nonnegative()),
 });
 
 export type ProductReviewList = z.infer<typeof reviewListSchema>;
@@ -31,7 +31,7 @@ export async function fetchMyProductReview(
   productId: string | number,
 ): Promise<ProductReview | null> {
   const { data } = await makeRequest.get(`/products/${productId}/reviews/mine`);
-  return reviewSchema.nullable().parse(data.data);
+  return z.nullable(reviewSchema).parse(data.data);
 }
 
 export async function saveProductReview(

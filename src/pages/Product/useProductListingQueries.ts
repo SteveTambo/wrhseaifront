@@ -8,6 +8,16 @@ import {
 import type { Area, Product, Store } from "../../api/marketplaceApi";
 import type { ProductViewData } from "./ProductPageView";
 
+declare global {
+  interface Window {
+    __WRHSE_EARLY_PRODUCT__?: {
+      id: string;
+      data: ProductViewData;
+      at: number;
+    };
+  }
+}
+
 type ProductQueryError = { response?: { status?: number } };
 
 export function useProductListingQueries(
@@ -28,6 +38,16 @@ export function useProductListingQueries(
     shareToken && store?.tenantSlug
       ? { tenantSlug: store.tenantSlug, shareToken }
       : {};
+  const earlyProduct =
+    !shareToken && typeof window !== "undefined"
+      ? window.__WRHSE_EARLY_PRODUCT__
+      : undefined;
+  const initialProduct =
+    earlyProduct &&
+    earlyProduct.id === id &&
+    Date.now() - earlyProduct.at < 30_000
+      ? earlyProduct.data
+      : undefined;
   const productQuery = useQuery({
     queryKey: ["product", id, productParams],
     queryFn: async (): Promise<ProductViewData> => {
@@ -52,6 +72,9 @@ export function useProductListingQueries(
     },
     enabled: Boolean(id && (!shareToken || store?.tenantSlug)),
     retry: false,
+    initialData: initialProduct,
+    initialDataUpdatedAt: initialProduct ? earlyProduct?.at : undefined,
+    staleTime: initialProduct ? 5_000 : 0,
   });
   const data = productQuery.data;
   const privateStoreUnavailable =

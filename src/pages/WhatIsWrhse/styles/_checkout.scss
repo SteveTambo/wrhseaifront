@@ -99,7 +99,7 @@
     margin-top: auto;
     background: var(--color-paper);
     border-radius: 18px 18px 0 0;
-    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -10px 26px var(--color-custom-348c93722b);
   }
 
   .wiwHandoffSheet {
@@ -120,7 +120,7 @@
     align-items: center;
     gap: 6px;
     padding: 9px 8px;
-    border: 1px solid #ededed;
+    border: 1px solid var(--color-custom-af20d8ddd8);
     border-radius: 12px;
 
     em {
@@ -156,11 +156,15 @@
     border-radius: 6px;
 
     &--phantom {
-      background: #ab9ff2;
+      background: var(--color-custom-f79cce581c);
     }
 
     &--solflare {
-      background: linear-gradient(135deg, #fc7227, #ffc42d);
+      background: linear-gradient(
+        135deg,
+        var(--color-custom-c666e2c0a0),
+        var(--color-custom-081a21cdab)
+      );
     }
   }
 
@@ -186,7 +190,7 @@
       height: 1.5px;
       background: linear-gradient(
         90deg,
-        rgba(108, 60, 233, 0.1),
+        var(--color-accent-soft),
         var(--color-accent)
       );
     }
@@ -204,7 +208,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 10px;
     line-height: 1.45;
-    color: #5a5a5a;
+    color: var(--color-custom-9118ab9b97);
     text-align: center;
     word-break: break-all;
   }
@@ -223,8 +227,8 @@
     align-items: center;
     gap: 7px;
     padding: 6px 12px 9px;
-    background: #2a2136;
-    color: #efeaf9;
+    background: var(--color-custom-74812ef059);
+    color: var(--color-custom-d3dd2ba88f);
 
     .wiwHandoffMark {
       width: 13px;
@@ -284,8 +288,8 @@
     margin-top: 5px;
     padding: 9px;
     border-radius: 999px;
-    background: #ab9ff2;
-    color: #1a1226;
+    background: var(--color-custom-f79cce581c);
+    color: var(--color-custom-f95dc0fc95);
     font-size: 11px;
     font-weight: 800;
     text-align: center;
@@ -304,7 +308,7 @@
     p {
       max-width: none;
       font-size: 14.5px;
-      color: #5a5a5a;
+      color: var(--color-custom-9118ab9b97);
     }
   }
 
@@ -320,7 +324,7 @@
       margin: 0;
       font-size: 14.5px;
       line-height: 1.6;
-      color: #4a4a4a;
+      color: var(--color-custom-c82af2533c);
     }
   }
 

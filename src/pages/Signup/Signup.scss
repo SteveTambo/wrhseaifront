@@ -8,15 +8,15 @@
   .MuiTextField-root {
     .MuiOutlinedInput-root {
       border-radius: 10px;
-      background: #fafafa;
+      background: var(--color-surface-neutral);
 
       .MuiOutlinedInput-notchedOutline {
-        border-color: #e2e2e2;
+        border-color: var(--color-border);
       }
 
       @media (hover: hover) {
         &:hover .MuiOutlinedInput-notchedOutline {
-          border-color: #bbb;
+          border-color: var(--color-custom-c94f6b3c80);
         }
       }
 
@@ -35,7 +35,7 @@
       input:-webkit-autofill:hover,
       input:-webkit-autofill:focus {
         -webkit-text-fill-color: var(--color-ink);
-        box-shadow: 0 0 0 1000px #fafafa inset;
+        box-shadow: 0 0 0 1000px var(--color-surface-neutral) inset;
         transition: background-color 9999s ease-in-out 0s;
       }
     }
@@ -83,7 +83,7 @@
     }
 
     &.Mui-disabled {
-      background-color: #d8d8d8;
+      background-color: var(--color-custom-54c375607f);
       color: var(--color-paper);
     }
   }
@@ -100,7 +100,7 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: #f5f5f5;
+        background-color: var(--color-surface-soft);
         border-color: var(--color-ink);
       }
     }
@@ -156,10 +156,10 @@
   padding: 44px 40px;
   background: var(--color-paper);
   border-radius: 16px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--color-border-light);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.04),
-    0 20px 48px rgba(0, 0, 0, 0.07);
+    0 2px 8px var(--color-custom-d6658b5433),
+    0 20px 48px var(--color-custom-85288d6a6c);
   animation: authCardPopIn 0.35s ease;
 
   // Less padding on small phones so the inputs have room.
@@ -197,8 +197,8 @@
   margin: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) !important;
   border-radius: 20px !important;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.25),
-    0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    0 24px 60px var(--color-custom-7371e081cd),
+    0 2px 8px var(--color-ivana-shadow-soft) !important;
 
   @include authControls;
 
@@ -216,7 +216,7 @@
   .MuiDialogContentText-root {
     font-size: 14px;
     line-height: 1.5;
-    color: #555;
+    color: var(--color-custom-7e539be2c8);
   }
 
   .MuiDialogActions-root {
@@ -235,15 +235,15 @@
 
     // Cancel: the quiet grey pill checkout's Cancel uses.
     .MuiButton-text {
-      background: #f2f2f2;
-      color: #444;
+      background: var(--color-surface-muted);
+      color: var(--color-custom-6695a68f0f);
       border-radius: 999px;
       font-weight: 600;
       text-transform: none;
 
       @media (hover: hover) {
         &:hover {
-          background: #e8e8e8;
+          background: var(--color-custom-fd9323d03b);
         }
       }
     }
@@ -251,16 +251,16 @@
 
   // Destructive confirm (Delete account): red, not the card's black.
   .MuiButton-contained.MuiButton-containedError {
-    background-color: #d32f2f;
+    background-color: var(--color-custom-93a905a8d2);
 
     @media (hover: hover) {
       &:hover {
-        background-color: #b71c1c;
+        background-color: var(--color-custom-d93cb77676);
       }
     }
 
     &.Mui-disabled {
-      background-color: #efc4c4;
+      background-color: var(--color-custom-4fdd054376);
     }
   }
 
@@ -295,7 +295,7 @@
   justify-content: center;
   padding: 72px 20px;
   min-height: 70vh;
-  background: #fafafa;
+  background: var(--color-surface-neutral);
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   @media (max-width: 480px) {

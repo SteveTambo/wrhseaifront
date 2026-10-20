@@ -176,6 +176,91 @@ function VisibilitySettings({
   );
 }
 
+function DonationSettings({
+  form,
+  dispatchForm,
+  setField,
+}: Pick<
+  StoreProfileDetailsSettingsProps,
+  "form" | "dispatchForm" | "setField"
+>) {
+  const { t } = useTranslation();
+  return (
+    <section className="storeProfileCard">
+      <div className="storeProfileCardHeading">
+        <span className="storeEditorGraphic" aria-hidden="true">
+          <FavoriteBorderOutlinedIcon />
+        </span>
+        <span className="storeProfileEyebrow">
+          {t("merchant.storeProfileDetailsSettings.t05Support")}
+        </span>
+        <h3>{t("merchant.storeProfileDetailsSettings.aLittleSupportGoesA")}</h3>
+        <p>
+          {t(
+            "merchant.storeProfileDetailsSettings.letVisitorsContributeToYour",
+          )}
+        </p>
+      </div>
+      <FormControl fullWidth margin="normal">
+        <InputLabel id="donations-enabled-label">
+          {t("merchant.storeProfileDetailsSettings.donations")}
+        </InputLabel>
+        <Select
+          labelId="donations-enabled-label"
+          label={t("merchant.storeProfileDetailsSettings.donations")}
+          value={form.acceptsDonations ? "enabled" : "disabled"}
+          onChange={(e) =>
+            dispatchForm({ type: "donations", value: e.target.value })
+          }
+        >
+          <MenuItem value="disabled">
+            {t("merchant.storeProfileDetailsSettings.donationsOff")}
+          </MenuItem>
+          <MenuItem value="enabled">
+            {t("merchant.storeProfileDetailsSettings.acceptDonations")}
+          </MenuItem>
+        </Select>
+      </FormControl>
+
+      {form.acceptsDonations && (
+        <FormControl fullWidth margin="normal" required>
+          <InputLabel id="donation-reason-label">
+            {t("merchant.storeProfileDetailsSettings.donationReason")}
+          </InputLabel>
+          <Select
+            labelId="donation-reason-label"
+            label={t("merchant.storeProfileDetailsSettings.donationReason")}
+            value={form.donationReason}
+            onChange={setField("donationReason")}
+          >
+            <MenuItem value="Community support">
+              {t("merchant.storeProfileDetailsSettings.communitySupport")}
+            </MenuItem>
+            <MenuItem value="Keep our small business growing">
+              {t(
+                "merchant.storeProfileDetailsSettings.keepOurSmallBusinessGrowing",
+              )}
+            </MenuItem>
+            <MenuItem value="Fund a creative project">
+              {t("merchant.storeProfileDetailsSettings.fundACreativeProject")}
+            </MenuItem>
+            <MenuItem value="Support a charitable cause">
+              {t(
+                "merchant.storeProfileDetailsSettings.supportACharitableCause",
+              )}
+            </MenuItem>
+            <MenuItem value="Help with emergency recovery">
+              {t(
+                "merchant.storeProfileDetailsSettings.helpWithEmergencyRecovery",
+              )}
+            </MenuItem>
+          </Select>
+        </FormControl>
+      )}
+    </section>
+  );
+}
+
 export default function StoreProfileDetailsSettings({
   profileTab,
   form,
@@ -267,80 +352,11 @@ export default function StoreProfileDetailsSettings({
           dispatchForm={dispatchForm}
         />
       </div>
-      <section className="storeProfileCard">
-        <div className="storeProfileCardHeading">
-          <span className="storeEditorGraphic" aria-hidden="true">
-            <FavoriteBorderOutlinedIcon />
-          </span>
-          <span className="storeProfileEyebrow">
-            {t("merchant.storeProfileDetailsSettings.t05Support")}
-          </span>
-          <h3>
-            {t("merchant.storeProfileDetailsSettings.aLittleSupportGoesA")}
-          </h3>
-          <p>
-            {t(
-              "merchant.storeProfileDetailsSettings.letVisitorsContributeToYour",
-            )}
-          </p>
-        </div>
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="donations-enabled-label">
-            {t("merchant.storeProfileDetailsSettings.donations")}
-          </InputLabel>
-          <Select
-            labelId="donations-enabled-label"
-            label={t("merchant.storeProfileDetailsSettings.donations")}
-            value={form.acceptsDonations ? "enabled" : "disabled"}
-            onChange={(e) =>
-              dispatchForm({ type: "donations", value: e.target.value })
-            }
-          >
-            <MenuItem value="disabled">
-              {t("merchant.storeProfileDetailsSettings.donationsOff")}
-            </MenuItem>
-            <MenuItem value="enabled">
-              {t("merchant.storeProfileDetailsSettings.acceptDonations")}
-            </MenuItem>
-          </Select>
-        </FormControl>
-
-        {form.acceptsDonations && (
-          <FormControl fullWidth margin="normal" required>
-            <InputLabel id="donation-reason-label">
-              {t("merchant.storeProfileDetailsSettings.donationReason")}
-            </InputLabel>
-            <Select
-              labelId="donation-reason-label"
-              label={t("merchant.storeProfileDetailsSettings.donationReason")}
-              value={form.donationReason}
-              onChange={setField("donationReason")}
-            >
-              <MenuItem value="Community support">
-                {t("merchant.storeProfileDetailsSettings.communitySupport")}
-              </MenuItem>
-              <MenuItem value="Keep our small business growing">
-                {t(
-                  "merchant.storeProfileDetailsSettings.keepOurSmallBusinessGrowing",
-                )}
-              </MenuItem>
-              <MenuItem value="Fund a creative project">
-                {t("merchant.storeProfileDetailsSettings.fundACreativeProject")}
-              </MenuItem>
-              <MenuItem value="Support a charitable cause">
-                {t(
-                  "merchant.storeProfileDetailsSettings.supportACharitableCause",
-                )}
-              </MenuItem>
-              <MenuItem value="Help with emergency recovery">
-                {t(
-                  "merchant.storeProfileDetailsSettings.helpWithEmergencyRecovery",
-                )}
-              </MenuItem>
-            </Select>
-          </FormControl>
-        )}
-      </section>
+      <DonationSettings
+        form={form}
+        dispatchForm={dispatchForm}
+        setField={setField}
+      />
     </div>
   );
 }

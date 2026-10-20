@@ -44,8 +44,10 @@ vi.mock("../../components/FeaturedProducts/FeaturedProducts", () => ({
 }));
 
 describe("Home area spotlights", () => {
-  it("orders the area spotlights after Trending", () => {
+  it("defers the lower shelves until idle, then orders area spotlights", async () => {
     render(<Home />);
+    expect(screen.queryByTestId("area-tiles")).not.toBeInTheDocument();
+    await screen.findByTestId("area-tiles");
 
     const sections = screen.getAllByTestId("featured-products");
     const titles = sections.map((section) => section.dataset.title);

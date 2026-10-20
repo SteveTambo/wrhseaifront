@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import i18n from "./index";
+import i18n, { setAppLanguage } from "./index";
 
 describe("client translations", () => {
   it("loads bundled English resources synchronously for SSR and hydration", () => {
@@ -22,5 +22,19 @@ describe("client translations", () => {
 
   it("falls back to English when a translation is requested for an unsupported locale", () => {
     expect(i18n.t("nav.shop", { lng: "sw" })).toBe("Shop");
+  });
+
+  it("loads Brazilian Portuguese messages and persists the language choice", async () => {
+    await setAppLanguage("pt-BR");
+
+    expect(i18n.t("nav.shop")).toBe("Comprar");
+    expect(i18n.t("checkout.success.title")).toBe(
+      "Pagamento realizado com sucesso!",
+    );
+    expect(document.documentElement.lang).toBe("pt-BR");
+    expect(localStorage.getItem("wrhse-language")).toBe("pt-BR");
+
+    await setAppLanguage("en");
+    expect(i18n.t("nav.shop")).toBe("Shop");
   });
 });

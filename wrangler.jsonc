@@ -22,9 +22,7 @@
   // what makes that overwrite deliberate rather than a surprise, and gives
   // anything genuinely runtime-only a single obvious home.
   "vars": {},
-  "routes": [
-    { "pattern": "www.wrhse.top", "custom_domain": true }
-  ],
+  "routes": [{ "pattern": "www.wrhse.top", "custom_domain": true }],
   // Off because the whole site would otherwise also be reachable at
   // <worker>.<subdomain>.workers.dev — a second public origin serving the
   // same pages, competing with the canonical www.wrhse.top that every
@@ -50,9 +48,7 @@
     // "drop-trailing-slash" inverts it: /what-is-wrhse serves 200 directly
     // and /what-is-wrhse/ redirects to it, which is the form the sitemap,
     // the canonical tags and og:url already agree on.
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
   },
-  "rules": [
-    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
-  ]
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
 }

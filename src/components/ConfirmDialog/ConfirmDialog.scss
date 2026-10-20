@@ -59,12 +59,12 @@
 }
 
 .confirmDialogCancelBtn {
-  background: #f2f2f2;
-  color: #444;
+  background: var(--color-surface-muted);
+  color: var(--color-custom-6695a68f0f);
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background: #e6e6e6;
+      background: var(--color-custom-62071f7109);
     }
   }
 
@@ -82,11 +82,11 @@
   }
 
   &--error {
-    background: #ef4444;
+    background: var(--color-custom-a293054a1e);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #dc2626;
+        background: var(--color-custom-fd46caa87c);
         transform: translateY(-1px);
       }
     }
@@ -97,19 +97,19 @@
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #222;
+        background: var(--color-custom-acc956112a);
         transform: translateY(-1px);
       }
     }
   }
 
   &--warning {
-    background: #f59e0b;
+    background: var(--color-custom-7437b68df4);
     color: var(--color-ink);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #d97706;
+        background: var(--color-custom-09f9f14e2c);
         transform: translateY(-1px);
       }
     }

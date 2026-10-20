@@ -17,7 +17,7 @@
       h2 {
         font-size: 17px;
         font-weight: 500;
-        color: #555;
+        color: var(--color-custom-7e539be2c8);
         margin: 0.67em 0;
       }
 
@@ -41,7 +41,7 @@
         font-weight: 700;
         text-decoration: none;
         white-space: nowrap;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 8px 20px var(--color-custom-d3fc373b3f);
         transition:
           background-color 0.15s ease,
           transform 0.15s ease,
@@ -55,7 +55,7 @@
           &:hover {
             background-color: var(--color-ink);
             transform: translateY(-1px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+            box-shadow: 0 10px 24px var(--color-custom-b20cb29c28);
           }
         }
 
@@ -122,7 +122,7 @@
     gap: 10px;
     margin-top: 14px;
     padding-top: 12px;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--color-border-light);
     font-size: 11px;
 
     a {
@@ -138,7 +138,7 @@
     }
 
     span {
-      color: #ddd;
+      color: var(--color-custom-bb73006bc2);
     }
   }
 }

@@ -1243,5 +1243,8 @@
     "areaScenes": {},
     "areaStoreShelf": {},
     "home": {}
+  },
+  "language": {
+    "label": "Choose language"
   }
 }

@@ -3,6 +3,73 @@ import i18n, { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import type { AnalyticsData } from "./analyticsTypes";
 
+function AnalyticsEventPerformance({
+  events,
+}: {
+  events: NonNullable<AnalyticsData["events"]>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="analyticsPanel">
+      <div className="analyticsPanelHeading">
+        <div>
+          <span className="analyticsKicker">
+            {t("merchant.analyticsInsights.eventOperations")}
+          </span>
+          <h3>{t("merchant.analyticsInsights.ticketPerformance")}</h3>
+        </div>
+        <span className="analyticsPeriod">
+          {t("merchant.analyticsInsights.ticketsSoldInThisPeriod")}
+        </span>
+      </div>
+      {events.length ? (
+        <div className="analyticsCompactList">
+          {events.map((event) => {
+            const admittedRate = event.sold
+              ? Math.round((event.redeemed / event.sold) * 100)
+              : 0;
+            return (
+              <div key={event.productId} className="analyticsEventRow">
+                <div>
+                  <strong>
+                    {event.title ||
+                      i18n.t("merchantMsg.eventNumber", {
+                        id: event.productId,
+                      })}
+                  </strong>
+                  <small>
+                    {event.eventDate
+                      ? formatDate(new Date(event.eventDate))
+                      : t("merchant.analyticsInsights.dateUnavailable")}
+                  </small>
+                </div>
+                <div>
+                  <strong>{event.sold}</strong>
+                  <small>sold</small>
+                </div>
+                <div>
+                  <strong>{event.redeemed}</strong>
+                  <small>
+                    {t("merchant.analyticsInsights.admitted")} {admittedRate}%
+                  </small>
+                </div>
+                <div>
+                  <strong>{event.valid}</strong>
+                  <small>valid</small>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="analyticsEmpty">
+          {t("merchant.analyticsInsights.ticketPerformanceWillAppearAfter")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
   const { t } = useTranslation();
   const averageOrderValue = data.summary.orders
@@ -125,63 +192,7 @@ export default function AnalyticsInsights({ data }: { data: AnalyticsData }) {
         </div>
       </div>
 
-      <div className="analyticsPanel">
-        <div className="analyticsPanelHeading">
-          <div>
-            <span className="analyticsKicker">
-              {t("merchant.analyticsInsights.eventOperations")}
-            </span>
-            <h3>{t("merchant.analyticsInsights.ticketPerformance")}</h3>
-          </div>
-          <span className="analyticsPeriod">
-            {t("merchant.analyticsInsights.ticketsSoldInThisPeriod")}
-          </span>
-        </div>
-        {events.length ? (
-          <div className="analyticsCompactList">
-            {events.map((event) => {
-              const admittedRate = event.sold
-                ? Math.round((event.redeemed / event.sold) * 100)
-                : 0;
-              return (
-                <div key={event.productId} className="analyticsEventRow">
-                  <div>
-                    <strong>
-                      {event.title ||
-                        i18n.t("merchantMsg.eventNumber", {
-                          id: event.productId,
-                        })}
-                    </strong>
-                    <small>
-                      {event.eventDate
-                        ? formatDate(new Date(event.eventDate))
-                        : t("merchant.analyticsInsights.dateUnavailable")}
-                    </small>
-                  </div>
-                  <div>
-                    <strong>{event.sold}</strong>
-                    <small>sold</small>
-                  </div>
-                  <div>
-                    <strong>{event.redeemed}</strong>
-                    <small>
-                      {t("merchant.analyticsInsights.admitted")} {admittedRate}%
-                    </small>
-                  </div>
-                  <div>
-                    <strong>{event.valid}</strong>
-                    <small>valid</small>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="analyticsEmpty">
-            {t("merchant.analyticsInsights.ticketPerformanceWillAppearAfter")}
-          </p>
-        )}
-      </div>
+      <AnalyticsEventPerformance events={events} />
     </>
   );
 }

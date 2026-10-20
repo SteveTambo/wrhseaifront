@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 1400;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--color-custom-919215c3ce);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,7 @@
     border: 0;
     font-size: 24px;
     line-height: 1;
-    color: #888;
+    color: var(--color-ink-faint);
     cursor: pointer;
     padding: 0 4px;
   }
@@ -61,9 +61,9 @@
 .ticketScannerReticle {
   position: absolute;
   inset: 14%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--color-nav-surface);
   border-radius: 14px;
-  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 100vmax var(--color-profile-tone-72);
 }
 
 .ticketScannerHint,
@@ -72,10 +72,10 @@
   padding: 12px 16px 16px;
   font-size: 13px;
   line-height: 1.5;
-  color: #666;
+  color: var(--color-ink-muted);
   text-align: center;
 }
 
 .ticketScannerError {
-  color: #b3261e;
+  color: var(--color-error);
 }

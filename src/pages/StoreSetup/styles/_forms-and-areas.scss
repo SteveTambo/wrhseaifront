@@ -9,7 +9,7 @@
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #444;
+    color: var(--color-custom-6695a68f0f);
     margin-bottom: 8px;
   }
 
@@ -154,9 +154,9 @@
 
   .MuiChip-root {
     height: 27px;
-    border: 1px solid #d7e6f4;
-    background: #edf6ff;
-    color: #14527d;
+    border: 1px solid var(--color-custom-f428a815e7);
+    background: var(--color-custom-6db88f56e0);
+    color: var(--color-custom-1bc063d318);
     font-weight: 600;
   }
 
@@ -166,15 +166,15 @@
   }
 
   .storeSetupAreaPlaceholder {
-    color: #8b939c;
+    color: var(--color-custom-399ae1663b);
   }
 }
 
 .storeSetupAreaMenu {
   margin-top: 8px;
-  border: 1px solid #e3e9ef;
+  border: 1px solid var(--color-custom-25ef56dba4);
   border-radius: 14px !important;
-  box-shadow: 0 16px 36px rgba(28, 42, 56, 0.16) !important;
+  box-shadow: 0 16px 36px var(--color-custom-a7815e1255) !important;
   overflow: hidden;
 }
 
@@ -188,11 +188,11 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 12px 10px;
-  color: #1c2d3d;
+  color: var(--color-custom-d67f36ba1b);
   font-size: 13px;
 
   span {
-    color: #7b8792;
+    color: var(--color-custom-578f7c4aa8);
     font-size: 12px;
     font-weight: 500;
   }
@@ -201,29 +201,29 @@
 .storeSetupAreaMenuItem {
   min-height: 48px !important;
   border-radius: 9px !important;
-  color: #273746 !important;
+  color: var(--color-custom-037d74e049) !important;
   font-size: 13px !important;
 
   .MuiCheckbox-root {
     margin-right: 6px;
-    color: #a7b2bc;
+    color: var(--color-custom-e476aad62f);
   }
 
   .MuiCheckbox-root.Mui-checked {
-    color: #1976b8;
+    color: var(--color-custom-b320e41507);
   }
 
   &:hover {
-    background: #f2f7fb !important;
+    background: var(--color-custom-fee8da92d0) !important;
   }
 
   &.Mui-selected {
-    background: #eaf4fc !important;
+    background: var(--color-custom-ab0aa70ba2) !important;
     font-weight: 600;
   }
 
   &.Mui-selected:hover {
-    background: #e2f0fb !important;
+    background: var(--color-custom-6e57abd6fd) !important;
   }
 }
 
@@ -309,7 +309,7 @@
     align-items: center;
     justify-content: center;
     background: var(--color-surface-soft);
-    color: #bbb;
+    color: var(--color-custom-c94f6b3c80);
     font-size: 20px;
   }
 }
@@ -332,7 +332,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #999;
+  color: var(--color-ink-faintest);
   margin-bottom: 10px;
 }
 
@@ -354,7 +354,7 @@
 
     @media (hover: hover) {
       &:hover:not(.Mui-disabled) fieldset {
-        border-color: #bbb;
+        border-color: var(--color-custom-c94f6b3c80);
       }
     }
 
@@ -383,33 +383,33 @@
     }
 
     &.Mui-disabled {
-      background-color: #d8d8d8;
+      background-color: var(--color-custom-54c375607f);
       color: var(--color-paper);
     }
   }
 
   .MuiButton-outlined {
-    border-color: #d2d2d2;
+    border-color: var(--color-custom-9338cf8cb1);
     border-radius: 8px;
-    color: #222;
+    color: var(--color-custom-acc956112a);
     font-weight: 700;
     text-transform: none;
 
     @media (hover: hover) {
       &:hover {
         border-color: var(--color-ink);
-        background-color: #f7f7f7;
+        background-color: var(--color-wallet-text);
       }
     }
 
     &.Mui-disabled {
-      border-color: #e5e5e5;
-      color: #aaa;
+      border-color: var(--color-custom-4491f485fc);
+      color: var(--color-custom-d98ee4e85a);
     }
   }
 
   .MuiButton-text {
-    color: #555;
+    color: var(--color-custom-7e539be2c8);
     font-weight: 600;
     text-transform: none;
 

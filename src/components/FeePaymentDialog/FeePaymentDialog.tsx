@@ -8,6 +8,7 @@ import {
   DialogContent,
   Typography,
 } from "@mui/material";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CartScanStep from "../Cart/CartScanStep";
 import type { ScanPaymentIntent } from "../../lib/checkoutScan";
 import { useTranslation } from "../../i18n";
@@ -89,17 +90,35 @@ export default function FeePaymentDialog({
       ) : step === "SAVE_PENDING" ? (
         <>
           <div className="paymentDialogHeader paymentDialogHeader--minimal">
-            <Typography variant="h6" className="paymentDialogTitle">
+            <Typography
+              variant="h6"
+              className="paymentDialogTitle"
+              id={titleId}
+            >
               {t("checkout.feePayment.paymentConfirmed")}
             </Typography>
           </div>
-          <DialogContent className="paymentDialogContent">
-            <Alert severity="warning" sx={{ mb: 2 }}>
-              {pendingMessage}
+          <DialogContent className="paymentDialogContent feePaymentPendingContent">
+            <div className="feePaymentPending" role="status" aria-live="polite">
+              <span className="feePaymentPendingMark" aria-hidden="true">
+                <CheckCircleRoundedIcon />
+              </span>
+              <Typography className="feePaymentPendingCopy">
+                {pendingMessage}
+              </Typography>
               {transaction && (
-                <> {t("checkout.feePayment.transaction", { transaction })}</>
+                <Typography className="feePaymentPendingTransaction">
+                  {t("checkout.feePayment.transaction", { transaction })}
+                </Typography>
               )}
-            </Alert>
+              {busy && (
+                <CircularProgress
+                  className="feePaymentPendingProgress"
+                  size={22}
+                  aria-label={t("checkout.feePayment.paymentConfirmed")}
+                />
+              )}
+            </div>
             {error && <Alert severity="error">{error}</Alert>}
           </DialogContent>
           <DialogActions className="paymentDialogActions">

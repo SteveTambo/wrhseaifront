@@ -34,7 +34,11 @@ export const LIMITS = {
   // page load grows only by the storefront messages and the code that reads
   // them (about 22 KB in the entry chunk); the total grows by the whole
   // catalog plus that code.
-  jsTotal: 4.1 * KB * KB,
+  // 2026-10-20: Portuguese (Brazil) ships in separate eager storefront and
+  // lazy route chunks. The measured production total is 4.15 MB; keep 50 KB
+  // of headroom for catalog additions without folding those messages into the
+  // initial route chunk.
+  jsTotal: 4.2 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

@@ -23,6 +23,28 @@ export function maskEmail(/** @type {string | undefined} */ email) {
   return `${name.slice(0, 1)}•••@${domain}`;
 }
 
+/** @param {{cooldown:number,sending:boolean,onResend:()=>void}} props */
+function OtpResendRow({ cooldown, sending, onResend }) {
+  const { t } = useTranslation();
+  return (
+    <div className="teamOtpResendRow">
+      <span>{t("profile.team.otp.noCode")}</span>
+      <button
+        type="button"
+        className="teamOtpResend"
+        onClick={onResend}
+        disabled={sending || cooldown > 0}
+      >
+        {sending
+          ? t("profile.team.otp.sending")
+          : cooldown > 0
+            ? t("profile.team.otp.resendIn", { seconds: cooldown })
+            : t("profile.team.otp.resend")}
+      </button>
+    </div>
+  );
+}
+
 /**
  * Confirms adding a team member with the 6-digit code emailed to the store
  * owner (requestTeamMemberOtp). The code expires after 10 minutes.
@@ -190,21 +212,7 @@ export default function TeamMemberOtpDialog({
         </div>
       </form>
 
-      <div className="teamOtpResendRow">
-        <span>{t("profile.team.otp.noCode")}</span>
-        <button
-          type="button"
-          className="teamOtpResend"
-          onClick={resend}
-          disabled={sending || cooldown > 0}
-        >
-          {sending
-            ? t("profile.team.otp.sending")
-            : cooldown > 0
-              ? t("profile.team.otp.resendIn", { seconds: cooldown })
-              : t("profile.team.otp.resend")}
-        </button>
-      </div>
+      <OtpResendRow cooldown={cooldown} sending={sending} onResend={resend} />
     </SharedDialog>
   );
 }

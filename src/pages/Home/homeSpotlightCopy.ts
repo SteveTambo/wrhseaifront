@@ -23,4 +23,10 @@ export const SPOTLIGHT_KEYS = {
     description: "home.foodDescription",
     browseLabel: "home.foodBrowse",
   },
+  sneakers: {
+    title: "home.sneakersTitle",
+    eyebrow: "home.sneakersEyebrow",
+    description: "home.sneakersDescription",
+    browseLabel: "home.sneakersBrowse",
+  },
 } as const;

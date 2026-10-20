@@ -56,6 +56,22 @@
   --color-status-bad-soft: rgb(179 38 30 / 9%);
   --color-status-unknown: #6b6b6b;
   --color-status-unknown-soft: rgb(107 107 107 / 10%);
+  --color-status-ok-deep: #14532d;
+  --color-status-ok-glow: #4ade80;
+  --color-status-warn-deep: #78350f;
+  --color-status-warn-glow: #fbbf24;
+  --color-status-bad-deep: #7f1d1d;
+  --color-status-bad-glow: #f87171;
+  --color-status-unknown-deep: #1f2937;
+  --color-status-unknown-glow: #94a3b8;
+  --color-status-on: #fff;
+  --color-status-on-body: rgb(255 255 255 / 82%);
+  --color-status-on-line: rgb(255 255 255 / 28%);
+  --color-status-on-fill: rgb(255 255 255 / 12%);
+  --color-status-on-edge: rgb(255 255 255 / 14%);
+  --color-status-on-button: rgb(255 255 255 / 10%);
+  --color-status-on-line-strong: rgb(255 255 255 / 55%);
+  --color-status-card-shadow: rgb(0 0 0 / 5%);
 
   // Translucent overlays for use over solid or image backgrounds.
   --color-chip-overlay: rgba(255, 255, 255, 0.12);

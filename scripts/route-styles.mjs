@@ -23,6 +23,7 @@ export const PAGE_MODULES = [
   [/^\/what-is-wrhse$/, "src/pages/WhatIsWrhse/WhatIsWrhse"],
   [/^\/what-is-ivana$/, "src/pages/WhatIsIvana/WhatIsIvana"],
   [/^\/agentic-ai-integration$/, "src/pages/WhatIsAgenticAi/WhatIsAgenticAi"],
+  [/^\/status$/, "src/pages/Status/Status"],
   [/^\/contact$/, "src/pages/Contact/Contact"],
   [/^\/terms$/, "src/pages/Legal/Terms"],
   [/^\/privacy$/, "src/pages/Legal/Privacy"],

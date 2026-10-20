@@ -764,17 +764,20 @@
 // phone layout and 1180px the two no longer fit beside the centred
 // wordmark, so Contact moves into the dropdown instead.
 .navbar .navInfoContact,
+.navbar .navInfoStatus,
 .navbar .navInfoLabelShort {
   display: none;
 }
 
 @media (min-width: 769px) and (max-width: 1180px) {
   .navbar {
-    .wrapper .navContactItem {
+    .wrapper .navContactItem,
+    .wrapper .navStatusItem {
       display: none;
     }
 
-    .navInfoContact {
+    .navInfoContact,
+    .navInfoStatus {
       display: block;
     }
   }

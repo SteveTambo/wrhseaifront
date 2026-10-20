@@ -27,6 +27,14 @@ describe("getRouteMeta", () => {
     }
   });
 
+  it("keeps the status page out of search engines", () => {
+    expect(getRouteMeta("/status")).toMatchObject({
+      title: "Status · WRHSE",
+      noindex: true,
+      robots: "noindex, nofollow",
+    });
+  });
+
   it("keeps private stores out of search engines", () => {
     const meta = getRouteMeta("/store/private/abc123");
     expect(meta.title).toBe("Private Store · WRHSE");

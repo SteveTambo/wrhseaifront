@@ -65,4 +65,22 @@ describe("useDocumentMeta", () => {
     );
     expect(tag("link[rel='canonical']", "href")).toBe("https://www.wrhse.top/");
   });
+
+  it("adds a noindex robots tag while mounted and removes it afterwards", () => {
+    const { unmount } = render(<Page title="Status" noindex />);
+    expect(tag("meta[name='robots']", "content")).toBe("noindex, nofollow");
+    unmount();
+    expect(document.head.querySelector("meta[name='robots']")).toBeNull();
+  });
+
+  it("restores an existing robots tag", () => {
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      '<meta name="robots" content="index,follow">',
+    );
+    const { unmount } = render(<Page title="Status" noindex />);
+    expect(tag("meta[name='robots']", "content")).toBe("noindex, nofollow");
+    unmount();
+    expect(tag("meta[name='robots']", "content")).toBe("index,follow");
+  });
 });

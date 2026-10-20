@@ -2194,5 +2194,95 @@
     "order_other": "Pedidos {{count}}",
     "ticket_one": "Bilhete {{count}}",
     "ticket_other": "Ingressos {{count}}"
+  },
+  "status": {
+    "meta": {
+      "title": "Status do sistema",
+      "description": "Status em tempo real da WRHSE e do serviço de pagamentos IVANA."
+    },
+    "eyebrow": "Status do sistema",
+    "title": "Está tudo funcionando?",
+    "lead": "Problemas que podem atrasar ou bloquear pagamentos aparecem aqui assim que os nossos serviços os informam.",
+    "retry": "Tentar novamente",
+    "banner": {
+      "loading": {
+        "title": "Verificando os nossos serviços…"
+      },
+      "operational": {
+        "title": "Todos os sistemas operando normalmente"
+      },
+      "degraded": {
+        "title": "Alguns serviços estão com desempenho reduzido"
+      },
+      "outage": {
+        "title": "Grande interrupção"
+      },
+      "unknown": {
+        "title": "Não é possível verificar agora",
+        "note": "Não conseguimos verificar agora. Isso pode significar que a nossa API está inacessível e, nesse caso, o checkout também pode não funcionar."
+      },
+      "ivanaUnknown": {
+        "title": "A WRHSE está funcionando, mas não conseguimos verificar os pagamentos",
+        "note": "Não conseguimos acessar o status dos pagamentos agora. Isso não significa que os pagamentos estejam fora do ar."
+      }
+    },
+    "flow": {
+      "heading": "Como um pagamento percorre o caminho",
+      "label": "Comprador, WRHSE, IVANA, liquidação",
+      "buyer": "Comprador",
+      "wrhse": "WRHSE",
+      "ivana": "IVANA",
+      "settlement": "Liquidação"
+    },
+    "state": {
+      "operational": "Operacional",
+      "degraded": "Reduzido",
+      "outage": "Fora do ar",
+      "unknown": "Desconhecido",
+      "loading": "Verificando"
+    },
+    "incidentsHeading": "Problemas informados",
+    "services": {
+      "wrhse": {
+        "name": "WRHSE",
+        "role": "Marketplace e checkout"
+      },
+      "ivana": {
+        "name": "IVANA",
+        "role": "Motor de pagamentos"
+      }
+    },
+    "noProblems": "Nenhum problema informado",
+    "cannotCheckWrhse": "Não conseguimos verificar agora.",
+    "cannotCheckIvana": "Não conseguimos verificar o serviço de pagamentos agora.",
+    "severity": {
+      "degraded": "Desempenho reduzido",
+      "outage": "Fora do ar"
+    },
+    "since": "Desde {{time}}",
+    "count_one": "Informado {{count}} vez",
+    "count_other": "Informado {{count}} vezes",
+    "recovered": "Recuperado",
+    "updated": "Última verificação {{time}}",
+    "incidents": {
+      "wrhse": {
+        "DATABASE_UNAVAILABLE": "O banco de dados do marketplace não está respondendo, então pedidos e anúncios podem falhar.",
+        "PAYMENTS_SERVICE_UNREACHABLE": "Não conseguimos acessar o serviço de pagamentos, então o checkout está indisponível.",
+        "PAYMENTS_SERVICE_SLOW": "O serviço de pagamentos está demorando para responder, então o checkout pode atrasar.",
+        "SETTLEMENT_NOT_APPLYING": "Alguns pedidos pagos ainda não foram confirmados. Vamos tentar de novo.",
+        "CHECKOUT_HOLDS_STALLED": "A limpeza de checkouts não finalizados está atrasada, então alguns assentos ou itens podem ficar reservados por mais tempo.",
+        "EMAIL_DELIVERY_FAILING": "Os e-mails (recibos e códigos de acesso) podem chegar com atraso.",
+        "SERVICE_RESTARTED": "A API foi reiniciada após um erro inesperado e está se recuperando."
+      },
+      "ivana": {
+        "DATABASE_UNAVAILABLE": "Não é possível registrar pagamentos agora porque o banco de dados não está respondendo.",
+        "SOLANA_NETWORK_SLOW": "A rede Solana está respondendo devagar, então os pagamentos podem demorar mais para ser confirmados.",
+        "SOLANA_NETWORK_UNAVAILABLE": "Não conseguimos acessar a rede Solana, então novos pagamentos não podem ser confirmados.",
+        "EVM_GATEWAY_UNAVAILABLE": "Os pagamentos na Base e na Polygon estão temporariamente indisponíveis.",
+        "SETTLEMENT_DELAYED": "Alguns pagamentos concluídos estão demorando mais que o normal para ser liquidados.",
+        "RECONCILIATION_STALLED": "As verificações de pagamento em segundo plano estão atrasadas.",
+        "SERVICE_RESTARTED": "O serviço de pagamentos foi reiniciado após um erro inesperado e está se recuperando."
+      }
+    }
   }
 }

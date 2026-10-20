@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { z } from "zod";
+import { z } from "zod/mini";
 import "./Area.scss";
 import CategoryCarousel from "../../components/CategoryCarousel/CategoryCarousel";
 import AreaHeader from "./AreaHeader";

@@ -214,3 +214,73 @@ remaining entry weight, from a hidden-sourcemap attribution: `zod` 92 KiB,
 `@tanstack/query-core` 35. Barrel imports of `@mui/material` do not affect the
 production bundle (Rollup tree-shakes them), so the path-import item in Phase 1
 is dropped; `zod/mini` is the one large remaining entry candidate.
+
+### Zod Mini migration (2026-10-20)
+
+All 11 client schema modules now import `zod/mini`. Runtime validation keeps
+the prior object passthrough, coercion, nullable, trimming, URL, date-time,
+integer, range and transform behavior using Mini's functional checks. The
+production entry is 497.7 KiB raw / 170.1 KiB gzipped, down from 561.3 / 187.6
+KiB (-63.5 KiB raw, -17.5 KiB gzip, or 11.3% / 9.3%). The initial 92 KiB
+attribution was the Zod module tree, not the realized entry reduction. The
+conversion typechecks and the six focused marketplace, store, product-review
+and payment suites pass (29 tests).
+
+### Local CI and Lighthouse refresh (2026-10-20)
+
+The local CI gates pass: lint, whole-repo Prettier, Stylelint, translation
+validation, typecheck, suppression/file-size/complexity baselines, both builds,
+security headers, bundle size, unit coverage, E2E, Lighthouse and dependency
+audit. E2E now includes screenshot baselines for home, cart, wallet picker and
+the desktop store editor. The deploy-only catalog-generation check was not part
+of GitHub Actions and reports that sitemap/prerender were not run in this
+frontend-only CI pass.
+
+The 28-route Lighthouse run used the deterministic local API and simulated
+throttling. Observed LCP was 0.2–1.5 s while modeled LCP was above 4 s on many
+routes, so these are lab comparisons, not production-user timings. Current
+desktop measurements: home performance 54, LCP 5.17 s, TBT 222 ms; product 54,
+LCP 4.48 s, TBT 226 ms; What-is-IVANA 58, LCP 3.70 s, TBT 189 ms; store 58,
+LCP 4.77 s, TBT 150 ms. Home remains just below its 55 target; product remains
+slightly above the 200 ms TBT target.
+
+The bootup-time report names `vendor-react` (React, React DOM and React Router)
+and the shared entry as the largest script evaluation sources. The entry took
+154–198 ms of scripting on product and What-is-IVANA; `vendor-react` took
+397–480 ms on those routes. The What-is-IVANA document accounted for 1.9 s of
+total bootup attribution but only 8 ms of scripting, so it is not a JavaScript
+long task. This rules out the old 330–540 ms TBT values in this run; product is
+near the threshold, not in the prior range.
+
+Three desktop repeats found privacy TBT 266–373 ms and store TBT 318–510 ms.
+Neither repeated the prior 1.6–2.8 s spike; treat that spike as lab noise. Store
+simulated LCP ranged 4.82–5.45 s and privacy 4.27–4.48 s. Keep both budgets as
+warnings while simulated and observed LCP remain far apart. Do not change the
+store data waterfall without a profile that separates request wait from render
+work.
+
+The store request trace shows product, store and category requests starting
+together at about 347–352 ms after navigation; they are not a serial
+store-then-categories waterfall in this fixture. The LCP product image starts
+at 374 ms, after the catalog response and render, and Lighthouse marks it as
+not discoverable in the initial document despite its eager/high-priority image
+attributes. Its LCP breakdown attributes 370 ms to resource-load delay and 60 ms
+to render delay. Product has the same 372 ms resource-load delay and is also not
+discoverable in the initial HTML. SSR seeding could enable earlier discovery,
+but these traces show a few hundred milliseconds of delay under the fixture;
+that is insufficient evidence to add the hydration and payment risk during the
+freeze. Home's LCP candidate in the desktop trace is the first featured-shelf
+description at y=860, not the slider image; the first shelf remains within the
+940 px test viewport.
+
+### Final targeted rerun (2026-10-20)
+
+Below-fold home shelves, area tiles and contact now mount through an idle-loaded
+chunk. A public store's first catalog response is schema-validated and seeds the
+first-page query while the browser prefetch is fresh. The user-facing store and
+product queries continue to revalidate normally. Targeted Lighthouse checks
+after these changes still miss the goals: home desktop score 40 and modeled LCP
+5.59 s (mobile 82, 3.65 s); product desktop modeled LCP 4.68 s (mobile 4.53 s);
+store desktop 4.71 s (mobile 7.82 s). Observed LCP was 0.31–1.06 s except store
+mobile at 4.76 s, showing substantial lab variance. These are one-run checks,
+not a stable three-run median; home score and store/product LCP remain open.

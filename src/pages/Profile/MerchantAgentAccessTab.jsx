@@ -18,6 +18,7 @@ import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import useMerchantAgentAccess, {
   isFreeAgentScope,
   scopeOptions,
@@ -363,6 +364,17 @@ export default function MerchantAgentAccessTab() {
         <AgentKeyList access={access} />
         <McpConnectionPanel access={access} />
       </section>
+      <ConfirmDialog
+        open={Boolean(access.confirmation)}
+        title={t("agentAccess.confirmTitle")}
+        message={access.confirmation?.message}
+        confirmLabel={access.confirmation?.label}
+        cancelLabel={t("agentAccess.cancel")}
+        confirmColor="error"
+        busy={Boolean(access.actionKey)}
+        onConfirm={access.runConfirmedAction}
+        onClose={access.cancelConfirmation}
+      />
     </main>
   );
 }

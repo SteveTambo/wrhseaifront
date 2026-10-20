@@ -2,7 +2,7 @@
   display: flex;
   min-height: calc(100vh - 60px); // 60px matches .navbar's fixed height
   min-height: calc(100dvh - 60px);
-  background: #fafafa;
+  background: var(--color-surface-neutral);
   animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   .loginBrandPanel {
@@ -23,8 +23,8 @@
       inset: 0;
       background-image: repeating-linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.035) 0px,
-        rgba(255, 255, 255, 0.035) 1px,
+        var(--color-custom-e7d1bbbea9) 0px,
+        var(--color-custom-e7d1bbbea9) 1px,
         transparent 1px,
         transparent 28px
       );
@@ -41,7 +41,7 @@
     .loginBrandTagline {
       font-size: 17px;
       line-height: 1.6;
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--color-profile-tone-26);
       max-width: 360px;
     }
 
@@ -51,7 +51,7 @@
       font-size: 13px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.45);
+      color: var(--color-custom-63b7ea2534);
     }
   }
 

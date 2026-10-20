@@ -5,6 +5,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import WalletButton from "./WalletButton";
 import AccountMenu from "./AccountMenu";
+import LanguageSelector from "./LanguageSelector";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { CartItem } from "../../redux/cartReducer";
 
@@ -65,6 +66,7 @@ export default function NavbarActionControls({
   const { t } = useTranslation();
   return (
     <div className="right">
+      <LanguageSelector />
       <div className="icons">
         <WalletButton
           onClick={handleWalletButtonClick}

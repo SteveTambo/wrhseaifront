@@ -141,11 +141,9 @@ describe("StorePublicationPaymentDialog", () => {
 
     await user.click(screen.getByRole("button", { name: "Pay with USDC" }));
 
-    expect(
-      await screen.findByText(
-        /payment is confirmed.*not be asked to pay again.*sig-123/,
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /Your payment is confirmed.*you will not be asked to pay again.*sig-123/i,
+    );
     expect(screen.queryByText(/Please try again/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Pay with USDC" }),

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { http as client } from "./httpClient";
 import { alreadyPaidIntentId } from "./feeIntent";
 
@@ -6,54 +6,48 @@ import { alreadyPaidIntentId } from "./feeIntent";
 // and the public carousel the homepage slider reads. The rules live in
 // wrhseapi's lib/advertising.ts; the form shows what config returns.
 
-const photoSchema = z
-  .object({
-    id: z.string(),
-    position: z.number(),
-    url: z.string(),
-    width: z.number(),
-    height: z.number(),
-    status: z.enum(["PENDING", "ACCEPTED", "REJECTED"]),
-    reviewNote: z.string().nullable().optional(),
-    placement: z
-      .object({
+const photoSchema = z.looseObject({
+  id: z.string(),
+  position: z.number(),
+  url: z.string(),
+  width: z.number(),
+  height: z.number(),
+  status: z.enum(["PENDING", "ACCEPTED", "REJECTED"]),
+  reviewNote: z.optional(z.nullable(z.string())),
+  placement: z.optional(
+    z.nullable(
+      z.looseObject({
         slot: z.number(),
         month: z.string(),
         startsAt: z.string(),
         endsAt: z.string(),
-        displayStatus: z.enum(["SCHEDULED", "LIVE", "ENDED"]).nullable(),
-        // When it left the homepage (replaced by a newer photo, or taken
-        // down); null while it is scheduled or live.
-        endedAt: z.string().nullable().optional(),
-      })
-      .loose()
-      .nullable()
-      .optional(),
-  })
-  .loose();
+        displayStatus: z.nullable(z.enum(["SCHEDULED", "LIVE", "ENDED"])),
+        endedAt: z.optional(z.nullable(z.string())),
+      }),
+    ),
+  ),
+});
 
-export const submissionSchema = z
-  .object({
-    id: z.string(),
-    month: z.string(),
-    status: z.enum(["DRAFT", "SUBMITTED", "ACCEPTED", "REJECTED"]),
-    createdAt: z.string(),
-    submittedAt: z.string().nullable().optional(),
-    reviewedAt: z.string().nullable().optional(),
-    reviewNote: z.string().nullable().optional(),
-    payment: z
-      .object({
+export const submissionSchema = z.looseObject({
+  id: z.string(),
+  month: z.string(),
+  status: z.enum(["DRAFT", "SUBMITTED", "ACCEPTED", "REJECTED"]),
+  createdAt: z.string(),
+  submittedAt: z.optional(z.nullable(z.string())),
+  reviewedAt: z.optional(z.nullable(z.string())),
+  reviewNote: z.optional(z.nullable(z.string())),
+  payment: z.optional(
+    z.nullable(
+      z.looseObject({
         intentId: z.string(),
-        txSignature: z.string().nullable().optional(),
+        txSignature: z.optional(z.nullable(z.string())),
         amountUsdc: z.number(),
         paidAt: z.string(),
-      })
-      .loose()
-      .nullable()
-      .optional(),
-    photos: z.array(photoSchema),
-  })
-  .loose();
+      }),
+    ),
+  ),
+  photos: z.array(photoSchema),
+});
 
 const configSchema = z.object({
   feeUsdc: z.number(),
@@ -79,7 +73,7 @@ const slidesSchema = z.object({
     z.object({
       slot: z.number(),
       url: z.string(),
-      alt: z.string().optional(),
+      alt: z.optional(z.string()),
     }),
   ),
 });
@@ -136,8 +130,9 @@ export async function createAdvertisingFeeIntent(
       },
     );
     return z
-      .object({ intentId: z.string().trim().min(1) })
-      .loose()
+      .looseObject({
+        intentId: z.string().check(z.trim()).check(z.minLength(1)),
+      })
       .parse(data);
   } catch (error) {
     const paid = alreadyPaidIntentId(error);

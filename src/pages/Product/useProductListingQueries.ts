@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import useAfterHydration from "../../hooks/useAfterHydration";
 import {
   fetchAreas,
   fetchPrivateStore,
@@ -34,22 +36,45 @@ export function useProductListingQueries(
     retry: false,
   });
   const store = storeQuery.data as Store | null | undefined;
-  const productParams =
-    shareToken && store?.tenantSlug
-      ? { tenantSlug: store.tenantSlug, shareToken }
-      : {};
+  const storeTenantSlug = store?.tenantSlug;
+  const productParams = useMemo(
+    () =>
+      shareToken && storeTenantSlug
+        ? { tenantSlug: storeTenantSlug, shareToken }
+        : {},
+    [shareToken, storeTenantSlug],
+  );
+  const productKey = useMemo(
+    () => ["product", id, productParams],
+    [id, productParams],
+  );
   const earlyProduct =
     !shareToken && typeof window !== "undefined"
       ? window.__WRHSE_EARLY_PRODUCT__
       : undefined;
-  const initialProduct =
+  const earlyData =
     earlyProduct &&
     earlyProduct.id === id &&
     Date.now() - earlyProduct.at < 30_000
       ? earlyProduct.data
       : undefined;
+  // The request in public/early-catalog.js can answer before this route
+  // hydrates, but the server rendered the skeleton. Hydrating straight into
+  // the product would not match it, so the first render stays on the skeleton
+  // (and the query waits) and the early answer goes into the cache right
+  // after, still with no request for it.
+  const afterHydration = useAfterHydration();
+  const awaitingEarly = Boolean(earlyData) && !afterHydration;
+  const initialProduct = afterHydration ? earlyData : undefined;
+  const queryClient = useQueryClient();
+  const earlyAt = earlyProduct?.at;
+  useEffect(() => {
+    if (!afterHydration || !earlyData || earlyAt === undefined) return;
+    if (queryClient.getQueryData(productKey) !== undefined) return;
+    queryClient.setQueryData(productKey, earlyData, { updatedAt: earlyAt });
+  }, [afterHydration, earlyData, earlyAt, productKey, queryClient]);
   const productQuery = useQuery({
-    queryKey: ["product", id, productParams],
+    queryKey: productKey,
     queryFn: async (): Promise<ProductViewData> => {
       try {
         return (await fetchProduct(id!, productParams)) as ProductViewData;
@@ -70,11 +95,12 @@ export function useProductListingQueries(
         return privateProduct as ProductViewData;
       }
     },
-    enabled: Boolean(id && (!shareToken || store?.tenantSlug)),
+    enabled:
+      Boolean(id && (!shareToken || store?.tenantSlug)) && !awaitingEarly,
     retry: false,
     initialData: initialProduct,
-    initialDataUpdatedAt: initialProduct ? earlyProduct?.at : undefined,
-    staleTime: initialProduct ? 5_000 : 0,
+    initialDataUpdatedAt: initialProduct ? earlyAt : undefined,
+    staleTime: earlyData ? 5_000 : 0,
   });
   const data = productQuery.data;
   const privateStoreUnavailable =

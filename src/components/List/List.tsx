@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "../../i18n";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import useAfterHydration from "../../hooks/useAfterHydration";
 import "./List.scss";
 import Card from "../Card/Card";
 import CardSkeleton from "../Card/CardSkeleton";
@@ -74,8 +75,31 @@ const List = ({
       return undefined;
     }
   }, [earlyProducts, earlyProductsData]);
+  // The server rendered skeletons, so the first browser render may not use a
+  // prefetch that arrived before hydration; it is put in the cache right
+  // after instead (see useProductListingQueries).
+  const afterHydration = useAfterHydration();
+  const awaitingEarly = Boolean(initialPage) && !afterHydration;
+  const queryClient = useQueryClient();
+  const productsKey = ["products", "infinite", productParams];
+  const earlyAt = earlyProducts?.at;
+  // The key is rebuilt every render; the effect reads the latest one and
+  // re-runs on its serialized form.
+  const productsKeyRef = useRef(productsKey);
+  productsKeyRef.current = productsKey;
+  const productsKeyHash = JSON.stringify(productsKey);
+  useEffect(() => {
+    if (!afterHydration || !initialPage || earlyAt === undefined) return;
+    if (queryClient.getQueryData(productsKeyRef.current) !== undefined) return;
+    queryClient.setQueryData(
+      productsKeyRef.current,
+      { pages: [initialPage], pageParams: [null] },
+      { updatedAt: earlyAt },
+    );
+  }, [afterHydration, initialPage, earlyAt, productsKeyHash, queryClient]);
   const productsQuery = useInfiniteQuery({
-    queryKey: ["products", "infinite", productParams],
+    queryKey: productsKey,
+    enabled: !awaitingEarly,
     queryFn: ({ pageParam }) =>
       fetchProducts({
         ...productParams,
@@ -83,9 +107,10 @@ const List = ({
         ...(pageParam && { cursor: pageParam }),
       }),
     initialPageParam: null as string | number | null,
-    initialData: initialPage
-      ? { pages: [initialPage], pageParams: [null] }
-      : undefined,
+    initialData:
+      afterHydration && initialPage
+        ? { pages: [initialPage], pageParams: [null] }
+        : undefined,
     initialDataUpdatedAt: initialPage ? earlyProducts?.at : undefined,
     staleTime: initialPage ? 5_000 : undefined,
     getNextPageParam: (lastPage) =>

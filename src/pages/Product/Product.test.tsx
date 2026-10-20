@@ -57,6 +57,8 @@ vi.mock("../../components/ProductReviews/ProductReviews", () => ({
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal()),
   useQuery: (...args: unknown[]) => mocks.useQuery(...args),
+  // useQuery is stubbed, so there is no provider; no early product here.
+  useQueryClient: () => ({ getQueryData: vi.fn(), setQueryData: vi.fn() }),
 }));
 vi.mock("react-redux", () => ({
   useDispatch: (...args: unknown[]) => mocks.useDispatch(...args),
@@ -219,12 +221,7 @@ beforeEach(() => {
         isError: false,
       };
     }
-    return {
-      data: null,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-    };
+    return { data: null, isPending: false, isFetching: false, isError: false };
   });
 
   productResult = { ...PRODUCT };

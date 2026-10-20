@@ -43,6 +43,15 @@ const Verify = ({ variant = "ticket" }) => {
           note: t("verify.ticket.note"),
         };
   const eventDate = new URLSearchParams(location.search).get("date");
+  // The server renders this page with the request's query string, in its own
+  // locale and time zone. Hydrate with a fixed format, then show the visitor's.
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  const eventDateLabel = eventDate
+    ? mounted
+      ? new Date(eventDate).toLocaleDateString()
+      : new Date(eventDate).toLocaleDateString("en-US", { timeZone: "UTC" })
+    : null;
 
   return (
     <div className="verifyPage">
@@ -59,11 +68,9 @@ const Verify = ({ variant = "ticket" }) => {
           <span className="verifyCodeLabel">{copy.codeLabel}</span>
           <code className="verifyCode">{code}</code>
 
-          {variant === "ticket" && eventDate && (
+          {variant === "ticket" && eventDateLabel && (
             <p className="verifyEventDate">
-              {t("verify.eventDate", {
-                date: new Date(eventDate).toLocaleDateString(),
-              })}
+              {t("verify.eventDate", { date: eventDateLabel })}
             </p>
           )}
 

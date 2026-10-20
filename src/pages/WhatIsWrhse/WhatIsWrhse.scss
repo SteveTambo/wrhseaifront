@@ -33,6 +33,17 @@
   }
 }
 
+@keyframes wiwRevealIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes wiwChatIn {
   to {
     opacity: 1;
@@ -45,10 +56,12 @@
 // The reveal must still resolve to visible, or the page stays blank.
 @media (prefers-reduced-motion: reduce) {
   .whatIsWrhse {
-    .wiwReveal {
+    .wiwReveal,
+    .wiwHero .wiwReveal {
       opacity: 1;
       transform: none;
       transition: none;
+      animation: none;
     }
 
     .wiwChat .wiwChatStep {

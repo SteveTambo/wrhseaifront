@@ -59,6 +59,14 @@ export function getProductListingFlags({
         (String(form.areaId) === String(fashionArea.id) ||
           (storeAreas.length === 1 && !isCinemaListing)))),
   );
+  const sneakersArea = storeAreas.find((area) => area.slug === "sneakers");
+  const isSneakerListing = Boolean(
+    sneakersArea &&
+    (selectedCategoryAreas.includes(String(sneakersArea.id)) ||
+      (!form.categoryIds.length &&
+        (String(form.areaId) === String(sneakersArea.id) ||
+          (storeAreas.length === 1 && !isCinemaListing)))),
+  );
 
   return {
     isEventListing,
@@ -66,6 +74,7 @@ export function getProductListingFlags({
     hasCinemaCategory,
     hasNonCinemaCategory,
     isFashionListing,
+    isSneakerListing,
   };
 }
 
@@ -73,6 +82,7 @@ interface MissingFieldsOptions {
   form: ProductDraft;
   isEditMode: boolean;
   isCinemaListing: boolean;
+  isSneakerListing?: boolean;
   isEventListing: boolean | null;
   storeAreas: NonNullable<StoreProfile["areas"]>;
 }
@@ -81,6 +91,7 @@ export function findMissingProductFields({
   form,
   isEditMode,
   isCinemaListing,
+  isSneakerListing = false,
   isEventListing,
   storeAreas,
 }: MissingFieldsOptions): Array<[string, string]> {
@@ -90,6 +101,9 @@ export function findMissingProductFields({
   if (blank(form.price)) missing.push(["Price", "price"]);
   if (!isCinemaListing && blank(form.quantity))
     missing.push(["Quantity in stock", "quantity"]);
+  if (isSneakerListing && form.sizes.length === 0) {
+    missing.push(["Available shoe sizes", "sizes"]);
+  }
   if (!isEditMode && isEventListing && blank(form.eventDate)) {
     missing.push(["Event end date", "eventDate"]);
   }

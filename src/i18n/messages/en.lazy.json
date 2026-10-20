@@ -1227,7 +1227,9 @@
     },
     "productSizesField": {
       "availableSizes": "Available sizes",
-      "chooseTheSizesAvailableFor": "Choose the sizes available for this product."
+      "chooseTheSizesAvailableFor": "Choose the sizes available for this product.",
+      "availableShoeSizes": "Available shoe sizes (EU)",
+      "chooseAvailableShoeSizes": "Choose every EU shoe size available for this product."
     },
     "productsList": {},
     "productsListContent": {

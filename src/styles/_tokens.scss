@@ -47,6 +47,16 @@
   --color-error: #b3261e;
   --color-success: #2e7d32;
 
+  // Status page: one colour per service state (text on white stays >= 4.5:1).
+  --color-status-ok: #2e7d32;
+  --color-status-ok-soft: rgb(46 125 50 / 10%);
+  --color-status-warn: #b45309;
+  --color-status-warn-soft: rgb(180 83 9 / 10%);
+  --color-status-bad: #b3261e;
+  --color-status-bad-soft: rgb(179 38 30 / 9%);
+  --color-status-unknown: #6b6b6b;
+  --color-status-unknown-soft: rgb(107 107 107 / 10%);
+
   // Translucent overlays for use over solid or image backgrounds.
   --color-chip-overlay: rgba(255, 255, 255, 0.12);
 

@@ -40,14 +40,24 @@ function MenuLinks({
         );
       })}
       {includeContact && (
-        <Link
-          to="/contact"
-          className="areasMenuLink navInfoContact"
-          onClick={onNavigate}
-          viewTransition
-        >
-          {t("nav.contact")}
-        </Link>
+        <>
+          <Link
+            to="/contact"
+            className="areasMenuLink navInfoContact"
+            onClick={onNavigate}
+            viewTransition
+          >
+            {t("nav.contact")}
+          </Link>
+          <Link
+            to="/status"
+            className="areasMenuLink navInfoStatus"
+            onClick={onNavigate}
+            viewTransition
+          >
+            {t("nav.status")}
+          </Link>
+        </>
       )}
     </>
   );
@@ -190,6 +200,11 @@ export default function DesktopNavLinks({
       <div className="item navContactItem">
         <Link className="link" to="/contact" viewTransition>
           {t("nav.contact")}
+        </Link>
+      </div>
+      <div className="item navStatusItem">
+        <Link className="link" to="/status" viewTransition>
+          {t("nav.status")}
         </Link>
       </div>
     </div>

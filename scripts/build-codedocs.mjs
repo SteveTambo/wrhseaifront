@@ -62,6 +62,12 @@ const GROUPS = [
     ],
   },
   {
+    title: "Team structure",
+    sections: [
+      ["Work separation: team split", "client", "docs/WORK-SEPARATION.md"],
+    ],
+  },
+  {
     title: "Security",
     sections: [
       ["WRHSE API: security hardening", "api", "SECURITY-HARDENING.md"],

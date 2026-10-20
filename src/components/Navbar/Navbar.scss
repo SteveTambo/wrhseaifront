@@ -668,6 +668,9 @@
     display: flex;
     flex-direction: column;
     min-width: 190px;
+    // Ten areas and growing: scroll on short screens rather than run off them.
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
     z-index: 10;
     animation: navAccountMenuIn var(--motion-duration-fast)
       var(--motion-ease-out);

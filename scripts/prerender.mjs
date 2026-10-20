@@ -425,13 +425,16 @@ async function main() {
       () => `<div id="root">${appHtml}</div>`,
     );
 
-    // Goes in <head> (see src/lib/emotionCache.js).
+    // The page's own CSS, render-blocking, so the markup never paints bare.
+    pageHtml = injectHeadTags(pageHtml, routeHeadTags(routeHead, route.path));
+
+    // Goes in <head> (see src/lib/emotionCache.js), AFTER the route CSS: when
+    // the client creates its Emotion cache it moves these tags to the end of
+    // <head>, so this is the order the cascade ends up in anyway. Emitting
+    // them first would restyle any equal-specificity rule at hydration.
     if (appCss) {
       pageHtml = pageHtml.replace("</head>", () => `${appCss}</head>`);
     }
-
-    // The page's own CSS, render-blocking, so the markup never paints bare.
-    pageHtml = injectHeadTags(pageHtml, routeHeadTags(routeHead, route.path));
 
     pageHtml = injectMeta(pageHtml, {
       title: route.title,

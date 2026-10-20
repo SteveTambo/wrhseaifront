@@ -15,7 +15,7 @@ const routeHead = [
 ];
 
 describe("renderSsrDocument route styles", () => {
-  it("links the page's stylesheet from the head, after the rendered CSS", async () => {
+  it("links the page's stylesheet from the head, before the rendered CSS", async () => {
     const { html } = await renderSsrDocument({
       url: "https://www.wrhse.top/product/42",
       template,
@@ -25,7 +25,9 @@ describe("renderSsrDocument route styles", () => {
     expect(html).toContain("<main>page</main>");
     const head = (html ?? "").slice(0, (html ?? "").indexOf("</head>"));
     expect(head).toContain('href="/assets/Product-x.css"');
-    expect(head.indexOf("<style>")).toBeLessThan(head.indexOf("Product-x.css"));
+    // Emotion's client cache moves the server's <style> tags to the end of
+    // <head>; emitting them last keeps the cascade the same before and after.
+    expect(head.indexOf("Product-x.css")).toBeLessThan(head.indexOf("<style>"));
   });
 
   it("adds nothing for pages the table does not cover, or without a table", async () => {

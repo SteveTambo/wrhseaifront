@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Alert } from "@mui/material";
 import PanelSkeleton from "../../components/PanelSkeleton/PanelSkeleton";
+import { StoreSetupPanelFallback } from "./StoreSetupFallback";
 import { selectCurrentUser } from "../../redux/authSlice";
 import { markOrdersSeen } from "../../lib/orderNotifications";
 import { isScanSupported } from "../../components/TicketScanner/TicketScanner";
@@ -94,7 +95,7 @@ const OrdersList = () => {
   };
 
   if (ordersQuery.isPending && !ordersQuery.data && !error) {
-    return <PanelSkeleton />;
+    return <StoreSetupPanelFallback />;
   }
 
   return (

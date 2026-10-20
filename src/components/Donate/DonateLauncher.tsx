@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ComponentType } from "react";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import { useTranslation } from "../../i18n";
+import "./DonateTrigger.scss";
 
 type DonateProps = {
   store: { id: string | number; name: string };

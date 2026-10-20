@@ -86,7 +86,7 @@
   .profileSkeletonPanel {
     display: grid;
     gap: 16px;
-    max-width: 600px;
+    max-width: 720px;
     padding-top: 8px;
   }
 
@@ -118,8 +118,6 @@
   }
 
   .accountPanel {
-    max-width: 600px;
-
     .MuiTextField-root {
       margin-top: 8px;
       margin-bottom: 8px;
@@ -1294,6 +1292,14 @@
 
     .accountPasswordFields > :first-child {
       grid-column: auto;
+    }
+
+    // Stacked, full-width actions are easier to hit with a thumb and line up
+    // with the fields above them.
+    .accountIdentityActions > .MuiButton-root,
+    .accountPasswordForm > .MuiButton-root {
+      flex: 1 1 100%;
+      width: 100%;
     }
   }
 

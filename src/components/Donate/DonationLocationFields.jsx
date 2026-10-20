@@ -129,6 +129,7 @@ export default function DonationLocationFields({
                 )
               }
               disabled={loading || !customer.province}
+              slotProps={{ paper: { className: "modernAutocompletePaper" } }}
               renderInput={(params) => (
                 <TextField
                   {...params}

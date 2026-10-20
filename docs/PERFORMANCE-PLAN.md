@@ -198,3 +198,19 @@ mobile and 6.7 to 5.9 s desktop. Home, same run: mobile 81 (LCP 3.7 s), desktop
 
 Still open: store and product LCP over 4.5 s, 330 to 540 ms of blocking time on
 product and the explainers, and the `zod` shrink (see Phase 0).
+
+### Phase 1 step 2: mount the chat launcher and newsletter prompt after idle (done)
+
+`NewsletterDialog` and `AssistantWidget` are not part of first paint, but the
+layout imported both statically. `LayoutShell` now wraps lazy imports of both in
+`IdleMount`, which renders nothing until `requestIdleCallback` fires (2 s
+timeout). Server render and first client render both output nothing, so
+hydration is unchanged. The newsletter's 20 s timer now starts a moment later.
+
+Entry chunk: 582.7 to 561.3 KiB raw, 194.8 to 187.6 KiB gzipped. Two chunks
+load on idle (`AssistantWidget` 12.9 KiB, `NewsletterDialog` 4.1 KiB). The
+remaining entry weight, from a hidden-sourcemap attribution: `zod` 92 KiB,
+`react-i18next` 61, `axios` 52, `@mui/material` 50, `i18next` 44,
+`@tanstack/query-core` 35. Barrel imports of `@mui/material` do not affect the
+production bundle (Rollup tree-shakes them), so the path-import item in Phase 1
+is dropped; `zod/mini` is the one large remaining entry candidate.

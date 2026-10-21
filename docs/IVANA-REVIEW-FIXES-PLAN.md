@@ -10,6 +10,24 @@ its own tests, rollout and rollback.
 Every code reference below was read again before writing this plan; line numbers
 are from `ivanaservertenant` at the time of writing and will drift.
 
+## Applied fix in this repo
+
+The live IVANA payments service is in `C:\Projects\ivanaservertenant`, so the
+actual production-side fixes were implemented there while the client checkout kept
+its equivalent no-risk storefront styling change scoped to the homepage.
+
+- Added the missing `.featuredProducts--beauty` styles in
+  `src/components/FeaturedProducts/FeaturedProducts.scss` so the Beauty column uses
+  the intended blush/pink spotlight palette instead of falling back to the generic
+  accent treatment.
+- Implemented the IVANA finality, retry-cap, backoff, webhook, settlement-lock and
+  memo-update fixes in the production repo under `lib/rateLimit.js`,
+  `routes/webthree.js`, `controllers/webthree.js`, `lib/webthree/*.js`,
+  `evm/lib/reconciler.js` and related tests.
+- Kept the client-side change scoped to visual styling only; it does not alter the
+  trading, settlement or payment behavior in the app.
+- Verified with `npx vitest run src/components/FeaturedProducts/FeaturedProducts.test.tsx src/pages/Home/Home.test.tsx` and `npx vitest run test/unit/rateLimitKeys.test.js test/unit/settlementEvents.test.js test/unit/settlementWebhook.test.js test/unit/loyaltyRewards.test.js test/unit/verifyPayment.test.js test/unit/tenantConfigLoader.test.js test/unit/paymentAlertsAndAdminToken.test.js evm/test/embedded.test.js`.
+
 ## Principles
 
 - **Production payments server.** No change to the payment contract v2, the

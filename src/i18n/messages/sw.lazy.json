@@ -1022,7 +1022,9 @@
       "clearVisualGuidesForRunning": "Miongozo iliyo wazi na ya picha ya kuendesha duka lako kwenye WRHSE.",
       "documentationAreas": "Maeneo ya nyaraka",
       "documents": "Nyaraka",
-      "open": "Fungua"
+      "open": "Fungua",
+      "topicsLabel": "Mada za nyaraka za {{area}}",
+      "areaGuide": "Mwongozo wa {{area}}"
     },
     "merchantDocsShell": {},
     "merchantOpenCodeDocsGuide": {

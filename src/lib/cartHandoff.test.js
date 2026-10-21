@@ -78,6 +78,21 @@ describe("encodeCart / decodeCart", () => {
   });
 });
 
+describe("shoe sizes", () => {
+  it.each(["S", "EU 42", "UK 8", "US 8.5", "26.5 cm"])(
+    "keeps the size %s through the handoff",
+    (size) => {
+      const items = decodeCart(encodeCart([{ ...ITEM, size }]));
+      expect(items?.[0].size).toBe(size);
+    },
+  );
+
+  it("drops a size the checkout would not accept", () => {
+    const items = decodeCart(encodeCart([{ ...ITEM, size: "EU 99" }]));
+    expect(items?.[0].size).toBeUndefined();
+  });
+});
+
 describe("withCartParam", () => {
   const PAGE = "https://www.wrhse.top/products/7?ref=home";
 

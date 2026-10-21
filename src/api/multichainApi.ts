@@ -1,5 +1,6 @@
 import { z } from "zod/mini";
 import { http } from "./httpClient";
+import { isCartSize } from "../lib/shoeSizes";
 
 export const chainSchema = z.looseObject({
   chain: z.string(),
@@ -72,7 +73,7 @@ export const evmIntentSchema = z.looseObject({
       title: z.string(),
       quantity: z.number(),
       unitPriceUsdc: z.number(),
-      size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+      size: z.optional(z.string().check(z.refine(isCartSize))),
       eventStage: z.optional(z.nullable(z.string())),
       eventDate: z.optional(z.nullable(z.string())),
       admissionKind: z.optional(z.nullable(z.string())),

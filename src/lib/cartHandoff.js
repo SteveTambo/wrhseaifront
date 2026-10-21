@@ -9,6 +9,7 @@
 // intent is created, so a tampered link can only change what the cart shows.
 
 import { sanitizeSeatIds } from "./cinemaSeats";
+import { isCartSize } from "./shoeSizes";
 import i18n from "../i18n";
 import { replaceCart } from "../redux/cartReducer";
 
@@ -110,10 +111,7 @@ function unpackItem(raw) {
   return {
     id,
     title,
-    ...(typeof item.size === "string" &&
-    ["S", "M", "L", "XL", "XXL"].includes(item.size)
-      ? { size: item.size }
-      : {}),
+    ...(isCartSize(item.size) ? { size: item.size } : {}),
     img: isHttpUrl(item.img) ? item.img : undefined,
     price,
     eventStage: isShortString(item.eventStage, 100) ? item.eventStage : null,

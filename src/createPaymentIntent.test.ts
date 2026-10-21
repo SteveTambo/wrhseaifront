@@ -90,6 +90,21 @@ describe("createPaymentIntent", () => {
     });
   });
 
+  // The API accepts shoe sizes in any display system (the cart keeps what the
+  // buyer picked), so neither the request nor the echoed line items may be
+  // limited to apparel sizes.
+  it.each(["M", "EU 42", "UK 8", "US 8.5", "26.5 cm"])(
+    "accepts the cart size %s on a line item",
+    async (size) => {
+      const lineItems = [{ productId: 1, size, quantity: 1 }];
+      post.mockResolvedValue({ data: ok({ lineItems }) });
+
+      await expect(
+        createPaymentIntent({ ...ORDER, lineItems }),
+      ).resolves.toMatchObject({ lineItems });
+    },
+  );
+
   it("explains itself when VITE_CREATE_INTENT_URL is not configured", async () => {
     vi.stubEnv("VITE_CREATE_INTENT_URL", "");
 

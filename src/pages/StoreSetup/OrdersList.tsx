@@ -76,6 +76,14 @@ const OrdersList = () => {
     actionError ||
     (ordersQuery.error?.message ? ordersQuery.error.message : null);
 
+  // Collecting the last order on the final page leaves that page empty, with
+  // no pager to leave it: step back to the last page that still has orders.
+  useEffect(() => {
+    if (updating || !ordersQuery.data || page <= 1) return;
+    if (ordersQuery.data.orders.length === 0 && totalCount > 0)
+      setPage(Math.max(1, Math.ceil(totalCount / PAGE_SIZE)));
+  }, [updating, ordersQuery.data, page, totalCount]);
+
   useEffect(() => {
     if (ordersQuery.data) markOrdersSeen(currentUser?.id);
   }, [ordersQuery.data, currentUser?.id]);

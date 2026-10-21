@@ -32,7 +32,10 @@ export interface StoreProfileActionContext {
   setSavedAreaSlugs: (value: string[]) => void;
   setError: (value: string | null) => void;
   setSuccess: (value: string | null) => void;
-  updateProfileCache: (store: StoreProfile) => void;
+  updateProfileCache: (
+    store: StoreProfile,
+    options?: { areasOnly?: boolean },
+  ) => void;
   setStore: (store: StoreProfile) => void;
   setShareToken: (token: string | null) => void;
   onSaved?: (store: StoreProfile) => void;

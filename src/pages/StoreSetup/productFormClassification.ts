@@ -49,3 +49,22 @@ export function resolveEventListing({
             storeAreas.some((area) => area.slug === EVENTS_AREA_SLUG)),
       );
 }
+
+const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
+const SHOE_SIZE = /^EU (?:3[5-9]|4[0-8])$/;
+
+/**
+ * The sizes a listing may carry. One array backs both size pickers, so a size
+ * ticked before the merchant switched between Fashion and Sneakers is still in
+ * the form; it must neither satisfy the "pick a shoe size" check nor be sent.
+ */
+export function listingSizes(
+  sizes: string[],
+  kind: { isFashionListing: boolean; isSneakerListing: boolean },
+): string[] {
+  if (kind.isSneakerListing)
+    return sizes.filter((size) => SHOE_SIZE.test(size));
+  if (kind.isFashionListing)
+    return sizes.filter((size) => APPAREL_SIZES.includes(size));
+  return [];
+}

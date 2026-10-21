@@ -35,7 +35,10 @@ interface StoreProfileActionOptions {
   setSavedAreaSlugs: Dispatch<SetStateAction<string[]>>;
   setError: Dispatch<SetStateAction<string | null>>;
   setSuccess: Dispatch<SetStateAction<string | null>>;
-  updateProfileCache: (store: StoreProfile) => void;
+  updateProfileCache: (
+    store: StoreProfile,
+    options?: { areasOnly?: boolean },
+  ) => void;
   setStore: Dispatch<SetStateAction<StoreProfile | null>>;
   setShareToken: Dispatch<SetStateAction<string | null>>;
   onSaved?: (store: StoreProfile) => void;

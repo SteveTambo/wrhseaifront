@@ -1232,7 +1232,7 @@
       "viteCreateIntentUrlIs": "VITE_CREATE_INTENT_URL não está definido. Aponte-o para a rota /api/webtwo/create-payment-intent da sua implantação do apiwrhse."
     },
     "walletProviders": {
-      "walletNotInstalled": "carteira_não_instalada",
+      "walletNotInstalled": "wallet_not_installed",
       "walletConnectFailed": "wallet_connect_failed",
       "walletAccountMismatch": "wallet_account_mismatch"
     },

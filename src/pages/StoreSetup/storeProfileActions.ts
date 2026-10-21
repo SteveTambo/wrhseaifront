@@ -137,7 +137,7 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
             areas: areas.filter((area) => areaSlugs.includes(area.slug)),
           }
         : saved;
-    updateProfileCache(savedWithAreas);
+    updateProfileCache(savedWithAreas, { areasOnly: saveAreas === true });
     setStore(savedWithAreas);
     setShareToken((saved.shareToken as string | undefined) || null);
     setSuccess(
@@ -151,7 +151,10 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
     );
     onSaved?.(savedWithAreas);
     window.dispatchEvent(
-      new CustomEvent(STORE_SAVED_EVENT, { detail: savedWithAreas }),
+      Object.assign(
+        new CustomEvent(STORE_SAVED_EVENT, { detail: savedWithAreas }),
+        { areasOnly: saveAreas === true },
+      ),
     );
   } catch (caught) {
     const error = asApiError(caught);

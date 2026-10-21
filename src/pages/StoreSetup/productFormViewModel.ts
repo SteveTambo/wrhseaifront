@@ -2,7 +2,7 @@ import type { MerchantCategory } from "../../api/storeCatalogSchemas";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import type { CinemaForm } from "../../lib/cinema";
 import type { ProductDraft } from "./useProductDraft";
-import { resolveEventListing } from "./productFormClassification";
+import { listingSizes, resolveEventListing } from "./productFormClassification";
 
 interface ListingContext {
   isEventsStore: boolean | null;
@@ -101,7 +101,11 @@ export function findMissingProductFields({
   if (blank(form.price)) missing.push(["Price", "price"]);
   if (!isCinemaListing && blank(form.quantity))
     missing.push(["Quantity in stock", "quantity"]);
-  if (isSneakerListing && form.sizes.length === 0) {
+  if (
+    isSneakerListing &&
+    listingSizes(form.sizes, { isFashionListing: false, isSneakerListing })
+      .length === 0
+  ) {
     missing.push(["Available shoe sizes", "sizes"]);
   }
   if (!isEditMode && isEventListing && blank(form.eventDate)) {

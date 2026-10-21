@@ -41,6 +41,8 @@ export interface ProductFieldsContext {
   cinemaScreening: ReturnType<typeof screeningPayload> | undefined;
 }
 
+import { listingSizes } from "./productFormClassification";
+
 export function validateProductSubmission(options: ProductValidationContext) {
   const {
     isEditMode,
@@ -160,7 +162,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         img2: images[1] || null,
         categories: form.categoryIds.map(Number),
         subCategories: form.subCategoryIds.map(Number),
-        sizes: isFashionListing || isSneakerListing ? form.sizes : [],
+        sizes: listingSizes(form.sizes, { isFashionListing, isSneakerListing }),
         ...(form.categoryIds.length === 0 &&
         storeAreas.length > 1 &&
         form.areaId !== "" &&
@@ -199,7 +201,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         img2: images[1] || null,
         categories: form.categoryIds.map(Number),
         subCategories: form.subCategoryIds.map(Number),
-        sizes: isFashionListing || isSneakerListing ? form.sizes : [],
+        sizes: listingSizes(form.sizes, { isFashionListing, isSneakerListing }),
         ...(!form.categoryIds.length && form.areaId !== ""
           ? { areaId: Number(form.areaId) }
           : {}),

@@ -50,6 +50,7 @@ const AreaProductCards = ({
       shareToken={undefined}
       key={item.id}
       priority={index < 2}
+      quickAdd
     />
   ));
 

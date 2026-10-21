@@ -309,6 +309,11 @@ The Orders tab lists donations as well as purchases; order lines go through
   that it formed a second group whose marker sat on top of the first. A city
   that resolves to several points, or none, stays in the directory without a
   marker.
+  The dialog has one filter, the country (header, beside the title); there is
+  no area filter, and the city/store count is a badge on the map. Its sky-blue
+  accent is local: `.storeMapDialog` re-points `--color-primary` and
+  `--color-primary-deep` to `--color-sky` and `--color-sky-deep`, so the rest
+  of the site keeps its red.
 - **Search** (`src/components/SearchPanel/SearchPanel.jsx`): `GET
 /products/search`, the fuzzy catalog index the assistant also uses. It
   waits 250 ms after typing stops, cancels the previous request, and hides
@@ -600,6 +605,10 @@ bottom border (the generic list rule used to remove it from the last row).
   fetch a font weight only when a page uses it, so unused Open Sans weights in
   the Google Fonts request cost nothing. (Superseded: Open Sans is now
   self-hosted, see the next bullet.)
+- **08 Underground has lowercase glyphs only.** Any heading set in it needs
+  `text-transform: lowercase` at every width, not just on phones; otherwise
+  the initial capital falls back to the system font (seen on the newsletter
+  title, whose rule had been added only inside the mobile media query).
 - **Open Sans is self-hosted, and image files keep their URLs.** The font is two
   variable woff2 files (latin, plus latin-ext behind `unicode-range`) in
   `public/fonts`, declared with `@font-face` in `index.html`'s inline `<style>`

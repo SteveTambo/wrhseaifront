@@ -189,6 +189,7 @@
     }
   },
   "product": {
+    "backToStore": "Rudi kwenye {{store}}",
     "size": "Ukubwa",
     "chooseSize": "Chagua ukubwa",
     "shoeSizeSystem": "Mfumo wa ukubwa",

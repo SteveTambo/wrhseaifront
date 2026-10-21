@@ -54,7 +54,6 @@ export function StoreMapDirectory(props) {
             {t("storeMap.directoryEyebrow")}
           </span>
           <h3>{t("storeMap.browseByCity")}</h3>
-          <p>{t("storeMap.selectPrompt")}</p>
           <div className="storeMapCityList">
             {cityGroups.map((group) => (
               <button

@@ -66,6 +66,9 @@ const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
           ) : (
             item.isNew && <span>{t("card.newSeason")}</span>
           )}
+          {canQuickAdd(item) && (
+            <QuickAddButton item={item} shareToken={shareToken} />
+          )}
           {item.isPinned === true && (
             <span
               className="pinBadge"
@@ -106,9 +109,6 @@ const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
         <div className="prices">
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
-        {canQuickAdd(item) && (
-          <QuickAddButton item={item} shareToken={shareToken} />
-        )}
       </div>
     </Link>
   );

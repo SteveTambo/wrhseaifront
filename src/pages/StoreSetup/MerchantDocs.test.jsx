@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import MerchantDocs from "./MerchantDocs";
+import { setAppLanguage } from "../../i18n";
 
 vi.mock("../../components/MerchantSidebar/MerchantSidebar", () => ({
   default: () => <nav aria-label="Merchant workspace">Merchant sidebar</nav>,
@@ -42,6 +43,22 @@ function renderDocs(initialEntry = "/account/store/docs") {
 }
 
 describe("MerchantDocs", () => {
+  it("shows the guides in the language chosen after the page loaded", async () => {
+    renderDocs();
+    expect(screen.getAllByText("Products").length).toBeGreaterThan(0);
+
+    await setAppLanguage("sw");
+    try {
+      // The area names come from the guide catalogue, not from this page.
+      await waitFor(() =>
+        expect(screen.getAllByText("Bidhaa").length).toBeGreaterThan(0),
+      );
+      expect(screen.queryAllByText("Products")).toHaveLength(0);
+    } finally {
+      await setAppLanguage("en");
+    }
+  });
+
   it("opens the default Products guide and canonicalizes the URL", async () => {
     renderDocs();
 

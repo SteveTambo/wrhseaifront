@@ -1,11 +1,11 @@
-import { MERCHANT_DOCS_OPERATIONS } from "./MerchantDocsOperationsContent";
+import { merchantDocsOperations } from "./MerchantDocsOperationsContent";
 import {
-  MERCHANT_DOCS_ACCOUNT,
-  MERCHANT_DOCS_AGENTS,
+  merchantDocsAccount,
+  merchantDocsAgents,
 } from "./MerchantDocsAccountContent";
 
-export const MERCHANT_DOCS = [
-  ...MERCHANT_DOCS_OPERATIONS,
-  ...MERCHANT_DOCS_ACCOUNT,
-  MERCHANT_DOCS_AGENTS,
+export const merchantDocs = () => [
+  ...merchantDocsOperations(),
+  ...merchantDocsAccount(),
+  merchantDocsAgents(),
 ];

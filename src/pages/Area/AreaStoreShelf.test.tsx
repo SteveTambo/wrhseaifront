@@ -1,6 +1,6 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AreaStoreShelf from "./AreaStoreShelf";
 
 describe("AreaStoreShelf", () => {
@@ -41,5 +41,24 @@ describe("AreaStoreShelf", () => {
     expect(images[0]).toHaveAttribute("fetchpriority", "high");
     expect(images[1]).toHaveAttribute("loading", "lazy");
     expect(images[1]).toHaveAttribute("fetchpriority", "auto");
+  });
+
+  it("says the request failed, with a retry, instead of claiming there are no stores", () => {
+    const refetch = vi.fn();
+    render(
+      <MemoryRouter>
+        <AreaStoreShelf
+          buyerCountry="KE"
+          storesQuery={{ isPending: false, isError: true, refetch }}
+          stores={[]}
+          storeScrollerRef={null}
+          onScrollStores={() => {}}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText(/no stores here yet/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 });

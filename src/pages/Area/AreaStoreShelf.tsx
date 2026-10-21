@@ -1,3 +1,4 @@
+import ErrorState from "../../components/ErrorState/ErrorState";
 import React from "react";
 import type { Ref } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +11,11 @@ import { useTranslation } from "../../i18n";
 
 interface AreaStoreShelfProps {
   buyerCountry: string | undefined;
-  storesQuery: { isPending: boolean };
+  storesQuery: {
+    isPending: boolean;
+    isError?: boolean;
+    refetch?: () => unknown;
+  };
   stores: Store[];
   storeScrollerRef: Ref<HTMLDivElement>;
   onScrollStores: (direction: number) => void;
@@ -88,6 +93,13 @@ export default function AreaStoreShelf({
             </div>
           </div>
         </SkeletonTheme>
+      ) : stores.length === 0 && storesQuery.isError ? (
+        // A failed request is not an empty area: say so and offer a retry.
+        <ErrorState compact message={t("catalog.pleaseTryAgain")}>
+          <button type="button" onClick={() => storesQuery.refetch?.()}>
+            {t("catalog.tryAgain")}
+          </button>
+        </ErrorState>
       ) : stores.length === 0 ? (
         <p className="areaEmpty">{t("catalog.noStores")}</p>
       ) : (

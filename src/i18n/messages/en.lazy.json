@@ -1022,7 +1022,9 @@
       "clearVisualGuidesForRunning": "Clear, visual guides for running your store on WRHSE.",
       "documentationAreas": "Documentation areas",
       "documents": "Documents",
-      "open": "Open"
+      "open": "Open",
+      "topicsLabel": "{{area}} documentation topics",
+      "areaGuide": "{{area}} guide"
     },
     "merchantDocsShell": {},
     "merchantOpenCodeDocsGuide": {

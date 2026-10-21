@@ -89,6 +89,11 @@
       background: var(--color-success);
     }
     .stageBadge--cinema {
+      // The screening artwork prints "Now showing" along the bottom edge, so
+      // the badge sits top left (cinema cards never carry the add button).
+      top: 8px;
+      bottom: auto;
+      left: 8px;
       background: var(--color-cinema-black);
       color: var(--color-cinema-violet);
       border: 1px solid var(--color-cinema-purple);

@@ -8,6 +8,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Card from "./Card";
 import type { Product } from "../../api/marketplaceApi";
 import { createAppStore } from "../../redux/store";
+import type { CartItem } from "../../redux/cartReducer";
+import { useToasts } from "../../lib/toastStore";
+import { remainingStock } from "../../pages/Product/useProductCartActions";
 
 const api = vi.hoisted(() => ({
   fetchProduct: vi.fn(),
@@ -19,6 +22,14 @@ const LocationProbe = () => (
   <span data-testid="path">{useLocation().pathname}</span>
 );
 
+const ToastProbe = () => (
+  <div data-testid="toasts">
+    {useToasts().map((toast) => (
+      <p key={toast.id}>{toast.message}</p>
+    ))}
+  </div>
+);
+
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={testStore}>
     <QueryClientProvider
@@ -28,6 +39,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
     >
       <MemoryRouter>
         <LocationProbe />
+        <ToastProbe />
         {children}
       </MemoryRouter>
     </QueryClientProvider>
@@ -237,6 +249,38 @@ describe("Card add to cart", () => {
       expect(screen.getByTestId("path")).toHaveTextContent("/product/1"),
     );
     expect(testStore.getState().cart.products).toHaveLength(0);
+  });
+
+  it("repeated taps stop at stock instead of overshooting", async () => {
+    api.fetchProduct.mockResolvedValue({ ...fullProduct, quantity: 2 });
+    renderCard({ tenantSlug: "shop", quantity: 2 });
+    const add = () =>
+      userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    await add();
+    await waitFor(() =>
+      expect(testStore.getState().cart.products[0]?.quantity).toBe(1),
+    );
+    await add();
+    await waitFor(() =>
+      expect(testStore.getState().cart.products[0]?.quantity).toBe(2),
+    );
+    // Stock is 2: a third and fourth tap change nothing and say why.
+    await add();
+    await add();
+    expect(
+      await screen.findAllByText(/already have all 2 available/),
+    ).not.toHaveLength(0);
+    expect(testStore.getState().cart.products).toMatchObject([
+      { id: 1, quantity: 2 },
+    ]);
+  });
+
+  it("counts the same product across sizes towards its stock", () => {
+    const line = (size: string, quantity: number) =>
+      ({ id: 5, size, quantity }) as CartItem;
+    expect(remainingStock([line("S", 2), line("M", 1)], 5, 4)).toBe(1);
+    expect(remainingStock([line("S", 5)], 5, 4)).toBe(0);
+    expect(remainingStock([line("S", 2)], 6, 4)).toBe(4);
   });
 
   it("shows no button unless the grid opts in", () => {

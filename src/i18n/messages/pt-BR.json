@@ -218,6 +218,7 @@
     "areaDetailsLoading": "Os detalhes da área do produto ainda estão carregando. Tente novamente em breve.",
     "pickSeatsFirst": "Escolha seus assentos primeiro.",
     "oneScreeningPerCheckout": "Compre uma exibição por finalização de ingresso. Conclua ou limpe o carrinho atual primeiro.",
+    "allInCart": "Você já tem todas as {{stock}} unidades disponíveis no carrinho.",
     "areasLoadFailed": "Não foi possível carregar os detalhes deste produto.",
     "retrying": "Tentando novamente…",
     "tryAgain": "Tente novamente",

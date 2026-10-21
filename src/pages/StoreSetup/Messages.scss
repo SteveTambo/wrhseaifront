@@ -25,6 +25,21 @@
   min-height: 520px;
   padding: var(--space-6);
   text-align: left;
+  // A chat is read in a column: left to run the whole screen the two sides of
+  // a conversation end up a screen apart, with a gap where nothing is said.
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+// The standalone /messages page (buyers and the account menu) has no layout
+// around it, so it also gets gutters and room under the navbar.
+.merchantMessages--page {
+  @media (min-width: 681px) {
+    width: calc(100% - 2 * var(--space-5));
+    margin-block: var(--space-5);
+  }
 }
 
 .merchantMessagesHeader {

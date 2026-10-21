@@ -48,7 +48,11 @@ about being able to tell afterwards what the agent did.
    Closing it needs new `StoreAuditAction` enum values (a migration, applied
    before the API deploys), and conversation ids are strings while
    `StoreAuditEvent.entityId` is an integer, so replies cannot use that table.
-   Not done: it changes the schema during the hackathon freeze. The unscoped-key
+   Done 2026-10-21: migration `20261021120000_order_ticket_archive_audit` adds
+   `ORDER_ARCHIVED`, `ORDER_RESTORED`, `TICKET_ARCHIVED`, `TICKET_RESTORED`;
+   `lib/archiveAudit.ts` writes the change and one event per affected order in
+   one transaction, for the dashboard endpoints and the agent tools alike (agent
+   events carry `agentKeyId`). Replies remain their own record. The unscoped-key
    test from item 11 is done (`lib/merchantMcpScopes.test.ts`)._ `reply_to_conversation` and
    the four `orders:manage` archive/restore tools have no `recordStoreAudit` call
    (every catalog and store write does). The order tools are bulk `updateMany`

@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import CategoryCarousel from "./CategoryCarousel";
 
 describe("CategoryCarousel", () => {
@@ -113,5 +113,57 @@ describe("CategoryCarousel", () => {
         .getByRole("button", { name: "Earrings" })
         .querySelector(".categoryTileBrand"),
     ).toBeNull();
+  });
+
+  describe("arrows", () => {
+    const sizes = (client: number, scroll: number) => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+        client,
+      );
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(
+        scroll,
+      );
+    };
+    const categories = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      title: `Category ${id}`,
+    }));
+    afterEach(() => vi.restoreAllMocks());
+
+    it("hides the arrows and centres the tiles when everything fits", () => {
+      sizes(1300, 1300);
+      render(
+        <CategoryCarousel
+          categories={categories}
+          activeId={null}
+          onSelect={vi.fn()}
+        />,
+      );
+      expect(screen.queryByLabelText(/scroll categories left/i)).toBeNull();
+      expect(screen.queryByLabelText(/scroll categories right/i)).toBeNull();
+      expect(screen.getByRole("group")).toHaveClass(
+        "categoryCarouselTrack--fits",
+      );
+    });
+
+    it("keeps the arrows when the tiles overflow the strip", () => {
+      sizes(600, 1300);
+      render(
+        <CategoryCarousel
+          categories={categories}
+          activeId={null}
+          onSelect={vi.fn()}
+        />,
+      );
+      expect(
+        screen.getByLabelText(/scroll categories left/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByLabelText(/scroll categories right/i),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("group")).not.toHaveClass(
+        "categoryCarouselTrack--fits",
+      );
+    });
   });
 });

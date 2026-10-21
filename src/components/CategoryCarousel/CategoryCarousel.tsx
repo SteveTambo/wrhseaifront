@@ -6,6 +6,7 @@ import Skeleton from "react-loading-skeleton";
 import "./CategoryCarousel.scss";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
 import CategoryMoreDialog from "./CategoryMoreDialog";
+import { useCanScroll } from "./useCanScroll";
 import { generatedCategoryArtwork } from "./categoryArtwork";
 import type { CategoryArtwork } from "./categoryArtwork";
 
@@ -261,6 +262,13 @@ const CategoryCarousel = ({
     showAddPlaceholder,
   );
 
+  // The arrows only make sense when the tiles overflow the strip.
+  const canScroll = useCanScroll(scrollerRef, [
+    displayCategories.length,
+    moreCategories.length,
+    loading,
+  ]);
+
   const scroll = (direction: -1 | 1) => {
     scrollerRef.current?.scrollBy({
       left: direction * CATEGORY_SCROLL_STEP,
@@ -273,7 +281,7 @@ const CategoryCarousel = ({
       className={`categoryCarousel ${isAreaVariant ? "categoryCarousel--area" : ""}`}
     >
       <div className="categoryCarouselTiles">
-        {displayCategories.length > 3 && (
+        {canScroll && displayCategories.length > 3 && (
           <button
             type="button"
             className="categoryCarouselNav categoryCarouselNav--prev"
@@ -284,7 +292,7 @@ const CategoryCarousel = ({
           </button>
         )}
         <div
-          className="categoryCarouselTrack"
+          className={`categoryCarouselTrack${canScroll ? "" : " categoryCarouselTrack--fits"}`}
           ref={scrollerRef}
           role="group"
           aria-label={t("categories.carouselLabel")}
@@ -339,7 +347,7 @@ const CategoryCarousel = ({
             </button>
           )}
         </div>
-        {displayCategories.length > 3 && (
+        {canScroll && displayCategories.length > 3 && (
           <button
             type="button"
             className="categoryCarouselNav categoryCarouselNav--next"

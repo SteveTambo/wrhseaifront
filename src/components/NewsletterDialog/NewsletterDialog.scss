@@ -41,6 +41,9 @@
     font-size: clamp(30px, calc(3vw - 2px), 38px);
     line-height: 1.15;
     margin: 0 0 20px;
+    // The font has lowercase glyphs only; lowering the whole title prevents
+    // the initial capital from falling back to the system font.
+    text-transform: lowercase;
   }
   p {
     margin: 0;
@@ -251,9 +254,6 @@
       font-size: 26px;
       line-height: 1.05;
       margin-bottom: 12px;
-      // The font has lowercase glyphs only; lowering the whole title prevents
-      // the initial capital from falling back to the system font.
-      text-transform: lowercase;
     }
     .newsletterEmailLabel {
       margin-top: 14px;

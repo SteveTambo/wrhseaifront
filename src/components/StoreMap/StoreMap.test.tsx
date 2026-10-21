@@ -10,20 +10,17 @@ import userEvent from "@testing-library/user-event";
 import type { UserEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { renderWithQueryClient } from "../../test/renderWithQueryClient";
-import type { fetchAreas, fetchStores } from "../../api/marketplaceApi";
+import type { fetchStores } from "../../api/marketplaceApi";
 import type { detectCountry } from "../../lib/detectCountry";
 import type { loadCityMapPoints } from "../../lib/deliveryLocations";
 
 const mocks = vi.hoisted(() => ({
   detectCountry: vi.fn(),
-  fetchAreas: vi.fn(),
   fetchStores: vi.fn(),
   loadCityMapPoints: vi.fn(),
 }));
 
 vi.mock("../../api/marketplaceApi", () => ({
-  fetchAreas: (...args: Parameters<typeof fetchAreas>) =>
-    mocks.fetchAreas(...args),
   fetchStores: (...args: Parameters<typeof fetchStores>) =>
     mocks.fetchStores(...args),
 }));
@@ -85,10 +82,6 @@ describe("StoreMap", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.detectCountry.mockResolvedValue("ke");
-    mocks.fetchAreas.mockResolvedValue([
-      { id: 1, slug: "fashion", name: "Fashion" },
-      { id: 2, slug: "food", name: "Food" },
-    ]);
     mocks.fetchStores.mockResolvedValue([PUBLIC_NAIROBI_STORE]);
     mocks.loadCityMapPoints.mockResolvedValue([
       { name: "Nairobi", latitude: -1.2864, longitude: 36.8172 },
@@ -184,32 +177,6 @@ describe("StoreMap", () => {
     expect(screen.getByText(/1 city.*2 stores/)).toBeInTheDocument();
   });
 
-  it("requests stores for the selected area and clears the selected city", async () => {
-    const user = userEvent.setup();
-    renderMap();
-    await openMap(user);
-
-    await user.click(
-      await screen.findByRole("button", { name: "Nairobi, 1 public store" }),
-    );
-    expect(
-      screen.getByRole("heading", { name: "Nairobi" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("combobox", { name: "Area" }));
-    await user.click(await screen.findByRole("option", { name: "Food" }));
-
-    await waitFor(() =>
-      expect(mocks.fetchStores).toHaveBeenLastCalledWith({
-        areaSlug: "food",
-        buyerCountry: "KE",
-      }),
-    );
-    expect(
-      screen.getByRole("heading", { name: "Browse by city" }),
-    ).toBeInTheDocument();
-  });
-
   it("keeps the city directory usable when map-point data is unavailable", async () => {
     const user = userEvent.setup();
     mocks.loadCityMapPoints.mockRejectedValue(
@@ -266,7 +233,6 @@ describe("StoreMap", () => {
       screen.getByRole("button", { name: "Nairobi, 1 public store" }),
     ).toBeInTheDocument();
     expect(mocks.fetchStores).toHaveBeenCalledTimes(1);
-    expect(mocks.fetchAreas).toHaveBeenCalledTimes(1);
     expect(mocks.loadCityMapPoints).toHaveBeenCalledTimes(1);
   });
 });
@@ -275,10 +241,6 @@ describe("StoreMap country selector", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.detectCountry.mockResolvedValue("ke");
-    mocks.fetchAreas.mockResolvedValue([
-      { id: 1, slug: "fashion", name: "Fashion" },
-      { id: 2, slug: "food", name: "Food" },
-    ]);
     mocks.fetchStores.mockResolvedValue([PUBLIC_NAIROBI_STORE]);
     mocks.loadCityMapPoints.mockResolvedValue([
       { name: "Nairobi", latitude: -1.2864, longitude: 36.8172 },

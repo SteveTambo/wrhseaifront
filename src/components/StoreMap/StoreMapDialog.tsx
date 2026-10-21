@@ -4,8 +4,7 @@ import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import CloseIcon from "@mui/icons-material/Close";
 import SharedDialog from "../SharedDialog/SharedDialog";
-import useBackButton from "../../hooks/useBackButton";
-import { fetchAreas, fetchStores } from "../../api/marketplaceApi";
+import { fetchStores } from "../../api/marketplaceApi";
 import {
   loadCityMapPoints,
   SUPPORTED_COUNTRIES,
@@ -16,7 +15,7 @@ import {
   StoreMapCanvas,
   StoreMapDirectory,
   StoreMapError,
-  StoreMapToolbar,
+  StoreMapCountryFilter,
 } from "./StoreMapPresentation";
 import "./StoreMap.scss";
 
@@ -60,15 +59,11 @@ export default function StoreMapDialog({
   const location = useLocation();
   const previousLocationKey = useRef(location.key);
   const { country, setCountry, countryChosenRef } = useStoreMapCountry();
-  const [areaSlug, setAreaSlug] = useState("all");
   const [selectedCity, setSelectedCity] = useState("");
-  const [areaMenuOpen, setAreaMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setAreaSlug("all");
     setSelectedCity("");
-    setAreaMenuOpen(false);
   }, [open]);
 
   useEffect(() => {
@@ -78,17 +73,7 @@ export default function StoreMapDialog({
     }
   }, [location.key, onClose, open]);
 
-  const areasQuery = useQuery({
-    queryKey: ["areas"],
-    queryFn: fetchAreas,
-    staleTime: 5 * 60 * 1000,
-    enabled: open,
-  });
-  const areas = areasQuery.data || [];
-  const storeParams = {
-    ...(areaSlug !== "all" ? { areaSlug } : {}),
-    buyerCountry: country,
-  };
+  const storeParams = { buyerCountry: country };
   const storesQuery = useQuery({
     queryKey: ["stores", storeParams],
     queryFn: () => fetchStores(storeParams),
@@ -117,8 +102,6 @@ export default function StoreMapDialog({
   );
   const activeGroup = cityGroups.find(({ key }) => key === selectedCity);
 
-  useBackButton(areaMenuOpen, () => setAreaMenuOpen(false));
-
   return (
     <SharedDialog
       open={open}
@@ -136,6 +119,14 @@ export default function StoreMapDialog({
           </span>
           <h2 id="store-map-title">{t("storeMap.title")}</h2>
         </div>
+        <StoreMapCountryFilter
+          country={country}
+          setCountry={(value) => {
+            setCountry(value);
+            setSelectedCity("");
+          }}
+          countryChosenRef={countryChosenRef}
+        />
         <button
           type="button"
           aria-label={t("storeMap.close")}
@@ -144,25 +135,6 @@ export default function StoreMapDialog({
           <CloseIcon />
         </button>
       </div>
-      <StoreMapToolbar
-        areas={areas}
-        areaSlug={areaSlug}
-        setAreaSlug={(slug) => {
-          setAreaSlug(slug);
-          setSelectedCity("");
-        }}
-        country={country}
-        setCountry={(value) => {
-          setCountry(value);
-          setAreaSlug("all");
-          setSelectedCity("");
-        }}
-        countryChosenRef={countryChosenRef}
-        cityCount={cityGroups.length}
-        storeCount={stores.length}
-        areaMenuOpen={areaMenuOpen}
-        setAreaMenuOpen={setAreaMenuOpen}
-      />
       <StoreMapError
         error={error}
         storesError={storesQuery.isError}
@@ -174,6 +146,7 @@ export default function StoreMapDialog({
         <StoreMapCanvas
           country={country}
           cityGroups={cityGroups}
+          storeCount={stores.length}
           bounds={bounds}
           loading={loading}
           storesError={storesQuery.isError}

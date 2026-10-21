@@ -5,15 +5,10 @@ import {
   Autocomplete,
   Button,
   CircularProgress,
-  FormControl,
-  MenuItem,
-  Select,
   TextField,
 } from "@mui/material";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import {
   getCountryName,
   SUPPORTED_COUNTRIES,
@@ -21,66 +16,11 @@ import {
 import { mapPosition } from "./storeMapUtils";
 export { StoreMapDirectory } from "./StoreMapDirectory";
 
-/** @param {{areas:Array<{id:string|number,slug:string,name:string}>,areaSlug:string,setAreaSlug:(slug:string)=>void,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
-function StoreMapAreaFilter({
-  areas,
-  areaSlug,
-  setAreaSlug,
-  areaMenuOpen,
-  setAreaMenuOpen,
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="storeMapFilterCard storeMapAreaFilter">
-      <div className="storeMapFilterHeading">
-        <PlaceOutlinedIcon aria-hidden="true" />
-        <span>{t("storeMap.exploreByArea")}</span>
-        <span className="storeMapFilterHint">{t("storeMap.areaHint")}</span>
-      </div>
-      <FormControl size="small" fullWidth>
-        <Select
-          open={areaMenuOpen}
-          onOpen={() => setAreaMenuOpen(true)}
-          onClose={() => setAreaMenuOpen(false)}
-          inputProps={{ "aria-label": t("storeMap.area") }}
-          value={areaSlug}
-          MenuProps={{
-            PaperProps: { className: "storeMapAreaMenu" },
-            MenuListProps: { className: "storeMapAreaMenuList" },
-          }}
-          onChange={(event) => {
-            setAreaSlug(event.target.value);
-            setAreaMenuOpen(false);
-          }}
-        >
-          <MenuItem value="all">{t("storeMap.allAreas")}</MenuItem>
-          {areas.map((area) => (
-            <MenuItem key={area.id} value={area.slug}>
-              {area.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-    </div>
-  );
-}
-
-/** @param {{areas:any[],areaSlug:string,setAreaSlug:(slug:string)=>void,country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean},cityCount:number,storeCount:number,areaMenuOpen:boolean,setAreaMenuOpen:(open:boolean)=>void}} props */
-export function StoreMapToolbar(props) {
+/** @param {{country:string,setCountry:(country:string)=>void,countryChosenRef:{current:boolean}}} props */
+export function StoreMapCountryFilter(props) {
   const { t } = useTranslation();
   const [countrySearch, setCountrySearch] = useState("");
-  const {
-    areas,
-    areaSlug,
-    setAreaSlug,
-    country,
-    setCountry,
-    countryChosenRef,
-    cityCount,
-    storeCount,
-    areaMenuOpen,
-    setAreaMenuOpen,
-  } = props;
+  const { country, setCountry, countryChosenRef } = props;
   const countries = useMemo(
     () =>
       SUPPORTED_COUNTRIES.map((code) => ({
@@ -100,108 +40,82 @@ export function StoreMapToolbar(props) {
     setCountrySearch(selectedCountry?.name || "");
   }, [selectedCountry?.code, selectedCountry?.name]);
   return (
-    <div className="storeMapToolbar">
-      <StoreMapAreaFilter
-        areas={areas}
-        areaSlug={areaSlug}
-        setAreaSlug={setAreaSlug}
-        areaMenuOpen={areaMenuOpen}
-        setAreaMenuOpen={setAreaMenuOpen}
+    <div className="storeMapCountryFilter">
+      <Autocomplete
+        size="small"
+        options={countries}
+        value={selectedCountry || null}
+        inputValue={countrySearch}
+        openOnFocus
+        getOptionLabel={(option) => option.name}
+        isOptionEqualToValue={(option, value) => option.code === value.code}
+        onOpen={() => setCountrySearch("")}
+        onClose={() => setCountrySearch(selectedCountry?.name || "")}
+        onInputChange={(_, value, reason) => {
+          if (reason === "input" || reason === "clear") {
+            setCountrySearch(value);
+          }
+        }}
+        onChange={(_, option) => {
+          if (!option) return;
+          countryChosenRef.current = true;
+          setCountry(option.code);
+          setCountrySearch(option.name);
+        }}
+        slotProps={{
+          // The list is wider than the ~170px field on phones; the popper
+          // itself is sized in CSS so it can keep a 16px screen gutter.
+          popper: {
+            className: "storeMapCountryPopper",
+            modifiers: [{ name: "preventOverflow", options: { padding: 16 } }],
+          },
+          paper: { className: "storeMapCountryMenu" },
+          listbox: { className: "storeMapCountryMenuList" },
+        }}
+        renderOption={(optionProps, option) => (
+          <li {...optionProps} key={option.code}>
+            <span className="storeMapCountryOptionFlag" aria-hidden="true">
+              {option.flag}
+            </span>
+            <span>{option.name}</span>
+          </li>
+        )}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            placeholder={t("storeMap.searchCountries")}
+            inputProps={{
+              ...params.inputProps,
+              "aria-label": t("storeMap.country"),
+            }}
+            InputProps={{
+              ...params.InputProps,
+              startAdornment: (
+                <>
+                  {selectedCountry && (
+                    <span
+                      className="storeMapCountrySelectedFlag"
+                      aria-hidden="true"
+                    >
+                      {selectedCountry.flag}
+                    </span>
+                  )}
+                  {params.InputProps.startAdornment}
+                </>
+              ),
+              endAdornment: (
+                <>
+                  <SearchOutlinedIcon
+                    className="storeMapCountrySearchIcon"
+                    fontSize="small"
+                  />
+                  {params.InputProps.endAdornment}
+                </>
+              ),
+            }}
+          />
+        )}
       />
-      <div className="storeMapFilterCard storeMapCountryFilter">
-        <div className="storeMapFilterHeading">
-          <PublicOutlinedIcon aria-hidden="true" />
-          <span>{t("storeMap.chooseCountry")}</span>
-          <span className="storeMapFilterHint">
-            {t("storeMap.countryHint")}
-          </span>
-        </div>
-        <Autocomplete
-          size="small"
-          options={countries}
-          value={selectedCountry || null}
-          inputValue={countrySearch}
-          openOnFocus
-          getOptionLabel={(option) => option.name}
-          isOptionEqualToValue={(option, value) => option.code === value.code}
-          onOpen={() => setCountrySearch("")}
-          onClose={() => setCountrySearch(selectedCountry?.name || "")}
-          onInputChange={(_, value, reason) => {
-            if (reason === "input" || reason === "clear") {
-              setCountrySearch(value);
-            }
-          }}
-          onChange={(_, option) => {
-            if (!option) return;
-            countryChosenRef.current = true;
-            setCountry(option.code);
-            setCountrySearch(option.name);
-            setAreaSlug("all");
-          }}
-          slotProps={{
-            // The list is wider than the ~170px field on phones; the popper
-            // itself is sized in CSS so it can keep a 16px screen gutter.
-            popper: {
-              className: "storeMapCountryPopper",
-              modifiers: [
-                { name: "preventOverflow", options: { padding: 16 } },
-              ],
-            },
-            paper: { className: "storeMapCountryMenu" },
-            listbox: { className: "storeMapCountryMenuList" },
-          }}
-          renderOption={(optionProps, option) => (
-            <li {...optionProps} key={option.code}>
-              <span className="storeMapCountryOptionFlag" aria-hidden="true">
-                {option.flag}
-              </span>
-              <span>{option.name}</span>
-            </li>
-          )}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              placeholder={t("storeMap.searchCountries")}
-              inputProps={{
-                ...params.inputProps,
-                "aria-label": t("storeMap.country"),
-              }}
-              InputProps={{
-                ...params.InputProps,
-                startAdornment: (
-                  <>
-                    {selectedCountry && (
-                      <span
-                        className="storeMapCountrySelectedFlag"
-                        aria-hidden="true"
-                      >
-                        {selectedCountry.flag}
-                      </span>
-                    )}
-                    {params.InputProps.startAdornment}
-                  </>
-                ),
-                endAdornment: (
-                  <>
-                    <SearchOutlinedIcon
-                      className="storeMapCountrySearchIcon"
-                      fontSize="small"
-                    />
-                    {params.InputProps.endAdornment}
-                  </>
-                ),
-              }}
-            />
-          )}
-        />
-      </div>
-      <span className="storeMapResultCount">
-        <span className="storeMapStatusDot" aria-hidden="true" />
-        {t("storeMap.resultCount", {
-          cities: t("storeMap.cityCount", { count: cityCount }),
-          stores: t("storeMap.storeCount", { count: storeCount }),
-        })}
-      </span>
     </div>
   );
 }
@@ -229,11 +143,12 @@ export function StoreMapError(props) {
   );
 }
 
-/** @param {{country:string,cityGroups:any[],bounds:any,loading:boolean,storesError:boolean,selectedCity:string,setSelectedCity:(key:string)=>void}} props */
+/** @param {{country:string,cityGroups:any[],storeCount:number,bounds:any,loading:boolean,storesError:boolean,selectedCity:string,setSelectedCity:(key:string)=>void}} props */
 export function StoreMapCanvas(props) {
   const {
     country,
     cityGroups,
+    storeCount,
     bounds,
     loading,
     storesError,
@@ -253,7 +168,13 @@ export function StoreMapCanvas(props) {
         <span className="storeMapCanvasTag">
           {country ? getCountryName(country) : t("storeMap.marketplace")}
         </span>
-        <span className="storeMapCanvasTag">{t("storeMap.cityLevel")}</span>
+        <span className="storeMapCanvasTag storeMapResultCount">
+          <span className="storeMapStatusDot" aria-hidden="true" />
+          {t("storeMap.resultCount", {
+            cities: t("storeMap.cityCount", { count: cityGroups.length }),
+            stores: t("storeMap.storeCount", { count: storeCount }),
+          })}
+        </span>
       </div>
       <MapRoadArt />
       {cityGroups.length > 0 && (

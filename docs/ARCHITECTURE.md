@@ -80,6 +80,14 @@ covered by the focused payment tests when moving code between these modules.
 after persisted Redux state has bootstrapped; the API remains authoritative for
 all payment prices and product details.
 
+The PDF receipt (`src/lib/orderPdf.ts` for the data, `src/lib/orderReceiptLayout.ts`
+for the drawing) is a black header band with the wrhse icon, status pill, grey
+plates, a striped items table, a black total bar, the payment proof and the
+collection QR in a frame, and a footer band on every page. It is typed from the
+same order snapshot as before; the icon loads from `/icons/icon-192.png` and the
+wordmark is typed in its place if that fails, so a missing image never blocks a
+receipt.
+
 The product card's Add to cart button (`src/components/Card/useCardAddToCart.ts`,
 storefront and area grids only) uses the product page's cart rules
 (`buildCartProduct`, `classifyCartAdd`). The rule: a tap adds to the cart or

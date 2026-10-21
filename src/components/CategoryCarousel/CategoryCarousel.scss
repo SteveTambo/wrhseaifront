@@ -88,6 +88,16 @@
   padding: 12px 58px;
   overflow-x: auto;
   scrollbar-width: none;
+  // When the tiles fit (few categories, wide screen) they sit centred, not
+  // flush left with a gap at the end; "safe" keeps a long list scrollable
+  // from its start.
+  justify-content: safe center;
+
+  // Nothing to scroll, so the arrows are gone and their gutters with them.
+  &--fits {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
 
   &::-webkit-scrollbar {
     display: none;
@@ -96,8 +106,12 @@
 
 .categoryTile {
   position: relative;
-  flex: 0 0 auto;
+  // Tiles share leftover width up to a cap instead of sitting at 160px with
+  // dead space after the last one; they never shrink below 160px, so a long
+  // list still scrolls.
+  flex: 1 0 160px;
   width: 160px;
+  max-width: 240px;
   height: 110px;
   border: none;
   border-radius: var(--radius-card);
@@ -109,7 +123,9 @@
   align-items: flex-end;
 
   @media (max-width: 768px) {
+    flex-basis: 120px;
     width: 120px;
+    max-width: 180px;
     height: 90px;
   }
 

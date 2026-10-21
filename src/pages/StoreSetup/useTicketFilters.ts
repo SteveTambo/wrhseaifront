@@ -90,6 +90,12 @@ export default function useTicketFilters({
     })
       .then(({ tickets: data, totalCount: total }) => {
         if (!isCurrent()) return;
+        // Admitting the last ticket of the final page leaves it empty; step
+        // back to the last page that still has tickets.
+        if (!data?.length && (total ?? 0) > 0 && page > 1) {
+          setPage(Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE)));
+          return;
+        }
         setTickets(data || []);
         setTotalCount(total || 0);
       })

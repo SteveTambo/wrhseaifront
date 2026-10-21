@@ -1,3 +1,33 @@
+.productBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 24px 50px 0;
+  min-height: 32px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  // Same side gutters as .product at each breakpoint.
+  @media (max-width: 992px) {
+    margin: 24px 30px 0;
+  }
+
+  @media (max-width: 480px) {
+    margin: 15px 15px 0;
+  }
+}
+
 .product {
   padding: 30px 50px 60px;
   display: flex;

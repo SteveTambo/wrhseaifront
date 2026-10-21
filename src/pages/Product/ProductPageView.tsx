@@ -1,4 +1,7 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { useTranslation } from "../../i18n";
 import ProductSkeleton from "./ProductSkeleton";
 import {
   ProductDetails,
@@ -86,6 +89,13 @@ export default function ProductPageView(props: ProductPageViewProps) {
     handleStartNewCart,
   } = props;
 
+  const { t } = useTranslation();
+  const storePath = shareToken
+    ? `/store/private/${shareToken}`
+    : resolvedStore
+      ? `/store/${resolvedStore.tenantSlug}`
+      : "";
+
   const purchaseControls = (
     <ProductPurchaseControls
       data={data}
@@ -115,6 +125,12 @@ export default function ProductPageView(props: ProductPageViewProps) {
 
   return (
     <>
+      {storePath && resolvedStore && (
+        <Link className="productBackLink" to={storePath}>
+          <ArrowBackIcon fontSize="inherit" aria-hidden="true" />
+          {t("product.backToStore", { store: resolvedStore.name })}
+        </Link>
+      )}
       <div className="product">
         {loading ? (
           <ProductSkeleton />

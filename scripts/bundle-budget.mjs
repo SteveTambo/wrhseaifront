@@ -38,7 +38,11 @@ export const LIMITS = {
   // lazy route chunks. The measured production total is 4.15 MB; keep 50 KB
   // of headroom for catalog additions without folding those messages into the
   // initial route chunk.
-  jsTotal: 4.2 * KB * KB,
+  // 2026-10-21: Swahili ships the same way, as its own eager and lazy chunks
+  // (about 210 KB raw), loaded only for a visitor who picks it, so first-page
+  // load is unchanged. The measured production total is 4.39 MB; keep 60 KB
+  // of headroom.
+  jsTotal: 4.45 * KB * KB,
   largestJs: 600 * KB,
   // Compressed. The main stylesheet is about 40 KB today; 50 KB leaves room for
   // real features and fails on a doubling.

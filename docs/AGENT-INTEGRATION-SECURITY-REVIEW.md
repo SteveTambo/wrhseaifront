@@ -40,7 +40,16 @@ about being able to tell afterwards what the agent did.
    shown as `merchant`), so buyers cannot tell an agent wrote it. Fix: add a
    nullable `agentKeyId` (and a "via AI agent" label) to the audit event and the
    message; this is additive, but it needs a migration (before the API deploy).
-2. **Some agent writes are not audited at all.** `reply_to_conversation` and
+2. **Some agent writes are not audited at all.** _Update 2026-10-21: the
+   dashboard's own order and ticket archive endpoints are not audited either
+   (`order.controller.ts`, `ticket.controller.ts`), and a reply is already its
+   own record (a `MerchantMessage` row with sender and time). So the agent tools
+   match the dashboard; this is a platform-wide gap, not an agent-only one.
+   Closing it needs new `StoreAuditAction` enum values (a migration, applied
+   before the API deploys), and conversation ids are strings while
+   `StoreAuditEvent.entityId` is an integer, so replies cannot use that table.
+   Not done: it changes the schema during the hackathon freeze. The unscoped-key
+   test from item 11 is done (`lib/merchantMcpScopes.test.ts`)._ `reply_to_conversation` and
    the four `orders:manage` archive/restore tools have no `recordStoreAudit` call
    (every catalog and store write does). The order tools are bulk `updateMany`
    calls over all matching orders, so one call can hide or restore every

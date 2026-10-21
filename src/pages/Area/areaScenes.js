@@ -135,6 +135,26 @@ export const AREA_SCENES = {
       "100% 100%",
     ],
   ),
+  // Sneaker wall: charcoal brick-stripe wall with a tagged high-top, matte
+  // dark counter.
+  sneakers: scene(
+    "sneakers-graffiti",
+    [
+      "#101218",
+      "#171a22",
+      "rgb(255 120 80 / 12%)",
+      "#272a35",
+      "#3f4352",
+      "#2a2d39",
+      "#12141a",
+      "rgb(255 160 70 / 10%)",
+      "rgb(255 240 220 / 28%)",
+    ],
+    [
+      "repeating-linear-gradient(90deg, transparent 0 46px, rgb(0 0 0 / 16%) 46px 48px)",
+      "100% 100%",
+    ],
+  ),
   // Concert stage: truss, spotlights and beams, LED-lit stage edge.
   events: scene(
     "events-graffiti",

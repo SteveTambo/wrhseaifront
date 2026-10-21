@@ -3,6 +3,7 @@ import i18n from "./i18n";
 import { z } from "zod/mini";
 import { attachApiErrorNormalizer } from "./lib/apiError";
 import { getCreateIntentUrl } from "./config";
+import { isCartSize } from "./lib/shoeSizes";
 
 const customerSchema = z.record(z.string(), z.unknown());
 
@@ -13,7 +14,7 @@ const lineItemSchema = z.looseObject({
   title: z.optional(z.string()),
   unitPriceUsdc: z.optional(z.number()),
   quantity: z.optional(z.number()),
-  size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+  size: z.optional(z.string().check(z.refine(isCartSize))),
   seatIds: z.optional(z.array(z.string())),
 });
 
@@ -36,7 +37,7 @@ const catalogItemSchema = z.object({
   title: z.optional(z.string()),
   quantity: z.number().check(z.int()).check(z.positive()),
   unitPriceUsdc: z.number().check(z.nonnegative()),
-  size: z.optional(z.enum(["S", "M", "L", "XL", "XXL"])),
+  size: z.optional(z.string().check(z.refine(isCartSize))),
   admissionKind: z.optional(z.nullable(z.string())),
   cinema: z.optional(z.nullable(z.record(z.string(), z.unknown()))),
   seatIds: z.optional(z.array(z.string())),

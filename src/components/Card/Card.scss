@@ -127,6 +127,29 @@
       line-height: 1;
     }
   }
+  .cardAdd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+  }
 }
 
 @media (max-width: 680px) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useStore } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchAreas, fetchProduct } from "../../api/marketplaceApi";
@@ -17,6 +17,7 @@ import type { ProductViewData } from "../../pages/Product/ProductPageView";
 import {
   buildCartProduct,
   classifyCartAdd,
+  remainingStock,
 } from "../../pages/Product/useProductCartActions";
 import {
   findFoodAreaId,
@@ -48,7 +49,7 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const cartProducts = useSelector((state: RootState) => state.cart.products);
+  const store = useStore<RootState>();
   const [busy, setBusy] = useState(false);
   const [pendingProduct, setPendingProduct] = useState<AddToCartPayload | null>(
     null,
@@ -97,6 +98,13 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
         foodAreaId,
         quantity: 1,
       });
+      // Read the cart now, not when the button rendered: it may have changed
+      // while the product was loading.
+      const cartProducts = store.getState().cart.products;
+      if (remainingStock(cartProducts, data.id, maxQty) <= 0) {
+        showToast(t("product.allInCart", { stock: maxQty }), "info");
+        return;
+      }
       const outcome = classifyCartAdd(product, cartProducts, foodAreaId);
       if (outcome === "screeningConflict") {
         showToast(t("product.oneScreeningPerCheckout"), "info");

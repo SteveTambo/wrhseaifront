@@ -82,6 +82,22 @@ export function buildCartProduct({
   };
 }
 
+/**
+ * How many more of a product can go in the cart: its stock less what is
+ * already there, across sizes (stock is per product). Repeated adds stop at
+ * stock instead of overshooting and failing at payment.
+ */
+export function remainingStock(
+  cartProducts: CartItem[],
+  id: string | number,
+  stock: number,
+) {
+  const inCart = cartProducts
+    .filter((item) => String(item.id) === String(id))
+    .reduce((total, item) => total + item.quantity, 0);
+  return Math.max(0, stock - inCart);
+}
+
 /** What the cart rules say should happen when `product` is added. */
 export function classifyCartAdd(
   product: AddToCartPayload,
@@ -166,12 +182,20 @@ export function useProductCartActions({
       return;
     }
 
+    const room = hasSeating
+      ? Infinity
+      : remainingStock(cartProducts, data.id, maxQty);
+    if (room <= 0) {
+      showToast(t("product.allInCart", { stock: maxQty }), "info");
+      return;
+    }
+
     const product = buildCartProduct({
       data,
       productAreaSlugs,
       foodAreaId,
       size,
-      quantity: hasSeating ? seatIds.length : Math.min(qty, maxQty),
+      quantity: hasSeating ? seatIds.length : Math.min(qty, room),
       ...(hasSeating ? { seatIds } : {}),
     });
 

@@ -2157,6 +2157,15 @@ bottom border (the generic list rule used to remove it from the last row).
   header, flush against the edge). A merchant panel that does something
   irreversible (cancelling a screening) is a styled danger panel with a
   confirmation dialog, not bare form controls.
+- **A schema that echoes the API must accept everything the API accepts.** Cart
+  line sizes are apparel (`S` to `XXL`) or a shoe size in any display system
+  (`EU 42`, `UK 8`, `US 8.5`, `26.5 cm`); `isCartSize` in `src/lib/shoeSizes.ts`
+  is the one test, used by the payment-intent schemas, the multichain schema and
+  the cart handoff. A hard-coded enum in any of them once made every cart with
+  shoes fail before the request left the browser. Likewise, a form that backs
+  two pickers with one array (`form.sizes`) filters it by listing kind before it
+  validates or submits (`listingSizes`), and an Areas-tab save updates only the
+  areas in the draft, never the Details tab's unsaved edits.
 - **Size budgets measure what a visitor pays.** `scripts/bundle-budget.mjs`
   (run by `npm run check:bundle`, which `build:deploy` ends with) limits the
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about

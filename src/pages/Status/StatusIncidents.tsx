@@ -110,7 +110,8 @@ function CalmGraphic() {
       aria-hidden="true"
       focusable={false}
     >
-      <circle className="stsCalmRing" cx="32" cy="32" r="26" />
+      <circle className="stsCalmHalo" cx="32" cy="32" r="26" />
+      <circle cx="32" cy="32" r="26" />
       <path d="M21 33l8 8 14-16" />
     </svg>
   );

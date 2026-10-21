@@ -432,9 +432,11 @@
     width: 56px;
     height: 56px;
     color: var(--color-status-ok);
+    // The halo pulses past the viewBox; the default overflow would clip it.
+    overflow: visible;
   }
 
-  .stsCalmRing {
+  .stsCalmHalo {
     transform-box: fill-box;
     transform-origin: center;
     animation: stsPulse 4s ease-in-out infinite;
@@ -497,7 +499,7 @@
     .stsNodePulse,
     .stsDashLine,
     .stsBannerDot,
-    .stsCalmRing,
+    .stsCalmHalo,
     .stsSkeleton span {
       animation: none;
     }

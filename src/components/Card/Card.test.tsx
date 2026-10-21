@@ -1,9 +1,38 @@
 import React from "react";
-import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { Provider } from "react-redux";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Card from "./Card";
 import type { Product } from "../../api/marketplaceApi";
+import { createAppStore } from "../../redux/store";
+
+const api = vi.hoisted(() => ({
+  fetchProduct: vi.fn(),
+  fetchAreas: vi.fn(),
+}));
+vi.mock("../../api/marketplaceApi", () => api);
+
+const Wrapper = ({ children }: { children: React.ReactNode }) => (
+  <Provider store={testStore}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
+  </Provider>
+);
+
+let testStore = createAppStore();
+beforeEach(() => {
+  testStore = createAppStore();
+  api.fetchProduct.mockReset();
+  api.fetchAreas.mockReset().mockResolvedValue([]);
+});
 
 type CardTestProduct = Product & {
   img?: string | null;
@@ -14,18 +43,17 @@ type CardTestProduct = Product & {
 
 const renderCard = (item: Partial<CardTestProduct> = {}) =>
   render(
-    <MemoryRouter>
-      <Card
-        item={{
-          id: 1,
-          title: "Hoodie",
-          price: 10,
-          quantity: 1,
-          acceptedPaymentMethods: ["USDC"],
-          ...item,
-        }}
-      />
-    </MemoryRouter>,
+    <Card
+      item={{
+        id: 1,
+        title: "Hoodie",
+        price: 10,
+        quantity: 1,
+        acceptedPaymentMethods: ["USDC"],
+        ...item,
+      }}
+    />,
+    { wrapper: Wrapper },
   );
 
 describe("Card cinema badge", () => {
@@ -78,12 +106,10 @@ describe("Card hover image", () => {
     expect(image).toHaveAttribute("decoding", "async");
 
     rerender(
-      <MemoryRouter>
-        <Card
-          item={{ id: 1, title: "Hoodie", price: 10, img: "front.jpg" }}
-          priority
-        />
-      </MemoryRouter>,
+      <Card
+        item={{ id: 1, title: "Hoodie", price: 10, img: "front.jpg" }}
+        priority
+      />,
     );
     image = container.querySelector(".mainImg");
     expect(image).toHaveAttribute("loading", "eager");
@@ -100,5 +126,57 @@ describe("Card hover image", () => {
       "src",
       "front.jpg",
     );
+  });
+});
+
+describe("Card add to cart", () => {
+  const fullProduct = {
+    id: 1,
+    title: "Hoodie",
+    price: 10,
+    quantity: 3,
+    tenantSlug: "shop",
+    categories: [],
+  };
+
+  it("adds a simple product without leaving the page", async () => {
+    api.fetchProduct.mockResolvedValue(fullProduct);
+    renderCard({ tenantSlug: "shop" });
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    await waitFor(() =>
+      expect(testStore.getState().cart.products).toHaveLength(1),
+    );
+    expect(testStore.getState().cart.products[0]).toMatchObject({
+      id: 1,
+      quantity: 1,
+      tenantSlug: "shop",
+    });
+  });
+
+  it("offers options instead of adding when a size is needed", () => {
+    renderCard({ sizes: ["S", "M"] });
+    expect(
+      screen.getByRole("button", { name: /Choose options/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the button for sold-out products and tickets", () => {
+    const { unmount } = renderCard({ quantity: 0 });
+    expect(screen.queryByRole("button")).toBeNull();
+    unmount();
+    renderCard({ admissionKind: "CINEMA" });
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("does not mix stores: another store's cart sends you to the product", async () => {
+    api.fetchProduct.mockResolvedValue(fullProduct);
+    renderCard({ tenantSlug: "shop" });
+    testStore.dispatch({
+      type: "cart/addToCart",
+      payload: { ...fullProduct, id: 9, tenantSlug: "other", quantity: 1 },
+    });
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    await waitFor(() => expect(api.fetchProduct).toHaveBeenCalled());
+    expect(testStore.getState().cart.products).toHaveLength(1);
   });
 });

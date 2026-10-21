@@ -18,7 +18,9 @@ export default function LanguageSelector() {
   }, []);
 
   const language: AppLanguage =
-    i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "en";
+    i18n.resolvedLanguage === "pt-BR" || i18n.resolvedLanguage === "sw"
+      ? i18n.resolvedLanguage
+      : "en";
 
   return (
     <label className="languageSelector">
@@ -31,6 +33,7 @@ export default function LanguageSelector() {
       >
         <option value="en">EN</option>
         <option value="pt-BR">PT-BR</option>
+        <option value="sw">SW</option>
       </select>
     </label>
   );

@@ -14,7 +14,7 @@ if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     lng: "en",
     fallbackLng: "en",
-    supportedLngs: ["en", "pt-BR"],
+    supportedLngs: ["en", "pt-BR", "sw"],
     resources: { en: { translation: en } },
     interpolation: { escapeValue: false },
     initAsync: false,
@@ -24,7 +24,7 @@ if (!i18n.isInitialized) {
 
 export const useTranslation = useReactTranslation;
 
-export type AppLanguage = "en" | "pt-BR";
+export type AppLanguage = "en" | "pt-BR" | "sw";
 
 const loadPortuguese = () =>
   Promise.all([
@@ -32,9 +32,23 @@ const loadPortuguese = () =>
     import("./messages/pt-BR.lazy.json"),
   ]);
 
+const loadSwahili = () =>
+  Promise.all([
+    import("./messages/sw.json"),
+    import("./messages/sw.lazy.json"),
+  ]);
+
+type TranslatedLanguage = Exclude<AppLanguage, "en">;
+
+const loaders: Record<TranslatedLanguage, typeof loadPortuguese> = {
+  "pt-BR": loadPortuguese,
+  sw: loadSwahili,
+};
+
 /** The language saved by the selector, if it is not the default English. */
-export function savedLanguage(): AppLanguage | null {
-  return localStore.get(LANGUAGE_KEY) === "pt-BR" ? "pt-BR" : null;
+export function savedLanguage(): TranslatedLanguage | null {
+  const saved = localStore.get(LANGUAGE_KEY);
+  return saved === "pt-BR" || saved === "sw" ? saved : null;
 }
 
 /**
@@ -43,18 +57,16 @@ export function savedLanguage(): AppLanguage | null {
  * selector switches after hydration; this makes that switch near-instant.
  */
 export function preloadSavedLanguage(): void {
-  if (savedLanguage() === "pt-BR") void loadPortuguese().catch(() => {});
+  const saved = savedLanguage();
+  if (saved) void loaders[saved]().catch(() => {});
 }
 
 export async function setAppLanguage(
   language: AppLanguage,
   persist = true,
 ): Promise<void> {
-  if (
-    language === "pt-BR" &&
-    !i18n.hasResourceBundle(language, "translation")
-  ) {
-    const [messages, lazyMessages] = await loadPortuguese();
+  if (language !== "en" && !i18n.hasResourceBundle(language, "translation")) {
+    const [messages, lazyMessages] = await loaders[language]();
     i18n.addResourceBundle(
       language,
       "translation",

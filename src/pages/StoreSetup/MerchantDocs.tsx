@@ -21,7 +21,7 @@ import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import { useReveal } from "../WhatIsWrhse/Reveal";
 import MerchantDocsShell from "./MerchantDocsShell";
 import MerchantAgentDocsGuide from "./MerchantAgentDocsGuide";
-import { MERCHANT_DOCS } from "./MerchantDocsContent";
+import { merchantDocs } from "./MerchantDocsContent";
 import type { MerchantDocsStep, MerchantDocsTopic } from "./MerchantDocsTypes";
 import "./MerchantDocs.scss";
 
@@ -157,10 +157,12 @@ function MerchantDocsWorkflow({
 
 export function MerchantDocsContent() {
   const { t } = useTranslation();
+  // Built per render, not once: the catalogue holds translated text, and this
+  // component re-renders when the language changes.
+  const docs = merchantDocs();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedArea = searchParams.get("area");
-  const area =
-    MERCHANT_DOCS.find((item) => item.id === requestedArea) ?? MERCHANT_DOCS[0];
+  const area = docs.find((item) => item.id === requestedArea) ?? docs[0];
   const requestedTopic = searchParams.get("topic");
   const activeTopic =
     area.topics.find((item) => item.id === requestedTopic) ?? area.topics[0];
@@ -207,7 +209,7 @@ export function MerchantDocsContent() {
         role="tablist"
         aria-label={t("merchant.merchantDocs.documentationAreas")}
       >
-        {MERCHANT_DOCS.map((item) => {
+        {docs.map((item) => {
           const Icon = AREA_ICONS[item.id];
           const selected = item.id === area.id;
           return (
@@ -239,7 +241,9 @@ export function MerchantDocsContent() {
         <div
           className="merchantDocsTopicTabs"
           role="tablist"
-          aria-label={`${area.label} documentation topics`}
+          aria-label={t("merchant.merchantDocs.topicsLabel", {
+            area: area.label,
+          })}
         >
           {area.topics.map((item) => {
             const selected = item.id === activeTopic.id;
@@ -275,7 +279,9 @@ export function MerchantDocsContent() {
               <AreaIcon />
             </div>
             <div className="merchantDocsGuideIntro">
-              <span>{area.label} guide</span>
+              <span>
+                {t("merchant.merchantDocs.areaGuide", { area: area.label })}
+              </span>
               <h2>{activeTopic.title}</h2>
               <p>{activeTopic.intro}</p>
             </div>

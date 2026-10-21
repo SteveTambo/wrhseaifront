@@ -115,10 +115,12 @@ export default function MessagesView({
   composeProps,
 }: MessagesViewProps) {
   const { t } = useTranslation();
-  if (isLoading) return <MessagesSkeleton />;
+  if (isLoading) return <MessagesSkeleton page={!isMerchantView} />;
 
   return (
-    <section className="merchantMessages merchantMessages--inbox">
+    <section
+      className={`merchantMessages merchantMessages--inbox${isMerchantView ? "" : " merchantMessages--page"}`}
+    >
       <MessagesHeader isMerchantView={isMerchantView} onCompose={onCompose} />
       {error && (
         <div className="merchantMessagesError" role="alert">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
 import { useQueryClient } from "@tanstack/react-query";
@@ -58,8 +58,14 @@ export default function useStoreProfileDataState(
   const profileQueryKey = useAccountQueryKey(["merchant-store-profile-data"]);
   const queryClient = useQueryClient();
 
+  // The store object an Areas-tab save just wrote to the cache. The profile
+  // data effect below would otherwise rebuild the whole draft from it and
+  // discard unsaved edits on the Details tab.
+  const areasOnlyStoreRef = useRef<StoreProfile | null>(null);
+
   const updateProfileCache = useCallback(
-    (saved: StoreProfile) => {
+    (saved: StoreProfile, options?: { areasOnly?: boolean }) => {
+      areasOnlyStoreRef.current = options?.areasOnly ? saved : null;
       queryClient.setQueryData<{
         areas: Area[];
         store: StoreProfile | null;
@@ -92,6 +98,17 @@ export default function useStoreProfileDataState(
       setStore(loadedStore);
       setSavedAreaSlugs(areaSlugs);
       setShareToken(loadedStore.shareToken || null);
+      // React Query copies the cached object, so compare contents, not identity.
+      const areasOnlyStore = areasOnlyStoreRef.current;
+      if (
+        areasOnlyStore &&
+        JSON.stringify(areasOnlyStore) === JSON.stringify(loadedStore)
+      ) {
+        areasOnlyStoreRef.current = null;
+        dispatchForm({ type: "areas-saved", areaSlugs });
+        setLoading(false);
+        return;
+      }
       dispatchForm({
         type: "replace",
         form: {
@@ -118,12 +135,17 @@ export default function useStoreProfileDataState(
     const onStoreSaved = (event: Event) => {
       const saved = (event as CustomEvent<StoreProfile | null>).detail;
       if (!saved) return;
-      updateProfileCache(saved);
+      const areasOnly = (event as { areasOnly?: boolean }).areasOnly === true;
+      updateProfileCache(saved, { areasOnly });
       const areaSlugs = savedAreaSlugs(saved);
       setStore(saved);
       setSavedAreaSlugs(areaSlugs);
       setShareToken(saved.shareToken || null);
-      dispatchForm({ type: "store-saved", store: saved, areaSlugs });
+      dispatchForm(
+        areasOnly
+          ? { type: "areas-saved", areaSlugs }
+          : { type: "store-saved", store: saved, areaSlugs },
+      );
     };
     window.addEventListener(STORE_SAVED_EVENT, onStoreSaved);
     return () => window.removeEventListener(STORE_SAVED_EVENT, onStoreSaved);

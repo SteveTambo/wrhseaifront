@@ -25,6 +25,8 @@ export type StoreProfileAction =
       store: StoreProfile;
       areaSlugs: string[];
     }
+  // The Areas tab saved only the areas: other fields keep their unsaved edits.
+  | { type: "areas-saved"; areaSlugs: string[] }
   | { type: "field"; field: keyof StoreProfileDraft; value: unknown }
   | { type: "location-country"; value: string }
   | { type: "location-region"; value: string }
@@ -58,6 +60,8 @@ function storeProfileFormReducer(
         acceptsDonations: action.store.acceptsDonations || false,
         donationReason: action.store.donationReason || "",
       };
+    case "areas-saved":
+      return { ...state, areaSlugs: action.areaSlugs };
     case "field":
       return { ...state, [action.field]: action.value } as StoreProfileDraft;
     case "location-country":

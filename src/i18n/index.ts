@@ -61,10 +61,15 @@ export function preloadSavedLanguage(): void {
   if (saved) void loaders[saved]().catch(() => {});
 }
 
+// Only the newest request may apply: picking EN while a saved language is
+// still downloading must not be overridden when that download finishes.
+let latestRequest = 0;
+
 export async function setAppLanguage(
   language: AppLanguage,
   persist = true,
 ): Promise<void> {
+  const request = ++latestRequest;
   if (language !== "en" && !i18n.hasResourceBundle(language, "translation")) {
     const [messages, lazyMessages] = await loaders[language]();
     i18n.addResourceBundle(
@@ -82,6 +87,7 @@ export async function setAppLanguage(
       true,
     );
   }
+  if (request !== latestRequest) return;
 
   await i18n.changeLanguage(language);
   if (typeof document !== "undefined") document.documentElement.lang = language;

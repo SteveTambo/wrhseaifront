@@ -904,6 +904,24 @@
     0 2px 8px var(--color-ivana-shadow-soft) !important;
 }
 
+// "WRHSE was updated" notice at the top of the dialog. The theme gives every
+// Alert a card look (shadow, accent stripe); flush against the paper edge it
+// looked cut off, so it is inset like the content below and kept from
+// shrinking when the dialog is short.
+.paymentDialogPaper .staleBuildAlert {
+  flex-shrink: 0;
+  margin: 12px 12px 0;
+  box-shadow: none;
+  align-items: center;
+
+  .MuiAlert-action {
+    align-self: center;
+    margin-right: 0;
+    padding-left: 8px;
+    font-weight: 700;
+  }
+}
+
 .paymentDialogHeader {
   display: flex;
   align-items: center;

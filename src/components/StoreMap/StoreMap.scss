@@ -3,6 +3,9 @@
 }
 
 .storeMapDialog {
+  // Sky blue for the whole dialog: re-point the brand tokens its rules use.
+  --color-primary: var(--color-sky);
+  --color-primary-deep: var(--color-sky-deep);
   --store-map-accent: var(--color-primary);
   --store-map-accent-deep: var(--color-primary-deep);
   --store-map-accent-soft: color-mix(
@@ -48,8 +51,6 @@
 .storeMapDialog,
 .storeMapBody,
 .storeMapDirectory,
-.storeMapAreaMenu,
-.storeMapAreaMenuList,
 .storeMapCountryMenu,
 .storeMapCountryMenuList {
   scrollbar-width: none;
@@ -64,13 +65,11 @@
 
 .storeMapHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
   gap: 18px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--store-map-accent) 12%, var(--color-border));
+  padding-bottom: 14px;
 
   h2 {
     font-family: "08 Underground", sans-serif;
@@ -159,207 +158,11 @@
     color-mix(in srgb, var(--store-map-accent) 13%, transparent);
 }
 
-.storeMapToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 0 0 auto;
-  gap: 16px;
-  padding: 11px 0 14px;
-}
-
-.storeMapFilterCard {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px 11px 11px;
-  overflow: hidden;
-  border: 1px solid
-    color-mix(in srgb, var(--store-map-accent) 13%, var(--color-border));
-  border-radius: 16px;
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--store-map-accent-soft) 80%, var(--color-paper)),
-    var(--color-paper) 68%
-  );
-  box-shadow: 0 5px 15px
-    color-mix(in srgb, var(--store-map-accent-deep) 6%, transparent);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-
-  &::before {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: linear-gradient(
-      180deg,
-      var(--store-map-accent),
-      color-mix(in srgb, var(--store-map-accent) 22%, var(--color-paper))
-    );
-    content: "";
-  }
-
-  &:focus-within {
-    transform: translateY(-1px);
-    border-color: color-mix(
-      in srgb,
-      var(--store-map-accent) 48%,
-      var(--color-border)
-    );
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--store-map-accent) 9%, transparent),
-      0 9px 22px
-        color-mix(in srgb, var(--store-map-accent-deep) 9%, transparent);
-  }
-}
-
-.storeMapFilterHeading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-ink-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.035em;
-
-  > svg {
-    flex: 0 0 auto;
-    color: var(--store-map-accent-deep);
-    font-size: 15px;
-  }
-}
-
-.storeMapFilterHint {
-  margin-left: auto;
-  color: color-mix(
-    in srgb,
-    var(--store-map-accent-deep) 62%,
-    var(--color-ink-muted)
-  );
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.storeMapAreaFilter {
-  min-width: min(210px, 100%) !important;
-  gap: 6px;
-
-  .MuiOutlinedInput-root {
-    min-height: 42px;
-    overflow: hidden;
-    border-radius: 11px;
-    background: color-mix(in srgb, var(--color-paper) 86%, transparent);
-    transition:
-      box-shadow 180ms ease,
-      transform 180ms ease;
-
-    .MuiSelect-select {
-      min-height: 42px;
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      padding: 8px 38px 8px 13px;
-      font-size: 13px !important;
-      font-weight: 700;
-      color: var(--color-ink);
-
-      @media (max-width: 768px) {
-        font-size: 16px !important;
-      }
-    }
-
-    .MuiSelect-icon {
-      right: 11px;
-      font-size: 19px;
-      color: var(--store-map-accent-deep);
-      transition: transform 180ms ease;
-    }
-
-    &:hover .MuiOutlinedInput-notchedOutline {
-      border-color: color-mix(
-        in srgb,
-        var(--store-map-accent) 42%,
-        var(--color-border)
-      );
-    }
-
-    &.Mui-focused {
-      box-shadow:
-        0 0 0 3px color-mix(in srgb, var(--store-map-accent) 12%, transparent),
-        0 8px 20px
-          color-mix(in srgb, var(--store-map-accent-deep) 10%, transparent);
-
-      .MuiOutlinedInput-notchedOutline {
-        border-width: 1px;
-        border-color: var(--store-map-accent);
-      }
-
-      .MuiSelect-icon {
-        transform: rotate(180deg);
-      }
-    }
-
-    .MuiOutlinedInput-notchedOutline {
-      border-color: color-mix(
-        in srgb,
-        var(--store-map-accent) 15%,
-        var(--color-border)
-      );
-      border-radius: 11px;
-      transition: border-color 160ms ease;
-    }
-  }
-}
-
-.storeMapAreaMenu {
-  max-height: min(55vh, 420px) !important;
-  margin-top: 7px;
-  padding: 6px !important;
-  border: 1px solid var(--color-border);
-  border-radius: 18px !important;
-  background: var(--color-paper) !important;
-  box-shadow: 0 14px 36px var(--color-nav-shadow-strong) !important;
-}
-
-.storeMapAreaMenuList {
-  padding: 4px !important;
-
-  .MuiMenuItem-root {
-    min-height: 38px;
-    margin: 2px 0;
-    border-radius: 10px;
-    color: var(--color-ink-light);
-    font-size: 12px;
-    transition:
-      background 150ms ease,
-      color 150ms ease;
-
-    &:hover {
-      background: var(--color-chat-surface-soft);
-      color: var(--color-ink);
-    }
-
-    &.Mui-selected {
-      background: var(--color-chat-hover);
-      color: var(--color-ink);
-      font-weight: 750;
-    }
-
-    &.Mui-selected:hover {
-      background: var(--color-chat-hover);
-    }
-  }
-}
-
 .storeMapCountryFilter {
-  gap: 6px;
+  flex: 0 1 280px;
+  min-width: 0;
+  margin-left: auto;
+  align-self: center;
 
   .MuiOutlinedInput-root {
     min-height: 42px;
@@ -506,19 +309,7 @@
 .storeMapResultCount {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 9px 13px;
-  border: 1px solid
-    color-mix(in srgb, var(--store-map-accent) 18%, var(--color-paper));
-  border-radius: 999px;
-  background: linear-gradient(
-    135deg,
-    var(--store-map-accent-soft),
-    var(--color-paper)
-  );
-  color: var(--store-map-accent-deep);
-  font-size: 13px;
-  font-weight: 750;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -1313,31 +1104,6 @@
     font-size: 7px;
   }
 
-  .storeMapToolbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px 0;
-  }
-
-  .storeMapAreaFilter {
-    width: 100%;
-    min-width: 0 !important;
-  }
-
-  .storeMapResultCount {
-    grid-column: 1 / -1;
-    padding: 8px 9px;
-    border-radius: 10px;
-    background: linear-gradient(
-      135deg,
-      var(--store-map-accent-soft),
-      var(--color-paper)
-    );
-    font-size: 11px;
-    white-space: nowrap;
-  }
-
   .storeMapError {
     margin-bottom: 6px;
     padding: 2px 8px;
@@ -1434,31 +1200,26 @@
     padding: 14px 14px 12px;
   }
 
+  // The title and the field cannot share a 375px row: the title and close
+  // button keep the first row, the country field takes the full second one.
   .storeMapHeader {
-    padding-bottom: 8px;
-  }
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding-bottom: 10px;
 
-  // Area and Country side by side instead of one full-width row each.
-  .storeMapToolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 8px 0 10px;
-  }
-
-  .storeMapAreaFilter .MuiOutlinedInput-root {
-    .MuiSelect-select {
-      padding: 8px 28px 8px 12px;
+    > div:first-child {
+      flex: 1 1 0;
+      min-width: 0;
     }
 
-    .MuiSelect-icon {
-      right: 7px;
+    > button {
+      order: 2;
     }
   }
 
-  .storeMapResultCount {
-    gap: 7px;
-    padding: 6px 10px;
-    font-size: 11px;
+  .storeMapCountryFilter {
+    flex: 1 1 100%;
+    order: 3;
   }
 
   .storeMapBody {
@@ -1565,55 +1326,9 @@
     border-radius: 20px !important;
   }
 
-  .storeMapToolbar {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 7px;
-    padding: 9px 0;
-  }
-
-  .storeMapFilterCard {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    column-gap: 8px;
-    padding: 8px 10px;
-    border-radius: 13px;
-  }
-
-  .storeMapFilterHeading {
-    gap: 4px;
-    font-size: 9px;
-    letter-spacing: 0;
-
-    > svg {
-      font-size: 14px;
-    }
-
-    > span:nth-of-type(1) {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-
-  .storeMapFilterHint {
-    display: none;
-  }
-
-  .storeMapAreaFilter,
-  .storeMapCountryFilter {
-    gap: 0;
-  }
-
-  .storeMapResultCount {
-    justify-self: start;
-  }
-
-  // The country field is ~170px here: flag chip, search icon and chevron left
-  // 48px for the name, so "Kenya" was clipped to "Ke...". Drop the search
-  // icon (the heading already carries the globe) and the 65px gutter MUI
-  // reserves for two end icons.
+  // Flag chip, search icon and chevron leave little room for the name, so
+  // "Kenya" was clipped to "Ke...". Drop the search icon and the 65px gutter
+  // MUI reserves for two end icons.
   .storeMapCountryFilter {
     .storeMapCountrySearchIcon {
       display: none;

@@ -26,13 +26,21 @@ interface CardProps {
   storeName?: string;
   shareToken?: string;
   priority?: boolean;
+  /** Storefront and area grids only; the home page keeps plain cards. */
+  quickAdd?: boolean;
 }
 
 // At least 2x the 195px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
 
-const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
+const Card = ({
+  item,
+  storeName,
+  shareToken,
+  priority = false,
+  quickAdd = false,
+}: CardProps) => {
   const { t } = useTranslation();
   const mainImage = item?.img || "";
   // Only a distinct second photo is worth a hover swap.
@@ -66,7 +74,7 @@ const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
           ) : (
             item.isNew && <span>{t("card.newSeason")}</span>
           )}
-          {canQuickAdd(item) && (
+          {quickAdd && canQuickAdd(item) && (
             <QuickAddButton item={item} shareToken={shareToken} />
           )}
           {item.isPinned === true && (

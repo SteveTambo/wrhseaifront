@@ -2,7 +2,7 @@ import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { Provider } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Card from "./Card";
@@ -15,6 +15,10 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("../../api/marketplaceApi", () => api);
 
+const LocationProbe = () => (
+  <span data-testid="path">{useLocation().pathname}</span>
+);
+
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={testStore}>
     <QueryClientProvider
@@ -22,7 +26,10 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter>{children}</MemoryRouter>
+      <MemoryRouter>
+        <LocationProbe />
+        {children}
+      </MemoryRouter>
     </QueryClientProvider>
   </Provider>
 );
@@ -169,16 +176,67 @@ describe("Card add to cart", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("does not mix stores: another store's cart sends you to the product", async () => {
+  const otherStoreItem = {
+    ...fullProduct,
+    id: 9,
+    tenantSlug: "other",
+    quantity: 1,
+  };
+
+  it("another store's cart asks before replacing it, and stays on the page", async () => {
+    api.fetchProduct.mockResolvedValue(fullProduct);
+    renderCard({ tenantSlug: "shop" });
+    testStore.dispatch({ type: "cart/addToCart", payload: otherStoreItem });
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    expect(await screen.findByText("Start a new cart?")).toBeInTheDocument();
+    expect(testStore.getState().cart.products).toHaveLength(1);
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Start new cart" }),
+    );
+    await waitFor(() =>
+      expect(testStore.getState().cart.products).toMatchObject([
+        { id: 1, tenantSlug: "shop", quantity: 1 },
+      ]),
+    );
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
+  });
+
+  it("keeping the current cart leaves it untouched", async () => {
+    api.fetchProduct.mockResolvedValue(fullProduct);
+    renderCard({ tenantSlug: "shop" });
+    testStore.dispatch({ type: "cart/addToCart", payload: otherStoreItem });
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Keep current cart" }),
+    );
+    expect(testStore.getState().cart.products).toMatchObject([{ id: 9 }]);
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
+  });
+
+  it("a screening in the cart explains itself instead of navigating", async () => {
     api.fetchProduct.mockResolvedValue(fullProduct);
     renderCard({ tenantSlug: "shop" });
     testStore.dispatch({
       type: "cart/addToCart",
-      payload: { ...fullProduct, id: 9, tenantSlug: "other", quantity: 1 },
+      payload: { ...otherStoreItem, admissionKind: "CINEMA" },
     });
     await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
     await waitFor(() => expect(api.fetchProduct).toHaveBeenCalled());
     expect(testStore.getState().cart.products).toHaveLength(1);
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
+  });
+
+  it("a product with sizes opens its page instead of adding", async () => {
+    renderCard({ sizes: ["S", "M"] });
+    await userEvent.click(
+      screen.getByRole("button", { name: /Choose options/ }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("path")).toHaveTextContent("/product/1"),
+    );
+    expect(testStore.getState().cart.products).toHaveLength(0);
   });
 
   it("shows no button unless the grid opts in", () => {

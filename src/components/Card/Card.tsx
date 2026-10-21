@@ -7,6 +7,7 @@ import { formatUsdc } from "../../lib/money";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import NewCartDialog from "../NewCartDialog/NewCartDialog";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
 import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
 import "./Card.scss";
@@ -130,28 +131,40 @@ const QuickAddButton = ({
   shareToken?: string;
 }) => {
   const { t } = useTranslation();
-  const { addFromCard, busy, needsChoice } = useCardAddToCart(item, shareToken);
+  const {
+    addFromCard,
+    busy,
+    needsChoice,
+    hasPendingProduct,
+    startNewCart,
+    dismissNewCart,
+  } = useCardAddToCart(item, shareToken);
   return (
-    <button
-      type="button"
-      className="cardAdd"
-      disabled={busy}
-      aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
-      onClick={(event) => {
-        // The card is a link to the product page; this button is not.
-        event.preventDefault();
-        event.stopPropagation();
-        void addFromCard();
-      }}
-    >
-      {needsChoice ? (
-        t("card.chooseOptions")
-      ) : (
-        <>
-          <AddShoppingCartIcon fontSize="inherit" /> {t("card.addToCart")}
-        </>
+    <>
+      <button
+        type="button"
+        className="cardAdd"
+        disabled={busy}
+        aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
+        onClick={(event) => {
+          // The card is a link to the product page; this button is not.
+          event.preventDefault();
+          event.stopPropagation();
+          void addFromCard();
+        }}
+      >
+        {needsChoice ? (
+          t("card.chooseOptions")
+        ) : (
+          <>
+            <AddShoppingCartIcon fontSize="inherit" /> {t("card.addToCart")}
+          </>
+        )}
+      </button>
+      {hasPendingProduct && (
+        <NewCartDialog onClose={dismissNewCart} onConfirm={startNewCart} />
       )}
-    </button>
+    </>
   );
 };
 

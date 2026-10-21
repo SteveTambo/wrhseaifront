@@ -1,7 +1,6 @@
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import ReportModal from "../../components/ReportModal/ReportModal";
 import "../../components/ReportModal/ReportModal.scss";
-import SharedDialog from "../../components/SharedDialog/SharedDialog";
+import NewCartDialog from "../../components/NewCartDialog/NewCartDialog";
 import type { ProductViewData } from "./ProductPageSections";
 import { useTranslation } from "../../i18n";
 
@@ -40,45 +39,10 @@ export function ProductOverlays({
         />
       )}
       {pendingCartProduct && (
-        <SharedDialog
-          open
+        <NewCartDialog
           onClose={() => setPendingCartProduct(null)}
-          aria-labelledby="new-store-cart-title"
-          slotProps={{ paper: { className: "reportModal" } }}
-        >
-          <div className="reportModalHeader">
-            <div className="reportModalTitle">
-              <span className="reportModalIcon">
-                <AddShoppingCartIcon fontSize="small" />
-              </span>
-              <h3 id="new-store-cart-title">{t("product.newCartTitle")}</h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPendingCartProduct(null)}
-              aria-label={t("checkout.close")}
-            >
-              ×
-            </button>
-          </div>
-          <p>{t("product.newCartDescription")}</p>
-          <div className="reportModalButtons">
-            <button
-              type="button"
-              className="reportCancelBtn"
-              onClick={() => setPendingCartProduct(null)}
-            >
-              {t("product.keepCurrentCart")}
-            </button>
-            <button
-              type="button"
-              className="reportSubmitBtn"
-              onClick={handleStartNewCart}
-            >
-              {t("product.startNewCart")}
-            </button>
-          </div>
-        </SharedDialog>
+          onConfirm={handleStartNewCart}
+        />
       )}
     </>
   );

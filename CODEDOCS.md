@@ -1807,6 +1807,13 @@ The Orders tab lists donations as well as purchases; order lines go through
   (`sessionStorage`), and its poll slows to 30 s in a background tab. Check
   any new interval against the API's per-IP support rate limits.
 
+- **Product page back link** (`src/pages/Product/ProductPageView.tsx`): a
+  product reached from a store, search or the map had no way back. A "Back to
+  <store>" link sits above the product and goes to the same store the "Sold
+  by" link uses, `/store/private/<token>` for a private share link and
+  `/store/<tenantSlug>` otherwise. It waits for the store to resolve, so there
+  is never a link with a blank name.
+
 #### Mailing list and legal pages
 
 - **Two sign-up points, one endpoint.** The newsletter dialog

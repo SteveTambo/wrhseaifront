@@ -38,6 +38,74 @@ function isFoodItem(item: FoodCartItem, foodAreaId: string | number | null) {
   );
 }
 
+type CartProductSource = {
+  data: ProductViewData;
+  productAreaSlugs: string[];
+  foodAreaId: string | number | null;
+  quantity: number;
+  size?: string;
+  seatIds?: string[];
+};
+
+export function buildCartProduct({
+  data,
+  productAreaSlugs,
+  foodAreaId,
+  quantity,
+  size,
+  seatIds,
+}: CartProductSource): AddToCartPayload {
+  return {
+    id: data.id,
+    title: data.title,
+    ...(size ? { size } : {}),
+    desc: data.description ?? undefined,
+    price: data.price,
+    img: data.img,
+    admissionKind: data.admissionKind,
+    cinema: data.cinemaScreening ?? undefined,
+    eventStage: data.eventStage,
+    isConsignment: data.isConsignment === true,
+    supplierWallet:
+      typeof data.supplierWallet === "string" ? data.supplierWallet : null,
+    tenantSlug: data.tenantSlug,
+    areaIds: data.categories?.length
+      ? data.categories
+          .map((category) => category.areaId)
+          .filter((areaId): areaId is string | number => Boolean(areaId))
+      : ["unassigned"],
+    areaSlugs: [...new Set(productAreaSlugs)],
+    foodAreaId,
+    ...(seatIds ? { seatIds } : {}),
+    quantity,
+    acceptedPaymentMethods: data.acceptedPaymentMethods,
+  };
+}
+
+/** What the cart rules say should happen when `product` is added. */
+export function classifyCartAdd(
+  product: AddToCartPayload,
+  cartProducts: CartItem[],
+  foodAreaId: string | number | null,
+) {
+  const screeningConflict = cartProducts.some(
+    (item) =>
+      (item.admissionKind === "CINEMA" || product.admissionKind === "CINEMA") &&
+      String(item.id) !== String(product.id) &&
+      !isFoodItem(item, foodAreaId) &&
+      !isFoodItem(product, foodAreaId),
+  );
+  if (screeningConflict) return "screeningConflict" as const;
+  const foodAreaConflict = cartProducts.some(
+    (item) => isFoodItem(item, foodAreaId) !== isFoodItem(product, foodAreaId),
+  );
+  if (foodAreaConflict) return "foodReset" as const;
+  const belongsToAnotherStore =
+    cartProducts.length > 0 &&
+    cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
+  return belongsToAnotherStore ? ("otherStore" as const) : ("add" as const);
+}
+
 export function useProductCartActions({
   data,
   productAreaSlugs,
@@ -98,60 +166,25 @@ export function useProductCartActions({
       return;
     }
 
-    const product: AddToCartPayload = {
-      id: data.id,
-      title: data.title,
-      ...(size ? { size } : {}),
-      desc: data.description ?? undefined,
-      price: data.price,
-      img: data.img,
-      admissionKind: data.admissionKind,
-      cinema: data.cinemaScreening ?? undefined,
-      eventStage: data.eventStage,
-      isConsignment: data.isConsignment === true,
-      supplierWallet:
-        typeof data.supplierWallet === "string" ? data.supplierWallet : null,
-      tenantSlug: data.tenantSlug,
-      areaIds: data.categories?.length
-        ? data.categories
-            .map((category) => category.areaId)
-            .filter((areaId): areaId is string | number => Boolean(areaId))
-        : ["unassigned"],
-      areaSlugs: [...new Set(productAreaSlugs)],
+    const product = buildCartProduct({
+      data,
+      productAreaSlugs,
       foodAreaId,
-      ...(hasSeating ? { seatIds } : {}),
+      size,
       quantity: hasSeating ? seatIds.length : Math.min(qty, maxQty),
-      acceptedPaymentMethods: data.acceptedPaymentMethods,
-    };
+      ...(hasSeating ? { seatIds } : {}),
+    });
 
-    const screeningConflict = cartProducts.some(
-      (item) =>
-        (item.admissionKind === "CINEMA" ||
-          product.admissionKind === "CINEMA") &&
-        String(item.id) !== String(product.id) &&
-        !isFoodItem(item, foodAreaId) &&
-        !isFoodItem(product, foodAreaId),
-    );
-    if (screeningConflict) {
+    const outcome = classifyCartAdd(product, cartProducts, foodAreaId);
+    if (outcome === "screeningConflict") {
       showToast(t("product.oneScreeningPerCheckout"), "info");
-      return;
-    }
-    const foodAreaConflict = cartProducts.some(
-      (item) =>
-        isFoodItem(item, foodAreaId) !== isFoodItem(product, foodAreaId),
-    );
-    if (foodAreaConflict) {
+    } else if (outcome === "foodReset") {
       addProductToCart(product, true);
-      return;
-    }
-    const belongsToAnotherStore =
-      cartProducts.length > 0 &&
-      cartProducts.some((item) => item.tenantSlug !== product.tenantSlug);
-    if (belongsToAnotherStore) {
+    } else if (outcome === "otherStore") {
       setPendingCartProduct(product);
-      return;
+    } else {
+      addProductToCart(product);
     }
-    addProductToCart(product);
   };
 
   const handleStartNewCart = () => {

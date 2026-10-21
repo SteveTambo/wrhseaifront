@@ -713,7 +713,10 @@
   "card": {
     "screening": "Screening",
     "newSeason": "New Season",
-    "pinned": "Pinned to storefront"
+    "pinned": "Pinned to storefront",
+    "addToCart": "Add to cart",
+    "chooseOptions": "Choose options",
+    "addFailed": "Couldn't add that to your cart. Try again."
   },
   "list": {
     "tryAgainLater": "Please try again in a moment.",

@@ -713,7 +713,10 @@
   "card": {
     "screening": "Onyesho",
     "newSeason": "Msimu Mpya",
-    "pinned": "Imebandikwa kwenye duka"
+    "pinned": "Imebandikwa kwenye duka",
+    "addToCart": "Weka kwenye kikapu",
+    "chooseOptions": "Chagua chaguo",
+    "addFailed": "Imeshindwa kuweka kwenye kikapu. Jaribu tena."
   },
   "list": {
     "tryAgainLater": "Tafadhali jaribu tena baada ya muda mfupi.",

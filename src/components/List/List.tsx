@@ -155,6 +155,7 @@ const List = ({
               shareToken={shareToken}
               key={item.id}
               priority={index < 2}
+              quickAdd
             />
           ))}
           {!updating &&

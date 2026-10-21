@@ -52,6 +52,7 @@ const renderCard = (item: Partial<CardTestProduct> = {}) =>
         acceptedPaymentMethods: ["USDC"],
         ...item,
       }}
+      quickAdd
     />,
     { wrapper: Wrapper },
   );
@@ -178,5 +179,12 @@ describe("Card add to cart", () => {
     await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
     await waitFor(() => expect(api.fetchProduct).toHaveBeenCalled());
     expect(testStore.getState().cart.products).toHaveLength(1);
+  });
+
+  it("shows no button unless the grid opts in", () => {
+    render(<Card item={{ id: 1, title: "Hoodie", price: 10, quantity: 3 }} />, {
+      wrapper: Wrapper,
+    });
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

@@ -1,8 +1,21 @@
 import { config } from "../config";
-import i18n from "../i18n";
 import { paidAmountForOrder } from "./orderTotals";
 import { formatUsdc } from "./money";
 import { buildPaymentExplorerUrl } from "./paymentExplorer";
+import {
+  COLLECT_BOX_HEIGHT,
+  drawBilledTo,
+  drawCollection,
+  drawFooter,
+  drawHeader,
+  drawItemRow,
+  drawItemsHeader,
+  drawMeta,
+  drawProof,
+  drawStatus,
+  drawTotals,
+  loadReceiptLogo,
+} from "./orderReceiptLayout";
 import type { jsPDF } from "jspdf";
 
 interface ReceiptBuyer extends Record<string, unknown> {
@@ -74,103 +87,72 @@ export async function buildReceiptPdf(
 
   // Loaded on demand to keep jsPDF out of the main bundle. qrcode is skipped
   // when there is no collection code.
-  const [{ default: jsPDF }, QRCode] = await Promise.all([
+  const [{ default: jsPDF }, QRCode, logo] = await Promise.all([
     import("jspdf"),
     collectionCode ? import("qrcode") : Promise.resolve(null),
+    loadReceiptLogo(),
   ]);
   const doc = new jsPDF();
-  const left = 20;
-  const right = 190;
-  let y = 20;
+  let y = 46;
 
   // Anything that needs vertical room reserves it first, so a long item
-  // list can't push the collection QR off the page.
+  // list can't push the collection QR off the page. Each page ends in the
+  // footer band, which the reserved margin keeps clear of.
   const PAGE_BOTTOM = doc.internal.pageSize.getHeight() - 20;
   const ensureRoom = (mm: number) => {
-    if (y + mm <= PAGE_BOTTOM) return;
+    if (y + mm <= PAGE_BOTTOM) return false;
+    drawFooter(doc);
     doc.addPage();
     y = 20;
+    return true;
   };
 
-  doc.setFontSize(18);
-  doc.text(i18n.t("ui.orderPdf.wrhseReceipt"), left, y);
-  y += 10;
+  drawHeader(doc, logo);
+  y += drawStatus(doc, y);
+  y += drawMeta(doc, y, {
+    orderId: String(orderId),
+    date: date.toLocaleString(),
+    method,
+  });
 
-  doc.setFontSize(10);
-  doc.text(`Order: ${orderId}`, left, y);
-  y += 6;
-  doc.text(`Date: ${date.toLocaleString()}`, left, y);
-  y += 6;
-  doc.text(`Paid with: ${method}`, left, y);
-  y += 10;
-
-  doc.setFontSize(12);
-  doc.text(i18n.t("ui.orderPdf.billedTo"), left, y);
-  y += 6;
-  doc.setFontSize(10);
-  if (typeof buyer.name === "string" && buyer.name) {
-    doc.text(buyer.name, left, y);
-    y += 5;
-  }
-  if (typeof buyer.email === "string" && buyer.email) {
-    doc.text(buyer.email, left, y);
-    y += 5;
-  }
   const addressLine = [buyer.address, buyer.city, buyer.province, buyer.country]
     .filter(
       (value): value is string => typeof value === "string" && Boolean(value),
     )
     .join(", ");
-  if (addressLine) {
-    doc.text(addressLine, left, y);
-    y += 5;
-  }
-  y += 5;
+  const billedTo = [buyer.name, buyer.email, addressLine].filter(
+    (value): value is string => typeof value === "string" && Boolean(value),
+  );
+  if (billedTo.length) y += drawBilledTo(doc, y, billedTo);
 
-  doc.setFontSize(12);
-  doc.text(i18n.t("ui.orderPdf.items"), left, y);
-  y += 6;
-  doc.setFontSize(10);
-  items.forEach((item) => {
-    // Wrapped short of the price column, so a long title can't run into it.
-    const lines = doc.splitTextToSize(
-      `${item.quantity}x ${item.title}${item.size ? ` (Size: ${item.size})` : ""}`,
-      right - left - 35,
-    );
-    ensureRoom(lines.length * 5 + 1);
-    doc.text(lines, left, y);
-    doc.text(`$${formatUsdc(item.quantity * item.unitPriceUsdc)}`, right, y, {
-      align: "right",
+  ensureRoom(24);
+  y += drawItemsHeader(doc, y);
+  items.forEach((item, index) => {
+    // A row is at most two lines; the header repeats after a page break.
+    if (ensureRoom(14)) y += drawItemsHeader(doc, y);
+    y += drawItemRow(doc, y, index, {
+      title: `${item.title}${item.size ? ` (Size: ${item.size})` : ""}`,
+      quantity: item.quantity,
+      amount: `$${formatUsdc(item.quantity * item.unitPriceUsdc)}`,
     });
-    y += lines.length * 5 + 1;
   });
 
-  // Keep the divider and totals on the same page.
-  ensureRoom(34);
-  y += 2;
-  doc.line(left, y, right, y);
-  y += 8;
-
-  const row = (label: string, value: string, big = false) => {
-    doc.setFontSize(big ? 12 : 10);
-    doc.text(label, left, y);
-    doc.text(value, right, y, { align: "right" });
-    y += big ? 8 : 6;
-  };
-  row("Subtotal", `$${formatUsdc(totals.subtotal)}`);
-  row("VAT (16%)", `$${formatUsdc(totals.vat)}`);
-  row("Transaction fee (1.6%)", `$${formatUsdc(totals.fee)}`);
-  row("Total", `$${formatUsdc(totals.total)} ${method}`, true);
-  row("Total paid", `${formatUsdc(paidAmountForOrder(order))} ${method}`, true);
+  // Keep the totals together on one page.
+  ensureRoom(42);
+  y += 4;
+  y += drawTotals(
+    doc,
+    y,
+    totals,
+    `${formatUsdc(paidAmountForOrder(order))} ${method}`,
+  );
 
   if (sig) {
-    ensureRoom(16);
-    y += 6;
-    doc.setFontSize(9);
-    doc.text(`Transaction signature: ${sig}`, left, y);
-    y += 5;
-    const explorerUrl = buildPaymentExplorerUrl(sig, order.paymentChain);
-    if (explorerUrl) doc.text(explorerUrl, left, y);
+    ensureRoom(26);
+    y += drawProof(doc, y, {
+      signature: sig,
+      explorerUrl: buildPaymentExplorerUrl(sig, order.paymentChain) || null,
+    });
   }
 
   // Collection QR. The merchant scans it at the stall to mark the order
@@ -185,32 +167,11 @@ export async function buildReceiptPdf(
       },
     );
 
-    // Keep the heading and QR together; a split QR won't scan.
-    ensureRoom(66);
-    y += 14;
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 0);
-    doc.text(i18n.t("ui.orderPdf.collectingInPerson"), left, y);
-    y += 6;
-    doc.setFontSize(9);
-    doc.setTextColor(90, 90, 90);
-    doc.text(i18n.t("ui.orderPdf.showThisToTheSeller"), left, y);
-    y += 4;
-
-    const qrSize = 42;
-    doc.addImage(qr, "PNG", left, y, qrSize, qrSize);
-
-    // Printed as text too, in case the QR won't scan.
-    doc.setFontSize(8);
-    doc.text(i18n.t("ui.orderPdf.collectionCode"), left + qrSize + 8, y + 16);
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(9);
-    doc.text(
-      doc.splitTextToSize(collectionCode, right - left - qrSize - 8),
-      left + qrSize + 8,
-      y + 22,
-    );
+    // Keep the box and QR together; a split QR won't scan.
+    ensureRoom(COLLECT_BOX_HEIGHT + 8);
+    drawCollection(doc, y, qr, collectionCode);
   }
+  drawFooter(doc);
 
   return { doc, filename: `wrhse-receipt-${orderId}.pdf` };
 }

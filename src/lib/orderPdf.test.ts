@@ -40,6 +40,7 @@ vi.mock("jspdf", () => {
       return [value];
     }
     setFontSize() {}
+    setFont() {}
     setTextColor() {}
     setFillColor(...rgb: unknown[]) {
       (this.fills ??= []).push(rgb.join(","));
@@ -122,14 +123,43 @@ describe("buildReceiptPdf", () => {
     const text = allText(doc);
 
     expect(filename).toBe("wrhse-receipt-ord_42.pdf");
-    expect(text).toContain("Order: ord_42");
-    expect(text).toContain("Paid with: USDC");
+    expect(text).toContain("ord_42");
+    expect(text).toContain("PAID WITH");
+    expect(text).toContain("USDC");
     expect(text).toContain("ada@example.com");
     expect(text).toContain("Nairobi, Kenya");
-    expect(text).toContain("2x Iced coffee");
+    expect(text).toContain("Iced coffee");
+    expect(text).toContain("$7");
     expect(text).toContain("$7");
     expect(text).toContain("Total paid");
     expect(text).toContain("8.23 USDC");
+  });
+
+  it("brands the page with the wrhse wordmark and a black header, with no red rule", async () => {
+    const { doc } = await receipt(order());
+    const text = allText(doc);
+    expect(text).toContain("wrhse");
+    expect(text).toContain("WRHSE RECEIPT");
+    expect(text).toContain("PAID");
+    expect(doc.fills).toContain("0,0,0");
+    expect(doc.fills).not.toContain("217,45,45");
+  });
+
+  it("draws the wrhse logo image when the icon loads", async () => {
+    vi.stubGlobal("fetch", async () => ({
+      ok: true,
+      blob: async () =>
+        new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+    }));
+    try {
+      const { doc } = await receipt(order({ collectionCode: null }));
+      expect(doc.images).toHaveLength(1);
+      expect(doc.images[0].data.startsWith("data:image/png")).toBe(true);
+      // The logo replaces the typed wordmark: the first thing drawn is the title.
+      expect(doc.pages[0][0]).toBe("WRHSE RECEIPT");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("links the transaction on Solscan", async () => {

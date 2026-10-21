@@ -218,6 +218,7 @@
     "areaDetailsLoading": "Taarifa za eneo la bidhaa bado zinapakia. Jaribu tena baada ya muda mfupi.",
     "pickSeatsFirst": "Chagua viti vyako kwanza.",
     "oneScreeningPerCheckout": "Nunua onyesho moja kwa kila malipo ya tiketi. Kamilisha au safisha kikapu cha sasa kwanza.",
+    "allInCart": "Kikapu chako tayari kina idadi yote iliyopo ({{stock}}).",
     "areasLoadFailed": "Imeshindwa kupakia taarifa za bidhaa hii.",
     "retrying": "Inajaribu tena…",
     "tryAgain": "Jaribu tena",

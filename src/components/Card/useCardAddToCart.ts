@@ -4,7 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchAreas, fetchProduct } from "../../api/marketplaceApi";
 import type { Area, Product } from "../../api/marketplaceApi";
-import { addToCart } from "../../redux/cartReducer";
+import {
+  addToCart,
+  resetCart,
+  type AddToCartPayload,
+} from "../../redux/cartReducer";
 import type { RootState } from "../../redux/store";
 import { showToast } from "../../lib/toastStore";
 import { isValidSeating } from "../../lib/cinemaSeats";
@@ -34,9 +38,10 @@ export function canQuickAdd(item: QuickAddItem) {
 }
 
 /**
- * Adds a product to the cart straight from its card. Products that need a
- * choice first (a size, seats) or that clash with the cart's store send the
- * buyer to the product page, which already handles those cases.
+ * Adds a product to the cart straight from its card. Only a product that needs
+ * a choice first (a size, seats) sends the buyer to its page. A clash with the
+ * cart (another store or area, or a screening) is explained here instead, so a
+ * tap on Add to cart never navigates unexpectedly.
  */
 export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
   const { t } = useTranslation();
@@ -45,6 +50,9 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
   const queryClient = useQueryClient();
   const cartProducts = useSelector((state: RootState) => state.cart.products);
   const [busy, setBusy] = useState(false);
+  const [pendingProduct, setPendingProduct] = useState<AddToCartPayload | null>(
+    null,
+  );
 
   const productPath = `/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`;
   const needsChoice = Boolean(item.sizes?.length);
@@ -90,8 +98,12 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
         quantity: 1,
       });
       const outcome = classifyCartAdd(product, cartProducts, foodAreaId);
-      if (outcome === "screeningConflict" || outcome === "otherStore") {
-        navigate(productPath, { viewTransition: true });
+      if (outcome === "screeningConflict") {
+        showToast(t("product.oneScreeningPerCheckout"), "info");
+        return;
+      }
+      if (outcome === "otherStore") {
+        setPendingProduct(product);
         return;
       }
       dispatch(addToCart(product));
@@ -111,5 +123,26 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
     }
   };
 
-  return { addFromCard, busy, needsChoice };
+  const startNewCart = () => {
+    if (!pendingProduct) return;
+    dispatch(resetCart());
+    dispatch(addToCart(pendingProduct));
+    showToast(
+      t("product.addedToCart", {
+        quantityPrefix: "",
+        title: pendingProduct.title,
+      }),
+      "success",
+    );
+    setPendingProduct(null);
+  };
+
+  return {
+    addFromCard,
+    busy,
+    needsChoice,
+    hasPendingProduct: pendingProduct !== null,
+    startNewCart,
+    dismissNewCart: () => setPendingProduct(null),
+  };
 }

@@ -80,6 +80,15 @@ covered by the focused payment tests when moving code between these modules.
 after persisted Redux state has bootstrapped; the API remains authoritative for
 all payment prices and product details.
 
+The product card's Add to cart button (`src/components/Card/useCardAddToCart.ts`,
+storefront and area grids only) uses the product page's cart rules
+(`buildCartProduct`, `classifyCartAdd`). The rule: a tap adds to the cart or
+explains why it did not, and only a product that needs a choice first (sizes,
+seats) opens its page. A cart from another store or area asks "Start a new
+cart?" through `NewCartDialog`, shared with the product page; a screening in
+the cart shows the one-screening toast. Tickets and sold-out products show no
+button.
+
 ## Merchant pages
 
 Merchant pages should keep route-level composition small and move domain state

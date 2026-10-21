@@ -529,7 +529,9 @@ the API itself (Streamable HTTP), with image uploads at
   rebound, after 90 idle days, or when revoked. A merchant holds at most 10
   working keys.
 - **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
-  data, no buyer information), `catalog:write`, `catalog:publish` (Pro-only),
+  data, no buyer information), `catalog:draft` (private drafts; `catalog:write`
+  also satisfies it), `catalog:direct_publish`, `orders:manage` (archive and
+  restore, audited), `catalog:write`, `catalog:publish` (Pro-only),
   `catalog:manage` (categories), `store:write` (profile),
   `orders:read` (Free or Pro; orders and tickets carry buyer contact details),
   `messages:read` (Free or Pro) and `messages:write` (Pro) for private buyer
@@ -1423,7 +1425,8 @@ screenings that have not finished cannot be archived. Both actions are scoped
 to the authenticated merchant's tenant and recorded in the store audit log.
 
 Order and ticket archive operations only hide completed records from the active
-lists; they never delete financial records or admission history. Only delivered
+lists, and every one is recorded in the store audit log (one event per affected
+order, with the agent key id) in the same transaction as the change; they never delete financial records or admission history. Only delivered
 orders with no unresolved oversold issue and redeemed tickets can be archived.
 Pro keys can restore archived records. Store profile updates include `logoUrl` and
 `bannerUrl`. Agents can call

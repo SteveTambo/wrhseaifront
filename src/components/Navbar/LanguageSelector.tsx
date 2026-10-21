@@ -28,7 +28,10 @@ export default function LanguageSelector() {
         aria-label={t("language.label")}
         value={language}
         onChange={(event) =>
-          void setAppLanguage(event.currentTarget.value as AppLanguage)
+          // A failed download (offline, stale deploy) keeps the current language.
+          setAppLanguage(event.currentTarget.value as AppLanguage).catch(
+            () => {},
+          )
         }
       >
         <option value="en">EN</option>

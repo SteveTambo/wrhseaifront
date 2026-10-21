@@ -33,6 +33,17 @@ export function canonicalShoeSize(size: string): string | undefined {
   return match ? `EU ${match.eu}` : undefined;
 }
 
+const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
+
+/** A size the checkout API accepts on a cart line: apparel, or a shoe size in
+ * any display system (the API maps it to the listing's EU size). */
+export function isCartSize(size: unknown): size is string {
+  return (
+    typeof size === "string" &&
+    (APPAREL_SIZES.includes(size) || canonicalShoeSize(size) !== undefined)
+  );
+}
+
 export function availableShoeSizes(
   inventorySizes: readonly string[],
   system: ShoeSizeSystem,

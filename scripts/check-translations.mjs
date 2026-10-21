@@ -12,6 +12,11 @@ const portugueseLazyUrl = new URL(
   "../src/i18n/messages/pt-BR.lazy.json",
   import.meta.url,
 );
+const swahiliUrl = new URL("../src/i18n/messages/sw.json", import.meta.url);
+const swahiliLazyUrl = new URL(
+  "../src/i18n/messages/sw.lazy.json",
+  import.meta.url,
+);
 const eagerDictionary = JSON.parse(await readFile(dictionaryUrl, "utf8"));
 // Route-only messages load separately (src/i18n/lazy.ts); the guard checks
 // both files as one dictionary.
@@ -19,6 +24,10 @@ const lazyDictionary = JSON.parse(await readFile(lazyUrl, "utf8"));
 const portugueseDictionary = JSON.parse(await readFile(portugueseUrl, "utf8"));
 const portugueseLazyDictionary = JSON.parse(
   await readFile(portugueseLazyUrl, "utf8"),
+);
+const swahiliDictionary = JSON.parse(await readFile(swahiliUrl, "utf8"));
+const swahiliLazyDictionary = JSON.parse(
+  await readFile(swahiliLazyUrl, "utf8"),
 );
 const dictionary = { ...eagerDictionary, ...lazyDictionary };
 const lazySections = Object.keys(lazyDictionary);
@@ -229,13 +238,13 @@ const lostPlaceholders = Object.entries(requiredPlaceholders).flatMap(
   },
 );
 
-function compareLocale(source, target, prefix = "") {
+function compareLocale(source, target, label, prefix = "") {
   return Object.entries(source).flatMap(([key, value]) => {
     const messageKey = prefix ? `${prefix}.${key}` : key;
     const translated = target?.[key];
     if (typeof value === "string") {
       if (typeof translated !== "string")
-        return [`${messageKey} (missing pt-BR)`];
+        return [`${messageKey} (missing ${label})`];
       const tokens = (text) =>
         text.match(/\{\{[^}]+\}\}|<\/?[A-Za-z][^>]*>/g)?.sort() ?? [];
       return JSON.stringify(tokens(value)) ===
@@ -244,13 +253,17 @@ function compareLocale(source, target, prefix = "") {
         : [`${messageKey} (placeholder or markup mismatch)`];
     }
     if (!translated || typeof translated !== "object")
-      return [`${messageKey} (missing pt-BR section)`];
-    return compareLocale(value, translated, messageKey);
+      return [`${messageKey} (missing ${label} section)`];
+    return compareLocale(value, translated, label, messageKey);
   });
 }
 const missingPortuguese = [
-  ...compareLocale(eagerDictionary, portugueseDictionary),
-  ...compareLocale(lazyDictionary, portugueseLazyDictionary),
+  ...compareLocale(eagerDictionary, portugueseDictionary, "pt-BR"),
+  ...compareLocale(lazyDictionary, portugueseLazyDictionary, "pt-BR"),
+];
+const missingSwahili = [
+  ...compareLocale(eagerDictionary, swahiliDictionary, "sw"),
+  ...compareLocale(lazyDictionary, swahiliLazyDictionary, "sw"),
 ];
 
 // Every literal key used in source must exist (plural keys resolve through
@@ -297,6 +310,7 @@ if (
   emptySections.length > 0 ||
   lostPlaceholders.length > 0 ||
   missingPortuguese.length > 0 ||
+  missingSwahili.length > 0 ||
   unknownKeys.length > 0 ||
   missingLazyImport.length > 0
 ) {
@@ -320,6 +334,10 @@ if (
     console.error(
       `Brazilian Portuguese messages are incomplete or changed placeholders:\n- ${missingPortuguese.join("\n- ")}`,
     );
+  if (missingSwahili.length > 0)
+    console.error(
+      `Swahili messages are incomplete or changed placeholders:\n- ${missingSwahili.join("\n- ")}`,
+    );
   if (unknownKeys.length > 0)
     console.error(
       `Source uses messages missing from en.json:\n- ${unknownKeys.join("\n- ")}`,
@@ -331,6 +349,6 @@ if (
   process.exitCode = 1;
 } else {
   console.log(
-    `English and Brazilian Portuguese dictionaries are valid (${requiredMessages.length} required messages).`,
+    `English, Brazilian Portuguese and Swahili dictionaries are valid (${requiredMessages.length} required messages).`,
   );
 }

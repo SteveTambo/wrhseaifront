@@ -22,6 +22,31 @@ declare global {
 
 type ProductQueryError = { response?: { status?: number } };
 
+export function findFoodAreaId(areas: Area[]) {
+  return areas.find((area) => area.slug === "food")?.id ?? null;
+}
+
+export function resolveProductAreaSlugs(
+  data: ProductViewData | undefined,
+  areas: Area[],
+) {
+  const slugs = (data?.categories ?? [])
+    .map(
+      (category) =>
+        category.areaSlug ||
+        category.area?.slug ||
+        areas.find((area) => String(area.id) === String(category.areaId))?.slug,
+    )
+    .filter((slug): slug is string => Boolean(slug));
+  const directAreaSlug = areas.find(
+    (area) => String(area.id) === String(data?.areaId ?? ""),
+  )?.slug;
+  if (directAreaSlug && !slugs.includes(directAreaSlug)) {
+    slugs.push(directAreaSlug);
+  }
+  return slugs;
+}
+
 export function useProductListingQueries(
   id: string | undefined,
   shareToken: string | null,
@@ -114,22 +139,9 @@ export function useProductListingQueries(
     staleTime: 5 * 60 * 1000,
   });
   const areas = Array.isArray(areasQuery.data) ? areasQuery.data : [];
-  const foodAreaId = areas.find((area) => area.slug === "food")?.id ?? null;
+  const foodAreaId = findFoodAreaId(areas);
   const categories = data?.categories ?? [];
-  const productAreaSlugs = categories
-    .map(
-      (category) =>
-        category.areaSlug ||
-        category.area?.slug ||
-        areas.find((area) => String(area.id) === String(category.areaId))?.slug,
-    )
-    .filter((slug): slug is string => Boolean(slug));
-  const directAreaSlug = areas.find(
-    (area) => String(area.id) === String(data?.areaId ?? ""),
-  )?.slug;
-  if (directAreaSlug && !productAreaSlugs.includes(directAreaSlug)) {
-    productAreaSlugs.push(directAreaSlug);
-  }
+  const productAreaSlugs = resolveProductAreaSlugs(data, areas);
   const areaMetadataReady =
     (Array.isArray(areasQuery.data) || areasQuery.isError) &&
     categories.every(

@@ -6,7 +6,9 @@ import type { CinemaDetails } from "../../lib/cinema";
 import { formatUsdc } from "../../lib/money";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import CinemaScreening from "../CinemaScreening/CinemaScreening";
+import { canQuickAdd, useCardAddToCart } from "./useCardAddToCart";
 import "./Card.scss";
 
 type CardProduct = Product & {
@@ -104,8 +106,44 @@ const Card = ({ item, storeName, shareToken, priority = false }: CardProps) => {
         <div className="prices">
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
+        {canQuickAdd(item) && (
+          <QuickAddButton item={item} shareToken={shareToken} />
+        )}
       </div>
     </Link>
+  );
+};
+
+const QuickAddButton = ({
+  item,
+  shareToken,
+}: {
+  item: CardProduct;
+  shareToken?: string;
+}) => {
+  const { t } = useTranslation();
+  const { addFromCard, busy, needsChoice } = useCardAddToCart(item, shareToken);
+  return (
+    <button
+      type="button"
+      className="cardAdd"
+      disabled={busy}
+      aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
+      onClick={(event) => {
+        // The card is a link to the product page; this button is not.
+        event.preventDefault();
+        event.stopPropagation();
+        void addFromCard();
+      }}
+    >
+      {needsChoice ? (
+        t("card.chooseOptions")
+      ) : (
+        <>
+          <AddShoppingCartIcon fontSize="inherit" /> {t("card.addToCart")}
+        </>
+      )}
+    </button>
   );
 };
 

@@ -713,7 +713,10 @@
   "card": {
     "screening": "Triagem",
     "newSeason": "Nova temporada",
-    "pinned": "Fixado na vitrine"
+    "pinned": "Fixado na vitrine",
+    "addToCart": "Adicionar ao carrinho",
+    "chooseOptions": "Escolher opções",
+    "addFailed": "Não foi possível adicionar ao carrinho. Tente novamente."
   },
   "list": {
     "tryAgainLater": "Por favor, tente novamente em alguns instantes.",

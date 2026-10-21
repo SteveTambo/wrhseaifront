@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchAreas, fetchProduct } from "../../api/marketplaceApi";
+import type { Area, Product } from "../../api/marketplaceApi";
+import { addToCart } from "../../redux/cartReducer";
+import type { RootState } from "../../redux/store";
+import { showToast } from "../../lib/toastStore";
+import { isValidSeating } from "../../lib/cinemaSeats";
+import { useTranslation } from "../../i18n";
+import type { ProductViewData } from "../../pages/Product/ProductPageView";
+import {
+  buildCartProduct,
+  classifyCartAdd,
+} from "../../pages/Product/useProductCartActions";
+import {
+  findFoodAreaId,
+  resolveProductAreaSlugs,
+} from "../../pages/Product/useProductListingQueries";
+
+type QuickAddItem = Product & {
+  admissionKind?: string | null;
+  eventStage?: string | null;
+};
+
+/** Whether a card can offer a one-tap add: stocked, and not a ticket. */
+export function canQuickAdd(item: QuickAddItem) {
+  return (
+    Number(item.quantity) > 0 &&
+    !item.eventStage &&
+    item.admissionKind !== "CINEMA"
+  );
+}
+
+/**
+ * Adds a product to the cart straight from its card. Products that need a
+ * choice first (a size, seats) or that clash with the cart's store send the
+ * buyer to the product page, which already handles those cases.
+ */
+export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const cartProducts = useSelector((state: RootState) => state.cart.products);
+  const [busy, setBusy] = useState(false);
+
+  const productPath = `/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`;
+  const needsChoice = Boolean(item.sizes?.length);
+
+  const addFromCard = async () => {
+    if (needsChoice) {
+      navigate(productPath, { viewTransition: true });
+      return;
+    }
+    setBusy(true);
+    try {
+      const productParams =
+        shareToken && item.tenantSlug
+          ? { tenantSlug: item.tenantSlug, shareToken }
+          : {};
+      const [data, areas] = await Promise.all([
+        queryClient.fetchQuery({
+          queryKey: ["product", String(item.id), productParams],
+          queryFn: async () =>
+            (await fetchProduct(item.id, productParams)) as ProductViewData,
+          staleTime: 5_000,
+        }),
+        queryClient.fetchQuery<Area[]>({
+          queryKey: ["areas"],
+          queryFn: fetchAreas,
+          staleTime: 5 * 60 * 1000,
+        }),
+      ]);
+      const maxQty = data.quantity && data.quantity > 0 ? data.quantity : 0;
+      if (
+        data.sizes?.length ||
+        isValidSeating(data.cinemaScreening?.seating) ||
+        !maxQty
+      ) {
+        navigate(productPath, { viewTransition: true });
+        return;
+      }
+      const foodAreaId = findFoodAreaId(areas);
+      const product = buildCartProduct({
+        data,
+        productAreaSlugs: resolveProductAreaSlugs(data, areas),
+        foodAreaId,
+        quantity: 1,
+      });
+      const outcome = classifyCartAdd(product, cartProducts, foodAreaId);
+      if (outcome === "screeningConflict" || outcome === "otherStore") {
+        navigate(productPath, { viewTransition: true });
+        return;
+      }
+      dispatch(addToCart(product));
+      showToast(
+        outcome === "foodReset"
+          ? t("product.foodCartReset", { title: product.title })
+          : t("product.addedToCart", {
+              quantityPrefix: "",
+              title: product.title,
+            }),
+        outcome === "foodReset" ? "info" : "success",
+      );
+    } catch {
+      showToast(t("card.addFailed"), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { addFromCard, busy, needsChoice };
+}

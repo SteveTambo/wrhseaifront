@@ -218,6 +218,7 @@
     "areaDetailsLoading": "Product area details are still loading. Try again shortly.",
     "pickSeatsFirst": "Pick your seats first.",
     "oneScreeningPerCheckout": "Buy one screening per ticket checkout. Complete or clear the current cart first.",
+    "allInCart": "You already have all {{stock}} available in your cart.",
     "areasLoadFailed": "Couldn't load this product's details.",
     "retrying": "Retrying…",
     "tryAgain": "Try again",

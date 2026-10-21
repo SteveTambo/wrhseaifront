@@ -189,6 +189,7 @@
     }
   },
   "product": {
+    "backToStore": "Back to {{store}}",
     "size": "Size",
     "chooseSize": "Choose a size",
     "shoeSizeSystem": "Size system",

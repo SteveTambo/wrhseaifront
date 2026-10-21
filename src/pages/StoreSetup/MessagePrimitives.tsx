@@ -64,11 +64,11 @@ export function MessageGraphic() {
   );
 }
 
-export function MessagesSkeleton() {
+export function MessagesSkeleton({ page = false }: { page?: boolean }) {
   const { t } = useTranslation();
   return (
     <section
-      className="merchantMessages merchantMessages--inbox"
+      className={`merchantMessages merchantMessages--inbox${page ? " merchantMessages--page" : ""}`}
       aria-label={t("merchant.messagePrimitives.loadingMessages")}
     >
       <div className="merchantMessagesHeader">

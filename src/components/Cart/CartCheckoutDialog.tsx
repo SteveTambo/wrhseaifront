@@ -165,6 +165,7 @@ function StaleBuildAlert({
   return (
     <Alert
       severity="warning"
+      className="staleBuildAlert"
       action={
         <Button
           color="inherit"

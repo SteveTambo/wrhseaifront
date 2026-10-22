@@ -927,7 +927,9 @@
     "useFeePaymentClose": {},
     "useFeePaymentIntent": {},
     "useFeePaymentRecovery": {},
-    "useIntentPayment": {},
+    "useIntentPayment": {
+      "yourPreviousPaymentCompleted": "Seu pagamento anterior foi concluído. Verifique o status dele antes de pagar novamente."
+    },
     "useOrderRecording": {},
     "usePaymentFlowState": {},
     "usePaymentIntent": {
@@ -974,7 +976,9 @@
       "paymentIsStillBeingConfirmed": "O pagamento ainda está sendo confirmado. Iremos verificar novamente automaticamente; não pague novamente.",
       "connectAnEvmWalletBefore": "Conecte uma carteira EVM antes de continuar.",
       "resolveThePreviousSolanaCinema": "Resolva o checkout anterior do cinema Solana antes de iniciar um pagamento em outra rede.",
-      "resolveThePreviousSolanaPayment": "Resolva o pagamento Solana anterior antes de iniciar um pagamento em outra rede."
+      "resolveThePreviousSolanaPayment": "Resolva o pagamento Solana anterior antes de iniciar um pagamento em outra rede.",
+      "thisPaymentIsClosedAnd": "Este pagamento foi encerrado e aguarda reembolso. Entre em contato com o lojista; não envie mais fundos.",
+      "thisPaymentIsNoLonger": "Este pagamento não pode mais ser efetuado. Verifique o status dele antes de tentar novamente."
     },
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "O pagamento anterior ainda está ativo. Tente novamente ou aguarde a expiração confirmada antes de alterar as correntes."
@@ -984,11 +988,15 @@
     "useHydratedAuth": {},
     "useJsonLd": {},
     "usePaymentFlow": {},
-    "usePendingPaymentRecovery": {},
+    "usePendingPaymentRecovery": {
+      "thePreviousTransactionDidNot": "A transação anterior não foi concluída. Você pode tentar pagar novamente.",
+      "aPreviousPaymentIsStill": "Um pagamento anterior ainda está sendo verificado. Aguarde antes de tentar novamente."
+    },
     "useWalletConnection": {
       "thatWalletIsnTAvailable": "Essa carteira não está disponível neste dispositivo",
       "yourBrowserBlockedSecureWallet": "Seu navegador bloqueou o acesso seguro à carteira. Abra o WRHSE sobre HTTPS no navegador da carteira e permita os dados do site e tente novamente.",
-      "couldnTConnectToThat": "Não foi possível conectar-se a essa carteira. Por favor, tente novamente."
+      "couldnTConnectToThat": "Não foi possível conectar-se a essa carteira. Por favor, tente novamente.",
+      "openingWalletWithoutTheApp": "Abrindo {{name}}. Sem o aplicativo instalado, você será levado ao site deles."
     },
     "useWalletConnectionBalances": {
       "hbxBalanceIsNotConfigured": "O equilíbrio HBX não está configurado.",
@@ -1045,14 +1053,22 @@
       "yourWalletConfirmedThePayment": "Sua carteira confirmou o pagamento sem recibo.",
       "yourWalletCouldNotComplete": "Sua carteira não conseguiu concluir o pagamento. Nada foi pago.",
       "yourPaymentIsStillConfirming": "Seu pagamento ainda está sendo confirmado. Não pague novamente; ele será verificado novamente.",
-      "walletAccountOrNetworkChanged": "Conta ou rede da carteira alterada durante o pagamento."
+      "walletAccountOrNetworkChanged": "Conta ou rede da carteira alterada durante o pagamento.",
+      "walletNetworkOrPaymentTerms": "A carteira, a rede ou os termos do pagamento mudaram. Reconecte a conta original antes de continuar.",
+      "thisPaymentIntentHasExpired": "Esta intenção de pagamento expirou. Verifique-a novamente antes de iniciar outro pagamento.",
+      "waitingForPaymentOfTo": "Aguardando a confirmação do pagamento {{position}} de {{count}}",
+      "confirmPaymentOfInYour": "Confirme o pagamento {{position}} de {{count}} em sua carteira"
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Abra este checkout em um navegador de carteira EVM ou instale uma extensão de carteira EVM.",
       "localTestWalletSupportsOnly": "A carteira de teste local suporta apenas as cadeias 31337 e 31338.",
       "thisPaymentNetworkIsNot": "Esta rede de pagamento não é suportada.",
       "noEvmWalletAccountWas": "Nenhuma conta da carteira EVM foi devolvida.",
-      "aTransactionFromYourWallet": "Uma transação da sua carteira ainda está pendente. Aguarde a confirmação e tente novamente."
+      "aTransactionFromYourWallet": "Uma transação da sua carteira ainda está pendente. Aguarde a confirmação e tente novamente.",
+      "thisNetwork": "esta rede",
+      "yourWalletHasUsdcOn": "Sua carteira tem {{have}} USDC em {{place}}, mas este pagamento exige {{need}}. USDC de teste para {{place}} é gratuito em faucet.circle.com.",
+      "yourWalletHasNoGasOn": "Sua carteira não tem gás em {{place}}. Obtenha um pouco de ETH ou POL de teste gratuito em um faucet e tente novamente.",
+      "yourWalletIsOnNetwork": "Sua carteira está na rede {{reported}}, não em {{name}} ({{chainId}}). Mude para {{name}} na carteira e tente novamente."
     },
     "formValidation": {},
     "groupByArea": {},
@@ -1172,7 +1188,11 @@
       "yourFileIsReadyTap": "Seu arquivo está pronto. Toque em download novamente para salvá-lo."
     },
     "useCheckoutSteps": {},
-    "useDeliveryForm": {},
+    "useDeliveryForm": {
+      "wrhseDoesNotCurrentlyDeliver": "A WRHSE não entrega atualmente na sua localização.",
+      "pleaseFillIn": "Preencha: {{fields}}.",
+      "pleaseConfirmYouUnderstandThe": "Confirme que você entende que o pagamento é definitivo antes de continuar."
+    },
     "assistantComposer": {
       "scanATicket": "Digitalizar um ticket",
       "yourMessage": "Sua mensagem",
@@ -1200,7 +1220,8 @@
     "assistantScanner": {},
     "assistantSupportActions": {
       "couldnTReachSupportTry": "Não foi possível entrar em contato com o suporte. Tente novamente em breve.",
-      "couldnTEndTheChat": "Não foi possível encerrar o bate-papo. Tente novamente."
+      "couldnTEndTheChat": "Não foi possível encerrar o bate-papo. Tente novamente.",
+      "thisChatHasEndedAnd": "Este chat foi encerrado e excluído."
     },
     "assistantSupportSession": {},
     "assistantWidget": {
@@ -1208,7 +1229,9 @@
       "openAssistantNewMessageFrom": "Assistente aberto. Nova mensagem do suporte",
       "openAssistant": "Assistente aberto"
     },
-    "useAssistantSupport": {},
+    "useAssistantSupport": {
+      "supportClosedThisChatAnd": "O suporte encerrou este chat e ele foi excluído."
+    },
     "useAssistantWidget": {},
     "accountMenu": {},
     "desktopNavLinks": {},
@@ -1253,7 +1276,10 @@
     "areaProductsSection": {},
     "areaScenes": {},
     "areaStoreShelf": {},
-    "home": {}
+    "home": {},
+    "main": {
+      "yourSessionHasEndedPlease": "Sua sessão foi encerrada. Faça login novamente."
+    }
   },
   "language": {
     "label": "Selecionar idioma"

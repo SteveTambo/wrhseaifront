@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  CONFIRM_DEADLINE_MS,
   connectEvmWallet,
   sendAtomicBatch,
   waitUntilWalletIdle,
+  withConfirmDeadline,
 } from "./evmWallet";
 
 const account = "0x1111111111111111111111111111111111111111";
@@ -324,5 +326,28 @@ describe("a wallet batch that failed for good", () => {
       }),
     ).rejects.toThrow(/Nothing was paid/);
     expect(saves).toEqual([undefined]);
+  });
+});
+
+describe("withConfirmDeadline", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("gives up on a transaction that never confirms with the still-confirming error", async () => {
+    vi.useFakeTimers();
+    const stalled = new Promise<never>(() => {});
+    const result = expect(withConfirmDeadline(stalled)).rejects.toThrow(
+      /still confirming. Do not pay again/,
+    );
+    await vi.advanceTimersByTimeAsync(CONFIRM_DEADLINE_MS);
+    await result;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("passes through a confirmation that arrives in time and clears its timer", async () => {
+    vi.useFakeTimers();
+    await expect(withConfirmDeadline(Promise.resolve("receipt"))).resolves.toBe(
+      "receipt",
+    );
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

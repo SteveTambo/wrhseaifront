@@ -39,6 +39,18 @@ export default function useCheckoutSteps({
   solanaPaymentFlow: { cancelScan: () => void };
   onClose: () => void;
 }) {
+  // The reset runs once the drawer's close animation ends; reopening or unmounting first
+  // must cancel it, or it would wipe a checkout that has since begun again.
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelReset = useCallback(() => {
+    if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = null;
+  }, []);
+  useEffect(() => {
+    if (open) cancelReset();
+  }, [open, cancelReset]);
+  useEffect(() => cancelReset, [cancelReset]);
+
   const handleClose = useCallback(() => {
     if (loading && step !== "SCAN") return;
     if (recordingOrder) return;
@@ -50,7 +62,9 @@ export default function useCheckoutSteps({
       return;
     if (step === "SCAN") solanaPaymentFlow.cancelScan();
     setOpen(false);
-    setTimeout(() => {
+    cancelReset();
+    resetTimerRef.current = setTimeout(() => {
+      resetTimerRef.current = null;
       setStep("METHOD");
       setConsentAccepted(false);
       setTicketsDownloaded(false);
@@ -71,6 +85,7 @@ export default function useCheckoutSteps({
     solanaPaymentFlow,
     setOpen,
     setStep,
+    cancelReset,
   ]);
   useBackButton(open, handleClose);
 

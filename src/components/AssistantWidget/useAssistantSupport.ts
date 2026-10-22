@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18n from "../../i18n";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import {
   fetchSupportAvailability,
@@ -220,7 +221,9 @@ export function useSupportPolling(
       } catch (error) {
         if (cancelled) return;
         if (getStatus(error) === 404) {
-          endSupportLocally("Support closed this chat, and it's been deleted.");
+          endSupportLocally(
+            i18n.t("ui.useAssistantSupport.supportClosedThisChatAnd"),
+          );
           return;
         }
         // Other failures are transient; keep polling.

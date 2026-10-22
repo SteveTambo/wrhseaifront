@@ -90,14 +90,23 @@ export default function useCartPaymentChain({
 
   const productKey = products.map((product) => product.id).join(",");
   useEffect(() => {
-    if (!EVM_CHECKOUT_ENABLED || !productKey) return;
+    // The list belongs to the cart it was fetched for: an empty cart or a failed fetch must
+    // not leave the previous cart's chains on offer.
+    const noChains = (current: typeof chains) =>
+      current.length ? [] : current;
+    if (!EVM_CHECKOUT_ENABLED || !productKey) {
+      setChains(noChains);
+      return;
+    }
     const controller = new AbortController();
     fetchCheckoutChains(productKey.split(","), controller.signal)
       .then((ready) => {
         if (!controller.signal.aborted)
           setChains(ready.filter((chain) => chain.chain.startsWith("evm:")));
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setChains(noChains);
+      });
     return () => controller.abort();
   }, [productKey]);
 
@@ -113,6 +122,8 @@ export default function useCartPaymentChain({
     onEvm: isEvm,
   });
   const [evmWallets, setEvmWallets] = useState<EvmWallet[]>([]);
+  const evmAddressRef = useRef(evmWalletAddress);
+  evmAddressRef.current = evmWalletAddress;
   useEffect(() => {
     if (!isEvm) return;
     let cancelled = false;
@@ -122,7 +133,9 @@ export default function useCartPaymentChain({
       );
       if (cancelled) return;
       setEvmWallets(offered);
-      if (offered[0]) {
+      // Restoring re-selects the wallet that owns later requests, so it must not override a
+      // wallet the buyer has already connected.
+      if (offered[0] && !evmAddressRef.current) {
         const restored = await restoreEvmAccount(offered[0]).catch(() => null);
         if (restored && !cancelled)
           setEvmWalletAddress((current) => current || restored);

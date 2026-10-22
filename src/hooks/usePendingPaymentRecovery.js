@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef } from "react";
+import i18n from "../i18n";
 import { recoverPendingPayment } from "../lib/recoverPendingPayment";
 import { readPendingPayment } from "../lib/pendingPayment";
 import { requestWalletBalanceRefresh } from "../lib/walletBalanceEvents";
 
 const RECHECK_MS = 15_000;
-const FAILED_MESSAGE =
-  "The previous transaction did not complete. You can try paying again.";
-const STILL_CHECKING_MESSAGE =
-  "A previous payment is still being checked. Please wait before trying again.";
+// Read when shown, so a language switch after load still applies.
+const failedMessage = () =>
+  i18n.t("ui.usePendingPaymentRecovery.thePreviousTransactionDidNot");
+const stillCheckingMessage = () =>
+  i18n.t("ui.usePendingPaymentRecovery.aPreviousPaymentIsStill");
 
 /**
  * Resolves a payment left pending by an earlier attempt (navigation, reload,
@@ -53,7 +55,7 @@ export default function usePendingPaymentRecovery(options) {
       }
       if (state === "expired" || state === "failed") {
         onDiscard();
-        report(FAILED_MESSAGE);
+        report(failedMessage());
         return false;
       }
       return state === "none" ? true : "pending";
@@ -108,7 +110,7 @@ export default function usePendingPaymentRecovery(options) {
       pending,
     );
     if (outcome === "pending") {
-      showError(STILL_CHECKING_MESSAGE);
+      showError(stillCheckingMessage());
       return false;
     }
     return outcome;

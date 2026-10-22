@@ -189,14 +189,20 @@ export async function checkEvmFunds(
     provider.getBalance(account),
   ]);
   const place =
-    chain.name || NETWORK_NAMES[chain.chainId || 0] || "this network";
+    chain.name ||
+    NETWORK_NAMES[chain.chainId || 0] ||
+    i18n.t("ui.evmWalletProvider.thisNetwork");
   if (usdc < neededUnits)
     throw new NothingSentError(
-      `Your wallet has ${formatUnits(usdc, 6)} USDC on ${place} but this payment needs ${formatUnits(neededUnits, 6)}. Test USDC for ${place} is free at faucet.circle.com.`,
+      i18n.t("ui.evmWalletProvider.yourWalletHasUsdcOn", {
+        have: formatUnits(usdc, 6),
+        place,
+        need: formatUnits(neededUnits, 6),
+      }),
     );
   if (gas === 0n)
     throw new NothingSentError(
-      `Your wallet has no gas on ${place}. Get a little free test ETH or POL for it from a faucet, then try again.`,
+      i18n.t("ui.evmWalletProvider.yourWalletHasNoGasOn", { place }),
     );
 }
 
@@ -257,7 +263,11 @@ export async function connectEvmWallet(
     }
     const reported = await provider.request({ method: "eth_chainId" });
     throw new Error(
-      `Your wallet is on network ${String(reported)}, not ${chain.name} (${chainId}). Switch to ${chain.name} in the wallet, then try again.`,
+      i18n.t("ui.evmWalletProvider.yourWalletIsOnNetwork", {
+        reported: String(reported),
+        name: chain.name,
+        chainId,
+      }),
     );
   }
   return accounts[0] as string;

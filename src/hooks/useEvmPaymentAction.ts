@@ -170,8 +170,8 @@ async function settleEvmTransfers(
     }
     throw new Error(
       progress.status === "underpaid"
-        ? "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds."
-        : "This payment is no longer payable. Recheck its status before trying again.",
+        ? i18n.t("ui.useEvmPaymentAction.thisPaymentIsClosedAnd")
+        : i18n.t("ui.useEvmPaymentAction.thisPaymentIsNoLonger"),
     );
   }
   if (Date.parse(intent.expiresAt) <= Date.now())

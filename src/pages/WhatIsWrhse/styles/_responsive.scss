@@ -129,6 +129,31 @@
 
   // ---------------------------------------------------------------- Phone
   @media (max-width: 560px) {
+    // The two currency circles, exchange mark and desktop padding exceed a
+    // narrow phone's content width. Scale the diagram as one row so neither
+    // currency gets squeezed or clipped at the card edge.
+    .wiwCurrencyGraphic {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 8px;
+      padding: 32px 16px 72px;
+    }
+
+    .wiwCurrencyOrbit {
+      width: clamp(68px, 20vw, 92px);
+    }
+
+    .wiwCurrencyExchange {
+      gap: 3px;
+
+      strong {
+        font-size: 18px;
+      }
+    }
+
+    .wiwCurrencyLine {
+      width: 10px;
+    }
+
     // The mock is shorter at phone width, so the cards need to sit a
     // little higher to stay clear of the Add-to-cart bar.
     .wiwMockCards {

@@ -45,7 +45,6 @@ vi.mock("../../api/supportApi", () => supportApi);
 vi.mock("../../api/storeApi", () => storeApi);
 vi.mock("../../api/assistantApi", () => assistantApi);
 vi.mock("../../hooks/useBackButton", () => ({ default: vi.fn() }));
-// The fake scanner "reads" a ticket's verify URL when its button is tapped.
 vi.mock("../TicketScanner/TicketScanner", async () => {
   const { createElement } = await import("react");
   return {
@@ -82,6 +81,32 @@ function renderWidget({ user = null }: { user?: object | null } = {}) {
         <AssistantWidget />
       </MemoryRouter>
     </Provider>,
+  );
+}
+
+const question = () => screen.getByRole("textbox", { name: "Your question" });
+const ask = (text: string) => {
+  fireEvent.change(question(), { target: { value: text } });
+  fireEvent.keyDown(question(), { key: "Enter" });
+};
+const openWidget = async (options?: { user?: object | null }) => {
+  renderWidget(options);
+  fireEvent.click(screen.getByRole("button", { name: "Open assistant" }));
+  return screen.findByRole("dialog");
+};
+function setupAssistantConversationTests() {
+  vi.clearAllMocks();
+  sessionStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+  scanner.supported = false;
+  supportApi.fetchSupportAvailability.mockResolvedValue(false);
+  supportApi.fetchSupportMessages.mockResolvedValue({
+    chat: { id: "chat-9", status: "WAITING" },
+    messages: [],
+  });
+  supportApi.newSupportToken.mockReturnValue("visitor-token-1");
+  storeApi.fetchMySavedTenantApiKey.mockRejectedValue(
+    new Error("not a merchant"),
   );
 }
 
@@ -251,34 +276,8 @@ describe("live support updates", () => {
     expect(screen.getByText("I'm here to help.")).toBeInTheDocument();
   });
 });
-
-describe("assistant and support conversations", () => {
-  const question = () => screen.getByRole("textbox", { name: "Your question" });
-  const ask = (text: string) => {
-    fireEvent.change(question(), { target: { value: text } });
-    fireEvent.keyDown(question(), { key: "Enter" });
-  };
-  const openWidget = async (options?: { user?: object | null }) => {
-    renderWidget(options);
-    fireEvent.click(screen.getByRole("button", { name: "Open assistant" }));
-    return screen.findByRole("dialog");
-  };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    sessionStorage.clear();
-    Element.prototype.scrollIntoView = vi.fn();
-    scanner.supported = false;
-    supportApi.fetchSupportAvailability.mockResolvedValue(false);
-    supportApi.fetchSupportMessages.mockResolvedValue({
-      chat: { id: "chat-9", status: "WAITING" },
-      messages: [],
-    });
-    supportApi.newSupportToken.mockReturnValue("visitor-token-1");
-    storeApi.fetchMySavedTenantApiKey.mockRejectedValue(
-      new Error("not a merchant"),
-    );
-  });
+describe("buyer and merchant assistant conversations", () => {
+  beforeEach(setupAssistantConversationTests);
 
   it("answers a buyer's question with product links", async () => {
     assistantApi.askAssistant.mockResolvedValue({
@@ -426,6 +425,9 @@ describe("assistant and support conversations", () => {
       ],
     );
   });
+});
+describe("assistant support chat setup", () => {
+  beforeEach(setupAssistantConversationTests);
 
   it("starts a live chat and remembers it for a reload", async () => {
     supportApi.fetchSupportAvailability.mockResolvedValue(true);
@@ -503,100 +505,98 @@ describe("assistant and support conversations", () => {
       screen.getByRole("dialog", { name: "WRHSE assistant" }),
     ).toBeInTheDocument();
   });
+});
+describe("in an open chat", () => {
+  beforeEach(setupAssistantConversationTests);
+  beforeEach(() => {
+    sessionStorage.setItem(
+      "wrhse.supportChat",
+      JSON.stringify({ chatId: "chat-9", token: "visitor-token-1" }),
+    );
+  });
 
-  describe("in an open chat", () => {
-    beforeEach(() => {
-      sessionStorage.setItem(
-        "wrhse.supportChat",
-        JSON.stringify({ chatId: "chat-9", token: "visitor-token-1" }),
-      );
+  it("sends a message to support", async () => {
+    supportApi.sendSupportMessage.mockResolvedValue({
+      id: 4,
+      sender: "USER",
+      body: "Any update?",
     });
+    await openWidget();
 
-    it("sends a message to support", async () => {
-      supportApi.sendSupportMessage.mockResolvedValue({
-        id: 4,
-        sender: "USER",
-        body: "Any update?",
-      });
-      await openWidget();
+    const message = screen.getByRole("textbox", { name: "Your message" });
+    fireEvent.change(message, { target: { value: "Any update?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
-      const message = screen.getByRole("textbox", { name: "Your message" });
-      fireEvent.change(message, { target: { value: "Any update?" } });
-      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Any update?")).toBeInTheDocument();
+    expect(supportApi.sendSupportMessage).toHaveBeenCalledWith(
+      "chat-9",
+      "visitor-token-1",
+      "Any update?",
+      expect.any(String),
+    );
+  });
 
-      expect(await screen.findByText("Any update?")).toBeInTheDocument();
-      expect(supportApi.sendSupportMessage).toHaveBeenCalledWith(
-        "chat-9",
-        "visitor-token-1",
-        "Any update?",
-        expect.any(String),
-      );
+  it("falls back to the assistant when sending to a deleted chat", async () => {
+    supportApi.sendSupportMessage.mockRejectedValue({
+      response: { status: 404 },
     });
+    await openWidget();
 
-    it("falls back to the assistant when sending to a deleted chat", async () => {
-      supportApi.sendSupportMessage.mockRejectedValue({
-        response: { status: 404 },
-      });
-      await openWidget();
-
-      fireEvent.change(screen.getByRole("textbox", { name: "Your message" }), {
-        target: { value: "Hello?" },
-      });
-      fireEvent.click(screen.getByRole("button", { name: "Send" }));
-
-      expect(
-        await screen.findByText("This chat has ended, and it's been deleted."),
-      ).toBeInTheDocument();
-      expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "Your message" }), {
+      target: { value: "Hello?" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
-    it("asks for confirmation, then ends and deletes the chat", async () => {
-      supportApi.endSupportChat.mockResolvedValue(undefined);
-      await openWidget();
+    expect(
+      await screen.findByText("This chat has ended, and it's been deleted."),
+    ).toBeInTheDocument();
+    expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
+  });
 
-      fireEvent.click(screen.getByRole("button", { name: "End chat" }));
-      expect(supportApi.endSupportChat).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: "End & delete?" }));
+  it("asks for confirmation, then ends and deletes the chat", async () => {
+    supportApi.endSupportChat.mockResolvedValue(undefined);
+    await openWidget();
 
-      expect(
-        await screen.findByText(
-          "Chat ended. The conversation has been deleted.",
-        ),
-      ).toBeInTheDocument();
-      expect(supportApi.endSupportChat).toHaveBeenCalledWith(
-        "chat-9",
-        "visitor-token-1",
-      );
-      expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "End chat" }));
+    expect(supportApi.endSupportChat).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "End & delete?" }));
+
+    expect(
+      await screen.findByText("Chat ended. The conversation has been deleted."),
+    ).toBeInTheDocument();
+    expect(supportApi.endSupportChat).toHaveBeenCalledWith(
+      "chat-9",
+      "visitor-token-1",
+    );
+    expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
+  });
+
+  it("keeps the chat when ending fails", async () => {
+    supportApi.endSupportChat.mockRejectedValue(new Error("offline"));
+    await openWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "End chat" }));
+    fireEvent.click(screen.getByRole("button", { name: "End & delete?" }));
+
+    expect(
+      await screen.findByText("Couldn't end the chat. Try again."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "End chat" }),
+    ).toBeInTheDocument();
+  });
+
+  it("tells the visitor when support closed the chat", async () => {
+    supportApi.fetchSupportMessages.mockRejectedValue({
+      response: { status: 404 },
     });
+    await openWidget();
 
-    it("keeps the chat when ending fails", async () => {
-      supportApi.endSupportChat.mockRejectedValue(new Error("offline"));
-      await openWidget();
-
-      fireEvent.click(screen.getByRole("button", { name: "End chat" }));
-      fireEvent.click(screen.getByRole("button", { name: "End & delete?" }));
-
-      expect(
-        await screen.findByText("Couldn't end the chat. Try again."),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "End chat" }),
-      ).toBeInTheDocument();
-    });
-
-    it("tells the visitor when support closed the chat", async () => {
-      supportApi.fetchSupportMessages.mockRejectedValue({
-        response: { status: 404 },
-      });
-      await openWidget();
-
-      expect(
-        await screen.findByText(
-          "Support closed this chat, and it's been deleted.",
-        ),
-      ).toBeInTheDocument();
-      expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
-    });
+    expect(
+      await screen.findByText(
+        "Support closed this chat, and it's been deleted.",
+      ),
+    ).toBeInTheDocument();
+    expect(sessionStorage.getItem("wrhse.supportChat")).toBeNull();
   });
 });

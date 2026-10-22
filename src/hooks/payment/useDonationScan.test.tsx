@@ -249,7 +249,9 @@ describe("useDonationPayment", () => {
     expect(result.current.txSignature).toBe("phone-signature");
     expect(result.current.paidAmount).toBe(12.5);
   });
+});
 
+describe("useDonationPayment validation and wallet retries", () => {
   it("blocks a donation QR until the donor details and consent are valid", async () => {
     const { result } = renderHook(() =>
       useDonationPayment(

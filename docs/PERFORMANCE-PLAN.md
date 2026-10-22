@@ -284,3 +284,32 @@ after these changes still miss the goals: home desktop score 40 and modeled LCP
 store desktop 4.71 s (mobile 7.82 s). Observed LCP was 0.31–1.06 s except store
 mobile at 4.76 s, showing substantial lab variance. These are one-run checks,
 not a stable three-run median; home score and store/product LCP remain open.
+
+### Remaining safe items reviewed (2026-10-22)
+
+No code changed. The two open Phase 1 items were checked and closed:
+
+- **`main.tsx` deferral.** `initErrorTracking` and the service worker are
+  already deferred. `restoreHandedOffCart` must run before the first render
+  (it restores a cart carried into a wallet browser), and `onSessionEnded` is
+  a single listener. `initNative` is a no-op on the web, but `lib/native` is
+  also imported by the navbar, footer, query client and wallet hooks, so
+  loading it dynamically would not take the seven `@capacitor/*` plugin
+  wrappers out of the entry; the plugins' web code is already lazy. The
+  possible saving is a few KiB against risk to the APK's splash and inset
+  start-up, so it is dropped during the freeze.
+- **Data-router extras in `vendor-react`.** `App.jsx` uses
+  `createBrowserRouter`, and `UnsavedChangesGuard` (`useBlocker`) and
+  `RouteError` (`useRouteError`) need a data router. Moving to the plain
+  `BrowserRouter` would break both, so the item is dropped.
+
+Local build: JS 4.40 MB total, largest chunk 495.6 KB, main stylesheet 17.5 KB
+gzipped; `check:bundle` passes. A fresh `npm run lighthouse:ci` run reached
+`/signup` before Chrome failed to start for `/product/9001` (connection timeout
+to the debugging port), so no new stable three-run medians exist. Partial
+simulated LCP: cinema 4.9 s, login 4.3 to 4.4 s, signup 4.1 to 4.2 s, all
+warnings, with observed LCP at 0.4 to 0.9 s.
+
+Still open and not safe to do under the freeze: SSR seeding for earlier LCP
+image discovery on store and product. Phase 5's stable medians need a clean
+three-run Lighthouse pass on a quiet machine.

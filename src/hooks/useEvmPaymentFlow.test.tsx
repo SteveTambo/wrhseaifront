@@ -67,6 +67,12 @@ const settled = {
   signature: "0xpaid",
   walletAddress: payer,
 };
+const pendingStatus = (legs: { paid: boolean }[] = [{ paid: false }]) => ({
+  success: false as const,
+  status: "pending" as const,
+  safeToReplace: false,
+  legs,
+});
 beforeEach(() => {
   vi.resetAllMocks();
   sessionStorage.clear();
@@ -92,12 +98,7 @@ beforeEach(() => {
   mocks.status.mockImplementation(async () =>
     mocks.send.mock.calls.length
       ? settled
-      : {
-          success: false,
-          status: "pending",
-          safeToReplace: false,
-          legs: [{ paid: false }, { paid: false }, { paid: false }],
-        },
+      : pendingStatus([{ paid: false }, { paid: false }, { paid: false }]),
   );
 });
 describe("EVM recovery", () => {
@@ -185,30 +186,10 @@ describe("EVM recovery", () => {
     });
     // The engine still says pending (its expiry waits on chain finality), with no leg paid.
     mocks.status
-      .mockResolvedValueOnce({
-        success: false,
-        status: "pending",
-        safeToReplace: false,
-        legs: [{ paid: false }],
-      })
-      .mockResolvedValueOnce({
-        success: false,
-        status: "pending",
-        safeToReplace: false,
-        legs: [{ paid: false }],
-      })
-      .mockResolvedValueOnce({
-        success: false,
-        status: "pending",
-        safeToReplace: false,
-        legs: [{ paid: false }],
-      })
-      .mockResolvedValueOnce({
-        success: false,
-        status: "pending",
-        safeToReplace: false,
-        legs: [{ paid: false }],
-      })
+      .mockResolvedValueOnce(pendingStatus())
+      .mockResolvedValueOnce(pendingStatus())
+      .mockResolvedValueOnce(pendingStatus())
+      .mockResolvedValueOnce(pendingStatus())
       .mockResolvedValue(settled);
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(mocks.status).toHaveBeenCalled());
@@ -229,12 +210,7 @@ describe("EVM recovery", () => {
       intent: stale,
       sent: { 0: "0xsent" },
     });
-    mocks.status.mockResolvedValue({
-      success: false,
-      status: "pending",
-      safeToReplace: false,
-      legs: [{ paid: false }],
-    });
+    mocks.status.mockResolvedValue(pendingStatus());
     const { result } = renderHook(() => useEvmPaymentFlow());
     await waitFor(() => expect(mocks.status).toHaveBeenCalled());
     await act(() => result.current.pay(props));
@@ -243,12 +219,7 @@ describe("EVM recovery", () => {
     expect(readEvmAttempt()?.key).toBe("old-attempt");
   });
   it("a failure before anything reached the wallet is reported at once, never as a payment in flight", async () => {
-    mocks.status.mockResolvedValue({
-      success: false,
-      status: "pending",
-      safeToReplace: false,
-      legs: [{ paid: false }],
-    });
+    mocks.status.mockResolvedValue(pendingStatus());
     mocks.send.mockRejectedValue(
       Object.assign(
         new Error(
@@ -302,12 +273,7 @@ describe("EVM recovery", () => {
     expect(readEvmAttempt()).toBeNull();
   });
   it("after a price change, an edited cart gets a fresh quote instead of being blocked", async () => {
-    const pending = {
-      success: false,
-      status: "pending",
-      safeToReplace: false,
-      legs: [],
-    };
+    const pending = pendingStatus([]);
     mocks.status.mockResolvedValue(pending);
     // The first quote comes back at a new price, so checkout stops for the buyer to review it.
     mocks.post.mockResolvedValueOnce({
@@ -363,12 +329,7 @@ describe("EVM recovery", () => {
     );
   });
   it("an attempt the wallet was asked to pay still blocks a changed cart", async () => {
-    mocks.status.mockResolvedValue({
-      success: false,
-      status: "pending",
-      safeToReplace: false,
-      legs: [],
-    });
+    mocks.status.mockResolvedValue(pendingStatus([]));
     mocks.send.mockRejectedValueOnce(
       Object.assign(new Error("declined"), { code: 4001 }),
     );
@@ -387,12 +348,7 @@ describe("EVM recovery", () => {
     expect(mocks.send).toHaveBeenCalledTimes(1);
   });
   it("an attempt saved before this release is treated as possibly sent", async () => {
-    mocks.status.mockResolvedValue({
-      success: false,
-      status: "pending",
-      safeToReplace: false,
-      legs: [],
-    });
+    mocks.status.mockResolvedValue(pendingStatus([]));
     saveEvmAttempt({
       key: "legacy-attempt",
       fingerprint: "an older cart",

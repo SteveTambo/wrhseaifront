@@ -20,8 +20,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
 import AssistantWidget from "./AssistantWidget";
 
-// The panel is lazy-loaded. Load it once up front, as a warm browser cache
-// would, so the fake-timer tests below aren't racing its first import.
+// Warm the lazy-loaded panel before fake-timer tests.
 beforeAll(async () => {
   await import("./AssistantPanel");
 });

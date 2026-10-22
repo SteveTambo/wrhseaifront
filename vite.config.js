@@ -267,7 +267,7 @@ export default defineConfig((configEnv) => {
         {
           find: /^(?:\.\.?\/)+dist\/server\/entry-server\.js$/,
           replacement: fileURLToPath(
-            new URL("./src/test/fixtures/ssr-entry.js", import.meta.url),
+            new URL("./src/test/fixtures/ssr-entry.ts", import.meta.url),
           ),
         },
         {
@@ -279,13 +279,13 @@ export default defineConfig((configEnv) => {
         {
           find: /^(?:\.\.?\/)+dist\/ssr-template\.html$/,
           replacement: fileURLToPath(
-            new URL("./src/test/fixtures/ssr-template.js", import.meta.url),
+            new URL("./src/test/fixtures/ssr-template.ts", import.meta.url),
           ),
         },
       ],
       environment: "jsdom",
       globals: true,
-      setupFiles: ["./src/test/setup.js"],
+      setupFiles: ["./src/test/setup.ts"],
       // Only our own tests. Without this vitest walks node_modules and
       // tries to run the test files shipped inside dependencies.
       include: [

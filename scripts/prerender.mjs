@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
 import { routeHeadTags, injectHeadTags } from "../src/lib/routeHead.js";
-import { fetchAllProducts } from "../src/lib/catalogPages.js";
+import { fetchAllProducts } from "../src/lib/catalogPages.ts";
 import { productDescription, storeDescription } from "../src/lib/seoText.js";
 
 // Set before importing entry-server.js. Emotion isn't bundled into the SSR

@@ -12,6 +12,7 @@ import { createHbxTokenAccount } from "../../lib/rewardsAta";
 
 interface RewardClaimResult {
   hbxAmount: number;
+  rewardPoints: number;
 }
 
 interface UseRewardClaimOptions {

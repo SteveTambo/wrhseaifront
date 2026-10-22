@@ -9,16 +9,17 @@ import {
   restoreArchivedOrders,
 } from "../../api/storeApi";
 import { asApiError } from "../../lib/apiErrorMessage";
+import type { MerchantOrder } from "./ordersListUtils";
 
 export type CollectionResult = {
   kind: "collected" | "already" | "unknown" | "error";
   message?: string;
-  order?: unknown;
+  order?: MerchantOrder;
 };
 
 export type Resolution = "FULFILLED" | "REFUNDED";
 export type ResolveRequest = {
-  order: { id: string | number };
+  order: MerchantOrder;
   resolution: Resolution;
 };
 
@@ -63,7 +64,7 @@ export default function useOrdersListActions(
         kind: "collected",
         message:
           typeof response.message === "string" ? response.message : undefined,
-        order: response.data,
+        order: response.data as MerchantOrder | undefined,
       });
       setCodeInput("");
       reloadOrders();
@@ -74,7 +75,7 @@ export default function useOrdersListActions(
         setResult({
           kind: "already",
           message: data?.message,
-          order: data?.data,
+          order: data?.data as MerchantOrder | undefined,
         });
         reloadOrders();
       } else if (apiError.response?.status === 404) {
@@ -131,7 +132,7 @@ export default function useOrdersListActions(
   };
 
   const handleResolve = async () => {
-    if (!resolving) return;
+    if (!resolving || resolving.order.id === undefined) return;
     setResolveBusy(true);
     try {
       await resolveOversoldOrder(

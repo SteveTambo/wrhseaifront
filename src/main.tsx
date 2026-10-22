@@ -21,7 +21,7 @@ import { validateConfig } from "./config";
 import "react-loading-skeleton/dist/skeleton.css";
 import { startCarouselPrefetch } from "./lib/carouselPrefetch";
 import { onRecoverableError } from "./lib/hydrationErrors";
-import { preloadSavedLanguage } from "./i18n";
+import i18n, { preloadSavedLanguage } from "./i18n";
 
 validateConfig();
 
@@ -50,7 +50,7 @@ initErrorTracking();
 onSessionEnded(() => {
   if (!store.getState().auth.user) return;
   store.dispatch(logout());
-  showToast("Your session has ended. Please sign in again.", "info", 6000);
+  showToast(i18n.t("ui.main.yourSessionHasEndedPlease"), "info", 6000);
 });
 
 // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).

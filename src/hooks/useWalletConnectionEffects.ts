@@ -49,7 +49,10 @@ export default function useWalletConnectionEffects({
     }
     const provider = WALLET_PROVIDERS[savedWalletId]?.getProvider();
     if (provider) {
-      const connectionGeneration = nextWalletConnectionGeneration();
+      // Read, not bump: every mounted hook instance runs this, and bumping would cancel a
+      // connect the buyer just started from another instance. A newer connect, disconnect
+      // or account change still supersedes this silent restore.
+      const connectionGeneration = getWalletConnectionGeneration();
       provider
         .connect({ onlyIfTrusted: true })
         .then((response?: { publicKey?: PublicKey } | void) => {

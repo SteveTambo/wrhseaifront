@@ -83,6 +83,28 @@ describe("useCheckoutSteps", () => {
     expect(options.paymentFlow.reset).toHaveBeenCalledOnce();
   });
 
+  it("does not reset a checkout that was reopened before the close timer fired", () => {
+    vi.useFakeTimers();
+    const { result, options, rerender } = setup();
+    act(() => result.current.handleClose());
+    options.open = false;
+    rerender();
+    options.open = true;
+    rerender();
+    act(() => vi.advanceTimersByTime(300));
+    expect(options.setStep).not.toHaveBeenCalled();
+    expect(options.paymentFlow.reset).not.toHaveBeenCalled();
+  });
+
+  it("drops the pending reset when the drawer unmounts", () => {
+    vi.useFakeTimers();
+    const { result, options, unmount } = setup();
+    act(() => result.current.handleClose());
+    unmount();
+    act(() => vi.advanceTimersByTime(300));
+    expect(options.setStep).not.toHaveBeenCalled();
+  });
+
   it("allows closing when ticket download failed", () => {
     const { result, options } = setup({
       completedOrder: ticketOrder,

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import i18n from "../../i18n";
 import { readEvmAttempt } from "../../lib/evmPending";
 import { detectCountry } from "../../lib/detectCountry";
 import {
@@ -126,11 +127,13 @@ export default function useDeliveryForm({
   const invalidFields = attemptedPay ? missingFields.map(([key]) => key) : [];
   const validateForm = () => {
     if (!foodOrder && !countryEligible)
-      return "WRHSE does not currently deliver to your location.";
+      return i18n.t("ui.useDeliveryForm.wrhseDoesNotCurrentlyDeliver");
     if (missingFields.length)
-      return `Please fill in: ${missingFields.map(([, label]) => label).join(", ")}.`;
+      return i18n.t("ui.useDeliveryForm.pleaseFillIn", {
+        fields: missingFields.map(([, label]) => label).join(", "),
+      });
     if (!consentAccepted)
-      return "Please confirm you understand the payment is final before continuing.";
+      return i18n.t("ui.useDeliveryForm.pleaseConfirmYouUnderstandThe");
     return null;
   };
 

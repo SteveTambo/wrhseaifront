@@ -50,7 +50,9 @@ export default function useWalletConnection() {
         );
         if (openInAppUrl) {
           showToast(
-            `Opening ${walletConfig.name}. Without the app installed you'll land on their site instead.`,
+            i18n.t("ui.useWalletConnection.openingWalletWithoutTheApp", {
+              name: walletConfig.name,
+            }),
             "info",
             6000,
           );

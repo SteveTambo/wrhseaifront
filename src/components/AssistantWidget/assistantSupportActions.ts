@@ -113,7 +113,9 @@ async function sendSupportText(options: SupportActionOptions, text: string) {
       return;
     if (support && getStatus(error) === 404) {
       pendingSupportSendRef.current = null;
-      endSupportLocally("This chat has ended, and it's been deleted.");
+      endSupportLocally(
+        i18n.t("ui.assistantSupportActions.thisChatHasEndedAnd"),
+      );
       return;
     }
     setDraft(text);

@@ -107,7 +107,13 @@ export async function openExternal(url) {
     window.open(url, "_blank", "noopener,noreferrer");
     return;
   }
-  await Browser.open({ url, presentationStyle: "popover" });
+  try {
+    await Browser.open({ url, presentationStyle: "popover" });
+  } catch {
+    // No Custom Tab handler (or the plugin refused): callers fire this without awaiting,
+    // so a rejection would be unhandled. Fall back to the WebView's own window.
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
 }
 
 function initExternalLinks() {

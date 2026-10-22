@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import i18n from "../../i18n";
 import { savePaidPublicationFee } from "../../lib/paidPublicationFee";
 import usePendingPaymentRecovery from "../usePendingPaymentRecovery";
 import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
@@ -35,8 +36,9 @@ export default function useIntentPayment({ owner }: { owner?: string } = {}) {
     flow: "intent",
     owner,
     submissionRef,
-    completedMessage:
-      "Your previous payment completed. Check its status before paying again.",
+    completedMessage: i18n.t(
+      "ui.useIntentPayment.yourPreviousPaymentCompleted",
+    ),
     onCompleted: (payment) => {
       builtTransactionRef.current = null;
       if (payment?.intentId && payment?.signature) {

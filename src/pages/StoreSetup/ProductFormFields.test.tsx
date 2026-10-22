@@ -1,0 +1,138 @@
+import React from "react";
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import ProductFormFields from "./ProductFormFields";
+
+const storeAreas = [
+  { id: 1, slug: "fashion", name: "Fashion" },
+  { id: 2, slug: "events", name: "Events" },
+  { id: 3, slug: "sneakers", name: "Sneakers" },
+];
+const form = {
+  title: "Hoodie",
+  description: "",
+  price: "10",
+  quantity: "3",
+  acceptedPaymentMethods: ["USDC"],
+  type: "normal",
+  eventStage: "upcoming",
+  eventDate: "",
+  vendor: "",
+  isNew: false,
+  isConsignment: false,
+  supplierWallet: "",
+  categoryIds: [],
+  subCategoryIds: [],
+  sizes: [],
+  areaId: "",
+};
+
+const renderEdit = (wasEventListing: boolean) =>
+  render(
+    <ProductFormFields
+      isEditMode
+      storeLookupFailed={false}
+      form={form}
+      setField={() => () => {}}
+      toggleId={() => () => {}}
+      setChecked={() => () => {}}
+      isEventListing={wasEventListing}
+      wasEventListing={wasEventListing}
+      isPublicStore
+      categories={[]}
+      subCategories={[]}
+      storeAreas={storeAreas}
+    />,
+  );
+
+describe("ProductFormFields store area while editing", () => {
+  it("lets an uncategorised product choose any non-event area", () => {
+    renderEdit(false);
+    expect(screen.getByRole("option", { name: "Fashion" })).toBeEnabled();
+    expect(screen.getByRole("option", { name: "Events" })).toBeDisabled();
+  });
+
+  it("keeps an event listing in the Events area", () => {
+    renderEdit(true);
+    expect(screen.getByRole("option", { name: "Fashion" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "Events" })).toBeEnabled();
+  });
+
+  it("shows description, categories, and sub-categories while editing", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        storeLookupFailed={false}
+        form={{ ...form, description: "Current details" }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 4, title: "Accessories", areaId: 1 }]}
+        subCategories={[{ id: 5, title: "Chains", categoryId: 4 }]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByLabelText("Description")).toHaveValue("Current details");
+    expect(
+      screen.getByRole("checkbox", { name: "Accessories" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "Chains" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the S to XXL size options for Fashion listings", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        isFashionListing
+        storeLookupFailed={false}
+        form={{ ...form, categoryIds: ["4"] }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 4, title: "Tops", areaId: 1 }]}
+        subCategories={[]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByText("Available sizes")).toBeInTheDocument();
+    for (const size of ["S", "M", "L", "XL", "XXL"])
+      expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
+  });
+
+  it("shows canonical EU shoe sizes for Sneakers listings", () => {
+    render(
+      <ProductFormFields
+        isEditMode
+        isSneakerListing
+        storeLookupFailed={false}
+        form={{ ...form, categoryIds: ["6"] }}
+        setField={() => () => {}}
+        toggleId={() => () => {}}
+        setChecked={() => () => {}}
+        isEventListing={false}
+        wasEventListing={false}
+        isPublicStore
+        categories={[{ id: 6, title: "Sneakers", areaId: 3 }]}
+        subCategories={[]}
+        storeAreas={storeAreas}
+      />,
+    );
+
+    expect(screen.getByText("Available shoe sizes (EU)")).toBeInTheDocument();
+    for (const size of ["EU 35", "EU 40", "EU 48"])
+      expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "S" }),
+    ).not.toBeInTheDocument();
+  });
+});

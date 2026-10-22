@@ -40,7 +40,7 @@ separate finite check. Keep schema contract tests for coercion, nullable fields,
 extension fields, and payment payloads when changing a schema.
 
 Browser routes load page modules on demand; the eager SSR route table lives in
-`src/serverRoutesConfig.jsx` and must stay out of the client route graph. The
+`src/serverRoutesConfig.tsx` and must stay out of the client route graph. The
 explainers also stay route-split: do not add a shared manual chunk that
 preloads their code or styles on unrelated pages. The same applies to
 `@mui/material`: it has no manual chunk, because one made every route download

@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { groupByArea } from "../../lib/groupByArea";
 
-type Identifier = string | number;
+export type Identifier = string | number;
 
-type EntityItem = {
+export type EntityItem = {
   id: string | number;
   title: string;
   img?: string;
   areaId?: Identifier | null;
 };
 
-type StoreArea = { id: Identifier; name: string };
+export type StoreArea = { id: Identifier; name: string };
 
 type CategoryEntityDraftOptions = {
   itemLabel: string;

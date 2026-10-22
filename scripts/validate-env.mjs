@@ -2,7 +2,7 @@
 // inlined at build time, so a missing one would otherwise ship as the
 // string "undefined" and only fail when a visitor hits it.
 //
-// Keep REQUIRED_VARS in step with requiredNames in src/config.js, which is
+// Keep REQUIRED_VARS in step with requiredNames in src/config.ts, which is
 // where the app reads them.
 import { config } from "dotenv";
 

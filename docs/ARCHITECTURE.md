@@ -68,6 +68,13 @@ be read as a measured production delay.
 
 ## Checkout and payment flows
 
+Rules from the October 22 audit: a payment step that may already have
+reached the chain must not be requeued as if nothing was sent (it stays
+`processing` and the retry checks the first signature); repeating a call that
+already succeeded returns the original result; any wait on a wallet or chain
+needs a deadline that hands over to background recovery; user-facing payment
+and session messages go through `i18n.t`.
+
 The cart composes presentation, checkout state, delivery details, document
 generation, and chain actions from `src/components/Cart/`. Cart-facing payment
 hooks keep their shared return contract in `src/hooks/payment/types.ts` so the

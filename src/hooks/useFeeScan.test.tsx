@@ -144,7 +144,9 @@ describe("fee scan payment", () => {
     expect(released).toBe(true);
     expect(paymentScanStorage("fee:owner").read()).toBeNull();
   });
+});
 
+describe("fee scan recovery", () => {
   it("does not offer a QR while a connected-wallet payment is unresolved", async () => {
     const create = vi.fn();
     const checkBeforePaying = vi.fn(async () => false);

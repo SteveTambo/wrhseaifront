@@ -179,7 +179,6 @@ describe("StorePublicationPaymentDialog", () => {
       expect.stringContaining("sig-1234567890abcdefXYZ"),
     );
   });
-
   it("shows the HBX price and pays in HBX when chosen", async () => {
     const user = userEvent.setup();
     renderDialog();
@@ -196,7 +195,8 @@ describe("StorePublicationPaymentDialog", () => {
       expect.objectContaining({ paymentMethod: "HBX" }),
     );
   });
-
+});
+describe("StorePublicationPaymentDialog receipt and retry states", () => {
   it("downloads a receipt for the fee", async () => {
     const user = userEvent.setup();
     mocks.buildReceiptPdf.mockResolvedValue({

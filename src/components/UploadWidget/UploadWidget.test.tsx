@@ -107,7 +107,9 @@ describe("UploadWidget", () => {
       expect.stringContaining("upload-widget.cloudinary.com"),
     );
   });
+});
 
+describe("UploadWidget upload lifecycle", () => {
   it("reports upload state and each uploaded URL", () => {
     const onUpload = vi.fn();
     const onUploadStateChange = vi.fn();

@@ -78,7 +78,6 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   mocks.post.mockResolvedValue({ data: intent });
-  // The wallet reports each submitted transfer, as the real one does.
   mocks.send.mockImplementation(
     async (
       _intent: unknown,
@@ -198,6 +197,9 @@ describe("EVM recovery", () => {
     expect(mocks.post.mock.calls[0][1].idempotencyKey).not.toBe("old-attempt");
     expect(mocks.send).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("EVM checkout recovery and cart changes", () => {
   it("keeps a timed-out quote when a transfer was already sent for it", async () => {
     const stale = {
       ...intent,
@@ -229,13 +231,8 @@ describe("EVM recovery", () => {
       ),
     );
     const { result } = renderHook(() => useEvmPaymentFlow());
-    const stages = [];
     const before = mocks.status.mock.calls.length;
-    await act(async () => {
-      const done = result.current.pay(props);
-      stages.push(result.current.stage);
-      await done;
-    });
+    await act(() => result.current.pay(props));
     expect(result.current.error).toMatch(/8.24 USDC/);
     // No "checking whether it went through" polling: nothing was sent.
     expect(mocks.status.mock.calls.length - before).toBeLessThanOrEqual(1);
@@ -310,6 +307,9 @@ describe("EVM recovery", () => {
     expect(mocks.send).toHaveBeenCalledTimes(1);
     expect(result.current.completedOrder).toBeTruthy();
   });
+});
+
+describe("EVM replacement attempt recovery", () => {
   it("a replacement whose first request got no answer keeps naming the quote it replaces on retry", async () => {
     mocks.status.mockResolvedValue(settled);
     saveEvmAttempt({

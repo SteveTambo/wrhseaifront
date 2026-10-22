@@ -22,7 +22,10 @@ const formatAmount = (value?: number | null) =>
 
 interface WalletPanelProps {
   rewardPoints?: number;
-  onRewardsClaimed?: (result: { hbxAmount: number }) => void;
+  onRewardsClaimed?: (result: {
+    hbxAmount: number;
+    rewardPoints: number;
+  }) => void;
 }
 
 export default function WalletPanel({

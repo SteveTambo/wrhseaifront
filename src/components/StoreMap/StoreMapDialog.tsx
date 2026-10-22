@@ -121,7 +121,7 @@ export default function StoreMapDialog({
         </div>
         <StoreMapCountryFilter
           country={country}
-          setCountry={(value) => {
+          setCountry={(value: string) => {
             setCountry(value);
             setSelectedCity("");
           }}

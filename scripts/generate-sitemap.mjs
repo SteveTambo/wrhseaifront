@@ -5,7 +5,7 @@
 import { writeFileSync, existsSync } from "node:fs";
 import { config } from "dotenv";
 import { recordCatalogGeneration } from "./catalog-generation-status.mjs";
-import { fetchAllProducts } from "../src/lib/catalogPages.js";
+import { fetchAllProducts } from "../src/lib/catalogPages.ts";
 
 config({ path: ".env.production" });
 

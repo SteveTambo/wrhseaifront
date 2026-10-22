@@ -92,8 +92,8 @@ payment code, so most UI modules can change without touching a contract.
 | **Distribution and mobile**       | `android/`, `capacitor.config.ts`, `worker/`, `server.js`, `wrangler.jsonc`, `scripts/` (sitemap, catalog), `src/lib/native.js`, `mwaBridge.ts`                                                           | Worker routes and SSR pipeline (`ssrResponse.js`); APK compatibility with the API                                               | Native build and release, SEO generation, install prompts                                                     |
 
 Shared storefront files that no single team should change alone: `src/App.jsx`,
-`src/routesConfig.tsx` and `src/serverRoutesConfig.jsx`, `src/redux/store.ts`,
-`src/api/httpClient.ts`, `src/config.js` and `package.json`. Changes there get
+`src/routesConfig.tsx` and `src/serverRoutesConfig.tsx`, `src/redux/store.ts`,
+`src/api/httpClient.ts`, `src/config.ts` and `package.json`. Changes there get
 review from Platform and mobile.
 
 ## wrhseapi (commerce API)

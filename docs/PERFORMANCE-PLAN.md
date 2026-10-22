@@ -313,3 +313,40 @@ warnings, with observed LCP at 0.4 to 0.9 s.
 Still open and not safe to do under the freeze: SSR seeding for earlier LCP
 image discovery on store and product. Phase 5's stable medians need a clean
 three-run Lighthouse pass on a quiet machine.
+
+### Three-run medians (2026-10-22)
+
+`npm run lighthouse:ci` settings (local build, deterministic mock API, simulated
+throttling), five routes, three runs per profile, median reported. Taken after
+the audit fixes and before any further performance change.
+
+| Route (profile)       | Score | FCP    | Modeled LCP | TBT    | Unused JS |
+| --------------------- | ----- | ------ | ----------- | ------ | --------- |
+| Home (desktop)        | 45    | 2.82 s | 4.86 s      | 386 ms | 97 KiB    |
+| Home (mobile)         | 81    | 2.97 s | 3.71 s      | 178 ms | 97 KiB    |
+| Store (desktop)       | 50    | 2.90 s | 4.84 s      | 271 ms | 96 KiB    |
+| Store (mobile)        | 75    | 2.91 s | 4.84 s      | 179 ms | 96 KiB    |
+| Product (desktop)     | 45    | 2.91 s | 4.71 s      | 380 ms | 98 KiB    |
+| Product (mobile)      | 73    | 3.04 s | 4.56 s      | 303 ms | 98 KiB    |
+| What-is-IVANA (desk.) | 54    | 3.04 s | 3.96 s      | 240 ms | 99 KiB    |
+| What-is-IVANA (mob.)  | 76    | 3.19 s | 4.11 s      | 237 ms | 99 KiB    |
+| Privacy (desktop)     | 52    | 2.97 s | 4.34 s      | 261 ms | 99 KiB    |
+| Privacy (mobile)      | 73    | 3.11 s | 4.49 s      | 263 ms | 99 KiB    |
+
+Against the success criteria:
+
+- Unused JavaScript under 120 KiB per route: met (96 to 99 KiB).
+- Median FCP under 2.6 s: not met (2.8 to 3.2 s).
+- Home mobile at least 75 with LCP under 4 s: met (81, 3.71 s). Home desktop at
+  least 55 with LCP under 4 s: not met (45, 4.86 s).
+- Store LCP under 4.5 s and product LCP under 4 s: not met (4.84 s and
+  4.56 to 4.71 s).
+- Total blocking time under 200 ms: met on home mobile and store mobile only;
+  home and product desktop sit at 380 to 386 ms.
+
+Desktop TBT is higher than the 2026-10-20 single runs (150 to 226 ms); run-to-run
+spread on this machine is large, so treat differences under about 100 ms as
+noise. Privacy and store did not repeat the old 1.6 to 2.8 s blocking spike.
+Performance and LCP stay warnings. A budget on unused JavaScript is now
+reasonable to consider (all routes sit near 97 KiB), but only after another set
+of runs agrees.

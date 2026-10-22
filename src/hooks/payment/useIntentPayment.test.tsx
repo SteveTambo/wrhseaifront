@@ -228,7 +228,9 @@ describe("useIntentPayment", () => {
     );
     expect(builds).toHaveLength(1);
   });
+});
 
+describe("useIntentPayment recovery and stale intents", () => {
   it("reports a payment found completed on a later check, with what it paid for", async () => {
     sessionStorage.setItem(
       "wrhse.pending-payment.intent",

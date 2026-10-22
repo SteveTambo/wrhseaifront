@@ -139,7 +139,9 @@ describe("storeApi catalog contracts", () => {
       withCredentials: true,
     });
   });
+});
 
+describe("storeApi catalog sharing and writes", () => {
   it("shares a product with one team member and returns the share", async () => {
     const share = { id: "s1", productId: 42, userId: "u1", username: "agent" };
     mocks.post.mockResolvedValue({ data: { data: share } });

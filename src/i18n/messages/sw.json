@@ -927,7 +927,9 @@
     "useFeePaymentClose": {},
     "useFeePaymentIntent": {},
     "useFeePaymentRecovery": {},
-    "useIntentPayment": {},
+    "useIntentPayment": {
+      "yourPreviousPaymentCompleted": "Malipo yako ya awali yamekamilika. Kagua hali yake kabla ya kulipa tena."
+    },
     "useOrderRecording": {},
     "usePaymentFlowState": {},
     "usePaymentIntent": {
@@ -974,7 +976,9 @@
       "paymentIsStillBeingConfirmed": "Malipo bado yanathibitishwa. Tutayakagua tena kiotomatiki; usilipe tena.",
       "connectAnEvmWalletBefore": "Unganisha wallet ya EVM kabla ya kuendelea.",
       "resolveThePreviousSolanaCinema": "Maliza malipo ya awali ya sinema ya Solana kabla ya kuanza malipo kwenye mtandao mwingine.",
-      "resolveThePreviousSolanaPayment": "Maliza malipo ya awali ya Solana kabla ya kuanza malipo kwenye mtandao mwingine."
+      "resolveThePreviousSolanaPayment": "Maliza malipo ya awali ya Solana kabla ya kuanza malipo kwenye mtandao mwingine.",
+      "thisPaymentIsClosedAnd": "Malipo haya yamefungwa na yanasubiri kurejeshewa pesa. Wasiliana na mfanyabiashara; usitume pesa zaidi.",
+      "thisPaymentIsNoLonger": "Malipo haya hayawezi kulipwa tena. Kagua hali yake kabla ya kujaribu tena."
     },
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "Malipo ya awali bado yanaendelea. Jaribu tena au subiri uthibitisho wa kuisha kabla ya kubadilisha mtandao."
@@ -984,11 +988,15 @@
     "useHydratedAuth": {},
     "useJsonLd": {},
     "usePaymentFlow": {},
-    "usePendingPaymentRecovery": {},
+    "usePendingPaymentRecovery": {
+      "thePreviousTransactionDidNot": "Muamala wa awali haukukamilika. Unaweza kujaribu kulipa tena.",
+      "aPreviousPaymentIsStill": "Malipo ya awali bado yanakaguliwa. Tafadhali subiri kabla ya kujaribu tena."
+    },
     "useWalletConnection": {
       "thatWalletIsnTAvailable": "Wallet hiyo haipatikani kwenye kifaa hiki",
       "yourBrowserBlockedSecureWallet": "Kivinjari chako kimezuia ufikiaji salama wa wallet. Fungua WRHSE kupitia HTTPS kwenye kivinjari cha wallet na uruhusu data ya tovuti, kisha ujaribu tena.",
-      "couldnTConnectToThat": "Imeshindwa kuunganisha wallet hiyo. Tafadhali jaribu tena."
+      "couldnTConnectToThat": "Imeshindwa kuunganisha wallet hiyo. Tafadhali jaribu tena.",
+      "openingWalletWithoutTheApp": "Inafungua {{name}}. Kama programu haijasakinishwa, utapelekwa kwenye tovuti yao."
     },
     "useWalletConnectionBalances": {
       "hbxBalanceIsNotConfigured": "Salio la HBX halijawekwa.",
@@ -1045,14 +1053,22 @@
       "yourWalletConfirmedThePayment": "Wallet yako ilithibitisha malipo bila risiti.",
       "yourWalletCouldNotComplete": "Wallet yako imeshindwa kukamilisha malipo. Hakuna kilicholipwa.",
       "yourPaymentIsStillConfirming": "Malipo yako bado yanathibitishwa. Usilipe tena; yatakaguliwa upya.",
-      "walletAccountOrNetworkChanged": "Akaunti ya wallet au mtandao ulibadilika wakati wa malipo."
+      "walletAccountOrNetworkChanged": "Akaunti ya wallet au mtandao ulibadilika wakati wa malipo.",
+      "walletNetworkOrPaymentTerms": "Wallet, mtandao au masharti ya malipo yamebadilika. Unganisha tena akaunti ya awali kabla ya kuendelea.",
+      "thisPaymentIntentHasExpired": "Nia hii ya malipo imeisha muda. Ikague tena kabla ya kuanza malipo mengine.",
+      "waitingForPaymentOfTo": "Inasubiri malipo ya {{position}} kati ya {{count}} yathibitishwe",
+      "confirmPaymentOfInYour": "Thibitisha malipo ya {{position}} kati ya {{count}} kwenye wallet yako"
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Fungua malipo haya kwenye kivinjari cha wallet ya EVM au usakinishe kiendelezi cha wallet ya EVM.",
       "localTestWalletSupportsOnly": "Wallet ya majaribio ya hapa inasaidia tu mitandao 31337 na 31338.",
       "thisPaymentNetworkIsNot": "Mtandao huu wa malipo hautumiki.",
       "noEvmWalletAccountWas": "Hakuna akaunti ya wallet ya EVM iliyorudishwa.",
-      "aTransactionFromYourWallet": "Muamala kutoka kwenye wallet yako bado unasubiri. Subiri uthibitishwe, kisha ujaribu tena."
+      "aTransactionFromYourWallet": "Muamala kutoka kwenye wallet yako bado unasubiri. Subiri uthibitishwe, kisha ujaribu tena.",
+      "thisNetwork": "mtandao huu",
+      "yourWalletHasUsdcOn": "Wallet yako ina USDC {{have}} kwenye {{place}}, lakini malipo haya yanahitaji {{need}}. USDC ya majaribio ya {{place}} ni bure kwenye faucet.circle.com.",
+      "yourWalletHasNoGasOn": "Wallet yako haina gesi kwenye {{place}}. Pata ETH au POL kidogo ya majaribio bila malipo kutoka kwenye faucet, kisha ujaribu tena.",
+      "yourWalletIsOnNetwork": "Wallet yako iko kwenye mtandao {{reported}}, si {{name}} ({{chainId}}). Badilisha hadi {{name}} kwenye wallet, kisha ujaribu tena."
     },
     "formValidation": {},
     "groupByArea": {},
@@ -1172,7 +1188,11 @@
       "yourFileIsReadyTap": "Faili yako iko tayari. Gusa pakua tena ili kuihifadhi."
     },
     "useCheckoutSteps": {},
-    "useDeliveryForm": {},
+    "useDeliveryForm": {
+      "wrhseDoesNotCurrentlyDeliver": "WRHSE kwa sasa haifikishi bidhaa mahali ulipo.",
+      "pleaseFillIn": "Tafadhali jaza: {{fields}}.",
+      "pleaseConfirmYouUnderstandThe": "Tafadhali thibitisha kuwa unaelewa malipo hayabatiliki kabla ya kuendelea."
+    },
     "assistantComposer": {
       "scanATicket": "Changanua tiketi",
       "yourMessage": "Ujumbe wako",
@@ -1200,7 +1220,8 @@
     "assistantScanner": {},
     "assistantSupportActions": {
       "couldnTReachSupportTry": "Imeshindwa kufikia msaada. Jaribu tena baadaye kidogo.",
-      "couldnTEndTheChat": "Imeshindwa kumaliza gumzo. Jaribu tena."
+      "couldnTEndTheChat": "Imeshindwa kumaliza gumzo. Jaribu tena.",
+      "thisChatHasEndedAnd": "Gumzo hili limeisha, na limefutwa."
     },
     "assistantSupportSession": {},
     "assistantWidget": {
@@ -1208,7 +1229,9 @@
       "openAssistantNewMessageFrom": "Fungua msaidizi. Ujumbe mpya kutoka kwa msaada",
       "openAssistant": "Fungua msaidizi"
     },
-    "useAssistantSupport": {},
+    "useAssistantSupport": {
+      "supportClosedThisChatAnd": "Msaada umefunga gumzo hili, na limefutwa."
+    },
     "useAssistantWidget": {},
     "accountMenu": {},
     "desktopNavLinks": {},
@@ -1253,7 +1276,10 @@
     "areaProductsSection": {},
     "areaScenes": {},
     "areaStoreShelf": {},
-    "home": {}
+    "home": {},
+    "main": {
+      "yourSessionHasEndedPlease": "Kipindi chako kimeisha. Tafadhali ingia tena."
+    }
   },
   "language": {
     "label": "Chagua lugha"

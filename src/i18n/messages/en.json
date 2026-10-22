@@ -927,7 +927,9 @@
     "useFeePaymentClose": {},
     "useFeePaymentIntent": {},
     "useFeePaymentRecovery": {},
-    "useIntentPayment": {},
+    "useIntentPayment": {
+      "yourPreviousPaymentCompleted": "Your previous payment completed. Check its status before paying again."
+    },
     "useOrderRecording": {},
     "usePaymentFlowState": {},
     "usePaymentIntent": {
@@ -974,7 +976,9 @@
       "paymentIsStillBeingConfirmed": "Payment is still being confirmed. We will recheck it automatically; do not pay again.",
       "connectAnEvmWalletBefore": "Connect an EVM wallet before continuing.",
       "resolveThePreviousSolanaCinema": "Resolve the previous Solana cinema checkout before starting a payment on another chain.",
-      "resolveThePreviousSolanaPayment": "Resolve the previous Solana payment before starting a payment on another chain."
+      "resolveThePreviousSolanaPayment": "Resolve the previous Solana payment before starting a payment on another chain.",
+      "thisPaymentIsClosedAnd": "This payment is closed and awaiting a refund. Contact the merchant; do not send more funds.",
+      "thisPaymentIsNoLonger": "This payment is no longer payable. Recheck its status before trying again."
     },
     "useEvmPaymentFlow": {
       "thePreviousPaymentIsStill": "The previous payment is still active. Retry or wait for its confirmed expiry before changing chains."
@@ -984,11 +988,15 @@
     "useHydratedAuth": {},
     "useJsonLd": {},
     "usePaymentFlow": {},
-    "usePendingPaymentRecovery": {},
+    "usePendingPaymentRecovery": {
+      "thePreviousTransactionDidNot": "The previous transaction did not complete. You can try paying again.",
+      "aPreviousPaymentIsStill": "A previous payment is still being checked. Please wait before trying again."
+    },
     "useWalletConnection": {
       "thatWalletIsnTAvailable": "That wallet isn't available on this device",
       "yourBrowserBlockedSecureWallet": "Your browser blocked secure wallet access. Open WRHSE over HTTPS in the wallet's browser and allow site data, then try again.",
-      "couldnTConnectToThat": "Couldn't connect to that wallet. Please try again."
+      "couldnTConnectToThat": "Couldn't connect to that wallet. Please try again.",
+      "openingWalletWithoutTheApp": "Opening {{name}}. Without the app installed you'll land on their site instead."
     },
     "useWalletConnectionBalances": {
       "hbxBalanceIsNotConfigured": "HBX balance is not configured.",
@@ -1045,14 +1053,22 @@
       "yourWalletConfirmedThePayment": "Your wallet confirmed the payment without a receipt.",
       "yourWalletCouldNotComplete": "Your wallet could not complete the payment. Nothing was paid.",
       "yourPaymentIsStillConfirming": "Your payment is still confirming. Do not pay again; it will be rechecked.",
-      "walletAccountOrNetworkChanged": "Wallet account or network changed during payment."
+      "walletAccountOrNetworkChanged": "Wallet account or network changed during payment.",
+      "walletNetworkOrPaymentTerms": "Wallet, network or payment terms changed. Reconnect the original account before continuing.",
+      "thisPaymentIntentHasExpired": "This payment intent has expired. Recheck it before starting another payment.",
+      "waitingForPaymentOfTo": "Waiting for payment {{position}} of {{count}} to confirm",
+      "confirmPaymentOfInYour": "Confirm payment {{position}} of {{count}} in your wallet"
     },
     "evmWalletProvider": {
       "openThisCheckoutInAn": "Open this checkout in an EVM wallet browser or install an EVM wallet extension.",
       "localTestWalletSupportsOnly": "Local test wallet supports only chains 31337 and 31338.",
       "thisPaymentNetworkIsNot": "This payment network is not supported.",
       "noEvmWalletAccountWas": "No EVM wallet account was returned.",
-      "aTransactionFromYourWallet": "A transaction from your wallet is still pending. Wait for it to confirm, then try again."
+      "aTransactionFromYourWallet": "A transaction from your wallet is still pending. Wait for it to confirm, then try again.",
+      "thisNetwork": "this network",
+      "yourWalletHasUsdcOn": "Your wallet has {{have}} USDC on {{place}} but this payment needs {{need}}. Test USDC for {{place}} is free at faucet.circle.com.",
+      "yourWalletHasNoGasOn": "Your wallet has no gas on {{place}}. Get a little free test ETH or POL for it from a faucet, then try again.",
+      "yourWalletIsOnNetwork": "Your wallet is on network {{reported}}, not {{name}} ({{chainId}}). Switch to {{name}} in the wallet, then try again."
     },
     "formValidation": {},
     "groupByArea": {},
@@ -1172,7 +1188,11 @@
       "yourFileIsReadyTap": "Your file is ready. Tap download again to save it."
     },
     "useCheckoutSteps": {},
-    "useDeliveryForm": {},
+    "useDeliveryForm": {
+      "wrhseDoesNotCurrentlyDeliver": "WRHSE does not currently deliver to your location.",
+      "pleaseFillIn": "Please fill in: {{fields}}.",
+      "pleaseConfirmYouUnderstandThe": "Please confirm you understand the payment is final before continuing."
+    },
     "assistantComposer": {
       "scanATicket": "Scan a ticket",
       "yourMessage": "Your message",
@@ -1200,7 +1220,8 @@
     "assistantScanner": {},
     "assistantSupportActions": {
       "couldnTReachSupportTry": "Couldn't reach support. Try again shortly.",
-      "couldnTEndTheChat": "Couldn't end the chat. Try again."
+      "couldnTEndTheChat": "Couldn't end the chat. Try again.",
+      "thisChatHasEndedAnd": "This chat has ended, and it's been deleted."
     },
     "assistantSupportSession": {},
     "assistantWidget": {
@@ -1208,7 +1229,9 @@
       "openAssistantNewMessageFrom": "Open assistant. New message from support",
       "openAssistant": "Open assistant"
     },
-    "useAssistantSupport": {},
+    "useAssistantSupport": {
+      "supportClosedThisChatAnd": "Support closed this chat, and it's been deleted."
+    },
     "useAssistantWidget": {},
     "accountMenu": {},
     "desktopNavLinks": {},
@@ -1253,7 +1276,10 @@
     "areaProductsSection": {},
     "areaScenes": {},
     "areaStoreShelf": {},
-    "home": {}
+    "home": {},
+    "main": {
+      "yourSessionHasEndedPlease": "Your session has ended. Please sign in again."
+    }
   },
   "language": {
     "label": "Choose language"

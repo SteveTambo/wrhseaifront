@@ -206,6 +206,21 @@ describe("native shell", () => {
     await expect(native.tapFeedback()).resolves.toBeUndefined();
   });
 
+  it("openExternal never rejects when the Custom Tab cannot open", async () => {
+    cap.native = true;
+    plugins.browserOpen.mockRejectedValue(new Error("no handler"));
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const native = await boot();
+    await expect(
+      native.openExternal("https://ivana.example"),
+    ).resolves.toBeUndefined();
+    expect(open).toHaveBeenCalledWith(
+      "https://ivana.example",
+      "_blank",
+      "noopener,noreferrer",
+    );
+  });
+
   it("in a browser, everything is a no-op and links open in a new tab", async () => {
     cap.native = false;
     const open = vi.spyOn(window, "open").mockImplementation(() => null);

@@ -318,3 +318,41 @@ describe("useWalletConnection balance refresh", () => {
     );
   });
 });
+
+describe("useWalletConnection across instances", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+    mocks.localStore.get.mockReturnValue(null);
+  });
+
+  it("keeps a pending connect when another instance mounts and restores silently", async () => {
+    vi.spyOn(
+      Connection.prototype,
+      "getParsedTokenAccountsByOwner",
+    ).mockImplementation(async () => makeTokenAccounts(1));
+    let finishConnect: (value: unknown) => void = () => {};
+    mocks.provider.connect.mockImplementation((options) =>
+      options?.onlyIfTrusted
+        ? Promise.reject(new Error("not trusted"))
+        : new Promise((resolve) => {
+            finishConnect = resolve;
+          }),
+    );
+    const wrapper = makeWrapper();
+    const first = renderHook(() => useWalletConnection(), { wrapper });
+    let connecting: Promise<boolean> = Promise.resolve(false);
+    act(() => {
+      connecting = first.result.current.connectWallet("phantom");
+    });
+    // A second instance (say, the profile panel) mounts and attempts its silent restore.
+    renderHook(() => useWalletConnection(), { wrapper });
+    await act(async () => {
+      finishConnect({ publicKey: { toString: () => addressB } });
+      expect(await connecting).toBe(true);
+    });
+    await waitFor(() =>
+      expect(first.result.current.walletAddress).toBe(addressB),
+    );
+  });
+});

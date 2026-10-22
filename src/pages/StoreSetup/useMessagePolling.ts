@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   fetchMerchantConversation,
   markMerchantConversationRead,
@@ -27,6 +27,9 @@ export default function useMessagePolling({
   setListRefresh,
 }: Options) {
   const latestSelectedMessage = selected?.messages.at(-1);
+  // The conversation whose incoming messages still have to be marked read. Kept across
+  // polls (and effect re-runs) so a failed mark is retried on the next tick.
+  const unreadRef = useRef<EntityId | null>(null);
 
   useEffect(() => {
     if (!selected?.id) return undefined;
@@ -56,12 +59,19 @@ export default function useMessagePolling({
                 }
               : current,
           );
-          await markMerchantConversationRead(selected.id);
-          markMerchantConversationSeen(selected.id, userId);
-          setListRefresh((value) => value + 1);
+          unreadRef.current = selected.id;
         }
       } catch {
         // Keep the transcript usable and try again on the next interval.
+      }
+      if (unreadRef.current !== selected.id) return;
+      try {
+        await markMerchantConversationRead(selected.id);
+        if (unreadRef.current === selected.id) unreadRef.current = null;
+        markMerchantConversationSeen(selected.id, userId);
+        setListRefresh((value) => value + 1);
+      } catch {
+        // Still unread on the server; the next interval marks it again.
       }
     };
     const timer = setInterval(poll, 8000);

@@ -15,6 +15,9 @@ export {
 export type { EvmWallet } from "./evmWalletProvider";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// How long to wait for one transfer to confirm, like followBatch's. Past it the payment is
+// left to the recovery poll, which finishes it from the chain.
+export const CONFIRM_DEADLINE_MS = 180000;
 type Rpc = Pick<InjectedProvider, "request">;
 // EIP-5792 errors raised before anything is submitted, where the right response is to
 // fall back to separate transfers.
@@ -120,6 +123,31 @@ export type BatchRecord = {
   save: (batch: { id?: string } | undefined) => void;
 };
 
+/**
+ * Waits for a submitted transfer, but not forever: a dropped or stalled transaction would
+ * otherwise leave checkout busy for good. On the deadline it throws the same "still
+ * confirming" error as a slow batch, so the caller stops waiting and the recovery poll
+ * resolves the payment.
+ */
+export async function withConfirmDeadline<T>(
+  pending: Promise<T>,
+  ms = CONFIRM_DEADLINE_MS,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(new Error(i18n.t("ui.evmWallet.yourPaymentIsStillConfirming"))),
+      ms,
+    );
+  });
+  try {
+    return await Promise.race([pending, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Polls a wallet batch until it settles or fails. */
 async function followBatch(
   rpc: Rpc,
@@ -157,6 +185,12 @@ async function followBatch(
   throw new Error(i18n.t("ui.evmWallet.yourPaymentIsStillConfirming"));
 }
 
+const waitingStage = (position: number, count: number) =>
+  i18n.t("ui.evmWallet.waitingForPaymentOfTo", {
+    position: position + 1,
+    count,
+  });
+
 /**
  * Sends the intent's USDC transfers from the buyer's wallet, one per settlement leg,
  * in the order the server issued them. Plain ERC-20 transfers: no contract, no
@@ -186,11 +220,11 @@ export async function sendEvmTransfers(
     total !== parseUnits(intent.breakdown.total.toFixed(6), 6)
   )
     throw new NothingSentError(
-      "Wallet, network or payment terms changed. Reconnect the original account before continuing.",
+      i18n.t("ui.evmWallet.walletNetworkOrPaymentTerms"),
     );
   if (Date.parse(intent.expiresAt) <= Date.now())
     throw new NothingSentError(
-      "This payment intent has expired. Recheck it before starting another payment.",
+      i18n.t("ui.evmWallet.thisPaymentIntentHasExpired"),
     );
   // A batch already requested from this browser is followed, not paid again (and its USDC may
   // already have left the wallet, so the balance check below would be wrong for it).
@@ -240,10 +274,10 @@ export async function sendEvmTransfers(
     // that reverted moved no money, so that leg is paid again below.
     const earlier = sent[String(index)];
     if (earlier && (await provider.getTransaction(earlier))) {
-      onStage(
-        `Waiting for payment ${position + 1} of ${legs.length} to confirm`,
+      onStage(waitingStage(position, legs.length));
+      const receipt = await withConfirmDeadline(
+        provider.waitForTransaction(earlier),
       );
-      const receipt = await provider.waitForTransaction(earlier);
       if (receipt?.status !== 0) {
         hashes.push(earlier);
         continue;
@@ -260,11 +294,16 @@ export async function sendEvmTransfers(
       Number(chain) !== intent.chainId
     )
       throw new Error(i18n.t("ui.evmWallet.walletAccountOrNetworkChanged"));
-    onStage(`Confirm payment ${position + 1} of ${legs.length} in your wallet`);
+    onStage(
+      i18n.t("ui.evmWallet.confirmPaymentOfInYour", {
+        position: position + 1,
+        count: legs.length,
+      }),
+    );
     const tx = await token.transfer(leg.to, BigInt(leg.amountUnits));
     onSent(index, tx.hash);
-    onStage(`Waiting for payment ${position + 1} of ${legs.length} to confirm`);
-    await tx.wait();
+    onStage(waitingStage(position, legs.length));
+    await withConfirmDeadline(tx.wait());
     hashes.push(tx.hash);
   }
   return hashes;

@@ -20,8 +20,8 @@ const STEP = {
   SCAN: "SCAN",
 } as const;
 
-type DonationStep = (typeof STEP)[keyof typeof STEP];
-type PaymentMode = "wallet" | "scan";
+export type DonationStep = (typeof STEP)[keyof typeof STEP];
+export type PaymentMode = "wallet" | "scan";
 
 interface DonationStore {
   id: string | number;

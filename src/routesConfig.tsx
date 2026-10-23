@@ -234,8 +234,8 @@ export const Layout = () => {
     )
       return undefined;
 
-    const animation = routeView.animate([{ opacity: 0.82 }, { opacity: 1 }], {
-      duration: 240,
+    const animation = routeView.animate([{ opacity: 0.96 }, { opacity: 1 }], {
+      duration: 140,
       easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       fill: "both",
     });

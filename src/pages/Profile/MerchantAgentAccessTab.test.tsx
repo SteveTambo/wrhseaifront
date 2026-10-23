@@ -115,6 +115,9 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText("Subscription tier: Free"),
     ).toHaveTextContent("Free plan");
+    expect(
+      screen.getByRole("link", { name: "Subscribe to Pro" }),
+    ).toHaveAttribute("href", "/account/profile?tab=subscriptions");
     expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
     expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Publish drafts/)).toBeNull();
@@ -135,6 +138,9 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText("Subscription tier: Pro"),
     ).toHaveTextContent("Pro plan");
+    expect(
+      screen.queryByRole("link", { name: "Subscribe to Pro" }),
+    ).not.toBeInTheDocument();
     expect(
       await screen.findByLabelText(/Edit store profile/),
     ).toBeInTheDocument();
@@ -211,8 +217,8 @@ describe("Free agent order permissions", () => {
       screen.queryByLabelText(/Edit store profile/),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Upgrade to Pro/ }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("link", { name: "Subscribe to Pro" }),
+    ).toHaveAttribute("href", "/account/profile?tab=subscriptions");
   });
 
   it("lets Free keys opt in to order and ticket reads without archive access", async () => {

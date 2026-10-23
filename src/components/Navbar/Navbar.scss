@@ -1,21 +1,21 @@
 .navbar {
-  // Navbar row height, excluding the status-bar inset. The menu and cart
-  // panel (Cart.scss) line up with it.
-  --navH: 60px;
-
-  // Sticky so the cart, menu and wallet stay reachable in the full-screen app.
-  position: sticky;
+  // Fixed to the viewport so it stays in place even when the app container
+  // reaches its bottom edge. .app reserves the measured height in document flow.
+  position: fixed;
   top: 0;
-  // Must sit above the assistant launcher (900). Being sticky makes this a
+  left: 0;
+  right: 0;
+  // Must sit above the assistant launcher (900). The fixed navbar creates a
   // stacking context, so the cart panel and overlay inside it rely on this
   // value to cover the launcher.
   z-index: 1000;
   background: var(--color-nav-surface);
   border-bottom: 1px solid var(--color-nav-border);
 
-  // Fill the status-bar strip with the navbar background (edge-to-edge);
-  // .app drops its own top inset for this.
+  // Fill the status-bar strip with the navbar background (edge-to-edge).
   padding-top: var(--sat);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
   height: auto;
 
   // Shadow only while scrolled (set in Navbar.jsx).
@@ -802,8 +802,6 @@
 
 @media (max-width: 1024px) {
   .navbar {
-    --navH: 55px;
-
     .wrapper {
       padding: 10px 20px;
 
@@ -829,8 +827,6 @@
 /* Mobile screens */
 @media (max-width: 768px) {
   .navbar {
-    --navH: 50px;
-
     .wrapper {
       padding: 8px 15px;
       position: relative;
@@ -1168,8 +1164,6 @@
 /* Small mobile screens */
 @media (max-width: 480px) {
   .navbar {
-    --navH: 48px;
-
     .wrapper {
       padding: 6px 10px;
 

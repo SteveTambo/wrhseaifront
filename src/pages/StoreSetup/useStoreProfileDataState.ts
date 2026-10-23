@@ -9,6 +9,7 @@ import { useAccountQueryKey } from "../../lib/accountQueryScope";
 import { loadDeliveryLocations } from "../../lib/deliveryLocations";
 import type { ProductAreaRefs } from "./storeProfileActionTypes";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import { getStoreShippingCountry } from "./storeProfileHelpers";
 import type { StoreProfileAction } from "./useStoreProfileDraft";
 import { useStoreProfileData } from "./hooks/useStoreProfileData";
 
@@ -118,7 +119,7 @@ export default function useStoreProfileDataState(
           bannerUrl: loadedStore.bannerUrl || "",
           areaSlugs,
           shippingScope: loadedStore.shippingScope || "LOCAL",
-          country: loadedStore.country || "",
+          country: getStoreShippingCountry(loadedStore),
           locationCountry: loadedStore.locationCountry || "",
           locationCity: loadedStore.locationCity || "",
           locationRegion: loadedStore.locationRegion || "",

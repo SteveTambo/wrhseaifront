@@ -304,8 +304,8 @@ export default function MerchantAgentAccessTab() {
           </span>
           <h1 id="agent-access-title">{t("agentAccess.title")}</h1>
           <Stack
-            direction={{ xs: "column", sm: "row" }}
-            alignItems={{ xs: "stretch", sm: "center" }}
+            direction="row"
+            alignItems="center"
             spacing={1}
             className="merchantAgentPlanActions"
           >

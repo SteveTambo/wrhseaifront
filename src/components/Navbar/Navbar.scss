@@ -1199,3 +1199,21 @@
     }
   }
 }
+
+// WKWebView can move its visual viewport independently while the keyboard,
+// status bar, or device safe area changes. Keep the iOS navbar in document
+// flow so the page does not depend on a fixed-header height measurement.
+html.platform-ios {
+  .app {
+    padding-top: 0;
+  }
+
+  .navbar {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

@@ -8,6 +8,7 @@ import WalletDialog from "./WalletDialog";
 import SearchPanel from "../SearchPanel/SearchPanel";
 import useNavbarController from "./useNavbarController";
 import { tapFeedback } from "../../lib/native";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import "./Navbar.scss";
 
 const Cart = lazy(() => import("../Cart/Cart"));
@@ -121,7 +122,7 @@ export default function Navbar() {
         />{" "}
         <div className="center">
           <div className="logoLockup">
-            <Link className="link" to="/" viewTransition>
+            <Link className="link" to="/" {...prefetchRouteOnIntent("/")}>
               WRHSE
             </Link>
             <span className="devnetBadge" title={t("nav.betaTitle")}>

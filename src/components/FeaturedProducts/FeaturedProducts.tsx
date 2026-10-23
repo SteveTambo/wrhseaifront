@@ -14,6 +14,7 @@ import type { CinemaDetails } from "../../lib/cinema";
 import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import { Link } from "react-router-dom";
 import { useTranslation } from "../../i18n";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 
 // How many placeholders stand in for an empty row. Enough to fill the
 // scroller at desktop width so the row doesn't look truncated.
@@ -104,6 +105,20 @@ const BrowseLinkGlyph = () => (
       <circle cx="5.5" cy="25.5" r="1.7" />
     </svg>
   </>
+);
+
+const FeaturedBrowseLink = ({
+  href,
+  title,
+  label,
+}: {
+  href: string;
+  title: string;
+  label?: string;
+}) => (
+  <Link className="featuredBrowse" to={href} {...prefetchRouteOnIntent(href)}>
+    {label || `Explore ${title}`} <BrowseLinkGlyph />
+  </Link>
 );
 
 // A homepage product row as a swipeable carousel. `query` goes straight
@@ -229,9 +244,11 @@ const FeaturedProducts = ({
         </div>
         <p>{description}</p>
         {browseHref && (
-          <Link className="featuredBrowse" to={browseHref} viewTransition>
-            {browseLabel || `Explore ${title}`} <BrowseLinkGlyph />
-          </Link>
+          <FeaturedBrowseLink
+            href={browseHref}
+            title={title}
+            label={browseLabel}
+          />
         )}
         {scrollable && (
           <div className="carouselNav">

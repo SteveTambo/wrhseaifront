@@ -6,6 +6,7 @@ import WalletButton from "./WalletButton";
 import MobileMenuLanguage from "./MobileMenuLanguage";
 import type { CartItem } from "../../redux/cartReducer";
 import { useTranslation } from "../../i18n";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 
 interface InfoLink {
   to: string;
@@ -81,7 +82,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/profile"
                   onClick={closeMobileMenu}
-                  viewTransition
+                  {...prefetchRouteOnIntent("/account/profile")}
                 >
                   {t("nav.settings")}
                 </Link>
@@ -89,7 +90,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/payments"
                   onClick={closeMobileMenu}
-                  viewTransition
+                  {...prefetchRouteOnIntent("/account/payments")}
                 >
                   {t("nav.payments")}
                 </Link>
@@ -97,7 +98,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/account/store"
                   onClick={closeMobileMenu}
-                  viewTransition
+                  {...prefetchRouteOnIntent("/account/store")}
                 >
                   {t("nav.myProfile")}
                 </Link>
@@ -117,7 +118,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/login"
                   onClick={closeMobileMenu}
-                  viewTransition
+                  {...prefetchRouteOnIntent("/login")}
                 >
                   {t("nav.login")}
                 </Link>
@@ -125,7 +126,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                   className="link"
                   to="/signup"
                   onClick={closeMobileMenu}
-                  viewTransition
+                  {...prefetchRouteOnIntent("/signup")}
                 >
                   {t("nav.signup")}
                 </Link>
@@ -171,7 +172,7 @@ export default function MobileMenu({ props }: { props: MobileMenuProps }) {
                     to={link.to}
                     aria-current={active ? "page" : undefined}
                     onClick={closeMobileMenu}
-                    viewTransition
+                    {...prefetchRouteOnIntent(link.to)}
                   >
                     {link.label}
                   </Link>

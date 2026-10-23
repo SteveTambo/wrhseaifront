@@ -49,7 +49,7 @@ export default function StoreBanner({
             className="storeLogo"
             src={cloudinaryUrl(store.logoUrl, 128)}
             alt={store.name || ""}
-            loading="lazy"
+            loading="eager"
             width={64}
             height={64}
           />

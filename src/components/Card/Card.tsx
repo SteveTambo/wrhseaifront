@@ -1,6 +1,7 @@
 import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import { formatUsdc } from "../../lib/money";
@@ -51,12 +52,15 @@ const Card = ({
     item.eventStage && EVENT_STAGE_LABELS[item.eventStage]
       ? t(`cart.eventStages.${item.eventStage}`)
       : undefined;
+  const productPath = `/product/${item.id}${
+    shareToken ? `?store=${shareToken}` : ""
+  }`;
 
   return (
     <Link
       className="link"
-      to={`/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`}
-      viewTransition
+      to={productPath}
+      {...prefetchRouteOnIntent(productPath)}
     >
       <div className="card">
         {/* Event posters are letterboxed, not cropped, to keep their text. */}

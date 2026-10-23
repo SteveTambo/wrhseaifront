@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import "./AreaTiles.scss";
 import { fetchAreas } from "../../api/marketplaceApi";
 import { HOME_AREA_SPOTLIGHT_SLUGS } from "../../lib/homeAreaSpotlights";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 
 // One tile per marketplace area, driven by the API, so new areas appear
 // without a code change.
@@ -33,12 +34,13 @@ const AreaTiles = () => {
                 ? "/img/demo/merch-plasma-blade.svg"
                 : area.imageUrl;
 
+        const areaPath = `/area/${area.slug}`;
         return (
           <Link
             className="areaTile"
-            to={`/area/${area.slug}`}
+            to={areaPath}
             key={area.id}
-            viewTransition
+            {...prefetchRouteOnIntent(areaPath)}
           >
             {/* Below the hero, so no need to load these on first paint. */}
             {imageUrl && (

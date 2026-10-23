@@ -3,6 +3,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { Area } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 
 interface InfoLink {
   to: string;
@@ -33,7 +34,7 @@ function MenuLinks({
             className={`areasMenuLink${active ? " areasMenuLinkActive" : ""}`}
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
-            viewTransition
+            {...prefetchRouteOnIntent(to)}
           >
             {label}
           </Link>
@@ -45,7 +46,7 @@ function MenuLinks({
             to="/contact"
             className="areasMenuLink navInfoContact"
             onClick={onNavigate}
-            viewTransition
+            {...prefetchRouteOnIntent("/contact")}
           >
             {t("nav.contact")}
           </Link>
@@ -53,7 +54,7 @@ function MenuLinks({
             to="/status"
             className="areasMenuLink navInfoStatus"
             onClick={onNavigate}
-            viewTransition
+            {...prefetchRouteOnIntent("/status")}
           >
             {t("nav.status")}
           </Link>
@@ -198,12 +199,20 @@ export default function DesktopNavLinks({
         )}
       </div>
       <div className="item navContactItem">
-        <Link className="link" to="/contact" viewTransition>
+        <Link
+          className="link"
+          to="/contact"
+          {...prefetchRouteOnIntent("/contact")}
+        >
           {t("nav.contact")}
         </Link>
       </div>
       <div className="item navStatusItem">
-        <Link className="link" to="/status" viewTransition>
+        <Link
+          className="link"
+          to="/status"
+          {...prefetchRouteOnIntent("/status")}
+        >
           {t("nav.status")}
         </Link>
       </div>

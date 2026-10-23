@@ -60,7 +60,7 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
 
   const addFromCard = async () => {
     if (needsChoice) {
-      navigate(productPath, { viewTransition: true });
+      navigate(productPath);
       return;
     }
     setBusy(true);
@@ -88,7 +88,7 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
         isValidSeating(data.cinemaScreening?.seating) ||
         !maxQty
       ) {
-        navigate(productPath, { viewTransition: true });
+        navigate(productPath);
         return;
       }
       const foodAreaId = findFoodAreaId(areas);

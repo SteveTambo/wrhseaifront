@@ -115,9 +115,6 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText("Subscription tier: Free"),
     ).toHaveTextContent("Free plan");
-    expect(
-      screen.getByRole("link", { name: "Subscribe to Pro" }),
-    ).toHaveAttribute("href", "/account/profile?tab=subscriptions");
     expect(screen.queryByLabelText(/Edit store profile/)).toBeNull();
     expect(screen.getByLabelText(/Read buyer messages/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Publish drafts/)).toBeNull();
@@ -138,9 +135,6 @@ describe("MerchantAgentAccessTab", () => {
     expect(
       await screen.findByLabelText("Subscription tier: Pro"),
     ).toHaveTextContent("Pro plan");
-    expect(
-      screen.queryByRole("link", { name: "Subscribe to Pro" }),
-    ).not.toBeInTheDocument();
     expect(
       await screen.findByLabelText(/Edit store profile/),
     ).toBeInTheDocument();
@@ -240,6 +234,41 @@ describe("Free agent order permissions", () => {
     expect(orderRead).toBeChecked();
     expect(
       screen.queryByLabelText(/Archive completed orders and used tickets/),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("AI agent subscription CTA", () => {
+  beforeEach(() => {
+    api.fetchMerchantAgentKeys.mockResolvedValue([]);
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "FREE",
+      proUntil: null,
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+  });
+
+  it("links Free merchants to the Pro subscription page", async () => {
+    render(<MerchantAgentAccessTab />);
+    expect(
+      await screen.findByRole("link", { name: "Subscribe to Pro" }),
+    ).toHaveAttribute("href", "/account/profile?tab=subscriptions");
+  });
+
+  it("hides the subscribe link for Pro merchants", async () => {
+    api.fetchMerchantAgentSubscription.mockResolvedValue({
+      tier: "PRO",
+      proUntil: "2099-01-01T00:00:00Z",
+      pendingIntentId: null,
+      monthlyPriceUsdc: 5,
+      periodDays: 30,
+    });
+    render(<MerchantAgentAccessTab />);
+    await screen.findByLabelText("Subscription tier: Pro");
+    expect(
+      screen.queryByRole("link", { name: "Subscribe to Pro" }),
     ).not.toBeInTheDocument();
   });
 });

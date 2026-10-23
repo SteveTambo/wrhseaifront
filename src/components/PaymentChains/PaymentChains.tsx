@@ -4,7 +4,6 @@ import "../../i18n/lazy";
 import { Alert, Button } from "@mui/material";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
-import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import {
   fetchMerchantChains,
   type PaymentChain,
@@ -167,7 +166,6 @@ export default function PaymentChains({
         rel="noopener noreferrer"
       >
         {needsAddress ? t("chains.addAddress") : t("chains.openWallets")}
-        <OpenInNewRoundedIcon fontSize="inherit" />
       </a>
     </section>
   );

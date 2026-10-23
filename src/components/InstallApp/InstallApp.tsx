@@ -5,7 +5,6 @@ import AddToHomeScreenIcon from "@mui/icons-material/AddToHomeScreen";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import IosShareIcon from "@mui/icons-material/IosShare";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { showToast } from "../../lib/toastStore";
 import {
   promptInstall,
@@ -152,7 +151,6 @@ const InAppSteps = ({
           <span className="installStepNum">1</span>
           <span className="installStepText">
             <Trans i18nKey="install.inAppStep1" components={{ b: <b /> }} />
-            <OpenInNewIcon className="installStepGlyph" fontSize="small" />
           </span>
         </li>
         <li>

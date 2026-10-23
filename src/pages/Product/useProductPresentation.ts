@@ -77,6 +77,9 @@ export function useProductPresentation({
           description: data.description || undefined,
           image: data.img ? cloudinaryUrl(data.img, 1000) : undefined,
           sku: String(data.id),
+          brand: data.vendor?.trim()
+            ? { "@type": "Brand", name: data.vendor.trim() }
+            : undefined,
           offers: {
             "@type": "Offer",
             url: `https://www.wrhse.top/product/${id}`,
@@ -89,6 +92,9 @@ export function useProductPresentation({
               !cinemaCancelled
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",
+            seller: storeName
+              ? { "@type": "Organization", name: storeName }
+              : undefined,
           },
         }
       : null,

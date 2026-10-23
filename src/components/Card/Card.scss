@@ -21,6 +21,7 @@
     overflow: hidden;
     border-radius: var(--radius-card);
     position: relative;
+    background: var(--color-surface-soft);
     @media (hover: hover) {
       &:hover .secondImg {
         z-index: 2;

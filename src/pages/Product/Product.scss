@@ -32,8 +32,6 @@
   padding: 30px 50px 60px;
   display: flex;
   gap: 50px;
-  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
-
   .left {
     flex: 1;
     display: flex;
@@ -474,10 +472,6 @@
     // permanently covered.
     padding: 20px 20px calc(96px + var(--sab));
     gap: 24px;
-
-    // See app.scss: pageFadeIn's translateY would make .product the
-    // containing block for the fixed action bar below while it runs.
-    animation-name: pageFadeInOpacity;
 
     // Keep add-to-cart in reach: pinned full-width to the bottom, padded to
     // clear the gesture bar.

@@ -56,6 +56,13 @@ fell from 0.237 mobile / 0.131 desktop to 0.025 / 0.000; the Cinema route is
 load before precaching, so its roughly 2 MiB background download does not
 compete with first-view images.
 
+Shopper route chunks are prefetched on hover, keyboard focus or touch for the
+product, area and store links; keep this intent-based so the initial bundle
+stays small. Route changes use one short opacity transition on the main
+content. Do not stack it with full-page View Transition snapshots or separate
+page entrance animations. Keep first-view product images and store logos eager,
+with a neutral image well behind product cards while images decode.
+
 The Lighthouse runner prints both simulated and observed LCP. In its latest
 local run, simulated LCP ranged from 3.8 to 6.5 seconds, while the browser's
 observed LCP was about 0.3 to 1.0 seconds. The largest modeled delays remain on

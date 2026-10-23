@@ -7,6 +7,11 @@
   --color-primary: #d92d2d;
   --color-primary-hover: rgba(217, 45, 45, 0.08);
   --color-accent: #6c3ce9;
+  --color-notification: #5520bd;
+  --color-notification-on: #fff;
+  --color-notification-edge: rgb(255 255 255 / 20%);
+  --color-notification-icon-surface: rgb(255 255 255 / 14%);
+  --color-notification-shadow: rgb(51 22 105 / 22%);
   // Brand blue darkened to 5.25:1 against white (the original #2879fe is 4:1).
   --color-brand-blue: #1d63e8;
   --color-accent-soft: rgb(108 60 233 / 10%);
@@ -86,15 +91,6 @@
   --color-nav-shadow-strong: rgb(17 17 17 / 20%);
   // Dims the page behind the navbar search panel.
   --color-search-backdrop: rgb(17 17 17 / 55%);
-
-  // Toast surfaces.
-  --color-toast-sheen: rgb(255 255 255 / 50%);
-  --color-toast-error-start: rgb(228 0 43 / 88%);
-  --color-toast-error-end: rgb(153 0 29 / 65%);
-  --color-toast-success-start: rgb(22 163 74 / 85%);
-  --color-toast-success-end: rgb(15 118 55 / 60%);
-  --color-toast-info-start: rgb(26 26 26 / 92%);
-  --color-toast-info-end: rgb(58 58 58 / 72%);
 
   // HBX wallet panel.
   --color-wallet-surface: #101010;

@@ -1,5 +1,14 @@
 import { createTheme } from "@mui/material/styles";
 
+const notificationAlertVariant = {
+  color: "var(--color-notification-on)",
+  backgroundColor: "var(--color-notification)",
+  "& .MuiAlert-icon": {
+    color: "var(--color-notification-on)",
+    backgroundColor: "var(--color-notification-icon-surface)",
+  },
+};
+
 // Shared by main.jsx and entry-server.jsx so prerendered pages match.
 // MUI styles itself from JS, so the build steps that resize our stylesheets
 // (px to rem, and 1px off every font size; see vite.config) never reach it.
@@ -19,12 +28,18 @@ export const muiTheme = createTheme({
           position: "relative",
           alignItems: "center",
           overflow: "hidden",
-          border: "1px solid var(--color-border-subtle)",
-          borderRadius: "14px",
+          border: "1px solid var(--color-notification-edge)",
+          borderRadius: "12px",
           padding: "10px 14px",
-          boxShadow: "0 4px 14px rgb(17 17 17 / 5%)",
+          color: "var(--color-notification-on)",
+          backgroundColor: "var(--color-notification)",
+          boxShadow: "0 4px 14px var(--color-notification-shadow)",
           fontSize: "0.875rem",
           lineHeight: 1.45,
+          "& .MuiAlert-icon": {
+            color: "var(--color-notification-on)",
+            backgroundColor: "var(--color-notification-icon-surface)",
+          },
         },
         icon: {
           alignItems: "center",
@@ -35,57 +50,23 @@ export const muiTheme = createTheme({
           marginRight: "12px",
           padding: 0,
           borderRadius: "10px",
-          backgroundColor: "var(--color-surface-soft)",
+          backgroundColor: "var(--color-notification-icon-surface)",
+          color: "var(--color-notification-on)",
         },
         message: {
+          minWidth: 0,
           padding: "2px 0",
           fontWeight: 600,
+          overflowWrap: "anywhere",
         },
-        standardSuccess: {
-          color: "var(--color-success)",
-          borderColor: "rgb(46 125 50 / 22%)",
-          background:
-            "linear-gradient(112deg, var(--color-paper) 0%, #f6faf6 100%)",
-          boxShadow:
-            "inset 3px 0 var(--color-primary), 0 4px 14px rgb(17 17 17 / 5%)",
-          "& .MuiAlert-icon": {
-            color: "var(--color-primary)",
-            backgroundColor: "var(--color-profile-tone-07)",
-          },
-        },
-        standardError: {
-          color: "var(--color-error)",
-          borderColor: "rgb(179 38 30 / 22%)",
-          background: "linear-gradient(112deg, var(--color-paper), #fff8f7)",
-          boxShadow:
-            "inset 3px 0 var(--color-error), 0 4px 14px rgb(17 17 17 / 5%)",
-          "& .MuiAlert-icon": {
-            color: "var(--color-error)",
-            backgroundColor: "var(--color-status-bad-soft)",
-          },
-        },
-        standardWarning: {
-          color: "var(--color-status-warn-deep)",
-          borderColor: "rgb(180 83 9 / 22%)",
-          background: "linear-gradient(112deg, var(--color-paper), #fffaf2)",
-          boxShadow:
-            "inset 3px 0 var(--color-status-warn), 0 4px 14px rgb(17 17 17 / 5%)",
-          "& .MuiAlert-icon": {
-            color: "var(--color-status-warn)",
-            backgroundColor: "var(--color-status-warn-soft)",
-          },
-        },
-        standardInfo: {
-          color: "var(--color-ink-light)",
-          borderColor: "var(--color-border)",
-          background: "linear-gradient(112deg, var(--color-paper), #f7f7f7)",
-          boxShadow:
-            "inset 3px 0 var(--color-ink), 0 4px 14px rgb(17 17 17 / 5%)",
-          "& .MuiAlert-icon": {
-            color: "var(--color-ink)",
-            backgroundColor: "var(--color-surface-muted)",
-          },
-        },
+        standardSuccess: notificationAlertVariant,
+        standardError: notificationAlertVariant,
+        standardWarning: notificationAlertVariant,
+        standardInfo: notificationAlertVariant,
+        filledSuccess: notificationAlertVariant,
+        filledError: notificationAlertVariant,
+        filledWarning: notificationAlertVariant,
+        filledInfo: notificationAlertVariant,
       },
     },
     MuiMenu: {

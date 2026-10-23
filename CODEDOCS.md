@@ -1384,11 +1384,9 @@ authentication.
 
 - `catalog:read` (Free): `list_areas`, `list_categories`, `list_products`,
   `get_store_profile`, and the public storefront tools (`list_public_stores`,
-  `get_public_storefront`, `list_public_products`). It also grants access to
-  `list_private_store_products`, which requires a buyer country and returns
-  live listings only from approved private stores with local shipping in that
-  same country. Store and catalog data only:
-  no buyer information.
+  `get_public_storefront`, `list_public_products`). Marketplace browsing is
+  limited to approved public storefronts and their public listings. Store and
+  catalog data only: no buyer information.
 - `catalog:draft` (Free): `create_product_draft`, `update_product_draft`, and
   product image uploads.
 - `catalog:publish` (Pro): `publish_product_draft`.

@@ -24,5 +24,15 @@ export function asApiError(err: unknown): ApiErrorLike {
 
 /** The server's message for a failed call, or `fallback` when it sent none. */
 export function apiErrorMessage(err: unknown, fallback: string): string {
-  return asApiError(err).response?.data?.message || fallback;
+  const data = asApiError(err).response?.data;
+  // Some API responses (and older interceptors) put the whole error envelope
+  // in `message`. Never pass that object to React as a renderable child.
+  const rawMessage: unknown = data?.message;
+  const message =
+    typeof rawMessage === "string"
+      ? rawMessage
+      : typeof data?.error?.message === "string"
+        ? data.error.message
+        : null;
+  return message?.trim() ? message : fallback;
 }

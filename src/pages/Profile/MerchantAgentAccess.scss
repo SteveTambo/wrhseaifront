@@ -136,8 +136,7 @@
     }
   }
 
-  .merchantAgentCreateButton,
-  .merchantAgentPageButton {
+  .merchantAgentCreateButton {
     justify-self: start;
     min-height: 42px;
     padding: 0 18px;
@@ -333,8 +332,7 @@
       align-items: flex-start;
     }
 
-    .merchantAgentCreateButton,
-    .merchantAgentPageButton {
+    .merchantAgentCreateButton {
       width: 100%;
     }
 
@@ -423,7 +421,27 @@
 
 .merchantAgentPage {
   .merchantAgentPlanActions {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
     margin-top: 8px;
+  }
+
+  .merchantAgentPageButton {
+    min-height: 36px;
+    padding: 0 15px;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-orange);
+    color: var(--color-paper);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--color-brand-orange-hover);
+    }
   }
 
   .agentTierBadge {

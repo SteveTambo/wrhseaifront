@@ -66,8 +66,12 @@ body {
 }
 
 .app {
-  // Keep content clear of the gesture bar. The top inset is handled by the
-  // sticky navbar (Navbar.scss) so its background fills the status bar.
+  // The fixed navbar stays at the viewport edge during document scrolling.
+  // Reserve its space in normal flow, using a responsive fallback until
+  // Navbar measures the exact height (including the device safe area).
+  --navH: 60px;
+  padding-top: var(--navTotalH, calc(var(--sat) + var(--navH) + 1px));
+  // Keep content clear of the gesture bar.
   padding-bottom: var(--sab);
   padding-left: var(--sal);
   padding-right: var(--sar);
@@ -77,6 +81,24 @@ body {
   .link {
     color: inherit;
     text-decoration: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .app {
+    --navH: 55px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    --navH: 50px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    --navH: 48px;
   }
 }
 

@@ -303,20 +303,36 @@ export default function MerchantAgentAccessTab() {
             {t("agentAccess.workspace")}
           </span>
           <h1 id="agent-access-title">{t("agentAccess.title")}</h1>
-          <span
-            className={`agentTierBadge ${isPro ? "agentTierBadge--pro" : ""}`}
-            aria-label={t("agentAccess.tierLabel", {
-              tier: isPro
-                ? t("agentAccess.tierPro")
-                : t("agentAccess.tierFree"),
-            })}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "stretch", sm: "center" }}
+            spacing={1}
+            className="merchantAgentPlanActions"
           >
-            {t("agentAccess.planBadge", {
-              tier: isPro
-                ? t("agentAccess.tierPro")
-                : t("agentAccess.tierFree"),
-            })}
-          </span>
+            <span
+              className={`agentTierBadge ${isPro ? "agentTierBadge--pro" : ""}`}
+              aria-label={t("agentAccess.tierLabel", {
+                tier: isPro
+                  ? t("agentAccess.tierPro")
+                  : t("agentAccess.tierFree"),
+              })}
+            >
+              {t("agentAccess.planBadge", {
+                tier: isPro
+                  ? t("agentAccess.tierPro")
+                  : t("agentAccess.tierFree"),
+              })}
+            </span>
+            {!isPro && (
+              <Button
+                href="/account/profile?tab=subscriptions"
+                variant="contained"
+                className="merchantAgentPageButton"
+              >
+                {t("agentAccess.subscribePro")}
+              </Button>
+            )}
+          </Stack>
           <p>{t("agentAccess.lead")}</p>
         </div>
         <div className="merchantDocsHeaderArt" aria-hidden="true">

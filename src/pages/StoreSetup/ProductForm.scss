@@ -6,7 +6,6 @@
   display: flex;
   gap: 32px;
   padding: 8px 0 40px;
-  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   @media (max-width: 768px) {
     flex-direction: column;

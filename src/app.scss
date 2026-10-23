@@ -254,21 +254,8 @@ img {
   -webkit-touch-callout: none;
 }
 
-// Page entrance animation, shared by every page's root class.
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// Opacity-only version for pages with position:fixed children (like the
-// product page's add-to-cart bar). A transform would make the page their
-// containing block until the animation ends.
+// Small notices use an opacity-only entrance so fixed-position controls
+// aren't affected by a transformed ancestor.
 @keyframes pageFadeInOpacity {
   from {
     opacity: 0;

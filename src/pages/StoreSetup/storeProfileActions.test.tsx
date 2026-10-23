@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { persistStoreProfile } from "./storeProfileActions";
-import type { PersistStoreOptions } from "./storeProfileActionTypes";
+import { persistStoreProfile, submitStoreProfile } from "./storeProfileActions";
+import type {
+  PersistStore,
+  PersistStoreOptions,
+  StoreProfileActionContext,
+} from "./storeProfileActionTypes";
+import type { FormEvent } from "react";
 
 const mocks = vi.hoisted(() => ({
   renewStorePublication: vi.fn(),
@@ -65,5 +70,90 @@ describe("persistStoreProfile", () => {
     expect(options.setSavedAreaSlugs).toHaveBeenCalledWith(["cinema", "food"]);
     expect(options.setSavingAreas).toHaveBeenLastCalledWith(false);
     expect(options.setSuccess).toHaveBeenCalledWith("Areas saved.");
+  });
+
+  it("uses the saved location country for a local store with no shipping country", async () => {
+    const options = {
+      areaSlugs: ["fashion"],
+      saveAreas: false,
+      publicationFee: undefined,
+      form: {
+        name: "Shop",
+        areaSlugs: ["fashion"],
+        shippingScope: "LOCAL",
+        country: "",
+        locationCountry: "KE",
+        locationCity: "Nairobi",
+        locationRegion: "",
+      },
+      store: {
+        id: 7,
+        name: "Shop",
+        shippingScope: "LOCAL",
+        country: null,
+        locationCountry: "KE",
+      },
+      areas: [],
+      tenantSlug: "shop",
+      setSaving: vi.fn(),
+      setSavingAreas: vi.fn(),
+      setSavedAreaSlugs: vi.fn(),
+      setError: vi.fn(),
+      updateProfileCache: vi.fn(),
+      setStore: vi.fn(),
+      setShareToken: vi.fn(),
+      setSuccess: vi.fn(),
+    };
+
+    await persistStoreProfile(asOptions(options));
+
+    expect(mocks.setMyStoreProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ country: "KE" }),
+    );
+  });
+});
+
+describe("submitStoreProfile", () => {
+  it("allows a local store to save when its location country is already set", async () => {
+    const fail = vi.fn();
+    const persistStore = vi.fn<PersistStore>().mockResolvedValue(undefined);
+    const options = {
+      store: {
+        id: 7,
+        name: "Shop",
+        shippingScope: "LOCAL",
+        country: null,
+        locationCountry: "KE",
+        locationCity: "Nairobi",
+        areas: [{ slug: "fashion" }],
+      },
+      savedAreaSlugs: ["fashion"],
+      form: {
+        name: "Shop",
+        areaSlugs: ["fashion"],
+        shippingScope: "LOCAL",
+        country: "",
+        locationCountry: "KE",
+        locationCity: "Nairobi",
+        locationRegion: "",
+        acceptsDonations: false,
+        donationReason: "",
+      },
+      fail,
+      setProfileTab: vi.fn(),
+      isUnchangedLegacyLocation: vi.fn(() => true),
+      needsPublicationFee: false,
+      setPendingSave: vi.fn(),
+      setFeeDialogOpen: vi.fn(),
+      persistStore,
+      setError: vi.fn(),
+      setSuccess: vi.fn(),
+    } as unknown as StoreProfileActionContext & { persistStore: PersistStore };
+    const event = { preventDefault: vi.fn() } as unknown as FormEvent;
+
+    await submitStoreProfile(event, options);
+
+    expect(fail).not.toHaveBeenCalled();
+    expect(persistStore).toHaveBeenCalledWith(["fashion"], false, undefined);
   });
 });

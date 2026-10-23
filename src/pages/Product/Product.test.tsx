@@ -292,7 +292,7 @@ describe("Product", () => {
       expect.objectContaining({
         "@type": "Product",
         name: "Concert Pass",
-        sku: "42",
+        brand: { "@type": "Brand", name: "Acme Events" },
         offers: expect.objectContaining({
           priceCurrency: "USD",
           price: 12.5,

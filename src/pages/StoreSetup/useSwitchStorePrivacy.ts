@@ -4,6 +4,7 @@ import "../../i18n/lazy";
 import { setMyStoreProfile } from "../../api/storeProfileApi";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
+import { getStoreShippingCountry } from "./storeProfileHelpers";
 
 interface Options {
   myStore: StoreProfile | null;
@@ -39,7 +40,7 @@ export default function useSwitchStorePrivacy({
         bannerUrl: myStore.bannerUrl || "",
         areaSlugs,
         shippingScope: myStore.shippingScope || "LOCAL",
-        country: myStore.country || "",
+        country: getStoreShippingCountry(myStore),
         locationCountry: myStore.locationCountry || "",
         locationCity: myStore.locationCity || "",
         locationRegion: myStore.locationRegion || "",

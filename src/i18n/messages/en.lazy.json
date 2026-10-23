@@ -391,7 +391,7 @@
       "creativeToolsForYourCatalog": "Creative tools for your catalog",
       "giveProductPhotos": "Give product photos",
       "theWrhseLook": "the WRHSE look.",
-      "theWrhseProductPhotoStyler": "The WRHSE Product Photo Styler is currently a Codex-only skill. It guides Codex to clean up a photo, remove a distracting background, or create an illustrated product card using WRHSE artwork as visual references.",
+      "theWrhseProductPhotoStyler": "The WRHSE Product Photo Styler is currently a Codex-only skill. It guides Codex to clean up a photo, remove a distracting background and create an illustrated product card using WRHSE artwork as visual references.",
       "t01Install": "01 · INSTALL",
       "addTheSkillToCodex": "Add the skill to Codex",
       "runThisInATerminal": "Run this in a terminal. It installs the skill and its reference cards into your Codex skills folder; no WRHSE agent key is needed for image creation.",

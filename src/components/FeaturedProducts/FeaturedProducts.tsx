@@ -90,9 +90,6 @@ const FeaturedProductsContent = ({
 
 const BrowseLinkGlyph = () => (
   <>
-    <span className="featuredBrowseDesktopGlyph" aria-hidden="true">
-      ↗
-    </span>
     <svg
       className="featuredBrowseMobileGlyph"
       viewBox="0 0 32 32"

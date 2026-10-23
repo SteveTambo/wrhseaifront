@@ -178,7 +178,6 @@ function CodexSetup() {
           rel="noreferrer"
         >
           {t("merchant.merchantAgentDocsGuide.codexMcpDocumentation")}{" "}
-          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -240,7 +239,6 @@ function ClaudeCodeSetup() {
           rel="noreferrer"
         >
           {t("merchant.merchantAgentDocsGuide.claudeCodeMcpDocumentation")}{" "}
-          <span aria-hidden="true">↗</span>
         </a>
       </section>
       <div className="merchantDocsAgentVerify">
@@ -316,8 +314,9 @@ function GitHubCopilotSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          {t("merchant.merchantAgentDocsGuide.githubCopilotMcpDocumentation")}{" "}
-          <span aria-hidden="true">↗</span>
+          {t(
+            "merchant.merchantAgentDocsGuide.githubCopilotMcpDocumentation",
+          )}{" "}
         </a>
       </section>
       <div className="merchantDocsAgentVerify">

@@ -108,9 +108,6 @@ describe("FeaturedProducts browse links", () => {
     expect(
       browseLink.querySelector(".featuredBrowseMobileGlyph path"),
     ).toBeTruthy();
-    expect(
-      browseLink.querySelector(".featuredBrowseDesktopGlyph"),
-    ).toHaveTextContent("↗");
   });
 });
 

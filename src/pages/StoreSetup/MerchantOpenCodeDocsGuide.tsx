@@ -101,7 +101,6 @@ export default function OpenCodeSetup() {
           rel="noreferrer"
         >
           {t("merchant.merchantOpenCodeDocsGuide.opencodeDownload")}{" "}
-          <span aria-hidden="true">↗</span>
         </a>
         <a
           className="merchantDocsAgentReference"
@@ -109,8 +108,9 @@ export default function OpenCodeSetup() {
           target="_blank"
           rel="noreferrer"
         >
-          {t("merchant.merchantOpenCodeDocsGuide.opencodeMcpDocumentation")}{" "}
-          <span aria-hidden="true">↗</span>
+          {t(
+            "merchant.merchantOpenCodeDocsGuide.opencodeMcpDocumentation",
+          )}{" "}
         </a>
       </section>
       <div className="merchantDocsAgentVerify">

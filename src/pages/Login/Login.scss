@@ -3,7 +3,6 @@
   min-height: calc(100vh - 60px); // 60px matches .navbar's fixed height
   min-height: calc(100dvh - 60px);
   background: var(--color-surface-neutral);
-  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
 
   .loginBrandPanel {
     flex: 1;

@@ -6,6 +6,7 @@ import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import WestOutlinedIcon from "@mui/icons-material/WestOutlined";
 import EastOutlinedIcon from "@mui/icons-material/EastOutlined";
 import { cloudinaryUrl } from "../../lib/cloudinaryImage";
+import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import type { Store } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 
@@ -112,7 +113,7 @@ export default function AreaStoreShelf({
                 to={`/store/${store.tenantSlug}`}
                 title={store.name}
                 key={store.id}
-                viewTransition
+                {...prefetchRouteOnIntent(`/store/${store.tenantSlug}`)}
               >
                 {store.logoUrl ? (
                   <img

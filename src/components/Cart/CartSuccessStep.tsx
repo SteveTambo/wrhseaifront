@@ -12,7 +12,6 @@ import {
   Link,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { buildPaymentExplorerUrl } from "../../lib/paymentExplorer";
 import { paidAmountForOrder } from "../../lib/orderTotals";
@@ -105,7 +104,6 @@ function SuccessPaymentDetails({
                 className="paymentSuccessTx"
               >
                 {txSignature.slice(0, 6)}…{txSignature.slice(-6)}
-                <OpenInNewIcon aria-hidden="true" />
                 <span className="srOnly">
                   {t("checkout.success.opensExplorer")}
                 </span>

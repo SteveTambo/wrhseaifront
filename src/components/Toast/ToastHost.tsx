@@ -10,12 +10,22 @@ function ToastHost() {
     <Stack
       spacing={1}
       sx={{
+        boxSizing: "border-box",
         position: "fixed",
-        right: 20,
-        top: 20,
+        right: {
+          xs: "calc(12px + env(safe-area-inset-right, 0px))",
+          sm: 20,
+        },
+        left: {
+          xs: "calc(12px + env(safe-area-inset-left, 0px))",
+          sm: "auto",
+        },
+        top: "calc(var(--sat) + 16px)",
         bottom: "auto",
         zIndex: 2000,
-        width: { xs: "calc(100% - 32px)", sm: 320 },
+        width: { xs: "auto", sm: 320 },
+        maxHeight: "calc(100vh - var(--sat) - 32px)",
+        overflowY: "auto",
       }}
     >
       {toasts.map((toast) => {
@@ -33,22 +43,10 @@ function ToastHost() {
             variant="filled"
             sx={{
               borderRadius: 2,
-              boxShadow: "0 18px 38px rgba(17, 17, 17, 0.18)",
               fontWeight: 600,
               py: 0.5,
               px: 1.5,
               alignItems: "center",
-              animation: "toastIn 220ms ease",
-              "@keyframes toastIn": {
-                from: {
-                  opacity: 0,
-                  transform: "translateY(12px) scale(0.98)",
-                },
-                to: {
-                  opacity: 1,
-                  transform: "translateY(0) scale(1)",
-                },
-              },
             }}
           >
             {toast.message}

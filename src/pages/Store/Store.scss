@@ -68,8 +68,6 @@
       font-size: 0.8rem;
     }
   }
-  animation: pageFadeIn var(--motion-duration-base) var(--motion-ease-out);
-
   &.storeNotFound {
     padding: 60px;
     text-align: center;

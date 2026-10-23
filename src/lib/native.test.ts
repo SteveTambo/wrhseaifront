@@ -9,7 +9,7 @@ const on =
     listeners[`${name}:${event}`] = fn;
     return Promise.resolve({ remove() {} });
   };
-const cap = vi.hoisted(() => ({ native: true }));
+const cap = vi.hoisted(() => ({ native: true, platform: "android" }));
 const plugins = vi.hoisted(() => ({
   safeArea: { getInsets: vi.fn() },
   exitApp: vi.fn(),
@@ -25,7 +25,7 @@ const plugins = vi.hoisted(() => ({
 vi.mock("@capacitor/core", () => ({
   Capacitor: {
     isNativePlatform: () => cap.native,
-    getPlatform: () => "android",
+    getPlatform: () => cap.platform,
   },
   registerPlugin: () => ({
     addListener: on("safeArea"),
@@ -77,6 +77,7 @@ async function boot() {
 describe("native shell", () => {
   beforeEach(() => {
     cap.native = true;
+    cap.platform = "android";
     for (const key of Object.keys(listeners)) delete listeners[key];
     vi.clearAllMocks();
     plugins.safeArea.getInsets.mockResolvedValue({ top: 24, bottom: 16 });
@@ -230,5 +231,36 @@ describe("native shell", () => {
     );
     await native.openExternal("");
     expect(open).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("native iOS safe areas", () => {
+  beforeEach(() => {
+    cap.native = true;
+    cap.platform = "ios";
+    for (const key of Object.keys(listeners)) delete listeners[key];
+    vi.clearAllMocks();
+    plugins.safeArea.getInsets.mockResolvedValue({ top: 24, bottom: 16 });
+    plugins.networkStatus.mockResolvedValue({ connected: true });
+    plugins.setOverlays.mockResolvedValue(undefined);
+    plugins.setStyle.mockResolvedValue(undefined);
+    plugins.splashHide.mockResolvedValue(undefined);
+    vi.stubGlobal("requestAnimationFrame", (fn: () => void) => fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.className = "";
+    document.documentElement.removeAttribute("style");
+  });
+
+  it("uses CSS safe areas without calling the Android inset plugin", async () => {
+    await boot();
+    expect(document.documentElement.classList.contains("platform-ios")).toBe(
+      true,
+    );
+    expect(plugins.safeArea.getInsets).not.toHaveBeenCalled();
+    expect(listeners["safeArea:safeAreaChanged"]).toBeUndefined();
+    expect(document.documentElement.style.getPropertyValue("--sat")).toBe("");
   });
 });

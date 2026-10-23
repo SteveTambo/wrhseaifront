@@ -2069,6 +2069,7 @@
     "tierPro": "Pro",
     "tierFree": "Free",
     "planBadge": "{{tier}} plan",
+    "subscribePro": "Subscribe to Pro",
     "lead": "Connect your tools and manage your catalog with a trusted agent.",
     "setupLabel": "Agent setup",
     "secure": "SECURE CONNECTION",

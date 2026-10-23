@@ -8,6 +8,7 @@ import { createCategory, fetchMyCategories } from "../../api/storeApi";
 import { STORE_SAVED_EVENT, reviewStateOf } from "./StoreReviewStatus";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type { FormEvent } from "react";
+import { getStoreShippingCountry } from "./storeProfileHelpers";
 import type {
   AreaId,
   PaidStoreFee,
@@ -64,6 +65,7 @@ export async function persistStoreProfile(options: PersistStoreOptions) {
         : form;
     const saved = await setMyStoreProfile({
       ...profileToSave,
+      country: getStoreShippingCountry(profileToSave),
       areaSlugs,
       publicationFeeIntentId: publicationFee?.intentId,
       publicationFeeTxSignature: publicationFee?.txSignature,
@@ -215,7 +217,7 @@ export async function submitStoreProfile(
     fail("Please choose at least one area.");
     return;
   }
-  if (form.shippingScope === "LOCAL" && !form.country) {
+  if (form.shippingScope === "LOCAL" && !getStoreShippingCountry(form)) {
     fail("Please select a country for local shipping.");
     return;
   }

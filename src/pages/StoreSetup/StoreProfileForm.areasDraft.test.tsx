@@ -114,6 +114,27 @@ beforeEach(() => {
 });
 
 describe("StoreProfileForm: saving areas only", () => {
+  it("uses the saved location country for a local store missing a shipping country", async () => {
+    mocks.fetchMyStoreProfile.mockResolvedValueOnce({
+      ...store,
+      shippingScope: "LOCAL",
+      country: null,
+      locationCountry: "KE",
+      locationCity: "Nairobi",
+    });
+    const user = userEvent.setup();
+    render(<StoreProfileForm />);
+    await screen.findByLabelText(/store name/i);
+
+    expect(
+      screen.getByRole("combobox", { name: "Shipping country" }),
+    ).toHaveTextContent("Kenya");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await screen.findByText(/store information saved/i);
+    expect(mocks.setMyStoreProfile.mock.calls[0][0].country).toBe("KE");
+  });
+
   it("keeps unsaved Details edits when only the areas are saved", async () => {
     const user = userEvent.setup();
     render(<StoreProfileForm />);

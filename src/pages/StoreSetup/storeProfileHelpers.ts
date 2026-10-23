@@ -1,5 +1,17 @@
 export const RENEWAL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
+export function getStoreShippingCountry(
+  store: {
+    country?: string | null;
+    shippingScope?: string | null;
+    locationCountry?: string | null;
+  } | null,
+) {
+  if (store?.shippingScope === "GLOBAL") return "";
+  if (store?.country) return store.country;
+  return store?.locationCountry || "";
+}
+
 export const formatFeeDate = (
   value: string | number | Date | null | undefined,
 ) =>

@@ -135,7 +135,7 @@ describe("StoreProfileForm — areas", () => {
     await user.keyboard("{Escape}");
     fireEvent.click(screen.getByRole("tab", { name: "Store details" }));
 
-    await user.click(screen.getByRole("combobox", { name: /shipping/i }));
+    await user.click(screen.getByRole("combobox", { name: /^shipping$/i }));
     await user.click(screen.getByRole("option", { name: /global/i }));
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 

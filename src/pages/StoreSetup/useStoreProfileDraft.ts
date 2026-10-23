@@ -1,5 +1,6 @@
 import { useReducer } from "react";
 import type { StoreProfile } from "../../api/storeProfileApi";
+import { getStoreShippingCountry } from "./storeProfileHelpers";
 
 export const initialStoreProfileForm = {
   name: "",
@@ -52,7 +53,7 @@ function storeProfileFormReducer(
         bannerUrl: action.store.bannerUrl || "",
         areaSlugs: action.areaSlugs,
         shippingScope: action.store.shippingScope || state.shippingScope,
-        country: action.store.country || "",
+        country: getStoreShippingCountry(action.store),
         locationCountry: action.store.locationCountry || "",
         locationCity: action.store.locationCity || "",
         locationRegion: action.store.locationRegion || "",

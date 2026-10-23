@@ -369,8 +369,8 @@ async function main() {
             image: p.img || undefined,
             url,
             category: p.categories?.[0]?.title || undefined,
-            brand: storeName
-              ? { "@type": "Brand", name: storeName }
+            brand: p.vendor?.trim()
+              ? { "@type": "Brand", name: p.vendor.trim() }
               : undefined,
             offers: {
               "@type": "Offer",

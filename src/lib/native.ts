@@ -28,7 +28,7 @@ interface SafeAreaPlugin {
   addListener(
     eventName: "safeAreaChanged",
     listener: (insets: SafeAreaInsets) => void,
-  ): unknown;
+  ): Promise<unknown>;
   getInsets(): Promise<SafeAreaInsets>;
 }
 
@@ -57,13 +57,17 @@ function applyInsets({
 }
 
 async function initSafeArea() {
-  SafeArea.addListener("safeAreaChanged", applyInsets);
+  try {
+    await SafeArea.addListener("safeAreaChanged", applyInsets);
+  } catch {
+    // Older Android builds may not include the inset event listener.
+  }
   try {
     // The plugin's first inset event fires before this page exists, so read
     // the current value.
     applyInsets(await SafeArea.getInsets());
   } catch {
-    // An older APK without the plugin: env() fallbacks in app.scss stand.
+    // An older Android APK without the plugin: env() fallbacks in app.scss stand.
   }
 }
 
@@ -204,7 +208,8 @@ export async function initNative() {
     `platform-${Capacitor.getPlatform()}`,
   );
 
-  await initSafeArea();
+  // SafeArea is a WRHSE Android plugin. iOS uses CSS env(safe-area-inset-*).
+  if (Capacitor.getPlatform() === "android") await initSafeArea();
   initBackButton();
   initExternalLinks();
   initNetwork().catch(() => {});

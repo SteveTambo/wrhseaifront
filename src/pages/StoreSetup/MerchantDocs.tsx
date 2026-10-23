@@ -287,7 +287,6 @@ export function MerchantDocsContent() {
             </div>
             <Link className="merchantDocsOpenLink" to={area.href}>
               {t("merchant.merchantDocs.open")} {area.label}
-              <span aria-hidden="true">↗</span>
             </Link>
           </div>
 

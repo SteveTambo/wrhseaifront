@@ -2170,6 +2170,7 @@
     "save": "Save key",
     "keyTooShort": "That doesn't look like a full tenant API key. Check that you copied the whole thing.",
     "keyBadChars": "That doesn't look like a tenant API key. It should only contain letters, numbers, hyphens and underscores.",
+    "keyMismatch": "That key does not match an IVANA tenant API key. Copy the tenant API key from IVANA and try again.",
     "configFailed": "Could not check your saved payments connection.",
     "keyRequired": "Enter your tenant API key.",
     "saved": "Tenant payments API key saved.",

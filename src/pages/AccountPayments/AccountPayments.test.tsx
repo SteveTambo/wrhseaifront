@@ -126,4 +126,44 @@ describe("AccountPayments", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save key" })).not.toBeDisabled();
   });
+
+  it("explains when IVANA rejects a key that does not match a tenant", async () => {
+    const user = userEvent.setup();
+    setTenantPaymentConfig.mockRejectedValueOnce({
+      response: { data: { message: "Invalid tenant API key." } },
+    });
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText("Tenant API key"), "A".repeat(43));
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+
+    expect(
+      await screen.findByText(
+        "That key does not match an IVANA tenant API key. Copy the tenant API key from IVANA and try again.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("recognizes the normalized invalid-key error code", async () => {
+    const user = userEvent.setup();
+    setTenantPaymentConfig.mockRejectedValueOnce({
+      response: { data: { code: "INVALID_TENANT_API_KEY" } },
+    });
+    render(
+      <MemoryRouter>
+        <AccountPayments />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText("Tenant API key"), "A".repeat(43));
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+
+    expect(
+      await screen.findByText(/does not match an IVANA tenant API key/),
+    ).toBeInTheDocument();
+  });
 });

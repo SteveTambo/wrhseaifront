@@ -172,7 +172,11 @@ export default function ServiceIncidents({
   }
 
   return (
-    <section className="stsService" aria-labelledby={`sts-${service}-title`}>
+    <section
+      className="stsService"
+      data-state={state}
+      aria-labelledby={`sts-${service}-title`}
+    >
       <header className="stsServiceHead">
         <h3 id={`sts-${service}-title`}>
           {t(`status.services.${service}.name`)}

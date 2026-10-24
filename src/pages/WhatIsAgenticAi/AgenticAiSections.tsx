@@ -130,6 +130,83 @@ function RequestFlowSection() {
   );
 }
 
+function CartLinkSection() {
+  const { t } = useTranslation();
+  return (
+    <section className="wiwSection waiSection--cart-link" id="cart-links">
+      <div className="wiwSolanaGrid waiFlowGrid">
+        <div className="wiwSectionHead wiwSectionHead--left">
+          <Reveal className="wiwKicker">
+            {t("pagesText.agenticAiSections.customerCheckoutLinks")}
+          </Reveal>
+          <Reveal as="h2" className="wiwTitle" delay={80}>
+            {t("pagesText.agenticAiSections.turnARequestInto")}{" "}
+            <span>{t("pagesText.agenticAiSections.aReadyToReviewCart")}</span>
+          </Reveal>
+          <Reveal className="wiwLead" delay={160}>
+            <p>{t("pagesText.agenticAiSections.freeAndProCartLinks")}</p>
+          </Reveal>
+          <Reveal className="wiwLead" delay={220}>
+            <p>{t("pagesText.agenticAiSections.theBuyerOpensTheLink")}</p>
+          </Reveal>
+        </div>
+        <Reveal className="waiRequestPanel" delay={140}>
+          <div className="waiRequestPanelTop">
+            <span>{t("pagesText.agenticAiSections.tryAsking")}</span>
+            <span
+              className="waiRequestDot"
+              aria-label={t("pagesText.agenticAiSections.connected")}
+            />
+          </div>
+          <p className="waiRequestPrompt">
+            {t("pagesText.agenticAiSections.findOrbitCinemaAndAdd")}
+          </p>
+          <div className="waiRequestDivider" />
+          <ol className="waiRequestSteps">
+            <li>
+              <span>1</span>
+              <div>
+                <strong>{t("pagesText.agenticAiSections.findTheStore")}</strong>
+                <small>
+                  {t("pagesText.agenticAiSections.searchApprovedPublicStores")}
+                </small>
+              </div>
+            </li>
+            <li>
+              <span>2</span>
+              <div>
+                <strong>
+                  {t("pagesText.agenticAiSections.addTheProducts")}
+                </strong>
+                <small>
+                  {t("pagesText.agenticAiSections.checkStoreAndCartRules")}
+                </small>
+              </div>
+            </li>
+            <li>
+              <span>3</span>
+              <div>
+                <strong>
+                  {t("pagesText.agenticAiSections.shareCheckout")}
+                </strong>
+                <small>
+                  {t("pagesText.agenticAiSections.returnAFilledCartLink")}
+                </small>
+              </div>
+            </li>
+          </ol>
+          <div className="waiRequestResult">
+            <span aria-hidden="true">✓</span>
+            <strong>
+              {t("pagesText.agenticAiSections.checkoutLinkReady")}
+            </strong>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function ConnectionStepsSection() {
   const { t } = useTranslation();
   return (
@@ -302,6 +379,7 @@ export default function AgenticAiSections() {
   return (
     <>
       <CapabilitySection />
+      <CartLinkSection />
       <RequestFlowSection />
       <ConnectionStepsSection />
       <ProductPhotoSkillSection />

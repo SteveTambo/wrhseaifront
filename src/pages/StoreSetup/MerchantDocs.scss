@@ -658,6 +658,124 @@
   }
 }
 
+.merchantDocsAgentWindowsKey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.78fr);
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 18px;
+  padding: 15px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-accent) 22%, var(--color-border-light));
+  border-radius: 11px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--color-accent-soft) 48%, var(--color-paper)),
+    var(--color-paper) 72%
+  );
+
+  h4 {
+    margin: 4px 0 6px;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  strong {
+    color: var(--color-ink);
+  }
+  code {
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 10px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+
+  .merchantDocsAgentWindowsKeyNote {
+    margin-top: 7px;
+    font-weight: 700;
+  }
+}
+
+.merchantDocsAgentWindowsGraphic {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-paper) 92%, #dce8f7);
+  box-shadow: 0 4px 14px rgb(25 40 65 / 7%);
+  color: var(--color-ink);
+  font-size: 9px;
+}
+
+.merchantDocsAgentWindowsSearch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink-muted);
+
+  span {
+    color: var(--color-accent);
+    font-size: 16px;
+    line-height: 1;
+  }
+}
+
+.merchantDocsAgentWindowsDialog {
+  display: grid;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 6px;
+  background: var(--color-paper);
+
+  > strong {
+    font-size: 10px;
+  }
+  > span,
+  small {
+    color: var(--color-ink-muted);
+  }
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 6px;
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 42%, var(--color-border-light));
+    border-radius: 5px;
+    background: color-mix(
+      in srgb,
+      var(--color-accent-soft) 35%,
+      var(--color-paper)
+    );
+  }
+  code {
+    color: var(--color-ink);
+    font-size: 9px;
+    overflow-wrap: anywhere;
+  }
+  b {
+    letter-spacing: 0.12em;
+  }
+}
+
 .merchantDocsAgentSectionHeading {
   display: flex;
   align-items: center;
@@ -984,6 +1102,12 @@
   .merchantDocsAgentShared,
   .merchantDocsAgentInstructions {
     padding: 14px;
+  }
+
+  .merchantDocsAgentWindowsKey {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
   }
 
   .merchantDocsAgentShared {

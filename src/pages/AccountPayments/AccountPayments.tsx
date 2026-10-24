@@ -8,7 +8,7 @@ import {
   fetchTenantPaymentConfig,
   setTenantPaymentConfig,
 } from "../../api/tenantConfigApi";
-import { apiErrorMessage } from "../../lib/apiErrorMessage";
+import { apiErrorMessage, asApiError } from "../../lib/apiErrorMessage";
 import { failValidation } from "../../lib/formValidation";
 import "../Signup/Signup.scss";
 import "./AccountPayments.scss";
@@ -26,6 +26,37 @@ import {
 // later doesn't get rejected.
 const MIN_TENANT_API_KEY_LENGTH = 40;
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
+
+function tenantPaymentSaveErrorMessage(err: unknown) {
+  const response = asApiError(err).response?.data;
+  const responseError = response?.error;
+  const errorCode =
+    typeof response?.code === "string"
+      ? response.code
+      : typeof responseError === "object" && responseError !== null
+        ? (responseError as { code?: string }).code
+        : undefined;
+  const errorText = [
+    response?.message,
+    typeof responseError === "string" ? responseError : undefined,
+    typeof responseError === "object" && responseError !== null
+      ? responseError.message
+      : undefined,
+  ]
+    .filter((value): value is string => typeof value === "string")
+    .join(" ");
+
+  if (
+    errorCode === "INVALID_TENANT_API_KEY" ||
+    /invalid tenant api key|tenant api key (?:does not match|is invalid)/i.test(
+      errorText,
+    )
+  ) {
+    return i18n.t("payments.keyMismatch");
+  }
+
+  return apiErrorMessage(err, i18n.t("payments.saveFailed"));
+}
 
 function validateTenantApiKey(key: string) {
   if (key.length < MIN_TENANT_API_KEY_LENGTH) {
@@ -94,7 +125,7 @@ const AccountPayments = () => {
       setShowKey(false);
       setSuccess(i18n.t("payments.saved"));
     } catch (err) {
-      setError(apiErrorMessage(err, i18n.t("payments.saveFailed")));
+      setError(tenantPaymentSaveErrorMessage(err));
     } finally {
       setSaving(false);
     }

@@ -2170,6 +2170,7 @@
     "save": "Hifadhi key",
     "keyTooShort": "Hiyo haionekani kuwa tenant API key kamili. Hakikisha umenakili yote.",
     "keyBadChars": "Hiyo haionekani kuwa tenant API key. Inapaswa kuwa na herufi, namba, vistari na mistari chini pekee.",
+    "keyMismatch": "Key hii hailingani na tenant API key ya IVANA. Nakili tenant API key kutoka kwenye dashibodi ya IVANA kisha ujaribu tena.",
     "configFailed": "Imeshindwa kuangalia muunganisho wako wa malipo uliohifadhiwa.",
     "keyRequired": "Ingiza tenant API key yako.",
     "saved": "Tenant API key ya malipo imehifadhiwa.",

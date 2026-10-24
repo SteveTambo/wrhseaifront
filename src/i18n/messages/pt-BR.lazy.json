@@ -2170,6 +2170,7 @@
     "save": "Salvar chave",
     "keyTooShort": "Isso não parece uma chave de API de locatário completa. Verifique se você copiou tudo.",
     "keyBadChars": "Isso não se parece com uma chave de API de locatário. Deve conter apenas letras, números, hífens e sublinhados.",
+    "keyMismatch": "Essa chave não corresponde a uma chave de API de tenant da IVANA. Copie a chave do painel da IVANA e tente novamente.",
     "configFailed": "Não foi possível verificar sua conexão de pagamentos salva.",
     "keyRequired": "Insira sua chave de API de locatário.",
     "saved": "Chave de API de pagamentos de locatário salva.",

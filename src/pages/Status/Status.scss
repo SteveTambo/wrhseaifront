@@ -44,9 +44,9 @@
 
   box-sizing: border-box;
   width: 100%;
-  max-width: 980px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 48px 20px 72px;
+  padding: clamp(36px, 5vw, 58px) 20px 72px;
   color: var(--color-marketing-ink);
   overflow-x: clip;
 
@@ -168,14 +168,29 @@
 
   // -------------------------------------------------------------- Sections
   .stsSection {
-    margin-top: 52px;
+    margin-top: clamp(42px, 6vw, 68px);
   }
 
   .stsHeading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin: 0 0 22px;
     font-size: clamp(22px, 4vw, 30px);
     letter-spacing: -0.02em;
     font-weight: 800;
+
+    &::before {
+      width: 8px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        var(--color-accent),
+        color-mix(in srgb, var(--color-accent) 38%, var(--color-paper))
+      );
+      content: "";
+    }
   }
 
   // ------------------------------------------------------------ Flow diagram
@@ -186,8 +201,16 @@
     padding: 28px 20px;
     list-style: none;
     border: 1px solid var(--color-marketing-border);
-    border-radius: 20px;
-    background: var(--color-surface-neutral);
+    border-radius: 24px;
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        color-mix(in srgb, var(--color-accent) 7%, transparent),
+        transparent 68%
+      ),
+      var(--color-surface-neutral);
+    box-shadow: 0 14px 38px
+      color-mix(in srgb, var(--color-marketing-ink) 5%, transparent);
   }
 
   .stsNode {
@@ -307,10 +330,39 @@
   }
 
   .stsService {
-    padding: 20px;
+    --sts-accent-soft: color-mix(
+      in srgb,
+      var(--sts-accent) 9%,
+      var(--color-paper)
+    );
+
+    padding: clamp(18px, 2.4vw, 26px);
     border: 1px solid var(--color-marketing-border);
-    border-radius: 18px;
-    background: var(--color-paper);
+    border-radius: 22px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--sts-accent-soft) 42%, var(--color-paper)),
+      var(--color-paper) 55%
+    );
+    box-shadow: 0 12px 32px
+      color-mix(in srgb, var(--color-marketing-ink) 5%, transparent);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(
+          in srgb,
+          var(--sts-accent) 24%,
+          var(--color-marketing-border)
+        );
+        box-shadow: 0 18px 42px
+          color-mix(in srgb, var(--color-marketing-ink) 9%, transparent);
+      }
+    }
   }
 
   .stsServiceHead {
@@ -363,6 +415,32 @@
     &[data-resolved="true"] {
       --sts-accent: var(--color-status-ok);
       --sts-accent-soft: var(--color-status-ok-soft);
+    }
+  }
+
+  .stsIncident,
+  .stsTile {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stsIncident:hover {
+      border-color: color-mix(in srgb, var(--sts-accent) 28%, transparent);
+      box-shadow: 0 8px 22px
+        color-mix(in srgb, var(--sts-accent) 9%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stsService {
+      transition: none;
+    }
+
+    .stsService:hover {
+      transform: none;
     }
   }
 

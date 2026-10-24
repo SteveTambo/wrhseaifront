@@ -42,7 +42,7 @@
 }
 
 .statusPage {
-  max-width: 1080px;
+  max-width: 1120px;
 
   // Each state's deep and bright tones, for the hero gradient and the orb.
   [data-state="operational"] {
@@ -241,11 +241,38 @@
 
   .stsTileGroup {
     min-width: 0;
-    padding: 20px;
+    padding: clamp(18px, 2.2vw, 26px);
     border: 1px solid var(--color-border-light);
     border-radius: 22px;
-    background: var(--color-paper);
-    box-shadow: 0 8px 28px var(--color-status-card-shadow);
+    background:
+      radial-gradient(
+        ellipse at 100% 0%,
+        color-mix(in srgb, var(--color-accent) 5%, transparent),
+        transparent 48%
+      ),
+      var(--color-paper);
+    box-shadow: 0 12px 34px
+      color-mix(in srgb, var(--color-marketing-ink) 6%, transparent);
+    transition:
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+    animation: stsRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: color-mix(
+          in srgb,
+          var(--color-accent) 22%,
+          var(--color-border-light)
+        );
+        box-shadow: 0 18px 42px
+          color-mix(in srgb, var(--color-marketing-ink) 9%, transparent);
+      }
+    }
+  }
+
+  .stsTileGroup:nth-child(2) {
+    animation-delay: 100ms;
   }
 
   .stsTileGroup[data-service="wrhse"] {
@@ -254,6 +281,17 @@
 
   .stsTileGroup[data-service="ivana"] {
     border-top: 4px solid var(--color-status-ok-glow);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: color-mix(
+          in srgb,
+          var(--color-status-ok-glow) 30%,
+          var(--color-border-light)
+        );
+        border-top-color: var(--color-status-ok-glow);
+      }
+    }
   }
 
   .stsTileGroupTitle {
@@ -261,7 +299,9 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 10px;
-    margin: 0 0 14px;
+    margin: 0 0 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-marketing-border);
     font-size: 18px;
     font-weight: 800;
 
@@ -289,9 +329,25 @@
     padding: 12px 14px;
     border: 1px solid var(--color-border-light);
     border-left: 4px solid var(--sts-accent);
-    border-radius: 14px;
-    background: linear-gradient(90deg, var(--sts-accent-soft), transparent 70%);
+    border-radius: 15px;
+    background: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--sts-accent-soft) 75%, var(--color-paper)),
+      var(--color-paper) 78%
+    );
     animation: stsRise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: color-mix(
+          in srgb,
+          var(--sts-accent) 34%,
+          var(--color-border-light)
+        );
+        box-shadow: 0 7px 20px
+          color-mix(in srgb, var(--sts-accent) 10%, transparent);
+      }
+    }
   }
 
   .stsTileIcon {
@@ -299,7 +355,8 @@
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--sts-accent) 16%, transparent);
+    border-radius: 14px;
     color: var(--sts-accent);
     background: var(--sts-accent-soft);
 
@@ -472,6 +529,15 @@
     .stsOrbDotB,
     .stsTile,
     .stsTile[data-state="loading"] .stsTileState {
+      animation: none;
+    }
+
+    .stsTileGroup,
+    .stsTile {
+      transition: none;
+    }
+
+    .stsTileGroup {
       animation: none;
     }
   }

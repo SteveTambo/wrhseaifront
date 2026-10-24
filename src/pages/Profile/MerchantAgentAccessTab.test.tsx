@@ -1,5 +1,7 @@
 import React from "react";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { compile } from "sass";
 import {
   cleanup,
   render,
@@ -252,9 +254,20 @@ describe("AI agent subscription CTA", () => {
 
   it("links Free merchants to the Pro subscription page", async () => {
     render(<MerchantAgentAccessTab />);
+    const subscribeLink = await screen.findByRole("link", {
+      name: "Subscribe to Pro",
+    });
+    expect(subscribeLink).toHaveAttribute(
+      "href",
+      "/account/profile?tab=subscriptions",
+    );
+
+    const planActions = subscribeLink.parentElement;
+    expect(planActions).toHaveClass("merchantAgentPlanActions");
     expect(
-      await screen.findByRole("link", { name: "Subscribe to Pro" }),
-    ).toHaveAttribute("href", "/account/profile?tab=subscriptions");
+      within(planActions!).getByLabelText("Subscription tier: Free"),
+    ).toBeInTheDocument();
+    expect(planActions!.firstElementChild).toHaveClass("agentTierBadge");
   });
 
   it("hides the subscribe link for Pro merchants", async () => {
@@ -270,5 +283,22 @@ describe("AI agent subscription CTA", () => {
     expect(
       screen.queryByRole("link", { name: "Subscribe to Pro" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the CTA orange and lets the plan actions wrap on narrow screens", () => {
+    const css = compile(
+      resolve("src/pages/Profile/MerchantAgentAccess.scss"),
+    ).css;
+    const buttonRule = css.match(
+      /\.merchantAgentPage \.merchantAgentPageButton\s*\{([^}]+)\}/,
+    )?.[1];
+    const actionsRule = css.match(
+      /\.merchantAgentPage \.merchantAgentPlanActions\s*\{([^}]+)\}/,
+    )?.[1];
+
+    expect(buttonRule).toMatch(/background:\s*var\(--color-brand-orange\)/);
+    expect(buttonRule).toMatch(/color:\s*var\(--color-paper\)/);
+    expect(actionsRule).toMatch(/display:\s*flex/);
+    expect(actionsRule).toMatch(/flex-wrap:\s*wrap/);
   });
 });

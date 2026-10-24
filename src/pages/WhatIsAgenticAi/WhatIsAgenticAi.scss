@@ -245,6 +245,17 @@
     border-bottom: 1px solid var(--color-marketing-border);
   }
 
+  .waiSection--cart-link {
+    border-bottom: 1px solid var(--color-marketing-border);
+    background:
+      radial-gradient(
+        70% 90% at 100% 0%,
+        var(--color-accent-soft),
+        transparent 75%
+      ),
+      var(--color-paper);
+  }
+
   .waiFlowGrid {
     align-items: center;
   }

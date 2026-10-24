@@ -3,6 +3,7 @@ import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { Link } from "react-router-dom";
 import OpenCodeSetup from "./MerchantOpenCodeDocsGuide";
+import CodexWindowsKeySetup from "./CodexWindowsKeySetup";
 
 type AgentPlatform = "codex" | "claude-code" | "github-copilot" | "opencode";
 
@@ -140,6 +141,7 @@ function CodexSetup() {
         className="merchantDocsAgentInstructions"
         aria-labelledby="codex-setup-title"
       >
+        <CodexWindowsKeySetup />
         <div className="merchantDocsAgentSectionHeading">
           <span>02</span>
           <div>

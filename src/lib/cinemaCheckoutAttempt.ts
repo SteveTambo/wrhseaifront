@@ -44,6 +44,20 @@ export function readCinemaCheckoutAttempt(): CinemaCheckoutAttempt | null {
   }
 }
 
+/**
+ * Like readCinemaCheckoutAttempt, but unreadable storage only blocks a cart
+ * that has a cinema line. Any other cart pays as usual: a corrupt cinema
+ * record must not lock buyers out of unrelated checkouts.
+ */
+export function readCinemaCheckoutAttemptFor(cinemaCart: boolean) {
+  try {
+    return readCinemaCheckoutAttempt();
+  } catch (error) {
+    if (cinemaCart) throw error;
+    return null;
+  }
+}
+
 export function saveCinemaCheckoutAttempt(
   request: CreatePaymentIntentInput,
   key: string,

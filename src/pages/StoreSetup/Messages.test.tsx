@@ -292,3 +292,23 @@ describe("Messages URL retries", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("Messages read marking", () => {
+  it("opens a conversation even when marking it read fails", async () => {
+    mocks.markMerchantConversationRead.mockRejectedValue(new Error("Offline"));
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={["/account/store/messages"]}>
+          <Messages />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    await screen.findByText("Hi there", { selector: ".merchantMessageBubble" });
+    await waitFor(() =>
+      expect(mocks.markMerchantConversationRead).toHaveBeenCalled(),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

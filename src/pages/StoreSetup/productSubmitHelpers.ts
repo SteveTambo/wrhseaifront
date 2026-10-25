@@ -187,6 +187,9 @@ export function buildProductFields(options: ProductFieldsContext) {
     isSneakerListing && form.sizeInventory !== null
       ? { sizeInventory: form.sizeInventory }
       : {};
+  const shoeSizeSystemFields = isSneakerListing
+    ? { shoeSizeSystem: form.shoeSizeSystem }
+    : {};
 
   return isEditMode
     ? {
@@ -196,6 +199,7 @@ export function buildProductFields(options: ProductFieldsContext) {
           ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
           : {}),
         ...sizeInventoryFields,
+        ...shoeSizeSystemFields,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
         description: form.description,
         img: images[0] || null,
@@ -243,6 +247,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         subCategories: form.subCategoryIds.map(Number),
         sizes: listingSizes(form.sizes, { isFashionListing, isSneakerListing }),
         ...sizeInventoryFields,
+        ...shoeSizeSystemFields,
         ...(!form.categoryIds.length && form.areaId !== ""
           ? { areaId: Number(form.areaId) }
           : {}),

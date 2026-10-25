@@ -34,6 +34,39 @@ describe("buildProductFields edit mode", () => {
     });
   });
 
+  describe("buildProductFields sneaker sizing system", () => {
+    it("sends the merchant's system with canonical sizes and inventory on create", () => {
+      const fields = buildProductFields({
+        isEditMode: false,
+        isCinemaListing: false,
+        isFashionListing: false,
+        isSneakerListing: true,
+        form: {
+          ...emptyProductForm,
+          title: "Runner",
+          price: "15",
+          quantity: 2,
+          sizes: ["EU 40"],
+          shoeSizeSystem: "UK",
+          sizeInventory: { "EU 40": 2 },
+        },
+        loadedQuantity: null,
+        loadedAreaId: 3,
+        storeAreas: [{ id: 3 }],
+        images: [],
+        isEventListing: false,
+        isPublicStore: true,
+        cinemaScreening: undefined,
+      });
+
+      expect(fields).toMatchObject({
+        sizes: ["EU 40"],
+        shoeSizeSystem: "UK",
+        sizeInventory: { "EU 40": 2 },
+      });
+    });
+  });
+
   it("preserves canonical EU shoe sizes for sneaker edits", () => {
     const fields = buildProductFields({
       isEditMode: true,
@@ -69,6 +102,7 @@ describe("buildProductFields edit mode", () => {
         price: "15",
         quantity: 3,
         sizes: ["EU 40", "EU 41"],
+        shoeSizeSystem: "UK",
         sizeInventory: { "EU 40": 2, "EU 41": 1 },
       },
       loadedQuantity: 5,
@@ -84,6 +118,7 @@ describe("buildProductFields edit mode", () => {
       quantity: 3,
       expectedQuantity: 5,
       sizes: ["EU 40", "EU 41"],
+      shoeSizeSystem: "UK",
       sizeInventory: { "EU 40": 2, "EU 41": 1 },
     });
   });

@@ -701,6 +701,16 @@
     font-weight: 600;
   }
 
+  &__system {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 220px;
+    margin-bottom: 10px;
+    color: var(--color-ink-muted);
+    font-size: 13px;
+  }
+
   &__options {
     display: flex;
     flex-wrap: wrap;

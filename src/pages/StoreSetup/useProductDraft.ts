@@ -1,4 +1,5 @@
 import { useReducer } from "react";
+import type { ShoeSizeSystem } from "../../lib/shoeSizes";
 
 export const emptyProductForm = {
   title: "",
@@ -17,6 +18,7 @@ export const emptyProductForm = {
   categoryIds: [] as string[],
   subCategoryIds: [] as string[],
   sizes: [] as string[],
+  shoeSizeSystem: "EU" as ShoeSizeSystem,
   sizeInventory: null as Record<string, number> | null,
   legacySizeInventoryQuantity: null as number | null,
   areaId: "",

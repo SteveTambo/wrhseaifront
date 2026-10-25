@@ -8,10 +8,12 @@ function Harness({
   sizes,
   isSneaker = false,
   isFashion = false,
+  shoeSizeSystem,
 }: {
   sizes: string[];
   isSneaker?: boolean;
   isFashion?: boolean;
+  shoeSizeSystem?: "EU" | "UK" | "US" | "CM";
 }) {
   const [size, setSize] = useState("");
   return (
@@ -22,6 +24,7 @@ function Harness({
         onChange={setSize}
         isSneaker={isSneaker}
         isFashion={isFashion}
+        shoeSizeSystem={shoeSizeSystem}
       />
       <output>{size || "none"}</output>
     </>
@@ -70,5 +73,17 @@ describe("ProductSizeSelect", () => {
     ).toEqual(["Choose a shoe size", "7", "8.5"]);
     await userEvent.selectOptions(shoeSize, "7");
     expect(screen.getByRole("status").textContent).toBe("US 7");
+  });
+
+  it("starts with the shoe sizing system selected by the merchant", () => {
+    render(
+      <Harness sizes={["EU 40", "EU 42"]} isSneaker shoeSizeSystem="UK" />,
+    );
+    expect(screen.getByLabelText("Size system")).toHaveValue("UK");
+    expect(
+      Array.from(
+        (screen.getByLabelText("Shoe size") as HTMLSelectElement).options,
+      ).map((option) => option.text),
+    ).toEqual(["Choose a shoe size", "6.5", "8"]);
   });
 });

@@ -2,13 +2,14 @@ import React from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import ProductFormFields from "./ProductFormFields";
+import type { ProductDraft } from "./useProductDraft";
 
 const storeAreas = [
   { id: 1, slug: "fashion", name: "Fashion" },
   { id: 2, slug: "events", name: "Events" },
   { id: 3, slug: "sneakers", name: "Sneakers" },
 ];
-const form = {
+const form: ProductDraft = {
   title: "Hoodie",
   description: "",
   price: "10",
@@ -24,6 +25,7 @@ const form = {
   categoryIds: [],
   subCategoryIds: [],
   sizes: [],
+  shoeSizeSystem: "EU",
   sizeInventory: null,
   legacySizeInventoryQuantity: null,
   areaId: "",
@@ -131,7 +133,10 @@ describe("ProductFormFields store area while editing", () => {
     );
 
     expect(screen.getByText("Available shoe sizes (EU)")).toBeInTheDocument();
-    for (const size of ["EU 35", "EU 40", "EU 48"])
+    expect(
+      screen.getByRole("combobox", { name: "Shoe sizing system" }),
+    ).toHaveValue("EU");
+    for (const size of ["35", "40", "48"])
       expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
     expect(
       screen.queryByRole("checkbox", { name: "S" }),

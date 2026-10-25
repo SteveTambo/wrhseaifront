@@ -13,9 +13,26 @@
     pointer-events: none;
   }
 
-  // One card per row on mobile, so center it.
-  @media (max-width: 768px) {
-    justify-content: center;
+  // Phones: two cards per row. Cards stretch to their column, and the image
+  // keeps its proportions instead of the fixed desktop height.
+  @media (max-width: 680px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    .card {
+      width: 100%;
+      margin-bottom: 20px;
+
+      .image {
+        height: auto;
+        aspect-ratio: 195 / 395;
+      }
+    }
+
+    .listLoadMore {
+      grid-column: 1 / -1;
+    }
   }
 }
 

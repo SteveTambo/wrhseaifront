@@ -460,6 +460,23 @@
       opacity: 0.55;
       pointer-events: none;
     }
+
+    // Phones: two cards per row instead of one.
+    @media (max-width: 680px) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+
+      .card {
+        width: 100%;
+        margin-bottom: 20px;
+
+        .image {
+          height: auto;
+          aspect-ratio: 195 / 395;
+        }
+      }
+    }
   }
 
   .areaProductLoadMore {

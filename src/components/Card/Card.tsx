@@ -68,7 +68,7 @@ const Card = ({
     : undefined;
 
   return (
-    <div className="card">
+    <div className={`card${sizeOptions ? " card--sized" : ""}`}>
       <Link
         className="cardLink"
         to={productPath}

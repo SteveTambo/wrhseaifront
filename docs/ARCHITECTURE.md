@@ -181,7 +181,11 @@ by `useTicketsListPage.ts`; ticket controls, results, and confirmation dialogs
 remain presentation modules. Product editing keeps draft state and creation
 idempotency isolated; `useProductFormStoreData.ts` loads the merchant's store
 context, while `productFormViewModel.ts` owns listing classification and
-required-field checks. Product list pagination and query reconciliation live
+required-field checks. Fashion sizes are optional; `ProductSizesField.tsx`
+collects selected apparel sizes and their stock, while the form submit helpers
+derive total quantity from that per-size inventory. Newly selected Fashion
+sizes default to 100 units; a Fashion product without sizes and without
+per-size inventory keeps ordinary total stock. Product list pagination and query reconciliation live
 in focused hooks, and `useProductListPresentation.tsx` owns filter/table
 composition. Category and sub-category mutations are separated into typed
 action hooks. Store-profile persistence, area validation, and

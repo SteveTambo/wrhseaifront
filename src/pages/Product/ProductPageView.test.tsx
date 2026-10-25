@@ -1,8 +1,10 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import ProductPageView from "./ProductPageView";
+import { ProductPurchaseControls } from "./ProductPageSections";
 
 const noop = vi.fn();
 
@@ -66,5 +68,49 @@ describe("ProductPageView back link", () => {
   it("shows no back link until the store is known", () => {
     renderView({ resolvedStore: null });
     expect(screen.queryByRole("link", { name: /Back to/ })).toBeNull();
+  });
+});
+
+describe("Fashion product size checkout", () => {
+  it("passes the selected default apparel size to the cart action", async () => {
+    const handleAddToCart = vi.fn();
+    render(
+      <MemoryRouter>
+        <ProductPurchaseControls
+          seating={null}
+          hasActionBar
+          seatIds={[]}
+          setSeatIds={noop}
+          actionBarRef={React.createRef<HTMLDivElement>()}
+          decrementQty={noop}
+          qty={1}
+          incrementQty={noop}
+          maxQty={1}
+          handleAddToCart={handleAddToCart}
+          isFashionProduct
+          areaMetadataReady
+          areaMetadataFailed={false}
+          retryAreas={noop}
+          areasFetching={false}
+          productUnavailable={false}
+          cinemaCancelled={false}
+          eventHasPassed={false}
+          isSoldOut={false}
+          cinemaSalesClosed={false}
+          data={{
+            id: "shirt-1",
+            title: "WRHSE Shirt",
+            price: 20,
+            sizes: [],
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    const size = screen.getByRole("combobox", { name: "Size" });
+    await userEvent.selectOptions(size, "XXL");
+    await userEvent.click(screen.getByRole("button", { name: "Add to cart" }));
+
+    expect(handleAddToCart).toHaveBeenCalledWith("XXL", "XXL");
   });
 });

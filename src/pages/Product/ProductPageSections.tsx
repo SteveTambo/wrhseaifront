@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ProductSizeSelect from "./ProductSizeSelect";
+import ProductSizeSelect, { APPAREL_SIZE_OPTIONS } from "./ProductSizeSelect";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import { Link } from "react-router-dom";
 import AddIcon from "@mui/icons-material/Add";
@@ -147,7 +147,13 @@ export function ProductPurchaseControls({
   data?: ProductViewData;
 }) {
   const { t } = useTranslation();
-  const sizes = data?.sizes ?? [];
+  const listedSizes = data?.sizes ?? [];
+  const sizes: readonly string[] =
+    listedSizes.length > 0
+      ? listedSizes
+      : isFashionProduct && !isSneakerProduct
+        ? APPAREL_SIZE_OPTIONS
+        : listedSizes;
   const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (

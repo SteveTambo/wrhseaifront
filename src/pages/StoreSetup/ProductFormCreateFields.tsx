@@ -106,7 +106,9 @@ export default function ProductFormCreateFields(props: Props) {
                 ? t(
                     "merchant.productFormCreateFields.availablePlacesManagedAutomatically",
                   )
-                : t("merchant.productFormCreateFields.quantityInStock")}{" "}
+                : isSneakerListing
+                  ? t("merchant.productSizesField.totalShoeStock")
+                  : t("merchant.productFormCreateFields.quantityInStock")}{" "}
               <span className="required">*</span>
             </label>
             <input
@@ -116,6 +118,7 @@ export default function ProductFormCreateFields(props: Props) {
               step={1}
               value={isCinemaListing ? "" : form.quantity}
               disabled={isCinemaListing}
+              readOnly={isSneakerListing}
               onChange={setField("quantity")}
               required
             />
@@ -144,6 +147,8 @@ export default function ProductFormCreateFields(props: Props) {
               sizes={form.sizes}
               setField={setField}
               kind="sneakers"
+              sizeInventory={form.sizeInventory}
+              legacyInventoryQuantity={form.legacySizeInventoryQuantity}
             />
           )}
           {storeLookupFailed && (

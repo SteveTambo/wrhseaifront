@@ -8,6 +8,7 @@ import {
 import { showToast } from "../../lib/toastStore";
 import type { ProductViewData } from "./ProductPageView";
 import i18n, { useTranslation } from "../../i18n";
+import { canonicalShoeSize } from "../../lib/shoeSizes";
 
 type FoodCartItem = {
   areaIds?: Array<string | number>;
@@ -43,7 +44,9 @@ type CartProductSource = {
   productAreaSlugs: string[];
   foodAreaId: string | number | null;
   quantity: number;
+  productStock?: number;
   size?: string;
+  inventorySize?: string;
   seatIds?: string[];
 };
 
@@ -53,12 +56,20 @@ export function buildCartProduct({
   foodAreaId,
   quantity,
   size,
+  inventorySize,
+  productStock,
   seatIds,
 }: CartProductSource): AddToCartPayload {
+  const sizeStock =
+    inventorySize && data.sizeInventory
+      ? data.sizeInventory[inventorySize]
+      : undefined;
   return {
     id: data.id,
     title: data.title,
     ...(size ? { size } : {}),
+    ...(typeof sizeStock === "number" ? { sizeStock } : {}),
+    ...(typeof productStock === "number" ? { productStock } : {}),
     desc: data.description ?? undefined,
     price: data.price,
     img: data.img,
@@ -94,6 +105,23 @@ export function remainingStock(
 ) {
   const inCart = cartProducts
     .filter((item) => String(item.id) === String(id))
+    .reduce((total, item) => total + item.quantity, 0);
+  return Math.max(0, stock - inCart);
+}
+
+export function remainingSizeStock(
+  cartProducts: CartItem[],
+  id: string | number,
+  size: string,
+  stock: number,
+) {
+  const canonicalSize = canonicalShoeSize(size) ?? size;
+  const inCart = cartProducts
+    .filter(
+      (item) =>
+        String(item.id) === String(id) &&
+        (canonicalShoeSize(item.size ?? "") ?? item.size) === canonicalSize,
+    )
     .reduce((total, item) => total + item.quantity, 0);
   return Math.max(0, stock - inCart);
 }
@@ -197,9 +225,18 @@ export function useProductCartActions({
       return;
     }
 
-    const room = hasSeating
+    const totalRoom = hasSeating
       ? Infinity
       : remainingStock(cartProducts, data.id, maxQty);
+    const sizeStock =
+      inventorySize && data.sizeInventory
+        ? data.sizeInventory[inventorySize]
+        : undefined;
+    const sizeRoom =
+      typeof sizeStock === "number" && inventorySize
+        ? remainingSizeStock(cartProducts, data.id, inventorySize, sizeStock)
+        : Infinity;
+    const room = Math.min(totalRoom, sizeRoom);
     if (room <= 0) {
       showToast(t("product.allInCart", { stock: maxQty }), "info");
       return;
@@ -209,7 +246,9 @@ export function useProductCartActions({
       data,
       productAreaSlugs,
       foodAreaId,
+      inventorySize,
       size,
+      productStock: Number.isFinite(maxQty) ? maxQty : undefined,
       quantity: hasSeating ? seatIds.length : Math.min(qty, room),
       ...(hasSeating ? { seatIds } : {}),
     });

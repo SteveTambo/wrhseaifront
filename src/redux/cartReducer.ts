@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { canonicalShoeSize } from "../lib/shoeSizes";
 
 export interface CartItem {
   id: string | number;
@@ -12,6 +13,10 @@ export interface CartItem {
   cinema?: Record<string, unknown> | null;
   /** Reserved-seating screenings: the seats held for this item; quantity is their count. */
   seatIds?: string[];
+  /** Available stock for this selected size when it was added. */
+  sizeStock?: number;
+  /** Aggregate product stock when the line was added. */
+  productStock?: number;
   isConsignment: boolean;
   supplierWallet: string | null;
   quantity: number;
@@ -43,7 +48,10 @@ const sameVariant = (
   item: Pick<CartItem, "id" | "size">,
   id: string | number,
   size?: string | null,
-) => String(item.id) === String(id) && (item.size ?? null) === (size ?? null);
+) =>
+  String(item.id) === String(id) &&
+  (canonicalShoeSize(item.size ?? "") ?? item.size ?? null) ===
+    (canonicalShoeSize(size ?? "") ?? size ?? null);
 
 const initialState: CartState = {
   products: [],
@@ -141,6 +149,12 @@ export const cartSlice = createSlice({
         if (Array.isArray(acceptedPaymentMethods)) {
           existing.acceptedPaymentMethods = acceptedPaymentMethods;
         }
+        if (typeof action.payload.sizeStock === "number") {
+          existing.sizeStock = action.payload.sizeStock;
+        }
+        if (typeof action.payload.productStock === "number") {
+          existing.productStock = action.payload.productStock;
+        }
       } else {
         state.products.push({
           id,
@@ -151,6 +165,12 @@ export const cartSlice = createSlice({
           price,
           ...(admissionKind === "CINEMA" ? { admissionKind, cinema } : {}),
           ...(seatIds ? { seatIds } : {}),
+          ...(typeof action.payload.sizeStock === "number"
+            ? { sizeStock: action.payload.sizeStock }
+            : {}),
+          ...(typeof action.payload.productStock === "number"
+            ? { productStock: action.payload.productStock }
+            : {}),
           eventStage,
           isConsignment,
           supplierWallet,

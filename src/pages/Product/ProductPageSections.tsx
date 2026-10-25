@@ -147,13 +147,7 @@ export function ProductPurchaseControls({
   data?: ProductViewData;
 }) {
   const { t } = useTranslation();
-  const listedSizes = data?.sizes ?? [];
-  const sizes =
-    listedSizes.length > 0
-      ? listedSizes
-      : isFashionProduct && !isSneakerProduct
-        ? ["S", "M", "L", "XL", "XXL"]
-        : listedSizes;
+  const sizes = data?.sizes ?? [];
   const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (
@@ -192,6 +186,7 @@ export function ProductPurchaseControls({
         value={selectedSize}
         onChange={setSelectedSize}
         isSneaker={isSneakerProduct}
+        isFashion={isFashionProduct}
       />
       <div className="addRow productActionBar" ref={actionBarRef}>
         <div className="qtyStepper" hidden={Boolean(seating)}>

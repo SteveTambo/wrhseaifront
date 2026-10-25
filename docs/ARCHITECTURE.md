@@ -129,9 +129,12 @@ presentation. Pass actions and report eligibility into the banner from the
 route so ownership and navigation rules remain testable at the page boundary.
 
 Store setup keeps its route gates in `StoreSetupGates.jsx`; the layout owns the
-saved-key and onboarding queries, while `useSwitchStorePrivacy.ts` owns the
-private-store transition. Catalog fields, store-profile date and legacy-location
-helpers stay in their own modules. Profile keeps account and
+saved-key and store-profile checks, while `useSwitchStorePrivacy.ts` owns the
+private-store transition. First-time setup asks only for the store name,
+marketplace areas and delivery reach; branding, location, categories and other
+profile settings are optional follow-up tasks in the workspace. Keep image
+uploads out of the first-save path. Catalog fields, store-profile date and
+legacy-location helpers stay in their own modules. Profile keeps account and
 team request state in the route component, with account/team panels, profile
 dialogs, member rows and form/removal handlers in focused modules. Donation
 checkout composes amount, location/details and success steps; keep consent and

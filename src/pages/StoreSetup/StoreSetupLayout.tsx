@@ -3,45 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { useAccountScope } from "../../lib/accountQueryScope";
 import { fetchShared } from "../../lib/sharedFetch";
 import { StoreSetupGate } from "./StoreSetupGates";
-import {
-  fetchMySavedTenantApiKey,
-  fetchMyCategories,
-} from "../../api/storeApi";
+import { fetchMySavedTenantApiKey } from "../../api/storeApi";
 import { fetchMyStoreProfile } from "../../api/storeProfileApi";
 import type { StoreProfile } from "../../api/storeProfileApi";
 import { STORE_SAVED_EVENT } from "./StoreReviewStatus";
 import StoreSetupLayoutView from "./StoreSetupLayoutView";
-import { localStore } from "../../lib/safeStorage";
 import useSwitchStorePrivacy from "./useSwitchStorePrivacy";
 import "../../components/ReportModal/ReportModal.scss";
 import "./StoreSetup.scss";
 import "./StoreOnboarding.scss";
 
-const skipKey = (tenantSlug: string) =>
-  `wrhse_categories_skipped_${tenantSlug}`;
-
-function syncCategoryProgress(
-  categories: unknown[],
-  session: { tenantSlug: string } | null,
-  setHasCategories: (hasCategories: boolean) => void,
-  setCategoriesDone: (categoriesDone: boolean) => void,
-) {
-  const hasAnyCategory = categories.length > 0;
-  setHasCategories(hasAnyCategory);
-  if (!session) return;
-  const key = skipKey(session.tenantSlug);
-  if (hasAnyCategory) localStore.remove(key);
-  else if (localStore.get(key) !== "1") setCategoriesDone(false);
-}
-
 // Store setup needs a saved tenant key, so this first checks the account
 // for one. Only the tenantSlug is passed down (StoreSessionContext); the
 // key itself is never needed here.
 //
-// It then enforces the setup order (details, categories, products) on
-// every /account/store/* route. The API would accept a product without
-// them, but it would never show up in the marketplace. Re-checked on
-// every mount, so removing the last category brings the step back.
+// New merchants create a minimal store profile before entering the workspace.
+// Categories and the remaining profile details are optional setup tasks there.
 const StoreSetupLayout = () => {
   const accountScope = useAccountScope();
   const navigate = useNavigate();
@@ -54,11 +31,6 @@ const StoreSetupLayout = () => {
   // steps on a dropped request.
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
   const [myStore, setMyStore] = useState<StoreProfile | null>(null);
-  // categoriesDone moves past the step (Continue/Skip or categories from
-  // the API); hasCategories only enables Continue. Kept separate so adding
-  // a category doesn't jump ahead.
-  const [categoriesDone, setCategoriesDone] = useState(false);
-  const [hasCategories, setHasCategories] = useState(false);
   const [switchingPrivate, setSwitchingPrivate] = useState(false);
   const [switchPrivateError, setSwitchPrivateError] = useState<string | null>(
     null,
@@ -84,8 +56,6 @@ const StoreSetupLayout = () => {
     setCheckSavedFailed(false);
     setSession(null);
     setMyStore(null);
-    setHasCategories(false);
-    setCategoriesDone(false);
     setOnboardingError(null);
     fetchShared(accountScope, "saved-tenant-key", () =>
       fetchMySavedTenantApiKey(),
@@ -118,22 +88,10 @@ const StoreSetupLayout = () => {
     let cancelled = false;
     setCheckingOnboarding(true);
     setOnboardingError(null);
-    Promise.all([
-      fetchShared(accountScope, "my-store", () => fetchMyStoreProfile()),
-      fetchMyCategories(),
-    ])
-      .then(([store, categories]) => {
+    fetchShared(accountScope, "my-store", () => fetchMyStoreProfile())
+      .then((store) => {
         if (cancelled || request !== onboardingRequest.current) return;
         setMyStore(store);
-        setHasCategories(categories.length > 0);
-        if (categories.length > 0) {
-          // A real category exists, so clear any stale "skip" flag.
-          localStore.remove(skipKey(session.tenantSlug));
-          setCategoriesDone(true);
-        } else {
-          const skipped = localStore.get(skipKey(session.tenantSlug)) === "1";
-          setCategoriesDone(skipped);
-        }
       })
       .catch(() => {
         // Show a retryable error rather than assuming setup is complete.
@@ -150,20 +108,6 @@ const StoreSetupLayout = () => {
   };
 
   useEffect(loadOnboardingState, [session, accountScope]);
-
-  const handleSkipCategories = () => {
-    if (!session) return;
-    localStore.set(skipKey(session.tenantSlug), "1");
-    setCategoriesDone(true);
-  };
-
-  const handleCategoriesChanged = (categories: unknown[]) =>
-    syncCategoryProgress(
-      categories,
-      session,
-      setHasCategories,
-      setCategoriesDone,
-    );
 
   const handleSwitchBackToPrivate = useSwitchStorePrivacy({
     myStore,
@@ -186,9 +130,7 @@ const StoreSetupLayout = () => {
       />
     );
   }
-  const storeDone = !!myStore;
-  const activeStepIndex = !storeDone ? 0 : !categoriesDone ? 1 : 2;
-  const fullyOnboarded = activeStepIndex === 2;
+  const storeCreated = !!myStore;
   const rejectedStore = myStore?.status === "REJECTED";
   const blockedStore = myStore?.status === "BLOCKED";
 
@@ -196,17 +138,12 @@ const StoreSetupLayout = () => {
     <StoreSetupLayoutView
       session={session}
       myStore={myStore}
-      activeStepIndex={activeStepIndex}
-      fullyOnboarded={fullyOnboarded}
-      hasCategories={hasCategories}
+      storeCreated={storeCreated}
       rejectedStore={rejectedStore}
       blockedStore={blockedStore}
       switchPrivateError={switchPrivateError}
       switchingPrivate={switchingPrivate}
       onSwitchPrivate={handleSwitchBackToPrivate}
-      onSkipCategories={handleSkipCategories}
-      onContinue={() => setCategoriesDone(true)}
-      onCategoriesChange={handleCategoriesChanged}
       onStoreSaved={setMyStore}
       navigate={navigate}
     />

@@ -158,6 +158,8 @@ export function ProductPurchaseControls({
     isSneakerProduct && data?.sizeInventory
       ? sizes.filter((size) => Number(data.sizeInventory?.[size]) > 0)
       : sizes;
+  // Sizes are listed but none has stock left: nothing can be chosen.
+  const allSizesSoldOut = sizes.length > 0 && availableSizes.length === 0;
   const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (
@@ -227,7 +229,7 @@ export function ProductPurchaseControls({
               isSneakerProduct ? canonicalShoeSize(selectedSize) : selectedSize,
             )
           }
-          disabled={!areaMetadataReady}
+          disabled={!areaMetadataReady || allSizesSoldOut}
         >
           <AddShoppingCartIcon fontSize="small" /> {t("product.addToCart")}
         </button>

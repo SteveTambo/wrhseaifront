@@ -59,10 +59,12 @@ const Card = ({
   const productPath = `/product/${item.id}${
     shareToken ? `?store=${shareToken}` : ""
   }`;
+  const listedSizes = item.sizes?.length ? item.sizes : APPAREL_SIZE_OPTIONS;
+  // Per-size stock hides sizes that are sold out.
   const sizeOptions = showApparelSizePicker
-    ? item.sizes?.length
-      ? item.sizes
-      : APPAREL_SIZE_OPTIONS
+    ? item.sizeInventory
+      ? listedSizes.filter((size) => Number(item.sizeInventory?.[size]) > 0)
+      : listedSizes
     : undefined;
 
   return (

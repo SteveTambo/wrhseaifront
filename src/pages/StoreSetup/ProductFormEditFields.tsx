@@ -15,6 +15,7 @@ import ProductCatalogFields from "./ProductCatalogFields";
 import SupplierWalletField from "./SupplierWalletField";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductSizesField from "./ProductSizesField";
+import ProductStockQuantityField from "./ProductStockQuantityField";
 
 interface Props {
   form: ProductDraft;
@@ -105,9 +106,9 @@ export default function ProductFormEditFields({
               required
             />
           </div>
-          <div className="item">
-            <label htmlFor="quantity">
-              {isCinemaListing
+          <ProductStockQuantityField
+            label={
+              isCinemaListing
                 ? t(
                     "merchant.productFormEditFields.availablePlacesManagedAutomatically",
                   )
@@ -115,25 +116,17 @@ export default function ProductFormEditFields({
                   ? t("merchant.productSizesField.totalShoeStock")
                   : isFashionListing
                     ? t("merchant.productSizesField.totalFashionStock")
-                    : t("merchant.productFormEditFields.quantityInStock")}{" "}
-              <span className="required">*</span>
-            </label>
-            <input
-              id="quantity"
-              type="number"
-              min={0}
-              step={1}
-              value={isCinemaListing ? "" : form.quantity}
-              disabled={isCinemaListing}
-              readOnly={
-                isSneakerListing ||
-                (isFashionListing &&
-                  (form.sizes.length > 0 || form.sizeInventory !== null))
-              }
-              onChange={setField("quantity")}
-              required
-            />
-          </div>
+                    : t("merchant.productFormEditFields.quantityInStock")
+            }
+            quantity={form.quantity}
+            disabled={isCinemaListing}
+            readOnly={
+              isSneakerListing ||
+              (isFashionListing &&
+                (form.sizes.length > 0 || form.sizeInventory !== null))
+            }
+            setField={setField}
+          />
           <ProductPaymentMethodsField form={form} toggleId={toggleId} />
           {isFashionListing && (
             <ProductSizesField

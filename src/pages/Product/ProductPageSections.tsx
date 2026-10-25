@@ -199,7 +199,6 @@ export function ProductPurchaseControls({
         onChange={setSelectedSize}
         isSneaker={isSneakerProduct}
         isFashion={isFashionProduct}
-        shoeSizeSystem={data?.shoeSizeSystem ?? undefined}
       />
       <div className="addRow productActionBar" ref={actionBarRef}>
         <div className="qtyStepper" hidden={Boolean(seating)}>

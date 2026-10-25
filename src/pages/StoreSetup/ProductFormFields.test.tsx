@@ -24,6 +24,8 @@ const form = {
   categoryIds: [],
   subCategoryIds: [],
   sizes: [],
+  sizeInventory: null,
+  legacySizeInventoryQuantity: null,
   areaId: "",
 };
 

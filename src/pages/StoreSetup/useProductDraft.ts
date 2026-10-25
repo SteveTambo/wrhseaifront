@@ -17,6 +17,8 @@ export const emptyProductForm = {
   categoryIds: [] as string[],
   subCategoryIds: [] as string[],
   sizes: [] as string[],
+  sizeInventory: null as Record<string, number> | null,
+  legacySizeInventoryQuantity: null as number | null,
   areaId: "",
 };
 

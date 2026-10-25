@@ -98,8 +98,10 @@ export function useOrderRecording({
           );
         }
       }
-      clearPendingPayment("checkout");
-      await saveCompletedOrder(order, { manageBusy: false });
+      // Keep the pending record until the order is saved, so a failed save
+      // can still be retried or recovered on the next load.
+      const saved = await saveCompletedOrder(order, { manageBusy: false });
+      if (saved) clearPendingPayment("checkout");
     } catch (error) {
       console.warn(
         "Payment confirmed; order finalization will retry:",

@@ -5,12 +5,21 @@ import { readEvmAttempt, type EvmAttempt } from "../lib/evmPending";
 import type { EvmIntent } from "../api/multichainApi";
 import { recoverEvmPayment } from "./evmPaymentRecovery";
 import useEvmPaymentAction from "./useEvmPaymentAction";
+import { startEvmRecoveryPolling } from "./evmRecoveryPolling";
 import {
   evmPaymentStage,
   messageFor,
   type Completed,
   type PaymentStage,
 } from "./evmPaymentModel";
+
+/** Whether anything has gone to the chain for this attempt (poll quickly). */
+const isSentEvmAttempt = (attempt: EvmAttempt) =>
+  Boolean(
+    attempt.signature ||
+    attempt.batch ||
+    Object.keys(attempt.sent || {}).length,
+  );
 
 export { evmPaymentStage };
 export type { Completed, PaymentStage };
@@ -59,23 +68,31 @@ export default function useEvmPaymentFlow() {
     }
   };
 
-  useEffect(() => {
-    const check = async () => {
-      const attempt = readEvmAttempt();
-      if (!attempt || busy.current) return;
-      busy.current = true;
-      try {
-        await recover(attempt);
-      } catch (error) {
-        setError(messageFor(error));
-      } finally {
-        busy.current = false;
-      }
-    };
-    void check();
-    const timer = setInterval(() => void check(), 15000);
-    return () => clearInterval(timer);
-  }, [recover]);
+  useEffect(
+    () =>
+      startEvmRecoveryPolling(async () => {
+        const attempt = readEvmAttempt();
+        if (!attempt) return "idle";
+        // An unreadable record never heals by polling; the buyer is told once.
+        if (attempt.unreadable) {
+          setError(i18n.t("ui.evmPaymentRecovery.yourSavedPaymentCouldNot"));
+          return "stop";
+        }
+        if (busy.current) return "inflight";
+        busy.current = true;
+        try {
+          const state = await recover(attempt);
+          if (state !== "pending") return "idle";
+          return isSentEvmAttempt(attempt) ? "inflight" : "idle";
+        } catch (error) {
+          setError(messageFor(error));
+          return "error";
+        } finally {
+          busy.current = false;
+        }
+      }),
+    [recover],
+  );
 
   const pay = useEvmPaymentAction({
     busy,
@@ -105,10 +122,13 @@ export default function useEvmPaymentFlow() {
     checkBeforeSwitch,
     retrySaveOrder,
     showError: setError,
+    // The quote belongs to the cart it was priced for.
+    clearQuote: () => setQuote(null),
     reset: () => {
       setError(null);
       setStage(null);
       setCompletedOrder(null);
+      setQuote(null);
     },
   };
 }

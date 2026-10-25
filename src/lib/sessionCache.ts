@@ -11,6 +11,8 @@ const PRIVATE_KEYS = new Set([
   "merchant-products-overview",
   "product-form-reference",
   "merchant-product",
+  "merchant-product-drafts",
+  "merchantSidebar",
   "merchant-orders",
   "merchant-tickets",
   "ticket-reference-data",

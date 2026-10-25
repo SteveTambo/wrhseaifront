@@ -105,14 +105,15 @@ receipt.
 The product card's Add to cart button (`src/components/Card/useCardAddToCart.ts`,
 storefront and area grids only) uses the product page's cart rules
 (`buildCartProduct`, `classifyCartAdd`). The rule: a tap adds to the cart or
-explains why it did not, and only a product that needs a choice first (sizes,
-seats) opens its page. A cart from another store or area asks "Start a new
-cart?" through `NewCartDialog`, shared with the product page; a screening in
-the cart shows the one-screening toast. Tickets and sold-out products show no
-button. Adds are idempotent against stock: `remainingStock` (stock less what the
-cart already holds for that product, across sizes) caps every add on the card
-and the product page, and the card reads the cart when the add resolves, so
-repeated taps stop at stock and say so instead of failing at payment.
+explains why it did not. Fashion-area cards let the buyer choose an apparel size
+inline; other products that need a choice first (such as seats) open their page.
+A cart from another store or area asks "Start a new cart?" through
+`NewCartDialog`, shared with the product page; a screening in the cart shows the
+one-screening toast. Tickets and sold-out products show no button. Adds are
+idempotent against stock: `remainingStock` (stock less what the cart already
+holds for that product, across sizes) caps every add on the card and the product
+page, and the card reads the cart when the add resolves, so repeated taps stop
+at stock and say so instead of failing at payment.
 
 ## Merchant pages
 

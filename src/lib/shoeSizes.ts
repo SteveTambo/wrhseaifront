@@ -33,6 +33,22 @@ export function canonicalShoeSize(size: string): string | undefined {
   return match ? `EU ${match.eu}` : undefined;
 }
 
+export function displayShoeSize(
+  euSize: string,
+  system: ShoeSizeSystem,
+): string | undefined {
+  const eu = Number(euSize.match(/^EU (\d+)$/)?.[1]);
+  const entry = SHOE_SIZE_CHART.find((size) => size.eu === eu);
+  if (!entry) return undefined;
+  return system === "EU"
+    ? String(entry.eu)
+    : system === "UK"
+      ? entry.uk
+      : system === "US"
+        ? entry.us
+        : entry.cm;
+}
+
 const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 
 /** A size the checkout API accepts on a cart line: apparel, or a shoe size in

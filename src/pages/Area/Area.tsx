@@ -224,6 +224,7 @@ const Area = () => {
         products={products}
         productsUpdating={productsUpdating}
         storeNameByTenant={storeNameByTenant}
+        showApparelSizePicker={areaSlug === "fashion"}
       />
     </div>
   );

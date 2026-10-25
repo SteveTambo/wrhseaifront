@@ -11,6 +11,7 @@ import { isMobileBrowser, getStoredWalletId } from "../../walletProviders";
 import { isMwaAvailable } from "../../lib/mwaBridge";
 import type { CartItem } from "../../redux/cartReducer";
 import useCartChainActions from "./useCartChainActions";
+import useClearQuoteOnCartChange from "./useClearQuoteOnCartChange";
 
 type CheckoutProduct = CartItem;
 type CartPaymentMethod = "USDC" | "HBX";
@@ -89,6 +90,7 @@ export default function useCartPaymentChain({
   }, [availablePaymentMethods, paymentMethod]);
 
   const productKey = products.map((product) => product.id).join(",");
+  useClearQuoteOnCartChange(products, evmPaymentFlow.clearQuote);
   useEffect(() => {
     // The list belongs to the cart it was fetched for: an empty cart or a failed fetch must
     // not leave the previous cart's chains on offer.

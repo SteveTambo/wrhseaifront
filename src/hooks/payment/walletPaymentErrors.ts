@@ -27,6 +27,8 @@ type Context = {
   signatureToVerify: string | null;
   attemptedIntentId: string | null;
   registrationRefused: boolean;
+  /** The build-payment-transaction call was refused (400). */
+  buildRefused?: boolean;
   paymentMethod: PaymentMethod;
 };
 
@@ -84,7 +86,8 @@ export async function handleWalletPaymentError(
     return;
   }
   if (
-    context.registrationRefused &&
+    (context.registrationRefused ||
+      (context.buildRefused && context.paymentMethod !== "HBX")) &&
     context.attemptedIntentId &&
     (await isIntentUnpaid(context.attemptedIntentId))
   ) {

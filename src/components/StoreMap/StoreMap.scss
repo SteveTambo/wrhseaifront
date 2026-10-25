@@ -971,8 +971,8 @@
     position: fixed;
     z-index: 1250;
     right: auto;
-    bottom: max(30px, env(safe-area-inset-bottom));
-    left: max(26px, env(safe-area-inset-left));
+    bottom: max(30px, var(--sab));
+    left: max(26px, var(--sal));
     display: flex;
     align-items: center;
     gap: 9px;
@@ -1015,8 +1015,8 @@
     position: fixed;
     z-index: 901;
     right: auto;
-    bottom: max(16px, var(--sab, env(safe-area-inset-bottom)));
-    left: max(16px, var(--sal, env(safe-area-inset-left)));
+    bottom: max(16px, var(--sab));
+    left: max(16px, var(--sal));
     display: flex;
     align-items: center;
     justify-content: center;

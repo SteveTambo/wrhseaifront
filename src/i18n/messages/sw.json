@@ -977,6 +977,7 @@
       "connectAnEvmWalletBefore": "Unganisha wallet ya EVM kabla ya kuendelea.",
       "resolveThePreviousSolanaCinema": "Maliza malipo ya awali ya sinema ya Solana kabla ya kuanza malipo kwenye mtandao mwingine.",
       "resolveThePreviousSolanaPayment": "Maliza malipo ya awali ya Solana kabla ya kuanza malipo kwenye mtandao mwingine.",
+      "stillCheckingPreviousPayment": "Bado tunakagua malipo yako ya awali. Jaribu tena baada ya muda mfupi.",
       "thisPaymentIsClosedAnd": "Malipo haya yamefungwa na yanasubiri kurejeshewa pesa. Wasiliana na mfanyabiashara; usitume pesa zaidi.",
       "thisPaymentIsNoLonger": "Malipo haya hayawezi kulipwa tena. Kagua hali yake kabla ya kujaribu tena."
     },

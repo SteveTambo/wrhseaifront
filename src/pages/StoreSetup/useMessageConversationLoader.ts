@@ -6,8 +6,8 @@ import {
   createMerchantConversationForUser,
   fetchMerchantConversation,
   fetchMerchantConversations,
-  markMerchantConversationRead,
 } from "../../api/merchantMessageApi";
+import { markConversationReadQuietly } from "./markConversationReadQuietly";
 import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 import type {
   Conversation,
@@ -75,7 +75,7 @@ export default function useMessageConversationLoader(options: Options) {
         autoSelectOnPageLoadRef.current = false;
         setSelected(opened);
         setDraft(draftsRef.current.get(target.id) || "");
-        await markMerchantConversationRead(target.id);
+        await markConversationReadQuietly(target.id);
         markMerchantConversationSeen(target.id, userId);
       }
     };
@@ -103,7 +103,6 @@ export default function useMessageConversationLoader(options: Options) {
         const requestKey = `${userId || ""}|${storeParam || ""}|${usernameParam || ""}`;
         const isNewRequest =
           hasRequest && handledRequestRef.current !== requestKey;
-        if (isNewRequest) handledRequestRef.current = requestKey;
         const requestedStoreId = isNewRequest ? Number(storeParam) : 0;
         const requestedUsername = isNewRequest ? usernameParam : null;
         const requested = items.find(
@@ -117,17 +116,21 @@ export default function useMessageConversationLoader(options: Options) {
           const target = requested || requestedByUsername;
           if (!target) return;
           await openConversation(target);
+          handledRequestRef.current = requestKey;
         } else if (requestedStoreId > 0 || requestedUsername) {
           setOpening(true);
           const requestId = ++selectionRequestRef.current;
           const created = await (requestedStoreId > 0
             ? createMerchantConversation(requestedStoreId)
             : createMerchantConversationForUser(requestedUsername!));
+          // Only a created conversation consumes the deep link, so a failed
+          // create is retried with the same link.
+          handledRequestRef.current = requestKey;
           if (cancelled || requestId !== selectionRequestRef.current) return;
           selectedIdRef.current = created.id;
           autoSelectOnPageLoadRef.current = false;
           setSelected(created);
-          await markMerchantConversationRead(created.id);
+          await markConversationReadQuietly(created.id);
           markMerchantConversationSeen(created.id, userId);
           await refreshFirstPage();
         } else if (

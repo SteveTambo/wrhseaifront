@@ -1,10 +1,10 @@
 import {
   deleteMerchantConversation,
   fetchMerchantConversation,
-  markMerchantConversationRead,
 } from "../../api/merchantMessageApi";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
+import { markConversationReadQuietly } from "./markConversationReadQuietly";
 import { markMerchantConversationSeen } from "../../lib/merchantNotifications";
 import { asApiError } from "../../lib/apiErrorMessage";
 import type {
@@ -66,7 +66,7 @@ export default function useConversationSelection(
       const opened = await fetchMerchantConversation(conversation.id);
       if (requestId !== options.selectionRequestRef.current) return;
       options.setSelected(opened);
-      await markMerchantConversationRead(conversation.id);
+      await markConversationReadQuietly(conversation.id);
       markMerchantConversationSeen(conversation.id, options.currentUser?.id);
       options.setListRefresh((value) => value + 1);
     } catch (caught) {

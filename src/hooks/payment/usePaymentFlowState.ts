@@ -93,9 +93,17 @@ function reducer(state: PaymentState, action: Action): PaymentState {
           state,
           isLoading(state.phase) ? state.phase : "preparing",
         );
+      // The loading flag clears in `finally` while recordOrder may still be
+      // in flight: recording ends only through its own setter.
       return stateWithPhase(
         state,
-        state.error ? "failed" : state.order ? "done" : "idle",
+        state.phase === "recording"
+          ? "recording"
+          : state.error
+            ? "failed"
+            : state.order
+              ? "done"
+              : "idle",
       );
     }
     case "stage": {
@@ -103,7 +111,13 @@ function reducer(state: PaymentState, action: Action): PaymentState {
       if (stage) return stateWithPhase(state, stage);
       return stateWithPhase(
         state,
-        state.error ? "failed" : state.order ? "done" : "idle",
+        state.phase === "recording"
+          ? "recording"
+          : state.error
+            ? "failed"
+            : state.order
+              ? "done"
+              : "idle",
       );
     }
     case "error": {

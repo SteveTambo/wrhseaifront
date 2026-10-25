@@ -13,7 +13,15 @@ describe("account cache isolation", () => {
     client.setQueryData(["account-profile", { accountId: "a" }], user);
     client.setQueryData(["merchant-products-overview"], [{ id: 1 }]);
     client.setQueryData(["areas"], [{ slug: "food" }]);
+    client.setQueryData(["merchant-product-drafts", "x"], [{ id: 2 }]);
+    client.setQueryData(["merchantSidebar", "a", "orders"], 3);
     store.dispatch(logout());
+    expect(
+      client.getQueryData(["merchant-product-drafts", "x"]),
+    ).toBeUndefined();
+    expect(
+      client.getQueryData(["merchantSidebar", "a", "orders"]),
+    ).toBeUndefined();
     expect(
       client.getQueryCache().findAll({ queryKey: ["account-profile"] }),
     ).toHaveLength(0);

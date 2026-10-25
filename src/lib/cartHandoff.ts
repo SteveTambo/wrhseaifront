@@ -44,6 +44,9 @@ const isId = (v: unknown): v is CartItem["id"] =>
 const isShortString = (v: unknown, max = 300): v is string =>
   typeof v === "string" && v.length <= max;
 
+const isStockCount = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100000;
+
 const isHttpUrl = (v: unknown): v is string =>
   isShortString(v, 1000) && /^https?:\/\//i.test(v);
 
@@ -102,6 +105,10 @@ function unpackItem(raw: unknown): CartItem | null {
     id,
     title,
     ...(isCartSize(item.size) ? { size: item.size } : {}),
+    ...(isStockCount(item.sizeStock) ? { sizeStock: item.sizeStock } : {}),
+    ...(isStockCount(item.productStock)
+      ? { productStock: item.productStock }
+      : {}),
     img: isHttpUrl(item.img) ? item.img : undefined,
     price,
     eventStage: isShortString(item.eventStage, 100) ? item.eventStage : null,

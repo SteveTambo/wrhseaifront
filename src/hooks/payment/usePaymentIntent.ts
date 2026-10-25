@@ -10,7 +10,7 @@ import { totalAmount } from "../../lib/orderTotals";
 import {
   cinemaCreationFingerprint,
   clearCinemaCheckoutAttempt,
-  readCinemaCheckoutAttempt,
+  readCinemaCheckoutAttemptFor,
   saveCinemaCheckoutAttempt,
   CinemaCheckoutRecoveryError,
 } from "../../lib/cinemaCheckoutAttempt";
@@ -73,12 +73,20 @@ export function usePaymentIntent(dependencies: Dependencies) {
       let intentId = dependencies.intentId;
       let quote = dependencies.checkoutQuote;
 
-      if (intentId && dependencies.attempt.reuseKeyFor(fingerprint) === null) {
+      const expiresAt = Date.parse(
+        dependencies.attempt.intentExpiryRef.current ?? "",
+      );
+      const expired = Number.isFinite(expiresAt) && expiresAt <= Date.now();
+      if (
+        intentId &&
+        (expired || dependencies.attempt.reuseKeyFor(fingerprint) === null)
+      ) {
         intentId = null;
         quote = null;
         dependencies.setIntentId(null);
         dependencies.setCheckoutQuote(null);
         clearIntentAttempt(dependencies.attempt);
+        dependencies.attempt.intentExpiryRef.current = undefined;
       }
 
       if (!intentId) {
@@ -129,7 +137,7 @@ async function createFreshIntent(
     paymentMethod,
     walletAddress: walletAddress ?? undefined,
   };
-  const previousCinema = readCinemaCheckoutAttempt();
+  const previousCinema = readCinemaCheckoutAttemptFor(cinemaCheckout);
 
   if (previousCinema) {
     if (

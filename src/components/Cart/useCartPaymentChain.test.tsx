@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   fetchCheckoutChains: vi.fn(),
   discoverEvmWallets: vi.fn(),
   restoreEvmAccount: vi.fn(),
+  clearQuote: vi.fn(),
   actions: {} as Record<string, (value: never) => void>,
 }));
 
@@ -26,7 +27,11 @@ vi.mock("../../hooks/usePaymentFlow", () => ({
   default: () => ({ loading: false, completedOrder: null }),
 }));
 vi.mock("../../hooks/useEvmPaymentFlow", () => ({
-  default: () => ({ loading: false, completedOrder: null }),
+  default: () => ({
+    loading: false,
+    completedOrder: null,
+    clearQuote: mocks.clearQuote,
+  }),
 }));
 vi.mock("../../walletProviders", () => ({
   isMobileBrowser: () => false,
@@ -77,6 +82,14 @@ describe("useCartPaymentChain", () => {
 
     rerender({ ids: ["a", "b"] });
     await waitFor(() => expect(result.current.evmAvailable).toBe(false));
+  });
+
+  it("drops the EVM quote when the cart changes", async () => {
+    mocks.fetchCheckoutChains.mockResolvedValue([]);
+    const { rerender } = render(["a"]);
+    mocks.clearQuote.mockClear();
+    rerender({ ids: ["a", "b"] });
+    await waitFor(() => expect(mocks.clearQuote).toHaveBeenCalledTimes(1));
   });
 
   it("does not re-select a wallet once an EVM account is already connected", async () => {

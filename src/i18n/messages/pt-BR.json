@@ -977,6 +977,7 @@
       "connectAnEvmWalletBefore": "Conecte uma carteira EVM antes de continuar.",
       "resolveThePreviousSolanaCinema": "Resolva o checkout anterior do cinema Solana antes de iniciar um pagamento em outra rede.",
       "resolveThePreviousSolanaPayment": "Resolva o pagamento Solana anterior antes de iniciar um pagamento em outra rede.",
+      "stillCheckingPreviousPayment": "Ainda estamos verificando seu pagamento anterior. Tente novamente em instantes.",
       "thisPaymentIsClosedAnd": "Este pagamento foi encerrado e aguarda reembolso. Entre em contato com o lojista; não envie mais fundos.",
       "thisPaymentIsNoLonger": "Este pagamento não pode mais ser efetuado. Verifique o status dele antes de tentar novamente."
     },

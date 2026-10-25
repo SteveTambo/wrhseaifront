@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { canonicalShoeSize } from "../lib/shoeSizes";
+import { clampToStock, normalizeCartItems } from "./cartStock";
 
 export interface CartItem {
   id: string | number;
@@ -133,7 +134,7 @@ export const cartSlice = createSlice({
         existing.quantity = seatIds.length;
         existing.cinema = cinema;
       } else if (existing) {
-        // Add to the existing quantity. Stock is enforced server-side at payment.
+        // Add to the existing quantity; clampToStock below caps it at stock.
         existing.quantity += quantity;
         // changed since it was first added.
         existing.isConsignment = isConsignment;
@@ -153,7 +154,12 @@ export const cartSlice = createSlice({
           existing.sizeStock = action.payload.sizeStock;
         }
         if (typeof action.payload.productStock === "number") {
-          existing.productStock = action.payload.productStock;
+          // Stock is per product: every size line shares the fresh figure.
+          for (const line of state.products) {
+            if (String(line.id) === String(id)) {
+              line.productStock = action.payload.productStock;
+            }
+          }
         }
       } else {
         state.products.push({
@@ -180,7 +186,15 @@ export const cartSlice = createSlice({
           areaIds: safeAreaIds,
           ...(safeAreaSlugs.length ? { areaSlugs: safeAreaSlugs } : {}),
         });
+        if (typeof action.payload.productStock === "number") {
+          for (const line of state.products) {
+            if (String(line.id) === String(id)) {
+              line.productStock = action.payload.productStock;
+            }
+          }
+        }
       }
+      clampToStock(state.products, { id, size });
     },
     updateQuantity: (
       state,
@@ -201,7 +215,10 @@ export const cartSlice = createSlice({
         sameVariant(item, id, size),
       );
       // A seated item's quantity is its seat count; change it by re-picking.
-      if (existing && !existing.seatIds) existing.quantity = quantity;
+      if (existing && !existing.seatIds) {
+        existing.quantity = quantity;
+        clampToStock(state.products, existing);
+      }
     },
     repriceCart: (state, action: PayloadAction<QuotedItem[]>) => {
       const quoted = new Map(
@@ -240,7 +257,7 @@ export const cartSlice = createSlice({
     },
     // A cart carried into a wallet's in-app browser (lib/cartHandoff.js).
     replaceCart: (state, action: PayloadAction<CartItem[]>) => {
-      state.products = action.payload;
+      state.products = normalizeCartItems(action.payload);
     },
   },
 });

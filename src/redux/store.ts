@@ -1,4 +1,5 @@
-import cartReducer from "./cartReducer";
+import cartReducer, { type CartState } from "./cartReducer";
+import { normalizeCartItems } from "./cartStock";
 import authReducer from "./authSlice";
 import walletReducer from "./walletSlice";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
@@ -11,13 +12,15 @@ import {
   PERSIST,
   PURGE,
   REGISTER,
+  createTransform,
+  type PersistConfig,
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "../lib/queryClient";
 import { sessionCacheMiddleware } from "../lib/sessionCache";
 
-export const persistConfig = {
+export const persistConfig: PersistConfig<ReturnType<typeof rootReducer>> = {
   key: "root",
   version: 1,
   storage,
@@ -30,6 +33,22 @@ export const persistConfig = {
   // identity, so it lives only for the tab (saveWalletAddress in
   // walletProviders.js) and is re-read from the wallet.
   whitelist: ["cart", "auth"],
+  // A cart saved before stock was enforced may hold more than is available.
+  transforms: [
+    createTransform<unknown, unknown>(
+      (inbound) => inbound,
+      (outbound) => {
+        const saved = outbound as Partial<CartState> | null;
+        return {
+          ...saved,
+          products: Array.isArray(saved?.products)
+            ? normalizeCartItems(saved.products)
+            : [],
+        };
+      },
+      { whitelist: ["cart"] },
+    ),
+  ],
 };
 
 export const rootReducer = combineReducers({

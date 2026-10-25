@@ -461,19 +461,60 @@
       pointer-events: none;
     }
 
-    // Phones: two cards per row instead of one.
+    // Phones: three cards per row (about 100px each), so the card text and
+    // the size picker are tightened to fit.
     @media (max-width: 680px) {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
 
       .card {
         width: 100%;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+
+        .cardLink {
+          gap: 6px;
+        }
 
         .image {
           height: auto;
           aspect-ratio: 195 / 395;
+          border-radius: 12px;
+        }
+
+        .storeLabel,
+        .cardLink h2 {
+          font-size: 10px;
+          letter-spacing: 0.02em;
+          overflow-wrap: anywhere;
+        }
+
+        .prices h3 {
+          font-size: 13px;
+        }
+
+        // The select carries its own aria-label, so the visible "Size"
+        // caption can go.
+        .cardSizeSelector > span {
+          display: none;
+        }
+
+        .cardSizeSelector select {
+          min-height: 32px;
+          padding: 4px 6px;
+          // Keep 16px so iOS Safari doesn't zoom in on focus.
+          text-overflow: ellipsis;
+        }
+
+        .cardAdd--inline {
+          min-height: 32px;
+          padding: 4px 6px;
+          font-size: 11px;
+          white-space: nowrap;
+        }
+
+        .cardActions--sizes {
+          gap: 6px;
         }
       }
     }

@@ -1,11 +1,15 @@
 import React from "react";
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { Provider } from "react-redux";
+import "../../i18n";
 import { useProductCartActions } from "./useProductCartActions";
 import { createAppStore } from "../../redux/store";
 import type { CartItem } from "../../redux/cartReducer";
 import type { ProductViewData } from "./ProductPageView";
+
+const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
+vi.mock("../../lib/toastStore", () => toast);
 
 const PRODUCT = {
   id: 42,
@@ -19,6 +23,7 @@ const PRODUCT = {
 let store = createAppStore();
 beforeEach(() => {
   store = createAppStore();
+  toast.showToast.mockClear();
 });
 
 const inCart = (quantity: number) =>
@@ -33,14 +38,22 @@ const inCart = (quantity: number) =>
     supplierWallet: null,
   }) as CartItem;
 
-function setup(qty: number, cartProducts: CartItem[]) {
+function setup(
+  qty: number,
+  cartProducts: CartItem[],
+  options: {
+    data?: ProductViewData;
+    productAreaSlugs?: string[];
+    hasSeating?: boolean;
+  } = {},
+) {
   for (const item of cartProducts)
     store.dispatch({ type: "cart/addToCart", payload: item });
   const { result } = renderHook(
     () =>
       useProductCartActions({
-        data: PRODUCT,
-        productAreaSlugs: [],
+        data: options.data ?? PRODUCT,
+        productAreaSlugs: options.productAreaSlugs ?? [],
         foodAreaId: null,
         seatIds: [],
         setSeatIds: () => {},
@@ -51,7 +64,7 @@ function setup(qty: number, cartProducts: CartItem[]) {
         cartProducts,
         setPendingCartProduct: () => {},
         pendingCartProduct: null,
-        hasSeating: false,
+        hasSeating: options.hasSeating ?? false,
       }),
     {
       wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
@@ -73,5 +86,41 @@ describe("product page add to cart and stock", () => {
     act(() => actions.current.handleAddToCart());
     act(() => actions.current.handleAddToCart());
     expect(store.getState().cart.products[0].quantity).toBe(3);
+  });
+
+  it("shows an error when a sneaker is added without choosing a shoe size", () => {
+    const actions = setup(1, [], {
+      data: { ...PRODUCT, sizes: ["EU 40"] },
+      productAreaSlugs: ["sneakers"],
+    });
+
+    act(() => actions.current.handleAddToCart());
+
+    expect(toast.showToast).toHaveBeenCalledWith("Choose a shoe size", "error");
+    expect(store.getState().cart.products).toHaveLength(0);
+  });
+
+  it("requires a size for fashion products with fallback sizes", () => {
+    const actions = setup(1, [], {
+      data: { ...PRODUCT, sizes: [] },
+      productAreaSlugs: ["fashion"],
+    });
+
+    act(() => actions.current.handleAddToCart());
+
+    expect(toast.showToast).toHaveBeenCalledWith("Choose a size", "error");
+    expect(store.getState().cart.products).toHaveLength(0);
+  });
+
+  it("explains that seats must be picked before adding a seated product", () => {
+    const actions = setup(1, [], { hasSeating: true });
+
+    act(() => actions.current.handleAddToCart());
+
+    expect(toast.showToast).toHaveBeenCalledWith(
+      "Pick your seats first.",
+      "info",
+    );
+    expect(store.getState().cart.products).toHaveLength(0);
   });
 });

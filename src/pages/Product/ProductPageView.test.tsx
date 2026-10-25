@@ -114,3 +114,47 @@ describe("Fashion product size checkout", () => {
     expect(handleAddToCart).toHaveBeenCalledWith("XXL", "XXL");
   });
 });
+
+describe("Required product options", () => {
+  it("lets the add action report a missing sneaker size", async () => {
+    const handleAddToCart = vi.fn();
+    render(
+      <MemoryRouter>
+        <ProductPurchaseControls
+          seating={null}
+          hasActionBar
+          seatIds={[]}
+          setSeatIds={noop}
+          actionBarRef={React.createRef<HTMLDivElement>()}
+          decrementQty={noop}
+          qty={1}
+          incrementQty={noop}
+          maxQty={1}
+          handleAddToCart={handleAddToCart}
+          isSneakerProduct
+          areaMetadataReady
+          areaMetadataFailed={false}
+          retryAreas={noop}
+          areasFetching={false}
+          productUnavailable={false}
+          cinemaCancelled={false}
+          eventHasPassed={false}
+          isSoldOut={false}
+          cinemaSalesClosed={false}
+          data={{
+            id: "sneaker-1",
+            title: "Sneakers",
+            price: 20,
+            sizes: ["EU 40"],
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    const add = screen.getByRole("button", { name: "Add to cart" });
+    expect(add).toBeEnabled();
+    await userEvent.click(add);
+
+    expect(handleAddToCart).toHaveBeenCalledWith("", undefined);
+  });
+});

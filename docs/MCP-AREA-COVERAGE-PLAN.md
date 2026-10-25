@@ -13,7 +13,7 @@ with the same rules the merchant app applies, using only the documented scopes.
 - Locked after publication stays locked: title, event date and stage, cinema
   capacity and schedule.
 
-## Audit (what an agent could not do)
+## Baseline audit (before implementation)
 
 | Area                                                             | Add             | Edit                                                     |
 | ---------------------------------------------------------------- | --------------- | -------------------------------------------------------- |
@@ -23,14 +23,18 @@ with the same rules the merchant app applies, using only the documented scopes.
 | Cinema                                                           | **no**          | price, description, images already work                  |
 | Events, Food, Beauty, Books, Accessories, Merchandise, Wholesale | yes             | yes                                                      |
 
+The Fashion sizes gap is closed: MCP agents can add optional apparel sizes and
+set stock per size, and can update both sizes and per-size stock on existing
+Fashion products. See `wrhseapi/docs/MERCHANT-MCP.md` for the current contract.
+
 ## Streams (one repo, `wrhseapi`)
 
-| Stream | Owned paths                                                                 | Done when                                                             |
-| ------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Sizes  | `lib/mcpSizeStock.ts`, `lib/schemas.ts` (export), `lib/merchantMcpTools.ts` | Fashion apparel sizes and Sneakers EU stock edit through one resolver |
-| Wallet | `lib/merchantMcpTools.ts` update patches                                    | Supplier wallet editable; a consignment item can never lose it        |
-| Cinema | `lib/merchantMcpTools.ts` create path                                       | Screenings can be created with the REST rules; edits stay locked      |
-| Docs   | `docs/MERCHANT-MCP.md`                                                      | A per-area table of what each scope can do                            |
+| Stream | Owned paths                                                                 | Done when                                                                       |
+| ------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Sizes  | `lib/mcpSizeStock.ts`, `lib/schemas.ts` (export), `lib/merchantMcpTools.ts` | Complete: Fashion apparel sizes and Sneakers EU stock edit through one resolver |
+| Wallet | `lib/merchantMcpTools.ts` update patches                                    | Supplier wallet editable; a consignment item can never lose it                  |
+| Cinema | `lib/merchantMcpTools.ts` create path                                       | Screenings can be created with the REST rules; edits stay locked                |
+| Docs   | `docs/MERCHANT-MCP.md`                                                      | A per-area table of what each scope can do                                      |
 
 ## Deploy order
 

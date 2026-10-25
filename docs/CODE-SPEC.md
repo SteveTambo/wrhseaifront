@@ -524,6 +524,9 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
+  Fashion sizes are optional. When sizes are selected, their individual stock
+  values determine the submitted total quantity; without sizes, the merchant
+  sets ordinary product quantity.
   The supplier wallet (`SupplierWalletField`, used by both product layouts)
   takes only a Solana address: IVANA pays the supplier's share of a Solana
   payment straight to it, while EVM supplier payouts are mapped separately on

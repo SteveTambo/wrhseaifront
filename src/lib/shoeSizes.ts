@@ -22,6 +22,22 @@ const SHOE_SIZE_CHART = [
 export const SHOE_SIZE_SYSTEMS = ["EU", "UK", "US", "CM"] as const;
 export type ShoeSizeSystem = (typeof SHOE_SIZE_SYSTEMS)[number];
 
+/** The sizing system a shopper in this country (ISO2) expects to see first.
+ * Merchants always enter EU sizes; this only picks the display system, and
+ * shoppers can switch it. */
+export function defaultShoeSizeSystem(country?: string | null): ShoeSizeSystem {
+  switch (country?.toUpperCase()) {
+    case "US":
+    case "CA":
+      return "US";
+    case "GB":
+    case "IE":
+      return "UK";
+    default:
+      return "EU";
+  }
+}
+
 export function canonicalShoeSize(size: string): string | undefined {
   const match = SHOE_SIZE_CHART.find(
     (entry) =>

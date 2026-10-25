@@ -25,7 +25,6 @@ const form: ProductDraft = {
   categoryIds: [],
   subCategoryIds: [],
   sizes: [],
-  shoeSizeSystem: "EU",
   sizeInventory: null,
   legacySizeInventoryQuantity: null,
   areaId: "",
@@ -134,8 +133,8 @@ describe("ProductFormFields store area while editing", () => {
 
     expect(screen.getByText("Available shoe sizes (EU)")).toBeInTheDocument();
     expect(
-      screen.getByRole("combobox", { name: "Shoe sizing system" }),
-    ).toHaveValue("EU");
+      screen.queryByRole("combobox", { name: "Shoe sizing system" }),
+    ).not.toBeInTheDocument();
     for (const size of ["35", "40", "48"])
       expect(screen.getByRole("checkbox", { name: size })).toBeInTheDocument();
     expect(

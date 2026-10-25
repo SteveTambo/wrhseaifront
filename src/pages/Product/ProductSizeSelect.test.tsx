@@ -4,16 +4,20 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ProductSizeSelect from "./ProductSizeSelect";
 
+const rememberCountry = (country: string) =>
+  localStorage.setItem(
+    "wrhse_country",
+    JSON.stringify({ country, at: Date.now() }),
+  );
+
 function Harness({
   sizes,
   isSneaker = false,
   isFashion = false,
-  shoeSizeSystem,
 }: {
   sizes: string[];
   isSneaker?: boolean;
   isFashion?: boolean;
-  shoeSizeSystem?: "EU" | "UK" | "US" | "CM";
 }) {
   const [size, setSize] = useState("");
   return (
@@ -24,7 +28,6 @@ function Harness({
         onChange={setSize}
         isSneaker={isSneaker}
         isFashion={isFashion}
-        shoeSizeSystem={shoeSizeSystem}
       />
       <output>{size || "none"}</output>
     </>
@@ -75,15 +78,30 @@ describe("ProductSizeSelect", () => {
     expect(screen.getByRole("status").textContent).toBe("US 7");
   });
 
-  it("starts with the shoe sizing system selected by the merchant", () => {
-    render(
-      <Harness sizes={["EU 40", "EU 42"]} isSneaker shoeSizeSystem="UK" />,
-    );
-    expect(screen.getByLabelText("Size system")).toHaveValue("UK");
-    expect(
-      Array.from(
-        (screen.getByLabelText("Shoe size") as HTMLSelectElement).options,
-      ).map((option) => option.text),
-    ).toEqual(["Choose a shoe size", "6.5", "8"]);
+  it.each([
+    ["us", "US", ["Choose a shoe size", "7", "8.5"]],
+    ["gb", "UK", ["Choose a shoe size", "6.5", "8"]],
+    ["ke", "EU", ["Choose a shoe size", "40", "42"]],
+  ])(
+    "starts a shopper in %s on their country's sizing system",
+    (country, system, options) => {
+      localStorage.clear();
+      rememberCountry(country);
+      render(<Harness sizes={["EU 40", "EU 42"]} isSneaker />);
+      expect(screen.getByLabelText("Size system")).toHaveValue(system);
+      expect(
+        Array.from(
+          (screen.getByLabelText("Shoe size") as HTMLSelectElement).options,
+        ).map((option) => option.text),
+      ).toEqual(options);
+    },
+  );
+
+  it("keeps a system the shopper picked over the detected country", async () => {
+    localStorage.clear();
+    rememberCountry("gb");
+    render(<Harness sizes={["EU 40", "EU 42"]} isSneaker />);
+    await userEvent.selectOptions(screen.getByLabelText("Size system"), "CM");
+    expect(screen.getByLabelText("Size system")).toHaveValue("CM");
   });
 });

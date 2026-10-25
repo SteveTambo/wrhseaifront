@@ -1,5 +1,3 @@
-import { SHOE_SIZE_SYSTEMS, type ShoeSizeSystem } from "../../lib/shoeSizes";
-
 /** @param {string | Date | null | undefined} value */
 export function dateInputValue(value: string | Date | null | undefined) {
   return value ? new Date(value).toISOString().slice(0, 10) : "";
@@ -23,7 +21,6 @@ export interface ProductListing {
   categories?: Array<Record<string, unknown>> | null;
   subCategories?: Array<Record<string, unknown>> | null;
   sizes?: string[] | null;
-  shoeSizeSystem?: ShoeSizeSystem | null;
   sizeInventory?: Record<string, number> | null;
 }
 
@@ -51,9 +48,6 @@ export function productDraftFromListing(product: ProductListing) {
       (subcategory: Record<string, unknown>) => String(subcategory.id),
     ),
     sizes: Array.isArray(product.sizes) ? product.sizes : [],
-    shoeSizeSystem:
-      SHOE_SIZE_SYSTEMS.find((system) => system === product.shoeSizeSystem) ??
-      "EU",
     sizeInventory:
       product.sizeInventory && typeof product.sizeInventory === "object"
         ? product.sizeInventory

@@ -38,7 +38,6 @@ function SneakerSizesField({
       sizes={form.sizes}
       setField={setField}
       kind="sneakers"
-      shoeSizeSystem={form.shoeSizeSystem}
       sizeInventory={form.sizeInventory}
       legacyInventoryQuantity={form.legacySizeInventoryQuantity}
     />

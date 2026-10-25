@@ -1257,7 +1257,6 @@
       "chooseTheSizesAvailableFor": "Escolha os tamanhos disponíveis para este produto.",
       "availableShoeSizes": "Tamanhos de calçado disponíveis ({{system}})",
       "chooseAvailableShoeSizes": "Escolha cada tamanho {{system}} disponível e informe quantos pares há em cada tamanho.",
-      "shoeSizeSystem": "Sistema de numeração de calçados",
       "quantityForShoeSize": "Pares no tamanho {{size}}",
       "totalShoeStock": "Total de pares em estoque",
       "allocateLegacyStock": "Esta listagem tem {{quantity}} pares em estoque compartilhado. Distribua todos os pares entre os tamanhos para ativar o estoque por tamanho.",

@@ -118,6 +118,7 @@ export const recoverEvmPayment = async (
         ...saved,
       };
       clearEvmAttempt();
+      setQuote(null);
       setCompletedOrder(receipt);
       dispatch(resetCart());
       setStage(null);

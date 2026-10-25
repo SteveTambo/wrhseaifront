@@ -1,4 +1,4 @@
-import type { MutableRefObject } from "react";
+import { useRef, type MutableRefObject } from "react";
 import i18n from "../i18n";
 import type { Dispatch, UnknownAction } from "redux";
 import { http } from "../api/httpClient";
@@ -17,7 +17,7 @@ import {
 } from "../lib/evmPending";
 import { sendEvmTransfers, waitUntilWalletIdle } from "../lib/evmWallet";
 import { isUnstartedCheckoutRejection } from "../lib/checkoutCreation";
-import { readCinemaCheckoutAttempt } from "../lib/cinemaCheckoutAttempt";
+import { readCinemaCheckoutAttemptFor } from "../lib/cinemaCheckoutAttempt";
 import { isAbandonableEvmAttempt } from "./evmPaymentRecovery";
 import { messageFor, type Product } from "./evmPaymentModel";
 
@@ -235,9 +235,19 @@ async function settleEvmTransfers(
   );
 }
 
+/** A background recovery check holds `busy` briefly; wait for it to finish. */
+async function waitForIdle(busy: MutableRefObject<boolean>, limitMs = 20000) {
+  for (let waited = 0; busy.current && waited < limitMs; waited += 250) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return !busy.current;
+}
+
 export default function useEvmPaymentAction(options: Options) {
+  // True while this action itself owns the payment (a second click is ignored).
+  const paying = useRef(false);
   return async (input: PayInput) => {
-    if (options.busy.current) return;
+    if (paying.current) return;
     if (input.validationError) {
       options.setError(input.validationError);
       return;
@@ -249,7 +259,11 @@ export default function useEvmPaymentAction(options: Options) {
       return;
     }
     try {
-      if (readCinemaCheckoutAttempt()) {
+      if (
+        readCinemaCheckoutAttemptFor(
+          input.products.some((product) => product.admissionKind === "CINEMA"),
+        )
+      ) {
         options.setError(
           i18n.t("ui.useEvmPaymentAction.resolveThePreviousSolanaCinema"),
         );
@@ -265,8 +279,17 @@ export default function useEvmPaymentAction(options: Options) {
       );
       return;
     }
-    options.busy.current = true;
+    paying.current = true;
     options.setLoading(true);
+    if (options.busy.current && !(await waitForIdle(options.busy))) {
+      paying.current = false;
+      options.setLoading(false);
+      options.setError(
+        i18n.t("ui.useEvmPaymentAction.stillCheckingPreviousPayment"),
+      );
+      return;
+    }
+    options.busy.current = true;
     options.setError(null);
     try {
       const prepared = await prepareEvmAttempt(input, options);
@@ -281,6 +304,7 @@ export default function useEvmPaymentAction(options: Options) {
       options.setError(messageFor(error));
     } finally {
       options.busy.current = false;
+      paying.current = false;
       options.setLoading(false);
       options.setStage(null);
     }

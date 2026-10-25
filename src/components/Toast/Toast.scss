@@ -18,8 +18,8 @@
   }
 
   @media (max-width: 768px) {
-    right: calc(12px + env(safe-area-inset-right, 0px));
-    left: calc(12px + env(safe-area-inset-left, 0px));
+    right: calc(12px + var(--sar));
+    left: calc(12px + var(--sal));
     width: auto;
   }
 }

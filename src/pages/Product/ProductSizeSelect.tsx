@@ -14,6 +14,7 @@ type ProductSizeSelectProps = {
   onChange: (size: string) => void;
   isSneaker?: boolean;
   isFashion?: boolean;
+  shoeSizeSystem?: ShoeSizeSystem;
 };
 
 // Fashion listings: the shopper picks one of the merchant's sizes before the
@@ -24,6 +25,7 @@ export default function ProductSizeSelect({
   onChange,
   isSneaker = false,
   isFashion = false,
+  shoeSizeSystem = "EU",
 }: ProductSizeSelectProps) {
   const { t } = useTranslation();
   const availableSizes =
@@ -39,6 +41,7 @@ export default function ProductSizeSelect({
         sizes={availableSizes}
         value={value}
         onChange={onChange}
+        initialSystem={shoeSizeSystem}
       />
     );
   }
@@ -65,9 +68,12 @@ function ShoeSizeSelect({
   sizes,
   value,
   onChange,
-}: Required<Pick<ProductSizeSelectProps, "sizes" | "value" | "onChange">>) {
+  initialSystem,
+}: Required<Pick<ProductSizeSelectProps, "sizes" | "value" | "onChange">> & {
+  initialSystem: ShoeSizeSystem;
+}) {
   const { t } = useTranslation();
-  const [system, setSystem] = useState<ShoeSizeSystem>("EU");
+  const [system, setSystem] = useState<ShoeSizeSystem>(initialSystem);
   const available = availableShoeSizes(sizes, system);
   const selectedNumber =
     system === "CM"

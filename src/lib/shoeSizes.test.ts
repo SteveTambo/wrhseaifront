@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalShoeSize, isCartSize } from "./shoeSizes";
+import { canonicalShoeSize, displayShoeSize, isCartSize } from "./shoeSizes";
 
 describe("isCartSize", () => {
   it("accepts apparel sizes and shoe sizes in every display system", () => {
@@ -14,5 +14,12 @@ describe("isCartSize", () => {
 
   it("agrees with the canonical EU mapping", () => {
     expect(canonicalShoeSize("UK 8")).toBe("EU 42");
+  });
+
+  it("displays canonical inventory sizes in the selected merchant system", () => {
+    expect(displayShoeSize("EU 40", "UK")).toBe("6.5");
+    expect(displayShoeSize("EU 40", "US")).toBe("7");
+    expect(displayShoeSize("EU 40", "CM")).toBe("25");
+    expect(displayShoeSize("EU 40", "EU")).toBe("40");
   });
 });

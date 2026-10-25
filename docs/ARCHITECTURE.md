@@ -224,3 +224,10 @@ headers; keep its CSP and transport policy aligned with `public/_headers`.
 the per-store manifest and Cloudinary icons.
 Playwright serves the built client to Chromium rather than transforming lazy
 routes on demand; this avoids cold Vite startup races in browser checks.
+
+Cart quantities are capped in `redux/cartStock.ts`, called from `cartReducer`,
+the persisted-state transform and the wallet cart handoff, so no add path can
+exceed a line's recorded size stock or a product's total stock. The API still
+enforces stock at checkout (`CHECKOUT_INSUFFICIENT_STOCK`); the cap is a guard,
+not the authority. Any new add-to-cart path must pass `sizeStock` and
+`productStock`.

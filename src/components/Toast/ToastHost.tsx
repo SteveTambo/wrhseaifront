@@ -13,11 +13,11 @@ function ToastHost() {
         boxSizing: "border-box",
         position: "fixed",
         right: {
-          xs: "calc(12px + env(safe-area-inset-right, 0px))",
+          xs: "calc(12px + var(--sar))",
           sm: 20,
         },
         left: {
-          xs: "calc(12px + env(safe-area-inset-left, 0px))",
+          xs: "calc(12px + var(--sal))",
           sm: "auto",
         },
         top: "calc(var(--sat) + 16px)",

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import i18n from "../../i18n";
 import { createSolanaConnection } from "../../lib/solanaConnection";
+import { asPaymentError } from "../../lib/paymentTypes";
 import { makePaymentsRequest } from "../../makePaymentsRequest";
 import {
   connectPaymentWallet,
@@ -141,6 +142,7 @@ async function performWalletPayment(
   let signatureToVerify: string | null = null;
   let attemptedIntentId: string | null = null;
   let registrationRefused = false;
+  let buildRefused = false;
   try {
     const solanaConnection = await createSolanaConnection();
     const ensured = await dependencies.ensurePaymentIntent({
@@ -157,10 +159,16 @@ async function performWalletPayment(
 
     let built = attempt.builtTransactionRef.current;
     if (built?.intentId !== intentId) {
-      const response = await makePaymentsRequest.post(
-        "/webthree/build-payment-transaction",
-        { intentId, walletAddress, paymentMethod, feeMode: "buyer" },
-      );
+      let response;
+      try {
+        response = await makePaymentsRequest.post(
+          "/webthree/build-payment-transaction",
+          { intentId, walletAddress, paymentMethod, feeMode: "buyer" },
+        );
+      } catch (buildError) {
+        buildRefused = asPaymentError(buildError).response?.status === 400;
+        throw buildError;
+      }
       built = { intentId, ...response.data };
       attempt.builtTransactionRef.current = built;
     }
@@ -241,6 +249,7 @@ async function performWalletPayment(
         signatureToVerify,
         attemptedIntentId,
         registrationRefused,
+        buildRefused,
         paymentMethod,
       },
       dependencies,

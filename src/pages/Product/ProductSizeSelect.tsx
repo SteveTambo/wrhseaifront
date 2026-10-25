@@ -6,6 +6,8 @@ import {
   type ShoeSizeSystem,
 } from "../../lib/shoeSizes";
 
+export const APPAREL_SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL"] as const;
+
 type ProductSizeSelectProps = {
   sizes: readonly string[];
   value: string;
@@ -28,7 +30,7 @@ export default function ProductSizeSelect({
     sizes.length > 0
       ? sizes
       : isFashion && !isSneaker
-        ? ["S", "M", "L", "XL", "XXL"]
+        ? APPAREL_SIZE_OPTIONS
         : sizes;
   if (availableSizes.length === 0) return null;
   if (isSneaker) {

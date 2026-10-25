@@ -119,4 +119,34 @@ describe("buildProductFields edit mode", () => {
       sizeInventory: { "EU 40": 2, "EU 41": 1 },
     });
   });
+
+  it("sends Fashion stock per selected size and derives the total", () => {
+    const fields = buildProductFields({
+      isEditMode: false,
+      isCinemaListing: false,
+      isFashionListing: true,
+      form: {
+        ...emptyProductForm,
+        title: "Tee",
+        price: "15",
+        quantity: 8,
+        sizes: ["S", "M"],
+        sizeInventory: { S: 3, M: 5 },
+      },
+      loadedQuantity: null,
+      loadedAreaId: 3,
+      storeAreas: [{ id: 3 }],
+      images: [],
+      isEventListing: false,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
+
+    expect(fields).toMatchObject({
+      sizes: ["S", "M"],
+      sizeInventory: { S: 3, M: 5 },
+      quantity: 8,
+    });
+    expect(fields.sizeInventory).not.toBeNull();
+  });
 });

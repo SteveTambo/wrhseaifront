@@ -80,6 +80,7 @@ export default function useProductSubmit(options: ProductSubmitOptions) {
       findMissingFields,
       fail,
       isCinemaListing,
+      isFashionListing,
       isSneakerListing,
       cinemaForm,
       form,

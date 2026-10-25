@@ -35,10 +35,14 @@ export default function ProductSizesField({
       ? [...sizes.filter((entry) => entry !== canonicalSize), canonicalSize]
       : sizes.filter((entry) => entry !== canonicalSize);
     setField("sizes")({ target: { value: next } });
-    if (kind === "sneakers") {
-      const inventory = { ...(sizeInventory ?? {}) };
-      if (checked) inventory[canonicalSize] = 0;
-      else delete inventory[canonicalSize];
+    if (kind === "sneakers" || kind === "fashion") {
+      const inventory = Object.fromEntries(
+        next.map((size) => [
+          size,
+          sizeInventory?.[size] ??
+            (kind === "fashion" && sizes.includes(size) ? 100 : 0),
+        ]),
+      );
       setField("sizeInventory")({ target: { value: inventory } });
       setField("quantity")({
         target: {
@@ -51,7 +55,14 @@ export default function ProductSizesField({
     }
   };
   const updateSizeQuantity = (size: string, quantity: number) => {
-    const inventory = { ...(sizeInventory ?? {}), [size]: quantity };
+    const inventory = Object.fromEntries(
+      sizes.map((selectedSize) => [
+        selectedSize,
+        selectedSize === size
+          ? quantity
+          : (sizeInventory?.[selectedSize] ?? (kind === "fashion" ? 100 : 0)),
+      ]),
+    );
     setField("sizeInventory")({ target: { value: inventory } });
     setField("quantity")({
       target: {
@@ -78,9 +89,9 @@ export default function ProductSizesField({
                 value={canonical}
                 checked={selected.has(canonical)}
                 disabled={
-                  kind === "sneakers" &&
                   selected.has(canonical) &&
-                  (sizeInventory?.[canonical] ?? 0) > 0
+                  (sizeInventory?.[canonical] ??
+                    (kind === "fashion" ? 100 : 0)) > 0
                 }
                 onChange={(event) =>
                   toggleSize(canonical, event.target.checked)
@@ -88,10 +99,12 @@ export default function ProductSizesField({
               />
               <span>{display}</span>
             </label>
-            {kind === "sneakers" && selected.has(canonical) && (
+            {selected.has(canonical) && (
               <input
                 aria-label={t(
-                  "merchant.productSizesField.quantityForShoeSize",
+                  kind === "sneakers"
+                    ? "merchant.productSizesField.quantityForShoeSize"
+                    : "merchant.productSizesField.quantityForSize",
                   {
                     size: display,
                   },
@@ -99,7 +112,9 @@ export default function ProductSizesField({
                 type="number"
                 min={0}
                 step={1}
-                value={sizeInventory?.[canonical] ?? 0}
+                value={
+                  sizeInventory?.[canonical] ?? (kind === "fashion" ? 100 : 0)
+                }
                 onChange={(event) =>
                   updateSizeQuantity(canonical, Number(event.target.value) || 0)
                 }

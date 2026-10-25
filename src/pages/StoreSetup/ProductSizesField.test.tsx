@@ -41,6 +41,35 @@ function Harness({
   );
 }
 
+function FashionHarness() {
+  const [sizes, setSizes] = useState<string[]>([]);
+  const [sizeInventory, setSizeInventory] = useState<Record<
+    string,
+    number
+  > | null>(null);
+  const [quantity, setQuantity] = useState(0);
+  const setField: SetProductField = (field) => (event) => {
+    if (field === "sizes") setSizes(event.target.value as string[]);
+    if (field === "sizeInventory")
+      setSizeInventory(event.target.value as Record<string, number>);
+    if (field === "quantity") setQuantity(event.target.value as number);
+  };
+
+  return (
+    <>
+      <ProductSizesField
+        sizes={sizes}
+        setField={setField}
+        sizeInventory={sizeInventory}
+      />
+      <output aria-label="Total stock">{quantity}</output>
+      <output aria-label="Fashion size inventory">
+        {JSON.stringify(sizeInventory)}
+      </output>
+    </>
+  );
+}
+
 describe("ProductSizesField sneaker inventory", () => {
   it("tracks a separate pair count for each selected shoe size", async () => {
     render(<Harness />);
@@ -86,5 +115,41 @@ describe("ProductSizesField sneaker inventory", () => {
     expect(screen.getByLabelText("Size inventory")).toHaveTextContent(
       '{"EU 40":2}',
     );
+  });
+});
+
+describe("ProductSizesField fashion inventory", () => {
+  it("tracks the quantity for each selected apparel size", async () => {
+    render(<FashionHarness />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "M" }));
+    await userEvent.clear(
+      screen.getByRole("spinbutton", { name: "Quantity in size M" }),
+    );
+    await userEvent.type(
+      screen.getByRole("spinbutton", { name: "Quantity in size M" }),
+      "6",
+    );
+
+    expect(screen.getByLabelText("Total stock")).toHaveTextContent("6");
+    expect(screen.getByLabelText("Fashion size inventory")).toHaveTextContent(
+      '{"M":6}',
+    );
+  });
+
+  it("uses the migrated per-size quantity when an existing size map is absent", () => {
+    render(
+      <ProductSizesField
+        sizes={["S", "M"]}
+        setField={() => () => {}}
+        kind="fashion"
+      />,
+    );
+
+    expect(
+      screen.getByRole("spinbutton", { name: "Quantity in size S" }),
+    ).toHaveValue(100);
+    expect(
+      screen.getByRole("spinbutton", { name: "Quantity in size M" }),
+    ).toHaveValue(100);
   });
 });

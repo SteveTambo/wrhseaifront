@@ -1254,14 +1254,16 @@
     },
     "productSizesField": {
       "availableSizes": "Available sizes",
-      "chooseTheSizesAvailableFor": "Choose the sizes available for this product.",
+      "chooseTheSizesAvailableFor": "Choose each available size and enter its quantity.",
       "availableShoeSizes": "Available shoe sizes ({{system}})",
       "chooseAvailableShoeSizes": "Choose each available {{system}} shoe size and enter how many pairs you have in that size.",
       "quantityForShoeSize": "Pairs in shoe size {{size}}",
+      "quantityForSize": "Quantity in size {{size}}",
       "totalShoeStock": "Total pairs in stock",
+      "totalFashionStock": "Total units in stock",
       "allocateLegacyStock": "This listing has {{quantity}} pairs in shared stock. Allocate all pairs across sizes to enable size-level stock.",
-      "enterStockForEverySize": "Enter stock quantities for each selected shoe size.",
-      "stockTotalMustMatch": "Size quantities must add up to {{quantity}} pairs before saving."
+      "enterStockForEverySize": "Enter stock quantities for each selected size.",
+      "stockTotalMustMatch": "Size quantities must add up to {{quantity}} before saving."
     },
     "productsList": {},
     "productsListContent": {

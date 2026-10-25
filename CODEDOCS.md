@@ -2,7 +2,7 @@
 
 Every architecture, operations, spec, security and repository document for the WRHSE stack, in one file: the storefront (wrhseclient), the API (wrhseapi), the admin panel (wrhseadmin), the IVANA payments server (ivanaservertenant) and the IVANA checkout SDK.
 
-Compiled 2026-10-22 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
+Compiled 2026-10-25 by `npm run codedocs` from the repositories' own documents, which remain the source of truth: edit those, then run it again. Relative links inside a section point into that section's repository.
 
 ## Contents
 
@@ -529,7 +529,11 @@ the API itself (Streamable HTTP), with image uploads at
   rebound, after 90 idle days, or when revoked. A merchant holds at most 10
   working keys.
 - **Permissions are scopes, chosen per key.** `catalog:read` (store and catalog
-  data, no buyer information), `catalog:draft` (private drafts; `catalog:write`
+  data and approved public marketplace storefronts, no private marketplace
+  search or buyer information; includes `create_checkout_link` for a
+  shareable cart built from the agent's own products or one approved public
+  store), `catalog:draft`
+  (private drafts; `catalog:write`
   also satisfies it), `catalog:direct_publish`, `orders:manage` (archive and
   restore, audited), `catalog:write`, `catalog:publish` (Pro-only),
   `catalog:manage` (categories), `store:write` (profile),
@@ -546,6 +550,12 @@ the API itself (Streamable HTTP), with image uploads at
   account over must not outlive the recovery.
 - **Listings stay private until published.** New products and events are drafts;
   publishing is its own scope; screenings are not created by agents.
+- **Checkout links use the existing client handoff.** `create_checkout_link`
+  serializes catalog-backed cart display data into the storefront's `cart`
+  parameter, accepts the agent's own products or products from one approved
+  public store, checks the cart and checkout constraints before returning the
+  URL, and does not reserve stock or create an order. The order API remains
+  authoritative for prices and inventory when the buyer checks out.
 
 #### Background work in the API
 
@@ -1382,11 +1392,16 @@ The `create_product` tool is the Pro direct-publish path. The separate
 by including Pro scopes; the subscription is checked during every MCP
 authentication.
 
-- `catalog:read` (Free): `list_areas`, `list_categories`, `list_products`,
+- `catalog:read` (Free and Pro): `list_areas`, `list_categories`, `list_products`,
   `get_store_profile`, and the public storefront tools (`list_public_stores`,
-  `get_public_storefront`, `list_public_products`). Marketplace browsing is
-  limited to approved public storefronts and their public listings. Store and
-  catalog data only: no buyer information.
+  `get_public_storefront`, `list_public_products`). Public store search can
+  filter by name/description, city, area, and buyer country. `create_checkout_link`
+  builds a shareable cart from active products in one approved public store or
+  your own store. The tool checks availability and applies the storefront's
+  single-store, Food, screening, size, and stock rules. It does not reserve
+  inventory or create an order; checkout validates and reprices the cart again.
+  Marketplace browsing is limited to approved public storefronts and their
+  public listings. Store and catalog data only: no buyer information.
 - `catalog:draft` (Free): `create_product_draft`, `update_product_draft`, and
   product image uploads.
 - `catalog:publish` (Pro): `publish_product_draft`.
@@ -1413,6 +1428,29 @@ agent draft tools yet. Product details use the same WRHSE validation and
 merchant tenant ownership checks as the catalog API. Draft creation accepts an
 optional `idempotencyKey` so an agent retry can return the created draft
 without duplicating it.
+
+##### Sneaker stock by EU size
+
+Sneaker stock is kept per canonical EU size, never per local system; the
+storefront converts for the shopper. `list_products` returns `sizes` and
+`sizeInventory` (for example `{"EU 40": 3, "EU 41": 0}`) for every product; a
+null `sizeInventory` means stock is not tracked per size. Agents set it with
+`sizeInventory` on `create_product_draft`, `create_product`,
+`update_product_draft` and `update_product`:
+
+- Keys must be `EU 35` to `EU 48`; values are whole numbers, and `0` keeps a
+  size listed but sold out. An update replaces the whole map.
+- `sizes` and the total `quantity` are derived (the sizes sorted, the sum of
+  the counts). If an agent also sends them they must agree, the same rules as
+  the merchant form (`sneakerStockError` in `lib/productUpdate.ts`).
+- Once a product tracks stock per size, a bare `quantity` change is refused with
+  a pointer to `sizeInventory`.
+- Per-size stock is only accepted for Sneakers listings. Draft creation now runs
+  the same `listingRuleError` as the merchant API, so sizes on a non-Fashion or
+  non-Sneakers draft are rejected there too.
+- A published edit that sets `sizeInventory` is guarded against a sale made in
+  between, even when the total is unchanged, and fails with `STOCK_CHANGED`;
+  read the product again and retry.
 
 Pro `catalog:write` agents can archive and restore products. Use `list_products`
 with `status: "archived"` to find archived
@@ -2396,7 +2434,7 @@ This contract spans the payment server, its buyer clients, and the WRHSE API. Do
 - A new intent stores the exact request fingerprint and financial terms: destination wallets, token mints, exchange rates, and supplier payout rate. A repeated idempotency key with different request parameters returns 400.
 - A v2 intent can issue one payment transaction. Buyers may refresh the blockhash on the buyer-paid transaction without changing its signed memo or payment instructions.
 - Checkout expiry stops new builds and attempt registration. A signature registered while the checkout is open may still settle after expiry only if the transaction carries that exact blockhash and landed no later than its recorded `lastValidBlockHeight`. A successful transfer outside that registered window is not automatically credited; the intent becomes `late_review`, is exposed in WRHSE Payment Resolution, and is logged for manual fulfillment/refund review. This prevents delayed HTTP callbacks from losing a timely chain payment without treating a newly constructed transaction as an old checkout.
-- Completion and the tenant's durable settlement event commit in one database transaction. Ivana can push each event to WRHSE with timestamped HMAC-SHA256; failed deliveries retry from the outbox. The cursor feed and acknowledgements remain the recovery path. Only WRHSE's events (merchant references starting `wrhse:` or `store-publication:`) are pushed; everything else, including Cradle's, uses the feed. Configure `WRHSE_SETTLEMENT_WEBHOOK_URL` and the same 32-byte-or-longer `SETTLEMENT_WEBHOOK_SECRET` on both services.
+- Completion and the tenant's durable settlement event commit in one database transaction. Ivana can push each event to WRHSE with timestamped HMAC-SHA256; failed deliveries retry from the outbox. The cursor feed and acknowledgements remain the recovery path. Only WRHSE's events (merchant references starting `wrhse:`, `store-publication:`, or `wrhse-agent-pro:`) are pushed; everything else, including Cradle's, uses the feed. Configure `WRHSE_SETTLEMENT_WEBHOOK_URL` and the same 32-byte-or-longer `SETTLEMENT_WEBHOOK_SECRET` on both services.
 - WRHSE's consumer reuses the existing trusted checkout snapshot and order fulfillment path. Publication payments are flagged when unclaimed; they do not publish a store automatically because merchant submission and review are still required.
 - Cradle's consumer credits Buy Tokens and completes matching deposits. Existing intent-status reconciliation remains a fallback. Historic deposit rows without a merchant reference are not trusted through the event path.
 - `/api/v2/webthree` aliases the existing routes and returns `X-Ivana-Contract-Version: 2`; the original `/api/webthree` paths remain for deployed clients.
@@ -3459,6 +3497,16 @@ Requires Node 20–24.
 npm install
 ```
 
+The server builds to `dist/` during deployment, not at runtime. Configure
+Render's Build Command as `npm ci && npm run build` and its Start Command as
+`npm start`. The build gives TypeScript a 384 MB heap; `npm start` only launches
+the compiled app, so the web service can bind its port without compiling under
+the runtime memory limit. Run `npm run build` separately before `npm start`
+when starting locally. TypeScript emits the app to `dist/` while preserving
+the existing ESM `.js` import specifiers. The independent EVM package builds to
+`evm/dist/`, so its standalone output does not overlap the embedded runtime
+emitted to `dist/evm/`. `npm run dev` watches the TypeScript entrypoint.
+
 ```bash
 cp .env.example .env
 ```
@@ -3576,8 +3624,8 @@ Render background worker, brings that to near-real-time.
 #### Layout
 
 ```
-app.js            validates env, then loads server.js
-server.js         Express app: middleware order, CORS, route mounts, timers
+app.ts            validates env, then loads server.ts
+server.ts         Express app: middleware order, CORS, route mounts, timers
 routes/           one file per mount, wiring middleware to controllers
 controllers/      request handling
 lib/webthree/     the payment core: intents, AML, build, submit, verify, payouts

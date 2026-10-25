@@ -713,8 +713,12 @@
   padding: 10px;
   border: 1px solid var(--color-border-subtle);
   border-radius: 9px;
-  background: color-mix(in srgb, var(--color-paper) 92%, #dce8f7);
-  box-shadow: 0 4px 14px rgb(25 40 65 / 7%);
+  background: color-mix(
+    in srgb,
+    var(--color-paper) 96%,
+    var(--color-brand-blue)
+  );
+  box-shadow: 0 4px 14px var(--color-nav-shadow-soft);
   color: var(--color-ink);
   font-size: 9px;
 }

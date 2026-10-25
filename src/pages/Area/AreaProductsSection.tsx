@@ -35,12 +35,17 @@ interface AreaProductsSectionProps {
   products: ProductWithTenant[] | undefined;
   productsUpdating: boolean;
   storeNameByTenant: Record<string, string>;
+  showApparelSizePicker: boolean;
 }
 
 const AreaProductCards = ({
   products,
   storeNameByTenant,
-}: Pick<AreaProductsSectionProps, "products" | "storeNameByTenant">) =>
+  showApparelSizePicker,
+}: Pick<
+  AreaProductsSectionProps,
+  "products" | "storeNameByTenant" | "showApparelSizePicker"
+>) =>
   products?.map((item, index) => (
     <Card
       item={item}
@@ -51,6 +56,7 @@ const AreaProductCards = ({
       key={item.id}
       priority={index < 2}
       quickAdd
+      showApparelSizePicker={showApparelSizePicker}
     />
   ));
 
@@ -71,6 +77,7 @@ export default function AreaProductsSection({
   products,
   productsUpdating,
   storeNameByTenant,
+  showApparelSizePicker,
 }: AreaProductsSectionProps) {
   const { t } = useTranslation();
   return (
@@ -115,6 +122,7 @@ export default function AreaProductsSection({
                 <AreaProductCards
                   products={products}
                   storeNameByTenant={storeNameByTenant}
+                  showApparelSizePicker={showApparelSizePicker}
                 />
               </div>
               {!productsUpdating &&

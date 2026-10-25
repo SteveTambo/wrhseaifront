@@ -60,7 +60,10 @@ type CardTestProduct = Product & {
   isNew?: boolean;
 };
 
-const renderCard = (item: Partial<CardTestProduct> = {}) =>
+const renderCard = (
+  item: Partial<CardTestProduct> = {},
+  showApparelSizePicker = false,
+) =>
   render(
     <Card
       item={{
@@ -72,6 +75,7 @@ const renderCard = (item: Partial<CardTestProduct> = {}) =>
         ...item,
       }}
       quickAdd
+      showApparelSizePicker={showApparelSizePicker}
     />,
     { wrapper: Wrapper },
   );
@@ -178,6 +182,30 @@ describe("Card add to cart", () => {
     expect(
       screen.getByRole("button", { name: /Choose options/ }),
     ).toBeInTheDocument();
+  });
+
+  it("shows standard Fashion sizes and adds the selected 2XL size", async () => {
+    api.fetchProduct.mockResolvedValue(fullProduct);
+    renderCard({ tenantSlug: "shop" }, true);
+
+    const sizeSelect = screen.getByRole("combobox", { name: "Size" });
+    expect(
+      Array.from((sizeSelect as HTMLSelectElement).options).map(
+        (option) => option.text,
+      ),
+    ).toEqual(["Choose a size", "S", "M", "L", "XL", "2XL"]);
+
+    const add = screen.getByRole("button", { name: /Add to cart/ });
+    expect(add).toBeDisabled();
+    await userEvent.selectOptions(sizeSelect, "XXL");
+    await userEvent.click(add);
+
+    await waitFor(() =>
+      expect(testStore.getState().cart.products).toMatchObject([
+        { id: 1, tenantSlug: "shop", quantity: 1, size: "XXL" },
+      ]),
+    );
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
   });
 
   it("hides the button for sold-out products and tickets", () => {

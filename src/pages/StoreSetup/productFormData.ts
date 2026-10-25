@@ -25,11 +25,22 @@ export interface ProductListing {
 }
 
 export function productDraftFromListing(product: ProductListing) {
+  const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+  const sizeInventory =
+    product.sizeInventory && typeof product.sizeInventory === "object"
+      ? product.sizeInventory
+      : sizes.length &&
+          sizes.every((size) => ["S", "M", "L", "XL", "XXL"].includes(size))
+        ? Object.fromEntries(sizes.map((size) => [size, 100]))
+        : null;
   return {
     title: product.title || "",
     description: product.description || "",
     price: product.price ?? "",
-    quantity: product.quantity ?? "",
+    quantity:
+      product.sizeInventory == null && sizeInventory
+        ? Object.values(sizeInventory).reduce((sum, count) => sum + count, 0)
+        : (product.quantity ?? ""),
     acceptedPaymentMethods: product.acceptedPaymentMethods?.length
       ? product.acceptedPaymentMethods
       : ["USDC"],
@@ -47,11 +58,8 @@ export function productDraftFromListing(product: ProductListing) {
     subCategoryIds: (product.subCategories || []).map(
       (subcategory: Record<string, unknown>) => String(subcategory.id),
     ),
-    sizes: Array.isArray(product.sizes) ? product.sizes : [],
-    sizeInventory:
-      product.sizeInventory && typeof product.sizeInventory === "object"
-        ? product.sizeInventory
-        : null,
+    sizes,
+    sizeInventory,
     legacySizeInventoryQuantity:
       Array.isArray(product.sizes) &&
       product.sizes.some((size) => size.startsWith("EU ")) &&

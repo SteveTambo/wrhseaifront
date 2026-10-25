@@ -109,6 +109,7 @@ export type OrderCreateInput = OrderBase &
         items: {
           productId: Identifier;
           title?: string;
+          size?: string;
           quantity: NumericInput;
           unitPriceUsdc?: NumericInput;
         }[];

@@ -77,8 +77,16 @@ describe("orders", () => {
     const input = {
       checkoutToken: "checkout-1",
       externalOrderId: "order-1",
-      productIds: [],
-      items: [],
+      productIds: ["shirt-1"],
+      items: [
+        {
+          productId: "shirt-1",
+          title: "WRHSE Hoodie",
+          size: "XXL",
+          quantity: 1,
+          unitPriceUsdc: 24,
+        },
+      ],
     };
     mocks.post.mockResolvedValue({
       data: { data: { id: 5, totalAmount: "12.50" } },

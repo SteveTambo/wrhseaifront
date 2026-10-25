@@ -100,6 +100,16 @@ describe("Card quick-add sizes", () => {
     quantity: 1,
   };
 
+  it("marks cards with a size picker so their rows align", () => {
+    const { container, unmount } = renderCard({ sizes: ["S", "M"] }, true);
+    expect(container.querySelector(".card")).toHaveClass("card--sized");
+    unmount();
+    const plain = renderCard({}, false);
+    expect(plain.container.querySelector(".card")).not.toHaveClass(
+      "card--sized",
+    );
+  });
+
   it("offers only sizes that still have stock", () => {
     renderCard(sneaker, true);
     const options = screen

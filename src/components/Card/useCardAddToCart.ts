@@ -44,7 +44,14 @@ export function canQuickAdd(item: QuickAddItem) {
  * cart (another store or area, or a screening) is explained here instead, so a
  * tap on Add to cart never navigates unexpectedly.
  */
-export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
+export function useCardAddToCart(
+  item: QuickAddItem,
+  shareToken?: string,
+  {
+    selectedSize,
+    sizePickerEnabled = false,
+  }: { selectedSize?: string; sizePickerEnabled?: boolean } = {},
+) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -56,13 +63,14 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
   );
 
   const productPath = `/product/${item.id}${shareToken ? `?store=${shareToken}` : ""}`;
-  const needsChoice = Boolean(item.sizes?.length);
+  const needsChoice = Boolean(item.sizes?.length) && !sizePickerEnabled;
 
   const addFromCard = async () => {
     if (needsChoice) {
       navigate(productPath);
       return;
     }
+    if (sizePickerEnabled && !selectedSize) return;
     setBusy(true);
     try {
       const productParams =
@@ -84,7 +92,8 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
       ]);
       const maxQty = data.quantity && data.quantity > 0 ? data.quantity : 0;
       if (
-        data.sizes?.length ||
+        (data.sizes?.length &&
+          (!selectedSize || !data.sizes.includes(selectedSize))) ||
         isValidSeating(data.cinemaScreening?.seating) ||
         !maxQty
       ) {
@@ -97,6 +106,7 @@ export function useCardAddToCart(item: QuickAddItem, shareToken?: string) {
         productAreaSlugs: resolveProductAreaSlugs(data, areas),
         foodAreaId,
         quantity: 1,
+        size: selectedSize,
       });
       // Read the cart now, not when the button rendered: it may have changed
       // while the product was loading.

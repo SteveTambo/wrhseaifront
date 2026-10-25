@@ -1423,11 +1423,35 @@ changed: `catalog:draft` for draft product images, `catalog:write` for live
 product images, and `store:write` for store logos and banners.
 
 New product and event entries are private drafts. Publishing requires an
-explicitly opted-in key. Cinema screening listings are not supported by the
-agent draft tools yet. Product details use the same WRHSE validation and
+explicitly opted-in key. Product details use the same WRHSE validation and
 merchant tenant ownership checks as the catalog API. Draft creation accepts an
 optional `idempotencyKey` so an agent retry can return the created draft
 without duplicating it.
+
+##### What an agent can add and edit in each area
+
+No scope is area-specific: the same permissions cover every area, and the area
+rules are the merchant API's own. A product lands in an area through a category
+of the store, or directly with `areaId` (needed when the store sells in more
+than one area and the product has no category). Adding needs `catalog:draft`
+(Free; the entry is a private draft), then `catalog:publish` to publish, or
+`catalog:direct_publish` for `create_product`. Editing a live listing needs
+`catalog:write`. Creating a category in an area needs `catalog:manage`.
+
+| Area                                                                             | Adding                                                                                                                      | Editing a live listing                                                      |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Fashion                                                                          | `sizes` from `S` to `XXL`, one shared stock                                                                                 | `sizes`, price, stock, images, description, payment methods                 |
+| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                             | `sizeInventory`, price, images, description, payment methods                |
+| Events                                                                           | `eventStage` and `eventDate` are required                                                                                   | Title, date and stage are locked after publication                          |
+| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area | Price, description, images and categories; capacity and schedule are locked |
+| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                 | Price, stock, images, description, payment methods                          |
+| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                       | `supplierWallet` can change but never be cleared                            |
+
+A Cinema listing sets its own `admissionKind` and has no stock, so it cannot
+take a ticket stage, mix categories from another area, or change capacity
+later (`CINEMA_CAPACITY_LOCKED`); create another screening instead. Sizes are
+refused outside Fashion and Sneakers (`PRODUCT_SIZES_REQUIRE_FASHION`). Cinema
+and Food are separate listings with separate checkouts.
 
 ##### Sneaker stock by EU size
 

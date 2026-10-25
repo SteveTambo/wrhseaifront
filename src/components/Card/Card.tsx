@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
 import { cloudinarySrcSet, cloudinaryUrl } from "../../lib/cloudinaryImage";
@@ -30,11 +31,13 @@ interface CardProps {
   priority?: boolean;
   /** Storefront and area grids only; the home page keeps plain cards. */
   quickAdd?: boolean;
+  showApparelSizePicker?: boolean;
 }
 
 // At least 2x the 195px display width for high-DPI screens.
 const CARD_IMAGE_WIDTH = 400;
 const CARD_IMAGE_SRCSET = [240, CARD_IMAGE_WIDTH];
+const APPAREL_SIZE_OPTIONS = ["S", "M", "L", "XL", "XXL"];
 
 const Card = ({
   item,
@@ -42,6 +45,7 @@ const Card = ({
   shareToken,
   priority = false,
   quickAdd = false,
+  showApparelSizePicker = false,
 }: CardProps) => {
   const { t } = useTranslation();
   const mainImage = item?.img || "";
@@ -55,14 +59,19 @@ const Card = ({
   const productPath = `/product/${item.id}${
     shareToken ? `?store=${shareToken}` : ""
   }`;
+  const sizeOptions = showApparelSizePicker
+    ? item.sizes?.length
+      ? item.sizes
+      : APPAREL_SIZE_OPTIONS
+    : undefined;
 
   return (
-    <Link
-      className="link"
-      to={productPath}
-      {...prefetchRouteOnIntent(productPath)}
-    >
-      <div className="card">
+    <div className="card">
+      <Link
+        className="cardLink"
+        to={productPath}
+        {...prefetchRouteOnIntent(productPath)}
+      >
         {/* Event posters are letterboxed, not cropped, to keep their text. */}
         <div className={`image${stageLabel ? " image--poster" : ""}`}>
           {/* The stage wins over "New Season" when both apply: for a
@@ -78,9 +87,6 @@ const Card = ({
             </span>
           ) : (
             item.isNew && <span>{t("card.newSeason")}</span>
-          )}
-          {quickAdd && canQuickAdd(item) && (
-            <QuickAddButton item={item} shareToken={shareToken} />
           )}
           {item.isPinned === true && (
             <span
@@ -122,19 +128,29 @@ const Card = ({
         <div className="prices">
           <h3>$USDC{formatUsdc(item.price)}</h3>
         </div>
-      </div>
-    </Link>
+      </Link>
+      {quickAdd && canQuickAdd(item) && (
+        <QuickAddButton
+          item={item}
+          shareToken={shareToken}
+          sizeOptions={sizeOptions}
+        />
+      )}
+    </div>
   );
 };
 
 const QuickAddButton = ({
   item,
   shareToken,
+  sizeOptions,
 }: {
   item: CardProduct;
   shareToken?: string;
+  sizeOptions?: readonly string[];
 }) => {
   const { t } = useTranslation();
+  const [selectedSize, setSelectedSize] = useState("");
   const {
     addFromCard,
     busy,
@@ -142,29 +158,51 @@ const QuickAddButton = ({
     hasPendingProduct,
     startNewCart,
     dismissNewCart,
-  } = useCardAddToCart(item, shareToken);
+  } = useCardAddToCart(item, shareToken, {
+    selectedSize,
+    sizePickerEnabled: Boolean(sizeOptions),
+  });
   return (
     <>
-      <button
-        type="button"
-        className="cardAdd"
-        disabled={busy}
-        aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
-        onClick={(event) => {
-          // The card is a link to the product page; this button is not.
-          event.preventDefault();
-          event.stopPropagation();
-          void addFromCard();
-        }}
-      >
-        {needsChoice ? (
-          t("card.chooseOptions")
-        ) : (
-          <>
-            <AddShoppingCartIcon fontSize="inherit" /> {t("card.addToCart")}
-          </>
+      <div className={`cardActions${sizeOptions ? " cardActions--sizes" : ""}`}>
+        {sizeOptions && (
+          <label className="cardSizeSelector">
+            <span>{t("product.size")}</span>
+            <select
+              aria-label={t("product.size")}
+              value={selectedSize}
+              onChange={(event) => setSelectedSize(event.target.value)}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <option value="">{t("product.chooseSize")}</option>
+              {sizeOptions.map((size) => (
+                <option key={size} value={size}>
+                  {size === "XXL" ? "2XL" : size}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
-      </button>
+        <button
+          type="button"
+          className={`cardAdd${sizeOptions ? " cardAdd--inline" : ""}`}
+          disabled={busy || (Boolean(sizeOptions) && !selectedSize)}
+          aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void addFromCard();
+          }}
+        >
+          {needsChoice ? (
+            t("card.chooseOptions")
+          ) : (
+            <>
+              <AddShoppingCartIcon fontSize="inherit" /> {t("card.addToCart")}
+            </>
+          )}
+        </button>
+      </div>
       {hasPendingProduct && (
         <NewCartDialog onClose={dismissNewCart} onConfirm={startNewCart} />
       )}

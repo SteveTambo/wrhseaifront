@@ -269,6 +269,36 @@ describe("Product", () => {
     },
   );
 
+  it("offers apparel sizes on Fashion product pages without merchant sizes", async () => {
+    const user = userEvent.setup();
+    productResult = {
+      ...PRODUCT,
+      title: "Fashion Hoodie",
+      eventStage: null,
+      eventDate: null,
+      categories: [{ id: 2, title: "Fashion", areaId: "area-2" }],
+    };
+
+    renderProduct();
+
+    const size = screen.getByRole("combobox", { name: "Size" });
+    expect(
+      Array.from((size as HTMLSelectElement).options).map(
+        (option) => option.text,
+      ),
+    ).toEqual(["Choose a size", "S", "M", "L", "XL", "2XL"]);
+    const add = screen.getByRole("button", { name: "Add to cart" });
+    expect(add).toBeDisabled();
+
+    await user.selectOptions(size, "XXL");
+    expect(add).toBeEnabled();
+    await user.click(add);
+
+    expect(mocks.addToCart).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Fashion Hoodie", size: "XXL" }),
+    );
+  });
+
   it("renders product details, seller, event metadata and schema data", async () => {
     renderProduct();
 

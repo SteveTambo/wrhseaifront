@@ -119,6 +119,7 @@ const Product = () => {
       maxQty={maxQty}
       handleAddToCart={handleAddToCart}
       isSneakerProduct={productAreaSlugs.includes("sneakers")}
+      isFashionProduct={productAreaSlugs.includes("fashion")}
       areaMetadataReady={areaMetadataReady}
       areaMetadataFailed={areaMetadataFailed}
       retryAreas={() => areasQuery.refetch()}

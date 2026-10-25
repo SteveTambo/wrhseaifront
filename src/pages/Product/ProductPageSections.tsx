@@ -110,6 +110,7 @@ export function ProductPurchaseControls({
   maxQty,
   handleAddToCart,
   isSneakerProduct = false,
+  isFashionProduct = false,
   areaMetadataReady,
   areaMetadataFailed,
   retryAreas,
@@ -133,6 +134,7 @@ export function ProductPurchaseControls({
   maxQty: number;
   handleAddToCart: (size?: string, inventorySize?: string) => void;
   isSneakerProduct?: boolean;
+  isFashionProduct?: boolean;
   areaMetadataReady: boolean;
   areaMetadataFailed: boolean;
   retryAreas: () => void;
@@ -145,7 +147,13 @@ export function ProductPurchaseControls({
   data?: ProductViewData;
 }) {
   const { t } = useTranslation();
-  const sizes = data?.sizes ?? [];
+  const listedSizes = data?.sizes ?? [];
+  const sizes =
+    listedSizes.length > 0
+      ? listedSizes
+      : isFashionProduct && !isSneakerProduct
+        ? ["S", "M", "L", "XL", "XXL"]
+        : listedSizes;
   const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (

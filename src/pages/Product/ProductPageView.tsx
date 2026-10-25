@@ -36,6 +36,7 @@ type ProductPageViewProps = {
   maxQty: number;
   handleAddToCart: (size?: string, inventorySize?: string) => void;
   isSneakerProduct?: boolean;
+  isFashionProduct?: boolean;
   areaMetadataReady: boolean;
   areaMetadataFailed: boolean;
   retryAreas: () => void;
@@ -74,6 +75,7 @@ export default function ProductPageView(props: ProductPageViewProps) {
     maxQty,
     handleAddToCart,
     isSneakerProduct = false,
+    isFashionProduct = false,
     areaMetadataReady,
     areaMetadataFailed,
     retryAreas,
@@ -111,6 +113,7 @@ export default function ProductPageView(props: ProductPageViewProps) {
       maxQty={maxQty}
       handleAddToCart={handleAddToCart}
       isSneakerProduct={isSneakerProduct}
+      isFashionProduct={isFashionProduct}
       areaMetadataReady={areaMetadataReady}
       areaMetadataFailed={areaMetadataFailed}
       retryAreas={retryAreas}

@@ -1,124 +1,9 @@
-// First-time setup wizard (details, categories, then products), using the
-// same tokens as .storeSetupPanel and .authCard.
+// First-time store creation, using the same tokens as .storeSetupPanel and
+// .authCard.
 
 .storeSetup .onboardingWizard {
   max-width: 760px;
   margin: 0 auto;
-}
-
-// ─── Stepper ──────────────────────────────────────────────────────────
-
-.onboardingStepper {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  margin-bottom: 40px;
-}
-
-.onboardingStepperNode {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 96px;
-  flex-shrink: 0;
-}
-
-.onboardingStepperCircle {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--color-border);
-  color: var(--color-custom-c94f6b3c80);
-  background: var(--color-paper);
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.onboardingStepperLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-ink-faintest);
-  text-align: center;
-}
-
-.onboardingStepperNode.current {
-  .onboardingStepperCircle {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-paper);
-    box-shadow: 0 0 0 5px var(--color-primary-hover);
-  }
-
-  .onboardingStepperLabel {
-    color: var(--color-primary-deep);
-  }
-}
-
-.onboardingStepperNode.complete {
-  .onboardingStepperCircle {
-    background: var(--color-primary-deep);
-    border-color: var(--color-primary-deep);
-    color: var(--color-paper);
-  }
-
-  .onboardingStepperLabel {
-    color: var(--color-primary-deep);
-  }
-}
-
-.onboardingStepperLine {
-  flex: 1;
-  height: 1.5px;
-  background: var(--color-border);
-  margin-top: 22px;
-  transition: background 0.2s ease;
-
-  &.filled {
-    background: var(--color-primary);
-  }
-}
-
-@media (max-width: 600px) {
-  .onboardingStepper {
-    margin-bottom: 26px;
-  }
-
-  .onboardingStepperNode {
-    width: clamp(72px, 24vw, 88px);
-    gap: 6px;
-  }
-
-  .onboardingStepperCircle {
-    width: 40px;
-    height: 40px;
-  }
-
-  .onboardingStepperLine {
-    margin-top: 20px;
-  }
-
-  .onboardingStepperLabel {
-    max-width: 100%;
-    font-size: 10px;
-    line-height: 1.25;
-  }
-
-  .onboardingCardFooter {
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
-    padding-top: 18px;
-
-    > .MuiButton-root {
-      min-height: 44px;
-    }
-  }
 }
 
 // ─── Step card ────────────────────────────────────────────────────────
@@ -227,33 +112,6 @@
   }
 }
 
-.onboardingCardFooter {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border-light);
-}
-
-.onboardingSkip {
-  background: none;
-  border: none;
-  color: var(--color-ink-faint);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-
-  @media (hover: hover) {
-    &:hover {
-      color: var(--color-ink);
-    }
-  }
-}
-
 .storeSetup .onboardingWizard {
   .MuiOutlinedInput-root {
     min-height: 52px;
@@ -280,6 +138,39 @@
       border-color: var(--color-primary);
       border-width: 1.5px;
     }
+  }
+
+  .storeSetupQuickFields {
+    display: grid;
+    gap: 18px;
+  }
+
+  .storeSetupQuickAreas {
+    min-width: 0;
+    margin: 0;
+    padding: 12px 16px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+
+    legend {
+      padding: 0 6px;
+      color: var(--color-ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .MuiFormGroup-root {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin-top: 8px;
+    }
+  }
+
+  .storeSetupQuickLater {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .MuiInputBase-input {

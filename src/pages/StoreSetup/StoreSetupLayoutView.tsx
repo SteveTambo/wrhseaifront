@@ -2,14 +2,11 @@ import { Suspense, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { Outlet, useLocation, type NavigateFunction } from "react-router-dom";
-import { Button } from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { StoreEnforcementDialog } from "./StoreSetupGates";
 import StoreProfileForm from "./StoreProfileForm";
-import CategoriesManager from "./CategoriesManager";
-import OnboardingStepper, { STEPS } from "./OnboardingStepper";
 import StoreReviewStatus from "./StoreReviewStatus";
 import MerchantSidebar from "../../components/MerchantSidebar/MerchantSidebar";
 import { StoreSessionProvider } from "./StoreSessionContext";
@@ -21,16 +18,9 @@ interface StepCardProps {
   title: string;
   description: string;
   children: ReactNode;
-  footer?: ReactNode;
 }
 
-function StepCard({
-  icon: Icon,
-  title,
-  description,
-  children,
-  footer,
-}: StepCardProps) {
+function StepCard({ icon: Icon, title, description, children }: StepCardProps) {
   return (
     <div className="onboardingCard">
       <div className="onboardingCardHeading">
@@ -43,7 +33,6 @@ function StepCard({
         </div>
       </div>
       <div className="onboardingCardBody">{children}</div>
-      {footer && <div className="onboardingCardFooter">{footer}</div>}
     </div>
   );
 }
@@ -84,63 +73,20 @@ function StoreSetupNotices() {
 }
 
 interface StoreSetupOnboardingProps {
-  activeStepIndex: number;
-  hasCategories: boolean;
-  onSkipCategories: () => void;
-  onContinue: () => void;
-  onCategoriesChange: (categories: unknown[]) => void;
   onStoreSaved: (store: StoreProfile) => void;
 }
 
-function StoreSetupOnboarding({
-  activeStepIndex,
-  hasCategories,
-  onSkipCategories,
-  onContinue,
-  onCategoriesChange,
-  onStoreSaved,
-}: StoreSetupOnboardingProps) {
+function StoreSetupOnboarding({ onStoreSaved }: StoreSetupOnboardingProps) {
   const { t } = useTranslation();
   return (
     <div className="onboardingWizard">
-      <OnboardingStepper activeIndex={activeStepIndex} />
-      {activeStepIndex === 0 && (
-        <StepCard
-          icon={STEPS[0].icon}
-          title={t("merchant.storeSetupLayoutView.setUpYourStore")}
-          description={t("merchant.storeSetupLayoutView.thisIsHowYourStore")}
-        >
-          <StoreProfileForm hideIntro onSaved={onStoreSaved} />
-        </StepCard>
-      )}
-      {activeStepIndex === 1 && (
-        <StepCard
-          icon={STEPS[1].icon}
-          title={t("merchant.storeSetupLayoutView.organizeYourCatalog")}
-          description={t("merchant.storeSetupLayoutView.addAtLeastOneCategory")}
-          footer={
-            <>
-              <button
-                type="button"
-                className="onboardingSkip"
-                onClick={onSkipCategories}
-              >
-                {t("merchant.storeSetupLayoutView.skipForNow")}
-              </button>
-              <Button
-                variant="contained"
-                endIcon={<ArrowForwardIcon />}
-                disabled={!hasCategories}
-                onClick={onContinue}
-              >
-                {t("merchant.storeSetupLayoutView.continue")}
-              </Button>
-            </>
-          }
-        >
-          <CategoriesManager onCategoriesChange={onCategoriesChange} />
-        </StepCard>
-      )}
+      <StepCard
+        icon={StorefrontOutlinedIcon}
+        title={t("merchant.storeSetupLayoutView.setUpYourStore")}
+        description={t("merchant.storeSetupLayoutView.quickSetupDescription")}
+      >
+        <StoreProfileForm hideIntro onSaved={onStoreSaved} />
+      </StepCard>
     </div>
   );
 }
@@ -148,13 +94,11 @@ function StoreSetupOnboarding({
 interface StoreSetupWorkspaceProps {
   myStore: StoreProfile | null;
   onProfileTab: boolean;
-  onCategoriesChange: (categories: unknown[]) => void;
 }
 
 function StoreSetupWorkspace({
   myStore,
   onProfileTab,
-  onCategoriesChange,
 }: StoreSetupWorkspaceProps) {
   return (
     <>
@@ -166,7 +110,7 @@ function StoreSetupWorkspace({
           {/* Without its own boundary a tab's lazy chunk would blank the
               sidebar and header behind the app-wide route skeleton. */}
           <Suspense fallback={<StoreSetupPanelFallback />}>
-            <Outlet context={{ onCategoriesChange }} />
+            <Outlet />
           </Suspense>
         </div>
       </div>
@@ -177,17 +121,12 @@ function StoreSetupWorkspace({
 interface StoreSetupLayoutViewProps {
   session: { tenantSlug: string };
   myStore: StoreProfile | null;
-  activeStepIndex: number;
-  fullyOnboarded: boolean;
-  hasCategories: boolean;
+  storeCreated: boolean;
   rejectedStore: boolean;
   blockedStore: boolean;
   switchPrivateError: string | null;
   switchingPrivate: boolean;
   onSwitchPrivate: () => void;
-  onSkipCategories: () => void;
-  onContinue: () => void;
-  onCategoriesChange: (categories: unknown[]) => void;
   onStoreSaved: (store: StoreProfile) => void;
   navigate: NavigateFunction;
 }
@@ -195,17 +134,12 @@ interface StoreSetupLayoutViewProps {
 export default function StoreSetupLayoutView({
   session,
   myStore,
-  activeStepIndex,
-  fullyOnboarded,
-  hasCategories,
+  storeCreated,
   rejectedStore,
   blockedStore,
   switchPrivateError,
   switchingPrivate,
   onSwitchPrivate,
-  onSkipCategories,
-  onContinue,
-  onCategoriesChange,
   onStoreSaved,
   navigate,
 }: StoreSetupLayoutViewProps) {
@@ -233,21 +167,10 @@ export default function StoreSetupLayoutView({
             </span>
           </div>
         </div>
-        {!fullyOnboarded ? (
-          <StoreSetupOnboarding
-            activeStepIndex={activeStepIndex}
-            hasCategories={hasCategories}
-            onSkipCategories={onSkipCategories}
-            onContinue={onContinue}
-            onCategoriesChange={onCategoriesChange}
-            onStoreSaved={onStoreSaved}
-          />
+        {!storeCreated ? (
+          <StoreSetupOnboarding onStoreSaved={onStoreSaved} />
         ) : (
-          <StoreSetupWorkspace
-            myStore={myStore}
-            onProfileTab={onProfileTab}
-            onCategoriesChange={onCategoriesChange}
-          />
+          <StoreSetupWorkspace myStore={myStore} onProfileTab={onProfileTab} />
         )}
       </div>
     </StoreSessionProvider>

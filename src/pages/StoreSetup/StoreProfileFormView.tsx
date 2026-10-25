@@ -7,6 +7,7 @@ import StoreProfileIdentitySection from "./StoreProfileIdentitySection";
 import StoreProfileStatusNotices from "./StoreProfileStatusNotices";
 import StoreLocationAreasSection from "./StoreLocationAreasSection";
 import StoreProfileDetailsSettings from "./StoreProfileDetailsSettings";
+import StoreSetupQuickFields from "./StoreSetupQuickFields";
 import UnsavedChangesGuard from "../../components/UnsavedChangesGuard/UnsavedChangesGuard";
 import type { FormEventHandler } from "react";
 import type { StoreProfile } from "../../api/storeProfileApi";
@@ -102,8 +103,8 @@ export default function StoreProfileFormView({
   props: StoreProfileFormViewProps;
 }) {
   const { t } = useTranslation();
+  if (props.hideIntro) return <StoreProfileQuickView props={props} />;
   const {
-    hideIntro,
     dirty,
     store,
     renewalDue,
@@ -139,14 +140,10 @@ export default function StoreProfileFormView({
   return (
     <div className="storeSetupPanel storeProfileEditor">
       <UnsavedChangesGuard dirty={dirty} />
-      {!hideIntro && (
-        <>
-          <h2 className="storeProfileTitle">
-            {t("merchant.storeProfileFormView.storeProfile")}
-          </h2>
-          <p>{t("merchant.storeProfileFormView.thisIsHowYourStore")}</p>
-        </>
-      )}
+      <h2 className="storeProfileTitle">
+        {t("merchant.storeProfileFormView.storeProfile")}
+      </h2>
+      <p>{t("merchant.storeProfileFormView.thisIsHowYourStore")}</p>
 
       <StoreReviewStatus store={store} />
 
@@ -228,6 +225,67 @@ export default function StoreProfileFormView({
         )}
       </form>
 
+      <StoreProfileDialogs props={dialogs} />
+    </div>
+  );
+}
+
+function StoreProfileQuickView({
+  props,
+}: {
+  props: StoreProfileFormViewProps;
+}) {
+  const { t } = useTranslation();
+  const {
+    dirty,
+    handleSubmit,
+    form,
+    setField,
+    areas,
+    dispatchForm,
+    saving,
+    supportedCountries,
+    getCountryName,
+    error,
+    success,
+    dialogs,
+  } = props;
+  return (
+    <div className="storeSetupPanel storeProfileEditor">
+      <UnsavedChangesGuard dirty={dirty} />
+      <form onSubmit={handleSubmit} className="storeSetupForm" noValidate>
+        <StoreSetupQuickFields
+          form={form}
+          setField={setField}
+          dispatchForm={dispatchForm}
+          areas={areas}
+          supportedCountries={supportedCountries}
+          getCountryName={getCountryName}
+        />
+        {error && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+        {success && (
+          <Alert severity="success" sx={{ mt: 2 }}>
+            {success}
+          </Alert>
+        )}
+        <Button
+          type="submit"
+          className="storeProfileSave"
+          variant="contained"
+          sx={{ mt: 2 }}
+          disabled={saving}
+        >
+          {saving ? (
+            <CircularProgress size={22} />
+          ) : (
+            t("merchant.storeSetupLayoutView.createStore")
+          )}
+        </Button>
+      </form>
       <StoreProfileDialogs props={dialogs} />
     </div>
   );

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import i18n from "../../i18n";
 import "../../i18n/lazy";
-import { useOutletContext } from "react-router-dom";
 import { fetchMyCategories, fetchMySubCategories } from "../../api/storeApi";
 import type {
   MerchantCategory,
@@ -21,7 +20,6 @@ import CategoriesManagerView, {
 } from "./CategoriesManagerView";
 
 type Identifier = string | number;
-type OutletContext = { onCategoriesChange?: (categories: unknown[]) => void };
 
 function storeAreas(profile: StoreProfile | null): StoreArea[] {
   const areas = profile?.areas ?? (profile?.area ? [profile.area] : []);
@@ -31,17 +29,8 @@ function storeAreas(profile: StoreProfile | null): StoreArea[] {
   });
 }
 
-// onCategoriesChange lets the setup wizard track whether any category
-// exists without fetching again.
-const CategoriesManager = ({
-  onCategoriesChange: wizardCategoriesChanged,
-}: {
-  onCategoriesChange?: (categories: unknown[]) => void;
-}) => {
+const CategoriesManager = () => {
   const { tenantSlug } = useStoreSession();
-  const outletContext = useOutletContext<OutletContext | undefined>() ?? {};
-  const onCategoriesChange =
-    wizardCategoriesChanged || outletContext.onCategoriesChange;
 
   const [categories, setCategories] = useState<MerchantCategory[] | null>(null);
   const [subCategories, setSubCategories] = useState<
@@ -139,10 +128,6 @@ const CategoriesManager = ({
         ),
     );
   }, [tenantSlug]);
-
-  useEffect(() => {
-    if (categories !== null) onCategoriesChange?.(categories);
-  }, [categories, onCategoriesChange]);
 
   return (
     <CategoriesManagerView

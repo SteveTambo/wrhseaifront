@@ -5,7 +5,6 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
 import StoreSetupLayout from "./StoreSetupLayout";
-import OnboardingStepper from "./OnboardingStepper";
 import {
   StoreSessionProvider,
   useOptionalStoreSession,
@@ -62,18 +61,7 @@ vi.mock("./StoreProfileForm", () => ({
 }));
 
 vi.mock("./CategoriesManager", () => ({
-  default: ({
-    onCategoriesChange,
-  }: {
-    onCategoriesChange: (categories: Array<{ slug: string }>) => void;
-  }) => (
-    <button
-      type="button"
-      onClick={() => onCategoriesChange([{ slug: "fashion" }])}
-    >
-      add-category
-    </button>
-  ),
+  default: () => <div>Category editor</div>,
 }));
 
 vi.mock("./StoreReviewStatus", () => ({
@@ -114,26 +102,6 @@ describe("StoreSessionContext", () => {
     expect(() => render(<BrokenReader />)).toThrowError(
       "useStoreSession must be called within StoreSetupLayout",
     );
-  });
-});
-
-describe("OnboardingStepper", () => {
-  it("shows the current step and marks earlier items complete", () => {
-    render(<OnboardingStepper activeIndex={1} />);
-
-    expect(screen.getByText("Store Details")).toBeInTheDocument();
-    expect(screen.getByText("Categories")).toBeInTheDocument();
-    expect(screen.getByText("Products")).toBeInTheDocument();
-
-    expect(
-      screen.getByText("Store Details").closest(".onboardingStepperNode"),
-    ).toHaveClass("complete");
-    expect(
-      screen.getByText("Categories").closest(".onboardingStepperNode"),
-    ).toHaveClass("current");
-    expect(
-      screen.getByText("Products").closest(".onboardingStepperNode"),
-    ).toHaveClass("locked");
   });
 });
 
@@ -247,19 +215,13 @@ describe("StoreSetupLayout", () => {
     expect(fetchMyStoreProfile).toHaveBeenCalledTimes(2);
   });
 
-  it("allows the merchant to skip categories and advance the onboarding wizard", async () => {
+  it("opens the workspace as soon as the store is created", async () => {
     const user = userEvent.setup();
     fetchMySavedTenantApiKey.mockResolvedValue({
       hasKey: true,
       tenantSlug: "shop-a",
     });
-    fetchMyStoreProfile.mockResolvedValue({
-      id: 4,
-      name: "Shop A",
-      status: "APPROVED",
-      isPublic: false,
-    });
-    fetchMyCategories.mockResolvedValue([]);
+    fetchMyStoreProfile.mockResolvedValue(null);
 
     render(
       <MemoryRouter initialEntries={["/account/store"]}>
@@ -267,16 +229,12 @@ describe("StoreSetupLayout", () => {
       </MemoryRouter>,
     );
 
+    expect(await screen.findByText("Set up your store")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "save-profile" }));
     await waitFor(() => {
-      expect(screen.getByText("Organize your catalog")).toBeInTheDocument();
+      expect(screen.getByText("Merchant sidebar")).toBeInTheDocument();
     });
-
-    await user.click(screen.getByRole("button", { name: /add-category/i }));
-    expect(screen.getByRole("button", { name: /Continue/i })).toBeEnabled();
-
-    await user.click(screen.getByRole("button", { name: /Continue/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/Review: APPROVED/i)).toBeInTheDocument();
-    });
+    expect(screen.queryByText("Organize your catalog")).not.toBeInTheDocument();
+    expect(fetchMyCategories).not.toHaveBeenCalled();
   });
 });

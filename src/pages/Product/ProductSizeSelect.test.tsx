@@ -7,9 +7,11 @@ import ProductSizeSelect from "./ProductSizeSelect";
 function Harness({
   sizes,
   isSneaker = false,
+  isFashion = false,
 }: {
   sizes: string[];
   isSneaker?: boolean;
+  isFashion?: boolean;
 }) {
   const [size, setSize] = useState("");
   return (
@@ -19,6 +21,7 @@ function Harness({
         value={size}
         onChange={setSize}
         isSneaker={isSneaker}
+        isFashion={isFashion}
       />
       <output>{size || "none"}</output>
     </>
@@ -36,6 +39,15 @@ describe("ProductSizeSelect", () => {
   it("renders nothing for a product without sizes", () => {
     render(<Harness sizes={[]} />);
     expect(screen.queryByLabelText("Size")).toBeNull();
+  });
+
+  it("offers the standard apparel range for Fashion listings", () => {
+    render(<Harness sizes={[]} isFashion />);
+    expect(
+      Array.from(
+        (screen.getByLabelText("Size") as HTMLSelectElement).options,
+      ).map((option) => option.text),
+    ).toEqual(["Choose a size", "S", "M", "L", "XL", "2XL"]);
   });
 
   it("offers a size system beside available shoe numbers", async () => {

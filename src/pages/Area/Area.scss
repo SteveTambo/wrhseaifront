@@ -461,6 +461,23 @@
       pointer-events: none;
     }
 
+    // Desktop: five cards per row. Cards fill their column and the image keeps
+    // its proportions instead of the fixed 395px height.
+    @media (min-width: 1025px) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 20px;
+
+      .card {
+        width: 100%;
+
+        .image {
+          height: auto;
+          aspect-ratio: 195 / 395;
+        }
+      }
+    }
+
     // Phones: three cards per row (about 100px each), so the card text and
     // the size picker are tightened to fit.
     @media (max-width: 680px) {

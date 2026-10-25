@@ -100,7 +100,7 @@ const fillRequired = async (user: UserEvent) => {
   await user.clear(price);
   await user.type(price, "4.97");
 
-  const quantity = screen.getByLabelText(/quantity/i);
+  const quantity = screen.getByLabelText(/quantity|stock|available places/i);
   await user.clear(quantity);
   await user.type(quantity, "100");
 

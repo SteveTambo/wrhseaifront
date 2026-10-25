@@ -39,7 +39,7 @@ export const productSchema = z.looseObject({
   sizeInventory: z.optional(
     z.nullable(z.record(z.string(), finiteNumberSchema)),
   ),
-  shoeSizeSystem: z.optional(z.enum(["EU", "UK", "US", "CM"])),
+  shoeSizeSystem: z.optional(z.nullable(z.enum(["EU", "UK", "US", "CM"]))),
   tenantSlug: z.optional(z.string()),
   acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
 });

@@ -186,7 +186,7 @@ const QuickAddButton = ({
         <button
           type="button"
           className={`cardAdd${sizeOptions ? " cardAdd--inline" : ""}`}
-          disabled={busy || (Boolean(sizeOptions) && !selectedSize)}
+          disabled={busy}
           aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
           onClick={(event) => {
             event.preventDefault();

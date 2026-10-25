@@ -171,6 +171,21 @@ export function useProductCartActions({
       showToast(t("product.pickSeatsFirst"), "info");
       return;
     }
+    const sizeIsRequired =
+      Boolean(data.sizes?.length) ||
+      productAreaSlugs.includes("fashion") ||
+      productAreaSlugs.includes("sneakers");
+    if (sizeIsRequired && !size) {
+      showToast(
+        t(
+          productAreaSlugs.includes("sneakers")
+            ? "product.chooseShoeSize"
+            : "product.chooseSize",
+        ),
+        "error",
+      );
+      return;
+    }
     if (
       data.sizes?.length &&
       !data.sizes.includes(inventorySize as (typeof data.sizes)[number])

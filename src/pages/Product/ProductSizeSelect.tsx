@@ -11,6 +11,7 @@ type ProductSizeSelectProps = {
   value: string;
   onChange: (size: string) => void;
   isSneaker?: boolean;
+  isFashion?: boolean;
 };
 
 // Fashion listings: the shopper picks one of the merchant's sizes before the
@@ -20,11 +21,24 @@ export default function ProductSizeSelect({
   value,
   onChange,
   isSneaker = false,
+  isFashion = false,
 }: ProductSizeSelectProps) {
   const { t } = useTranslation();
-  if (sizes.length === 0) return null;
+  const availableSizes =
+    sizes.length > 0
+      ? sizes
+      : isFashion && !isSneaker
+        ? ["S", "M", "L", "XL", "XXL"]
+        : sizes;
+  if (availableSizes.length === 0) return null;
   if (isSneaker) {
-    return <ShoeSizeSelect sizes={sizes} value={value} onChange={onChange} />;
+    return (
+      <ShoeSizeSelect
+        sizes={availableSizes}
+        value={value}
+        onChange={onChange}
+      />
+    );
   }
   return (
     <label className="productSizeSelector">
@@ -35,7 +49,7 @@ export default function ProductSizeSelect({
         required
       >
         <option value="">{t("product.chooseSize")}</option>
-        {sizes.map((size) => (
+        {availableSizes.map((size) => (
           <option key={size} value={size}>
             {size === "XXL" ? "2XL" : size}
           </option>

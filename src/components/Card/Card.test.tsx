@@ -196,7 +196,7 @@ describe("Card add to cart", () => {
     ).toEqual(["Choose a size", "S", "M", "L", "XL", "2XL"]);
 
     const add = screen.getByRole("button", { name: /Add to cart/ });
-    expect(add).toBeDisabled();
+    expect(add).toBeEnabled();
     await userEvent.selectOptions(sizeSelect, "XXL");
     await userEvent.click(add);
 
@@ -206,6 +206,18 @@ describe("Card add to cart", () => {
       ]),
     );
     expect(screen.getByTestId("path")).toHaveTextContent("/");
+  });
+
+  it("explains when a size-picker card is added without a selected size", async () => {
+    renderCard({ sizes: ["S", "M"] }, true);
+
+    const add = screen.getByRole("button", { name: /Add to cart/ });
+    expect(add).toBeEnabled();
+    await userEvent.click(add);
+
+    expect(screen.getByTestId("toasts")).toHaveTextContent("Choose a size");
+    expect(api.fetchProduct).not.toHaveBeenCalled();
+    expect(testStore.getState().cart.products).toHaveLength(0);
   });
 
   it("hides the button for sold-out products and tickets", () => {

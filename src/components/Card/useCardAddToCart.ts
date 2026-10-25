@@ -70,7 +70,10 @@ export function useCardAddToCart(
       navigate(productPath);
       return;
     }
-    if (sizePickerEnabled && !selectedSize) return;
+    if (sizePickerEnabled && !selectedSize) {
+      showToast(t("product.chooseSize"), "error");
+      return;
+    }
     setBusy(true);
     try {
       const productParams =

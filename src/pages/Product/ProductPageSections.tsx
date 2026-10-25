@@ -222,16 +222,7 @@ export function ProductPurchaseControls({
               isSneakerProduct ? canonicalShoeSize(selectedSize) : selectedSize,
             )
           }
-          disabled={
-            !areaMetadataReady ||
-            (seating !== null && seatIds.length === 0) ||
-            (sizes.length > 0 &&
-              !sizes.includes(
-                (isSneakerProduct
-                  ? canonicalShoeSize(selectedSize)
-                  : selectedSize) as (typeof sizes)[number],
-              ))
-          }
+          disabled={!areaMetadataReady}
         >
           <AddShoppingCartIcon fontSize="small" /> {t("product.addToCart")}
         </button>

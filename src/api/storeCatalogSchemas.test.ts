@@ -20,4 +20,11 @@ describe("merchantProductSchema", () => {
     );
     expect(merchantProductSchema.parse({ id: 1 }).quantity).toBeUndefined();
   });
+
+  it("accepts the null shoeSizeSystem the API sends for non-sneaker products", () => {
+    expect(
+      merchantProductSchema.parse({ id: 1, shoeSizeSystem: null })
+        .shoeSizeSystem,
+    ).toBeNull();
+  });
 });

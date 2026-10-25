@@ -37,7 +37,7 @@ export default function ProductSizeSelect({
         <option value="">{t("product.chooseSize")}</option>
         {sizes.map((size) => (
           <option key={size} value={size}>
-            {size}
+            {size === "XXL" ? "2XL" : size}
           </option>
         ))}
       </select>

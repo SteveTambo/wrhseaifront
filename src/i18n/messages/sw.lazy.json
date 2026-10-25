@@ -1257,7 +1257,6 @@
       "chooseTheSizesAvailableFor": "Chagua saizi zilizopo za bidhaa hii.",
       "availableShoeSizes": "Saizi za viatu zilizopo ({{system}})",
       "chooseAvailableShoeSizes": "Chagua kila saizi ya kiatu ya {{system}} iliyopo na uweke idadi ya jozi kwa saizi hiyo.",
-      "shoeSizeSystem": "Mfumo wa saizi za viatu",
       "quantityForShoeSize": "Jozi za kiatu namba {{size}}",
       "totalShoeStock": "Jumla ya jozi zilizopo",
       "allocateLegacyStock": "Tangazo hili lina jozi {{quantity}} za hisa ya pamoja. Gawa jozi zote kwa saizi ili kuwezesha ufuatiliaji wa kila saizi.",

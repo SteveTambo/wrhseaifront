@@ -21,6 +21,7 @@ export interface ProductListing {
   categories?: Array<Record<string, unknown>> | null;
   subCategories?: Array<Record<string, unknown>> | null;
   sizes?: string[] | null;
+  sizeInventory?: Record<string, number> | null;
 }
 
 export function productDraftFromListing(product: ProductListing) {
@@ -47,5 +48,15 @@ export function productDraftFromListing(product: ProductListing) {
       (subcategory: Record<string, unknown>) => String(subcategory.id),
     ),
     sizes: Array.isArray(product.sizes) ? product.sizes : [],
+    sizeInventory:
+      product.sizeInventory && typeof product.sizeInventory === "object"
+        ? product.sizeInventory
+        : null,
+    legacySizeInventoryQuantity:
+      Array.isArray(product.sizes) &&
+      product.sizes.some((size) => size.startsWith("EU ")) &&
+      (!product.sizeInventory || typeof product.sizeInventory !== "object")
+        ? Number(product.quantity ?? 0)
+        : null,
   };
 }

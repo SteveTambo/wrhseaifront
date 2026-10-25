@@ -154,6 +154,10 @@ export function ProductPurchaseControls({
       : isFashionProduct && !isSneakerProduct
         ? APPAREL_SIZE_OPTIONS
         : listedSizes;
+  const availableSizes =
+    isSneakerProduct && data?.sizeInventory
+      ? sizes.filter((size) => Number(data.sizeInventory?.[size]) > 0)
+      : sizes;
   const [selectedSize, setSelectedSize] = useState("");
   const seatPicker =
     seating && hasActionBar ? (
@@ -188,7 +192,7 @@ export function ProductPurchaseControls({
     <>
       {seatPicker}
       <ProductSizeSelect
-        sizes={sizes}
+        sizes={availableSizes}
         value={selectedSize}
         onChange={setSelectedSize}
         isSneaker={isSneakerProduct}
@@ -218,7 +222,7 @@ export function ProductPurchaseControls({
           className="add"
           onClick={() =>
             handleAddToCart(
-              sizes.length ? selectedSize : undefined,
+              availableSizes.length ? selectedSize : undefined,
               isSneakerProduct ? canonicalShoeSize(selectedSize) : selectedSize,
             )
           }

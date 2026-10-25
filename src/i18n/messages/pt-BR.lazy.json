@@ -1256,7 +1256,12 @@
       "availableSizes": "Tamanhos disponíveis",
       "chooseTheSizesAvailableFor": "Escolha os tamanhos disponíveis para este produto.",
       "availableShoeSizes": "Tamanhos de calçado disponíveis (UE)",
-      "chooseAvailableShoeSizes": "Escolha todos os tamanhos UE de calçado disponíveis para este produto."
+      "chooseAvailableShoeSizes": "Escolha cada tamanho UE disponível e informe quantos pares há em cada tamanho.",
+      "quantityForShoeSize": "Pares no tamanho {{size}}",
+      "totalShoeStock": "Total de pares em estoque",
+      "allocateLegacyStock": "Esta listagem tem {{quantity}} pares em estoque compartilhado. Distribua todos os pares entre os tamanhos para ativar o estoque por tamanho.",
+      "enterStockForEverySize": "Informe o estoque para cada tamanho de calçado selecionado.",
+      "stockTotalMustMatch": "A soma dos tamanhos deve ser {{quantity}} pares antes de salvar."
     },
     "productsList": {},
     "productsListContent": {

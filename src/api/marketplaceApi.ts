@@ -36,6 +36,9 @@ export const productSchema = z.looseObject({
       ]),
     ),
   ),
+  sizeInventory: z.optional(
+    z.nullable(z.record(z.string(), finiteNumberSchema)),
+  ),
   tenantSlug: z.optional(z.string()),
   acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
 });

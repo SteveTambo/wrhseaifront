@@ -254,6 +254,19 @@ describe("cartReducer quote and item actions", () => {
     ).toEqual([{ size: "S", quantity: 3 }]);
   });
 
+  it("merges equivalent sneaker sizes selected in different size systems", () => {
+    let state = cartReducer(
+      undefined,
+      addToCart({ ...baseItem, id: "runner", size: "EU 40", quantity: 1 }),
+    );
+    state = cartReducer(
+      state,
+      addToCart({ ...baseItem, id: "runner", size: "US 7", quantity: 1 }),
+    );
+    expect(state.products).toHaveLength(1);
+    expect(state.products[0]).toMatchObject({ size: "EU 40", quantity: 2 });
+  });
+
   it("reprices each size variant separately", () => {
     let state = cartReducer(
       undefined,

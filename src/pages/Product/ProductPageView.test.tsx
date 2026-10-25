@@ -157,4 +157,45 @@ describe("Required product options", () => {
 
     expect(handleAddToCart).toHaveBeenCalledWith("", undefined);
   });
+
+  it("only offers sneaker sizes that still have stock", () => {
+    render(
+      <MemoryRouter>
+        <ProductPurchaseControls
+          seating={null}
+          hasActionBar
+          seatIds={[]}
+          setSeatIds={noop}
+          actionBarRef={React.createRef<HTMLDivElement>()}
+          decrementQty={noop}
+          qty={1}
+          incrementQty={noop}
+          maxQty={3}
+          handleAddToCart={noop}
+          isSneakerProduct
+          areaMetadataReady
+          areaMetadataFailed={false}
+          retryAreas={noop}
+          areasFetching={false}
+          productUnavailable={false}
+          cinemaCancelled={false}
+          eventHasPassed={false}
+          isSoldOut={false}
+          cinemaSalesClosed={false}
+          data={{
+            id: "sneaker-1",
+            title: "Sneakers",
+            price: 20,
+            sizes: ["EU 40", "EU 41"],
+            sizeInventory: { "EU 40": 2, "EU 41": 0 },
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("option", { name: "40" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "41" }),
+    ).not.toBeInTheDocument();
+  });
 });

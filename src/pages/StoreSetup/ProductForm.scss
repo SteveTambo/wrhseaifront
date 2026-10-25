@@ -706,15 +706,27 @@
     flex-wrap: wrap;
     gap: 8px;
 
+    .productSizesField__option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 7px;
+      border: 1px solid var(--color-border-light);
+      border-radius: 8px;
+      background: var(--color-paper);
+    }
+
     label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 10px;
-      border: 1px solid var(--color-border-light);
-      border-radius: 8px;
-      background: var(--color-paper);
       cursor: pointer;
+      font-size: 13px;
+    }
+
+    input[type="number"] {
+      width: 76px;
+      padding: 4px 6px;
       font-size: 13px;
     }
   }

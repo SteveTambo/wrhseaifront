@@ -29,6 +29,21 @@ interface Props {
   subCategories: MerchantSubCategory[];
 }
 
+function SneakerSizesField({
+  form,
+  setField,
+}: Pick<Props, "form" | "setField">) {
+  return (
+    <ProductSizesField
+      sizes={form.sizes}
+      setField={setField}
+      kind="sneakers"
+      sizeInventory={form.sizeInventory}
+      legacyInventoryQuantity={form.legacySizeInventoryQuantity}
+    />
+  );
+}
+
 export default function ProductFormEditFields({
   form,
   setField,
@@ -96,7 +111,9 @@ export default function ProductFormEditFields({
                 ? t(
                     "merchant.productFormEditFields.availablePlacesManagedAutomatically",
                   )
-                : t("merchant.productFormEditFields.quantityInStock")}{" "}
+                : isSneakerListing
+                  ? t("merchant.productSizesField.totalShoeStock")
+                  : t("merchant.productFormEditFields.quantityInStock")}{" "}
               <span className="required">*</span>
             </label>
             <input
@@ -106,6 +123,7 @@ export default function ProductFormEditFields({
               step={1}
               value={isCinemaListing ? "" : form.quantity}
               disabled={isCinemaListing}
+              readOnly={isSneakerListing}
               onChange={setField("quantity")}
               required
             />
@@ -119,11 +137,7 @@ export default function ProductFormEditFields({
             />
           )}
           {isSneakerListing && (
-            <ProductSizesField
-              sizes={form.sizes}
-              setField={setField}
-              kind="sneakers"
-            />
+            <SneakerSizesField form={form} setField={setField} />
           )}
           {form.categoryIds.length === 0 && storeAreas.length > 1 && (
             <div className="item">

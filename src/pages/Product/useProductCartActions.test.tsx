@@ -3,7 +3,10 @@ import { describe, expect, it, beforeEach, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { Provider } from "react-redux";
 import "../../i18n";
-import { useProductCartActions } from "./useProductCartActions";
+import {
+  remainingSizeStock,
+  useProductCartActions,
+} from "./useProductCartActions";
 import { createAppStore } from "../../redux/store";
 import type { CartItem } from "../../redux/cartReducer";
 import type { ProductViewData } from "./ProductPageView";
@@ -74,11 +77,42 @@ function setup(
 }
 
 describe("product page add to cart and stock", () => {
+  it("counts the same shoe size across display systems", () => {
+    const cartProducts = [
+      { ...inCart(1), size: "EU 40" },
+      { ...inCart(1), size: "US 7" },
+    ];
+    expect(remainingSizeStock(cartProducts, 42, "UK 6.5", 3)).toBe(1);
+  });
+
+  it("caps a sneaker add at that size's stock across display systems", () => {
+    const actions = setup(2, [{ ...inCart(1), size: "EU 40" }], {
+      data: {
+        ...PRODUCT,
+        sizes: ["EU 40"],
+        sizeInventory: { "EU 40": 2 },
+      },
+      productAreaSlugs: ["sneakers"],
+    });
+
+    act(() => actions.current.handleAddToCart("UK 6.5", "EU 40"));
+
+    expect(store.getState().cart.products[0]).toMatchObject({
+      size: "EU 40",
+      quantity: 2,
+      sizeStock: 2,
+      productStock: 3,
+    });
+  });
+
   it("adds only what stock still allows when some is already in the cart", () => {
     const actions = setup(3, [inCart(2)]);
     act(() => actions.current.handleAddToCart());
     // Stock is 3 and 2 are in the cart, so the requested 3 becomes 1.
-    expect(store.getState().cart.products[0].quantity).toBe(3);
+    expect(store.getState().cart.products[0]).toMatchObject({
+      quantity: 3,
+      productStock: 3,
+    });
   });
 
   it("changes nothing once the whole stock is already in the cart", () => {

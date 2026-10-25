@@ -1256,7 +1256,12 @@
       "availableSizes": "Saizi zilizopo",
       "chooseTheSizesAvailableFor": "Chagua saizi zilizopo za bidhaa hii.",
       "availableShoeSizes": "Saizi za viatu zilizopo (EU)",
-      "chooseAvailableShoeSizes": "Chagua kila saizi ya kiatu ya EU iliyopo ya bidhaa hii."
+      "chooseAvailableShoeSizes": "Chagua kila saizi ya kiatu ya EU iliyopo na uweke idadi ya jozi kwa saizi hiyo.",
+      "quantityForShoeSize": "Jozi za kiatu namba {{size}}",
+      "totalShoeStock": "Jumla ya jozi zilizopo",
+      "allocateLegacyStock": "Tangazo hili lina jozi {{quantity}} za hisa ya pamoja. Gawa jozi zote kwa saizi ili kuwezesha ufuatiliaji wa kila saizi.",
+      "enterStockForEverySize": "Weka idadi ya hisa kwa kila saizi ya kiatu uliyochagua.",
+      "stockTotalMustMatch": "Jumla ya idadi za saizi lazima iwe jozi {{quantity}} kabla ya kuhifadhi."
     },
     "productsList": {},
     "productsListContent": {

@@ -18,6 +18,7 @@ export interface OversoldLine {
   title?: string | null;
   productId?: string | number | null;
   available?: number | string;
+  size?: string;
 }
 
 /** The order fields the merchant orders screens read. */
@@ -79,7 +80,7 @@ const oversoldSummaryOf = (o: MerchantOrder) =>
     .map((line: OversoldLine) =>
       i18n.t("merchantMsg.paidFor", {
         ordered: line.ordered,
-        title: line.title || `#${line.productId}`,
+        title: `${line.title || `#${line.productId}`}${line.size ? i18n.t("merchantMsg.sizeSuffix", { size: line.size }) : ""}`,
         available: line.available,
       }),
     )

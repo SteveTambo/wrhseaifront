@@ -23,6 +23,14 @@ export default function CartItemList({
   dispatch,
 }: CartItemListProps) {
   const { t } = useTranslation();
+  const quantityByProduct = new Map<string, number>();
+  for (const product of products) {
+    const key = String(product.id);
+    quantityByProduct.set(
+      key,
+      (quantityByProduct.get(key) ?? 0) + product.quantity,
+    );
+  }
   return (
     <div className="cartItems">
       {products.map((item) => (
@@ -63,6 +71,7 @@ export default function CartItemList({
               <div className="qtyStepper">
                 <button
                   type="button"
+                  disabled={item.quantity <= 1}
                   onClick={() =>
                     dispatch(
                       updateQuantity({
@@ -81,6 +90,13 @@ export default function CartItemList({
                 <span>{item.quantity}</span>
                 <button
                   type="button"
+                  disabled={
+                    (item.sizeStock !== undefined &&
+                      item.quantity >= item.sizeStock) ||
+                    (item.productStock !== undefined &&
+                      (quantityByProduct.get(String(item.id)) ?? 0) >=
+                        item.productStock)
+                  }
                   onClick={() =>
                     dispatch(
                       updateQuantity({

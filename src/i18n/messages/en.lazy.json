@@ -1256,7 +1256,12 @@
       "availableSizes": "Available sizes",
       "chooseTheSizesAvailableFor": "Choose the sizes available for this product.",
       "availableShoeSizes": "Available shoe sizes (EU)",
-      "chooseAvailableShoeSizes": "Choose every EU shoe size available for this product."
+      "chooseAvailableShoeSizes": "Choose each available EU shoe size and enter how many pairs you have in that size.",
+      "quantityForShoeSize": "Pairs in shoe size {{size}}",
+      "totalShoeStock": "Total pairs in stock",
+      "allocateLegacyStock": "This listing has {{quantity}} pairs in shared stock. Allocate all pairs across sizes to enable size-level stock.",
+      "enterStockForEverySize": "Enter stock quantities for each selected shoe size.",
+      "stockTotalMustMatch": "Size quantities must add up to {{quantity}} pairs before saving."
     },
     "productsList": {},
     "productsListContent": {

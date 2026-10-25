@@ -17,6 +17,9 @@ export const merchantProductSchema = z.looseObject({
       ]),
     ),
   ),
+  sizeInventory: z.optional(
+    z.nullable(z.record(z.string(), catalogNumberSchema)),
+  ),
   acceptedPaymentMethods: z.optional(z.array(z.enum(["HBX", "USDC"]))),
   tenantSlug: z.optional(z.string()),
   categories: z.optional(z.array(z.record(z.string(), z.unknown()))),

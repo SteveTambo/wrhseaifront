@@ -21,6 +21,7 @@ export interface ProductValidationContext {
   findMissingFields: () => Array<[string, string]>;
   fail: (message: string, fieldId?: string) => void;
   isCinemaListing: boolean;
+  isFashionListing: boolean;
   isSneakerListing?: boolean;
   cinemaForm: CinemaForm;
   form: ProductDraft;
@@ -58,6 +59,7 @@ export function validateProductSubmission(options: ProductValidationContext) {
     findMissingFields,
     fail,
     isCinemaListing,
+    isFashionListing,
     isSneakerListing = false,
     cinemaForm,
     form,
@@ -114,21 +116,39 @@ export function validateProductSubmission(options: ProductValidationContext) {
       return { valid: false };
     }
   }
-  const quantity = isCinemaListing ? 0 : Number(form.quantity);
+  const fashionInventory =
+    isFashionListing && form.sizes.length && form.sizeInventory === null
+      ? Object.fromEntries(form.sizes.map((size) => [size, 100]))
+      : form.sizeInventory;
+  const sizeInventoryTotal =
+    (isSneakerListing && form.sizeInventory !== null) ||
+    (isFashionListing && fashionInventory !== null)
+      ? Object.values(fashionInventory ?? form.sizeInventory ?? {}).reduce(
+          (sum, count) => sum + count,
+          0,
+        )
+      : null;
+  const quantity = isCinemaListing
+    ? 0
+    : (sizeInventoryTotal ?? Number(form.quantity));
   if (!Number.isInteger(quantity) || quantity < 0) {
     fail("Quantity must be a whole number, 0 or more.", "quantity");
     return { valid: false };
   }
-  if (isSneakerListing && form.sizeInventory !== null) {
-    const inventorySizes = Object.keys(form.sizeInventory);
-    const total = Object.values(form.sizeInventory).reduce(
+  if (
+    (isSneakerListing || isFashionListing) &&
+    (isSneakerListing ? form.sizeInventory !== null : fashionInventory !== null)
+  ) {
+    const inventory = isFashionListing ? fashionInventory : form.sizeInventory;
+    const inventorySizes = Object.keys(inventory!);
+    const total = Object.values(inventory!).reduce(
       (sum, count) => sum + Number(count),
       0,
     );
     if (
       inventorySizes.length !== form.sizes.length ||
       inventorySizes.some((size) => !form.sizes.includes(size)) ||
-      Object.values(form.sizeInventory).some(
+      Object.values(inventory!).some(
         (count) => !Number.isInteger(count) || count < 0,
       )
     ) {
@@ -181,11 +201,25 @@ export function buildProductFields(options: ProductFieldsContext) {
     isPublicStore,
     cinemaScreening,
   } = options;
+  const fashionInventory =
+    isFashionListing && form.sizes.length && form.sizeInventory === null
+      ? Object.fromEntries(form.sizes.map((size) => [size, 100]))
+      : form.sizeInventory;
   const editedQuantity = form.quantity === "" ? null : Number(form.quantity);
-  const quantityChanged = editedQuantity !== loadedQuantity;
+  const sizeInventoryTotal =
+    (isSneakerListing && form.sizeInventory !== null) ||
+    (isFashionListing && fashionInventory !== null)
+      ? Object.values(fashionInventory ?? form.sizeInventory ?? {}).reduce(
+          (sum, count) => sum + count,
+          0,
+        )
+      : null;
+  const quantity = sizeInventoryTotal ?? editedQuantity;
+  const quantityChanged = quantity !== loadedQuantity;
   const sizeInventoryFields =
-    isSneakerListing && form.sizeInventory !== null
-      ? { sizeInventory: form.sizeInventory }
+    (isSneakerListing && form.sizeInventory !== null) ||
+    (isFashionListing && fashionInventory !== null)
+      ? { sizeInventory: fashionInventory }
       : {};
 
   return isEditMode
@@ -193,7 +227,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         price: form.price === "" ? null : Number(form.price),
         ...(!isCinemaListing &&
         (quantityChanged || Object.keys(sizeInventoryFields).length > 0)
-          ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
+          ? { quantity, expectedQuantity: loadedQuantity }
           : {}),
         ...sizeInventoryFields,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
@@ -217,11 +251,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         title: form.title,
         description: form.description,
         price: form.price === "" ? null : Number(form.price),
-        quantity: isCinemaListing
-          ? null
-          : form.quantity === ""
-            ? null
-            : Number(form.quantity),
+        quantity: isCinemaListing ? null : quantity === null ? null : quantity,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
         type: isEventListing
           ? "normal"

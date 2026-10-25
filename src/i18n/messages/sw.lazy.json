@@ -1254,14 +1254,16 @@
     },
     "productSizesField": {
       "availableSizes": "Saizi zilizopo",
-      "chooseTheSizesAvailableFor": "Chagua saizi zilizopo za bidhaa hii.",
+      "chooseTheSizesAvailableFor": "Chagua kila saizi iliyopo na uweke kiasi chake.",
       "availableShoeSizes": "Saizi za viatu zilizopo ({{system}})",
       "chooseAvailableShoeSizes": "Chagua kila saizi ya kiatu ya {{system}} iliyopo na uweke idadi ya jozi kwa saizi hiyo.",
       "quantityForShoeSize": "Jozi za kiatu namba {{size}}",
+      "quantityForSize": "Kiasi cha saizi {{size}}",
       "totalShoeStock": "Jumla ya jozi zilizopo",
+      "totalFashionStock": "Jumla ya bidhaa zilizopo",
       "allocateLegacyStock": "Tangazo hili lina jozi {{quantity}} za hisa ya pamoja. Gawa jozi zote kwa saizi ili kuwezesha ufuatiliaji wa kila saizi.",
-      "enterStockForEverySize": "Weka idadi ya hisa kwa kila saizi ya kiatu uliyochagua.",
-      "stockTotalMustMatch": "Jumla ya idadi za saizi lazima iwe jozi {{quantity}} kabla ya kuhifadhi."
+      "enterStockForEverySize": "Weka idadi ya hisa kwa kila saizi uliyochagua.",
+      "stockTotalMustMatch": "Jumla ya idadi za saizi lazima iwe {{quantity}} kabla ya kuhifadhi."
     },
     "productsList": {},
     "productsListContent": {

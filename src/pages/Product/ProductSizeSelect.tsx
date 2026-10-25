@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
+import { cachedCountry, detectCountry } from "../../lib/detectCountry";
 import {
   availableShoeSizes,
+  defaultShoeSizeSystem,
   SHOE_SIZE_SYSTEMS,
   type ShoeSizeSystem,
 } from "../../lib/shoeSizes";
@@ -14,7 +16,6 @@ type ProductSizeSelectProps = {
   onChange: (size: string) => void;
   isSneaker?: boolean;
   isFashion?: boolean;
-  shoeSizeSystem?: ShoeSizeSystem;
 };
 
 // Fashion listings: the shopper picks one of the merchant's sizes before the
@@ -25,7 +26,6 @@ export default function ProductSizeSelect({
   onChange,
   isSneaker = false,
   isFashion = false,
-  shoeSizeSystem = "EU",
 }: ProductSizeSelectProps) {
   const { t } = useTranslation();
   const availableSizes =
@@ -41,7 +41,6 @@ export default function ProductSizeSelect({
         sizes={availableSizes}
         value={value}
         onChange={onChange}
-        initialSystem={shoeSizeSystem}
       />
     );
   }
@@ -68,12 +67,27 @@ function ShoeSizeSelect({
   sizes,
   value,
   onChange,
-  initialSystem,
-}: Required<Pick<ProductSizeSelectProps, "sizes" | "value" | "onChange">> & {
-  initialSystem: ShoeSizeSystem;
-}) {
+}: Required<Pick<ProductSizeSelectProps, "sizes" | "value" | "onChange">>) {
   const { t } = useTranslation();
-  const [system, setSystem] = useState<ShoeSizeSystem>(initialSystem);
+  // Listings are stored in EU sizes; the shopper sees their country's system
+  // first and can switch. A country detected after first paint only applies
+  // until the shopper has picked a system themselves.
+  const [system, setSystem] = useState<ShoeSizeSystem>(() =>
+    defaultShoeSizeSystem(cachedCountry()),
+  );
+  const chosenByShopper = useRef(false);
+  useEffect(() => {
+    if (cachedCountry()) return undefined;
+    let cancelled = false;
+    detectCountry().then((code) => {
+      if (!cancelled && !chosenByShopper.current) {
+        setSystem(defaultShoeSizeSystem(code));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const available = availableShoeSizes(sizes, system);
   const selectedNumber =
     system === "CM"
@@ -86,6 +100,7 @@ function ShoeSizeSelect({
         <select
           value={system}
           onChange={(event) => {
+            chosenByShopper.current = true;
             setSystem(event.target.value as ShoeSizeSystem);
             onChange("");
           }}

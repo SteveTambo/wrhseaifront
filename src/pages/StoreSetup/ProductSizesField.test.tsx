@@ -15,16 +15,11 @@ function Harness({
     string,
     number
   > | null>(null);
-  const [shoeSizeSystem, setShoeSizeSystem] = useState<
-    "EU" | "UK" | "US" | "CM"
-  >("EU");
   const [quantity, setQuantity] = useState(0);
   const setField: SetProductField = (field) => (event) => {
     if (field === "sizes") setSizes(event.target.value as string[]);
     if (field === "sizeInventory")
       setSizeInventory(event.target.value as Record<string, number>);
-    if (field === "shoeSizeSystem")
-      setShoeSizeSystem(event.target.value as "EU" | "UK" | "US" | "CM");
     if (field === "quantity") setQuantity(event.target.value as number);
   };
 
@@ -35,7 +30,6 @@ function Harness({
         sizes={sizes}
         setField={setField}
         sizeInventory={sizeInventory}
-        shoeSizeSystem={shoeSizeSystem}
         legacyInventoryQuantity={legacyInventoryQuantity}
       />
       <output aria-label="Total stock">{quantity}</output>
@@ -72,24 +66,20 @@ describe("ProductSizesField sneaker inventory", () => {
     ).toHaveTextContent("5");
   });
 
-  it("lets merchants enter UK sizes while retaining canonical EU inventory keys", async () => {
+  it("takes sizes in EU only, with no sizing system to choose", async () => {
     render(<Harness />);
-    await userEvent.selectOptions(
-      screen.getByRole("combobox", { name: "Shoe sizing system" }),
-      "UK",
-    );
-    await userEvent.click(screen.getByRole("checkbox", { name: "6.5" }));
+    expect(
+      screen.queryByRole("combobox", { name: "Shoe sizing system" }),
+    ).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: "40" }));
     await userEvent.clear(
-      screen.getByRole("spinbutton", { name: "Pairs in shoe size 6.5" }),
+      screen.getByRole("spinbutton", { name: "Pairs in shoe size 40" }),
     );
     await userEvent.type(
-      screen.getByRole("spinbutton", { name: "Pairs in shoe size 6.5" }),
+      screen.getByRole("spinbutton", { name: "Pairs in shoe size 40" }),
       "2",
     );
 
-    expect(
-      screen.getByRole("spinbutton", { name: "Pairs in shoe size 6.5" }),
-    ).toHaveValue(2);
     expect(screen.getByLabelText("Selected sizes")).toHaveTextContent(
       '["EU 40"]',
     );

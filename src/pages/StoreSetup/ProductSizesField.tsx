@@ -1,11 +1,6 @@
 import type { SetProductField } from "./ProductFormFields.types";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
-import {
-  displayShoeSize,
-  SHOE_SIZE_SYSTEMS,
-  type ShoeSizeSystem,
-} from "../../lib/shoeSizes";
 
 const FASHION_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 const SNEAKER_SIZES = Array.from(
@@ -19,21 +14,19 @@ export default function ProductSizesField({
   kind = "fashion",
   sizeInventory,
   legacyInventoryQuantity,
-  shoeSizeSystem = "EU",
 }: {
   sizes: string[];
   setField: SetProductField;
   kind?: "fashion" | "sneakers";
   sizeInventory?: Record<string, number> | null;
   legacyInventoryQuantity?: number | null;
-  shoeSizeSystem?: ShoeSizeSystem;
 }) {
   const { t } = useTranslation();
   const availableSizes =
     kind === "sneakers"
       ? SNEAKER_SIZES.map((size) => ({
           canonical: size,
-          display: displayShoeSize(size, shoeSizeSystem)!,
+          display: size.replace("EU ", ""),
         }))
       : FASHION_SIZES.map((size) => ({ canonical: size, display: size }));
   const selected = new Set(sizes);
@@ -72,30 +65,10 @@ export default function ProductSizesField({
       <legend>
         {kind === "sneakers"
           ? t("merchant.productSizesField.availableShoeSizes", {
-              system: t(`product.shoeSizeSystems.${shoeSizeSystem}`),
+              system: t("product.shoeSizeSystems.EU"),
             })
           : t("merchant.productSizesField.availableSizes")}
       </legend>
-      {kind === "sneakers" && (
-        <label className="productSizesField__system">
-          <span>{t("merchant.productSizesField.shoeSizeSystem")}</span>
-          <select
-            aria-label={t("merchant.productSizesField.shoeSizeSystem")}
-            value={shoeSizeSystem}
-            onChange={(event) =>
-              setField("shoeSizeSystem")({
-                target: { value: event.target.value as ShoeSizeSystem },
-              })
-            }
-          >
-            {SHOE_SIZE_SYSTEMS.map((system) => (
-              <option key={system} value={system}>
-                {t(`product.shoeSizeSystems.${system}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
       <div className="productSizesField__options">
         {availableSizes.map(({ canonical, display }) => (
           <div className="productSizesField__option" key={canonical}>
@@ -138,7 +111,7 @@ export default function ProductSizesField({
       <small>
         {kind === "sneakers"
           ? t("merchant.productSizesField.chooseAvailableShoeSizes", {
-              system: t(`product.shoeSizeSystems.${shoeSizeSystem}`),
+              system: t("product.shoeSizeSystems.EU"),
             })
           : t("merchant.productSizesField.chooseTheSizesAvailableFor")}
       </small>

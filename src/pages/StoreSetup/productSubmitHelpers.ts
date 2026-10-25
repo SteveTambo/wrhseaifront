@@ -21,6 +21,7 @@ export interface ProductValidationContext {
   findMissingFields: () => Array<[string, string]>;
   fail: (message: string, fieldId?: string) => void;
   isCinemaListing: boolean;
+  isSneakerListing?: boolean;
   cinemaForm: CinemaForm;
   form: ProductDraft;
 }
@@ -57,6 +58,7 @@ export function validateProductSubmission(options: ProductValidationContext) {
     findMissingFields,
     fail,
     isCinemaListing,
+    isSneakerListing = false,
     cinemaForm,
     form,
   } = options;
@@ -117,6 +119,38 @@ export function validateProductSubmission(options: ProductValidationContext) {
     fail("Quantity must be a whole number, 0 or more.", "quantity");
     return { valid: false };
   }
+  if (isSneakerListing && form.sizeInventory !== null) {
+    const inventorySizes = Object.keys(form.sizeInventory);
+    const total = Object.values(form.sizeInventory).reduce(
+      (sum, count) => sum + Number(count),
+      0,
+    );
+    if (
+      inventorySizes.length !== form.sizes.length ||
+      inventorySizes.some((size) => !form.sizes.includes(size)) ||
+      Object.values(form.sizeInventory).some(
+        (count) => !Number.isInteger(count) || count < 0,
+      )
+    ) {
+      fail(i18n.t("merchant.productSizesField.enterStockForEverySize"));
+      return { valid: false };
+    }
+    if (
+      total !== quantity ||
+      (form.legacySizeInventoryQuantity !== null &&
+        total !== form.legacySizeInventoryQuantity)
+    ) {
+      fail(
+        i18n.t("merchant.productSizesField.stockTotalMustMatch", {
+          quantity:
+            form.legacySizeInventoryQuantity === null
+              ? quantity
+              : form.legacySizeInventoryQuantity,
+        }),
+      );
+      return { valid: false };
+    }
+  }
   if (form.isConsignment) {
     try {
       new PublicKey(form.supplierWallet.trim());
@@ -149,13 +183,19 @@ export function buildProductFields(options: ProductFieldsContext) {
   } = options;
   const editedQuantity = form.quantity === "" ? null : Number(form.quantity);
   const quantityChanged = editedQuantity !== loadedQuantity;
+  const sizeInventoryFields =
+    isSneakerListing && form.sizeInventory !== null
+      ? { sizeInventory: form.sizeInventory }
+      : {};
 
   return isEditMode
     ? {
         price: form.price === "" ? null : Number(form.price),
-        ...(!isCinemaListing && quantityChanged
+        ...(!isCinemaListing &&
+        (quantityChanged || Object.keys(sizeInventoryFields).length > 0)
           ? { quantity: editedQuantity, expectedQuantity: loadedQuantity }
           : {}),
+        ...sizeInventoryFields,
         acceptedPaymentMethods: form.acceptedPaymentMethods,
         description: form.description,
         img: images[0] || null,
@@ -202,6 +242,7 @@ export function buildProductFields(options: ProductFieldsContext) {
         categories: form.categoryIds.map(Number),
         subCategories: form.subCategoryIds.map(Number),
         sizes: listingSizes(form.sizes, { isFashionListing, isSneakerListing }),
+        ...sizeInventoryFields,
         ...(!form.categoryIds.length && form.areaId !== ""
           ? { areaId: Number(form.areaId) }
           : {}),

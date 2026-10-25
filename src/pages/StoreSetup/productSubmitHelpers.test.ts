@@ -57,4 +57,34 @@ describe("buildProductFields edit mode", () => {
 
     expect(fields).toMatchObject({ sizes: ["EU 38", "EU 42"] });
   });
+
+  it("sends each size quantity and the derived total for tracked sneakers", () => {
+    const fields = buildProductFields({
+      isEditMode: true,
+      isCinemaListing: false,
+      isFashionListing: false,
+      isSneakerListing: true,
+      form: {
+        ...emptyProductForm,
+        price: "15",
+        quantity: 3,
+        sizes: ["EU 40", "EU 41"],
+        sizeInventory: { "EU 40": 2, "EU 41": 1 },
+      },
+      loadedQuantity: 5,
+      loadedAreaId: 3,
+      storeAreas: [{ id: 3 }],
+      images: [],
+      isEventListing: false,
+      isPublicStore: true,
+      cinemaScreening: undefined,
+    });
+
+    expect(fields).toMatchObject({
+      quantity: 3,
+      expectedQuantity: 5,
+      sizes: ["EU 40", "EU 41"],
+      sizeInventory: { "EU 40": 2, "EU 41": 1 },
+    });
+  });
 });

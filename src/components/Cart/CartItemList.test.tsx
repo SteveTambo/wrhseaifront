@@ -72,4 +72,59 @@ describe("CartItemList", () => {
       screen.queryByRole("button", { name: "Increase quantity of Cinema" }),
     ).not.toBeInTheDocument();
   });
+
+  it("caps cart increases at both size and total sneaker stock", () => {
+    const products = [
+      {
+        ...product,
+        id: "sneaker",
+        size: "EU 40",
+        quantity: 1,
+        sizeStock: 2,
+        productStock: 3,
+      },
+      {
+        ...product,
+        id: "sneaker",
+        size: "EU 41",
+        quantity: 2,
+        sizeStock: 2,
+        productStock: 3,
+      },
+    ];
+    render(
+      <CartItemList products={products} currency="USDC" dispatch={vi.fn()} />,
+    );
+
+    expect(
+      screen.getAllByRole("button", {
+        name: "Increase quantity of WRHSE Shirt",
+      })[0],
+    ).toBeDisabled();
+    expect(
+      screen.getAllByRole("button", {
+        name: "Decrease quantity of WRHSE Shirt",
+      })[0],
+    ).toBeDisabled();
+  });
+
+  it("caps a cart line when that selected shoe size is fully reserved", () => {
+    const sneaker = {
+      ...product,
+      id: "sneaker",
+      size: "EU 40",
+      quantity: 2,
+      sizeStock: 2,
+      productStock: 5,
+    };
+    render(
+      <CartItemList products={[sneaker]} currency="USDC" dispatch={vi.fn()} />,
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Increase quantity of WRHSE Shirt",
+      }),
+    ).toBeDisabled();
+  });
 });

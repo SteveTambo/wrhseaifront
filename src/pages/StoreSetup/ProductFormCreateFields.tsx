@@ -6,6 +6,7 @@ import { IconTag } from "./ProductFormIcons";
 import ProductPaymentMethodsField from "./ProductPaymentMethodsField";
 import ProductEventListingFields from "./ProductEventListingFields";
 import ProductSizesField from "./ProductSizesField";
+import ProductStockQuantityField from "./ProductStockQuantityField";
 import type { ProductDraft } from "./useProductDraft";
 import type {
   MerchantCategory,
@@ -100,9 +101,9 @@ export default function ProductFormCreateFields(props: Props) {
               required
             />
           </div>
-          <div className="item">
-            <label htmlFor="quantity">
-              {isCinemaListing
+          <ProductStockQuantityField
+            label={
+              isCinemaListing
                 ? t(
                     "merchant.productFormCreateFields.availablePlacesManagedAutomatically",
                   )
@@ -110,27 +111,17 @@ export default function ProductFormCreateFields(props: Props) {
                   ? t("merchant.productSizesField.totalShoeStock")
                   : isFashionListing
                     ? t("merchant.productSizesField.totalFashionStock")
-                    : t(
-                        "merchant.productFormCreateFields.quantityInStock",
-                      )}{" "}
-              <span className="required">*</span>
-            </label>
-            <input
-              id="quantity"
-              type="number"
-              min={0}
-              step={1}
-              value={isCinemaListing ? "" : form.quantity}
-              disabled={isCinemaListing}
-              readOnly={
-                isSneakerListing ||
-                (isFashionListing &&
-                  (form.sizes.length > 0 || form.sizeInventory !== null))
-              }
-              onChange={setField("quantity")}
-              required
-            />
-          </div>
+                    : t("merchant.productFormCreateFields.quantityInStock")
+            }
+            quantity={form.quantity}
+            disabled={isCinemaListing}
+            readOnly={
+              isSneakerListing ||
+              (isFashionListing &&
+                (form.sizes.length > 0 || form.sizeInventory !== null))
+            }
+            setField={setField}
+          />
           <div className="item">
             <label htmlFor="vendor">
               {t("merchant.productFormCreateFields.vendorBrand")}

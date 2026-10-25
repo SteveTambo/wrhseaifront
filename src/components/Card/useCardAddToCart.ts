@@ -17,8 +17,10 @@ import type { ProductViewData } from "../../pages/Product/ProductPageView";
 import {
   buildCartProduct,
   classifyCartAdd,
+  remainingSizeStock,
   remainingStock,
 } from "../../pages/Product/useProductCartActions";
+import { canonicalShoeSize } from "../../lib/shoeSizes";
 import {
   findFoodAreaId,
   resolveProductAreaSlugs,
@@ -94,9 +96,22 @@ export function useCardAddToCart(
         }),
       ]);
       const maxQty = data.quantity && data.quantity > 0 ? data.quantity : 0;
+      const productAreaSlugs = resolveProductAreaSlugs(data, areas);
+      // Fashion and sneakers always need a size, even when the merchant listed
+      // none (fashion then offers the default apparel sizes on its page).
+      const sizeIsRequired =
+        productAreaSlugs.includes("fashion") ||
+        productAreaSlugs.includes("sneakers");
+      const inventorySize = selectedSize
+        ? (canonicalShoeSize(selectedSize) ?? selectedSize)
+        : undefined;
       if (
         (data.sizes?.length &&
-          (!selectedSize || !data.sizes.includes(selectedSize))) ||
+          (!inventorySize ||
+            !data.sizes.includes(
+              inventorySize as (typeof data.sizes)[number],
+            ))) ||
+        (sizeIsRequired && !selectedSize) ||
         isValidSeating(data.cinemaScreening?.seating) ||
         !maxQty
       ) {
@@ -106,16 +121,30 @@ export function useCardAddToCart(
       const foodAreaId = findFoodAreaId(areas);
       const product = buildCartProduct({
         data,
-        productAreaSlugs: resolveProductAreaSlugs(data, areas),
+        productAreaSlugs,
         foodAreaId,
         quantity: 1,
         size: selectedSize,
+        inventorySize,
+        productStock: maxQty,
       });
       // Read the cart now, not when the button rendered: it may have changed
       // while the product was loading.
       const cartProducts = store.getState().cart.products;
       if (remainingStock(cartProducts, data.id, maxQty) <= 0) {
         showToast(t("product.allInCart", { stock: maxQty }), "info");
+        return;
+      }
+      const sizeStock =
+        inventorySize && data.sizeInventory
+          ? data.sizeInventory[inventorySize]
+          : undefined;
+      if (
+        typeof sizeStock === "number" &&
+        inventorySize &&
+        remainingSizeStock(cartProducts, data.id, inventorySize, sizeStock) <= 0
+      ) {
+        showToast(t("product.allInCart", { stock: sizeStock }), "info");
         return;
       }
       const outcome = classifyCartAdd(product, cartProducts, foodAreaId);

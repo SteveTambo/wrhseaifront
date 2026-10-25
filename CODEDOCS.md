@@ -58,6 +58,19 @@ Cinema admission checks the selected product, exact snapshot window and cancella
 
 Deploy IVANA support and migration `20261014120000_cinema_screenings` before enabling `CINEMA_SALES_ENABLED=true`. The flag defaults off; disable new sales without disabling paid fulfilment/recovery. See the storefront's `docs/CINEMA.md` for the full rollout and merchant journey.
 
+##### Fashion and sneaker stock
+
+Fashion sizes are optional. A Fashion product without sizes and without a
+`sizeInventory` map uses ordinary total `quantity`; sized Fashion and Sneakers
+products store a `sizeInventory` map whose keys are the selected sizes and
+whose non-negative integer counts sum to the product's `quantity`. Fashion
+uses apparel sizes `S` through `XXL`, while Sneakers use canonical EU sizes.
+Updates to tracked inventory replace the map and use the expected-quantity
+guard so concurrent sales are not overwritten.
+Migration `20261025210000_fashion_size_inventory` backfills existing Fashion
+products that already have sizes and a null inventory to 100 units per selected
+size.
+
 ##### Homepage product feeds
 
 Featured Products is curated for merchandise and omits Food and Wholesale
@@ -1438,20 +1451,46 @@ than one area and the product has no category). Adding needs `catalog:draft`
 `catalog:direct_publish` for `create_product`. Editing a live listing needs
 `catalog:write`. Creating a category in an area needs `catalog:manage`.
 
-| Area                                                                             | Adding                                                                                                                      | Editing a live listing                                                      |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Fashion                                                                          | `sizes` from `S` to `XXL`, one shared stock                                                                                 | `sizes`, price, stock, images, description, payment methods                 |
-| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                             | `sizeInventory`, price, images, description, payment methods                |
-| Events                                                                           | `eventStage` and `eventDate` are required                                                                                   | Title, date and stage are locked after publication                          |
-| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area | Price, description, images and categories; capacity and schedule are locked |
-| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                 | Price, stock, images, description, payment methods                          |
-| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                       | `supplierWallet` can change but never be cleared                            |
+| Area                                                                             | Adding                                                                                                                      | Editing a live listing                                                       |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Fashion                                                                          | Optional `sizes` from `S` to `XXL`; stock may be one total or tracked per size                                              | `sizes`, `sizeInventory`, price, stock, images, description, payment methods |
+| Sneakers                                                                         | `sizeInventory` per EU size (see below); sizes and total follow                                                             | `sizeInventory`, price, images, description, payment methods                 |
+| Events                                                                           | `eventStage` and `eventDate` are required                                                                                   | Title, date and stage are locked after publication                           |
+| Cinema                                                                           | `cinemaScreening` (movie, auditorium, venue, timezone, the five times, capacity or a seat map) in a Cinema category or area | Price, description, images and categories; capacity and schedule are locked  |
+| Food, Beauty, Books and Comics, Accessories, Merchandise, Wholesale and Supplies | The common fields; no sizes                                                                                                 | Price, stock, images, description, payment methods                           |
+| Any area, consignment (`isConsignment`)                                          | `supplierWallet` (a valid Solana address) is required                                                                       | `supplierWallet` can change but never be cleared                             |
 
 A Cinema listing sets its own `admissionKind` and has no stock, so it cannot
 take a ticket stage, mix categories from another area, or change capacity
 later (`CINEMA_CAPACITY_LOCKED`); create another screening instead. Sizes are
 refused outside Fashion and Sneakers (`PRODUCT_SIZES_REQUIRE_FASHION`). Cinema
 and Food are separate listings with separate checkouts.
+
+##### Fashion stock by apparel size
+
+Fashion sizes are optional. A Fashion listing with no sizes and no
+`sizeInventory` map uses its ordinary product `quantity`. When sizes are
+selected, `sizeInventory` tracks stock for each selected apparel size (`S`,
+`M`, `L`, `XL`, `XXL`), and the product `quantity` is the sum of those counts.
+Once a product has a `sizeInventory` map, its total quantity is derived from
+that map. `list_products` returns `sizes`, `sizeInventory` and `quantity`.
+
+Agents can set `sizeInventory` on `create_product_draft`, `create_product`,
+`update_product_draft` and `update_product`:
+
+- Inventory keys must exactly match the selected sizes; counts are whole
+  numbers of zero or more. Sending `sizeInventory` sets the complete map.
+- Sending `sizes` without `sizeInventory` preserves quantities for sizes that
+  remain selected and assigns 100 units to each newly selected size.
+- Sending `sizeInventory` without `sizes` derives the selected sizes from its
+  keys. The total `quantity` is derived from the map; a supplied total must
+  match it.
+- Once a Fashion product tracks inventory per size, update the map rather than
+  changing `quantity` alone. A listing without sizes can use ordinary total
+  stock if it has no `sizeInventory` map.
+- The migration `20261025210000_fashion_size_inventory` backfills existing
+  Fashion products that already have sizes but no size inventory to 100 units
+  per selected size. It does not require merchants to select sizes.
 
 ##### Sneaker stock by EU size
 
@@ -1469,9 +1508,9 @@ null `sizeInventory` means stock is not tracked per size. Agents set it with
   the merchant form (`sneakerStockError` in `lib/productUpdate.ts`).
 - Once a product tracks stock per size, a bare `quantity` change is refused with
   a pointer to `sizeInventory`.
-- Per-size stock is only accepted for Sneakers listings. Draft creation now runs
-  the same `listingRuleError` as the merchant API, so sizes on a non-Fashion or
-  non-Sneakers draft are rejected there too.
+- Per-size stock is only accepted for Fashion or Sneakers listings. Draft
+  creation runs the same `listingRuleError` as the merchant API, so sizes on
+  other listings are rejected there too.
 - A published edit that sets `sizeInventory` is guarded against a sale made in
   between, even when the total is unchanged, and fails with `STOCK_CHANGED`;
   read the product again and retry.
@@ -2068,6 +2107,9 @@ bottom border (the generic list rule used to remove it from the last row).
   (whole, 0 or more), one payment currency, the event end date for a ticket,
   a store area when there are several and no category, and the supplier
   wallet for consignment; the API enforces the end date and stage for events.
+  Fashion sizes are optional. When sizes are selected, their individual stock
+  values determine the submitted total quantity; without sizes, the merchant
+  sets ordinary product quantity.
   The supplier wallet (`SupplierWalletField`, used by both product layouts)
   takes only a Solana address: IVANA pays the supplier's share of a Solana
   payment straight to it, while EVM supplier payouts are mapped separately on

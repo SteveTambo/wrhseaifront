@@ -176,7 +176,7 @@ const QuickAddButton = ({
               onChange={(event) => setSelectedSize(event.target.value)}
               onClick={(event) => event.stopPropagation()}
             >
-              <option value="">{t("product.chooseSize")}</option>
+              <option value="">{t("product.size")}</option>
               {sizeOptions.map((size) => (
                 <option key={size} value={size}>
                   {size === "XXL" ? "2XL" : size}

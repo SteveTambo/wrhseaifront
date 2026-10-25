@@ -113,7 +113,9 @@ export default function ProductFormEditFields({
                   )
                 : isSneakerListing
                   ? t("merchant.productSizesField.totalShoeStock")
-                  : t("merchant.productFormEditFields.quantityInStock")}{" "}
+                  : isFashionListing
+                    ? t("merchant.productSizesField.totalFashionStock")
+                    : t("merchant.productFormEditFields.quantityInStock")}{" "}
               <span className="required">*</span>
             </label>
             <input
@@ -123,7 +125,11 @@ export default function ProductFormEditFields({
               step={1}
               value={isCinemaListing ? "" : form.quantity}
               disabled={isCinemaListing}
-              readOnly={isSneakerListing}
+              readOnly={
+                isSneakerListing ||
+                (isFashionListing &&
+                  (form.sizes.length > 0 || form.sizeInventory !== null))
+              }
               onChange={setField("quantity")}
               required
             />
@@ -134,6 +140,7 @@ export default function ProductFormEditFields({
               sizes={form.sizes}
               setField={setField}
               kind="fashion"
+              sizeInventory={form.sizeInventory}
             />
           )}
           {isSneakerListing && (

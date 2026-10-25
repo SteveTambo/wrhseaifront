@@ -178,6 +178,24 @@
   }
 }
 
+// Desktop: five cards fit across the row (the rest scroll sideways), sized the
+// same way as the phone rule below.
+@media (min-width: 1025px) {
+  .featuredProducts .bottom {
+    gap: 24px;
+
+    > .card {
+      width: calc((100% - 96px) / 5);
+
+      .image,
+      .cardPlaceholderImage {
+        height: auto;
+        aspect-ratio: 195 / 395;
+      }
+    }
+  }
+}
+
 // Phones: three cards fit across the row (the rest scroll sideways). A flex
 // child's percentage width resolves against the scroller's content box, so
 // three cards and two gaps fill it exactly whatever the row's padding.

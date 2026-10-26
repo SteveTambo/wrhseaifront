@@ -44,7 +44,7 @@ function TeamIntroduction() {
         variant="body1"
         sx={{
           color: "rgba(17,17,17,0.72)",
-          fontSize: "0.9rem",
+          fontSize: "0.775rem",
           lineHeight: 1.5,
           letterSpacing: "-0.01em",
         }}
@@ -142,7 +142,7 @@ export function TeamManagementTab(props: TeamManagementProps) {
               borderRadius: 2.5,
               background: "var(--color-paper)",
               height: 48,
-              fontSize: "0.9rem",
+              fontSize: "0.775rem",
               transition: "all 180ms ease",
               "& fieldset": {
                 borderColor: "rgba(17,17,17,0.16)",
@@ -175,7 +175,7 @@ export function TeamManagementTab(props: TeamManagementProps) {
             px: 2,
             fontWeight: 700,
             textTransform: "none",
-            fontSize: "0.9rem",
+            fontSize: "0.775rem",
           }}
         >
           {teamLoading || teamOtpSending ? (

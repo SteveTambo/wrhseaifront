@@ -316,21 +316,6 @@
       display: none;
     }
 
-    .merchantAgentPlanActions {
-      align-items: stretch;
-      flex-direction: column;
-      width: 100%;
-    }
-
-    .agentTierBadge {
-      align-self: flex-start;
-    }
-
-    .merchantAgentPageButton {
-      min-height: 44px;
-      width: 100%;
-    }
-
     .merchantAgentSetup {
       padding-top: 15px;
     }
@@ -488,5 +473,47 @@
   .merchantAgentProHint {
     color: var(--color-ink-muted);
     opacity: 0.8;
+  }
+}
+
+// Last in the file on purpose: the base rules above have the same specificity,
+// so these only win by coming after them. On a phone the plan badge and the
+// subscribe button stack, left-aligned, and the button fills the row.
+@media (max-width: 600px) {
+  .merchantAgentPage {
+    .merchantAgentPlanActions {
+      align-items: stretch;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 10px;
+      width: 100%;
+
+      // MUI's Stack spacing indents every item after the first by a left
+      // margin meant for a row; it would otherwise push the button right.
+      > :not(style) {
+        margin: 0;
+      }
+    }
+
+    // The art that the narrow column made room for is hidden on a phone, so
+    // the header's text and actions may use the full width.
+    .merchantDocsHeader > div {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .merchantDocsHeader p {
+      max-width: none;
+    }
+
+    .agentTierBadge {
+      align-self: flex-start;
+    }
+
+    .merchantAgentPageButton {
+      min-height: 48px;
+      width: 100%;
+      font-size: 0.9375rem;
+    }
   }
 }

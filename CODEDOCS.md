@@ -156,7 +156,7 @@ routes are scoped by intent ID and send no cookies.
    own key. It returns the intent ID and a `checkoutToken`.
 2. The browser asks IVANA to build the unsigned transaction, the buyer's wallet
    signs it, and the browser broadcasts it to Solana
-   (`src/lib/signSendConfirm.js` in the storefront).
+   (`src/lib/signSendConfirm.ts` in the storefront).
 3. IVANA verifies the transaction leg by leg, and settles it only once it is
    finalized (until then verify answers `TRANSACTION_NOT_FINALIZED` and the
    storefront retries for up to a minute; the buyer is told not to pay again).
@@ -173,7 +173,7 @@ unrounded figures can differ by a cent (10.03 net: 11.79, not 11.80).
 If the browser dies after paying, two paths still make the order:
 
 - **Client recovery:** the storefront keeps the pending payment locally and
-  re-verifies it on the next visit (`src/hooks/usePendingPaymentRecovery.js`).
+  re-verifies it on the next visit (`src/hooks/usePendingPaymentRecovery.ts`).
   When that finds the payment completed, checkout clears the persisted cart:
   the cart survives a reload but the intent and idempotency key don't, so a
   kept cart could be paid a second time as a new intent.
@@ -227,6 +227,13 @@ survive. One store per order is enforced here as well: products from two
 tenants are refused with 400 ("must belong to the same tenant"), whatever the
 client's cart held.
 
+**Blank buyer details.** A buyer may leave name and email empty (a food order is
+collected at the stall). IVANA requires both on every payment intent, so
+`customerForPayments` in `webthree.controller.ts` fills `Guest` and
+`guest@checkout.invalid` into the copy sent upstream only. The saved checkout,
+and so the order, keep exactly what the buyer typed, and nothing is ever mailed
+to a placeholder: `.invalid` is reserved and cannot be delivered to.
+
 ##### Stores: visibility, review and the publication fee
 
 A store is **private** (reachable only through its private link) or
@@ -248,7 +255,7 @@ write is conditional on that status still being current. If an admin blocked
 (or reviewed) the store in between, the save matches nothing and answers 409
 `STORE_STATUS_CHANGED` instead of overwriting the decision.
 
-The storefront's Terms of Service (`wrhseclient/src/pages/Legal/Terms.jsx`,
+The storefront's Terms of Service (`wrhseclient/src/pages/Legal/Terms.tsx`,
 section 5) restate the fee and these rules for merchants. Change a rule here
 and the Terms change with it.
 
@@ -505,6 +512,30 @@ converts points to HBX through IVANA's rewards service
 (`IVANA_REWARDS_URL`, `IVANA_REWARDS_SERVICE_KEY`); claims are keyed by
 signature and claim ID so a retry can't pay twice.
 
+The 1,000-point sign-up bonus is given once per inbox, not once per address.
+`normalizeEmailAlias` folds `+tag` suffixes and, for Gmail and Googlemail, dots,
+and `aliasAlreadyRewarded` looks in the users table for another account on the
+same inbox that already received it. The reward ledger stays keyed by a hash of
+the exact address, because changing that key would orphan every existing reward
+account. The SQL in `aliasAlreadyRewarded` must stay in step with
+`normalizeEmailAlias`.
+
+##### Transactional email
+
+Every email goes out through Resend from `lib/mailer.ts`, with a plain-text body
+beside the HTML. The three code emails (sign-up confirmation, login and team
+member) are rendered by `renderOtpEmail` in `lib/otpEmail.ts`: a black
+hang-tag layout with the wordmark header, one tile per digit, a perforated edge
+and a stub whose barcode is drawn from the code's own digits. It uses tables and
+inline styles only, since mail clients strip `<style>` and ignore flex and grid,
+and system fonts, since the storefront's face can't be loaded in mail. Everything
+brand-specific lives in one `Brand` object (`WRHSE_BRAND`), so IVANA can copy the
+file and pass its own; the purple `pass` variant exists but is not used. The code
+and every heading are escaped, and callers escape anything user-supplied that
+they put in `intro`. Text buyers and merchants read carries no em dashes:
+`lib/noEmDash.test.ts` lists the files that are checked, and a new file that
+writes such text belongs on that list.
+
 ##### Paying on another chain (EVM)
 
 Solana stays the default and its flow is not touched. A buyer on an EVM network (Base, Polygon, or their test networks Base Sepolia and Polygon Amoy) pays USDC only: one ERC-20 transfer per settlement leg (merchant, each supplier, VAT, platform fee), checked by IVANA from the token's own `Transfer` events. There is no custom contract, and HBX is Solana-only.
@@ -624,7 +655,12 @@ so anything that queries the database more often than that keeps it awake.
   - Re-issuing an OTP never hands out a new guess budget
     (`otpReissue` in `auth.controller.ts`): no new code within 30 seconds, the
     attempts spent carry over, and a code locked by wrong guesses stays locked
-    until it expires. This applies to login and to sign-up confirmation.
+    for `OTP_LOCK_REISSUE_MS` (two minutes) after it was issued, then a new code
+    with a fresh budget may follow. Waiting out the whole ten minutes would let
+    anyone who knows a username keep its owner locked out by spending five wrong
+    guesses on the live code; two minutes caps the owner's wait while a guesser
+    still gets only five tries per two minutes per account. This applies to login
+    and to sign-up confirmation.
   - Serializable transactions that a double-click can collide on go through
     `retrySerializable` (`lib/serializableRetry.ts`); a P2034 is retried, any
     other error is not.
@@ -649,7 +685,8 @@ so anything that queries the database more often than that keeps it awake.
     a code that used up its guesses; the expiry and the spent attempts stay, and
     `otpReissue` checks the attempts before it looks at the hash. Clearing the
     expiry too made a locked code look like no code and handed out a fresh
-    budget at once.
+    budget at once. The only way out of a lock is the two-minute rule above,
+    measured from the expiry minus the TTL.
   - A refund check that matters is part of the write, not a read before it.
     The collection claim, ticket admission and manual admission all filter on
     the order not being refunded; when the claim fails on an order that is now
@@ -668,7 +705,7 @@ so anything that queries the database more often than that keeps it awake.
     until their collection scan.
   - A new sign-up code for an address is a reissue. Registering again for the
     same email follows `otpReissue` like a resend: a locked code stays locked
-    until it expires, a code can't follow the last within the gap, and the spent
+    for two minutes after it was issued, a code can't follow the last within the gap, and the spent
     guesses carry to the new row. Only a sign-up whose email never went out
     (hash and expiry both cleared) starts fresh.
   - Issuing a code is a guarded write. A resend or a login code writes only if
@@ -1606,7 +1643,7 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
    bundles; `scripts/wake-api.mjs` waits up to 2 minutes for the API to wake
    (Render sleeps it when idle); then `scripts/generate-sitemap.mjs` and
    `scripts/prerender.mjs` fetch the live catalog, page by page
-   (`src/lib/catalogPages.js`), and write the sitemap and a pre-rendered HTML
+   (`src/lib/catalogPages.ts`), and write the sitemap and a pre-rendered HTML
    page for every public store and product. `scripts/copy-ssr-template.mjs`
    turns the build manifest into `dist/route-head.json` (each page's
    stylesheet and chunk links) so prerendered and Worker-rendered pages link
@@ -1616,7 +1653,7 @@ TanStack Query (server data). Deployed as the Cloudflare Worker
 2. **At request time:** Cloudflare serves anything in `dist/` directly
    (assets, pre-rendered pages, sitemap) without running code. Everything
    else reaches `worker/index.js`, which renders it with
-   `src/entry-server.jsx`: new products and stores, `/verify/:code`,
+   `src/entry-server.tsx`: new products and stores, `/verify/:code`,
    `/collect/:code`, `/account/*`. The Worker also answers `/api/country`,
    per-store app manifests and the MUSE connector (`/muse/v1/`,
    [MUSE_CONNECTOR.md](MUSE_CONNECTOR.md)), each with its own rate limit
@@ -1631,7 +1668,7 @@ headers are defined once (`src/lib/securityHeaders.js`) and mirrored into
 
 | Path                            | Contents                                                                                                                                                                                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/routesConfig.jsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, payments, team), `/messages` |
+| `src/routesConfig.tsx`          | Every route. Public: `/`, `/area/:slug`, `/store/:tenantSlug`, `/store/private/:shareToken`, `/product/:id`, `/verify/:code`, `/collect/:code`, sign-in pages, legal pages. Signed in: `/account/*` (store setup, products, orders, tickets, categories, analytics, payments, team), `/messages` |
 | `src/pages/`, `src/components/` | Screens and shared components                                                                                                                                                                                                                                                                    |
 | `src/api/`                      | One wrapper module per API area, all on the single client in `httpClient.ts`                                                                                                                                                                                                                     |
 | `src/hooks/`                    | Payment flows, merchant-page actions and drafts, wallet connection, page metadata, focus and back-button handling                                                                                                                                                                                |
@@ -1664,14 +1701,14 @@ Merchant screens keep route-level composition small. Ticket filters and
 actions, product drafts and submission, product-list actions, store-profile
 drafts and persistence, and messaging actions are isolated in focused hooks or
 helpers. Their view components receive values and callbacks. The navbar keeps
-effect ordering in `Navbar.jsx` while its scroll state and menu/action views
+effect ordering in `Navbar.tsx` while its scroll state and menu/action views
 are extracted. See [ARCHITECTURE.md](ARCHITECTURE.md) and
 [REFACTOR-PLAN.md](REFACTOR-PLAN.md) for module ownership, migration notes and
 the completed extraction inventory.
 
 The store map separates its query/state coordinator from toolbar, map canvas,
 directory and city helpers. Donation dialogs compose amount, delivery details
-and success views while `Donate.jsx` retains payment and consent orchestration.
+and success views while `Donate.tsx` retains payment and consent orchestration.
 Profile's account/team views and dialogs are separate from route-owned account
 state; team rows and form/removal handlers are smaller modules. EVM checkout
 keeps its existing public types and progress-stage export while recovery and
@@ -1690,12 +1727,12 @@ fee, and is type-checked:
 | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `src/hooks/usePaymentFlow.ts`, `src/createPaymentIntent.ts`                                       | The purchase flow composition: creates/reuses one intent per checkout and preserves the established caller contract           |
 | `src/hooks/payment/`, `src/lib/checkout/`                                                         | Payment intent, scan and order-recording hooks plus pure checkout fingerprint and attempt helpers                             |
-| `src/hooks/useCheckoutScan.js`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.jsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
+| `src/hooks/useCheckoutScan.ts`, `src/lib/checkoutScan.ts`, `src/components/Cart/CartScanStep.tsx` | Desktop scan-to-pay: a wallet-less intent, a Solana Pay QR from `@habix/ivana-checkout`, and the wait for the phone's payment |
 | `src/hooks/payment/useDonationPayment.ts`, `useIntentPayment.ts`                                  | Typed donation and existing-intent payment flows, with donation intent, wallet, error and order-recording helpers             |
-| `src/lib/signSendConfirm.js`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
-| `src/lib/pendingPayment.js`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
-| `src/hooks/usePendingPaymentRecovery.js`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
-| `src/lib/verifyPaymentWithRetry.js`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
+| `src/lib/signSendConfirm.ts`                                                                      | Build, sign, broadcast and confirm; the signature is known and saved before broadcast                                         |
+| `src/lib/pendingPayment.ts`                                                                       | Stores a payment in progress locally (never in a URL)                                                                         |
+| `src/hooks/usePendingPaymentRecovery.ts`, `src/lib/recoverPendingPayment.ts`                      | On the next visit, re-verify a payment that was sent but not recorded                                                         |
+| `src/lib/verifyPaymentWithRetry.ts`                                                               | Retries verification while the transaction isn't indexed yet                                                                  |
 | `src/lib/paymentTypes.ts`                                                                         | A verification counts as paid only when `success` is literally `true`                                                         |
 
 Rules: the client never prices anything (it sends product IDs and quantities);
@@ -1704,7 +1741,7 @@ bearer credential and is never logged, put in a URL or sent to analytics.
 
 Paying the publication fee has two more rules. A fee that was paid on chain
 but not yet applied to the store is kept in session storage
-(`src/lib/paidPublicationFee.js`) until the store update succeeds, and the
+(`src/lib/paidPublicationFee.ts`) until the store update succeeds, and the
 dialog shows the retry instead of the pay button, so a failed save, a reload
 or a verification response lost after payment never asks for a second payment.
 Recovery hands the dialog the payment it found completed (`onCompleted`
@@ -1747,8 +1784,8 @@ store changed records its answer for the old owner's storage only and never
 touches the current owner's QR, loading state or lock.
 
 Four more rules from the audit that followed. Each owner has a slot of their
-own for the paid fee and for the pending intent record (`paidPublicationFee.js`,
-`pendingPayment.js`: the key carries the owner), so a second account saving or
+own for the paid fee and for the pending intent record (`paidPublicationFee.ts`,
+`pendingPayment.ts`: the key carries the owner), so a second account saving or
 clearing its record can't touch the first one's; only the bare key, from before
 owners, is shared. The wallet address is part of a checkout's and a donation's
 fingerprint, because the intent and its built transaction belong to one wallet:
@@ -1769,7 +1806,7 @@ web3.js import (a stale chunk after a deploy) failing until reload.
 
 Two more from the next audit. A payment attempt the service refuses to register
 (expired, or otherwise refused with a 400) comes before the broadcast, so
-nothing was sent: if the intent is unpaid (`lib/intentUnpaid.js`: created,
+nothing was sent: if the intent is unpaid (`lib/intentUnpaid.ts`: created,
 expired or hidden as 404) checkout, donations and the publication fee drop the
 intent, its built transaction and the idempotency key, and the next Pay press
 starts a fresh one; an intent that may be paid is kept. And what the buyer
@@ -1814,7 +1851,7 @@ recorded and its ticket issued.
 
 The What is IVANA page (`/what-is-ivana`) has a "Scan to pay" section
 (`#scan`) that explains the QR flow: an animated illustration of a merchant's
-screen, a phone and the approval (`ScanGraphic` in `IvanaScanGraphic.jsx`), the
+screen, a phone and the approval (`ScanGraphic` in `IvanaScanGraphic.tsx`), the
 four steps, and the SDK's two calls (`solanaPayUrl`, `waitForSolanaPayment`).
 The code in the illustration is drawn from a fixed pattern and encodes
 nothing; the caption and the image's accessible name both say it is an
@@ -1834,14 +1871,14 @@ screen shows a loader while the order and tickets are saved. All motion stops
 under `prefers-reduced-motion`. Scan to pay has its own status row and does
 not use these stages.
 
-GET requests retry through `src/lib/httpRetry.js`: a server that looks asleep
+GET requests retry through `src/lib/httpRetry.ts`: a server that looks asleep
 (no response, or an uncoded 502/503/504) gets a wake-up backoff, other 5xx
 get two linear retries, and the API's own coded 503s (such as "not
 configured") are not retried because they cannot fix themselves.
 
 Wallets: browser extensions on desktop, "Open in Phantom / Solflare"
-deeplinks on mobile browsers (`src/walletProviders.js`), and Solana Mobile
-Wallet Adapter in the Android app (`src/lib/mwaBridge.js`).
+deeplinks on mobile browsers (`src/walletProviders.ts`), and Solana Mobile
+Wallet Adapter in the Android app (`src/lib/mwaBridge.ts`).
 
 ##### EVM checkout rules
 
@@ -1858,8 +1895,8 @@ EVM checkout is a separate flow behind `VITE_EVM_CHECKOUT`; with it off the app 
 
 #### Checkout success, receipts and tickets
 
-`src/components/Cart/useCartPdf.js` builds the receipt and ticket PDFs in the
-browser (`src/lib/orderPdf.js`) from the order snapshot, with totals from the
+`src/components/Cart/useCartPdf.ts` builds the receipt and ticket PDFs in the
+browser (`src/lib/orderPdf.ts`) from the order snapshot, with totals from the
 server's quote. On phones the PDF is built as the success screen appears, so
 the share sheet opens straight after the tap.
 
@@ -1872,7 +1909,7 @@ the share sheet opens straight after the tap.
 - PDF text that can be long (product titles, store names) is wrapped with
   `splitTextToSize` before anything is drawn to its right.
 
-- The success step (`CartSuccessStep.jsx`) has exactly one primary (black)
+- The success step (`CartSuccessStep.tsx`) has exactly one primary (black)
   button, on top: the ticket download when there are tickets, otherwise Done.
   Its card shows the amount in the currency actually paid
   (`paidAmountForOrder`) and links the transaction on Solscan. The badge
@@ -1881,11 +1918,11 @@ the share sheet opens straight after the tap.
   state with no motion.
 
 The Orders tab lists donations as well as purchases; order lines go through
-`itemsSummaryOf` in `OrdersList.jsx`, which handles the donation line shape.
+`itemsSummaryOf` in `OrdersList.tsx`, which handles the donation line shape.
 
 #### Map, search and assistant
 
-- **Store map** (`src/components/StoreMap/StoreMapDialog.jsx`): stores are
+- **Store map** (`src/components/StoreMap/StoreMapDialog.tsx`): stores are
   grouped by city and region, and placed from a static per-country file of
   city points (`loadCityMapPoints`). A store saved before regions existed has
   none, so it takes the region its city name uniquely resolves to; without
@@ -1897,7 +1934,7 @@ The Orders tab lists donations as well as purchases; order lines go through
   accent is local: `.storeMapDialog` re-points `--color-primary` and
   `--color-primary-deep` to `--color-sky` and `--color-sky-deep`, so the rest
   of the site keeps its red.
-- **Search** (`src/components/SearchPanel/SearchPanel.jsx`): `GET
+- **Search** (`src/components/SearchPanel/SearchPanel.tsx`): `GET
 /products/search`, the fuzzy catalog index the assistant also uses. It
   waits 250 ms after typing stops, cancels the previous request, and hides
   local stores outside the buyer's country, as the area pages do. Its
@@ -1920,7 +1957,7 @@ The Orders tab lists donations as well as purchases; order lines go through
 
 - **Two sign-up points, one endpoint.** The newsletter dialog
   (`src/components/NewsletterDialog/`) and the footer form
-  (`src/components/Contact/Contact.jsx`) both call `subscribeNewsletter`, which
+  (`src/components/Contact/Contact.tsx`) both call `subscribeNewsletter`, which
   posts `consent: true` and records `subscribed` locally so the dialog stops
   appearing. Because consent is recorded, each form shows a consent line that
   links `/privacy`; a new sign-up point needs the same line. The dialog's
@@ -1953,7 +1990,7 @@ own px values are not what the browser shows:
 2. **Every font size is 1px smaller than written**
    (`scripts/postcss-shrink-font-sizes.mjs`, `byPx: 1`), except `!important`
    declarations, icon (`svg`) rules and `html` rules.
-3. **MUI is styled from JS**, so neither step reaches it. `src/lib/muiTheme.js`
+3. **MUI is styled from JS**, so neither step reaches it. `src/lib/muiTheme.ts`
    mirrors them: base type 13px and body text 15px (MUI's defaults less 1px),
    and spacing in rem so it follows the root.
 
@@ -1970,7 +2007,7 @@ Two traps, both of which shipped bugs:
 
 #### Image uploads
 
-`src/components/UploadWidget/UploadWidget.jsx` wraps Cloudinary's unsigned
+`src/components/UploadWidget/UploadWidget.tsx` wraps Cloudinary's unsigned
 upload widget (no credential reaches the browser; images are stored as
 URLs). Its `onUploadStateChange` turns on at `upload-added` and off at
 `success`, `close`, **or unmount mid-upload**. A form that disables its submit
@@ -1994,7 +2031,7 @@ by the API, and the form only mirrors them.
   subtabs, the red gradient on the main action.
 - **Crop before paying.** `PhotoCropper` lets the merchant move and zoom an
   original inside a frame with the 1600 × 1896 proportions and uploads exactly
-  that crop (`src/lib/adImage.js`: `cropGeometry` is the tested maths,
+  that crop (`src/lib/adImage.ts`: `cropGeometry` is the tested maths,
   `renderCrop` draws the JPEG, `uploadAdPhoto` sends it to Cloudinary with
   the unsigned preset). A crop whose source is under 1200 px across is refused
   as too small to stay sharp. Originals may be up to 15 MB.
@@ -2007,7 +2044,7 @@ by the API, and the form only mirrors them.
   the pay button, kept in session storage under an `advertising:<user>:<draft>`
   owner, so the merchant is never asked to pay twice. An unpaid draft shows
   Pay/Delete instead of a second form; a month with a paid entry shows a note.
-- **Homepage slider** (`src/components/Slider/Slider.jsx`) fetches
+- **Homepage slider** (`src/components/Slider/Slider.tsx`) fetches
   `GET /advertising/carousel` after mount and swaps the live photos into
   their slots (1 to 5), through `cloudinaryUrl` at 800 and 1600 wide. A slot
   without one, an empty or failed response, and a photo that errors, all keep
@@ -2016,7 +2053,7 @@ by the API, and the form only mirrors them.
 #### Store profile
 
 - **Store link and QR code.** A private store, or one awaiting review, shows its private link (`/store/private/<token>`); a live public store shows its public address (`/store/<slug>`). Both offer Copy and a QR code. Show the public one only once the saved store is actually public, not while the form is merely set to public.
-  `src/pages/StoreSetup/StoreProfileForm.jsx` composes the store editor across two tabs, with draft, action, dialog and section logic extracted:
+  `src/pages/StoreSetup/StoreProfileForm.tsx` composes the store editor across two tabs, with draft, action, dialog and section logic extracted:
 
 - **Areas** are saved only by **Save areas**, which first refuses to remove
   an area that still has categorised products. For an existing store, **Save
@@ -2030,7 +2067,7 @@ by the API, and the form only mirrors them.
   document; the form mirrors them (`needsPublicationFee`) and must change with
   them.
 
-`/store/private/:shareToken` (`src/pages/Store/Store.jsx`) redirects to
+`/store/private/:shareToken` (`src/pages/Store/Store.tsx`) redirects to
 `/store/:tenantSlug` once the store is approved and public.
 
 The API only lists a private store's products, categories and sub-categories
@@ -2052,15 +2089,15 @@ bottom border (the generic list rule used to remove it from the last row).
 #### Conventions
 
 - **HTTP** goes through the wrappers in `src/api/`, never axios directly.
-  The client's interceptor order is load-bearing (`src/api/httpClient.test.js`).
+  The client's interceptor order is load-bearing (`src/api/httpClient.test.ts`).
 - **Safe-area insets** use `var(--sat)` and friends, never
   `env(safe-area-inset-*)`: Android's WebView doesn't populate them.
-- **Storage** goes through `src/lib/safeStorage.js`, because private browsing
+- **Storage** goes through `src/lib/safeStorage.ts`, because private browsing
   can disable it. It stores **strings only** (`String(value)`), so objects
   must be `JSON.stringify`d on the way in and parsed on the way out; an object
   written directly is saved as `"[object Object]"`.
 - **Error messages** shown to a person come from the API
-  (`err.response.data.message`, normalised by `src/lib/apiError.js`) with a
+  (`err.response.data.message`, normalised by `src/lib/apiError.ts`) with a
   plain fallback. Never show `err.message` for a failed request: it is axios's
   own "Request failed with status code 500". `err.message` is fine for errors
   the code throws itself and for wallet errors.
@@ -2068,7 +2105,7 @@ bottom border (the generic list rule used to remove it from the last row).
   check requests per visitor before shortening an interval.
 - **Page metadata** comes from `useDocumentMeta` and `useJsonLd` per page.
 - **Accessibility:** prefer a real `<button>`; otherwise `role`, `tabIndex`
-  and a key handler (`src/lib/a11y.js`).
+  and a key handler (`src/lib/a11y.ts`).
 - **Callbacks that hooks re-register** (`useBackButton`, `TicketScanner`'s
   `onDetected`) are read through a ref, never an effect dependency. Callers pass
   plain closures, and re-running the effect moves an older layer to the top of
@@ -2100,7 +2137,7 @@ bottom border (the generic list rule used to remove it from the last row).
 - **Form validation** never relies on the browser's `required` bubble: the
   Capacitor WebView does not show it, so an incomplete form just did nothing
   (an event end date left blank on Add Product). Forms set `noValidate` and
-  check in code with `src/lib/formValidation.js` (`requireFields`,
+  check in code with `src/lib/formValidation.ts` (`requireFields`,
   `requireEmail`, `failValidation`), which names the blank fields in one error
   toast and scrolls to the first. Keep the `required` attribute for
   accessibility. Required on Add Product: title, price (at least 1), quantity
@@ -2121,7 +2158,7 @@ bottom border (the generic list rule used to remove it from the last row).
   A submit button that is disabled until its field has a value needs no toast.
 - **Colors** come from theme tokens; `npm run lint:styles` rejects new
   hard-coded colors.
-- **Page chrome and navigation.** `routesConfig.jsx`'s layout renders the page
+- **Page chrome and navigation.** `routesConfig.tsx`'s layout renders the page
   inside `<main id="main-content">` with a skip link before the navbar. A
   change of pathname scrolls to the top, except back/forward (the browser's
   own restoration), a `#fragment`, and a query-string-only change (filters and
@@ -2141,8 +2178,8 @@ bottom border (the generic list rule used to remove it from the last row).
   `GET /products/:id` answers 404 for products of private or pending stores,
   which is where new merchants start, so `ProductForm` must keep using the
   owner's list.
-- **The cart drawer is a modal.** `CartDrawer.jsx` gives the drawer `role="dialog"`,
-  `aria-modal`, a focus trap (`hooks/useFocusTrap.js`), Escape to close, a body
+- **The cart drawer is a modal.** `CartDrawer.tsx` gives the drawer `role="dialog"`,
+  `aria-modal`, a focus trap (`hooks/useFocusTrap.ts`), Escape to close, a body
   scroll lock and focus restore. While the checkout `Dialog` is open that
   dialog owns all of it, so the drawer's trap and Escape step aside. Because it
   is a real dialog, the newsletter popup's `[role="dialog"]` guard now sees it.
@@ -2154,13 +2191,13 @@ bottom border (the generic list rule used to remove it from the last row).
   Store, Area and the homepage rows start their first request in their first
   render; `detectCountry()` is only awaited on a cache miss.
 - **Offline is not a sleeping server.** With `navigator.onLine === false`,
-  `httpRetry.js` fails a GET at once instead of retrying through the "waking
+  `httpRetry.ts` fails a GET at once instead of retrying through the "waking
   up" budget, and queries run with `networkMode: "always"` so a page reaches
   its error state (with its retry button) rather than staying on a skeleton.
   Mutations keep React Query's default.
 - **Share overlapping reads with `fetchShared`.** Screens that mount together
   and ask for the same thing (account, store profile, saved payment key) call
-  `lib/sharedFetch.js`, which collapses them into one request and keeps
+  `lib/sharedFetch.ts`, which collapses them into one request and keeps
   nothing once it settles. The scope is the account id, so a pending answer
   never crosses accounts.
 - **Unsaved edits are guarded.** `UnsavedChangesGuard` warns on tab close and
@@ -2181,7 +2218,7 @@ bottom border (the generic list rule used to remove it from the last row).
 - **`build.target` pins Chrome 80** (the APK's `minWebViewVersion`), so syntax
   newer than that (`??=`, `||=`) is lowered rather than crashing an old
   WebView. Output size was unchanged when it was set.
-- **One retry layer.** `httpRetry.js` retries a failing GET itself, so React
+- **One retry layer.** `httpRetry.ts` retries a failing GET itself, so React
   Query doesn't retry a request that was already retried (`_retryCount`) or
   waited out (`_waking`); stacking both made up to six requests for one read.
 - **Loading is never shown as "none yet".** The category strip takes a
@@ -2215,10 +2252,10 @@ bottom border (the generic list rule used to remove it from the last row).
   store's logo URL in the database may point at them.
 - **The hero shows a paid photo from the first paint, never default-then-paid.**
   The prerendered page always carries the default photos, and the API's answer
-  arrives after React has loaded. So: `src/lib/carouselCache.js` remembers the
+  arrives after React has loaded. So: `src/lib/carouselCache.ts` remembers the
   last answer (6-hour limit, written on every answer including "none live",
   never on a failed request); the slider applies it before the first paint
-  (`useLayoutEffect`, so no hydration mismatch); `lib/carouselPrefetch.js`
+  (`useLayoutEffect`, so no hydration mismatch); `lib/carouselPrefetch.ts`
   starts the request when the bundle runs on `/` and the slider takes it over
   rather than sending a second; and `public/early-carousel.js` (a same-origin
   file, since the CSP forbids inline script) marks `<html data-hero-ad>` so the
@@ -2228,7 +2265,7 @@ bottom border (the generic list rule used to remove it from the last row).
   paid photo is laid over the default (never swapped for it) and fades in once
   loaded, or appears at once if the browser already had it. The cache key, age
   limit and Cloudinary transform exist in both the script and the library;
-  `src/lib/earlyCarousel.test.js` runs the script against the library. Not
+  `src/lib/earlyCarousel.test.ts` runs the script against the library. Not
   done on purpose: injecting ads into the HTML from the Worker, because `/` is
   a prerendered asset served ahead of the Worker and would have to be routed
   through it, with an API call, on every home page request.
@@ -2248,7 +2285,7 @@ bottom border (the generic list rule used to remove it from the last row).
   and a real screening card carries a black "Screening" badge. Admission
   tickets share one PDF layout (black band with a coloured rule, coloured
   title, tinted plate, framed code, black footer band) in
-  `lib/orderPdf.js`: purple for cinema (`CINEMA_PDF_COLORS`), red for events
+  `lib/orderPdf.ts`: purple for cinema (`CINEMA_PDF_COLORS`), red for events
   (`EVENT_PDF_COLORS`). The two palettes must stay distinct so the door can
   tell the tickets apart; a test checks neither ticket uses the other's
   colour. The CSS tokens and the PDF's RGB values are the same purple.
@@ -2287,6 +2324,18 @@ bottom border (the generic list rule used to remove it from the last row).
   two pickers with one array (`form.sizes`) filters it by listing kind before it
   validates or submits (`listingSizes`), and an Areas-tab save updates only the
   areas in the draft, never the Details tab's unsaved edits.
+- **Text shown to people has no em dashes.** `src/i18n/noEmDash.test.ts` checks
+  the message files and the prerender script; the API has the same rule for its
+  emails and replies.
+- **Buyer name and email are optional at checkout.** The cart does not require
+  them; the API fills placeholders only in the copy it sends to IVANA, and no
+  email goes to a blank address.
+- **Buttons inside an MUI `Alert` are restyled, not left at MUI's blue.** The
+  theme (`src/lib/muiTheme.ts`) paints every alert in the purple notification
+  surface with white text, so a default text `Button` inside one is blue on
+  purple and unreadable. Put alert actions in a row and style them with the
+  notification tokens, as `.paymentsAlertActions` does on the payments page
+  (`AccountPayments.scss`).
 - **Size budgets measure what a visitor pays.** `scripts/bundle-budget.mjs`
   (run by `npm run check:bundle`, which `build:deploy` ends with) limits the
   stylesheet `index.html` links to 50 KB gzipped (every page waits for it; about
@@ -3053,7 +3102,7 @@ WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
 funds never pass through an account WRHSE controls.
 
 1. **Create an intent.** The cart posts its line items to wrhseapi
-   (`src/createPaymentIntent.js`). wrhseapi works out which merchant owns
+   (`src/createPaymentIntent.ts`). wrhseapi works out which merchant owns
    the order and creates a payment intent on the payments service using that
    merchant's own tenant key. The key stays server-side and never reaches
    the browser.
@@ -3079,9 +3128,9 @@ renew in the last 30 days of its year, and one that doesn't is made private
 until it pays again. The WRHSE IVANA tenant key is server-only in wrhseapi.
 
 Wallets are reached three ways: browser extensions on desktop, "Open in
-Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
+Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.ts`),
 and **Solana Mobile Wallet Adapter** inside the Android app
-(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.js`).
+(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.ts`).
 
 Desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
 their delivery details, then approve a Solana Pay transaction on their phone;
@@ -3182,11 +3231,11 @@ does not install a browser runtime.
   directly. They all use the single client in `src/api/httpClient.ts`
   (`makeRequest` and `writeClient` are aliases of it). Its interceptor order is
   load-bearing: the error normalizer must run before session-expiry detection.
-  `src/api/httpClient.test.js` guards this.
+  `src/api/httpClient.test.ts` guards this.
 - **Formatting:** Prettier runs on staged files through the pre-commit hook.
   CI checks changed files only.
 - **Accessibility:** clickable non-button elements need `role`, `tabIndex` and a
-  key handler (`lib/a11y.js`), but prefer a real `<button>`.
+  key handler (`lib/a11y.ts`), but prefer a real `<button>`.
 
 #### Deployment
 
@@ -3202,7 +3251,7 @@ does not install a browser runtime.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.
 - **Error reports:** Sentry, when `VITE_SENTRY_DSN` is set in
-  `.env.production` (`src/lib/errorTracking.js`). URLs are scrubbed of
+  `.env.production` (`src/lib/errorTracking.ts`). URLs are scrubbed of
   ticket codes, share tokens and query strings before anything is sent.
 - **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
   Capacitor on its own because a bump there means a new APK.
@@ -3541,12 +3590,24 @@ reference. The open Checkout SDK's `SolanaPayQR` and `waitForSolanaPayment`
 use these routes. `SOLANA_PAY_ICON_URL` optionally overrides the icon the
 wallet shows.
 
+**Cancelling and retrying.** A merchant backend gives up an unpaid intent with
+`POST /api/webthree/payment-intents/:intentId/retire` (tenant key). It is
+retired only when no payment can be in flight, and is then stored as `expired`.
+This applies to every journey: checkout, store, advertising and agent Pro
+subscription fees, and Solana Pay. `GET /payment-intents/:intentId` keeps
+answering a retired intent with `status: "expired"` (200) so a screen still
+polling it sees the cancellation; an unknown intent, or an unpaid one whose
+checkout window lapsed, is 404. Creating an intent again with the same
+`idempotencyKey` after a cancel or lapse issues a **fresh** intent: the key is
+detached from the dead one (which stays, so a late payment still resolves to
+it). A live or paid intent keeps returning itself for its key.
+
 #### Who can call what
 
 | Mount                                                                                                                                                                                 | Authentication                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/api/webthree`                                                                                                                                                                       | Public; the `intentId` is the credential. `POST /payment-intents` needs the tenant API key (`middleware/tenantResolver.js`). CORS is open, because buyers call it from any merchant storefront. |
-| `/api/auth/tenant`                                                                                                                                                                    | Public: merchant sign-up, email confirmation, sign-in links, password reset                                                                                                                     |
+| `/api/auth/tenant`                                                                                                                                                                    | Public: merchant sign-up, email confirmation, sign-in links, password reset (the three emails share one HTML frame, `lib/tenantAuth/emailLayout.ts`)                                            |
 | `/api/tenant-config`, `/api/account`, `/api/payment-transactions`, `/api/vat-transactions`, `/api/supplier-payouts`, `/api/aml-flags`, `/api/request-logs`, `/api/merchant-assistant` | The IVANA dashboard (`middleware/dashboardResolver.js`)                                                                                                                                         |
 | `/api/tenants`                                                                                                                                                                        | Per route: tenant key, dashboard, or operator token                                                                                                                                             |
 | `/api/dashboards`                                                                                                                                                                     | Operator only (`ADMIN_API_TOKEN`, `middleware/adminToken.js`)                                                                                                                                   |

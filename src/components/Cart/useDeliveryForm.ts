@@ -9,14 +9,6 @@ import {
   loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
 
-const REQUIRED_CUSTOMER_FIELDS: Array<[string, string]> = [
-  ["name", "Full name"],
-  ["email", "Email"],
-  ["phone", "Phone number"],
-  ["province", "Province/State"],
-  ["city", "City"],
-  ["address", "Street address"],
-];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Customer = {
   name: string;
@@ -117,37 +109,19 @@ export default function useDeliveryForm({
         : [],
     [countryEligible, detectedCountry, customer.province, locationData],
   );
-  // A food order is collected at the stall, so no contact detail is required;
-  // the buyer may leave them all blank. Tickets still need the attendee's
-  // contact details and a delivery needs the full address.
-  const requiredFields = foodOrder
-    ? []
-    : cinemaAttendance
-      ? REQUIRED_CUSTOMER_FIELDS.slice(0, 3)
-      : REQUIRED_CUSTOMER_FIELDS;
-  const missingFields = requiredFields.filter(
-    ([key]) => !String((customer as Record<string, string>)[key] ?? "").trim(),
-  );
-  // An optional email still has to be an address if one is typed.
-  const badOptionalEmail =
-    foodOrder &&
+  // No contact or delivery detail is mandatory for any payment: the buyer
+  // chooses what to share, and the checkout never forces data collection.
+  // Only an email that was typed has to look like one.
+  const missingFields: Array<[string, string]> = [];
+  const badEmail =
     Boolean(customer.email.trim()) &&
     !EMAIL_PATTERN.test(customer.email.trim());
   const [attemptedPay, setAttemptedPay] = useState(false);
-  const invalidFields = attemptedPay
-    ? [
-        ...missingFields.map(([key]) => key),
-        ...(badOptionalEmail ? ["email"] : []),
-      ]
-    : [];
+  const invalidFields = attemptedPay && badEmail ? ["email"] : [];
   const validateForm = () => {
     if (!foodOrder && !countryEligible)
       return i18n.t("ui.useDeliveryForm.wrhseDoesNotCurrentlyDeliver");
-    if (missingFields.length)
-      return i18n.t("ui.useDeliveryForm.pleaseFillIn", {
-        fields: missingFields.map(([, label]) => label).join(", "),
-      });
-    if (badOptionalEmail) return i18n.t("ui.useDeliveryForm.enterValidEmail");
+    if (badEmail) return i18n.t("ui.useDeliveryForm.enterValidEmail");
     if (!consentAccepted)
       return i18n.t("ui.useDeliveryForm.pleaseConfirmYouUnderstandThe");
     return null;

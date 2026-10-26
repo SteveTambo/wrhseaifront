@@ -24,6 +24,25 @@ export interface ProductListing {
   sizeInventory?: Record<string, number> | null;
 }
 
+// A listing from before per-size stock has one total and no per-size figures.
+// Spread that real total across its sizes (the first sizes take any remainder)
+// so opening and saving it never changes how much is in stock. Only a listing
+// with no stock figure at all falls back to the 100 units new sizes start with.
+function legacySizeInventory(
+  sizes: string[],
+  quantity: number | string | null | undefined,
+): Record<string, number> {
+  const total = quantity == null || quantity === "" ? NaN : Number(quantity);
+  if (!Number.isInteger(total) || total < 0) {
+    return Object.fromEntries(sizes.map((size) => [size, 100]));
+  }
+  const share = Math.floor(total / sizes.length);
+  const remainder = total % sizes.length;
+  return Object.fromEntries(
+    sizes.map((size, index) => [size, share + (index < remainder ? 1 : 0)]),
+  );
+}
+
 export function productDraftFromListing(product: ProductListing) {
   const sizes = Array.isArray(product.sizes) ? product.sizes : [];
   const sizeInventory =
@@ -31,7 +50,7 @@ export function productDraftFromListing(product: ProductListing) {
       ? product.sizeInventory
       : sizes.length &&
           sizes.every((size) => ["S", "M", "L", "XL", "XXL"].includes(size))
-        ? Object.fromEntries(sizes.map((size) => [size, 100]))
+        ? legacySizeInventory(sizes, product.quantity)
         : null;
   return {
     title: product.title || "",

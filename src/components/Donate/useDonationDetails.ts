@@ -8,6 +8,8 @@ import {
   loadDeliveryLocations,
 } from "../../lib/deliveryLocations";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 type Customer = {
   name: string;
   email: string;
@@ -89,16 +91,13 @@ export default function useDonationDetails({
     };
   }, [open, countryEligible, detectedCountry, locationData]);
 
+  // Nothing about the donor is mandatory; only an email that was typed has
+  // to look like one.
   const validateForm = () => {
     if (!countryEligible) return i18n.t("donate.errors.notDelivering");
-    if (!customer.name.trim()) return i18n.t("donate.errors.nameRequired");
-    if (!customer.email.trim()) return i18n.t("donate.errors.emailRequired");
-    if (!customer.phone.trim()) return i18n.t("donate.errors.phoneRequired");
-    if (!customer.province.trim())
-      return i18n.t("donate.errors.provinceRequired");
-    if (!customer.city.trim()) return i18n.t("donate.errors.cityRequired");
-    if (!customer.address.trim())
-      return i18n.t("donate.errors.addressRequired");
+    const email = customer.email.trim();
+    if (email && !EMAIL_PATTERN.test(email))
+      return i18n.t("ui.useDeliveryForm.enterValidEmail");
     if (!consentAccepted) return i18n.t("donate.errors.consentRequired");
     return null;
   };

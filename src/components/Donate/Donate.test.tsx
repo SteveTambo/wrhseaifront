@@ -185,16 +185,25 @@ describe("Donate", () => {
     expect(payButton).toBeEnabled();
   });
 
-  it("validates the donor's details in order before paying", async () => {
+  it("asks the donor for no details, only a real email if one is typed", async () => {
     renderDonate();
     await openAndChoose();
     await screen.findByLabelText("Full Name");
 
-    expect(hookArgs().validateForm()).toBe("Full name is required.");
-    fireEvent.change(screen.getByLabelText("Full Name"), {
-      target: { value: "Ada" },
+    // Consent is the only thing that has to be ticked; every detail is optional.
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(hookArgs().validateForm()).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Email Address"), {
+      target: { value: "not-an-email" },
     });
-    expect(hookArgs().validateForm()).toBe("Email is required.");
+    expect(hookArgs().validateForm()).toBe(
+      "Enter a valid email address, or leave it blank.",
+    );
+    fireEvent.change(screen.getByLabelText("Email Address"), {
+      target: { value: "ada@example.com" },
+    });
+    expect(hookArgs().validateForm()).toBeNull();
   });
 
   it("blocks donations from countries WRHSE doesn't serve", async () => {

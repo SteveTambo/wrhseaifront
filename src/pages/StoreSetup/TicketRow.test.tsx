@@ -120,3 +120,33 @@ describe("TicketRow", () => {
     expect(screen.getByText(/Undone/)).toBeInTheDocument();
   });
 });
+
+describe("TicketRow event end date", () => {
+  it("shows the stored day to a viewer west of UTC", () => {
+    // Format every date as a viewer in Sao Paulo would, unless the caller
+    // names a time zone: read in local time, 1 November is 31 October there.
+    const realFormat = Date.prototype.toLocaleDateString;
+    const spy = vi
+      .spyOn(Date.prototype, "toLocaleDateString")
+      .mockImplementation(function (
+        this: Date,
+        locale?: Intl.LocalesArgument,
+        options?: Intl.DateTimeFormatOptions,
+      ) {
+        return realFormat.call(this, locale, {
+          timeZone: "America/Sao_Paulo",
+          ...options,
+        });
+      });
+    try {
+      renderRow({
+        ticket: { ...ticket, eventDate: "2026-11-01T00:00:00.000Z" },
+      });
+      const line = screen.getByText(/Event ends:/).textContent ?? "";
+      expect(line).toMatch(/(01\/11\/2026|11\/1\/2026)/);
+      expect(line).not.toMatch(/31\/10\/2026|10\/31\/2026/);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});

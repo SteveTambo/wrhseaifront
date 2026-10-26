@@ -1,4 +1,5 @@
 import { screeningLabel } from "./cinema";
+import { formatEventDate } from "./formatEventDate";
 import i18n from "../i18n";
 import type { CinemaDetails } from "./cinema";
 import { ticketStageLabel } from "./eventStage";
@@ -215,7 +216,7 @@ export async function buildTicketsPdf(
     const eventDate = t.eventDate || matchingItem?.eventDate;
     if (!cinema && eventDate) {
       doc.text(
-        `Event ends: ${new Date(eventDate).toLocaleDateString()}`,
+        `Event ends: ${formatEventDate(eventDate)}`,
         10,
         ticketInfoY + 10,
       );

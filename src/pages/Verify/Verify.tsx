@@ -1,4 +1,5 @@
 import React from "react";
+import { formatEventDate } from "../../lib/formatEventDate";
 import { useTranslation } from "../../i18n";
 import { Link, useLocation, useParams } from "react-router-dom";
 import "./Verify.scss";
@@ -48,8 +49,8 @@ const Verify = ({ variant = "ticket" }: { variant?: "ticket" | "order" }) => {
   React.useEffect(() => setMounted(true), []);
   const eventDateLabel = eventDate
     ? mounted
-      ? new Date(eventDate).toLocaleDateString()
-      : new Date(eventDate).toLocaleDateString("en-US", { timeZone: "UTC" })
+      ? formatEventDate(eventDate)
+      : formatEventDate(eventDate, "en-US")
     : null;
 
   return (

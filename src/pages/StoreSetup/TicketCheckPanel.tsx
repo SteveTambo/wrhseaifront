@@ -1,4 +1,5 @@
 import TicketScanner from "../../components/TicketScanner/TicketScanner";
+import { formatEventDate } from "../../lib/formatEventDate";
 import i18n, { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import { screeningLabel } from "../../lib/cinema";
@@ -116,9 +117,7 @@ export default function TicketCheckPanel({
                   })}
               {!result.ticket.cinema && result.ticket.eventDate
                 ? i18n.t("merchantMsg.eventEnds", {
-                    date: new Date(
-                      result.ticket.eventDate,
-                    ).toLocaleDateString(),
+                    date: formatEventDate(result.ticket.eventDate),
                   })
                 : ""}
               {result.ticket.customerName

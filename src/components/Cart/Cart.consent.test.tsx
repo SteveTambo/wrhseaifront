@@ -270,7 +270,7 @@ describe("Cart — delivery consent gate", () => {
     expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
   }, 15000);
 
-  it("lists every blank delivery field at once, marks them and focuses the first", async () => {
+  it("never asks for a detail: a delivery with every field blank is not blocked", async () => {
     const user = userEvent.setup();
     const dialog = await openDeliveryStep(user);
     await user.click(within(dialog).getByRole("checkbox"));
@@ -278,21 +278,23 @@ describe("Cart — delivery consent gate", () => {
       within(dialog).getByRole("button", { name: /pay & confirm/i }),
     );
 
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "Please fill in: Full name, Email, Phone number, Province/State, City, Street address.",
-    );
-    const name = within(dialog).getByLabelText("Full Name");
-    expect(name).toHaveAttribute("aria-invalid", "true");
-    expect(within(dialog).getByLabelText("Street Address")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    expect(name).toHaveFocus();
-    expect(mocks.createPaymentIntent).not.toHaveBeenCalled();
-
-    // The mark clears as soon as the field has a value.
-    await user.type(name, "Amina");
-    expect(name).toHaveAttribute("aria-invalid", "false");
+    // The payment step may still ask for a wallet, but never for a detail.
+    const alert = within(dialog).queryByRole("alert");
+    expect(alert?.textContent ?? "").not.toMatch(/please fill in/i);
+    for (const label of [
+      "Full Name",
+      "Email Address",
+      "Phone Number",
+      "Street Address",
+    ]) {
+      expect(within(dialog).getByLabelText(label)).toHaveAttribute(
+        "aria-invalid",
+        "false",
+      );
+    }
+    expect(
+      within(dialog).getByText(/Share your details only if/i),
+    ).toBeInTheDocument();
   }, 15000);
 
   it("states the three things the buyer is accepting", async () => {

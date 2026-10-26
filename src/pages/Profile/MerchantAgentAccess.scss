@@ -20,7 +20,7 @@
     h2 {
       margin: 6px 0 5px;
       color: var(--color-ink);
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -29,7 +29,7 @@
       max-width: 560px;
       margin: 0;
       color: var(--color-ink-muted);
-      font-size: 13px;
+      font-size: 11px;
       line-height: 1.55;
     }
   }
@@ -73,7 +73,7 @@
       min-height: 48px;
       border-radius: 10px;
       background: var(--color-profile-tone-09);
-      font-size: 14px;
+      font-size: 12px;
 
       fieldset {
         border-color: var(--color-border);
@@ -124,14 +124,14 @@
 
     .MuiTypography-body2 {
       color: var(--color-ink);
-      font-size: 13px;
+      font-size: 11px;
     }
 
     .MuiTypography-caption {
       display: block;
       margin-top: 2px;
       color: var(--color-ink-muted);
-      font-size: 11px;
+      font-size: 10px;
       line-height: 1.45;
     }
   }
@@ -143,7 +143,7 @@
     border-radius: 10px;
     background: var(--color-ink);
     color: var(--color-paper);
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.03em;
     text-transform: none;
@@ -161,7 +161,7 @@
   .merchantAgentAlert {
     margin-top: 14px;
     border-radius: 12px;
-    font-size: 13px;
+    font-size: 11px;
   }
 
   .merchantAgentNewKey {
@@ -200,7 +200,7 @@
   .merchantAgentNewKeyTitle {
     margin-top: 2px;
     color: var(--color-ink);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: -0.015em;
   }
@@ -208,7 +208,7 @@
   .merchantAgentNewKeyCopy {
     margin-top: 3px;
     color: var(--color-ink-muted);
-    font-size: 12px;
+    font-size: 10px;
     line-height: 1.5;
   }
 
@@ -225,12 +225,12 @@
   .merchantAgentEndpointRow .MuiOutlinedInput-root {
     border-radius: 9px;
     background: var(--color-paper);
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .merchantAgentKeyCopy .MuiOutlinedInput-input {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
+    font-size: 10px;
     text-overflow: ellipsis;
   }
 
@@ -239,7 +239,7 @@
   .merchantAgentKeyCard .MuiButton-root {
     min-height: 36px;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 750;
     text-transform: none;
   }
@@ -264,7 +264,7 @@
 
   .merchantAgentSectionTitle {
     color: var(--color-ink);
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: -0.02em;
   }
@@ -272,7 +272,7 @@
   .merchantAgentEmpty {
     margin-top: 8px;
     color: var(--color-ink-muted);
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .merchantAgentKeyList {
@@ -292,21 +292,21 @@
 
   .merchantAgentKeyName {
     color: var(--color-ink);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 800;
   }
 
   .merchantAgentKeyCard .MuiTypography-caption,
   .merchantAgentConnectionCopy {
     color: var(--color-ink-muted);
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
 
   .merchantAgentConnectionCopy {
     margin-top: 7px;
-    font-size: 12px;
+    font-size: 10px;
   }
 }
 
@@ -370,7 +370,7 @@
 
 .subscriptionPanelEyebrow {
   color: var(--color-brand-orange);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -407,7 +407,7 @@
 .subscriptionPlanName {
   margin-bottom: 4px;
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -437,7 +437,7 @@
     border-radius: var(--radius-pill);
     background: var(--color-brand-orange);
     color: var(--color-paper);
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: none;
@@ -458,7 +458,7 @@
     border-radius: var(--radius-pill);
     background: var(--color-paper);
     color: var(--color-ink);
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -513,7 +513,7 @@
     .merchantAgentPageButton {
       min-height: 48px;
       width: 100%;
-      font-size: 0.9375rem;
+      font-size: 0.8125rem;
     }
   }
 }

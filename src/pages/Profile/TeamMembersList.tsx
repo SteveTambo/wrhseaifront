@@ -85,7 +85,7 @@ export default function TeamMembersList({
             </Box>
             <Typography
               variant="subtitle1"
-              sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.9rem" }}
+              sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.775rem" }}
             >
               {t("profile.team.noMembers")}
             </Typography>

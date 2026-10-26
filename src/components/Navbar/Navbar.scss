@@ -408,15 +408,15 @@
             right: 0;
             background: var(--color-paper);
             border: 1px solid var(--color-nav-border);
-            border-radius: 16px;
+            border-radius: 20px;
             box-shadow:
-              0 18px 45px var(--color-nav-shadow),
-              0 3px 10px var(--color-nav-shadow-soft);
-            padding: 10px;
+              0 24px 60px var(--color-nav-shadow),
+              0 2px 8px var(--color-nav-shadow-soft);
+            padding: 8px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            min-width: 270px;
+            gap: 2px;
+            min-width: 288px;
             z-index: 10;
             animation: navAccountMenuIn var(--motion-duration-fast)
               var(--motion-ease-out);
@@ -445,35 +445,45 @@
               display: flex;
               align-items: center;
               gap: 12px;
-              min-height: 46px;
-              padding: 0 12px;
-              border-radius: 11px;
-              font-size: 15px;
-              font-weight: 500;
-              color: var(--color-ink-light);
+              min-height: 52px;
+              padding: 0 10px;
+              border-radius: 14px;
+              font-size: 0.9375rem;
+              font-weight: 600;
+              color: var(--color-ink);
               white-space: nowrap;
               text-decoration: none;
               transition:
                 color 0.15s ease,
-                background-color 0.15s ease,
-                transform 0.15s ease;
+                background-color 0.15s ease;
 
+              // The icon sits in a soft tile that turns ink on hover.
               svg {
-                flex: 0 0 19px;
-                width: 19px;
-                height: 19px;
-                color: var(--color-ink-faint);
-                transition: color 0.15s ease;
+                flex: 0 0 36px;
+                width: 36px;
+                height: 36px;
+                padding: 8px;
+                box-sizing: border-box;
+                border-radius: 11px;
+                background: var(--color-surface-soft);
+                color: var(--color-ink);
+                transition:
+                  color 0.15s ease,
+                  background-color 0.15s ease;
+              }
+
+              &:focus-visible {
+                outline: 2px solid var(--color-ink);
+                outline-offset: -2px;
               }
 
               @media (hover: hover) {
                 &:hover {
-                  color: var(--color-ink);
-                  background-color: var(--color-nav-hover);
-                  transform: translateX(2px);
+                  background-color: var(--color-surface-neutral);
 
                   svg {
-                    color: var(--color-accent);
+                    background: var(--color-ink);
+                    color: var(--color-paper);
                   }
                 }
               }
@@ -483,20 +493,20 @@
               display: flex;
               align-items: center;
               gap: 10px;
-              min-height: 44px;
+              min-height: 52px;
               border-bottom: 1px solid var(--color-nav-border);
-              padding: 2px 8px 11px;
-              margin: 0 2px 4px;
+              padding: 6px 10px 12px;
+              margin: 0 0 6px;
 
               svg {
-                flex: 0 0 30px;
-                width: 30px;
-                height: 30px;
-                padding: 6px;
+                flex: 0 0 40px;
+                width: 40px;
+                height: 40px;
+                padding: 9px;
                 box-sizing: border-box;
                 border-radius: 50%;
-                color: var(--color-accent);
-                background: var(--color-nav-hover);
+                color: var(--color-paper);
+                background: var(--color-ink);
               }
             }
 
@@ -504,7 +514,7 @@
               min-width: 0;
               overflow: hidden;
               font-family: "08 Underground", sans-serif;
-              font-size: 15px;
+              font-size: 1.0625rem;
               font-weight: 700;
               letter-spacing: 0.04em;
               line-height: 1.35;
@@ -518,29 +528,54 @@
             }
 
             .accountMenuLogout {
+              position: relative;
               display: flex;
               align-items: center;
               gap: 12px;
               background: transparent;
               border: none;
-              min-height: 46px;
-              padding: 0 12px;
-              border-radius: 11px;
+              min-height: 52px;
+              margin-top: 8px;
+              padding: 0 10px;
+              border-radius: 14px;
               text-align: left;
-              font-size: 15px;
-              font-weight: 500;
-              color: var(--color-ink-light);
+              font: inherit;
+              font-size: 0.9375rem;
+              font-weight: 600;
+              color: var(--color-ink);
               cursor: pointer;
               transition:
                 color 0.15s ease,
                 background-color 0.15s ease;
 
+              // A hairline sets it apart from the navigation rows above.
+              &::before {
+                content: "";
+                position: absolute;
+                top: -5px;
+                left: 10px;
+                right: 10px;
+                height: 1px;
+                background: var(--color-nav-border);
+              }
+
               svg {
-                flex: 0 0 19px;
-                width: 19px;
-                height: 19px;
-                color: var(--color-ink-faint);
-                transition: color 0.15s ease;
+                flex: 0 0 36px;
+                width: 36px;
+                height: 36px;
+                padding: 8px;
+                box-sizing: border-box;
+                border-radius: 11px;
+                background: var(--color-surface-soft);
+                color: var(--color-ink);
+                transition:
+                  color 0.15s ease,
+                  background-color 0.15s ease;
+              }
+
+              &:focus-visible {
+                outline: 2px solid var(--color-ink);
+                outline-offset: -2px;
               }
 
               @media (hover: hover) {
@@ -549,7 +584,8 @@
                   background-color: var(--color-primary-hover);
 
                   svg {
-                    color: var(--color-error);
+                    background: var(--color-error);
+                    color: var(--color-paper);
                   }
                 }
               }

@@ -1,4 +1,5 @@
 import CinemaScreening from "../../components/CinemaScreening/CinemaScreening";
+import { formatEventDate } from "../../lib/formatEventDate";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
 import React from "react";
@@ -54,7 +55,7 @@ export default function TicketRow({
           <CinemaScreening cinema={t.cinema} compact />
           {!t.cinema && t.eventDate && (
             <div className="storeSetupOrderMeta">
-              Event ends: {new Date(t.eventDate).toLocaleDateString()}
+              Event ends: {formatEventDate(t.eventDate)}
             </div>
           )}
           {!t.cinema && (

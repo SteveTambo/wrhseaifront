@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatEventDate } from "../../lib/formatEventDate";
 import ProductSizeSelect, { APPAREL_SIZE_OPTIONS } from "./ProductSizeSelect";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import { Link } from "react-router-dom";
@@ -301,7 +302,7 @@ export function ProductDetails({
       {data?.eventStage && data?.eventDate && (
         <span className="eventDate">
           {t("product.eventEnds", {
-            date: new Date(data.eventDate).toLocaleDateString(),
+            date: formatEventDate(data.eventDate),
           })}
         </span>
       )}

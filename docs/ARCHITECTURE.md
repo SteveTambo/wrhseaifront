@@ -82,6 +82,14 @@ already succeeded returns the original result; any wait on a wallet or chain
 needs a deadline that hands over to background recovery; user-facing payment
 and session messages go through `i18n.t`.
 
+No payment form requires buyer or donor details: name, email, phone and
+address are all optional, only an email that was typed is checked, and consent
+is the only thing that must be ticked (`useDeliveryForm.ts`,
+`useDonationDetails.ts`). The API sends IVANA placeholders for a blank name
+and email, since IVANA requires both, and the saved order keeps the blanks.
+Event end dates are calendar days stored as midnight UTC and are always shown
+through `lib/formatEventDate.ts`, never a bare `toLocaleDateString()`.
+
 The cart composes presentation, checkout state, delivery details, document
 generation, and chain actions from `src/components/Cart/`. Cart-facing payment
 hooks keep their shared return contract in `src/hooks/payment/types.ts` so the
@@ -187,8 +195,11 @@ context, while `productFormViewModel.ts` owns listing classification and
 required-field checks. Fashion sizes are optional; `ProductSizesField.tsx`
 collects selected apparel sizes and their stock, while the form submit helpers
 derive total quantity from that per-size inventory. Newly selected Fashion
-sizes default to 100 units; a Fashion product without sizes and without
-per-size inventory keeps ordinary total stock. Product list pagination and query reconciliation live
+sizes default to 100 units, but a listing saved before per-size stock existed
+has its real total split across its sizes (`legacySizeInventory` in
+`productFormData.ts`) so that opening and saving it never changes how much is
+in stock; a Fashion product without sizes and without per-size inventory keeps
+ordinary total stock. Product list pagination and query reconciliation live
 in focused hooks, and `useProductListPresentation.tsx` owns filter/table
 composition. Category and sub-category mutations are separated into typed
 action hooks. Store-profile persistence, area validation, and

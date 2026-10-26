@@ -2,11 +2,35 @@ import { describe, expect, it } from "vitest";
 import { productDraftFromListing } from "./productFormData";
 
 describe("productDraftFromListing Fashion stock", () => {
-  it("defaults unmigrated apparel sizes to 100 units each", () => {
+  it("splits an unmigrated product's real stock across its sizes without changing the total", () => {
     const form = productDraftFromListing({
       sizes: ["S", "M"],
       quantity: 12,
     });
+
+    expect(form.sizeInventory).toEqual({ S: 6, M: 6 });
+    expect(form.quantity).toBe(12);
+  });
+
+  it("gives the remainder to the first sizes, so 7 over two sizes is still 7", () => {
+    const form = productDraftFromListing({
+      sizes: ["S", "M"],
+      quantity: 7,
+    });
+
+    expect(form.sizeInventory).toEqual({ S: 4, M: 3 });
+    expect(form.quantity).toBe(7);
+  });
+
+  it("keeps a sold-out unmigrated product sold out", () => {
+    const form = productDraftFromListing({ sizes: ["S", "M"], quantity: 0 });
+
+    expect(form.sizeInventory).toEqual({ S: 0, M: 0 });
+    expect(form.quantity).toBe(0);
+  });
+
+  it("falls back to 100 units a size only when the listing has no stock figure", () => {
+    const form = productDraftFromListing({ sizes: ["S", "M"] });
 
     expect(form.sizeInventory).toEqual({ S: 100, M: 100 });
     expect(form.quantity).toBe(200);

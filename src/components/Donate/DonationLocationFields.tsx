@@ -66,6 +66,9 @@ export default function DonationLocationFields({
             </Alert>
           )}
           <div className="deliveryFormGrid">
+            <p className="deliveryFormGrid__wide deliveryOptionalNote">
+              {t("cart.details.optionalNote")}
+            </p>
             <TextField
               className="modernField"
               size="small"

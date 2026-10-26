@@ -100,7 +100,7 @@
     "emptyConfirmAction": "Esvaziar carrinho",
     "details": {
       "attendeeTitle": "Detalhes do participante",
-      "optionalNote": "Opcional. Adicione seus dados se quiser receber o recibo por e-mail ou ser contatado pelo vendedor.",
+      "optionalNote": "Opcional. Compartilhe seus dados apenas se quiser receber o recibo por e-mail, ou ser contatado ou receber a entrega pelo vendedor.",
       "orderTitle": "Detalhes do pedido",
       "deliveryTitle": "Detalhes da entrega",
       "close": "Fechar",

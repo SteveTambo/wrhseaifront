@@ -32,6 +32,19 @@ export interface ReceiptLogo {
 }
 
 const fill = (doc: jsPDF, color: Rgb) => doc.setFillColor(...color);
+
+/**
+ * One line that fits `width` mm at the current font size, trimmed with an
+ * ellipsis. For fixed one-line slots; anything that may grow wraps with
+ * splitTextToSize instead. jsPDF never clips text, so an unmeasured string
+ * runs off the page.
+ */
+export function fitLine(doc: jsPDF, text: string, width: number): string {
+  if (doc.getTextWidth(text) <= width) return text;
+  let end = text.length;
+  while (end > 0 && doc.getTextWidth(`${text.slice(0, end)}…`) > width) end--;
+  return `${text.slice(0, end)}…`;
+}
 const ink = (doc: jsPDF, color: Rgb) => doc.setTextColor(...color);
 
 /** The wrhse app icon as a PNG data URL, or null (the wordmark is typed instead). */
@@ -152,7 +165,15 @@ export function drawMeta(
 
 /** Billed-to block with a black rule on its left. Returns the height used. */
 export function drawBilledTo(doc: jsPDF, y: number, lines: string[]) {
-  const height = 8 + lines.length * 5;
+  // A long name, email or address wraps inside the page instead of running
+  // off its right edge.
+  doc.setFontSize(10);
+  const wrapped = lines.map((line, index) => {
+    doc.setFont("helvetica", index === 0 ? "bold" : "normal");
+    return doc.splitTextToSize(line, RIGHT - LEFT - 5) as string[];
+  });
+  const lineCount = wrapped.reduce((sum, block) => sum + block.length, 0);
+  const height = 8 + lineCount * 5;
   fill(doc, BLACK);
   doc.rect(LEFT, y, 1, height, "F");
   doc.setFont("helvetica", "normal");
@@ -160,10 +181,12 @@ export function drawBilledTo(doc: jsPDF, y: number, lines: string[]) {
   ink(doc, MUTED);
   doc.text(i18n.t("ui.orderPdf.billedTo").toUpperCase(), LEFT + 5, y + 3.5);
   doc.setFontSize(10);
-  lines.forEach((line, index) => {
+  let row = 0;
+  wrapped.forEach((block, index) => {
     doc.setFont("helvetica", index === 0 ? "bold" : "normal");
     ink(doc, index === 0 ? BLACK : BODY);
-    doc.text(line, LEFT + 5, y + 9 + index * 5);
+    doc.text(block, LEFT + 5, y + 9 + row * 5);
+    row += block.length;
   });
   return height + 8;
 }
@@ -190,6 +213,10 @@ export function drawItemRow(
   index: number,
   item: { title: string; quantity: number; amount: string },
 ) {
+  // Measured at the size it is drawn at. Split at the header's smaller
+  // size, a wrapped title ran into the QTY column and covered the quantity.
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
   const lines: string[] = doc.splitTextToSize(item.title, QTY_X - LEFT - 12);
   const height = lines.length * 5 + 4;
   if (index % 2 === 1) {
@@ -246,11 +273,14 @@ export function drawProof(
   proof: { signature: string; explorerUrl: string | null },
 ) {
   doc.setFontSize(8);
-  const signature: string[] = doc.splitTextToSize(
-    proof.signature,
-    RIGHT - LEFT - 12,
-  );
-  const height = 10 + signature.length * 4 + (proof.explorerUrl ? 4 : 0);
+  const width = RIGHT - LEFT - 12;
+  const signature: string[] = doc.splitTextToSize(proof.signature, width);
+  // The explorer URL is longer than a line (signature plus cluster), so it
+  // wraps too; printed whole it ran off the page.
+  const url: string[] = proof.explorerUrl
+    ? doc.splitTextToSize(proof.explorerUrl, width)
+    : [];
+  const height = 10 + (signature.length + url.length) * 4;
   fill(doc, PLATE);
   doc.rect(LEFT, y, RIGHT - LEFT, height, "F");
   fill(doc, BLACK);
@@ -262,8 +292,14 @@ export function drawProof(
   doc.setFontSize(8);
   ink(doc, BODY);
   doc.text(signature, LEFT + 5, y + 9);
-  if (proof.explorerUrl)
-    doc.text(proof.explorerUrl, LEFT + 5, y + 9 + signature.length * 4);
+  if (proof.explorerUrl) {
+    const urlTop = y + 9 + signature.length * 4;
+    doc.text(url, LEFT + 5, urlTop);
+    // The wrapped lines stay one clickable link.
+    doc.link(LEFT + 5, urlTop - 3, width, url.length * 4, {
+      url: proof.explorerUrl,
+    });
+  }
   return height + 8;
 }
 

@@ -350,3 +350,52 @@
 .storeSetupAddKeyButton.MuiButton-contained {
   color: var(--color-paper) !important;
 }
+
+// ─── Store setup gate (no payments key saved yet) ─────────────────────
+// One short card: a key badge, the title, one plain paragraph and one action.
+// It hugs its content instead of stretching to the page height.
+.authCard.authGateCard {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  .authGateBadge {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-paper);
+
+    svg {
+      font-size: 26px;
+    }
+  }
+
+  h5 {
+    margin-bottom: 8px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .authGateText {
+    margin: 0 0 22px;
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+
+    a {
+      color: var(--color-ink);
+      font-weight: 700;
+    }
+  }
+
+  .MuiButton-contained {
+    min-height: 50px;
+    font-size: 1rem;
+  }
+}

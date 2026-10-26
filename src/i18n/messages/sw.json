@@ -198,6 +198,8 @@
     "shoeSizeSystem": "Mfumo wa ukubwa",
     "shoeSize": "Ukubwa wa kiatu",
     "chooseShoeSize": "Chagua ukubwa wa kiatu",
+    "sizeSoldOut": "Imeisha",
+    "sizesSoldOut": "Imeisha: {{sizes}}",
     "shoeSizeSystems": {
       "EU": "EU",
       "UK": "UK",

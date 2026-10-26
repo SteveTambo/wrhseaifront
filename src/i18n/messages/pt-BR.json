@@ -198,6 +198,8 @@
     "shoeSizeSystem": "Sistema de tamanho",
     "shoeSize": "Tamanho do calçado",
     "chooseShoeSize": "Escolha um tamanho de calçado",
+    "sizeSoldOut": "Esgotado",
+    "sizesSoldOut": "Esgotado: {{sizes}}",
     "shoeSizeSystems": {
       "EU": "EU",
       "UK": "UK",

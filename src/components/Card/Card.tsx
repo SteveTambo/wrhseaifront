@@ -6,6 +6,7 @@ import { prefetchRouteOnIntent } from "../../lib/routePrefetch";
 import { EVENT_STAGE_LABELS } from "../../lib/eventStage";
 import type { CinemaDetails } from "../../lib/cinema";
 import { formatUsdc } from "../../lib/money";
+import { apparelSizeLabel, soldOutSizes } from "../../lib/sizeAvailability";
 import { Link } from "react-router-dom";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
@@ -60,12 +61,10 @@ const Card = ({
     shareToken ? `?store=${shareToken}` : ""
   }`;
   const listedSizes = item.sizes?.length ? item.sizes : APPAREL_SIZE_OPTIONS;
-  // Per-size stock hides sizes that are sold out.
-  const sizeOptions = showApparelSizePicker
-    ? item.sizeInventory
-      ? listedSizes.filter((size) => Number(item.sizeInventory?.[size]) > 0)
-      : listedSizes
-    : undefined;
+  // Every listed size is offered; one with no stock left is greyed out and
+  // can't be chosen, so shoppers see it is sold out rather than missing.
+  const sizeOptions = showApparelSizePicker ? listedSizes : undefined;
+  const soldOut = soldOutSizes(item.sizes ?? [], item.sizeInventory);
 
   return (
     <div className={`card${sizeOptions ? " card--sized" : ""}`}>
@@ -136,6 +135,7 @@ const Card = ({
           item={item}
           shareToken={shareToken}
           sizeOptions={sizeOptions}
+          soldOut={soldOut}
         />
       )}
     </div>
@@ -146,13 +146,17 @@ const QuickAddButton = ({
   item,
   shareToken,
   sizeOptions,
+  soldOut,
 }: {
   item: CardProduct;
   shareToken?: string;
   sizeOptions?: readonly string[];
+  soldOut: ReadonlySet<string>;
 }) => {
   const { t } = useTranslation();
   const [selectedSize, setSelectedSize] = useState("");
+  // Every size sold out: nothing can be added from the card.
+  const allSoldOut = Boolean(sizeOptions?.every((size) => soldOut.has(size)));
   const {
     addFromCard,
     busy,
@@ -178,8 +182,10 @@ const QuickAddButton = ({
             >
               <option value="">{t("product.size")}</option>
               {sizeOptions.map((size) => (
-                <option key={size} value={size}>
-                  {size === "XXL" ? "2XL" : size}
+                <option key={size} value={size} disabled={soldOut.has(size)}>
+                  {soldOut.has(size)
+                    ? `${apparelSizeLabel(size)} · ${t("product.sizeSoldOut")}`
+                    : apparelSizeLabel(size)}
                 </option>
               ))}
             </select>
@@ -188,7 +194,7 @@ const QuickAddButton = ({
         <button
           type="button"
           className={`cardAdd${sizeOptions ? " cardAdd--inline" : ""}`}
-          disabled={busy}
+          disabled={busy || allSoldOut}
           aria-label={`${needsChoice ? t("card.chooseOptions") : t("card.addToCart")}: ${item.title}`}
           onClick={(event) => {
             event.preventDefault();

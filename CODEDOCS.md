@@ -1620,6 +1620,10 @@ _Source: `merchantwrhse/wrhseclient/docs/CODE-SPEC.md`_
 
 ### wrhseclient code specification
 
+Every repository's local path (WRHSE in `C:\merchantwrhse`, the IVANA server
+and SDKs in `C:\Projects`, the IVANA dashboard in `C:\DASHBOARDIVANA`) is in
+[LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md).
+
 How the storefront, merchant console and Android app are built, and the rules
 their code follows. The stack-wide documents live in the API repository
 (`SteveTambo/wrhseaiback`):
@@ -2567,6 +2571,10 @@ The gate runs the existing WRHSE purchase, publication, and consignment suites; 
 _Source: `merchantwrhse/wrhseclient/docs/WORK-SEPARATION.md`_
 
 ### Work separation
+
+Every repository's local path (WRHSE in `C:\merchantwrhse`, the IVANA server
+and SDKs in `C:\Projects`, the IVANA dashboard in `C:\DASHBOARDIVANA`) is in
+[LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md).
 
 How to split WRHSE's technical work across teams without one team's change
 changing what another team's part of the app does. For each repository this
@@ -3572,7 +3580,7 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
    open and verify answers `TRANSACTION_NOT_FINALIZED` ("being finalized, do
    not pay again"), which callers retry (about 15 seconds). Reconcile treats
    that answer as "wait", not as a declined payment.
-5. **Reconcile.** `lib/reconcilePaymentIntents.js` catches payments that
+5. **Reconcile.** `lib/reconcilePaymentIntents.ts` catches payments that
    confirmed on-chain but never got a verify call, for example because the
    buyer closed the tab. It only runs while there are intents still
    outstanding; see _Operations_ below.
@@ -3581,18 +3589,18 @@ deployed on Render at `https://ivanaservertenant.onrender.com`.
 `POST /api/webthree/solana-pay/:intentId?method=USDC` (body `{ account }`)
 serve a Solana Pay transaction request, so a buyer can pay an intent by
 scanning a QR code with Phantom or any Solana Pay wallet
-(`lib/webthree/solanaPay.js`). The POST is the ordinary `buyer` build for the
+(`lib/webthree/solanaPay.ts`). The POST is the ordinary `buyer` build for the
 scanning wallet, with one read-only reference key on the merchant transfer,
 derived from the intent (sha256 of `ivana:solana-pay:v1:` and the intent ID).
 The merchant's screen watches that key and calls `verify-payment`; if it
-doesn't, the reconciler settles the payment. Ordinary builds carry no
+doesn't, the reconciler settles the payment. A scan the buyer cancels in their wallet can be scanned again at once: while no signed attempt is registered, the POST builds the same intent again with a fresh blockhash and rebinds the scanning wallet. Only Solana Pay does this; ordinary builds stay one-shot. Ordinary builds carry no
 reference. The open Checkout SDK's `SolanaPayQR` and `waitForSolanaPayment`
 use these routes. `SOLANA_PAY_ICON_URL` optionally overrides the icon the
 wallet shows.
 
 **Cancelling and retrying.** A merchant backend gives up an unpaid intent with
 `POST /api/webthree/payment-intents/:intentId/retire` (tenant key). It is
-retired only when no payment can be in flight, and is then stored as `expired`.
+retired at once, even straight after a QR scan, unless a signed attempt is registered or a payment for its Solana Pay reference is already on chain (if the chain can't be checked, a scan less than 3 minutes old keeps it open). It is then stored as `expired`, and a payment that still lands goes to late-payment review.
 This applies to every journey: checkout, store, advertising and agent Pro
 subscription fees, and Solana Pay. `GET /payment-intents/:intentId` keeps
 answering a retired intent with `status: "expired"` (200) so a screen still
@@ -3606,14 +3614,14 @@ it). A live or paid intent keeps returning itself for its key.
 
 | Mount                                                                                                                                                                                 | Authentication                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/webthree`                                                                                                                                                                       | Public; the `intentId` is the credential. `POST /payment-intents` needs the tenant API key (`middleware/tenantResolver.js`). CORS is open, because buyers call it from any merchant storefront. |
+| `/api/webthree`                                                                                                                                                                       | Public; the `intentId` is the credential. `POST /payment-intents` needs the tenant API key (`middleware/tenantResolver.ts`). CORS is open, because buyers call it from any merchant storefront. |
 | `/api/auth/tenant`                                                                                                                                                                    | Public: merchant sign-up, email confirmation, sign-in links, password reset (the three emails share one HTML frame, `lib/tenantAuth/emailLayout.ts`)                                            |
-| `/api/tenant-config`, `/api/account`, `/api/payment-transactions`, `/api/vat-transactions`, `/api/supplier-payouts`, `/api/aml-flags`, `/api/request-logs`, `/api/merchant-assistant` | The IVANA dashboard (`middleware/dashboardResolver.js`)                                                                                                                                         |
+| `/api/tenant-config`, `/api/account`, `/api/payment-transactions`, `/api/vat-transactions`, `/api/supplier-payouts`, `/api/aml-flags`, `/api/request-logs`, `/api/merchant-assistant` | The IVANA dashboard (`middleware/dashboardResolver.ts`)                                                                                                                                         |
 | `/api/tenants`                                                                                                                                                                        | Per route: tenant key, dashboard, or operator token                                                                                                                                             |
-| `/api/dashboards`                                                                                                                                                                     | Operator only (`ADMIN_API_TOKEN`, `middleware/adminToken.js`)                                                                                                                                   |
+| `/api/dashboards`                                                                                                                                                                     | Operator only (`ADMIN_API_TOKEN`, `middleware/adminToken.ts`)                                                                                                                                   |
 
 Tenant secrets are encrypted at rest with AES-256-GCM, and API keys are
-stored only as HMACs (`lib/secretCrypto.js`). Both keys can be rotated
+stored only as HMACs (`lib/secretCrypto.ts`). Both keys can be rotated
 without downtime using their `*_PREVIOUS` twins.
 
 #### Running locally
@@ -3642,8 +3650,8 @@ cp .env.example .env
 npm run dev
 ```
 
-`app.js` validates every required variable before loading the app
-(`lib/validateEnv.js`). If anything is missing it refuses to start and
+`app.ts` validates every required variable before loading the app
+(`lib/validateEnv.ts`). If anything is missing it refuses to start and
 lists every problem at once. The WRHSE local setup runs this service on
 port 1338 (`PORT=1338`).
 
@@ -3683,23 +3691,23 @@ it awake permanently and uses up the monthly allowance. That rule shapes
 the following:
 
 - `GET /health` never touches the database, and a test enforces this. The
-  keep-alive ping (`lib/keepAlivePing.js`) hits `/health` to keep Render
+  keep-alive ping (`lib/keepAlivePing.ts`) hits `/health` to keep Render
   awake, not Neon.
 - The reconciler queries only while an intent is outstanding
-  (`lib/intentActivity.js`), then stops. "Outstanding" must mean work this
+  (`lib/intentActivity.ts`), then stops. "Outstanding" must mean work this
   timer will actually do: an unacknowledged settlement event counts only if
   the WRHSE webhook still owes its delivery
   (`countPendingSettlementWebhooks`). Counting every tenant's unread events
   once kept the timer running every 2 minutes for 10 days, because one
   tenant (`osx`) never reads its feed.
-- The payment-health check (`lib/paymentAlerts.js`) runs every 2 minutes
+- The payment-health check (`lib/paymentAlerts.ts`) runs every 2 minutes
   during a checkout and hourly when idle; it only logs.
 - Clients that poll the settlement feed wake the database too. The WRHSE
   API polls every 15 minutes when idle, and a second consumer polls
   `ivana-dev`'s feed on its own 15-minute schedule; out of step, the two
   wake Neon about every 7 minutes. Look at `api_request_logs` (requests per
   10-minute window, by tenant) before blaming the server.
-- Request logs (`middleware/requestLog.js`) are pruned daily, not hourly.
+- Request logs (`middleware/requestLog.ts`) are pruned daily, not hourly.
 
 Before adding a timer, a poll or a health probe, check it against that
 5-minute window.
@@ -3710,21 +3718,21 @@ Before adding a timer, a poll or a health probe, check it against that
 
 Alerts. Stuck intents, settlements WRHSE hasn't acknowledged, and process
 crashes are logged and, once `ALERT_EMAIL` or `ALERT_WEBHOOK_URL` is set,
-sent to a person in batches (`lib/alertSink.js`). With neither set, boot
+sent to a person in batches (`lib/alertSink.ts`). With neither set, boot
 logs a warning.
 
 Deploys. Render sends SIGTERM; the service stops its background jobs,
 finishes in-flight requests and any running reconciliation (up to 20
 seconds), sends queued alerts and closes the database pool before exiting
-(`lib/shutdown.js`). Every response carries an `X-Request-Id` (a caller's
+(`lib/shutdown.ts`). Every response carries an `X-Request-Id` (a caller's
 own id of 8-64 characters from `[A-Za-z0-9._-]` is kept), the same id the
 500 response body and the request log row use, and new code logs JSON
-lines through `lib/logger.js`.
+lines through `lib/logger.ts`.
 
 Proxy trust (verified 2026-10-03). A request reaches the service through
 Cloudflare, then Render's own proxies, so `trust proxy 1` resolved every
 visitor to one internal address and a private-ranges-only list resolved them
-to a Cloudflare edge address that changes per request. `lib/trustProxy.js`
+to a Cloudflare edge address that changes per request. `lib/trustProxy.ts`
 trusts both, and `req.ip` is the visitor. Check it with the signed
 `GET /api/wrhse/network` (the same scheme as the other `/api/wrhse` routes):
 `ip` should be the caller's public address. If it shows a Cloudflare or
@@ -3775,8 +3783,8 @@ _Source: `Projects/ivanaservertenant/TESTING.md`_
 
 ### Automated tests
 
-Vitest unit tests under `test/unit/`: 338 tests in 19 files as of
-2026-09-15, all passing, with no database or network.
+Vitest unit tests under `test/unit/`: 746 tests in 60 files as of
+2026-10-26, all passing, with no database or network.
 
 #### Running
 
@@ -3791,7 +3799,7 @@ No database, no Solana RPC, no network access of any kind is required or
 used. `test/setup/env.js` sets throwaway env vars (a fresh AES key, a fresh
 HMAC secret, an obviously-fake `DATABASE_URL`/`SOLANA_RPC_URL`) before
 anything loads, and every test that would otherwise reach the network mocks
-the module at its boundary (`lib/prisma.js`'s default export, `getTenantConfig`,
+the module at its boundary (`lib/prisma.ts`'s default export, `getTenantConfig`,
 `checkAmlStatus`, and `@solana/web3.js`'s `Connection`). There is no code
 path in this suite that can reach the real Postgres database or a real
 Solana cluster, even by accident.
@@ -3800,13 +3808,13 @@ Solana cluster, even by accident.
 
 ##### Money math and the payment lifecycle
 
-- **`lib/secretCrypto.js`** (100% coverage): AES-256-GCM round-trip,
+- **`lib/secretCrypto.ts`** (100% coverage): AES-256-GCM round-trip,
   tamper detection (flipped ciphertext byte fails closed), legacy-plaintext
   passthrough, wrong-key decryption failure, and HMAC API-key hashing
   determinism/key-sensitivity.
 
 - **`computeOrderTotalsFromLineItems` / `serializeSupplierPayouts` /
-  `supplierPayoutsMapFromStored`** (`lib/webthreeCore.js`): the money math
+  `supplierPayoutsMapFromStored`** (`lib/webthree/paymentIntent.ts` and `supplierPayouts.ts`, re-exported by `lib/webthreeCore.ts`): the money math
   every payment path depends on.
 
 - **`createPaymentIntent`**: the idempotency-key pre-check short-circuit,
@@ -3818,7 +3826,7 @@ Solana cluster, even by accident.
 
 ##### Transaction build and submit, tenant auth, reconciliation
 
-- **`buildPaymentTransaction`** (`lib/webthreeCore.js`):
+- **`buildPaymentTransaction`** (`lib/webthree/transactionBuilder.ts`):
   - Input validation (missing fields, unknown/expired/used intent, invalid wallet, unsupported method)
   - Sponsored mode: no `feePayerWallet` configured → 500
   - AML block → 403, without touching blockhash RPC or DB claim
@@ -3828,7 +3836,15 @@ Solana cluster, even by accident.
   - Happy path (sponsored): 200, status advances to "pending", `expectedMessage` stored
   - Happy path (buyer-paid): 200, status stays "created", no `expectedMessage`
 
-- **`submitPaymentTransaction`** (`lib/webthreeCore.js`):
+- **Cancel and retry journeys** (`createPaymentIntent.test.js`, `retireIntent.test.js`,
+  `solanaPay.test.js`; checkout, store/advertising/agent Pro subscription fees, Solana Pay):
+  - A retired intent still reads as `status: "expired"` (200); an unknown or lapsed one is 404
+  - A retry under the same idempotency key after a cancel or lapse gets a fresh intent; a live
+    or paid intent keeps its key; a racing signed attempt keeps the old intent
+  - A cancelled Solana Pay scan can be scanned again (rebuild) until a signed attempt is
+    registered; ordinary builds stay one-shot
+
+- **`submitPaymentTransaction`** (`lib/webthree/paymentSubmission.ts`):
   - Input validation (missing fields, unknown order, wrong status, expired order)
   - AML re-screen between build and submit → 403
   - Transaction integrity: malformed base64, wrong fee payer, wrong blockhash,
@@ -3841,7 +3857,7 @@ Solana cluster, even by accident.
   - Duplicate signature guard: `paymentTransaction.create` throws → 200 `alreadyProcessed: true`
   - Happy path: broadcasts, confirms, writes VAT + completion, returns 200
 
-- **`controllers/tenantAuth.js`** (all four exported functions):
+- **`controllers/tenantAuth.ts`** (all four exported functions):
   - `register`: validation, confirmed-duplicate, unconfirmed-resend, concurrent P2002 race,
     email-send failure (orphan cleanup), happy path
   - `confirmEmail`: validation, invalid/expired token, provisioning failure (token not consumed),
@@ -3852,7 +3868,7 @@ Solana cluster, even by accident.
     unconfirmed (`EMAIL_NOT_CONFIRMED`), no linked account, suspended tenant, revoked dashboard,
     decrypt failure, happy path
 
-- **`lib/reconcilePaymentIntents.js`** (via `reconcilePaymentIntents()`):
+- **`lib/reconcilePaymentIntents.ts`** (via `reconcilePaymentIntents()`):
   - No active tenants → no work done
   - `getTenantConfig` throws → tenant silently skipped
   - Per-tenant error doesn't stop other tenants

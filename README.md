@@ -23,7 +23,7 @@ WRHSE is **non-custodial**: no platform key signs a buyer's payment, and
 funds never pass through an account WRHSE controls.
 
 1. **Create an intent.** The cart posts its line items to wrhseapi
-   (`src/createPaymentIntent.js`). wrhseapi works out which merchant owns
+   (`src/createPaymentIntent.ts`). wrhseapi works out which merchant owns
    the order and creates a payment intent on the payments service using that
    merchant's own tenant key. The key stays server-side and never reaches
    the browser.
@@ -49,9 +49,9 @@ renew in the last 30 days of its year, and one that doesn't is made private
 until it pays again. The WRHSE IVANA tenant key is server-only in wrhseapi.
 
 Wallets are reached three ways: browser extensions on desktop, "Open in
-Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.js`),
+Phantom / Solflare" deeplinks from mobile browsers (`src/walletProviders.ts`),
 and **Solana Mobile Wallet Adapter** inside the Android app
-(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.js`).
+(`android/.../MwaPlugin.kt`, bridged by `src/lib/mwaBridge.ts`).
 
 Desktop checkout also offers **Scan QR code** for USDC and HBX. Buyers enter
 their delivery details, then approve a Solana Pay transaction on their phone;
@@ -152,11 +152,11 @@ does not install a browser runtime.
   directly. They all use the single client in `src/api/httpClient.ts`
   (`makeRequest` and `writeClient` are aliases of it). Its interceptor order is
   load-bearing: the error normalizer must run before session-expiry detection.
-  `src/api/httpClient.test.js` guards this.
+  `src/api/httpClient.test.ts` guards this.
 - **Formatting:** Prettier runs on staged files through the pre-commit hook.
   CI checks changed files only.
 - **Accessibility:** clickable non-button elements need `role`, `tabIndex` and a
-  key handler (`lib/a11y.js`), but prefer a real `<button>`.
+  key handler (`lib/a11y.ts`), but prefer a real `<button>`.
 
 ## Deployment
 
@@ -172,7 +172,7 @@ does not install a browser runtime.
 - **Android:** see [`android/RELEASE.md`](android/RELEASE.md). The release
   keystore is not in this repo.
 - **Error reports:** Sentry, when `VITE_SENTRY_DSN` is set in
-  `.env.production` (`src/lib/errorTracking.js`). URLs are scrubbed of
+  `.env.production` (`src/lib/errorTracking.ts`). URLs are scrubbed of
   ticket codes, share tokens and query strings before anything is sent.
 - **Dependencies:** Dependabot opens a grouped patch/minor PR weekly, with
   Capacitor on its own because a bump there means a new APK.

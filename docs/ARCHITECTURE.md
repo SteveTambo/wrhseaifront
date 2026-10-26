@@ -249,3 +249,13 @@ sets its own transaction timeout; Prisma's 5s default would strand a paid
 order. The IVANA dashboard token is the browser session: it is replaced on
 logout, password change and password reset, and an account recovery or password
 change also revokes agent keys.
+
+Settlement handling stays quiet about what is not WRHSE's: an unhandled event
+type is passed over unacknowledged, and a tenant key IVANA rejects (401/403) is
+skipped, not counted as a failure that holds the backstop at its fast cadence.
+Responses to a door scan never carry another scanner's replay token
+(`withoutScanId`). Per-IP limits on public forms assume carrier NAT: give a form
+its own bucket and room for several people per address. Upstream statuses are
+not passed through to the browser (a 401 from IVANA would read as an ended
+session). EVM chain ids are limited to test networks until
+`WRHSE_ALLOW_EVM_MAINNET=true`.

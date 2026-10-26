@@ -22,7 +22,11 @@ type ScanFlow = {
   ) => Promise<void>;
   resumeScan: () => void;
   cancelScan: () => void;
-  releaseScan: () => Promise<boolean>;
+  releaseScan: (
+    cancelRemote?: (
+      pending: PendingCheckoutScan,
+    ) => Promise<{ retired: boolean; reason?: string }>,
+  ) => Promise<boolean>;
   cancelPending: (
     cancelRemote: (
       pending: PendingCheckoutScan,
@@ -143,7 +147,13 @@ export function useScanPayment(dependencies: Dependencies) {
 
   const newScan = async (): Promise<boolean> => {
     scanFlow.cancelScan();
-    if (!(await scanFlow.releaseScan())) return false;
+    // Retired at the payment service first, so the new code is ready at once.
+    if (
+      !(await scanFlow.releaseScan((pending: PendingCheckoutScan) =>
+        cancelCheckoutScan(pending.checkoutToken),
+      ))
+    )
+      return false;
     clearCinemaCheckoutAttempt();
     dependencies.setIntentId(null);
     dependencies.setCheckoutQuote(null);

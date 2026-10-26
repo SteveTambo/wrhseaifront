@@ -1,5 +1,9 @@
 # wrhseclient code specification
 
+Every repository's local path (WRHSE in `C:\merchantwrhse`, the IVANA server
+and SDKs in `C:\Projects`, the IVANA dashboard in `C:\DASHBOARDIVANA`) is in
+[LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md).
+
 How the storefront, merchant console and Android app are built, and the rules
 their code follows. The stack-wide documents live in the API repository
 (`SteveTambo/wrhseaiback`):

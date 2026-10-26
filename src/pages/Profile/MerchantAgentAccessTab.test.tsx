@@ -285,20 +285,42 @@ describe("AI agent subscription CTA", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps the CTA orange and lets the plan actions wrap on narrow screens", () => {
+  it("keeps the CTA orange and makes it full-width and tappable on mobile", () => {
     const css = compile(
       resolve("src/pages/Profile/MerchantAgentAccess.scss"),
     ).css;
-    const buttonRule = css.match(
-      /\.merchantAgentPage \.merchantAgentPageButton\s*\{([^}]+)\}/,
-    )?.[1];
-    const actionsRule = css.match(
-      /\.merchantAgentPage \.merchantAgentPlanActions\s*\{([^}]+)\}/,
-    )?.[1];
+    const buttonRules =
+      css.match(/\.merchantAgentPage \.merchantAgentPageButton\s*\{[^}]+\}/g) ??
+      [];
+    const actionsRules =
+      css.match(
+        /\.merchantAgentPage \.merchantAgentPlanActions\s*\{[^}]+\}/g,
+      ) ?? [];
+    const artRules =
+      css.match(/\.merchantAgentPage \.merchantDocsHeaderArt\s*\{[^}]+\}/g) ??
+      [];
+    const buttonRule = buttonRules.find((rule) => rule.includes("background:"));
+    const actionsRule = actionsRules.find((rule) =>
+      rule.includes("display: flex"),
+    );
+    const mobileButtonRule = buttonRules.find((rule) =>
+      rule.includes("min-height: 44px"),
+    );
+    const mobileActionsRule = actionsRules.find((rule) =>
+      rule.includes("flex-direction: column"),
+    );
+    const mobileArtRule = artRules.find((rule) =>
+      rule.includes("display: none"),
+    );
 
     expect(buttonRule).toMatch(/background:\s*var\(--color-brand-orange\)/);
     expect(buttonRule).toMatch(/color:\s*var\(--color-paper\)/);
     expect(actionsRule).toMatch(/display:\s*flex/);
     expect(actionsRule).toMatch(/flex-wrap:\s*wrap/);
+    expect(mobileActionsRule).toMatch(/align-items:\s*stretch/);
+    expect(mobileActionsRule).toMatch(/width:\s*100%/);
+    expect(mobileButtonRule).toMatch(/min-height:\s*44px/);
+    expect(mobileButtonRule).toMatch(/width:\s*100%/);
+    expect(mobileArtRule).toMatch(/display:\s*none/);
   });
 });

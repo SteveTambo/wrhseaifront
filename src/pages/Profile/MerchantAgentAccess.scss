@@ -312,6 +312,25 @@
 
 @media (max-width: 600px) {
   .merchantAgentPage {
+    .merchantDocsHeaderArt {
+      display: none;
+    }
+
+    .merchantAgentPlanActions {
+      align-items: stretch;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .agentTierBadge {
+      align-self: flex-start;
+    }
+
+    .merchantAgentPageButton {
+      min-height: 44px;
+      width: 100%;
+    }
+
     .merchantAgentSetup {
       padding-top: 15px;
     }

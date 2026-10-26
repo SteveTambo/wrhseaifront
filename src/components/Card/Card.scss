@@ -218,6 +218,11 @@
       font: inherit;
       font-weight: 500;
     }
+
+    // A sold-out size stays listed, greyed out and not choosable.
+    option:disabled {
+      color: var(--color-ink-muted);
+    }
   }
 
   .cardAdd--inline {

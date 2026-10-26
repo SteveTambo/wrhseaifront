@@ -101,6 +101,8 @@
     "details": {
       "attendeeTitle": "Attendee Details",
       "optionalNote": "Optional. Share your details only if you would like a receipt by email, or the seller to reach you or deliver to you.",
+      "noAddressNote": "No address given. The seller can only deliver this order if you add one here or arrange collection with them.",
+      "noContactNote": "No address or contact given. The seller will not be able to deliver this order or reach you about it.",
       "orderTitle": "Order Details",
       "deliveryTitle": "Delivery Details",
       "close": "Close",

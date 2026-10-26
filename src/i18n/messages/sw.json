@@ -101,6 +101,8 @@
     "details": {
       "attendeeTitle": "Taarifa za mhudhuriaji",
       "optionalNote": "Hiari. Weka maelezo yako tu ukitaka risiti kwa barua pepe, au muuzaji akutafute au akuletee.",
+      "noAddressNote": "Hakuna anwani iliyotolewa. Muuzaji anaweza kukuletea oda hii tu ukiongeza anwani hapa au mkikubaliana kuichukua.",
+      "noContactNote": "Hakuna anwani wala mawasiliano yaliyotolewa. Muuzaji hataweza kukuletea oda hii wala kukutafuta kuhusu hiyo.",
       "orderTitle": "Taarifa za oda",
       "deliveryTitle": "Taarifa za uwasilishaji",
       "close": "Funga",

@@ -13,8 +13,18 @@ vi.mock("qrcode", () => {
 // neighbour (a wrapped item title covered the quantity). Every line every
 // PDF prints is recorded with its real width and must stay on the page and
 // clear of the other text on its row.
-type Line = { text: string; left: number; right: number; y: number };
-const printed = vi.hoisted(() => ({ lines: [] as Line[], pageWidth: 0 }));
+type Line = {
+  text: string;
+  left: number;
+  right: number;
+  y: number;
+  baseline: number;
+};
+const printed = vi.hoisted(() => ({
+  lines: [] as Line[],
+  pageWidth: 0,
+  pageHeight: 0,
+}));
 
 vi.mock("jspdf", async (importOriginal) => {
   const real = await importOriginal<typeof import("jspdf")>();
@@ -29,6 +39,7 @@ vi.mock("jspdf", async (importOriginal) => {
         options?: import("jspdf").TextOptionsLight,
       ) => {
         printed.pageWidth = this.internal.pageSize.getWidth();
+        printed.pageHeight = this.internal.pageSize.getHeight();
         const rows = Array.isArray(value) ? value : String(value).split("\n");
         rows.forEach((row, index) => {
           const width = this.getTextWidth(row);
@@ -43,6 +54,7 @@ vi.mock("jspdf", async (importOriginal) => {
             left,
             right: left + width,
             y: y + index * 100,
+            baseline: y + index * this.getLineHeight() * 0.3528,
           });
         });
         return text(value, x, y, options);
@@ -58,6 +70,13 @@ vi.mock("./solanaCluster", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./solanaCluster")>()),
   buildSolscanTxUrl: (signature: string) =>
     `https://solscan.io/tx/${signature}?cluster=devnet`,
+}));
+
+// A store logo pushes a ticket's whole layout down, as on a real ticket.
+vi.mock("./orderPdfShared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./orderPdfShared")>()),
+  loadLogoDataUrl: async (url?: string | null) =>
+    url ? { dataUrl: PNG, ratio: 1 } : null,
 }));
 
 import { buildReceiptPdf, buildTicketsPdf } from "./orderPdf";
@@ -187,6 +206,38 @@ describe("every PDF stays on the page", () => {
         ],
       });
       expectFits(10);
+      expectAboveBand();
+    }
+  });
+
+  // Regression: a branded event ticket's last line ran into the black footer
+  // band and was cut off.
+  it("event ticket: nothing reaches the footer band, with a logo", async () => {
+    for (const name of [undefined, longBuyer.name]) {
+      reset();
+      await buildTicketsPdf({
+        ...base,
+        customer: { name },
+        store: { name: "Spark Nairobi Events", logoUrl: "https://logo" },
+        items: [{ title: "Show", quantity: 1, unitPriceUsdc: 8.23 }],
+        tickets: [
+          {
+            code: "8fc4zptcxEO9vYZoiv1BCQ",
+            productTitle: "Open Mic Comedy Night",
+            eventStage: "ADVANCE",
+            eventDate: "2027-10-11T18:00:00Z",
+          },
+        ],
+      });
+      expectFits(10);
+      expectAboveBand();
     }
   });
 });
+
+// Tickets end in an 8 mm black band; text must sit above it, descenders too.
+function expectAboveBand() {
+  const bandTop = printed.pageHeight - 8;
+  for (const line of printed.lines.filter((l) => l.baseline > 25))
+    expect(line.baseline + 1, line.text).toBeLessThanOrEqual(bandTop);
+}

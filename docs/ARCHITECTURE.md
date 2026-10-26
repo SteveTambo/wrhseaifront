@@ -238,3 +238,14 @@ exceed a line's recorded size stock or a product's total stock. The API still
 enforces stock at checkout (`CHECKOUT_INSUFFICIENT_STOCK`); the cap is a guard,
 not the authority. Any new add-to-cart path must pass `sizeStock` and
 `productStock`.
+
+Money that cannot be applied must not be taken: a fee intent is refused up
+front when settlement would park it (blocked store, a private store whose paid
+year is running, an ad draft whose month has closed). A rejection spends the
+store's paid year (`publicationFeePaidUntil` is cleared in the review
+transaction), so a rejected store always pays again. Client errors log at warn,
+only 5xx at error, because console errors become Sentry events. Order creation
+sets its own transaction timeout; Prisma's 5s default would strand a paid
+order. The IVANA dashboard token is the browser session: it is replaced on
+logout, password change and password reset, and an account recovery or password
+change also revokes agent keys.

@@ -304,7 +304,7 @@ describe("AI agent subscription CTA", () => {
       rule.includes("display: flex"),
     );
     const mobileButtonRule = buttonRules.find((rule) =>
-      rule.includes("min-height: 44px"),
+      rule.includes("min-height: 48px"),
     );
     const mobileActionsRule = actionsRules.find((rule) =>
       rule.includes("flex-direction: column"),
@@ -319,8 +319,50 @@ describe("AI agent subscription CTA", () => {
     expect(actionsRule).toMatch(/flex-wrap:\s*wrap/);
     expect(mobileActionsRule).toMatch(/align-items:\s*stretch/);
     expect(mobileActionsRule).toMatch(/width:\s*100%/);
-    expect(mobileButtonRule).toMatch(/min-height:\s*44px/);
+    expect(mobileButtonRule).toMatch(/min-height:\s*48px/);
     expect(mobileButtonRule).toMatch(/width:\s*100%/);
     expect(mobileArtRule).toMatch(/display:\s*none/);
+  });
+
+  // Equal-specificity rules are decided by order, so a phone rule that comes
+  // before the base rule loses to it (the button stayed 36px and shrink-wrapped
+  // on iPhone). The phone rules must come last.
+  it("puts the phone rules after the base rules so they actually win", () => {
+    const css = compile(
+      resolve("src/pages/Profile/MerchantAgentAccess.scss"),
+    ).css;
+    const last = (needle: RegExp) => {
+      let at = -1;
+      for (const match of css.matchAll(needle)) at = match.index ?? at;
+      return at;
+    };
+    const baseActions = last(
+      /\.merchantAgentPage \.merchantAgentPlanActions\s*\{[^}]*width:\s*fit-content/g,
+    );
+    const phoneActions = last(
+      /\.merchantAgentPage \.merchantAgentPlanActions\s*\{[^}]*flex-direction:\s*column/g,
+    );
+    const baseButton = last(
+      /\.merchantAgentPage \.merchantAgentPageButton\s*\{[^}]*min-height:\s*36px/g,
+    );
+    const phoneButton = last(
+      /\.merchantAgentPage \.merchantAgentPageButton\s*\{[^}]*min-height:\s*48px/g,
+    );
+
+    expect(baseActions).toBeGreaterThan(-1);
+    expect(baseButton).toBeGreaterThan(-1);
+    expect(phoneActions).toBeGreaterThan(baseActions);
+    expect(phoneButton).toBeGreaterThan(baseButton);
+  });
+
+  // MUI's Stack spacing indents every item after the first by a left margin,
+  // which survives turning the row into a column and pushes the button right.
+  it("cancels the Stack's row spacing once the actions are stacked", () => {
+    const css = compile(
+      resolve("src/pages/Profile/MerchantAgentAccess.scss"),
+    ).css;
+    expect(css).toMatch(
+      /\.merchantAgentPage \.merchantAgentPlanActions > :not\(style\)\s*\{[^}]*margin:\s*0/,
+    );
   });
 });

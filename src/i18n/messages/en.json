@@ -100,7 +100,7 @@
     "emptyConfirmAction": "Empty cart",
     "details": {
       "attendeeTitle": "Attendee Details",
-      "optionalNote": "Optional. Add your details if you would like a receipt by email or the seller to reach you.",
+      "optionalNote": "Optional. Share your details only if you would like a receipt by email, or the seller to reach you or deliver to you.",
       "orderTitle": "Order Details",
       "deliveryTitle": "Delivery Details",
       "close": "Close",

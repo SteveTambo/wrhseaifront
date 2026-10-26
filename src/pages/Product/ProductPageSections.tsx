@@ -19,6 +19,7 @@ import type { CinemaDetails } from "../../lib/cinema";
 import type { CinemaSeating } from "../../lib/cinemaSeats";
 import type { Product } from "../../api/marketplaceApi";
 import { useTranslation } from "../../i18n";
+import { soldOutSizes } from "../../lib/sizeAvailability";
 
 export type ProductViewData = Product & {
   description?: string | null;
@@ -155,10 +156,14 @@ export function ProductPurchaseControls({
       : isFashionProduct && !isSneakerProduct
         ? APPAREL_SIZE_OPTIONS
         : listedSizes;
-  const availableSizes =
-    isSneakerProduct && data?.sizeInventory
-      ? sizes.filter((size) => Number(data.sizeInventory?.[size]) > 0)
-      : sizes;
+  // Fashion and Sneakers keep per-size stock. A sold-out size stays listed,
+  // greyed out, rather than vanishing (sneakers) or staying choosable
+  // (fashion, which ignored the stock and failed at checkout).
+  const soldOut = soldOutSizes(
+    listedSizes,
+    isFashionProduct || isSneakerProduct ? data?.sizeInventory : null,
+  );
+  const availableSizes = sizes.filter((size) => !soldOut.has(size));
   // Sizes are listed but none has stock left: nothing can be chosen.
   const allSizesSoldOut = sizes.length > 0 && availableSizes.length === 0;
   const [selectedSize, setSelectedSize] = useState("");
@@ -195,7 +200,8 @@ export function ProductPurchaseControls({
     <>
       {seatPicker}
       <ProductSizeSelect
-        sizes={availableSizes}
+        sizes={sizes}
+        soldOut={soldOut}
         value={selectedSize}
         onChange={setSelectedSize}
         isSneaker={isSneakerProduct}

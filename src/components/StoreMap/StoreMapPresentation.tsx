@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
   SUPPORTED_COUNTRIES,
 } from "../../lib/deliveryLocations";
 import { mapPosition } from "./storeMapUtils";
+import { useListSpaceAboveKeyboard } from "./useListSpaceAboveKeyboard";
 import type { MapBounds, StoreCityGroup } from "./storeMapData";
 export { StoreMapDirectory } from "./StoreMapDirectory";
 
@@ -24,6 +25,10 @@ export function StoreMapCountryFilter(props: {
 }) {
   const { t } = useTranslation();
   const [countrySearch, setCountrySearch] = useState("");
+  const [listOpen, setListOpen] = useState(false);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  // The list is capped to what the keyboard leaves visible.
+  const listSpace = useListSpaceAboveKeyboard(listOpen, fieldRef);
   const { country, setCountry, countryChosenRef } = props;
   const countries = useMemo(
     () =>
@@ -44,7 +49,7 @@ export function StoreMapCountryFilter(props: {
     setCountrySearch(selectedCountry?.name || "");
   }, [selectedCountry?.code, selectedCountry?.name]);
   return (
-    <div className="storeMapCountryFilter">
+    <div className="storeMapCountryFilter" ref={fieldRef}>
       <Autocomplete
         size="small"
         options={countries}
@@ -53,8 +58,14 @@ export function StoreMapCountryFilter(props: {
         openOnFocus
         getOptionLabel={(option) => option.name}
         isOptionEqualToValue={(option, value) => option.code === value.code}
-        onOpen={() => setCountrySearch("")}
-        onClose={() => setCountrySearch(selectedCountry?.name || "")}
+        onOpen={() => {
+          setListOpen(true);
+          setCountrySearch("");
+        }}
+        onClose={() => {
+          setListOpen(false);
+          setCountrySearch(selectedCountry?.name || "");
+        }}
         onInputChange={(_, value, reason) => {
           if (reason === "input" || reason === "clear") {
             setCountrySearch(value);
@@ -71,6 +82,12 @@ export function StoreMapCountryFilter(props: {
           // itself is sized in CSS so it can keep a 16px screen gutter.
           popper: {
             className: "storeMapCountryPopper",
+            style:
+              listSpace === undefined
+                ? undefined
+                : ({
+                    "--store-map-list-space": `${listSpace}px`,
+                  } as React.CSSProperties),
             modifiers: [{ name: "preventOverflow", options: { padding: 16 } }],
           },
           paper: { className: "storeMapCountryMenu" },

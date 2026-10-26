@@ -76,7 +76,10 @@ export function useAdSubmissionActions({
       intentId: fee.intentId,
       txSignature: fee.txSignature,
     });
-    onChanged();
+    // No reload here: the payment dialog is still showing its success, and a
+    // reload makes the page behind it read this month as already submitted
+    // ("You already have a submitted entry…"). Closing the dialog reloads and
+    // opens the Submitted list (closePayment).
   };
 
   const closePayment = (success: boolean) => {

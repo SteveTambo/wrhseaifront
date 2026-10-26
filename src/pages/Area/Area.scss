@@ -309,8 +309,10 @@
   .areaHero .areaStoreCard {
     img,
     .areaStoreCardPlaceholder {
-      border-color: var(--color-profile-tone-61);
-      box-shadow: var(--shadow-area-store);
+      border: 2px solid color-mix(in srgb, var(--color-paper) 55%, transparent);
+      box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--color-ink) 28%, transparent),
+        var(--shadow-area-store);
     }
 
     .areaStoreCardPlaceholder {
@@ -357,10 +359,7 @@
       }
 
       .areaStoreCardName > span {
-        text-shadow:
-          1px 1px 0 var(--color-area-graffiti-pink),
-          -1px -1px 0 var(--color-area-graffiti-cyan),
-          0 1px 3px var(--color-shelf-contact);
+        text-shadow: none;
       }
     }
 
@@ -433,6 +432,13 @@
         -webkit-line-clamp: 2;
         line-clamp: 2;
         overflow: hidden;
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: 5px 11px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--color-ink) 62%, transparent);
+        text-align: center;
+        text-shadow: none;
       }
     }
 

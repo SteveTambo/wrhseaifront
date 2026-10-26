@@ -20,11 +20,8 @@ vi.mock("../../lib/deliveryLocations", async (importOriginal) => {
 vi.mock("../../lib/evmPending", () => ({ readEvmAttempt: () => null }));
 
 describe("useDeliveryForm food quick order", () => {
-  it("needs only contact details and consent, without delivery eligibility or locations", async () => {
-    mocks.detectCountry.mockResolvedValue("US");
-    mocks.loadDeliveryLocations.mockResolvedValue({ states: [] });
-
-    const { result } = renderHook(() =>
+  const render = () =>
+    renderHook(() =>
       useDeliveryForm({
         step: "details",
         detailsStep: "details",
@@ -34,27 +31,52 @@ describe("useDeliveryForm food quick order", () => {
       }),
     );
 
+  it("asks for no contact details, only consent, and needs no delivery eligibility or locations", async () => {
+    mocks.detectCountry.mockResolvedValue("US");
+    mocks.loadDeliveryLocations.mockResolvedValue({ states: [] });
+
+    const { result } = render();
+
     await waitFor(() => expect(result.current.countryEligible).toBe(true));
-    expect(result.current.countryEligible).toBe(true);
-    expect(result.current.missingFields.map(([field]) => field)).toEqual([
-      "name",
-      "email",
-      "phone",
-    ]);
+    expect(result.current.missingFields).toEqual([]);
     expect(mocks.loadDeliveryLocations).not.toHaveBeenCalled();
+
+    expect(result.current.validateForm()).toMatch(/payment is final/i);
+    act(() => result.current.setConsentAccepted(true));
+    expect(result.current.validateForm()).toBeNull();
+  });
+
+  it("still checks an email that was typed", async () => {
+    mocks.detectCountry.mockResolvedValue("US");
+    const { result } = render();
+    await waitFor(() => expect(result.current.countryEligible).toBe(true));
 
     act(() => {
       result.current.setCustomer({
-        name: "Amina",
-        email: "amina@example.test",
-        phone: "+254700000000",
+        name: "",
+        email: "not-an-email",
+        phone: "",
         province: "",
         city: "",
         address: "",
       });
       result.current.setConsentAccepted(true);
+      result.current.setAttemptedPay(true);
     });
 
+    expect(result.current.validateForm()).toMatch(/valid email/i);
+    expect(result.current.invalidFields).toEqual(["email"]);
+
+    act(() =>
+      result.current.setCustomer({
+        name: "",
+        email: "amina@example.test",
+        phone: "",
+        province: "",
+        city: "",
+        address: "",
+      }),
+    );
     expect(result.current.validateForm()).toBeNull();
   });
 });

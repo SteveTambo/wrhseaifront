@@ -100,6 +100,7 @@
     "emptyConfirmAction": "Ondoa vyote",
     "details": {
       "attendeeTitle": "Taarifa za mhudhuriaji",
+      "optionalNote": "Hiari. Weka maelezo yako ukitaka risiti kwa barua pepe au kuwasiliana na muuzaji.",
       "orderTitle": "Taarifa za oda",
       "deliveryTitle": "Taarifa za uwasilishaji",
       "close": "Funga",
@@ -1192,6 +1193,7 @@
     "useDeliveryForm": {
       "wrhseDoesNotCurrentlyDeliver": "WRHSE kwa sasa haifikishi bidhaa mahali ulipo.",
       "pleaseFillIn": "Tafadhali jaza: {{fields}}.",
+      "enterValidEmail": "Weka barua pepe halali, au iache wazi.",
       "pleaseConfirmYouUnderstandThe": "Tafadhali thibitisha kuwa unaelewa malipo hayabatiliki kabla ya kuendelea."
     },
     "assistantComposer": {

@@ -165,10 +165,16 @@ export function ContactFields({
   setCustomer,
   loading,
   invalid,
-}: CartDetailsFieldsProps) {
+  optional = false,
+}: CartDetailsFieldsProps & { optional?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="deliveryFormGrid">
+      {optional && (
+        <p className="deliveryFormGrid__wide deliveryOptionalNote">
+          {t("cart.details.optionalNote")}
+        </p>
+      )}
       <TextField
         className="modernField"
         size="small"

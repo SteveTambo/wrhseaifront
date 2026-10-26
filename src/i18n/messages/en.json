@@ -100,6 +100,7 @@
     "emptyConfirmAction": "Empty cart",
     "details": {
       "attendeeTitle": "Attendee Details",
+      "optionalNote": "Optional. Add your details if you would like a receipt by email or the seller to reach you.",
       "orderTitle": "Order Details",
       "deliveryTitle": "Delivery Details",
       "close": "Close",
@@ -1192,6 +1193,7 @@
     "useDeliveryForm": {
       "wrhseDoesNotCurrentlyDeliver": "WRHSE does not currently deliver to your location.",
       "pleaseFillIn": "Please fill in: {{fields}}.",
+      "enterValidEmail": "Enter a valid email address, or leave it blank.",
       "pleaseConfirmYouUnderstandThe": "Please confirm you understand the payment is final before continuing."
     },
     "assistantComposer": {

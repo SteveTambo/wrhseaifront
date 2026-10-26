@@ -134,6 +134,7 @@ function CartDetailsContent({
               setCustomer={setCustomer}
               loading={loading}
               invalid={invalid}
+              optional={quickOrder}
             />
           ) : (
             <DeliveryFields

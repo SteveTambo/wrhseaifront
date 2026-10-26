@@ -100,6 +100,7 @@
     "emptyConfirmAction": "Esvaziar carrinho",
     "details": {
       "attendeeTitle": "Detalhes do participante",
+      "optionalNote": "Opcional. Adicione seus dados se quiser receber o recibo por e-mail ou ser contatado pelo vendedor.",
       "orderTitle": "Detalhes do pedido",
       "deliveryTitle": "Detalhes da entrega",
       "close": "Fechar",
@@ -1192,6 +1193,7 @@
     "useDeliveryForm": {
       "wrhseDoesNotCurrentlyDeliver": "A WRHSE não entrega atualmente na sua localização.",
       "pleaseFillIn": "Preencha: {{fields}}.",
+      "enterValidEmail": "Digite um e-mail válido ou deixe o campo em branco.",
       "pleaseConfirmYouUnderstandThe": "Confirme que você entende que o pagamento é definitivo antes de continuar."
     },
     "assistantComposer": {

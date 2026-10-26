@@ -161,44 +161,50 @@ function PaymentReadiness({
   if (result.paymentSetup?.status === "incomplete") {
     return (
       <Alert severity="warning" className="paymentsAlert">
-        {t("payments.incomplete")}
-        <Button
-          component="a"
-          href="https://ivanabeta.habixgroup.top"
-          target="_blank"
-          rel="noopener noreferrer"
-          size="small"
-        >
-          {t("payments.openIvana")}
-        </Button>
-        <Button onClick={onRefresh} size="small">
-          {t("payments.refresh")}
-        </Button>
+        <span>{t("payments.incomplete")}</span>
+        <div className="paymentsAlertActions">
+          <Button
+            component="a"
+            href="https://ivanabeta.habixgroup.top"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="small"
+          >
+            {t("payments.openIvana")}
+          </Button>
+          <Button onClick={onRefresh} size="small">
+            {t("payments.refresh")}
+          </Button>
+        </div>
       </Alert>
     );
   }
   if (result.paymentSetup?.status === "invalid_key") {
     return (
       <Alert severity="error" className="paymentsAlert">
-        {t("payments.invalidKey")}
-        <Button
-          component="a"
-          href="https://ivanabeta.habixgroup.top"
-          target="_blank"
-          rel="noopener noreferrer"
-          size="small"
-        >
-          {t("payments.openIvana")}
-        </Button>
+        <span>{t("payments.invalidKey")}</span>
+        <div className="paymentsAlertActions">
+          <Button
+            component="a"
+            href="https://ivanabeta.habixgroup.top"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="small"
+          >
+            {t("payments.openIvana")}
+          </Button>
+        </div>
       </Alert>
     );
   }
   return (
     <Alert severity="info" className="paymentsAlert">
-      {t("payments.unconfirmed")}
-      <Button onClick={onRefresh} size="small">
-        {t("payments.checkAgain")}
-      </Button>
+      <span>{t("payments.unconfirmed")}</span>
+      <div className="paymentsAlertActions">
+        <Button onClick={onRefresh} size="small">
+          {t("payments.checkAgain")}
+        </Button>
+      </div>
     </Alert>
   );
 }

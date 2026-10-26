@@ -44,28 +44,6 @@ function ProfileNavigationTabs({
         setActiveTab(value);
         setSearchParams({ tab: value }, { replace: true });
       }}
-      sx={{
-        mb: 3,
-        borderBottom: "1px solid rgba(0,0,0,0.06)",
-        minHeight: 0,
-        ".MuiTabs-flexContainer": { gap: 1 },
-        ".MuiTab-root": {
-          fontWeight: 700,
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          fontSize: "0.78rem",
-          minHeight: 42,
-          color: "rgba(17,17,17,0.56)",
-          padding: "10px 0 12px",
-          transition: "color 180ms ease",
-          "&.Mui-selected": { color: "var(--color-primary)" },
-        },
-        ".MuiTabs-indicator": {
-          backgroundColor: "var(--color-primary)",
-          height: 3,
-          borderRadius: "99px",
-        },
-      }}
     >
       <Tab
         value="account"
@@ -139,8 +117,6 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
     <Box className="authPage profilePage">
       <Box className="authCard profileGlassCard" sx={{ maxWidth: 720 }}>
         <Box className="profileHero">
-          <Box className="profileHeroGlow profileHeroGlowOne" />
-          <Box className="profileHeroGlow profileHeroGlowTwo" />
           <Box className="profileAvatarOrb" aria-hidden="true">
             {getInitials(profileForm.username || currentUser?.username || "WR")}
           </Box>
@@ -159,9 +135,6 @@ export default function ProfilePageContent(props: ProfilePageContentProps) {
             <Typography className="profileHeroSubtitle">
               {t("profile.subtitle")}
             </Typography>
-          </Box>
-          <Box className="profileHeroMark" aria-hidden="true">
-            W
           </Box>
         </Box>
         <ProfileNavigationTabs

@@ -2,24 +2,17 @@ import { Box } from "@mui/material";
 import React from "react";
 import Skeleton from "react-loading-skeleton";
 
-// Mirrors the loaded page (hero, tab strip, panel inside the glass card) so the
+// Mirrors the loaded page (hero, tab strip, panel inside the card) so the
 // swap to the real account page doesn't change the card's shape or height.
-const onDark = {
-  baseColor: "rgba(255, 255, 255, 0.16)",
-  highlightColor: "rgba(255, 255, 255, 0.28)",
-};
-
 const ProfileSkeleton = () => (
   <Box className="authPage profilePage profilePageLoading" aria-busy="true">
     <Box className="authCard profileGlassCard" sx={{ maxWidth: 720 }}>
       <Box className="profileHero" aria-hidden="true">
-        <Box className="profileHeroGlow profileHeroGlowOne" />
-        <Box className="profileHeroGlow profileHeroGlowTwo" />
         <Box className="profileAvatarOrb" />
         <Box className="profileHeroCopy">
-          <Skeleton width="90px" height={10} {...onDark} />
-          <Skeleton width="180px" height={24} {...onDark} />
-          <Skeleton width="260px" height={12} {...onDark} />
+          <Skeleton width="90px" height={10} />
+          <Skeleton width="180px" height={24} />
+          <Skeleton width="260px" height={12} />
         </Box>
       </Box>
       <div className="profileSkeletonTabs">

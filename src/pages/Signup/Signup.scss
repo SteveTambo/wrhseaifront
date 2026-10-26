@@ -285,6 +285,71 @@
   }
 }
 
+// Confirmed state: one centred message, not a banner with a loose button.
+// .authPage stretches its card to the page height; this one is short, so it
+// hugs its content instead of ending in a blank half.
+.authCard:has(.authSuccess) {
+  align-self: flex-start;
+}
+
+.authSuccess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 0 0;
+  text-align: center;
+
+  .authSuccessBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    // Soft halo so the disc sits on the card rather than stamped on it.
+    box-shadow: 0 0 0 8px var(--color-surface-soft);
+    animation: authSuccessPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+    svg {
+      font-size: 32px;
+    }
+  }
+
+  .authSuccessTitle {
+    max-width: 18em;
+    margin: 6px 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .MuiButton-root {
+    margin-top: 6px;
+  }
+}
+
+@keyframes authSuccessPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authSuccess .authSuccessBadge {
+    animation: none;
+  }
+}
+
 // Keep this button's text white regardless of other link rules.
 .signupLoginButton.MuiButton-contained {
   color: var(--color-paper) !important;

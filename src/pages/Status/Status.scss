@@ -1,30 +1,12 @@
-// Status page. Same motion language as What is IVANA (flowing dashes, pulsing
-// nodes, a gentle rise on arrival), kept in this file so the route does not
-// pull in those pages' stylesheets. Animate transform, opacity and SVG dashes
-// only; everything stops under prefers-reduced-motion.
-
-@keyframes stsDash {
-  to {
-    stroke-dashoffset: -28;
-  }
-}
-
-@keyframes stsPulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
+// Status page. A quiet, plain page: white cards on the neutral surface, ink for
+// text, and colour only where it carries meaning (a state's dot and label).
+// No decorative motion; the one fade on arrival stops under
+// prefers-reduced-motion.
 
 @keyframes stsRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -34,7 +16,7 @@
 
 @keyframes stsShimmer {
   50% {
-    opacity: 0.45;
+    opacity: 0.4;
   }
 }
 
@@ -44,16 +26,25 @@
 
   box-sizing: border-box;
   width: 100%;
-  max-width: 1120px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: clamp(36px, 5vw, 58px) 20px 72px;
-  color: var(--color-marketing-ink);
+  padding: clamp(36px, 6vw, 64px) 20px 80px;
+  color: var(--color-ink);
   overflow-x: clip;
 
   // Each state sets the accent its parts draw with.
-  [data-state="operational"],
-  [data-state="outage"],
-  [data-state="degraded"],
+  [data-state="operational"] {
+    --sts-accent: var(--color-status-ok);
+    --sts-accent-soft: var(--color-status-ok-soft);
+  }
+  [data-state="degraded"] {
+    --sts-accent: var(--color-status-warn);
+    --sts-accent-soft: var(--color-status-warn-soft);
+  }
+  [data-state="outage"] {
+    --sts-accent: var(--color-status-bad);
+    --sts-accent-soft: var(--color-status-bad-soft);
+  }
   [data-state="unknown"],
   [data-state="ivanaUnknown"],
   [data-state="loading"],
@@ -62,91 +53,76 @@
     --sts-accent-soft: var(--color-status-unknown-soft);
   }
 
-  [data-state="operational"] {
-    --sts-accent: var(--color-status-ok);
-    --sts-accent-soft: var(--color-status-ok-soft);
-  }
-
-  [data-state="degraded"] {
-    --sts-accent: var(--color-status-warn);
-    --sts-accent-soft: var(--color-status-warn-soft);
-  }
-
-  [data-state="outage"] {
-    --sts-accent: var(--color-status-bad);
-    --sts-accent-soft: var(--color-status-bad-soft);
+  .stsHero,
+  .stsSection {
+    animation: stsRise 400ms ease-out both;
   }
 
   // ------------------------------------------------------------------ Hero
-  .stsHero,
-  .stsSection {
-    animation: stsRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .stsSection:nth-of-type(2) {
-    animation-delay: 120ms;
-  }
-
-  .stsSection:nth-of-type(3) {
-    animation-delay: 220ms;
-  }
-
   .stsEyebrow {
-    margin: 0 0 12px;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    margin: 0 0 10px;
+    color: var(--color-ink-faint);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-accent);
   }
 
   .stsTitle {
     margin: 0;
-    font-size: clamp(32px, 6vw, 52px);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.875rem, 5vw, 2.5rem);
     font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
 
   .stsLead {
-    max-width: 56ch;
-    margin: 14px 0 28px;
-    font-size: 17px;
-    line-height: 1.5;
-    color: var(--color-marketing-muted);
+    max-width: 52ch;
+    margin: 12px 0 28px;
+    color: var(--color-ink-muted);
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
 
   .stsBanner {
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    padding: 18px 20px;
-    border: 1px solid var(--sts-accent);
-    border-radius: 16px;
-    background: var(--sts-accent-soft);
+    padding: 20px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-paper);
+
+    &[data-state="degraded"],
+    &[data-state="outage"] {
+      border-color: var(--sts-accent);
+      background: var(--sts-accent-soft);
+    }
 
     strong {
       display: block;
-      font-size: 19px;
-      line-height: 1.3;
-      color: var(--sts-accent);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
     }
 
     p {
       margin: 6px 0 0;
-      font-size: 15px;
+      color: var(--color-ink-muted);
+      font-size: 0.9375rem;
       line-height: 1.5;
-      color: var(--color-ink-light);
     }
   }
 
   .stsBannerDot {
     flex: none;
-    width: 14px;
-    height: 14px;
-    margin-top: 5px;
+    width: 12px;
+    height: 12px;
+    margin-top: 7px;
     border-radius: 50%;
     background: var(--sts-accent);
+    box-shadow: 0 0 0 5px var(--sts-accent-soft);
   }
 
   .stsBanner[data-state="loading"] .stsBannerDot {
@@ -154,302 +130,71 @@
   }
 
   .stsRetry {
+    min-height: 40px;
     margin-top: 12px;
-    padding: 9px 16px;
-    border: 1px solid var(--sts-accent);
+    padding: 0 20px;
+    border: 0;
     border-radius: 999px;
-    background: var(--color-paper);
-    color: var(--sts-accent);
+    background: var(--color-ink);
+    color: var(--color-paper);
     font: inherit;
-    font-size: 14px;
+    font-size: 0.9375rem;
     font-weight: 700;
     cursor: pointer;
   }
 
   // -------------------------------------------------------------- Sections
   .stsSection {
-    margin-top: clamp(42px, 6vw, 68px);
+    margin-top: clamp(40px, 6vw, 60px);
   }
 
   .stsHeading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 22px;
-    font-family: "08 Underground", sans-serif;
-    font-size: clamp(22px, 4vw, 30px);
+    margin: 0 0 16px;
+    font-size: 1.375rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
-    font-weight: 800;
-    text-transform: lowercase;
-
-    &::before {
-      width: 8px;
-      height: 28px;
-      border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        var(--color-accent),
-        color-mix(in srgb, var(--color-accent) 38%, var(--color-paper))
-      );
-      content: "";
-    }
+    line-height: 1.25;
   }
 
   // ------------------------------------------------------------ Flow diagram
   .stsFlow {
     display: flex;
+    flex-direction: column;
     align-items: center;
     margin: 0;
-    padding: 28px 20px;
+    padding: 24px 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 20px;
+    background: var(--color-paper);
     list-style: none;
-    border: 1px solid var(--color-marketing-border);
-    border-radius: 24px;
-    background:
-      radial-gradient(
-        ellipse at 50% 0%,
-        color-mix(in srgb, var(--color-accent) 7%, transparent),
-        transparent 68%
-      ),
-      var(--color-surface-neutral);
-    box-shadow: 0 14px 38px
-      color-mix(in srgb, var(--color-marketing-ink) 5%, transparent);
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 28px 32px;
+    }
   }
 
   .stsNode {
-    flex: none;
     display: flex;
+    flex: none;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    width: 104px;
+    gap: 8px;
+    min-width: 96px;
     text-align: center;
   }
 
   .stsNodeDisc {
-    position: relative;
     display: grid;
+    width: 48px;
+    height: 48px;
     place-items: center;
-    width: 64px;
-    height: 64px;
-    border: 2px solid var(--sts-accent);
+    border: 1.5px solid var(--color-border);
     border-radius: 50%;
-    background: var(--color-paper);
-    color: var(--sts-accent);
-
-    svg {
-      position: relative;
-      width: 28px;
-      height: 28px;
-    }
-  }
-
-  .stsNode[data-state="neutral"] .stsNodeDisc {
-    border-color: var(--color-marketing-border);
-    color: var(--color-marketing-ink);
-  }
-
-  .stsNodePulse {
-    position: absolute;
-    inset: -2px;
-    border: 2px solid var(--sts-accent);
-    border-radius: 50%;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  // Only a healthy service pulses; a degraded one breathes slowly.
-  .stsNode[data-state="operational"] .stsNodePulse {
-    animation: stsPulse 2.6s ease-in-out infinite;
-  }
-
-  .stsNode[data-state="degraded"] .stsNodePulse {
-    animation: stsPulse 5s ease-in-out infinite;
-  }
-
-  .stsNodeName {
-    font-size: 15px;
-    font-weight: 800;
-  }
-
-  .stsNodeState {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--sts-accent);
-  }
-
-  .stsLink {
-    flex: 1 1 0;
-    min-width: 36px;
-    height: 4px;
-    margin-bottom: 36px;
-    color: var(--sts-accent);
-
-    svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-  }
-
-  .stsLinkDown {
-    display: none;
-  }
-
-  .stsDashLine {
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 2 12;
-    vector-effect: non-scaling-stroke;
-  }
-
-  // Dashes flow while healthy, crawl when degraded and stall otherwise.
-  .stsLink[data-state="operational"] .stsDashLine {
-    animation: stsDash 1.1s linear infinite;
-  }
-
-  .stsLink[data-state="degraded"] .stsDashLine {
-    animation: stsDash 5s linear infinite;
-  }
-
-  .stsLink[data-state="outage"] .stsDashLine,
-  .stsLink[data-state="unknown"] .stsDashLine,
-  .stsLink[data-state="loading"] .stsDashLine {
-    stroke-dasharray: 2 12;
-    opacity: 0.7;
-  }
-
-  .stsLink[data-state="loading"] .stsDashLine {
-    animation: stsShimmer 1.6s ease-in-out infinite;
-  }
-
-  // ------------------------------------------------------------- Incidents
-  .stsServices {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .stsService {
-    --sts-accent-soft: color-mix(
-      in srgb,
-      var(--sts-accent) 9%,
-      var(--color-paper)
-    );
-
-    padding: clamp(18px, 2.4vw, 26px);
-    border: 1px solid var(--color-marketing-border);
-    border-radius: 22px;
-    background: linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--sts-accent-soft) 42%, var(--color-paper)),
-      var(--color-paper) 55%
-    );
-    box-shadow: 0 12px 32px
-      color-mix(in srgb, var(--color-marketing-ink) 5%, transparent);
-    transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 220ms ease,
-      border-color 220ms ease;
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        transform: translateY(-3px);
-        border-color: color-mix(
-          in srgb,
-          var(--sts-accent) 24%,
-          var(--color-marketing-border)
-        );
-        box-shadow: 0 18px 42px
-          color-mix(in srgb, var(--color-marketing-ink) 9%, transparent);
-      }
-    }
-  }
-
-  .stsServiceHead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    margin-bottom: 16px;
-
-    h3 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    span {
-      font-size: 14px;
-      color: var(--color-marketing-muted);
-    }
-  }
-
-  .stsIncidentList {
-    display: grid;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .stsIncident {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: start;
-    padding: 14px;
-    border-radius: 12px;
-    background: var(--sts-accent-soft);
-    overflow-wrap: anywhere;
-
-    &[data-severity="degraded"] {
-      --sts-accent: var(--color-status-warn);
-      --sts-accent-soft: var(--color-status-warn-soft);
-    }
-
-    &[data-severity="outage"] {
-      --sts-accent: var(--color-status-bad);
-      --sts-accent-soft: var(--color-status-bad-soft);
-    }
-
-    &[data-resolved="true"] {
-      --sts-accent: var(--color-status-ok);
-      --sts-accent-soft: var(--color-status-ok-soft);
-    }
-  }
-
-  .stsIncident,
-  .stsTile {
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      background-color 180ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .stsIncident:hover {
-      border-color: color-mix(in srgb, var(--sts-accent) 28%, transparent);
-      box-shadow: 0 8px 22px
-        color-mix(in srgb, var(--sts-accent) 9%, transparent);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .stsService {
-      transition: none;
-    }
-
-    .stsService:hover {
-      transform: none;
-    }
-  }
-
-  .stsIncidentIcon {
-    display: grid;
-    place-items: center;
-    color: var(--sts-accent);
+    background: var(--color-surface-neutral);
+    color: var(--color-ink);
 
     svg {
       width: 22px;
@@ -457,10 +202,248 @@
     }
   }
 
+  .stsNode[data-state="operational"] .stsNodeDisc,
+  .stsNode[data-state="degraded"] .stsNodeDisc,
+  .stsNode[data-state="outage"] .stsNodeDisc {
+    border-color: var(--sts-accent);
+    background: var(--sts-accent-soft);
+    color: var(--sts-accent);
+  }
+
+  .stsNodeName {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .stsNodeState {
+    color: var(--sts-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .stsNode[data-state="neutral"] .stsNodeState {
+    color: var(--color-ink-muted);
+  }
+
+  // A plain line between two nodes, coloured by the worse of the two.
+  .stsLink {
+    flex: none;
+    width: 2px;
+    height: 28px;
+    margin: 6px 0;
+    border-radius: 2px;
+    background: var(--color-border);
+
+    &[data-state="operational"],
+    &[data-state="degraded"],
+    &[data-state="outage"] {
+      background: var(--sts-accent);
+    }
+
+    @media (min-width: 640px) {
+      flex: 1 1 24px;
+      width: auto;
+      height: 2px;
+      min-width: 24px;
+      margin: 23px 10px 0;
+    }
+  }
+
+  // ------------------------------------------------------------- Components
+  .stsTileGroups {
+    display: grid;
+    gap: 16px;
+  }
+
+  .stsTileGroup {
+    overflow: hidden;
+    border: 1px solid var(--color-border-light);
+    border-radius: 20px;
+    background: var(--color-paper);
+  }
+
+  .stsTileGroupTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-border-light);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+
+    small {
+      color: var(--color-ink-muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+  }
+
+  .stsTiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stsTile {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+
+    & + .stsTile {
+      border-top: 1px solid var(--color-border-light);
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 24px minmax(0, 1fr);
+      padding: 14px 18px;
+
+      .stsTileState {
+        grid-column: 2;
+      }
+    }
+  }
+
+  .stsTileIcon {
+    display: grid;
+    place-items: center;
+    color: var(--color-ink-muted);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .stsTileText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    small {
+      color: var(--color-ink-muted);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+  }
+
+  .stsTileState {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sts-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .stsTileMark {
+    width: 16px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--sts-accent);
+    color: var(--color-paper);
+  }
+
+  // ---------------------------------------------------------------- Incidents
+  .stsServices {
+    display: grid;
+    gap: 16px;
+
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stsService {
+    padding: 20px 22px 22px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 20px;
+    background: var(--color-paper);
+  }
+
+  .stsServiceHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-bottom: 14px;
+
+    h3 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    span {
+      color: var(--color-ink-muted);
+      font-size: 0.875rem;
+    }
+  }
+
+  .stsIncidentList {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stsIncident {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--color-surface-neutral);
+
+    &[data-severity="degraded"] {
+      --sts-accent: var(--color-status-warn);
+    }
+    &[data-severity="outage"] {
+      --sts-accent: var(--color-status-bad);
+    }
+    &[data-resolved="true"] {
+      --sts-accent: var(--color-status-unknown);
+      opacity: 0.75;
+    }
+  }
+
+  .stsIncidentIcon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--sts-accent);
+
+    svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .stsIncidentBody {
+    flex: 1;
+    min-width: 0;
+  }
+
   .stsIncidentMessage {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.45;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   .stsIncidentMeta {
@@ -468,58 +451,50 @@
     flex-wrap: wrap;
     gap: 2px 12px;
     margin: 6px 0 0;
-    font-size: 13px;
-    color: var(--color-marketing-muted);
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
 
     span:first-child {
-      font-weight: 700;
       color: var(--sts-accent);
+      font-weight: 600;
     }
   }
 
   .stsBadge {
-    padding: 4px 10px;
+    flex: none;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: var(--color-status-ok);
-    color: var(--color-paper);
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
+    background: var(--color-surface-muted);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   .stsEmpty {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     margin: 0;
-    padding: 18px 0 8px;
-    text-align: center;
-    color: var(--color-marketing-muted);
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--color-surface-neutral);
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem;
 
     p {
       margin: 0;
-      font-size: 15px;
     }
+  }
 
-    &--unknown {
-      font-size: 15px;
-      line-height: 1.5;
-    }
+  .stsEmpty--unknown {
+    display: block;
   }
 
   .stsCalm {
-    width: 56px;
-    height: 56px;
+    flex: none;
+    width: 22px;
+    height: 22px;
     color: var(--color-status-ok);
-    // The halo pulses past the viewBox; the default overflow would clip it.
-    overflow: visible;
-  }
-
-  .stsCalmHalo {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: stsPulse 4s ease-in-out infinite;
   }
 
   .stsSkeleton {
@@ -527,59 +502,72 @@
     gap: 10px;
 
     span {
-      height: 52px;
-      border-radius: 12px;
-      background: var(--color-surface-muted);
+      height: 56px;
+      border-radius: 14px;
+      background: var(--color-surface-soft);
       animation: stsShimmer 1.6s ease-in-out infinite;
     }
   }
 
   .stsUpdated {
-    margin: 18px 0 0;
-    font-size: 13px;
-    color: var(--color-marketing-muted);
+    margin: 14px 2px 0;
+    color: var(--color-ink-faint);
+    font-size: 0.8125rem;
   }
 
-  // ---------------------------------------------------------------- Phones
-  // The nav tab is desktop-only, but the page can be opened directly on a
-  // phone: stack the diagram and the two service cards.
-  @media (max-width: 720px) {
-    padding: 32px 16px 56px;
+  // -------------------------------------------------------------------- Info
+  .stsInfo {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-    .stsFlow {
-      flex-direction: column;
-      padding: 24px 16px;
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
 
-    .stsLink {
-      flex: none;
-      width: 4px;
-      height: 44px;
-      min-width: 0;
-      margin: 6px 0;
-    }
+  .stsInfoCard {
+    padding: 20px 22px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 20px;
+    background: var(--color-paper);
 
-    .stsLinkAcross {
-      display: none;
-    }
-
-    .stsLinkDown {
+    strong {
       display: block;
+      margin-top: 14px;
+      font-size: 1rem;
+      font-weight: 700;
     }
 
-    .stsServices {
-      grid-template-columns: minmax(0, 1fr);
+    p {
+      margin: 6px 0 0;
+      color: var(--color-ink-muted);
+      font-size: 0.9375rem;
+      line-height: 1.55;
     }
   }
 
-  // Decorative motion only; land every animation on its final frame.
+  .stsInfoIcon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-paper);
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .stsHero,
     .stsSection,
-    .stsNodePulse,
-    .stsDashLine,
     .stsBannerDot,
-    .stsCalmHalo,
     .stsSkeleton span {
       animation: none;
     }

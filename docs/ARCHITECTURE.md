@@ -1,5 +1,9 @@
 # Client architecture notes
 
+Every repository's local path (WRHSE in `C:\merchantwrhse`, the IVANA server
+and SDKs in `C:\Projects`, the IVANA dashboard in `C:\DASHBOARDIVANA`) is in
+[LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md).
+
 ## Localization and performance checks
 
 `src/i18n/index.ts` initializes the bundled translation resources synchronously

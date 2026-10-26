@@ -9,6 +9,11 @@ const mocks = vi.hoisted(() => ({
   wait: vi.fn(),
   replace: vi.fn(),
   url: vi.fn(),
+  cancelFee: vi.fn(),
+}));
+vi.mock("../api/scanCancelApi", () => ({
+  cancelFeeScan: mocks.cancelFee,
+  cancelCheckoutScan: vi.fn(),
 }));
 vi.mock("../lib/checkoutScan", async (original) => ({
   ...(await original()),
@@ -44,6 +49,73 @@ beforeEach(() => {
       }),
   );
   mocks.replace.mockResolvedValue(false);
+  mocks.cancelFee.mockResolvedValue({ retired: true });
+});
+
+// Regression: "New QR code" on a live, just-opened QR (agent Pro subscription,
+// store and advertising fees) must free it at once, not after it expires.
+describe("new QR code on a live code", () => {
+  const live = () => {
+    paymentScanStorage("fee:sub").save({
+      intentId: "live-intent",
+      paymentMethod: "USDC",
+      expiresAt: expiresAt(),
+      totalUsdc: 5,
+      payload: {},
+    });
+    const { result } = renderHook(() =>
+      useFeeScan({ owner: "sub", open: true, onPaid: vi.fn() }),
+    );
+    return result;
+  };
+
+  it("retires the old intent and clears the code immediately", async () => {
+    const result = live();
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("live-intent"),
+    );
+    let released = false;
+    await act(async () => {
+      released = await result.current.newCode();
+    });
+    expect(released).toBe(true);
+    expect(mocks.cancelFee).toHaveBeenCalledWith("live-intent");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(result.current.scan).toBeNull();
+    expect(paymentScanStorage("fee:sub").read()).toBeNull();
+  });
+
+  it("keeps and keeps watching a code whose payment is already on its way", async () => {
+    mocks.cancelFee.mockResolvedValue({
+      retired: false,
+      reason: "payment-seen",
+    });
+    const result = live();
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("live-intent"),
+    );
+    let released = true;
+    await act(async () => {
+      released = await result.current.newCode();
+    });
+    expect(released).toBe(false);
+    expect(result.current.error).toMatch(/already going through/);
+    expect(result.current.scan?.intentId).toBe("live-intent");
+    await waitFor(() => expect(result.current.scanWaiting).toBe(true));
+  });
+
+  it("falls back to the guarded expiry check when the service can't be reached", async () => {
+    mocks.cancelFee.mockRejectedValue(new Error("offline"));
+    const result = live();
+    await waitFor(() =>
+      expect(result.current.scan?.intentId).toBe("live-intent"),
+    );
+    await act(async () => {
+      await result.current.newCode();
+    });
+    expect(mocks.replace).toHaveBeenCalledOnce();
+    expect(result.current.scan?.intentId).toBe("live-intent");
+  });
 });
 
 describe("fee scan payment", () => {
@@ -123,7 +195,8 @@ describe("fee scan payment", () => {
     expect(onPaid).not.toHaveBeenCalled();
   });
 
-  it("keeps the previous QR until finality checks allow replacement", async () => {
+  it("without the payment service's answer, keeps the previous QR until finality checks allow replacement", async () => {
+    mocks.cancelFee.mockResolvedValue({ retired: false, reason: "refused" });
     const { result } = renderHook(() =>
       useFeeScan({ owner: "owner", open: true, onPaid: vi.fn() }),
     );

@@ -119,7 +119,16 @@ export function useDonationScan({
   const newScan = async () => {
     const saved = scanFlow.scan?.payload;
     scanFlow.cancelScan();
-    if (!(await scanFlow.releaseScan())) return;
+    // Retired at the payment service first, so the new code is ready at once.
+    if (
+      !(await scanFlow.releaseScan((pending) =>
+        cancelCheckoutScan(
+          (pending as unknown as { payload: { checkoutToken: string } }).payload
+            .checkoutToken,
+        ),
+      ))
+    )
+      return;
     reset();
     if (!saved) {
       await scanPay();

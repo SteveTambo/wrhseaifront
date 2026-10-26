@@ -1,5 +1,9 @@
 # Work separation
 
+Every repository's local path (WRHSE in `C:\merchantwrhse`, the IVANA server
+and SDKs in `C:\Projects`, the IVANA dashboard in `C:\DASHBOARDIVANA`) is in
+[LOCAL-REPOSITORIES.md](LOCAL-REPOSITORIES.md).
+
 How to split WRHSE's technical work across teams without one team's change
 changing what another team's part of the app does. For each repository this
 lists the modules that can be worked on separately, what each module exposes

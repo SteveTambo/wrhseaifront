@@ -50,31 +50,31 @@ const STATIC_ROUTES = [
     path: "/area/fashion",
     title: "Fashion · WRHSE",
     description:
-      "Browse Fashion storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Fashion storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/merchandise",
     title: "Merchandise · WRHSE",
     description:
-      "Browse Merchandise storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Merchandise storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/accessories",
     title: "Accessories · WRHSE",
     description:
-      "Browse Accessories storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Accessories storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/beauty",
     title: "Beauty · WRHSE",
     description:
-      "Browse Beauty storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Beauty storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/food",
     title: "Food · WRHSE",
     description:
-      "Browse Food storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Food storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/cinema",
@@ -92,13 +92,13 @@ const STATIC_ROUTES = [
     path: "/area/events",
     title: "Events · WRHSE",
     description:
-      "Browse Events storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse Events storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/area/wholesale-and-supplies",
     title: "Wholesale and Supplies · WRHSE",
     description:
-      "Browse wholesale and supply storefronts on WRHSE — pay in USDC (or $HBX) straight from your own Solana wallet.",
+      "Browse wholesale and supply storefronts on WRHSE. Pay in USDC (or $HBX) straight from your own Solana wallet.",
   },
   {
     path: "/contact",

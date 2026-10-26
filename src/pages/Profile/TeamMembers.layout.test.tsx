@@ -66,6 +66,26 @@ describe("Team member rows", () => {
   });
 });
 
+describe("Team members empty state", () => {
+  it("does not reuse the solid ink header badge, which hid its icon as a black dot", () => {
+    const { container } = render(
+      <TeamMembersList
+        teamMembers={[]}
+        {...handlers}
+        teamTotalCount={0}
+        teamPage={1}
+        setTeamPage={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("No team members yet")).toBeInTheDocument();
+    // .teamIntroIcon is filled with ink by Profile.scss; an ink-coloured icon
+    // inside it is invisible.
+    expect(container.querySelector(".teamIntroIcon")).toBeNull();
+    expect(container.querySelector(".teamEmptyIcon svg")).not.toBeNull();
+  });
+});
+
 describe("Team members list", () => {
   it("shows the count once, in the footer, not also as a chip by the heading", () => {
     render(

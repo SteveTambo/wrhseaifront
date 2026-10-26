@@ -66,7 +66,7 @@ export default function TeamMembersList({
             }}
           >
             <Box
-              className="teamIntroIcon"
+              className="teamEmptyIcon"
               sx={{
                 width: 48,
                 height: 48,
@@ -76,11 +76,11 @@ export default function TeamMembersList({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "rgba(17,17,17,0.06)",
+                background: "var(--color-surface-soft)",
               }}
             >
               <GroupsRounded
-                sx={{ color: "rgba(17,17,17,0.4)", fontSize: 24 }}
+                sx={{ color: "var(--color-ink-muted)", fontSize: 24 }}
               />
             </Box>
             <Typography

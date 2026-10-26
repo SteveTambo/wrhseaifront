@@ -210,7 +210,7 @@
     "screeningCancelled": "Onyesho limeghairiwa",
     "eventEnded": "Tukio limeisha",
     "soldOut": "Imeisha",
-    "salesClosedAfterStart": "Mauzo ya tiketi yamefungwa — onyesho limeanza",
+    "salesClosedAfterStart": "Mauzo ya tiketi yamefungwa. Onyesho limeanza",
     "salesClosed": "Mauzo ya tiketi yamefungwa",
     "noUnits": "Hakuna iliyobaki",
     "decreaseQuantity": "Punguza idadi",

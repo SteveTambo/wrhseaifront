@@ -126,8 +126,11 @@ deployed site can differ from a local build even on the same commit.
 ## 4. Before each release
 
 - Confirm `.env.production` is present and the grep above is silent.
-- Bump `versionCode` (must increase on every release) and `versionName`
-  in `android/app/build.gradle`.
+- For a new app-store release, increment `versionCode` and update
+  `versionName` in `android/app/build.gradle`. Keep test/downloadable APK
+  builds at the current app-store version unless they are intended to update
+  existing installs; Android requires a higher `versionCode` for in-place
+  upgrades, including sideloaded APKs.
 - After building, copy the APK over `public/downloads/wrhse.apk` and
   deploy the site - that is the file the footer's download button serves.
 - Confirm `webContentsDebuggingEnabled` is still `false` in

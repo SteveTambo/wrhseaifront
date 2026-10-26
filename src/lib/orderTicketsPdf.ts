@@ -6,6 +6,7 @@ import { ticketStageLabel } from "./eventStage";
 import { paidAmountForOrder } from "./orderTotals";
 import { formatUsdc } from "./money";
 import { PUBLIC_SITE_URL, loadLogoDataUrl } from "./orderPdfShared";
+import { fitLine } from "./orderReceiptLayout";
 import type { jsPDF } from "jspdf";
 
 interface PdfItem {
@@ -101,26 +102,39 @@ function drawTicketHeader(
     if (storeName && width - 20 - logoWidth > 24) {
       doc.setFontSize(8);
       doc.setTextColor(110, 110, 110);
-      doc.text(storeName, 10 + logoWidth + 4, headerBottom + 6.5);
+      doc.text(
+        fitLine(doc, storeName, width - 10 - (10 + logoWidth + 4)),
+        10 + logoWidth + 4,
+        headerBottom + 6.5,
+      );
       doc.setTextColor(0, 0, 0);
     }
     headerBottom += logoHeight + 4;
   } else if (storeName) {
     doc.setFontSize(9);
     doc.setTextColor(110, 110, 110);
-    doc.text(doc.splitTextToSize(storeName, width - 20), 10, headerBottom + 3);
+    // One line: the title is laid out 7 mm below.
+    doc.text(fitLine(doc, storeName, width - 20), 10, headerBottom + 3);
     doc.setTextColor(0, 0, 0);
     headerBottom += 7;
   } else {
     headerBottom = 22;
   }
 
-  const rawTitleLines = doc.splitTextToSize(productTitle, width - 20);
+  // Measured at the size it is drawn at: split at a smaller size, the lines
+  // ran off the right edge once drawn at 13 pt. Up to two lines at 13 pt,
+  // otherwise up to three at 10 pt, the last trimmed to fit.
+  doc.setFontSize(13);
+  let rawTitleLines: string[] = doc.splitTextToSize(productTitle, width - 20);
+  if (rawTitleLines.length > 2) {
+    doc.setFontSize(10);
+    rawTitleLines = doc.splitTextToSize(productTitle, width - 20);
+  }
   const titleLines = rawTitleLines.slice(0, 3);
   if (rawTitleLines.length > titleLines.length) {
-    titleLines[titleLines.length - 1] += "...";
+    const last = titleLines.length - 1;
+    titleLines[last] = fitLine(doc, `${titleLines[last]}…`, width - 20);
   }
-  doc.setFontSize(titleLines.length > 2 ? 10 : 13);
   const titleY = headerBottom + 6;
   doc.setTextColor(...colors.deep);
   doc.text(titleLines, 10, titleY);
@@ -131,7 +145,11 @@ function drawTicketHeader(
     doc.roundedRect(8, ticketTypeY - 5.5, width - 16, 8, 2, 2, "F");
     doc.setFontSize(10);
     doc.setTextColor(...colors.deep);
-    doc.text(`Ticket stage: ${ticketStage}`, 10, ticketTypeY);
+    doc.text(
+      fitLine(doc, `Ticket stage: ${ticketStage}`, width - 20),
+      10,
+      ticketTypeY,
+    );
     doc.setTextColor(0, 0, 0);
   }
   doc.setFontSize(8);
@@ -212,7 +230,7 @@ export async function buildTicketsPdf(
     });
     doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
     if (typeof buyer?.name === "string" && buyer.name)
-      doc.text(buyer.name, 10, ticketInfoY + 5);
+      doc.text(fitLine(doc, buyer.name, W - 20), 10, ticketInfoY + 5);
     const eventDate = t.eventDate || matchingItem?.eventDate;
     if (!cinema && eventDate) {
       doc.text(

@@ -39,6 +39,10 @@ vi.mock("jspdf", () => {
     splitTextToSize(value: string) {
       return [value];
     }
+    getTextWidth() {
+      return 0;
+    }
+    link() {}
     setFontSize() {}
     setFont() {}
     setTextColor() {}

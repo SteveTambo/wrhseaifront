@@ -228,28 +228,24 @@ export async function buildTicketsPdf(
       productTitle: t.productTitle,
       ticketStage,
     });
-    doc.text(`Ticket ${i + 1} of ${tickets.length}`, 10, ticketInfoY);
-    if (typeof buyer?.name === "string" && buyer.name)
-      doc.text(fitLine(doc, buyer.name, W - 20), 10, ticketInfoY + 5);
+    // One line after another, so a missing buyer name leaves no gap.
     const eventDate = t.eventDate || matchingItem?.eventDate;
-    if (!cinema && eventDate) {
-      doc.text(
-        `Event ends: ${formatEventDate(eventDate)}`,
-        10,
-        ticketInfoY + 10,
-      );
-    }
-    doc.text(
+    const infoLines = [
+      `Ticket ${i + 1} of ${tickets.length}`,
+      ...(typeof buyer?.name === "string" && buyer.name
+        ? [fitLine(doc, buyer.name, W - 20)]
+        : []),
+      ...(!cinema && eventDate
+        ? [`Event ends: ${formatEventDate(eventDate)}`]
+        : []),
       new Date(date).toLocaleString(),
-      10,
-      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 15 : 10),
-    );
-    doc.text(
       // The whole order's payment, not this ticket's price.
       `Order total paid: ${formatUsdc(paidAmountForOrder({ paymentMethod, totals, paidAmount }))} ${paymentMethod}`,
-      10,
-      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 20 : 15),
+    ];
+    infoLines.forEach((line, index) =>
+      doc.text(line, 10, ticketInfoY + index * 5),
     );
+    const lastInfoY = ticketInfoY + (infoLines.length - 1) * 5;
 
     let cinemaBottom = 0;
     if (cinema) {
@@ -263,7 +259,7 @@ export async function buildTicketsPdf(
         ].join("\n"),
         W - 20,
       );
-      const start = ticketInfoY + 25;
+      const start = lastInfoY + 9;
       // The screening details sit on a light purple plate, in deep purple.
       doc.setFillColor(...C.tint);
       doc.roundedRect(8, start - 4, W - 16, lines.length * 4 + 6, 2, 2, "F");
@@ -271,14 +267,13 @@ export async function buildTicketsPdf(
       doc.text(lines, 10, start);
       cinemaBottom = start + lines.length * 4 + 8;
     }
-    // Lay out from headerBottom so a logo pushes everything down instead of
-    // overlapping. Unbranded tickets keep the original positions.
-    const qrTop = Math.max(
-      cinemaBottom,
-      ticketInfoY + (t.eventDate || matchingItem?.eventDate ? 26 : 21),
-    );
-    const pageBottom = doc.internal.pageSize.getHeight() - 8;
-    const qrSize = Math.max(28, Math.min(46, pageBottom - qrTop - 18));
+    // The QR takes what room is left above the three lines under it, which
+    // must clear the footer band: sized the other way, the last line ran into
+    // the band and was cut off.
+    const qrTop = Math.max(cinemaBottom, lastInfoY + 6);
+    const bandTop = doc.internal.pageSize.getHeight() - 8;
+    const UNDER_QR = 17;
+    const qrSize = Math.max(20, Math.min(46, bandTop - 3 - UNDER_QR - qrTop));
     doc.addImage(qr, "PNG", (W - qrSize) / 2, qrTop, qrSize, qrSize);
     // A coloured frame around the code, and a black band closing the ticket.
     doc.setDrawColor(...C.accent);
@@ -293,7 +288,7 @@ export async function buildTicketsPdf(
       "S",
     );
     doc.setFillColor(...C.black);
-    doc.rect(0, doc.internal.pageSize.getHeight() - 8, W, 8, "F");
+    doc.rect(0, bandTop, W, 8, "F");
 
     doc.setFontSize(7);
     doc.setTextColor(...C.deep);
@@ -306,7 +301,7 @@ export async function buildTicketsPdf(
     doc.text(
       i18n.t("ui.orderTicketsPdf.validForOneAdmissionScannable"),
       W / 2,
-      qrTop + qrSize + 18,
+      qrTop + qrSize + UNDER_QR,
       {
         align: "center",
       },

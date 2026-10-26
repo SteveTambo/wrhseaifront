@@ -32,6 +32,43 @@ type Context = {
   paymentMethod: PaymentMethod;
 };
 
+/**
+ * A build refused because of the paying wallet (not enough of the token or of
+ * SOL for the network fee, or no token account), not because of the intent.
+ * The intent is still good: the buyer needs to fund the wallet or use another
+ * one, so the payment service's own message is shown and the intent is kept,
+ * instead of being thrown away as an expired attempt.
+ */
+export function isWalletFundingRefusal(error: PaymentError): boolean {
+  const body = error.response?.data;
+  const code = body?.error?.details?.code || body?.error?.code;
+  if (code === "INSUFFICIENT_SOL") return true;
+  const message = String(body?.error?.message || body?.message || "");
+  return /insufficient .*balance|no \w+ token account|needs a small amount of SOL/i.test(
+    message,
+  );
+}
+
+// A token the store has not set up (HBX without an HBX mint): a new intent
+// would be refused the same way, so it is not a dead attempt either.
+const METHOD_UNAVAILABLE =
+  /unsupported payment method|not configured|not available/i;
+
+/**
+ * The payment service refused to build for the intent itself (already built
+ * by a QR scan or another tab, bound to another wallet or token, expired), so
+ * the next attempt needs a fresh intent. Every payment journey (checkout,
+ * donations, fees) uses this one rule.
+ */
+export function isIntentBuildRefusal(error: PaymentError): boolean {
+  if (error.response?.status !== 400 || isWalletFundingRefusal(error))
+    return false;
+  const body = error.response?.data;
+  return !METHOD_UNAVAILABLE.test(
+    String(body?.error?.message || body?.message || ""),
+  );
+}
+
 /** Common wallet and Solana failures shared by checkout, donations, and fees. */
 export function walletPaymentFailureMessage(
   error: PaymentError,
@@ -87,7 +124,7 @@ export async function handleWalletPaymentError(
   }
   if (
     (context.registrationRefused ||
-      (context.buildRefused && context.paymentMethod !== "HBX")) &&
+      (context.buildRefused && isIntentBuildRefusal(error))) &&
     context.attemptedIntentId &&
     (await isIntentUnpaid(context.attemptedIntentId))
   ) {

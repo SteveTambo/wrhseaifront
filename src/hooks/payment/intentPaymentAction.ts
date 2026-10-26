@@ -13,7 +13,10 @@ import {
   connectPaymentWallet,
   walletConnectionFailureMessage,
 } from "./walletConnection";
-import { walletPaymentFailureMessage } from "./walletPaymentErrors";
+import {
+  isIntentBuildRefusal,
+  walletPaymentFailureMessage,
+} from "./walletPaymentErrors";
 import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
 import { executeSolanaIntentPayment } from "./executeSolanaIntentPayment";
 
@@ -87,7 +90,8 @@ export function createIntentPaymentAction(dependencies: Dependencies) {
             paymentMethod,
           });
         } catch (buildError) {
-          buildRefused = asPaymentError(buildError).response?.status === 400;
+          // A wallet short of funds is not a dead attempt: keep the intent.
+          buildRefused = isIntentBuildRefusal(asPaymentError(buildError));
           throw buildError;
         }
         builtTransactionRef.current = built;

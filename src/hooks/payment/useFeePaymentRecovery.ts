@@ -55,9 +55,16 @@ export default function useFeePaymentRecovery({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, owner]);
 
+  // The payment service refused to build for this intent and it is unpaid, so
+  // the next Pay must ask for it to be replaced. Resetting the key alone is
+  // not enough: the API hands back the same reserved intent, and every Pay
+  // hits the same refusal. The payment service still decides (it retires the
+  // intent only when no signed payment can land on it).
   useEffect(() => {
-    if (paymentFlow.staleIntent) setIdempotencyKey(null);
-  }, [paymentFlow.staleIntent, setIdempotencyKey]);
+    if (!paymentFlow.staleIntent) return;
+    abandonedRef.current = paymentFlow.staleIntent;
+    setIdempotencyKey(null);
+  }, [paymentFlow.staleIntent, setIdempotencyKey, abandonedRef]);
 
   useEffect(() => {
     if (paymentFlow.recovered) holdPaidFee(paymentFlow.recovered);

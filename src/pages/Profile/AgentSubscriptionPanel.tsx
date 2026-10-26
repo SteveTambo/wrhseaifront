@@ -112,8 +112,8 @@ function AgentProPaymentDialog({
     open,
     initialStep: "PAY",
     initialMethod: "USDC",
-    createIntent: async (idempotencyKey) =>
-      createMerchantAgentProIntent(idempotencyKey),
+    createIntent: async (idempotencyKey, replaceIntentId) =>
+      createMerchantAgentProIntent(idempotencyKey, replaceIntentId),
     onPaid: async (paid) => {
       if (!paid.intentId) throw new Error(t("fees.agentPro.intentMissing"));
       await activateMerchantAgentPro(paid.intentId);

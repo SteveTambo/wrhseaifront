@@ -2,7 +2,11 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import i18n from "../../i18n";
 import { buildPaymentTransaction } from "../../lib/checkout/buildPaymentTransaction";
 import { showToast } from "../../lib/toastStore";
-import type { BuiltPaymentTransaction } from "../../lib/paymentTypes";
+import {
+  asPaymentError,
+  type BuiltPaymentTransaction,
+} from "../../lib/paymentTypes";
+import { isIntentBuildRefusal } from "./walletPaymentErrors";
 import { requestWalletBalanceRefresh } from "../../lib/walletBalanceEvents";
 import { createSolanaConnection } from "../../lib/solanaConnection";
 import {
@@ -78,6 +82,7 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
     let signatureToVerify: string | null = null;
     let attemptedIntentId: string | null = null;
     let registrationRefused = false;
+    let buildRefused = false;
     try {
       let provider;
       try {
@@ -99,11 +104,18 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
 
       let built = intent.builtTransactionRef.current;
       if (!built || built.intentId !== currentIntentId) {
-        built = await buildPaymentTransaction({
-          intentId: currentIntentId,
-          walletAddress,
-          paymentMethod: PAYMENT_METHOD,
-        });
+        try {
+          built = await buildPaymentTransaction({
+            intentId: currentIntentId,
+            walletAddress,
+            paymentMethod: PAYMENT_METHOD,
+          });
+        } catch (buildError) {
+          // Refused for the intent itself (not the wallet's funds): the next
+          // attempt needs a fresh intent, not this one again.
+          buildRefused = isIntentBuildRefusal(asPaymentError(buildError));
+          throw buildError;
+        }
         intent.builtTransactionRef.current = built;
       }
       const { orderId, transaction: serializedTransaction } = built;
@@ -156,7 +168,12 @@ export function createDonationWalletPayment(dependencies: Dependencies) {
     } catch (caught) {
       await handleDonationPaymentError(
         caught,
-        { signatureToVerify, attemptedIntentId, registrationRefused },
+        {
+          signatureToVerify,
+          attemptedIntentId,
+          registrationRefused,
+          buildRefused,
+        },
         {
           setIntentId: intent.setIntentId,
           idempotencyKeyRef: intent.idempotencyKeyRef,

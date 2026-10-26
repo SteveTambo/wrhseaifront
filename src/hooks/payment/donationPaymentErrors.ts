@@ -9,6 +9,8 @@ type Context = {
   signatureToVerify: string | null;
   attemptedIntentId: string | null;
   registrationRefused: boolean;
+  /** The build was refused for the intent itself (not the wallet's funds). */
+  buildRefused?: boolean;
 };
 type Dependencies = {
   owner?: string;
@@ -35,7 +37,7 @@ export async function handleDonationPaymentError(
     return;
   }
   if (
-    context.registrationRefused &&
+    (context.registrationRefused || context.buildRefused) &&
     context.attemptedIntentId &&
     (await isIntentUnpaid(context.attemptedIntentId))
   ) {

@@ -39,10 +39,15 @@ export async function fetchMerchantAgentSubscription() {
   return data.data;
 }
 
-export async function createMerchantAgentProIntent(idempotencyKey: string) {
+// `replaceIntentId` names the pending intent a refused wallet attempt was
+// using; the API replaces it once the payment service retires it.
+export async function createMerchantAgentProIntent(
+  idempotencyKey: string,
+  replaceIntentId?: string | null,
+) {
   const { data } = await http.post<{ data: { intentId: string } }>(
     "/merchant-agent-keys/subscription/intent",
-    { idempotencyKey },
+    { idempotencyKey, replaceIntentId: replaceIntentId || undefined },
   );
   return data.data;
 }

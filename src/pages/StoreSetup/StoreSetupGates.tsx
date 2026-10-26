@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "../../i18n";
 import "../../i18n/lazy";
+import "../Signup/Signup.scss";
 import { Link } from "react-router-dom";
 import type { NavigateFunction } from "react-router-dom";
 import type { StoreProfile } from "../../api/storeProfileApi";
@@ -20,6 +21,7 @@ import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
 
 interface StoreSetupGateProps {
   checkingSaved: boolean;
@@ -48,7 +50,10 @@ export function StoreSetupGate(props: StoreSetupGateProps) {
   if (!session) {
     return (
       <Box className="authPage">
-        <Box className="authCard" sx={{ maxWidth: 480 }}>
+        <Box className="authCard authGateCard" sx={{ maxWidth: 480 }}>
+          <span className="authGateBadge" aria-hidden="true">
+            <KeyOutlinedIcon />
+          </span>
           <Typography variant="h5" gutterBottom>
             {t("merchant.storeSetupGates.storeSetup")}
           </Typography>
@@ -65,18 +70,19 @@ export function StoreSetupGate(props: StoreSetupGateProps) {
               {t("merchant.storeSetupGates.orHeadToPaymentsSetup")}
             </Alert>
           ) : (
-            <Alert severity="info" sx={{ my: 2 }}>
+            <p className="authGateText">
               {t("merchant.storeSetupGates.saveYourTenantApiKey")}{" "}
               <Link to="/account/payments">
                 {t("merchant.storeSetupGates.paymentsSetup")}
               </Link>{" "}
               {t("merchant.storeSetupGates.pageAndStoreSetupOpens")}
-            </Alert>
+            </p>
           )}
           <Button
             component={Link}
             to="/account/payments"
             variant="contained"
+            fullWidth
             className="storeSetupAddKeyButton"
             sx={{ mt: 1 }}
           >

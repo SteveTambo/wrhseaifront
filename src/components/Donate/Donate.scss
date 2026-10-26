@@ -1,6 +1,7 @@
-// The donation flow has a little more warmth than the generic checkout
-// dialog. Keep this scoped to the donation paper so cart and publication
-// payment surfaces retain their existing visual language.
+// The donation flow shares the checkout dialog's frame (Cart.scss) and only
+// restyles what is its own: the amount tiles, the custom amount, the summary,
+// the buttons and the thank-you screen. Everything is scoped to the donation
+// paper so cart and publication payment surfaces keep their own look.
 .donationDialog {
   .MuiBackdrop-root {
     background: var(--color-donation-backdrop);
@@ -11,83 +12,80 @@
 .donationDialogPaper {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--color-nav-border) !important;
-  background: linear-gradient(
-    180deg,
-    var(--color-paper) 0%,
-    var(--color-paper) 72%,
-    var(--color-chat-surface-soft) 100%
-  );
-  box-shadow: var(--shadow-dialog), var(--shadow-sm) !important;
-
-  &::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: linear-gradient(
-      90deg,
-      var(--color-primary),
-      var(--color-brand-orange)
-    );
-    content: "";
-  }
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--color-paper);
+  box-shadow:
+    0 28px 70px var(--color-custom-7371e081cd),
+    0 2px 8px var(--color-ivana-shadow-soft) !important;
 
   .paymentDialogHeader {
-    padding: 26px 28px 10px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 26px 28px 8px;
   }
 
+  // The title takes the middle, so a back arrow sits before it and the close
+  // button stays at the far end.
   .paymentDialogTitle {
-    font-size: 21px !important;
+    flex: 1;
+    min-width: 0;
+    font-size: 1.3125rem !important;
+    font-weight: 700 !important;
     letter-spacing: -0.02em;
     line-height: 1.25;
   }
 
-  .paymentDialogClose {
-    width: 34px;
-    height: 34px;
-    margin-right: -4px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-neutral);
-    color: var(--color-ink-faint);
+  .paymentDialogClose,
+  .paymentDialogBack {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        border-color: var(--color-ink);
         background: var(--color-ink);
         color: var(--color-paper);
       }
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
   }
 
   .paymentDialogContent {
-    padding: 12px 28px 8px !important;
+    padding: 14px 28px 8px !important;
   }
 
   .paymentDialogActions {
-    padding: 14px 28px 26px !important;
-    gap: 12px;
+    padding: 16px 28px 28px !important;
+    gap: 10px;
   }
 }
 
+// ---- Buttons: ink pills, the same as the rest of the site ----
 .donate-pay-btn {
-  background: var(--color-ink) !important;
-  color: var(--color-paper) !important;
-  border-radius: 10px !important;
-  text-transform: none !important;
-  font-weight: 600 !important;
-  font-size: 14px !important;
-  min-height: 38px;
   min-width: 120px;
-  padding: 0 26px !important;
+  min-height: 48px;
+  padding: 0 28px !important;
+  border-radius: 999px !important;
+  background: var(--color-ink) !important;
   box-shadow: none !important;
+  color: var(--color-paper) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
   transition:
     background-color var(--motion-duration-fast) ease,
-    box-shadow var(--motion-duration-fast) ease,
     transform var(--motion-duration-fast) ease !important;
 
   &:hover:not(.Mui-disabled) {
     background: var(--color-ink) !important;
-    box-shadow: var(--shadow-sm) !important;
     transform: translateY(-1px);
   }
 
@@ -98,149 +96,239 @@
   }
 }
 
+.donationDialogPaper .paymentCancelBtn {
+  min-height: 48px;
+  padding: 0 24px !important;
+  border: 0;
+  border-radius: 999px !important;
+  background: var(--color-surface-soft) !important;
+  color: var(--color-ink) !important;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: none;
+  transition:
+    background-color var(--motion-duration-fast) ease,
+    transform var(--motion-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--color-surface-muted) !important;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// ---- Amount: four tiles and one field ----
 .donateAmountPresets {
-  display: flex;
-  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin: 4px 0 16px;
+  width: 100%;
+  margin: 6px 0 18px;
 
   .MuiToggleButton-root {
-    flex: 1;
     min-height: 56px;
-    border: 1px solid var(--color-border) !important;
-    border-radius: 12px !important;
+    border: 1.5px solid var(--color-border) !important;
+    border-radius: 14px !important;
     background: var(--color-paper);
-    text-transform: none;
-    font-size: 15px;
+    color: var(--color-ink);
+    font-size: 1.0625rem;
     font-weight: 700;
-    color: var(--color-ink-muted);
+    text-transform: none;
     transition:
       border-color var(--motion-duration-fast) ease,
       background-color var(--motion-duration-fast) ease,
-      box-shadow var(--motion-duration-fast) ease,
-      color var(--motion-duration-fast) ease,
-      transform var(--motion-duration-fast) ease;
+      color var(--motion-duration-fast) ease;
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--color-ink-faint) !important;
-        background: var(--color-chat-surface);
-        color: var(--color-ink);
-        transform: translateY(-1px);
+        border-color: var(--color-ink) !important;
+        background: var(--color-paper);
       }
     }
 
     &.Mui-selected {
+      border-color: var(--color-ink) !important;
       background: var(--color-ink) !important;
       color: var(--color-paper);
-      border-color: var(--color-ink) !important;
-      box-shadow: var(--shadow-md);
 
       &:hover {
         background: var(--color-ink);
         color: var(--color-paper);
       }
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
   }
 }
 
+// No box around the field: a label and the input, nothing to frame.
 .donateCustomAmount {
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: linear-gradient(
-    135deg,
-    var(--color-chat-surface) 0%,
-    var(--color-chat-surface-soft) 100%
-  );
-  box-shadow: inset 0 1px 0 var(--color-paper);
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .donateCustomAmountLabel {
   display: block;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-
-  &::after {
-    margin-left: 6px;
-    color: var(--color-ink-faint);
-    content: "· enter any amount";
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
 }
 
 .donationDialogPaper .donateCustomAmount .modernField {
   .MuiOutlinedInput-root {
-    min-height: 50px;
-    border-radius: 11px;
-    background: var(--color-paper);
+    min-height: 54px;
+    border-radius: 14px;
+    background: var(--color-surface-neutral);
 
     .MuiOutlinedInput-input {
-      font-size: 17px;
+      font-size: 1.125rem;
       font-weight: 600;
     }
-  }
-}
 
-// The card holds a single line, so the divider the checkout summary draws
-// above its total has nothing to separate.
-.donationDialogPaper .orderSummaryCard .summaryTotal {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
+    &.Mui-focused {
+      background: var(--color-paper);
+      box-shadow: 0 0 0 4px var(--color-chat-border);
+    }
 
-.donationDialogPaper .paymentCancelBtn {
-  height: 42px;
-  padding: 0 22px !important;
-  border: 1px solid var(--color-border);
-  background: var(--color-chat-surface) !important;
-  transition:
-    background-color var(--motion-duration-fast) ease,
-    border-color var(--motion-duration-fast) ease,
-    transform var(--motion-duration-fast) ease;
-
-  @media (hover: hover) {
-    &:hover:not(:disabled) {
-      border-color: var(--color-border);
-      background: var(--color-chat-surface-soft) !important;
-      transform: translateY(-1px);
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: var(--color-ink);
+      border-width: 1.5px;
     }
   }
+
+  .MuiInputLabel-root.Mui-focused {
+    color: var(--color-ink);
+  }
+}
+
+// ---- Details: the amount as one clear line, then the optional fields ----
+.donationDialogPaper .orderSummaryCard {
+  margin: 4px 0 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--color-surface-soft);
+
+  // One line, so the divider the checkout summary draws above its total has
+  // nothing to separate.
+  .summaryTotal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    align-items: baseline;
+
+    span {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    span:last-child {
+      color: var(--color-ink);
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+  }
+}
+
+.donationDialogPaper .deliveryConsent {
+  margin-top: 6px;
+  align-items: flex-start;
+
+  .MuiCheckbox-root {
+    padding-top: 2px;
+    color: var(--color-ink-muted);
+
+    &.Mui-checked {
+      color: var(--color-ink);
+    }
+  }
+
+  .MuiFormControlLabel-label {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+}
+
+// ---- Thank you ----
+.donationDialogPaper .paymentSuccessContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 28px 8px !important;
+  text-align: center;
+
+  .paymentSuccessIcon {
+    box-sizing: content-box;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    padding: 16px;
+    border-radius: 50%;
+    background: var(--color-status-ok-soft);
+    color: var(--color-status-ok);
+  }
+
+  .MuiTypography-h6 {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .MuiTypography-body2 {
+    max-width: 28em;
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    opacity: 1 !important;
+  }
+
+  a {
+    color: var(--color-ink);
+    font-size: 0.875rem !important;
+    font-weight: 700;
+  }
+}
+
+.donationDialogPaper .paymentSuccessActions .donate-pay-btn {
+  width: 100%;
 }
 
 @media (max-width: 480px) {
   .donationDialogPaper {
+    border-radius: 20px !important;
+
     .paymentDialogHeader {
-      padding: 22px 20px 8px;
+      padding: 22px 20px 6px;
     }
 
     .paymentDialogTitle {
-      font-size: 18px !important;
+      font-size: 1.1875rem !important;
     }
 
     .paymentDialogContent {
-      padding: 10px 20px 6px !important;
+      padding: 12px 20px 6px !important;
     }
 
     .paymentDialogActions {
-      padding: 12px 20px 20px !important;
+      padding: 14px 20px 22px !important;
     }
-  }
 
-  // Phone form: labels sit centred in 40px fields (the shared 10.5px input
-  // padding is for taller fields and left them riding high), name, phone and
-  // email take a row each, and province and city share one.
-  .donationDialogPaper {
+    // Phone form: name, phone and email take a row each, and province and
+    // city share one. 16px input text so a phone never zooms on focus.
     .modernField .MuiOutlinedInput-root {
       .MuiOutlinedInput-input:not(.MuiInputBase-inputMultiline) {
-        padding-top: 8.5px;
-        padding-bottom: 8.5px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        font-size: 1rem;
       }
 
       .MuiSelect-select.MuiOutlinedInput-input {
@@ -257,16 +345,12 @@
 
     .deliveryFormGrid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px;
 
-      > :nth-child(-n + 2),
+      > :nth-child(-n + 3),
       .deliveryFormGrid__wide {
         grid-column: 1 / -1;
       }
-    }
-
-    .deliveryConsent .MuiFormControlLabel-label {
-      font-size: 10.5px;
     }
 
     // MUI indents every action after the first by 8px, which pushed the full
@@ -277,25 +361,15 @@
 
     .paymentDialogActions .donate-pay-btn {
       width: 100%;
-      min-height: 44px;
     }
   }
 
   .donateAmountPresets {
-    gap: 7px;
+    gap: 8px;
 
     .MuiToggleButton-root {
-      min-height: 50px;
-      font-size: 14px;
+      min-height: 52px;
+      font-size: 1rem;
     }
-  }
-
-  .donateCustomAmount {
-    padding: 13px;
-  }
-
-  .donateCustomAmountLabel::after {
-    display: block;
-    margin: 2px 0 0;
   }
 }

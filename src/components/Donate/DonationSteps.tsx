@@ -15,6 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CloseIcon from "@mui/icons-material/Close";
 import { Trans } from "react-i18next";
 import { useTranslation } from "../../i18n";
 import PaymentModeChoice from "../Cart/PaymentModeChoice";
@@ -67,7 +68,7 @@ export function DonationAmountStep(props: AmountStepProps) {
           onClick={onClose}
           aria-label={t("checkout.close")}
         >
-          ×
+          <CloseIcon fontSize="small" />
         </button>
       </div>
       <DialogContent className="paymentDialogContent" sx={{ pt: 0 }}>

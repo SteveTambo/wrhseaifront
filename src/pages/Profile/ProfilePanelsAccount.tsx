@@ -7,7 +7,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Divider,
   TextField,
   Typography,
 } from "@mui/material";
@@ -116,99 +115,102 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
         />
       </form>
 
-      <Divider sx={{ my: 3 }} />
+      <section className="accountSection" aria-labelledby="account-password">
+        <Typography
+          variant="h3"
+          id="account-password"
+          className="accountSectionTitle"
+        >
+          {t("profile.account.changePassword")}
+        </Typography>
 
-      <Typography
-        variant="h6"
-        className="profileUndergroundHeading"
-        gutterBottom
-        sx={{ fontSize: "1rem" }}
+        {passwordAction.error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {passwordAction.error}
+          </Alert>
+        )}
+        {passwordAction.success && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {passwordAction.success}
+          </Alert>
+        )}
+
+        <form
+          onSubmit={handlePasswordSubmit}
+          noValidate
+          className="accountPasswordForm"
+        >
+          <div className="accountPasswordFields">
+            <TextField
+              fullWidth
+              margin="normal"
+              label={t("profile.account.currentPassword")}
+              name="currentPassword"
+              type="password"
+              value={passwordForm.currentPassword}
+              onChange={handlePasswordChange}
+              required
+            />
+            <TextField
+              fullWidth
+              margin="normal"
+              label={t("profile.account.newPassword")}
+              name="password"
+              type="password"
+              value={passwordForm.password}
+              onChange={handlePasswordChange}
+              required
+            />
+            <TextField
+              fullWidth
+              margin="normal"
+              label={t("profile.account.confirmPassword")}
+              name="passwordConfirmation"
+              type="password"
+              value={passwordForm.passwordConfirmation}
+              onChange={handlePasswordChange}
+              required
+            />
+          </div>
+          <Button
+            type="submit"
+            variant="outlined"
+            sx={{ mt: 2 }}
+            disabled={passwordAction.loading}
+          >
+            {passwordAction.loading ? (
+              <CircularProgress size={22} />
+            ) : (
+              t("profile.account.updatePassword")
+            )}
+          </Button>
+        </form>
+      </section>
+
+      <section
+        className="accountSection accountDanger"
+        aria-labelledby="account-delete"
       >
-        {t("profile.account.changePassword")}
-      </Typography>
-
-      {passwordAction.error && (
-        <Alert severity="error" sx={{ my: 2 }}>
-          {passwordAction.error}
-        </Alert>
-      )}
-      {passwordAction.success && (
-        <Alert severity="success" sx={{ my: 2 }}>
-          {passwordAction.success}
-        </Alert>
-      )}
-
-      <form
-        onSubmit={handlePasswordSubmit}
-        noValidate
-        className="accountPasswordForm"
-      >
-        <div className="accountPasswordFields">
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("profile.account.currentPassword")}
-            name="currentPassword"
-            type="password"
-            value={passwordForm.currentPassword}
-            onChange={handlePasswordChange}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("profile.account.newPassword")}
-            name="password"
-            type="password"
-            value={passwordForm.password}
-            onChange={handlePasswordChange}
-            required
-          />
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("profile.account.confirmPassword")}
-            name="passwordConfirmation"
-            type="password"
-            value={passwordForm.passwordConfirmation}
-            onChange={handlePasswordChange}
-            required
-          />
+        <div className="accountDangerCopy">
+          <Typography
+            variant="h3"
+            id="account-delete"
+            className="accountSectionTitle"
+          >
+            {t("profile.account.deleteHeading")}
+          </Typography>
+          <Typography variant="body2" className="accountDangerBody">
+            {t("profile.account.deleteBody")}
+          </Typography>
         </div>
         <Button
-          type="submit"
           variant="outlined"
-          sx={{ mt: 2 }}
-          disabled={passwordAction.loading}
+          color="error"
+          onClick={() => setDeleteOpen(true)}
         >
-          {passwordAction.loading ? (
-            <CircularProgress size={22} />
-          ) : (
-            t("profile.account.updatePassword")
-          )}
+          {t("profile.account.deleteButton")}
         </Button>
-      </form>
-
-      <Divider sx={{ my: 3 }} />
-
-      <Typography
-        variant="h6"
-        className="profileUndergroundHeading"
-        gutterBottom
-        sx={{ fontSize: "1rem" }}
-      >
-        {t("profile.account.deleteHeading")}
-      </Typography>
-      <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-        {t("profile.account.deleteBody")}
-      </Typography>
-      <Button
-        variant="outlined"
-        color="error"
-        onClick={() => setDeleteOpen(true)}
-      >
-        {t("profile.account.deleteButton")}
-      </Button>
+      </section>
     </Box>
   );
 }

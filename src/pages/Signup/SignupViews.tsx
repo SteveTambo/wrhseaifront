@@ -10,6 +10,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { useTranslation } from "../../i18n";
@@ -46,25 +47,33 @@ export function SignupConfirmationStep({
   return (
     <Box className="authPage">
       <Box className="authCard">
-        <Typography variant="h5" gutterBottom>
-          {t("auth.confirmEmail")}
-        </Typography>
+        {!confirmed && (
+          <Typography variant="h5" gutterBottom>
+            {t("auth.confirmEmail")}
+          </Typography>
+        )}
         {confirmed ? (
-          <>
-            <Alert severity="success" sx={{ my: 2 }}>
+          <div className="authSuccess" role="status">
+            <span className="authSuccessBadge" aria-hidden="true">
+              <CheckRoundedIcon />
+            </span>
+            <Typography
+              variant="h5"
+              component="h2"
+              className="authSuccessTitle"
+            >
               {t("auth.emailConfirmed")}
-            </Alert>
-            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <Button
-                component={Link}
-                to="/login"
-                variant="contained"
-                className="signupLoginButton"
-              >
-                {t("nav.login")}
-              </Button>
-            </Box>
-          </>
+            </Typography>
+            <Button
+              component={Link}
+              to="/login"
+              variant="contained"
+              fullWidth
+              className="signupLoginButton"
+            >
+              {t("nav.login")}
+            </Button>
+          </div>
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" gutterBottom>

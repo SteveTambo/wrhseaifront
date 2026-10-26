@@ -59,38 +59,17 @@ function FlowNode({
 }) {
   return (
     <li className="stsNode" data-state={state}>
-      <span className="stsNodeDisc">
-        <span className="stsNodePulse" aria-hidden="true" />
-        {GLYPHS[kind]}
-      </span>
+      <span className="stsNodeDisc">{GLYPHS[kind]}</span>
       <span className="stsNodeName">{name}</span>
       {stateLabel ? <span className="stsNodeState">{stateLabel}</span> : null}
     </li>
   );
 }
 
-// A dashed line between two nodes. Two copies, one per layout (across on
-// wide screens, down when the diagram stacks), so the dashes can animate as
-// SVG strokes in both.
+// A plain line between two nodes: across on wide screens, down when the
+// diagram stacks (CSS decides which).
 function FlowLink({ state }: { state: NodeState | "neutral" }) {
-  return (
-    <li className="stsLink" data-state={state} aria-hidden="true">
-      <svg
-        className="stsLinkAcross"
-        viewBox="0 0 100 4"
-        preserveAspectRatio="none"
-      >
-        <line x1="0" y1="2" x2="100" y2="2" className="stsDashLine" />
-      </svg>
-      <svg
-        className="stsLinkDown"
-        viewBox="0 0 4 100"
-        preserveAspectRatio="none"
-      >
-        <line x1="2" y1="0" x2="2" y2="100" className="stsDashLine" />
-      </svg>
-    </li>
-  );
+  return <li className="stsLink" data-state={state} aria-hidden="true" />;
 }
 
 /** Buyer -> WRHSE -> IVANA -> Settlement, coloured by service state. */

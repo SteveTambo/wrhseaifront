@@ -46,7 +46,7 @@
     box-shadow: 0 0 0 0 transparent;
   }
   50% {
-    box-shadow: 0 0 0 8px var(--color-primary-glow);
+    box-shadow: 0 0 0 6px var(--color-chat-border);
   }
 }
 
@@ -133,9 +133,9 @@
     }
 
     .MuiButton-root {
-      min-height: 44px;
-      padding: 0 18px;
-      font-size: 14px;
+      min-height: 46px;
+      padding: 0 22px;
+      font-size: 0.9375rem;
       transition:
         transform var(--motion-duration-fast) var(--motion-ease-standard),
         box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
@@ -201,9 +201,9 @@
       }
 
       &.Mui-focused .MuiOutlinedInput-notchedOutline {
-        border-color: var(--color-accent);
+        border-color: var(--color-ink);
         border-width: 1px;
-        box-shadow: 0 0 0 3px var(--color-primary-hover);
+        box-shadow: 0 0 0 3px var(--color-chat-border);
       }
     }
 
@@ -258,7 +258,7 @@
     }
 
     .storeSetupListSummary svg {
-      color: var(--color-primary);
+      color: var(--color-ink-muted);
     }
 
     .MuiPagination-root {
@@ -305,7 +305,7 @@
 }
 
 // The add-member form gently pulses its border while a field inside it is
-// focused, echoing the red focus ring on the input itself.
+// focused, echoing the ink focus ring on the input itself.
 .teamAddCard {
   &:focus-within {
     animation: teamGlow 2.2s ease-in-out infinite;
@@ -397,12 +397,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    var(--color-primary),
-    var(--color-primary-deep)
-  );
-  color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-size: 25px;
   font-weight: 900;
   box-shadow: 0 10px 22px var(--color-wallet-coin-shadow);
@@ -490,7 +486,7 @@
   gap: 7px;
 }
 .walletRewardLabel svg {
-  color: var(--color-primary);
+  color: var(--color-wallet-reward);
   font-size: 1rem;
 }
 .walletRewardAmount {
@@ -604,8 +600,9 @@
   color: var(--color-paper);
 }
 .claimStep.isActive > span {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
   animation: claimStepPulse 1.1s ease-in-out infinite;
 }
 .claimStep.isComplete {
@@ -715,402 +712,184 @@
   }
 }
 
-// ── 2026 account visual refresh ─────────────────────────────────────────────
+// ── Account shell ───────────────────────────────────────────────────────────
+// One white card on the neutral auth page, ink for every action: the same
+// language as the sign-in card and the merchant workspace. Red is left to
+// errors and the delete action.
 .profilePage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 12% 14%,
-      var(--color-profile-tone-01),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 88% 22%,
-      var(--color-profile-tone-02),
-      transparent 28%
-    ),
-    linear-gradient(
-      145deg,
-      var(--color-profile-tone-03) 0%,
-      var(--color-profile-tone-04) 38%,
-      var(--color-profile-tone-05) 100%
-    );
-
-  &::before,
-  &::after {
-    position: absolute;
-    z-index: -1;
-    border-radius: 50%;
-    content: "";
-    filter: blur(2px);
-    pointer-events: none;
-  }
-
-  &::before {
-    top: 7%;
-    left: -90px;
-    width: 230px;
-    height: 230px;
-    border: 1px solid var(--color-profile-tone-06);
-    box-shadow: inset 0 0 70px var(--color-profile-tone-07);
-  }
-
-  &::after {
-    right: -100px;
-    bottom: 8%;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(
-      circle,
-      var(--color-profile-tone-08),
-      transparent 68%
-    );
-  }
-
   .profileGlassCard {
     width: min(720px, calc(100% - 24px));
     max-width: 720px !important;
     padding: 0 !important;
     overflow: hidden;
-    border: 1px solid var(--color-profile-tone-09);
-    border-radius: 28px !important;
-    background: var(--color-profile-tone-09) !important;
-    box-shadow:
-      0 30px 80px var(--color-profile-tone-10),
-      0 2px 10px var(--color-profile-tone-11),
-      inset 0 1px 0 var(--color-profile-tone-12) !important;
-    backdrop-filter: blur(24px) saturate(145%);
+    border-radius: 24px !important;
   }
 
   .profileHero {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 18px;
-    min-height: 154px;
-    padding: 30px 34px 28px;
-    overflow: hidden;
-    background:
-      linear-gradient(
-        115deg,
-        var(--color-profile-tone-13),
-        var(--color-profile-tone-14) 56%,
-        var(--color-profile-tone-15)
-      ),
-      var(--color-profile-tone-16);
-    color: var(--color-profile-tone-04);
-  }
-
-  .profileHero::after {
-    position: absolute;
-    right: 15%;
-    bottom: -65px;
-    width: 210px;
-    height: 140px;
-    border: 1px solid var(--color-profile-tone-17);
-    border-radius: 50%;
-    content: "";
-    transform: rotate(-12deg);
-  }
-
-  .profileHeroGlow {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
-  .profileHeroGlowOne {
-    top: -75px;
-    right: 55px;
-    width: 220px;
-    height: 220px;
-    background: radial-gradient(
-      circle,
-      var(--color-profile-tone-18),
-      transparent 66%
-    );
-  }
-
-  .profileHeroGlowTwo {
-    bottom: -105px;
-    left: 25%;
-    width: 250px;
-    height: 180px;
-    background: radial-gradient(
-      circle,
-      var(--color-profile-tone-19),
-      transparent 68%
-    );
+    padding: 32px 34px 26px;
   }
 
   .profileAvatarOrb {
-    position: relative;
-    z-index: 1;
     display: grid;
     flex: 0 0 64px;
     width: 64px;
     height: 64px;
     place-items: center;
-    border: 1px solid var(--color-profile-tone-20);
-    border-radius: 20px;
-    background: linear-gradient(
-      145deg,
-      var(--color-profile-tone-21),
-      var(--color-profile-tone-22)
-    );
-    box-shadow:
-      0 14px 30px var(--color-profile-tone-23),
-      inset 0 1px 0 var(--color-profile-tone-24);
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   .profileHeroCopy {
-    position: relative;
-    z-index: 1;
     min-width: 0;
   }
   .profileEyebrow {
-    margin-bottom: 5px !important;
-    color: var(--color-profile-tone-25);
-    font-size: 0.64rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.18em !important;
+    margin-bottom: 4px !important;
+    color: var(--color-ink-faint);
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase;
   }
   .profileHeroTitle {
     margin: 0 !important;
-    color: var(--color-profile-tone-04);
-    font-size: clamp(1.35rem, 3vw, 1.75rem) !important;
-    font-weight: 850 !important;
-    letter-spacing: -0.035em !important;
+    color: var(--color-ink);
+    font-size: clamp(1.4rem, 3vw, 1.8rem) !important;
+    overflow-wrap: anywhere;
   }
   .profileHeroSubtitle {
     max-width: 430px;
     margin-top: 4px !important;
-    color: var(--color-profile-tone-26);
-    font-size: 0.82rem !important;
-    line-height: 1.45 !important;
-  }
-  .profileHeroMark {
-    position: absolute;
-    right: 20px;
-    bottom: -48px;
-    color: var(--color-profile-tone-27);
-    font-size: 10rem;
-    font-weight: 950;
-    line-height: 1;
-    transform: rotate(-8deg);
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem !important;
+    line-height: 1.5 !important;
   }
 
+  // Pill tabs, like the store profile's Details / Areas switch.
   .profileTabs {
     margin: 0 !important;
-    padding: 13px 18px 0;
-    border-bottom: 0 !important;
-    background: linear-gradient(
-      180deg,
-      var(--color-profile-tone-28),
-      var(--color-profile-tone-29)
-    );
+    padding: 0 24px 18px;
+    border-bottom: 1px solid var(--color-border-light) !important;
 
+    .MuiTabs-indicator {
+      display: none;
+    }
     .MuiTabs-flexContainer {
-      gap: 7px !important;
+      gap: 6px !important;
     }
     .MuiTab-root {
-      min-height: 42px !important;
-      padding: 9px 14px !important;
-      border: 1px solid transparent;
-      border-radius: 12px 12px 0 0;
-      color: var(--color-profile-tone-30) !important;
-      font-size: 0.72rem !important;
-      letter-spacing: 0.055em !important;
+      min-height: 44px !important;
+      padding: 8px 18px !important;
+      border-radius: 999px;
+      color: var(--color-ink-muted) !important;
+      font-size: 0.9375rem !important;
+      font-weight: 600 !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
       transition:
         background-color var(--motion-duration-fast) var(--motion-ease-standard),
-        color var(--motion-duration-fast) var(--motion-ease-standard),
-        border-color var(--motion-duration-fast) var(--motion-ease-standard),
-        box-shadow var(--motion-duration-fast) var(--motion-ease-standard) !important;
+        color var(--motion-duration-fast) var(--motion-ease-standard) !important;
     }
     .MuiTab-icon {
       margin-right: 7px !important;
       font-size: 18px !important;
     }
     .MuiTab-root:hover {
-      background: var(--color-profile-tone-31);
-      color: var(--color-profile-tone-32) !important;
+      background: var(--color-surface-soft);
+      color: var(--color-ink) !important;
     }
     .MuiTab-root.Mui-selected {
-      background: linear-gradient(
-        180deg,
-        var(--color-profile-tone-33),
-        var(--color-profile-tone-34)
-      );
-      color: var(--color-profile-tone-35) !important;
-      border-color: var(--color-profile-tone-36);
-      box-shadow: 0 -5px 18px var(--color-profile-tone-37);
+      background: var(--color-ink);
+      color: var(--color-paper) !important;
     }
-    .MuiTabs-indicator {
-      height: 3px !important;
-      background: linear-gradient(
-        90deg,
-        var(--color-profile-tone-38),
-        var(--color-profile-tone-39)
-      ) !important;
-      box-shadow: 0 0 12px var(--color-profile-tone-40);
+    .MuiTab-root:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
     }
+  }
+
+  // Page-level messages sit inside the card, not against its edges.
+  .profileGlassCard > .MuiAlert-root {
+    margin: 20px 30px 0 !important;
   }
 
   .accountPanel,
   .teamPanel:not(.walletPanel) {
-    padding: 26px 30px 32px;
+    padding: 28px 30px 34px;
   }
 
   .accountPanel {
-    .MuiOutlinedInput-root {
-      border-radius: 13px;
-      background: linear-gradient(
-        180deg,
-        var(--color-profile-tone-41),
-        var(--color-profile-tone-42)
-      );
-      transition:
-        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
-        transform var(--motion-duration-fast) var(--motion-ease-standard),
-        border-color var(--motion-duration-fast) var(--motion-ease-standard);
-      &.Mui-focused {
-        box-shadow:
-          0 0 0 4px var(--color-profile-tone-43),
-          0 8px 24px var(--color-profile-tone-11);
-      }
-      &.Mui-focused fieldset {
-        border-color: var(--color-profile-tone-44);
-      }
-    }
-    .MuiInputLabel-root.Mui-focused {
-      color: var(--color-profile-tone-45);
-    }
-    .MuiDivider-root {
-      border-color: var(--color-profile-tone-46);
-    }
     .MuiButton-contained {
-      background: linear-gradient(
-        135deg,
-        var(--color-profile-tone-47),
-        var(--color-profile-tone-48)
-      );
-      box-shadow: 0 8px 20px var(--color-profile-tone-49);
+      background: var(--color-ink);
+      box-shadow: none;
     }
     .MuiButton-outlined {
-      border-color: var(--color-profile-tone-50);
-      color: var(--color-profile-tone-51);
+      border-color: var(--color-ink);
+      color: var(--color-ink);
+    }
+    .MuiButton-outlinedError {
+      border-color: var(--color-custom-93a905a8d2);
+      color: var(--color-custom-93a905a8d2);
+      @media (hover: hover) {
+        &:hover {
+          background: var(--color-primary-hover);
+          border-color: var(--color-custom-d93cb77676);
+        }
+      }
     }
   }
 
   .teamAddCard {
-    border-color: var(--color-profile-tone-52) !important;
-    background: linear-gradient(
-      145deg,
-      var(--color-profile-tone-53),
-      var(--color-profile-tone-54)
-    ) !important;
-    box-shadow: 0 12px 30px var(--color-profile-tone-55) !important;
+    border-color: var(--color-border-light) !important;
+    background: var(--color-paper) !important;
+    box-shadow: none !important;
   }
   .teamIntroIcon {
-    background: linear-gradient(
-      145deg,
-      var(--color-profile-tone-56),
-      var(--color-profile-tone-57)
-    ) !important;
-    box-shadow: 0 10px 24px var(--color-profile-tone-58) !important;
+    animation: none;
+    background: var(--color-ink) !important;
+    color: var(--color-paper) !important;
+    box-shadow: none !important;
   }
   .teamMemberRow {
-    border-color: var(--color-profile-tone-59) !important;
-    background: linear-gradient(
-      135deg,
-      var(--color-profile-tone-04),
-      var(--color-profile-tone-60)
-    ) !important;
+    border-color: var(--color-border-light) !important;
+    background: var(--color-paper) !important;
   }
 
+  // The wallet is the one dark object on the page: a flat ink card, like a
+  // payment card, with no tint and no moving shine.
   .walletPanel {
     max-width: none;
-    padding: 26px 30px 34px;
+    padding: 28px 30px 34px;
   }
   .walletCard {
-    border-color: var(--color-profile-tone-61);
+    border: 0;
     border-radius: 24px;
-    background:
-      radial-gradient(
-        circle at 80% 0%,
-        var(--color-profile-tone-62),
-        transparent 32%
-      ),
-      linear-gradient(
-        145deg,
-        var(--color-profile-tone-63) 0%,
-        var(--color-profile-tone-64) 45%,
-        var(--color-profile-tone-65) 100%
-      );
-    box-shadow:
-      0 24px 54px var(--color-profile-tone-66),
-      inset 0 1px 0 var(--color-profile-tone-67);
-  }
-  .walletCard::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      120deg,
-      transparent 20%,
-      var(--color-profile-tone-68) 42%,
-      transparent 62%
-    );
-    content: "";
-    transform: translateX(-100%);
-    animation: walletGloss 7s ease-in-out infinite;
-    pointer-events: none;
+    background: var(--color-wallet-surface);
+    box-shadow: 0 18px 44px var(--color-wallet-shadow);
   }
   .hbxCoin {
-    background: linear-gradient(
-      145deg,
-      var(--color-profile-tone-69),
-      var(--color-profile-tone-70)
-    );
-    border: 1px solid var(--color-profile-tone-71);
-    box-shadow:
-      0 12px 28px var(--color-profile-tone-72),
-      inset 0 1px 0 var(--color-profile-tone-73);
-  }
-  .walletBreakdown {
-    background: var(--color-profile-tone-74);
-    backdrop-filter: blur(8px);
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: none;
   }
   .walletRow {
-    border-bottom: 1px solid var(--color-profile-tone-27);
+    border-bottom: 1px solid var(--color-wallet-divider);
   }
   .walletRow:last-child {
     border-bottom: 0;
   }
   .claimRewardsButton {
-    background: linear-gradient(
-      135deg,
-      var(--color-profile-tone-04),
-      var(--color-profile-tone-75)
-    ) !important;
-    color: var(--color-profile-tone-76) !important;
-    box-shadow: 0 10px 28px var(--color-profile-tone-77) !important;
-  }
-}
-
-@keyframes walletGloss {
-  0%,
-  70% {
-    transform: translateX(-120%);
-  }
-  88%,
-  100% {
-    transform: translateX(120%);
+    border-radius: 999px !important;
+    background: var(--color-paper) !important;
+    color: var(--color-ink) !important;
+    box-shadow: none !important;
   }
 }
 
@@ -1118,41 +897,35 @@
   .profilePage {
     .profileGlassCard {
       width: min(100% - 16px, 720px);
-      border-radius: 22px !important;
+      border-radius: 20px !important;
     }
     .profileHero {
-      min-height: 138px;
-      padding: 24px 20px;
-      gap: 13px;
+      padding: 24px 20px 20px;
+      gap: 14px;
     }
     .profileAvatarOrb {
-      flex-basis: 54px;
-      width: 54px;
-      height: 54px;
-      border-radius: 17px;
+      flex-basis: 52px;
+      width: 52px;
+      height: 52px;
+      font-size: 1rem;
     }
     .profileHeroSubtitle {
-      font-size: 0.75rem !important;
-    }
-    .profileHeroMark {
-      display: none;
+      font-size: 0.875rem !important;
     }
     .profileTabs,
     .profileSkeletonTabs {
-      padding-inline: 10px;
+      padding-inline: 14px;
+    }
+    .profileGlassCard > .MuiAlert-root {
+      margin: 16px 17px 0 !important;
     }
     .profileSkeletonPanel {
       padding: 22px 17px 26px;
     }
     .profileTabs .MuiTab-root {
       min-width: 0;
-      flex: 1 0 auto;
-      padding-inline: 7px !important;
-      font-size: 0.64rem !important;
-    }
-    .profileTabs .MuiTab-icon {
-      margin-right: 4px !important;
-      font-size: 16px !important;
+      flex: 0 0 auto;
+      padding-inline: 13px !important;
     }
     .accountPanel,
     .teamPanel:not(.walletPanel),
@@ -1182,9 +955,9 @@
     .accountPanel .MuiButton-root,
     .teamPanel .MuiButton-root,
     .walletPanel .MuiButton-root {
-      min-height: 38px;
-      padding-inline: 13px;
-      font-size: 0.82rem;
+      min-height: 46px;
+      padding-inline: 20px;
+      font-size: 0.9375rem;
     }
     .accountPanel .MuiOutlinedInput-root,
     .teamPanel .MuiOutlinedInput-root {
@@ -1198,7 +971,7 @@
 }
 
 // Account fields use the same direct, high-contrast controls as the merchant
-// workspace while keeping the profile page's red identity.
+// workspace, with the same ink focus.
 .profilePage .accountPanel {
   .accountIdentityFields,
   .accountPasswordFields {
@@ -1236,11 +1009,11 @@
     }
 
     &.Mui-focused {
-      box-shadow: 0 0 0 3px var(--color-primary-hover);
+      box-shadow: 0 0 0 4px var(--color-chat-border);
     }
 
     &.Mui-focused fieldset {
-      border-color: var(--color-primary);
+      border-color: var(--color-ink);
       border-width: 1.5px;
     }
 
@@ -1249,37 +1022,83 @@
     }
   }
 
+  // 16px at minimum so a phone never zooms the page when a field is focused.
   .MuiInputBase-input {
-    padding: 14px 15px;
+    padding: 14px 16px;
     color: var(--color-ink);
-    font-size: 15px;
+    font-size: 1rem;
     line-height: 1.4;
   }
 
   .MuiInputLabel-root {
     color: var(--color-ink-light);
-    font-size: 14px;
+    font-size: 1rem;
     font-weight: 600;
+  }
+  .MuiInputLabel-root.MuiInputLabel-shrink {
+    font-size: 1rem;
   }
 
   .MuiInputLabel-root.Mui-focused {
-    color: var(--color-primary-deep);
+    color: var(--color-ink);
   }
 
   .MuiFormHelperText-root {
     margin: 6px 2px 0;
     color: var(--color-ink-muted);
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 
   .accountIdentityActions > .MuiButton-root,
   .accountPasswordForm > .MuiButton-root {
-    min-height: 44px;
+    min-height: 46px;
+    padding-inline: 26px;
   }
 
-  .MuiDivider-root {
-    margin-block: 28px;
-    border-color: var(--color-border-light);
+  // Settings groups: a hairline and room between them, each with a plain
+  // heading, instead of divider lines and display-font titles.
+  .accountSection {
+    margin-top: 32px;
+    padding-top: 30px;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .accountSectionTitle {
+    margin: 0 0 4px;
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  // Deleting the account gets its own box so it reads as a different kind of
+  // action, and sits apart from the routine settings above it.
+  .accountDanger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface-neutral);
+
+    .accountDangerCopy {
+      min-width: 0;
+    }
+    .accountDangerBody {
+      max-width: 38em;
+      color: var(--color-ink-muted);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+    .MuiButton-root {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding-inline: 22px;
+    }
   }
 
   @media (max-width: 600px) {
@@ -1299,6 +1118,16 @@
     .accountPasswordForm > .MuiButton-root {
       flex: 1 1 100%;
       width: 100%;
+    }
+
+    .accountDanger {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 20px 18px;
+
+      .MuiButton-root {
+        width: 100%;
+      }
     }
   }
 

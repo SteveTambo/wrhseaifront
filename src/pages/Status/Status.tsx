@@ -4,12 +4,10 @@ import useDocumentMeta from "../../hooks/useDocumentMeta";
 import ServiceIncidents from "./StatusIncidents";
 import StatusFlow from "./StatusFlow";
 import StatusComponents from "./StatusComponents";
-import StatusHeroGraphic from "./StatusHeroGraphic";
 import StatusInfo from "./StatusInfo";
 import { bannerState, nodeStates, relativeTime } from "./statusModel";
 import { useStatus } from "./useStatus";
 import "./Status.scss";
-import "./StatusExtras.scss";
 
 // Public system status. The first render is a fixed skeleton on the server and
 // in the browser; the request runs in an effect (useStatus), so hydration
@@ -63,7 +61,6 @@ export default function Status() {
             </div>
           </div>
         </div>
-        <StatusHeroGraphic state={banner} />
       </section>
 
       <section className="stsSection">

@@ -31,11 +31,12 @@
     --review-soft: var(--color-custom-e3e94a3bb1);
   }
 
+  // Private is not a verdict, so it takes the neutral greys, not a status tint.
   &--private {
-    --review-bg: var(--color-custom-18d9f29aed);
-    --review-ink: var(--color-custom-e9db2df9bd);
-    --review-accent: var(--color-custom-58d44d3248);
-    --review-soft: var(--color-custom-54fa5c75b3);
+    --review-bg: var(--color-surface-neutral);
+    --review-ink: var(--color-ink);
+    --review-accent: var(--color-ink-muted);
+    --review-soft: var(--color-surface-muted);
   }
 }
 

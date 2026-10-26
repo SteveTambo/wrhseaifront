@@ -237,7 +237,9 @@
 
 .storeMapCountryMenu {
   width: 100%;
-  max-height: min(62vh, 440px) !important;
+  // --store-map-list-space is the room above the keyboard, set from the
+  // visual viewport while the list is open; iOS does not resize the page.
+  max-height: min(var(--store-map-list-space, 62vh), 440px) !important;
   margin-top: 7px;
   overflow: hidden auto;
   border: 1px solid
@@ -250,7 +252,7 @@
 }
 
 .storeMapCountryMenuList {
-  max-height: min(52vh, 360px);
+  max-height: min(calc(var(--store-map-list-space, 62vh) - 16px), 360px);
   padding: 8px !important;
 
   .MuiAutocomplete-option {
@@ -1540,13 +1542,31 @@
   }
 
   @media (max-width: 768px) {
+    // A sheet with the page still showing around it, not a second screen.
+    // The list inside scrolls, so nothing is lost by capping the height.
+    max-height: min(
+      calc(100vh - 2 * var(--store-map-gap) - var(--sat) - var(--sab)),
+      620px
+    ) !important;
+    max-height: min(
+      calc(100dvh - 2 * var(--store-map-gap) - var(--sat) - var(--sab)),
+      620px
+    ) !important;
+
+    .storeMapHeader h2 {
+      font-size: 1.3125rem;
+    }
+
     .storeMapBody {
+      // A phone shows the map as a strip above the list, not half the sheet:
+      // the list is what people came for.
       grid-template-rows:
-        minmax(240px, clamp(260px, 40dvh, 380px))
+        minmax(150px, clamp(150px, 24dvh, 210px))
         minmax(160px, 1fr);
     }
 
     .storeMapCanvas {
+      min-height: 150px;
       border: 1px solid var(--color-border-light);
       border-radius: 20px;
       box-shadow: none;

@@ -118,7 +118,7 @@ describe.each([
     expect(
       await screen.findByAltText(`Scan to pay ${amount} USDC`),
     ).toBeVisible();
-    expect(screen.getByRole("button", { name: "New QR code" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "New QR code" })).toBeEnabled();
     await waitFor(() => expect(mocks.resolve).not.toBeNull());
     await act(async () => {
       mocks.resolve?.({

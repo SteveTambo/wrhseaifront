@@ -137,6 +137,7 @@ export default function useCheckoutScan<
     storage,
     pendingRef,
     generationRef,
+    actionsRef,
     setScan,
   });
   const cancelPending = createCancelPending({

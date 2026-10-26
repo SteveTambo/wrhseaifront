@@ -282,7 +282,7 @@ export default function CartScanStep({
         <Button
           className={expired ? "paymentDoneBtn" : "paymentCancelBtn"}
           onClick={onNewCode}
-          disabled={(loading && !waiting) || remaining > 0}
+          disabled={loading && !waiting}
         >
           {t("checkout.scan.newQr")}
         </Button>

@@ -61,10 +61,12 @@ export default function useFeeScan({
       return preparePaymentScan(intent.intentId, method, {});
     });
   };
+  // Retires the old QR at the payment service first, so a new code is
+  // ready at once instead of after the old one expires.
   const newCode = async () => {
     scanFlow.cancelScan();
     setError(null);
-    return scanFlow.releaseScan();
+    return scanFlow.releaseScan((pending) => cancelFeeScan(pending.intentId));
   };
   // Cancels the QR at once when the payment service agrees, so the merchant
   // can pay another way; the next payment gets a fresh intent.

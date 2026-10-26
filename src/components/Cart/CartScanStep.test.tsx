@@ -38,7 +38,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("CartScanStep", () => {
-  it("renders the exact payment URL and amount, with no new code while the old one is live", async () => {
+  it("renders the exact payment URL and amount, and offers a new code at once", async () => {
     render(
       <CartScanStep
         scan={scan()}
@@ -55,7 +55,8 @@ describe("CartScanStep", () => {
       expect.stringContaining("method=USDC"),
       expect.objectContaining({ width: 280, margin: 4 }),
     );
-    expect(screen.getByRole("button", { name: "New QR code" })).toBeDisabled();
+    // Regression: a new QR must not wait for the old one to expire.
+    expect(screen.getByRole("button", { name: "New QR code" })).toBeEnabled();
     expect(screen.getByRole("status")).toHaveTextContent("Waiting for payment");
   });
   it("removes an expired QR and permits a guarded replacement check", async () => {

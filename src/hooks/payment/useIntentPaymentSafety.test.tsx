@@ -75,6 +75,52 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("useIntentPayment", () => {
+  // Regression: a wallet short of USDC (a 150 USDC store fee from a wallet
+  // holding 95) was told "That payment attempt can't be continued" and its
+  // intent was thrown away, instead of seeing the real balance message.
+  describe("a build refused with 400", () => {
+    const refuse = (message: string) => {
+      mocks.post.mockReset();
+      mocks.post.mockRejectedValueOnce({
+        response: { status: 400, data: { error: { message } } },
+      });
+      mocks.get.mockResolvedValue({ data: { status: "created" } });
+    };
+    const pay = async () => {
+      const { result } = renderHook(() => useIntentPayment());
+      await act(async () => {
+        await result.current.payIntent({
+          intentId: "fee-intent",
+          walletAddress: "wallet-1",
+        });
+      });
+      return result;
+    };
+
+    it("shows the wallet's balance problem and keeps the intent", async () => {
+      refuse(
+        "Insufficient USDC balance. Order total is ~150.0000, wallet holds 95.5140.",
+      );
+      const result = await pay();
+      expect(result.current.error).toMatch(/Insufficient USDC balance/);
+      expect(result.current.staleIntent).toBeNull();
+    });
+
+    it("treats a missing token account the same way", async () => {
+      refuse("Wallet has no USDC token account -- nothing to pay with.");
+      const result = await pay();
+      expect(result.current.error).toMatch(/no USDC token account/);
+      expect(result.current.staleIntent).toBeNull();
+    });
+
+    it("still replaces an attempt the intent itself can't continue", async () => {
+      refuse("A transaction was already issued for this payment intent.");
+      const result = await pay();
+      expect(result.current.staleIntent).toBe("fee-intent");
+      expect(result.current.error).toMatch(/can't be continued/);
+    });
+  });
+
   it("requires a saved wallet provider before creating an intent transaction", async () => {
     mocks.getStoredWalletId.mockReturnValue(null);
     const { result } = renderHook(() => useIntentPayment());

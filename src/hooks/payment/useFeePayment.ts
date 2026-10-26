@@ -27,6 +27,41 @@ const defaultMessages = () => ({
   retryUpdateFailure: i18n.t("fees.defaults.retryUpdateFailure"),
 });
 
+// A fee paid by QR, applied like a wallet payment: the progress view stays up
+// until the fee is applied, then success. The retry step shows only if
+// applying fails, never as a flash in between.
+function applyScannedFee(
+  fee: HeldFee,
+  {
+    owner,
+    onPaid,
+    failureMessage,
+    setStep,
+    setError,
+    setProcessing,
+  }: {
+    owner: string;
+    onPaid: (fee: HeldFee) => Promise<unknown> | unknown;
+    failureMessage: string;
+    setStep: (step: FeePaymentStep) => void;
+    setError: (error: string | null) => void;
+    setProcessing: (step: FeeProcessingStep | null) => void;
+  },
+) {
+  setProcessing("verifying");
+  void Promise.resolve()
+    .then(() => onPaid(fee))
+    .then(() => {
+      clearPaidPublicationFee(owner);
+      setStep("SUCCESS");
+    })
+    .catch((caught: unknown) => {
+      setStep("SAVE_PENDING");
+      setError(apiErrorMessage(caught, failureMessage));
+    })
+    .finally(() => setProcessing(null));
+}
+
 export default function useFeePayment({
   owner,
   open,
@@ -50,7 +85,8 @@ export default function useFeePayment({
   const [processing, setProcessing] = useState<FeeProcessingStep | null>(null);
   const [paidFee, setPaidFee] = useState<HeldFee | null>(null);
 
-  const holdPaidFee = (fee: HeldFee) => {
+  // Saved first, so a landed payment survives a failed update or closed tab.
+  const rememberPaidFee = (fee: HeldFee) => {
     if (fee.intentId && fee.txSignature)
       savePaidPublicationFee(
         { intentId: fee.intentId, txSignature: fee.txSignature },
@@ -58,6 +94,11 @@ export default function useFeePayment({
       );
     setPaidFee(fee);
     setError(null);
+  };
+
+  // The "payment received" step with a retry, for an unapplied paid fee.
+  const holdPaidFee = (fee: HeldFee) => {
+    rememberPaidFee(fee);
     setStep("SAVE_PENDING");
   };
 
@@ -81,23 +122,20 @@ export default function useFeePayment({
     open,
     checkBeforePaying: paymentFlow.checkBeforePaying,
     onPaid: (fee, payment, scan) => {
-      holdPaidFee(fee);
+      rememberPaidFee(fee);
       onPaymentConfirmed?.(fee, {
         paymentMethod: scan.paymentMethod,
         walletAddress: payment.walletAddress,
         scan,
       });
-      setProcessing("verifying");
-      void Promise.resolve()
-        .then(() => onPaid(fee))
-        .then(() => {
-          clearPaidPublicationFee(owner);
-          setStep("SUCCESS");
-        })
-        .catch((caught: unknown) =>
-          setError(apiErrorMessage(caught, messages.paidUpdateFailure)),
-        )
-        .finally(() => setProcessing(null));
+      applyScannedFee(fee, {
+        owner,
+        onPaid,
+        failureMessage: messages.paidUpdateFailure,
+        setStep,
+        setError,
+        setProcessing,
+      });
     },
   });
 
